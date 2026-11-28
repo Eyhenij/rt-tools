@@ -1,8 +1,7 @@
-# Scenarios — the field sheets of the kit in the new layout
+# Scenarios — the field sheets of the kit
 
-The numbers continue the numbering of the second kit and do not change after the merge. Until a
-scenario is covered it carries the mark with the reason. Every scenario is on a phone, width 375,
-unless it says otherwise.
+The numbers continue the numbering of the second kit and were kept when the agreement merged into
+this subdomain. Every scenario is on a phone, width 375, unless it says otherwise.
 
 ## The places
 

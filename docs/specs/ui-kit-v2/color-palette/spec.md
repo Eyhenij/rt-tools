@@ -1,6 +1,6 @@
 # The colour palette
 
-**Status:** in force · **Revision:** 9 October 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 28 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the form field base, the floating panel, the text field and the buttons of the kit
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
@@ -43,8 +43,11 @@ disabled look. The kit has no such part, and a third-party package does not go i
 - **Read only draws one swatch of the current colour and nothing to press.**
 - **A disabled field draws muted swatches and takes no press and no key.**
 - **The picker opens from the custom colour button, starts from the current colour, and only Apply
-  writes the picked colour into the field.** Cancel, Escape and a press outside close it without a
-  change; Apply waits for a colour that differs from the current one.
+  writes the picked colour into the field.** Next to the field Cancel, Escape and a press outside
+  close it without a change; Apply waits for a colour that differs from the current one. In the
+  bottom sheet on a phone the picker has no Cancel: Apply stands at the full width of the footer,
+  and the close button, the backdrop, a swipe and Escape ask before closing with a colour not
+  applied. Changed by task RT-3748, subdomain `../sheet-fields/spec.md`.
 - **In the picker the area takes saturation and brightness and the strip takes the hue, by the
   pointer and by the arrows; the hex field takes a typed colour once it is a full hex.**
 - **The channels input adds red, green and blue fields under the hex field; each shows its channel
@@ -83,6 +86,7 @@ None of its own: the value lives in the consumer's form.
 | chosen           | the chosen swatch ringed                                         |
 | custom           | one more swatch after the set, ringed, and «Edit custom colour»  |
 | picker open      | the panel under the button, Apply muted until a change           |
+| picker in sheet  | the picker without Cancel, Apply in the footer of the sheet      |
 | read only        | one swatch of the current colour; empty — a swatch with a border |
 | disabled         | muted swatches and a muted button                                |
 | invalid, touched | the swatches as they are; the error is drawn by `rt-field`       |
@@ -131,3 +135,5 @@ None.
 - 12 October 2026 — at the owner's word the custom swatch goes back into the grid in the material
   look; the picker gets the channels input with red, green and blue fields, and the material look
   draws an empty read-only value as a white circle.
+- 28 November 2026 — in the bottom sheet on a phone the picker has no Cancel, its Apply stands in
+  the footer of the sheet, and a close with a colour not applied asks first (RT-3748).

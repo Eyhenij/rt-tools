@@ -10,8 +10,9 @@
   подвале и «Выбрано: N»; дата, время и период — кнопка и справка в подвале, «Сбросить» периода —
   значок шапки; отборы страницы — «Применить» в подвале, сброс значком, отборы второго экрана за
   «⋮»; русские подписи админки и e2e админки и страницы входа написаны. E2E ещё не запускались:
-  их прогон — шаг набора перед отправкой
-- **Next step:** шаг 7.1 — договорённость в поддомен `sheet-fields`
+  их прогон — шаг набора перед отправкой. Договорённость влита в поддомен `sheet-fields`, соседние
+  поддомены поправлены; в плане эпика — RT-3766
+- **Next step:** шаг 8.1 — истории витрины
 - **PR:** not open yet
 
 ## Steps
@@ -36,9 +37,9 @@
 - [x] 6.1 Русские подписи админки: «Применить», «Готово», «Сбросить», «Выбрано: N», «Дата не выбрана», вопрос о несохранённом, «Ещё»
 - [x] 6.2 E2E отборов админки в шторке: касание, затем «Применить», подписи по-русски, SC-UKV-1961
 - [x] 6.3 E2E языка страницы входа одним касанием, SC-UKV-1971
-- [>] 7.1 Договорённость влита в поддомен `docs/specs/ui-kit-v2/sheet-fields/`; `sheet-header-cards`, `popover-sheet`, `color-palette` и `sheet-more` поправлены по её истории
-- [ ] 7.2 В составе эпика — задача отборов списка переписок и панели инструментов, её карточка заведена
-- [ ] 8.1 Истории: дата пустая и выбранная, время, отборы с отбором второго экрана и их второй экран, отметка до «Применить»
+- [x] 7.1 Договорённость влита в поддомен `docs/specs/ui-kit-v2/sheet-fields/`; `sheet-header-cards`, `popover-sheet`, `color-palette` и `sheet-more` поправлены по её истории
+- [x] 7.2 В составе эпика — задача отборов списка переписок и панели инструментов, её карточка заведена
+- [>] 8.1 Истории: дата пустая и выбранная, время, отборы с отбором второго экрана и их второй экран, отметка до «Применить»
 - [ ] 8.2 Снимки историй шторок пересняты
 - [ ] 8.3 Файлы замера: пары «кадр — история» для всех шторок полей, рядов RT-3746, RT-3748 и прежних кадров RT-3747, на ширине 375
 - [ ] 8.4 Замер историй против кадров
@@ -113,8 +114,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 3 of 8 — выбор нескольких и динамический выбор
-- **Next step:** шаг 3.1 — выбор нескольких, `RtMultiselectSheet`
+- **Stage:** 7 of 8 — спека и план эпика
+- **Next step:** шаг 7.1 — договорённость в поддомен `sheet-fields`
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; the plan lies next to it.
@@ -122,25 +123,19 @@ The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; t
 ### Uncommitted
 
 ```
- M projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet.model.ts
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-bulk.selection-change.spec.ts
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet-review.spec.ts
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.spec.ts
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-toggles-keys.spec.ts
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-views.scss
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.html
- M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts
- M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-options.directive.ts
- M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-templates.spec.ts
- M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.html
- M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts
- M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.helper.ts
-?? projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.ts
+ M ../../../../../docs/plans/sheet-actions-layout.md
+ M ../../../../../docs/tasks/RT-3748-sheet-fields-layout/progress.md
 ```
 
 ### Commits over the main branch
 
 ```
+788d20fb9 test(rt:auth): язык страницы входа на телефоне меняется одним касанием, без «Применить» и вопроса (RT-3748)
+d9f70d30b feat(rt:message-bus): админка говорит в шторках по-русски — «Применить», «Готово», «Сбросить», вопрос о несохранённом (RT-3748)
+ed4986184 feat(rt:ui-kit-v2): отборы страницы в шторке — «Применить» в подвале, сброс значком, отборы второго экрана за «⋮» (RT-3748)
+c5e0417a2 feat(rt:ui-kit-v2): дата, время и период в шторке — кнопка и справка в подвале, сброс периода значком шапки (RT-3748)
+2f656408f feat(rt:ui-kit-v2): динамический выбор в шторке — «Применить» на всю ширину подвала, «Выбрано: N» над ней (RT-3748)
+16601d2bf feat(rt:ui-kit-v2): выбор нескольких в шторке отмечает до «Готово», сброс — значок шапки (RT-3748)
 6fba9015a feat(rt:auth): язык страницы входа в шторке меняется одним касанием (RT-3748)
 4344155c6 feat(rt:ui-kit-v2): свой цвет в шторке — «Применить» в подвале, без «Отмена», с вопросом (RT-3748)
 38e215a34 feat(rt:ui-kit-v2): фильтр колонки в шторке отмечает вид сравнения, «Применить» пишет (RT-3748)
@@ -155,12 +150,6 @@ d2d532bdc Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into
 2403daec5 docs(rt:ui-kit-v2): разбор папки задачи RT-3747 в запись архива (RT-3747)
 3a9be16ec docs(rt:ui-kit-v2): ход RT-3747 — итоговые «Цена» и «Отменено» (RT-3747)
 0ad61c54a chore(rt:ui-kit-v2): замеры сверки с макетом RT-3747 уходят из папки задачи перед разбором — числа в ходе и описании PR (RT-3747)
-43fd5bdcb docs(rt:ui-kit-v2): ход RT-3747 — набор зелёный, вопрос об E2E-skip записан (RT-3747)
-c12dd77ea docs(rt:ui-kit-v2): входы moreTemplate и rtSheetMoreTitle в таблице «Входы» шторки (RT-3747)
-ebd10cc60 fix(rt:ui-kit-v2): поддомен спеки «⋮», покрытие витрины rtSheetMore, формы на сигналах в истории (RT-3747)
-8c64e5f05 fix(rt:ui-kit-v2): вход moreTemplate, второй экран со сменой шаблона, «⋮» своей шапки в витрине — после второго круга ревью (RT-3747)
-e0cdcb5c0 chore(rt:ui-kit-v2): архив — сняты две старые записи по сроку хранения (RT-3747)
-da24839c3 fix(rt:ui-kit-v2): «⋮» своей шапки, inert второго экрана, имя диалога, план эпика — после первого круга ревью (RT-3747)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

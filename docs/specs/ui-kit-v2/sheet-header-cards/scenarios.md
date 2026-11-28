@@ -27,11 +27,11 @@ Then the close button stands on the left, and the header holds no title
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet.component.spec.ts`.
 
-### SC-UKV-1793 — the action of a sheet stands on the right of its header
+### SC-UKV-1793 — the action of a sheet stands at the full width of its footer
 
 Given a multiselect open in the sheet
 When its header is shown
-Then a filled done button stands on the right of the header, and the footer holds the count and the reset
+Then the done button stands at the full width of the footer, and the reset is an icon button of the header
 
 Covered: `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.spec.ts`.
 
@@ -111,11 +111,11 @@ typed in — by `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sh
 that nothing of it stays at the next opening — by
 `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-focus.spec.ts`.
 
-### SC-UKV-1918 — the filters sheet opens by the height of its fields, the apply button stands in its header
+### SC-UKV-1918 — the filters sheet opens by the height of its fields, the apply button stands in its footer
 
 Given the page filters on a phone
 When they are opened
-Then the sheet takes the height of its fields, and the apply button stands on the right of the header
+Then the sheet takes the height of its fields, and the apply button stands at the full width of the footer
 
 Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.spec.ts`.
 
@@ -213,10 +213,10 @@ Then the sheet shows the options with the templates in its header and footer
 
 Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-templates.spec.ts`.
 
-### SC-UKV-1755 — the reset in the footer of the filters sheet reports the reset and keeps the sheet open
+### SC-UKV-1755 — the reset icon in the header of the filters sheet reports the reset and keeps the sheet open
 
 Given the sheet of the page filters open on a phone with an input made in it
-When the reset in its footer is pressed
+When the reset icon in its header is pressed
 Then the application is told to reset the filters, the sheet stays open and closes without a
 question; with no filter set and nothing typed the reset is off
 
@@ -259,12 +259,12 @@ application
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-focus.spec.ts`,
 `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.spec.ts`.
 
-### SC-UKV-1760 — the action of a date sheet stands in its header
+### SC-UKV-1760 — the action of a date sheet stands in its footer
 
 Given a field of a time, of a date with time or of a date, on a phone
 When its sheet is opened
-Then the time shows the done button and the date with time the apply button in the header of the
-sheet, the footer of the panel keeps no such button, and the date without time has no action
+Then the time shows the done button, the date with time and the date without time the apply button
+in the footer of the sheet, and the footer of the panel keeps no such button
 
 Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts`.
 
@@ -281,7 +281,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet
 
 Given the sheet of a time field with the wheels of hours and minutes
 When the wheel of hours is scrolled and stops
-Then the hour under the band is the chosen one and the button of the header writes it; an hour
+Then the hour under the band is the chosen one and the button of the footer writes it; an hour
 outside the bounds is not taken
 
 Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts`; which
@@ -325,11 +325,11 @@ chosen one
 
 Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet.spec.ts`.
 
-### SC-UKV-1763 — the sheet of a period has the apply button in its header and asks before it closes
+### SC-UKV-1763 — the sheet of a period has the apply button in its footer and asks before it closes
 
 Given a field of a period on a phone
 When its sheet is opened and both ends are chosen
-Then the apply button of the header is on, the panel has neither an apply button in its footer
+Then the apply button of the sheet footer is on, the panel has neither an apply button of its own
 nor a title of its own, and the close button asks before closing; the apply answer writes the
 period
 
@@ -365,7 +365,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-templat
 
 Given a dynamic selector open in the sheet with marks set
 When the list starts loading
-Then the apply button of the header is off
+Then the apply button of the footer is off
 
 Covered: `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-sheet.spec.ts`.
 

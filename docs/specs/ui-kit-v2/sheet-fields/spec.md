@@ -1,26 +1,26 @@
-# The field sheets of the kit in the new layout
+# The field sheets of the kit
 
-**Status:** proposed · **Revision:** 28 November 2026 · **Scenario prefix:** `SC-UKV`
-**Depends on:** the header of a sheet (`../../sheet-header-cards/spec.md`), the more of a sheet
-behind «⋮» (`../../sheet-more/spec.md`), the panel of choice in the bottom sheet
-(`../../popover-sheet/spec.md`), the colour palette (`../../color-palette/spec.md`), the page
-filters (`../../page-header-vertical/spec.md`)
+**Status:** in force · **Revision:** 28 November 2026 · **Scenario prefix:** `SC-UKV`
+**Depends on:** the header of a sheet (`../sheet-header-cards/spec.md`), the more of a sheet
+behind «⋮» (`../sheet-more/spec.md`), the panel of choice in the bottom sheet
+(`../popover-sheet/spec.md`), the colour palette (`../color-palette/spec.md`), the page filters
+(`../page-header-vertical/spec.md`)
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
 
-The product agreement of task RT-3748, point C of the plan of epic RT-3746, written before the
-code. It merges as a subdomain of its own, `sheet-fields`, with the scenario numbers unchanged: the
-scenarios of the header of a sheet already stand near the file limit and take no more.
+A subdomain of the second kit's spec, written by task RT-3748 of epic RT-3746, point C of the plan
+of the epic. Its rules stand apart from the header of a sheet: the scenarios of that subdomain stand
+near the file limit and take no more.
 
 ## Why
 
 Task RT-3747 gave the sheet of the kit a place for its main action at the full width of the footer,
-an info line above it and icon buttons in the header. The field sheets of the kit still stand the
-old way: the apply button is a small filled button on the right of the header, the chosen period
-and the count of chosen values lie in the footer of the panel, and the reset is a button with a
-label. The select, the autocomplete, the filter of a table column and the colour picker have no
-apply button at all, and the choice of several values writes on every press, so on a phone one
-stray tap changes the form.
+an info line above it and icon buttons in the header. The field sheets of the kit stood the old
+way: the apply button was a small filled button on the right of the header, the chosen period and
+the count of chosen values lay in the footer of the panel, and the reset was a button with a
+label. The select, the autocomplete, the filter of a table column and the colour picker had no
+apply button at all, and the choice of several values wrote on every press, so on a phone one
+stray tap changed the form.
 
 The owner's words, 27 November 2026: «кнопки действия типа "Сохранить" или "Применить" показывать в
 футере на всю ширину (если была доп инфа в футере типа диапазон выбранных дат показываем на прежнем
@@ -48,7 +48,7 @@ screen are those of the subdomain `sheet-more`.
 
 ### What it is called in the interface
 
-| In the agreement  | On the screen (the showcase and the admin, Russian)                       |
+| In the spec       | On the screen (the showcase and the admin, Russian)                       |
 | ----------------- | ------------------------------------------------------------------------- |
 | the main action   | «Применить»; «Готово» for a time and a choice of several values           |
 | the info line     | the period, the date with time, «Выбрано: N», the date, «Дата не выбрана» |
@@ -134,7 +134,7 @@ screen are those of the subdomain `sheet-more`.
   outside close it without a change.
 - **The sheet of the custom colour has no «Отмена».** The close button cancels and asks first.
 - **The behaviour follows where the panel opened, not the width of the screen.** A panel opened next
-  to its field — on a wide screen or with the sheet switched off — keeps the present behaviour: a
+  to its field — on a wide screen or with the sheet switched off — keeps the behaviour it had: a
   click on an option, a hint or a comparison kind writes it and closes, the date without time is
   chosen by a click on a day, the choice of several values writes on every press, the colour picker
   keeps «Отмена» and «Применить» under its area. The place is taken at the opening, and the window
@@ -153,8 +153,8 @@ screen are those of the subdomain `sheet-more`.
   the main action.
 - **A field of the kit puts no «⋮» by itself, except the page filters.** A more template the
   application gives to a field opened through the panel of choice reaches its sheet, and the sheet
-  then shows «⋮» and the second screen by the rules of the subdomain `sheet-more`. By which input
-  the application gives it is the executor's choice, written in the plan of the task.
+  then shows «⋮» and the second screen by the rules of the subdomain `sheet-more`. The application
+  gives it by the input of the field named under «Screens and states».
 - **Escape on the second screen returns to the first screen under the overlay of the panel of choice
   as well.** On the first screen Escape asks or closes as before.
 
@@ -163,7 +163,8 @@ screen are those of the subdomain `sheet-more`.
 - **A second-screen filter stands on the second screen of the filters sheet, behind «⋮».** «⋮»
   stands on the left of the reset; the other filters and the search stay on the first screen; with
   no second-screen filter the sheet has no «⋮». Wider than a phone a second-screen filter is an
-  ordinary filter. How the application declares it is the executor's choice, written in the plan.
+  ordinary filter. The application declares it by the input of the filter named under «Screens and
+  states».
 - **A field changed on the second screen of the filters sheet counts the same as one on the first.**
   The question before closing asks about it, the reset reports it to the application, and
   «Применить» on the first screen applies it.
@@ -195,8 +196,8 @@ screen are those of the subdomain `sheet-more`.
 
 ## Contract
 
-Not applicable: no procedures. The surface the parts give one another is named in the companion
-`implementation.md` as a foreseen place.
+Not applicable: no procedures. The inputs the parts give one another are listed under «Screens and
+states».
 
 ### Refusal codes
 
@@ -228,13 +229,25 @@ Every field sheet has the close button on the left of its header and the title i
 the subdomain `sheet-header-cards` says. A list with no options and a field with no value: no main
 action. The autocomplete loading its hints or showing an error: the main action off.
 
+### The surface
+
+| what                    | where                                      | meaning                                      |
+| ----------------------- | ------------------------------------------ | -------------------------------------------- |
+| `rtPopoverSheetPrimary` | the panel of choice                        | the template of the main action              |
+| `rtPopoverSheetInfo`    | the panel of choice                        | the text of the info line                    |
+| `rtPopoverSheetMore`    | the panel of choice                        | the more template of the sheet               |
+| `rtPopoverSheetReset`   | the panel of choice                        | the reset request an own header gets         |
+| `sheetMoreTemplate`     | a field opened through the panel of choice | the more template the field passes on        |
+| `sheetTapApplies`       | the select                                 | a tap writes and closes                      |
+| `rtPageBarFilterSecond` | a filter of the page bar                   | the filter stands on the second screen («⋮») |
+
 ## Cross-cutting requirements
 
 ### Locales
 
-One new key of the kit dictionary for the empty line of the date without time; the kit carries it in
-English, and the showcase reads «Дата не выбрана». The other labels are kit keys that exist already.
-The admin's Russian set is the subject of the last rule.
+One new key of the kit dictionary, `uiDateNotChosen`, for the empty line of the date without time;
+the kit carries it in English, and the showcase reads «Дата не выбрана». The other labels are kit
+keys that exist already. The admin's Russian set is the subject of the last rule.
 
 ### SEO
 
@@ -243,7 +256,7 @@ Not applicable: the kit lives inside an application behind a sign-in.
 ### Mobile layout
 
 The subject is a phone, width 375. The sizes of the footer, of the header and of an icon button are
-those of the subdomain `sheet-header-cards`. Every field sheet of the agreement has an approved
+those of the subdomain `sheet-header-cards`. Every field sheet of the subdomain has an approved
 frame on the page Bottom Sheet of the kit's design file, section «Адаптив · Телефон 375»: the row
 RT-3746 (period, choice of several values, date with time, page filters, their «⋮» and second
 screen), the row RT-3748
@@ -271,7 +284,7 @@ the filters sheet keeps its own mark and its own question.
 - **The places of the main action, the info line and «⋮» come through the panel of choice to every
   field at once.** Six parts open their sheet through it; one edit instead of six.
 - **The main action is on as soon as anything is marked, for every field sheet but the colour.**
-  The date and the period already behave so. Rejected: off while the mark equals the current
+  The date and the period already behaved so. Rejected: off while the mark equals the current
   value — a third rule with no word of the owner.
 - **The dynamic selector picking several values shows «Выбрано: N».** With checkboxes it stands as
   the choice of several values. Rejected: no info line — two sheets of one look would differ.
@@ -293,18 +306,7 @@ values shows «Выбрано: N».
   choice of several values marks until «Готово», the select's tap that applies, the reset of the
   period, the life of a mark, keys, lists, touched and dirty, the filters sheet, the keyboard, the
   admin's labels; scenarios 1965…1990 (RT-3748).
-
-At the merge the live specs change by the commit that changes the code and the test titles:
-
-- `sheet-header-cards` — the rule of the action on the right of the header and its line «until task
-  RT-3748», the reset of the page filters in the footer, «every other sheet closes without a
-  question»; scenarios 1755, 1760, 1763, 1767, 1793 and 1918.
-- `popover-sheet` — «a choice of one value closes the sheet», the footer of the choice of several
-  values with «the choice is written on every press, so the done button confirms nothing», «a choice
-  closes the sheet» of the search; scenarios 1604, 1618, 1626, 1673, 1677, 1678, 1679 and 1684.
-  1608 and 1673 are covered on the admin's state filter by
-  `apps/message-bus-admin-e2e/src/list-state-filter-sheet.narrow.spec.ts`, whose test then taps and
-  presses «Применить»; 1608 on the entry page by `apps/auth-example-e2e/src/locale-sheet.spec.ts`
-  holds as written.
-- `color-palette` — scenario 813 on a phone.
-- `sheet-more` — the two lines of its out-of-scope section that name task RT-3748.
+- 28 November 2026 — the code written; the agreement merged into this subdomain. The rules the new
+  layout replaced changed with it in the subdomains `sheet-header-cards`, `popover-sheet`,
+  `color-palette` and `sheet-more`, and so did their scenarios whose tests were rewritten
+  (RT-3748).

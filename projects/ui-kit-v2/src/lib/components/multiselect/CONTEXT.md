@@ -45,7 +45,7 @@
 он снимает отметки, пишет пустой выбор «Готово». Своя шапка `sheetHeaderTemplate` получает ту же
 просьбу сброса в контексте как `reset`. Шторка с поиском открыта по высоте содержимого и встаёт во
 всю высоту, только пока человек печатает в поиске на сенсорном экране. Договорённости —
-`docs/specs/ui-kit-v2/sheet-header-cards/` и `docs/specs/ui-kit-v2/proposed/sheet-fields-layout/`.
+`docs/specs/ui-kit-v2/sheet-header-cards/` и `docs/specs/ui-kit-v2/sheet-fields/`.
 
 ## Края
 

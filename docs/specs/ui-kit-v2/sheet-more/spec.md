@@ -56,10 +56,10 @@ reads «Ещё». The kit's `uiMore` is the «read more» of the collapsible tex
 
 ## What is out of scope
 
-- The choice panel sheet and the fields of the kit: task RT-3748 passes them the more template.
+- The more template of the choice panel sheet and of the fields of the kit, and Escape on the second
+  screen under the overlay of the choice panel, which returns to the first screen: task RT-3748
+  wrote them in the subdomain `../sheet-fields/spec.md`.
 - The side panel opened as a sheet: task RT-3749.
-- Escape on the second screen under the overlay of the choice panel: the overlay closes the whole
-  sheet today; task RT-3748 turns it to the first screen.
 
 ## Contract
 
@@ -129,3 +129,5 @@ None.
 - 28 November 2026 — the input `moreTemplate`, the own header's `hasMore` and `openMore`, the direct
   child rule after two review rounds; the rules and scenarios 1927…1933 moved into this subdomain
   (RT-3747).
+- 28 November 2026 — the two lines of «What is out of scope» that waited for task RT-3748 point to
+  the subdomain `../sheet-fields/spec.md`, where that task wrote them (RT-3748).
