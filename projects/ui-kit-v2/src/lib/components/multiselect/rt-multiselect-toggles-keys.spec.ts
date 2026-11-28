@@ -102,13 +102,17 @@ describe('Мультиселект — «Показать все», «Сброс
         trigger(fixture).click();
         settle(fixture);
 
-        const reset: HTMLButtonElement = document.querySelector('[qa-dataid="multiselect-sheet-reset"]') as HTMLButtonElement;
+        const reset: HTMLButtonElement = document.querySelector('[qa-dataid="multiselect-sheet-reset"] button') as HTMLButtonElement;
         expect(reset.disabled).toBe(false);
         reset.click();
         settle(fixture);
 
+        expect((document.querySelector('[qa-dataid="multiselect-sheet-reset"] button') as HTMLButtonElement).disabled).toBe(true);
+
+        (document.querySelector('[qa-dataid="multiselect-sheet-done"]') as HTMLButtonElement).click();
+        settle(fixture);
+
         expect(chosen()).toEqual(['home']);
-        expect((document.querySelector('[qa-dataid="multiselect-sheet-reset"]') as HTMLButtonElement).disabled).toBe(true);
     });
 
     it('SC-UKV-1705 — стрелки первым пунктом ведут на «Показать все», Enter переключает, дальше идут строки', (): void => {

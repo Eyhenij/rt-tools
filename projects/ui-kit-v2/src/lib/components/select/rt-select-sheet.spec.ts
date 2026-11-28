@@ -201,7 +201,7 @@ describe('Панель выбора в нижней шторке', (): void => {
         expect(sheet()).toBeNull();
     });
 
-    it('SC-UKV-1674 — выбор в мультиселекте оставляет шторку открытой', (): void => {
+    it('SC-UKV-1674 — выбор в мультиселекте отмечает и оставляет шторку открытой, «Готово» пишет', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = createRtFixture(
             RtMultiselectComponent<string>,
             { options: OPTIONS },
@@ -218,8 +218,13 @@ describe('Панель выбора в нижней шторке', (): void => {
         pick('multiselect-option', 2);
         settle(fixture);
 
-        expect(chosen).toEqual(['msk', 'kzn']);
+        expect(chosen).toEqual([]);
         expect(sheetOpen()).toBe(true);
+
+        pick('multiselect-sheet-done', 0);
+        settle(fixture);
+
+        expect(chosen).toEqual(['msk', 'kzn']);
     });
 
     it('SC-UKV-1633 — поиск мультиселекта в шторке отбирает пункты, выбранное до поиска остаётся', (): void => {
@@ -246,6 +251,8 @@ describe('Панель выбора в нижней шторке', (): void => {
         expect(left.length).toBe(1);
         expect(left[0].textContent?.trim()).toBe('Казань');
         pick('multiselect-option', 0);
+        settle(fixture);
+        pick('multiselect-sheet-done', 0);
         settle(fixture);
 
         expect(chosen).toEqual(['msk', 'kzn']);
@@ -284,18 +291,20 @@ describe('Панель выбора в нижней шторке', (): void => {
         expect(hostClasses(fixture)).not.toContain('rt-select--open');
     });
 
-    it('SC-UKV-1677 — подвал шторки мультиселекта считает выбранное, готовность стоит в шапке', (): void => {
+    it('SC-UKV-1677 — подвал шторки мультиселекта считает выбранное над «Готово», сброс стоит в шапке', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk', 'kzn']);
 
         press(fixture, 'multiselect-trigger');
 
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-count"]')?.textContent?.trim()).toBe('Selected: 2');
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-reset"]')).not.toBeNull();
-        expect(document.querySelector('[qa-dataid="bottom-sheet-footer"] [qa-dataid="multiselect-sheet-done"]')).toBeNull();
-        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-info"] [qa-dataid="popover-sheet-info"]')?.textContent?.trim()).toBe(
+            'Selected: 2'
+        );
+        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-reset"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-primary"] [qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="bottom-sheet-action"] [qa-dataid="multiselect-sheet-done"]')).toBeNull();
     });
 
-    it('SC-UKV-1678 — сброс в подвале снимает весь выбор и оставляет шторку открытой', (): void => {
+    it('SC-UKV-1678 — сброс в шапке снимает отметки и оставляет шторку открытой, «Готово» пишет пустой выбор', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk', 'kzn']);
         let chosen: ReadonlyArray<string> | null = null;
         fixture.componentInstance.registerOnChange((value: ReadonlyArray<string>): void => {
@@ -303,14 +312,19 @@ describe('Панель выбора в нижней шторке', (): void => {
         });
         press(fixture, 'multiselect-trigger');
 
-        pick('multiselect-sheet-reset', 0);
+        (document.querySelector('.rt-popover-sheet [qa-dataid="multiselect-sheet-reset"] button') as HTMLElement).click();
+        settle(fixture);
+
+        expect(chosen).toBeNull();
+        expect(sheetOpen()).toBe(true);
+
+        pick('multiselect-sheet-done', 0);
         settle(fixture);
 
         expect(chosen).toEqual([]);
-        expect(sheetOpen()).toBe(true);
     });
 
-    it('SC-UKV-1679 — кнопка готовности в шапке закрывает шторку', (): void => {
+    it('SC-UKV-1679 — «Готово» в подвале закрывает шторку', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setupMultiselect(['msk']);
         press(fixture, 'multiselect-trigger');
 

@@ -21,8 +21,8 @@
 - [x] 2.4 Фильтр заголовка таблицы — радиокнопки и то же
 - [x] 2.5 Свой цвет — «Применить» в подвале, без «Отмена», с вопросом
 - [x] 2.6 Язык на странице входа — одним касанием
-- [>] 3.1 Выбор нескольких в обоих видах: отметки до «Готово» в подвале, «Выбрано: N» над ней, «Сбросить» значком в шапке снимает отметки
-- [ ] 3.2 Динамический выбор: «Применить» в подвале, «Выбрано: N» у выбора нескольких
+- [x] 3.1 Выбор нескольких в обоих видах: отметки до «Готово» в подвале, «Выбрано: N» над ней, «Сбросить» значком в шапке снимает отметки
+- [>] 3.2 Динамический выбор: «Применить» в подвале, «Выбрано: N» у выбора нескольких
 - [ ] 3.3 Тесты SC-UKV-1947, 1948, 1963, 1964, 1967, 1968, 1969, 1982, 1985, 1987
 - [ ] 4.1 Дата, дата со временем и время: кнопка в `[sheetPrimary]`, справка в `[sheetInfo]`; дата без времени получает «Применить» и «Дата не выбрана»; «Сегодня» отмечает
 - [ ] 4.2 Период: «Применить» в подвале, период над ней, «Сбросить» значком снимает отметки и «Применить» пишет пустой период
@@ -61,6 +61,21 @@
   вне бюджета плана — превышение: договорённость называет этот файл для «без «Отмена»» и условия
   кнопки, а бюджет его пропустил** — вход `actions` прячет кнопки панели в шторке, `picked` и `changed`
   стали открытыми: по ним подвал включает «Применить». Affected stage of the plan: 2.
+- **`projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-options.directive.ts` плюс 33 при
+  бюджете плюс 25 — превышение: вход `rtPopoverSheetReset` для своей шапки (SC-UKV-1987) и поиск
+  шаблонов поля без `host`** — поиск с `host: true` не видел директиву шаблонов на элементе-хозяине
+  поля, и свои шапка и подвал поля до шторки не доходили с RT-3531; тест SC-UKV-1754 проходил ложно
+  (`null?.closest` давал `undefined`). Теперь тесты SC-UKV-1753 и 1754 сначала проверяют сам узел.
+  Ближайший компонент с шаблонами побеждает. Affected stage of the plan: 3.
+- **`projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.ts` исходящие 0 → 5, а не
+  0 → 2 — превышение: файл берёт `rtKitLabel` из ядра, `RtSheetPick` из `popover`, тип опции из
+  `select` и два файла переключателей своей папки** — сводить их в два входа значило бы новый вход
+  ради одного файла. Циклов нет, импортов мимо входа нет. Affected stage of the plan: 3.
+- **Тест SC-UKV-1987 лежит в `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-templates.spec.ts`,
+  а не в наборе выбора нескольких** — он проверяет путь просьбы сброса через шторку поповера, рядом с
+  тестами своих шаблонов. Старые тесты SC-UKV-1674, 1633, 1677, 1678, 1679 в
+  `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts` переписаны по договорённости:
+  касание отмечает, «Готово» в подвале пишет, сброс — значок шапки. Affected stage of the plan: 3.
 
 ## Sessions
 
@@ -79,8 +94,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 8 — отметка касанием
-- **Next step:** шаг 2.1 — `RtSheetPick`
+- **Stage:** 3 of 8 — выбор нескольких и динамический выбор
+- **Next step:** шаг 3.1 — выбор нескольких, `RtMultiselectSheet`
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; the plan lies next to it.
@@ -88,14 +103,30 @@ The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; t
 ### Uncommitted
 
 ```
- M projects/ui-kit-v2/src/lib/components/popover/index.ts
- M projects/ui-kit-v2/src/lib/components/select/rt-select.component.ts
-?? projects/ui-kit-v2/src/lib/components/popover/rt-sheet-pick.ts
+ M projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet.model.ts
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-bulk.selection-change.spec.ts
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet-review.spec.ts
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.spec.ts
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-toggles-keys.spec.ts
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-views.scss
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.html
+ M projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts
+ M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-options.directive.ts
+ M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-templates.spec.ts
+ M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.html
+ M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts
+ M projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.helper.ts
+?? projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet.ts
 ```
 
 ### Commits over the main branch
 
 ```
+6fba9015a feat(rt:auth): язык страницы входа в шторке меняется одним касанием (RT-3748)
+4344155c6 feat(rt:ui-kit-v2): свой цвет в шторке — «Применить» в подвале, без «Отмена», с вопросом (RT-3748)
+38e215a34 feat(rt:ui-kit-v2): фильтр колонки в шторке отмечает вид сравнения, «Применить» пишет (RT-3748)
+a2641c0c1 feat(rt:ui-kit-v2): автодополнение в шторке отмечает подсказку, «Применить» пишет (RT-3748)
+83a1fb3e8 feat(rt:ui-kit-v2): select в шторке отмечает касанием, «Применить» в подвале пишет (RT-3748)
 a2529dd54 feat(rt:ui-kit-v2): шторка панели выбора — главное действие, справка и «Ещё» в местах подвала и шапки (RT-3748)
 04c2569a7 Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into RT-3748-sheet-fields-layout
 eee301a16 docs(rt:ui-kit-v2): разбор, договорённость и план RT-3748 — шторки полей кита по новой раскладке (RT-3748)
@@ -111,11 +142,6 @@ ebd10cc60 fix(rt:ui-kit-v2): поддомен спеки «⋮», покрыти
 8c64e5f05 fix(rt:ui-kit-v2): вход moreTemplate, второй экран со сменой шаблона, «⋮» своей шапки в витрине — после второго круга ревью (RT-3747)
 e0cdcb5c0 chore(rt:ui-kit-v2): архив — сняты две старые записи по сроку хранения (RT-3747)
 da24839c3 fix(rt:ui-kit-v2): «⋮» своей шапки, inert второго экрана, имя диалога, план эпика — после первого круга ревью (RT-3747)
-e3b9c6607 docs(rt:ui-kit-v2): согласия RT-3747 — витрина одобрена, совпадение «⋮» 22 из 22 (RT-3747)
-35f3b76ff docs(rt:ui-kit-v2): ход RT-3747 — превышения «⋮»: новый файл директивы, шаблон шторки, связь с директивой (RT-3747)
-30b247cfe feat(rt:ui-kit-v2): дополнительное шторки за «⋮» вторым экраном — директива rtSheetMore, подпись bottomSheetMore (RT-3747)
-df39c100b feat(rt:ui-kit-v2): истории «Шапка» и «Подвал» шторки по новой раскладке, макеты всех шторок одобрены (RT-3747)
-f2562ef57 feat(rt:ui-kit-v2): «Удалить» крайняя справа в шапке шторки — история, снимок, спека (RT-3747)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

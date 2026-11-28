@@ -23,6 +23,7 @@ export const RT_POPOVER_SHEET_INPUTS: string[] = [
     'rtPopoverSheetPrimary',
     'rtPopoverSheetInfo',
     'rtPopoverSheetMore',
+    'rtPopoverSheetReset',
     'rtPopoverSheetUnsaved',
     'rtPopoverSheetHeader',
     'rtPopoverSheetFooter',
@@ -49,8 +50,11 @@ export const RT_POPOVER_SHEET_INPUTS: string[] = [
     selector: '[rtPopoverSheetOptions]',
 })
 export class RtPopoverSheetOptionsDirective {
-    /** Шаблоны компонента, в чьём шаблоне стоит панель: его входы `sheetHeaderTemplate` и `sheetFooterTemplate`. */
-    readonly #hostTemplates: RtSheetTemplatesDirective | null = inject(RtSheetTemplatesDirective, { optional: true, host: true });
+    /**
+     * Шаблоны компонента, в чьём шаблоне стоит панель: его входы `sheetHeaderTemplate` и `sheetFooterTemplate`.
+     * Ищутся вверх без `host`: директива стоит на элементе-хозяине поля, а поиск с `host` его не видит.
+     */
+    readonly #hostTemplates: RtSheetTemplatesDirective | null = inject(RtSheetTemplatesDirective, { optional: true });
 
     /** Своя шапка шторки: шаблон панели, а без него — шаблон компонента вокруг неё. */
     public readonly header: Signal<TemplateRef<IRtSheetTemplateContext> | null> = computed(
@@ -86,6 +90,9 @@ export class RtPopoverSheetOptionsDirective {
 
     /** Шаблон второго экрана «Ещё» панели: без него — шаблон компонента вокруг неё. */
     public readonly rtPopoverSheetMore: InputSignal<RtSheetMoreDirective | null> = input<RtSheetMoreDirective | null>(null);
+
+    /** Сброс отметок поля: его получает свой шаблон шапки как `reset`. Пусто — сброса нет. */
+    public readonly rtPopoverSheetReset: InputSignal<(() => void) | null> = input<(() => void) | null>(null);
 
     /** Шаблон «Ещё» шторки: панели, а без него — компонента вокруг неё. */
     public readonly more: Signal<RtSheetMoreDirective | null> = computed(

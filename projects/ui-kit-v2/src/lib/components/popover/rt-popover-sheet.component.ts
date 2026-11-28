@@ -80,6 +80,8 @@ export class RtPopoverSheetComponent {
     public readonly info: InputSignal<string | null> = input<string | null>(null);
     /** Шаблон второго экрана «Ещё»: «⋮» встаёт в шапку шторки. */
     public readonly more: InputSignal<RtSheetMoreDirective | null> = input<RtSheetMoreDirective | null>(null);
+    /** Сброс отметок поля: своя шапка получает его в контексте как `reset`. */
+    public readonly reset: InputSignal<(() => void) | null> = input<(() => void) | null>(null);
     /** Выбор изменён и не применён: шторка спрашивает перед закрытием. */
     public readonly unsaved: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
