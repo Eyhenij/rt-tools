@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.1 · hooks/turn-exit-guard.sh · 8239f7caef02 · правится надстройкой, не здесь
+# rt-kit v0.42.1 · hooks/turn-exit-guard.sh · fe1ce6a11c1d · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh
@@ -63,7 +63,7 @@ journal() {
 sid="$(printf '%s' "$input" | jq -r '.session_id // "unknown"' 2>/dev/null)"
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
-if [ -f "$(rt_fact_window_stop_file "$sid")" ]; then
+if rt_fact_window_stop_live "$sid" "$(rt_fact_transcript "$input")"; then
     journal "окно за порогом: ход отпущен к передаче"
     exit 0
 fi
