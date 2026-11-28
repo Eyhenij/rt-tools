@@ -9,7 +9,10 @@
         [rtPopover]="panelTpl"
         [rtPopoverSheet]="sheet()"
         [rtPopoverSheetTitle]="sheetTitle()"
+        [rtPopoverSheetPrimary]="primaryTpl"
+        [rtPopoverSheetUnsaved]="pick.dirty() && !applyOff()"
         (rtPopoverSheetOpened)="onSheetOpened()"
+        (rtPopoverSheetApply)="applyPick()"
         (rtPopoverClosed)="onClosed()">
         @if (iconLeft(); as left) {
             <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
@@ -93,7 +96,7 @@
                         role="option"
                         [id]="panelId + '-opt-' + i"
                         [rtMod]="{ active: i === activeIndex() }"
-                        [attr.aria-selected]="item === value()"
+                        [attr.aria-selected]="item === pick.marked()"
                         (click)="onSelect(item)">
                         <span rtElem="option-text">
                             @if (itemTemplate(); as tpl) {
@@ -110,7 +113,7 @@
                                 aria-hidden="true"
                                 inert
                                 [value]="i"
-                                [checked]="item === value()" />
+                                [checked]="item === pick.marked()" />
                         }
                     </li>
                 } @empty {
@@ -137,6 +140,13 @@
                 }
             }
         </ul>
+    </ng-template>
+
+    <!-- Главное действие шторки: пишет отмеченную подсказку. -->
+    <ng-template #primaryTpl>
+        <button rtButton type="button" qa-dataid="autocomplete-sheet-apply" [disabled]="applyOff()" (click)="applyPick()">
+            {{ t().uiApply }}
+        </button>
     </ng-template>
 
     <ng-template #defaultError>
