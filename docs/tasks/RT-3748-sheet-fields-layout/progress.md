@@ -43,8 +43,8 @@
 - [x] 8.1 Истории: дата пустая и выбранная, время, отборы с отбором второго экрана и их второй экран, отметка до «Применить»
 - [x] 8.2 Снимки историй шторок пересняты
 - [x] 8.3 Файлы замера: пары «кадр — история» для всех шторок полей, рядов RT-3746, RT-3748 и прежних кадров RT-3747, на ширине 375
-- [>] 8.4 Замер историй против кадров
-- [ ] 8.5 Владелец одобрил витрину
+- [x] 8.4 Замер историй против кадров
+- [x] 8.5 Владелец одобрил витрину
 
 ## Decisions along the way
 
@@ -123,7 +123,7 @@ Put together by a hook before the compaction of the context (auto).
 
 - **State:** `этап-идёт`
 - **Stage:** 7 of 8 — спека и план эпика
-- **Next step:** шаг 7.1 — договорённость в поддомен `sheet-fields`
+- **Next step:** шаг 8.4 — замер 202 из 203: у кадра 8736:1906 под шапкой линия-разделитель, у
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; the plan lies next to it.
@@ -131,13 +131,17 @@ The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; t
 ### Uncommitted
 
 ```
- M ../../../../../docs/plans/sheet-actions-layout.md
- M ../../../../../docs/tasks/RT-3748-sheet-fields-layout/progress.md
+none
 ```
 
 ### Commits over the main branch
 
 ```
+67b66994a fix(rt:ui-kit-v2): в шторке даты и времени внизу одна линия — над справкой, без линии над «Сегодня» и «Сейчас» (RT-3748)
+45f6ceaf0 test(rt:ui-kit-v2): витрина динамического выбора и своего цвета в шторке — состояние кадров: выбрано и можно применить (RT-3748)
+6241d87e2 feat(rt:ui-kit-v2): время в шторке — над «Готово», отборы страницы — справка приложения над «Применить» (RT-3748)
+dbca84844 test(rt:ui-kit-v2): витрина шторок полей — пустая, выбранная и отмеченная дата, отборы со вторым экраном за «⋮» (RT-3748)
+4fbddbe8d docs(rt:ui-kit-v2): шторки полей кита — правила в спеке кита, соседние разделы по новой раскладке (RT-3748)
 788d20fb9 test(rt:auth): язык страницы входа на телефоне меняется одним касанием, без «Применить» и вопроса (RT-3748)
 d9f70d30b feat(rt:message-bus): админка говорит в шторках по-русски — «Применить», «Готово», «Сбросить», вопрос о несохранённом (RT-3748)
 ed4986184 feat(rt:ui-kit-v2): отборы страницы в шторке — «Применить» в подвале, сброс значком, отборы второго экрана за «⋮» (RT-3748)
@@ -153,11 +157,6 @@ a2529dd54 feat(rt:ui-kit-v2): шторка панели выбора — гла�
 04c2569a7 Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into RT-3748-sheet-fields-layout
 eee301a16 docs(rt:ui-kit-v2): разбор, договорённость и план RT-3748 — шторки полей кита по новой раскладке (RT-3748)
 ac4ecba79 Merge remote-tracking branch 'origin/RT-3746-sheet-actions-layout' into RT-3747-sheet-footer-action
-d2d532bdc Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into RT-3748-sheet-fields-layout
-8e0483878 Merge remote-tracking branch 'origin/main' into RT-3746-sheet-actions-layout
-2403daec5 docs(rt:ui-kit-v2): разбор папки задачи RT-3747 в запись архива (RT-3747)
-3a9be16ec docs(rt:ui-kit-v2): ход RT-3747 — итоговые «Цена» и «Отменено» (RT-3747)
-0ad61c54a chore(rt:ui-kit-v2): замеры сверки с макетом RT-3747 уходят из папки задачи перед разбором — числа в ходе и описании PR (RT-3747)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
