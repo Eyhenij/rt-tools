@@ -94,7 +94,7 @@
                             [label]="view.label"
                             [checked]="view.type === pick.marked()"
                             (checkedChange)="onOperator(view.type)" />
-                    } @else if (pick.active()) {
+                    } @else if (sheetRows()) {
                         <!-- В шторке строками касание отмечает: отмеченная строка — фоном, полужирным и галочкой. -->
                         <button
                             type="button"

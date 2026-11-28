@@ -78,7 +78,7 @@
                     [disabled]="!(sheetPanel()?.canReset() ?? false)"
                     (clicked)="sheetPanel()?.reset()" />
                 @if (sheetPanel()?.sheetInfo(); as info) {
-                    <span sheetInfo rtElem="sheet-info" qa-dataid="date-range-sheet-info" aria-live="polite">{{ info }}</span>
+                    <span sheetInfo qa-dataid="date-range-sheet-info" aria-live="polite">{{ info }}</span>
                 }
                 <button
                     sheetPrimary

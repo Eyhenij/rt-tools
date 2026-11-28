@@ -154,6 +154,36 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(sheetOpen(fixture)).toBe(false);
         expect(changes).toEqual([]);
         expect(written(fixture)).toBe('10.09.2026');
+
+        const withTime: TFixture = field('datetime-local', '2026-09-10T10:00');
+        const timeChanges: string[] = [];
+        withTime.componentInstance.registerOnChange((next: string): void => {
+            timeChanges.push(next);
+        });
+        openSheet(withTime);
+        press(withTime, 'date-picker-sheet-apply');
+
+        expect(timeChanges).toEqual([]);
+    });
+
+    it('SC-UKV-1993 — «Применить» на прежнем значении возвращает полю его текст после ошибки набора', (): void => {
+        const fixture: TFixture = field('date', '2026-09-10');
+        const changes: string[] = [];
+        fixture.componentInstance.registerOnChange((next: string): void => {
+            changes.push(next);
+        });
+        const control: HTMLInputElement = node(fixture, 'date-picker-control') as HTMLInputElement;
+        control.value = '10.09.20x6';
+        control.dispatchEvent(new Event('input'));
+        control.dispatchEvent(new Event('blur'));
+        settle(fixture);
+
+        openSheet(fixture);
+        press(fixture, 'date-picker-sheet-apply');
+
+        expect(written(fixture)).toBe('10.09.2026');
+        expect(control.getAttribute('aria-invalid')).toBeNull();
+        expect(changes).toEqual([]);
     });
 
     it('SC-UKV-1962 — «Сегодня» и «Сейчас» стоят в панели над подвалом, в подвале только справка и главная кнопка', (): void => {

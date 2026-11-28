@@ -155,8 +155,13 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
         (): boolean => this.shownMark() === null || this.loading() || this.loadError.shown()
     );
 
-    /** «Применить» рисуется, когда есть подсказки или значение. */
-    protected readonly hasPrimary: Signal<boolean> = computed((): boolean => this.suggestions().length > 0 || this.value() !== null);
+    /** «Применить» рисуется, когда есть подсказки или значение, и пока подсказки грузятся или не пришли: подвал не прыгает. */
+    protected readonly hasPrimary: Signal<boolean> = computed(
+        (): boolean => this.suggestions().length > 0 || this.value() !== null || this.loading() || this.loadError.shown()
+    );
+
+    /** Неприменённая отметка: о ней спрашивает закрытие, и пока подсказки грузятся. */
+    protected readonly unsaved: Signal<boolean> = computed((): boolean => this.pick.dirty() && this.shownMark() !== null);
 
     /** Поле поиска в шторке — ему отдаётся фокус, когда шторка открылась. */
     protected readonly sheetSearch: Signal<RtInputComponent | undefined> = viewChild(RtInputComponent);
@@ -375,7 +380,8 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
 
     /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
     protected applyPick(): void {
-        const taken: { value: TItem | null } | null = this.applyOff() ? null : this.pick.take();
+        // Кнопка выключена, пока подсказки грузятся; «применить» вопроса пишет отмеченное и тогда.
+        const taken: { value: TItem | null } | null = this.shownMark() === null ? null : this.pick.take();
         if (taken !== null && taken.value !== null) {
             this.onSelect(taken.value, true);
             return;

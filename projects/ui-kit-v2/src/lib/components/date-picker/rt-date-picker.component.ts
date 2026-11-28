@@ -230,8 +230,13 @@ export class RtDatePickerComponent extends RtFormControlBase<string> {
         this.popover()?.close();
     }
 
+    /** Значение, равное прежнему, только возвращает полю его текст: форма изменения не получает. */
     protected onPicked(value: string): void {
-        this.#commit(value);
+        if (value === this.value()) {
+            this.#accept(value);
+        } else {
+            this.#commit(value);
+        }
         this.markTouched();
     }
 

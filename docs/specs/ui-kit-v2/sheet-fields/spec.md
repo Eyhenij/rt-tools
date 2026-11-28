@@ -233,8 +233,9 @@ Every field sheet has the close button on the left of its header and the title i
 the subdomain `sheet-header-cards` says. A list with no options and a field with no value: no main
 action. The autocomplete loading its hints or showing an error: the main action off. A choice stands
 as cards by default; with `sheetCards` off the column filter and the autocomplete show rows, and
-the marked row carries the selected background, a semibold label and a check on the right, as the
-rows of the select do (frame 8797:457, approved by «Одобряю»).
+the marked row carries the selected background, a semibold label and a check on the right in both
+looks (frames 8797:457 and 8798:472, approved by «Одобряю»). The background and the weight are the
+tokens of the select's chosen row; the select's own check stays hidden in the kit's own look.
 
 ### The surface
 

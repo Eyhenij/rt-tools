@@ -314,6 +314,16 @@ Then the question is shown, the sheet stays open and the value does not change
 
 Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
 
+### SC-UKV-1993 — «Применить» on the day the field holds closes without a change
+
+Given a date without time with the value 10.09.2026, open in its sheet, nothing tapped; then a
+date with time holding its value
+When «Применить» is pressed
+Then the sheet closes, the form gets no change and the field still shows 10.09.2026; the date with
+time gets no change either
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
+
 ### SC-UKV-1994 — rows instead of cards show the mark by background and a check
 
 Given a column filter and an autocomplete with `sheetCards` off, open in their sheets
@@ -324,19 +334,13 @@ marked before loses them; nothing is written until «Применить»
 Covered: `projects/ui-kit-v2/src/lib/components/table/filter-header/rt-table-filter-header-sheet-pick.spec.ts`,
 `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
 
-### SC-UKV-1993 — «Применить» on the day the field holds closes without a change
-
-Given a date without time with the value 10.09.2026, open in its sheet, nothing tapped
-When «Применить» is pressed
-Then the sheet closes, the form gets no change and the field still shows 10.09.2026
-
-Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
-
 ### SC-UKV-1980 — the main action of the autocomplete is off while hints load or fail
 
-Given the autocomplete open in its sheet with a hint marked
+Given the autocomplete open in its sheet with a hint marked; then an empty autocomplete during its
+first load
 When its hints start loading, and then the loading ends with an error
-Then «Применить» is off in both states
+Then «Применить» is off in both states; with no hints yet it stands off rather than leaving the
+footer
 
 Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
 

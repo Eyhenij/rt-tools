@@ -10,7 +10,7 @@
         [rtPopoverSheet]="sheet()"
         [rtPopoverSheetTitle]="sheetTitle()"
         [rtPopoverSheetPrimary]="hasPrimary() ? primaryTpl : null"
-        [rtPopoverSheetUnsaved]="pick.dirty() && !applyOff()"
+        [rtPopoverSheetUnsaved]="unsaved()"
         (rtPopoverSheetOpened)="onSheetOpened()"
         (rtPopoverSheetApply)="applyPick()"
         (rtPopoverClosed)="onClosed()">
@@ -95,7 +95,7 @@
                         qa-dataid="autocomplete-option"
                         role="option"
                         [id]="panelId + '-opt-' + i"
-                        [rtMod]="{ active: i === activeIndex(), marked: !cards() && pick.active() && item === shownMark() }"
+                        [rtMod]="{ active: i === activeIndex(), marked: !cards() && shownInSheet() && item === shownMark() }"
                         [attr.aria-selected]="item === shownMark()"
                         (click)="onSelect(item)">
                         <span rtElem="option-text">
@@ -114,7 +114,7 @@
                                 inert
                                 [value]="i"
                                 [checked]="item === shownMark()" />
-                        } @else if (pick.active() && item === shownMark()) {
+                        } @else if (shownInSheet() && item === shownMark()) {
                             <!-- В шторке строками отмеченная подсказка — фоном, полужирным и галочкой справа. -->
                             <rt-icon rtElem="check" qa-dataid="autocomplete-option-check" name="check" size="sm" aria-hidden="true" />
                         }

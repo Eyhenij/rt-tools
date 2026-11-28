@@ -324,13 +324,9 @@ export class RtDatePanelComponent {
         });
     }
 
-    /** «Готово» и «Применить»: черновик уходит значением, панель закрывается; равный значению только закрывает. */
+    /** «Готово» и «Применить»: черновик уходит значением, панель закрывается. */
     public apply(): void {
         const value: string = this.#draftValue();
-        if (value === this.value()) {
-            this.closed.emit();
-            return;
-        }
         if (value !== '') {
             this.#emit(value);
         }

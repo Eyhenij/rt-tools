@@ -88,9 +88,11 @@
         }
 
         /* Строка вида сравнения в шторке без карточек: касание отмечает, отмеченная — фоном,
-           полужирным и галочкой справа, как строка выбора select. */
+           полужирным и галочкой справа в обоих видах; фон и вес — токены выбранной строки select. */
         &__row {
             display: flex;
+            min-height: var(--rt-overlay-menu-item-min-height);
+            box-sizing: border-box;
             align-items: center;
             padding: var(--rt-overlay-menu-item-padding-y) var(--rt-overlay-menu-item-padding-x);
             border: 0;
@@ -111,7 +113,10 @@
                 outline-offset: calc(var(--rt-focus-ring-width) * -1);
             }
 
-            &--marked {
+            /* Отмеченная строка держит свой фон и под наведением: телефон оставляет `:hover` на
+               строке, которой только что коснулись. */
+            &--marked,
+            &--marked:hover {
                 background: var(--rt-overlay-select-selected-bg);
                 font-weight: var(--rt-overlay-select-selected-weight);
             }

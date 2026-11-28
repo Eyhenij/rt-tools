@@ -11,7 +11,7 @@ import { RtDateRangePanelComponent } from './rt-date-range-panel.component';
 
 interface IPanel {
     fixture: ComponentFixture<RtDateRangePanelComponent>;
-    picked: IRtDateRange.Value[];
+    picked: Array<IRtDateRange.Value | null>;
     closed: jest.Mock;
 }
 
@@ -19,9 +19,9 @@ function setup(inputs: Readonly<Record<string, unknown>> = {}): IPanel {
     const fixture: ComponentFixture<RtDateRangePanelComponent> = createRtFixture(RtDateRangePanelComponent, inputs, {
         providers: [{ provide: RT_KIT_LOCALE, useValue: signal('ru') }],
     });
-    const picked: IRtDateRange.Value[] = [];
+    const picked: Array<IRtDateRange.Value | null> = [];
     const closed: jest.Mock = jest.fn();
-    fixture.componentInstance.picked.subscribe((value: IRtDateRange.Value): void => {
+    fixture.componentInstance.picked.subscribe((value: IRtDateRange.Value | null): void => {
         picked.push(value);
     });
     fixture.componentInstance.closed.subscribe(closed);

@@ -60,7 +60,7 @@ function setup(): TFixture {
     return createRtFixture(TemplatesHostComponent, {}, { providers });
 }
 
-function settle(fixture: TFixture): void {
+function settle<T>(fixture: ComponentFixture<T>): void {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
     fixture.detectChanges();

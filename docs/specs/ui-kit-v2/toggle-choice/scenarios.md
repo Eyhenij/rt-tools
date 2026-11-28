@@ -3,11 +3,13 @@
 The prefix `SC-UKV` is shared across the domain together with the subdomains. What a scenario is
 covered by is said under it.
 
-### SC-UKV-1693 — a toggle group that does not fit folds into a select, and a choice there counts as a press
+### SC-UKV-1693 — a toggle group that does not fit folds into a select, and a choice there is applied by «Применить»
 
 Given a toggle group «Период» of six values that need 520 px where 343 px are free, on a phone
-When it is drawn, its field is pressed and «Месяц» is chosen in the sheet
-Then the group stands as a select, its buttons are hidden and only measured, and the group reports «Месяц»
+When it is drawn, its field is pressed, «Месяц» is tapped in the sheet and then «Применить»
+Then the group stands as a select, its buttons are hidden and only measured; the tap reports
+nothing, and «Применить» makes the group report «Месяц», as the other fields of choice do (the
+owner's choice of 28.11.2026: «Применить» в подвале)
 
 Covered: `projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group-fold.spec.ts`.
 

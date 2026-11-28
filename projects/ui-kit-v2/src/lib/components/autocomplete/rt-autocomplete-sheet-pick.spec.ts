@@ -28,8 +28,12 @@ interface IPickFixture {
     picked: string[];
 }
 
-function setup(value: string | null = null): IPickFixture {
-    const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+function setup(value: string | null = null, narrow: boolean = true): IPickFixture {
+    const breakpoints: BreakpointsStub = new BreakpointsStub();
+    breakpoints.viewportNarrow.set(narrow);
+    breakpoints.phone.set(narrow);
+    breakpoints.narrow.set(narrow);
+    const providers: Provider[] = [{ provide: BreakpointsService, useValue: breakpoints }];
     const fixture: ComponentFixture<RtAutocompleteComponent<string>> = createRtFixture(
         RtAutocompleteComponent<string>,
         { suggestions: CITIES, ariaLabel: 'Регион' },
@@ -166,6 +170,36 @@ describe('Отметка в шторке автодополнения', (): void
         expect(applyButton()?.disabled).toBe(true);
     });
 
+    it('SC-UKV-1980 — пустой список во время первой загрузки держит «Применить» выключенной, а не убирает её', (): void => {
+        const { fixture }: IPickFixture = setup();
+        fixture.componentRef.setInput('suggestions', []);
+        fixture.componentRef.setInput('loading', true);
+        openSheet(fixture);
+
+        expect(applyButton()).not.toBeNull();
+        expect(applyButton()?.disabled).toBe(true);
+
+        fixture.componentRef.setInput('loading', false);
+        fixture.componentRef.setInput('error', 'Нет связи');
+        settle(fixture);
+
+        expect(applyButton()?.disabled).toBe(true);
+    });
+
+    it('SC-UKV-1992 — Escape, пока подсказки грузятся, тоже спрашивает о неприменённой отметке', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        openSheet(fixture);
+        tapHint(fixture, 1);
+        fixture.componentRef.setInput('loading', true);
+        settle(fixture);
+
+        keyInSearch(fixture, 'Escape');
+
+        expect(document.querySelector('[qa-dataid="bottom-sheet-confirm"]')).not.toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(changes).toEqual([]);
+    });
+
     it('SC-UKV-1992 — Escape в поиске шторки с неприменённой отметкой спрашивает, а не закрывает', (): void => {
         const { fixture, changes }: IPickFixture = setup();
         openSheet(fixture);
@@ -208,6 +242,20 @@ describe('Отметка в шторке автодополнения', (): void
         expect(hints[0].querySelector('[qa-dataid="autocomplete-option-check"]')).toBeNull();
         expect(sheetShown()).toBe(true);
         expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-1994 — у поля подсказка, равная значению, без фона отметки и галочки', (): void => {
+        const { fixture }: IPickFixture = setup('Груновка', false);
+        fixture.componentRef.setInput('sheetCards', false);
+        field(fixture).value = 'Гру';
+        field(fixture).dispatchEvent(new Event('input'));
+        settle(fixture);
+        const hints: HTMLElement[] = Array.from(document.querySelectorAll<HTMLElement>('[qa-dataid="autocomplete-option"]'));
+
+        expect(sheetShown()).toBe(false);
+        expect(hints.length).toBe(CITIES.length);
+        expect(hints.some((hint: HTMLElement): boolean => hint.classList.contains('rt-autocomplete__option--marked'))).toBe(false);
+        expect(document.querySelector('[qa-dataid="autocomplete-option-check"]')).toBeNull();
     });
 
     it('SC-UKV-1979 — без подсказок и значения «Применить» не рисуется', (): void => {

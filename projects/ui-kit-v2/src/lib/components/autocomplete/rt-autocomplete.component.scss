@@ -193,12 +193,18 @@
             @include kv.sheet-card-chosen;
         }
 
-        /* Шторка строками: отмеченная подсказка — фоном и полужирным, галочка справа, как у select. */
+        /* Шторка строками: отмеченная подсказка — фоном и полужирным, галочка справа в обоих видах; фон и вес — токены выбранной строки select. */
         &__option--marked {
             display: flex;
             align-items: center;
-            background: var(--rt-overlay-select-selected-bg);
             font-weight: var(--rt-overlay-select-selected-weight);
+        }
+
+        /* Фон отмеченной держится и под наведением: телефон оставляет `:hover` на подсказке,
+           которой только что коснулись. */
+        &__option--marked,
+        &__option--marked:hover {
+            background: var(--rt-overlay-select-selected-bg);
         }
 
         &__option--marked .rt-autocomplete__option-text {

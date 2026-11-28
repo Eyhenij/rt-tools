@@ -220,6 +220,11 @@ export class RtTableFilterHeaderComponent {
         (): boolean => this.sheetCards() && (this.operatorPopover()?.shownInSheet() ?? false)
     );
 
+    /** Виды сравнения рисуются строками шторки, пока она видна, и при её уходе тоже. */
+    protected readonly sheetRows: Signal<boolean> = computed(
+        (): boolean => !this.sheetCards() && (this.operatorPopover()?.shownInSheet() ?? false)
+    );
+
     /** В шторке касание карточки отмечает вид сравнения, «Применить» пишет; у кнопки — сразу. */
     protected readonly pick: RtSheetPick<TFilterOperatorType> = new RtSheetPick<TFilterOperatorType>(
         (): TFilterOperatorType => this.operator(),

@@ -1,10 +1,21 @@
-import { ApplicationRef, EnvironmentProviders, Provider, signal, WritableSignal } from '@angular/core';
+import {
+    ApplicationRef,
+    ChangeDetectionStrategy,
+    Component,
+    EnvironmentProviders,
+    Provider,
+    Signal,
+    signal,
+    viewChild,
+    WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../platform';
 import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
+import { RtSheetMoreDirective } from '../bottom-sheet/rt-sheet-more.directive';
 import { rtPreloadPopoverSheet } from '../popover/rt-popover-sheet.helper';
 import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
 
@@ -51,10 +62,26 @@ function valueOf(fixture: TFixture): unknown[] {
     return (Reflect.get(fixture.componentInstance, 'value') as () => unknown[])();
 }
 
-function settle(fixture: TFixture): void {
+function settle<T>(fixture: ComponentFixture<T>): void {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
     fixture.detectChanges();
+}
+
+/** Динамический выбор со своим шаблоном второго экрана «⋮», переданным входом `sheetMoreTemplate`. */
+@Component({
+    selector: 'rt-dynamic-selector-sheet-more-host',
+    template: `
+        <rt-dynamic-selector keyExp="id" displayExp="name" [entities]="people" [sheetMoreTemplate]="more() ?? null" />
+        <ng-template rtSheetMore><p qa-dataid="selector-more-body">Дополнительное</p></ng-template>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtDynamicSelectorComponent, RtSheetMoreDirective],
+})
+class DynamicSelectorSheetMoreHostComponent {
+    protected readonly people: IPerson[] = PEOPLE;
+
+    public readonly more: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
 }
 
 /** Шторка и её пункты живут в оверлее CDK — ищем их в документе. */
@@ -70,6 +97,30 @@ describe('Динамический селектор в нижней шторке
 
     afterEach((): void => {
         document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+    });
+
+    it('SC-UKV-1959 — свой шаблон `sheetMoreTemplate` дошёл до шторки: «⋮» открывает второй экран с ним', (): void => {
+        const providers: Array<Provider | EnvironmentProviders> = [
+            { provide: BreakpointsService, useValue: new BreakpointsStub() },
+            provideRouter([]),
+        ];
+        const fixture: ComponentFixture<DynamicSelectorSheetMoreHostComponent> = createRtFixture(
+            DynamicSelectorSheetMoreHostComponent,
+            {},
+            { providers }
+        );
+        settle(fixture);
+        (qa(fixture, 'dynamic-selector-add')?.nativeElement as HTMLElement).click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="bottom-sheet-more"]')).toHaveLength(1);
+
+        inSheet('[qa-dataid="bottom-sheet-more"] button')[0]?.click();
+        settle(fixture);
+
+        expect(
+            document.querySelector('[qa-dataid="bottom-sheet-more-screen"].rt-bottom-sheet--open [qa-dataid="selector-more-body"]')
+        ).not.toBeNull();
     });
 
     it('SC-UKV-1914 — выбор нескольких: каждый пункт — карточка с флажком кита', (): void => {
