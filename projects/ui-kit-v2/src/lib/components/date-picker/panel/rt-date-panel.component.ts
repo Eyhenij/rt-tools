@@ -285,10 +285,13 @@ export class RtDatePanelComponent {
 
     /** Черновик собирается в значение и лежит в границах. */
     public readonly canApply: Signal<boolean> = computed((): boolean => this.#draftValue() !== '');
-    /** Справка над кнопкой шторки: отмеченный день или «Дата не выбрана», у даты со временем — день и время. */
+    /**
+     * Справка над кнопкой шторки: отмеченный день или «Дата не выбрана», у даты со временем — день и
+     * время, у времени — время барабана (кадр 8776:2672).
+     */
     public readonly sheetInfo: Signal<string | null> = computed((): string | null => {
         if (this.type() === 'time') {
-            return null;
+            return this.draftTime();
         }
         const day: string | null = this.type() === 'date' ? this.draftDay() : null;
         const text: string = day !== null ? rtDateText(day, 'date', rtDateLayout(this.#locale())) : this.draftText();

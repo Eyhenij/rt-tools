@@ -80,7 +80,7 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         jest.useRealTimers();
     });
 
-    it('SC-UKV-1944 — у даты со временем «Применить» в подвале и день со временем над ней, у времени «Готово» без справки', (): void => {
+    it('SC-UKV-1944 — у даты со временем «Применить» в подвале и день со временем над ней, у времени «Готово» и время над ней', (): void => {
         const withTime: TFixture = field('datetime-local', '2026-09-27T09:30');
         openSheet(withTime);
 
@@ -95,7 +95,10 @@ describe('RtDatePickerComponent — подвал шторки: главная к
 
         expect(textOf(qa(time, 'date-picker-sheet-apply'))).toBe('Done');
         expect(apply(time).closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
-        expect(node(time, 'date-picker-sheet-info')).toBeNull();
+        const timeInfo: HTMLElement | null = node(time, 'date-picker-sheet-info');
+        expect(timeInfo).not.toBeNull();
+        expect(timeInfo?.closest('[qa-dataid="bottom-sheet-info"]')).not.toBeNull();
+        expect(info(time)).toBe('09:30');
         expect(el(time, '[qa-dataid="bottom-sheet-action"] [rtButton]')).toBeNull();
     });
 

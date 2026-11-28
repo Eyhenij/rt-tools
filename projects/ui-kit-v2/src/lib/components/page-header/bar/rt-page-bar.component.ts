@@ -194,6 +194,12 @@ export class RtPageBarComponent {
         transform: booleanAttribute,
     });
 
+    /**
+     * Справка шторки отборов по центру над «Применить» — слово приложения, например «Найдено: 12».
+     * Без неё строки справки нет (кадры 8762:2095 и 8736:1906).
+     */
+    public readonly sheetInfo: InputSignal<string | null> = input<string | null>(null);
+
     public readonly actionClick: OutputEmitterRef<string> = output<string>();
 
     /** Нажата «Применить» в шторке отборов узкого вида. */

@@ -112,6 +112,9 @@
                     </div>
                 </ng-template>
             }
+            @if (sheetInfo(); as info) {
+                <span sheetInfo qa-dataid="page-bar-sheet-info" aria-live="polite">{{ info }}</span>
+            }
             <button
                 sheetPrimary
                 rtButton

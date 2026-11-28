@@ -51,7 +51,7 @@ screen are those of the subdomain `sheet-more`.
 | In the spec       | On the screen (the showcase and the admin, Russian)                       |
 | ----------------- | ------------------------------------------------------------------------- |
 | the main action   | «Применить»; «Готово» for a time and a choice of several values           |
-| the info line     | the period, the date with time, «Выбрано: N», the date, «Дата не выбрана» |
+| the info line     | the period, date, a time, «Выбрано: N», «Дата не выбрана», the app's line |
 | the reset         | an icon button of the header named «Сбросить»                             |
 | the question      | the title, the message and the answers of the question before closing     |
 | the second screen | the title «Ещё»                                                           |
@@ -70,7 +70,9 @@ screen are those of the subdomain `sheet-more`.
   apply, done or reset button.
 - **The info line of a field sheet always stands above the main action, in its centre.** The period
   shows the chosen period, or the prompt to pick its start or its end; the date with time shows the
-  chosen date and time; the date without time shows the marked day or «Дата не выбрана»; the choice
+  chosen date and time; the time shows the time on its drum; the date without time shows the
+  marked day or «Дата не выбрана»; the page filters show the line the application gives, «Найдено:
+  12» on the mockup, and no line without it; the choice
   of several values in the list look and the dynamic selector picking several values show
   «Выбрано: N», «Выбрано: 0» included. A change of the line is announced to a screen reader
   politely. What the footer of the panel showed moves there and is not shown twice. The other field
@@ -214,7 +216,7 @@ Not applicable.
 | period                  | «Применить»            | the period or the prompt     | reset                                  |
 | date without time       | «Применить», off empty | the day or «Дата не выбрана» | none                                   |
 | date with time          | «Применить»            | the date and the time        | none                                   |
-| time                    | «Готово»               | none                         | none                                   |
+| time                    | «Готово»               | the time on the drum         | none                                   |
 | several values, list    | «Готово»               | «Выбрано: N»                 | reset                                  |
 | several values, toggles | «Готово»               | none                         | none                                   |
 | dynamic selector, many  | the app's label        | «Выбрано: N»                 | none                                   |
@@ -223,7 +225,7 @@ Not applicable.
 | select, a tap applies   | none                   | none                         | none                                   |
 | column filter kinds     | «Применить»            | none                         | none                                   |
 | custom colour           | «Применить»            | none                         | none                                   |
-| page filters            | «Применить»            | none                         | «⋮» with a second-screen filter, reset |
+| page filters            | «Применить»            | the application's line       | «⋮» with a second-screen filter, reset |
 
 Every field sheet has the close button on the left of its header and the title in its centre, as
 the subdomain `sheet-header-cards` says. A list with no options and a field with no value: no main
@@ -310,3 +312,6 @@ values shows «Выбрано: N».
   layout replaced changed with it in the subdomains `sheet-header-cards`, `popover-sheet`,
   `color-palette` and `sheet-more`, and so did their scenarios whose tests were rewritten
   (RT-3748).
+- 28 November 2026 — the measurement of the showcase against the approved frames: the time shows
+  its time above «Готово» (frame 8776:2672), and the page filters take the application's info line
+  (frame 8762:2095); scenario 1991 (RT-3748).

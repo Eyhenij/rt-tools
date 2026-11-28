@@ -40,7 +40,7 @@ const CITIES: ReadonlyArray<IRtSelect.Option<string>> = [
 @Component({
     selector: 'rt-page-bar-more-host',
     template: `
-        <rt-page-bar pageTitle="Все брони" (filtersReset)="resets = resets + 1" (filtersApply)="applied = applied + 1">
+        <rt-page-bar pageTitle="Все брони" [sheetInfo]="info()" (filtersReset)="resets = resets + 1" (filtersApply)="applied = applied + 1">
             <ng-template rtPageBarFilter><input qa-dataid="demo-first" /></ng-template>
             <ng-template rtPageBarFilter>
                 <rt-select qa-dataid="demo-city" [options]="cities" (selectionChange)="city = $event" />
@@ -56,6 +56,7 @@ const CITIES: ReadonlyArray<IRtSelect.Option<string>> = [
 class MoreHostComponent {
     public readonly cities: ReadonlyArray<IRtSelect.Option<string>> = CITIES;
     public readonly second: WritableSignal<boolean> = signal<boolean>(true);
+    public readonly info: WritableSignal<string | null> = signal<string | null>(null);
     public resets: number = 0;
     public applied: number = 0;
     public city: string | null = null;
@@ -158,6 +159,21 @@ describe('rt-page-bar — шторка отборов: «Применить» в
         click(fixture, '[qa-dataid="page-bar-reset"]');
 
         expect(fixture.componentInstance.resets).toBe(1);
+    });
+
+    it('SC-UKV-1991 — справка приложения стоит в подвале над «Применить», без неё строки справки нет', (): void => {
+        const fixture: TFixture = setup(375, true);
+        openFilters(fixture);
+
+        expect(find('[qa-dataid="page-bar-sheet-info"]')).toBeNull();
+
+        fixture.componentInstance.info.set('Найдено: 12');
+        fixture.detectChanges();
+
+        const info: HTMLElement | null = find('[qa-dataid="page-bar-sheet-info"]');
+        expect(info).not.toBeNull();
+        expect(info?.closest('[qa-dataid="bottom-sheet-info"]')).not.toBeNull();
+        expect(info?.textContent?.trim()).toBe('Найдено: 12');
     });
 
     it('SC-UKV-1957 — без отбора второго экрана в шапке сброс и нет «⋮»', (): void => {

@@ -87,7 +87,11 @@
 
 <ng-template #barTpl>
     @if (bar()) {
-        <rt-page-bar [pageTitle]="pageTitle()" [actions]="barActions" [filtersActive]="filtersActive()">
+        <rt-page-bar
+            [pageTitle]="pageTitle()"
+            [actions]="barActions"
+            [filtersActive]="filtersActive()"
+            [sheetInfo]="secondFilter() ? 'Найдено: 12' : null">
             <ng-template rtPageBarSearch>
                 <rt-input iconLeft="search" [placeholder]="searchPlaceholder()" [size]="phone() ? 'md' : 'sm'" />
             </ng-template>

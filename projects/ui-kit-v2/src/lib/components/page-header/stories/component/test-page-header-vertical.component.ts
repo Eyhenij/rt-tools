@@ -178,7 +178,10 @@ export class TestRtPageHeaderVerticalComponent {
         transform: booleanAttribute,
     });
     public readonly screenHeight: InputSignal<number | null> = input<number | null>(null);
-    /** Переключатель «Свободные» стоит отбором второго экрана: в шторке отборов он за «⋮». */
+    /**
+     * Переключатель «Свободные» стоит отбором второго экрана: в шторке отборов он за «⋮», над
+     * «Применить» — справка «Найдено: 12», как в кадре 8762:2095.
+     */
     public readonly secondFilter: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
         transform: booleanAttribute,
     });

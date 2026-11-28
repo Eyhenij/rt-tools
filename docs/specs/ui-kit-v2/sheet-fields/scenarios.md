@@ -20,8 +20,8 @@ Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-f
 Given a field of a date with time and a field of a time, each open in its sheet
 When the sheets are shown
 Then the date with time has «Применить» at the full width of the footer with the chosen date and
-time above it, the time has «Готово» there with no info line, and neither has a filled button on the
-right of its header
+time above it, the time has «Готово» there with its time above it, and neither has a filled button
+on the right of its header
 
 Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
@@ -118,6 +118,15 @@ Then the sheet rises almost to the full height, and the footer with «Приме
 the keyboard
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-keyboard.spec.ts`.
+
+### SC-UKV-1991 — the page filters show the application's info line above «Применить»
+
+Given the page filters open in their sheet on a phone
+When the application gives the sheet the line «Найдено: 12»
+Then the line stands in the centre above «Применить»; without a line from the application the
+sheet has no info line
+
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ## The mark
 

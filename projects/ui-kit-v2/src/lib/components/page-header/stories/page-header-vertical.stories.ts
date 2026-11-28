@@ -216,7 +216,8 @@ export const PhoneFilters: TStory = {
 /** Отборы с отбором второго экрана: в шапке шторки «⋮» левее значка «Сбросить», «Применить» в подвале. */
 export const PhoneFiltersMore: TStory = {
     globals: PHONE,
-    parameters: openedAt('[qa-dataid="page-bar-sheet"]', PHONE_VIEW),
+    // Кадра 768 нет: шире телефона шторки отборов нет, и «⋮» показывать нечем.
+    parameters: { snapshot: { ...openedAt('[qa-dataid="page-bar-sheet"]', PHONE_VIEW).snapshot, widths: [] } },
     args: { bar: true, tabs: 5, overlay: true, secondFilter: true },
     play: openOn(FILTERS),
 };
