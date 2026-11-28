@@ -36,6 +36,6 @@
     <ng-template #headerWithReset let-close let-apply="apply" let-nested="nested" let-hasMore="hasMore" let-openMore="openMore">
         <ng-container
             [ngTemplateOutlet]="header()"
-            [ngTemplateOutletContext]="{ $implicit: close, close, apply, nested, hasMore, openMore, reset: reset() }" />
+            [ngTemplateOutletContext]="{ $implicit: close, close, apply, nested, hasMore, openMore, reset: reset() ?? undefined }" />
     </ng-template>
 </ng-container>
