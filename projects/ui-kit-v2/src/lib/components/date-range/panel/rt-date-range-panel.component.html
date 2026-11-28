@@ -146,19 +146,20 @@
         }
     </div>
 
-    <div rtElem="footer">
-        <span rtElem="summary" qa-dataid="date-range-summary" aria-live="polite">{{ summary() }}</span>
-        <button
-            rtButton
-            qa-dataid="date-range-reset"
-            theme="primary"
-            appearance="text"
-            size="sm"
-            type="button"
-            [label]="t().uiReset"
-            [attr.aria-label]="t().uiReset"
-            (click)="reset()"></button>
-        @if (!applyOutside()) {
+    <!-- С кнопкой снаружи период, «Сбросить» и «Применить» несёт шторка: подвал панели не рисуется. -->
+    @if (!applyOutside()) {
+        <div rtElem="footer">
+            <span rtElem="summary" qa-dataid="date-range-summary" aria-live="polite">{{ summary() }}</span>
+            <button
+                rtButton
+                qa-dataid="date-range-reset"
+                theme="primary"
+                appearance="text"
+                size="sm"
+                type="button"
+                [label]="t().uiReset"
+                [attr.aria-label]="t().uiReset"
+                (click)="reset()"></button>
             <button
                 rtButton
                 qa-dataid="date-range-apply"
@@ -168,6 +169,6 @@
                 [attr.aria-label]="t().uiApply"
                 [disabled]="!canApply()"
                 (click)="apply()"></button>
-        }
-    </div>
+        </div>
+    }
 </ng-container>

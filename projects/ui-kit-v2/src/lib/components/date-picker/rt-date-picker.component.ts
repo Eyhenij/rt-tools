@@ -105,7 +105,7 @@ export class RtDatePickerComponent extends RtFormControlBase<string> {
     protected readonly fieldEl: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild<ElementRef<HTMLInputElement>>('fieldEl');
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
     /**
-     * Панель в шторке: кнопка в шапке шторки зовёт её и читает, есть ли что применять.
+     * Панель в шторке: кнопка в подвале шторки зовёт её и читает, есть ли что применять.
      */
     protected readonly sheetPanel: Signal<RtDatePanelComponent | undefined> = viewChild<RtDatePanelComponent>('sheetPanel');
 

@@ -226,8 +226,12 @@ export class RtDateRangePanelComponent {
         if (draft === null) {
             return this.start() === null ? this.t().uiPickStartDate : this.t().uiPickEndDate;
         }
-        return this.sheet() ? this.daysText() : `${rtRangeDates(draft, this.#locale())} · ${this.daysText()}`;
+        return this.sheet() && !this.applyOutside() ? this.daysText() : `${rtRangeDates(draft, this.#locale())} · ${this.daysText()}`;
     });
+    /** Кнопка снаружи и «Сбросить» сняли оба края у поля с периодом: «Применить» запишет пустой период. */
+    protected readonly cleared: Signal<boolean> = computed(
+        (): boolean => this.applyOutside() && this.start() === null && this.end() === null && this.value() !== null
+    );
 
     /** Значение поля: с него начинается черновик. */
     public readonly value: InputSignal<IRtDateRange.Value | null> = input<IRtDateRange.Value | null>(null);
@@ -244,35 +248,46 @@ export class RtDateRangePanelComponent {
     public readonly now: InputSignal<Date | null> = input<Date | null>(null);
 
     /**
-     * Кнопка «Применить» стоит вне панели — в шапке шторки, в которую панель положили: в подвале
+     * Кнопка «Применить» стоит вне панели — в подвале шторки, в которую панель положили: в подвале
      * панели её нет, как нет и своего заголовка панели: его несёт шапка шторки. Тот, кто ставит вход, сам зовёт `apply()` и читает `canApply`.
      */
     public readonly applyOutside: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 
-    /** Оба края выбраны: диапазон можно применить. */
-    public readonly canApply: Signal<boolean> = computed((): boolean => this.draft() !== null);
+    /** Оба края выбраны или сброшены у поля с периодом: «Применить» есть что писать. */
+    public readonly canApply: Signal<boolean> = computed((): boolean => this.draft() !== null || this.cleared());
     /** Выбранный диапазон отличается от значения: закрыть панель сейчас — значит потерять его. */
     public readonly dirty: Signal<boolean> = computed((): boolean => {
         const draft: IRtDateRange.Value | null = this.draft();
         const value: IRtDateRange.Value | null = this.value();
 
-        return draft !== null && (draft.start !== value?.start || draft.end !== value.end);
+        return this.cleared() || (draft !== null && (draft.start !== value?.start || draft.end !== value.end));
     });
+    /** Отмечен хотя бы край: «Сбросить» шапки шторки есть что снимать. */
+    public readonly canReset: Signal<boolean> = computed((): boolean => this.start() !== null || this.end() !== null);
+    /** Справка над «Применить» шторки: период и число дней, без краёв — просьба выбрать. */
+    public readonly sheetInfo: Signal<string> = computed((): string => this.summary());
 
-    /** Готовый диапазон: панель просит поле его записать. */
-    public readonly picked: OutputEmitterRef<IRtDateRange.Value> = output<IRtDateRange.Value>();
+    /** Готовый диапазон, `null` — пустой период после «Сбросить»: панель просит поле его записать. */
+    public readonly picked: OutputEmitterRef<IRtDateRange.Value | null> = output<IRtDateRange.Value | null>();
     /** Панель просит закрыть себя. */
     public readonly closed: OutputEmitterRef<void> = output<void>();
 
     /** «Применить»: готовый черновик уходит значением, панель закрывается. */
     public apply(): void {
         const draft: IRtDateRange.Value | null = this.draft();
-        if (draft !== null) {
+        if (draft !== null || this.cleared()) {
             this.picked.emit(draft);
             this.closed.emit();
         }
+    }
+
+    /** «Сбросить»: снимает оба края, значение поля пишет только «Применить». */
+    public reset(): void {
+        this.start.set(null);
+        this.end.set(null);
+        this.hover.set(null);
     }
 
     /** Первый выбор — начало, второй — конец; выбор после готового диапазона начинает новый. */
@@ -369,12 +384,6 @@ export class RtDateRangePanelComponent {
         if (!this.applyOutside()) {
             this.closed.emit();
         }
-    }
-
-    protected reset(): void {
-        this.start.set(null);
-        this.end.set(null);
-        this.hover.set(null);
     }
 
     /** Показанные месяцы `YYYY-MM`: два рядом, в шторке — один. */

@@ -205,7 +205,7 @@ describe('RtDateRangeComponent', (): void => {
             expect(popup()).toBeNull();
         });
 
-        it('SC-UKV-1763 — в шторке периода «Применить» стоит в шапке; выбранный и не применённый период спрашивает перед закрытием', (): void => {
+        it('SC-UKV-1763 — в шторке периода «Применить» стоит в подвале; выбранный и не применённый период спрашивает перед закрытием', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
@@ -216,7 +216,7 @@ describe('RtDateRangeComponent', (): void => {
             fixture.detectChanges();
             const apply: HTMLButtonElement = sheet.querySelector('[qa-dataid="date-range-sheet-apply"]') as HTMLButtonElement;
 
-            expect(apply.closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+            expect(apply.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
             expect(sheet.querySelector('[qa-dataid="date-range-apply"]')).toBeNull();
             expect(sheet.querySelector('[qa-dataid="date-range-title"]')).toBeNull();
             expect(apply.disabled).toBe(true);

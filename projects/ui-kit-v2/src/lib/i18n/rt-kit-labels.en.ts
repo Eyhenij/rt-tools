@@ -227,6 +227,7 @@ export const RT_KIT_LABELS_EN = {
     uiCopy: 'Copy',
     uiCurrentStage: 'Current stage',
     uiDate: 'Date',
+    uiDateNotChosen: 'No date chosen',
     uiDaysFew: COUNT_DAYS,
     uiDaysMany: COUNT_DAYS,
     uiDaysOne: '{{count}} day',

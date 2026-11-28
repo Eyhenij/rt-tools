@@ -224,8 +224,10 @@ export class RtDatePanelComponent {
     );
 
     protected readonly todayOff: Signal<boolean> = computed((): boolean => !rtDateInBounds(this.today(), this.min(), this.max()));
-    /** У даты в подвале только «Сегодня»: без неё пустая черта не рисуется. */
-    protected readonly hasFooter: Signal<boolean> = computed((): boolean => this.type() !== 'date' || this.isTodayButtonShown());
+    /** У даты в подвале только «Сегодня»: без неё пустая черта не рисуется; дате со временем в шторке с кнопкой снаружи подвал не нужен. */
+    protected readonly hasFooter: Signal<boolean> = computed((): boolean =>
+        this.type() === 'date' ? this.isTodayButtonShown() : !(this.split() && this.applyOutside())
+    );
     /** Черновик даты со временем текстом для подвала шторки: `15.03.2026, 09:30`; не собран — пусто. */
     protected readonly draftText: Signal<string> = computed((): string => {
         const parts: string[] = this.#draftValue().split('T');
@@ -274,7 +276,7 @@ export class RtDatePanelComponent {
     public readonly timeStart: InputSignal<IRtDatePicker.TimeStart> = input<IRtDatePicker.TimeStart>('now');
 
     /**
-     * Кнопка «Готово» или «Применить» стоит вне панели — в шапке шторки, в которую панель положили:
+     * Кнопка «Готово» или «Применить» стоит вне панели — в подвале шторки, в которую панель положили:
      * в подвале панели её нет. Тот, кто ставит вход, сам зовёт `apply()` и читает `canApply`.
      */
     public readonly applyOutside: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
@@ -283,6 +285,15 @@ export class RtDatePanelComponent {
 
     /** Черновик собирается в значение и лежит в границах. */
     public readonly canApply: Signal<boolean> = computed((): boolean => this.#draftValue() !== '');
+    /** Справка над кнопкой шторки: отмеченный день или «Дата не выбрана», у даты со временем — день и время. */
+    public readonly sheetInfo: Signal<string | null> = computed((): string | null => {
+        if (this.type() === 'time') {
+            return null;
+        }
+        const day: string | null = this.type() === 'date' ? this.draftDay() : null;
+        const text: string = day !== null ? rtDateText(day, 'date', rtDateLayout(this.#locale())) : this.draftText();
+        return text || this.t().uiDateNotChosen;
+    });
     /**
      * Черновик собран и отличается от значения: закрыть панель сейчас — значит потерять выбранное.
      * Время, с которого барабан начал сам, выбранным не считается.
@@ -335,7 +346,8 @@ export class RtDatePanelComponent {
 
     protected pickDay(day: IRtCalendar.Day): void {
         this.activeKey.set(day.key);
-        if (this.type() === 'date') {
+        // С кнопкой снаружи день только отмечается: его пишет «Применить» шторки.
+        if (this.type() === 'date' && !this.applyOutside()) {
             this.#emit(day.key);
             return;
         }
@@ -349,7 +361,12 @@ export class RtDatePanelComponent {
     }
 
     protected pickToday(): void {
-        if (!this.todayOff()) {
+        if (this.todayOff()) {
+            return;
+        }
+        if (this.applyOutside()) {
+            this.draftDay.set(this.today());
+        } else {
             this.#emit(this.today());
         }
     }

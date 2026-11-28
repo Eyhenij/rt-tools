@@ -64,13 +64,26 @@
                 @if (sheetTitle()) {
                     <span sheetHeader rtElem="sheet-title" qa-dataid="date-range-sheet-title">{{ sheetTitle() }}</span>
                 }
-                <!-- «Применить» стоит справа в шапке шторки; выбранный и не применённый период шторка перед закрытием спрашивает. -->
-                <button
+                <!--
+                    «Сбросить» — значок шапки, он только снимает отметки; «Применить» на всю ширину подвала
+                    пишет, над ней — период. Выбранный и не применённый период шторка перед закрытием спрашивает.
+                -->
+                <rt-icon-button
                     sheetAction
+                    variant="secondary"
+                    radius="full"
+                    icon="ico-reset"
+                    qa-dataid="date-range-sheet-reset"
+                    [ariaLabel]="t().uiReset"
+                    [disabled]="!(sheetPanel()?.canReset() ?? false)"
+                    (clicked)="sheetPanel()?.reset()" />
+                @if (sheetPanel()?.sheetInfo(); as info) {
+                    <span sheetInfo rtElem="sheet-info" qa-dataid="date-range-sheet-info" aria-live="polite">{{ info }}</span>
+                }
+                <button
+                    sheetPrimary
                     rtButton
                     type="button"
-                    size="sm"
-                    appearance="filled"
                     qa-dataid="date-range-sheet-apply"
                     [label]="t().uiApply"
                     [attr.aria-label]="t().uiApply"

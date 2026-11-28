@@ -220,6 +220,7 @@ export const RT_KIT_LABELS_RU: Readonly<Record<TRtKitLabelKey, string>> = {
     uiCopy: 'Скопировать',
     uiCurrentStage: 'Текущий этап',
     uiDate: 'Дата',
+    uiDateNotChosen: 'Дата не выбрана',
     uiDaysFew: '{{count}} дня',
     uiDaysMany: '{{count}} дней',
     uiDaysOne: '{{count}} день',

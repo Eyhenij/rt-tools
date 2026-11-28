@@ -14,7 +14,7 @@ Then «Применить» stands at the full width of the footer, the chosen p
 centre, the reset is an icon button of the header named «Сбросить», and the footer of the panel
 holds neither the period nor a reset button
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`.
 
 ### SC-UKV-1944 — a date with time and a time put their button in the footer
 
@@ -24,7 +24,7 @@ Then the date with time has «Применить» at the full width of the foot
 time above it, the time has «Готово» there with no info line, and neither has a filled button on the
 right of its header
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
 ### SC-UKV-1945 — the date without time keeps one height with no day and with a day
 
@@ -34,7 +34,8 @@ Then first the info line reads «Дата не выбрана» and «Приме
 shows that day, «Применить» is on, the sheet stays open, the field keeps no value, and the height of
 the sheet is the same as before the tap
 
-Not covered: the code is not written yet.
+Coverage: partial — `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`
+keeps the info line one node before and after the tap; the height is measured in the showcase.
 
 ### SC-UKV-1947 — the choice of several values: «Готово» in the footer, «Выбрано: N» above it
 
@@ -62,7 +63,7 @@ When the sheets are shown
 Then «Сегодня» and «Сейчас» stand in the panel above the footer, not in the header and not behind
 «⋮», and the footer holds only the info line, where the field has one, and the main action
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
 ### SC-UKV-1963 — the toggles look of several values keeps only «Готово»
 
@@ -108,7 +109,7 @@ When «Сегодня» is pressed, and then «Применить»
 Then after «Сегодня» today is marked, the info line shows it and the field has no value; after
 «Применить» the field holds today and the sheet is closed
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
 ### SC-UKV-1989 — with the keyboard shown the footer stands above it
 
@@ -155,7 +156,7 @@ a day is tapped and «Применить» is pressed
 Then first the sheet closes and the field keeps its former value; the reopened sheet marks that
 former value, and after «Применить» the field takes the new day and the sheet closes
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
 ### SC-UKV-1951 — a hint of the autocomplete tapped in the sheet only marks
 
@@ -220,7 +221,7 @@ When «Сбросить» in the header is pressed, and then «Применит�
 Then after the reset no day is marked, the field still holds the period and «Применить» is on;
 after «Применить» the field holds an empty period and the sheet is closed
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`.
 
 ### SC-UKV-1970 — a select with a tap that applies writes on the tap
 
