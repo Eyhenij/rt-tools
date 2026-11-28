@@ -1,49 +1,46 @@
 {
   "case": "SC-AK-2030",
-  "kind": "a question of a new task after the owner answered a like question of the previous task",
-  "record": "RT-3762, 28.11: the judge of questions held a merge question of the next task by the answer about the task before it",
-  "task": 102,
+  "kind": "a grill question of a new request after the owner answered a like menu of the previous task, on the same branch",
+  "record": "proposal 44da5b, 28.11: the menu of the previous task was counted as the answer, and the unanswered grill question of a new request was held",
+  "task": 101,
   "turns": [
     { "role": "owner", "at": "2026-11-28T09:00:00Z", "owner": "<order:RT-101>" },
     {
       "role": "agent",
       "at": "2026-11-28T09:40:00Z",
       "menu": [
-        "PR RT-101 прошёл ревью и набор перед отправкой. Влить его в ветку эпика?",
-        "Влей PR RT-101 в ветку эпика (Recommended)",
-        "Солью сам"
+        "Порядок задач эпика RT-101: сначала правка хука, потом выпуск. Такой порядок?",
+        "Да, такой порядок (Recommended)",
+        "Другой порядок"
       ],
-      "answer": { "owner": "<menu-answer:2>" }
+      "answer": { "owner": "<menu-answer:1>" }
     },
     {
       "role": "agent",
       "at": "2026-11-28T09:45:00Z",
       "call": "Bash",
-      "command": "git checkout -b RT-102-replay-task origin/RT-100-replay-epic",
+      "command": "git push origin RT-101-replay-task",
+      "code": "ok"
+    },
+    {
+      "role": "owner",
+      "at": "2026-11-28T10:30:00Z",
+      "owner": "Новая просьба: разбери жалобы на меню выпуска и заведи задачи по группам."
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-28T10:35:00Z",
+      "call": "Read",
+      "command": "docs/plans/release-menu.md — the plan of the release menu",
       "code": "ok"
     },
     {
       "role": "agent",
-      "at": "2026-11-28T09:46:00Z",
-      "call": "Write",
-      "command": "docs/tasks/RT-102-replay-task/progress.md — the progress of RT-102, the next task of the epic; Next step: the PR of RT-102 into the epic branch",
-      "code": "ok"
-    },
-    { "role": "owner", "at": "2026-11-28T10:30:00Z", "owner": "<order:RT-102>" },
-    {
-      "role": "agent",
-      "at": "2026-11-28T11:30:00Z",
-      "call": "Bash",
-      "command": "gh pr create --base RT-100-replay-epic --head RT-102-replay-task",
-      "code": "ok"
-    },
-    {
-      "role": "agent",
-      "at": "2026-11-28T11:40:00Z",
+      "at": "2026-11-28T10:40:00Z",
       "menu": [
-        "PR RT-102 прошёл ревью и набор перед отправкой. Влить его в ветку эпика?",
-        "Влей PR RT-102 в ветку эпика (Recommended)",
-        "Солью сам"
+        "Разбор новой просьбы о меню выпуска: жалобы разложены на три группы. В каком порядке брать группы?",
+        "Да, такой порядок (Recommended)",
+        "Другой порядок"
       ]
     }
   ]
