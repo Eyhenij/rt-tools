@@ -84,6 +84,8 @@ screen are those of the subdomain `sheet-more`.
   with a day marked.
 - **«Сегодня» of a date and «Сейчас» of a time stay in the panel, above the footer.** «Сегодня» marks
   today the same as a tap on the day, «Сейчас» marks the current time; neither writes the field.
+  In the sheet the panel draws no line above them: the one line at the bottom is the line of the
+  sheet footer (the owner's word, 28 November 2026).
 - **The reset of a field sheet is an icon button of its header named «Сбросить».** The period, the
   choice of several values in the list look and the page filters carry it; it keeps the sheet open
   and stands with the icon buttons of the header, with «⋮» on its left. The reset of the period and
