@@ -100,6 +100,11 @@
                         [size]="phone() ? 'md' : 'sm'" />
                 </ng-template>
             }
+            @if (secondFilter()) {
+                <ng-template rtPageBarFilter rtPageBarFilterSecond>
+                    <rt-toggle-switch label="Свободные" qa-dataid="story-free-filter" />
+                </ng-template>
+            }
         </rt-page-bar>
     }
 </ng-template>

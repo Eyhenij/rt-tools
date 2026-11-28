@@ -49,6 +49,22 @@ describe('Обёртка витрины шторки даты', (): void => {
         expect(frame.model).toBe('09:30');
     });
 
+    it('SC-UKV-1919 — кадр даты ставит в подпись «Дата заезда» поле даты со значением в сентябре 2026', async (): Promise<void> => {
+        const frame: IFrame = await render('date');
+
+        expect(frame.label).toContain('Дата заезда');
+        expect(picker(frame).type()).toBe('date');
+        expect(frame.model).toBe('2026-09-27');
+    });
+
+    it('SC-UKV-1919 — кадр пустой даты ставит в подпись «Дата заезда» поле даты без значения', async (): Promise<void> => {
+        const frame: IFrame = await render('date-empty');
+
+        expect(frame.label).toContain('Дата заезда');
+        expect(picker(frame).type()).toBe('date');
+        expect(frame.model).toBe('');
+    });
+
     it('SC-UKV-1919 — кадр времени с полуночи ставит пустое поле времени, барабан которого начинает с полуночи', async (): Promise<void> => {
         const frame: IFrame = await render('midnight');
 

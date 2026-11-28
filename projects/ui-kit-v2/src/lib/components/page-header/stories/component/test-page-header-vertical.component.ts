@@ -27,6 +27,7 @@ import { PROFILE_MENU_LOCALES } from '../../../profile-menu/stories/component/te
 import { RtSelectComponent } from '../../../select/rt-select.component';
 import { IRtSelect } from '../../../select/rt-select.model';
 import { RtTabDirective } from '../../../tabs/rt-tab.directive';
+import { RtToggleSwitchComponent } from '../../../toggle-switch/rt-toggle-switch.component';
 import { RtTabsControlDirective } from '../../../tabs/rt-tabs-control.directive';
 import { RtTabsComponent } from '../../../tabs/rt-tabs.component';
 import { IRtTabs } from '../../../tabs/rt-tabs.model';
@@ -89,6 +90,7 @@ const SHORT_TAB_LIST: number = 5;
         RtTabDirective,
         RtTabsComponent,
         RtTabsControlDirective,
+        RtToggleSwitchComponent,
         TestRtPageTableComponent,
     ],
 })
@@ -176,6 +178,10 @@ export class TestRtPageHeaderVerticalComponent {
         transform: booleanAttribute,
     });
     public readonly screenHeight: InputSignal<number | null> = input<number | null>(null);
+    /** Переключатель «Свободные» стоит отбором второго экрана: в шторке отборов он за «⋮». */
+    public readonly secondFilter: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
+        transform: booleanAttribute,
+    });
     /** История открывает панель жестом: съёмка ждёт её и не снимает кадр без неё. */
     public readonly overlay: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, { transform: booleanAttribute });
     public readonly user: InputSignal<IRtPageHeader.User> = input<IRtPageHeader.User>({ name: 'Анна' });
