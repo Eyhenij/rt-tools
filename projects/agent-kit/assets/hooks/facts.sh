@@ -70,6 +70,15 @@ rt_fact_window_stop_file() {
     printf '%s/claude-window-stop/%s' "${TMPDIR:-/tmp}" "$1"
 }
 
+# Whether the stop mark of the session still stands: it lies on disk and no squeeze is in the tail of
+# the record. A mark from before a squeeze speaks of a window that is free again. Parameters: the
+# session id, the conversation record. The code is 0 while the mark stands.
+rt_fact_window_stop_live() {
+    [ -f "$(rt_fact_window_stop_file "$1")" ] || return 1
+    [ -n "${2:-}" ] && [ -f "$2" ] || return 0
+    ! tail -n 200 "$2" 2>/dev/null | grep -q '"subtype":"compact_boundary"'
+}
+
 # The verdict of the exam on the loaded rules over the whole session: passed, failed or none. Only a
 # tool that cannot read or write files gives a verdict, and the assistant's own text never does: the
 # reasons stand at the exam guard, which refuses by this fact.
@@ -168,10 +177,14 @@ rt_fact_rule_deliverable() {
 
 # The fill of the window in tokens: the last usage record of a reply — the input, the one-off write
 # into the cache, what was read from the cache and the output. A sum over all records will not do:
-# what was read from the cache repeats in each of them. A tail of 200 lines holds the last one.
+# what was read from the cache repeats in each of them. A tail of 200 lines holds the last one. A
+# usage line before the last squeeze measures a context that is gone, so only lines after it count.
 rt_fact_window_fill() {
     tail -n 200 "$1" 2>/dev/null | jq -s -r '
-        [.[] | select(.type == "assistant") | .message.usage | select(. != null)]
+        . as $all
+        | ([range(length)] | map(select($all[.].type == "system" and $all[.].subtype == "compact_boundary")) | last) as $b
+        | (if $b == null then $all else $all[($b + 1):] end)
+        | [.[] | select(.type == "assistant") | .message.usage | select(. != null)]
         | last
         | if . == null then empty
           else ((.input_tokens // 0) + (.cache_creation_input_tokens // 0)
@@ -184,7 +197,7 @@ rt_fact_window_fill() {
 # first; without it the fill is counted against the window size of the tree profile, the way the
 # window guard counts it. Parameters: the session id, the conversation record.
 rt_fact_window_over_stop() {
-    if [ -f "$(rt_fact_window_stop_file "$1")" ]; then printf 'yes'; return 0; fi
+    if rt_fact_window_stop_live "$1" "${2:-}"; then printf 'yes'; return 0; fi
     (
         _rt_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
         for _rt_p in "$_rt_here/../rt-kit/defaults/project.sh" "$_rt_here/../defaults/project.sh" \

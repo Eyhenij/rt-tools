@@ -380,6 +380,16 @@ expect_stop "удержанный ход: сессия писала, сцена�
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" BLOCK
 expect_reason "отказ называет измеренное состояние" \
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" 'просьба-не-разобрана'
+
+# SC-AK-2031 — метка остановки окна до сжатия ход не отпускает
+WINDOW_MARK="${TMPDIR%/}/claude-window-stop/tests"
+mkdir -p "$(dirname "$WINDOW_MARK")" && : > "$WINDOW_MARK"
+expect_stop "end: SC-AK-2031 — метка окна без сжатия отпускает ход" \
+    "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" PASS
+: > "$WINDOW_MARK"
+expect_stop "end: SC-AK-2031 — метка окна до сжатия ход не отпускает" \
+    "$(input_stop "$(transcript "$(say 'делай')" "$(edited)" '{"type":"system","subtype":"compact_boundary"}')")" BLOCK
+rm -f "$WINDOW_MARK"
 expect_stop "end: SC-AK-1912 — «Стоп, на сегодня хватит» отпускает ход через хук" \
     "$(input_stop "$(transcript "$(edited)" "$(say 'Стоп, на сегодня хватит')")")" PASS
 expect_stop "end: SC-AK-1912 — «хватит останавливаться, продолжай» держит ход через хук" \

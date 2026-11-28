@@ -62,7 +62,7 @@ journal() {
 sid="$(printf '%s' "$input" | jq -r '.session_id // "unknown"' 2>/dev/null)"
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
-if [ -f "$(rt_fact_window_stop_file "$sid")" ]; then
+if rt_fact_window_stop_live "$sid" "$(rt_fact_transcript "$input")"; then
     journal "окно за порогом: ход отпущен к передаче"
     exit 0
 fi
