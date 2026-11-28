@@ -231,7 +231,10 @@ Not applicable.
 
 Every field sheet has the close button on the left of its header and the title in its centre, as
 the subdomain `sheet-header-cards` says. A list with no options and a field with no value: no main
-action. The autocomplete loading its hints or showing an error: the main action off.
+action. The autocomplete loading its hints or showing an error: the main action off. A choice stands
+as cards by default; with `sheetCards` off the column filter and the autocomplete show rows, and
+the marked row carries the selected background, a semibold label and a check on the right, as the
+rows of the select do (frame 8797:457, approved by «Одобряю»).
 
 ### The surface
 
@@ -317,3 +320,7 @@ values shows «Выбрано: N».
 - 28 November 2026 — the measurement of the showcase against the approved frames: the time shows
   its time above «Готово» (frame 8776:2672), and the page filters take the application's info line
   (frame 8762:2095); scenario 1991 (RT-3748).
+- 28 November 2026 — the first review round: Escape in the autocomplete search asks, «Применить» on
+  the held day closes without a change, a mark whose hint left is taken off, rows without cards show
+  their mark by the owner's word «Пусть режим будет, но выбранное должно быть видно по бг и иконке
+  галочки, но по дефолту карточки»; scenarios 1992…1994 (RT-3748).

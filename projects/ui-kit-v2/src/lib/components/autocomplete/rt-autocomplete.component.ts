@@ -144,10 +144,19 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
         (): boolean => this.isOpen() && this.openedInSheet()
     );
 
+    /** Отмеченная подсказка; отметка, чья подсказка ушла из списка, снимается. */
+    protected readonly shownMark: Signal<TItem | null> = computed((): TItem | null => {
+        const marked: TItem | null = this.pick.marked();
+        return this.pick.active() && marked !== null && !this.suggestions().includes(marked) ? null : marked;
+    });
+
     /** «Применить» выключена без отметки и пока подсказки грузятся или не пришли. */
     protected readonly applyOff: Signal<boolean> = computed(
-        (): boolean => this.pick.marked() === null || this.loading() || this.loadError.shown()
+        (): boolean => this.shownMark() === null || this.loading() || this.loadError.shown()
     );
+
+    /** «Применить» рисуется, когда есть подсказки или значение. */
+    protected readonly hasPrimary: Signal<boolean> = computed((): boolean => this.suggestions().length > 0 || this.value() !== null);
 
     /** Поле поиска в шторке — ему отдаётся фокус, когда шторка открылась. */
     protected readonly sheetSearch: Signal<RtInputComponent | undefined> = viewChild(RtInputComponent);
@@ -395,7 +404,7 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
             return;
         }
         const action: TRtOptionListAction = this.optionList.actionOf(key);
-        if (action === 'none' || action === 'side') {
+        if (!this.#ownsKey(action)) {
             return;
         }
         event.preventDefault();
@@ -416,6 +425,14 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
                 this.popover().close();
                 break;
         }
+    }
+
+    /** Клавиша для списка. В шторке Escape уходит к ней самой: она спрашивает о неприменённой отметке. */
+    #ownsKey(action: TRtOptionListAction): boolean {
+        if (action === 'none' || action === 'side') {
+            return false;
+        }
+        return action !== 'close' || !this.openedInSheet();
     }
 
     /** Открыть шторку от поля: клавиатуру берёт поиск шторки, а не поле под ней. */

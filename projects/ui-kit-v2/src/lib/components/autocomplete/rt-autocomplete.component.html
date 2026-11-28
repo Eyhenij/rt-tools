@@ -9,7 +9,7 @@
         [rtPopover]="panelTpl"
         [rtPopoverSheet]="sheet()"
         [rtPopoverSheetTitle]="sheetTitle()"
-        [rtPopoverSheetPrimary]="primaryTpl"
+        [rtPopoverSheetPrimary]="hasPrimary() ? primaryTpl : null"
         [rtPopoverSheetUnsaved]="pick.dirty() && !applyOff()"
         (rtPopoverSheetOpened)="onSheetOpened()"
         (rtPopoverSheetApply)="applyPick()"
@@ -95,8 +95,8 @@
                         qa-dataid="autocomplete-option"
                         role="option"
                         [id]="panelId + '-opt-' + i"
-                        [rtMod]="{ active: i === activeIndex() }"
-                        [attr.aria-selected]="item === pick.marked()"
+                        [rtMod]="{ active: i === activeIndex(), marked: !cards() && pick.active() && item === shownMark() }"
+                        [attr.aria-selected]="item === shownMark()"
                         (click)="onSelect(item)">
                         <span rtElem="option-text">
                             @if (itemTemplate(); as tpl) {
@@ -113,7 +113,10 @@
                                 aria-hidden="true"
                                 inert
                                 [value]="i"
-                                [checked]="item === pick.marked()" />
+                                [checked]="item === shownMark()" />
+                        } @else if (pick.active() && item === shownMark()) {
+                            <!-- В шторке строками отмеченная подсказка — фоном, полужирным и галочкой справа. -->
+                            <rt-icon rtElem="check" qa-dataid="autocomplete-option-check" name="check" size="sm" aria-hidden="true" />
                         }
                     </li>
                 } @empty {

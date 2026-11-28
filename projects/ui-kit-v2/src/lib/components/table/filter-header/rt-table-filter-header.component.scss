@@ -86,5 +86,44 @@
         &__operators--cards .rt-radio-button--card {
             @include kv.sheet-card;
         }
+
+        /* Строка вида сравнения в шторке без карточек: касание отмечает, отмеченная — фоном,
+           полужирным и галочкой справа, как строка выбора select. */
+        &__row {
+            display: flex;
+            align-items: center;
+            padding: var(--rt-overlay-menu-item-padding-y) var(--rt-overlay-menu-item-padding-x);
+            border: 0;
+            background: transparent;
+            color: var(--rt-color-text-primary);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: var(--rt-text-sm);
+            gap: var(--rt-space-2);
+            text-align: start;
+
+            &:hover {
+                background: var(--rt-color-bg-hover);
+            }
+
+            &:focus-visible {
+                outline: var(--rt-focus-ring-width) solid var(--rt-focus-ring-color);
+                outline-offset: calc(var(--rt-focus-ring-width) * -1);
+            }
+
+            &--marked {
+                background: var(--rt-overlay-select-selected-bg);
+                font-weight: var(--rt-overlay-select-selected-weight);
+            }
+        }
+
+        &__row-label {
+            min-width: 0;
+            flex: 1 1 auto;
+        }
+
+        &__row-check {
+            flex-shrink: 0;
+        }
     }
 }

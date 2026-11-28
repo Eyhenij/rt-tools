@@ -82,4 +82,43 @@ describe('Отметка вида сравнения в шторке фильт�
         expect(button.textContent?.trim()).not.toBe(before);
         expect(sheetShown()).toBe(false);
     });
+
+    it('SC-UKV-1994 — в шторке строками касание отмечает строку фоном и галочкой, «Применить» пишет', (): void => {
+        const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+        const fixture: ComponentFixture<RtTableFilterHeaderComponent> = createRtFixture(
+            RtTableFilterHeaderComponent,
+            { propertyName: 'title', filter: { kind: 'text' }, filters: [OWN], sheetCards: false },
+            { providers }
+        );
+        const reported: Array<readonly IFilterModel<string>[]> = [];
+        fixture.componentInstance.filtersChange.subscribe((next: readonly IFilterModel<string>[]): void => {
+            reported.push(next);
+        });
+        (qa(fixture, 'table-filter-operator')?.nativeElement as HTMLElement).click();
+        settle(fixture);
+        const rows: HTMLElement[] = Array.from(
+            document.querySelectorAll<HTMLElement>('.rt-popover-sheet [qa-dataid="table-filter-operator-item"]')
+        );
+
+        expect(rows.length).toBeGreaterThan(1);
+        expect(rows[0].getAttribute('aria-checked')).toBe('true');
+        expect(rows[0].classList).toContain('rt-table-filter-header__row--marked');
+        expect(rows[0].querySelector('rt-icon')).not.toBeNull();
+
+        rows[1].click();
+        settle(fixture);
+
+        expect(rows[1].getAttribute('aria-checked')).toBe('true');
+        expect(rows[1].classList).toContain('rt-table-filter-header__row--marked');
+        expect(rows[1].querySelector('rt-icon')).not.toBeNull();
+        expect(rows[0].querySelector('rt-icon')).toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(reported).toEqual([]);
+
+        document.querySelector<HTMLButtonElement>('.rt-popover-sheet [qa-dataid="table-filter-apply"]')?.click();
+        settle(fixture);
+
+        expect(reported).toHaveLength(1);
+        expect(reported[0][0].operatorType).not.toBe(EFilterOperatorType.EQUALS);
+    });
 });

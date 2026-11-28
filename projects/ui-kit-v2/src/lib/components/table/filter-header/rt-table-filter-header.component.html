@@ -94,6 +94,21 @@
                             [label]="view.label"
                             [checked]="view.type === pick.marked()"
                             (checkedChange)="onOperator(view.type)" />
+                    } @else if (pick.active()) {
+                        <!-- В шторке строками касание отмечает: отмеченная строка — фоном, полужирным и галочкой. -->
+                        <button
+                            type="button"
+                            role="menuitemradio"
+                            rtElem="row"
+                            qa-dataid="table-filter-operator-item"
+                            [attr.aria-checked]="view.type === pick.marked()"
+                            [rtMod]="{ marked: view.type === pick.marked() }"
+                            (click)="onOperator(view.type)">
+                            <span rtElem="row-label">{{ view.label }}</span>
+                            @if (view.type === pick.marked()) {
+                                <rt-icon rtElem="row-check" name="check" size="sm" aria-hidden="true" />
+                            }
+                        </button>
                     } @else {
                         <rt-menu-item qa-dataid="table-filter-operator-item" [label]="view.label" (selected)="onOperator(view.type)" />
                     }

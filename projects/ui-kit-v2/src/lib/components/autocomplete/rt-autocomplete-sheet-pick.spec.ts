@@ -165,4 +165,57 @@ describe('Отметка в шторке автодополнения', (): void
 
         expect(applyButton()?.disabled).toBe(true);
     });
+
+    it('SC-UKV-1992 — Escape в поиске шторки с неприменённой отметкой спрашивает, а не закрывает', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        openSheet(fixture);
+        tapHint(fixture, 1);
+
+        keyInSearch(fixture, 'Escape');
+
+        expect(document.querySelector('[qa-dataid="bottom-sheet-confirm"]')).not.toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-1978 — отметка подсказки, ушедшей из списка, снимается, «Применить» выключена', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        openSheet(fixture);
+        tapHint(fixture, 2);
+
+        expect(marked()).toEqual(['Груновка']);
+
+        fixture.componentRef.setInput('suggestions', ['Берлин']);
+        settle(fixture);
+
+        expect(marked()).toEqual([]);
+        expect(applyButton()?.disabled).toBe(true);
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-1994 — в шторке строками касание отмечает подсказку фоном и галочкой', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        fixture.componentRef.setInput('sheetCards', false);
+        openSheet(fixture);
+        tapHint(fixture, 1);
+        const hints: NodeListOf<HTMLElement> = document.querySelectorAll<HTMLElement>(
+            '.rt-popover-sheet [qa-dataid="autocomplete-option"]'
+        );
+
+        expect(marked()).toEqual(['Грузино-Имеретинская обл.']);
+        expect(hints[1].classList).toContain('rt-autocomplete__option--marked');
+        expect(hints[1].querySelector('[qa-dataid="autocomplete-option-check"]')).not.toBeNull();
+        expect(hints[0].querySelector('[qa-dataid="autocomplete-option-check"]')).toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-1979 — без подсказок и значения «Применить» не рисуется', (): void => {
+        const { fixture }: IPickFixture = setup();
+        fixture.componentRef.setInput('suggestions', []);
+        openSheet(fixture);
+
+        expect(sheetShown()).toBe(true);
+        expect(applyButton()).toBeNull();
+    });
 });

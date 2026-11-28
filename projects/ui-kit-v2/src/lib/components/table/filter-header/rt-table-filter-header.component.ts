@@ -30,6 +30,7 @@ import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtDatePickerComponent } from '@rt-tools/ui-kit-v2/date-picker';
+import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputNumberComponent } from '@rt-tools/ui-kit-v2/input-number';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
@@ -127,6 +128,7 @@ const ALL_OPERATORS: readonly TFilterOperatorType[] = Object.freeze([
         RtButtonDirective,
         RtDatePickerComponent,
         RtIconButtonComponent,
+        RtIconComponent,
         RtInputComponent,
         RtInputNumberComponent,
         RtMenuItemComponent,

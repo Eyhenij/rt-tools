@@ -140,6 +140,22 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(sheetOpen(fixture)).toBe(false);
     });
 
+    it('SC-UKV-1993 — «Применить» на дне, равном значению поля, закрывает шторку без изменения', (): void => {
+        const fixture: TFixture = field('date', '2026-09-10');
+        const changes: string[] = [];
+        fixture.componentInstance.registerOnChange((next: string): void => {
+            changes.push(next);
+        });
+        openSheet(fixture);
+
+        expect(apply(fixture).disabled).toBe(false);
+        press(fixture, 'date-picker-sheet-apply');
+
+        expect(sheetOpen(fixture)).toBe(false);
+        expect(changes).toEqual([]);
+        expect(written(fixture)).toBe('10.09.2026');
+    });
+
     it('SC-UKV-1962 — «Сегодня» и «Сейчас» стоят в панели над подвалом, в подвале только справка и главная кнопка', (): void => {
         const date: TFixture = field('date', '');
         openSheet(date);

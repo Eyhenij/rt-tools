@@ -291,17 +291,46 @@ Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-she
 
 Given a select with a search whose sheet has «B» marked
 When a query hides «B» and is cleared, and then the application takes «B» out of the options
-Then after the query «B» is still marked; after «B» leaves the options nothing is marked
+Then after the query «B» is still marked; after «B» leaves the options nothing is marked. The
+autocomplete takes a mark off when its hint leaves the list, and «Применить» goes off
 
-Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`.
+Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
 
 ### SC-UKV-1979 — with no options and no value the main action is not drawn
 
-Given a select with no options and no value, open in its sheet
+Given a select or an autocomplete with no options and no value, open in its sheet
 When the sheet is shown
 Then the footer holds no «Применить»
 
-Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`.
+Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
+
+### SC-UKV-1992 — Escape in the search of the autocomplete sheet asks about a mark
+
+Given the autocomplete open in its sheet with a hint marked and not applied
+When Escape is pressed in the search of the sheet
+Then the question is shown, the sheet stays open and the value does not change
+
+Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
+
+### SC-UKV-1994 — rows instead of cards show the mark by background and a check
+
+Given a column filter and an autocomplete with `sheetCards` off, open in their sheets
+When a row is tapped
+Then the row gets the selected background, a semibold label and a check on the right; the row
+marked before loses them; nothing is written until «Применить»
+
+Covered: `projects/ui-kit-v2/src/lib/components/table/filter-header/rt-table-filter-header-sheet-pick.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-pick.spec.ts`.
+
+### SC-UKV-1993 — «Применить» on the day the field holds closes without a change
+
+Given a date without time with the value 10.09.2026, open in its sheet, nothing tapped
+When «Применить» is pressed
+Then the sheet closes, the form gets no change and the field still shows 10.09.2026
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.
 
 ### SC-UKV-1980 — the main action of the autocomplete is off while hints load or fail
 
@@ -355,9 +384,11 @@ Given a part that opens its panel through the panel of choice and gives a main a
 and a more template from the application
 When its sheet is shown
 Then the main action stands at the full width of the footer, the info line above it, and «⋮» in the
-header opens the second screen with the template; a part that gives no more template has no «⋮»
+header opens the second screen with the template; a part that gives no more template has no «⋮».
+A field given `sheetMoreTemplate` passes it to its sheet the same way
 
-Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-places.spec.ts`.
+Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-places.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`.
 
 ### SC-UKV-1988 — the action input stays the place of the icon buttons of the header
 

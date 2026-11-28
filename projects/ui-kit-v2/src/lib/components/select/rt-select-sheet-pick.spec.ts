@@ -1,8 +1,9 @@
-import { ApplicationRef, Provider, signal, WritableSignal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { createRtFixture } from '../../../testing/rt-kit-testing';
 import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
+import { RtSheetMoreDirective } from '../bottom-sheet/rt-sheet-more.directive';
 import { BreakpointsService } from '../../platform';
 import { rtPreloadPopoverSheet } from '../popover/rt-popover-sheet.helper';
 import { RtSelectComponent } from './rt-select.component';
@@ -110,6 +111,22 @@ function applyButton(): HTMLButtonElement | null {
 
 function question(): HTMLElement | null {
     return node('[qa-dataid="bottom-sheet-confirm"]');
+}
+
+/** Поле со своим шаблоном второго экрана «⋮», переданным входом `sheetMoreTemplate`. */
+@Component({
+    selector: 'rt-select-sheet-more-host',
+    template: `
+        <rt-select [options]="options" [sheetMoreTemplate]="more() ?? null" />
+        <ng-template rtSheetMore><p qa-dataid="select-more-body">Дополнительное</p></ng-template>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtSelectComponent, RtSheetMoreDirective],
+})
+class SelectSheetMoreHostComponent {
+    protected readonly options: ReadonlyArray<IRtSelect.Option<string>> = OPTIONS;
+
+    public readonly more: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
 }
 
 describe('Отметка в шторке выбора', (): void => {
@@ -316,5 +333,19 @@ describe('Отметка в шторке выбора', (): void => {
         tapCard(fixture, 2);
 
         expect(changes).toEqual(['kzn']);
+    });
+
+    it('SC-UKV-1959 — свой шаблон поля `sheetMoreTemplate` дошёл до шторки: «⋮» открывает второй экран с ним', (): void => {
+        const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+        const fixture: ComponentFixture<SelectSheetMoreHostComponent> = createRtFixture(SelectSheetMoreHostComponent, {}, { providers });
+        settle(fixture);
+        open(fixture);
+
+        expect(sheetShown()).toBe(true);
+        expect(node('.rt-popover-sheet [qa-dataid="bottom-sheet-more"]')).not.toBeNull();
+
+        click(fixture, '.rt-popover-sheet [qa-dataid="bottom-sheet-more"] button');
+
+        expect(node('[qa-dataid="bottom-sheet-more-screen"].rt-bottom-sheet--open [qa-dataid="select-more-body"]')).not.toBeNull();
     });
 });
