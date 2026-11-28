@@ -2,20 +2,20 @@
 
 ## Where we stand
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 8 — план ждёт одобрения владельца
+- **State:** `этап-идёт`
+- **Stage:** 2 of 8 — отметка касанием
 - **Done:** ветка от вершины эпика с влитой RT-3747; grill; кадры ряда RT-3748 одобрены; договорённость
   `docs/specs/ui-kit-v2/proposed/sheet-fields-layout/` в двух редакциях после spec-critic; план после
   product-strategist и goal-critic
-- **Next step:** одобрение плана владельцем, затем plan-red и первый этап
+- **Next step:** шаг 2.1 — `RtSheetPick`
 - **PR:** not open yet
 
 ## Steps
 
-- [>] 1.1 Входы `rtPopoverSheetPrimary`, `rtPopoverSheetInfo`, `rtPopoverSheetMore` и вход поля `sheetMoreTemplate` доходят до мест шторки
-- [ ] 1.2 Escape на втором экране «⋮» возвращает к первому, подвал над клавиатурой
-- [ ] 1.3 Тесты мест, шторок-меню и своего шаблона шапки, SC-UKV-1959, SC-UKV-1960, SC-UKV-1988
-- [ ] 2.1 `RtSheetPick` — отметка до главной кнопки
+- [x] 1.1 Входы `rtPopoverSheetPrimary`, `rtPopoverSheetInfo`, `rtPopoverSheetMore` и вход поля `sheetMoreTemplate` доходят до мест шторки
+- [x] 1.2 Escape на втором экране «⋮» возвращает к первому, подвал над клавиатурой
+- [x] 1.3 Тесты мест, шторок-меню и своего шаблона шапки, SC-UKV-1959, SC-UKV-1960, SC-UKV-1988
+- [>] 2.1 `RtSheetPick` — отметка до главной кнопки
 - [ ] 2.2 Select: касание и клавиши отмечают, «Применить» в подвале пишет, неприменённое спрашивает; вход `sheetTapApplies`
 - [ ] 2.3 Автодополнение — то же, с загрузкой и ошибкой подсказок
 - [ ] 2.4 Фильтр заголовка таблицы — радиокнопки и то же
@@ -46,6 +46,12 @@
   сначала влить главную в ветку эпика (74 коммита) и брать ветку задачи от её вершины, а план эпика
   ставит RT-3748 стопкой на RT-3747. Порог веса кита пересчитан `--write` после слияния. Affected
   stage of the plan: все.
+- **`projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts` правится вне плана: список
+  входов хост-директивы стал константой `RT_POPOVER_SHEET_INPUTS`** — файл в 498 строк, и три новых
+  входа в строке списка вывели бы его за предел 500. Файл не вырос. Affected stage of the plan: 1.
+- **`projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts` исходящие 2 → 2, а не
+  2 → 3** — `RtSheetMoreDirective` приходит через тот же вход `@rt-tools/ui-kit-v2/bottom-sheet`, что и
+  шторка. Affected stage of the plan: 1.
 
 ## Sessions
 

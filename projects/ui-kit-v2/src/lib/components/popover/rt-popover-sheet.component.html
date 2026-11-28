@@ -8,6 +8,7 @@
         [unsaved]="unsaved()"
         [headerTemplate]="header()"
         [footerTemplate]="footer()"
+        [moreTemplate]="more()"
         (applyRequest)="applyRequest.emit()"
         (openChange)="openChange($event)">
         @if (title()) {
@@ -21,5 +22,13 @@
         <div rtElem="panel" qa-dataid="popover-sheet-panel">
             <ng-container [ngTemplateOutlet]="template()" [ngTemplateOutletContext]="{ $implicit: context() }" />
         </div>
+        @if (info() !== null) {
+            <span sheetInfo rtElem="info" qa-dataid="popover-sheet-info" aria-live="polite">{{ info() }}</span>
+        }
+        @if (primary(); as primaryTpl) {
+            <div sheetPrimary rtElem="primary" qa-dataid="popover-sheet-primary">
+                <ng-container [ngTemplateOutlet]="primaryTpl" [ngTemplateOutletContext]="{ $implicit: context() }" />
+            </div>
+        }
     </rt-bottom-sheet>
 </ng-container>

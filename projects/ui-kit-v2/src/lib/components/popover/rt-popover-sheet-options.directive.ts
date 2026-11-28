@@ -13,8 +13,20 @@ import {
     TemplateRef,
 } from '@angular/core';
 
-import { IRtSheetTemplateContext } from '@rt-tools/ui-kit-v2/bottom-sheet';
+import { IRtSheetTemplateContext, RtSheetMoreDirective } from '@rt-tools/ui-kit-v2/bottom-sheet';
 import { RtSheetTemplatesDirective } from './rt-sheet-templates.directive';
+
+/** Входы шторки, которые `[rtPopover]` отдаёт наружу хост-директивой. */
+export const RT_POPOVER_SHEET_INPUTS: string[] = [
+    'rtPopoverSheetFull',
+    'rtPopoverSheetAction',
+    'rtPopoverSheetPrimary',
+    'rtPopoverSheetInfo',
+    'rtPopoverSheetMore',
+    'rtPopoverSheetUnsaved',
+    'rtPopoverSheetHeader',
+    'rtPopoverSheetFooter',
+];
 
 /**
  * Входы нижней шторки у `[rtPopover]`: высота, действие в шапке и неприменённый выбор. Директива
@@ -63,8 +75,22 @@ export class RtPopoverSheetOptionsDirective {
         transform: booleanAttribute,
     });
 
-    /** Действие справа в шапке шторки: шаблон с кнопкой «Готово» или «Применить». Пусто — действия нет. */
+    /** Кнопки-значки справа в шапке шторки: шаблон, «Сбросить» и подобные. Пусто — значков нет. */
     public readonly rtPopoverSheetAction: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
+
+    /** Главное действие шторки: шаблон с кнопкой «Применить» или «Готово» на всю ширину подвала. */
+    public readonly rtPopoverSheetPrimary: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
+
+    /** Справка подвала над главным действием: период, «Выбрано: N». Пусто — строки нет. */
+    public readonly rtPopoverSheetInfo: InputSignal<string | null> = input<string | null>(null);
+
+    /** Шаблон второго экрана «Ещё» панели: без него — шаблон компонента вокруг неё. */
+    public readonly rtPopoverSheetMore: InputSignal<RtSheetMoreDirective | null> = input<RtSheetMoreDirective | null>(null);
+
+    /** Шаблон «Ещё» шторки: панели, а без него — компонента вокруг неё. */
+    public readonly more: Signal<RtSheetMoreDirective | null> = computed(
+        (): RtSheetMoreDirective | null => this.rtPopoverSheetMore() ?? this.#hostTemplates?.sheetMoreTemplate() ?? null
+    );
 
     /**
      * Выбор в шторке изменён и не применён: на просьбу закрыть — кнопкой, подложкой, свайпом или

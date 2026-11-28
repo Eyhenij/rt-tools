@@ -18,7 +18,7 @@ import {
 // rt-tools
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
-import { IRtSheetTemplateContext, RtBottomSheetComponent } from '@rt-tools/ui-kit-v2/bottom-sheet';
+import { IRtSheetTemplateContext, RtBottomSheetComponent, RtSheetMoreDirective } from '@rt-tools/ui-kit-v2/bottom-sheet';
 
 const BEM_BLOCK: string = 'rt-popover-sheet';
 
@@ -72,8 +72,14 @@ export class RtPopoverSheetComponent {
     public readonly fullHeight: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
-    /** Действие справа в шапке: шаблон с кнопкой. Пусто — действия нет. */
+    /** Кнопки-значки справа в шапке: шаблон. Пусто — значков нет. */
     public readonly action: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
+    /** Главное действие: шаблон с кнопкой на всю ширину подвала. Пусто — кнопки нет. */
+    public readonly primary: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
+    /** Справка подвала над главным действием. Пусто — строки нет. */
+    public readonly info: InputSignal<string | null> = input<string | null>(null);
+    /** Шаблон второго экрана «Ещё»: «⋮» встаёт в шапку шторки. */
+    public readonly more: InputSignal<RtSheetMoreDirective | null> = input<RtSheetMoreDirective | null>(null);
     /** Выбор изменён и не применён: шторка спрашивает перед закрытием. */
     public readonly unsaved: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
