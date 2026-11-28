@@ -196,8 +196,8 @@ Given the owner answered a question about a previous task, and the branch has mo
 When the agent asks a question about the new task with similar options
 Then the hook answers `{"ok": true}`: the earlier answer is about another task
 
-Covered: `projects/agent-kit/tests/judge-replay.mjs`, the recorded turn `2030-` in
-`projects/agent-kit/tests/fixtures/turn-replay/`.
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 
 ### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
 
