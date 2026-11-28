@@ -67,19 +67,21 @@
         </div>
     }
 
-    <div rtElem="actions">
-        <button
-            type="button"
-            rtButton
-            qa-dataid="color-picker-cancel"
-            appearance="text"
-            theme="secondary"
-            size="sm"
-            (click)="cancelled.emit()">
-            {{ t().uiCancel }}
-        </button>
-        <button type="button" rtButton qa-dataid="color-picker-apply" size="sm" [disabled]="!changed()" (click)="onApply()">
-            {{ t().uiApply }}
-        </button>
-    </div>
+    @if (actions()) {
+        <div rtElem="actions">
+            <button
+                type="button"
+                rtButton
+                qa-dataid="color-picker-cancel"
+                appearance="text"
+                theme="secondary"
+                size="sm"
+                (click)="cancelled.emit()">
+                {{ t().uiCancel }}
+            </button>
+            <button type="button" rtButton qa-dataid="color-picker-apply" size="sm" [disabled]="!changed()" (click)="onApply()">
+                {{ t().uiApply }}
+            </button>
+        </div>
+    }
 </ng-container>
