@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.1 · hooks/facts.sh · 4fcc2ca2aede · правится надстройкой, не здесь
+# rt-kit v0.42.1 · hooks/facts.sh · 711f979032f6 · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -185,7 +185,7 @@ rt_fact_window_fill() {
         . as $all
         | ([range(length)] | map(select($all[.].type == "system" and $all[.].subtype == "compact_boundary")) | last) as $b
         | (if $b == null then $all else $all[($b + 1):] end)
-        | [.[] | select(.type == "assistant") | .message.usage | select(. != null)]
+        | [.[] | select(.type == "assistant" and .message.model != "<synthetic>") | .message.usage | select(. != null)]
         | last
         | if . == null then empty
           else ((.input_tokens // 0) + (.cache_creation_input_tokens // 0)

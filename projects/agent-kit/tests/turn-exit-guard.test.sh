@@ -389,6 +389,10 @@ expect_stop "end: SC-AK-2031 — метка окна без сжатия отп�
 : > "$WINDOW_MARK"
 expect_stop "end: SC-AK-2031 — метка окна до сжатия ход не отпускает" \
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)" '{"type":"system","subtype":"compact_boundary"}')")" BLOCK
+: > "$WINDOW_MARK"
+USAGE_OVER='{"type":"assistant","message":{"usage":{"input_tokens":120000,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0}}}'
+RT_WINDOW_TOKENS=200000 RT_WINDOW_STOP_PCT=50 expect_stop "end: SC-AK-2031 — метка после сжатия при замере выше порога отпускает ход" \
+    "$(input_stop "$(transcript "$(say 'делай')" '{"type":"system","subtype":"compact_boundary"}' "$(edited)" "$USAGE_OVER")")" PASS
 rm -f "$WINDOW_MARK"
 expect_stop "end: SC-AK-1912 — «Стоп, на сегодня хватит» отпускает ход через хук" \
     "$(input_stop "$(transcript "$(edited)" "$(say 'Стоп, на сегодня хватит')")")" PASS

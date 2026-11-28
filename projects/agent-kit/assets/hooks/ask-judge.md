@@ -65,9 +65,7 @@ after any refusal of another check. Avoid both.
 
 ## Hold the question — answer `{"ok": false, "reason": "BLOCKED by ask-judge: …"}` — only when
 
-- The owner already answered the same decision within the current task. Quote their words. An
-  answer about another task — another number or branch named in it, given before the branch moved
-  to this task — is not an answer to this question.
+- The owner already answered the same decision within the current task. Quote their words.
 - The question asks whether to go on, what to do next or whether to stop, and the progress names
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.

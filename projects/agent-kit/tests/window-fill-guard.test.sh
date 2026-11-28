@@ -182,5 +182,10 @@ set_mark q5
 expect_mark "SC-AK-2027 замер после сжатия ниже порога снимает метку" "$(input_window "$(squeezed 120000 40000)" PostToolUse q5)" q5 НЕТ
 set_mark q6
 expect_mark "SC-AK-2027 без сжатия метка стоит" "$(input_window "$STOP" PostToolUse q6)" q6 ЕСТЬ
+SYNTH="$TURNS/synthetic-$RANDOM.jsonl"
+cp "$STOP" "$SYNTH"
+printf '%s\n' '{"type":"assistant","message":{"model":"<synthetic>","usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0}}}' >> "$SYNTH"
+set_mark q7
+expect_mark "SC-AK-2027 синтетический ответ с нулевым расходом метку не снимает" "$(input_window "$SYNTH" PostToolUse q7)" q7 ЕСТЬ
 
 suite_result "страж окна"

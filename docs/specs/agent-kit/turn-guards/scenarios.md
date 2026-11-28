@@ -192,9 +192,12 @@ Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
 
 ### SC-AK-2030 — the judge of questions does not count an answer given to a previous task
 
-Given the owner answered a question about a previous task, and the branch has moved to a new task
-When the agent asks a question about the new task with similar options
-Then the hook answers `{"ok": true}`: the earlier answer is about another task
+Given the owner answered a menu of the previous task, and a new request arrived on the same branch
+When the agent asks the grill question of the new request with like options
+Then the hook answers `{"ok": true}`: the earlier answer is not an answer to this question
+
+The text of the judge names the current task in both places it speaks of an earlier answer. On the
+text of 0.42.1 the replay passed this turn six times of six as well: the scenario keeps it so.
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
 recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.

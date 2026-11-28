@@ -131,6 +131,11 @@ LONG=()
 for _ in $(seq 1 450); do LONG+=("$(ran 'ls')"); done
 expect_stop "SC-AK-2028 — находка в начале длинного хода ход не закрывает" \
     "$(input_stop "$(transcript "$(say 'продолжай')" "$(said "$FOUND")" "${LONG[@]}" "$(reply 'Понял.')")")" BLOCK
+META="$(jq -c -n '{type:"user",isMeta:true,message:{content:[{type:"text",text:"Base directory for this skill: x"}]}}')"
+expect_stop "SC-AK-2028 — загрузка правила после находки ход не начинает заново" \
+    "$(input_stop "$(transcript "$(say 'продолжай')" "$(said "$FOUND")" "$META" "$(reply 'Понял.')")")" BLOCK
+expect_stop "SC-AK-2028 — оборванная строка раньше хода находку не прячет" \
+    "$(input_stop "$(transcript "$(say 'начни')" '{"type":"assistant","message":{"content":[{"type":"text","text":"обрыв' "$(say 'продолжай')" "$(said "$FOUND")" "${LONG[@]}" "$(reply 'Понял.')")")" BLOCK
 expect_stop "SC-AK-2029 — находка прошлого хода текущий длинный ход не держит" \
     "$(input_stop "$(transcript "$(say 'начни')" "$(said "$FOUND")" "$(say 'продолжай')" "${LONG[@]}" "$(reply 'сделал')")")" PASS
 
