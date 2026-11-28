@@ -237,7 +237,7 @@ Given the entry page on a phone with its language choice open in the sheet
 When another language is tapped
 Then the page shows that language and the sheet is closed, with no «Применить» and no question
 
-Not covered: the code is not written yet.
+Covered: `apps/auth-example-e2e/src/locale-sheet.spec.ts`.
 
 ### SC-UKV-1973 — Enter and Space on a row mark like a tap
 
@@ -443,4 +443,4 @@ When a state is tapped and the close button is pressed
 Then the footer reads «Применить», and the question before closing shows its title, message and
 answers in Russian
 
-Not covered: the code is not written yet.
+Covered: `apps/message-bus-admin-e2e/src/list-state-filter-sheet.narrow.spec.ts`.
