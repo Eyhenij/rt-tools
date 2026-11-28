@@ -159,10 +159,10 @@ Not covered: by the same technique as SC-AK-1358.
 
 ### SC-AK-2026 — the fill of the window is counted after the last squeeze
 
-Given a record whose usage line before the squeeze is over the stop threshold, and one usage line
-after the squeeze is under it
+Given a record whose usage line before the squeeze is over the stop threshold, and no usage line
+after the squeeze yet
 When the window guard counts the fill
-Then it counts the line after the squeeze, and the next call passes
+Then the line before the squeeze is not counted, and the next call passes
 
 Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 
