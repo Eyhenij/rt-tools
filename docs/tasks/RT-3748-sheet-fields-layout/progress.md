@@ -2,8 +2,8 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 7 of 8 — спека и план эпика
+- **State:** `этапы-кончились`
+- **Stage:** 8 of 8 — витрина одобрена
 - **Done:** этапы 1–6: места шторки поля; select, автодополнение, фильтр колонки и свой цвет
   отмечают касанием и пишут «Применить» в подвале; язык страницы входа — одним касанием; выбор
   нескольких отмечает до «Готово», сброс — значок шапки; динамический выбор — «Применить» в
@@ -12,8 +12,8 @@
   «⋮»; русские подписи админки и e2e админки и страницы входа написаны. E2E ещё не запускались:
   их прогон — шаг набора перед отправкой. Договорённость влита в поддомен `sheet-fields`, соседние
   поддомены поправлены; в плане эпика — RT-3766
-- **Next step:** шаг 8.4 — замер 202 из 203: у кадра 8736:1906 под шапкой линия-разделитель, у
-  кода и у кадра 8762:2095 её нет; вопрос владельцу вместе с показом витрины
+- **Next step:** слить базу эпика, круг ревью, набор перед отправкой, разбор папки, PR в ветку эпика.
+  Витрина одобрена словами «Если матчится то ок», замер 203 из 203
 - **PR:** not open yet
 
 ## Steps
@@ -104,6 +104,35 @@
   совпасть с ними: `rt-date-panel.component.ts:sheetInfo` отдаёт время барабана, у `rt-page-bar`
   новый вход `sheetInfo`, сценарий SC-UKV-1991, спека `sheet-fields` поправлена. Код за пределом
   следа плана: `rt-page-bar.component.ts` получил публичный вход. Affected stage of the plan: 4, 5, 8.
+- **Строка Input плана назвала сценарии диапазоном «SC-UKV-1943…1990» — отказ от номера 1943 в каждом
+  наборе** — проверка решения читает из диапазона только 1943, а каждый набор несёт свои номера из
+  него: `popover/rt-popover-sheet-places.spec.ts`, `select/rt-select-sheet-pick.spec.ts`,
+  `autocomplete/rt-autocomplete-sheet-pick.spec.ts`,
+  `table/filter-header/rt-table-filter-header-sheet-pick.spec.ts`,
+  `color-palette/rt-color-palette-sheet-pick.spec.ts`, `multiselect/rt-multiselect-sheet-review.spec.ts`,
+  `dynamic-selector/rt-dynamic-selector-sheet.spec.ts`, `date-picker/rt-date-picker-sheet-footer.spec.ts`,
+  `page-header/bar/rt-page-bar-sheet-more.spec.ts`, `bottom-sheet/rt-bottom-sheet-keyboard.spec.ts`,
+  `apps/message-bus-admin-e2e/src/list-state-filter-sheet.narrow.spec.ts`,
+  `apps/auth-example-e2e/src/locale-sheet.spec.ts`. Номер 1943 несёт
+  `date-range/rt-date-range-sheet-footer.spec.ts`. Affected stage of the plan: 1–6.
+- **`rt-select.component.ts` плюс 42 при бюджете плюс 40 — превышение**: причина записана выше, у
+  полного пути. Affected stage of the plan: 2.
+- **`rt-popover-sheet-options.directive.ts` плюс 33 при бюджете плюс 25 — превышение**: причина записана
+  выше, у полного пути. Affected stage of the plan: 3.
+- **`rt-sheet-more-screen.ts` плюс 13 при бюджете плюс 12 — превышение: возврат к первому экрану по
+  Escape (шаг 1.2) занял на строку больше**. Affected stage of the plan: 1.
+- **`rt-date-panel.component.ts` плюс 20 при бюджете плюс 15 — превышение: справка `sheetInfo`, отметка
+  «Сегодня» и время барабана в справке по кадру 8776:2672**; файл под пределом в 500 строк. Affected
+  stage of the plan: 4, 8.
+- **`rt-page-bar.component.ts` плюс 29 при бюджете плюс 25 — превышение: вход `sheetInfo` для справки
+  над «Применить» по кадру 8762:2095**. Affected stage of the plan: 5, 8.
+- **Превышение бюджета:** новых файлов кода 10 при бюджете 2 — восемь из них наборы тестов, названные
+  строкой Input плана; файлов кода с поведением два: `rt-sheet-pick.ts` и `rt-multiselect-sheet.ts`, как в
+  бюджете. Affected stage of the plan: 1–6.
+- **Кадры RT-3748 в Figma перерисованы под код, код не менялся** — по выбору владельца «Кадры под код»:
+  календари одной даты и периода по сетке кода, время с барабаном, свой цвет с круглым образцом
+  (компонент «Sheet Content / Color Palette», он стоит только в этом кадре), отборы с неактивным
+  сбросом. Замер 203 из 203. Affected stage of the plan: 8.
 
 ## Sessions
 
