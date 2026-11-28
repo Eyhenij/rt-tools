@@ -19,7 +19,8 @@
                             #addPopover="rtPopover"
                             [rtPopover]="popupTpl"
                             [rtPopoverSheet]="sheet()"
-                            [rtPopoverSheetAction]="sheetApplyTpl"
+                            [rtPopoverSheetPrimary]="sheetApplyTpl"
+                            [rtPopoverSheetInfo]="sheetInfo()"
                             [rtPopoverSheetUnsaved]="sheetUnsaved()"
                             [rtPopoverSheetTitle]="addTitle()"
                             [rtPopoverDisabled]="isDisabled()"
@@ -52,7 +53,8 @@
                             [icon]="invitationButtonIcon()"
                             [rtPopover]="popupTpl"
                             [rtPopoverSheet]="sheet()"
-                            [rtPopoverSheetAction]="sheetApplyTpl"
+                            [rtPopoverSheetPrimary]="sheetApplyTpl"
+                            [rtPopoverSheetInfo]="sheetInfo()"
                             [rtPopoverSheetUnsaved]="sheetUnsaved()"
                             [rtPopoverSheetTitle]="addTitle()"
                             [rtPopoverDisabled]="isDisabled()"
@@ -73,13 +75,11 @@
         <rt-dynamic-selector-popup />
     </ng-template>
 
-    <!-- «Применить» в шапке шторки: окно выбора в шторке своих кнопок не рисует. -->
+    <!-- «Применить» на всю ширину подвала шторки: окно выбора в шторке своих кнопок не рисует. -->
     <ng-template #sheetApplyTpl>
         <button
             rtButton
             type="button"
-            size="sm"
-            appearance="filled"
             qa-dataid="dynamic-selector-sheet-apply"
             [label]="applyText()"
             [attr.aria-label]="applyText()"

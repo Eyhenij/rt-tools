@@ -98,15 +98,63 @@ describe('Динамический селектор в нижней шторке
         expect(inSheet('.rt-radio-button--card')).toEqual([]);
     });
 
-    it('шторка открыта по высоте содержимого, «Применить» стоит в её шапке, своих кнопок окно не рисует', (): void => {
+    it('шторка открыта по высоте содержимого, «Применить» стоит в её подвале, своих кнопок окно не рисует', (): void => {
         open();
 
         expect(inSheet('[qa-dataid="bottom-sheet-panel"]')[0].classList).not.toContain('rt-bottom-sheet__panel--full');
         const apply: HTMLButtonElement = inSheet(
-            '[qa-dataid="bottom-sheet-action"] [qa-dataid="dynamic-selector-sheet-apply"]'
+            '[qa-dataid="bottom-sheet-primary"] [qa-dataid="dynamic-selector-sheet-apply"]'
         )[0] as HTMLButtonElement;
         expect(apply.disabled).toBe(true);
+        expect(inSheet('[qa-dataid="bottom-sheet-action"] [qa-dataid="dynamic-selector-sheet-apply"]')).toEqual([]);
         expect(inSheet('.rt-dynamic-selector-popup__foot--empty')).toHaveLength(1);
+    });
+
+    it('SC-UKV-1948 — выбор нескольких: «Применить» на всю ширину подвала, «Выбрано: 2» над ней, загрузка её гасит', (): void => {
+        const fixture: TFixture = open();
+        const apply: HTMLButtonElement = inSheet(
+            '[qa-dataid="bottom-sheet-primary"] [qa-dataid="dynamic-selector-sheet-apply"]'
+        )[0] as HTMLButtonElement;
+
+        expect(inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')).toHaveLength(3);
+        expect(apply.disabled).toBe(true);
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
+        settle(fixture);
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[2].click();
+        settle(fixture);
+
+        expect(apply.disabled).toBe(false);
+        expect(inSheet('[qa-dataid="bottom-sheet-info"] [qa-dataid="popover-sheet-info"]')[0]?.textContent?.trim()).toBe('Selected: 2');
+
+        fixture.componentRef.setInput('loading', true);
+        settle(fixture);
+
+        expect(apply.disabled).toBe(true);
+    });
+
+    it('SC-UKV-1964 — выбор одной записи отмечает строку радиокнопкой, справки в подвале нет', (): void => {
+        const fixture: TFixture = open({ mode: 'single' });
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="radio"]')[1].click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="dynamic-selector-option"] [role="radio"]')[1].getAttribute('aria-checked')).toBe('true');
+        expect((inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0] as HTMLButtonElement).disabled).toBe(false);
+        expect(inSheet('[qa-dataid="popover-sheet-info"]')).toEqual([]);
+    });
+
+    it('SC-UKV-1982 — справка считает отметки, кнопка говорит подписью приложения, ссылка стоит в окне', (): void => {
+        const fixture: TFixture = open({ applyLabel: 'Добавить', navigateTitle: 'Все люди', navigateLink: '/people' });
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[1].click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="popover-sheet-info"]')[0]?.textContent?.trim()).toBe('Selected: 1');
+        expect(inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0]?.textContent?.trim()).toBe('Добавить');
+        const nav: HTMLElement = inSheet('[qa-dataid="dynamic-selector-nav"]')[0];
+        expect(nav.closest('[qa-dataid="bottom-sheet-body"]')).not.toBeNull();
+        expect(nav.closest('[qa-dataid="bottom-sheet-footer"], [qa-dataid="bottom-sheet-header"]')).toBeNull();
     });
 
     it('SC-UKV-1789 — с отметками шторка спрашивает перед закрытием, «Применить» вопроса пишет выбор', (): void => {
@@ -136,7 +184,7 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
-    it('«Применить» в шапке пишет отмеченное и закрывает шторку', (): void => {
+    it('«Применить» в подвале пишет отмеченное и закрывает шторку', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         settle(fixture);
@@ -148,7 +196,7 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
-    it('SC-UKV-1767 — пока список загружается, «Применить» в шапке выключена и с отметками', (): void => {
+    it('SC-UKV-1767 — пока список загружается, «Применить» в подвале выключена и с отметками', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         settle(fixture);

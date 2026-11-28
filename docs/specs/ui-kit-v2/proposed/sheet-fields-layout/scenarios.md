@@ -53,7 +53,7 @@ Then before the marks the rows carry checkboxes and «Применить» at th
 off; after the marks it is on and «Выбрано: 2» stands above it in its centre; once the loading
 starts it is off
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-sheet.spec.ts`.
 
 ### SC-UKV-1962 — «Сегодня» and «Сейчас» stay in the panel above the footer
 
@@ -80,7 +80,7 @@ When a row is tapped
 Then the rows carry radio buttons, the tapped one is marked, «Применить» is on, and the sheet has no
 info line
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-sheet.spec.ts`.
 
 ### SC-UKV-1982 — the dynamic selector counts its marks, says the application's label and keeps its link
 
@@ -90,7 +90,7 @@ When one row is marked
 Then the info line reads «Выбрано: 1», the main action reads «Добавить», and the navigation link
 stands in the panel, not in the footer or the header
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-sheet.spec.ts`.
 
 ### SC-UKV-1985 — «Выбрано: 0» stands and the change is announced politely
 
