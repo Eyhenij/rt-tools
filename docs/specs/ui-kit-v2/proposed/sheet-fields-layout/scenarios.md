@@ -389,7 +389,7 @@ Then «Применить» stands at the full width of the footer, the reset is
 with «⋮» on its left, the second-screen filter is not on the first screen, and «⋮» opens the second
 screen titled by the kit's title of the more, with that filter on it
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ### SC-UKV-1956 — a field changed on the second screen of the filters counts as changed
 
@@ -398,7 +398,7 @@ When the person returns to the first screen and presses the close button, answer
 presses the reset
 Then the question before closing is shown, and the reset is reported to the application
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ### SC-UKV-1957 — page filters without a second-screen filter have no «⋮»
 
@@ -406,7 +406,7 @@ Given the page filters with no second-screen filter declared, open in their shee
 When the sheet is shown
 Then the header has the reset and no «⋮»
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ### SC-UKV-1965 — wider than a phone a second-screen filter is an ordinary filter
 
@@ -414,7 +414,7 @@ Given the page filters with one second-screen filter declared, on a screen wider
 When the filters are shown
 Then the second-screen filter stands among the other filters, and there is no «⋮»
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ### SC-UKV-1986 — a field inside the filters sheet applies into its filter, Escape closes the upper sheet
 
@@ -424,7 +424,7 @@ pressed
 Then the select holds the option and the filters sheet is still open with the filters not applied;
 Escape closes the select sheet only
 
-Not covered: the code is not written yet.
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar-sheet-more.spec.ts`.
 
 ## Menus and labels
 

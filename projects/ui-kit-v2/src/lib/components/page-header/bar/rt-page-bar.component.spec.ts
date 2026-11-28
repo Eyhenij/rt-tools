@@ -11,6 +11,7 @@ import { RT_POPOVER_SHEET } from '../../popover/rt-popover-sheet.token';
 import { RtPageBarFilterDirective, RtPageBarSearchDirective } from './rt-page-bar-slots.directive';
 import { RtPageBarComponent } from './rt-page-bar.component';
 import { IRtPageBar } from './rt-page-bar.model';
+import { rtPreloadSheetConfirm } from '../../bottom-sheet/rt-bottom-sheet-confirm.loader';
 import { rtPreloadPopoverSheet } from '../../popover/rt-popover-sheet.helper';
 
 let resize: (() => void) | null = null;
@@ -102,6 +103,7 @@ function typeSearch(fixture: ComponentFixture<PageBarHostComponent>, value: stri
 describe('rt-page-bar', (): void => {
     beforeAll(async (): Promise<void> => {
         await rtPreloadPopoverSheet();
+        await rtPreloadSheetConfirm();
     });
 
     it('SC-UKV-1194 — a wide bar draws filters and actions in a row', (): void => {
@@ -143,7 +145,7 @@ describe('rt-page-bar', (): void => {
         expect(qa(fixture, 'page-bar-sheet')).toBeNull();
     });
 
-    it('SC-UKV-1918 — the filters sheet opens by the height of its fields, the apply button stands in its header', (): void => {
+    it('SC-UKV-1918 — the filters sheet opens by the height of its fields, the apply button stands in its footer', (): void => {
         const fixture: ComponentFixture<PageBarHostComponent> = setup(375);
 
         (qa(fixture, 'page-bar-filters')?.nativeElement as HTMLElement).click();
@@ -151,13 +153,13 @@ describe('rt-page-bar', (): void => {
 
         expect(classesOf(qa(fixture, 'bottom-sheet-panel'))).not.toContain('rt-bottom-sheet__panel--full');
         const apply: HTMLElement = qa(fixture, 'page-bar-apply')?.nativeElement as HTMLElement;
-        expect(apply.closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+        expect(apply.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
         // Залитая кнопка — та, у которой нет ни рамочного, ни текстового вида.
         expect(apply.classList).not.toContain('rt-button--outlined');
         expect(apply.classList).not.toContain('rt-button--text');
     });
 
-    it('SC-UKV-1755 — the reset in the footer of the filters sheet reports the reset and keeps the sheet open', (): void => {
+    it('SC-UKV-1755 — the reset icon in the header of the filters sheet reports the reset and keeps the sheet open', (): void => {
         const fixture: ComponentFixture<PageBarHostComponent> = setup(375);
         let reset: number = 0;
         (fixture.debugElement.query(By.directive(RtPageBarComponent)).componentInstance as RtPageBarComponent).filtersReset.subscribe(
@@ -167,9 +169,12 @@ describe('rt-page-bar', (): void => {
         );
         (qa(fixture, 'page-bar-filters')?.nativeElement as HTMLElement).click();
         fixture.detectChanges();
-        const button: HTMLButtonElement = qa(fixture, 'page-bar-reset')?.nativeElement as HTMLButtonElement;
+        const button: HTMLButtonElement = (qa(fixture, 'page-bar-reset')?.nativeElement as HTMLElement).querySelector(
+            'button'
+        ) as HTMLButtonElement;
 
-        expect(button.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        expect(button.closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+        expect(button.getAttribute('aria-label')).toBe('Reset');
         // Сбрасывать нечего: отборы не стоят, в шторке ничего не введено.
         expect(button.disabled).toBe(true);
 
@@ -260,7 +265,9 @@ describe('rt-page-bar', (): void => {
 
         box?.click();
         fixture.detectChanges();
-        expect((qa(fixture, 'page-bar-reset')?.nativeElement as HTMLButtonElement).disabled).toBe(false);
+        expect(((qa(fixture, 'page-bar-reset')?.nativeElement as HTMLElement).querySelector('button') as HTMLButtonElement).disabled).toBe(
+            false
+        );
         box?.click();
         fixture.detectChanges();
         (qa(fixture, 'bottom-sheet-close')?.nativeElement as HTMLElement).querySelector('button')?.click();

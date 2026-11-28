@@ -72,8 +72,10 @@
     @if (filtersInSheet() && sheetOpen()) {
         <!--
             Шторка отборов открыта по высоте своих полей; во всю высоту она встаёт сама, пока человек
-            печатает в поле на сенсорном экране. «Применить» стоит справа в шапке. Ввод, сделанный
-            после открытия, шторка не теряет молча: на просьбу закрыть она спрашивает, применить ли его.
+            печатает в поле на сенсорном экране. «Применить» стоит на всю ширину подвала, «Сбросить» —
+            значок шапки: шторка остаётся открытой, отборы очищает приложение. Отборы второго экрана
+            стоят за «⋮» левее сброса. Ввод, сделанный после открытия, шторка не теряет молча: на
+            просьбу закрыть она спрашивает, применить ли его.
         -->
         <rt-bottom-sheet
             qa-dataid="page-bar-bottom-sheet"
@@ -84,37 +86,40 @@
             (discardRequest)="filtersDiscard.emit()"
             (openChange)="sheetOpen.set($event)">
             <span sheetHeader>{{ t().uiPageFilters }}</span>
-            <button
+            <rt-icon-button
                 sheetAction
-                rtButton
-                type="button"
-                size="sm"
-                appearance="filled"
-                qa-dataid="page-bar-apply"
-                [label]="t().uiApply"
-                [attr.aria-label]="t().uiApply"
-                (click)="onApply()"></button>
+                variant="secondary"
+                radius="full"
+                icon="ico-reset"
+                qa-dataid="page-bar-reset"
+                [ariaLabel]="t().uiReset"
+                [disabled]="!canReset()"
+                (clicked)="onReset()" />
             <div #sheetFields rtElem="sheet" qa-dataid="page-bar-sheet" (input)="onSheetEdit()" (change)="onSheetEdit()">
                 @if (search(); as searchSlot) {
                     <ng-container [ngTemplateOutlet]="searchSlot.templateRef" />
                 }
-                @for (filter of filters(); track filter) {
+                @for (filter of sheetFirst(); track filter) {
                     <ng-container [ngTemplateOutlet]="filter.templateRef" />
                 }
             </div>
-            <!-- Сброс стоит в подвале: шторка остаётся открытой, отборы очищает приложение. -->
+            @if (sheetSecond().length > 0) {
+                <ng-template rtSheetMore>
+                    <div rtElem="sheet" qa-dataid="page-bar-sheet-more" (input)="onMoreEdit()" (change)="onMoreEdit()">
+                        @for (filter of sheetSecond(); track filter) {
+                            <ng-container [ngTemplateOutlet]="filter.templateRef" />
+                        }
+                    </div>
+                </ng-template>
+            }
             <button
-                sheetFooter
+                sheetPrimary
                 rtButton
                 type="button"
-                size="sm"
-                theme="secondary"
-                appearance="outlined"
-                qa-dataid="page-bar-reset"
-                [label]="t().uiReset"
-                [attr.aria-label]="t().uiReset"
-                [disabled]="!canReset()"
-                (click)="onReset()"></button>
+                qa-dataid="page-bar-apply"
+                [label]="t().uiApply"
+                [attr.aria-label]="t().uiApply"
+                (click)="onApply()"></button>
         </rt-bottom-sheet>
     }
 
