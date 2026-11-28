@@ -156,3 +156,53 @@ When the reply leaves the work to the next session
 Then the agent hook refuses the turn with its mark and names the work
 
 Not covered: by the same technique as SC-AK-1358.
+
+### SC-AK-2026 — the fill of the window is counted after the last squeeze
+
+Given a record whose usage line before the squeeze is over the stop threshold, and one usage line
+after the squeeze is under it
+When the window guard counts the fill
+Then it counts the line after the squeeze, and the next call passes
+
+Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
+
+### SC-AK-2027 — after a squeeze with no measure yet the stop mark is removed before any early exit
+
+Given a stop mark set before the squeeze, and no usage line after the squeeze
+When the window guard runs on the first call after the squeeze
+Then the mark is removed and the call passes
+
+Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
+
+### SC-AK-2028 — the conscience guard finds a remark at the start of a long turn
+
+Given a turn longer than 400 lines of the record, with a remark of a role in its first lines
+When the conscience guard reads the turn at its end
+Then it finds the remark and holds the turn, as it does on a short one
+
+Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2029 — the conscience guard does not read the turn before the current one
+
+Given a remark of a role in the previous turn, answered there, and a clean current turn
+When the conscience guard reads the current turn at its end
+Then the turn ends
+
+Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2030 — the judge of questions does not count an answer given to a previous task
+
+Given the owner answered a question about a previous task, and the branch has moved to a new task
+When the agent asks a question about the new task with similar options
+Then the hook answers `{"ok": true}`: the earlier answer is about another task
+
+Covered: `projects/agent-kit/tests/judge-replay.mjs`, the recorded turn `2030-` in
+`projects/agent-kit/tests/fixtures/turn-replay/`.
+
+### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
+
+Given a stop mark set before the squeeze, and a turn after the squeeze that makes no call
+When the turn exit guard reads the end of the turn
+Then the old mark does not release it, and the turn is judged as any other
+
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
