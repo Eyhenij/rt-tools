@@ -194,6 +194,8 @@ describe('Панель выбора в нижней шторке', (): void => {
 
         pick('select-option', 1);
         settle(fixture);
+        pick('select-sheet-apply', 0);
+        settle(fixture);
 
         expect(chosen).toBe('msq');
         expect(sheet()).toBeNull();

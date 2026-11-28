@@ -15,9 +15,9 @@
 - [x] 1.1 Входы `rtPopoverSheetPrimary`, `rtPopoverSheetInfo`, `rtPopoverSheetMore` и вход поля `sheetMoreTemplate` доходят до мест шторки
 - [x] 1.2 Escape на втором экране «⋮» возвращает к первому, подвал над клавиатурой
 - [x] 1.3 Тесты мест, шторок-меню и своего шаблона шапки, SC-UKV-1959, SC-UKV-1960, SC-UKV-1988
-- [>] 2.1 `RtSheetPick` — отметка до главной кнопки
-- [ ] 2.2 Select: касание и клавиши отмечают, «Применить» в подвале пишет, неприменённое спрашивает; вход `sheetTapApplies`
-- [ ] 2.3 Автодополнение — то же, с загрузкой и ошибкой подсказок
+- [x] 2.1 `RtSheetPick` — отметка до главной кнопки
+- [x] 2.2 Select: касание и клавиши отмечают, «Применить» в подвале пишет, неприменённое спрашивает; вход `sheetTapApplies`
+- [>] 2.3 Автодополнение — то же, с загрузкой и ошибкой подсказок
 - [ ] 2.4 Фильтр заголовка таблицы — радиокнопки и то же
 - [ ] 2.5 Свой цвет — «Применить» в подвале, без «Отмена», с вопросом
 - [ ] 2.6 Язык на странице входа — одним касанием
@@ -52,6 +52,11 @@
 - **`projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts` исходящие 2 → 2, а не
   2 → 3** — `RtSheetMoreDirective` приходит через тот же вход `@rt-tools/ui-kit-v2/bottom-sheet`, что и
   шторка. Affected stage of the plan: 1.
+- **`projects/ui-kit-v2/src/lib/components/select/rt-select.component.ts` плюс 42 при бюджете плюс 40 —
+  превышение: снятие отметки ушедшего варианта (SC-UKV-1978) и признак неприменённого без неё** —
+  комментарии сжаты, лишняя проверка открытости перед `close()` убрана; файл 478 строк, под пределом.
+  Старый тест SC-UKV-1673 теперь касается и жмёт «Применить», как велит история договорённости.
+  Affected stage of the plan: 2.
 
 ## Sessions
 
@@ -59,3 +64,55 @@
 
 - Главная влита в ветку эпика без конфликтов, набор перед отправкой зелёный, ветка эпика отправлена.
 - Шесть новых кадров ряда RT-3748, поправлены по слову владельца о радиокнопках и флажках, одобрены.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-sheet-actions
+**Branch:** RT-3748-sheet-fields-layout
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 2 of 8 — отметка касанием
+- **Next step:** шаг 2.1 — `RtSheetPick`
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3748-sheet-fields-layout/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M projects/ui-kit-v2/src/lib/components/popover/index.ts
+ M projects/ui-kit-v2/src/lib/components/select/rt-select.component.ts
+?? projects/ui-kit-v2/src/lib/components/popover/rt-sheet-pick.ts
+```
+
+### Commits over the main branch
+
+```
+a2529dd54 feat(rt:ui-kit-v2): шторка панели выбора — главное действие, справка и «Ещё» в местах подвала и шапки (RT-3748)
+04c2569a7 Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into RT-3748-sheet-fields-layout
+eee301a16 docs(rt:ui-kit-v2): разбор, договорённость и план RT-3748 — шторки полей кита по новой раскладке (RT-3748)
+ac4ecba79 Merge remote-tracking branch 'origin/RT-3746-sheet-actions-layout' into RT-3747-sheet-footer-action
+d2d532bdc Merge remote-tracking branch 'origin/RT-3747-sheet-footer-action' into RT-3748-sheet-fields-layout
+8e0483878 Merge remote-tracking branch 'origin/main' into RT-3746-sheet-actions-layout
+2403daec5 docs(rt:ui-kit-v2): разбор папки задачи RT-3747 в запись архива (RT-3747)
+3a9be16ec docs(rt:ui-kit-v2): ход RT-3747 — итоговые «Цена» и «Отменено» (RT-3747)
+0ad61c54a chore(rt:ui-kit-v2): замеры сверки с макетом RT-3747 уходят из папки задачи перед разбором — числа в ходе и описании PR (RT-3747)
+43fd5bdcb docs(rt:ui-kit-v2): ход RT-3747 — набор зелёный, вопрос об E2E-skip записан (RT-3747)
+c12dd77ea docs(rt:ui-kit-v2): входы moreTemplate и rtSheetMoreTitle в таблице «Входы» шторки (RT-3747)
+ebd10cc60 fix(rt:ui-kit-v2): поддомен спеки «⋮», покрытие витрины rtSheetMore, формы на сигналах в истории (RT-3747)
+8c64e5f05 fix(rt:ui-kit-v2): вход moreTemplate, второй экран со сменой шаблона, «⋮» своей шапки в витрине — после второго круга ревью (RT-3747)
+e0cdcb5c0 chore(rt:ui-kit-v2): архив — сняты две старые записи по сроку хранения (RT-3747)
+da24839c3 fix(rt:ui-kit-v2): «⋮» своей шапки, inert второго экрана, имя диалога, план эпика — после первого круга ревью (RT-3747)
+e3b9c6607 docs(rt:ui-kit-v2): согласия RT-3747 — витрина одобрена, совпадение «⋮» 22 из 22 (RT-3747)
+35f3b76ff docs(rt:ui-kit-v2): ход RT-3747 — превышения «⋮»: новый файл директивы, шаблон шторки, связь с директивой (RT-3747)
+30b247cfe feat(rt:ui-kit-v2): дополнительное шторки за «⋮» вторым экраном — директива rtSheetMore, подпись bottomSheetMore (RT-3747)
+df39c100b feat(rt:ui-kit-v2): истории «Шапка» и «Подвал» шторки по новой раскладке, макеты всех шторок одобрены (RT-3747)
+f2562ef57 feat(rt:ui-kit-v2): «Удалить» крайняя справа в шапке шторки — история, снимок, спека (RT-3747)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

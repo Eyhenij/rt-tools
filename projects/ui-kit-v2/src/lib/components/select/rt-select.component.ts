@@ -30,7 +30,8 @@ import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtPopover } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -84,6 +85,7 @@ function nextPanelId(): number {
         NgTemplateOutlet,
 
         // standalone components / directives
+        RtButtonDirective,
         RtIconButtonComponent,
         RtIconComponent,
         RtInputComponent,
@@ -99,7 +101,7 @@ function nextPanelId(): number {
     ],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: {
         class: BEM_BLOCK,
@@ -141,6 +143,26 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
     protected readonly openBranches: WritableSignal<ReadonlySet<TValue>> = signal<ReadonlySet<TValue>>(new Set<TValue>());
 
     protected readonly isOpen: Signal<boolean> = computed((): boolean => this.popover().isOpen());
+
+    /** В шторке касание и клавиши отмечают, «Применить» пишет; у поля и с `sheetTapApplies` — сразу. */
+    protected readonly pick: RtSheetPick<TValue | null> = new RtSheetPick<TValue | null>(
+        (): TValue | null => this.value(),
+        (): boolean => this.isOpen() && this.popover().shownInSheet() && !this.sheetTapApplies()
+    );
+
+    /** Отмеченное в списке. Отметка, чей вариант приложение убрало, снимается; поиск вариантов не убирает. */
+    protected readonly shownValue: Signal<TValue | null> = computed((): TValue | null => {
+        const marked: TValue | null = this.pick.marked();
+        return this.pick.active() && marked !== null && rtTreeFind(this.options(), marked) === undefined ? null : marked;
+    });
+
+    /** Неприменённая отметка, которую можно записать: о ней спрашивает закрытие. */
+    protected readonly unsaved: Signal<boolean> = computed((): boolean => this.pick.dirty() && this.shownValue() !== null);
+
+    /** «Применить» рисуется, когда есть варианты или значение. */
+    protected readonly hasPrimary: Signal<boolean> = computed(
+        (): boolean => !this.sheetTapApplies() && (this.options().length > 0 || this.value() !== null)
+    );
 
     /** Список рисуется карточками: он открыт в шторке, и вход `sheetCards` их не выключил. */
     protected readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.popover().shownInSheet());
@@ -270,6 +292,11 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
         transform: booleanAttribute,
     });
 
+    /** Касание в шторке пишет и закрывает её без «Применить» — для выбора-меню, как язык страницы входа. */
+    public readonly sheetTapApplies: InputSignalWithTransform<boolean, TBooleanInput> = input<boolean, TBooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
     /**
      * Предел высоты панели — длина как в стилях, например `20rem`. Пусто — предел кита
      * `--rt-input-panel-max-height`, и длинный список прокручивается внутри панели: без предела
@@ -341,9 +368,24 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
         if (opt.disabled) {
             return;
         }
+        if (this.pick.active()) {
+            this.pick.mark(opt.value);
+            return;
+        }
         this.value.set(opt.value);
         this.emitChange(opt.value);
         this.selectionChange.emit(opt.value);
+        this.popover().close();
+    }
+
+    /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
+    protected applyPick(): void {
+        const taken: { value: TValue | null } | null = this.unsaved() ? this.pick.take() : null;
+        if (taken !== null) {
+            this.value.set(taken.value);
+            this.emitChange(taken.value);
+            this.selectionChange.emit(taken.value);
+        }
         this.popover().close();
     }
 
