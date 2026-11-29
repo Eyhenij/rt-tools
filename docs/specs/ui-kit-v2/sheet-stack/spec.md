@@ -1,6 +1,6 @@
 # The sheet opened from a sheet
 
-**Status:** in force · **Revision:** 20 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 29 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the bottom sheet of the second kit, the panel of choice in the bottom sheet
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none
@@ -44,6 +44,10 @@ same sheet with a back chevron on the left, and the filters come back when the l
   owner's word: «рсти и переключение и рост с анимацией а не скачком».
 - **Closing the top sheet shows the previous one again.** The chevron, a choice in the list and a
   close by the drag or the key give the same return; none of them closes the first sheet.
+- **A closed sheet inside an open one is not seen.** A field keeps its sheet inside its own markup, so
+  the sheet of a date field stands inside the sheet that holds the field. Before its first opening and
+  after its closing it shows neither a panel nor a dim: the state of the outer sheet styles the outer
+  sheet alone.
 
 ## What is out of scope
 
@@ -102,3 +106,4 @@ None.
 | 2026-11-20 | Written by task RT-3399 after the owner approved the frames |
 | 2026-11-25 | The upper sheet is the second screen of the same sheet with |
 |            | a back chevron, by the owner's word (RT-3532)               |
+| 2026-11-29 | A closed sheet inside an open one is not seen (RT-3752)     |

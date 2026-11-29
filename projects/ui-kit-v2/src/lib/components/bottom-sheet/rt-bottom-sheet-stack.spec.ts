@@ -26,7 +26,56 @@ class StackHostComponent {
     public readonly status: WritableSignal<boolean> = signal<boolean>(false);
 }
 
-function sheet(fixture: ComponentFixture<StackHostComponent>, anchor: string): HTMLElement {
+/** Шторка панели и шторка поля, объявленная в её содержимом, — так стоит поле даты в асайде на телефоне. */
+@Component({
+    selector: 'rt-bottom-sheet-inner-host',
+    template: `
+        <rt-bottom-sheet qa-dataid="sheet-panel" [open]="true">
+            <rt-bottom-sheet qa-dataid="sheet-date" [open]="date()">
+                <p>Дата</p>
+            </rt-bottom-sheet>
+        </rt-bottom-sheet>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtBottomSheetComponent],
+})
+class InnerSheetHostComponent {
+    public readonly date: WritableSignal<boolean> = signal<boolean>(false);
+}
+
+/** Как шторка видна: сдвиг её панели и прозрачность её затемнения. */
+interface ISheetLook {
+    readonly panel: string;
+    readonly dim: string;
+}
+
+const IN_PLACE: ISheetLook = { panel: 'translateY(0)', dim: '1' };
+const OUT_OF_SIGHT: ISheetLook = { panel: 'translateY(100%)', dim: '0' };
+
+/** Собранные стили самой шторки. */
+function sheetCss(): string {
+    return sass.compile(join(__dirname, 'rt-bottom-sheet.component.scss'), { loadPaths: [join(__dirname, '../../../styles')] }).css;
+}
+
+/** Стили шторки в документе. jsdom не обходит правила внутри `@layer`, поэтому обёртка слоя снята. */
+function addSheetStyles(): HTMLStyleElement {
+    const style: HTMLStyleElement = document.createElement('style');
+    style.textContent = sheetCss()
+        .replace('@layer rt-kit.components {', '')
+        .replace(/\}\s*$/, '');
+    document.head.append(style);
+
+    return style;
+}
+
+function look(element: HTMLElement): ISheetLook {
+    const part: (name: string) => CSSStyleDeclaration = (name: string): CSSStyleDeclaration =>
+        getComputedStyle(element.querySelector(`:scope > .rt-bottom-sheet__${name}`) as HTMLElement);
+
+    return { panel: part('panel').transform, dim: part('backdrop').opacity };
+}
+
+function sheet<T>(fixture: ComponentFixture<T>, anchor: string): HTMLElement {
     return (fixture.nativeElement as HTMLElement).querySelector(`[qa-dataid="${anchor}"]`) as HTMLElement;
 }
 
@@ -121,10 +170,37 @@ describe('Стопка шторок', (): void => {
         expect(status.style.getPropertyValue('--rt-bottom-sheet-nested-height')).toBe('340px');
     });
 
+    it('SC-UKV-1942 — закрытая шторка внутри открытой не видна до открытия и после закрытия', (): void => {
+        const style: HTMLStyleElement = addSheetStyles();
+        const fixture: ComponentFixture<InnerSheetHostComponent> = createRtFixture(InnerSheetHostComponent);
+        const panel: HTMLElement = sheet(fixture, 'sheet-panel');
+        const date: HTMLElement = sheet(fixture, 'sheet-date');
+
+        expect(look(date)).toEqual(OUT_OF_SIGHT);
+        expect(look(panel)).toEqual(IN_PLACE);
+
+        fixture.componentInstance.date.set(true);
+        fixture.detectChanges();
+        fixture.detectChanges();
+        // Второй экран стоит на месте и своего затемнения не рисует.
+        expect(look(date)).toEqual({ panel: 'translateY(0)', dim: '0' });
+
+        fixture.componentInstance.date.set(false);
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(date.classList).toContain('rt-bottom-sheet--nested');
+        expect(look(date)).toEqual(OUT_OF_SIGHT);
+        expect(look(panel)).toEqual(IN_PLACE);
+        style.remove();
+    });
+
+    it('SC-UKV-1942 — ни одно правило состояния шторки не берёт часть вложенной в неё шторки', (): void => {
+        expect(sheetCss()).not.toMatch(/\.rt-bottom-sheet--[\w-]+ \.rt-bottom-sheet__/);
+    });
+
     it('SC-UKV-1631 — второй экран встаёт и уходит без выезда, первый прячется без выезда', (): void => {
-        const css: string = sass.compile(join(__dirname, 'rt-bottom-sheet.component.scss'), {
-            loadPaths: [join(__dirname, '../../../styles')],
-        }).css;
+        const css: string = sheetCss();
         const nestedPanel: string = css.slice(css.indexOf('.rt-bottom-sheet--nested > .rt-bottom-sheet__panel {'));
         const covered: string = css.slice(css.indexOf('.rt-bottom-sheet--open.rt-bottom-sheet--covered > .rt-bottom-sheet__panel {'));
 
