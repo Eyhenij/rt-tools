@@ -68,6 +68,20 @@ function addSheetStyles(): HTMLStyleElement {
     return style;
 }
 
+/** Все селекторы собранных стилей по одному. */
+function selectorsOf(css: string): string[] {
+    return (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{};]+(?=\{)/g) ?? [])
+        .flatMap((list: string): string[] => list.split(','))
+        .map((selector: string): string => selector.trim());
+}
+
+/** Селектор состояния, который после состояния идёт к любому потомку, а не только к прямому. */
+function reachesNestedSheet(selector: string): boolean {
+    const state: number = selector.search(/\.rt-bottom-sheet(?:__panel)?--/);
+
+    return state >= 0 && /\s/.test(selector.slice(state).replace(/\s*[>+~]\s*/g, '>'));
+}
+
 function look(element: HTMLElement): ISheetLook {
     const part: (name: string) => CSSStyleDeclaration = (name: string): CSSStyleDeclaration =>
         getComputedStyle(element.querySelector(`:scope > .rt-bottom-sheet__${name}`) as HTMLElement);
@@ -176,27 +190,41 @@ describe('Стопка шторок', (): void => {
         const panel: HTMLElement = sheet(fixture, 'sheet-panel');
         const date: HTMLElement = sheet(fixture, 'sheet-date');
 
-        expect(look(date)).toEqual(OUT_OF_SIGHT);
-        expect(look(panel)).toEqual(IN_PLACE);
+        try {
+            expect(look(date)).toEqual(OUT_OF_SIGHT);
+            expect(look(panel)).toEqual(IN_PLACE);
 
-        fixture.componentInstance.date.set(true);
-        fixture.detectChanges();
-        fixture.detectChanges();
-        // Второй экран стоит на месте и своего затемнения не рисует.
-        expect(look(date)).toEqual({ panel: 'translateY(0)', dim: '0' });
+            fixture.componentInstance.date.set(true);
+            fixture.detectChanges();
+            fixture.detectChanges();
+            // Второй экран стоит на месте и своего затемнения не рисует.
+            expect(look(date)).toEqual({ panel: 'translateY(0)', dim: '0' });
 
-        fixture.componentInstance.date.set(false);
-        fixture.detectChanges();
-        fixture.detectChanges();
+            fixture.componentInstance.date.set(false);
+            fixture.detectChanges();
+            fixture.detectChanges();
 
-        expect(date.classList).toContain('rt-bottom-sheet--nested');
-        expect(look(date)).toEqual(OUT_OF_SIGHT);
-        expect(look(panel)).toEqual(IN_PLACE);
-        style.remove();
+            expect(date.classList).toContain('rt-bottom-sheet--nested');
+            expect(look(date)).toEqual(OUT_OF_SIGHT);
+            expect(look(panel)).toEqual(IN_PLACE);
+        } finally {
+            style.remove();
+        }
     });
 
     it('SC-UKV-1942 — ни одно правило состояния шторки не берёт часть вложенной в неё шторки', (): void => {
-        expect(sheetCss()).not.toMatch(/\.rt-bottom-sheet--[\w-]+ \.rt-bottom-sheet__/);
+        const selectors: string[] = selectorsOf(sheetCss());
+
+        // Разбор видит правила состояния: без этого пустой список утечек ничего не значит.
+        expect(selectors).toContain('.rt-bottom-sheet--open > .rt-bottom-sheet__panel');
+        expect(selectors.filter(reachesNestedSheet)).toEqual([]);
+        [
+            '.rt-bottom-sheet--open .rt-bottom-sheet__panel',
+            '.rt-bottom-sheet--keyboard div .rt-bottom-sheet__panel--typing',
+            '.rt-bottom-sheet--open:not([hidden]) > div .rt-bottom-sheet__backdrop',
+            '.rt-bottom-sheet--open > .rt-bottom-sheet__panel .rt-bottom-sheet__header',
+            '.rt-bottom-sheet__panel--typing .rt-bottom-sheet__body',
+        ].forEach((leak: string): void => expect(reachesNestedSheet(leak)).toBe(true));
     });
 
     it('SC-UKV-1631 — второй экран встаёт и уходит без выезда, первый прячется без выезда', (): void => {

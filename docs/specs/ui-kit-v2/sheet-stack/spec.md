@@ -47,7 +47,8 @@ same sheet with a back chevron on the left, and the filters come back when the l
 - **A closed sheet inside an open one is not seen.** A field keeps its sheet inside its own markup, so
   the sheet of a date field stands inside the sheet that holds the field. Before its first opening and
   after its closing it shows neither a panel nor a dim: the state of the outer sheet styles the outer
-  sheet alone.
+  sheet alone. The shadow of its panel, standing below the lower edge, stays as with any closed sheet
+  (`Q-1`).
 
 ## What is out of scope
 
@@ -97,7 +98,9 @@ Not applicable.
 
 ## Open questions
 
-None.
+- `Q-1` — whether the panel of a closed sheet loses its shadow. Every closed sheet casts it up from
+  below the lower edge, and the shadows of several fields add up over the foot of the outer sheet.
+  Removing it changes how every closed sheet looks, so it takes the owner's word.
 
 ## History of changes
 
