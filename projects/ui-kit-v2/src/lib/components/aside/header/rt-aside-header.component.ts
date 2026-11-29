@@ -63,7 +63,8 @@ const HEADING_CONTENT_SLOT: string = '[asideHeadingContent]';
  * левому краю. Пустой слот ничего не рисует.
  *
  * В шторке телефона шапка рисуется шапкой шторки: «×» слева вместо стрелки, заголовок в одну строку,
- * справа значки `[asideActions]` и за ними главная кнопка подвала, которую сюда переносит панель.
+ * справа «⋮» кита (пока за ним что-то есть), значки `[asideActions]` и за ними значки из подвала,
+ * которые сюда переносит панель.
  * Заголовок стоит по центру шапки, если влазит; иначе — на всём месте между «×» и кнопками справа,
  * по центру этого места, с многоточием. «×» идёт дорогой стрелки: `dismiss`, затем `asideRef.close()`.
  *
@@ -132,6 +133,9 @@ export class RtAsideHeaderComponent {
     /** Шторка панели — второй экран другой шторки: слева шеврон «назад» вместо «×». */
     protected readonly sheetBack: Signal<boolean> = computed((): boolean => this.#sheet?.nested() ?? false);
 
+    /** За «⋮» шапки шторки что-то стоит: шаблон «Ещё» панели или кнопки подвала без значка. */
+    protected readonly sheetHasMore: Signal<boolean> = computed((): boolean => this.#sheet?.hasMore() ?? false);
+
     public readonly title: InputSignal<string | null> = input<string | null>(null);
 
     /**
@@ -178,8 +182,8 @@ export class RtAsideHeaderComponent {
      */
     public readonly dismiss: OutputEmitterRef<void> = output<void>();
 
-    /** Место главной кнопки справа в шапке шторки; вне шторки его нет. */
-    public readonly sheetMainSlot: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('sheetMain');
+    /** Место значков из подвала справа в шапке шторки; вне шторки его нет. */
+    public readonly sheetIconsSlot: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('sheetIcons');
 
     constructor() {
         // Место заголовка шторки — по центру шапки, если влазит, иначе между кнопками. Решается
@@ -240,6 +244,11 @@ export class RtAsideHeaderComponent {
             return;
         }
         this.#sheet.requestClose('dismiss', (): void => this.onDismiss());
+    }
+
+    /** «⋮» открывает второй экран той же шторки. */
+    protected openMore(): void {
+        this.#sheet?.openMore();
     }
 
     protected onDismiss(): void {

@@ -73,22 +73,22 @@ function node(fixture: ComponentFixture<unknown>, id: string): HTMLElement | nul
 }
 
 describe('Настройки колонок на телефоне — шторка', (): void => {
-    it('SC-UKV-1808 — настройки колонок стоят шторкой во всю высоту, «Сохранить» справа в шапке', (): void => {
+    it('SC-UKV-1808 — настройки колонок стоят шторкой во всю высоту, «Сохранить» в подвале на всю ширину', (): void => {
         const fixture: ComponentFixture<RtTableSettingsAsideComponent> = setup();
 
         expect(node(fixture, 'aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
         expect(node(fixture, 'bottom-sheet-panel')?.classList).toContain('rt-bottom-sheet__panel--full');
-        expect(node(fixture, 'table-settings-save')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-        expect(node(fixture, 'table-settings-close')).toBeNull();
+        expect(node(fixture, 'table-settings-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        // «Закрыть» только закрывает: в шторке её прячет модификатор подвала, роль у «×».
+        expect(node(fixture, 'table-settings-close')?.closest('.rt-aside-footer--close-hidden')).not.toBeNull();
     });
 
-    it('SC-UKV-1836 — значок сброса стоит справа в шапке, левее «Сохранить»', (): void => {
+    it('SC-UKV-1836 — значок сброса стоит справа в шапке, «Сохранить» в шапке нет', (): void => {
         const fixture: ComponentFixture<RtTableSettingsAsideComponent> = setup();
         const reset: HTMLElement | null = node(fixture, 'table-settings-reset');
         const save: HTMLElement | null = node(fixture, 'table-settings-save');
 
         expect(reset?.closest('[qa-dataid="aside-actions"]')).not.toBeNull();
-        expect(save?.closest('[qa-dataid="aside-actions"]')).not.toBeNull();
-        expect(reset?.compareDocumentPosition(save as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+        expect(save?.closest('[qa-dataid="aside-actions"]')).toBeNull();
     });
 });

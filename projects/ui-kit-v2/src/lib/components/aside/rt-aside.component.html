@@ -51,6 +51,7 @@
             [ariaLabel]="sheetName()"
             [headerTemplate]="sheetHeader()"
             [footerTemplate]="sheetFooter()"
+            [moreTemplate]="sheetMore()"
             [confirmLabels]="sheetConfirm()"
             [closeOnApply]="false"
             (applyRequest)="onSheetAnswer(outcomes.Save)"
@@ -60,4 +61,14 @@
     }
 
     <ng-template #sheetSlot />
+
+    <!-- Второй экран шторки за «⋮»: шаблон «Ещё» панели, под ним кнопки подвала без значка — панель
+         переносит их узлы сюда. Нажатие на кнопку делает её действие и возвращает к первому экрану. -->
+    <ng-template rtSheetMore let-back="back" [rtSheetMoreTitle]="sheetMoreTemplate()?.rtSheetMoreTitle() ?? null">
+        @if (sheetMoreTemplate(); as own) {
+            <ng-container [ngTemplateOutlet]="own.template" [ngTemplateOutletContext]="{ $implicit: back, back: back }" />
+        }
+        <!-- eslint-disable-next-line @angular-eslint/template/click-events-have-key-events, @angular-eslint/template/interactive-supports-focus -->
+        <div #sheetMoreButtons rtElem="sheet-more" qa-dataid="aside-sheet-more" (click)="back()"></div>
+    </ng-template>
 </ng-container>

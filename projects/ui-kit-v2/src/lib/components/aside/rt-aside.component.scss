@@ -121,6 +121,24 @@
             inset: 0;
         }
 
+        /* Кнопки второго экрана шторки — столбцом на всю ширину через 16, с подписями (кадр 8805:657).
+           Обёртка слота тянет кнопку за собой. */
+        &__sheet-more {
+            display: flex;
+            flex-direction: column;
+            padding: var(--rt-space-3) var(--rt-space-5);
+            gap: var(--rt-space-4);
+
+            &:empty {
+                display: none;
+            }
+
+            > *,
+            > * > .rt-button {
+                width: 100%;
+            }
+        }
+
         &--size--sm {
             width: var(--rt-aside-width, var(--rt-aside-width-sm));
         }

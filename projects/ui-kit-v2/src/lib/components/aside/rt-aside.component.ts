@@ -31,15 +31,15 @@ import {
     IRtSheetConfirmLabels,
     IRtSheetTemplateContext,
     RtBottomSheetComponent,
+    RtSheetMoreDirective,
     TRtSheetCloseReason,
 } from '@rt-tools/ui-kit-v2/bottom-sheet';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';
 import { RtAsideErrorBoxComponent } from './error-box/rt-aside-error-box.component';
-import { RtAsideFooterComponent } from './footer/rt-aside-footer.component';
+import { IRtAsideFooterSheetNodes, RtAsideFooterComponent } from './footer/rt-aside-footer.component';
 import { RtAsideHeaderComponent } from './header/rt-aside-header.component';
 import { RtAsideEmptyDirective } from './rt-aside-empty.directive';
 import { RtAsideContentDirective } from './rt-aside-content.directive';
-import { RtAsideMainAction } from './rt-aside-main-action';
 import { RtAsideNodePlace } from './rt-aside-node-place';
 import { RT_ASIDE_SHEET, RtAsideSheet, TRtAsideSheetGesture } from './rt-aside-sheet';
 import { RtAsideSheetTabs } from './rt-aside-sheet-tabs';
@@ -90,8 +90,10 @@ export type TRtAsideContentLayout = 'default' | 'tabs';
  *
  * На телефоне (окно до 480 точек) панель, открытая службой кита или правой панелью
  * `rt-container`, рисуется шторкой кита во всю высоту: вид приходит токеном `RT_ASIDE_SHEET` от
- * открывшего, шапка панели встаёт в шапку шторки, главная кнопка подвала — справа в шапку,
- * подвал — в подвал шторки. Шторка объявлена модальным диалогом по имени панели или её заголовку.
+ * открывшего, шапка панели встаёт в шапку шторки, подвал — в подвал шторки с главной кнопкой на всю
+ * ширину. Кнопки подвала со значком панель переносит в шапку значками, кнопки без значка — на второй
+ * экран за «⋮»; над ними второй экран рисует шаблон `sheetMoreTemplate`. Шторка объявлена модальным
+ * диалогом по имени панели или её заголовку.
  *
  * Семантика — `role="complementary"` (mirror rt-dialog имеет `role="dialog"`,
  * aside — другая роль, side-sheet не обязательно блокирующий). Панель, которая блокирует
@@ -115,6 +117,7 @@ export type TRtAsideContentLayout = 'default' | 'tabs';
         ModDirective,
         RtAsideErrorBoxComponent,
         RtBottomSheetComponent,
+        RtSheetMoreDirective,
         RtEmptyStateComponent,
         RtSpinnerComponent,
     ],
@@ -131,12 +134,15 @@ export class RtAsideComponent {
     readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /** Вид открытия: есть у панели, открытой службой или правой панелью `rt-container`. */
     readonly #sheet: RtAsideSheet | null = inject(RT_ASIDE_SHEET, { optional: true });
-    readonly #mainAction: RtAsideMainAction = new RtAsideMainAction();
     readonly #sheetTabs: RtAsideSheetTabs = new RtAsideSheetTabs();
     /** Рамка, шапка и подвал панели в шторке: их места в шторке и возврат в рамку вне её. */
     readonly #sheetFrame: RtAsideNodePlace = new RtAsideNodePlace();
     readonly #sheetHeader: RtAsideNodePlace = new RtAsideNodePlace();
     readonly #sheetFooter: RtAsideNodePlace = new RtAsideNodePlace();
+    /** Кнопки подвала на местах шторки: значки в шапке и кнопки второго экрана. */
+    readonly #sheetIcons: RtAsideNodePlace = new RtAsideNodePlace();
+    readonly #sheetMore: RtAsideNodePlace = new RtAsideNodePlace();
+    #placedActions: readonly (HTMLElement | null)[] = [];
 
     readonly #t_uiEmptyTitle: Signal<string> = rtKitLabel('uiEmptyTitle');
     readonly #t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
@@ -220,6 +226,16 @@ export class RtAsideComponent {
         (): TemplateRef<IRtSheetTemplateContext> | null => (this.footer()?.sheetFilled() === true ? this.sheetSlot() : null)
     );
 
+    /** Второй экран панели: её шаблон «Ещё» и под ним кнопки подвала без значка. */
+    protected readonly asideMore: Signal<RtSheetMoreDirective> = viewChild.required(RtSheetMoreDirective);
+    protected readonly sheetMoreButtons: Signal<ElementRef<HTMLElement> | undefined> =
+        viewChild<ElementRef<HTMLElement>>('sheetMoreButtons');
+
+    /** Шторка получает второй экран, только пока за «⋮» что-то стоит: шаблон панели или кнопка. */
+    protected readonly sheetMore: Signal<RtSheetMoreDirective | null> = computed((): RtSheetMoreDirective | null =>
+        this.sheetMoreTemplate() !== null || (this.footer()?.sheetNodes().more.length ?? 0) > 0 ? this.asideMore() : null
+    );
+
     protected readonly frame: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('frame');
 
     /** Своя заглушка, если приложение дало `<ng-template rtAsideEmpty>`. */
@@ -279,6 +295,12 @@ export class RtAsideComponent {
     /** Пояснение под заголовком заглушки; `null` — без него. */
     public readonly emptyDescription: InputSignal<string | null> = input<string | null>(null);
 
+    /**
+     * Свой второй экран «Ещё» панели в шторке телефона: `<ng-template rtSheetMore>`. Он стоит над
+     * кнопками подвала без значка, «⋮» шапки его открывает. От 481 точки шаблон не рисуется.
+     */
+    public readonly sheetMoreTemplate: InputSignal<RtSheetMoreDirective | null> = input<RtSheetMoreDirective | null>(null);
+
     constructor() {
         // Шторка поднята — рамка встаёт в её тело, шапка в её шапку, подвал в её подвал, а без кнопок
         // подвал снят со страницы. Вне шторки всё возвращается в рамку. Перенос идёт первым: фокус и
@@ -299,13 +321,13 @@ export class RtAsideComponent {
             const frame: HTMLElement = this.frame().nativeElement;
             untracked((): void => (enabled ? this.#holdFocus(this.#sheetPanel() ?? frame) : this.#releaseFocus()));
         });
-        // Главная кнопка подвала встаёт справа в шапку шторки и возвращается в подвал вне шторки.
-        // Выбор идёт заново с каждой сменой кнопок подвала: и с новой кнопкой на месте прежней.
+        // Кнопки подвала встают на места шторки: со значком — в шапку, без значка — на второй экран;
+        // вне шторки они возвращаются в подвал. Места заново — с каждой сменой кнопок подвала.
         afterRenderEffect((): void => {
-            const slot: HTMLElement | null = this.header()?.sheetMainSlot()?.nativeElement ?? null;
-            const footer: RtAsideFooterComponent | undefined = this.footer();
-            footer?.slotNodes();
-            untracked((): void => this.#mainAction.place(slot, (): HTMLElement | null => footer?.mainActionNode() ?? null));
+            const icons: HTMLElement | null = this.header()?.sheetIconsSlot()?.nativeElement ?? null;
+            const more: HTMLElement | null = this.sheetMoreButtons()?.nativeElement ?? null;
+            const nodes: IRtAsideFooterSheetNodes = this.footer()?.sheetNodes() ?? { header: [], more: [] };
+            untracked((): void => this.#placeSheetActions(icons, more, nodes));
         });
         // Поднятая шторка ставит фокус на «×» — или на узел, который панель отметила для первого
         // фокуса. Панель, держащая Tab, ставит его ловушкой: первый узел под Tab в шторке — «×».
@@ -320,8 +342,12 @@ export class RtAsideComponent {
                 this.#sheetTabs.attach(carousel ? this.#host.querySelector<HTMLElement>('.rt-aside__content .rt-tabs__tab-list') : null)
             );
         });
-        // Шапка панели узнаёт, что шторка — второй экран, от самой шторки.
+        // Шапка панели узнаёт, что шторка — второй экран, от самой шторки; её «⋮» — тоже от шторки.
         this.#sheet?.followScreen(computed((): boolean => this.bottomSheet()?.templateContext.nested() ?? false));
+        this.#sheet?.followMore({
+            has: computed((): boolean => this.bottomSheet()?.templateContext.hasMore() ?? false),
+            open: (): void => this.bottomSheet()?.templateContext.openMore(),
+        });
         // Вопрос открывшего — о несохранённом при просьбе закрыться — задаётся вопросом шторки.
         this.#sheet
             ?.asks()
@@ -331,7 +357,8 @@ export class RtAsideComponent {
         const leave: (() => void) | undefined = this.#sheet?.addAside();
         inject(DestroyRef).onDestroy((): void => {
             leave?.();
-            this.#mainAction.restore();
+            this.#sheetMore.restore();
+            this.#sheetIcons.restore();
             this.#sheetTabs.detach();
             this.#releaseFocus();
         });
@@ -370,6 +397,29 @@ export class RtAsideComponent {
         this.#sheetFrame.move([frame], body);
         this.#sheetHeader.move(header === null ? [] : [header], part('header'));
         this.#sheetFooter.move(footer === null ? [] : [footer], footerShown ? part('footer') : null);
+    }
+
+    /**
+     * Кнопки подвала на местах шторки. Узел, сменивший место, сперва возвращается в подвал: иначе
+     * новое место записало бы домом прежнее. Места и узлы те же — ничего не трогается.
+     */
+    #placeSheetActions(icons: HTMLElement | null, more: HTMLElement | null, nodes: IRtAsideFooterSheetNodes): void {
+        const placed: readonly (HTMLElement | null)[] = [icons, more, null, ...nodes.header, null, ...nodes.more];
+        if (
+            placed.length === this.#placedActions.length &&
+            placed.every((node: HTMLElement | null, i: number): boolean => node === this.#placedActions[i])
+        ) {
+            return;
+        }
+        this.#placedActions = placed;
+        this.#sheetMore.restore();
+        this.#sheetIcons.restore();
+        if (icons !== null) {
+            this.#sheetIcons.move(nodes.header, icons);
+        }
+        if (more !== null) {
+            this.#sheetMore.move(nodes.more, more);
+        }
     }
 
     /** Фокус подъёма шторки: один раз на подъём; держащая Tab панель ставит его ловушкой сама. */

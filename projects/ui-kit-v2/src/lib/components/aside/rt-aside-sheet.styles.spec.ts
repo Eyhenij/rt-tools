@@ -84,20 +84,20 @@ describe('стили панели-шторки', (): void => {
         );
     });
 
-    it('SC-UKV-1811 — заголовок шторки строкой 24, значки шапки шторки 32 со значком 16', (): void => {
+    it('SC-UKV-1811 — заголовок шторки строкой 24, значки шапки шторки 40, как «×», через 8', (): void => {
         expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__title')).toContain(
             'line-height: var(--rt-aside-header-title-leading, var(--rt-leading-normal))'
         );
-        const icons: string = ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions .rt-icon-button');
-
-        expect(icons).toContain('--rt-icon-button-size-step: var(--rt-control-height-sm)');
-        expect(icons).toContain('--rt-icon-step-md: var(--rt-size-4)');
+        // Своего шага значков у шапки шторки нет: круг 40 со значком 20 — шаг кнопки-значка по умолчанию.
+        expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions .rt-icon-button')).toBe('');
+        expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions')).toContain('gap: var(--rt-space-2)');
+        expect(ruleBody(header, '.rt-aside-header__icons')).toContain('display: contents');
     });
 
-    it('SC-UKV-1812 — «Сохранить» настроек списка в шапке шторки пишется строчными, как главные кнопки других панелей', (): void => {
+    it('SC-UKV-1812 — «Сохранить» настроек списка в подвале шторки пишется строчными, как главные кнопки других панелей', (): void => {
         const settings: string = compiled('../data-list/settings/rt-data-list-settings-aside.component.scss');
 
-        expect(ruleBody(settings, '.rt-aside-header__content--sheet .rt-data-list-settings-aside__save')).toContain('text-transform: none');
+        expect(ruleBody(settings, '.rt-aside-footer--sheet .rt-data-list-settings-aside__save')).toContain('text-transform: none');
     });
 
     it('SC-UKV-1851 — нижняя строка карточки вопроса скруглена как карточка: кольцо фокуса не срезается углом', (): void => {

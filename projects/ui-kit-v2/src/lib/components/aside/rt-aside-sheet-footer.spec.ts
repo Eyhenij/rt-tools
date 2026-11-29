@@ -96,37 +96,40 @@ describe('Панель службы кита на телефоне — кноп�
         resetMediaQueries();
     });
 
-    it('SC-UKV-1865 — опасная кнопка слота закрытия остаётся в подвале шторки со своей подписью', async (): Promise<void> => {
+    it('SC-UKV-1865 — опасная кнопка слота закрытия без значка стоит за «⋮» со своей подписью', async (): Promise<void> => {
         TestBed.inject(RtAsideService).open(DangerContentComponent);
         await settle();
         const remove: HTMLElement | null = node('foot-remove');
 
-        expect(remove?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        expect(remove?.closest('[qa-dataid="aside-sheet-more"]')).not.toBeNull();
         expect(remove?.textContent?.trim()).toBe('Удалить');
         expect(remove?.classList).toContain('rt-button--danger');
     });
 
-    it('SC-UKV-1866 — главная кнопка, сменённая приложением на другую, тоже встаёт в шапку', async (): Promise<void> => {
+    it('SC-UKV-1866 — главная кнопка, сменённая приложением на другую, тоже стоит в подвале шторки', async (): Promise<void> => {
         primaryChoice.set('save');
         TestBed.inject(RtAsideService).open(SwapContentComponent);
         await settle();
-        expect(node('foot-save')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
+        expect(node('foot-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
 
         primaryChoice.set('send');
         await settle();
 
         expect(node('foot-save')).toBeNull();
-        expect(node('foot-send')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-        expect(node('aside-sheet-main')?.children.length).toBe(1);
+        expect(node('foot-send')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        expect(node('aside-sheet-icons')?.children.length).toBe(0);
     });
 
-    it('SC-UKV-1872 — у панели без шапки кита «Сохранить» и «Закрыть» остаются в подвале шторки', async (): Promise<void> => {
+    it('SC-UKV-1872 — у панели без шапки кита «Закрыть» в рамке на всю ширину над «Сохранить»', async (): Promise<void> => {
         TestBed.inject(RtAsideService).open(HeaderlessContentComponent);
         await settle();
         const footer: HTMLElement | null = node('bottom-sheet-footer');
+        const buttons: HTMLElement[] = Array.from(footer?.querySelectorAll<HTMLElement>('button.rt-button') ?? []);
 
-        expect(node('foot-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).toBe(footer);
-        expect(node('foot-close')?.closest('[qa-dataid="bottom-sheet-footer"]')).toBe(footer);
-        expect(node('aside-sheet-main')).toBeNull();
+        expect(buttons.map((b: HTMLElement): string | null => b.getAttribute('qa-dataid'))).toEqual(['foot-close', 'foot-save']);
+        expect(node('foot-close')?.classList).toContain('rt-button--outlined');
+        expect(node('foot-close')?.classList).not.toContain('rt-button--sm');
+        expect(node('foot-save')?.classList).not.toContain('rt-button--sm');
+        expect(document.querySelector('.rt-aside-footer--sheet.rt-aside-footer--close-hidden')).toBeNull();
     });
 });
