@@ -86,17 +86,17 @@ Given a window 375 points wide and a panel whose header holds the panel's own ic
 dismiss slot holds «Удалить» of the theme `danger` with an icon, and whose primary slot holds
 «Архивировать» without an icon, «Дублировать» with an icon and «Сохранить»
 When the panel opens
-Then the right of the header holds, from left to right and 8 points apart, «⋮», the menu icon of the
-panel, «Дублировать» and «Удалить»
+Then the right of the header holds, from left to right and 8 points apart, the kit's «⋮» for
+«Архивировать», the menu icon of the panel as its own button, «Дублировать» and «Удалить»
 
 Not covered: the code is written by task RT-3749.
 
-### SC-UKV-2004 — a panel with every footer action iconed has no «⋮»
+### SC-UKV-2004 — a panel with every footer action iconed has no «⋮» of the kit
 
-Given a window 375 points wide and a panel whose primary slot holds «Дублировать» with an icon and
-«Сохранить»
+Given a window 375 points wide and a panel whose header holds the panel's own menu icon in
+`[asideActions]`, and whose primary slot holds «Дублировать» with an icon and «Сохранить»
 When the panel opens
-Then the header of the sheet draws no «⋮»
+Then the header holds the panel's own menu icon and «Дублировать», and draws no «⋮» of the kit
 
 Not covered: the code is written by task RT-3749.
 
@@ -159,13 +159,13 @@ Then the question «Несохранённые правки» stands at the bott
 
 Not covered: the code is written by task RT-3749.
 
-### SC-UKV-2011 — «Удалить» without an icon shows the trash icon at the right end
+### SC-UKV-2011 — «Удалить» without an icon stands behind «⋮» with a red label
 
 Given a window 375 points wide and a panel whose dismiss slot holds «Удалить» of the theme `danger`
 without an icon, and whose primary slot holds «Сохранить»
-When the panel opens
-Then «Удалить» stands as the rightmost icon of the header with the kit's `ico-trash`, and the header
-draws no «⋮»
+When the person presses «⋮» on the right of the header
+Then the second screen shows «Удалить» at its full width with its red label, and the header of the
+first screen holds no icon of «Удалить»
 
 Not covered: the code is written by task RT-3749.
 
@@ -242,5 +242,83 @@ Given a window 375 points wide and a panel opened from a panel sheet, whose prim
 When the person presses «⋮» of that panel and then the chevron back
 Then the second screen shows «Архивировать», and the chevron returns to that panel, not to the first
 panel
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2020 — the panel's own «Ещё» template alone opens «⋮»
+
+Given a window 375 points wide and a panel given a template by `sheetMoreTemplate`, whose primary
+slot holds «Сохранить» alone
+When the person presses «⋮» on the right of the header
+Then the second screen of the same sheet opens with the content of the template; from 481 points
+the same panel shows no «⋮» and no template
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2021 — the template and the buttons without an icon share one second screen
+
+Given a window 375 points wide and a panel given a template by `sheetMoreTemplate`, whose primary
+slot holds «Архивировать» without an icon and «Сохранить»
+When the person presses «⋮»
+Then one second screen opens with the content of the template first and «Архивировать» at the full
+width under it, and the header holds one «⋮»
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2022 — Escape on the second screen of a panel returns to the first screen
+
+Given a window 375 points wide and a panel sheet with its second screen open, the panel opened by
+the service through its overlay or as the route panel of the frame
+When the person presses Escape
+Then the second screen leaves, the panel's first screen is seen again, and the sheet stays open
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2024 — a swipe on the second screen returns without the question about edits
+
+Given a window 375 points wide and a record panel sheet with an edits guard, a changed form and its
+second screen open
+When the person swipes the sheet down past the threshold
+Then the panel's first screen is seen again with the form as it was, the sheet stays open, and the
+question «Несохранённые правки» is not shown
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2025 — a button assigned `footer` stays at the full width above «Сохранить»
+
+Given a window 375 points wide and a panel whose primary slot holds «Дублировать» with an icon and
+`asideSheetPlace="footer"`, and «Сохранить»
+When the panel opens
+Then «Дублировать» stands outlined at the full width of the footer with its label, 8 px above
+«Сохранить» at the full width, and the header holds neither its icon nor «⋮» of the kit
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2026 — a button assigned `more` goes behind «⋮» with its icon
+
+Given a window 375 points wide and a panel whose primary slot holds «Дублировать» with an icon and
+`asideSheetPlace="more"`, and «Сохранить»
+When the person presses «⋮» of the kit on the right of the header
+Then the second screen shows «Дублировать» at its full width with its label, and the first screen's
+header holds no icon of «Дублировать»
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2027 — a button assigned `header` without an icon goes behind «⋮»
+
+Given a window 375 points wide and a panel whose primary slot holds «Архивировать» without an icon and
+with `asideSheetPlace="header"`, and «Сохранить»
+When the person presses «⋮» of the kit on the right of the header
+Then the second screen shows «Архивировать» with its label, and the header holds no icon of it
+
+Not covered: the code is written by task RT-3749.
+
+### SC-UKV-2028 — a place changed while the sheet is open moves the button
+
+Given an open panel sheet whose primary slot holds «Дублировать» with an icon, standing in the header,
+and «Сохранить»
+When the application sets `asideSheetPlace="footer"` on «Дублировать»
+Then «Дублировать» stands outlined at the full width of the footer above «Сохранить», and the header
+holds no icon of it
 
 Not covered: the code is written by task RT-3749.
