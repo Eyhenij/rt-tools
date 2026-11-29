@@ -2,10 +2,10 @@
 
 ## Where we stand
 
-- **State:** `задача-взята`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 6 — Вид места «только значок» у кнопки
-- **Done:** разбор, договорённость `proposed/aside-sheet-actions` (SC-UKV-1995…2022, 2024), план одобрен владельцем 29.11.2026
-- **Next step:** plan-red, затем шаг 1.1
+- **Done:** разбор, договорённость `proposed/aside-sheet-actions` (SC-UKV-1995…2022, 2024…2028), кадр 8811:460 и план одобрены владельцем 29.11.2026, plan-red записал метку
+- **Next step:** шаг 1.1
 - **PR:** not open yet
 
 ## Steps
