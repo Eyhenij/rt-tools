@@ -2,12 +2,52 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 2 — Договорённость и красный тест
-- **Done:** задача заведена, симптом воспроизведён, замысел прочитан ролями и одобрен владельцем, метка одобрения
-  записана.
-- **Next step:** шаг 1.1.
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — Правила состояния берут свой узел
+- **Done:** все семь шагов измерены; исправление в коммите `f40b19f8d`, проверки кита зелёные, живая проверка на 375×812
+  пройдена.
+- **Next step:** первый круг ревью тремя ролями (путь полный).
 - **PR:** not open yet
+
+## Handover of the session
+
+### Work
+
+RT-3752: на телефоне закрытая шторка поля даты видна внутри открытой шторки панели. Код исправлен и проверен, осталась
+поставка: ревью, набор перед отправкой, черновой PR в `main`. Выпуск не запускается.
+
+### Where to look
+
+- Дерево `/Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/rt-sheet-closed`, ветка
+  `RT-3752-closed-sheet-states`. Ветка на сервер не отправлена.
+- Копию `/Users/eyhenij/WebstormProjects/rt-tools` занимает другая сессия, её файлы не трогать.
+- Эта папка: `grill.md`, `plan.md`, `approvals.md` (строка «Без вида» записана).
+- Заказ идёт от сессии `local_8f43b0fb-d777-4332-941b-0939ce710ae8`: первой строкой отчёта ей нужна ссылка на PR,
+  дальше — что проверено вживую.
+
+### Epic
+
+Вне эпика, одиночная задача: [RT-3752](https://github.com/Eyhenij/rt-tools/issues/3752), карточка в работе.
+
+### Done and the next step
+
+Сделано: тест SC-UKV-1942 (красный на прежних стилях, 7 из 7 зелёных после), три селектора, описание шторки и спек
+второго экрана, `lint typecheck test build verify`, `lint:styles`, `check:ngdoctor`, `check:unused`,
+`check:kit-weight`.
+
+Дальше по `task-delivery-loop`: слить `origin/main`, если ушёл вперёд; `node tools/review-path.mjs --base origin/main`;
+круг ревью `qa-engineer`, `goal-critic`, `product-strategist`; исправления коммитом круга; `--round-two`; пункты «Цена»
+и «Отменено»; `archive-prune`; набор `git-guard-push-ahead.sh` в фоне; тело PR, `task:archive`, push, `gh pr create`
+черновиком в `main` от машинной учётки с меткой `bug`; `task:move 3752 in-review`; `skill-curator`.
+
+### What to keep in mind
+
+- Владелец в окне велел довести до черновика PR в `main` из этого дерева, без выпуска.
+- Старая ветка `RT-3752-closed-sheet-in-open` с одним коммитом `b9cca3603` лежит на сервере и в PR не идёт: назвать её в
+  «Оставшийся шаг» тела PR, удалять только по слову владельца.
+- Витрина дерева остановлена. Порт 6007 могут занять соседи: перед своим запуском спросить `lsof`.
+- Спрошенный вне задачи статус эпика RT-3746 записан в
+  `/Users/eyhenij/Library/Application Support/Claude/side-session-notes/local_8f43b0fb-d777-4332-941b-0939ce710ae8/rt-3746-status.md`.
 
 ## Steps
 
