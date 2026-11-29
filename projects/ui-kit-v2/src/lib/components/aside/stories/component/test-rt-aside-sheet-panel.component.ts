@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, Signal, viewChild } from '@angular/core';
 
 import { RtAsideSectionComponent } from '../../../aside-section/rt-aside-section.component';
+import { RtSheetMoreDirective } from '../../../bottom-sheet/rt-sheet-more.directive';
 import { RtButtonDirective } from '../../../button/rt-button.directive';
 import { RtDetailListComponent } from '../../../detail-list/rt-detail-list.component';
 import { RtDetailRowComponent } from '../../../detail-list/rt-detail-row.component';
@@ -20,7 +22,7 @@ import { RT_ASIDE_DATA } from '../../rt-aside.tokens';
  * Панель кадра макета, которую открывает служба кита: запись брони, панель приложения, запись во
  * вкладках, длинный ряд вкладок и подвал с двумя кнопками.
  */
-export type TAsideSheetPanel = 'record' | 'app' | 'tabs' | 'long-tabs' | 'footer';
+export type TAsideSheetPanel = 'record' | 'app' | 'tabs' | 'long-tabs' | 'footer' | 'more' | 'overfull' | 'own-more' | 'footer-place';
 
 /** Бэйджи брони из макета панели записи. */
 const BOOKING_BADGES: readonly IRtAsideHeader.Badge[] = [
@@ -50,9 +52,13 @@ const BOOKING_BADGES: readonly IRtAsideHeader.Badge[] = [
         RtTabsComponent,
         RtTabDirective,
         RtButtonDirective,
+        RtSheetMoreDirective,
+        NgTemplateOutlet,
     ],
 })
 export class TestRtAsideSheetPanelComponent {
     protected readonly panel: TAsideSheetPanel = inject<TAsideSheetPanel>(RT_ASIDE_DATA);
+    /** Своё «Ещё» панели: его отдаёт входом `sheetMoreTemplate` вид `own-more`. */
+    protected readonly ownMore: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
     protected readonly badges: readonly IRtAsideHeader.Badge[] = BOOKING_BADGES;
 }

@@ -117,9 +117,14 @@ describe('стили панели-шторки', (): void => {
     });
 
     it('SC-UKV-1810 — под шапкой панели-шторки черта подвала шторки: та же толщина, тот же цвет, на всю ширину', (): void => {
-        const divider: string = ruleBody(frame, 'rt-aside > rt-bottom-sheet > .rt-bottom-sheet__panel > .rt-bottom-sheet__header');
+        // Одно правило на обе шапки: первый экран панели и второй экран «Ещё» — вложенная шторка.
+        const nested: string = 'rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested > .rt-bottom-sheet__panel > .rt-bottom-sheet__header';
+        const divider: string = ruleBody(frame, nested);
         const footerLine: string = 'var(--rt-bottom-sheet-footer-border-width) solid var(--rt-color-border-default)';
 
+        expect(frame).toMatch(
+            /rt-aside > rt-bottom-sheet > \.rt-bottom-sheet__panel > \.rt-bottom-sheet__header,\s*rt-aside > rt-bottom-sheet > \.rt-bottom-sheet--nested/
+        );
         expect(ruleBody(sheet, '.rt-bottom-sheet__footer')).toContain(`border-top: ${footerLine}`);
         expect(divider).toContain(`border-bottom: ${footerLine}`);
         // Черта идёт по краю шапки, а у шапки нет внешних полей — значит, на всю ширину панели.

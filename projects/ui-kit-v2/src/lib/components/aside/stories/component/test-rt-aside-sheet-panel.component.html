@@ -1,3 +1,18 @@
+<!-- Тело записи брони из кадров асайда: сведения списком и раздел «Контакты». -->
+<ng-template #recordBody>
+    <rt-detail-list>
+        <rt-detail-row label="Тур">Сочи, 7 ночей</rt-detail-row>
+        <rt-detail-row label="Заезд">12 мая 2026</rt-detail-row>
+        <rt-detail-row label="Гостей">2 взрослых</rt-detail-row>
+    </rt-detail-list>
+    <rt-aside-section heading="Контакты">
+        <rt-detail-list>
+            <rt-detail-row label="Телефон">+7 912 345-67-89</rt-detail-row>
+            <rt-detail-row label="Почта">anna.smirnova&#64;example.com</rt-detail-row>
+        </rt-detail-list>
+    </rt-aside-section>
+</ng-template>
+
 @switch (panel) {
     @case ('record') {
         <!-- Панель записи брони: надзаголовок и бэйджи под шапкой, сведения списком, раздел «Контакты». -->
@@ -26,7 +41,7 @@
         </rt-aside>
     }
     @case ('app') {
-        <!-- Панель приложения: новый тур с полями контактов, красная «Удалить» в подвале. -->
+        <!-- Панель приложения: новый тур с полями контактов; красная «Удалить» без значка — за «⋮». -->
         <rt-aside>
             <rt-aside-header title="Новый тур" />
             <ng-template rtAsideContent>
@@ -106,9 +121,159 @@
             </rt-aside-footer>
         </rt-aside>
     }
+    @case ('more') {
+        <!-- Кадры 8805:584 и 8805:657: «Дублировать» и «Удалить» значками в шапке, «Удалить» крайняя справа;
+             «Архивировать» и «Отправить письмо» без значка — за «⋮» на втором экране. -->
+        <rt-aside>
+            <rt-aside-header title="Анна Смирнова" overline="Бронь №1042" [badges]="badges" />
+            <ng-template rtAsideContent><ng-container [ngTemplateOutlet]="recordBody" /></ng-template>
+            <rt-aside-footer phoneCloseLabel="false">
+                <button
+                    rtButton
+                    asideDismiss
+                    qa-dataid="story-more-delete"
+                    type="button"
+                    theme="danger"
+                    icon="ico-trash"
+                    label="Удалить"
+                    aria-label="Удалить"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-more-archive"
+                    type="button"
+                    label="Архивировать"
+                    aria-label="Архивировать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-more-copy"
+                    type="button"
+                    icon="ico-copy"
+                    label="Дублировать"
+                    aria-label="Дублировать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-more-mail"
+                    type="button"
+                    label="Отправить письмо"
+                    aria-label="Отправить письмо"></button>
+                <button rtButton asidePrimary qa-dataid="story-more-save" type="button" label="Сохранить" aria-label="Сохранить"></button>
+            </rt-aside-footer>
+        </rt-aside>
+    }
+    @case ('overfull') {
+        <!-- Кадр 8805:617: пять значков из подвала — в шапке три, «Удалить» крайняя справа, остальные за «⋮». -->
+        <rt-aside>
+            <rt-aside-header title="Анна Смирнова" overline="Бронь №1042" [badges]="badges" />
+            <ng-template rtAsideContent><ng-container [ngTemplateOutlet]="recordBody" /></ng-template>
+            <rt-aside-footer phoneCloseLabel="false">
+                <button
+                    rtButton
+                    asideDismiss
+                    qa-dataid="story-overfull-delete"
+                    type="button"
+                    theme="danger"
+                    icon="ico-trash"
+                    label="Удалить"
+                    aria-label="Удалить"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-overfull-copy"
+                    type="button"
+                    icon="ico-copy"
+                    label="Дублировать"
+                    aria-label="Дублировать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-overfull-share"
+                    type="button"
+                    icon="share-alt"
+                    label="Поделиться"
+                    aria-label="Поделиться"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-overfull-print"
+                    type="button"
+                    icon="print"
+                    label="Печать"
+                    aria-label="Печать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-overfull-mail"
+                    type="button"
+                    icon="ico-email"
+                    label="Отправить письмо"
+                    aria-label="Отправить письмо"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-overfull-save"
+                    type="button"
+                    label="Сохранить"
+                    aria-label="Сохранить"></button>
+            </rt-aside-footer>
+        </rt-aside>
+    }
+    @case ('own-more') {
+        <!-- Своё «Ещё» панели входом `sheetMoreTemplate`: на втором экране шаблон, под ним кнопка без значка. -->
+        <rt-aside [sheetMoreTemplate]="ownMore() ?? null">
+            <rt-aside-header title="Анна Смирнова" overline="Бронь №1042" [badges]="badges" />
+            <ng-template rtAsideContent><ng-container [ngTemplateOutlet]="recordBody" /></ng-template>
+            <rt-aside-footer>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-own-more-archive"
+                    type="button"
+                    label="Архивировать"
+                    aria-label="Архивировать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-own-more-save"
+                    type="button"
+                    label="Сохранить"
+                    aria-label="Сохранить"></button>
+            </rt-aside-footer>
+        </rt-aside>
+        <ng-template rtSheetMore>
+            <rt-detail-list qa-dataid="story-own-more">
+                <rt-detail-row label="Создана">2 апреля 2026</rt-detail-row>
+                <rt-detail-row label="Менеджер">Илья Смирнов</rt-detail-row>
+            </rt-detail-list>
+        </ng-template>
+    }
+    @case ('footer-place') {
+        <!-- Кадр 8811:460: приложение оставило «Дублировать» в подвале — в рамке на всю ширину над «Сохранить». -->
+        <rt-aside>
+            <rt-aside-header title="Анна Смирнова" overline="Бронь №1042" [badges]="badges">
+                <rt-icon-button asideActions icon="ico-dotted-more-horizontal" ariaLabel="Ещё" />
+            </rt-aside-header>
+            <ng-template rtAsideContent><ng-container [ngTemplateOutlet]="recordBody" /></ng-template>
+            <rt-aside-footer>
+                <button rtButton asideDismiss qa-dataid="story-place-close" type="button" label="Закрыть" aria-label="Закрыть"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    asideSheetPlace="footer"
+                    qa-dataid="story-place-copy"
+                    type="button"
+                    icon="ico-copy"
+                    label="Дублировать"
+                    aria-label="Дублировать"></button>
+                <button rtButton asidePrimary qa-dataid="story-place-save" type="button" label="Сохранить" aria-label="Сохранить"></button>
+            </rt-aside-footer>
+        </rt-aside>
+    }
     @case ('footer') {
-        <!-- Панель с подвалом: «Сохранить» уходит в шапку шторки, в подвале остаются красная «Удалить» слева и
-             «Дублировать»; над ними черта подвала, под шапкой такая же. -->
+        <!-- Кадр 8736:1990: «Дублировать» и «Удалить» значками в шапке, «Удалить» крайняя справа; «Сохранить» в
+             подвале на всю ширину. -->
         <rt-aside>
             <rt-aside-header title="Сочи, 7 ночей" overline="Тур №318" />
             <ng-template rtAsideContent>
@@ -125,6 +290,7 @@
                     qa-dataid="story-footer-delete"
                     type="button"
                     theme="danger"
+                    icon="ico-trash"
                     label="Удалить"
                     aria-label="Удалить"></button>
                 <button
@@ -132,6 +298,7 @@
                     asidePrimary
                     qa-dataid="story-footer-copy"
                     type="button"
+                    icon="ico-copy"
                     label="Дублировать"
                     aria-label="Дублировать"></button>
                 <button rtButton asidePrimary qa-dataid="story-footer-save" type="button" label="Сохранить" aria-label="Сохранить"></button>

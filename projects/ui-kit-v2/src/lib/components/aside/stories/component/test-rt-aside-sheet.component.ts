@@ -26,6 +26,18 @@ import { TAsideSheetPanel, TestRtAsideSheetPanelComponent } from './test-rt-asid
 /** Кадр макета асайда-шторки: что открыто поверх страницы. */
 export type TAsideSheetFrame = TAsideSheetPanel | 'question' | 'filters' | 'workspace' | 'columns' | 'list';
 
+/** Кадры, где служба кита открывает панель витрины того же имени без правок. */
+const PANEL_FRAMES: ReadonlySet<TAsideSheetFrame> = new Set<TAsideSheetFrame>([
+    'app',
+    'tabs',
+    'long-tabs',
+    'footer',
+    'more',
+    'overfull',
+    'own-more',
+    'footer-place',
+]);
+
 /** Колонки таблицы броней: их показывает панель настроек колонок. */
 const COLUMNS: ReadonlyArray<IRtTable.ColumnSettingItem> = [
     { key: 'guest', label: 'Гость', locked: true, hidden: false },
@@ -122,16 +134,14 @@ export class TestRtAsideSheetComponent {
     }
 
     #open(): void {
+        if (PANEL_FRAMES.has(this.frame)) {
+            this.#panel(this.frame as TAsideSheetPanel);
+            return;
+        }
         switch (this.frame) {
             case 'record':
             case 'question':
                 this.#unsaved(this.#panel('record'));
-                return;
-            case 'app':
-            case 'tabs':
-            case 'long-tabs':
-            case 'footer':
-                this.#panel(this.frame);
                 return;
             case 'list':
                 this.#aside.open(RtDataListSettingsAsideComponent, { data: LIST_CONFIG, position: 'right' });
