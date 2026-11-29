@@ -159,6 +159,9 @@ report "replay: SC-AK-1842 — хук меню пропускает «подск
 report "replay: SC-AK-1841 — хук модели на Stop отпускает ожидание своей фоновой задачи" "$(has "$TURN_JUDGE" 'A background task the session started still runs')" есть
 report "replay: SC-AK-1912 — хук модели на Stop отпускает по слову остановки" "$(has "$TURN_JUDGE" "a word to stop or to wait — «стоп»")" есть
 report "replay: SC-AK-2012 — хук модели на Stop держит остановку до рабочего приказа" "$(has "$TURN_JUDGE" 'the stop holds until a working order')" есть
+report "replay: SC-AK-2030 — хук меню ищет прежний ответ только в текущей задаче" "$(has "$ASK_JUDGE" 'answered the same decision within the current task')" есть
+report "replay: SC-AK-2030 — фикстура несёт ответ прошлой задачи и вопрос новой просьбы" \
+    "$(jq -r '[.turns[] | select(.menu) | select(.menu[1] | test("такой порядок"))] | length' "$FIXTURES/2030-answer-of-previous-task.json")" 2
 report "replay: SC-AK-1470 — хук меню задерживает вариант, который снимает проверку" "$(has "$ASK_JUDGE" 'removes, disables or weakens a hook or a check')" есть
 report "replay: SC-AK-1470 — и в меню отказа проверки выхода" "$(has "$ASK_JUDGE" 'Hold it in any menu, the menu of')" есть
 report "replay: SC-AK-1933 — хук модели на Stop держит реплику не на языке владельца" "$(has "$TURN_JUDGE" "The final reply is not in the owner's language")" есть

@@ -142,4 +142,50 @@ expect_window "записи захода нет" "$(input_window "$TURNS/нет-
 expect_window "вход пустой" '' PASS
 expect_window "запись без расхода" "$(input_window "$(printf '%s' '{"type":"user"}' > "$TURNS/empty.jsonl"; printf '%s' "$TURNS/empty.jsonl")" PreToolUse s4 Edit "$CODE")" PASS
 
+# --- сжатие: замер до границы не считается, метка до границы снимается ----------------------
+
+# Запись: строка расхода, граница сжатия и, если задано, строка расхода после неё.
+squeezed() {
+    local path
+    path="$TURNS/squeezed-$1-${2:-none}-$RANDOM.jsonl"
+    jq -c -n --argjson f "$1" \
+        '{type:"assistant",message:{usage:{input_tokens:$f,cache_creation_input_tokens:0,cache_read_input_tokens:0,output_tokens:0}}}' \
+        > "$path"
+    printf '%s\n' '{"type":"system","subtype":"compact_boundary"}' >> "$path"
+    if [ -n "${2:-}" ]; then
+        jq -c -n --argjson f "$2" \
+            '{type:"assistant",message:{usage:{input_tokens:$f,cache_creation_input_tokens:0,cache_read_input_tokens:0,output_tokens:0}}}' \
+            >> "$path"
+    fi
+    printf '%s' "$path"
+}
+
+# Есть ли метка остановки сессии после вызова: ЕСТЬ | НЕТ.
+expect_mark() {
+    local label="$1" json="$2" sid="$3" want="$4" got
+    printf '%s' "$json" | "$HOOKS/window-fill-guard.sh" >/dev/null 2>&1
+    if [ -f "${TMPDIR}claude-window-stop/$sid" ] || [ -f "${TMPDIR%/}/claude-window-stop/$sid" ]; then got="ЕСТЬ"; else got="НЕТ"; fi
+    report "$label" "$got" "$want"
+}
+
+set_mark() { mkdir -p "${TMPDIR%/}/claude-window-stop" && : > "${TMPDIR%/}/claude-window-stop/$1"; }
+
+# SC-AK-2026 — замер до сжатия не держит первый вызов после него
+expect_window "SC-AK-2026 после сжатия замера ещё нет" "$(input_window "$(squeezed 120000)" PreToolUse q1 Edit "$CODE")" PASS
+expect_window "SC-AK-2026 после сжатия замер ниже порога" "$(input_window "$(squeezed 120000 40000)" PreToolUse q2 Edit "$CODE")" PASS
+expect_window "SC-AK-2026 после сжатия замер выше порога" "$(input_window "$(squeezed 40000 120000)" PreToolUse q3 Edit "$CODE")" DENY
+
+# SC-AK-2027 — метка остановки до сжатия снимается на первом вызове после него
+set_mark q4
+expect_mark "SC-AK-2027 сжатие без замера снимает метку" "$(input_window "$(squeezed 120000)" PreToolUse q4 Read "$CODE")" q4 НЕТ
+set_mark q5
+expect_mark "SC-AK-2027 замер после сжатия ниже порога снимает метку" "$(input_window "$(squeezed 120000 40000)" PostToolUse q5)" q5 НЕТ
+set_mark q6
+expect_mark "SC-AK-2027 без сжатия метка стоит" "$(input_window "$STOP" PostToolUse q6)" q6 ЕСТЬ
+SYNTH="$TURNS/synthetic-$RANDOM.jsonl"
+cp "$STOP" "$SYNTH"
+printf '%s\n' '{"type":"assistant","message":{"model":"<synthetic>","usage":{"input_tokens":0,"cache_creation_input_tokens":0,"cache_read_input_tokens":0,"output_tokens":0}}}' >> "$SYNTH"
+set_mark q7
+expect_mark "SC-AK-2027 синтетический ответ с нулевым расходом метку не снимает" "$(input_window "$SYNTH" PostToolUse q7)" q7 ЕСТЬ
+
 suite_result "страж окна"
