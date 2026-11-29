@@ -34,3 +34,12 @@ When the list's sheet closes
 Then the filters sheet is seen again and takes the keyboard
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-stack.spec.ts`.
+
+### SC-UKV-1942 — a closed sheet inside an open one is not seen
+
+Given an open sheet on a phone with a field that keeps its own sheet inside it
+When the sheet of the field is not opened yet, or was opened and closed
+Then the panel of the field's sheet stands below its place and its dim is transparent, while the outer
+sheet keeps its own panel in place and its own dim
+
+Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-stack.spec.ts`.
