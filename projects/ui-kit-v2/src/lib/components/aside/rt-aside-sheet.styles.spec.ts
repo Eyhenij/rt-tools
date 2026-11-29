@@ -130,4 +130,14 @@ describe('стили панели-шторки', (): void => {
         // Черта идёт по краю шапки, а у шапки нет внешних полей — значит, на всю ширину панели.
         expect(ruleBody(sheet, '.rt-bottom-sheet__header')).not.toContain('margin');
     });
+
+    it('SC-UKV-2021 — своё «Ещё» на втором экране стоит по тому же краю 20, что кнопки под ним', (): void => {
+        const inline: string = 'var(--rt-space-5)';
+        const own: string = ruleBody(frame, 'rt-aside .rt-aside__sheet-more-own');
+
+        expect(own).toContain(`padding: calc(var(--rt-space-2) + var(--rt-space-1)) ${inline} 0`);
+        expect(ruleBody(frame, 'rt-aside .rt-aside__sheet-more')).toContain(
+            `padding: calc(var(--rt-space-2) + var(--rt-space-1)) ${inline}`
+        );
+    });
 });
