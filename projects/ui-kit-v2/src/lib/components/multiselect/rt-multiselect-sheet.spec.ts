@@ -73,17 +73,15 @@ describe('Карточки выбора мультиселекта в шторк
         expect(all('multiselect-option-checkbox')).toEqual([]);
     });
 
-    it('SC-UKV-1793 — «Готово» стоит справа в шапке шторки, в подвале остаются счётчик и сброс', (): void => {
+    it('SC-UKV-1793 — «Готово» стоит на всю ширину подвала шторки, «Сбросить» — значком в шапке', (): void => {
         setup();
 
         const done: HTMLElement = all('multiselect-sheet-done')[0];
-        expect(done.closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+        expect(done.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
         expect(done.classList).not.toContain('rt-button--outlined');
         expect(done.classList).not.toContain('rt-button--text');
-        const footer: HTMLElement = all('multiselect-sheet-footer')[0];
-        expect(footer.querySelector('[qa-dataid="multiselect-sheet-count"]')).not.toBeNull();
-        expect(footer.querySelector('[qa-dataid="multiselect-sheet-reset"]')).not.toBeNull();
-        expect(footer.querySelector('[qa-dataid="multiselect-sheet-done"]')).toBeNull();
+        expect(all('multiselect-sheet-reset')[0].closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+        expect(document.querySelector('.rt-popover-sheet [qa-dataid="bottom-sheet-info"]')?.textContent?.trim()).not.toBe('');
     });
 
     it('SC-UKV-1796 — пояснение опции стоит второй строкой карточки', (): void => {
@@ -94,13 +92,14 @@ describe('Карточки выбора мультиселекта в шторк
         ]);
     });
 
-    it('нажатие на карточку отмечает опцию и оставляет шторку открытой', (): void => {
+    it('нажатие на карточку отмечает опцию, значение ждёт «Готово», шторка остаётся открытой', (): void => {
         const fixture: TFixture = setup();
 
         all('multiselect-option')[0].click();
         fixture.detectChanges();
 
-        expect((Reflect.get(fixture.componentInstance, 'value') as () => ReadonlyArray<string>)()).toEqual(['phone', 'mail']);
+        expect(all('multiselect-option')[0].getAttribute('aria-selected')).toBe('true');
+        expect((Reflect.get(fixture.componentInstance, 'value') as () => ReadonlyArray<string>)()).toEqual(['phone']);
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).not.toBeNull();
     });
 

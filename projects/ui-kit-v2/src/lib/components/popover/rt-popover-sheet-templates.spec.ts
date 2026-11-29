@@ -1,8 +1,9 @@
-import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, signal, WritableSignal } from '@angular/core';
+import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { createRtFixture } from '../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../platform';
+import { RtMultiselectComponent } from '../multiselect/rt-multiselect.component';
 import { RtSelectComponent } from '../select/rt-select.component';
 import { IRtSelect } from '../select/rt-select.model';
 import { rtPreloadPopoverSheet } from './rt-popover-sheet.helper';
@@ -59,7 +60,7 @@ function setup(): TFixture {
     return createRtFixture(TemplatesHostComponent, {}, { providers });
 }
 
-function settle(fixture: TFixture): void {
+function settle<T>(fixture: ComponentFixture<T>): void {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
     fixture.detectChanges();
@@ -89,6 +90,8 @@ describe('Нижняя шторка поповера — свои шаблоны
         press(fixture, 'own-trigger');
 
         expect(inSheet('own-panel')).not.toBeNull();
+        expect(inSheet('own-header-close')).not.toBeNull();
+        expect(inSheet('own-footer')).not.toBeNull();
         expect(inSheet('own-header-close')?.closest('[qa-dataid="bottom-sheet-header"]')).not.toBeNull();
         expect(inSheet('own-footer')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
         expect(inSheet('bottom-sheet-close')).toBeNull();
@@ -131,7 +134,56 @@ describe('Нижняя шторка поповера — свои шаблоны
         press(fixture, 'select-trigger');
 
         expect(document.querySelectorAll('.rt-popover-sheet [qa-dataid="select-option"]').length).toBe(2);
+        expect(inSheet('own-header-close')).not.toBeNull();
         expect(inSheet('own-header-close')?.closest('[qa-dataid="bottom-sheet-header"]')).not.toBeNull();
+        expect(inSheet('own-footer')).not.toBeNull();
         expect(inSheet('own-footer')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+    });
+});
+
+/** Выбор нескольких со своими шапкой и подвалом шторки: шапка рисует сброс сама по просьбе `reset`. */
+@Component({
+    selector: 'rt-popover-sheet-reset-host',
+    template: `
+        <rt-multiselect [options]="options" [sheetHeaderTemplate]="headerTpl" [sheetFooterTemplate]="footerTpl" />
+        <ng-template #headerTpl let-close let-reset="reset">
+            <button type="button" qa-dataid="own-header-reset" (click)="reset()">Сбросить</button>
+        </ng-template>
+        <ng-template #footerTpl><span qa-dataid="own-footer">Подвал</span></ng-template>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtMultiselectComponent],
+})
+class ResetHostComponent {
+    public readonly options: ReadonlyArray<IRtSelect.Option<string>> = OPTIONS;
+    public readonly field: Signal<RtMultiselectComponent<string>> = viewChild.required(RtMultiselectComponent<string>);
+}
+
+describe('Нижняя шторка поповера — просьба сброса своей шапке', (): void => {
+    beforeAll(async (): Promise<void> => {
+        await rtPreloadPopoverSheet();
+    });
+
+    afterEach((): void => {
+        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+    });
+
+    it('SC-UKV-1987 — своя шапка получает просьбу сброса, свой подвал стоит с главным действием', (): void => {
+        const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+        const fixture: ComponentFixture<ResetHostComponent> = createRtFixture(ResetHostComponent, {}, { providers });
+        fixture.componentInstance.field().writeValue(['msk', 'msq']);
+        settle(fixture);
+        ((fixture.nativeElement as HTMLElement).querySelector('[qa-dataid="multiselect-trigger"]') as HTMLElement).click();
+        settle(fixture);
+        expect(inSheet('own-header-reset')).not.toBeNull();
+
+        (inSheet('own-header-reset') as HTMLElement).click();
+        settle(fixture);
+
+        expect(document.querySelectorAll('.rt-popover-sheet [qa-dataid="multiselect-option"][aria-selected="true"]').length).toBe(0);
+        const footer: HTMLElement | null = inSheet('bottom-sheet-footer');
+        expect(footer?.querySelector('[qa-dataid="own-footer"]')).not.toBeNull();
+        expect(footer?.querySelector('[qa-dataid="popover-sheet-info"]')?.textContent?.trim()).toBe('Selected: 0');
+        expect(footer?.querySelector('[qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
     });
 });

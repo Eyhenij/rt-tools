@@ -308,21 +308,6 @@ describe('RtTableFilterHeaderComponent — виды сравнения в што
         expect(document.querySelector('[qa-dataid="table-filter-operators"]')?.getAttribute('role')).toBe('radiogroup');
     });
 
-    it('нажатие на карточку меняет вид сравнения и закрывает шторку', (): void => {
-        const fixture: ComponentFixture<RtTableFilterHeaderComponent> = open();
-        const before: string = (qa(fixture, 'table-filter-operator')?.nativeElement as HTMLElement).textContent?.trim() ?? '';
-        const unchecked: HTMLElement = items()
-            .map((item: HTMLElement): HTMLElement => item.querySelector('[role="radio"]') as HTMLElement)
-            .find((radio: HTMLElement): boolean => radio.getAttribute('aria-checked') === 'false') as HTMLElement;
-
-        unchecked.click();
-        fixture.detectChanges();
-        TestBed.inject(ApplicationRef).tick();
-
-        expect((qa(fixture, 'table-filter-operator')?.nativeElement as HTMLElement).textContent?.trim()).not.toBe(before);
-        expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
-    });
-
     it('SC-UKV-1797 — sheetCards=false оставляет в шторке пункты меню', (): void => {
         open({ sheetCards: false });
 

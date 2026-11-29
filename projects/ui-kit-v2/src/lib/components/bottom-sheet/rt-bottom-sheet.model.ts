@@ -8,6 +8,7 @@ import { Signal } from '@angular/core';
  * `nested` — шторка открыта из другой шторки: своя шапка рисует слева шеврон «назад» вместо «×», и
  * он зовёт ту же просьбу закрыть. `hasMore` — у шторки есть шаблон `rtSheetMore`: своя шапка рисует
  * «⋮», и он зовёт `openMore`, открывающую второй экран «Ещё»; без шаблона просьба ничего не делает.
+ * `reset` — просьба сбросить отметки шторки поля со сбросом; у остальных шторок её нет.
  */
 export interface IRtSheetTemplateContext {
     readonly $implicit: () => void;
@@ -16,6 +17,7 @@ export interface IRtSheetTemplateContext {
     readonly nested: Signal<boolean>;
     readonly hasMore: Signal<boolean>;
     readonly openMore: () => void;
+    readonly reset?: () => void;
 }
 
 /**

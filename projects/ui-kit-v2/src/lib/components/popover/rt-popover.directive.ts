@@ -31,7 +31,7 @@ import { rtPopoverCloseIntents } from './rt-popover-intents.logic';
 import { rtBindPopoverHoverBridge } from './rt-popover-hover.logic';
 import { rtIsNestedOverlay } from './rt-popover-nested.logic';
 import { IRtPopoverOverlay, rtCreatePopoverOverlay } from './rt-popover-overlay.logic';
-import { RtPopoverSheetOptionsDirective } from './rt-popover-sheet-options.directive';
+import { RT_POPOVER_SHEET_INPUTS, RtPopoverSheetOptionsDirective } from './rt-popover-sheet-options.directive';
 import { rtPopoverDefaultPositions, rtPopoverSizeByWidth } from './rt-popover-position.logic';
 import { IRtPopoverSheetOpened, rtClosePopoverSheet, rtOpenPopoverSheet, rtPopoverSheetDismissals } from './rt-popover-sheet.helper';
 import { RT_POPOVER_SHEET } from './rt-popover-sheet.token';
@@ -66,7 +66,7 @@ const HOVER_CLOSE_DELAY_MS: number = 100;
     hostDirectives: [
         {
             directive: RtPopoverSheetOptionsDirective,
-            inputs: ['rtPopoverSheetFull', 'rtPopoverSheetAction', 'rtPopoverSheetUnsaved', 'rtPopoverSheetHeader', 'rtPopoverSheetFooter'],
+            inputs: RT_POPOVER_SHEET_INPUTS,
             outputs: ['rtPopoverSheetApply'],
         },
     ],

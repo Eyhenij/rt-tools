@@ -24,7 +24,7 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
-import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { rtKitLabel, TRtKitLabelParams } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
@@ -84,7 +84,7 @@ const BEM_BLOCK: string = 'rt-dynamic-selector';
     ],
     hostDirectives: [
         { directive: RtDynamicSelectorLoadStateDirective, inputs: ['error', 'errorDescription'], outputs: ['retry'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: { class: BEM_BLOCK },
 })
@@ -96,16 +96,24 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
     /* Умолчания входов считаются из настроек кита при объявлении: вход в разметке перебивает их. */
     readonly #defaults: IRtDynamicSelectorDefaults = rtDynamicSelectorDefaults();
     readonly #applyKitLabel: Signal<string> = rtKitLabel('dynamicSelectorApply');
+    readonly #markedCount: Signal<string> = rtKitLabel(
+        'uiSelectedCount',
+        computed((): TRtKitLabelParams => ({ count: this.#parts.ticked().length }))
+    );
 
     protected readonly addLabel: Signal<string> = rtKitLabel('dynamicSelectorAdd');
     protected readonly nothingToChooseLabel: Signal<string> = rtKitLabel('dynamicSelectorNothingToChoose');
-    /** Подпись «Применить» в шапке шторки — та же, что у кнопки окна выбора. */
+    /** Подпись «Применить» в подвале шторки — та же, что у кнопки окна выбора. */
     protected readonly applyText: Signal<string> = computed((): string =>
         dynamicLabelCase(this.applyLabel() || this.#applyKitLabel(), this.applyLabelCase())
     );
     /** Ключи, отмеченные в открытом окне и ещё не применённые: с ними шторка спрашивает перед закрытием. */
     protected readonly pendingKeys: Signal<unknown[]> = this.#parts.ticked;
     protected readonly sheetUnsaved: Signal<boolean> = computed((): boolean => this.pendingKeys().length > 0);
+    /** «Выбрано: N» над «Применить» в подвале шторки — только у выбора нескольких. */
+    protected readonly sheetInfo: Signal<string | null> = computed((): string | null =>
+        this.mode() === 'single' ? null : this.#markedCount()
+    );
 
     /** Всплывающий выбор открывается от нажатой кнопки добавления: у полосы и у приглашения — свой. */
     protected readonly popovers: Signal<readonly RtPopoverDirective[]> = viewChildren(RtPopoverDirective);

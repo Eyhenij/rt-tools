@@ -28,12 +28,14 @@ import { EFilterOperatorType, IFilterModel, TFilterOperatorType } from '@rt-tool
 import { TRtKitLabelKey } from '@rt-tools/ui-kit-v2/core';
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 
+import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtDatePickerComponent } from '@rt-tools/ui-kit-v2/date-picker';
+import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputNumberComponent } from '@rt-tools/ui-kit-v2/input-number';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtMenuItemComponent } from '@rt-tools/ui-kit-v2/menu';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { IRtSelect } from '@rt-tools/ui-kit-v2/select';
 import { RtSelectComponent } from '@rt-tools/ui-kit-v2/select';
@@ -123,8 +125,10 @@ const ALL_OPERATORS: readonly TFilterOperatorType[] = Object.freeze([
         ModDirective,
 
         // components
+        RtButtonDirective,
         RtDatePickerComponent,
         RtIconButtonComponent,
+        RtIconComponent,
         RtInputComponent,
         RtInputNumberComponent,
         RtMenuItemComponent,
@@ -132,7 +136,7 @@ const ALL_OPERATORS: readonly TFilterOperatorType[] = Object.freeze([
         RtRadioButtonComponent,
         RtSelectComponent,
     ],
-    hostDirectives: [{ directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] }],
+    hostDirectives: [{ directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] }],
     host: {
         class: BEM_BLOCK,
     },
@@ -205,6 +209,7 @@ export class RtTableFilterHeaderComponent {
     protected readonly valueLabel: Signal<string> = rtKitLabel('uiFilterValue');
 
     protected readonly clearLabel: Signal<string> = rtKitLabel('uiClear');
+    protected readonly applyLabel: Signal<string> = rtKitLabel('uiApply');
     protected readonly filtersLabel: Signal<string> = rtKitLabel('uiFilters');
 
     /** Список видов сравнения открыт в слое; выбор пункта закрывает его отсюда — сам пункт не умеет. */
@@ -213,6 +218,17 @@ export class RtTableFilterHeaderComponent {
     /** Виды сравнения рисуются карточками: список открыт в шторке, и вход `sheetCards` их не выключил. */
     protected readonly cards: Signal<boolean> = computed(
         (): boolean => this.sheetCards() && (this.operatorPopover()?.shownInSheet() ?? false)
+    );
+
+    /** Виды сравнения рисуются строками шторки, пока она видна, и при её уходе тоже. */
+    protected readonly sheetRows: Signal<boolean> = computed(
+        (): boolean => !this.sheetCards() && (this.operatorPopover()?.shownInSheet() ?? false)
+    );
+
+    /** В шторке касание карточки отмечает вид сравнения, «Применить» пишет; у кнопки — сразу. */
+    protected readonly pick: RtSheetPick<TFilterOperatorType> = new RtSheetPick<TFilterOperatorType>(
+        (): TFilterOperatorType => this.operator(),
+        (): boolean => (this.operatorPopover()?.isOpen() ?? false) && (this.operatorPopover()?.shownInSheet() ?? false)
     );
 
     /** Список видов сравнения с подписями: шаблон читает готовое, а не зовёт словарь сам. */
@@ -287,14 +303,23 @@ export class RtTableFilterHeaderComponent {
     }
 
     protected onOperator(operatorType: TFilterOperatorType): void {
+        if (this.pick.active()) {
+            this.pick.mark(operatorType);
+            return;
+        }
         this.operatorPopover()?.close();
         this.chosenOperator.set(operatorType);
         this.#report(filtersWithOperator(this.filters(), this.propertyName(), operatorType));
     }
 
-    /** Нажатие на карточку вида сравнения: нынешний вид ничего не меняет, но шторку закрывает. */
-    protected onOperatorCardClick(): void {
+    /** «Применить» шторки и её вопроса: пишет отмеченный вид и закрывает; нынешний вид только закрывает. */
+    protected applyPick(): void {
+        const taken: { value: TFilterOperatorType } | null = this.pick.take();
         this.operatorPopover()?.close();
+        if (taken !== null) {
+            this.chosenOperator.set(taken.value);
+            this.#report(filtersWithOperator(this.filters(), this.propertyName(), taken.value));
+        }
     }
 
     protected onClear(): void {

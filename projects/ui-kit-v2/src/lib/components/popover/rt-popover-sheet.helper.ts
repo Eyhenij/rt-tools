@@ -94,6 +94,10 @@ function bindSheetOptions(sheetRef: ComponentRef<RtPopoverSheetComponent>, optio
         (): void => {
             sheetRef.setInput('fullHeight', options.rtPopoverSheetFull());
             sheetRef.setInput('action', options.rtPopoverSheetAction());
+            sheetRef.setInput('primary', options.rtPopoverSheetPrimary());
+            sheetRef.setInput('info', options.rtPopoverSheetInfo());
+            sheetRef.setInput('more', options.more());
+            sheetRef.setInput('reset', options.rtPopoverSheetReset());
             sheetRef.setInput('unsaved', options.rtPopoverSheetUnsaved());
             sheetRef.setInput('header', options.header());
             sheetRef.setInput('footer', options.footer());

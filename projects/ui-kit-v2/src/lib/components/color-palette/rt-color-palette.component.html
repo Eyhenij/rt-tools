@@ -45,7 +45,10 @@
                 [rtPopover]="pickerTpl"
                 [rtPopoverSheet]="sheet()"
                 [rtPopoverSheetTitle]="t().uiColorPaletteCustom"
-                [disabled]="isDisabled()">
+                [rtPopoverSheetPrimary]="applyTpl"
+                [rtPopoverSheetUnsaved]="customChanged()"
+                [disabled]="isDisabled()"
+                (rtPopoverSheetApply)="onSheetApply()">
                 {{ hasCustom() ? t().uiColorPaletteEditCustom : t().uiColorPaletteCustom }}
             </button>
 
@@ -53,8 +56,16 @@
                 <rt-color-picker
                     [value]="pickerStart()"
                     [channels]="channels()"
+                    [actions]="!inSheet()"
                     (applied)="onCustomApply($event)"
                     (cancelled)="onCustomCancel()" />
+            </ng-template>
+
+            <!-- Главное действие шторки своего цвета: выключено, пока цвет не изменён. -->
+            <ng-template #applyTpl>
+                <button rtButton type="button" qa-dataid="color-palette-sheet-apply" [disabled]="!customChanged()" (click)="onSheetApply()">
+                    {{ t().uiApply }}
+                </button>
             </ng-template>
         }
     }

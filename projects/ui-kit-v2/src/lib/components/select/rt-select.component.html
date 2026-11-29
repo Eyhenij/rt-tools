@@ -13,6 +13,8 @@
         [rtPopoverDisabled]="isDisabled()"
         [rtPopoverSheet]="sheet()"
         [rtPopoverSheetTitle]="sheetTitle()"
+        [rtPopoverSheetPrimary]="hasPrimary() ? primaryTpl : null"
+        [rtPopoverSheetUnsaved]="unsaved()"
         [attr.id]="effectiveControlId()"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="labelledBy()"
@@ -24,7 +26,8 @@
         [disabled]="isDisabled()"
         (keydown)="onTriggerKeydown($event)"
         (rtPopoverOpened)="onOpened()"
-        (rtPopoverClosed)="onClosed()">
+        (rtPopoverClosed)="onClosed()"
+        (rtPopoverSheetApply)="applyPick()">
         <!--
             Разметка указателя: своя, если потребитель её объявил, иначе зашитая китом. Она встаёт
             внутрь кнопки, а не вместо неё: поведение — открытие панели, приметы доступности,
@@ -91,6 +94,13 @@
         </span>
     }
 
+    <!-- Главное действие шторки: записывает отметку. Без отметки записывать нечего — кнопка выключена. -->
+    <ng-template #primaryTpl>
+        <button rtButton type="button" qa-dataid="select-sheet-apply" [disabled]="shownValue() === null" (click)="applyPick()">
+            {{ t().uiApply }}
+        </button>
+    </ng-template>
+
     <ng-template #panelTpl>
         <div
             rtElem="panel"
@@ -126,11 +136,11 @@
                         [attr.aria-level]="isTree() ? row.level + 1 : null"
                         [style.--rt-select-tree-level]="row.level"
                         [rtMod]="{
-                            selected: row.option.value === value(),
+                            selected: row.option.value === shownValue(),
                             active: i === activeIndex(),
                             disabled: !!row.option.disabled,
                         }"
-                        [attr.aria-selected]="row.option.value === value()"
+                        [attr.aria-selected]="row.option.value === shownValue()"
                         [attr.aria-disabled]="!!row.option.disabled"
                         (click)="select(row.option)">
                         @if (isTree()) {
@@ -155,7 +165,10 @@
                                 <span rtElem="option-content" qa-dataid="select-option-content">
                                     <ng-container
                                         [ngTemplateOutlet]="tpl.templateRef"
-                                        [ngTemplateOutletContext]="{ $implicit: row.option, selected: row.option.value === value() }" />
+                                        [ngTemplateOutletContext]="{
+                                            $implicit: row.option,
+                                            selected: row.option.value === shownValue(),
+                                        }" />
                                 </span>
                             } @else {
                                 <span rtElem="option-label">{{ row.option.label }}</span>
@@ -174,11 +187,11 @@
                                     aria-hidden="true"
                                     inert
                                     [value]="row.option.value"
-                                    [checked]="row.option.value === value()" />
+                                    [checked]="row.option.value === shownValue()" />
                             } @placeholder {
                                 <span rtElem="mark" aria-hidden="true" [rtMod]="{ pending: true }"></span>
                             }
-                        } @else if (row.option.value === value()) {
+                        } @else if (row.option.value === shownValue()) {
                             <rt-icon rtElem="check" name="check" size="sm" aria-hidden="true" />
                         }
                     </li>

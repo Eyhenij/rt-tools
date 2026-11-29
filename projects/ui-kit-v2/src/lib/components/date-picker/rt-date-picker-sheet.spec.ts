@@ -70,7 +70,7 @@ function sheetOpen(fixture: TFixture): boolean {
     return (node(fixture, 'date-picker-sheet') as HTMLElement).classList.contains('rt-bottom-sheet--open');
 }
 
-describe('RtDatePickerComponent — шторка: действие в шапке, барабан времени, вопрос перед закрытием', (): void => {
+describe('RtDatePickerComponent — шторка: действие в подвале, барабан времени, вопрос перед закрытием', (): void => {
     beforeEach((): void => {
         jest.useFakeTimers();
     });
@@ -79,24 +79,26 @@ describe('RtDatePickerComponent — шторка: действие в шапке
         jest.useRealTimers();
     });
 
-    it('SC-UKV-1760 — у времени «Готово» стоит в шапке шторки, в подвале панели остаётся «Сейчас»', (): void => {
+    it('SC-UKV-1760 — у времени «Готово» стоит в подвале шторки, в подвале панели остаётся «Сейчас»', (): void => {
         const fixture: TFixture = openSheet('time', '09:30');
 
         expect(textOf(qa(fixture, 'date-picker-sheet-apply'))).toBe('Done');
+        expect(node(fixture, 'date-picker-sheet-apply')?.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
         expect(node(fixture, 'date-panel-done')).toBeNull();
         expect(node(fixture, 'date-panel-now')).not.toBeNull();
     });
 
-    it('SC-UKV-1760 — у даты со временем в шапке «Применить», у даты без времени кнопки в шапке нет', (): void => {
+    it('SC-UKV-1760 — у даты со временем и у даты без времени «Применить» стоит в подвале шторки', (): void => {
         const withTime: TFixture = openSheet('datetime-local', '2026-09-27T09:30');
         expect(textOf(qa(withTime, 'date-picker-sheet-apply'))).toBe('Apply');
         expect(node(withTime, 'date-panel-apply')).toBeNull();
 
         const dateOnly: TFixture = openSheet('date', '2026-09-27');
-        expect(node(dateOnly, 'date-picker-sheet-apply')).toBeNull();
+        expect(textOf(qa(dateOnly, 'date-picker-sheet-apply'))).toBe('Apply');
+        expect(node(dateOnly, 'date-picker-sheet-apply')?.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
     });
 
-    it('SC-UKV-1762 — выбран час, остановившийся под полосой барабана; кнопка в шапке пишет значение и закрывает', (): void => {
+    it('SC-UKV-1762 — выбран час, остановившийся под полосой барабана; кнопка в подвале пишет значение и закрывает', (): void => {
         const fixture: TFixture = openSheet('time', '09:30');
 
         spin(fixture, 'date-panel-hours', 11);

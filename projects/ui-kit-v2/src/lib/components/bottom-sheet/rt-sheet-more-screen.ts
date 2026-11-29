@@ -35,4 +35,17 @@ export class RtSheetMoreScreen {
 
     /** Открыть второй экран — с «⋮» шапки шторки или своей шапки. */
     public readonly open: () => void = (): void => this.opened.set(this.has());
+
+    /**
+     * Escape, пойманный слоем шторки: открытый второй экран закрывается, а шторка остаётся. Ответ
+     * говорит, взял ли экран клавишу; без открытого экрана она закрывает шторку, как раньше.
+     */
+    public backByEscape(): boolean {
+        if (!this.opened()) {
+            return false;
+        }
+        this.opened.set(false);
+
+        return true;
+    }
 }

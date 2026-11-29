@@ -12,7 +12,11 @@
         [rtPopover]="panelTpl"
         [rtPopoverDisabled]="isDisabled()"
         [rtPopoverSheet]="sheet()"
-        [rtPopoverSheetAction]="sheetDoneTpl"
+        [rtPopoverSheetAction]="look() === 'list' ? sheetResetTpl : null"
+        [rtPopoverSheetPrimary]="sheetDoneTpl"
+        [rtPopoverSheetInfo]="look() === 'list' ? marks.info() : null"
+        [rtPopoverSheetReset]="look() === 'list' ? resetRequest : null"
+        [rtPopoverSheetUnsaved]="marks.dirty()"
         [rtPopoverSheetTitle]="sheetTitle()"
         [attr.id]="effectiveControlId()"
         [attr.aria-label]="ariaLabel()"
@@ -24,7 +28,8 @@
         [disabled]="isDisabled()"
         (keydown)="onTriggerKeydown($event)"
         (rtPopoverOpened)="onOpened()"
-        (rtPopoverClosed)="onClosed()">
+        (rtPopoverClosed)="onClosed()"
+        (rtPopoverSheetApply)="applySheet()">
         <!--
             Разметка указателя: своя, если потребитель её объявил, иначе зашитая китом. Она встаёт
             внутрь кнопки, а не вместо неё: поведение — открытие панели, приметы доступности,
@@ -135,13 +140,13 @@
                         [id]="showAllId"
                         [rtMod]="{ active: showAllActive() }"
                         [attr.tabindex]="isDisabled() ? -1 : 0"
-                        [attr.aria-checked]="summary().state === 'all'"
+                        [attr.aria-checked]="marks.summary().state === 'all'"
                         [attr.aria-disabled]="isDisabled()"
                         (click)="toggleAll()"
                         (keydown.enter)="toggleAll()"
                         (keydown.space)="onShowAllSpace($event)">
                         <span rtElem="option-label">{{ t().uiShowAll }}</span>
-                        <rt-toggle-switch rtElem="switch" aria-hidden="true" inert [ngModel]="summary().state === 'all'" />
+                        <rt-toggle-switch rtElem="switch" aria-hidden="true" inert [ngModel]="marks.summary().state === 'all'" />
                     </div>
                     <ng-container [rtSlotOutlet]="extraSlots()" />
                 </div>
@@ -233,36 +238,30 @@
                     }
                 }
             </ul>
-            @if (openedInSheet() && look() === 'list') {
-                <!-- Подвал шторки: счётчик выбранного и сброс. «Готово» стоит в шапке шторки. -->
-                <div rtElem="sheet-footer" qa-dataid="multiselect-sheet-footer">
-                    <span rtElem="sheet-count" qa-dataid="multiselect-sheet-count">{{ selectedLabel() }}</span>
-                    <button
-                        rtButton
-                        rtElem="sheet-reset"
-                        qa-dataid="multiselect-sheet-reset"
-                        type="button"
-                        size="sm"
-                        appearance="text"
-                        [label]="t().uiReset"
-                        [attr.aria-label]="t().uiReset"
-                        [disabled]="!canReset()"
-                        (click)="resetChoice()"></button>
-                </div>
-            }
         </div>
     </ng-template>
 
-    <!-- «Готово» в шапке шторки: выбор пишется по каждому нажатию, кнопка только закрывает шторку. -->
+    <!-- «Готово» на всю ширину подвала шторки: пишет отметки и закрывает. -->
     <ng-template #sheetDoneTpl>
         <button
             rtButton
             qa-dataid="multiselect-sheet-done"
             type="button"
-            size="sm"
             appearance="filled"
             [label]="t().uiDone"
             [attr.aria-label]="t().uiDone"
-            (click)="closeSheet()"></button>
+            (click)="applySheet()"></button>
+    </ng-template>
+
+    <!-- «Сбросить» значком в шапке шторки, как «×»: снимает отметки, шторка остаётся открытой. -->
+    <ng-template #sheetResetTpl>
+        <rt-icon-button
+            variant="secondary"
+            radius="full"
+            icon="ico-reset"
+            qa-dataid="multiselect-sheet-reset"
+            [ariaLabel]="t().uiReset"
+            [disabled]="!marks.canReset()"
+            (clicked)="resetChoice()" />
     </ng-template>
 </ng-container>

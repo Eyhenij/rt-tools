@@ -13,7 +13,10 @@
             [rtMod]="{ set: clearable() }"
             [rtPopover]="operatorsTpl"
             [rtPopoverSheet]="sheet()"
-            [rtPopoverSheetTitle]="operatorAriaLabel()">
+            [rtPopoverSheetTitle]="operatorAriaLabel()"
+            [rtPopoverSheetPrimary]="applyTpl"
+            [rtPopoverSheetUnsaved]="pick.dirty()"
+            (rtPopoverSheetApply)="applyPick()">
             {{ operatorLabel() }}
         </button>
 
@@ -83,20 +86,39 @@
                 [rtMod]="{ cards: cards() }">
                 @for (view of operatorViews(); track view.type) {
                     @if (cards()) {
-                        <!-- В шторке вид сравнения — карточка с радиокнопкой кита; нажатие на нынешний вид просто закрывает шторку. -->
+                        <!-- В шторке вид сравнения — карточка с радиокнопкой кита; касание отмечает, пишет «Применить». -->
                         <rt-radio-button
                             card
                             qa-dataid="table-filter-operator-item"
                             [value]="view.type"
                             [label]="view.label"
-                            [checked]="view.type === operator()"
-                            (checkedChange)="onOperator(view.type)"
-                            (clickAction)="onOperatorCardClick()" />
+                            [checked]="view.type === pick.marked()"
+                            (checkedChange)="onOperator(view.type)" />
+                    } @else if (sheetRows()) {
+                        <!-- В шторке строками касание отмечает: отмеченная строка — фоном, полужирным и галочкой. -->
+                        <button
+                            type="button"
+                            role="menuitemradio"
+                            rtElem="row"
+                            qa-dataid="table-filter-operator-item"
+                            [attr.aria-checked]="view.type === pick.marked()"
+                            [rtMod]="{ marked: view.type === pick.marked() }"
+                            (click)="onOperator(view.type)">
+                            <span rtElem="row-label">{{ view.label }}</span>
+                            @if (view.type === pick.marked()) {
+                                <rt-icon rtElem="row-check" name="check" size="sm" aria-hidden="true" />
+                            }
+                        </button>
                     } @else {
                         <rt-menu-item qa-dataid="table-filter-operator-item" [label]="view.label" (selected)="onOperator(view.type)" />
                     }
                 }
             </div>
+        </ng-template>
+
+        <!-- Главное действие шторки: пишет отмеченный вид сравнения. -->
+        <ng-template #applyTpl>
+            <button rtButton type="button" qa-dataid="table-filter-apply" (click)="applyPick()">{{ applyLabel() }}</button>
         </ng-template>
     }
 </ng-container>

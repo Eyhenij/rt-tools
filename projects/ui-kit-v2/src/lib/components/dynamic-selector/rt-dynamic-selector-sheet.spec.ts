@@ -1,10 +1,21 @@
-import { ApplicationRef, EnvironmentProviders, Provider, signal, WritableSignal } from '@angular/core';
+import {
+    ApplicationRef,
+    ChangeDetectionStrategy,
+    Component,
+    EnvironmentProviders,
+    Provider,
+    Signal,
+    signal,
+    viewChild,
+    WritableSignal,
+} from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../platform';
 import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
+import { RtSheetMoreDirective } from '../bottom-sheet/rt-sheet-more.directive';
 import { rtPreloadPopoverSheet } from '../popover/rt-popover-sheet.helper';
 import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
 
@@ -51,10 +62,26 @@ function valueOf(fixture: TFixture): unknown[] {
     return (Reflect.get(fixture.componentInstance, 'value') as () => unknown[])();
 }
 
-function settle(fixture: TFixture): void {
+function settle<T>(fixture: ComponentFixture<T>): void {
     fixture.detectChanges();
     TestBed.inject(ApplicationRef).tick();
     fixture.detectChanges();
+}
+
+/** Динамический выбор со своим шаблоном второго экрана «⋮», переданным входом `sheetMoreTemplate`. */
+@Component({
+    selector: 'rt-dynamic-selector-sheet-more-host',
+    template: `
+        <rt-dynamic-selector keyExp="id" displayExp="name" [entities]="people" [sheetMoreTemplate]="more() ?? null" />
+        <ng-template rtSheetMore><p qa-dataid="selector-more-body">Дополнительное</p></ng-template>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtDynamicSelectorComponent, RtSheetMoreDirective],
+})
+class DynamicSelectorSheetMoreHostComponent {
+    protected readonly people: IPerson[] = PEOPLE;
+
+    public readonly more: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
 }
 
 /** Шторка и её пункты живут в оверлее CDK — ищем их в документе. */
@@ -70,6 +97,30 @@ describe('Динамический селектор в нижней шторке
 
     afterEach((): void => {
         document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+    });
+
+    it('SC-UKV-1959 — свой шаблон `sheetMoreTemplate` дошёл до шторки: «⋮» открывает второй экран с ним', (): void => {
+        const providers: Array<Provider | EnvironmentProviders> = [
+            { provide: BreakpointsService, useValue: new BreakpointsStub() },
+            provideRouter([]),
+        ];
+        const fixture: ComponentFixture<DynamicSelectorSheetMoreHostComponent> = createRtFixture(
+            DynamicSelectorSheetMoreHostComponent,
+            {},
+            { providers }
+        );
+        settle(fixture);
+        (qa(fixture, 'dynamic-selector-add')?.nativeElement as HTMLElement).click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="bottom-sheet-more"]')).toHaveLength(1);
+
+        inSheet('[qa-dataid="bottom-sheet-more"] button')[0]?.click();
+        settle(fixture);
+
+        expect(
+            document.querySelector('[qa-dataid="bottom-sheet-more-screen"].rt-bottom-sheet--open [qa-dataid="selector-more-body"]')
+        ).not.toBeNull();
     });
 
     it('SC-UKV-1914 — выбор нескольких: каждый пункт — карточка с флажком кита', (): void => {
@@ -98,15 +149,63 @@ describe('Динамический селектор в нижней шторке
         expect(inSheet('.rt-radio-button--card')).toEqual([]);
     });
 
-    it('шторка открыта по высоте содержимого, «Применить» стоит в её шапке, своих кнопок окно не рисует', (): void => {
+    it('шторка открыта по высоте содержимого, «Применить» стоит в её подвале, своих кнопок окно не рисует', (): void => {
         open();
 
         expect(inSheet('[qa-dataid="bottom-sheet-panel"]')[0].classList).not.toContain('rt-bottom-sheet__panel--full');
         const apply: HTMLButtonElement = inSheet(
-            '[qa-dataid="bottom-sheet-action"] [qa-dataid="dynamic-selector-sheet-apply"]'
+            '[qa-dataid="bottom-sheet-primary"] [qa-dataid="dynamic-selector-sheet-apply"]'
         )[0] as HTMLButtonElement;
         expect(apply.disabled).toBe(true);
+        expect(inSheet('[qa-dataid="bottom-sheet-action"] [qa-dataid="dynamic-selector-sheet-apply"]')).toEqual([]);
         expect(inSheet('.rt-dynamic-selector-popup__foot--empty')).toHaveLength(1);
+    });
+
+    it('SC-UKV-1948 — выбор нескольких: «Применить» на всю ширину подвала, «Выбрано: 2» над ней, загрузка её гасит', (): void => {
+        const fixture: TFixture = open();
+        const apply: HTMLButtonElement = inSheet(
+            '[qa-dataid="bottom-sheet-primary"] [qa-dataid="dynamic-selector-sheet-apply"]'
+        )[0] as HTMLButtonElement;
+
+        expect(inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')).toHaveLength(3);
+        expect(apply.disabled).toBe(true);
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
+        settle(fixture);
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[2].click();
+        settle(fixture);
+
+        expect(apply.disabled).toBe(false);
+        expect(inSheet('[qa-dataid="bottom-sheet-info"] [qa-dataid="popover-sheet-info"]')[0]?.textContent?.trim()).toBe('Selected: 2');
+
+        fixture.componentRef.setInput('loading', true);
+        settle(fixture);
+
+        expect(apply.disabled).toBe(true);
+    });
+
+    it('SC-UKV-1964 — выбор одной записи отмечает строку радиокнопкой, справки в подвале нет', (): void => {
+        const fixture: TFixture = open({ mode: 'single' });
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="radio"]')[1].click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="dynamic-selector-option"] [role="radio"]')[1].getAttribute('aria-checked')).toBe('true');
+        expect((inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0] as HTMLButtonElement).disabled).toBe(false);
+        expect(inSheet('[qa-dataid="popover-sheet-info"]')).toEqual([]);
+    });
+
+    it('SC-UKV-1982 — справка считает отметки, кнопка говорит подписью приложения, ссылка стоит в окне', (): void => {
+        const fixture: TFixture = open({ applyLabel: 'Добавить', navigateTitle: 'Все люди', navigateLink: '/people' });
+
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[1].click();
+        settle(fixture);
+
+        expect(inSheet('[qa-dataid="popover-sheet-info"]')[0]?.textContent?.trim()).toBe('Selected: 1');
+        expect(inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0]?.textContent?.trim()).toBe('Добавить');
+        const nav: HTMLElement = inSheet('[qa-dataid="dynamic-selector-nav"]')[0];
+        expect(nav.closest('[qa-dataid="bottom-sheet-body"]')).not.toBeNull();
+        expect(nav.closest('[qa-dataid="bottom-sheet-footer"], [qa-dataid="bottom-sheet-header"]')).toBeNull();
     });
 
     it('SC-UKV-1789 — с отметками шторка спрашивает перед закрытием, «Применить» вопроса пишет выбор', (): void => {
@@ -136,7 +235,7 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
-    it('«Применить» в шапке пишет отмеченное и закрывает шторку', (): void => {
+    it('«Применить» в подвале пишет отмеченное и закрывает шторку', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         settle(fixture);
@@ -148,7 +247,7 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
-    it('SC-UKV-1767 — пока список загружается, «Применить» в шапке выключена и с отметками', (): void => {
+    it('SC-UKV-1767 — пока список загружается, «Применить» в подвале выключена и с отметками', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         settle(fixture);

@@ -5,6 +5,16 @@
                 <rt-date-range [ngModel]="range" [attr.data-story-trigger]="triggerAttribute" />
             </rt-field>
         }
+        @case ('date') {
+            <rt-field label="Дата заезда">
+                <rt-date-picker type="date" [ngModel]="day" [attr.data-story-trigger]="triggerAttribute" />
+            </rt-field>
+        }
+        @case ('date-empty') {
+            <rt-field label="Дата заезда">
+                <rt-date-picker type="date" [ngModel]="empty" [attr.data-story-trigger]="triggerAttribute" />
+            </rt-field>
+        }
         @case ('time') {
             <rt-field label="Время заезда">
                 <rt-date-picker type="time" [ngModel]="time" [attr.data-story-trigger]="triggerAttribute" />

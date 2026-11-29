@@ -81,9 +81,6 @@ export class RtColorPickerComponent {
         colorPaletteToHsv(this.value())
     );
 
-    protected readonly picked: Signal<string> = computed((): string => colorPaletteFromHsv(this.hsv()));
-    protected readonly changed: Signal<boolean> = computed((): boolean => this.picked() !== this.value());
-
     /** Чистый оттенок площади: её правый верхний угол. */
     protected readonly hueColor: Signal<string> = computed((): string => colorPaletteFromHsv({ h: this.hsv().h, s: 1, v: 1 }));
     protected readonly area: Signal<string> = computed((): string => colorPaletteArea(this.hueColor()));
@@ -117,6 +114,15 @@ export class RtColorPickerComponent {
     public readonly channels: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+
+    /** Кнопки «Отмена» и «Применить» под площадью. В шторке их нет: «Применить» держит её подвал. */
+    public readonly actions: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
+        transform: booleanAttribute,
+    });
+
+    /** Выбранный цвет и признак его отличия от начального: по ним подвал шторки включает «Применить». */
+    public readonly picked: Signal<string> = computed((): string => colorPaletteFromHsv(this.hsv()));
+    public readonly changed: Signal<boolean> = computed((): boolean => this.picked() !== this.value());
 
     public readonly applied: OutputEmitterRef<string> = output<string>();
     public readonly cancelled: OutputEmitterRef<void> = output<void>();

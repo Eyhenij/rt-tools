@@ -213,6 +213,31 @@ export const PhoneFilters: TStory = {
     play: openOn(FILTERS),
 };
 
+/** Отборы с отбором второго экрана: в шапке шторки «⋮» левее значка «Сбросить», «Применить» в подвале. */
+export const PhoneFiltersMore: TStory = {
+    globals: PHONE,
+    // Кадра 768 нет: шире телефона шторки отборов нет, и «⋮» показывать нечем.
+    parameters: { snapshot: { ...openedAt('[qa-dataid="page-bar-sheet"]', PHONE_VIEW).snapshot, widths: [] } },
+    args: { bar: true, tabs: 5, overlay: true, secondFilter: true },
+    play: openOn(FILTERS),
+};
+
+/** Второй экран отборов: «Назад» в шапке, переключатель «Свободные»; «Применить» пишет оба экрана. */
+export const PhoneFiltersSecond: TStory = {
+    globals: PHONE,
+    // Кадра 768 нет: шире телефона шторки отборов нет, и второго экрана тоже.
+    parameters: { snapshot: { ...openedAt('[qa-dataid="page-bar-sheet-more"]', PHONE_VIEW).snapshot, widths: [] } },
+    args: { bar: true, tabs: 5, overlay: true, secondFilter: true },
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+        await openStoryOverlay(canvasElement, { within: FILTERS, wait: 200 });
+        // «⋮» стоит в шапке шторки, а шторка — в оверлее вне корня истории: жест истории её не достаёт.
+        document.querySelector<HTMLElement>('.rt-bottom-sheet--open [qa-dataid="bottom-sheet-more"] button')?.click();
+        await new Promise<void>((done: () => void): void => {
+            setTimeout(done, 400);
+        });
+    },
+};
+
 /** Окно кадра планшета: узкий вид шапки, но шире телефона. */
 const TABLET_VIEW: IShotSize = { width: 768, height: 720 };
 

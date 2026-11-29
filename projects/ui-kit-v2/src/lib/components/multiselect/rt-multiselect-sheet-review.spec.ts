@@ -2,6 +2,7 @@ import { ApplicationRef, Provider, signal, WritableSignal } from '@angular/core'
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
+import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
 import { BreakpointsService } from '../../platform';
 import { IRtSelect } from '../select/rt-select.model';
 import { RtMultiselectComponent } from './rt-multiselect.component';
@@ -59,26 +60,26 @@ describe('Мультиселект в нижней шторке — замеча
         document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
     });
 
-    it('SC-UKV-1618 — порог ширины, пересечённый при открытой шторке, не убирает из неё подвал', (): void => {
+    it('SC-UKV-1618 — порог ширины, пересечённый при открытой шторке, не убирает из неё «Готово»', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setup(true, ['msk']);
         openPanel(fixture);
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-footer"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
 
         stub.phone.set(false);
         settle(fixture);
 
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-footer"]')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="multiselect-sheet-done"]')).not.toBeNull();
     });
 
-    it('SC-UKV-1618 — порог ширины, пересечённый при открытой панели у поля, не добавляет в неё подвал шторки', (): void => {
+    it('SC-UKV-1618 — порог ширины, пересечённый при открытой панели у поля, не добавляет в неё «Готово» шторки', (): void => {
         const fixture: ComponentFixture<RtMultiselectComponent<string>> = setup(false, ['msk']);
         openPanel(fixture);
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-footer"]')).toBeNull();
+        expect(document.querySelector('[qa-dataid="multiselect-sheet-done"]')).toBeNull();
 
         stub.phone.set(true);
         settle(fixture);
 
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-footer"]')).toBeNull();
+        expect(document.querySelector('[qa-dataid="multiselect-sheet-done"]')).toBeNull();
     });
 
     it('SC-UKV-1626 — «Выбрано: N» считает только значения среди опций, отключённые тоже', (): void => {
@@ -86,8 +87,151 @@ describe('Мультиселект в нижней шторке — замеча
 
         openPanel(fixture);
 
-        expect(document.querySelector('[qa-dataid="multiselect-sheet-count"]')?.textContent?.trim()).toBe('Selected: 2');
+        expect(document.querySelector('.rt-popover-sheet [qa-dataid="popover-sheet-info"]')?.textContent?.trim()).toBe('Selected: 2');
         expect(rtMultiselectKnownCount(OPTIONS, ['msk', 'msq', 'нет-такого'])).toBe(2);
         expect(rtMultiselectKnownCount(OPTIONS, [])).toBe(0);
+    });
+});
+
+const PLAIN: ReadonlyArray<IRtSelect.Option<string>> = [
+    { label: 'Москва', value: 'msk' },
+    { label: 'Минск', value: 'msq' },
+    { label: 'Казань', value: 'kzn' },
+];
+
+interface IMarksFixture {
+    fixture: ComponentFixture<RtMultiselectComponent<string>>;
+    changes: Array<ReadonlyArray<string>>;
+}
+
+function openWithMarks(look: 'list' | 'toggles', chosen: ReadonlyArray<string>): IMarksFixture {
+    const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+    const fixture: ComponentFixture<RtMultiselectComponent<string>> = createRtFixture(
+        RtMultiselectComponent<string>,
+        { options: PLAIN, look },
+        { providers }
+    );
+    const changes: Array<ReadonlyArray<string>> = [];
+    fixture.componentInstance.writeValue([...chosen]);
+    fixture.componentInstance.registerOnChange((next: ReadonlyArray<string>): void => {
+        changes.push(next);
+    });
+    settle(fixture);
+    openPanel(fixture);
+    return { fixture, changes };
+}
+
+function inSheet(anchor: string): HTMLElement | null {
+    return document.querySelector<HTMLElement>(`.rt-popover-sheet [qa-dataid="${anchor}"]`);
+}
+
+function press<T>(fixture: ComponentFixture<T>, selector: string): void {
+    document.querySelector<HTMLElement>(selector)?.click();
+    settle(fixture);
+}
+
+function rowsOf(): HTMLElement[] {
+    return Array.from(document.querySelectorAll<HTMLElement>('.rt-popover-sheet [qa-dataid="multiselect-option"]'));
+}
+
+function markedLabels(): string[] {
+    return rowsOf()
+        .filter((row: HTMLElement): boolean => row.getAttribute('aria-selected') === 'true')
+        .map((row: HTMLElement): string => row.querySelector('[qa-dataid="multiselect-option-label"]')?.textContent?.trim() ?? '');
+}
+
+function sheetShown(): boolean {
+    return document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open') !== null;
+}
+
+describe('Выбор нескольких в шторке по новой раскладке', (): void => {
+    beforeAll(async (): Promise<void> => {
+        await rtPreloadPopoverSheet();
+        await rtPreloadSheetConfirm();
+    });
+
+    afterEach((): void => {
+        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+    });
+
+    it('SC-UKV-1947 — «Готово» на всю ширину подвала, «Выбрано: 2» над ней, сброс — значок шапки', (): void => {
+        openWithMarks('list', ['msk', 'kzn']);
+
+        expect(inSheet('multiselect-sheet-done')?.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
+        expect(inSheet('popover-sheet-info')?.textContent?.trim()).toBe('Selected: 2');
+        expect(inSheet('popover-sheet-info')?.closest('[qa-dataid="bottom-sheet-info"]')).not.toBeNull();
+        expect(inSheet('multiselect-sheet-reset')?.closest('[qa-dataid="bottom-sheet-action"]')).not.toBeNull();
+        expect(inSheet('multiselect-panel')?.querySelector('button[rtButton], [rtbutton]')).toBeNull();
+    });
+
+    it('SC-UKV-1963 — вид переключателей оставляет только «Готово»', (): void => {
+        openWithMarks('toggles', ['msk', 'kzn']);
+
+        expect(document.querySelectorAll('.rt-popover-sheet [qa-dataid="multiselect-option-switch"]').length).toBe(3);
+        expect(inSheet('multiselect-sheet-done')?.closest('[qa-dataid="bottom-sheet-primary"]')).not.toBeNull();
+        expect(inSheet('popover-sheet-info')).toBeNull();
+        expect(inSheet('multiselect-sheet-reset')).toBeNull();
+    });
+
+    it('SC-UKV-1967 — выбор нескольких отмечает до «Готово»', (): void => {
+        const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk']);
+
+        rowsOf()[1].click();
+        settle(fixture);
+
+        expect(changes).toEqual([]);
+        expect(markedLabels()).toEqual(['Москва', 'Минск']);
+
+        press(fixture, '.rt-popover-sheet [qa-dataid="bottom-sheet-close"] button');
+
+        expect(inSheet('bottom-sheet-confirm') ?? document.querySelector('[qa-dataid="bottom-sheet-confirm"]')).not.toBeNull();
+
+        press(fixture, '[qa-dataid="bottom-sheet-confirm-cancel"]');
+        press(fixture, '.rt-popover-sheet [qa-dataid="multiselect-sheet-done"]');
+
+        expect(changes).toEqual([['msk', 'msq']]);
+        expect(sheetShown()).toBe(false);
+    });
+
+    it('SC-UKV-1968 — «Сбросить» снимает отметки, «Готово» пишет пустой выбор', (): void => {
+        const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk', 'msq']);
+
+        press(fixture, '.rt-popover-sheet [qa-dataid="multiselect-sheet-reset"] button');
+
+        expect(markedLabels()).toEqual([]);
+        expect(inSheet('popover-sheet-info')?.textContent?.trim()).toBe('Selected: 0');
+        expect(changes).toEqual([]);
+        expect(sheetShown()).toBe(true);
+
+        press(fixture, '.rt-popover-sheet [qa-dataid="multiselect-sheet-done"]');
+
+        expect(changes).toEqual([[]]);
+    });
+
+    it('SC-UKV-1969 — вид переключателей тоже отмечает до «Готово»', (): void => {
+        const { fixture, changes }: IMarksFixture = openWithMarks('toggles', []);
+
+        rowsOf()[2].click();
+        settle(fixture);
+
+        expect(changes).toEqual([]);
+
+        press(fixture, '.rt-popover-sheet [qa-dataid="multiselect-sheet-done"]');
+
+        expect(changes).toEqual([['kzn']]);
+    });
+
+    it('SC-UKV-1985 — «Выбрано: 0» стоит с открытия, смена объявляется вежливо, высота не меняется', (): void => {
+        const { fixture }: IMarksFixture = openWithMarks('list', []);
+        const info: HTMLElement | null = inSheet('popover-sheet-info');
+
+        expect(info?.textContent?.trim()).toBe('Selected: 0');
+        expect(info?.getAttribute('aria-live')).toBe('polite');
+
+        rowsOf()[0].click();
+        settle(fixture);
+
+        expect(inSheet('popover-sheet-info')).toBe(info);
+        expect(info?.textContent?.trim()).toBe('Selected: 1');
     });
 });

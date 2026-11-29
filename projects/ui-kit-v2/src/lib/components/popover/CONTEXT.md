@@ -25,13 +25,23 @@
 
 Входы шторки, в которой панель открывается на телефоне:
 
-| вход (алиас)            | тип                                             | умолчание |
-| ----------------------- | ----------------------------------------------- | --------- |
-| `rtPopoverSheetFull`    | `boolean` — шторка во всю высоту экрана         | `false`   |
-| `rtPopoverSheetAction`  | `TemplateRef \| null` — действие справа в шапке | `null`    |
-| `rtPopoverSheetHeader`  | `TemplateRef \| null` — своя шапка шторки       | `null`    |
-| `rtPopoverSheetFooter`  | `TemplateRef \| null` — свой подвал шторки      | `null`    |
-| `rtPopoverSheetUnsaved` | `boolean` — спросить перед закрытием            | `false`   |
+| вход (алиас)            | тип                                                                   | умолчание |
+| ----------------------- | --------------------------------------------------------------------- | --------- |
+| `rtPopoverSheetFull`    | `boolean` — шторка во всю высоту экрана                               | `false`   |
+| `rtPopoverSheetAction`  | `TemplateRef \| null` — кнопки-значки справа в шапке                  | `null`    |
+| `rtPopoverSheetPrimary` | `TemplateRef \| null` — главное действие на всю ширину подвала        | `null`    |
+| `rtPopoverSheetInfo`    | `string \| null` — справка подвала над главным действием              | `null`    |
+| `rtPopoverSheetMore`    | `RtSheetMoreDirective \| null` — второй экран «Ещё», «⋮» в шапке      | `null`    |
+| `rtPopoverSheetHeader`  | `TemplateRef \| null` — своя шапка шторки                             | `null`    |
+| `rtPopoverSheetFooter`  | `TemplateRef \| null` — свой подвал шторки                            | `null`    |
+| `rtPopoverSheetUnsaved` | `boolean` — спросить перед закрытием                                  | `false`   |
+| `rtPopoverSheetReset`   | `(() => void) \| null` — просьба сброса для своей шапки, `reset`      | `null`    |
+
+Без своего `rtPopoverSheetMore` шторка берёт шаблон «Ещё» у компонента вокруг панели — его вход
+`sheetMoreTemplate`, как шапку и подвал. Шаблоны поля ищутся вверх от панели, ближайший компонент
+с ними побеждает. С главным действием низ шторки держит её подвал, и у панели нет своего нижнего
+отступа. Своя шапка поля получает в контексте `reset`, когда поле дало `rtPopoverSheetReset`: значок
+сброса тогда рисует она сама.
 
 Выход `rtPopoverSheetApply` — в вопросе шторки нажали «Применить» или шаблон шапки позвал `apply`.
 Шторку со своей шапкой заголовок называет строкой. Признак `shownInSheet` держится, пока закрытая

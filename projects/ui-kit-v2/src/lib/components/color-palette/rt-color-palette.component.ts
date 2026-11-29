@@ -94,6 +94,11 @@ export class RtColorPaletteComponent extends RtFormControlBase<string | null> {
     protected readonly swatchRefs: Signal<readonly ElementRef<HTMLButtonElement>[]> = viewChildren<ElementRef<HTMLButtonElement>>('swatch');
     protected readonly picker: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
 
+    /** Панель своего цвета: в шторке её «Применить» стоит в подвале и читает выбранный здесь цвет. */
+    protected readonly pickerPanel: Signal<RtColorPickerComponent | undefined> = viewChild(RtColorPickerComponent);
+    protected readonly inSheet: Signal<boolean> = computed((): boolean => this.picker()?.shownInSheet() ?? false);
+    protected readonly customChanged: Signal<boolean> = computed((): boolean => this.pickerPanel()?.changed() ?? false);
+
     /** На телефоне панель открывается в нижней шторке кита; `false` оставляет её у кнопки. */
     public readonly sheet: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
         transform: booleanAttribute,
@@ -150,6 +155,16 @@ export class RtColorPaletteComponent extends RtFormControlBase<string | null> {
     protected onCustomApply(hex: string): void {
         this.picker()?.close();
         this.#choose(hex);
+    }
+
+    /** «Применить» подвала шторки и её вопроса: пишет выбранный цвет, неизменённый только закрывает. */
+    protected onSheetApply(): void {
+        const panel: RtColorPickerComponent | undefined = this.pickerPanel();
+        if (panel !== undefined && panel.changed() && (this.picker()?.isOpen() ?? false)) {
+            this.onCustomApply(panel.picked());
+            return;
+        }
+        this.picker()?.close();
     }
 
     protected onCustomCancel(): void {

@@ -63,6 +63,16 @@ export const Sheet: TStory = {
     play: open,
 };
 
+/** Узкий экран с `[sheetCards]="false"`: подсказки в шторке строками; касание третьей строки её отмечает. */
+export const SheetRows: TStory = {
+    args: { sheet: true, sheetCards: false },
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-sheet .rt-bottom-sheet--open', viewport: PHONE_WINDOW } },
+    play: async (context: { canvasElement: HTMLElement }): Promise<void> => {
+        await open(context);
+        document.querySelectorAll<HTMLElement>('.rt-bottom-sheet--open [qa-dataid="autocomplete-option"]')[2]?.click();
+    },
+};
+
 /** Узкий экран с `[sheet]="false"`: шторки нет, подсказки стоят рядом с полем. */
 export const SheetOff: TStory = {
     args: { sheet: false },

@@ -100,7 +100,7 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
 
     protected readonly fieldEl: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild<ElementRef<HTMLInputElement>>('fieldEl');
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
-    /** Панель в шторке: кнопка «Применить» в шапке шторки зовёт её и читает, есть ли что применять. */
+    /** Панель в шторке: «Применить» в подвале и «Сбросить» в шапке шторки зовут её и читают, есть ли что делать. */
     protected readonly sheetPanel: Signal<RtDateRangePanelComponent | undefined> = viewChild<RtDateRangePanelComponent>('sheetPanel');
 
     /** Набранный текст не читается как диапазон в границах: поле помечено ошибкой. */
@@ -209,7 +209,7 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
         this.popover()?.close();
     }
 
-    protected onPicked(value: IRtDateRange.Value): void {
+    protected onPicked(value: IRtDateRange.Value | null): void {
         this.#commit(value);
         this.markTouched();
     }

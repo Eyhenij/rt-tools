@@ -31,7 +31,7 @@ import { BlockDirective, ElemDirective, ModDirective, WINDOW } from '@rt-tools/c
 
 import { BreakpointsService, RT_KIT_LABELS, rtFieldValues, rtSameFieldValues, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 
-import { RtBottomSheetComponent } from '@rt-tools/ui-kit-v2/bottom-sheet';
+import { RtBottomSheetComponent, RtSheetMoreDirective } from '@rt-tools/ui-kit-v2/bottom-sheet';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtMenuComponent, RtMenuContentDirective, RtMenuItemComponent } from '@rt-tools/ui-kit-v2/menu';
@@ -56,6 +56,7 @@ const BEM_BLOCK: string = 'rt-page-bar';
     imports: [
         NgTemplateOutlet,
         RtBottomSheetComponent,
+        RtSheetMoreDirective,
         RtButtonDirective,
         RtIconButtonComponent,
         RtMenuComponent,
@@ -137,8 +138,25 @@ export class RtPageBarComponent {
         computation: (): boolean => false,
     });
 
+    /** Правка на втором экране «⋮»: его поля нарисованы не с открытия, и сверки значений у них нет. */
+    protected readonly moreTouched: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
+        source: this.sheetOpen,
+        computation: (): boolean => false,
+    });
+
     /** Отборы изменены и не применены: по вводу в шторке или по слову приложения во входе `filtersChanged`. */
-    protected readonly sheetUnsaved: Signal<boolean> = computed((): boolean => this.sheetTouched() || this.filtersChanged());
+    protected readonly sheetUnsaved: Signal<boolean> = computed(
+        (): boolean => this.sheetTouched() || this.moreTouched() || this.filtersChanged()
+    );
+
+    /** Отборы первого экрана шторки и второго, за «⋮»; шире телефона все отборы стоят вместе. */
+    protected readonly sheetFirst: Signal<ReadonlyArray<RtPageBarFilterDirective>> = computed((): ReadonlyArray<RtPageBarFilterDirective> =>
+        this.filters().filter((filter: RtPageBarFilterDirective): boolean => !filter.rtPageBarFilterSecond())
+    );
+    protected readonly sheetSecond: Signal<ReadonlyArray<RtPageBarFilterDirective>> = computed(
+        (): ReadonlyArray<RtPageBarFilterDirective> =>
+            this.filters().filter((filter: RtPageBarFilterDirective): boolean => filter.rtPageBarFilterSecond())
+    );
 
     /** Сбрасывать есть что: отборы стоят или в шторке что-то введено и не применено. */
     protected readonly canReset: Signal<boolean> = computed((): boolean => this.filtersActive() || this.sheetUnsaved());
@@ -175,6 +193,12 @@ export class RtPageBarComponent {
     public readonly filtersChanged: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+
+    /**
+     * Справка шторки отборов по центру над «Применить» — слово приложения, например «Найдено: 12».
+     * Без неё строки справки нет (кадры 8762:2095 и 8736:1906).
+     */
+    public readonly sheetInfo: InputSignal<string | null> = input<string | null>(null);
 
     public readonly actionClick: OutputEmitterRef<string> = output<string>();
 
@@ -247,6 +271,7 @@ export class RtPageBarComponent {
     protected onReset(): void {
         this.filtersReset.emit();
         this.sheetTouched.set(false);
+        this.moreTouched.set(false);
         // Очищенные приложением значения — новая точка отсчёта: возврат к ним правкой не считается.
         afterNextRender(
             (): void => {
@@ -262,6 +287,10 @@ export class RtPageBarComponent {
         const fields: HTMLElement | null = this.sheetFields()?.nativeElement ?? null;
         const opening: readonly unknown[] | null = this.#sheetOpening;
         this.sheetTouched.set(fields !== null && opening !== null && !rtSameFieldValues(opening, rtFieldValues(fields)));
+    }
+
+    protected onMoreEdit(): void {
+        this.moreTouched.set(true);
     }
 
     protected onApply(): void {
