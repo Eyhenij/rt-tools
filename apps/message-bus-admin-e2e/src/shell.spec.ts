@@ -164,6 +164,8 @@ test.describe('оболочка админки', () => {
         await page.reload();
 
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        // Кадр снимается по пришедшему списку: пока он читается, страница ростом с окно.
+        await expect(qa(page, SECTION.postmortems.row).first()).toBeVisible();
 
         await expectScreen(page, 'shell-dark');
     });
