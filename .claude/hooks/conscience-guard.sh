@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.1 · hooks/conscience-guard.sh · 007c08a7aeac · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/conscience-guard.sh · 007c08a7aeac · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
