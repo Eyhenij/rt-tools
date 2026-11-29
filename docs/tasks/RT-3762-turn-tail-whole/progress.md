@@ -2,11 +2,10 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 2 — Договорённость и красные тесты
-- **Done:** груз разобран, двенадцать записей куска воспроизведены на пакете 0.42.1, план одобрен, plan-red записал
-  отметку.
-- **Next step:** шаг 1.1 — сценарии SC-AK-2026…SC-AK-2031 в спеке хуков хода.
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — Правка, сделан
+- **Done:** все шаги измерены, два круга ревью прочитаны, правки первого круга в ветке.
+- **Next step:** набор перед отправкой, разбор папки, PR в ветку эпика.
 - **PR:** not open yet
 
 ## Steps
@@ -47,11 +46,27 @@
   исключение про другую задачу — осталось согласование строк 20–21 и 68. Отклонено с причиной: тест SC-AK-2029
   мерит смысл, а не механизм, и остаётся стражем от чтения прошлого хода. Записи e99751 и 802f6f стоят «сделано»
   раньше слияния: приёмник назад не пускает, это названо в PR. Affected stage of the plan: 2.
+- **Проверка шага 2.2 заменена:** `bash projects/agent-kit/tests/turn-exit-guard.test.sh && grep -c "SC-AK-2031" projects/agent-kit/tests/turn-exit-window-cases.sh` → >= 1
+- **Второй круг ревью** — `qa-engineer`, `goal-critic`. Исправлено: выход хода отпускается только по метке, а
+  заполненность после сжатия решает, жива ли она — без метки ход не отпускается; строка, которая разбирается не в
+  объект, хук совести не выключает; блок «Where we stand» переписан. Отклонено с причиной: строка, склеенная после
+  падения клиента, и битая строка в хвосте замера окна — Claude Code таких не пишет, хук пропускает ход, а не
+  держит его; время хука совести на ходе в 30 000 строк 13,5 с против 12,3 с у прежнего. Affected stage of the plan:
+  2.
+- **`projects/agent-kit/tests/turn-exit-window-cases.sh`, новый файл кода, превышение** — план называл ноль новых
+  файлов. `turn-exit-guard.test.sh` вырос до 512 строк при пределе 500, и случаи SC-AK-2031 вынесены в файл, который
+  он подключает. Проверка шага 2.2 смотрит в этот файл. Affected stage of the plan: 2.
+- **Проверка шага 1.2 заменена:** `set -o pipefail; B="${TMPDIR:-/tmp}/rt3762-base"; rm -rf "$B" && mkdir -p "$B" && git archive a4aa63669 projects/agent-kit/assets/hooks | tar -x -C "$B" && HOOKS_OVERRIDE="$B/projects/agent-kit/assets/hooks" bash projects/agent-kit/tests/window-fill-guard.test.sh` → exit 1
+- **Проверка шага 1.3 заменена:** `set -o pipefail; B="${TMPDIR:-/tmp}/rt3762-base"; rm -rf "$B" && mkdir -p "$B" && git archive a4aa63669 projects/agent-kit/assets/hooks | tar -x -C "$B" && HOOKS_OVERRIDE="$B/projects/agent-kit/assets/hooks" bash projects/agent-kit/tests/conscience-guard.test.sh` → exit 1
+- **Проверка шага 1.5 заменена:** `set -o pipefail; B="${TMPDIR:-/tmp}/rt3762-base"; rm -rf "$B" && mkdir -p "$B" && git archive a4aa63669 projects/agent-kit/assets/hooks | tar -x -C "$B" && HOOKS_OVERRIDE="$B/projects/agent-kit/assets/hooks" bash projects/agent-kit/tests/turn-exit-guard.test.sh` → exit 1
+- **Причина замены проверок 1.2, 1.3 и 1.5.** Перемер перед PR гоняет отмеченный шаг на голове ветки, где хуки
+  уже исправлены, и красный шаг там не совпадёт. Новые проверки гоняют новые тесты на хуках основания ветки
+  `a4aa63669`: все три красные. Affected stage of the plan: 1.
 - **Проверка шага 2.7 заменена:** `bash projects/agent-kit/tests/window-fill-guard.test.sh && bash projects/agent-kit/tests/conscience-guard.test.sh && bash projects/agent-kit/tests/turn-exit-guard.test.sh && bash projects/agent-kit/tests/turn-replay.test.sh` → exit 0
 - **Причина замены проверки 2.7.** Полный набор `nx run @rt-tools/agent-kit:test-hooks` идёт 11 мин 35 с и
   выше предела шага в 540 с, кэша у него нет. 28.11 он прошёл отдельно с кодом 0; целиком его прогоняет набор перед
   отправкой. Шаг мерит четыре набора, которые задела правка. Affected stage of the plan: 2.
-- **Проверка шага 1.4 заменена:** `grep -c "same decision in this conversation" .claude/hooks/ask-judge.md` → >= 1
+- **Проверка шага 1.4 заменена:** `set -o pipefail; git show a4aa63669:projects/agent-kit/assets/hooks/ask-judge.md | grep -c "same decision in this conversation"` → >= 1
 - **Причина замены проверки 1.4.** Прогон судьи на тексте 0.42.1 шесть раз из шести пропустил вопрос новой задачи
   после ответа прошлой, и с ветки прошлой задачи тоже. Поведения запись 44da5b не воспроизводит. Воспроизводится
   расхождение текста: строки 20–21 судьи велят читать текущую задачу, строка 68 держит ответ «in this

@@ -208,4 +208,8 @@ Given a stop mark set before the squeeze, and a turn after the squeeze that make
 When the turn exit guard reads the end of the turn
 Then the old mark does not release it, and the turn is judged as any other
 
-Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
+A mark set after the squeeze, with the fill after it over the threshold, releases the turn; a fill
+over the threshold with no mark does not.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, the cases in
+`projects/agent-kit/tests/turn-exit-window-cases.sh`.
