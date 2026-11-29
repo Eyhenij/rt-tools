@@ -84,6 +84,15 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **A setting that cannot be read does not switch a role off.** There is no JSON parser, there is no
   setting itself, the setting is not parsed — the guard works as before. A broken reading would put
   the rules layer out silently, and there would be nothing to notice it by.
+- **The fill of the window is counted after the last squeeze.** A usage line written before the
+  squeeze measures a context that no longer exists, and a session judged by it is refused its first
+  calls after the squeeze.
+- **The stop mark of the window lives until the next measure under the threshold or until a squeeze.**
+  A mark left after the squeeze releases turns of a session whose window is free again.
+- **A guard at the end of a turn reads the whole turn, not a tail of the record.** A finding written
+  early in a long turn is lost by a tail of a fixed length.
+- **The question judge looks for an earlier answer of the owner within the current task.** An answer
+  given to the menu of another task decides nothing about a new question.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the
   session is closed by: writing the progress of the work to the end, writing the handover, committing
   what was checked.

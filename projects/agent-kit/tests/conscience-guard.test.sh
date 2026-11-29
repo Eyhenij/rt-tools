@@ -125,6 +125,20 @@ CLAUDE_PROJECT_DIR="$(tree_with_config '{"rolesOff": ["conscience"')" \
 expect_stop "SC-AK-326 — повторный заход по тому же ходу не судится" \
     "$(input_stop "$(transcript "$(say 'x')" "$(said "$FOUND")")" true)" PASS
 
+# --- длинный ход: гард читает весь текущий ход, но не прошлый ----------------------------------
+# Ход длиннее 400 строк записи: хвост прежнего чтения терял и слово владельца, и находку роли.
+LONG=()
+for _ in $(seq 1 450); do LONG+=("$(ran 'ls')"); done
+expect_stop "SC-AK-2028 — находка в начале длинного хода ход не закрывает" \
+    "$(input_stop "$(transcript "$(say 'продолжай')" "$(said "$FOUND")" "${LONG[@]}" "$(reply 'Понял.')")")" BLOCK
+META="$(jq -c -n '{type:"user",isMeta:true,message:{content:[{type:"text",text:"Base directory for this skill: x"}]}}')"
+expect_stop "SC-AK-2028 — загрузка правила после находки ход не начинает заново" \
+    "$(input_stop "$(transcript "$(say 'продолжай')" "$(said "$FOUND")" "$META" "$(reply 'Понял.')")")" BLOCK
+expect_stop "SC-AK-2028 — оборванная строка раньше хода находку не прячет" \
+    "$(input_stop "$(transcript "$(say 'начни')" '{"type":"assistant","message":{"content":[{"type":"text","text":"обрыв' "$(say 'продолжай')" "$(said "$FOUND")" "${LONG[@]}" "$(reply 'Понял.')")")" BLOCK
+expect_stop "SC-AK-2029 — находка прошлого хода текущий длинный ход не держит" \
+    "$(input_stop "$(transcript "$(say 'начни')" "$(said "$FOUND")" "$(say 'продолжай')" "${LONG[@]}" "$(reply 'сделал')")")" PASS
+
 # --- SC-AK-2013: остановка владельца стоит ---------------------------------------------------------
 # Пока остановка стоит, находка ждёт слова владельца: ход отпущен. Рабочий приказ после «стоп»
 # возвращает отказ. Остановку судит движок по записи, как в проверке выхода из хода.
