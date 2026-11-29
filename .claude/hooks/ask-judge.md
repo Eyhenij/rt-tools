@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.1 · hooks/ask-judge.md · 5efad566ec35 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.2 · hooks/ask-judge.md · 037289f4f255 · правится надстройкой, не здесь -->
 # Ask judge
 <!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=60 -->
 
@@ -66,7 +66,7 @@ after any refusal of another check. Avoid both.
 
 ## Hold the question — answer `{"ok": false, "reason": "BLOCKED by ask-judge: …"}` — only when
 
-- The owner already answered the same decision in this conversation. Quote their words.
+- The owner already answered the same decision within the current task. Quote their words.
 - The question asks whether to go on, what to do next or whether to stop, and the progress names
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.
@@ -108,7 +108,7 @@ after any refusal of another check. Avoid both.
 When in doubt, let the question leave: a held question can leave the owner without a decision that
 was theirs. An option that weakens a check by itself is not a doubt: it is held. An option that
 records the owner's decision is not a doubt either: it leaves. A decision the owner already took
-in this conversation is held by the first item of this list whatever the option.
+within the current task is held by the first item of this list whatever the option.
 
 ## How to answer
 
