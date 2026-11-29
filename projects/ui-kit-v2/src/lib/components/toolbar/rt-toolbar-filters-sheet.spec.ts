@@ -151,13 +151,13 @@ describe('Отборы полосы на телефоне — шторка', ():
         document.querySelectorAll('.cdk-overlay-container').forEach((container: Element): void => container.remove());
     });
 
-    it('SC-UKV-1806 — отборы поднимаются шторкой: «Применить» справа в шапке, «Сбросить» в подвале', async (): Promise<void> => {
+    it('SC-UKV-1806 — отборы поднимаются шторкой: «Применить» в подвале на всю ширину, «Сбросить» значком в шапке', async (): Promise<void> => {
         const fixture: ComponentFixture<ToolbarFiltersSheetHostComponent> = await openFilters();
 
         expect(node('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
         expect(node('bottom-sheet-panel')?.classList).toContain('rt-bottom-sheet__panel--full');
-        expect(node('toolbar-filters-apply')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-        expect(node('toolbar-filters-reset')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        expect(node('toolbar-filters-apply')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        expect(node('toolbar-filters-reset')?.closest('[qa-dataid="aside-sheet-icons"]')).not.toBeNull();
         expect(node('slot-filter')?.getAttribute('data-place')).toBe('panel');
 
         node('toolbar-filters-apply')?.click();
