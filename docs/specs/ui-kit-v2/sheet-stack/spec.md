@@ -48,7 +48,7 @@ same sheet with a back chevron on the left, and the filters come back when the l
   the sheet of a date field stands inside the sheet that holds the field. Before its first opening and
   after its closing it shows neither a panel nor a dim: the state of the outer sheet styles the outer
   sheet alone. The shadow of its panel, standing below the lower edge, stays as with any closed sheet
-  (`Q-1`).
+  (`Q-1`); what is seen while the screens of the outer sheet switch is not confirmed (`Q-2`).
 
 ## What is out of scope
 
@@ -100,7 +100,13 @@ Not applicable.
 
 - `Q-1` — whether the panel of a closed sheet loses its shadow. Every closed sheet casts it up from
   below the lower edge, and the shadows of several fields add up over the foot of the outer sheet.
-  Removing it changes how every closed sheet looks, so it takes the owner's word.
+  Removing it changes how every closed sheet looks, so it takes the owner's word. A narrower way —
+  hiding only a closed sheet that stands inside another one — is not tried.
+- `Q-2` — whether the panel of a closed sheet is seen at the foot of the outer body during the switch
+  back, when that body is scrolled. By the styles, the body being animated holds the fixed sheets
+  inside it for that time; it is not measured.
+- `Q-3` — a second screen declared inside the content of the first one stands 12 points lower than
+  the first, because both limits leave the strip on top. The rule says it is never lower.
 
 ## History of changes
 

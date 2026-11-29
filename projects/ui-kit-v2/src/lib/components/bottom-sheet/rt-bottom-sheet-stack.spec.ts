@@ -71,7 +71,7 @@ function addSheetStyles(): HTMLStyleElement {
 /** Все селекторы собранных стилей по одному. */
 function selectorsOf(css: string): string[] {
     return (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{};]+(?=\{)/g) ?? [])
-        .flatMap((list: string): string[] => list.split(','))
+        .flatMap((list: string): string[] => list.split(/,(?![^()]*\))/))
         .map((selector: string): string => selector.trim());
 }
 
@@ -212,7 +212,7 @@ describe('Стопка шторок', (): void => {
         }
     });
 
-    it('SC-UKV-1942 — ни одно правило состояния шторки не берёт часть вложенной в неё шторки', (): void => {
+    it('SC-UKV-1942 — ни один модификатор шторки и панели не берёт часть вложенной шторки', (): void => {
         const selectors: string[] = selectorsOf(sheetCss());
 
         // Разбор видит правила состояния: без этого пустой список утечек ничего не значит.
@@ -224,6 +224,7 @@ describe('Стопка шторок', (): void => {
             '.rt-bottom-sheet--open:not([hidden]) > div .rt-bottom-sheet__backdrop',
             '.rt-bottom-sheet--open > .rt-bottom-sheet__panel .rt-bottom-sheet__header',
             '.rt-bottom-sheet__panel--typing .rt-bottom-sheet__body',
+            ...selectorsOf('.rt-bottom-sheet--open:is(.a, .b) .rt-bottom-sheet__panel {}'),
         ].forEach((leak: string): void => expect(reachesNestedSheet(leak)).toBe(true));
     });
 
