@@ -133,11 +133,13 @@ footer stands outlined at the full width above «Сохранить».
 - **A panel sheet with no main action and no button assigned `footer` has no footer.** Its footer
   actions stand in the header and behind «⋮», its close-only button is hidden, and the footer takes
   no room.
-- **A panel without the header of the kit keeps its other buttons in the footer of the sheet at 32
-  px.** It has no header to move them to: the close-only button and the footer actions stay in the
-  footer with their labels, and only the main action takes the full width by the first rule. The
-  owner's answer of 28 November 2026 «Оба — в подвале (Рекомендую)» names the place of these other
-  buttons.
+- **A panel without the header of the kit keeps its other buttons in the footer of the sheet, each
+  outlined at the full width and stacked above the main action with 8 px between them.** It has no
+  header to move them to: the close-only button and the footer actions stay in the footer with their
+  labels, in the order of the footer, in the layout of a button assigned `footer` (frame 8811:460,
+  awaiting approval). For the same reason such a panel ignores `asideSheetPlace`. The owner's answer
+  of 28 November 2026 «Оба — в подвале (Рекомендую)» names the place of these buttons; their width is
+  his word of 29 November «… так и в подвале на всю ширину».
 - **The places follow the buttons of the footer while the sheet is open.** A button added, removed,
   replaced, given an icon or given another `asideSheetPlace` by the application stands in the place
   its kind names at once, as the
@@ -208,7 +210,7 @@ Not applicable: the panel sheet keeps nothing.
 | a more template                       | «⋮» first on the right; the second screen: the template, the buttons under it    |
 | a footer action pending               | its icon replaced by the button's spinner                                        |
 | no main action, nothing in the footer | the header with its icons and «⋮», no footer                                     |
-| no header of the kit                  | the main action at the full width, the other buttons at 32 px in the footer      |
+| no header of the kit                  | all buttons at the full width in the footer, the others outlined above the main  |
 | from 481 points                       | the panel as before, all buttons in its footer                                   |
 
 ## Cross-cutting requirements
@@ -254,7 +256,7 @@ These rules of `aside/phone-sheet` are replaced when the agreement merges:
 - «A close-only button is not drawn in the sheet, and the other buttons of the footer stay in its
   footer.» keeps its first part; the buttons that stayed in the footer at 32 px — a button with a
   meaning of its own, a dangerous one — become moved icons or buttons behind «⋮», except the buttons
-  of a panel without the kit header.
+  of a panel without the kit header, which stay in the footer at the full width.
 
 The scenarios whose promise changes, edited in their own files by the commit that changes their
 tests: SC-UKV-1806, SC-UKV-1808 and SC-UKV-1809 (the action at the full width of the footer, not in
@@ -265,8 +267,8 @@ in the footer, the other by its icon), SC-UKV-1861 (the right of the header with
 numbers measured anew), SC-UKV-1863 and SC-UKV-1865 (a dangerous button leaves the footer of the
 sheet), SC-UKV-1866 (the replaced main action stands in the footer), and SC-UKV-1092 of
 `toolbar-filters` (on a phone «Сбросить» shows no label, its accessible name stays «Сбросить»), and
-SC-UKV-1872 (a panel without the kit header: «Сохранить» at the full width of the footer, «Закрыть»
-beside it at 32 px, where it promised no place for a main action). SC-UKV-1839 stays as it is: it
+SC-UKV-1872 (a panel without the kit header: «Сохранить» at the full width of the footer and
+«Закрыть» outlined at the full width 8 px above it, where it promised no place for a main action). SC-UKV-1839 stays as it is: it
 promises only that such a panel keeps its buttons in the footer and that «×» refuses under
 `disableClose`, and both stay true.
 
@@ -295,6 +297,16 @@ promises only that such a panel keeps its buttons in the footer and that «×» 
 - **A panel without the kit header puts its main action at the full width of the footer too.** The
   owner's word «"Сохранить" … показывать в футере на всю ширину» does not depend on the header; the
   answer «Оба — в подвале» named only the place of the other buttons.
+- **The other buttons of a panel without the kit header stand at the full width, stacked above the
+  main action.** The owner's word of 29 November 2026 «… так и в подвале на всю ширину» gives the
+  width of a footer button; the answer «Оба — в подвале» of 28 November named only the place. Such a
+  panel ignores `asideSheetPlace`: it has no header to move a button to. Rejected: the buttons at 32
+  px in one row beside the main action, which is the footer of the panel from 481 points, not of a
+  sheet.
+- **The main action ignores `asideSheetPlace`.** The owner's word «кнопки действия типа "Сохранить"
+  или "Применить" показывать в футере на всю ширину» names the place of the main action, and «по
+  дефолту все как я одобрил» does not open it to assignment. Rejected: letting the main action move to
+  the header or behind «⋮», which would leave the sheet without a main action in its footer.
 - **The moved button is the same node, not a copy.** The handler, the switch, the tooltip, the
   confirm and the pending state go with it, as with the main action today. Rejected: a second button
   drawn by the header, which would have to repeat every input of the first.
@@ -339,3 +351,5 @@ with frames 8805:584, 8805:617 and 8805:657: «Одобряю».
 |            | and its number stays empty; the icons of the showcase stories named                                |
 | 2026-11-29 | The place of a footer button assigned by `asideSheetPlace`: `header`, `more`, `footer`; scenarios  |
 |            | 2025…2028                                                                                          |
+| 2026-11-29 | The other buttons of a panel without the kit header at the full width above the main action; the   |
+|            | main action ignores `asideSheetPlace`                                                              |
