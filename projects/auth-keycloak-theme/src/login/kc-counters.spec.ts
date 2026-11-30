@@ -1,4 +1,5 @@
 import { countersOf, FORM_SUBMIT_EVENT, hidePrivateLinks, ICountedPage, pageNameOf, startCounters, TThemeProperties } from './kc-counters';
+import { isOperatorMachine } from './kc-operator-machine';
 
 const GA: string = 'G-TEST123';
 const METRIKA: string = '12345678';
@@ -71,6 +72,26 @@ describe('startCounters', () => {
         expect(scriptSources()).toEqual([]);
         expect(Reflect.get(window, 'dataLayer')).toBeUndefined();
         expect(Reflect.get(window, 'ym')).toBeUndefined();
+    });
+
+    it('SC-AUTH-124 — a page on an operator machine adds no script, no queue and no mark', () => {
+        document.body.innerHTML = '<input name="username" />';
+        startCounters(window, { ...pageOf('login.ftl', { ga: GA, metrika: METRIKA }, true), operator: true });
+
+        expect(scriptSources()).toEqual([]);
+        expect(Reflect.get(window, 'dataLayer')).toBeUndefined();
+        expect(Reflect.get(window, 'ym')).toBeUndefined();
+        expect(document.body.classList.contains('ym-hide-content')).toBe(false);
+        expect(document.querySelector('input')?.classList.contains('ym-disable-keys')).toBe(false);
+        document.body.innerHTML = '';
+    });
+
+    it('SC-AUTH-128 — the internal key of the admin leaves both counters loading', () => {
+        window.localStorage.setItem('vm.analytics.internal', 'true');
+        startCounters(window, { ...pageOf('login', { ga: GA, metrika: METRIKA }), operator: isOperatorMachine(window) });
+        window.localStorage.clear();
+
+        expect(scriptSources()).toEqual([`https://www.googletagmanager.com/gtag/js?id=${GA}`, 'https://mc.yandex.ru/metrika/tag.js']);
     });
 
     it('SC-AUTH-109 — the GA queue holds `arguments` objects with the config of the page id', () => {

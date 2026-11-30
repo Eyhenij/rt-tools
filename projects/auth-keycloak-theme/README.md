@@ -46,6 +46,18 @@ A realm without an entry, an empty or a malformed number loads no tag of that co
 carries `ym-disable-keys`, so Webvisor records none of its keys, and a link address in the markup
 loses the action token and the login hint.
 
+A platform operator's machine loads no counter. The admin of a product marks it in one of three
+ways, and any one is enough:
+
+| Mark | Where it lives |
+| --- | --- |
+| `vm_operator=1` | the query of the address that leads to the entry; the theme then stores the key below |
+| `vm.analytics.operator-machine` = `true` | the browser storage of the entry host |
+| `vm_operator_machine=1` | a cookie on the product domain with its subdomains |
+
+The page script reads the cookie, so the cookie is set without `HttpOnly`, and the entry host stands
+under its domain. The theme writes no cookie. The key `vm.analytics.internal` stops no counter.
+
 Four settings live outside the theme:
 
 - the numbers go into the environment file of the login node, and the rollout restarts Keycloak:
