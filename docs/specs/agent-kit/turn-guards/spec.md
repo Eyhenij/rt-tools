@@ -93,6 +93,11 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   early in a long turn is lost by a tail of a fixed length.
 - **The question judge looks for an earlier answer of the owner within the current task.** An answer
   given to the menu of another task decides nothing about a new question.
+- **The question judge orders the plan write and the calls of the roles by the line numbers of the
+  record.** The boundary is the last call that wrote the plan of the branch: Write, Edit or a shell
+  command. A call of a role counts when its line stands below and it names this plan, its task or its
+  branch. With no write of the plan in the record, a call that names them counts. Clock times are never
+  compared: the record mixes local and UTC stamps.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the
   session is closed by: writing the progress of the work to the end, writing the handover, committing
   what was checked.

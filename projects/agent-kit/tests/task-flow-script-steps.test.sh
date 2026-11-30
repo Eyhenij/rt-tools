@@ -174,6 +174,8 @@ report "plan: SC-AK-1506 — форма, вписанная в описание,
     cat > docs/tasks/RT-2-red/plan.md <<'PLAN'
 # Plan
 
+**Behaviour:** unchanged — probe fixture
+
 ## Decision
 
 No decision: probe fixture
@@ -297,6 +299,34 @@ report "plan: SC-AK-1950 — ответ после коммита плана д�
     "$(tf_red | grep -c 'approval mark is written.* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/l1'
 rm -rf "$TF_APPROVAL" "$TF_RED/.claude"
 report "plan: SC-AK-1950 — без команды дерева тот же ответ метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+
+# SC-AK-2032 — метка ждёт строки договорённости, которую читают хук и выход 3; $1 — имя, $2 — шапка плана,
+# $3 — строка разбора, $4 — шапка, исправленная в дереве после коммита плана.
+tf_agree() {
+    local copy="$TF_DIR/red-agree-$1" record
+    cp -R "$TF_RED" "$copy"
+    record="$TF_RED_HOME/$(printf '%s' "$(cd "$copy" && pwd -P)" | sed 's#[/.]#-#g')/record.jsonl"
+    mkdir -p "$(dirname "$record")" "$copy/docs/specs/x"
+    printf '# Домен x\n' > "$copy/docs/specs/x/spec.md"
+    node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace('**Behaviour:** unchanged — probe fixture',process.argv[2]))" \
+        "$copy/docs/tasks/RT-2-red/plan.md" "$2"
+    [ -n "$3" ] && printf '# Grill\n\n%s\n' "$3" > "$copy/docs/tasks/RT-2-red/grill.md"
+    (cd "$copy" && git add -A && "${TF_G[@]}" commit -q --amend -m plan)
+    [ -n "$4" ] && node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(process.argv[2],process.argv[3]))" \
+        "$copy/docs/tasks/RT-2-red/plan.md" "$2" "$4"
+    tf_record 'Одобряю план RT-2' && cp "$TF_REC" "$record"
+    (cd "$copy" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1; printf 'code=%s' "$?")
+}
+report "plan: SC-AK-2032 — русская строка черновика без пробела с путём на диске даёт метку" \
+    "$(tf_agree ru '**Драфт:**`docs/specs/x/`' | grep -c 'approval mark is written')" 1
+report "plan: SC-AK-2032 — путь, которого нет, метки не даёт, отказ называет формы и выход" \
+    "$(tf_agree gone '**Spec:** `docs/specs/нет/`' | grep -cE 'no agreement line .*the roles read the plan again|code=1')" 2
+report "plan: SC-AK-2032 — строка только в разборе метки не даёт" \
+    "$(tf_agree grill '' '**Spec:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
+report "plan: SC-AK-2032 — строка, исправленная в дереве после коммита плана, метки не даёт" \
+    "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
+report "plan: SC-AK-2032 — причина-заготовка метки не даёт" \
+    "$(tf_agree stub '**Behaviour:** unchanged — <reason>' | grep -cE 'no agreement line|code=1')" 2
 
 # SC-AK-1412 — проверка зелёная в минуту записи — отказ
 printf 'готово\n' > "$TF_RED/out.txt"

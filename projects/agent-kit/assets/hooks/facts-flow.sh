@@ -109,14 +109,17 @@ rt_fact_flow() {
 }
 
 rt_fact_agreement() {
-    local draft draft_path domain_dir feature file
+    local draft draft_path domain_dir feature file reason
     command -v jq >/dev/null 2>&1 || return 0
     [ -f "$RT_TF_PLAN" ] || return 0
-    if grep -qE '^\*\*(Behaviour|Поведение):\*\*[[:space:]]*(unchanged|не меняется)[[:space:]]*—[[:space:]]*\S' "$RT_TF_PLAN" 2>/dev/null; then
+    # The forms are those exit 3 of the engine reads (`task-flow/measure/text.mjs:agreementLines`): a
+    # reason of three signs or more that is no placeholder.
+    reason="$(sed -nE 's/^\*\*(Behaviour:\*\*[[:space:]]*unchanged|Поведение:\*\*[[:space:]]*не меняется|Описание фичи:\*\*[[:space:]]*не нужно)[[:space:]]*—[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    if [ -n "$reason" ] && [ "${reason#<}" = "$reason" ] && [ "$(printf '%s' "$reason" | LC_ALL=C.UTF-8 wc -m | tr -d ' ')" -ge 3 ]; then
         printf '%s' '{"facts":{"agreement":"waived"},"params":{}}'
         return 0
     fi
-    draft="$(sed -nE 's/^\*\*(Draft|Драфт):\*\*[[:space:]]*`([^`]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    draft="$(sed -nE 's/^\*\*(Draft|Драфт|Описание фичи):\*\*[[:space:]]*`([^`]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
     [ -z "$draft" ] && draft="$(sed -nE 's/^\*\*(Spec|Спек):\*\*[[:space:]]*`([^`]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
     if [ -z "$draft" ]; then
         printf '%s' '{"facts":{"agreement":"unnamed"},"params":{}}'

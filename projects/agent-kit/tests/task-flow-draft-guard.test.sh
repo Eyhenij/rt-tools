@@ -125,6 +125,16 @@ t "SC-AK-908 — английская строка о неизменном по�
 printf '# Plan\n\n**Draft:** `docs/specs/x/proposed/y/`\n' > "$TASK/plan.md"
 t "SC-AK-908 — английская строка договорённости принята" "$CODE" PASS
 
+# SC-AK-2032 — хук читает строку договорённости тем же набором форм, что и выход 3 движка
+printf '# Plan\n\n**Описание фичи:** `docs/specs/x/proposed/y/`\n' > "$TASK/plan.md"
+t "SC-AK-2032 — строка «Описание фичи» с путём принята" "$CODE" PASS
+printf '# Plan\n\n**Описание фичи:** не нужно — переезд слоя правил\n' > "$TASK/plan.md"
+t "SC-AK-2032 — «Описание фичи: не нужно» с причиной принято" "$CODE" PASS
+printf '# Plan\n\n**Behaviour:** unchanged — <reason>\n' > "$TASK/plan.md"
+t "SC-AK-2032 — причина-заготовка отбивается" "$CODE" deny
+printf '# Plan\n\n**Поведение:** не меняется — ок\n' > "$TASK/plan.md"
+t "SC-AK-2032 — причина короче трёх знаков отбивается" "$CODE" deny
+
 # Не репозиторий вовсе — пропуск: гард судит по ветке, а её тут нет.
 BARE="$(mktemp -d)"
 mkdir -p "$BARE/libs/site/x/ui/src/lib"

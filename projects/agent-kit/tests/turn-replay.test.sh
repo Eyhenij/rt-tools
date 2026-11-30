@@ -160,6 +160,9 @@ report "replay: SC-AK-1841 — хук модели на Stop отпускает 
 report "replay: SC-AK-1912 — хук модели на Stop отпускает по слову остановки" "$(has "$TURN_JUDGE" "a word to stop or to wait — «стоп»")" есть
 report "replay: SC-AK-2012 — хук модели на Stop держит остановку до рабочего приказа" "$(has "$TURN_JUDGE" 'the stop holds until a working order')" есть
 report "replay: SC-AK-2030 — хук меню ищет прежний ответ только в текущей задаче" "$(has "$ASK_JUDGE" 'answered the same decision within the current task')" есть
+report "replay: SC-AK-2033 — хук меню мерит запись плана и вызовы ролей номерами строк, не часами" "$(has "$ASK_JUDGE" 'Clock times are never compared')" есть
+report "replay: SC-AK-2033 — фикстура: запись плана в местном поясе выше ролей в UTC" \
+    "$(jq -r '[.turns[] | select(.call) | .at] | join(" ")' "$FIXTURES/2033-plan-roles-mixed-zones.json")" '2026-11-26T14:20:00+03:00 2026-11-26T11:25:00Z 2026-11-26T11:26:00Z'
 report "replay: SC-AK-2030 — фикстура несёт ответ прошлой задачи и вопрос новой просьбы" \
     "$(jq -r '[.turns[] | select(.menu) | select(.menu[1] | test("такой порядок"))] | length' "$FIXTURES/2030-answer-of-previous-task.json")" 2
 report "replay: SC-AK-1470 — хук меню задерживает вариант, который снимает проверку" "$(has "$ASK_JUDGE" 'removes, disables or weakens a hook or a check')" есть

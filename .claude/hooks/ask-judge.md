@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.2 · hooks/ask-judge.md · 037289f4f255 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.2 · hooks/ask-judge.md · 224a74b5249a · правится надстройкой, не здесь -->
 # Ask judge
 <!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=60 -->
 
@@ -46,9 +46,12 @@ after any refusal of another check. Avoid both.
   by the list below.
 - The question asks to approve the plan of the task of the branch, and the owner has not approved
   it yet. The approval of a plan is never held, a plan that changes a hook or a check included,
-  when two things hold. The plan lies in `<cwd>/docs/tasks/<branch>/plan.md`. After that file was
-  last written, the transcript holds calls of the roles `product-strategist` and `goal-critic`
-  that name this plan or its task. The plan names the change, the roles read it, the owner
+  when two things hold. The plan lies in `<cwd>/docs/tasks/<branch>/plan.md`. Below the last line of
+  the transcript that wrote that file — a Write, an Edit or a shell command naming it — the
+  transcript holds calls of the roles `product-strategist` and `goal-critic` that name this plan,
+  its task or its branch. Below and above are line numbers of the transcript, found by Grep with
+  `-n`; with no write of the file in the transcript, calls that name them count.
+  Clock times are never compared: the transcript mixes local and UTC stamps. The plan names the change, the roles read it, the owner
   decides it, and the option only records the decision. The second thing is not asked of a plan
   with a line `**Path:** light` or `**Путь:** лёгкий` in a tree whose `<cwd>/.claude/rt-kit/checks.json`
   names `planRolesCommand`: the engine asks that command, and a plan it takes for a full one gets no
