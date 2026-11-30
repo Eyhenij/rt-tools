@@ -1,4 +1,4 @@
-// rt-kit v0.42.2 · task-flow/measure/text.mjs · 3b66d9f7942d · правится надстройкой, не здесь
+// rt-kit v0.42.2 · task-flow/measure/text.mjs · fd6280c59af9 · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
@@ -51,8 +51,8 @@ export function tasksOfGrill(text) {
 }
 
 // The forms the code-edit hook `facts-flow.sh:rt_fact_agreement` reads too: both readers take one set.
-const PATH_LINE = /^\*\*(Описание фичи|Draft|Драфт|Spec|Спек):\*\*\s*`([^`]+)`/gm;
-const REASON_LINE = /^\*\*(?:Описание фичи:\*\*\s*не нужно|Behaviour:\*\*\s*unchanged|Поведение:\*\*\s*не меняется)\s*—\s*(.+)$/gm;
+const PATH_LINE = /^\*\*(Описание фичи|Draft|Драфт|Spec|Спек):\*\*[ \t]*`([^`]+)`/gm;
+const REASON_LINE = /^\*\*(?:Описание фичи:\*\*[ \t]*не нужно|Behaviour:\*\*[ \t]*unchanged|Поведение:\*\*[ \t]*не меняется)[ \t]*—[ \t]*(.+)$/gm;
 
 /**
  * The agreement lines of a text: the paths it names, the reasons there is none, and the path the hook

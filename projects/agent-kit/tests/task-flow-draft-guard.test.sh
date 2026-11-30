@@ -134,6 +134,10 @@ printf '# Plan\n\n**Behaviour:** unchanged — <reason>\n' > "$TASK/plan.md"
 t "SC-AK-2032 — причина-заготовка отбивается" "$CODE" deny
 printf '# Plan\n\n**Поведение:** не меняется — ок\n' > "$TASK/plan.md"
 t "SC-AK-2032 — причина короче трёх знаков отбивается" "$CODE" deny
+printf '# Plan\n\n**Draft:** `<path to the product agreement>`\n**Spec:** `docs/specs/x/spec.md`\n' > "$TASK/plan.md"
+t "SC-AK-2032 — заготовка черновика выше спека: путь берётся у спека" "$CODE" PASS
+printf '# Plan\n\n**Behaviour:** unchanged — <reason>\n**Поведение:** не меняется — правка текста\n' > "$TASK/plan.md"
+t "SC-AK-2032 — заготовка причины выше годной: годная принята" "$CODE" PASS
 
 # Не репозиторий вовсе — пропуск: гард судит по ветке, а её тут нет.
 BARE="$(mktemp -d)"

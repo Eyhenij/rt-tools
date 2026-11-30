@@ -50,8 +50,8 @@ export function tasksOfGrill(text) {
 }
 
 // The forms the code-edit hook `facts-flow.sh:rt_fact_agreement` reads too: both readers take one set.
-const PATH_LINE = /^\*\*(Описание фичи|Draft|Драфт|Spec|Спек):\*\*\s*`([^`]+)`/gm;
-const REASON_LINE = /^\*\*(?:Описание фичи:\*\*\s*не нужно|Behaviour:\*\*\s*unchanged|Поведение:\*\*\s*не меняется)\s*—\s*(.+)$/gm;
+const PATH_LINE = /^\*\*(Описание фичи|Draft|Драфт|Spec|Спек):\*\*[ \t]*`([^`]+)`/gm;
+const REASON_LINE = /^\*\*(?:Описание фичи:\*\*[ \t]*не нужно|Behaviour:\*\*[ \t]*unchanged|Поведение:\*\*[ \t]*не меняется)[ \t]*—[ \t]*(.+)$/gm;
 
 /**
  * The agreement lines of a text: the paths it names, the reasons there is none, and the path the hook
