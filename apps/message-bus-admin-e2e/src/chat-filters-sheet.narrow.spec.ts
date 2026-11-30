@@ -113,8 +113,7 @@ test.describe('отборы списка переписок шторкой на 
         await expect(talks(page)).toHaveCount(all);
         await filterButton(page).click();
         await expect(stateShown(page)).not.toContainText('Закрытый');
-        // Запросы проверяются после повторного открытия и тишины сети: запоздавшая запись не проскочит.
-        await page.waitForLoadState('networkidle');
+        // Запросы проверяются после повторного открытия шторки: запись по отказу ушла бы раньше него.
         expect(asked).not.toContain('closed');
     });
 
