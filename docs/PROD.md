@@ -265,6 +265,8 @@ ssh auth 'cd /opt/auth && python3 - --ask' < deploy/auth/prod/admin-scope.py
 
     Строка `probe: сошлось` и путь файла — то, что нужно для отката. Файл перекладывается под имя,
     которое ночная ротация не снимает: `cp <файл> /opt/auth/dumps/before-<новая версия>.dump`.
+    Рядом кладётся копия прежнего файла темы — выкатка перезапишет его:
+    `cp /opt/auth/providers/rt-auth-keycloak-theme.jar /opt/auth/dumps/theme-before-<новая версия>.jar`.
 
     Копия не сошлась или выкатка отказала до перезапуска — Keycloak поднимается тем же
     контейнером, что был:
