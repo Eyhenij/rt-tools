@@ -1,4 +1,4 @@
-import { inject, Injectable, InjectionToken } from '@angular/core';
+import { inject, InjectionToken, Service } from '@angular/core';
 
 import { Observable, Subject } from 'rxjs';
 
@@ -29,7 +29,7 @@ function openStorage(): Storage | null {
  * общие на адрес, и сброс касается соседа на том же ките. Тему и таблицы он не трогает. Свой ключ
  * меню сброс знает, когда `provideRtSideMenuSettings` стоит в корне или меню уже создано.
  */
-@Injectable({ providedIn: 'root' })
+@Service()
 export class RtKitStorage {
     readonly #clearedSource: Subject<void> = new Subject<void>();
     readonly #ownKeys: Set<string> = new Set(inject(RT_KIT_STORAGE_KEYS, { optional: true }) ?? []);

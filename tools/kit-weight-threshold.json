@@ -8,8 +8,8 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 204669,
-  "gzip": 51839,
+  "total": 204684,
+  "gzip": 51844,
   "parts": {
     "select": 39427,
     "form-control": 3684,
@@ -21,7 +21,7 @@
     "ripple": 1587,
     "tooltip": 5301,
     "icon-button": 13895,
-    "core": 26290,
+    "core": 26310,
     "radius": 498,
     "dialog": 11344
   },
