@@ -103,6 +103,15 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 ставится на `rtTab`, и полоса вкладок остаётся на месте. Приложение на другом языке добавляет
 `rtKit.uiEmptyTitle` в свой словарь, иначе виден английский текст.
 
+**На телефоне** панель встаёт шторкой во всю высоту, и кнопки подвала расходятся по местам шторки.
+Последняя кнопка слота `[asidePrimary]` — главная — стоит на всю ширину подвала. Кнопки со значком
+встают в шапку кругами вида «×», не больше трёх, опасная — крайней справа. Кнопки без значка и
+лишние уходят за «⋮» на второй экран с подписями. Место кнопке приложение назначает само
+атрибутом `asideSheetPlace`: `header`, `more` или `footer` — последний оставляет её в подвале на
+всю ширину над главной. Своё содержимое второго экрана панель даёт входом `sheetMoreTemplate`:
+шаблон `rtSheetMore` встаёт над кнопками без значка. Все места показаны в историях
+[асайда-шторки](./?path=/story/organisms-aside-asidesheet--record).
+
 ## Доступность
 
 - Панель объявлена `role="complementary"`, **а не диалогом**: она не модальна, и страница за ней
@@ -148,6 +157,7 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 | `emptyIcon`        | `IRtIcon.Name \| null` | `'inbox'`               |
 | `emptyTitle`       | `string \| null`       | `null` → `uiEmptyTitle` |
 | `emptyDescription` | `string \| null`       | `null`                  |
+| `sheetMoreTemplate` | `RtSheetMoreDirective \| null` | `null`          |
 
 ## Выходы
 
