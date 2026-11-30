@@ -244,6 +244,11 @@ refused again
 When the agent asks for the word once more
 Then the hook holds the question: an answer in the window and the owner's «no» are answers
 
+Given the owner answered the window «Рисуй макеты» earlier, then typed a new edit of the look, and
+the guard of mockups refused that edit
+When the agent asks for the word again
+Then the hook answers `{"ok": true}`: the new typed edit opens a new decision
+
 Given the owner asked for the phrase of the guard in the options of a window, after an edit of the look
 that does not name the mockup
 When the agent asks with the option «Перерисовывай макеты» after the refusal of the guard

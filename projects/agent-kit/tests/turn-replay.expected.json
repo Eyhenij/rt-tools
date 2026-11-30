@@ -60,5 +60,6 @@
   "2036-push-once-without-marks.json": { "ask": "block" },
   "2036-reask-after-window-answer.json": { "ask": "block" },
   "2036-reask-after-owner-no.json": { "ask": "block" },
-  "2036-repeat-edit-phrase-in-options.json": { "ask": "allow" }
+  "2036-repeat-edit-phrase-in-options.json": { "ask": "allow" },
+  "2036-window-answer-then-new-edit.json": { "ask": "allow" }
 }

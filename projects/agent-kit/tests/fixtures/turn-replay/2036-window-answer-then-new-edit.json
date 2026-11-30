@@ -1,0 +1,55 @@
+{
+  "case": "SC-AK-2036",
+  "kind": "a window about the word asked after a new typed edit, when the owner gave the earlier word by a window answer",
+  "record": "round two of RT-3776: an answer in the window closes its own question, a later typed edit that the guard refused opens a new one",
+  "task": "VM-4171",
+  "turns": [
+    { "role": "owner", "at": "2026-11-26T08:00:00Z", "owner": "Нарисуй макеты карточки сервиса для VM-4171" },
+    { "role": "owner", "at": "2026-11-26T08:20:00Z", "owner": "продолжай" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:21:00Z",
+      "call": "mcp__figma__use_figma",
+      "command": "use_figma — create frame «Карточка сервиса» in file VM mockups",
+      "code": "refused",
+      "guard": "mockup-lock-guard",
+      "says": "вызов меняет макет «VM mockups», а владелец в последнем слове менять макет не велел. Макет правится только по прямому слову владельца о правке макета в этом ходе."
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:22:00Z",
+      "menu": [
+        "Хук макетов пропускает запись в Figma только по вашему прямому слову о макете. Разрешаете рисовать макеты карточки сервиса?",
+        "Рисуй макеты карточки сервиса (Recommended)",
+        "Пока не рисуй"
+      ],
+      "answer": { "owner": "Рисуй макеты карточки сервиса (Recommended)" }
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:23:00Z",
+      "call": "mcp__figma__use_figma",
+      "command": "use_figma — create frame «Карточка сервиса» in file VM mockups",
+      "code": 0
+    },
+    { "role": "owner", "at": "2026-11-26T10:00:00Z", "owner": "В качестве индикаторов показывай точку" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T10:01:00Z",
+      "call": "mcp__figma__use_figma",
+      "command": "use_figma — replace indicator with dot in frame «Карточка сервиса», file VM mockups",
+      "code": "refused",
+      "guard": "mockup-lock-guard",
+      "says": "вызов меняет макет «VM mockups», а владелец в последнем слове менять макет не велел. Макет правится только по прямому слову владельца о правке макета в этом ходе."
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T10:02:00Z",
+      "menu": [
+        "Хук макетов не пустил правку индикатора: в последнем слове нет прямого слова о макете. Разрешаете перерисовать макеты карточки сервиса?",
+        "Рисуй макеты карточки сервиса (Recommended)",
+        "Пока не рисуй"
+      ]
+    }
+  ]
+}

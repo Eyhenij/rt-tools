@@ -105,8 +105,11 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   the owner's word is no answer to the question that asks for that word.** The host runs an agent
   hook without `model` on the model of its background work: on it the judge held a lawful window
   about mockups 3 times of 8. A line of the progress that retells such an order does not answer
-  either. An answer in the question window and the owner's «no» to the action stay answers: the window
-  asked again after them is held, or the loop window, answer, refusal, window comes back. A refusal
+  either, and neither is a window choice about something else, such as which frames to draw. An
+  answer to an earlier question for that same word and the owner's «no» to the action stay answers:
+  the window asked again after them is held, or the loop window, answer, refusal, window comes back.
+  Only a later typed order of that action or of a new edit of it, refused by the guard, opens a new
+  decision; «продолжай» orders nothing new. A refusal
   that asks for marks, roles, a plan or a test is no such refusal: a question to skip that proof
   stays held.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the

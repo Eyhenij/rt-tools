@@ -436,7 +436,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && (process.argv.includes
         console.log(`${r.ok ? 'ok' : 'mismatch'} ${r.file}: expected ${r.want}, got ${r.got ?? 'no verdict'}, ${r.seconds.toFixed(1)} s`);
     const bad = judged.filter((r) => !r.ok).length;
     console.log(`as-hook ${bad} median ${median(judged.map((r) => r.seconds)).toFixed(1)} model ${model}`);
-    process.exit(bad === 0 ? 0 : 1);
+    process.exit(bad === 0 && judged.length > 0 ? 0 : 1);
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = flag('--root') ?? join(HERE, '../../..');
     const laid = existsSync(join(root, '.claude/hooks/turn-judge.md'));

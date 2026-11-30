@@ -187,7 +187,8 @@ prints a line per fixture.
   the turns before it, and the working directory holds the judge text, a branch of the fixture task
   and the progress the fixture carries. A replay without tools passed a window the hook held: the
   hook finds the owner's words and the progress by its tools. A fixture whose last turn is no menu
-  has no question for it: it is named and left out before the first call.
+  has no question for it: it is named and left out before the first call. A replay that judged no
+  case ends with a non-zero code, and a key no hook has is refused by one line.
 - **The live count takes the runs of the hook declaration on the current branch after its last
   commit.** A run is picked by the prompt of the declaration; a refusal or a timeout that carries no
   duration is timed from the last reply of the agent before its summary, and a timeout is counted

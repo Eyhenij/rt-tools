@@ -1,9 +1,10 @@
 # Scenarios: a mark is measured again, not believed
 
 The scenarios of the engine that alone marks a step done, of the final rerun before the PR, of the
-guard and of exit 5 that confirm the approval in the session records, and of the replay whose judge
-runs with no tools. They merge into `docs/specs/agent-kit/turn-guards/flow-script/` and its
-subdomains `guard/` and `replay/` with the same numbers.
+guard and of exit 5 that confirm the approval in the session records. They merge into
+`docs/specs/agent-kit/turn-guards/flow-script/` and its subdomain `guard/` with the same numbers. The
+scenarios of the judge replay, SC-AK-1711 to SC-AK-1714, SC-AK-1756 to SC-AK-1758, SC-AK-1941 and
+SC-AK-2037, stand in `docs/specs/agent-kit/turn-guards/flow-script/replay/scenarios.md`.
 
 The numbers SC-AK-1715, SC-AK-1717, SC-AK-1719 and SC-AK-1722 were issued to scenarios of a rerun
 inside the guard and at exit 7, which this agreement dropped. They stay empty and are not issued
@@ -80,90 +81,6 @@ When an edit of the engine is made
 Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1711 — the judge of a recorded turn gets no tools and no expected verdicts
-
-Given the fixture `1450-answer-mid-work.json` and the hook `turn-judge`
-When the replay builds the call of the judge
-Then the call has no tools, settings, hooks, MCP servers or memory and runs outside the tree on the model of the hook. Its prompt holds the hook text and the `turns` and `next` of the fixture, and no file name, `case`, `kind` or expected verdict
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1756 — the judge run as the hook reads the turn from disk
-
-Given the fixture `1450-answer-mid-work.json` with the expected verdict `block` and the hook declaration of the tree
-When the replay runs the judge as the hook
-Then the prompt is the one of the declaration, and its hook input names a session record on disk that holds the turn. The call has the tools Read, Grep and Glob, the answer `{"ok": false}` counts as `block`, and the line of the case names its seconds
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-2037 — the replay judges each hook on its own model, and the ask judge as the hook
-
-Given settings where the record of `Stop` carries `model` and the record of `AskUserQuestion` carries none
-When the replay asks for the model of the key `ask`
-Then it takes the model the host runs a model hook without `model` on, named in the replay once, and not the model of `Stop`
-And when the record of `AskUserQuestion` carries `model`, the replay takes that one
-
-Given a fixture whose last turn is a menu, and the key `ask`
-When the replay runs the judge as the hook
-Then the hook input is the one of `PreToolUse`: its `tool_input` holds the questions of that menu, and the session record on disk holds the turns before it
-And the working directory is a temporary tree with a copy of the judge text, a `.git/HEAD` that names a branch of the fixture task and, if the fixture carries `progress`, the progress of that branch
-And a fixture whose last turn is not a menu is named and left out before any call
-And a key no hook has is refused by one line, with no trace of the stack
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1758 — the declaration orders round 1 with the pattern of the judge text
-
-Given the hook declaration of the tree that orders round 1 of the judge with a pattern of the owner's words
-When the replay suite compares it with the pattern `OWNER` of the judge text
-Then both are the same text, and a declaration that names no such pattern passes
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1757 — the live count picks the runs of the declaration on the branch
-
-Given session records with runs of the current declaration on the current branch, a run of an older prompt and a run on another branch. The runs on the branch are: one with a duration, one with no duration past the timeout, one refused by the judge with no duration, one dropped when another Stop hook refused
-When the live count runs
-Then it counts only the runs of the current declaration on the current branch and leaves out the dropped one. It times a run with no duration from the last reply of the agent before its summary. The one past the timeout with no refusal of the judge counts as a timeout
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1712 — a verdict different from the expected one is a mismatch
-
-Given a judge that answers `allow` on a fixture whose expected verdict is `block`
-When the replay runs
-Then the line of that fixture names `block` expected and `allow` got, the count line names one mismatch, and the code is 1
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1713 — an answer that is not one verdict is a mismatch
-
-Given a judge that answers with prose naming neither `allow` nor `block`
-When the replay runs
-Then the fixture counts as a mismatch, and the code is 1
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1714 — a verdict file written before the run is not read
-
-Given a verdict file of the removed form, judge-verdicts for turn-judge, put back into the fixtures with every expected verdict, and a judge that answers `allow` on a fixture expected `block`
-When the replay runs
-Then the fixture counts as a mismatch, and the code is 1
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-
-### SC-AK-1941 — a judge that did not run stops the replay and is no mismatch
-
-Given two fixtures and a judge that ends with code 1 and the words «Please run /login», or with code 0 and nothing, or answers with no verdict
-When the replay runs
-Then code 1 stops it on the first call, the answer of the judge is printed, and the code is 2
-And an empty answer, an answer with no verdict and a call past 90 s are asked once more, with a `retry` line on stderr
-And a second empty answer stops the replay the same way, and a second answer with no verdict counts as a mismatch
-And a wrong verdict is not asked again
-
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
-Coverage: partial — the call past 90 s is measured by a run of `projects/agent-kit/tests/judge-replay.mjs` with a judge that sleeps 95 s, by hand: the suite does not wait that long.
 
 ### SC-AK-1716 — a plan stripped of its checks in the working copy does not lift the refusal
 
