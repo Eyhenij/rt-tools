@@ -56,6 +56,15 @@ function storeKey(view: Window): void {
     }
 }
 
+/** The cookie string; a document without an origin of its own throws on the read and holds nothing. */
+function cookieOf(view: Window): string {
+    try {
+        return view.document.cookie;
+    } catch {
+        return '';
+    }
+}
+
 /**
  * Whether the page is opened on an operator's machine. The flag in the address stores the key under
  * its exact name, so the next pages of the entry without the flag know the machine too.
@@ -64,7 +73,7 @@ export function isOperatorMachine(view: Window): boolean {
     const verdict: IOperatorVerdict = operatorMachineOf({
         search: view.location.search,
         stored: storedKey(view),
-        cookie: view.document.cookie,
+        cookie: cookieOf(view),
     });
     if (verdict.remember) {
         storeKey(view);

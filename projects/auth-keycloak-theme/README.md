@@ -58,6 +58,10 @@ ways, and any one is enough:
 The page script reads the cookie, so the cookie is set without `HttpOnly`, and the entry host stands
 under its domain. The theme writes no cookie. The key `vm.analytics.internal` stops no counter.
 
+The theme never takes the mark off: the key leaves only when the site data of the entry host is
+cleared. The flag stays in the address bar of an operator page, so an entry address copied from an
+operator's browser marks the browser that opens it.
+
 Four settings live outside the theme:
 
 - the numbers go into the environment file of the login node, and the rollout restarts Keycloak:

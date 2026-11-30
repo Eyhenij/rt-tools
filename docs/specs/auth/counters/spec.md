@@ -88,7 +88,8 @@ Not applicable.
 
 ## Data
 
-Not applicable: the theme keeps nothing. The numbers are the theme property `COUNTERS_BY_REALM`
+The theme keeps one value: the key `vm.analytics.operator-machine` = `true` in the browser storage
+of the entry host, written when the address carries `vm_operator=1`. The numbers are the theme property `COUNTERS_BY_REALM`
 from the environment of the Keycloak container: `realm=ga:metrika` per product, separated by
 commas.
 
@@ -125,6 +126,11 @@ an entry loads nothing. The owner's choice of 14.11.2026: «Пара на каж
   the key. The cookie is read by the page script, so it is set without `HttpOnly` on a domain the
   entry host stands under. A storage the browser refuses leaves the flag and the cookie in force.
   Rejected: the check inside the counters after the drawing — a failed drawing would lose the key.
+- **The theme never takes the mark off.** `vm_operator=0` stores nothing and removes nothing; the
+  key leaves only with the site data of the entry host. On an operator page the flag stays in the
+  address bar, because the address is cleaned only where a counter starts, so an entry address
+  copied from an operator's browser marks the browser that opens it. The price is accepted: the
+  owner's request names no way to take the mark off.
 - **A malformed number counts as absent.** A typo in the environment loads no foreign tag.
 - **`https://mc.yandex.ru` is the only host added to `frame-src`.** The login node with a real
   Metrika number showed the refusal of that frame on 14.11.2026; the stand with a made-up number

@@ -104,6 +104,21 @@ describe('isOperatorMachine', () => {
         expect(isOperatorMachine(window)).toBe(false);
     });
 
+    it('SC-AUTH-124 — the flag marks the page when the document refuses the cookie read', () => {
+        jest.spyOn(Document.prototype, 'cookie', 'get').mockImplementation((): string => {
+            throw new DOMException('the document has no origin of its own', 'SecurityError');
+        });
+        openPage('?vm_operator=1');
+        expect(isOperatorMachine(window)).toBe(true);
+    });
+
+    it('SC-AUTH-127 — a page whose document refuses the cookie read and with no marks is no operator page', () => {
+        jest.spyOn(Document.prototype, 'cookie', 'get').mockImplementation((): string => {
+            throw new DOMException('the document has no origin of its own', 'SecurityError');
+        });
+        expect(isOperatorMachine(window)).toBe(false);
+    });
+
     it('SC-AUTH-128 — the internal key of the admin does not mark the page', () => {
         window.localStorage.setItem('vm.analytics.internal', 'true');
         expect(isOperatorMachine(window)).toBe(false);
