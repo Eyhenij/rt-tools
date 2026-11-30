@@ -59,7 +59,7 @@ const REASON_LINE = /^\*\*(?:Описание фичи:\*\*[ \t]*не нужно
  */
 export function agreementLines(text) {
     const named = [...text.matchAll(PATH_LINE)].filter((m) => !m[2].includes('<'));
-    const reasons = [...text.matchAll(REASON_LINE)].map((m) => m[1].trim()).filter((r) => r.length >= 3 && !r.startsWith('<'));
+    const reasons = [...text.matchAll(REASON_LINE)].map((m) => m[1].trim()).filter((r) => [...r].length >= 3 && !r.startsWith('<'));
     const taken = (named.find((m) => !/^Sp|^Сп/.test(m[1])) ?? named[0])?.[2] ?? null;
     return { paths: named.map((m) => m[2]), reasons, taken };
 }

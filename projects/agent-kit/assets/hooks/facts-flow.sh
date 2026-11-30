@@ -121,8 +121,8 @@ rt_fact_agreement() {
             return 0
         fi
     done < <(sed -nE 's/^\*\*(Behaviour:\*\*[[:space:]]*unchanged|Поведение:\*\*[[:space:]]*не меняется|Описание фичи:\*\*[[:space:]]*не нужно)[[:space:]]*—[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\2/p' "$RT_TF_PLAN" 2>/dev/null)
-    draft="$(sed -nE 's/^\*\*(Draft|Драфт|Описание фичи):\*\*[[:space:]]*`([^`<]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
-    [ -z "$draft" ] && draft="$(sed -nE 's/^\*\*(Spec|Спек):\*\*[[:space:]]*`([^`<]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    draft="$(sed -nE 's/^\*\*(Draft|Драфт|Описание фичи):\*\*[[:space:]]*`([^`<]+)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    [ -z "$draft" ] && draft="$(sed -nE 's/^\*\*(Spec|Спек):\*\*[[:space:]]*`([^`<]+)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
     if [ -z "$draft" ]; then
         printf '%s' '{"facts":{"agreement":"unnamed"},"params":{}}'
         return 0

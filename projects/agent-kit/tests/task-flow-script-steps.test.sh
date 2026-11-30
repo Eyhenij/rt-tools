@@ -325,6 +325,10 @@ report "plan: SC-AK-2032 — строка только в разборе мет�
     "$(tf_agree grill '' '**Spec:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
 report "plan: SC-AK-2032 — строка, исправленная в дереве после коммита плана, метки не даёт" \
     "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
+report "plan: SC-AK-2032 — заготовка черновика выше годного спека даёт метку, как и хуку" \
+    "$(tf_agree tpl "$(printf '**Draft:** `<path to the product agreement>`\n**Spec:** `docs/specs/x/`')" | grep -c 'approval mark is written')" 1
+report "plan: SC-AK-2032 — заготовка причины выше годной даёт метку, как и хуку" \
+    "$(tf_agree why "$(printf '**Behaviour:** unchanged — <reason>\n**Поведение:** не меняется — правка текста')" | grep -c 'approval mark is written')" 1
 report "plan: SC-AK-2032 — причина-заготовка метки не даёт" \
     "$(tf_agree stub '**Behaviour:** unchanged — <reason>' | grep -cE 'no agreement line|code=1')" 2
 
