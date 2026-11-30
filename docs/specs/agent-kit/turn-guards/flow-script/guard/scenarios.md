@@ -309,10 +309,10 @@ Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
 ### SC-AK-2032 — the perl limiter ends a call with everything it started
 
 Given a machine with perl alone, and a call whose child writes a file three seconds after the start
-When the call runs under a limit of one second, or the limiter gets TERM or HUP while a child that
-ignores both still runs
-Then the call ends with the code 124 on the limit, 143 on TERM and 129 on HUP, and the file of the
-child does not appear; a call that ends by itself hands its input, its output and its code through,
+When the call runs under a limit of one second, or the limiter gets TERM, HUP, INT or QUIT while a
+child that ignores all four still runs
+Then the call ends with the code 124 on the limit, 143 on TERM, 129 on HUP, 130 on INT and 131 on
+QUIT, and the file of the child does not appear; a call that ends by itself hands its input, its output and its code through,
 and a command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.

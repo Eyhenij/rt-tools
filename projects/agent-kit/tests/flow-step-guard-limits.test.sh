@@ -124,21 +124,29 @@ limit_perl() {
     done
     return 1
 }
-# Потомок не слушает TERM и HUP: группу добивает KILL через секунду после сигнала.
-limited 30 sh -c "(trap '' TERM HUP; sleep 3; touch '$LIMIT_OUT/after-term') & wait" &
-LIMIT_JOB=$!
-limited 30 sh -c "(trap '' TERM HUP; sleep 3; touch '$LIMIT_OUT/after-hup') & wait" &
-LIMIT_JOB_HUP=$!
-LIMIT_PERL="$(limit_perl "$LIMIT_JOB")" && kill -TERM "$LIMIT_PERL"
-LIMIT_PERL_HUP="$(limit_perl "$LIMIT_JOB_HUP")" && kill -HUP "$LIMIT_PERL_HUP"
-wait "$LIMIT_JOB"
-report "limit: SC-AK-2032 — TERM ограничителю отдаёт код 143" "$?" 143
-wait "$LIMIT_JOB_HUP"
-report "limit: SC-AK-2032 — HUP ограничителю отдаёт код 129" "$?" 129
+# Потомок не слушает ни один из четырёх сигналов: группу добивает KILL через секунду после сигнала.
+# Вызовы идут разом, каждый под своим сигналом; код — 128 плюс номер сигнала.
+LIMIT_JOBS=()
+for sig in TERM HUP INT QUIT; do
+    limited 30 sh -c "(trap '' TERM HUP INT QUIT; sleep 3; touch '$LIMIT_OUT/after-$sig') & wait" &
+    LIMIT_JOBS+=("$!")
+done
+LIMIT_N=0
+for sig in TERM HUP INT QUIT; do
+    LIMIT_PERL="$(limit_perl "${LIMIT_JOBS[$LIMIT_N]}")" && kill "-$sig" "$LIMIT_PERL"
+    LIMIT_N=$((LIMIT_N + 1))
+done
+LIMIT_N=0
+for want in TERM:143 HUP:129 INT:130 QUIT:131; do
+    wait "${LIMIT_JOBS[$LIMIT_N]}"
+    report "limit: SC-AK-2032 — ${want%:*} ограничителю отдаёт код ${want#*:}" "$?" "${want#*:}"
+    LIMIT_N=$((LIMIT_N + 1))
+done
 sleep 3
-report "limit: SC-AK-2032 — потомок вызова не пережил HUP ограничителю" "$([ -e "$LIMIT_OUT/after-hup" ] && echo пережил || echo снят)" снят
 report "limit: SC-AK-2032 — потомок вызова не пережил предел" "$([ -e "$LIMIT_OUT/after-limit" ] && echo пережил || echo снят)" снят
-report "limit: SC-AK-2032 — потомок вызова не пережил TERM ограничителю" "$([ -e "$LIMIT_OUT/after-term" ] && echo пережил || echo снят)" снят
+for sig in TERM HUP INT QUIT; do
+    report "limit: SC-AK-2032 — потомок вызова не пережил $sig ограничителю" "$([ -e "$LIMIT_OUT/after-$sig" ] && echo пережил || echo снят)" снят
+done
 report "limit: SC-AK-2032 — ввод, вывод и код вызова проходят под пределом" "$(printf 'ввод' | limited 5 sh -c 'cat; exit 7'; printf ' %s' "$?")" 'ввод 7'
 report "limit: SC-AK-2032 — команда, которой нет, отдаёт 127" "$(limited 5 "$LIMIT_OUT/no-such-command" 2>/dev/null; printf '%s' "$?")" 127
 
