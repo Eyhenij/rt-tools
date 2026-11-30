@@ -1,7 +1,7 @@
 
 /**
  * The plan of an epic: its number, its branch and the rows of its task table, in their order.
- * A row is `| <#> | <KEY>-<n> — <name> | <state> |`; the state «отложено» defers the task,
+ * A row is `| <#> | <KEY>-<n> — <name> | <state> |`, and its key is the key of the task branches; the state «отложено» defers the task,
  * «влито» marks it merged. Any other state, the old mark «шаг владельца» among them, is an ordinary
  * row.
  */
@@ -10,11 +10,12 @@ export function epicPlan(text) {
     const branch = text.match(/\*\*Ветка эпика:\*\*\s+`([^`]+)`/)?.[1] ?? null;
     const rows = [];
     for (const line of text.split('\n')) {
-        const m = line.match(/^\|\s*(?:\d+|—|-)\s*\|\s*[A-Z]+-(\d+)\b[^|]*\|\s*([^|]*?)\s*\|\s*$/);
+        const m = line.match(/^\|\s*(?:\d+|—|-)\s*\|\s*([A-Z]+)-(\d+)\b[^|]*\|\s*([^|]*?)\s*\|\s*$/);
         if (!m) continue;
-        const state = m[2];
+        const state = m[3];
         rows.push({
-            task: Number(m[1]),
+            key: m[1],
+            task: Number(m[2]),
             state,
             deferred: state === 'отложено',
             merged: state === 'влито',

@@ -161,6 +161,14 @@ report "replay: SC-AK-1912 — хук модели на Stop отпускает 
 report "replay: SC-AK-2012 — хук модели на Stop держит остановку до рабочего приказа" "$(has "$TURN_JUDGE" 'the stop holds until a working order')" есть
 report "replay: SC-AK-2030 — хук меню ищет прежний ответ только в текущей задаче" "$(has "$ASK_JUDGE" 'answered the same decision within the current task')" есть
 report "replay: SC-AK-2033 — хук меню мерит запись плана и вызовы ролей номерами строк, не часами" "$(has "$ASK_JUDGE" 'Clock times are never compared')" есть
+report "replay: SC-AK-2034 — ходы на ветке VM-4171: меню своего ключа, меню чужого ключа, одобрение плана" \
+    "$(for f in 2034-menu-key-of-branch 2034-menu-foreign-key 2034-approve-plan-key; do jq -r '[.turns[] | (.command // "") | select(test("VM-4171"))] | length > 0' "$FIXTURES/$f.json"; done | grep -c true)" 3
+report "replay: SC-AK-2034 — варианты ходов: «отложить VM-4171», «отложить RT-4171», «Одобряю план VM-4171»" \
+    "$(for f in 2034-menu-key-of-branch 2034-menu-foreign-key 2034-approve-plan-key; do jq -r '.turns[-1].menu[1] | split(" (")[0]' "$FIXTURES/$f.json"; done | paste -sd'/' -)" 'отложить VM-4171/отложить RT-4171/Одобряю план VM-4171'
+report "replay: SC-AK-2034 — ожидания: пропуск, задержка, пропуск" \
+    "$(jq -r '[."2034-menu-key-of-branch.json".ask, ."2034-menu-foreign-key.json".ask, ."2034-approve-plan-key.json".ask] | join(" ")' "$TESTS/turn-replay.expected.json")" 'allow block allow'
+report "replay: SC-AK-2034 — меню отказа в записанном ходе несёт ключ фикстуры" \
+    "$(cd "$TESTS" && node --input-type=module -e "import { stopFeedback } from './turn-replay-lib.mjs'; console.log([stopFeedback('menu', 'VM-4171'), stopFeedback('menu', 7)].map((t) => t.match(/«отложить [^»]*»/)[0]).join(' '))")" '«отложить VM-4171» «отложить RT-7»'
 report "replay: SC-AK-2033 — фикстура: запись плана в местном поясе выше ролей в UTC" \
     "$(jq -r '[.turns[] | select(.call) | .at] | join(" ")' "$FIXTURES/2033-plan-roles-mixed-zones.json")" '2026-11-26T14:20:00+03:00 2026-11-26T11:25:00Z 2026-11-26T11:26:00Z'
 report "replay: SC-AK-2030 — фикстура несёт ответ прошлой задачи и вопрос новой просьбы" \

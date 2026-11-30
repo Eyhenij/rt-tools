@@ -107,7 +107,7 @@ out('удержанный ход в этапе называет шаг и ком
 out('удержанный ход до этапа называет действие состояния', String(holdReason(model, held, null).includes('explore the tree')), 'true');
 
 // --- меню владельцу: шаг, который запрещает другая проверка, или простой -------------------------
-const HOLD_MENU = { cause: null, task: '7' };
+const HOLD_MENU = { cause: null, task: 'RT-7' };
 const forbiddenBy = (name) => (name === 'measure.session.forbidden' ? 'git-guard-delivery' : false);
 const checkMenu = holdReason(model, stage, null, { ...HOLD_MENU, cause: menuCause(forbiddenBy) });
 const ownerMenu = checkMenu;
