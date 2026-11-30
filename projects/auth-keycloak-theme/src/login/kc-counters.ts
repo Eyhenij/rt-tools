@@ -26,6 +26,8 @@ export interface ICountedPage {
     readonly templateId: string;
     /** A page the theme does not draw itself. */
     readonly standard?: boolean;
+    /** A page opened on a platform operator's machine: it loads no counter. */
+    readonly operator?: boolean;
 }
 
 type TQueueCall = (...args: unknown[]) => void;
@@ -299,8 +301,12 @@ function watchPage(document: Document, go: TGoTo): void {
  * the page. A form the page held as invalid is not reported: its submit is prevented before the
  * event reaches the document. No field value goes into an event. A standard page — one the theme
  * does not draw itself — is recorded with its whole text hidden: it may name the person in any node.
+ * A page on an operator's machine is left the way it is drawn: no tag, no mark, no listener.
  */
 export function startCounters(view: Window, page: ICountedPage): void {
+    if (page.operator === true) {
+        return;
+    }
     const counters: ICounters = countersOf(page.properties, page.realm);
     const pageId: string = pageNameOf(page.templateId);
     const standard: boolean = page.standard ?? false;
