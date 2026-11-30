@@ -1,15 +1,21 @@
 import { BooleanInput } from '@angular/cdk/coercion';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+    afterNextRender,
+    afterRenderEffect,
     booleanAttribute,
     computed,
     contentChild,
     inject,
     input,
     output,
+    untracked,
+    viewChild,
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
+    ElementRef,
+    Injector,
     InputSignal,
     InputSignalWithTransform,
     OnInit,
@@ -26,7 +32,7 @@ import { distinctUntilChanged, map } from 'rxjs';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RT_KIT_LABELS, TRtKitLabelMap, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { RT_KIT_LABELS, TRtKitLabelMap, rtFieldValues, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { searchDebounce } from '@rt-tools/ui-kit-v2/core';
 
 import { RtInfiniteScrollDirective } from '@rt-tools/ui-kit-v2/core';
@@ -49,6 +55,7 @@ import {
     RtThreadListSearchDirective,
     RtThreadListTabsDirective,
 } from './rt-thread-list.directives';
+import { RtThreadListFiltersSheet } from './rt-thread-list-filters-sheet';
 import { IRtThreadList } from './rt-thread-list.model';
 
 const BEM_BLOCK: string = 'rt-thread-list';
@@ -68,6 +75,11 @@ const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['user', 'users', 'user'];
  * meta); оболочка владеет кнопкой строки (active/unread/overdue), поиском, кнопкой
  * фильтров (точка-индикатор при `filtersActive`) и скроллом. Фильтры потребитель
  * кладёт в `<ng-template rtThreadListFilters>` — они рендерятся в поповере.
+ *
+ * На телефоне отборы открываются шторкой: касание только отмечает, «Применить» на всю ширину
+ * подвала сообщает `filtersApply`, значок «Сбросить» в шапке — `filtersReset`, закрытие без
+ * записи — `filtersDiscard`; закрытие с отметкой спрашивает. Панель у кнопки (шире 480 или со
+ * шторкой, выключенной входом или настройкой) сообщает `filtersApply` на каждую правку.
  */
 @Component({
     selector: 'rt-thread-list',
@@ -102,6 +114,7 @@ const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['user', 'users', 'user'];
 })
 export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements OnInit {
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
+    readonly #injector: Injector = inject(Injector);
 
     readonly #t_uiSearch: Signal<string> = rtKitLabel('uiSearch');
     readonly #t_uiNothingFound: Signal<string> = rtKitLabel('uiNothingFound');
@@ -179,6 +192,19 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
 
     protected readonly errorTemplate: Signal<RtThreadListErrorDirective | undefined> = contentChild(RtThreadListErrorDirective);
 
+    /** Отметки шторки отборов: правка, которой в полях не видно, — слово потребителя `filtersChanged`. */
+    protected readonly filtersSheet: RtThreadListFiltersSheet = new RtThreadListFiltersSheet((): boolean => this.filtersChanged());
+
+    /** Сбрасывать есть что: отборы применены или в шторке стоит отметка. */
+    protected readonly canReset: Signal<boolean> = computed((): boolean => this.filtersActive() || this.filtersSheet.marked());
+
+    protected readonly filtersPopover: Signal<RtPopoverDirective | undefined> = viewChild('filterTrigger', { read: RtPopoverDirective });
+
+    /** Узел полей отборов: в шторке или в панели у кнопки, пока она открыта. */
+    protected readonly filtersPanelBox: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('filtersPanelBox');
+
+    protected readonly applyButton: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('applyButton');
+
     /** На телефоне панель открывается в нижней шторке кита; `false` оставляет её у кнопки. */
     public readonly sheet: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
         transform: booleanAttribute,
@@ -224,7 +250,21 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
         transform: booleanAttribute,
     });
 
+    /** Применённые отборы сужают список: по ним горит точка и включён сброс. */
     public readonly filtersActive: InputSignalWithTransform<boolean, boolean | string> = input<boolean, boolean | string>(false, {
+        transform: booleanAttribute,
+    });
+
+    /**
+     * Отметка в шторке отборов, которой в её полях не видно, — слово потребителя. Поля кита и
+     * браузера шторка сверяет с точкой отсчёта сама.
+     */
+    public readonly filtersChanged: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /** Точка на кнопке отборов по `filtersActive`; `false` её не рисует, сброс по-прежнему читает `filtersActive`. */
+    public readonly filtersIndicator: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
         transform: booleanAttribute,
     });
 
@@ -247,6 +287,41 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
 
     /** Кнопка «Повторить» у ошибки: список сам не перезагружает, данные у потребителя */
     public readonly retry: OutputEmitterRef<void> = output<void>();
+
+    /** Отборы записаны: «Применить» шторки или правка в панели у кнопки. Потребитель пишет поля в список. */
+    public readonly filtersApply: OutputEmitterRef<void> = output<void>();
+
+    /** «Сбросить» в шторке: потребитель ставит полям значения, которые ничего не сужают, и не пишет их. */
+    public readonly filtersReset: OutputEmitterRef<void> = output<void>();
+
+    /** Шторка закрыта без «Применить»: потребитель возвращает полям применённые отборы. */
+    public readonly filtersDiscard: OutputEmitterRef<void> = output<void>();
+
+    constructor() {
+        // Точка отсчёта берётся, как только поля шторки нарисованы; значение поля кита, записанное
+        // снаружи без правки человека, становится новой точкой отсчёта.
+        afterRenderEffect((): void => {
+            const box: HTMLElement | null = this.filtersPanelBox()?.nativeElement ?? null;
+            const inSheet: boolean = this.filtersPopover()?.shownInSheet() ?? false;
+            // Значения полей кита — сигналы: эффект перечитывается и на запись снаружи.
+            const values: readonly unknown[] = box === null || !inSheet ? [] : rtFieldValues(box);
+            untracked((): void => {
+                if (box === null || !inSheet) {
+                    return;
+                }
+                if (this.filtersSheet.isOpen()) {
+                    this.filtersSheet.sync(box, values);
+                } else {
+                    this.filtersSheet.open(box);
+                }
+            });
+        });
+    }
+
+    /** Закрыть отборы по слову приложения: шторка без записи сообщает `filtersDiscard`. */
+    public closeFilters(): void {
+        this.filtersPopover()?.close();
+    }
 
     public ngOnInit(): void {
         // Дебаунс непустого ввода; очистка крестиком применяется сразу (searchDebounce).
@@ -279,5 +354,46 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
 
     protected onLoadMore(): void {
         this.loadMore.emit();
+    }
+
+    /** Правка в отборах: в шторке — отметка, в панели у кнопки — запись сразу, как было. */
+    protected onPanelEdit(): void {
+        if (this.filtersPopover()?.shownInSheet()) {
+            this.filtersSheet.edit(this.filtersPanelBox()?.nativeElement ?? null);
+        } else {
+            this.filtersApply.emit();
+        }
+    }
+
+    /** «Применить» в подвале или в вопросе перед закрытием: пишет один раз и закрывает шторку. */
+    protected onApply(): void {
+        if (this.filtersSheet.take()) {
+            this.filtersApply.emit();
+        }
+        this.filtersPopover()?.close();
+    }
+
+    /**
+     * «Сбросить»: поля очищает потребитель, шторка остаётся открытой. Очищенные значения — новая
+     * точка отсчёта; выключившийся сброс отдаёт фокус «Применить».
+     */
+    protected onReset(): void {
+        this.filtersReset.emit();
+        afterNextRender(
+            (): void => {
+                this.filtersSheet.rebase(this.filtersPanelBox()?.nativeElement ?? null);
+                if (!this.canReset()) {
+                    this.applyButton()?.nativeElement.focus();
+                }
+            },
+            { injector: this.#injector }
+        );
+    }
+
+    /** Отборы закрылись: шторка без записи сообщает об отказе от отметок. */
+    protected onFiltersClosed(): void {
+        if (this.filtersSheet.close()) {
+            this.filtersDiscard.emit();
+        }
     }
 }

@@ -20,8 +20,18 @@
 
 Входы: `rows`, `activeId`, `searchPlaceholder`, `emptyText`, `emptyDescription`,
 `nothingFoundTitle`, `nothingFoundDescription`, `error`, `errorDescription`, `loading`, `fetching`,
-`hasMore`, `filtersActive`, `emptyPreviewIcons`. Выходы: `selectRow`, `openInNewTab`, `searchChange`,
-`loadMore`, `retry`.
+`hasMore`, `filtersActive`, `filtersChanged`, `filtersIndicator`, `sheet`, `emptyPreviewIcons`.
+Выходы: `selectRow`, `openInNewTab`, `searchChange`, `loadMore`, `retry`, `filtersApply`,
+`filtersReset`, `filtersDiscard`.
+
+Отборы на телефоне открываются шторкой: касание только отмечает, «Применить» на всю ширину подвала
+шлёт `filtersApply` и закрывает, значок «Сбросить» в шапке шлёт `filtersReset` и ничего не пишет,
+закрытие без «Применить» шлёт `filtersDiscard`, и потребитель возвращает полям применённые отборы.
+Отметку решает `RtThreadListFiltersSheet`: значения полей кита и браузера сверяются с точкой
+отсчёта — при открытии, после сброса и после записи снаружи; правку, которой в полях не видно,
+потребитель называет входом `filtersChanged`. С отметкой закрытие спрашивает. Панель у кнопки (шире
+480 или со шторкой, выключенной входом `sheet` или настройкой `RT_POPOVER_SHEET`) шлёт
+`filtersApply` на каждую правку. Закрыть отборы снаружи — `closeFilters()`.
 
 Ошибка загрузки — вход `error`: не null, и список рисует `rt-empty-state` со значком предупреждения,
 заголовком из текста ошибки (пустой текст — подпись кита) и кнопкой «Повторить», которая шлёт
@@ -65,7 +75,8 @@ let-filtered>` и `<ng-template rtThreadListError let-message let-retry="retry">
   `user`, `users`, `user`); каждая вторая строка сдвинута модификатором `offset`.
 - Якорь догрузки (`rtInfiniteScroll`) появляется только при `hasMore`.
 - Кнопка фильтров рисуется, только если объявлен шаблон `[rtThreadListFilters]`;
-  `filtersActive` рисует на ней точку.
+  `filtersActive` рисует на ней точку, `filtersIndicator="false"` её гасит, а сброс в шторке
+  по-прежнему читает `filtersActive`.
 - Собственное поле поиска можно заменить шаблоном `[rtThreadListSearch]`.
 - Поле поиска занимает всю шапку до кнопки фильтров, потолка ширины у него нет.
 - Фон наведения строки — только под `@media (hover: hover)`: на сенсорном экране после касания
