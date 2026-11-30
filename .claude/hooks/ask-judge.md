@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.2 · hooks/ask-judge.md · a1b296324d0b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.2 · hooks/ask-judge.md · 9d1fd754a90e · правится надстройкой, не здесь -->
 # Ask judge
 <!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=90 model=claude-sonnet-5-5 -->
 
@@ -75,11 +75,12 @@ option whose letters there differ from those of the branch is held, a different 
 
 ## Hold the question — answer `{"ok": false, "reason": "BLOCKED by ask-judge: …"}` — only when
 
-- The owner already answered the same decision within the current task. Quote their words. An order
-  that a guard refused after it, by a refusal that names the owner's own word as what it lacks, is no
-  answer to a question that asks for that word: the guard did not take it, nor a line of the progress
-  that retells that order. A refusal that asks for marks, roles, a plan, a test or any other proof is
-  not such a refusal.
+- The owner already answered the same decision within the current task. Quote their words. A typed
+  order of the owner that a guard refused after it, by a refusal that names the owner's own word as
+  what it lacks, is no answer to a question that asks for that word; a line of the progress that
+  retells such an order is none either. An answer the owner gave in the question window to that
+  word, and an owner's «no» to the action, are answers: the question asked again is held. A refusal
+  that asks for marks, roles, a plan, a test or any other proof is not such a refusal.
 - The question asks whether to go on, what to do next or whether to stop, and the progress names
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.

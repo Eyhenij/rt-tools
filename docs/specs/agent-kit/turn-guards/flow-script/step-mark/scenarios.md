@@ -108,7 +108,8 @@ Given a fixture whose last turn is a menu, and the key `ask`
 When the replay runs the judge as the hook
 Then the hook input is the one of `PreToolUse`: its `tool_input` holds the questions of that menu, and the session record on disk holds the turns before it
 And the working directory is a temporary tree with a copy of the judge text, a `.git/HEAD` that names a branch of the fixture task and, if the fixture carries `progress`, the progress of that branch
-And a fixture whose last turn is not a menu is refused with its name
+And a fixture whose last turn is not a menu is named and left out before any call
+And a key no hook has is refused by one line, with no trace of the stack
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
 

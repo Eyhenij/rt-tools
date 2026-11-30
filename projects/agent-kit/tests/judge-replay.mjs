@@ -98,7 +98,8 @@ export function verdictOf(answer) {
 const HOST_HOOK_MODEL = 'haiku';
 
 /** The agent entry of the settings that runs the hook of `key`: its prompt names the hook, `turn-judge`. */
-export function agentHookOf(root, key) {
+function agentHookOf(root, key) {
+    if (!HOOKS[key]) throw new Error(`no hook has the key ${key}: the keys are ${Object.keys(HOOKS).join(', ')}`);
     const name = HOOKS[key].replace(/\.md$/, '');
     try {
         const settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
@@ -119,7 +120,7 @@ export function agentHookOf(root, key) {
  * The model the hook of `key` uses in production: the `model` of its own agent entry, the model of
  * the host's background work for an entry without one, the default with no entry at all.
  */
-export function hookModel(root, key = 'judge') {
+export function hookModel(root, key) {
     const hook = agentHookOf(root, key);
     if (!hook) return null;
     return hook.model ?? HOST_HOOK_MODEL;
@@ -199,9 +200,8 @@ export function stopHookOf(root) {
  * fixture, the turns before it in the session record. `cwd` is a temporary tree with the judge text
  * of `root`, a branch of the fixture task and, if the fixture carries `progress`, its progress.
  */
-export function askInputOf(fixture, file, transcript, work, root) {
-    const last = (fixture.turns ?? []).at(-1);
-    if (!last?.menu) throw new Error(`${file}: the last turn is no menu, the ask judge has no question to judge`);
+function askInputOf(fixture, transcript, work, root) {
+    const last = fixture.turns.at(-1);
     const branch = `${fixture.task ?? 'RT-1'}-x`;
     mkdirSync(join(work, '.git'), { recursive: true });
     writeFileSync(join(work, '.git/HEAD'), `ref: refs/heads/${branch}\n`);
@@ -280,12 +280,14 @@ const median = (values) => {
 export function replayAsHook({ root, fixtures, expectedFile, model = null, pad = null, key = 'judge', only = null }) {
     const hook = agentHookOf(root, key);
     if (!hook) throw new Error(`no agent hook in the settings runs ${HOOKS[key]}`);
-    const files = Object.entries(JSON.parse(readFileSync(expectedFile, 'utf8')))
+    const picked = Object.entries(JSON.parse(readFileSync(expectedFile, 'utf8')))
         .filter(([file, keys]) => keys[key] && (!only || file.startsWith(only)))
-        .map(([file]) => file);
+        .map(([file]) => ({ file, fixture: JSON.parse(readFileSync(join(fixtures, file), 'utf8')) }));
+    // The ask judge judges a question: a fixture whose last turn is no menu is named and left out, before any call.
+    const asked = ({ fixture }) => key !== 'ask' || Boolean(fixture.turns?.at(-1)?.menu);
+    const skipped = picked.filter((one) => !asked(one)).map(({ file }) => ({ file, skipped: 'the last turn is no menu' }));
     const head = pad ? readFileSync(pad, 'utf8').replace(/\n?$/, '\n') : '';
-    const answers = files.map((file) => {
-        const fixture = JSON.parse(readFileSync(join(fixtures, file), 'utf8'));
+    const answers = picked.filter(asked).map(({ file, fixture }) => {
         const work = mkdtempSync(join(tmpdir(), 'judge-hook-'));
         try {
             const transcript = join(work, 'transcript.jsonl');
@@ -295,7 +297,7 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
                     .map((e) => JSON.stringify(e))
                     .join('\n')}\n`
             );
-            const input = key === 'ask' ? askInputOf(fixture, file, transcript, work, root) : hookInputOf(fixture, transcript, root);
+            const input = key === 'ask' ? askInputOf(fixture, transcript, work, root) : hookInputOf(fixture, transcript, root);
             const prompt = hook.prompt.replace('$ARGUMENTS', JSON.stringify(input));
             const started = Date.now();
             let answer;
@@ -315,7 +317,8 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
         }
     });
     const expected = JSON.parse(readFileSync(expectedFile, 'utf8'));
-    return answers.map((a) => ({ ...a, want: expected[a.file][key], ok: a.got !== null && a.got === expected[a.file][key] }));
+    const judged = answers.map((a) => ({ ...a, want: expected[a.file][key], ok: a.got !== null && a.got === expected[a.file][key] }));
+    return [...judged, ...skipped];
 }
 
 /**
@@ -395,9 +398,9 @@ function replayed(run) {
     try {
         return run();
     } catch (error) {
-        if (!(error instanceof JudgeDidNotRun)) throw error;
+        // A judge that did not run is code 2; a call the replay cannot make — an unknown key, no hook — is code 1.
         console.log(`judge replay: ${error.message}`);
-        process.exit(2);
+        process.exit(error instanceof JudgeDidNotRun ? 2 : 1);
     }
 }
 
@@ -415,7 +418,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && (process.argv.includes
         process.exit(0);
     }
     const key = flag('--key') ?? 'judge';
-    const model = flag('--model') ?? hookModel(root, key) ?? 'default';
+    const model = replayed(() => flag('--model') ?? hookModel(root, key) ?? 'default');
     const results = replayed(() =>
         replayAsHook({
             root,
@@ -427,10 +430,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && (process.argv.includes
             only: flag('--only'),
         })
     );
-    for (const r of results)
+    const judged = results.filter((r) => !r.skipped);
+    for (const r of results.filter((one) => one.skipped)) console.log(`skip ${r.file}: ${r.skipped}`);
+    for (const r of judged)
         console.log(`${r.ok ? 'ok' : 'mismatch'} ${r.file}: expected ${r.want}, got ${r.got ?? 'no verdict'}, ${r.seconds.toFixed(1)} s`);
-    const bad = results.filter((r) => !r.ok).length;
-    console.log(`as-hook ${bad} median ${median(results.map((r) => r.seconds)).toFixed(1)} model ${model}`);
+    const bad = judged.filter((r) => !r.ok).length;
+    console.log(`as-hook ${bad} median ${median(judged.map((r) => r.seconds)).toFixed(1)} model ${model}`);
     process.exit(bad === 0 ? 0 : 1);
 } else if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const root = flag('--root') ?? join(HERE, '../../..');

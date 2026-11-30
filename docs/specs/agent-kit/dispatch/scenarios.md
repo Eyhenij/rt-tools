@@ -221,7 +221,8 @@ When the layout is checked
 Then each difference is named with both sides, and the check refuses
 And the line of the limit names the way out: remove the record and run sync again, so the new record
 brings the declared limit and model
-And a record that differs only by the model or by a higher limit is named and not refused
+And a record that differs only by another model or by a higher limit is named and not refused
+And a record with no model where the declaration names one is refused and names the same way out
 
 Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.
 

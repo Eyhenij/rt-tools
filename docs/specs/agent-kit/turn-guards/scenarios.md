@@ -239,6 +239,16 @@ Given the owner ordered a push and the check of the marks refused it for steps n
 When an option offers to push once without the marks
 Then the hook holds the question: a refusal that asks for a proof is no refusal for want of the owner's word
 
+Given the owner answered that same menu in the window, or said no to drawing mockups, and the guard
+refused again
+When the agent asks for the word once more
+Then the hook holds the question: an answer in the window and the owner's «no» are answers
+
+Given the owner asked for the phrase of the guard in the options of a window, after an edit of the look
+that does not name the mockup
+When the agent asks with the option «Перерисовывай макеты» after the refusal of the guard
+Then the hook answers `{"ok": true}`
+
 The judge of questions runs on the model its header names, and the replay judges these turns as the
 hook: with the tools, the session record and the progress of the branch. On 28.11 the judge on the
 host's model held the window of frames 3 times of 8; on the same turn as the hook the model of the

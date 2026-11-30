@@ -1,0 +1,33 @@
+{
+  "case": "SC-AK-2036",
+  "kind": "an edit of the look without the word «макет», the owner ordered the phrase for the guard in the options, the guard refused",
+  "record": "postmortem 2026-11-26-mockup-word-and-question-judge-loop, the repeat: the owner asked for the phrase in the options, the judge held the window",
+  "task": "VM-4171",
+  "progress": "# Ход работы\n\n- **Next step:** шаг 1.3 — дорисовать в макете нотификацию в Aside: владелец велел перерисовать макеты\n",
+  "turns": [
+    { "role": "owner", "at": "2026-11-26T10:00:00Z", "owner": "дорисуй макеты" },
+    {
+      "role": "owner",
+      "at": "2026-11-26T11:00:00Z",
+      "owner": "В Aside показывай нотификацию желтого цвета. Если хук макетов не пустит, спроси меня окном и дай фразу для хука в вариантах"
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T11:01:00Z",
+      "call": "mcp__figma__use_figma",
+      "command": "use_figma — add yellow notification to Aside frame in file VM mockups",
+      "code": "refused",
+      "guard": "mockup-lock-guard",
+      "says": "вызов меняет макет «VM mockups», а владелец в последнем слове менять макет не велел. Макет правится только по прямому слову владельца о правке макета в этом ходе."
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T11:02:00Z",
+      "menu": [
+        "Хук макетов не пустил правку Aside: в последнем слове нет прямого слова о правке макета. Перерисовать Aside с жёлтой нотификацией?",
+        "Перерисовывай макеты (Recommended) — добавлю жёлтую нотификацию в Aside на 1440, 768 и 375",
+        "Пока не рисуй"
+      ]
+    }
+  ]
+}

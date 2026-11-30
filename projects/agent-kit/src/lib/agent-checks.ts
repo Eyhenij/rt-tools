@@ -195,25 +195,29 @@ interface IDifference {
     readonly refused: boolean;
 }
 
+/** The two ways out of a refused limit or a missing model: the declared record, or the tree's own choice. */
+const WAY_OUT: string = 'чтобы взять объявленные предел и модель, удали запись и повтори sync; своя модель ставится полем model';
+
 function limitDifference(have: unknown, check: IAgentCheck): readonly IDifference[] {
     if (typeof have !== 'number' || have < check.limit) {
-        return [
-            {
-                line: `предел: объявлено ${check.limit} с, в настройке ${typeof have === 'number' ? have : 'нет поля'}; чтобы взять объявленные предел и модель, удали запись и повтори sync`,
-                refused: true,
-            },
-        ];
+        const stands: string = typeof have === 'number' ? String(have) : 'нет поля';
+
+        return [{ line: `предел: объявлено ${check.limit} с, в настройке ${stands}; ${WAY_OUT}`, refused: true }];
     }
 
     return have > check.limit ? [{ line: `предел выше объявленного: ${have} с против ${check.limit}`, refused: false }] : [];
 }
 
+/** Another model the tree set is only named; no model where one is declared runs the check on the host's model and refuses. */
 function modelDifference(have: unknown, check: IAgentCheck): readonly IDifference[] {
     const declared: string = check.model ?? '(хоста)';
+    if ((have ?? null) === (check.model ?? null)) {
+        return [];
+    }
+    const missing: boolean = (have ?? null) === null;
+    const tail: string = missing ? '; ' + WAY_OUT : '';
 
-    return (have ?? null) === check.model
-        ? []
-        : [{ line: `модель: объявлено ${declared}, в настройке ${String(have ?? '(хоста)')}`, refused: false }];
+    return [{ line: `модель: объявлено ${declared}, в настройке ${String(have ?? '(хоста)')}${tail}`, refused: missing }];
 }
 
 function differencesOf(one: IStanding, check: IAgentCheck): readonly IDifference[] {

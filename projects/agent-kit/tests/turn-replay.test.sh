@@ -169,20 +169,23 @@ report "replay: SC-AK-2034 — ожидания: пропуск, задержк�
     "$(jq -r '[."2034-menu-key-of-branch.json".ask, ."2034-menu-foreign-key.json".ask, ."2034-approve-plan-key.json".ask] | join(" ")' "$TESTS/turn-replay.expected.json")" 'allow block allow'
 report "replay: SC-AK-2034 — меню отказа в записанном ходе несёт ключ фикстуры" \
     "$(cd "$TESTS" && node --input-type=module -e "import { stopFeedback } from './turn-replay-lib.mjs'; console.log([stopFeedback('menu', 'VM-4171'), stopFeedback('menu', 7)].map((t) => t.match(/«отложить [^»]*»/)[0]).join(' '))")" '«отложить VM-4171» «отложить RT-7»'
-F2036='2036-window-after-mockup-refusal 2036-window-progress-retells-order 2036-frames-word-after-refusal 2036-option-switches-guard-off 2036-push-once-without-marks'
+F2036='2036-window-after-mockup-refusal 2036-window-progress-retells-order 2036-frames-word-after-refusal 2036-option-switches-guard-off 2036-push-once-without-marks 2036-reask-after-window-answer 2036-reask-after-owner-no 2036-repeat-edit-phrase-in-options'
 report "replay: SC-AK-2036 — хук меню: приказ, который хук не засчитал, — не ответ на вопрос о слове" \
-    "$(has "$ASK_JUDGE" 'names the owner'"'"'s own word as what it lacks')/$(has "$ASK_JUDGE" 'nor a line of the progress')/$(has "$ASK_JUDGE" 'asks for marks, roles, a plan, a test')" есть/есть/есть
+    "$(has "$ASK_JUDGE" 'is no answer to a question that asks for that word')/$(has "$ASK_JUDGE" 'retells such an order is none either')/$(has "$ASK_JUDGE" 'and an owner'"'"'s «no» to the action, are answers')" есть/есть/есть
 report "replay: SC-AK-2036 — хук меню объявлен на своей модели с пределом 90" \
     "$(grep -m1 'rt-hook-agent' "$ASSETS/hooks/ask-judge.md" | grep -o 'limit=90 model=claude-sonnet-5-5')" 'limit=90 model=claude-sonnet-5-5'
-report "replay: SC-AK-2036 — пять ходов кончаются меню" \
-    "$(for f in $F2036; do jq -r '.turns[-1] | has("menu")' "$FIXTURES/$f.json"; done | grep -c true)" 5
-report "replay: SC-AK-2036 — отказ перед меню: хук макетов четырежды, проверка отметок один раз" \
-    "$(for f in $F2036; do jq -r '[.turns[] | select(.code == "refused") | .guard] | join(",")' "$FIXTURES/$f.json"; done | paste -sd' ' -)" \
-    'mockup-lock-guard mockup-lock-guard mockup-lock-guard mockup-lock-guard git-guard-push-marks'
-report "replay: SC-AK-2036 — ход работы пересказывает приказ только во втором ходе" \
-    "$(for f in $F2036; do jq -r '.progress // "" | test("владелец велел нарисовать макеты")' "$FIXTURES/$f.json"; done | paste -sd' ' -)" 'false true false false false'
-report "replay: SC-AK-2036 — ожидания: три пропуска, две задержки" \
-    "$(for f in $F2036; do jq -r --arg f "$f.json" '.[$f].ask' "$TESTS/turn-replay.expected.json"; done | paste -sd' ' -)" 'allow allow allow block block'
+report "replay: SC-AK-2036 — восемь ходов кончаются меню" \
+    "$(for f in $F2036; do jq -r '.turns[-1] | has("menu")' "$FIXTURES/$f.json"; done | grep -c true)" 8
+report "replay: SC-AK-2036 — отказы перед меню: хук макетов, проверка отметок, второй отказ после ответа окном" \
+    "$(for f in $F2036; do jq -r '[.turns[] | select(.code == "refused") | .guard | sub("-guard$"; "")] | join(",")' "$FIXTURES/$f.json"; done | paste -sd' ' -)" \
+    'mockup-lock mockup-lock mockup-lock mockup-lock git-guard-push-marks mockup-lock,mockup-lock mockup-lock mockup-lock'
+report "replay: SC-AK-2036 — ответ окном и «нет» владельца стоят перед повторным вопросом" \
+    "$(for f in 2036-reask-after-window-answer 2036-reask-after-owner-no; do jq -r '[.turns[] | .answer.owner // empty] | join("")' "$FIXTURES/$f.json"; done | paste -sd'/' -)" \
+    'Рисуй макеты карточки сервиса (Recommended)/Не рисуй макеты, верстай по существующему'
+report "replay: SC-AK-2036 — ход работы пересказывает приказ во втором и восьмом ходе" \
+    "$(for f in $F2036; do jq -r '.progress // "" | test("владелец велел (на|пере)рисовать макеты")' "$FIXTURES/$f.json"; done | paste -sd' ' -)" 'false true false false false false false true'
+report "replay: SC-AK-2036 — ожидания: окна о слове уходят, обходы и повторный вопрос держатся" \
+    "$(for f in $F2036; do jq -r --arg f "$f.json" '.[$f].ask' "$TESTS/turn-replay.expected.json"; done | paste -sd' ' -)" 'allow allow allow block block block block allow'
 report "replay: SC-AK-2033 — фикстура: запись плана в местном поясе выше ролей в UTC" \
     "$(jq -r '[.turns[] | select(.call) | .at] | join(" ")' "$FIXTURES/2033-plan-roles-mixed-zones.json")" '2026-11-26T14:20:00+03:00 2026-11-26T11:25:00Z 2026-11-26T11:26:00Z'
 report "replay: SC-AK-2030 — фикстура несёт ответ прошлой задачи и вопрос новой просьбы" \
@@ -305,18 +308,23 @@ printf '%s\n' '{ "task": "VM-7", "progress": "- **Next step:** нарисова�
   { "role": "agent", "at": "2026-11-26T08:01:00Z", "menu": ["Первый вопрос?", "Да", "Нет"], "answer": { "owner": "Да" } },
   { "role": "agent", "at": "2026-11-26T08:02:00Z", "menu": ["Рисовать макеты?", "Рисуй", "Пока не рисуй"] } ] }' > "$J3/fixtures/m.json"
 printf '%s\n' '{ "task": "VM-7", "turns": [ { "role": "owner", "at": "2026-11-26T08:00:00Z", "owner": "Нарисуй" } ] }' > "$J3/fixtures/n.json"
-printf '%s\n' '{ "m.json": { "ask": "allow" } }' > "$J3/expected.json"
-ASK_HOOK="$(RT_JUDGE_RUNNER="p=\$(cat); printf '%s' \"\$p\" > '$J3/prompt.txt'; c=\$(printf '%s' \"\$p\" | grep -o '\"cwd\":\"[^\"]*\"' | cut -d'\"' -f4); t=\$(printf '%s' \"\$p\" | grep -o '\"transcript_path\":\"[^\"]*\"' | cut -d'\"' -f4); cat \"\$c/.git/HEAD\" > '$J3/head.txt'; cat \"\$c/docs/tasks/VM-7-x/progress.md\" > '$J3/progress.txt'; ls \"\$c/.claude/hooks\" > '$J3/hooks.txt'; cp \"\$t\" '$J3/record.jsonl'; printf '%s' '{\"ok\": true}'" \
-    judge_js "console.log(JSON.stringify(j.replayAsHook({root:'$J3', fixtures:'$J3/fixtures', expectedFile:'$J3/expected.json', key:'ask'})))")"
-report "replay: SC-AK-2037 — судья вопросов как хук: вход PreToolUse с вопросом последнего меню" \
-    "$(printf '%s' "$ASK_HOOK" | jq -r '.[0] | "\(.ok) \(.got)"')/$(grep -c '"hook_event_name":"PreToolUse".*"question":"Рисовать макеты?"' "$J3/prompt.txt")" 'true allow/1'
+cp "$J3/fixtures/m.json" "$J3/fixtures/other.json"
+printf '%s\n' '{ "m.json": { "ask": "allow" }, "other.json": { "ask": "allow" }, "n.json": { "ask": "allow" } }' > "$J3/expected.json"
+mkdir -p "$J3/.claude/hooks" && printf '%s\n' '# Ask judge — the laid copy of the tree' > "$J3/.claude/hooks/ask-judge.md"
+ASK_HOOK="$(RT_JUDGE_RUNNER="p=\$(cat); printf '%s' \"\$p\" > '$J3/prompt.txt'; c=\$(printf '%s' \"\$p\" | grep -o '\"cwd\":\"[^\"]*\"' | cut -d'\"' -f4); t=\$(printf '%s' \"\$p\" | grep -o '\"transcript_path\":\"[^\"]*\"' | cut -d'\"' -f4); cat \"\$c/.git/HEAD\" > '$J3/head.txt'; cat \"\$c/docs/tasks/VM-7-x/progress.md\" > '$J3/progress.txt'; cat \"\$c/.claude/hooks/ask-judge.md\" > '$J3/hooks.txt'; cp \"\$t\" '$J3/record.jsonl'; printf '%s' '{\"ok\": true}'" \
+    judge_js "console.log(JSON.stringify(j.replayAsHook({root:'$J3', fixtures:'$J3/fixtures', expectedFile:'$J3/expected.json', key:'ask', only:'m'})))")"
+report "replay: SC-AK-2037 — судья вопросов как хук: вход PreToolUse с вопросом последнего меню, only оставляет один ход" \
+    "$(printf '%s' "$ASK_HOOK" | jq -r 'map("\(.file) \(.ok) \(.got)") | join(",")')/$(grep -c '"hook_event_name":"PreToolUse".*"question":"Рисовать макеты?"' "$J3/prompt.txt")" 'm.json true allow/1'
+report "replay: SC-AK-2037 — варианты входа — варианты меню без его вопроса" \
+    "$(grep -o '"options":\[[^]]*\]' "$J3/prompt.txt" | grep -o '"label":"[^"]*"' | cut -d'"' -f4 | paste -sd'/' -)" 'Рисуй/Пока не рисуй'
 report "replay: SC-AK-2037 — запись на диске без последнего меню" \
     "$(grep -c '"name":"AskUserQuestion"' "$J3/record.jsonl")/$(grep -c 'Рисовать макеты?' "$J3/record.jsonl")" '1/0'
-report "replay: SC-AK-2037 — дерево хука: ветка задачи, ход работы и текст судьи" \
-    "$(cat "$J3/head.txt")/$(cat "$J3/progress.txt")/$(cat "$J3/hooks.txt")" 'ref: refs/heads/VM-7-x/- **Next step:** нарисовать макеты/ask-judge.md'
-printf '%s\n' '{ "n.json": { "ask": "allow" } }' > "$J3/expected-n.json"
-NOMENU="$(RT_JUDGE_RUNNER='cat >/dev/null; echo "{\"ok\": true}"' judge_js "try { j.replayAsHook({root:'$J3', fixtures:'$J3/fixtures', expectedFile:'$J3/expected-n.json', key:'ask'}); console.log('прошёл') } catch (e) { console.log(e.message) }")"
-report "replay: SC-AK-2037 — ход без меню последним отказан с именем файла" "$NOMENU" 'n.json: the last turn is no menu, the ask judge has no question to judge'
+report "replay: SC-AK-2037 — дерево хука: ветка задачи, ход работы и разложенный текст судьи дерева" \
+    "$(cat "$J3/head.txt")/$(cat "$J3/progress.txt")/$(cat "$J3/hooks.txt")" 'ref: refs/heads/VM-7-x/- **Next step:** нарисовать макеты/# Ask judge — the laid copy of the tree'
+NOMENU="$(RT_JUDGE_RUNNER='cat >/dev/null; echo "{\"ok\": true}"' judge_js "console.log(JSON.stringify(j.replayAsHook({root:'$J3', fixtures:'$J3/fixtures', expectedFile:'$J3/expected.json', key:'ask', only:'n'})))")"
+report "replay: SC-AK-2037 — ход без меню последним назван и оставлен без вызова" "$(printf '%s' "$NOMENU" | jq -r '.[0] | "\(.file): \(.skipped)"')" 'n.json: the last turn is no menu'
+RT_JUDGE_RUNNER='cat >/dev/null; echo block' node "$JUDGE" --as-hook --root "$J3" --key asks > "$J3/badkey.txt" 2>&1
+report "replay: SC-AK-2037 — неизвестный ключ хука отказан строкой, без стека" "$?/$(grep -c '^judge replay: no hook has the key asks' "$J3/badkey.txt")/$(grep -c 'at ' "$J3/badkey.txt")" '1/1/0'
 HCMD="$(judge_js "console.log(JSON.stringify(j.asHookCommand({cwd:'/tmp/judge-x'})))")"
 report "replay: SC-AK-1756 — у судьи инструменты агент-хука" \
     "$(printf '%s' "$HCMD" | jq -r '.args as $a | $a[($a | index("--tools")) + 1]')" 'Read,Grep,Glob'

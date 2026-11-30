@@ -386,17 +386,17 @@ describe('модельные проверки', () => {
         }
     });
 
-    it('SC-AK-1768 — другая модель и больший предел только называются', (): void => {
-        const record: Record<string, unknown> = agentRecord(JUDGE);
-        const command: Record<string, unknown> = (record['hooks'] as Record<string, unknown>[])[0];
-        const root: string = treeWithChecks(withRecord({ hooks: [{ ...command, model: 'model-b', timeout: 300 }] }, 'Stop'), [JUDGE]);
-        try {
-            const [drift]: readonly IAgentDrift[] = driftedAgents([JUDGE], root);
-
-            expect(drift.refused).toBe(false);
-            expect(drift.differs).toHaveLength(2);
-        } finally {
-            rmSync(root, { recursive: true, force: true });
+    it('SC-AK-1768 — другая модель и больший предел только называются, запись без model отказывает с выходом', (): void => {
+        const command: Record<string, unknown> = (agentRecord(JUDGE)['hooks'] as Record<string, unknown>[])[0];
+        for (const model of ['model-b', undefined]) {
+            const root: string = treeWithChecks(withRecord({ hooks: [{ ...command, model, timeout: 300 }] }, 'Stop'), [JUDGE]);
+            try {
+                const [drift]: readonly IAgentDrift[] = driftedAgents([JUDGE], root);
+                const gone: boolean = !model;
+                expect([drift.refused, drift.differs.length, drift.differs.join('').includes('sync')]).toEqual([gone, 2, gone]);
+            } finally {
+                rmSync(root, { recursive: true, force: true });
+            }
         }
     });
 
