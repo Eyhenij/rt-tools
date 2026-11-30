@@ -35,6 +35,11 @@ report "the mail of the realm comes from the node" \
     "$(field "realm.smtpServer.host + ' ' + realm.verifyEmail")" '$(env:RT_SMTP_HOST) $(env:RT_VERIFY_EMAIL)'
 report "the service accounts and their roles are kept" \
     "$(field "realm.users.map((u) => u.serviceAccountClientId).sort().join(',')")" 'rt-cargo-tools,rt-catalog-sync,rt-user-import'
+# Since Keycloak 26.8.2 the admin API answers 401 to a token without the scope `kc-admin-api`.
+report "SC-AUTH-129: every client with a role of the admin API gets its scope" \
+    "$(field "realm.users.filter((u) => u.clientRoles?.['realm-management']).filter((u) => !realm.clients.find((c) => c.clientId === u.serviceAccountClientId)?.defaultClientScopes?.includes('kc-admin-api')).map((u) => u.serviceAccountClientId).join(',') || 'all'")" all
+report "the clients of the admin API are there to be judged" \
+    "$(field "realm.users.filter((u) => u.clientRoles?.['realm-management']).length")" 2
 
 report "an origin without https is refused" \
     "$(node "$BUILD" --bus-origin http://bus.example >/dev/null 2>&1; echo $?)" 1

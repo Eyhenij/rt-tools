@@ -7,7 +7,10 @@ name: Deploy Auth
 # конфиг дороги, тема входа и область `rt`, собранная из файла стенда. Секреты области и пароли
 # живут только в `.env.prod` на узле: файл области несёт подстановки `$(env:…)`, а не значения.
 #
-# Запуск с ветки собирает тему и область и на этом встаёт: так проверяется правка самого
+# Тема — файл выпуска, названный версией и суммой: сборка из исходников суммы не повторяет, а
+# выкатки продуктов сверяют файл на узле по ней. Новая тема попадает на узел правкой обеих строк.
+#
+# Запуск с ветки берёт тему и собирает область и на этом встаёт: так проверяется правка самого
 # конвейера, не трогая узел.
 on:
     workflow_dispatch:
@@ -15,6 +18,10 @@ on:
 concurrency:
     group: auth-deploy
     cancel-in-progress: false
+
+env:
+    THEME_VERSION: '0.5.0'
+    THEME_SHA256: d73ba2155d2538b5af528bcc4e535a0025efb3b8b98a12dc82097e167353731c
 
 jobs:
     deploy:
@@ -25,30 +32,22 @@ jobs:
         steps:
             - uses: actions/checkout@v7
 
-            - name: Install pnpm
-              uses: pnpm/action-setup@v6
-              with:
-                  version: 11.10.0
-                  run_install: false
-
-            - name: Cache node_modules
+            - name: Set up Node
               uses: actions/setup-node@v7
               with:
                   node-version: 22.22.3
-                  cache: 'pnpm'
 
-            - name: Install dependencies
-              run: pnpm install --frozen-lockfile
-
-            # Тема — JAR для каталога `providers`. Сборке нужны Java и Maven: на ubuntu-latest они
-            # есть.
-            - name: Build the theme and the realm
+            # Тема — JAR для каталога `providers`. Файл с чужой суммой дальше этого шага не идёт.
+            - name: Fetch the theme and build the realm
               run: |
-                  pnpm run build:auth-keycloak-theme
                   mkdir -p out/providers out/realm
-                  cp dist/auth-keycloak-theme/rt-auth-keycloak-theme.jar out/providers/
+                  jar=out/providers/rt-auth-keycloak-theme.jar
+                  curl -fsSL --retry 3 -m 60 -o "${jar}" \
+                      "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/releases/download/rt-auth-keycloak-theme%40${THEME_VERSION}/rt-auth-keycloak-theme.jar"
+                  echo "${THEME_SHA256}  ${jar}" | sha256sum -c -
                   node tools/auth-realm-prod.mjs --bus-origin https://message-bus.dev > out/realm/rt.json
                   cp deploy/auth/prod/docker-compose.prod.yml deploy/auth/prod/Caddyfile deploy/auth/prod/dump.crontab deploy/dump.sh out/
+                  cp deploy/auth/prod/restore.sh deploy/auth/prod/admin-scope.py deploy/auth/prod/realm-check.py out/
 
             - name: Set up SSH
               if: github.ref == 'refs/heads/main'
@@ -74,6 +73,7 @@ jobs:
                       --filter 'P .env.prod' \
                       --filter 'P dumps/' \
                       --filter 'P dump.log' \
+                      --filter 'P config.log' \
                       --filter 'P realm/*' \
                       -e "ssh -i ~/.ssh/deploy_key" \
                       out/ \
@@ -90,65 +90,77 @@ jobs:
                       && crontab -l | grep 'dump.sh save'"
 
             # Поднять состав, дождаться готового Keycloak и наложить области. Наложение с ошибкой
-            # роняет выкатку: область, наложенная наполовину, хуже прежней целой.
+            # роняет выкатку: область, наложенная наполовину, хуже прежней целой. Журнал наложения
+            # называет файлы областей, а журнал выкатки открыт: целиком он остаётся на узле, сюда
+            # идёт только строка версии.
             #
-            # Keycloak пересоздаётся всегда. Тема лежит в томе `providers`, а `up -d` пересоздаёт
-            # только контейнер с изменёнными настройками: без этого Keycloak остаётся со старой
-            # темой, загруженной при запуске.
+            # Keycloak пересоздаётся всегда и один раз. Тема лежит в томе `providers`, а `up -d`
+            # пересоздаёт только контейнер с изменёнными настройками: без этого Keycloak остаётся со
+            # старой темой, загруженной при запуске. Образы тянутся до перезапуска: пока они идут,
+            # вход отвечает. Команды идут на узел вводом `bash`, поэтому `run` ввод не читает.
             - name: Restart stack and apply realms
               if: github.ref == 'refs/heads/main'
               env:
                   AUTH_DEPLOY_HOST: ${{ secrets.AUTH_DEPLOY_HOST }}
                   AUTH_DEPLOY_USER: ${{ secrets.AUTH_DEPLOY_USER }}
               run: |
-                  ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" \
-                      "cd /opt/auth \
-                      && docker compose -f docker-compose.prod.yml --env-file .env.prod pull db keycloak caddy \
-                      && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --wait --remove-orphans \
-                      && docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --wait --no-deps --force-recreate keycloak \
-                      && docker compose -f docker-compose.prod.yml --env-file .env.prod run --rm keycloak-config"
+                  ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" 'bash -s' <<'SH'
+                  set -euo pipefail
+                  cd /opt/auth
+                  dc() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
+                  dc --profile config pull
+                  dc up -d --wait db
+                  dc up -d --wait --no-deps --force-recreate keycloak
+                  dc up -d --wait --remove-orphans
+                  code=0
+                  dc run --rm -T keycloak-config < /dev/null > config.log 2>&1 || code=$?
+                  grep -o 'Using version: .*' config.log || echo 'строки версии в журнале наложения нет'
+                  [ "${code}" = 0 ] || echo 'наложение областей отказало: подробности в /opt/auth/config.log на узле'
+                  exit "${code}"
+                  SH
 
-            # Проба снаружи, по имени: так же, как до Keycloak доходит браузер. Выдавший в ответе
-            # должен быть именем входа, иначе токены не сойдутся с настройками приложений.
-            - name: Health check
+            # Каждая область узла, свои и чужие, отвечает 200 на описание и страницу входа: Keycloak
+            # открывает порт до конца запуска, и ответ одной области о соседней не говорит.
+            - name: Realm check
               if: github.ref == 'refs/heads/main'
+              env:
+                  AUTH_DEPLOY_HOST: ${{ secrets.AUTH_DEPLOY_HOST }}
+                  AUTH_DEPLOY_USER: ${{ secrets.AUTH_DEPLOY_USER }}
               run: |
-                  want='https://auth.message-bus.dev/realms/rt'
-                  for attempt in $(seq 1 12); do
-                      if curl -fsS -m 15 "${want}/.well-known/openid-configuration" | grep -q "\"issuer\":\"${want}\""; then
-                          echo 'Keycloak отвечает'
-                          exit 0
-                      fi
-                      echo "попытка ${attempt}: Keycloak ещё не отвечает, повтор через 10 с"
-                      sleep 10
-                  done
-                  echo 'Keycloak не ответил за отведённое время'
-                  exit 1
+                  ssh -i ~/.ssh/deploy_key -o ServerAliveInterval=30 "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" \
+                      'python3 /opt/auth/realm-check.py'
 
-            # Проба выше зелёная при любой теме. Здесь страница входа называет точку входа темы, и
-            # файл сверяется с собранным в этой выкатке: иначе старая тема на проде не видна никому.
+            # Пробы выше зелёные при любой теме. Здесь сверяется сумма файла на узле, а страница входа
+            # называет точку входа темы, и её файл сверяется с файлом выпуска: иначе старая тема на
+            # проде не видна никому.
             # Имя точки входа несёт хэш содержимого: путь ресурсов Keycloak между выкатками не
             # меняется, а браузер держит файл 30 дней, и под прежним именем он отдавал бы старую тему
             - name: Theme check
               if: github.ref == 'refs/heads/main'
+              env:
+                  AUTH_DEPLOY_HOST: ${{ secrets.AUTH_DEPLOY_HOST }}
+                  AUTH_DEPLOY_USER: ${{ secrets.AUTH_DEPLOY_USER }}
               run: |
+                  ssh -i ~/.ssh/deploy_key "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" \
+                      "echo '${THEME_SHA256}  /opt/auth/providers/rt-auth-keycloak-theme.jar' | sha256sum -c -"
+                  jar=out/providers/rt-auth-keycloak-theme.jar
                   base='https://auth.message-bus.dev'
                   login="${base}/realms/rt/protocol/openid-connect/auth?client_id=rt-message-bus-admin&redirect_uri=https%3A%2F%2Fmessage-bus.dev%2F&response_type=code&scope=openid&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
-                  entry="$(grep -oE 'main-[A-Za-z0-9_-]+\.js' dist/auth-keycloak-theme/app/index.html | head -1)"
-                  want="$(sha256sum "dist/auth-keycloak-theme/app/${entry}" | cut -d' ' -f1)"
+                  entry="$(unzip -p "${jar}" theme/rt/login/resources/dist/index.html | grep -oE 'main-[A-Za-z0-9_-]+\.js' | head -1)"
+                  want="$(unzip -p "${jar}" "theme/rt/login/resources/dist/${entry}" | sha256sum | cut -d' ' -f1)"
                   for attempt in $(seq 1 6); do
                       page="$(curl -fsS -m 15 "${login}")"
                       dir="$(printf '%s' "${page}" | grep -oE '/resources/[^"]*/login/rt/dist/' | head -1)"
                       served="$(printf '%s' "${page}" | grep -oE 'main-[A-Za-z0-9_-]+\.js' | head -1)"
                       got="$(curl -fsS -m 15 "${base}${dir}${served}" | sha256sum | cut -d' ' -f1)"
                       if [ -n "${dir}" ] && [ "${served}" = "${entry}" ] && [ "${got}" = "${want}" ]; then
-                          echo 'Keycloak отдаёт тему этой сборки'
+                          echo 'Keycloak отдаёт тему выпуска'
                           exit 0
                       fi
-                      echo "попытка ${attempt}: тема на проде не та, что собрана (${got:0:12} против ${want:0:12}), повтор через 10 с"
+                      echo "попытка ${attempt}: тема на проде не из выпуска (${got:0:12} против ${want:0:12}), повтор через 10 с"
                       sleep 10
                   done
-                  echo 'Keycloak отдаёт не ту тему, что собрана этой выкаткой'
+                  echo 'Keycloak отдаёт не тему выпуска'
                   exit 1
 
             - name: Prune old images
