@@ -29,8 +29,8 @@
 - [x] 5.4 Файлы замера записаны ключами вида `<узел>.<элемент>.<свойство>`: узлы кадров 8736:1944, 8736:1990, 8805:584, 8805:617, 8805:657, 8811:460, 8636:3060 и стили тех же элементов в историях на ширине 375, место заголовка в переполненной шапке тоже
 - [x] 5.5 Замер историй против кадров
 - [x] 5.6 Число совпадения записано
-- [>] 5.7 Владелец одобрил витрину
-- [ ] 6.1 Договорённость влита в поддомен `docs/specs/ui-kit-v2/aside/sheet-actions/`; оглавление спеки кита
+- [x] 5.7 Владелец одобрил витрину
+- [>] 6.1 Договорённость влита в поддомен `docs/specs/ui-kit-v2/aside/sheet-actions/`; оглавление спеки кита
 - [ ] 6.2 `aside/phone-sheet` и `toolbar-filters` поправлены по её решениям: главное действие больше не обещано в шапке
 - [ ] 6.3 В плане эпика «Сбросить» значком и «Применить» в подвале отборов панели инструментов перенесены из пункта E в пункт D
 - [ ] 6.4 Пункт D плана эпика называет вход `sheetMoreTemplate`
@@ -74,7 +74,7 @@ Put together by a hook before the compaction of the context (auto).
 
 - **State:** `этап-идёт`
 - **Stage:** 5 of 6 — Витрина и одобрение
-- **Next step:** шаг 5.1
+- **Next step:** шаг 5.7
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3749-aside-sheet-layout/progress.md`; the plan lies next to it.
@@ -82,16 +82,14 @@ The progress in full — `docs/tasks/RT-3749-aside-sheet-layout/progress.md`; th
 ### Uncommitted
 
 ```
- M docs/tasks/RT-3749-aside-sheet-layout/progress.md
- M projects/ui-kit-v2/src/lib/components/aside/stories/aside-sheet.stories.ts
- M projects/ui-kit-v2/src/lib/components/aside/stories/component/test-rt-aside-sheet-panel.component.html
- M projects/ui-kit-v2/src/lib/components/aside/stories/component/test-rt-aside-sheet-panel.component.ts
- M projects/ui-kit-v2/src/lib/components/aside/stories/component/test-rt-aside-sheet.component.ts
+none
 ```
 
 ### Commits over the main branch
 
 ```
+21d230cda fix(rt:ui-kit-v2): своё «Ещё» асайда на втором экране — с полями 20 по бокам, как кнопки под ним (RT-3749)
+fd9bd3658 feat(rt:ui-kit-v2): витрина асайда-шторки — «⋮», второй экран, переполненная шапка, своё «Ещё», кнопка в подвале (RT-3749)
 1e85b26a2 feat(rt:ui-kit-v2): отборы полосы в шторке — «Сбросить» значком сброса в шапке, «Применить» в подвале (RT-3749)
 d92cec174 feat(rt:ui-kit-v2): асайд в шторке — «Сохранить» в подвале, значки в шапке, кнопки без значка за «⋮» (RT-3749)
 874457e5c feat(rt:ui-kit-v2): раскладка кнопок подвала асайда по местам шторки (RT-3749)
@@ -110,8 +108,6 @@ ccd758418 docs(rt:ui-kit-v2): разбор папки задачи RT-3748 в з
 05a433cc8 docs(rt:ui-kit-v2): витрина шторок полей одобрена — кадры перерисованы под код, совпадение 203 из 203 (RT-3748)
 67b66994a fix(rt:ui-kit-v2): в шторке даты и времени внизу одна линия — над справкой, без линии над «Сегодня» и «Сейчас» (RT-3748)
 45f6ceaf0 test(rt:ui-kit-v2): витрина динамического выбора и своего цвета в шторке — состояние кадров: выбрано и можно применить (RT-3748)
-6241d87e2 feat(rt:ui-kit-v2): время в шторке — над «Готово», отборы страницы — справка приложения над «Применить» (RT-3748)
-dbca84844 test(rt:ui-kit-v2): витрина шторок полей — пустая, выбранная и отмеченная дата, отборы со вторым экраном за «⋮» (RT-3748)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
