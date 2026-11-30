@@ -299,9 +299,19 @@ Given a machine whose commands hold no `timeout`: only `gtimeout`, only perl, or
 When an edit marks a step done by hand, an edit leaves the marks as they are, or a plan with a
 hidden check is written
 Then the hand mark is refused with the command of the step, the plain edit passes, and the plan write
-is refused with the pipe named; `gtimeout` is called with the limit 60, perl with `alarm` and 60 for
-both calls of the engine, with `timeout` beside them only `timeout` is called, with `gtimeout` and
-perl both only `gtimeout`, a limiter without the exec bit is passed over, and with none of them the
-engine runs without a limit
+is refused with the pipe named; `gtimeout` is called with the limit 60, perl with a process group of
+its own and 60 for both calls of the engine, with `timeout` beside them only `timeout` is called,
+with `gtimeout` and perl both only `gtimeout`, a limiter without the exec bit is passed over, and
+with none of them the engine runs without a limit
+
+Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
+
+### SC-AK-2032 — the perl limiter ends a call with everything it started
+
+Given a machine with perl alone, and a call whose child writes a file three seconds after the start
+When the call runs under a limit of one second, or the limiter gets TERM one second after the start
+Then the call ends with the code 124 on the limit and 143 on TERM, and the file of the child does
+not appear; a call that ends by itself hands its input, its output and its code through, and a
+command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
