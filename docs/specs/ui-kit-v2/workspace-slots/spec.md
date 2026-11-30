@@ -51,10 +51,22 @@ drag.
   remaining panels but an empty component, and the consumer learns of the miss by an empty frame
   rather than by a shifted one. The centre is drawn whatever is declared.
 
+- **The widths are kept under the key of the registry, and those of the former key are copied once.**
+  A whole new record wins over the former one, a broken one yields to it. The former record stays: an
+  older version of the application still reads it.
+
+- **A storage refusal does not stop the workspace.** Closed, full or absent, the storage costs the
+  reader the remembered widths and nothing else: the drag ends where the pointer was released.
+
+- **The reset of the application forgets the kept state, and the former records do not bring it back.**
+  It covers the workspace and the side menu, its own key of the application included, and leaves the
+  theme and the tables. The keys are shared by the address: a neighbouring application on the kit is
+  reset with it.
+
 ## What is out of scope
 
-- The widths themselves and their storage key: an undeclared panel takes no width at all, and the
-  bounds of the declared ones are untouched.
+- The widths themselves: an undeclared panel takes no width at all, and the bounds of the declared
+  ones are untouched.
 - The narrow-screen strip with the "back" and "details" buttons: a media query switches it on, not
   the declaring of a slot.
 - The showcase of the family: how the slot cases are shown is the rule of the showcase, not this
@@ -73,7 +85,8 @@ nothing.
 ## Data
 
 None of its own. The content of every panel belongs to the consumer, and the workspace stores only
-the panel widths under the key the consumer names.
+the panel widths and the closed state of the details under the prefix of the kit and the key the
+consumer names. A mark next to the record says that the former record was copied.
 
 ## Screens and states
 
@@ -122,3 +135,4 @@ None.
 
 - 2026-09-15 — written by the task RT-2102, which found the workspace drawing all three panels
   whatever was declared.
+- 2026-11-30 — the storage of the widths, the copy of the former record and the reset; task RT-2881.

@@ -48,6 +48,10 @@ side menu stands next to it as a component of its own.
   put them there.
 - **A storage refusal does not stop the menu.** In a private window the storage is closed, and the
   choice simply does not survive a reload. An unknown mode and a non-numeric width read as no choice.
+- **The settings of the first kit are read once.** A menu the record lacks is taken from the former
+  one, `default` is also laid under `main`, the separate mode and width fill the fields `main` lacks.
+  The former records stay. Under an own key of the application the shared records are not read: they
+  may belong to a neighbour on the address.
 - **The search goes down into folders and keeps only what matched.** A folder stays as the path to
   its matched children, and its contents are filtered by the same rule. A folder matched only by
   its name stands as one row without children. The caller's set is not edited.
@@ -138,9 +142,9 @@ Several menus on one page keep their settings apart by their ids.
 - **Icons outside the set reach the menu the way they reach `rt-menu`.** The owner asked how such
   icons get in and pointed at that task. The menu keeps its items as data, so the own icon is one
   template for all items rather than one per item.
-- **The separate storage keys of the first kit for the mode and the width are not ported.** The
-  second kit keeps its storage keys in one registry, and the mode and the width live in the record
-  of the menu under its id.
+- **The separate storage keys of the first kit for the mode and the width are only read.** The
+  second kit keeps the mode and the width in the record of the menu under its id; the owner asked not
+  to break what the applications already keep.
 
 ## Open questions
 
@@ -155,3 +159,4 @@ None.
   a warning in development; task RT-2440.
 - 2 October 2026 — the row button takes the own template too, and the warning about it falls
   silent under the template; task RT-2482.
+- 30 November 2026 — the settings of the first kit are read once; task RT-2881.

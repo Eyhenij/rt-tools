@@ -37,3 +37,52 @@ Then the cards modifier is absent at first and present after: each column has it
 radius, the gap between them is held by the handle
 
 Covered by the component spec of the workspace.
+
+### SC-UKV-2050 — the widths of the former key survive the update
+
+Given the widths lie under the former key and there is no new record
+When the workspace is drawn
+Then it stands at those widths, they lie under the key of the registry, and the former record is intact
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`.
+
+### SC-UKV-2051 — a whole new record wins, a broken one yields
+
+Given the widths lie under both keys
+When the workspace is drawn with the new record whole, and then with it broken
+Then the new widths stand at first and the former ones after
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`.
+
+### SC-UKV-2052 — a closed or full storage does not stop the workspace
+
+Given the storage throws when it is taken or refuses a write
+When the reader opens the workspace and drags a handle
+Then the panel follows the pointer until it is released and no longer
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`.
+
+### SC-UKV-2053 — without a storage the kit neither reads nor throws
+
+Given there is no storage, as outside a browser
+When a component reads, writes and resets its state
+Then every call answers with a refusal and none throws
+
+Covered: `projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts`.
+
+### SC-UKV-2057 — a refused copy is tried again at the next start
+
+Given the former record cannot be copied because the storage is full
+When the application starts now and starts again with room in the storage
+Then the kept state stands both times, and the second start copies it
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
+
+### SC-UKV-2058 — the reset forgets the kept state for good
+
+Given the workspace and the menu keep their state, former records lie next to it
+When the application resets the kept state
+Then the records are gone, the open components stand at their defaults, the former records are intact
+and bring nothing back
+
+Covered: `projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts`, `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.

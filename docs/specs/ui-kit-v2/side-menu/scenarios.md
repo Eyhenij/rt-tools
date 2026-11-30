@@ -106,6 +106,30 @@ Then only the item without a kit icon shows the template, which receives that it
 
 Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.component.spec.ts`.
 
+### SC-UKV-2054 — the settings of the first kit stand in the menu
+
+Given the storage holds the settings of the first kit, the separate mode and width among them
+When the application on the second kit starts
+Then the menus show those settings, `default` stands under `main` too, the kit's own settings win
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
+
+### SC-UKV-2055 — what was deleted after the copy does not come back
+
+Given the settings of the first kit were copied and the application deleted a menu
+When the application starts again
+Then the deleted menu has no settings
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
+
+### SC-UKV-2056 — an own key keeps its settings and reads no shared record
+
+Given the application kept the menu of the first kit under a key of its own
+When it starts on the second kit with the same key
+Then its `default` stands under `main` too, and the shared record is not read
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
+
 ### SC-UKV-533 — a name left without an icon is named in a warning
 
 Given items and row buttons carry names the kit does not draw

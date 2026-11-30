@@ -1,3 +1,4 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
     computed,
     DestroyRef,
@@ -11,11 +12,12 @@ import {
     WritableSignal,
 } from '@angular/core';
 
-import { LOCAL_STORAGE, PlatformService, WINDOW } from '@rt-tools/core';
+import { PlatformService, WINDOW } from '@rt-tools/core';
 
-import { ERtStorageKeys } from '@rt-tools/ui-kit-v2/core';
+import { ERtStorageKeys, injectRtKitStorage, RT_KIT_STORAGE_KEYS, RtKitStorage } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { moveVisibleSideMenuFavorite, normalizeSideMenuFavorites } from './rt-side-menu-favorites.logic';
+import { mergeOldSideMenuSettings } from './rt-side-menu-old-settings.logic';
 import {
     normalizeSideMenuId,
     normalizeSideMenuSettings,
@@ -69,9 +71,9 @@ function cached<T>(cache: Map<string, Signal<T>>, menuId: string, read: (menuId:
  * и запись из копии затёрла бы их. Правится одно поле одного меню, остальное уходит как лежало.
  * Изменения из других вкладок приходят событием `storage` и обновляют сигналы.
  *
- * Хранилище берётся токеном `@rt-tools/core` напрямую, а не общим сервисом хранилища: сервису
- * нужно знать, что запись не удалась, и держать правду в памяти до перезагрузки. Без хранилища, вне
- * браузера, закрытое или полное — настройки живут в памяти, и ни чтение, ни запись не бросают.
+ * Запись идёт через `RtKitStorage`: он отвечает, удалась ли она. Без хранилища, вне браузера,
+ * закрытое или полное — настройки живут в памяти, и ни чтение, ни запись не бросают. Настройки
+ * первого кита дочитываются один раз, сами они остаются.
  *
  * Сервис ставится провайдером окружения — `provideRtSideMenuSettings()`, — а меню берёт его
  * необязательно: не поставлен — меню ничего не хранит, режим и ширина приходят входами.
@@ -79,17 +81,17 @@ function cached<T>(cache: Map<string, Signal<T>>, menuId: string, read: (menuId:
 @Injectable()
 export class RtSideMenuSettingsService {
     readonly #config: IRtSideMenuSettingsConfig = inject(RT_SIDE_MENU_SETTINGS_CONFIG, { optional: true }) ?? {};
-    readonly #storage: Storage | null = inject(LOCAL_STORAGE, { optional: true }) ?? null;
+    readonly #storage: RtKitStorage = injectRtKitStorage();
     readonly #key: string = this.#config.storageKey?.trim() || ERtStorageKeys.SideMenu;
     readonly #menus: Map<string, Signal<IRtSideMenu.Settings>> = new Map();
     readonly #modes: Map<string, Signal<IRtSideMenu.SubMenuMode>> = new Map();
     readonly #widths: Map<string, Signal<number | null>> = new Map();
     readonly #favorites: Map<string, Signal<ReadonlyArray<IRtSideMenu.FavoriteId>>> = new Map();
     readonly #collapsed: Map<string, Signal<ReadonlyArray<IRtSideMenu.Item['id']>>> = new Map();
-    /** Последняя известная запись: ею сервис живёт, пока хранилище недоступно. */
-    #record: TRtSideMenuSettingsRecord = this.#load() ?? {};
     /** Последняя запись в хранилище не удалась — оно полно, и правда лежит в памяти. */
     #unsaved: boolean = false;
+    /** Последняя известная запись: ею сервис живёт, пока хранилище недоступно. */
+    #record: TRtSideMenuSettingsRecord = this.#migrated(this.#load() ?? {});
     readonly #settings: WritableSignal<Readonly<Record<string, IRtSideMenu.Settings>>> = signal(readSideMenuSettings(this.#record));
 
     /** Значки кнопок избранного: из настроек провайдера, иначе из набора кита. */
@@ -99,6 +101,12 @@ export class RtSideMenuSettingsService {
     public readonly menuIds: Signal<string[]> = computed((): string[] => Object.keys(this.#settings()));
 
     constructor() {
+        this.#storage.claim(this.#key);
+        this.#storage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
+            this.#unsaved = false;
+            this.#apply({});
+        });
+
         if (!inject(PlatformService).isPlatformBrowser) {
             return;
         }
@@ -212,13 +220,8 @@ export class RtSideMenuSettingsService {
     #commit(record: TRtSideMenuSettingsRecord): void {
         this.#apply(record);
 
-        try {
-            this.#storage?.setItem(this.#key, JSON.stringify(record));
-            this.#unsaved = false;
-        } catch {
-            // хранилище закрыто или полно — настройки живут в памяти до перезагрузки
-            this.#unsaved = true;
-        }
+        // хранилище закрыто или полно — настройки живут в памяти до перезагрузки
+        this.#unsaved = !this.#save(record);
     }
 
     #apply(record: TRtSideMenuSettingsRecord): void {
@@ -233,15 +236,40 @@ export class RtSideMenuSettingsService {
 
     /** Пусто — хранилища нет или оно не отвечает. Сломанная запись читается пустой, но читается. */
     #load(): TRtSideMenuSettingsRecord | null {
-        if (!this.#storage) {
-            return null;
+        const raw: string | null | undefined = this.#storage.read(this.#key);
+
+        return raw === undefined ? null : parseSideMenuSettingsRecord(raw);
+    }
+
+    /** Удачная запись закрывает перенос: удалённое после неё не вернётся из старых записей. */
+    #save(record: TRtSideMenuSettingsRecord): boolean {
+        const saved: boolean = this.#storage.write(this.#key, JSON.stringify(record));
+
+        if (saved) {
+            this.#storage.markMigrated(this.#key);
         }
 
-        try {
-            return parseSideMenuSettingsRecord(this.#storage.getItem(this.#key));
-        } catch {
-            return null;
+        return saved;
+    }
+
+    /** Запись вместе с настройками первого кита; не записалась — живёт в памяти до следующего запуска. */
+    #migrated(record: TRtSideMenuSettingsRecord): TRtSideMenuSettingsRecord {
+        if (this.#storage.isMigrated(this.#key)) {
+            return record;
         }
+
+        const shared: boolean = this.#key === ERtStorageKeys.SideMenu;
+        const merged: TRtSideMenuSettingsRecord = mergeOldSideMenuSettings(record, {
+            record: shared ? parseSideMenuSettingsRecord(this.#storage.read(ERtStorageKeys.OldSideMenu) ?? null) : {},
+            mode: shared ? this.#storage.read(ERtStorageKeys.OldSideMenuMode) : null,
+            width: shared ? this.#storage.read(ERtStorageKeys.OldSideMenuWidth) : null,
+        });
+
+        if (merged !== record) {
+            this.#unsaved = !this.#save(merged);
+        }
+
+        return merged;
     }
 }
 
@@ -253,5 +281,12 @@ export class RtSideMenuSettingsService {
  * ```
  */
 export function provideRtSideMenuSettings(config: IRtSideMenuSettingsConfig = {}): EnvironmentProviders {
-    return makeEnvironmentProviders([{ provide: RT_SIDE_MENU_SETTINGS_CONFIG, useValue: config }, RtSideMenuSettingsService]);
+    const ownKey: string | undefined = config.storageKey?.trim();
+
+    return makeEnvironmentProviders([
+        { provide: RT_SIDE_MENU_SETTINGS_CONFIG, useValue: config },
+        // сброс знает свой ключ приложения, даже если меню ещё не создано
+        ...(ownKey ? [{ provide: RT_KIT_STORAGE_KEYS, useValue: ownKey, multi: true }] : []),
+        RtSideMenuSettingsService,
+    ]);
 }
