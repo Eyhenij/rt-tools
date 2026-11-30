@@ -77,6 +77,37 @@ test.describe('the entry', () => {
         expect(counters).toEqual([]);
     });
 
+    test('SC-AUTH-124 — the operator flag in the entry address stores the mark, and the next page keeps it', async ({ page }) => {
+        const counters: string[] = [];
+        page.on('request', (request: { url(): string }): void => {
+            if (/googletagmanager\.com|google-analytics\.com|mc\.yandex\.ru/.test(request.url())) {
+                counters.push(request.url());
+            }
+        });
+        const operatorKey: () => Promise<string | null> = (): Promise<string | null> =>
+            page.evaluate((): string | null => window.localStorage.getItem('vm.analytics.operator-machine'));
+        await page.goto('/');
+        await expectEntryScreen(page);
+        // The negative half: an entry without the flag stores nothing.
+        expect(await operatorKey()).toBeNull();
+
+        await page.goto(`${page.url()}&vm_operator=1`);
+        await expectEntryScreen(page);
+        expect(await operatorKey()).toBe('true');
+        // The flag leaves the address bar: a copied entry address marks no other browser.
+        expect(new URL(page.url()).searchParams.get('vm_operator')).toBeNull();
+        expect(new URL(page.url()).searchParams.get('client_id')).not.toBeNull();
+        // The next page of the entry carries no flag: the answer to a sent form.
+        await page.getByTestId('kc-username').locator('input').fill(TYPED_ADDRESS);
+        await page.getByTestId('kc-password').locator('input').fill('typed-secret-1!');
+        await page.getByTestId('kc-login-submit').click();
+        await expect(page.getByTestId('kc-message')).toBeVisible();
+
+        expect(new URL(page.url()).searchParams.get('vm_operator')).toBeNull();
+        expect(await operatorKey()).toBe('true');
+        expect(counters).toEqual([]);
+    });
+
     test('SC-AUTH-119 — the records screen loads without a page error and without a failed script load', async ({ page }) => {
         // A dependency missing from the build of the kit breaks the screen only at load: the entry
         // form still opens, and the screen behind it is the first to fail.

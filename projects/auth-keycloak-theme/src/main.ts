@@ -9,6 +9,7 @@ import { themeAppConfig } from './login/kc-app.config';
 import { startCounters } from './login/kc-counters';
 import { TKcContext } from './login/kc-context';
 import { getI18n, TKcMessages } from './login/kc-i18n';
+import { isOperatorMachine } from './login/kc-operator-machine';
 import { themePageOf } from './login/kc-pages';
 import { placeStandardRoot } from './login/kc-standard-root';
 import { RtKcRootComponent } from './login/shell/rt-kc-root.component';
@@ -39,6 +40,8 @@ async function startTheme(context: TKcContext, page: Type<unknown>): Promise<voi
 // Outside Keycloak there is no context and nothing to draw.
 const context: TKcContext | undefined = window.kcContext;
 if (context !== undefined) {
+    // Asked before the page is drawn: the flag stores its key even when the drawing fails.
+    const operator: boolean = isOperatorMachine(window);
     const page: Type<unknown> | null = themePageOf(context.pageId);
     const started: Promise<void> = page === null ? startStandard(context) : startTheme(context, page);
     // The counters load after the page is drawn, on the theme pages and the standard ones alike.
@@ -48,6 +51,7 @@ if (context !== undefined) {
             realm: context.realm.name,
             templateId: context.pageId,
             standard: page === null,
+            operator,
         })
     );
 }
