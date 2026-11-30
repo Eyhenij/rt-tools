@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/time-limit.sh · acac359140d5 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/time-limit.sh · fffeca0241bd · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: `timeout`, then `gtimeout`, then perl; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
@@ -14,11 +14,12 @@
 # The perl limiter ends the whole process group of the call, as `timeout` does: the engine starts
 # git and the shell commands of a plan, and a plain `alarm` before `exec` ended node alone and left
 # them running after the limit. The group is set from both sides, so a signal never finds the child
-# still in the group of the hook; TERM and INT sent to the limiter go on to the group.
+# still in the group of the hook. HUP, INT, QUIT and TERM sent to the limiter go on to the group, and
+# a second later the group gets KILL: a hook ended from outside leaves nothing running without a limit.
 
 rt_runs() {
-    local path
-    path="$(command -v "$1" 2>/dev/null)" && [ -x "$path" ]
+    local found
+    found="$(command -v "$1" 2>/dev/null)" && [ -x "$found" ]
 }
 
 rt_limited() {
@@ -34,9 +35,12 @@ rt_limited() {
             exit 125 unless defined $pid;
             if ($pid == 0) { setpgrp(0, 0); exec { $ARGV[0] } @ARGV; exit 127 }
             setpgrp($pid, $pid);
-            $SIG{ALRM} = sub { kill "TERM", -$pid; sleep 1; kill "KILL", -$pid; exit 124 };
-            $SIG{TERM} = sub { kill "TERM", -$pid; exit 143 };
-            $SIG{INT} = sub { kill "INT", -$pid; exit 130 };
+            my $end = sub { kill $_[0], -$pid; sleep 1; kill "KILL", -$pid; exit $_[1] };
+            $SIG{ALRM} = sub { $end->("TERM", 124) };
+            $SIG{HUP} = sub { $end->("HUP", 129) };
+            $SIG{INT} = sub { $end->("INT", 130) };
+            $SIG{QUIT} = sub { $end->("QUIT", 131) };
+            $SIG{TERM} = sub { $end->("TERM", 143) };
             alarm $limit;
             waitpid($pid, 0);
             exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);' "$limit" "$@"

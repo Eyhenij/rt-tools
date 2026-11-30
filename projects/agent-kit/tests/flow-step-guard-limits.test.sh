@@ -108,19 +108,35 @@ TMPS+=("$LIMIT_OUT")
 limited() ( PATH="$K2"; . "$HOOKS/time-limit.sh"; rt_limited "$@" )
 limited 1 sh -c "(sleep 3; touch '$LIMIT_OUT/after-limit') & wait"
 report "limit: SC-AK-2032 — предел 1 с снимает вызов с кодом 124" "$?" 124
-limited 30 sh -c "(sleep 3; touch '$LIMIT_OUT/after-term') & wait" &
+# Сигнал получает сам perl: он лежит под фоновой оболочкой набора, на один или два уровня ниже.
+# Поиск ждёт его до 5 с; не найден — сигнал не шлётся, и случай красный, а не зелёный впустую.
+limit_perl() {
+    local pid tries=0 level
+    while [ "$tries" -lt 25 ]; do
+        pid="$1"
+        for level in 1 2 3; do
+            case "$(ps -o comm= -p "$pid" 2>/dev/null)" in *perl*) printf '%s' "$pid"; return 0 ;; esac
+            pid="$(pgrep -P "$pid" | head -1)"
+            [ -n "$pid" ] || break
+        done
+        sleep 0.2
+        tries=$((tries + 1))
+    done
+    return 1
+}
+# Потомок не слушает TERM и HUP: группу добивает KILL через секунду после сигнала.
+limited 30 sh -c "(trap '' TERM HUP; sleep 3; touch '$LIMIT_OUT/after-term') & wait" &
 LIMIT_JOB=$!
-sleep 1
-# TERM получает сам perl: он лежит под фоновой оболочкой набора, на один или два уровня ниже.
-LIMIT_PERL="$LIMIT_JOB"
-for _ in 1 2 3; do
-    case "$(ps -o comm= -p "$LIMIT_PERL" 2>/dev/null)" in *perl*) break ;; esac
-    LIMIT_PERL="$(pgrep -P "$LIMIT_PERL" | head -1)"
-done
-kill -TERM "$LIMIT_PERL"
+limited 30 sh -c "(trap '' TERM HUP; sleep 3; touch '$LIMIT_OUT/after-hup') & wait" &
+LIMIT_JOB_HUP=$!
+LIMIT_PERL="$(limit_perl "$LIMIT_JOB")" && kill -TERM "$LIMIT_PERL"
+LIMIT_PERL_HUP="$(limit_perl "$LIMIT_JOB_HUP")" && kill -HUP "$LIMIT_PERL_HUP"
 wait "$LIMIT_JOB"
 report "limit: SC-AK-2032 — TERM ограничителю отдаёт код 143" "$?" 143
+wait "$LIMIT_JOB_HUP"
+report "limit: SC-AK-2032 — HUP ограничителю отдаёт код 129" "$?" 129
 sleep 3
+report "limit: SC-AK-2032 — потомок вызова не пережил HUP ограничителю" "$([ -e "$LIMIT_OUT/after-hup" ] && echo пережил || echo снят)" снят
 report "limit: SC-AK-2032 — потомок вызова не пережил предел" "$([ -e "$LIMIT_OUT/after-limit" ] && echo пережил || echo снят)" снят
 report "limit: SC-AK-2032 — потомок вызова не пережил TERM ограничителю" "$([ -e "$LIMIT_OUT/after-term" ] && echo пережил || echo снят)" снят
 report "limit: SC-AK-2032 — ввод, вывод и код вызова проходят под пределом" "$(printf 'ввод' | limited 5 sh -c 'cat; exit 7'; printf ' %s' "$?")" 'ввод 7'
