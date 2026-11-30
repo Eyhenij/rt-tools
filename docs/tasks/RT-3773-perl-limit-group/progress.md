@@ -49,6 +49,10 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - **Второй круг ревью: списано.** Второй сигнал во время секунды ожидания меняет код выхода, потомок
   при этом снят. Ограничитель всегда ждёт секунду перед KILL. Окно между `fork` и установкой
   обработчиков за 40 прогонов не воспроизвелось. `sleep 0.2` работает на macOS и GNU.
+- **`time-limit.sh` назван подключаемым файлом в таблице решений хуков.** Набор перед отправкой
+  покраснел на SC-AK-1569: покрытие таблицы не знало нового файла без строки `rt-hook:`. Строка
+  добавлена по образцу `shell-words.sh`; набор таблицы 517 ok, 0 провалов. Превышение следа: `projects/agent-kit/assets/checks/decision-table.json`
+  и `tools/decision-table.json` в плане не названы. Affected stage of the plan: 3.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 

@@ -664,6 +664,11 @@
             "reason": "hooks into no agent event; write-targets.sh sources it"
         },
         {
+            "file": "time-limit.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; flow-step-guard.sh sources it"
+        },
+        {
             "file": "code-writes.sh",
             "kind": "helper",
             "reason": "hooks into no agent event; write-targets.sh sources it"
