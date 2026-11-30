@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # rt-hook: Stop
 # rt-hook-timeout: 90
-# Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh
+# Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh, hooks/time-limit.sh
 # Turn exit guard: a turn does not end before the scenario of the task flow does. Stop.
 #
 # The engine measures the branch by the description and answers with a verdict: the turn is released
@@ -77,8 +77,13 @@ if [ ! -f "$engine" ] || ! command -v node >/dev/null 2>&1 || ! command -v jq >/
     exit 0
 fi
 
+# The engine runs under `time-limit.sh`: past the limit the whole group of the call ends, git and
+# the plan commands the engine started included. A file that is not there leaves no limit.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
 limit="${RT_FLOW_VERDICT_LIMIT:-75}"
-verdict="$(cd "$dir" && printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' "$limit" node "$engine" verdict 2>/dev/null)"
+verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$engine" verdict 2>/dev/null)"
 code=$?
 if [ "$code" -ne 0 ] || [ -z "$verdict" ]; then
     journal "движок упал: exit $code"

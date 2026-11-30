@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # rt-hook: UserPromptSubmit
 # rt-hook: PreToolUse .*
-# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh
+# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
 # The guard of calls after the owner's stop. While the stop of the owner stands, a turn that a notice
 # of a task, a line of `Monitor` or a message of another session opened does no work: every call in
@@ -65,14 +65,19 @@ root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
     [ -f "$candidate" ] && engine="$candidate" && break
 done
 
+# The engine runs under `time-limit.sh`: past the limit its whole group ends.
+# shellcheck disable=SC1091
+. "$here/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
+
 # Asks the engine and writes the mark; prints the answer, empty when the engine did not answer.
 ask() {
-    [ -f "$engine" ] && command -v node >/dev/null 2>&1 && command -v perl >/dev/null 2>&1 || return 0
+    [ -f "$engine" ] && command -v node >/dev/null 2>&1 || return 0
     local answer at
     # A mark of an earlier turn never outlives an engine that did not answer: the next call asks again.
     rm -f "$mark"
     at="$(size)"
-    answer="$(printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' "${RT_STOP_CALL_LIMIT:-10}" node "$engine" stop-call 2>/dev/null)"
+    answer="$(printf '%s' "$input" | rt_limited "${RT_STOP_CALL_LIMIT:-10}" node "$engine" stop-call 2>/dev/null)"
     printf '%s' "$answer" | jq -e 'has("refuseCalls")' >/dev/null 2>&1 || return 0
     printf '%s' "$answer" | jq -r --arg at "$at" '"\(if .refuseCalls then "refuse" elif .stands then "pass" else "idle" end) \($at) \(.since // "-") \([.background[]?.task] | join(","))"' >"$mark" 2>/dev/null
     printf '%s' "$answer"
