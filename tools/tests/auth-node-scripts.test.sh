@@ -26,6 +26,7 @@ case "$*" in
     *'pg_isready'*) exit "${DB_CODE:-0}" ;;
     *'pg_restore -f /dev/null'*) [ "$(cat)" = copy ] || exit 1 ;;
     *'pg_restore -U'*) cat > /dev/null; exit "${LOAD_CODE:-0}" ;;
+    *'up -d --wait keycloak'*) exit "${UP_CODE:-0}" ;;
 esac
 SH
 chmod +x "$WORK/node/bin/docker"
@@ -56,6 +57,8 @@ report "SC-AUTH-130: the copy is read, Keycloak stopped, the base made anew, loa
     "$(copy good) $(steps)" "0 ${whole}stop keycloak;drop database if exists;pg_restore -U;up -d --wait keycloak;"
 report "SC-AUTH-130: a failed load raises no Keycloak and is not called a success" \
     "$(LOAD_CODE=1 copy good) $(grep -c 'up -d' "$WORK/node/calls") $(grep -c 'база загружена' "$WORK/node/out")" '1 0 0'
+report "SC-AUTH-130: a Keycloak that did not start is not called started" \
+    "$(UP_CODE=1 copy good) $(grep -c 'запущен' "$WORK/node/out")" '1 0'
 
 # --- the small Keycloak ------------------------------------------------------------------------
 
@@ -94,8 +97,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         parts = self.path.split('/')
-        # A scope held as optional is not moved to the default list, as a real Keycloak does.
-        if parts[5] not in optional:
+        # A scope held as optional is not moved to the default list, as a real Keycloak does; `deaf`
+        # answers the same and keeps nothing.
+        if parts[5] not in optional and 'deaf' not in self.mode():
             held.add(parts[5])
         open(os.path.join(work, 'puts'), 'a').write(self.path + '\n')
         self.reply(204)
@@ -135,20 +139,24 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(403)
             return self.reply(200 if allowed else 401, [])
         if tail == ['clients']:
-            return self.reply(200, CLIENTS[realm])
+            # `creator`: a client of `master` holding no role but the one that creates realms.
+            extra = [{'id': 'c5', 'clientId': 'maker', 'serviceAccountsEnabled': True}]
+            return self.reply(200, CLIENTS[realm] + (extra if realm == 'master' and 'creator' in self.mode() else []))
         if tail == ['client-scopes']:
             former = 'old' in self.mode() or 'former' in self.mode()
             return self.reply(200, [] if former else [{'id': 's1', 'name': 'kc-admin-api'}])
         if tail[-1] == 'service-account-user':
             return self.reply(200, {'id': 'u-' + tail[1]})
         if tail[-1] == 'composite':
+            if tail[1] == 'u-c5' and tail[-2] == 'realm':
+                return self.reply(200, [{'name': 'create-realm'}])
             return self.reply(200, [{'name': 'manage-users'}] if tail[1] == 'u-c1' and tail[-2] == 'rm' else [])
         if tail[-1] == 'default-client-scopes':
             return self.reply(200, [{'id': 's1', 'name': 'kc-admin-api'}] if tail[1] in held else [])
         if tail[-1] == 'optional-client-scopes':
             return self.reply(200, [{'id': 's1', 'name': 'kc-admin-api'}] if tail[1] in optional else [])
         if tail[-1] == 'client-secret':
-            return self.reply(200, {'value': 'hidden-value-of-' + tail[1]})
+            return self.reply(200, {} if 'unsecret' in self.mode() else {'value': 'hidden-value-of-' + tail[1]})
         self.reply(404)
 
 
@@ -186,8 +194,17 @@ puts() { wc -l < "$WORK/puts" | tr -d ' '; }
 report "SC-AUTH-131: the list changes nothing" "$(scope) $(puts)" '0 0'
 report "SC-AUTH-131: a caller of the admin API is named without the scope" "$(said 'alpha/caller: зовёт API; область НЕ ВЫДАНА')" 1
 report "SC-AUTH-131: a client without a role of that API is named as skipped" "$(said 'alpha/plain: роли административного API нет')" 1
-mode old
+report "SC-AUTH-131: asking gives nothing and ends red while a caller is not let in" \
+    "$(scope --ask) $(said 'область НЕ ВЫДАНА') $(puts)" '1 1 0'
+# The former Keycloak lets the caller in: only the absence of the scope may end the apply red.
+mode former
 report "SC-AUTH-131: a Keycloak without the scope ends the apply red" "$(scope --apply) $(said 'нет `kc-admin-api`')" '1 1'
+mode deaf
+report "SC-AUTH-131: a scope Keycloak did not keep ends the apply red" "$(scope --apply) $(said 'область не выдалась')" '1 1'
+mode unsecret
+report "SC-AUTH-131: a caller without a secret is not asked and ends red" "$(scope --ask) $(said 'клиент входит не секретом')" '1 1'
+mode creator
+report "SC-AUTH-131: a client of master that creates realms is a caller" "$(scope) $(said 'master/maker: зовёт API')" '0 1'
 mode refuse
 report "SC-AUTH-131: a caller the API answers 401 ends the apply red" "$(scope --apply) $(said 'ОТКАЗ')" '1 1'
 mode

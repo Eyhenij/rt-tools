@@ -30,7 +30,7 @@ const ADMIN_SCOPE = 'kc-admin-api';
 const ADMIN_SCOPE_SINCE = Object.freeze([26, 8, 2]);
 
 /** Whether the Keycloak of a composition has the scope of the admin API. Throws without a version. */
-export function hasAdminScope(composition) {
+function hasAdminScope(composition) {
     const found = /keycloak\/keycloak:(\d+)\.(\d+)\.(\d+)/.exec(composition);
 
     if (!found) {

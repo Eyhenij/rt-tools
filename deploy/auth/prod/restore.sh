@@ -66,4 +66,4 @@ compose exec -T db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
 echo "restore: база загружена из ${file}"
 
 compose up -d --wait keycloak
-echo "restore: Keycloak ${version} поднят — проверь области: python3 ${ROOT}/realm-check.py"
+echo "restore: Keycloak ${version} запущен. Готов ли он, скажет проверка областей: python3 ${ROOT}/realm-check.py"
