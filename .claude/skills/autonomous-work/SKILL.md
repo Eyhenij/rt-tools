@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/autonomous-work.md · e4b56b97cf6f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/autonomous-work.md · f6648aedbb7d · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -67,7 +67,7 @@ flowchart TD
   the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
   line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
   turn-exit guard takes it for night while the owner's last word holds the quote, and for day without
-  the list or the quote.
+  the list or the quote. A new order that continues the night becomes the quote.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line

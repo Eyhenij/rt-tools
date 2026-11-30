@@ -245,7 +245,7 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 Given a newest morning list with the line «Граница:» and no line «Автономно до:», and records of the conversation with the words of the owner
 When the measurer reads the night
 Then it is night when the last word holds, as whole words, the quote opened in that paragraph: typed, queued, from a menu or a refused call.
-And it is night when the record holds no word; an event of the hosting, a notice of the host or another message changes nothing.
+And it is night when the record holds no word; a hosting event, a host notice or a message of another session changes nothing.
 And it is day on a later word without the quote, a missing record, no whole quote or an empty one, and a quote opened outside the paragraph.
 And it is day when a line «Автономно до:» stands with a passed or unreadable moment, when the newest list is a day one, and when there is no list
 

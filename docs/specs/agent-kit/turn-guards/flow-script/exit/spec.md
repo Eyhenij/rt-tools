@@ -225,9 +225,14 @@ Not applicable: the guard judges one turn of one session.
 - **A night declared by words leans to day.** The menu still comes after a second message without the
   quote, a quote that differs by a mark, a letter or a straight quote, and a message of the hosting
   the host records as typed. The session picks the quote itself. A short one is held by any later
-  message that says it, and a longer message holds it even when it negates it. A slash command is no
-  word, typed or queued. So a day session of old records may keep an old list of words, and its line
-  of the end releases every turn there.
+  message that says it, and a longer message holds it even when it negates it. A lone «»» inside the
+  quoted message cuts the order short, and more messages hold the rest. A line there that opens with
+  «|» ends the head and reads as day, and so does a lone «««. A line there that opens with
+  «Автономно до:» is read as the boundary of the list.
+- **A record with no word of the owner is night under a list of words.** A typed slash command is no
+  word, and neither is a task of another session, by day too; a queued command is a word. So a
+  session without a word of its own, a spawned one too, reads an old list of words as night, and its
+  line of the end releases every turn there.
 - **The forecast reads no night.** The list of a recorded minute is gone, so a turn the line of the
   end released counts as held.
 - **A monitor is no background task.** A persistent monitor never ends, and a turn would be

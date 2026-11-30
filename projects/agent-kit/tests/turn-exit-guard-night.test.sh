@@ -99,6 +99,12 @@ run('список с переносами CRLF', 'без меню', list('Гра
 run('кусок вложенной цитаты', 'меню', quoted('делай «эпик «ночь» целиком» до утра'), [typed('эпик «ночь» целиком брось')]);
 run('приказ внутри слова', 'меню', quoted('да'), [typed('когда это кончится?')]);
 run('цитата не закрыта', 'меню', list(`Граница: «${ORDER}`));
+run('приказ началом слова', 'меню', quoted('да'), [typed('дата какая?')]);
+run('вложенная цитата читается до своей кавычки', 'меню', quoted('делай «эпик» целиком'), [typed('делай «эпик» брось')]);
+const HUGE = 'иди '.repeat(9000).trim();
+run('приказ длиннее предела шаблона', 'без меню', quoted(HUGE), [typed(HUGE)]);
+run('только поручение другой сессии', 'без меню', quoted(), [typed('Task (from the session that started this one): проверь')]);
+run('команда в очереди', 'меню', quoted(), [said, queued('/compact')]);
 run('записи нет', 'меню', quoted(), null);
 run('второе сообщение', 'меню', quoted(), [said, typed('что лежит в ветке?')]);
 run('слово в очереди', 'меню', quoted(), [said, queued('подожди, посмотрю')]);
@@ -116,7 +122,7 @@ run('списка нет', 'меню', null);
 rmSync(home, { recursive: true, force: true });
 JS
 )"
-report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "33"
+report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "38"
 while IFS='|' read -r label got want; do
     [ -n "$want" ] || continue
     report "$label" "$got" "$want"

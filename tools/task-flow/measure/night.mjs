@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/night.mjs · 5e0906a916a3 · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/night.mjs · a3c84392f18c · правится надстройкой, не здесь
 /**
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *
@@ -56,10 +56,16 @@ function orderOf(head) {
     return '';
 }
 
-/** Whether a word holds the order as whole words: the order «да» is not held by «когда». */
+const LETTER = /[\p{L}\p{N}]/u;
+
+/** Whether a word holds the order as whole words: the order «да» is not held by «когда» or «дата». */
 function holds(word, order) {
-    const sought = plain(order).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    return new RegExp(`(?<![\\p{L}\\p{N}])${sought}(?![\\p{L}\\p{N}])`, 'u').test(plain(word));
+    // No pattern is built of the order: a pattern of a very long quote fails to compile.
+    const [text, sought] = [plain(word), plain(order)];
+    for (let at = text.indexOf(sought); at >= 0; at = text.indexOf(sought, at + 1)) {
+        if (!LETTER.test(text.charAt(at - 1) + text.charAt(at + sought.length))) return true;
+    }
+    return false;
 }
 
 function running(found, owner) {

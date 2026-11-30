@@ -66,7 +66,7 @@ flowchart TD
   the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
   line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
   turn-exit guard takes it for night while the owner's last word holds the quote, and for day without
-  the list or the quote.
+  the list or the quote. A new order that continues the night becomes the quote.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
