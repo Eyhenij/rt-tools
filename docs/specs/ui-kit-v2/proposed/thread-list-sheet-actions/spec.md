@@ -248,3 +248,5 @@ them.
 - 30 November 2026 — the owner's answers on the close after a reset, the state select, the default
   for consumers and the indicator; the review findings; scenarios 2044…2055; `Q-2` closed by task
   RT-3749.
+- 30 November 2026 — the review of the plan: scenarios 2056…2059 for a close the consumer asks for,
+  the place taken at the opening, two lists on a page and a refused first read on a wide screen.

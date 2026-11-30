@@ -154,6 +154,15 @@ that state, and the sheet opens again with that state
 
 Not covered: the code is not written yet; the test that covers it is named at the merge.
 
+### SC-UKV-2056 — a close the consumer asks for reports the drop
+
+Given the filters sheet with a state marked and not applied
+When the consumer closes the sheet from outside
+Then the sheet closes without the question, the drop is reported, and the list stays narrowed by the
+applied filters
+
+Not covered: the code is not written yet; the test that covers it is named at the merge.
+
 ## The indicator
 
 ### SC-UKV-2051 — the indicator switched off by the input is never drawn
@@ -191,6 +200,27 @@ phone
 When the filter button is pressed and a state is picked
 Then the panel opens next to the button, no bottom sheet is open, and the list is read by that
 state at once
+
+Not covered: the code is not written yet; the test that covers it is named at the merge.
+
+### SC-UKV-2057 — the place is taken at the opening
+
+Given the filters sheet open on a phone with a state marked
+When the screen grows wider than 480 while the sheet is open, and «Применить» is pressed
+Then the sheet stays a bottom sheet until it closes, the mark is not written before «Применить», and
+«Применить» writes it
+
+Not covered: the code is not written yet; the test that covers it is named at the merge.
+
+## Several objects
+
+### SC-UKV-2058 — two lists on a page keep their own marks
+
+Given two thread lists with filters on one page, on a phone
+When a state is marked in the filters sheet of the first list, the sheet is applied, and the filters
+sheet of the second list is opened and closed
+Then only the first list reports the apply, the second list reports no apply, and its sheet closes
+at once, without the question
 
 Not covered: the code is not written yet; the test that covers it is named at the merge.
 
@@ -234,5 +264,14 @@ of the talks that is refused
 When «Применить» is pressed, then the retry of the list is pressed, and then the filter button
 Then the list shows the refusal with its retry, the retry reads with the same state, the indicator
 stays shown, and the sheet opens with that state
+
+Not covered: the code is not written yet; the test that covers it is named at the merge.
+
+### SC-UKV-2059 — a refused first read shows its retry on a wide screen
+
+Given the chat section of the admin wider than 480, and the first read of the talks refused
+When the section opens, and then the retry of the list is pressed with the service answering
+Then the list shows the refusal with its retry in place of the rows, and after the retry the talks
+are shown
 
 Not covered: the code is not written yet; the test that covers it is named at the merge.
