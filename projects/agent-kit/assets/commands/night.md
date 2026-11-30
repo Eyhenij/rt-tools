@@ -28,8 +28,11 @@ The owner's word that the night is over, or their return before the boundary, en
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
 menu and windows are back with it.
 
-A night declared by words, without this command, starts with the same steps: without the list and
-its boundary line the guards take it for day.
+A night declared by words, without this command, starts with the same steps, and its list is written
+by hand. The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line
+`Автономно до:`; the quote is the owner's last message before they leave, word for word. The guards
+of the turn's end take it for night while the owner's last word holds the quote; with no such list
+they take it for day. A new order removes the old line «Работа ночи кончилась» before any other step.
 
 ## 2. Raise the rule and the pattern
 
@@ -110,7 +113,8 @@ The list lies next to the handover of the session, is created by this command wi
 its head, and is appended to after each closed piece of work. A newest list whose boundary still
 lies ahead means a broken night resumed — after midnight too: it is read and continued, not written
 over. Run with nothing filled in, the block leaves its head as it is; run with the owner's new words,
-it rewrites the three lines of the head and keeps the rows. A list whose boundary has passed, or
+it rewrites the three lines of the head, keeps the rows and removes the line «Работа ночи
+кончилась»: the new night has work again. A list whose boundary has passed, or
 carries a boundary the guards cannot read, belongs to a past night: its allowance is not carried
 over, and a new list is created. The block reads the profile itself, from the root the guards read:
 the shell keeps nothing between calls.
@@ -161,6 +165,7 @@ if [ -z "$empty" ] && ahead "$moment"; then
             !table && /^Граница:/ { print "Граница: " ENVIRON["W"]; next }
             !table && /^Автономно до:/ { print "Автономно до: " ENVIRON["U"]; next }
             !table && /^Разрешено:/ { print "Разрешено: " ENVIRON["A"]; next }
+            /^[[:space:]]*Работа ночи кончилась/ { next }
             { print }' "$list" > "$list.new" && mv "$list.new" "$list"
     else
         today="$dir/$(date +%Y-%m-%d)-ночь.md"
@@ -192,11 +197,12 @@ the line of a postponed task are in the pattern `autonomous-work-run`.
 Then the work goes by the rule and the pattern, and the last reply gives the list — the same one
 that lies in the file.
 
-Where a turn-exit guard is laid out, it holds a working turn until the scenario is over or the
-owner stops it by a stop word or Esc. Before the boundary it names a default instead of a menu, and
-a question does not end the turn either. So the list is appended along the way and lies in the file
-at any minute. The guards do not end the night: the boundary only gives the owner's menu back, and
-the night ends with the end of the scenario, or with the owner's stop word, Esc or return.
+Where a turn-exit guard is laid out, it holds a working turn until the scenario is over, the owner
+stops it by a stop word or Esc, or the work of the night ends. During the night it names a default
+instead of a menu, and a question does not end the turn either. So the list is appended along the
+way and lies in the file at any minute. With no work left, the last line of the list opens with
+«Работа ночи кончилась», and the guard releases the turn. The boundary gives the owner's menu back,
+and the night also ends with the owner's stop word, Esc or return.
 
 ## What this command does not do
 

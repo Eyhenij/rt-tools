@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/autonomous-work.md · 578a160246ae · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/autonomous-work.md · 47a4ac2beed7 · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -61,14 +61,22 @@ flowchart TD
 - **The session is started by the command `/night`, and the time boundary goes to it as an
   argument.** Assembled from memory, the night shows what was forgotten only in the morning. The
   command takes the boundary, raises this rule and the pattern, makes the checks that cost a whole
-  night if met at three o'clock, and creates the file of the morning list. A night declared by words
-  starts with the same steps, and a boundary that is an event is written as the latest moment the
-  owner expects it: without that moment the guards take the night for day.
+  night if met at three o'clock, and creates the file of the morning list. A boundary that is an
+  event is written there as the latest moment the owner expects it.
+- **A night declared by words starts with the same steps, and its list quotes the order.** The head
+  carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
+  the quote is the owner's last message before leaving, word for word. The turn-exit guard takes it
+  for night while the owner's last word holds the quote, and for day without the list or the quote.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
   `Автономно до:` gets the current moment before any other step: until then the guards answer the
-  owner at the desk as if they were away.
+  owner at the desk as if they were away. A night declared by words ends by the owner's next word
+  that does not hold the quote.
+- **A night with no work left ends by a line of the list.** The queue is asked by a command and
+  holds nothing to take: the list is completed, and its last line opens with
+  «Работа ночи кончилась». The turn-exit guard releases the turn by it. A new order of a night
+  removes that line before any other step: left in place, it releases the first turn of the new night.
 - **The command does not repeat the order of the night.** It raises the rule and the pattern:
   rewritten into the command, the order would become a second source and diverge from the first
   silently.
@@ -110,7 +118,7 @@ flowchart TD
 - **A guard's refusal is a work step, not the end of the session.** It names what was skipped; the
   skipped is done, and the work goes on. A refusal that demands an action visible from outside the
   owner did not name stops the work before that step, and the list names what it waits for. The
-  turn-exit guard names a default instead of the owner's menu before the boundary. A call whose guard
+  turn-exit guard names a default instead of the owner's menu while the night runs. A call whose guard
   would open the owner's window is not made before it: the work waits, and the list names the call.
   Bypassing a guard stays forbidden in an autonomous session too.
 - **The morning list is written along the way, not recalled at the end.** Each closed piece of work
@@ -119,12 +127,12 @@ flowchart TD
 
 ## What of the law is not here
 
-Nothing checks that the session ended at its boundary or by the owner's word, and a queue emptied
-earlier is not told from unfinished work: the list is completed, and the turn is held until the
-scenario is over, the owner stops it by a stop word or Esc, or the harness ends it. The turn-exit guard reads the boundary line only to name a
-default instead of the owner's menu while it lies ahead, and the model hook on the turn's end only for
-the send of an incident record; the guards that ask by their own window do
-not read it, and a tree that has taught one of them names it in the companion. The ban on what is visible from outside past the
+Nothing checks that the session ended at its boundary or by the owner's word, and nothing asks the
+queue: the line of the end of work is the executor's word, and the guard releases the turn by it. The
+turn-exit guard reads the newest list to name a default instead of the owner's menu and to release a
+night whose work ended; the model hook on the turn's end reads the line `Автономно до:` alone, for
+the send of an incident record. The guards that ask by their own window read neither, and a tree
+that has taught one of them names it in the companion. The ban on what is visible from outside past the
 allowance, the chain's base, a written default and a readiness command named before the stage are
 held by the rule, not by a guard: the push command is no different from the one made by day.
 

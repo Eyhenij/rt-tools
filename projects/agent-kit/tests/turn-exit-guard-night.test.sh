@@ -163,6 +163,24 @@ night_fresh() {
     mkdir -p "$NIGHT_TREE/$HAND"
 }
 night_far() { TZ=Asia/Vladivostok node -e "const d = new Date(Date.now() + $1 * 60000); const p = (n) => String(n).padStart(2, '0'); console.log(\`\${d.getFullYear()}-\${p(d.getMonth() + 1)}-\${p(d.getDate())}T\${p(d.getHours())}:\${p(d.getMinutes())}\`)"; }
+# Строка конца работы в продолженном списке: новые слова начинают ночь с работой, и строка уходит.
+night_end_cases() {
+    local at="menu: SC-AK-2041 [${NIGHT_SHELL##*/}]" list="$NIGHT_TREE/$HAND/2001-01-01-ночь.md"
+    local head='Граница: до 8\nАвтономно до: 2199-01-02T08:00\nРазрешено: нет\n\n'
+    local end='Работа ночи кончилась: очередь пуста\n'
+    night_left() { grep -q 'Работа ночи кончилась' "$list" && echo остаётся || echo убрана; }
+    night_fresh
+    printf '%b' "${head}${end}" > "$list"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — новые слова" "$(night_left)" убрана
+    printf '%b' "${head}| Работа |\n| --- |\n| RT-1 |\n\n${end}" > "$list"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — строка после таблицы" "$(night_left)" убрана
+    printf '%b' "${head}${end}" > "$list"
+    night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" >/dev/null
+    report "$at — без новых слов" "$(night_left)" остаётся
+    night_fresh
+}
 night_block_cases() {
     local at="menu: SC-AK-1931 [${NIGHT_SHELL##*/}]" today bad
     today="$(date +%Y-%m-%d)"
@@ -181,6 +199,7 @@ PR в main не открывай \\n" >/dev/null
     report "$at — новые слова до старой границы меняют голову, строки остаются, из подкаталога тоже" \
         "$(night_head "$today")$(grep -c 'строка таблицы' "$NIGHT_TREE/$HAND/$today-ночь.md") $(find "$NIGHT_TREE/sub" -name '*ночь*' | wc -l | tr -d ' ')" \
         "${new}Разрешено: в строке после таблицы 1 0"
+    night_end_cases
     night_list "$NIGHT_TREE/$HAND" 2001-01-02T08:00 "$today"
     night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
     report "$at — вторая ночь того же дня получает свою границу и своё разрешение" "$(night_head "$today")" "$new"

@@ -1,6 +1,6 @@
 # The guard of the exits of a turn
 
-**Status:** in force · **Revision:** 2026-11-26 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-11-30 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `work-conduct`
 **Procedures:** none
@@ -104,7 +104,15 @@ not by a person.
 - **The menu of a refusal carries exactly the options of the description: «отложить RT-N» with the key and number of the task branch and «подскажу путь», and the question says the way goes into its free field.**
   The key is taken from the branch name whole: the branch `VM-4171-x` gives «отложить VM-4171». A branch
   with no key or no number leaves «отложить RT-N».
-- **While the boundary of an autonomous session lies ahead, the refusal names the default of the rule `autonomous-work` with the morning list instead of the owner's menu; once the boundary has passed, the menu is back.**
+- **While the night runs, the refusal names the default of the rule `autonomous-work` with the morning list instead of the owner's menu; once the night is over, the menu is back.**
+- **The night of a list with a line «Автономно до:» runs while its moment lies ahead, and that line decides alone.**
+- **A night declared by words runs while the owner's last word holds the order quoted by the line «Граница:», or the record holds no word of the owner.**
+  The order is the first quote «…» of the paragraph of that line. Breaks, spaces and the case are not
+  told apart. A record that cannot be read is day. So is a head with no quote or with an empty one,
+  and a later word without the quote. A queued event of the hosting and a message of another session
+  are no word of the owner.
+- **While the night runs, a morning list whose last line opens with «Работа ночи кончилась» releases the turn, and the refusal of a night names that line.**
+- **The command `/night` that continues a list with new words removes the line of the end of work.**
 - **The command `/night` continues only a list whose boundary lies ahead, and the owner's new words rewrite its head; any other night gets a new list with its own boundary and words, and a boundary that is no moment ahead starts none.**
 - **The owner's choice is carried out: a deferral marks the task «отложено» and the next unblocked task is taken; a way the owner wrote is taken in the same step.**
 - **The menu hook lets exactly this menu through, and one question with a free field after a bare «подскажу путь».**
@@ -205,8 +213,17 @@ Not applicable: the guard judges one turn of one session.
 - **The handover directory of the tree profile is not read by the engine.** It takes
   `RT_HANDOFF_DIR` from the environment, otherwise `.claude/handoff`, the same way it takes the
   tasks directory; a tree that keeps the list elsewhere gets the menu at night too.
-- **A night with no next work is not released.** The default says to complete the list; the turn
-  is held until the scenario is over or the harness ends it.
+- **The end of the work of a night is the executor's word.** The night of 23 November 2026 had no
+  lawful end of a turn once its work was gone. The line «Работа ночи кончилась» releases the turn,
+  and nothing asks the queue: a false line releases a turn with work left, and the morning list shows
+  it. The line is not dated, since the age of the file tells nothing. In a night with a boundary an
+  old line releases every turn until the session sets the current moment; a new order of a night
+  removes it.
+- **A night declared by words leans to day.** The menu still comes after a second message without the
+  quote, a quote that differs by a mark, a letter or a straight quote, and a message of the hosting
+  the host records as typed. The session picks the quote itself, and a short one is held by any later
+  message. A typed slash command is no word, so a day session of old records may keep an old list of
+  words, and its line of the end releases every turn there.
 - **A monitor is no background task.** A persistent monitor never ends, and a turn would be
   released on it for as long as it runs.
 
@@ -277,6 +294,9 @@ None.
   owner's menu; scenario 1930.
 - 2026-11-24 — the stop word releases a turn again, as a release case before the interrupt: scenario
   1912 holds its cases. The stop word lifts the CI hold of a fresh head.
+- 2026-11-30 — a night declared by words is told by the order its list quotes, and the line of the
+  end of work releases the turn of a night; scenarios 2039, 2040, 2041. The reading of the list
+  left the engine for the measurer `night`.
 - 2026-11-26 — the stop is a state of the owner's words, not their last word: scenario 2010 holds a
   case for every transition, 2013 the three checks at the end of a turn. A question, swearing and
   «пиши инцидент» after a stop no longer lift it. After the first review round, by the owner's word

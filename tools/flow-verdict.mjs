@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · checks/flow-verdict.mjs · 0e1ff9d1a8e2 · правится надстройкой, не здесь
+// rt-kit v0.42.3 · checks/flow-verdict.mjs · 5b3e5da56276 · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *
@@ -140,32 +140,15 @@ export function menuCause(read) {
     return idle ? { idle: true } : null;
 }
 
-/** A moment as the local `ГГГГ-ММ-ДДTЧЧ:ММ`: boundaries compare as text, the way the other guards compare them. */
-function localMoment(at) {
-    const two = (n) => String(n).padStart(2, '0');
-    return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}T${two(at.getHours())}:${two(at.getMinutes())}`;
-}
-
-/**
- * The boundary of an autonomous session, from the text of its morning list: `ГГГГ-ММ-ДДTЧЧ:ММ` of the
- * line `Автономно до:` in the head while it lies ahead of `now`, otherwise null. The head ends at the
- * first row of the table: a row that quotes the line is no boundary. A moment the clock does not have,
- * hour 25 say, is no boundary either.
- */
-export function nightBoundary(list, now) {
-    const head = (list ?? '').split(/^\|/m)[0];
-    const until = head.match(/^Автономно до: *(\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])T(?:[01]\d|2[0-3]):[0-5]\d)\s*$/m)?.[1] ?? null;
-    return until && until > localMoment(now) ? until : null;
-}
-
 /** The lines of the default that takes the place of the owner's menu in an autonomous session. */
-function nightLines({ until, list }) {
+function nightLines({ until, order, list, end }) {
+    const bound = until ? `before its boundary, ${until}` : `while the owner's last word holds its order «${order}»`;
     return [
-        `An autonomous session does not ask the owner before its boundary, ${until}: no menu is offered.`,
+        `An autonomous session does not ask the owner ${bound}: no menu is offered.`,
         'The one move is the default of the rule `autonomous-work`: do what the refusal named.',
         `Where that takes an outside step the line «Разрешено:» does not name, or a guard's window, the work waits: its line in the morning list \`${list}\` names the step, its card and its branch stay, and the next work of the chain is taken.`,
         `Where that takes the owner's word or a red run cannot be fixed, the work stops: its line in the list names the reason, its card goes back, and the next work is taken from the last green branch.`,
-        'With no next work left, the list is completed and its last line says so.',
+        `With no next work left, the list is completed and its last line opens with «${end}»: that line releases the turn.`,
     ];
 }
 
@@ -239,7 +222,7 @@ function withNextMove(lines, step, state) {
 /**
  * The reason of a held turn: the measured state, its action, and the step when the stages go on. With a
  * cause of the menu the one move is the owner's menu instead, or the default when `menu.night` carries
- * the boundary of an autonomous session and its list: `{ until, list }`.
+ * the night of `measure.night.current`: `{ list, end, until }` or `{ list, end, order }`.
  */
 export function holdReason(model, result, step, menu = null) {
     const total = model.states.length;
