@@ -45,6 +45,7 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **The decision is a table of nine rows, or one line with the reason there is none.**
 - **The guard lets a call through when the engine is absent, fails or prints nothing.**
 - **The engine runs under the first time limiter the machine has — `timeout`, `gtimeout`, perl — and without a limit when it has none.**
+- **The perl limiter ends the whole process group of a call and gives the code 124, as `timeout` does.**
 - **A tree override that does not build does not lift the hooks: they judge by the package description.**
 
 ## What is out of scope
@@ -158,5 +159,7 @@ None.
 - 2026-11-26 — task RT-3621: on a machine without `timeout` the call of the missing command failed
   and every edit passed unjudged; the engine now runs under the first limiter the machine has;
   scenario SC-AK-2021.
+- 2026-11-30 — task RT-3773: the perl limiter ended node alone, and what the engine had started
+  outlived the limit; the limiter now ends the whole process group of the call; scenario SC-AK-2032.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.

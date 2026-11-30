@@ -403,7 +403,7 @@ Then the first and the last are refused and nothing is written; the step is refu
 
 Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
 
-### SC-AK-2032 — the approval waits for an agreement line both readers take
+### SC-AK-2038 — the approval waits for an agreement line both readers take
 
 Given a plan whose agreement line is the Russian draft form, a spec with a missing path, a line only in the grill, or a line fixed after the plan commit
 When `plan-red` is run, and the code-edit hook reads the same plan

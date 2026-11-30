@@ -71,8 +71,9 @@ expect_reason "guard: SC-AK-2021 — только perl: отказ записи 
 expect_reason "guard: SC-AK-2021 — только perl: отказ называет команду шага" "$GUARD" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" 'task-flow-script.mjs step 1.1'
 d "guard: SC-AK-2021 — только perl: законная правка проходит" "$(edit_input Edit "$P8" '# Ход работы' '# Ход работы.' "$R8")" PASS
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — только perl: отметка вызова с alarm и пределом 60" "$(grep -q '^perl -e alarm shift; exec @ARGV 60 node ' "${K2%/bin}/mark" 2>/dev/null && echo есть || echo нет)" есть
-report "guard: SC-AK-2021 — только perl: отметка вызова записи плана под пределом" "$(grep -q '^perl -e alarm shift; exec @ARGV 60 node .*flow-plan.mjs written' "${K2%/bin}/mark" 2>/dev/null && echo есть || echo нет)" есть
+# Код perl занимает в отметке несколько строк: первая начинается с `perl -e`, последняя несёт предел.
+report "guard: SC-AK-2021 — только perl: отметка вызова с группой процессов и пределом 60" "$(grep -q '^perl -e ' "${K2%/bin}/mark" 2>/dev/null && grep -q 'setpgrp' "${K2%/bin}/mark" && grep -q "' 60 node \|; 60 node " "${K2%/bin}/mark" && echo есть || echo нет)" есть
+report "guard: SC-AK-2021 — только perl: отметка вызова записи плана под пределом" "$(grep -q 'setpgrp' "${K2%/bin}/mark" 2>/dev/null && grep -q ' 60 node .*flow-plan.mjs written' "${K2%/bin}/mark" && echo есть || echo нет)" есть
 
 PATH="$K3"
 d "guard: SC-AK-2021 — без ограничителя: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
@@ -92,12 +93,61 @@ report "guard: SC-AK-2021 — gtimeout и perl: отметка только у g
 PATH="$K5"
 d "guard: SC-AK-2021 — gtimeout без права на запуск: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — gtimeout без права на запуск: отметка только у perl" "$(grep -q '^perl -e alarm' "${K5%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K5%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — gtimeout без права на запуск: отметка только у perl" "$(grep -q 'setpgrp' "${K5%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K5%/bin}/mark" && echo да || echo нет)" да
 
 # timeout рядом с gtimeout и perl: берётся timeout.
 PATH="$K6"
 d "guard: SC-AK-2021 — timeout, gtimeout и perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
 report "guard: SC-AK-2021 — timeout, gtimeout и perl: отметка только у timeout" "$(grep -q '^timeout 60 node ' "${K6%/bin}/mark" 2>/dev/null && ! grep -qE '^(gtimeout|perl) ' "${K6%/bin}/mark" && echo да || echo нет)" да
+
+# Предел срабатывает на деле: файл ограничителя подключается сам, с одним perl в PATH. Потомок вызова
+# пишет свой файл через 3 с; после снятия по пределу 1 с набор ждёт ещё 3 с и файла не находит.
+LIMIT_OUT="$(mktemp -d)"
+TMPS+=("$LIMIT_OUT")
+limited() ( PATH="$K2"; . "$HOOKS/time-limit.sh"; rt_limited "$@" )
+limited 1 sh -c "(sleep 3; touch '$LIMIT_OUT/after-limit') & wait"
+report "limit: SC-AK-2032 — предел 1 с снимает вызов с кодом 124" "$?" 124
+# Сигнал получает сам perl: он лежит под фоновой оболочкой набора, на один или два уровня ниже.
+# Поиск ждёт его до 5 с; не найден — сигнал не шлётся, и случай красный, а не зелёный впустую.
+limit_perl() {
+    local pid tries=0 level
+    while [ "$tries" -lt 25 ]; do
+        pid="$1"
+        for level in 1 2 3; do
+            case "$(ps -o comm= -p "$pid" 2>/dev/null)" in *perl*) printf '%s' "$pid"; return 0 ;; esac
+            pid="$(pgrep -P "$pid" | head -1)"
+            [ -n "$pid" ] || break
+        done
+        sleep 0.2
+        tries=$((tries + 1))
+    done
+    return 1
+}
+# Потомок не слушает ни один из четырёх сигналов: группу добивает KILL через секунду после сигнала.
+# Вызовы идут разом, каждый под своим сигналом; код — 128 плюс номер сигнала.
+LIMIT_JOBS=()
+for sig in TERM HUP INT QUIT; do
+    limited 30 sh -c "(trap '' TERM HUP INT QUIT; sleep 3; touch '$LIMIT_OUT/after-$sig') & wait" &
+    LIMIT_JOBS+=("$!")
+done
+LIMIT_N=0
+for sig in TERM HUP INT QUIT; do
+    LIMIT_PERL="$(limit_perl "${LIMIT_JOBS[$LIMIT_N]}")" && kill "-$sig" "$LIMIT_PERL"
+    LIMIT_N=$((LIMIT_N + 1))
+done
+LIMIT_N=0
+for want in TERM:143 HUP:129 INT:130 QUIT:131; do
+    wait "${LIMIT_JOBS[$LIMIT_N]}"
+    report "limit: SC-AK-2032 — ${want%:*} ограничителю отдаёт код ${want#*:}" "$?" "${want#*:}"
+    LIMIT_N=$((LIMIT_N + 1))
+done
+sleep 3
+report "limit: SC-AK-2032 — потомок вызова не пережил предел" "$([ -e "$LIMIT_OUT/after-limit" ] && echo пережил || echo снят)" снят
+for sig in TERM HUP INT QUIT; do
+    report "limit: SC-AK-2032 — потомок вызова не пережил $sig ограничителю" "$([ -e "$LIMIT_OUT/after-$sig" ] && echo пережил || echo снят)" снят
+done
+report "limit: SC-AK-2032 — ввод, вывод и код вызова проходят под пределом" "$(printf 'ввод' | limited 5 sh -c 'cat; exit 7'; printf ' %s' "$?")" 'ввод 7'
+report "limit: SC-AK-2032 — команда, которой нет, отдаёт 127" "$(limited 5 "$LIMIT_OUT/no-such-command" 2>/dev/null; printf '%s' "$?")" 127
 
 suite_result "страж хода работы: ограничитель времени"
