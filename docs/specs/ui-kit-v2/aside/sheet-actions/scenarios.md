@@ -12,8 +12,6 @@ When the panel opens
 Then «Сохранить» stands at the full width of the footer of the sheet, and the right of the header
 holds no «Сохранить»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-1996 — with several primary buttons the last one takes the footer
 
 Given a window 375 points wide and a panel whose primary slot holds «Дублировать» with an icon and
@@ -21,8 +19,6 @@ Given a window 375 points wide and a panel whose primary slot holds «Дубли
 When the panel opens
 Then «Сохранить» stands at the full width of the footer and «Дублировать» stands as a round icon on
 the right of the header
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-1997 — a moved icon is named by the button's accessible name, else by its label
 
@@ -33,15 +29,11 @@ When the panel opens
 Then the header shows both as round icon buttons with no visible label, and a screen reader names
 them «Дублировать» and «Перенести в архив»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-1998 — a press on a moved icon does what the footer button does
 
 Given a panel sheet with «Дублировать» of the primary slot moved to the header as an icon
 When the person presses the icon
 Then the handler of «Дублировать» runs once, as a press on it in the footer from 481 points does
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-1999 — a footer button switched off is switched off in the header
 
@@ -49,8 +41,6 @@ Given a window 375 points wide and a panel whose primary slot holds «Дубли
 switched off by the application, and «Сохранить»
 When the person presses its icon in the header
 Then the icon is shown switched off and the handler of «Дублировать» does not run
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2000 — «Удалить» is the last on the right wherever the footer draws it
 
@@ -60,8 +50,6 @@ When the panel opens
 Then the icon of «Удалить» is the rightmost button of the header, and «Дублировать» stands to its
 left
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2001 — footer buttons without an icon stand behind «⋮» with their labels
 
 Given a window 375 points wide and a panel whose primary slot holds «Архивировать» without an icon
@@ -70,15 +58,11 @@ When the person presses «⋮» on the right of the header
 Then the second screen of the same sheet opens with «Архивировать» at its full width under its own
 label, and the footer of the first screen holds «Сохранить» alone
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2002 — a press on a button of the second screen does its action and returns
 
 Given a panel sheet with its second screen open and «Архивировать» of the primary slot on it
 When the person presses «Архивировать»
 Then the handler of «Архивировать» runs once and the sheet shows its first screen again
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2003 — the order of the header buttons
 
@@ -89,16 +73,12 @@ When the panel opens
 Then the right of the header holds, from left to right and 8 points apart, the kit's «⋮» for
 «Архивировать», the menu icon of the panel as its own button, «Дублировать» and «Удалить»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2004 — a panel with every footer action iconed has no «⋮» of the kit
 
 Given a window 375 points wide and a panel whose header holds the panel's own menu icon in
 `[asideActions]`, and whose primary slot holds «Дублировать» with an icon and «Сохранить»
 When the panel opens
 Then the header holds the panel's own menu icon and «Дублировать», and draws no «⋮» of the kit
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2005 — the close-only button stays hidden
 
@@ -108,8 +88,6 @@ When the panel opens
 Then «Закрыть» is drawn neither in the footer, nor in the header, nor on a second screen, and the
 header holds no «⋮»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2006 — a panel without a main action has no footer
 
 Given a window 375 points wide and a panel whose dismiss slot holds «Закрыть» with the kit's short
@@ -118,16 +96,12 @@ When the panel opens
 Then «Удалить» stands as the rightmost icon of the header, and the sheet draws no footer and keeps
 no room for it
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2007 — a button added while the sheet is open takes its place
 
 Given an open panel sheet with «Сохранить» alone in the primary slot of its footer
 When the application adds «Дублировать» with an icon to the primary slot before «Сохранить»
 Then «Дублировать» stands as a round icon on the right of the header, and the footer keeps
 «Сохранить» alone
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2008 — the title with four header buttons stands between «×» and «⋮»
 
@@ -137,8 +111,6 @@ When the panel opens
 Then the title stands in one line in the room between «×» and «⋮», ends with an ellipsis, and no
 button covers it
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2009 — from 481 points the footer stays as it is
 
 Given a window 481 points wide and a panel whose dismiss slot holds «Удалить» of the theme `danger`
@@ -146,8 +118,6 @@ with an icon, and whose primary slot holds «Архивировать» without 
 When the panel opens
 Then all three buttons stand in the footer of the panel with their labels, and its header shows no
 «⋮» and no icon of theirs
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2010 — the question about the unsaved edits stays as it is
 
@@ -157,8 +127,6 @@ When the person swipes the sheet down past the threshold
 Then the question «Несохранённые правки» stands at the bottom of the screen as before: the red
 «Закрыть без сохранения» and «Сохранить и закрыть» in the first card, «Остаться» in a card of its own
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2011 — «Удалить» without an icon stands behind «⋮» with a red label
 
 Given a window 375 points wide and a panel whose dismiss slot holds «Удалить» of the theme `danger`
@@ -166,8 +134,6 @@ without an icon, and whose primary slot holds «Сохранить»
 When the person presses «⋮» on the right of the header
 Then the second screen shows «Удалить» at its full width with its red label, and the header of the
 first screen holds no icon of «Удалить»
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2012 — the filters' «Сбросить» stands as a reset icon in the sheet
 
@@ -177,16 +143,12 @@ When the person opens the filters
 Then «Сбросить» stands as a round icon with `ico-reset` on the right of the header, a screen reader
 names it «Сбросить», and «Применить» stands at the full width of the footer
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2013 — a dangerous main action stays in the footer
 
 Given a window 375 points wide and a panel whose primary slot holds «Удалить» of the theme `danger` as
 its last button
 When the panel opens
 Then «Удалить» stands red at the full width of the footer, and the header holds no icon of it
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2014 — five iconed footer actions keep three in the header
 
@@ -197,8 +159,6 @@ When the person opens the panel and presses «⋮»
 Then the header holds «⋮», «Дублировать», «Печать» and «Удалить», and the second screen holds
 «Поделиться» and «Архив» with their labels in this order
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2015 — a moved icon has the look of «×»
 
 Given a window 375 points wide and a panel whose dismiss slot holds «Удалить» of the theme `danger`
@@ -207,8 +167,6 @@ When the panel opens
 Then both icons are round, 40 by 40, with the background and the icon colour of «×», and «Удалить» is
 not red
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2016 — a pending footer action shows its spinner in the header
 
 Given a panel sheet with «Дублировать» of the primary slot moved to the header as an icon
@@ -216,15 +174,11 @@ When the application puts «Дублировать» into its pending state and 
 Then the icon is replaced by the button's spinner in its place, and the handler of «Дублировать»
 does not run
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2017 — the second screen returns when its last button leaves
 
 Given a panel sheet with its second screen open and «Архивировать» of the primary slot alone on it
 When the application removes «Архивировать» from the footer
 Then the sheet shows its first screen again, and the header draws no «⋮»
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2018 — a switched-off button stays behind «⋮» switched off
 
@@ -232,8 +186,6 @@ Given a window 375 points wide and a panel whose primary slot holds «Архив
 switched off by the application, and «Сохранить»
 When the person presses «⋮»
 Then «⋮» stands in the header, and the second screen shows «Архивировать» switched off
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2019 — a panel opened from a sheet has its own second screen
 
@@ -243,8 +195,6 @@ When the person presses «⋮» of that panel and then the chevron back
 Then the second screen shows «Архивировать», and the chevron returns to that panel, not to the first
 panel
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2020 — the panel's own «Ещё» template alone opens «⋮»
 
 Given a window 375 points wide and a panel given a template by `sheetMoreTemplate`, whose primary
@@ -252,8 +202,6 @@ slot holds «Сохранить» alone
 When the person presses «⋮» on the right of the header
 Then the second screen of the same sheet opens with the content of the template; from 481 points
 the same panel shows no «⋮» and no template
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2021 — the template and the buttons without an icon share one second screen
 
@@ -263,16 +211,12 @@ When the person presses «⋮»
 Then one second screen opens with the content of the template first and «Архивировать» at the full
 width under it, and the header holds one «⋮»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2022 — Escape on the second screen of a panel returns to the first screen
 
 Given a window 375 points wide and a panel sheet with its second screen open, the panel opened by
 the service through its overlay or as the route panel of the frame
 When the person presses Escape
 Then the second screen leaves, the panel's first screen is seen again, and the sheet stays open
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2024 — a swipe on the second screen returns without the question about edits
 
@@ -282,8 +226,6 @@ When the person swipes the sheet down past the threshold
 Then the panel's first screen is seen again with the form as it was, the sheet stays open, and the
 question «Несохранённые правки» is not shown
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2025 — a button assigned `footer` stays at the full width above «Сохранить»
 
 Given a window 375 points wide and a panel whose primary slot holds «Дублировать» with an icon and
@@ -291,8 +233,6 @@ Given a window 375 points wide and a panel whose primary slot holds «Дубли
 When the panel opens
 Then «Дублировать» stands outlined at the full width of the footer with its label, 8 px above
 «Сохранить» at the full width, and the header holds neither its icon nor «⋮» of the kit
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2026 — a button assigned `more` goes behind «⋮» with its icon
 
@@ -302,16 +242,12 @@ When the person presses «⋮» of the kit on the right of the header
 Then the second screen shows «Дублировать» at its full width with its label, and the first screen's
 header holds no icon of «Дублировать»
 
-Not covered: the code is written by task RT-3749.
-
 ### SC-UKV-2027 — a button assigned `header` without an icon goes behind «⋮»
 
 Given a window 375 points wide and a panel whose primary slot holds «Архивировать» without an icon and
 with `asideSheetPlace="header"`, and «Сохранить»
 When the person presses «⋮» of the kit on the right of the header
 Then the second screen shows «Архивировать» with its label, and the header holds no icon of it
-
-Not covered: the code is written by task RT-3749.
 
 ### SC-UKV-2028 — a place changed while the sheet is open moves the button
 
@@ -320,5 +256,3 @@ and «Сохранить»
 When the application sets `asideSheetPlace="footer"` on «Дублировать»
 Then «Дублировать» stands outlined at the full width of the footer above «Сохранить», and the header
 holds no icon of it
-
-Not covered: the code is written by task RT-3749.

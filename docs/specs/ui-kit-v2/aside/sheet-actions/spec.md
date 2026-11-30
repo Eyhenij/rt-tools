@@ -1,18 +1,17 @@
 # The buttons of a side panel in its phone sheet
 
-**Status:** proposed · **Revision:** 29 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 30 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the side panel as a full-height sheet on a phone (subdomain `aside/phone-sheet`), the
 places of a sheet (subdomain `sheet-header-cards`), the more of a sheet behind «⋮» (subdomain
 `sheet-more`), the filters of the toolbar (subdomain `toolbar-filters`)
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`, `mockups`
 **Procedures:** none
 
-The product agreement of task RT-3749, the third task of epic RT-3746, point D, written before the
-code.
-It replaces the place of the main action and of the footer buttons in the panel sheet: the rules of
-`aside/phone-sheet` named under «Decisions» stop holding when it merges. The agreement merges as a
-subdomain of its own next to `aside/phone-sheet`, with its numbers unchanged: the scenarios file of
-that subdomain holds 459 lines, and the scenarios of this agreement would cross the limit of 500.
+The places of the buttons of a panel sheet, by task RT-3749, the third task of epic RT-3746, point
+D. It replaced the place of the main action and of the footer buttons in the panel sheet: the rules
+of `aside/phone-sheet` named under «Decisions» no longer hold there. It stands as a subdomain of its
+own next to `aside/phone-sheet`, with its numbers unchanged: the scenarios file of that subdomain
+holds 459 lines, and these scenarios would cross the limit of 500.
 
 ## Why
 
@@ -72,7 +71,7 @@ footer stands outlined at the full width above «Сохранить».
 - **A button assigned `more` stands behind «⋮», even with an icon.**
 - **A button assigned `footer` stays in the footer of the sheet at the full width, outlined, above
   the main action with 8 px between them.** Several such buttons stand in the order of the footer,
-  8 px apart, and a dangerous one stays red. Frame 8811:460, awaiting approval.
+  8 px apart, and a dangerous one stays red. Frame 8811:460, approved by the owner.
 - **A footer action with an icon stands in the header of the sheet as a round icon button.** It is
   the same button moved into the header, as the main action is moved today: its handler, its
   tooltip and its confirm go with it, and a button switched off is switched off in the header too.
@@ -137,9 +136,9 @@ footer stands outlined at the full width above «Сохранить».
   outlined at the full width and stacked above the main action with 8 px between them.** It has no
   header to move them to: the close-only button and the footer actions stay in the footer with their
   labels, in the order of the footer, in the layout of a button assigned `footer` (frame 8811:460,
-  awaiting approval). For the same reason such a panel ignores `asideSheetPlace`. The owner's answer
+  approved). For the same reason such a panel ignores `asideSheetPlace`. The owner's answer
   of 28 November 2026 «Оба — в подвале (Рекомендую)» names the place of these buttons; their width is
-  his word of 29 November «… так и в подвале на всю ширину».
+  the owner's word of 29 November «… так и в подвале на всю ширину».
 - **The places follow the buttons of the footer while the sheet is open.** A button added, removed,
   replaced, given an icon or given another `asideSheetPlace` by the application stands in the place
   its kind names at once, as the
@@ -288,7 +287,7 @@ promises only that such a panel keeps its buttons in the footer and that «×» 
   шапке иконками или за ":", так и в подвале на всю ширину, но по дефолту все как я одобрил». His
   answer of the same day about frame 8809:615, «Дублировать в шапке справа иконкой», names the
   default place of «Дублировать», not a ban on the footer. A kept button stands at the full width
-  above the main action, frame 8811:460, awaiting approval. Rejected: a button kept at 32 px beside
+  above the main action, frame 8811:460, approved. Rejected: a button kept at 32 px beside
   the main action, the look of the rejected frame.
 - **A place assigned by the application wins over the kit's choice, and an assigned `header` counts
   toward the limit of three before the unassigned icons.** The application assigned the place on
@@ -353,3 +352,5 @@ with frames 8805:584, 8805:617 and 8805:657: «Одобряю».
 |            | 2025…2028                                                                                          |
 | 2026-11-29 | The other buttons of a panel without the kit header at the full width above the main action; the   |
 |            | main action ignores `asideSheetPlace`                                                              |
+| 2026-11-30 | The agreement is merged as the subdomain `aside/sheet-actions` with its numbers; the own «Ещё»     |
+|            | stands on the edge of 20, as the buttons under it                                                  |

@@ -1,6 +1,6 @@
 # The side panel as a full-height sheet on a phone
 
-**Status:** in force · **Revision:** 25 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 30 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the side panel of the second kit and its service, the route panel of the frame
 `rt-container`, the filters of the toolbar, the bottom sheet of the second kit, the header of a
 sheet and its question before closing (subdomain `sheet-header-cards`), the sheet opened from a
@@ -75,25 +75,18 @@ and «Сохранить и закрыть», and «Остаться» in a card
 - **The panel sheet slides up from the bottom and leaves sliding down.** With reduced motion asked
   by the system it appears and leaves without sliding.
 - **The panel sheet has the header of a sheet: the handle, «×» on the left, the title in the
-  centre, the main action on the right.** The back arrow is not drawn: «×» stands in its place and
+  centre, icons on the right.** The back arrow is not drawn: «×» stands in its place and
   runs the road of the arrow. «×» stands always, also in a header that switched the arrow off. The title
   stands in the centre of the header when it fits there between the larger of the two sides and
   its mirror; otherwise it takes the whole room between «×» and the right side and stands in the
-  middle of that room, in one line cut by an ellipsis. The icons and the main action stand 8 points
-  apart. The owner's word: «если влазит по центру если не влазит то между кнопками».
-- **The main action moves from the footer to the right of the header as a filled button.** It is
-  the button of the primary slot; with several there, the last one moves and the rest stay in the
-  footer. A press on it does what the footer button did. A panel without a main action keeps the
-  right side of the header empty. A panel without the header of the kit has no header to move to:
-  its main action and its close-only button stay in the footer of the sheet.
-- **The icon buttons of the panel header stand to the left of the main action.**
-- **A close-only button is not drawn in the sheet, and the other buttons of the footer stay in its
-  footer.** «×» runs the road of the arrow, not the handler of the hidden button. A button of the
-  dismiss slot with a meaning of its own stays seen when its footer switches the short label off,
-  and a button of that slot marked dangerous has a meaning of its own: it stays with its own label. A
-  footer left with nothing takes no room. The buttons left in the footer take the size of the main
-  action in the header: 32 px high, 13 px type, with 12 px above and below them. A button the panel
-  marks dangerous stays red in the footer.
+  middle of that room, in one line cut by an ellipsis. The icons stand 8 points apart. The owner's
+  word: «если влазит по центру если не влазит то между кнопками». Where the main action and the
+  other footer buttons stand in the sheet is the subdomain `aside/sheet-actions`.
+- **A close-only button is not drawn in the sheet.** «×» runs the road of the arrow, not the handler
+  of the hidden button. A button of the dismiss slot with a meaning of its own stays seen when its
+  footer switches the short label off, and a button of that slot marked dangerous has a meaning of
+  its own: it stays with its own label, in the place `aside/sheet-actions` gives it. A footer left
+  with nothing takes no room. A button the panel marks dangerous stays red in any place.
 - **The panel sheet closes by «×», by a swipe down past the threshold of a sheet, by a tap on the
   strip above it and by Escape.** A shorter swipe returns the sheet to its place. The swipe obeys
   the switch of the tap on the dim, Escape obeys its own switch of the opening and of the setting
@@ -224,7 +217,8 @@ Not applicable: the kit lives inside an application behind a sign-in.
 The whole subdomain is about the phone, up to 480 points, drawn at width 375. The sizes of the
 header, of «×» and of the strip on top are those of the sheet, subdomain `sheet-header-cards`. The
 owner approved the frames before the code and the showcase after it; they show the place of the
-main action and of the header icon buttons in each of the five places of the kit.
+header icon buttons in each of the five places of the kit; the places of the footer buttons are
+approved by the frames of `aside/sheet-actions`.
 
 ### Several objects
 
@@ -258,12 +252,10 @@ are shown to him by the frames.
   screen differ only in place. The kit tells such a button by the short label «Закрыть» it already
   gives it on a phone; a button with a meaning of its own switches that label off and stays.
   Rejected: «×» calling the handler of the hidden button, which the kit cannot see.
-- **The header icon buttons stand to the left of the main action.** The right side of the header
-  is the side of actions in the sheet. Rejected: a row of their own under the header, which takes
-  height from the body.
-- **With several buttons in the primary slot, the last one moves.** The footer row ends with the
-  main action, so the last button is the one a person reads as the main. Rejected: leaving all of
-  them in the footer, which leaves the header without the action the owner named.
+- **The header icon buttons stand on the right of the header.** The right side of the header is the
+  side of actions in the sheet. Rejected: a row of their own under the header, which takes height
+  from the body. The main action moved into the header until task RT-3749; since then it stands at
+  the full width of the footer, by the decisions of `aside/sheet-actions`.
 - **The panel's own first-focus node wins over «×», and the focus on «×» is the panel sheet's
   only.** The application marked the node on purpose, and on a wide screen it takes the focus. The
   other sheets of the kit open from a field, and their focus rules are approved already. Rejected:
@@ -305,3 +297,5 @@ None.
 | 2026-11-25 | The approved mockup: the footer fields of 12, a dangerous button stays red, the   |
 |            | question as an action sheet of two cards; scenario 1863                           |
 | 2026-11-25 | The agreement is merged as the subdomain `aside/phone-sheet` with its numbers     |
+| 2026-11-30 | Task RT-3749: the main action and the footer buttons leave this subdomain for     |
+|            | `aside/sheet-actions`; scenarios 1806…1872 promise the new places                 |
