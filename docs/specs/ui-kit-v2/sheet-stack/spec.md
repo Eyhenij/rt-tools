@@ -1,6 +1,6 @@
 # The sheet opened from a sheet
 
-**Status:** in force · **Revision:** 20 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 29 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the bottom sheet of the second kit, the panel of choice in the bottom sheet
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none
@@ -44,6 +44,11 @@ same sheet with a back chevron on the left, and the filters come back when the l
   owner's word: «рсти и переключение и рост с анимацией а не скачком».
 - **Closing the top sheet shows the previous one again.** The chevron, a choice in the list and a
   close by the drag or the key give the same return; none of them closes the first sheet.
+- **A closed sheet inside an open one is not seen.** A field keeps its sheet inside its own markup, so
+  the sheet of a date field stands inside the sheet that holds the field. Before its first opening and
+  after its closing it shows neither a panel nor a dim: the state of the outer sheet styles the outer
+  sheet alone. The shadow of its panel, standing below the lower edge, stays as with any closed sheet
+  (`Q-1`); what is seen while the screens of the outer sheet switch is not confirmed (`Q-2`).
 
 ## What is out of scope
 
@@ -93,7 +98,15 @@ Not applicable.
 
 ## Open questions
 
-None.
+- `Q-1` — whether the panel of a closed sheet loses its shadow. Every closed sheet casts it up from
+  below the lower edge, and the shadows of several fields add up over the foot of the outer sheet.
+  Removing it changes how every closed sheet looks, so it takes the owner's word. A narrower way —
+  hiding only a closed sheet that stands inside another one — is not tried.
+- `Q-2` — whether the panel of a closed sheet is seen at the foot of the outer body during the switch
+  back, when that body is scrolled. By the styles, the body being animated holds the fixed sheets
+  inside it for that time; it is not measured.
+- `Q-3` — a second screen declared inside the content of the first one stands 12 points lower than
+  the first, because both limits leave the strip on top. The rule says it is never lower.
 
 ## History of changes
 
@@ -102,3 +115,4 @@ None.
 | 2026-11-20 | Written by task RT-3399 after the owner approved the frames |
 | 2026-11-25 | The upper sheet is the second screen of the same sheet with |
 |            | a back chevron, by the owner's word (RT-3532)               |
+| 2026-11-29 | A closed sheet inside an open one is not seen (RT-3752)     |

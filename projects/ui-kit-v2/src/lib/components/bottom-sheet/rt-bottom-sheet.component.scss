@@ -186,19 +186,21 @@
                 height: var(--rt-bottom-sheet-keyboard-height);
             }
 
-            &--keyboard &__panel--typing {
+            &--keyboard > &__panel--typing {
                 max-height: calc(100% - var(--rt-space-2) - var(--rt-space-1));
             }
         }
 
+        /* Состояние шторки достаёт только свои части: поле держит свою шторку в разметке, и она стоит
+           внутри открытой — закрытая, она не должна брать вид внешней. */
         &--open {
             pointer-events: auto;
 
-            .rt-bottom-sheet__backdrop {
+            > .rt-bottom-sheet__backdrop {
                 opacity: 1;
             }
 
-            .rt-bottom-sheet__panel {
+            > .rt-bottom-sheet__panel {
                 transform: translateY(0);
             }
         }

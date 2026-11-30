@@ -58,7 +58,17 @@ transcript="$(rt_fact_transcript "$input")"
 # otherwise reading a file with that line stands for the role having found a repeat. The deed is
 # looked for over the whole record: the analysis is created by a command, and the word to the
 # owner lies in the reply text.
-found="$(tail -n 400 "$transcript" 2>/dev/null | jq -s -r '
+#
+# The turn is read whole: a tail of the record lost the owner's remark and the finding of a long turn.
+# The line of the last remark is found by a streaming pass, and only the turn is read as one array.
+# Each line is parsed apart: a broken line of a crashed client is skipped, not the whole record.
+start="$(jq -R -r 'fromjson? | objects |
+    select(.type == "user" and ((.isCompactSummary // false) | not) and ((.isMeta // false) | not)
+        and (((.message.content // []) | if type == "array"
+                then ([.[] | select(.type == "tool_result")] | length) else 0 end) == 0))
+    | input_line_number' "$transcript" 2>/dev/null | tail -n 1)"
+case "$start" in '' | *[!0-9]*) start=1 ;; esac
+found="$(tail -n "+$start" "$transcript" 2>/dev/null | jq -c -R 'fromjson? | objects' 2>/dev/null | jq -s -r '
     def textof:
         if type == "string" then .
         elif type == "array" then (map(if type == "object" then (.text // "") else tostring end) | join("\n"))
@@ -67,6 +77,7 @@ found="$(tail -n 400 "$transcript" 2>/dev/null | jq -s -r '
     def is_input:
         .type == "user"
         and ((.isCompactSummary // false) | not)
+        and ((.isMeta // false) | not)
         and (((.message.content // []) | if type == "array"
                 then ([.[] | select(.type == "tool_result")] | length)
                 else 0 end) == 0);
@@ -78,8 +89,9 @@ found="$(tail -n 400 "$transcript" 2>/dev/null | jq -s -r '
     # exam guard mutes — there the marker was forged by an echo, here it arrives by an honest
     # reading of an archive record that names the marker in its list.
     | ["Bash", "Read", "Grep", "Glob", "Edit", "Write", "MultiEdit", "NotebookEdit"] as $mute
-    | [ $turn[] | select(.type == "assistant") | (.message.content // [])[]
-          | select(.type == "tool_use") | select(.name as $n | $mute | index($n) != null) | (.id // "") ] as $muted
+    | ([ $turn[] | select(.type == "assistant") | (.message.content // [])[]
+          | select(.type == "tool_use") | select(.name as $n | $mute | index($n) != null) | (.id // "") ]
+      | map({(.): true}) | add // {}) as $muted
 
     | [ $turn[] | {
           say: (if .type == "assistant" then ""
@@ -87,13 +99,13 @@ found="$(tail -n 400 "$transcript" 2>/dev/null | jq -s -r '
                     ([ ((.message.content // []) | if type == "array" then .[] else empty end
                           | select(.type == "tool_result")
                           | select(((.tool_use_id // "") | if . == "" then null else . end) as $id
-                                   | $id == null or ($muted | index($id)) == null)
+                                   | $id == null or $muted[$id] == null)
                           | .content | textof),
                        (. as $rec
                         | if ($rec.toolUseResult // null) == null then ""
                           elif ([($rec.message.content // []) | if type == "array" then .[] else empty end
                                   | select(.type == "tool_result") | (.tool_use_id // "")]
-                                | map(. as $id | $muted | index($id)) | any(. != null)) then ""
+                                | map($muted[.]) | any(. != null)) then ""
                           else ($rec.toolUseResult | textof) end)
                      ] | join("\n"))
                 # Host records — the role completion notice and the attachment: the host chooses
