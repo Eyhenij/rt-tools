@@ -219,6 +219,8 @@ Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.
 Given a record with other words, another pattern and a limit below the declared one
 When the layout is checked
 Then each difference is named with both sides, and the check refuses
+And the line of the limit names the way out: remove the record and run sync again, so the new record
+brings the declared limit and model
 And a record that differs only by the model or by a higher limit is named and not refused
 
 Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.

@@ -143,7 +143,11 @@ edit guards and the turn-closing guards.
 - **A record that stands is neither doubled nor rewritten, and one that differs is named.** The
   settings are a file of the tree. Other words, another pattern and a limit below the declared one
   are named and refused by the check of the layout; another model and a higher limit are named only,
-  so a tree with no access to the declared model can change it and stay green.
+  so a tree with no access to the declared model can change it and stay green. The refusal of a
+  smaller limit names the way out, as the refusal of other words does: remove the record and run
+  sync again. A raised limit in a declaration that also names a model brings the model to a tree
+  whose record stands from before: on 28.11 the question judge of a consumer ran on the host's
+  model because its record carried none.
 - **A file of a model check that lies on disk with no record calling it refuses the check of the
   layout, and the refusal names the `skip` id as the way out.** A tree whose host runs no hooks of
   the kind `agent` must be able to leave the file out and stay green.

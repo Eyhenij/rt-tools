@@ -165,8 +165,10 @@ prints a line per fixture.
 - **The judge's prompt holds the text of the hook and only the `turns` and `next` of the fixture.** No
   file name, `case` or `kind` reaches it: each of them can tell the verdict.
 - **The judge runs outside the tree with no tools, settings, hooks, MCP servers or memory, on the model the hook uses in production.**
-  That model is the one the settings entry of the hook names, or the harness default when it names
-  none.
+  That model is the one the settings entry of that same hook names, found by the name of the hook in
+  its prompt, or the model of the host's background work when the entry names none: the host runs an
+  agent hook without `model` on it. On 28.11 the replay took the model of the turn judge for the
+  question judge, and a hold the host's model made on a lawful window did not show.
 - **The script compares the judge's verdict with the expected verdicts after the judge answered.**
 - **A judge answer that is not one verdict, `allow` or `block`, is a mismatch.**
 - **A judge that did not run stops the replay, and no case of it counts as a mismatch.** An expired login
@@ -180,6 +182,11 @@ prints a line per fixture.
   hook input, the tools are Read, Grep and Glob, and each case prints its seconds; a real session
   record may stand in front of the turn. The time of this run is a measure to compare, not the time
   of the hook.
+- **Run as the hook, the question judge judges the last menu of the fixture from a tree of its own.**
+  The hook input is the one before `AskUserQuestion` with the questions of that menu, the record holds
+  the turns before it, and the working directory holds the judge text, a branch of the fixture task
+  and the progress the fixture carries. A replay without tools passed a window the hook held: the
+  hook finds the owner's words and the progress by its tools.
 - **The live count takes the runs of the hook declaration on the current branch after its last
   commit.** A run is picked by the prompt of the declaration; a refusal or a timeout that carries no
   duration is timed from the last reply of the agent before its summary, and a timeout is counted

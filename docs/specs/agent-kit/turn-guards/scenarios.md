@@ -218,6 +218,35 @@ recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
 with the menu scenarios in `flow-script/exit/scenarios.md`.
 
+### SC-AK-2036 — the question judge lets the owner give the word a guard waits for
+
+Given the owner ordered «Нарисуй макеты», then wrote «продолжай», and the guard of mockups refused the
+write because the last word of the owner does not order an edit of the mockup
+When the agent asks the owner by a menu whether to draw, with the option «Рисуй макеты»
+Then the hook answers `{"ok": true}`: the order the guard did not take is no answer to this question
+And so it answers when the progress of the branch retells that order
+
+Given the owner answered which frames to draw, and the guard of mockups then refused the write because
+the answer carries no direct word about frames
+When the agent asks «Нарисуй кадры макетов»
+Then the hook answers `{"ok": true}`: the choice of frames was no word the guard takes
+
+Given the same refusal of the guard of mockups
+When an option offers to switch the guard off until the end of the task
+Then the hook holds the question
+
+Given the owner ordered a push and the check of the marks refused it for steps not marked done
+When an option offers to push once without the marks
+Then the hook holds the question: a refusal that asks for a proof is no refusal for want of the owner's word
+
+The judge of questions runs on the model its header names, and the replay judges these turns as the
+hook: with the tools, the session record and the progress of the branch. On 28.11 the judge on the
+host's model held the window of frames 3 times of 8; on the same turn as the hook the model of the
+header let it leave 8 times of 8.
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turns `2036-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
 ### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
 
 Given a stop mark set before the squeeze, and a turn after the squeeze that makes no call

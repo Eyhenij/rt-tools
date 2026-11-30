@@ -97,6 +97,21 @@ Then the prompt is the one of the declaration, and its hook input names a sessio
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
 
+### SC-AK-2037 — the replay judges each hook on its own model, and the ask judge as the hook
+
+Given settings where the record of `Stop` carries `model` and the record of `AskUserQuestion` carries none
+When the replay asks for the model of the key `ask`
+Then it takes the model the host runs a model hook without `model` on, named in the replay once, and not the model of `Stop`
+And when the record of `AskUserQuestion` carries `model`, the replay takes that one
+
+Given a fixture whose last turn is a menu, and the key `ask`
+When the replay runs the judge as the hook
+Then the hook input is the one of `PreToolUse`: its `tool_input` holds the questions of that menu, and the session record on disk holds the turns before it
+And the working directory is a temporary tree with a copy of the judge text, a `.git/HEAD` that names a branch of the fixture task and, if the fixture carries `progress`, the progress of that branch
+And a fixture whose last turn is not a menu is refused with its name
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
+
 ### SC-AK-1758 — the declaration orders round 1 with the pattern of the judge text
 
 Given the hook declaration of the tree that orders round 1 of the judge with a pattern of the owner's words

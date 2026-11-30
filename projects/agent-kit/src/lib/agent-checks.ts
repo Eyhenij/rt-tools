@@ -197,7 +197,12 @@ interface IDifference {
 
 function limitDifference(have: unknown, check: IAgentCheck): readonly IDifference[] {
     if (typeof have !== 'number' || have < check.limit) {
-        return [{ line: `предел: объявлено ${check.limit} с, в настройке ${typeof have === 'number' ? have : 'нет поля'}`, refused: true }];
+        return [
+            {
+                line: `предел: объявлено ${check.limit} с, в настройке ${typeof have === 'number' ? have : 'нет поля'}; чтобы взять объявленные предел и модель, удали запись и повтори sync`,
+                refused: true,
+            },
+        ];
     }
 
     return have > check.limit ? [{ line: `предел выше объявленного: ${have} с против ${check.limit}`, refused: false }] : [];

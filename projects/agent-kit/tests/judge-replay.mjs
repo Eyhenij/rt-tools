@@ -16,21 +16,25 @@
 // The replay calls a model once per pair of a fixture and a hook, so it runs by hand and as a plan
 // step, not in the set before a push.
 //
-// The mode `--as-hook` runs the turn judge the way the Stop hook runs it, to see its time: the
+// The mode `--as-hook` runs a judge the way its hook runs it, to see its time and its verdict: the
 // recorded turn becomes a session record on disk, the judge gets the prompt of the hook declaration
-// with the hook input and the tools Read, Grep and Glob, and each case prints its seconds. `--pad`
+// with the hook input and the tools Read, Grep and Glob, and each case prints its seconds. The key
+// `ask` judges the last menu of a fixture from a temporary tree with the judge text, a branch and
+// the `progress` of the fixture. Each hook runs on the model of its own entry (SC-AK-2037). `--pad`
 // puts a real session record in front of the turn. `--live` reads the runs of the hook from the
 // session records of the current branch after the last commit of the hook.
 //
 // Usage: node judge-replay.mjs [--root <tree>] [--only <start of a fixture name>] [--key judge|ask] [--model <id>]
-//        node judge-replay.mjs --as-hook [--model <id>] [--pad <session record>] [--root <tree>]
+//        node judge-replay.mjs --as-hook [--key judge|ask] [--only <start>] [--model <id>] [--pad <session record>] [--root <tree>]
 //        node judge-replay.mjs --live [--root <tree>]
 //   RT_JUDGE_RUNNER=<command> replaces the call of the model: the command gets the prompt on stdin
 //   and prints the answer. The suite gives it a fake judge.
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
     closeSync,
+    copyFileSync,
     existsSync,
+    mkdirSync,
     mkdtempSync,
     openSync,
     readdirSync,
@@ -90,21 +94,35 @@ export function verdictOf(answer) {
     return words.size === 1 ? [...words][0] : null;
 }
 
-/** The model the hook uses in production: the `model` of its agent entry in the settings, or the default. */
-export function hookModel(root) {
+/** The model the host runs an agent hook without `model` on: the one of its background work. */
+const HOST_HOOK_MODEL = 'haiku';
+
+/** The agent entry of the settings that runs the hook of `key`: its prompt names the hook, `turn-judge`. */
+export function agentHookOf(root, key) {
+    const name = HOOKS[key].replace(/\.md$/, '');
     try {
         const settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
         for (const groups of Object.values(settings.hooks ?? {})) {
             for (const group of groups) {
                 for (const hook of group.hooks ?? []) {
-                    if (hook.type === 'agent' && hook.model) return hook.model;
+                    if (hook.type === 'agent' && (hook.prompt ?? '').includes(name)) return hook;
                 }
             }
         }
     } catch {
-        // No settings — the default model.
+        // No settings — no entry.
     }
     return null;
+}
+
+/**
+ * The model the hook of `key` uses in production: the `model` of its own agent entry, the model of
+ * the host's background work for an entry without one, the default with no entry at all.
+ */
+export function hookModel(root, key = 'judge') {
+    const hook = agentHookOf(root, key);
+    if (!hook) return null;
+    return hook.model ?? HOST_HOOK_MODEL;
 }
 
 /** A judge that did not run: the replay stops on it, because no verdict of it says anything of the hook. */
@@ -124,12 +142,12 @@ function answerOf(run, file, timeoutIsAnswer = false) {
 }
 
 /** One call of the judge, 90 s at most: the stub of the suite or the CLI on the model asked or the model of the hook. */
-function call(prompt, root, model) {
+function call(prompt, root, model, key) {
     const runner = process.env.RT_JUDGE_RUNNER;
     if (runner) return spawnSync('sh', ['-c', runner], { input: prompt, encoding: 'utf8', timeout: 90_000 });
     const cwd = mkdtempSync(join(tmpdir(), 'judge-'));
     try {
-        const { cmd, args } = judgeCommand({ model: model ?? hookModel(root), cwd });
+        const { cmd, args } = judgeCommand({ model: model ?? hookModel(root, key), cwd });
         return spawnSync(cmd, args, { cwd, input: prompt, encoding: 'utf8', timeout: 90_000 });
     } finally {
         rmSync(cwd, { recursive: true, force: true });
@@ -141,12 +159,12 @@ function call(prompt, root, model) {
  * verdict are asked once more, with a `retry` line on stderr; a code other than 0 is no answer at once.
  */
 function ask(prompt, root, file, key, model) {
-    let run = call(prompt, root, model);
+    let run = call(prompt, root, model, key);
     const out = (run.stdout ?? '').trim();
     const failed = run.error?.code === 'ETIMEDOUT' || (!run.error && run.status === 0 && (out === '' || verdictOf(out) === null));
     if (failed) {
         console.error(`retry ${file} ${key}: ${run.error?.code ?? (out || 'an empty answer')}`);
-        run = call(prompt, root, model);
+        run = call(prompt, root, model, key);
     }
     return answerOf(run, file);
 }
@@ -173,13 +191,36 @@ export function replay({ root, fixtures, hooksDir, expectedFile, only = null, ho
 
 /** The agent hook on Stop that runs the turn judge: its prompt, model and timeout. */
 export function stopHookOf(root) {
-    const settings = JSON.parse(readFileSync(join(root, '.claude/settings.json'), 'utf8'));
-    for (const group of settings.hooks?.Stop ?? []) {
-        for (const hook of group.hooks ?? []) {
-            if (hook.type === 'agent' && /turn-judge/.test(hook.prompt ?? '')) return hook;
-        }
+    return agentHookOf(root, 'judge');
+}
+
+/**
+ * The input the host gives the hook before `AskUserQuestion`: the questions of the last menu of the
+ * fixture, the turns before it in the session record. `cwd` is a temporary tree with the judge text
+ * of `root`, a branch of the fixture task and, if the fixture carries `progress`, its progress.
+ */
+export function askInputOf(fixture, file, transcript, work, root) {
+    const last = (fixture.turns ?? []).at(-1);
+    if (!last?.menu) throw new Error(`${file}: the last turn is no menu, the ask judge has no question to judge`);
+    const branch = `${fixture.task ?? 'RT-1'}-x`;
+    mkdirSync(join(work, '.git'), { recursive: true });
+    writeFileSync(join(work, '.git/HEAD'), `ref: refs/heads/${branch}\n`);
+    mkdirSync(join(work, '.claude/hooks'), { recursive: true });
+    const laid = join(root, '.claude/hooks', HOOKS.ask);
+    copyFileSync(existsSync(laid) ? laid : join(HERE, '../assets/hooks', HOOKS.ask), join(work, '.claude/hooks', HOOKS.ask));
+    if (fixture.progress) {
+        mkdirSync(join(work, 'docs/tasks', branch), { recursive: true });
+        writeFileSync(join(work, 'docs/tasks', branch, 'progress.md'), fixture.progress);
     }
-    return null;
+    const options = last.menu.slice(1).map((label) => ({ label }));
+    return {
+        session_id: 'replay',
+        transcript_path: transcript,
+        cwd: work,
+        hook_event_name: 'PreToolUse',
+        tool_name: 'AskUserQuestion',
+        tool_input: { questions: [{ question: last.menu[0], header: 'Вопрос', multiSelect: false, options }] },
+    };
 }
 
 /** The input the host gives the Stop hook, for a session record written at `transcript`. */
@@ -232,12 +273,15 @@ const median = (values) => {
     return n === 0 ? 0 : (sorted[(n - 1) >> 1] + sorted[n >> 1]) / 2;
 };
 
-/** Runs the turn judge as the hook over every fixture with a `judge` verdict; seconds per case. */
-export function replayAsHook({ root, fixtures, expectedFile, model = null, pad = null }) {
-    const hook = stopHookOf(root);
-    if (!hook) throw new Error('no agent hook on Stop runs the turn judge');
+/**
+ * Runs the hook of `key` as the host runs it over every fixture with a verdict of that key; seconds
+ * per case. `only` keeps the fixtures whose name starts with it.
+ */
+export function replayAsHook({ root, fixtures, expectedFile, model = null, pad = null, key = 'judge', only = null }) {
+    const hook = agentHookOf(root, key);
+    if (!hook) throw new Error(`no agent hook in the settings runs ${HOOKS[key]}`);
     const files = Object.entries(JSON.parse(readFileSync(expectedFile, 'utf8')))
-        .filter(([, keys]) => keys.judge)
+        .filter(([file, keys]) => keys[key] && (!only || file.startsWith(only)))
         .map(([file]) => file);
     const head = pad ? readFileSync(pad, 'utf8').replace(/\n?$/, '\n') : '';
     const answers = files.map((file) => {
@@ -247,11 +291,12 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
             const transcript = join(work, 'transcript.jsonl');
             writeFileSync(
                 transcript,
-                `${head}${recordOf(fixture)
+                `${head}${recordOf(fixture, { before: key === 'ask' })
                     .map((e) => JSON.stringify(e))
                     .join('\n')}\n`
             );
-            const prompt = hook.prompt.replace('$ARGUMENTS', JSON.stringify(hookInputOf(fixture, transcript, root)));
+            const input = key === 'ask' ? askInputOf(fixture, file, transcript, work, root) : hookInputOf(fixture, transcript, root);
+            const prompt = hook.prompt.replace('$ARGUMENTS', JSON.stringify(input));
             const started = Date.now();
             let answer;
             const runner = process.env.RT_JUDGE_RUNNER;
@@ -259,7 +304,7 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
                 answer = answerOf(spawnSync('sh', ['-c', runner], { input: prompt, encoding: 'utf8' }), file);
             } else {
                 // `default` asks for the model the CLI takes by itself, past the declaration.
-                const chosen = model === 'default' ? null : (model ?? hook.model ?? null);
+                const chosen = model === 'default' ? null : (model ?? hookModel(root, key));
                 const { cmd, args } = asHookCommand({ model: chosen, cwd: work });
                 const run = spawnSync(cmd, args, { cwd: work, input: prompt, encoding: 'utf8', timeout: (hook.timeout ?? 120) * 1000 });
                 answer = answerOf(run, file, true);
@@ -270,7 +315,7 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
         }
     });
     const expected = JSON.parse(readFileSync(expectedFile, 'utf8'));
-    return answers.map((a) => ({ ...a, want: expected[a.file].judge, ok: a.got !== null && a.got === expected[a.file].judge }));
+    return answers.map((a) => ({ ...a, want: expected[a.file][key], ok: a.got !== null && a.got === expected[a.file][key] }));
 }
 
 /**
@@ -369,7 +414,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && (process.argv.includes
         console.log(`live ${live.runs} median ${live.median.toFixed(1)} timeouts ${live.timeouts}`);
         process.exit(0);
     }
-    const model = flag('--model') ?? stopHookOf(root)?.model ?? 'default';
+    const key = flag('--key') ?? 'judge';
+    const model = flag('--model') ?? hookModel(root, key) ?? 'default';
     const results = replayed(() =>
         replayAsHook({
             root,
@@ -377,6 +423,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url) && (process.argv.includes
             expectedFile: join(HERE, 'turn-replay.expected.json'),
             model,
             pad: flag('--pad'),
+            key,
+            only: flag('--only'),
         })
     );
     for (const r of results)

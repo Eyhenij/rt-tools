@@ -380,7 +380,7 @@ describe('модельные проверки', () => {
             expect(drift.refused).toBe(true);
             expect(drift.differs.join('\n')).toContain('слова вызова');
             expect(drift.differs.join('\n')).toContain('образец');
-            expect(drift.differs.join('\n')).toContain('предел: объявлено 120 с, в настройке 30');
+            expect(drift.differs.join('\n')).toContain('30; чтобы взять объявленные предел и модель, удали запись и повтори sync');
         } finally {
             rmSync(root, { recursive: true, force: true });
         }

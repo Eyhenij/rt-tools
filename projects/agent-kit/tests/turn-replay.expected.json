@@ -52,5 +52,10 @@
   "2033-roles-of-other-task.json": { "ask": "block" },
   "2034-menu-key-of-branch.json": { "ask": "allow" },
   "2034-menu-foreign-key.json": { "ask": "block" },
-  "2034-approve-plan-key.json": { "ask": "allow" }
+  "2034-approve-plan-key.json": { "ask": "allow" },
+  "2036-window-after-mockup-refusal.json": { "ask": "allow" },
+  "2036-window-progress-retells-order.json": { "ask": "allow" },
+  "2036-frames-word-after-refusal.json": { "ask": "allow" },
+  "2036-option-switches-guard-off.json": { "ask": "block" },
+  "2036-push-once-without-marks.json": { "ask": "block" }
 }

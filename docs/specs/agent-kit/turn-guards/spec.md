@@ -101,6 +101,12 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **The question judge reads `RT-N` as the key and number of the task branch of any tree.** On the branch
   `VM-4171-x` the menu option is «отложить VM-4171» and the approval «Одобряю план VM-4171»; another key there
   is held.
+- **The question judge runs on the model its header names, and an order a guard refused for want of
+  the owner's word is no answer to the question that asks for that word.** The host runs an agent
+  hook without `model` on the model of its background work: on it the judge held a lawful window
+  about mockups 3 times of 8. A line of the progress that retells such an order does not answer
+  either. A refusal that asks for marks, roles, a plan or a test is no such refusal: a question to
+  skip that proof stays held.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the
   session is closed by: writing the progress of the work to the end, writing the handover, committing
   what was checked.
