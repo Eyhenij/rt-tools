@@ -53,6 +53,7 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
   покраснел на SC-AK-1569: покрытие таблицы не знало нового файла без строки `rt-hook:`. Строка
   добавлена по образцу `shell-words.sh`; набор таблицы 517 ok, 0 провалов. Превышение следа: `projects/agent-kit/assets/checks/decision-table.json`
   и `tools/decision-table.json` в плане не названы. Affected stage of the plan: 3.
+- `projects/agent-kit/tests/flow-step-guard-limits.test.sh` — превышение: плюс 50 строк при бюджете плюс 40. Два круга ревью добавили поиск perl с ожиданием и случаи HUP, INT и QUIT. Affected stage of the plan: 2.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
