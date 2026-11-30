@@ -4,6 +4,7 @@ The first column is the rule verbatim, as it is written in the "Rules" section o
 without a line and a line without a rule is a divergence.
 
 - **Every page of the theme loads GA4 and Metrika after it is drawn, when their numbers are set.** — `projects/auth-keycloak-theme/src/login/kc-counters.ts:countersOf`, called at `projects/auth-keycloak-theme/src/main.ts:startCounters`. The properties are declared at `projects/auth-keycloak-theme/package.json:environmentVariables`
+- **A page on a platform operator's machine loads no counter.** — `projects/auth-keycloak-theme/src/login/kc-operator-machine.ts:operatorMachineOf`, read and stored at `projects/auth-keycloak-theme/src/login/kc-operator-machine.ts:isOperatorMachine`, asked before the drawing at `projects/auth-keycloak-theme/src/main.ts:isOperatorMachine` and held at `projects/auth-keycloak-theme/src/login/kc-counters.ts:startCounters`
 - **Each realm reports to its own pair of numbers.** — `projects/auth-keycloak-theme/src/login/kc-counters.ts:COUNTERS_PROPERTY`, the realm passed at `projects/auth-keycloak-theme/src/main.ts:startCounters`
 - **The security policy of the realm lets the Metrika frame in.** — `deploy/auth/realm/rt.json:browserSecurityHeaders`
 - **The page view goes to both counters with the page id.** — `projects/auth-keycloak-theme/src/login/kc-counters.ts:startGa`. The hit is sent at `projects/auth-keycloak-theme/src/login/kc-counters.ts:startMetrika`
