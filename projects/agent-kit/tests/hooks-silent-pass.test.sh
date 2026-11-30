@@ -6,8 +6,10 @@
 
 echo "хуки: непроверенное действие не проходит"
 
-TMP="$(cd "$(mktemp -d)" && pwd -P)"
-trap 'rm -rf "$TMP"' EXIT
+# Пустой ответ `mktemp` оставил бы `cd ""` на месте, и уборка удалила бы текущий каталог.
+TMP="$(mktemp -d)" || exit 1
+TMP="$(cd "${TMP:?}" && pwd -P)" || exit 1
+trap 'rm -rf "${TMP:?}"' EXIT
 export TMPDIR="$TMP/"
 export NVM_DIR="$TMP/no-nvm"
 unset RT_HOOK_INPUT RT_HOOK_PARSED RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_CWD
