@@ -360,6 +360,14 @@ function strangeTraits(config: IConfig, assetsDir: string): readonly string[] {
     return lines.length ? [...lines, `  объявленные свойства: ${traits.map((trait: ITrait): string => trait.value).join(', ')}`] : [];
 }
 
+/** Записи диспетчера с коротким пределом: названы нужное число и место, где оно ставится. */
+const shortLines: (short: readonly IShortTimeout[]) => string[] = (short: readonly IShortTimeout[]): string[] =>
+    short.map((one: IShortTimeout): string => {
+        const have: string = one.have === null ? 'приложения по умолчанию' : [one.have, 'с'].join(' ');
+
+        return `запись диспетчера ${one.event} в \`${SETTINGS_PATH}\`: предел ${have}, нужно ${one.need} с — это число ставится рукой в поле timeout этой записи`;
+    });
+
 /**
  * Что запись объявления сделала с настройкой агента.
  *
@@ -367,10 +375,7 @@ function strangeTraits(config: IConfig, assetsDir: string): readonly string[] {
  * выводом, каким видит положенные файлы, — а не следующим просмотром истории.
  */
 const boundLines: (result: ISyncResult) => string[] = (result: ISyncResult): string[] => {
-    const short: string[] = (result.bound?.short ?? []).map(
-        (one: IShortTimeout): string =>
-            `запись диспетчера ${one.event} в \`${SETTINGS_PATH}\`: предел ${one.have ?? 'агента по умолчанию'}, гарды объявили ${one.need} с — поле timeout дописывается рукой`
-    );
+    const short: string[] = shortLines(result.bound?.short ?? []);
     if (result.bound === null || (!result.bound.added.length && !result.bound.unreadable && !result.bound.missing)) {
         return short;
     }
@@ -630,6 +635,7 @@ const describe: (result: ISyncResult) => string[] = (result: ISyncResult): strin
     ...ambiguousLines(result),
     ...unboundLines(result),
     ...driftedLines(result),
+    ...shortLines(result.short),
     ...agentUnboundLines(result.agentUnbound),
     ...agentDriftedLines(result),
     ...warnings(result),
@@ -870,6 +876,8 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
         // Гард, подписанный не на то, что объявляет, идёт в счёт по той же причине и с большим
         // основанием: неподключённый хотя бы не притворяется — этот выглядит работающим, и ветка
         // его тела, ради которой всё писалось, не исполняется ни разу.
+        // Запись диспетчера с коротким пределом — тоже расхождение: по его истечении приложение
+        // пропускает вызов без ответа гардов.
         // Незаполненная дырка в счёт не входит: она говорит о том, чего дерево ещё не описало о
         // себе, а не о расхождении разложенного с редакцией. Она печатается предупреждением —
         // и на сошедшемся дереве тоже.
@@ -880,6 +888,7 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
             empty.length +
             result.unbound.length +
             result.drifted.length +
+            result.short.length +
             result.agentUnbound.length +
             result.agentDrifted.filter((drift: IAgentDrift): boolean => drift.refused).length;
         if (!count) {

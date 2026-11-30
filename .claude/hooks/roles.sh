@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/roles.sh · d843db6f105c · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/roles.sh · 0461a18dc417 · правится надстройкой, не здесь
 # The state of a rules-layer role. NOT a guard: it has no `rt-hook:` declaration and hooks into no
 # agent event. The guards that stand at roles source it — the same way the gate sources the map and
 # the guards source the tree profile.
@@ -13,7 +13,7 @@
 # What is disabled is the mandatory call, not the role itself: the role file stays laid out, and it
 # can be called by hand at any minute.
 #
-# FAIL-OPEN the other way round: everything that was missing reads as "the role is on". No `jq`, no
+# FAIL-OPEN the other way round: everything that was missing reads as "the role is on". No
 # settings, settings that do not parse — the guard works as it did. A broken read that muted a role
 # would switch the rules layer off silently, and there would be nothing to notice it with.
 

@@ -94,16 +94,16 @@ DISP="$TMP/dispatch"
 mkdir -p "$DISP"
 cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$DISP/" 2>/dev/null
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook-timeout: 3\n( sleep 8; touch "%s" ) &\nsleep 20\n' "$TMP/child" >"$DISP/zz_hang.sh"
-for bin in perl-only timeout-only; do
-    rm -f "$TMP/child"
-    start="$(date +%s)"
-    out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/$bin" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
-    took=$(($(date +%s) - start))
-    sleep "$((took < 10 ? 10 - took : 1))"
-    report "SC-AK-2033 — $bin: ветка диспетчера отдаёт ход за предел" "$([ "$took" -lt 7 ] && echo быстро || echo "долго:$took")" быстро
-    report "SC-AK-2033 — $bin: потомок ветки диспетчера снят" "$([ -e "$TMP/child" ] && echo жив || echo снят)" снят
-    report "SC-AK-2033 — $bin: отказ ветки называет код 124" "$(printf '%s' "$out" | grep -c 'code 124')" 1
-done
+rm -f "$TMP/child"
+start="$(date +%s)"
+out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
+took=$(($(date +%s) - start))
+sleep "$((took < 10 ? 10 - took : 1))"
+report "SC-AK-2033 — perl-only: ветка диспетчера отдаёт ход за предел" "$([ "$took" -lt 7 ] && echo быстро || echo "долго:$took")" быстро
+report "SC-AK-2033 — perl-only: потомок ветки диспетчера снят" "$([ -e "$TMP/child" ] && echo жив || echo снят)" снят
+report "SC-AK-2033 — perl-only: отказ ветки называет предел" "$(printf '%s' "$out" | grep -c 'zz_hang.sh ran past its limit of 3 s')" 1
+out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/timeout-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
+report "SC-AK-2033 — timeout-only: диспетчер без perl отказывает, а не зовёт ветку" "$(printf '%s' "$out" | grep -c 'not found in PATH — perl')" 1
 
 # --- ограничитель, когда на машине есть и perl, и timeout --------------------------------------
 kind both perl
@@ -151,6 +151,6 @@ done
 rm -f "$DISP/time-limit.sh" "$TMP/asked"
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook-timeout: 2\ntouch "%s"\n' "$TMP/asked" >"$DISP/zz_hang.sh"
 code="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse >/dev/null 2>&1; echo $?))"
-report "SC-AK-2033 — без time-limit.sh: диспетчер зовёт ветку и не падает" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '0 зван'
+report "SC-AK-2033 — без time-limit.sh: диспетчер запрещает вызов и ветку не зовёт" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '2 не-зван'
 
 suite_result "хуки: предел снимает вызов вместе с потомками"

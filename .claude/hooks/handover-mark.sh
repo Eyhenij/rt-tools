@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/handover-mark.sh · 1690905ad8d5 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/handover-mark.sh · e175b1edaf02 · правится надстройкой, не здесь
 # rt-hook: PostToolUse Bash
 # Requires: hooks/hook-input.sh, hooks/metric-marks.sh, hooks/git-guard-delivery.sh
 #
@@ -7,8 +7,8 @@
 # and a guard after it in the row may still refuse the request, so the guard only announces the
 # branch. This hook turns the announcement into the sign. A call that failed leaves no sign.
 #
-# FAIL-OPEN: no input, no parser, no announcement — exit with zero and no output. This hook never
-# refuses.
+# FAIL-OPEN: no input, no announcement — exit with zero and no output. This hook never refuses.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || exit 0

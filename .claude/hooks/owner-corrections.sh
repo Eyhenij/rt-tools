@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/owner-corrections.sh · d15313820b06 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/owner-corrections.sh · 213b0bda10e3 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # Requires: hooks/hook-input.sh, hooks/metric-marks.sh
 #
@@ -14,8 +14,9 @@
 # the package lands in foreign trees. A message that opens with a tag comes from the application, not
 # from a person.
 #
-# FAIL-OPEN: no input, no parser, no mark file — exit with zero and no output. This hook never refuses
-# and never adds to the context.
+# FAIL-OPEN: no input, no mark file — exit with zero and no output. This hook never refuses and
+# never adds to the context.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || exit 0

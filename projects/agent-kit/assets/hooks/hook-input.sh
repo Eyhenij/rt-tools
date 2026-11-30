@@ -19,8 +19,9 @@
 # So the stream is read by the command `rt_hook_read`, which puts the input into a variable of the
 # current shell, not by a function that returns it through substitution.
 #
-# FAIL-OPEN, IN FAVOUR OF WORK: no parser, broken input, an empty field — an empty string. Broken
+# FAIL-OPEN, IN FAVOUR OF WORK: input that does not parse, an empty field — an empty string. Broken
 # reading has no right to jam the work: on an empty field the guard exits with zero.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Reads the input into `RT_HOOK_INPUT`, if it is not there yet. Called as a command, not as a
 # substitution.

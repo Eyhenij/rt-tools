@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/push-sign.sh · f4a303c7e57b · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/push-sign.sh · 4ec2d78a99d3 · правится надстройкой, не здесь
 # The parse of a command for the push gate. NOT a guard: it has no `rt-hook:` declaration and hooks
 # into no agent event. The push gate sources it and calls `rt_push_calls` with the command text on
 # the input; it stands apart because the guard with it inside crossed the length limit for code.
@@ -36,7 +36,8 @@
 # `--ours`, `-p` — and a new branch from the current tip are no switch. `opaque` — commands the parse cannot read: a shell reading them from
 # its input, `source` of a substitution, or a text whose function calls grow without bound.
 #
-# FAIL-OPEN: no perl — no output, and the guard passes, like any other breakage of it.
+# FAIL-OPEN: a perl that fails — no output, and the guard passes, like any other breakage of it.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 rt_push_calls() {
     command -v perl >/dev/null 2>&1 || return 0

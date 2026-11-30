@@ -20,8 +20,9 @@
 #
 # The whole rule — rule `task-flow`.
 #
-# FAIL-OPEN: no jq, not a git repository, broken input, someone else's tool → pass. A broken guard
-# must not get in the way of work.
+# FAIL-OPEN: not a git repository, broken input, someone else's tool → pass. A broken guard must
+# not get in the way of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

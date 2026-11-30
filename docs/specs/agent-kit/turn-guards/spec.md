@@ -117,8 +117,9 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   of stopping: the session will pass the threshold itself. The refusal is not lifted at that — the
   client may not come at all, and a session without the guard will live to the limit of the window and
   drop the work. Having fired, the refusal names the squeeze that did not fire by a number.
-- **The guard of the window lets the work through at any breakage.** There is no size of the window,
-  there is no record of the session, there is no parser — the work goes on.
+- **The guard of the window lets the work through at its own breakage.** There is no size of the
+  window, there is no record of the session — the work goes on. A missing command is refused by the
+  dispatcher before the guard is called.
 - **One file of a guard has the right to declare several events.** The reminder and the refusal are
   different events of the agent, and the guard is one: taking them apart into two files would mean
   keeping two parses of one record.
@@ -208,8 +209,9 @@ Not applicable: a guard judges one turn of one session.
 
 ## Decisions
 
-- **Refusing in favour of the work.** At any breakage the guard lets the turn through: a broken guard
-  has no right to jam the conversation.
+- **Refusing in favour of the work.** At its own breakage the guard lets the turn through: a broken
+  guard has no right to jam the conversation. A missing command and an expired limit are refused, as
+  the subdomain of the dispatcher states.
 - **The signs are taken from the record of the turn, not from the network.** A network call at the end
   of a turn falls together with the connection and would refuse the work instead of a miss.
 

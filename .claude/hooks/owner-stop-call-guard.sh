@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/owner-stop-call-guard.sh · b66734c26306 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/owner-stop-call-guard.sh · 6cac0486c3a0 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PreToolUse .*
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
@@ -23,8 +23,10 @@
 # (the tail of the record without one) holds a stop. A refusing turn gets the line of context naming
 # `TaskStop <id>` for own background started before the stop, once per task and stop.
 #
-# FAIL-OPEN: no input, no record, no jq or node, a broken engine or one past 10 seconds — the call
-# passes, and the next branches of the dispatcher judge it. The take-down calls pass always.
+# FAIL-OPEN: no input, no record, a broken engine — the call passes, and the next branches of the
+# dispatcher judge it. An engine slower than 10 s, the default limit, is refused. The take-down
+# calls pass always.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=owner-stop-call-guard
 RT_GUARD_RULE=turn-conduct
@@ -69,7 +71,14 @@ done
 # The engine runs under `time-limit.sh`: past the limit its whole group ends.
 # shellcheck disable=SC1091
 . "$here/time-limit.sh" 2>/dev/null
-command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
+command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_limit_of() { printf '%s' "$3"; }; }
+stop_limit="$(rt_limit_of "$event" RT_STOP_CALL_LIMIT 10)"
+# The engine ran past its limit: the call is refused, the prompt gets the words. Called in the shell
+# of the hook, never inside a substitution, which would swallow the answer.
+late() {
+    rt_limit_refused "$event" owner-stop-call-guard.sh "$stop_limit" RT_STOP_CALL_LIMIT "$input"
+    exit 0
+}
 
 # Asks the engine and writes the mark; prints the answer, empty when the engine did not answer.
 ask() {
@@ -78,7 +87,8 @@ ask() {
     # A mark of an earlier turn never outlives an engine that did not answer: the next call asks again.
     rm -f "$mark"
     at="$(size)"
-    answer="$(printf '%s' "$input" | rt_limited "${RT_STOP_CALL_LIMIT:-10}" node "$engine" stop-call 2>/dev/null)"
+    answer="$(printf '%s' "$input" | rt_limited "$stop_limit" node "$engine" stop-call 2>/dev/null)"
+    [ $? -ne 124 ] || return 124
     printf '%s' "$answer" | jq -e 'has("refuseCalls")' >/dev/null 2>&1 || return 0
     printf '%s' "$answer" | jq -r --arg at "$at" '"\(if .refuseCalls then "refuse" elif .stands then "pass" else "idle" end) \($at) \(.since // "-") \([.background[]?.task] | join(","))"' >"$mark" 2>/dev/null
     printf '%s' "$answer"
@@ -98,7 +108,7 @@ fi
 if [ "$event" = UserPromptSubmit ]; then
     case "${prompt#"${prompt%%[![:space:]]*}"}" in
         '<task-notification>'* | '<agent-message'* | 'Another Claude session sent a message'* | 'Background (from the session'*)
-            [ "$verdict" = refuse ] || [ "$verdict" = idle ] || { verdict=""; ask >/dev/null; read -r verdict place stop tasks <"$mark" 2>/dev/null; } ;;
+            [ "$verdict" = refuse ] || [ "$verdict" = idle ] || { verdict=""; ask >/dev/null; [ $? -ne 124 ] || late; read -r verdict place stop tasks <"$mark" 2>/dev/null; } ;;
         *)
             # A word of the owner with no stop stem, and no stop after an `idle` mark or in the tail.
             [ "$was" = idle ] && [ "$now" -ge "${from:-0}" ] 2>/dev/null || from=$((now > 200000 ? now - 200000 : 0))
@@ -108,6 +118,7 @@ if [ "$event" = UserPromptSubmit ]; then
                 exit 0
             fi
             verdict=""; ask >/dev/null
+            [ $? -ne 124 ] || late
             read -r verdict place stop tasks <"$mark" 2>/dev/null ;;
     esac
     [ "$verdict" = refuse ] || exit 0
@@ -123,7 +134,9 @@ fi
 
 [ "$event" = PreToolUse ] || exit 0
 if [ -z "$verdict" ]; then
-    [ -n "$(ask)" ] || exit 0
+    answered="$(ask)"
+    [ $? -ne 124 ] || late
+    [ -n "$answered" ] || exit 0
     read -r verdict place stop tasks <"$mark"
 fi
 [ "$verdict" = refuse ] || exit 0

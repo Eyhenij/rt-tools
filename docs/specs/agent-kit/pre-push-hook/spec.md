@@ -1,6 +1,6 @@
 # The git hook before a push
 
-**Status:** in force · **Revision:** 2026-11-04 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-11-30 · **Scenario prefix:** `SC-AK`
 **Depends on:** `delivery-gate`, `push-sign`
 **Laws:** `delivery`
 **Procedures:** none
@@ -66,8 +66,13 @@ There is no interface: the hook is seen as its lines in the push output and as a
 - **The hook is a package resource laid out with the other hooks.** The layout puts it into the
   hooks directory of the tree, executable and with the layout header. It has no `rt-hook:` header
   and enters no agent settings: git calls it, and the tree wires it to git by its hooks manager or by
-  the calling line the template header names. The hook stays where the layout put it, next to the
-  shared set code; a hook without that code next to it says that no check ran.
+  the calling line the template header names. A copy elsewhere finds its helpers in the hooks
+  directory of the tree; a hook without the shared set code says that no check ran.
+- **The hooks of git refuse without a command they judge by.** The push hook and the commit message
+  hook put the node `.nvmrc` pins first in PATH, so a client without the shell profile judges too.
+  Without node or jq, or without the file of facts of this version, the push and the commit are
+  refused with the way out. A refusal holds when the decider gives no answer: the hook prints its own
+  line and exits non-zero.
 
 ## What is out of scope
 
@@ -138,6 +143,8 @@ None open.
 
 ## History of changes
 
+- 30 November 2026 — task RT-3780: with node known to nvm alone, a push of a foreign branch, a red
+  set and a bad commit message passed in silence. The hooks of git refuse now; scenario SC-AK-2038.
 - 4 November 2026 — the subdomain is created by task RT-3046 from an intake analysis of another
   tree: a kit branch pushed from a foreign session past the kit's gate.
 - 4 November 2026 — by the review of the same task: the hook and the guard run the set by one code,

@@ -69,13 +69,23 @@ export function bindingsOf(text: string, path: string): readonly IHookBinding[] 
 /** Диспетчер событий: одна запись в настройке вместо списка гардов. Путь от корня дерева. */
 export const DISPATCH_PATH: string = '.claude/hooks/dispatch.sh';
 
-/** Самый большой предел среди гардов события: диспетчер зовёт их всех одним хуком. */
-function timeoutOf(bindings: readonly IHookBinding[], event: string): number | null {
-    const declared: number[] = bindings
-        .filter((binding: IHookBinding): boolean => binding.event === event && binding.timeout !== undefined)
-        .map((binding: IHookBinding): number => binding.timeout ?? 0);
+/** Предел команды-хука, который приложение берёт без поля `timeout`, в секундах; у ввода владельца свой. */
+const appTimeoutOf: (event: string) => number = (event: string): number => (event === 'UserPromptSubmit' ? 30 : 600);
 
-    return declared.length ? Math.max(...declared) : null;
+/**
+ * Предел записи диспетчера: объявленные пределы гардов события и сверх них умолчание приложения.
+ * Диспетчер зовёт гарды по очереди одним хуком: каждый объявивший вправе занять своё целиком, а
+ * остальным остаётся умолчание. По истечении предела записи приложение пропускает вызов без ответа.
+ * Гард с двумя объявлениями на одном событии считается один раз. Объявленных нет — поля нет.
+ */
+function timeoutOf(bindings: readonly IHookBinding[], event: string): number | null {
+    const declared: Map<string, number> = new Map(
+        bindings
+            .filter((binding: IHookBinding): boolean => binding.event === event && binding.timeout !== undefined)
+            .map((binding: IHookBinding): [string, number] => [binding.path, binding.timeout ?? 0])
+    );
+
+    return declared.size ? [...declared.values()].reduce((sum: number, one: number): number => sum + one, appTimeoutOf(event)) : null;
 }
 
 /** Запись диспетчера события в настройке: команда с полем предела, если оно есть. */
@@ -105,7 +115,7 @@ export function hooksSection(bindings: readonly IHookBinding[]): Record<string, 
     const section: Record<string, unknown> = {};
 
     for (const event of [...events].sort((left: string, right: string): number => left.localeCompare(right))) {
-        section[event] = [{ hooks: [{ type: 'command', command: `$CLAUDE_PROJECT_DIR/${DISPATCH_PATH} ${event}` }] }];
+        section[event] = [{ hooks: [dispatchCommand(event, timeoutOf(bindings, event))] }];
     }
 
     return section;
@@ -298,17 +308,17 @@ export interface IBindResult {
      */
     readonly missing: boolean;
     /**
-     * Стоящие записи диспетчера с пределом меньше объявленного. Запись не переписывается, а
+     * Стоящие записи диспетчера с пределом меньше нужного событию. Запись не переписывается, а
      * называется: поле дописывает дерево.
      */
     readonly short: readonly IShortTimeout[];
 }
 
-/** Запись диспетчера, чей предел времени меньше того, что объявили гарды события. */
+/** Запись диспетчера, чей предел времени меньше того, что нужен гардам события. */
 export interface IShortTimeout {
     readonly event: string;
     readonly need: number;
-    /** Предел в записи; `null` — поля нет, и действует предел агента по умолчанию. */
+    /** Предел в записи; `null` — поля нет, и действует предел приложения по умолчанию. */
     readonly have: number | null;
 }
 
@@ -322,7 +332,7 @@ function dispatchTimeoutOf(command: unknown, event: string): number | null | und
     return typeof one['timeout'] === 'number' ? one['timeout'] : null;
 }
 
-/** Пределы стоящих записей диспетчера, меньшие объявленных. */
+/** Пределы стоящих записей диспетчера, меньшие нужных. */
 function shortTimeouts(bindings: readonly IHookBinding[], settings: Record<string, unknown>): readonly IShortTimeout[] {
     const hooks: Record<string, unknown> = (settings['hooks'] ?? {}) as Record<string, unknown>;
     const short: IShortTimeout[] = [];
@@ -342,13 +352,21 @@ function shortTimeouts(bindings: readonly IHookBinding[], settings: Record<strin
         });
         for (const command of commands) {
             const have: number | null | undefined = dispatchTimeoutOf(command, event);
-            if (have !== undefined && (have === null || have < need)) {
+            if (have !== undefined && (have ?? appTimeoutOf(event)) < need) {
                 short.push({ event, need, have });
             }
         }
     }
 
     return short;
+}
+
+/** Короткие пределы стоящих записей этого дерева. Настройки нет или она не разбирается — ни одного. */
+export function shortInSettings(bindings: readonly IHookBinding[], root: string): readonly IShortTimeout[] {
+    const path: string = join(root, SETTINGS_PATH);
+    const settings: Record<string, unknown> | null = existsSync(path) ? readSettings(readFileSync(path, 'utf8')) : null;
+
+    return settings === null ? [] : shortTimeouts(bindings, settings);
 }
 
 /**

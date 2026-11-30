@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.2 · laws/verifiability.md · 868efbbb95d2 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.2 · laws/verifiability.md · 59795db4c7e3 · правится надстройкой, не здесь -->
 # Law on verifiability
 
 What counts as confirmation that work is done. The law is needed because a retelling looks as
@@ -109,7 +109,13 @@ that "should work" and code that was checked look the same in the history.
   named in the failure itself. The executor goes through the failures one by one, shows the owner
   the analysis — how many lines, of what kind, how their falsity is proven — and fixes the check
   itself. The known list is not used for this: it holds what was accepted, not the results of a
-  broken check.
+  broken check. A check that lacks a command it needs, or ran past its limit, is not such a case:
+  the next article holds it.
+- **A check that lacks a command it needs, or ran past its limit, refuses and names the way out.**
+  It judged nothing, and a pass reads as a green verdict: nobody learns that the action went
+  unjudged, and a machine without one program works for weeks with no check at all. The refusal
+  names what is missing or which limit ran out, and who does what to lift it. A repeated attempt
+  to end a turn is released with a record, so that a session is not held for ever.
 - **A check that did not find what to compare says so and does not count as matched.** An empty
   input is three different states — there is no subject at all, the subject is declared and not
   found, the declaration was not parsed — and merged into one they give a green where nothing was

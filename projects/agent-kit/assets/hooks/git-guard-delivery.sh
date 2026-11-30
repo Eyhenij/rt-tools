@@ -36,7 +36,8 @@
 #   RT_COMMIT_EMAIL      — the address of a machine commit; its left part recognises the commit too.
 # A refusal names what is wrong and what fixes it: one without an action is bypassed, not obeyed.
 #
-# FAIL-OPEN: not a repository, no parser, broken input, no profile — let through.
+# FAIL-OPEN: not a repository, broken input, no profile — let through.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not here.
 RT_GUARD_NAME=git-guard-delivery

@@ -20,17 +20,20 @@
 # `# rt-hook:` line in its header, and the map is assembled from them — a list written out
 # separately would diverge from the set of files at the very first one added.
 #
-# FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory, no parser — exit with
-# zero. A broken dispatcher has no right to jam the work.
+# FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
+# broken dispatcher has no right to jam the work.
+#
+# What it refuses. With a command of the hooks not found — node, jq, perl — or with `time-limit.sh`
+# not usable, a tool call and the end of a turn are refused, and the way out of an unfinished merge
+# passes. A branch that outlives its declared limit is refused too.
 
 set -u
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true
-# The limiter of branches, `time-limit.sh`; a file that is not there leaves a branch without a limit.
+# The limiter of branches and the writer of refusals, `time-limit.sh`. Without it nothing is judged.
 # shellcheck disable=SC1091
 . "$here/time-limit.sh" 2>/dev/null
-command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
 
 event="${1:-}"
 [ -z "$event" ] && exit 0
@@ -53,8 +56,8 @@ export RT_HOOK_INPUT="$input"
 
 collected=""
 
-# The journal of the turn exit: a Stop branch that failed or ran past its limit writes «движок упал»
-# here, and the next turn starts with that line, so a released turn is never released in silence.
+# The journal of the turn exit: a Stop branch that failed writes «движок упал» here, and the next
+# turn starts with that line, so a released turn is never released in silence.
 journal_file=""
 journal_common="$(git -C "${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" rev-parse --git-common-dir 2>/dev/null)"
 case "$journal_common" in
@@ -98,6 +101,7 @@ case "$rt_dispatch_rel" in
 esac
 rt_dispatch_recovery="git checkout --ours -- $rt_dispatch_rel"
 rt_dispatch_broken() {
+    [ -f "$here/time-limit.sh" ] || { printf 'time-limit.sh'; return 0; }
     for rt_dispatch_file in "$here"/*.sh; do
         bash -n "$rt_dispatch_file" 2>/dev/null || { printf '%s' "${rt_dispatch_file##*/}"; return 0; }
     done
@@ -115,10 +119,48 @@ if [ "$event" = PreToolUse ]; then
     case "$rt_dispatch_cmd" in "$rt_dispatch_recovery/"*[!A-Za-z0-9_./-]* | *..*) ;; "$rt_dispatch_recovery/"*.sh) rt_dispatch_cmd="$rt_dispatch_recovery" ;; esac
     case "$rt_dispatch_cmd" in
         "$rt_dispatch_recovery" | 'git merge --abort' | 'git rebase --abort' | 'git cherry-pick --abort')
-            rt_dispatch_broken >/dev/null && rt_dispatch_merging && exit 0
+            # A limiter file of another version parses and still refuses every call, the way out with it.
+            { rt_dispatch_broken >/dev/null || ! command -v rt_limit_refused >/dev/null 2>&1; } && rt_dispatch_merging && exit 0
             ;;
     esac
 fi
+
+# The commands every guard counts on and the limiter file. Without one of them nothing is judged: a
+# tool call and the end of a turn are refused, any other event is told what is missing. The way out of
+# a merge stands above, so it passes while the limiter file is gone.
+rt_dispatch_has() { local found; found="$(command -v "$1" 2>/dev/null)" && [ -x "$found" ]; }
+rt_dispatch_refuse() {
+    case "$event" in
+        PreToolUse | Stop | SubagentStop) ;;
+        *) printf 'NOT JUDGED: %s\n' "$1"; exit 0 ;;
+    esac
+    if command -v rt_refusal_answer >/dev/null 2>&1; then
+        rt_refusal_answer "$event" "BLOCKED: $1" "$input"
+        exit 0
+    fi
+    # No writer of the answer: the refusal goes by the code 2 and the error stream.
+    if [ "$event" != PreToolUse ] && printf '%s' "$input" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+        rt_dispatch_journal "движок упал: the repeated stop is released — $1"
+        exit 0
+    fi
+    printf 'BLOCKED: %s\n' "$1" >&2
+    exit 2
+}
+rt_dispatch_missing() {
+    # A client started with no node in `PATH` is served by the node of `.nvmrc`.
+    if ! rt_dispatch_has node && . "$here/facts.sh" 2>/dev/null; then
+        rt_dispatch_node="$(rt_node_pinned_dir "${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" 2>/dev/null)"
+        [ -n "$rt_dispatch_node" ] && export PATH="$rt_dispatch_node:$PATH"
+    fi
+    rt_dispatch_absent=""
+    for rt_dispatch_command in node jq perl; do
+        rt_dispatch_has "$rt_dispatch_command" || rt_dispatch_absent="${rt_dispatch_absent:+$rt_dispatch_absent, }$rt_dispatch_command"
+    done
+    [ -n "$rt_dispatch_absent" ] && rt_dispatch_refuse "$(printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$rt_dispatch_absent" "$PATH")"
+    command -v rt_limited >/dev/null 2>&1 && command -v rt_limit_refused >/dev/null 2>&1 ||
+        rt_dispatch_refuse 'the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not parse or is of another version. The owner puts the files of the package back in their own terminal: agent-kit sync.'
+}
+rt_dispatch_missing
 
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ -z "$collected" ] && exit 0
@@ -172,7 +214,12 @@ EOF
     # together with everything it started, by `rt_limited` of `time-limit.sh`, with the code 124.
     limit="$(sed -n 's/^# rt-hook-timeout:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$branch" 2>/dev/null | head -1)"
     run=(bash "$branch")
-    [ -n "$limit" ] && run=(rt_limited "$limit" bash "$branch")
+    if [ -n "$limit" ]; then
+        # The owner raises the limit of one branch by its own variable, named after the file.
+        limit_name="RT_HOOK_LIMIT_$(basename "$branch" .sh | tr 'a-z-' 'A-Z_')"
+        limit="$(rt_limit_of "$event" "$limit_name" "$limit")"
+        run=(rt_limited "$limit" bash "$branch")
+    fi
     branch_err="$(mktemp 2>/dev/null)"
     if [ -n "$branch_err" ]; then
         branch_out="$(printf '%s' "$input" | "${run[@]}" 2>"$branch_err")"
@@ -184,8 +231,14 @@ EOF
         code=$?
         said_err=""
     fi
-    # On Stop a branch that failed or ran past its limit releases the turn and says so in the journal:
-    # a stop the engine did not decide is written, never taken for a verdict.
+    # A branch past its limit judged nothing: the call or the end of the turn is refused. A repeated
+    # stop is released, and the writer of the refusal puts it into the journal.
+    if [ "$code" -eq 124 ] && [ -n "$limit" ]; then
+        rt_limit_refused "$event" "$(basename "$branch")" "$limit" "$limit_name" "$input" && exit 0
+        continue
+    fi
+    # On Stop a branch that failed releases the turn and says so in the journal: a stop the engine
+    # did not decide is written, never taken for a verdict.
     if [ "$code" -ne 0 ] && [ "$event" = Stop ]; then
         rt_dispatch_journal "движок упал: $(basename "$branch") exited $code"
         continue

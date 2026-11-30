@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/facts.sh · 711f979032f6 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/facts.sh · 429b67041629 · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -35,6 +35,9 @@
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
 #   rt_node_pin_mismatch [root]      one line when no installed node serves the pin and the node
 #                                    of PATH does not either; empty otherwise
+#   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
+#                                    PATH of the caller; 1 with the line in `rt_hook_missing` when
+#                                    node or jq is not found
 #
 # FAIL-OPEN: a fact that cannot be read is empty. The guard decides by an empty fact as it did when
 # its own call failed.
@@ -385,4 +388,23 @@ rt_node_pin_mismatch() {
     shown="${have:+v$have}"
     printf 'node v%s is pinned in .nvmrc and not installed; PATH gives %s — nvm install %s' \
         "$pin" "${shown:-no node}" "$pin"
+}
+
+# A client that starts git without the shell profile finds no node of nvm: the pinned one goes first
+# in PATH for the whole run of the hook. Called in the shell of the hook, not in a substitution — it
+# changes PATH. The line it leaves ends without a period: the caller finishes the sentence.
+rt_hook_needs() {
+    local root="${1:-.}" pinned missing=""
+    rt_hook_missing=""
+    pinned="$(rt_node_pinned_dir "$root")"
+    [ -n "$pinned" ] && PATH="$pinned:$PATH" && export PATH
+    if ! command -v node >/dev/null 2>&1; then
+        rt_hook_missing="$(rt_node_pin_mismatch "$root")"
+        [ -n "$rt_hook_missing" ] && return 1
+        missing=" node"
+    fi
+    command -v jq >/dev/null 2>&1 || missing="$missing jq"
+    [ -z "$missing" ] && return 0
+    rt_hook_missing="not found in PATH:$missing — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: $PATH"
+    return 1
 }

@@ -15,8 +15,9 @@
 # The decisions live in the engine — `task-flow-script.mjs guard` — and this file only hands it the
 # input and turns its line into a refusal. The whole rule — rule `task-flow`.
 #
-# FAIL-OPEN: no node, no engine, not a git repository, broken input, an engine that fails or prints
-# nothing → pass. A broken guard must not get in the way of work.
+# FAIL-OPEN: no engine, not a git repository, broken input, an engine that fails or prints nothing
+# → pass. A broken guard must not get in the way of work. An engine that outlives its limit is refused.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=flow-step-guard
 RT_GUARD_RULE=task-flow
@@ -52,13 +53,20 @@ dir="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 # that is not there leaves the engine without a limit — judged late beats not judged.
 # shellcheck disable=SC1091
 . "$rt_hooks_dir/time-limit.sh" 2>/dev/null
-command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
+command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_limit_of() { printf '%s' "$3"; }; }
+limit="$(rt_limit_of PreToolUse RT_FLOW_GUARD_LIMIT 60)"
+# An engine past the limit judged nothing, so the call is refused; any other failure lets it through.
+late() {
+    [ "$1" -eq 124 ] || exit 0
+    rt_limit_refused PreToolUse flow-step-guard.sh "$limit" RT_FLOW_GUARD_LIMIT "$input"
+    exit 0
+}
 
-verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited 60 node "$engine" guard 2>/dev/null)" || exit 0
+verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$engine" guard 2>/dev/null)" || late $?
 # A plan is judged when it is written: a check that is a pipe without `pipefail` or counts an absence by
 # `grep -c` measures nothing, and the decision names its rows. An approved plan is not asked again.
 [ -n "$verdict" ] || case "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)" in
-    */plan.md) verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited 60 node "$(dirname "$engine")/flow-plan.mjs" written 2>/dev/null)" || exit 0 ;;
+    */plan.md) verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$(dirname "$engine")/flow-plan.mjs" written 2>/dev/null)" || late $? ;;
 esac
 [ -n "$verdict" ] || exit 0
 

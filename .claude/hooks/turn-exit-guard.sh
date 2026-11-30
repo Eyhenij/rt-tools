@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/turn-exit-guard.sh · 58a572bdbb01 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/turn-exit-guard.sh · 7130d8e2adad · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh, hooks/time-limit.sh
@@ -13,12 +13,14 @@
 #
 # Three cases the description cannot express live here: a role session with no edit tool ends with
 # its report (`turn-exit-role.sh`), a window past the stop threshold of `window-fill-guard.sh` ends
-# with the handover, and an engine that fails, runs past its limit of 75 seconds or cannot
-# be called releases the turn with the outcome «движок упал» written to the journal; the next turn
-# starts with that line.
+# with the handover, and an engine that fails or cannot be called releases the turn with the
+# outcome «движок упал» written to the journal; the next turn starts with that line. An engine
+# slower than 75 seconds, the default limit, refuses the end of the turn.
 #
-# FAIL-OPEN: no node, no jq, no engine, an engine that fails or runs past its limit → the turn is
-# released, and the failure is written to the journal. A broken guard must not jam the conversation.
+# FAIL-OPEN: no engine, an engine that fails → the turn is released, and the failure is written to
+# the journal. A broken guard must not jam the conversation. An engine that outlives its limit
+# refuses the end of the turn, and the repeated one is released with a record.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=turn-exit-guard
 RT_GUARD_RULE=turn-conduct
@@ -82,10 +84,14 @@ fi
 # the plan commands the engine started included. A file that is not there leaves no limit.
 # shellcheck disable=SC1091
 . "$rt_hooks_dir/time-limit.sh" 2>/dev/null
-command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
-limit="${RT_FLOW_VERDICT_LIMIT:-75}"
+command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_limit_of() { printf '%s' "$3"; }; }
+limit="$(rt_limit_of Stop RT_FLOW_VERDICT_LIMIT 75)"
 verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$engine" verdict 2>/dev/null)"
 code=$?
+if [ "$code" -eq 124 ]; then
+    rt_limit_refused Stop turn-exit-guard.sh "$limit" 'RT_FLOW_VERDICT_LIMIT and, for a value above 90, RT_HOOK_LIMIT_TURN_EXIT_GUARD' "$input"
+    exit 0
+fi
 if [ "$code" -ne 0 ] || [ -z "$verdict" ]; then
     journal "движок упал: exit $code"
     exit 0

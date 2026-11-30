@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/decide.sh · 49f3de577c18 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/decide.sh · aad8d5128cff · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -22,9 +22,10 @@
 # `stderr` is the same form for a guard of the agent that refuses by the code 2: the text goes to the
 # error stream, and the guard exits with what `rt_decide` returned.
 #
-# FAIL-OPEN, IN FAVOUR OF WORK: no node, no decider, no table, a decider that fails — nothing is
+# FAIL-OPEN, IN FAVOUR OF WORK: no decider file, no table, a decider that fails — nothing is
 # printed and 0 is returned: the guard lets the action through. A broken decider has no right to jam
-# the work.
+# the work. A missing command: the dispatcher refuses before any guard asks, and the hooks of git
+# refuse by themselves.
 
 # Where the decider lies: next to the hooks in the package source, otherwise in the checks directory
 # the tree named in its settings — the same way the neighbouring helpers find a program of the tree.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/override-write-guard.sh · 986c717ef2b7 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/override-write-guard.sh · cb304430aee4 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Write|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: hooks/deny-tail.sh, hooks/guard-note.sh, hooks/write-targets.sh
 # Guard against wiping out an override: writing over is not the same as editing.
@@ -18,8 +18,9 @@
 # redirection, `tee` without appending, a copy over the top. Appending to the end — `>>`, `tee -a` —
 # and an in-place edit pass: they carry nothing away.
 #
-# FAIL-OPEN: no `jq`, broken input, a foreign tool, no file, an empty file — the edit is ALLOWED. A
-# broken guard has no right to jam work.
+# FAIL-OPEN: broken input, a foreign tool, no file, an empty file — the edit is ALLOWED. A broken
+# guard has no right to jam work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.
