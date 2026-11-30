@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/flow-step-guard.sh · b804926b7e60 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/flow-step-guard.sh · f1b6411b3ccb · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
-# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh
+# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
 #
 # The progress used to say what was done, and the guards believed the line. Now a step is done when
@@ -48,29 +48,12 @@ done
 dir="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 [ -d "$dir" ] || dir="${CLAUDE_PROJECT_DIR:-.}"
 
-# The engine runs under the first time limiter the machine has. A Mac without GNU coreutils has no
-# `timeout`: the call of a missing command failed, `|| exit 0` took it for a failed engine, and every
-# edit passed unjudged. With no limiter at all the engine runs without a limit — judged late beats
-# not judged.
-# A limiter counts only when it runs: bash 3.2 names a file without the exec bit, and its failed
-# call would pass the edit the same way.
-rt_runs() {
-    local path
-    path="$(command -v "$1" 2>/dev/null)" && [ -x "$path" ]
-}
-rt_limited() {
-    local limit="$1"
-    shift
-    if rt_runs timeout; then
-        timeout "$limit" "$@"
-    elif rt_runs gtimeout; then
-        gtimeout "$limit" "$@"
-    elif rt_runs perl; then
-        perl -e 'alarm shift; exec @ARGV' "$limit" "$@"
-    else
-        "$@"
-    fi
-}
+# The engine runs under the first time limiter the machine has, `time-limit.sh`: a call of a missing
+# `timeout` failed, `|| exit 0` took it for a failed engine, and every edit passed unjudged. A file
+# that is not there leaves the engine without a limit — judged late beats not judged.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
 
 verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited 60 node "$engine" guard 2>/dev/null)" || exit 0
 # A plan is judged when it is written: a check that is a pipe without `pipefail` or counts an absence by
