@@ -63,7 +63,8 @@ drag.
   theme and the tables. The own key is known when the menu settings are provided at the root or the
   menu was created. A refusal of the storage is answered, not thrown. The keys are shared by the
   address: a neighbouring application on the kit is reset with it, and one not yet updated will not
-  take its former records over. A menu under its own key leaves the shared record alone.
+  take its former records over. A menu whose own key is known leaves the shared record
+  alone; before that the reset takes the shared record instead.
 
 ## What is out of scope
 
