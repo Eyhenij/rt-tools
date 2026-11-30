@@ -300,7 +300,7 @@ report "plan: SC-AK-1950 — ответ после коммита плана д�
 rm -rf "$TF_APPROVAL" "$TF_RED/.claude"
 report "plan: SC-AK-1950 — без команды дерева тот же ответ метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
 
-# SC-AK-2032 — метка ждёт строки договорённости, которую читают хук и выход 3; $1 — имя, $2 — шапка плана,
+# SC-AK-2038 — метка ждёт строки договорённости, которую читают хук и выход 3; $1 — имя, $2 — шапка плана,
 # $3 — строка разбора, $4 — шапка, исправленная в дереве после коммита плана.
 tf_agree() {
     local copy="$TF_DIR/red-agree-$1" record
@@ -317,19 +317,19 @@ tf_agree() {
     tf_record 'Одобряю план RT-2' && cp "$TF_REC" "$record"
     (cd "$copy" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1; printf 'code=%s' "$?")
 }
-report "plan: SC-AK-2032 — русская строка черновика без пробела с путём на диске даёт метку" \
+report "plan: SC-AK-2038 — русская строка черновика без пробела с путём на диске даёт метку" \
     "$(tf_agree ru '**Драфт:**`docs/specs/x/`' | grep -c 'approval mark is written')" 1
-report "plan: SC-AK-2032 — путь, которого нет, метки не даёт, отказ называет формы и выход" \
+report "plan: SC-AK-2038 — путь, которого нет, метки не даёт, отказ называет формы и выход" \
     "$(tf_agree gone '**Spec:** `docs/specs/нет/`' | grep -cE 'no agreement line .*the roles read the plan again|code=1')" 2
-report "plan: SC-AK-2032 — строка только в разборе метки не даёт" \
+report "plan: SC-AK-2038 — строка только в разборе метки не даёт" \
     "$(tf_agree grill '' '**Spec:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
-report "plan: SC-AK-2032 — строка, исправленная в дереве после коммита плана, метки не даёт" \
+report "plan: SC-AK-2038 — строка, исправленная в дереве после коммита плана, метки не даёт" \
     "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
-report "plan: SC-AK-2032 — заготовка черновика выше годного спека даёт метку, как и хуку" \
+report "plan: SC-AK-2038 — заготовка черновика выше годного спека даёт метку, как и хуку" \
     "$(tf_agree tpl "$(printf '**Draft:** `<path to the product agreement>`\n**Spec:** `docs/specs/x/`')" | grep -c 'approval mark is written')" 1
-report "plan: SC-AK-2032 — заготовка причины выше годной даёт метку, как и хуку" \
+report "plan: SC-AK-2038 — заготовка причины выше годной даёт метку, как и хуку" \
     "$(tf_agree why "$(printf '**Behaviour:** unchanged — <reason>\n**Поведение:** не меняется — правка текста')" | grep -c 'approval mark is written')" 1
-report "plan: SC-AK-2032 — причина-заготовка метки не даёт" \
+report "plan: SC-AK-2038 — причина-заготовка метки не даёт" \
     "$(tf_agree stub '**Behaviour:** unchanged — <reason>' | grep -cE 'no agreement line|code=1')" 2
 
 # SC-AK-1412 — проверка зелёная в минуту записи — отказ
