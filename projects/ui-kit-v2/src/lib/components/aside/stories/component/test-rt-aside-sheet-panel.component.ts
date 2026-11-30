@@ -3,6 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, Signal, viewChild } from '@
 
 import { RtAsideSectionComponent } from '../../../aside-section/rt-aside-section.component';
 import { RtSheetMoreDirective } from '../../../bottom-sheet/rt-sheet-more.directive';
+import { RtConfirmDirective } from '../../../confirm-popover/rt-confirm.directive';
 import { RtButtonDirective } from '../../../button/rt-button.directive';
 import { RtDetailListComponent } from '../../../detail-list/rt-detail-list.component';
 import { RtDetailRowComponent } from '../../../detail-list/rt-detail-row.component';
@@ -53,6 +54,7 @@ const BOOKING_BADGES: readonly IRtAsideHeader.Badge[] = [
         RtTabDirective,
         RtButtonDirective,
         RtSheetMoreDirective,
+        RtConfirmDirective,
         NgTemplateOutlet,
     ],
 })

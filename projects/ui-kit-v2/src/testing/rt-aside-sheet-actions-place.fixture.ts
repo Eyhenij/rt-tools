@@ -1,7 +1,7 @@
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { DRAG_DISMISS_THRESHOLD_PX } from '../bottom-sheet/rt-bottom-sheet.logic';
+import { DRAG_DISMISS_THRESHOLD_PX } from '../lib/components/bottom-sheet/rt-bottom-sheet.logic';
 
 /**
  * Чтение мест кнопок подвала в шторке для `rt-aside-sheet-actions-place.spec.ts`: где стоит кнопка,
@@ -23,17 +23,17 @@ export function all(id: string): HTMLElement[] {
     return Array.from(document.querySelectorAll<HTMLElement>(`[qa-dataid="${id}"]`));
 }
 
-export function node(id: string): HTMLElement | null {
+export function byQa(id: string): HTMLElement | null {
     return all(id).at(-1) ?? null;
 }
 
 export function foot(id: string): HTMLButtonElement {
-    return node(`foot-${id}`) as HTMLButtonElement;
+    return byQa(`foot-${id}`) as HTMLButtonElement;
 }
 
 /** Где стоит кнопка подвала: шапка, второй экран, подвал шторки или нигде на виду. */
 export function placeOf(id: string): string {
-    const button: HTMLElement | null = node(`foot-${id}`);
+    const button: HTMLElement | null = byQa(`foot-${id}`);
     if (button?.closest('[qa-dataid="aside-sheet-icons"]')) {
         return 'header';
     }
@@ -49,7 +49,7 @@ export function placeOf(id: string): string {
 
 /** Кнопки справа в шапке слева направо: «⋮» кита, значки панели, значки из подвала. */
 export function headerRow(): string[] {
-    const actions: HTMLElement | null = node('aside-actions');
+    const actions: HTMLElement | null = byQa('aside-actions');
     const buttons: HTMLElement[] = Array.from(actions?.querySelectorAll<HTMLElement>('rt-icon-button, button.rt-button') ?? []);
 
     return buttons.map((b: HTMLElement): string => (b.getAttribute('qa-dataid') ?? '').replace('foot-', ''));
@@ -57,7 +57,7 @@ export function headerRow(): string[] {
 
 /** Видимые кнопки подвала шторки сверху вниз: спрятанная кнопка выхода в счёт не идёт. */
 export function footerOrder(): string[] {
-    const footer: HTMLElement | null = node('aside-footer');
+    const footer: HTMLElement | null = byQa('aside-footer');
     const buttons: HTMLElement[] = Array.from(footer?.querySelectorAll<HTMLElement>('button.rt-button') ?? []);
 
     return buttons
@@ -66,12 +66,12 @@ export function footerOrder(): string[] {
 }
 
 export function kitMore(): HTMLButtonElement | null {
-    return node('aside-sheet-more-open')?.querySelector('button') ?? null;
+    return byQa('aside-sheet-more-open')?.querySelector('button') ?? null;
 }
 
 /** Второй экран открыт: шторка «Ещё» поднята. */
 export function moreOpen(): boolean {
-    return node('bottom-sheet-more-screen')?.classList.contains('rt-bottom-sheet--open') === true;
+    return byQa('bottom-sheet-more-screen')?.classList.contains('rt-bottom-sheet--open') === true;
 }
 
 export async function openMore(): Promise<void> {

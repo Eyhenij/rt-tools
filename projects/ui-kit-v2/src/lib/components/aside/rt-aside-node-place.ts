@@ -1,8 +1,20 @@
-/** Где стоял узел до переноса: туда он возвращается. */
+/**
+ * Где стоял узел до переноса: туда он возвращается. Соседи после него записаны все: снятого
+ * приложением соседа заменяет следующий, и узел не уезжает в конец родителя.
+ */
 interface IRtAsideNodeHome {
     readonly node: Node;
     readonly parent: ParentNode;
-    readonly next: Node | null;
+    readonly followers: readonly Node[];
+}
+
+/** Соседи узла после него, по порядку. */
+function followersOf(node: Node): Node[] {
+    const followers: Node[] = [];
+    for (let next: Node | null = node.nextSibling; next !== null; next = next.nextSibling) {
+        followers.push(next);
+    }
+    return followers;
 }
 
 /** Узел и место, куда он перенесён; `null` снимает узел со страницы. */
@@ -59,7 +71,7 @@ export class RtAsideNodePlace {
         for (const move of moves) {
             const parent: ParentNode | null = move.node.parentNode;
             if (parent !== null) {
-                homes.push({ parent, node: move.node, next: move.node.nextSibling });
+                homes.push({ parent, node: move.node, followers: followersOf(move.node) });
                 placed.push(move);
             }
         }
@@ -76,15 +88,18 @@ export class RtAsideNodePlace {
         this.#moved = true;
     }
 
-    /** Возвращает узлы на их места. С конца: каждый узел встаёт перед соседом, который уже на месте. */
+    /**
+     * Возвращает узлы на их места. С конца: каждый узел встаёт перед первым своим соседом, который
+     * стоит у того же родителя.
+     */
     public restore(): void {
         const homes: readonly IRtAsideNodeHome[] = this.#homes;
         this.#homes = [];
         this.#moves = [];
         this.#moved = false;
         for (const home of [...homes].reverse()) {
-            const next: Node | null = home.next !== null && home.next.parentNode === home.parent ? home.next : null;
-            home.parent.insertBefore(home.node, next);
+            const next: Node | undefined = home.followers.find((follower: Node): boolean => follower.parentNode === home.parent);
+            home.parent.insertBefore(home.node, next ?? null);
         }
     }
 

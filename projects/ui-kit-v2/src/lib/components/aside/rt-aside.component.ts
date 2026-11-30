@@ -3,6 +3,7 @@ import { BooleanInput } from '@angular/cdk/coercion';
 import { DOCUMENT, NgTemplateOutlet } from '@angular/common';
 import {
     afterRenderEffect,
+    EffectCleanupRegisterFn,
     booleanAttribute,
     computed,
     contentChild,
@@ -46,6 +47,9 @@ import { RtAsideSheetTabs } from './rt-aside-sheet-tabs';
 import { ERtAsideUnsavedOutcome } from './unsaved-dialog/rt-aside-unsaved.logic';
 
 const BEM_BLOCK: string = 'rt-aside';
+
+/** Столбец кнопок второго экрана решил вернуться к первому: шаблон по нему зовёт `back`. */
+const SHEET_MORE_BACK_EVENT: string = 'rtsheetmoreback';
 
 /**
  * Жест шторки — жест закрытия панели: свайп слушается выключателя нажатия по затемнению, кнопка
@@ -330,6 +334,17 @@ export class RtAsideComponent {
             const nodes: IRtAsideFooterSheetNodes = this.footer()?.sheetNodes() ?? { header: [], more: [] };
             untracked((): void => this.#placeSheetActions(icons, more, nodes));
         });
+        // Нажатие на кнопку второго экрана слушается кодом, а не шаблоном: столбец кнопок не кнопка, и
+        // клавиатура до него доходит нажатием самой кнопки. Решение вернуться шаблон слышит событием.
+        afterRenderEffect((onCleanup: EffectCleanupRegisterFn): void => {
+            const more: HTMLElement | null = this.sheetMoreButtons()?.nativeElement ?? null;
+            if (more === null) {
+                return;
+            }
+            const press: (event: Event) => void = (event: Event): void => this.#onSheetMorePress(event, more);
+            more.addEventListener('click', press);
+            onCleanup((): void => more.removeEventListener('click', press));
+        });
         // Поднятая шторка ставит фокус на «×» — или на узел, который панель отметила для первого
         // фокуса. Панель, держащая Tab, ставит его ловушкой: первый узел под Tab в шторке — «×».
         afterRenderEffect((): void => {
@@ -370,16 +385,17 @@ export class RtAsideComponent {
     }
 
     /**
-     * Нажатие на кнопку второго экрана делает её действие и возвращает к первому. Нажатие мимо кнопки,
-     * на запрещённую кнопку и на кнопку, открывающую окно вопроса, оставляет второй экран: иначе вопрос
-     * повис бы без кнопки, к которой привязан.
+     * Нажатие на кнопку второго экрана делает её действие и возвращает к первому: столбец поднимает
+     * `rtsheetmoreback`, шаблон по нему зовёт `back`. Нажатие мимо кнопки, на запрещённую кнопку и на
+     * кнопку, открывающую окно вопроса, оставляет второй экран: иначе вопрос повис бы без кнопки.
      */
-    protected onSheetMoreClick(event: MouseEvent, back: () => void): void {
+    #onSheetMorePress(event: Event, more: HTMLElement): void {
         const button: Element | null = event.target instanceof Element ? event.target.closest('button, a, [role="button"]') : null;
-        if (button === null || button.getAttribute('aria-disabled') === 'true' || button.hasAttribute('aria-haspopup')) {
+        const popup: string | null = button?.getAttribute('aria-haspopup') ?? null;
+        if (button === null || button.getAttribute('aria-disabled') === 'true' || (popup !== null && popup !== 'false')) {
             return;
         }
-        back();
+        more.dispatchEvent(new CustomEvent(SHEET_MORE_BACK_EVENT));
     }
 
     /**

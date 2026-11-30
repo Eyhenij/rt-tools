@@ -10,7 +10,7 @@ import { RtToolbarComponent, RtToolbarFiltersDirective } from '../rt-toolbar.com
 const PHONE_QUERY: string = '(max-width: 480px)';
 
 /** Узкое место полосы — отборы уходят в панель; телефон — панель встаёт шторкой. */
-function breakpoints(phone: boolean): Partial<BreakpointsService> & { registerPlace: () => void } {
+function breakpoints(phone: boolean): Partial<BreakpointsService> & { registerPlace: () => () => void } {
     const narrow: Signal<boolean> = signal(true);
 
     return {
@@ -21,7 +21,8 @@ function breakpoints(phone: boolean): Partial<BreakpointsService> & { registerPl
         mobile: signal(phone),
         tablet: signal(!phone),
         desktop: signal(false),
-        registerPlace: (): void => undefined,
+        // Место узкого ряда снимается вызовом, который вернула регистрация.
+        registerPlace: (): (() => void) => (): void => undefined,
     };
 }
 

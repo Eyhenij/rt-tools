@@ -100,9 +100,11 @@ footer stands outlined at the full width above «Сохранить».
   8736:1944 shows one «⋮»: it is the panel's own menu, and nothing stands behind the kit's «⋮».
 - **The buttons of the second screen stand at the full width with their labels, in the order of the
   footer.** A dangerous button there stays red, a switched-off one is switched off. A press on a
-  button does its action and returns the sheet to its first screen. A press beside the buttons, on a
-  switched-off button or on a button that opens its question keeps the second screen: the question
-  stays beside its button. The layout is the approved frame 8805:584.
+  button does its action and returns the sheet to its first screen. A press beside the buttons or on
+  a switched-off button keeps the second screen. A button that opens a popup — its question or any
+  other — keeps the second screen while the popup is open: the popup stays beside its button; a
+  question answered «yes» returns the sheet to its first screen. The layout is the approved frame
+  8805:584.
 - **The chevron, a swipe and Escape on the second screen return to the first screen.** It holds for a
   panel opened by the service and for a route panel alike, and the sheet stays open. The return is
   not a closing: a panel with unsaved edits does not ask about them.

@@ -268,7 +268,8 @@ Then the footer holds «Удалить» above «Сохранить», in the or
 
 Given an open second screen holding «Архивировать» and a button that asks its question before it acts
 When the person presses beside the buttons, or presses the button with the question
-Then the second screen stays open, and the question stands beside its button
+Then the second screen stays open, and the question stands beside its button; when the person
+answers the question «yes», the action runs and the sheet returns to its first screen
 
 ### SC-UKV-2031 — a button kept in the footer stays seen beside the hidden close button
 

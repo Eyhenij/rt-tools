@@ -18,12 +18,12 @@ import {
     headerRow,
     kitMore,
     moreOpen,
-    node,
+    byQa,
     openMore,
     placeOf,
     settle,
     swipe,
-} from './rt-aside-sheet-actions-place.fixture';
+} from '../../../testing/rt-aside-sheet-actions-place.fixture';
 import { RtAsideRef } from './rt-aside-ref';
 import { RtAsideComponent } from './rt-aside.component';
 import { RtAsideService } from './rt-aside.service';
@@ -61,7 +61,7 @@ const DELETE: IFootButton = { id: 'delete', label: 'Удалить', dismiss: tr
         <rt-aside [sheetMoreTemplate]="ownMore() ? (more() ?? null) : null">
             <rt-aside-header title="Анна Смирнова">
                 @if (ownMenu()) {
-                    <rt-icon-button asideActions qa-dataid="own-menu" icon="ellipsis-v" ariaLabel="Меню" />
+                    <rt-icon-button asideActions qa-dataid="own-menu" icon="ellipsis-v" ariaLabel="Меню" rtConfirm="Сбросить?" />
                 }
             </rt-aside-header>
             <ng-template rtAsideContent><input qa-dataid="record-name" /></ng-template>
@@ -212,16 +212,16 @@ describe('Кнопки подвала панели на местах шторк�
         it('SC-UKV-2005 — кнопка только закрыть не видна нигде, «⋮» нет', async (): Promise<void> => {
             await open([CLOSE, SAVE]);
 
-            expect(node('aside-footer')?.parentElement?.classList).toContain('rt-aside-footer--close-hidden');
+            expect(byQa('aside-footer')?.parentElement?.classList).toContain('rt-aside-footer--close-hidden');
             expect(headerRow()).toEqual([]);
-            expect(node('bottom-sheet-more-screen')).toBeNull();
+            expect(byQa('bottom-sheet-more-screen')).toBeNull();
         });
 
         it('SC-UKV-2006 — панель без главной кнопки без подвала, «Удалить» значком справа', async (): Promise<void> => {
             await open([CLOSE, DELETE]);
 
             expect(headerRow()).toEqual(['delete']);
-            expect(node('bottom-sheet-footer')?.querySelector('[qa-dataid="aside-footer"]') ?? null).toBeNull();
+            expect(byQa('bottom-sheet-footer')?.querySelector('[qa-dataid="aside-footer"]') ?? null).toBeNull();
         });
 
         it('SC-UKV-2007 — кнопка, добавленная при открытой шторке, встаёт значком в шапку', async (): Promise<void> => {
@@ -268,12 +268,22 @@ describe('Кнопки подвала панели на местах шторк�
             expect(moreOpen()).toBe(false);
         });
 
+        it('SC-UKV-2030 — у `rt-icon-button` с вопросом признак окна стоит на кнопке внутри', async (): Promise<void> => {
+            ownMenu.set(true);
+            await open([SAVE]);
+            const host: HTMLElement | null = byQa('own-menu');
+
+            expect(host?.hasAttribute('aria-haspopup')).toBe(false);
+            expect(host?.querySelector('button')?.getAttribute('aria-haspopup')).toBe('dialog');
+            expect(host?.querySelector('button')?.getAttribute('aria-expanded')).toBe('false');
+        });
+
         it('SC-UKV-2030 — нажатие мимо кнопок и на кнопку с вопросом оставляет второй экран', async (): Promise<void> => {
             withQuestion.set(true);
             await open([ARCHIVE, SAVE]);
             await openMore();
 
-            node('aside-sheet-more')?.click();
+            byQa('aside-sheet-more')?.click();
             await settle();
             expect(moreOpen()).toBe(true);
 
@@ -284,6 +294,12 @@ describe('Кнопки подвала панели на местах шторк�
             expect(moreOpen()).toBe(true);
             expect(foot('remove').getAttribute('aria-expanded')).toBe('true');
             expect(presses.get('remove')).toBeUndefined();
+
+            byQa('confirm-accept')?.click();
+            await settle();
+
+            expect(presses.get('remove')).toBe(1);
+            expect(moreOpen()).toBe(false);
         });
 
         it('SC-UKV-2017 — последняя кнопка ушла со второго экрана: первый экран, «⋮» нет', async (): Promise<void> => {
@@ -315,7 +331,7 @@ describe('Кнопки подвала панели на местах шторк�
             const screens: HTMLElement[] = all('bottom-sheet-more-screen');
             expect(placeOf('archive')).toBe('more');
 
-            node('bottom-sheet-more-screen')?.querySelector<HTMLButtonElement>('[qa-dataid="bottom-sheet-back"] button')?.click();
+            byQa('bottom-sheet-more-screen')?.querySelector<HTMLButtonElement>('[qa-dataid="bottom-sheet-back"] button')?.click();
             await settle();
 
             expect(screens.at(-1)?.classList).not.toContain('rt-bottom-sheet--open');
@@ -328,15 +344,15 @@ describe('Кнопки подвала панели на местах шторк�
             await openMore();
 
             expect(moreOpen()).toBe(true);
-            expect(node('own-more')?.closest('[qa-dataid="bottom-sheet-more-screen"]')).not.toBeNull();
+            expect(byQa('own-more')?.closest('[qa-dataid="bottom-sheet-more-screen"]')).not.toBeNull();
         });
 
         it('SC-UKV-2021 — своё «Ещё» и кнопки без значка — один второй экран, шаблон первым', async (): Promise<void> => {
             ownMore.set(true);
             await open([ARCHIVE, SAVE]);
             await openMore();
-            const screen: HTMLElement | null = node('bottom-sheet-more-screen');
-            const own: HTMLElement | null = node('own-more');
+            const screen: HTMLElement | null = byQa('bottom-sheet-more-screen');
+            const own: HTMLElement | null = byQa('own-more');
 
             expect(all('aside-sheet-more-open')).toHaveLength(1);
             expect(own !== null && screen?.contains(own)).toBe(true);
@@ -355,7 +371,7 @@ describe('Кнопки подвала панели на местах шторк�
             await settle();
 
             expect(moreOpen()).toBe(false);
-            expect(node('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
+            expect(byQa('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
         });
 
         it('SC-UKV-2024 — смахивание второго экрана возвращает первый без вопроса о несохранённом', async (): Promise<void> => {
@@ -363,30 +379,30 @@ describe('Кнопки подвала панели на местах шторк�
             ref.unsaved.set(true);
             await openMore();
 
-            swipe(node('bottom-sheet-more-screen')?.querySelector<HTMLElement>('[qa-dataid="bottom-sheet-handle"]') ?? null);
+            swipe(byQa('bottom-sheet-more-screen')?.querySelector<HTMLElement>('[qa-dataid="bottom-sheet-handle"]') ?? null);
             await settle();
 
             expect(moreOpen()).toBe(false);
-            expect(node('bottom-sheet-confirm-title')).toBeNull();
-            expect(node('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
+            expect(byQa('bottom-sheet-confirm-title')).toBeNull();
+            expect(byQa('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
         });
 
         it('SC-UKV-2010 — вопрос о несохранённом при смахивании первого экрана прежний', async (): Promise<void> => {
             const ref: RtAsideRef<unknown> = await open([DELETE, SAVE]);
             ref.unsaved.set(true);
 
-            swipe(node('aside-sheet')?.querySelector<HTMLElement>(':scope > div > [qa-dataid="bottom-sheet-handle"]') ?? null);
+            swipe(byQa('aside-sheet')?.querySelector<HTMLElement>(':scope > div > [qa-dataid="bottom-sheet-handle"]') ?? null);
             await settle();
 
             expect(placeOf('delete')).toBe('header');
-            expect(node('bottom-sheet-confirm-title')?.textContent?.trim()).toBe('Unsaved changes');
+            expect(byQa('bottom-sheet-confirm-title')?.textContent?.trim()).toBe('Unsaved changes');
         });
     });
 
     describe('место, назначенное приложением', (): void => {
         it('SC-UKV-2025 — `footer`: кнопка в рамке на всю ширину над главной', async (): Promise<void> => {
             await open([{ ...COPY, place: 'footer' }, SAVE]);
-            const buttons: HTMLElement[] = Array.from(node('aside-footer')?.querySelectorAll<HTMLElement>('button') ?? []);
+            const buttons: HTMLElement[] = Array.from(byQa('aside-footer')?.querySelectorAll<HTMLElement>('button') ?? []);
 
             expect(placeOf('copy')).toBe('footer');
             expect(buttons.map((b: HTMLElement): string | null => b.getAttribute('qa-dataid'))).toEqual(['foot-copy', 'foot-save']);
@@ -435,6 +451,20 @@ describe('Кнопки подвала панели на местах шторк�
             expect(headerRow()).toEqual(['copy']);
         });
 
+        it('SC-UKV-2029 — сосед ушёл, пока кнопка в шапке: вернувшись, она встаёт перед главной', async (): Promise<void> => {
+            const archive: IFootButton = { ...ARCHIVE, icon: 'ico-archive' };
+            await open([COPY, archive, SAVE]);
+            expect(headerRow()).toEqual(['copy', 'archive']);
+
+            footButtons.set([COPY, SAVE]);
+            await settle();
+            footButtons.set([{ ...COPY, place: 'footer' }, SAVE]);
+            await settle();
+            await settle();
+
+            expect(footerOrder()).toEqual(['copy', 'save']);
+        });
+
         it('SC-UKV-2031 — кнопка, оставленная в подвале, видна рядом со спрятанной «Закрыть»', async (): Promise<void> => {
             await open([CLOSE, { ...DELETE, icon: undefined, place: 'footer' }, SAVE]);
 
@@ -447,11 +477,11 @@ describe('Кнопки подвала панели на местах шторк�
     it('SC-UKV-2009 — от 481 точки подвал прежний: три кнопки с подписями, в шапке их нет', async (): Promise<void> => {
         setMediaQueryMatches(PHONE_QUERY, false);
         await open([DELETE, ARCHIVE, SAVE]);
-        const footer: HTMLElement | null = node('aside-footer');
+        const footer: HTMLElement | null = byQa('aside-footer');
 
         expect(['delete', 'archive', 'save'].every((id: string): boolean => footer?.contains(foot(id)) === true)).toBe(true);
         expect(foot('delete').textContent?.trim()).toBe('Удалить');
-        expect(node('aside-sheet-icons')).toBeNull();
+        expect(byQa('aside-sheet-icons')).toBeNull();
         expect(kitMore()).toBeNull();
     });
 });
