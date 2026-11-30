@@ -53,7 +53,9 @@ const PHONE_SHOT: { snapshot: { fullPage: boolean; overlay: string; viewport: ty
 /**
  * Асайд на телефоне — шторка во всю высоту. Каждая история — кадр одобренного макета: панель
  * записи, вопрос о правках внизу, отборы полосы, сведения рабочего стола, настройки колонок, вид
- * списка, панель приложения, вкладки каруселью, длинный ряд вкладок и подвал с двумя кнопками; последняя — окно 600 точек, где панель сбоку.
+ * списка, панель приложения, вкладки каруселью, длинный ряд вкладок, значки из подвала в шапке,
+ * «⋮» и второй экран, переполненная шапка, своё «Ещё», кнопка приложения в подвале; последняя —
+ * окно 600 точек, где панель сбоку.
  * Панели стоят в оверлее, поэтому кадр снимает всю страницу.
  */
 export default {
@@ -85,8 +87,8 @@ async function ask(context: { canvasElement: HTMLElement }): Promise<void> {
 }
 
 /**
- * Панель записи: «×», заголовок и справа значок меню с «Сохранить» в шапке; надзаголовок и бэйджи
- * под шапкой, сведения списком и раздел «Контакты».
+ * Панель записи (кадр 8736:1944): «×», заголовок и справа значок меню панели; надзаголовок и
+ * бэйджи под шапкой, сведения списком и раздел «Контакты»; «Сохранить» в подвале на всю ширину.
  */
 export const Record: TStory = {
     args: { frame: 'record' },
@@ -103,7 +105,7 @@ export const UnsavedQuestion: TStory = {
     play: ask,
 };
 
-/** Отборы полосы: «Применить» справа в шапке, «Сбросить» в подвале, поля «Статус» и «Оплата». */
+/** Отборы полосы: «Сбросить» значком сброса в шапке, «Применить» в подвале, поля «Статус» и «Оплата». */
 export const ToolbarFilters: TStory = {
     args: { frame: 'filters' },
     decorators: [PHONE],
@@ -142,7 +144,7 @@ export const WorkspaceDetails: TStory = {
     play: open,
 };
 
-/** Настройка колонок таблицы в правой панели рамки: значок отмены и «Сохранить» в шапке. */
+/** Настройка колонок таблицы в правой панели рамки: значок отмены в шапке, «Сохранить» в подвале. */
 export const ColumnSettings: TStory = {
     args: { frame: 'columns' },
     decorators: [PHONE],
@@ -150,7 +152,7 @@ export const ColumnSettings: TStory = {
     play: open,
 };
 
-/** Вид списка: переключатели вида, «Сохранить» в шапке; подвал с «Отменой» в шторке не рисуется. */
+/** Вид списка: переключатели вида, «Сохранить» в подвале; «Отмена» в шторке не видна — её роль у «×». */
 export const ListView: TStory = {
     args: { frame: 'list' },
     decorators: [PHONE],
@@ -158,7 +160,7 @@ export const ListView: TStory = {
     play: open,
 };
 
-/** Панель приложения «Новый тур»: поля контактов, «Сохранить» в шапке, «Удалить» в подвале. */
+/** Панель приложения «Новый тур»: поля контактов, «Сохранить» в подвале, «Удалить» без значка за «⋮». */
 export const AppAside: TStory = {
     args: { frame: 'app' },
     decorators: [PHONE],
@@ -186,11 +188,61 @@ export const Tabs: TStory = {
 };
 
 /**
- * Подвал: «Сохранить» стоит в шапке, в подвале «Удалить» и «Дублировать» под чертой; та же черта
- * отделяет шапку от содержимого.
+ * Подвал (кадр 8736:1990): «Дублировать» и «Удалить» значками в шапке, «Удалить» крайняя справа;
+ * «Сохранить» в подвале на всю ширину под чертой.
  */
 export const Footer: TStory = {
     args: { frame: 'footer' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: open,
+};
+
+/** Открывает панель и нажимает «⋮» кита в её шапке: второй экран той же шторки. */
+async function openMore(context: { canvasElement: HTMLElement }): Promise<void> {
+    await open(context);
+    document.querySelector<HTMLElement>('.rt-aside-overlay [qa-dataid="aside-sheet-more-open"] button')?.click();
+    await openStoryOverlay(context.canvasElement);
+}
+
+/**
+ * «⋮» кита (кадр 8805:584): «Дублировать» и «Удалить» значками в шапке, «Удалить» крайняя справа;
+ * «Архивировать» и «Отправить письмо» без значка стоят за «⋮».
+ */
+export const MoreButtons: TStory = {
+    args: { frame: 'more' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: open,
+};
+
+/** Второй экран (кадр 8805:657): «⋮» нажат, кнопки без значка в рамке на всю ширину с подписями. */
+export const SecondScreen: TStory = {
+    args: { frame: 'more' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: openMore,
+};
+
+/** Переполненная шапка (кадр 8805:617): из пяти значков в шапке три, остальные за «⋮». */
+export const OverfullHeader: TStory = {
+    args: { frame: 'overfull' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: open,
+};
+
+/** Своё «Ещё» панели входом `sheetMoreTemplate`: на втором экране шаблон, под ним «Архивировать». */
+export const OwnMoreTemplate: TStory = {
+    args: { frame: 'own-more' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: openMore,
+};
+
+/** Кнопка приложения в подвале (кадр 8811:460): `asideSheetPlace="footer"` — в рамке над «Сохранить». */
+export const FooterPlace: TStory = {
+    args: { frame: 'footer-place' },
     decorators: [PHONE],
     parameters: PHONE_SHOT,
     play: open,

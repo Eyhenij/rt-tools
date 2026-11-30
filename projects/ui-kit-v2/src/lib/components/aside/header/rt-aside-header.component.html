@@ -49,10 +49,21 @@
         </div>
 
         <div rtElem="actions" qa-dataid="aside-actions">
+            <!-- «⋮» кита стоит, только пока за ним что-то есть, и левее значков панели. -->
+            @if (sheetMode() && sheetHasMore()) {
+                <rt-icon-button
+                    rtElem="more"
+                    variant="secondary"
+                    radius="full"
+                    icon="ellipsis-v"
+                    qa-dataid="aside-sheet-more-open"
+                    [ariaLabel]="t().bottomSheetMore"
+                    (clicked)="openMore()" />
+            }
             <ng-content select="[asideActions]" />
             @if (sheetMode()) {
-                <!-- Место главной кнопки подвала: панель переносит её сюда, правее значков шапки. -->
-                <div #sheetMain rtElem="main" qa-dataid="aside-sheet-main"></div>
+                <!-- Значки из подвала: панель переносит сюда узлы его кнопок, опасная — последней. -->
+                <div #sheetIcons rtElem="icons" qa-dataid="aside-sheet-icons"></div>
             }
         </div>
     </header>

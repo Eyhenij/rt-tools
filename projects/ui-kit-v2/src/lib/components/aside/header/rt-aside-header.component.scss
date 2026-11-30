@@ -175,17 +175,12 @@
             line-height: var(--rt-aside-header-title-leading, var(--rt-leading-normal));
         }
 
-        /* Значки шапки шторки — шагом `sm`, 32 со значком 16, как действие шапки шторки рядом. */
-        &__content--sheet &__actions .rt-icon-button {
-            --rt-icon-button-size-step: var(--rt-control-height-sm);
-            --rt-icon-step-md: var(--rt-size-4);
-        }
-
         &__content--sheet &__badges {
             justify-content: center;
         }
 
-        /* Значки и главная кнопка шапки шторки — через 8, как в макете шапки: «⋮» 32, зазор, «Сохранить». */
+        /* Значки шапки шторки — 40, как «×», через 8 (кадр 8805:617): «⋮», значки панели, значки из
+           подвала, опасная крайней справа. */
         &__content--sheet &__actions {
             justify-content: flex-end;
             gap: var(--rt-space-2);
@@ -220,14 +215,9 @@
             flex-shrink: 0;
         }
 
-        /* Место главной кнопки подвала — правее значков шапки. */
-        &__main {
-            display: flex;
-            flex-shrink: 0;
-
-            &:empty {
-                display: none;
-            }
+        /* Место значков из подвала своей рамки не рисует: значки стоят в ряду шапки с его зазором. */
+        &__icons {
+            display: contents;
         }
 
         /* Ряд action-иконок справа от title (отклонить / на доработку / снять с

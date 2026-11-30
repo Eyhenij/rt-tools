@@ -9,6 +9,7 @@ import {
 } from '@angular/cdk/overlay';
 import { ComponentPortal } from '@angular/cdk/portal';
 import {
+    afterRenderEffect,
     booleanAttribute,
     ComponentRef,
     DestroyRef,
@@ -36,6 +37,29 @@ import { RtConfirmPopoverComponent } from './rt-confirm-popover.component';
 import { IRtConfirmPopover } from './rt-confirm-popover.model';
 
 const VIEWPORT_MARGIN: number = 8;
+
+/**
+ * Событие документа, которое кнопка с вопросом поднимает после ответа «да». Его слушает второй экран
+ * шторки асайда (`rt-aside.component.html`), чтобы вернуться к первому экрану.
+ */
+const RT_CONFIRMED_EVENT: string = 'rtconfirmed';
+
+/** Узел, который берёт фокус: у `rt-icon-button` и обёртки слота это кнопка внутри. */
+const FOCUS_TARGET_SELECTOR: string = 'button, a[href], [role="button"]';
+
+/** Узел, который читает скринридер: сам host, если он кнопка, иначе первая кнопка внутри. */
+function focusTargetOf(host: HTMLElement): HTMLElement {
+    return host.matches(FOCUS_TARGET_SELECTOR) ? host : (host.querySelector<HTMLElement>(FOCUS_TARGET_SELECTOR) ?? host);
+}
+
+/** Ставит атрибут или снимает его при `null`. */
+function setOrRemove(element: HTMLElement, name: string, value: string | null): void {
+    if (value === null) {
+        element.removeAttribute(name);
+    } else {
+        element.setAttribute(name, value);
+    }
+}
 
 /**
  * Confirm-popover директива поверх CDK Overlay. Вешается на host-кнопку
@@ -110,6 +134,16 @@ export class RtConfirmDirective implements OnDestroy {
     public readonly isOpen: Signal<boolean> = this.isOpenState.asReadonly();
 
     constructor() {
+        // Кнопка объявляет, что открывает окно вопроса и открыто ли оно: так её читает скринридер и
+        // так её узнаёт держатель кнопки — второй экран шторки асайда не уходит из-под вопроса.
+        // Атрибуты ставятся на узел, который берёт фокус: на `rt-icon-button` без роли они пусты.
+        afterRenderEffect((): void => {
+            const target: HTMLElement = focusTargetOf(this.#elementRef.nativeElement);
+            const asks: boolean = !this.disabled() && this.message().trim() !== '';
+            setOrRemove(target, 'aria-haspopup', asks ? 'dialog' : null);
+            setOrRemove(target, 'aria-expanded', asks ? String(this.isOpenState()) : null);
+        });
+
         // Per-attach подписки на outputs панели (accepted / cancelled) живут в
         // одном конструкторном стриме: open() эмитит свежий ComponentRef,
         // switchMap переключается на его outputs (предыдущая панель к этому
@@ -122,6 +156,9 @@ export class RtConfirmDirective implements OnDestroy {
                         outputToObservable(panelRef.instance.accepted).pipe(
                             map((): (() => void) => (): void => {
                                 this.confirmed.emit();
+                                // Держатель кнопки узнаёт ответ событием документа: панель вопроса стоит
+                                // в своём слое, и её нажатие до держателя не доходит.
+                                this.#elementRef.nativeElement.dispatchEvent(new CustomEvent(RT_CONFIRMED_EVENT, { bubbles: true }));
                                 this.close();
                             })
                         ),

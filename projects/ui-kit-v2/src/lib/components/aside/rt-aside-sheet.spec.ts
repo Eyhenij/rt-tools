@@ -224,13 +224,13 @@ describe('Панель службы кита на телефоне — штор�
 
         it('SC-UKV-1810 — панель с одной строкой содержимого стоит во всю высоту, подвал внизу экрана', async (): Promise<void> => {
             setup(true);
-            await open({ primaries: ['delete', 'save'] });
+            await open();
             const panel: HTMLElement | null = node('bottom-sheet-panel');
 
             expect(panel?.classList).toContain('rt-bottom-sheet__panel--full');
             // Подвал — последний ряд панели шторки, после тела: тело тянется, и подвал прижат к низу.
             expect(panel?.lastElementChild?.getAttribute('qa-dataid')).toBe('bottom-sheet-footer');
-            expect(node('bottom-sheet-footer')?.querySelector('[qa-dataid="foot-delete"]')).not.toBeNull();
+            expect(node('bottom-sheet-footer')?.querySelector('[qa-dataid="foot-save"]')).not.toBeNull();
         });
 
         it('SC-UKV-1856 — показанная клавиатура ставит шторку над собой, «×» остаётся видна', async (): Promise<void> => {
@@ -303,18 +303,17 @@ describe('Панель службы кита на телефоне — штор�
             expect(node('aside-sheet-meta')).toBeNull();
         });
 
-        it('SC-UKV-1812 — «Сохранить» справа в шапке делает то же, что кнопка подвала, и в подвале её нет', async (): Promise<void> => {
+        it('SC-UKV-1812 — «Сохранить» стоит в подвале шторки на всю ширину, в шапке её нет', async (): Promise<void> => {
             setup(true);
             await open();
             const save: HTMLElement | null = node('foot-save');
 
-            expect(save?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-            expect(node('bottom-sheet-footer')?.querySelector('[qa-dataid="foot-save"]') ?? null).toBeNull();
-            // Залитая кнопка — вид кнопки по умолчанию, без модификатора рамки или текста.
+            expect(save?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+            expect(node('aside-actions')?.querySelector('[qa-dataid="foot-save"]') ?? null).toBeNull();
+            // Залитая кнопка — вид кнопки по умолчанию, без модификатора рамки или текста; шаг 40, как в кадре.
             expect(save?.classList).not.toContain('rt-button--outlined');
             expect(save?.classList).not.toContain('rt-button--text');
-            // Шаг действия шапки шторки — `sm`, как «Применить» отборов: высота подвала резала бы заголовок.
-            expect(save?.classList).toContain('rt-button--sm');
+            expect(save?.classList).not.toContain('rt-button--sm');
 
             save?.click();
 
@@ -329,37 +328,37 @@ describe('Панель службы кита на телефоне — штор�
             expect(node('foot-save')?.classList).not.toContain('rt-button--sm');
         });
 
-        it('SC-UKV-1813 — без главной кнопки правая колонка пуста, заголовок по центру', async (): Promise<void> => {
+        it('SC-UKV-1813 — без кнопок подвала справа в шапке только значок панели, заголовок по центру', async (): Promise<void> => {
             setup(true);
             await open({ primaries: [] });
 
-            expect(node('aside-sheet-main')?.children.length).toBe(0);
+            expect(node('aside-sheet-icons')?.children.length).toBe(0);
+            expect(node('aside-sheet-more-open')).toBeNull();
             expect(node('aside-header')?.classList).toContain('rt-aside-header__content--sheet');
             expect(node('aside-header')?.children[1]?.classList).toContain('rt-aside-header__heading');
             // Кнопка подвала только закрывала: подвала у шторки нет вовсе.
             expect(footerNodes()).toEqual([]);
         });
 
-        it('SC-UKV-1837 — из двух кнопок главного слота в шапку уходит последняя', async (): Promise<void> => {
+        it('SC-UKV-1837 — из двух кнопок главного слота главная — последняя, первая без значка за «⋮»', async (): Promise<void> => {
             setup(true);
-            await open({ primaries: ['delete', 'save'] });
+            await open({ primaries: ['archive', 'save'] });
 
-            expect(node('foot-save')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-            expect(node('foot-delete')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
-            // Кнопки подвала шторки — того же шага `sm`, что главная кнопка в шапке.
-            expect(node('foot-delete')?.classList).toContain('rt-button--sm');
+            expect(node('foot-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+            expect(node('foot-archive')?.closest('[qa-dataid="aside-sheet-more"]')).not.toBeNull();
+            expect(node('foot-archive')?.classList).toContain('rt-button--outlined');
         });
 
-        it('SC-UKV-1863 — опасная кнопка, помеченная панелью, остаётся в подвале шторки красной в рамке', async (): Promise<void> => {
+        it('SC-UKV-1863 — опасная кнопка без значка стоит за «⋮» красной в рамке', async (): Promise<void> => {
             setup(true);
             await open({ danger: true });
             const remove: HTMLElement | null = node('foot-close');
 
-            expect(remove?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+            expect(remove?.closest('[qa-dataid="aside-sheet-more"]')).not.toBeNull();
             expect(remove?.classList).toContain('rt-button--danger');
             expect(remove?.classList).toContain('rt-button--outlined');
             expect(remove?.classList).not.toContain('rt-button--secondary');
-            expect(remove?.classList).toContain('rt-button--sm');
+            expect(node('aside-sheet-more-open')).not.toBeNull();
         });
 
         it('SC-UKV-1863 — от 481 точки опасная кнопка подвала тоже красная', async (): Promise<void> => {
@@ -370,23 +369,25 @@ describe('Панель службы кита на телефоне — штор�
             expect(node('foot-close')?.classList).toContain('rt-button--outlined');
         });
 
-        it('SC-UKV-1836 — значки шапки стоят справа, левее главной кнопки', async (): Promise<void> => {
+        it('SC-UKV-1836 — значки панели стоят справа в шапке, левее места значков из подвала', async (): Promise<void> => {
             setup(true);
             await open();
             const actions: HTMLElement | null = node('aside-actions');
             const icon: HTMLElement | null = actions?.querySelector('[qa-dataid="head-icon"]') ?? null;
-            const main: HTMLElement | null = node('aside-sheet-main');
+            const icons: HTMLElement | null = node('aside-sheet-icons');
 
             expect(icon).not.toBeNull();
-            expect(icon?.compareDocumentPosition(main as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(icon?.compareDocumentPosition(icons as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         });
 
-        it('SC-UKV-1835 — кнопка подвала, которая только закрывает, в шторке не рисуется', async (): Promise<void> => {
+        it('SC-UKV-1835 — кнопка подвала, которая только закрывает, в шторке не видна', async (): Promise<void> => {
             setup(true);
             await open();
 
-            expect(node('foot-close')).toBeNull();
-            expect(footerNodes()).toEqual([]);
+            // Проекция слота стоит без условия: кнопку прячет модификатор подвала.
+            expect(document.querySelector('.rt-aside-footer--close-hidden [qa-dataid="foot-close"]')).not.toBeNull();
+            expect(node('aside-sheet-icons')?.querySelector('[qa-dataid="foot-close"]') ?? null).toBeNull();
+            expect(node('aside-sheet-more-open')).toBeNull();
         });
 
         it('SC-UKV-1847 — «×» идёт дорогой стрелки: шлёт `dismiss` и закрывает панель, обработчик спрятанной кнопки молчит', async (): Promise<void> => {

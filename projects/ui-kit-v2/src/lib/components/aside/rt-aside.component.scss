@@ -190,11 +190,47 @@
         }
     }
 
+    /* Кнопки второго экрана шторки — столбцом на всю ширину через 16, с подписями (кадр 8805:657).
+       Обёртка слота тянет кнопку за собой. Второй экран рисует вложенная шторка вне рамки панели,
+       поэтому правило адресует хост, а не рамку. */
+    rt-aside .rt-aside__sheet-more {
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--rt-space-2) + var(--rt-space-1)) var(--rt-space-5);
+        gap: var(--rt-space-4);
+
+        &:empty {
+            display: none;
+        }
+
+        > *,
+        > * > .rt-button {
+            width: 100%;
+        }
+    }
+
+    /* Своё «Ещё» панели на втором экране стоит с полями содержимого первого экрана: 20 по бокам,
+       12 от черты шапки, блоки через тот же ритм. Инсет панели здесь не наследуется — второй экран
+       вне рамки, — поэтому поля названы шагами шкалы. */
+    rt-aside .rt-aside__sheet-more-own {
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--rt-space-2) + var(--rt-space-1)) var(--rt-space-5) 0;
+        gap: var(--rt-aside-content-gap);
+    }
+
     /* Шапка панели-шторки отделена от тела той же чертой, что подвал шторки: той же толщины, тем же
        цветом и на всю ширину панели. Только у своей шторки панели — шторки, открытые из содержимого,
-       держат свою шапку. */
-    rt-aside > rt-bottom-sheet > .rt-bottom-sheet__panel > .rt-bottom-sheet__header {
+       держат свою шапку. Второй экран «Ещё» той же шторки — вложенная шторка — несёт ту же черту
+       (кадр 8805:657). */
+    rt-aside > rt-bottom-sheet > .rt-bottom-sheet__panel > .rt-bottom-sheet__header,
+    rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested > .rt-bottom-sheet__panel > .rt-bottom-sheet__header {
         border-bottom: var(--rt-bottom-sheet-footer-border-width) solid var(--rt-color-border-default);
+    }
+
+    /* Заголовок второго экрана — строкой 24, как заголовок шапки панели (кадр 8805:657). */
+    rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested .rt-bottom-sheet__title {
+        line-height: var(--rt-leading-normal);
     }
 
     /* Вкладки панели-шторки — одна строка, как чипы периода в шторке: стрелки прокрутки не нужны —

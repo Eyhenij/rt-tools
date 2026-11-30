@@ -177,11 +177,13 @@ describe('RtToolbarComponent — отборы за кнопкой', (): void => 
         expect(fixture.componentInstance.resets).toBe(0);
     });
 
-    it('SC-UKV-1092 — подвал панели на телефоне оставляет «Сбросить», а не «Закрыть»', async (): Promise<void> => {
+    it('SC-UKV-1092 — «Сбросить» панели на телефоне так и называется, а не «Закрыть»', async (): Promise<void> => {
         const { fixture } = setup(true);
         await openPanel(fixture);
+        const reset: HTMLElement | null = panel()?.querySelector('[qa-dataid="toolbar-filters-reset"]') ?? null;
 
-        expect(textOf(panel()?.querySelector('[qa-dataid="toolbar-filters-reset"]') ?? null)).toBe('Reset');
+        // В шторке «Сбросить» — значок без подписи: имя для скринридера то же.
+        expect(reset?.getAttribute('aria-label') ?? textOf(reset)).toBe('Reset');
     });
 
     it('SC-UKV-1093 — расширение места закрывает открытую панель: поля не живут в двух местах', async (): Promise<void> => {

@@ -8,8 +8,8 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 216871,
-  "gzip": 54880,
+  "total": 217548,
+  "gzip": 55109,
   "parts": {
     "select": 41097,
     "form-control": 3684,
@@ -23,13 +23,13 @@
     "icon-button": 13895,
     "core": 26346,
     "radius": 498,
-    "button": 5470,
-    "dialog": 11372
+    "button": 6138,
+    "dialog": 11381
   },
   "styles": {
-    "tokens.base.css": 164283,
+    "tokens.base.css": 165159,
     "tokens.coexist.css": 1514,
-    "tokens.css": 415713,
+    "tokens.css": 416589,
     "tokens.scope.css": 259565
   }
 }

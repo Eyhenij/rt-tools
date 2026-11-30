@@ -22,6 +22,12 @@ export interface IRtAsideSheetCloseRequest {
     readonly road: (() => void) | null;
 }
 
+/** Второй экран шторки панели: есть ли что за «⋮» и просьба его открыть. */
+export interface IRtAsideSheetMore {
+    readonly has: Signal<boolean>;
+    readonly open: () => void;
+}
+
 /**
  * Вид одного открытия панели на телефоне: шторка во всю высоту вместо выезда сбоку.
  *
@@ -38,6 +44,7 @@ export class RtAsideSheet {
     readonly #asksSource: Subject<void> = new Subject<void>();
     readonly #answersSource: Subject<ERtAsideUnsavedOutcome> = new Subject<ERtAsideUnsavedOutcome>();
     readonly #screen: WritableSignal<Signal<boolean> | null> = signal<Signal<boolean> | null>(null);
+    readonly #more: WritableSignal<IRtAsideSheetMore | null> = signal<IRtAsideSheetMore | null>(null);
     readonly #headers: WritableSignal<number> = signal<number>(0);
     readonly #asides: WritableSignal<number> = signal<number>(0);
     #onAside: ((present: boolean) => void) | null = null;
@@ -62,6 +69,9 @@ export class RtAsideSheet {
      */
     public readonly hasHeader: Signal<boolean> = computed((): boolean => this.#headers() > 0);
 
+    /** За «⋮» шапки панели что-то стоит: шаблон «Ещё» панели или кнопки подвала без значка. */
+    public readonly hasMore: Signal<boolean> = computed((): boolean => this.#more()?.has() ?? false);
+
     /** Шторка поднята; снятый признак опускает её вниз. */
     public readonly shown: Signal<boolean> = this.#shown.asReadonly();
 
@@ -76,6 +86,16 @@ export class RtAsideSheet {
     /** Признак второго экрана берётся у шторки, которой нарисована панель. */
     public followScreen(nested: Signal<boolean>): void {
         this.#screen.set(nested);
+    }
+
+    /** «⋮» шапки панели берёт второй экран у шторки, которой нарисована панель. */
+    public followMore(more: IRtAsideSheetMore): void {
+        this.#more.set(more);
+    }
+
+    /** Открыть второй экран «Ещё» — с «⋮» шапки панели. */
+    public openMore(): void {
+        this.#more()?.open();
     }
 
     /** Шапка панели встала; отданная функция снимает её. */

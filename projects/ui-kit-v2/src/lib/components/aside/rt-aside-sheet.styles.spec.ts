@@ -84,20 +84,20 @@ describe('стили панели-шторки', (): void => {
         );
     });
 
-    it('SC-UKV-1811 — заголовок шторки строкой 24, значки шапки шторки 32 со значком 16', (): void => {
+    it('SC-UKV-1811 — заголовок шторки строкой 24, значки шапки шторки 40, как «×», через 8', (): void => {
         expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__title')).toContain(
             'line-height: var(--rt-aside-header-title-leading, var(--rt-leading-normal))'
         );
-        const icons: string = ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions .rt-icon-button');
-
-        expect(icons).toContain('--rt-icon-button-size-step: var(--rt-control-height-sm)');
-        expect(icons).toContain('--rt-icon-step-md: var(--rt-size-4)');
+        // Своего шага значков у шапки шторки нет: круг 40 со значком 20 — шаг кнопки-значка по умолчанию.
+        expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions .rt-icon-button')).toBe('');
+        expect(ruleBody(header, '.rt-aside-header__content--sheet .rt-aside-header__actions')).toContain('gap: var(--rt-space-2)');
+        expect(ruleBody(header, '.rt-aside-header__icons')).toContain('display: contents');
     });
 
-    it('SC-UKV-1812 — «Сохранить» настроек списка в шапке шторки пишется строчными, как главные кнопки других панелей', (): void => {
+    it('SC-UKV-1812 — «Сохранить» настроек списка в подвале шторки пишется строчными, как главные кнопки других панелей', (): void => {
         const settings: string = compiled('../data-list/settings/rt-data-list-settings-aside.component.scss');
 
-        expect(ruleBody(settings, '.rt-aside-header__content--sheet .rt-data-list-settings-aside__save')).toContain('text-transform: none');
+        expect(ruleBody(settings, '.rt-aside-footer--sheet .rt-data-list-settings-aside__save')).toContain('text-transform: none');
     });
 
     it('SC-UKV-1851 — нижняя строка карточки вопроса скруглена как карточка: кольцо фокуса не срезается углом', (): void => {
@@ -117,12 +117,27 @@ describe('стили панели-шторки', (): void => {
     });
 
     it('SC-UKV-1810 — под шапкой панели-шторки черта подвала шторки: та же толщина, тот же цвет, на всю ширину', (): void => {
-        const divider: string = ruleBody(frame, 'rt-aside > rt-bottom-sheet > .rt-bottom-sheet__panel > .rt-bottom-sheet__header');
+        // Одно правило на обе шапки: первый экран панели и второй экран «Ещё» — вложенная шторка.
+        const nested: string = 'rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested > .rt-bottom-sheet__panel > .rt-bottom-sheet__header';
+        const divider: string = ruleBody(frame, nested);
         const footerLine: string = 'var(--rt-bottom-sheet-footer-border-width) solid var(--rt-color-border-default)';
 
+        expect(frame).toMatch(
+            /rt-aside > rt-bottom-sheet > \.rt-bottom-sheet__panel > \.rt-bottom-sheet__header,\s*rt-aside > rt-bottom-sheet > \.rt-bottom-sheet--nested/
+        );
         expect(ruleBody(sheet, '.rt-bottom-sheet__footer')).toContain(`border-top: ${footerLine}`);
         expect(divider).toContain(`border-bottom: ${footerLine}`);
         // Черта идёт по краю шапки, а у шапки нет внешних полей — значит, на всю ширину панели.
         expect(ruleBody(sheet, '.rt-bottom-sheet__header')).not.toContain('margin');
+    });
+
+    it('SC-UKV-2021 — своё «Ещё» на втором экране стоит по тому же краю 20, что кнопки под ним', (): void => {
+        const inline: string = 'var(--rt-space-5)';
+        const own: string = ruleBody(frame, 'rt-aside .rt-aside__sheet-more-own');
+
+        expect(own).toContain(`padding: calc(var(--rt-space-2) + var(--rt-space-1)) ${inline} 0`);
+        expect(ruleBody(frame, 'rt-aside .rt-aside__sheet-more')).toContain(
+            `padding: calc(var(--rt-space-2) + var(--rt-space-1)) ${inline}`
+        );
     });
 });
