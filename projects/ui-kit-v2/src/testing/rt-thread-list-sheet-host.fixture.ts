@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, signal, Signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
@@ -62,7 +63,7 @@ const STATES: ReadonlyArray<{ label: string; value: string }> = [
                         [ngModel]="draft()"
                         (selectionChange)="onPick($event ?? '')" />
                 } @else {
-                    <select qa-dataid="host-state" (change)="onPick($any($event.target).value)">
+                    <select #nativeState qa-dataid="host-state" (change)="onPick(nativeState.value)">
                         @for (state of states; track state.value) {
                             <option [value]="state.value" [selected]="state.value === draft()">{{ state.label }}</option>
                         }
@@ -85,7 +86,7 @@ const STATES: ReadonlyArray<{ label: string; value: string }> = [
     imports: [FormsModule, RtSelectComponent, RtThreadListComponent, RtThreadListFiltersDirective],
     host: { class: BEM_BLOCK },
 })
-export class RtThreadListSheetHostComponent {
+class RtThreadListSheetHostComponent {
     public readonly rows: readonly IRtThreadList.Row[] = [];
     public readonly states: ReadonlyArray<{ label: string; value: string }> = STATES;
     public readonly applied: WritableSignal<string> = signal<string>('');
@@ -160,7 +161,7 @@ export function buttonOf(anchor: string, root: ParentNode = document): HTMLButto
 
 /** Открытая шторка отборов списка. */
 export function filtersSheet(): HTMLElement | null {
-    return document.querySelector<HTMLElement>('.rt-popover-sheet > .rt-bottom-sheet--open');
+    return TestBed.inject(DOCUMENT).querySelector<HTMLElement>('.rt-popover-sheet > .rt-bottom-sheet--open');
 }
 
 export function press(fixture: TRtThreadListSheetFixture, anchor: string, root: ParentNode = document): void {
@@ -199,5 +200,8 @@ export function question(): HTMLElement | null {
 }
 
 export function indicatorShown(): boolean {
-    return document.querySelector('[qa-dataid="host-list"] [qa-dataid="thread-list-filter"] .rt-icon-button__indicator') !== null;
+    return (
+        TestBed.inject(DOCUMENT).querySelector('[qa-dataid="host-list"] [qa-dataid="thread-list-filter"] .rt-icon-button__indicator') !==
+        null
+    );
 }
