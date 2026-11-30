@@ -59,7 +59,7 @@ const idle = (list) => session.idle(timed(list))(data);
 const shown = (value) => (value && typeof value === 'object' ? JSON.stringify(value) : String(value));
 const stage = { state: 'этап-идёт', index: 7, reason: null };
 const step = { number: '1.2', name: 'x', left: 3 };
-const hold = (list) => holdReason(model, stage, step, { cause: menuCause((name) => (name === 'measure.session.idle' ? idle(list) : false)), task: '7' });
+const hold = (list) => holdReason(model, stage, step, { cause: menuCause((name) => (name === 'measure.session.idle' ? idle(list) : false)), task: 'RT-7' });
 
 const draftHold = hold([called('Edit'), refusal(DRAFT)]);
 out('menu: SC-AK-1831 — после отказа проверки черновика — не простой', shown(idle([called('Edit'), refusal(DRAFT)])), '{"foreign":["git-guard-draft-ready"]}');

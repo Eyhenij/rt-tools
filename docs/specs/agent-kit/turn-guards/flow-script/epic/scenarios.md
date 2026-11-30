@@ -36,6 +36,17 @@ Then the first and the last meet it, the second does not
 
 Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
 
+### SC-AK-2035 — the exits of an epic find a task branch by the key of its row
+
+Given an epic plan whose rows name `VM-11`, `VM-12`, `VM-13`, and the next task with the branch `VM-13-next`, then with `RT-13-next` only
+When exit 11 is measured
+Then the first meets it, the second does not
+And the row `VM-11` marked «влито» meets exit 12 with no trace of its branch, and does not with the branch `VM-11-x` left on the server or with an open PR of it
+And exit 13 takes the tip of the branch `VM-` of a task
+And an epic `EP-10` whose branch carries no key finds `VM-13-next` by its rows, and counts neither `EP-13-next` nor `RT-13-next`
+
+Covered: `projects/agent-kit/tests/task-key.test.sh`.
+
 ### SC-AK-1793 — a row with the old mark «шаг владельца» is an ordinary row
 
 Given a next task whose row still carries «шаг владельца», and a branch of the task after it

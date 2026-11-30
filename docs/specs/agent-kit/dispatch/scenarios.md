@@ -219,7 +219,12 @@ Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.
 Given a record with other words, another pattern and a limit below the declared one
 When the layout is checked
 Then each difference is named with both sides, and the check refuses
-And a record that differs only by the model or by a higher limit is named and not refused
+And the line of the limit names its way out: raise `timeout` to the declared one, or remove the
+record and run sync again
+And a record that differs only by another model or by a higher limit is named and not refused
+And a record with no model or an empty one where the declaration names one is refused and names the
+way out: remove the record and run sync again, or set a model
+And a record equal to the declared one differs in nothing
 
 Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.
 

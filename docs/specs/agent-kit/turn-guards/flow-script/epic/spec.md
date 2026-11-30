@@ -41,6 +41,8 @@ There is no interface: the engine prints the measured state and the exits read.
   task whose merged PR the hosting no longer lists counts only when no branch of it is left on the
   server and no PR of its branches is open or closed unmerged.
 - **Exit 13 is met when the tip of every task not deferred lies in the epic branch or the main branch, and the PR of the epic into the main branch exists.**
+- **Exits 11–13 find the branch of a task by the key and number of its row in the epic plan.** The row
+  `VM-13` finds `VM-13-next` and not `RT-13-next`, whatever key the epic card and the epic branch carry.
 - **Exit 2 is met outside an epic by the line of the card.** A card that names no epic and carries the
   line of work outside one meets it, whatever the words. An epic named later is judged before the kept
   answer; the answer is kept for the branch and stands only while the hosting is silent.

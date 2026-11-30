@@ -205,6 +205,17 @@ And the text of the menu hook lets one question with a free field through after 
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`, `projects/agent-kit/tests/turn-replay.test.sh`.
 
+### SC-AK-2034 — the menu carries the key of the task branch
+
+Given a held turn refused twice by another check on the branch `VM-4171-x`, on `RT-7-x`, on `4171-x` and on a
+branch with no number
+When the menu is named
+Then the first option is «отложить VM-4171», «отложить RT-7», and «отложить RT-N» on the last two
+And the question judge lets «отложить VM-4171» and «Одобряю план VM-4171» through on a branch `VM-4171-x` and
+holds «отложить RT-4171» there
+
+Covered: `projects/agent-kit/tests/task-key.test.sh`, `projects/agent-kit/tests/turn-replay.test.sh`.
+
 ### SC-AK-1930 — before the boundary of an autonomous session the default takes the place of the menu
 
 Given a held turn whose next move is the owner's menu, and a newest morning list whose head carries «Автономно до:» with a moment ahead

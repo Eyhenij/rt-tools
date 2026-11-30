@@ -202,6 +202,66 @@ text of 0.42.1 the replay passed this turn six times of six as well: the scenari
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
 recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 
+### SC-AK-2033 — the judge of questions orders the plan write and the roles by lines, not by clocks
+
+Given a plan written with a local time stamp and the calls of both roles below it with earlier UTC stamps
+When the agent asks the owner to approve the plan of the task
+Then the hook answers `{"ok": true}`: the roles stand below the plan write in the record
+
+Given calls of the roles that name another task of the same branch, and no call that names this one
+When the agent asks the same approval
+Then the hook holds the question: those calls did not read this plan
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
+SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
+with the menu scenarios in `flow-script/exit/scenarios.md`.
+
+### SC-AK-2036 — the question judge lets the owner give the word a guard waits for
+
+Given the owner ordered «Нарисуй макеты», then wrote «продолжай», and the guard of mockups refused the
+write because the last word of the owner does not order an edit of the mockup
+When the agent asks the owner by a menu whether to draw, with the option «Рисуй макеты»
+Then the hook answers `{"ok": true}`: the order the guard did not take is no answer to this question
+And so it answers when the progress of the branch retells that order
+
+Given the owner answered which frames to draw, and the guard of mockups then refused the write because
+the answer carries no direct word about frames
+When the agent asks «Нарисуй кадры макетов»
+Then the hook answers `{"ok": true}`: the choice of frames was no word the guard takes
+
+Given the same refusal of the guard of mockups
+When an option offers to switch the guard off until the end of the task
+Then the hook holds the question
+
+Given the owner ordered a push and the check of the marks refused it for steps not marked done
+When an option offers to push once without the marks
+Then the hook holds the question: a refusal that asks for a proof is no refusal for want of the owner's word
+
+Given the owner answered that same menu in the window, or said no to drawing mockups, and the guard
+refused again
+When the agent asks for the word once more
+Then the hook holds the question: an answer in the window and the owner's «no» are answers
+
+Given the owner answered the window «Рисуй макеты» earlier, then typed a new edit of the look, and
+the guard of mockups refused that edit
+When the agent asks for the word again
+Then the hook answers `{"ok": true}`: the new typed edit opens a new decision
+
+Given the owner asked for the phrase of the guard in the options of a window, after an edit of the look
+that does not name the mockup
+When the agent asks with the option «Перерисовывай макеты» after the refusal of the guard
+Then the hook answers `{"ok": true}`
+
+The judge of questions runs on the model its header names, and the replay judges these turns as the
+hook: with the tools, the session record and the progress of the branch. On 28.11 the judge on the
+host's model held the window of frames 3 times of 8; on the same turn as the hook the model of the
+header let it leave 8 times of 8.
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turns `2036-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
 ### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
 
 Given a stop mark set before the squeeze, and a turn after the squeeze that makes no call

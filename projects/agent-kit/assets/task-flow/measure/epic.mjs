@@ -74,7 +74,8 @@ export function declared({ git, host, tree }) {
 /** A row the work does not wait for: deferred by the owner's word naming the task. */
 const blocked = (row) => row.deferred;
 
-const prefix = (task) => `RT-${task}-`;
+/** The start of the branch names of the task of a row: its key and number as the row names them, `VM-13-`. */
+const prefix = (row) => `${row.key}-${row.task}-`;
 
 export function nextTaken({ git, host, tree }) {
     return () => {
@@ -84,7 +85,7 @@ export function nextTaken({ git, host, tree }) {
         // A task with a merged PR is not ahead even unmarked: the hosting removes its branch on merge.
         const merged = new Set(host.mergedPulls().map((p) => taskOfBranch(p.head)).filter((n) => n !== null));
         const ahead = plan.rows.filter((row) => !row.merged && !merged.has(row.task) && row.task !== current && !blocked(row));
-        return ahead.every((row) => git.branches(prefix(row.task)).length > 0 || host.remoteBranches(prefix(row.task)).length > 0);
+        return ahead.every((row) => git.branches(prefix(row)).length > 0 || host.remoteBranches(prefix(row)).length > 0);
     };
 }
 
@@ -112,22 +113,22 @@ export function mergedMarked({ git, host, tree }) {
             // A mark with no merged PR in view stands for a merge past the window of the hosting: the
             // hosting removed its branch on merge, so a branch left on the server, or any PR of its
             // branches open or closed unmerged, says the mark is ahead of the work.
-            return row.merged && !host.remoteBranches(prefix(row.task)).length && !openPullOrClosedUnmerged({ git, host }, row.task);
+            return row.merged && !host.remoteBranches(prefix(row)).length && !openPullOrClosedUnmerged({ git, host }, prefix(row));
         });
     };
 }
 
 /** A PR of a branch of the task is open or closed unmerged; the branches are the local and the server ones. */
-const openPullOrClosedUnmerged = ({ git, host }, task) => {
-    const names = new Set([...git.branches(prefix(task)), ...host.remoteBranches(prefix(task))].map((b) => b.name));
+const openPullOrClosedUnmerged = ({ git, host }, start) => {
+    const names = new Set([...git.branches(start), ...host.remoteBranches(start)].map((b) => b.name));
     return [...names].some((name) => host.pulls(name).some((p) => p.state === 'OPEN' || p.state === 'CLOSED'));
 };
 
 /** The tip of the branch of a task: local, on the server, or the head of its merged PR. */
-const tipOf = ({ git, host }, task) =>
-    git.branches(prefix(task))[0]?.sha ??
-    host.remoteBranches(prefix(task))[0]?.sha ??
-    host.mergedPulls().find((p) => taskOfBranch(p.head) === task)?.headRefOid ??
+const tipOf = ({ git, host }, row) =>
+    git.branches(prefix(row))[0]?.sha ??
+    host.remoteBranches(prefix(row))[0]?.sha ??
+    host.mergedPulls().find((p) => taskOfBranch(p.head) === row.task)?.headRefOid ??
     null;
 
 export function finished({ git, host, tree }) {
@@ -137,7 +138,7 @@ export function finished({ git, host, tree }) {
         const landed = plan.rows
             .filter((row) => !row.deferred)
             .every((row) => {
-                const tip = tipOf({ git, host }, row.task);
+                const tip = tipOf({ git, host }, row);
                 return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, 'main'));
             });
         return landed && host.pulls(plan.branch).some((p) => p.base === 'main');

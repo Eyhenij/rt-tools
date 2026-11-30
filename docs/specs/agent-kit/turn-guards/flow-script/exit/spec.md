@@ -101,7 +101,9 @@ not by a person.
 - **When another check refused the same step twice for the same reason, or the executor stopped again with no call after a refusal of the engine itself, the one move is the owner's menu.**
 - **A refusal of a stop names the hook after «BLOCKED by» in its first line; after the opening of the model check only a name right after it counts, else the model check; otherwise none.**
 - **A stop again with no call, after refusals of a stop by other hooks only, is no idle one: the refusal names those hooks and the move of the state, with no owner's menu.**
-- **The menu of a refusal carries exactly the options of the description: «отложить RT-N» with the task number and «подскажу путь», and the question says the way goes into its free field.**
+- **The menu of a refusal carries exactly the options of the description: «отложить RT-N» with the key and number of the task branch and «подскажу путь», and the question says the way goes into its free field.**
+  The key is taken from the branch name whole: the branch `VM-4171-x` gives «отложить VM-4171». A branch
+  with no key or no number leaves «отложить RT-N».
 - **While the boundary of an autonomous session lies ahead, the refusal names the default of the rule `autonomous-work` with the morning list instead of the owner's menu; once the boundary has passed, the menu is back.**
 - **The command `/night` continues only a list whose boundary lies ahead, and the owner's new words rewrite its head; any other night gets a new list with its own boundary and words, and a boundary that is no moment ahead starts none.**
 - **The owner's choice is carried out: a deferral marks the task «отложено» and the next unblocked task is taken; a way the owner wrote is taken in the same step.**
