@@ -1,4 +1,4 @@
-# rt-kit v0.42.2 · checks/decision-table.json · 27d7d5e10d21 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · checks/decision-table.json · 484db5e7d105 · правится надстройкой, не здесь
 {
     "areas": {
         "browser": {
@@ -663,6 +663,11 @@
             "file": "shell-words.sh",
             "kind": "helper",
             "reason": "hooks into no agent event; write-targets.sh sources it"
+        },
+        {
+            "file": "time-limit.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; flow-step-guard.sh sources it"
         },
         {
             "file": "code-writes.sh",
