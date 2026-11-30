@@ -27,9 +27,13 @@ CHALLENGE = 'E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM'
 
 def realms(directory):
     names = {'master'}
-    for path in glob.glob(os.path.join(directory, '*.json')):
-        with open(path, encoding='utf-8') as source:
-            names.add(json.load(source)['realm'])
+    for number, path in enumerate(sorted(glob.glob(os.path.join(directory, '*.json'))), 1):
+        try:
+            with open(path, encoding='utf-8') as source:
+                names.add(str(json.load(source)['realm']))
+        # След отказа назвал бы файл, а имя файла чужой области несёт имя продукта.
+        except (OSError, ValueError, KeyError, TypeError):
+            sys.exit(f'realm-check: файл области номер {number} не читается')
     return sorted(names)
 
 
@@ -43,6 +47,13 @@ def fetch(url):
         return 'нет связи', b''
 
 
+def issuer(body):
+    try:
+        return json.loads(body).get('issuer')
+    except (ValueError, AttributeError):
+        return None
+
+
 def faults(url, realm):
     """Что с областью не так; пустой список — всё отвечает."""
     base = f'{url}/realms/{urllib.parse.quote(realm)}'
@@ -50,7 +61,7 @@ def faults(url, realm):
     status, body = fetch(f'{base}/.well-known/openid-configuration')
     if status != 200:
         found.append(f'описание {status}')
-    elif json.loads(body).get('issuer') != base:
+    elif issuer(body) != base:
         found.append('выдавший в описании другой')
     login = urllib.parse.urlencode({
         'client_id': 'account-console',

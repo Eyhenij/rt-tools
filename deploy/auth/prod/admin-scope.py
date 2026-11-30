@@ -2,12 +2,21 @@
 """Область административного API для служебных клиентов, которые его зовут.
 
     python3 /opt/auth/admin-scope.py            называет клиентов, ничего не меняет
-    python3 /opt/auth/admin-scope.py --apply    выдаёт область и спрашивает API токеном клиента
+    python3 /opt/auth/admin-scope.py --ask      ещё спрашивает API токеном каждого клиента
+    python3 /opt/auth/admin-scope.py --apply    выдаёт область и спрашивает API так же
+
+Пока файла на узле нет — до первой выкатки — он идёт вводом, с этой машины:
+
+    ssh auth 'cd /opt/auth && python3 - --ask' < deploy/auth/prod/admin-scope.py
 
 С Keycloak 26.8.2 административный API отвечает 401 токену без области `kc-admin-api`, а по
 умолчанию она есть только у `admin-cli` и `security-admin-console`. Нужна она клиенту, чья
-служебная учётка держит роль этого API. Остальные служебные клиенты называются пропущенными;
-клиент, который ходит в API одними тонкими разрешениями, называется доводом `--also область/клиент`.
+служебная учётка держит роль этого API. Остальные служебные клиенты и выключенные называются
+пропущенными; клиент, который ходит в API одними тонкими разрешениями, называется доводом
+`--also область/клиент`.
+
+Пущен тот, кому API ответил 200 или 403: 403 говорит, что роли клиента не покрывают список, а не
+что отвергнут токен. Коды `--ask` до подъёма и `--apply` после него должны совпасть.
 
 Области и клиенты читаются у самого Keycloak, поэтому новый продукт не требует правки. Имена
 печатаются в терминал узла: выкатка эту команду не зовёт, её журнал открыт. Секреты клиентов
@@ -23,6 +32,7 @@ import urllib.request
 
 SCOPE = 'kc-admin-api'
 PUBLIC_URL = 'https://auth.message-bus.dev'
+LET_IN = (200, 403)
 
 
 def environment(path):
@@ -45,6 +55,13 @@ def call(method, url, token=None, form=None):
             return response.status, json.loads(raw) if raw else None
     except urllib.error.HTTPError as error:
         return error.code, None
+    except (OSError, ValueError) as error:
+        sys.exit(f'admin-scope: нет ответа Keycloak: {type(error).__name__}')
+
+
+def part(name):
+    """Имя области как часть адреса."""
+    return urllib.parse.quote(name, safe='')
 
 
 class Keycloak:
@@ -66,51 +83,75 @@ class Keycloak:
         """Коды, которыми административный API отвечает токену самого клиента."""
         status, answer = call(
             'POST',
-            f'{self.url}/realms/{realm}/protocol/openid-connect/token',
+            f'{self.url}/realms/{part(realm)}/protocol/openid-connect/token',
             form={'grant_type': 'client_credentials', 'client_id': client, 'client_secret': secret},
         )
         if status != 200:
             return {'token': status}
         token = answer['access_token']
         return {
-            name: call('GET', f'{self.url}/admin/realms/{realm}/{name}?max=1', token)[0]
+            name: call('GET', f'{self.url}/admin/realms/{part(realm)}/{name}?max=1', token)[0]
             for name in ('users', 'clients')
         }
 
 
 def holds_admin_role(keycloak, realm, client, containers):
-    account = keycloak.admin('GET', f'/{realm}/clients/{client["id"]}/service-account-user')
-    mappings = f'/{realm}/users/{account["id"]}/role-mappings'
+    account = keycloak.admin('GET', f'/{part(realm)}/clients/{client["id"]}/service-account-user')
+    mappings = f'/{part(realm)}/users/{account["id"]}/role-mappings'
     # `composite` отвечает действующими ролями: прямыми, составными и пришедшими от групп.
     if any(keycloak.admin('GET', f'{mappings}/clients/{c["id"]}/composite') for c in containers):
         return True
     if realm != 'master':
         return False
-    return any(role['name'] == 'admin' for role in keycloak.admin('GET', f'{mappings}/realm/composite'))
+    roles = keycloak.admin('GET', f'{mappings}/realm/composite')
+    return any(role['name'] in ('admin', 'create-realm') for role in roles)
 
 
-def serve(keycloak, realm, client, scope, apply):
-    """Строка о клиенте и признак отказа."""
-    path = f'/{realm}/clients/{client["id"]}'
+def holds(keycloak, path, kind, scope):
+    return any(s['id'] == scope['id'] for s in keycloak.admin('GET', f'{path}/{kind}-client-scopes'))
+
+
+def give(keycloak, path, scope):
+    """Выдать область клиенту и убедиться, что она у него есть."""
+    # Область, уже названную необязательной, Keycloak в список по умолчанию молча не переносит.
+    if holds(keycloak, path, 'optional', scope):
+        keycloak.admin('DELETE', f'{path}/optional-client-scopes/{scope["id"]}')
+    keycloak.admin('PUT', f'{path}/default-client-scopes/{scope["id"]}')
+    return holds(keycloak, path, 'default', scope)
+
+
+def serve(keycloak, realm, client, scope, mode):
+    """Строка о клиенте и признак отказа. `mode` — пустой, `ask` или `apply`."""
+    path = f'/{part(realm)}/clients/{client["id"]}'
+    held = scope is not None and holds(keycloak, path, 'default', scope)
     if scope is None:
-        return f'зовёт API; в области нет `{SCOPE}` — Keycloak старше 26.8.2', apply
-    held = any(s['name'] == SCOPE for s in keycloak.admin('GET', f'{path}/default-client-scopes'))
-    if not apply:
-        return f'зовёт API; область {"есть" if held else "НЕ ВЫДАНА"}', False
-    if not held:
-        keycloak.admin('PUT', f'{path}/default-client-scopes/{scope["id"]}')
+        state = f'в области нет `{SCOPE}` — Keycloak старше 26.8.2'
+        if mode == 'apply':
+            return state, True
+    elif held:
+        state = 'область есть'
+    elif mode == 'apply':
+        if not give(keycloak, path, scope):
+            return 'область не выдалась; ОТКАЗ', True
+        state = 'область выдана'
+    else:
+        state = 'область НЕ ВЫДАНА'
+    if not mode:
+        return f'зовёт API; {state}', False
     secret = (keycloak.admin('GET', f'{path}/client-secret') or {}).get('value')
-    answers = keycloak.ask(realm, client['clientId'], secret) if secret else {'secret': 'нет'}
+    if not secret:
+        return f'{state}; API не спрошен: клиент входит не секретом; ОТКАЗ', True
+    answers = keycloak.ask(realm, client['clientId'], secret)
     codes = ' '.join(f'{key}={value}' for key, value in answers.items())
-    # 403 — ответ API: роли клиента не покрывают этот список. 401 отвергает сам токен.
-    let_in = 'users' in answers and 401 not in answers.values()
-    given = 'уже была' if held else 'выдана'
-    return f'область {given}; {codes}; {"пущен" if let_in else "ОТКАЗ"}', not let_in
+    let_in = 'users' in answers and all(code in LET_IN for code in answers.values())
+    return f'{state}; {codes}; {"пущен" if let_in else "ОТКАЗ"}', not let_in
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('--apply', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--ask', dest='mode', action='store_const', const='ask', default='')
+    modes.add_argument('--apply', dest='mode', action='store_const', const='apply')
     parser.add_argument('--also', action='append', default=[], metavar='область/клиент')
     parser.add_argument('--env-file', default=os.path.join(os.path.dirname(os.path.abspath(__file__)), '.env.prod'))
     parser.add_argument('--url', default=PUBLIC_URL)
@@ -122,20 +163,24 @@ def main():
     callers = 0
     refused = 0
     for realm in sorted(r['realm'] for r in keycloak.admin('GET', '')):
-        clients = keycloak.admin('GET', f'/{realm}/clients?max=1000')
+        clients = keycloak.admin('GET', f'/{part(realm)}/clients?max=1000')
         containers = [
             c for c in clients
             if c['clientId'] == 'realm-management' or (realm == 'master' and c['clientId'].endswith('-realm'))
         ]
-        scope = next((s for s in keycloak.admin('GET', f'/{realm}/client-scopes') if s['name'] == SCOPE), None)
+        scopes = keycloak.admin('GET', f'/{part(realm)}/client-scopes')
+        scope = next((s for s in scopes if s['name'] == SCOPE), None)
         for client in sorted((c for c in clients if c.get('serviceAccountsEnabled')), key=lambda c: c['clientId']):
             name = f'{realm}/{client["clientId"]}'
             seen.add(name)
+            if not client.get('enabled', True):
+                print(f'{name}: выключен, пропущен')
+                continue
             if name not in options.also and not holds_admin_role(keycloak, realm, client, containers):
                 print(f'{name}: роли административного API нет, пропущен')
                 continue
             callers += 1
-            line, failed = serve(keycloak, realm, client, scope, options.apply)
+            line, failed = serve(keycloak, realm, client, scope, options.mode)
             print(f'{name}: {line}')
             refused += failed
 

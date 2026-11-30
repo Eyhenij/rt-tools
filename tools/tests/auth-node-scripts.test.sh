@@ -22,7 +22,9 @@ cat > "$WORK/node/bin/docker" <<'SH'
 #!/usr/bin/env bash
 echo "$*" >> "$CALLS"
 case "$*" in
-    *'pg_restore --list'*) [ "$(cat)" = copy ] || exit 1 ;;
+    *'config --images keycloak'*) printf 'postgres:18.3-alpine\nquay.io/keycloak/keycloak:%s\n' "${IMAGE:-26.5.5}" ;;
+    *'pg_isready'*) exit "${DB_CODE:-0}" ;;
+    *'pg_restore -f /dev/null'*) [ "$(cat)" = copy ] || exit 1 ;;
     *'pg_restore -U'*) cat > /dev/null; exit "${LOAD_CODE:-0}" ;;
 esac
 SH
@@ -34,18 +36,26 @@ restore() {
     CALLS="$CALLS" PATH="$WORK/node/bin:$PATH" bash "$WORK/node/restore.sh" "$@" > "$WORK/node/out" 2>&1
     echo $?
 }
+copy() { restore "$WORK/node/$1.dump" --to 26.5.5 --yes; }
 steps() {
-    sed -E 's/.*(pg_restore --list|stop keycloak|drop database|pg_restore -U).*/\1/' "$WORK/node/calls" | tr '\n' ';'
+    sed -E 's/.*(config --images|pg_isready|pg_restore -f|stop keycloak|drop database if exists|pg_restore -U|up -d --wait keycloak).*/\1/' "$WORK/node/calls" | tr '\n' ';'
 }
+whole='config --images;pg_isready;pg_restore -f;'
 
-report "SC-AUTH-130: without --yes nothing is called" "$(restore "$WORK/node/good.dump") $(steps)" '1 '
-report "SC-AUTH-130: an empty file is refused" "$(restore "$WORK/node/empty.dump" --yes) $(steps)" '1 '
-report "SC-AUTH-130: a file that is no copy stops before Keycloak" \
-    "$(restore "$WORK/node/broken.dump" --yes) $(steps)" '1 pg_restore --list;'
-report "SC-AUTH-130: the copy is read, Keycloak stopped, the base made anew and loaded" \
-    "$(restore "$WORK/node/good.dump" --yes) $(steps)" '0 pg_restore --list;stop keycloak;drop database;pg_restore -U;'
-report "SC-AUTH-130: a failed load is not called a success" \
-    "$(LOAD_CODE=1 restore "$WORK/node/good.dump" --yes) $(grep -c 'база загружена' "$WORK/node/out")" '1 0'
+report "SC-AUTH-130: without --yes nothing is called" "$(restore "$WORK/node/good.dump" --to 26.5.5) $(steps)" '1 '
+report "SC-AUTH-130: without a version nothing is called" "$(restore "$WORK/node/good.dump" --yes) $(steps)" '1 '
+report "SC-AUTH-130: an empty file is refused" "$(copy empty) $(steps)" '1 '
+report "SC-AUTH-130: a composition of another version changes nothing" \
+    "$(IMAGE=26.8.2-3@sha256:0 copy good) $(steps)" '1 config --images;'
+report "SC-AUTH-130: a version is not taken for its beginning" \
+    "$(IMAGE=26.5.50 copy good) $(steps)" '1 config --images;'
+report "SC-AUTH-130: a silent database is named, not the copy" \
+    "$(DB_CODE=1 copy good) $(steps) $(grep -c 'база не отвечает' "$WORK/node/out")" '1 config --images;pg_isready; 1'
+report "SC-AUTH-130: a copy that does not read to its end stops before Keycloak" "$(copy broken) $(steps)" "1 $whole"
+report "SC-AUTH-130: the copy is read, Keycloak stopped, the base made anew, loaded and raised" \
+    "$(copy good) $(steps)" "0 ${whole}stop keycloak;drop database if exists;pg_restore -U;up -d --wait keycloak;"
+report "SC-AUTH-130: a failed load raises no Keycloak and is not called a success" \
+    "$(LOAD_CODE=1 copy good) $(grep -c 'up -d' "$WORK/node/calls") $(grep -c 'база загружена' "$WORK/node/out")" '1 0 0'
 
 # --- the small Keycloak ------------------------------------------------------------------------
 
@@ -55,6 +65,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 
 work = sys.argv[1]
 held = set()
+optional = {'c1'} if os.path.exists(os.path.join(work, 'optional')) else set()
 CLIENTS = {
     'master': [{'id': 'ar', 'clientId': 'alpha-realm'}],
     'alpha': [
@@ -62,6 +73,7 @@ CLIENTS = {
         {'id': 'c1', 'clientId': 'caller', 'serviceAccountsEnabled': True},
         {'id': 'c2', 'clientId': 'plain', 'serviceAccountsEnabled': True},
         {'id': 'c3', 'clientId': 'screen'},
+        {'id': 'c4', 'clientId': 'gone', 'serviceAccountsEnabled': True, 'enabled': False},
     ],
 }
 
@@ -82,8 +94,14 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_PUT(self):
         parts = self.path.split('/')
-        held.add(parts[5])
+        # A scope held as optional is not moved to the default list, as a real Keycloak does.
+        if parts[5] not in optional:
+            held.add(parts[5])
         open(os.path.join(work, 'puts'), 'a').write(self.path + '\n')
+        self.reply(204)
+
+    def do_DELETE(self):
+        optional.discard(self.path.split('/')[5])
         self.reply(204)
 
     def do_POST(self):
@@ -96,6 +114,10 @@ class Handler(BaseHTTPRequestHandler):
         parts = path.strip('/').split('/')
         token = self.headers.get('Authorization', '')[len('Bearer '):]
         if parts[0] == 'realms':
+            if 'text' in self.mode() and parts[1] == 'alpha':
+                self.send_response(200)
+                self.end_headers()
+                return self.wfile.write(b'a page of a proxy')
             broken = 'broken' in self.mode() and parts[1] == 'alpha'
             base = f'http://127.0.0.1:{self.server.server_port}/realms/{parts[1]}'
             issuer = 'https://other.test' if 'issuer' in self.mode() and parts[1] == 'alpha' else base
@@ -105,17 +127,26 @@ class Handler(BaseHTTPRequestHandler):
         realm, tail = parts[2], parts[3:]
         if token != 'admin':
             allowed = ('c1' if token == 'caller' else 'c2') in held and 'refuse' not in self.mode()
+            if 'former' in self.mode():
+                allowed = True
+            if 'failing' in self.mode():
+                return self.reply(500)
+            if allowed and tail == ['clients']:
+                return self.reply(403)
             return self.reply(200 if allowed else 401, [])
         if tail == ['clients']:
             return self.reply(200, CLIENTS[realm])
         if tail == ['client-scopes']:
-            return self.reply(200, [] if 'old' in self.mode() else [{'id': 's1', 'name': 'kc-admin-api'}])
+            former = 'old' in self.mode() or 'former' in self.mode()
+            return self.reply(200, [] if former else [{'id': 's1', 'name': 'kc-admin-api'}])
         if tail[-1] == 'service-account-user':
             return self.reply(200, {'id': 'u-' + tail[1]})
         if tail[-1] == 'composite':
             return self.reply(200, [{'name': 'manage-users'}] if tail[1] == 'u-c1' and tail[-2] == 'rm' else [])
         if tail[-1] == 'default-client-scopes':
-            return self.reply(200, [{'name': 'kc-admin-api'}] if tail[1] in held else [])
+            return self.reply(200, [{'id': 's1', 'name': 'kc-admin-api'}] if tail[1] in held else [])
+        if tail[-1] == 'optional-client-scopes':
+            return self.reply(200, [{'id': 's1', 'name': 'kc-admin-api'}] if tail[1] in optional else [])
         if tail[-1] == 'client-secret':
             return self.reply(200, {'value': 'hidden-value-of-' + tail[1]})
         self.reply(404)
@@ -126,13 +157,19 @@ open(os.path.join(work, 'port'), 'w').write(str(server.server_port))
 server.serve_forever()
 PY
 
-python3 "$WORK/keycloak.py" "$WORK" &
-SERVER=$!
-for _ in $(seq 1 50); do
-    [ -s "$WORK/port" ] && break
-    sleep 0.1
-done
-URL="http://127.0.0.1:$(cat "$WORK/port")"
+# Raised anew where a scenario needs a Keycloak that has given nothing yet.
+keycloak() {
+    [ -n "${SERVER:-}" ] && { kill "$SERVER" && wait "$SERVER"; } 2>/dev/null
+    rm -f "$WORK/port"
+    python3 "$WORK/keycloak.py" "$WORK" &
+    SERVER=$!
+    for _ in $(seq 1 50); do
+        [ -s "$WORK/port" ] && break
+        sleep 0.1
+    done
+    URL="http://127.0.0.1:$(cat "$WORK/port")"
+}
+keycloak
 printf 'KC_ADMIN_USER=admin\nKC_ADMIN_PASSWORD=admin\n' > "$WORK/env"
 
 # --- the scope of the admin API ----------------------------------------------------------------
@@ -156,9 +193,22 @@ report "SC-AUTH-131: a caller the API answers 401 ends the apply red" "$(scope -
 mode
 : > "$WORK/puts"
 report "SC-AUTH-131: the apply lets the caller in" "$(scope --apply) $(said '; пущен')" '0 1'
-report "SC-AUTH-131: a scope already held is not given again" "$(said 'область уже была') $(puts)" '1 0'
+report "SC-AUTH-131: a scope already held is not given again" "$(said 'область есть') $(puts)" '1 0'
 report "SC-AUTH-131: no secret is printed" "$(said 'hidden-value')" 0
 report "SC-AUTH-131: a client named by hand is served too" "$(scope --apply --also alpha/plain) $(said 'alpha/plain: область выдана')" '0 1'
+report "SC-AUTH-131: a disabled client is named as skipped" "$(said 'alpha/gone: выключен')" 1
+report "SC-AUTH-131: an answer 403 is an answer" "$(said 'clients=403; пущен')" 2
+mode failing
+report "SC-AUTH-131: an answer 500 is not let in" "$(scope --apply) $(said 'users=500 clients=500; ОТКАЗ')" '1 1'
+mode former
+: > "$WORK/puts"
+report "SC-AUTH-131: the former Keycloak is asked before the upgrade without a change" \
+    "$(scope --ask) $(said 'users=200 clients=403; пущен') $(puts)" '0 1 0'
+mode
+touch "$WORK/optional"
+keycloak
+report "SC-AUTH-131: a scope held as optional is moved to the default ones" "$(scope --apply) $(said '; пущен')" '0 1'
+rm -f "$WORK/optional"
 report "SC-AUTH-131: a wrong name given by hand ends red" "$(scope --also alpha/none) $(said 'такого служебного клиента нет')" '1 1'
 
 # --- the check of the realms -------------------------------------------------------------------
@@ -176,7 +226,14 @@ report "SC-AUTH-132: one realm without 200 ends red" "$(realms "$WORK/realm") $(
 report "SC-AUTH-132: the red answer carries no realm name" "$(grep -c 'alpha' "$WORK/realms")" 0
 mode issuer
 report "SC-AUTH-132: another issuer ends red" "$(realms "$WORK/realm")" 1
+mode text
+report "SC-AUTH-132: an answer 200 that is no description is asked again and ends red" \
+    "$(realms "$WORK/realm") $(grep -c '^попытка' "$WORK/realms")" '1 2'
 mode
+mkdir -p "$WORK/bad-realm"
+ln -s "$WORK/nowhere" "$WORK/bad-realm/alpha.json"
+report "SC-AUTH-132: an unreadable realm file is named by its number alone" \
+    "$(realms "$WORK/bad-realm") $(grep -c 'номер 1 не читается' "$WORK/realms") $(grep -c 'alpha' "$WORK/realms")" '1 1 0'
 report "SC-AUTH-132: no realm file ends red" "$(realms "$WORK/no-realm")" 1
 
 suite_result "the scripts of the Keycloak node"

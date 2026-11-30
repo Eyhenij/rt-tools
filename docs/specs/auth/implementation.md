@@ -14,4 +14,5 @@ without a line and a line without a rule is a divergence.
 - **A production rollout is green only when every realm of the node answers 200.** — `.github/workflows/deploy-auth.yml:Realm check` calls `deploy/auth/prod/realm-check.py:faults`; the health of the container is judged by the code at `deploy/auth/prod/docker-compose.prod.yml:healthcheck`
 - **A service client reaches the admin API only with the scope of that API.** — `deploy/auth/realm/rt.json:defaultClientScopes`, asked by `tools/auth-stand-check.mjs:scenario`
 - **On the node the scope is given by one command that asks the API by the token of each caller.** — `deploy/auth/prod/admin-scope.py:serve`
+- **The production realm file names the scope only for a Keycloak that has it.** — `tools/auth-realm-prod.mjs:hasAdminScope`
 - **The database of the node is returned from a copy by one command that reads the copy first.** — `deploy/auth/prod/restore.sh:compose`

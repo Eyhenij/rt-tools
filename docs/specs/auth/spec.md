@@ -52,14 +52,19 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
   Keycloak left running keeps the theme it loaded at start. The rollout of a product compares the
   same sum, and a build from sources does not repeat it.
 - **A production rollout is green only when every realm of the node answers 200.** The discovery
-  document and the entry page of each; Keycloak opens its port before the start is over. The names
-  of the realms stay off the log of the rollout, which is open.
+  document and the entry page of `master` and of each realm that has a file on the node; Keycloak
+  opens its port before the start is over. The names of the realms stay off the log of the rollout,
+  which is open.
 - **A service client reaches the admin API only with the scope of that API.** Since Keycloak 26.8.2
   a token without `kc-admin-api` is answered 401; the check of the audience stays on.
 - **On the node the scope is given by one command that asks the API by the token of each caller.**
   The realms of other products are not written in this tree, so the callers are read from Keycloak.
-- **The database of the node is returned from a copy by one command that reads the copy first.** A
-  load over the moved schema leaves a former version that answers a ready check and creates nobody.
+  Asked before an upgrade and after it, the callers get the same answers.
+- **The production realm file names the scope only for a Keycloak that has it.** The way back to a
+  former version is then the production composition alone: a former loader refuses the scope.
+- **The database of the node is returned from a copy by one command that reads the copy first.** It
+  runs on the former composition, reads the copy to its end and raises Keycloak. A load over the
+  moved schema leaves a former version that answers a ready check and creates nobody.
 
 ## What is out of scope
 

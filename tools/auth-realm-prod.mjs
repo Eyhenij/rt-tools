@@ -9,9 +9,13 @@
  * - the bus admin answers on the production origin only, no local address stays in it;
  * - the secrets of the service clients and the mail are placeholders `$(env:…)`: keycloak-config-cli
  *   substitutes them on the node from its environment, so no secret passes the repository or CI;
- * - a confirmed address is demanded only when the node has mail.
+ * - a confirmed address is demanded only when the node has mail;
+ * - the scope of the admin API is named only for a production Keycloak that has it: the way back to
+ *   a former version is then the composition alone, and the realm file still applies.
  *
  *   node tools/auth-realm-prod.mjs --bus-origin https://message-bus.dev > realm/rt.json
+ *
+ * The version is read from the production composition, or from the file given by `--compose`.
  */
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -19,6 +23,32 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STAND = join(ROOT, 'deploy/auth/realm/rt.json');
+const COMPOSITION = join(ROOT, 'deploy/auth/prod/docker-compose.prod.yml');
+
+/** The scope of the admin API and the first version of Keycloak that has it. */
+const ADMIN_SCOPE = 'kc-admin-api';
+const ADMIN_SCOPE_SINCE = Object.freeze([26, 8, 2]);
+
+/** Whether the Keycloak of a composition has the scope of the admin API. Throws without a version. */
+export function hasAdminScope(composition) {
+    const found = /keycloak\/keycloak:(\d+)\.(\d+)\.(\d+)/.exec(composition);
+
+    if (!found) {
+        throw new Error('the production composition names no version of Keycloak');
+    }
+
+    const version = found.slice(1).map(Number);
+    const differs = ADMIN_SCOPE_SINCE.findIndex((part, at) => version[at] !== part);
+
+    return differs === -1 || version[differs] > ADMIN_SCOPE_SINCE[differs];
+}
+
+/** A client without the list of its scopes: a former Keycloak gives it the list of the realm. */
+function withoutAdminScope(client) {
+    const { defaultClientScopes, ...rest } = client;
+
+    return defaultClientScopes?.includes(ADMIN_SCOPE) ? rest : client;
+}
 
 /** Clients that live only on the stand. */
 const STAND_ONLY = new Set(['rt-example-admin']);
@@ -33,15 +63,17 @@ export const SECRETS = Object.freeze({
 const env = (name) => `$(env:${name})`;
 
 /** The production realm from the stand one. Throws when a service client has no named secret. */
-export function prodRealm(stand, { busOrigin }) {
+export function prodRealm(stand, { busOrigin, composition }) {
     if (!/^https:\/\/[^/]+$/.test(busOrigin ?? '')) {
         throw new Error(`the bus origin must be https://<host> without a path, got «${busOrigin}»`);
     }
 
     const realm = structuredClone(stand);
+    const scoped = hasAdminScope(composition);
 
     realm.clients = realm.clients
         .filter((client) => !STAND_ONLY.has(client.clientId))
+        .map((client) => (scoped ? client : withoutAdminScope(client)))
         .map((client) => {
             if (client.clientId === 'rt-message-bus-admin') {
                 return {
@@ -94,7 +126,10 @@ function argOf(name) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     try {
-        const realm = prodRealm(JSON.parse(readFileSync(STAND, 'utf8')), { busOrigin: argOf('--bus-origin') });
+        const realm = prodRealm(JSON.parse(readFileSync(STAND, 'utf8')), {
+            busOrigin: argOf('--bus-origin'),
+            composition: readFileSync(argOf('--compose') ?? COMPOSITION, 'utf8'),
+        });
 
         process.stdout.write(`${JSON.stringify(realm, null, 2)}\n`);
     } catch (error) {
