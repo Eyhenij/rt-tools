@@ -2,8 +2,9 @@
 # A call under the first time limiter the machine has: `timeout`, then `gtimeout`, then perl; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
-# NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `flow-step-guard.sh` sources it
-# and calls `rt_limited <seconds> <command> [args…]`. The code of the call comes back as it is, and a
+# NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `flow-step-guard.sh`,
+# `turn-exit-guard.sh`, `conscience-guard.sh`, `monitor-stream-guard.sh`, `owner-stop-call-guard.sh`
+# and `dispatch.sh` source it and call `rt_limited <seconds> <command> [args…]`. The code of the call comes back as it is, and a
 # call the limit ended comes back with 124, as GNU `timeout` gives it.
 #
 # A Mac without GNU coreutils has no `timeout`: a call of the missing command failed, the hook took

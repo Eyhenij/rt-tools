@@ -26,6 +26,10 @@ set -u
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true
+# The limiter of branches, `time-limit.sh`; a file that is not there leaves a branch without a limit.
+# shellcheck disable=SC1091
+. "$here/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
 
 event="${1:-}"
 [ -z "$event" ] && exit 0
@@ -163,10 +167,11 @@ EOF
     # is noise and does not go out, and on a refusal it is the reason itself. A guard that prints
     # its refusal there reached the executor as a line about a broken file — with the file whole and
     # the text plain, which nobody saw. In one session two refusals in a row were lost that way.
-    # A branch names its own limit by `# rt-hook-timeout: <seconds>`; past it the branch is stopped.
+    # A branch names its own limit by `# rt-hook-timeout: <seconds>`; past it the branch is stopped
+    # together with everything it started, by `rt_limited` of `time-limit.sh`, with the code 124.
     limit="$(sed -n 's/^# rt-hook-timeout:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$branch" 2>/dev/null | head -1)"
     run=(bash "$branch")
-    [ -n "$limit" ] && command -v perl >/dev/null 2>&1 && run=(perl -e 'alarm shift; exec @ARGV' "$limit" bash "$branch")
+    [ -n "$limit" ] && run=(rt_limited "$limit" bash "$branch")
     branch_err="$(mktemp 2>/dev/null)"
     if [ -n "$branch_err" ]; then
         branch_out="$(printf '%s' "$input" | "${run[@]}" 2>"$branch_err")"

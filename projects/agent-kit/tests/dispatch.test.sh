@@ -7,7 +7,7 @@ echo "диспетчер событий"
 
 # Фикстура — свой каталог гардов: набор судит механику диспетчера, а не карту этого дерева.
 DISPATCH_DIR="$(mktemp -d)"
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$DISPATCH_DIR/" 2>/dev/null
 
 # Ветка с объявлением: имя файла, событие, образец вызова и код возврата.
 branch() {
@@ -56,7 +56,7 @@ report "SC-AK-523 — образец сверяется с именем цели
 # Гард, печатающий отказ в поток ошибок, приходил строкой о сломанном файле — при целом файле и
 # понятном тексте, которого никто не видел. За один заход так пропало два отказа подряд.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$DISPATCH_DIR/" 2>/dev/null
 {
     printf '#!/usr/bin/env bash\n'
     printf '# rt-hook: PreToolUse .*\n'
@@ -132,7 +132,7 @@ rm -f "$DISPATCH_DIR/noisy_ok2.sh"
 # именем не совпадала ни разу: через диспетчер не вызывался ни один хук входа — заход начинался
 # без свода законов, без словаря и без состояния работы, с нулевым кодом и пустым выводом.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$DISPATCH_DIR/" 2>/dev/null
 branch on_start SessionStart 'startup|resume|compact|clear' 0
 branch on_clear SessionStart 'clear' 0
 INPUT_START='{"source":"startup","cwd":"/tmp"}'
@@ -154,7 +154,7 @@ report "SC-AK-856 — имя инструмента проверяется пр�
 # Ветка, вышедшая ненулём и не сказавшая ничего, снаружи неотличима от отказа по делу, а
 # починить нечего: вывод ошибок веток диспетчер глушит, и какой файл сломан, не знает никто.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$DISPATCH_DIR/" 2>/dev/null
 {
     printf '#!/usr/bin/env bash\n'
     printf '# rt-hook: PreToolUse .*\n'
@@ -329,7 +329,7 @@ rm -rf "$REAL_REPO"
 # Два объекта подряд — уже не один JSON: агент читал их сырым текстом, и законы со сменой дел
 # приходили в сессию обрезанными.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$DISPATCH_DIR/" 2>/dev/null
 say_branch() {
     {
         printf '#!/usr/bin/env bash\n'
