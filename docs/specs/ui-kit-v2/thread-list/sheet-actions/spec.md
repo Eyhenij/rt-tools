@@ -1,6 +1,6 @@
 # The filters sheet of a thread list
 
-**Status:** proposed · **Revision:** 30 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 30 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the header of a sheet (`../../sheet-header-cards/spec.md`), the field sheets of the
 kit (`../../sheet-fields/spec.md`), the panel of choice in the bottom sheet
 (`../../popover-sheet/spec.md`), the page header and its filters sheet
@@ -9,9 +9,8 @@ kit (`../../sheet-fields/spec.md`), the panel of choice in the bottom sheet
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`, `mockups`
 **Procedures:** none
 
-The product agreement of task RT-3766 of epic RT-3746, point E of the plan of the epic, written
-before the code. It merges into the second kit's spec as a subdomain by the last commit of the PR,
-with the scenario numbers unchanged.
+The filters sheet of a thread list, by task RT-3766, the last task of epic RT-3746, point E. It
+replaced the sheet without buttons, where a change wrote at once.
 
 ## Why
 
@@ -45,12 +44,12 @@ the subdomains `sheet-fields` and `sheet-header-cards`.
 
 ### What it is called in the interface
 
-| In the spec      | On the screen (the showcase and the admin, Russian)                   |
-| ---------------- | --------------------------------------------------------------------- |
-| the main action  | «Применить»                                                           |
-| the reset        | a round icon button of the header, icon `ico-reset`, named «Сбросить» |
-| the title        | «Фильтры», the kit's title of the filter button                       |
-| the question     | the title, the message and the three answers of the question          |
+| In the spec     | On the screen (the showcase and the admin, Russian)                   |
+| --------------- | --------------------------------------------------------------------- |
+| the main action | «Применить»                                                           |
+| the reset       | a round icon button of the header, icon `ico-reset`, named «Сбросить» |
+| the title       | «Фильтры», the kit's title of the filter button                       |
+| the question    | the title, the message and the three answers of the question          |
 
 ## Rules
 
@@ -158,9 +157,9 @@ the subdomains `sheet-fields` and `sheet-header-cards`.
 
 Not applicable: no procedures. The surface of the list mirrors that of the page filters: it reports
 the apply, the reset and the drop of the marks, and takes three words of the consumer — that the
-applied filters narrow the list (the input the indicator reads today, `filtersActive`), that a mark
-stands which the fields do not show (as `filtersChanged`), and that the indicator is switched off.
-The final names are recorded in `implementation.md` at the merge.
+applied filters narrow the list (`filtersActive`), that a mark stands which the fields do not show
+(`filtersChanged`), and that the indicator is switched off (`filtersIndicator`). The reports are
+`filtersApply`, `filtersReset` and `filtersDiscard`; a close from outside is `closeFilters()`.
 
 ### Refusal codes
 
@@ -172,13 +171,13 @@ Not applicable: the applied filters belong to the consumer.
 
 ## Screens and states
 
-| State of the filters sheet         | «Применить» | Reset | Closing by ×, backdrop, swipe, Escape |
-| ---------------------------------- | ----------- | ----- | ------------------------------------- |
-| opened, nothing applied            | on          | off   | closes at once                        |
-| opened, filters applied            | on          | on    | closes at once                        |
-| a mark set                         | on          | on    | asks                                  |
-| reset pressed, not applied         | on          | on¹   | closes at once                        |
-| the select's own sheet open above  | under it    | —     | Escape closes the upper sheet only    |
+| State of the filters sheet        | «Применить» | Reset | Closing by ×, backdrop, swipe, Escape |
+| --------------------------------- | ----------- | ----- | ------------------------------------- |
+| opened, nothing applied           | on          | off   | closes at once                        |
+| opened, filters applied           | on          | on    | closes at once                        |
+| a mark set                        | on          | on    | asks                                  |
+| reset pressed, not applied        | on          | on¹   | closes at once                        |
+| the select's own sheet open above | under it    | —     | Escape closes the upper sheet only    |
 
 ¹ Off, with the focus moved to «Применить», when the applied filters do not narrow the list.
 
@@ -250,3 +249,5 @@ them.
   RT-3749.
 - 30 November 2026 — the review of the plan: scenarios 2056…2059 for a close the consumer asks for,
   the place taken at the opening, two lists on a page and a refused first read on a wide screen.
+- 30 November 2026 — merged into the second kit's spec as the subdomain `thread-list/sheet-actions`;
+  the showcase approved by the owner, the story matching frame 8816:2823 by 29 numbers of 29.
