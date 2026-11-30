@@ -98,11 +98,12 @@ edit guards and the turn-closing guards.
 - **Without a command of the hooks or without the limiter a tool call and the end of a turn are
   refused.** The commands are node, jq and perl. The limiter is its own file: present, loading to its
   last line and of this version. Node missing from PATH is first taken from the version `.nvmrc` pins
-  under nvm. The pin is read at the root of the copy of the call, then of the session, then of the
-  hooks. The refusal names what is missing, who restores it in their own terminal, and the whole PATH
+  under nvm. The pin is read at the root of the session, then of the hooks, then of the copy of the
+  call. The refusal names what is missing, who restores it in their own terminal, and the whole PATH
   it saw. It ends with the two moves of every refusal. Events that cannot be refused get the words
   about the miss as a message, and no branch is called. A repeated end of a turn is released with a
-  line in the journal. The way out of an unfinished merge passes, also while a command is not found.
+  line in the journal. The way out of an unfinished merge passes, also while node or perl is not found. With no jq
+  the command of the call is not read, and nothing passes.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.

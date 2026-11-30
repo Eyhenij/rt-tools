@@ -307,13 +307,15 @@ When a tool call is dispatched
 Then the branch is called without a refusal
 And with jq missing too, the refusal names jq alone
 And a call in a subdirectory or outside of the tree finds the pinned node
+And a call in another repository with a pin of its own gets the pin of the session
 And during a merge that left markers in `.nvmrc` the command that undoes it passes, and no other
+And with perl missing it passes during a merge, and with jq missing it is refused
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
 ### SC-AK-2042 — without the limiter an action is refused, and the way out of a merge passes
 
-Given the limiter file is missing, does not parse, whole or at its end, or is of another version
+Given the limiter file is missing, does not parse, does not load to its end or is of another version
 When a tool call or the end of a turn is dispatched
 Then it is refused by the code 2 with the way out, and no branch is called
 And during a merge the command that undoes it passes

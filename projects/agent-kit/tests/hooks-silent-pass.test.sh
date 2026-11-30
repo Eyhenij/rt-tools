@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2040–2044:без команды, без ограничителя и по истёкшему пределу хук агента и
+# Сценарии SC-AK-2040–2044: без команды, без ограничителя и по истёкшему пределу хук агента и
 # git запрещает действие и называет выход, а не пропускает его молча. Набор сверяет код выхода,
 # форму ответа и текст отказа.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -41,7 +41,8 @@ CALLED="$TMP/called"
 mkdir -p "$DISP"
 git init -q "$REPO"
 git -C "$REPO" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m base
-dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/deny-tail.sh" "$DISP/" 2>/dev/null; }
+# $1 — каталог диспетчера; без него — $DISP.
+dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/deny-tail.sh" "${1:-$DISP}/" 2>/dev/null; }
 dispatcher_files
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook: Stop\n# rt-hook: SubagentStop\n# rt-hook: UserPromptSubmit\ntouch "%s"\n' "$CALLED" >"$DISP/aa_mark.sh"
 
@@ -66,7 +67,7 @@ verdict() { printf '%s' "$1" | "$JQ" -r 'if .decision then .decision else .hookS
 missing_text() {
     printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$1" "$2"
 }
-LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not parse or is of another version. The owner puts the files of the package back in their own terminal: agent-kit sync.'
+LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not load or is of another version. The owner restores it in their own terminal: removes the file or takes it back from git, then agent-kit sync. During a merge one of two commands passes here, alone in the call: git checkout --ours -- .claude/hooks, or git merge --abort.'
 # Два хода из отказа дописывает общий хвост — у запрета вызова и конца хода.
 TAIL="$(. "$HOOKS/deny-tail.sh"; rt_deny_tail '')"
 
@@ -116,20 +117,31 @@ for bin in no-node no-jq; do
         report "SC-AK-2041 — без jq корень берётся из CLAUDE_PROJECT_DIR: названа только jq" "$(reason "$out" | grep -c 'not found in PATH — jq\.')" 1
     fi
 done
-# Вызов может стоять в подкаталоге или вне дерева: пин читается у корня копии, сессии и хуков.
-mkdir -p "$REPO/sub" "$TMP/outside"
-# $1 — каталог вызова, $2 — CLAUDE_PROJECT_DIR.
+# Вызов может стоять в подкаталоге, вне дерева или в чужом репозитории: пин читается у корня сессии,
+# хуков и копии вызова. Диспетчер в $APART стоит в дереве без git и пина, и корни различаются.
+APART="$TMP/hooks-tree/.claude/hooks"
+mkdir -p "$REPO/sub" "$TMP/outside" "$APART" "$TMP/nvm/versions/node/v11.0.0/bin"
+ln -s "$NODE" "$TMP/nvm/versions/node/v11.0.0/bin/node"
+dispatcher_files "$APART"
+printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\ncommand -v node >"%s"\n' "$CALLED" >"$APART/aa_mark.sh"
+# $1 — каталог вызова, $2 — CLAUDE_PROJECT_DIR, $3 — каталог диспетчера.
 said_from() {
     rm -f "$CALLED"
     printf '{"session_id":"s","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cd .."},"cwd":"%s"}' "$1" |
-        (cd "$1" && PATH="$TMP/no-node" CLAUDE_PROJECT_DIR="$2" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null)
+        (cd "$1" && PATH="$TMP/no-node" CLAUDE_PROJECT_DIR="$2" bash "$3/dispatch.sh" PreToolUse 2>/dev/null)
 }
-out="$(said_from "$REPO/sub" '')"
-report "SC-AK-2041 — вызов из подкаталога: ветка звана без отказа" "$(called) [$out]" 'звана []'
-out="$(said_from "$TMP/outside" "$REPO")"
-report "SC-AK-2041 — вызов вне дерева, корень сессии назван: ветка звана без отказа" "$(called) [$out]" 'звана []'
-out="$(said_from "$TMP/outside" '')"
+seen_node() { cat "$CALLED" 2>/dev/null || echo не-звана; }
+PINNED="$TMP/nvm/versions/node/v99.0.0/bin/node"
+out="$(said_from "$REPO/sub" '' "$APART")"
+report "SC-AK-2041 — вызов из подкаталога без корня сессии: пин берётся у копии вызова" "$(seen_node) [$out]" "$PINNED []"
+out="$(said_from "$TMP/outside" "$REPO" "$APART")"
+report "SC-AK-2041 — вызов вне дерева, корень сессии назван: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
+out="$(said_from "$TMP/outside" '' "$DISP")"
 report "SC-AK-2041 — вызов вне дерева без корня сессии: пин берётся у дерева хуков" "$(called) [$out]" 'звана []'
+git init -q "$TMP/other"
+printf '11.0.0\n' >"$TMP/other/.nvmrc"
+out="$(said_from "$TMP/other" "$REPO" "$APART")"
+report "SC-AK-2041 — вызов в чужом репозитории со своим пином: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
 printf '<<<<<<< HEAD\n99.0.0\n' >"$REPO/.nvmrc"
 out="$(said no-node PreToolUse 'git merge --abort')"
 report "SC-AK-2041 — пин в маркерах без слияния: отмена запрещена" "$(verdict "$out")" deny
@@ -138,6 +150,10 @@ out="$(said no-node PreToolUse 'git merge --abort')"
 report "SC-AK-2041 — пин в маркерах при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
 out="$(said no-node PreToolUse ls)"
 report "SC-AK-2041 — пин в маркерах при слиянии: прочий вызов запрещён" "$(verdict "$out") $(called)" 'deny не-звана'
+out="$(said no-perl PreToolUse 'git merge --abort')"
+report "SC-AK-2041 — без perl при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
+out="$(said no-jq PreToolUse 'git merge --abort')"
+report "SC-AK-2041 — без jq при слиянии: команда не читается, отмена запрещена" "$(verdict "$out") $(called)" 'deny не-звана'
 rm -f "$REPO/.git/MERGE_HEAD"
 export NVM_DIR="$TMP/no-nvm"
 rm -f "$REPO/.nvmrc"
@@ -149,9 +165,11 @@ broken() {
         unparsed) printf '<<<<<<< HEAD\n' >"$DISP/time-limit.sh" ;;
         old) printf 'rt_limited() { shift; "$@"; }\n' >"$DISP/time-limit.sh" ;;
         tail) { cat "$HOOKS/time-limit.sh"; printf '<<<<<<< HEAD\n'; } >"$DISP/time-limit.sh" ;;
+        # Файл проходит `bash -n` и несёт все функции, а загрузка кончается кодом 127.
+        stray) { cat "$HOOKS/time-limit.sh"; printf '=======\n'; } >"$DISP/time-limit.sh" ;;
     esac
 }
-for state in missing unparsed old tail; do
+for state in missing unparsed old tail stray; do
     broken "$state"
     for event in PreToolUse Stop; do
         out="$(said all "$event")"
@@ -301,18 +319,21 @@ out="$(push_hook alien "$other" old-node git-nvm)"
 report "SC-AK-2044 — старый node в PATH: чужая ветка отбита по таблице" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
 
 rm -f "$GIT_TREE/.nvmrc"
+# Строка отказа целиком: что названо, что ставить и чего хук не сделал.
+needs_text() { printf 'not found in PATH: %s — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: %s' "$1" "$TMP/no-$1"; }
 for cmd in node jq; do
     out="$(push_hook work "$tip" "no-$cmd" git-nvm)"
-    report "SC-AK-2044 — без $cmd: пуш отбит и называет команду" "$(judged $? "$out" "pre-push: refused — not found in PATH: $cmd — install it")" 'refused 1'
+    report "SC-AK-2044 — без $cmd: пуш отбит строкой целиком" "$? $out" "1 pre-push: refused — $(needs_text "$cmd"). No step of the set ran."
     out="$(git_hook "no-$cmd" git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
-    report "SC-AK-2044 — без $cmd: коммит отбит и называет команду" "$(judged $? "$out" "commit-msg: refused — not found in PATH: $cmd — install it")" 'refused 1'
+    report "SC-AK-2044 — без $cmd: коммит отбит строкой целиком" "$? $out" "1 commit-msg: refused — $(needs_text "$cmd"). The message was not judged."
 done
 
 rm -f "$GIT_HOOKS/facts.sh"
+FACTS_TEXT='refused — no file facts.sh of this version next to the hook or in .claude/hooks: put the files of the package back by agent-kit sync.'
 out="$(push_hook work "$tip" all git-nvm)"
-report "SC-AK-2044 — без facts.sh пуш отбит" "$(judged $? "$out" 'pre-push: refused — no file facts.sh')" 'refused 1'
+report "SC-AK-2044 — без facts.sh пуш отбит строкой целиком" "$? $out" "1 pre-push: $FACTS_TEXT No step of the set ran."
 out="$(git_hook all git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
-report "SC-AK-2044 — без facts.sh коммит отбит" "$(judged $? "$out" 'commit-msg: refused — no file facts.sh')" 'refused 1'
+report "SC-AK-2044 — без facts.sh коммит отбит строкой целиком" "$? $out" "1 commit-msg: $FACTS_TEXT The message was not judged."
 git_files
 
 cp "$GIT_HOOKS/commit-msg.sh" "$GIT_TREE/.git/hooks/commit-msg"
