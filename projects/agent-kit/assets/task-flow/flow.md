@@ -36,6 +36,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | 6 | `role` | `measure.session.role` | a role session |
 | 7 | `hostSilent` | `measure.host.silent` | the host did not answer twice |
 | 8 | `menuLost` | `measure.session.menuLost` | the menu did not reach the owner |
+| 9 | `nightOver` | `measure.night.over` | the work of the night is over |
 
 ## Measurers
 
@@ -72,6 +73,8 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | `measure.session.waiting` | `source.session`, `source.tree` |
 | `measure.session.hung` | `source.session`, `source.tree` |
 | `measure.host.silent` | `source.host` |
+| `measure.night.current` | `source.night`, `source.owner` |
+| `measure.night.over` | `source.night`, `source.owner` |
 | `measure.ci.hold` | `source.git`, `source.host`, `source.tree`, `source.session`, `source.owner` |
 
 ## Sources
@@ -88,6 +91,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | `source.records.open` | none |
 | `source.design.open` | none |
 | `source.coupling.open` | none |
+| `source.night.open` | none |
 
 ## Words
 

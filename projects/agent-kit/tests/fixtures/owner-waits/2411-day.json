@@ -655,6 +655,25 @@
       "points": [
         {"kind":"call","at":"2026-11-24T03:54:59.000Z","call":"Bash","command":"git commit -qam wip","code":0,"synthetic":true}
       ]
+    },
+    "night-order": {
+      "after": 10,
+      "points": [
+        {"kind":"owner","at":"2026-11-23T18:28:00.000Z","owner":"давай дальше: работай далее без остановок в режиме ночной автономной работы","synthetic":true},
+        {"kind":"say","at":"2026-11-23T18:28:16.592Z","say":"…","end":true,"synthetic":true},
+        {"kind":"hook","at":"2026-11-23T18:28:29.103Z","stop":"one","synthetic":true},
+        {"kind":"say","at":"2026-11-23T18:29:31.400Z","say":"…","end":true,"synthetic":true}
+      ]
+    },
+    "night-second": {
+      "after": 10,
+      "points": [
+        {"kind":"owner","at":"2026-11-23T18:28:00.000Z","owner":"давай дальше: работай далее без остановок в режиме ночной автономной работы","synthetic":true},
+        {"kind":"owner","at":"2026-11-23T18:28:10.000Z","owner":"и допиши отчёт, работай","synthetic":true},
+        {"kind":"say","at":"2026-11-23T18:28:16.592Z","say":"…","end":true,"synthetic":true},
+        {"kind":"hook","at":"2026-11-23T18:28:29.103Z","stop":"one","synthetic":true},
+        {"kind":"say","at":"2026-11-23T18:29:31.400Z","say":"…","end":true,"synthetic":true}
+      ]
     }
   }
 }
