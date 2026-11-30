@@ -19,7 +19,7 @@ FD_ROWS="$(printf '%s\t%s\n' \
 # Таблица решения; у строки $1 ячейка $2, «-» — строки нет.
 fd_rows() { N="${1:-}" C="${2:-}" awk -F'\t' '{ c = $1 == ENVIRON["N"] ? ENVIRON["C"] : $2; if (c != "-") printf "| %s | %s |\n", $1, c }' <<< "$FD_ROWS"; }
 # План с разделом: $1 — строки раздела, $2 — его заголовок.
-fd_body() { printf '# Plan\n\n## %s\n\n%s\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Шаг\n       Check: `test -f нет` → exit 0\n' "${2:-Решение}" "$1"; }
+fd_body() { printf '# Plan\n\n**Behaviour:** unchanged — probe fixture\n\n## %s\n\n%s\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Шаг\n       Check: `test -f нет` → exit 0\n' "${2:-Решение}" "$1"; }
 fd_plan() { fd_body "$(printf '| Часть | Что выбрано |\n| --- | --- |\n%s' "$(fd_rows "$@")")"; }
 # Что названо в тексте со входа; полное решение — «чисто».
 fd() { node -e 'import(process.argv[1]).then(m => console.log(m.decisionProblems(require("fs").readFileSync(0, "utf8")).join("; ") || "чисто"))' "$CHECKS/flow-decision.mjs"; }
