@@ -19,7 +19,8 @@
 # of the branch, and on the main branch the epic number of the copy's assignment, read by
 # `checks/tree-assignment.mjs` where it is laid out.
 #
-# FAIL-OPEN: no input, no parser, no record — exit with zero and no output. This hook never refuses.
+# FAIL-OPEN: no input, no record — exit with zero and no output. This hook never refuses.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || exit 0

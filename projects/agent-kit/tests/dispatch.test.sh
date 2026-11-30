@@ -308,13 +308,15 @@ READ_OUT="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL
 report "SC-AK-701 — ход без записи отбоя не получает" \
     "$(printf '%s' "$READ_OUT" | grep -cE '"decision": ?"block"')" 0
 
-# --- SC-AK-1438, SC-AK-1464 — ветка Stop, вышедшая за предел, пишет исход и отпускает ход ----------
+# --- SC-AK-1438, SC-AK-1464 — ветка Stop за пределом: первый конец хода запрещён, повторный отпущен -
 JOURNAL="$REAL_REPO/.git/rt-kit/turn-exit.log"
 rm -f "$JOURNAL" "$REAL_REPO/.git/rt-kit/turn-exit.read"
 printf '#!/usr/bin/env bash\n# rt-hook: Stop\n# rt-hook-timeout: 1\nsleep 5\n' > "$DISPATCH_DIR/zz_slow_stop.sh"
-SLOW_CODE="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop >/dev/null 2>&1; printf '%s' "$?")"
-report "end: SC-AK-1438 — dispatch.sh не дождался ветки Stop — ход отпущен" "$SLOW_CODE" 0
-report "end: SC-AK-1438 — dispatch.sh не вызвал движок — тот же исход" "$(grep -c 'движок упал: zz_slow_stop.sh' "$JOURNAL" 2>/dev/null)" 1
+SLOW_OUT="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop 2>/dev/null)"
+report "end: SC-AK-1438 — dispatch.sh не дождался ветки Stop — конец хода запрещён" \
+    "$(printf '%s' "$SLOW_OUT" | jq -r 'select(.decision == "block") | .reason' 2>/dev/null | grep -c 'zz_slow_stop.sh ran past its limit of 1 s')" 1
+SLOW_CODE="$(printf '%s' "$(real_input "$READ_TURN" | jq -c '.stop_hook_active = true')" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop >/dev/null 2>&1; printf '%s' "$?")"
+report "end: SC-AK-1438 — повторная остановка за пределом отпущена с записью" "$SLOW_CODE $(grep -c 'движок упал: the repeated stop is released' "$JOURNAL" 2>/dev/null)" '0 1'
 rm -f "$DISPATCH_DIR/zz_slow_stop.sh"
 NEXT="$(jq -n --arg d "$REAL_REPO" '{session_id:"tests",prompt:"дальше",cwd:$d}' | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" UserPromptSubmit 2>/dev/null)"
 report "end: SC-AK-1464 — после сбоя движка следующий ход начинается строкой о сбое" "$(printf '%s' "$NEXT" | grep -c 'released by a failure of the exit check')" 1

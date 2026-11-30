@@ -7,6 +7,10 @@
 # and `dispatch.sh` source it and call `rt_limited <seconds> <command> [args…]`. The code of the call
 # comes back as it is, and a call the limit ended comes back with 124, as GNU `timeout` gives it.
 #
+# On 124 the caller refuses: `rt_limit_of` reads the limit from the variable that raises it, and
+# `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` is the answer the
+# dispatcher shares with it.
+#
 # A Mac without GNU coreutils has no `timeout`: a call of the missing command failed, the hook took
 # it for a failed engine, and the edit passed unjudged. A limiter counts only when it runs: bash 3.2
 # names a file without the exec bit, and its failed call would pass the edit the same way.
@@ -55,4 +59,55 @@ rt_limited() {
     else
         "$@"
     fi
+}
+
+# A line of the journal of the turn exit in the common directory of git. The next turn starts with a
+# «движок упал» line, so a released turn is not released in silence.
+rt_refusal_journal() {
+    local top="${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" common
+    common="$(git -C "$top" rev-parse --git-common-dir 2>/dev/null)"
+    case "$common" in '') return 0 ;; /*) ;; *) common="$top/$common" ;; esac
+    mkdir -p "$common/rt-kit" 2>/dev/null &&
+        printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >>"$common/rt-kit/turn-exit.log" 2>/dev/null
+}
+
+# The answer of a refusal in the form the app reads for the event: a deny of a tool call, a block of
+# the end of a turn, plain text elsewhere. The text is escaped here, with no `jq`. The end of a turn
+# is refused once: a repeated stop is released, written to the journal, and the code is 1.
+#   rt_refusal_answer <event> <text> [the input of the hook]
+rt_refusal_answer() {
+    local json
+    json="$(printf '%s' "$2" | tr '\n\t' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    case "$1" in
+        PreToolUse) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$json" ;;
+        Stop | SubagentStop)
+            if printf '%s' "${3:-}" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
+                rt_refusal_journal "движок упал: the repeated stop is released — $2"
+                return 1
+            fi
+            printf '{"decision":"block","reason":"%s"}\n' "$json"
+            ;;
+        *) printf '%s\n' "$2" ;;
+    esac
+}
+
+# The limit of a check: the variable when it holds a positive whole number, cut to what the timeout of
+# the event leaves above the default — 540 s, on the prompt of the owner 15 s —, else the default.
+#   rt_limit_of <event> <variable> <default>
+rt_limit_of() {
+    local value="${!2:-}" ceiling=$(($3 + 540))
+    [ "$1" = UserPromptSubmit ] && ceiling=$(($3 + 15))
+    case "$value" in '' | *[!0-9]*) value=0 ;; esac
+    value=$((10#$value))
+    [ "$value" -gt 0 ] || value="$3"
+    [ "$value" -le "$ceiling" ] || value="$ceiling"
+    printf '%s' "$value"
+}
+
+# The refusal of a check that ran past its limit: what it judged, and the way out.
+#   rt_limit_refused <event> <hook> <seconds> <the variables of the limit> [the input of the hook]
+rt_limit_refused() {
+    local word='NOT JUDGED'
+    case "$1" in PreToolUse | Stop | SubagentStop) word=BLOCKED ;; esac
+    rt_refusal_answer "$1" "$word: $2 ran past its limit of $3 s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises $4 under \"env\" of .claude/settings.local.json in their own editor and restarts the session. A value far above the default is cut. The limits of the checks of one event add up: past the timeout of its entry in .claude/settings.json the app ends the hooks with no answer, so that number is raised too." "${5:-}"
 }

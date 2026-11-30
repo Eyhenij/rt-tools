@@ -225,7 +225,8 @@ exit code.
 | an edit of a file with the layout header | the call refused | the resource and the address: source or override         |
 | a write whole over a non-empty override  | the call refused | the size of what would be wiped and how to edit in place |
 | a read, a search, removing a copy        | a pass           | nothing                                                  |
-| no parser, broken input, no file         | a pass           | nothing: a broken guard does not jam the work            |
+| broken input, no file                    | a pass           | nothing: a broken guard does not jam the work            |
+| no parser, past the dispatcher           | a pass           | nothing: the dispatcher refuses before this              |
 
 ## Data
 

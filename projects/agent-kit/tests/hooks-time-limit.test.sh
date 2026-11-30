@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2033: хуки, которые зовут движок под пределом, по пределу снимают вызов вместе с
+# Сценарии SC-AK-2045: хуки, которые зовут движок под пределом, по пределу снимают вызов вместе с
 # потомками. Поддельный движок запускает потомка, который через 8 с пишет файл, и зависает. Хук с
 # пределом 3 с отдаёт ход быстрее 7 с, и файла потомка после этого нет. Голый `alarm` перед `exec`
 # снимал один node, и потомок писал файл.
@@ -27,7 +27,7 @@ kind() {
 }
 kind perl-only perl
 REAL_TIMEOUT="$(command -v timeout || command -v gtimeout)"
-report "SC-AK-2033 — на машине есть timeout или gtimeout" "$([ -n "$REAL_TIMEOUT" ] && echo есть || echo нет)" есть
+report "SC-AK-2045 — на машине есть timeout или gtimeout" "$([ -n "$REAL_TIMEOUT" ] && echo есть || echo нет)" есть
 mkdir -p "$TMP/timeout-only"
 cp -RP "$BASE/." "$TMP/timeout-only/"
 [ -n "$REAL_TIMEOUT" ] && ln -s "$REAL_TIMEOUT" "$TMP/timeout-only/timeout"
@@ -83,10 +83,10 @@ run_hook() {
 WANT='быстро потомок-снят движок-зван'
 
 for bin in perl-only timeout-only; do
-    report "SC-AK-2033 — $bin: хук хода работы" "$(run_hook "$bin" stop "$HOOKS/turn-exit-guard.sh" RT_FLOW_VERDICT_LIMIT=3)" "$WANT"
-    report "SC-AK-2033 — $bin: хук совести" "$(run_hook "$bin" stop "$HOOKS/conscience-guard.sh" RT_CONSCIENCE_LIMIT=3)" "$WANT"
-    report "SC-AK-2033 — $bin: хук монитора" "$(run_hook "$bin" monitor "$HOOKS/monitor-stream-guard.sh" RT_MONITOR_CALL_LIMIT=3)" "$WANT"
-    report "SC-AK-2033 — $bin: хук остановки владельца" "$(run_hook "$bin" stop-call "$HOOKS/owner-stop-call-guard.sh" RT_STOP_CALL_LIMIT=3)" "$WANT"
+    report "SC-AK-2045 — $bin: хук хода работы" "$(run_hook "$bin" stop "$HOOKS/turn-exit-guard.sh" RT_FLOW_VERDICT_LIMIT=3)" "$WANT"
+    report "SC-AK-2045 — $bin: хук совести" "$(run_hook "$bin" stop "$HOOKS/conscience-guard.sh" RT_CONSCIENCE_LIMIT=3)" "$WANT"
+    report "SC-AK-2045 — $bin: хук монитора" "$(run_hook "$bin" monitor "$HOOKS/monitor-stream-guard.sh" RT_MONITOR_CALL_LIMIT=3)" "$WANT"
+    report "SC-AK-2045 — $bin: хук остановки владельца" "$(run_hook "$bin" stop-call "$HOOKS/owner-stop-call-guard.sh" RT_STOP_CALL_LIMIT=3)" "$WANT"
 done
 
 # --- ветка диспетчера с пределом 3 с ------------------------------------------------------------
@@ -94,16 +94,16 @@ DISP="$TMP/dispatch"
 mkdir -p "$DISP"
 cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$DISP/" 2>/dev/null
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook-timeout: 3\n( sleep 8; touch "%s" ) &\nsleep 20\n' "$TMP/child" >"$DISP/zz_hang.sh"
-for bin in perl-only timeout-only; do
-    rm -f "$TMP/child"
-    start="$(date +%s)"
-    out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/$bin" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
-    took=$(($(date +%s) - start))
-    sleep "$((took < 10 ? 10 - took : 1))"
-    report "SC-AK-2033 — $bin: ветка диспетчера отдаёт ход за предел" "$([ "$took" -lt 7 ] && echo быстро || echo "долго:$took")" быстро
-    report "SC-AK-2033 — $bin: потомок ветки диспетчера снят" "$([ -e "$TMP/child" ] && echo жив || echo снят)" снят
-    report "SC-AK-2033 — $bin: отказ ветки называет код 124" "$(printf '%s' "$out" | grep -c 'code 124')" 1
-done
+rm -f "$TMP/child"
+start="$(date +%s)"
+out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
+took=$(($(date +%s) - start))
+sleep "$((took < 10 ? 10 - took : 1))"
+report "SC-AK-2045 — perl-only: ветка диспетчера отдаёт ход за предел" "$([ "$took" -lt 7 ] && echo быстро || echo "долго:$took")" быстро
+report "SC-AK-2045 — perl-only: потомок ветки диспетчера снят" "$([ -e "$TMP/child" ] && echo жив || echo снят)" снят
+report "SC-AK-2045 — perl-only: отказ ветки называет предел" "$(printf '%s' "$out" | grep -c 'zz_hang.sh ran past its limit of 3 s')" 1
+out="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/timeout-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
+report "SC-AK-2045 — timeout-only: диспетчер без perl отказывает, а не зовёт ветку" "$(printf '%s' "$out" | grep -c 'not found in PATH — perl')" 1
 
 # --- ограничитель, когда на машине есть и perl, и timeout --------------------------------------
 kind both perl
@@ -131,11 +131,11 @@ signalled TERM nestedTERM "rt_limited 30 bash -c \". '$LIB'; rt_limited 30 $DEAF
 signalled KILL KILL "rt_limited 3 $DEAF KILL 8" 2>/dev/null
 wait 2>/dev/null
 sleep 9
-report "SC-AK-2033 — предел снимает потомка, глухого к TERM" "$(fate deaf)" снят
-report "SC-AK-2033 — предел снимает глухой вызов под вложенным ограничителем" "$(fate nested)" снят
-report "SC-AK-2033 — TERM группе хука снимает глухой вызов" "$(fate TERM)" снят
-report "SC-AK-2033 — TERM группе хука снимает глухой вызов под вложенным ограничителем" "$(fate nestedTERM)" снят
-report "SC-AK-2033 — после KILL группе хука прямой вызов кончает свой alarm" "$(fate KILL)" снят
+report "SC-AK-2045 — предел снимает потомка, глухого к TERM" "$(fate deaf)" снят
+report "SC-AK-2045 — предел снимает глухой вызов под вложенным ограничителем" "$(fate nested)" снят
+report "SC-AK-2045 — TERM группе хука снимает глухой вызов" "$(fate TERM)" снят
+report "SC-AK-2045 — TERM группе хука снимает глухой вызов под вложенным ограничителем" "$(fate nestedTERM)" снят
+report "SC-AK-2045 — после KILL группе хука прямой вызов кончает свой alarm" "$(fate KILL)" снят
 
 # --- хуки без time-limit.sh рядом зовут движок без предела и не падают ----------------------------
 BARE="$TMP/bare"
@@ -146,11 +146,11 @@ for case in turn-exit:stop conscience:stop monitor-stream:monitor owner-stop-cal
     rm -f "$TMP/asked"
     code="$(input_of "${case#*:}" | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT_DIR="$REPO" RT_FLOW_ENGINE="$TMP/quick.mjs" ASKED="$TMP/asked" \
         bash "$BARE/${case%:*}-guard.sh" >/dev/null 2>&1; echo $?))"
-    report "SC-AK-2033 — без time-limit.sh: ${case%:*} зовёт движок и не падает" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '0 зван'
+    report "SC-AK-2045 — без time-limit.sh: ${case%:*} зовёт движок и не падает" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '0 зван'
 done
 rm -f "$DISP/time-limit.sh" "$TMP/asked"
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook-timeout: 2\ntouch "%s"\n' "$TMP/asked" >"$DISP/zz_hang.sh"
 code="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse >/dev/null 2>&1; echo $?))"
-report "SC-AK-2033 — без time-limit.sh: диспетчер зовёт ветку и не падает" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '0 зван'
+report "SC-AK-2045 — без time-limit.sh: диспетчер запрещает вызов и ветку не зовёт" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '2 не-зван'
 
 suite_result "хуки: предел снимает вызов вместе с потомками"

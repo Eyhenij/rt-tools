@@ -108,4 +108,9 @@ The rule is `testing`; the articles that hold the law stand there.
   and does not show on light screens at all, so it reads as random.
 - **The mask and the width.** The list frame shifted by a pixel whole, including the columns
   where nothing changed.
+- **The missing command and the expired limit.** A guard in such a case judged nothing, and the
+  zero exit read as a verdict. The dispatcher of the events refuses a tool call and the end of a
+  turn when an interpreter, the parser of the input or the limiter is not there. A guard whose call
+  ran past its limit refuses and names the variable that raises it, and a hook of git exits
+  non-zero. The way out is a move of the owner in their own terminal or editor.
 

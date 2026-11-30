@@ -55,7 +55,8 @@ Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 Given the executor calls the tool that ends the conversation, under any name that carries it.
 When the guard of the end of the conversation judges the call.
 Then the call is refused with a reason naming the owner; other tools pass. Without jq the name is
-still read, and the call passes like the call of every guard that asks the decider.
+still read. Called past the dispatcher, the guard then lets the call pass like every guard that asks
+the decider; the dispatcher refuses such a call before the guard.
 
 Covered: `projects/agent-kit/tests/end-conversation-guard.test.sh`.
 
@@ -116,7 +117,8 @@ And a complaint about standing after «стоп» lifts the stop, «почему
 And every stop word of the description reaches the engine, while «исправь», «захватить» and «await» do not
 And «стоп» queued in the middle of a turn opened by an order refuses the next call of that turn
 And «стоп» still waiting in the queue behind notices refuses the calls of the turns those notices open
-And with no stop, with no record, with a broken record or with an engine past its limit the call passes
+And with no stop, with no record or with a broken record the call passes
+And with an engine past its limit the call is refused
 And after «стоп» and 20 MB of calls a notice still opens a turn with its calls refused, and a clean scan moves the place of the mark to the end of the record
 And the laid-out hook run outside the tree finds the engine, and on the saved record of 13.11 it answers as the engine
 And the entry of the turn names `TaskStop` of own background once per task and stop, and not a task whose end is in the queue
@@ -142,7 +144,8 @@ And of 26 `Monitor` commands from the records of the project 18 that print a lin
 And a wait by `until grep -q` with one print after it passes; so does a print followed by `break` in one branch
 And a pipeline followed by `break`, `tail -f | grep -m 1`, `echo` inside `$(…)`, a timer and a file no task writes pass
 And a task that ended, a task taken down by `TaskStop` and the output of an agent pass
-And with no record, with a broken record, with an engine that fails or runs past its limit the call passes
+And with no record, with a broken record or with an engine that fails the call passes
+And with an engine past its limit the call is refused
 And a command with no follow flag and no loop next to a print word passes without the engine
 And on the saved record of 13.11 the hook answers as the engine
 

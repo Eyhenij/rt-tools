@@ -73,7 +73,8 @@ exit code.
 | an interactive element without an anchor     | the call refused | the tags and how to set anchors               |
 | the opt-out marker on the tag itself         | a pass           | nothing                                       |
 | a read, a write to a file that is not markup | a pass           | nothing                                       |
-| no parser, broken input, a foreign tool      | a pass           | nothing: a broken guard does not jam the work |
+| broken input, a foreign tool                 | a pass           | nothing: a broken guard does not jam the work |
+| no parser, past the dispatcher               | a pass           | nothing: the dispatcher refuses before this   |
 
 ## Data
 

@@ -21,9 +21,10 @@
 # `stderr` is the same form for a guard of the agent that refuses by the code 2: the text goes to the
 # error stream, and the guard exits with what `rt_decide` returned.
 #
-# FAIL-OPEN, IN FAVOUR OF WORK: no node, no decider, no table, a decider that fails — nothing is
+# FAIL-OPEN, IN FAVOUR OF WORK: no decider file, no table, a decider that fails — nothing is
 # printed and 0 is returned: the guard lets the action through. A broken decider has no right to jam
-# the work.
+# the work. A missing command: the dispatcher refuses before any guard asks, and the hooks of git
+# refuse by themselves.
 
 # Where the decider lies: next to the hooks in the package source, otherwise in the checks directory
 # the tree named in its settings — the same way the neighbouring helpers find a program of the tree.

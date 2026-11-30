@@ -12,8 +12,9 @@
 # A second copy has no command of its own more often than not, so the main copy is asked as well,
 # and a tree with an address and nothing to send with is named at the start too.
 #
-# FAIL-OPEN: no `jq`, no mark, no address, no package command — the session goes on. A side job has no
-# right to stop it, so this hook prints no refusal at all and always exits with zero.
+# FAIL-OPEN: no mark, no address, no package command — the session goes on. A side job has no right
+# to stop it, so this hook prints no refusal at all and always exits with zero.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/observe.sh" 2>/dev/null || true

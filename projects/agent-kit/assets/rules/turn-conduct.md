@@ -305,12 +305,12 @@ nothing to compare with.
 
 What a turn said is judged by a model, and a model can let a case pass. The hook is told to let a
 doubtful turn end: a false refusal costs the owner a repeated answer, a missed one is visible in the
-reply. A broken or timed-out hook lets every turn end, and that shows only as the absence of its
-mark in the transcripts.
+reply. A broken or timed-out hook of a model is ended by the app and has nothing to refuse with: it
+lets every turn end, and that shows only as the absence of its mark in the transcripts.
 
-The exit guard measures, it does not judge meaning. An engine that fails, runs past its limit or
-cannot be called releases the turn and writes the failure to the journal; the next turn begins with
-that line.
+The exit guard measures, it does not judge meaning. An engine that fails or cannot be called
+releases the turn and writes the failure to the journal; the next turn begins with that line. One
+that runs past its limit refuses the end of the turn.
 
 ## Patterns
 

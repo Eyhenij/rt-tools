@@ -317,17 +317,30 @@ and a command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
 
-### SC-AK-2033 — a hook past its limit ends the engine with everything it started
+### SC-AK-2045 — a hook past its limit ends the engine with everything it started
 
 Given an engine that starts a child and hangs, a machine with perl alone, one with `timeout` alone
 and one with both
 When the exit check, the conscience guard, the monitor guard, the guard of calls after the owner's
 stop or a branch of the dispatcher calls it under a limit of three seconds
 Then the hook comes back before the child writes, the file of the child does not appear and the
-refusal of a branch that is not a stop names the code 124; with perl beside `timeout` a call deaf to
+refusal of a branch names its limit; with perl beside `timeout` a call deaf to
 TERM ends past the limit, under a nested limit, on a TERM sent to the group of the hook and on that
 TERM under a nested limit; after a KILL sent to the group of the hook the direct call ends by its own
-alarm, and what it had started stays; and a hook or the dispatcher with no limiter file beside it
-calls the engine without a limit and does not fail
+alarm, and what it had started stays; a hook with no limiter file beside it calls the engine without
+a limit and does not fail, while the dispatcher without it refuses the call
 
 Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.
+
+### SC-AK-2043 — a call whose engine outlived the limit is refused and names the variable
+
+Given an engine that hangs under one of the five hooks that limit it, or under a branch of the
+dispatcher with a declared limit
+When the limit passes
+Then a tool call and the end of a turn are refused with the hook, the limit and the variable
+And the owner's input gets the same words
+And a repeated end of a turn is released with a line in the journal
+And a variable that is not a positive number is read as the default
+And a number above the room of the event is cut
+
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.

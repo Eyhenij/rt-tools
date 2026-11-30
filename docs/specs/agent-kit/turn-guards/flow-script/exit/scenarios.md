@@ -147,25 +147,26 @@ Then the turn is released and the journal holds «движок упал»
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
 
-### SC-AK-1437 — an engine past its limit gives the same outcome
+### SC-AK-1437 — an engine past its limit refuses the end of the turn
 
 Given an engine that runs longer than the limit
 When the hook is called
-Then the turn is released and a second line «движок упал» is in the journal
+Then the end of the turn is refused, and no line of a failure is written
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
 
-### SC-AK-1438 — an engine that cannot be called gives the same outcome
+### SC-AK-1438 — an engine that cannot be called releases the turn, a slow branch holds it once
 
 Given a path to an engine that does not exist, and a Stop branch the dispatcher stops at its limit
 When the hook and the dispatcher are called
-Then both release the turn and write «движок упал»
+Then the hook releases the turn and writes «движок упал»
+And the dispatcher refuses the first end of the turn and releases the repeated one with that line
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
 
 ### SC-AK-1464 — after a failure of the engine the next turn starts with a line about it
 
-Given a journal holding «движок упал» written by a Stop branch the dispatcher stopped at its limit
+Given a journal holding «движок упал» written when the dispatcher released a repeated end of a turn
 When the owner's next prompt is dispatched, and the one after it
 Then the first carries a line about the failure, and the second does not
 

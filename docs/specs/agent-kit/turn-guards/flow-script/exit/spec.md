@@ -106,7 +106,7 @@ not by a person.
 - **The command `/night` continues only a list whose boundary lies ahead, and the owner's new words rewrite its head; any other night gets a new list with its own boundary and words, and a boundary that is no moment ahead starts none.**
 - **The owner's choice is carried out: a deferral marks the task «отложено» and the next unblocked task is taken; a way the owner wrote is taken in the same step.**
 - **The menu hook lets exactly this menu through, and one question with a free field after a bare «подскажу путь».**
-- **An engine that fails, runs past its limit or cannot be called releases the turn and writes «движок упал» to the journal.**
+- **An engine that fails or cannot be called releases the turn and writes «движок упал» to the journal; one past its limit refuses the end of the turn.**
 - **The eighth refusal in a row is written to the journal.**
 - **A service message is no word of the owner.**
 - **The engine measures the copy the session works in, and a worktree copy whose branch does not carry the engine is not judged.**
@@ -127,7 +127,9 @@ release by a failed engine.
 
 The guard is called by the event of a stop, hands its input to `task-flow-script.mjs verdict` and
 answers with the verdict: silence for a released turn, `{"decision":"block","reason":…}` for a held
-one. The engine has 75 seconds; the hook declares its own limit of 90 in its header.
+one. The engine has 75 seconds; the hook declares its own limit of 90 in its header. An engine past
+the limit judged nothing. The end of the turn is refused with the variables that raise the limit,
+and the repeated one is released with the line in the journal.
 
 ### Refusal codes
 
@@ -214,6 +216,9 @@ None.
 
 ## History of changes
 
+- 2026-11-30 — task RT-3780: an engine past its limit released the turn. It refuses the end of the
+  turn now, and the repeated one is released with the record. Scenarios SC-AK-1437, SC-AK-1438 and
+  SC-AK-2043.
 - 2026-08-25 — the subdomain was split off from the domain "The guards of the end of a turn":
   forty-two scenarios of sixty-three were about one guard.
 - 2026-09-17 — the open epic: a turn with work and a second pass are judged while the epic has an

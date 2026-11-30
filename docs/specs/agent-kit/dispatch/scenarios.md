@@ -90,7 +90,7 @@ Covered: `projects/agent-kit/src/lib/hooks-map.spec.ts`.
 Given a guard of an event declares a time limit in its header, and the setting has no record of
 that event
 When the layout runs
-Then the new record of the dispatcher carries that limit
+Then the new record of the dispatcher carries that limit with the app's own limit above it
 
 Given a standing record of the dispatcher carries a smaller limit, or none
 When the layout runs
@@ -286,3 +286,48 @@ And with the guards whole the command is judged as any other
 And with no merge the refusal of a guard that does not parse names no restore, and the restore does not pass
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
+
+### SC-AK-2040 — without node, jq or perl a tool call and the end of a turn are refused
+
+Given a machine without one of the three commands
+When a tool call or the end of a turn is dispatched
+Then it is refused, and no branch is called
+And the refusal names the command, the way out, the PATH and the two moves of every refusal
+And an event that cannot be refused gets the words about the miss as a message
+And such a message leaves the failure of the engine for the next prompt
+And a repeated end of a turn is released with a line in the journal
+And with all the commands in place the branch is called
+
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
+
+### SC-AK-2041 — a node that nvm alone has serves the dispatcher
+
+Given PATH without node, and the node `.nvmrc` pins installed under nvm
+When a tool call is dispatched
+Then the branch is called without a refusal
+And with jq missing too, the refusal names jq alone
+And a call in a subdirectory or outside of the tree finds the pinned node
+And a call in another repository with a pin of its own gets the pin of the session
+And during a merge that left markers in `.nvmrc` the command that undoes it passes, and no other
+And with perl missing it passes during a merge, and with jq missing it is refused
+
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
+
+### SC-AK-2042 — without the limiter an action is refused, and the way out of a merge passes
+
+Given the limiter file is missing, does not parse, does not load to its end or is of another version
+When a tool call or the end of a turn is dispatched
+Then it is refused by the code 2 with the way out, and no branch is called
+And during a merge the command that undoes it passes
+
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
+
+### SC-AK-2039 — the record of an event has room for the declared limits, and a short one is refused
+
+Given guards of an event declare time limits in their headers
+When the record of the dispatcher is built
+Then its limit is their sum with the app's own limit, 30 seconds above them on the owner's input
+And an event with no declared limit gets no field
+And the check of the layout refuses a record with a shorter limit, naming the number and the place
+
+Covered: `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts`.
