@@ -43,7 +43,9 @@ When exit 11 is measured
 Then the first meets it, the second does not
 And a task marked «влито» whose branch `VM-12-x` is left on the server does not meet exit 12
 And exit 13 takes the tip of the branch `VM-` of a task
-And with an epic branch with no key the key of the current branch `VM-12-x` counts, with neither `RT-`
+And a task marked «влито» with an open PR of its branch `VM-11-x` does not meet exit 12
+And with an epic branch with no key the key of the current branch `VM-12-x` counts
+And with no key on either branch the key `VM` of the line `**Эпик:**` counts, and `RT-13-next` does not
 
 Covered: `projects/agent-kit/tests/task-key.test.sh`.
 

@@ -6,7 +6,7 @@
  * row.
  */
 export function epicPlan(text) {
-    const epic = text.match(/\*\*Эпик:\*\*\s+[A-Z]+-(\d+)/)?.[1] ?? null;
+    const [, key = null, epic = null] = text.match(/\*\*Эпик:\*\*\s+([A-Z]+)-(\d+)/) ?? [];
     const branch = text.match(/\*\*Ветка эпика:\*\*\s+`([^`]+)`/)?.[1] ?? null;
     const rows = [];
     for (const line of text.split('\n')) {
@@ -20,7 +20,7 @@ export function epicPlan(text) {
             merged: state === 'влито',
         });
     }
-    return { epic: epic === null ? null : Number(epic), branch, rows };
+    return { epic: epic === null ? null : Number(epic), key, branch, rows };
 }
 
 /** The plan of the epic numbered so among the texts of the plans directory, or null. */

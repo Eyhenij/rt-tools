@@ -83,7 +83,10 @@ out('epic: SC-AK-2035 — выход 12: «влито» без влитого PR
 const tips = [{ name: 'VM-11-a', sha: 'a' }, { name: 'VM-12-flow', sha: 'b' }, { name: 'VM-13-next', sha: 'c' }];
 out('epic: SC-AK-2035 — выход 13: вершины веток VM- в ветке эпика, PR эпика есть', run(epic.finished, { local: tips, host: { landed: { 'VM-10-epic': ['a', 'b', 'c'] }, pulls: { 'VM-10-epic': [{ number: 9, state: 'OPEN', base: 'main', reviewers: [] }] } } }), 'true');
 out('epic: SC-AK-2035 — ветка эпика без ключа: ключ текущей ветки VM-12-flow', run(epic.nextTaken, { epicBranch: 'epic-ten', host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
-out('epic: SC-AK-2035 — без ключа у обеих веток поиск идёт по RT-, как раньше', run(epic.nextTaken, { epicBranch: 'epic-ten', branch: 'main', copyEpic: 10, rows: [['1', 11, 'влито'], ['2', 12, 'влито'], ['3', 13, 'впереди']], host: { remote: [{ name: 'RT-13-next', sha: 'n' }] } }), 'true');
+const ahead13 = [['1', 11, 'влито'], ['2', 12, 'влито'], ['3', 13, 'впереди']];
+out('epic: SC-AK-2035 — без ключа у обеих веток ключ берётся из строки «Эпик:» плана', run(epic.nextTaken, { epicBranch: 'epic-ten', branch: 'main', copyEpic: 10, rows: ahead13, host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
+out('epic: SC-AK-2035 — без ключа у обеих веток ветка RT-13-next плана VM не засчитана', run(epic.nextTaken, { epicBranch: 'epic-ten', branch: 'main', copyEpic: 10, rows: ahead13, host: { remote: [{ name: 'RT-13-next', sha: 'n' }] } }), 'false');
+out('epic: SC-AK-2035 — выход 12: «влито» при открытом PR ветки VM-11-x — не выход', run(epic.mergedMarked, { rows: [['1', 11, 'влито'], ['2', 12, 'идёт']], local: [{ name: 'VM-11-x', sha: 'x' }], host: { pulls: { 'VM-11-x': [{ number: 4, state: 'OPEN', base: 'VM-10-epic', reviewers: [] }] } } }), 'false');
 JS
 
 suite_result "ключ задачи дерева"

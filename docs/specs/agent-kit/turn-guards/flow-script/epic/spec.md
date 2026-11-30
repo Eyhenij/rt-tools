@@ -43,7 +43,7 @@ There is no interface: the engine prints the measured state and the exits read.
 - **Exit 13 is met when the tip of every task not deferred lies in the epic branch or the main branch, and the PR of the epic into the main branch exists.**
 - **Exits 11–13 find the branches of the tasks by the key the epic branch carries.** The epic branch
   `VM-10-epic` finds `VM-13-next` and not `RT-13-next`. With no key on the epic branch the key of the
-  current branch counts, with neither the key `RT`.
+  line `**Эпик:**` of the plan counts, then the key of the current branch, and with none of them `RT`.
 - **Exit 2 is met outside an epic by the line of the card.** A card that names no epic and carries the
   line of work outside one meets it, whatever the words. An epic named later is judged before the kept
   answer; the answer is kept for the branch and stands only while the hosting is silent.

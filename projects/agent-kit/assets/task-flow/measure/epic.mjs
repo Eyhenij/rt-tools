@@ -74,9 +74,9 @@ export function declared({ git, host, tree }) {
 /** A row the work does not wait for: deferred by the owner's word naming the task. */
 const blocked = (row) => row.deferred;
 
-/** The start of the branch names of a task: the key the epic branch carries, else the current branch, else RT. */
+/** The start of the branch names of a task: the key of the epic branch, else of the plan, else of the current branch, else RT. */
 const prefixOf = (git, plan) => {
-    const key = keyOfBranch(plan.branch) ?? keyOfBranch(git.branch()) ?? 'RT';
+    const key = keyOfBranch(plan.branch) ?? plan.key ?? keyOfBranch(git.branch()) ?? 'RT';
     return (task) => `${key}-${task}-`;
 };
 

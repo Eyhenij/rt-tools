@@ -1,4 +1,4 @@
-// rt-kit v0.42.2 · task-flow/measure/epic.mjs · a094e11d33e8 · правится надстройкой, не здесь
+// rt-kit v0.42.2 · task-flow/measure/epic.mjs · 683e845e261b · правится надстройкой, не здесь
 /**
  * The measurer «measure.epic» — the exits that read the epic of the work: its plan in the plans
  * directory, its branch and its card.
@@ -75,9 +75,9 @@ export function declared({ git, host, tree }) {
 /** A row the work does not wait for: deferred by the owner's word naming the task. */
 const blocked = (row) => row.deferred;
 
-/** The start of the branch names of a task: the key the epic branch carries, else the current branch, else RT. */
+/** The start of the branch names of a task: the key of the epic branch, else of the plan, else of the current branch, else RT. */
 const prefixOf = (git, plan) => {
-    const key = keyOfBranch(plan.branch) ?? keyOfBranch(git.branch()) ?? 'RT';
+    const key = keyOfBranch(plan.branch) ?? plan.key ?? keyOfBranch(git.branch()) ?? 'RT';
     return (task) => `${key}-${task}-`;
 };
 

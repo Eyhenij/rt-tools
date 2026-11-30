@@ -1,4 +1,4 @@
-// rt-kit v0.42.2 · task-flow/measure/epic-text.mjs · c48750050b1a · правится надстройкой, не здесь
+// rt-kit v0.42.2 · task-flow/measure/epic-text.mjs · a8bf7243aecd · правится надстройкой, не здесь
 
 /**
  * The plan of an epic: its number, its branch and the rows of its task table, in their order.
@@ -7,7 +7,7 @@
  * row.
  */
 export function epicPlan(text) {
-    const epic = text.match(/\*\*Эпик:\*\*\s+[A-Z]+-(\d+)/)?.[1] ?? null;
+    const [, key = null, epic = null] = text.match(/\*\*Эпик:\*\*\s+([A-Z]+)-(\d+)/) ?? [];
     const branch = text.match(/\*\*Ветка эпика:\*\*\s+`([^`]+)`/)?.[1] ?? null;
     const rows = [];
     for (const line of text.split('\n')) {
@@ -21,7 +21,7 @@ export function epicPlan(text) {
             merged: state === 'влито',
         });
     }
-    return { epic: epic === null ? null : Number(epic), branch, rows };
+    return { epic: epic === null ? null : Number(epic), key, branch, rows };
 }
 
 /** The plan of the epic numbered so among the texts of the plans directory, or null. */
