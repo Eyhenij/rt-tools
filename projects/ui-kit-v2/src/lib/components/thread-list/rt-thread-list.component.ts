@@ -356,12 +356,16 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
         this.loadMore.emit();
     }
 
-    /** Правка в отборах: в шторке — отметка, в панели у кнопки — запись сразу, как было. */
+    /**
+     * Правка в отборах: в шторке — отметка, в панели у кнопки — запись сразу, как было. Запись идёт
+     * после отрисовки: поле кита шлёт `change` раньше своего выхода, и потребитель, который берёт
+     * значение из выхода, иначе записал бы прежнее.
+     */
     protected onPanelEdit(): void {
         if (this.filtersPopover()?.shownInSheet()) {
             this.filtersSheet.edit(this.filtersPanelBox()?.nativeElement ?? null);
         } else {
-            this.filtersApply.emit();
+            afterNextRender((): void => this.filtersApply.emit(), { injector: this.#injector });
         }
     }
 

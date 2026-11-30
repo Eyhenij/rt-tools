@@ -5,19 +5,32 @@
             состояние он умеет сам. Поле поиска кит рисует всегда, а поиска по тексту переписок у
             приёмника нет, и его место занято сужением по сайту.
         -->
+        <!--
+            Состояние в поле отбора живёт отдельно от применённого: на телефоне касание в шторке
+            только отмечает, список сужается по «Применить», сброс очищает поле, закрытие без
+            «Применить» возвращает полю применённое. У кнопки шире 480 выбор пишется сразу — кит
+            сообщает о записи на каждую правку. Отказ чтения кит рисует сам, с повтором.
+        -->
         <rt-thread-list
             qa-dataid="chat-talks"
             [activeId]="chosen()"
             [emptyText]="talksEmpty()"
             [loading]="talksReading()"
             [rows]="talkRows()"
-            (selectRow)="choose($event)">
+            [filtersActive]="filtersActive()"
+            [error]="talksFault()"
+            [errorDescription]="talksFaultHint()"
+            (selectRow)="choose($event)"
+            (retry)="retryTalks()"
+            (filtersApply)="applyFilters()"
+            (filtersReset)="stateDraft.set('')"
+            (filtersDiscard)="stateDraft.set(state())">
             <ng-template rtThreadListSearch>
                 <admin-chat-site-filter [site]="site()" [sites]="sites()" (siteChange)="site.set($event)" />
             </ng-template>
 
             <ng-template rtThreadListFilters>
-                <admin-chat-state-filter [state]="state()" (stateChange)="state.set($event)" />
+                <admin-chat-state-filter [state]="stateDraft()" (stateChange)="stateDraft.set($event)" />
             </ng-template>
 
             <ng-template let-row [rtThreadListRow]="talkRows()">

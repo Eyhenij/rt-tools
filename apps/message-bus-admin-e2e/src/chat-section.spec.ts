@@ -176,6 +176,33 @@ test.describe('раздел чата', () => {
         await expect(qa(page, 'chat-message-status').last()).toHaveAttribute('data-status', 'sending');
     });
 
+    test('SC-UKV-2059 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
+        let refuse: boolean = true;
+        await page.route(
+            (url: URL): boolean => url.pathname.endsWith('/api/chat/conversations'),
+            async (route): Promise<void> => {
+                if (refuse && route.request().method() === 'GET') {
+                    refuse = false;
+                    await route.fulfill({ status: 503, body: '' });
+                    return;
+                }
+                await route.continue();
+            }
+        );
+
+        await openSection(page, 'chat');
+
+        const retry: Locator = qa(page, 'chat-talks').locator('[qa-dataid="thread-list-retry"]');
+        await expect(retry).toBeVisible();
+        await expect(qa(page, 'chat-talks')).toContainText('Прочитать не удалось');
+        await expect(talks(page)).toHaveCount(0);
+
+        await retry.click();
+
+        await expect(talks(page).first()).toBeVisible();
+        await expect(retry).toHaveCount(0);
+    });
+
     test('SC-CH-80 — лента и поле ответа раздела нарисованы готовым чатом кита', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
 

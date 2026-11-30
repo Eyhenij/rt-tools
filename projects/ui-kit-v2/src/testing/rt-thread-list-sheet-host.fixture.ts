@@ -60,7 +60,7 @@ const STATES: ReadonlyArray<{ label: string; value: string }> = [
                         sheetTapApplies
                         [options]="states"
                         [ngModel]="draft()"
-                        (ngModelChange)="onPick($event ?? '')" />
+                        (selectionChange)="onPick($event ?? '')" />
                 } @else {
                     <select qa-dataid="host-state" (change)="onPick($any($event.target).value)">
                         @for (state of states; track state.value) {

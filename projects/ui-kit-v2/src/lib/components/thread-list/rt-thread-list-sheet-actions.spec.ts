@@ -199,6 +199,21 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('live');
     });
 
+    it('SC-UKV-2041 — запись у кнопки идёт после выхода поля кита: потребитель пишет новое значение', (): void => {
+        const fixture: TRtThreadListSheetFixture = setup();
+        breakpoints.widen();
+        kitSelect(fixture);
+        openFilters(fixture);
+
+        press(fixture, 'select-trigger', byQa('thread-list-filters-panel') ?? document);
+        Array.from(document.querySelectorAll<HTMLElement>('[qa-dataid="select-option"]'))
+            .find((node: HTMLElement): boolean => node.textContent?.includes('Закрытый') ?? false)
+            ?.click();
+        settle(fixture);
+
+        expect(fixture.componentInstance.applied()).toBe('closed');
+    });
+
     it('SC-UKV-2042 — выключенная входом шторка оставляет панель у кнопки', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         fixture.componentInstance.sheetOn.set(false);
