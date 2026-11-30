@@ -176,10 +176,11 @@ export function openFilters(fixture: TRtThreadListSheetFixture, list: string = '
     press(fixture, 'thread-list-filter', byQa(list) ?? document);
 }
 
-/** Выбор в поле браузера шторки или панели у кнопки: значение и событие `change`, как у человека. */
+/** Выбор в поле браузера шторки или панели у кнопки: значение и события `input` и `change`, как у браузера. */
 export function pickNative(fixture: TRtThreadListSheetFixture, value: string, anchor: string = 'host-state'): void {
     const select: HTMLSelectElement = byQa(anchor, filtersSheet() ?? document) as HTMLSelectElement;
     select.value = value;
+    select.dispatchEvent(new Event('input', { bubbles: true }));
     select.dispatchEvent(new Event('change', { bubbles: true }));
     settle(fixture);
 }

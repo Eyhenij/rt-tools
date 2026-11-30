@@ -116,6 +116,9 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
     readonly #injector: Injector = inject(Injector);
 
+    /** Запись у кнопки уже ждёт отрисовки: следующее событие той же правки её не повторяет. */
+    #applyQueued: boolean = false;
+
     readonly #t_uiSearch: Signal<string> = rtKitLabel('uiSearch');
     readonly #t_uiNothingFound: Signal<string> = rtKitLabel('uiNothingFound');
     readonly #t_uiThreadListEmpty: Signal<string> = rtKitLabel('uiThreadListEmpty');
@@ -302,7 +305,8 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
         // снаружи без правки человека, становится новой точкой отсчёта.
         afterRenderEffect((): void => {
             const box: HTMLElement | null = this.filtersPanelBox()?.nativeElement ?? null;
-            const inSheet: boolean = this.filtersPopover()?.shownInSheet() ?? false;
+            // Открыта ли шторка, а не видна ли: уезжающая шторка отметок не заводит.
+            const inSheet: boolean = this.filtersPopover()?.openedInSheet() ?? false;
             // Значения полей кита — сигналы: эффект перечитывается и на запись снаружи.
             const values: readonly unknown[] = box === null || !inSheet ? [] : rtFieldValues(box);
             untracked((): void => {
@@ -359,13 +363,22 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     /**
      * Правка в отборах: в шторке — отметка, в панели у кнопки — запись сразу, как было. Запись идёт
      * после отрисовки: поле кита шлёт `change` раньше своего выхода, и потребитель, который берёт
-     * значение из выхода, иначе записал бы прежнее.
+     * значение из выхода, иначе записал бы прежнее. `input` и `change` одной правки дают одну запись.
      */
     protected onPanelEdit(): void {
         if (this.filtersPopover()?.shownInSheet()) {
             this.filtersSheet.edit(this.filtersPanelBox()?.nativeElement ?? null);
-        } else {
-            afterNextRender((): void => this.filtersApply.emit(), { injector: this.#injector });
+            return;
+        }
+        if (!this.#applyQueued) {
+            this.#applyQueued = true;
+            afterNextRender(
+                (): void => {
+                    this.#applyQueued = false;
+                    this.filtersApply.emit();
+                },
+                { injector: this.#injector }
+            );
         }
     }
 

@@ -357,6 +357,30 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('');
     });
 
+    it('SC-UKV-2057 — уехавшая шторка не оставляет отметок панели у кнопки', (): void => {
+        const fixture: TRtThreadListSheetFixture = setup();
+        kitSelect(fixture);
+        openFilters(fixture);
+        press(fixture, 'select-trigger', filtersSheet() ?? document);
+        Array.from(document.querySelectorAll<HTMLElement>('[qa-dataid="select-option"]'))
+            .find((node: HTMLElement): boolean => node.textContent?.includes('Живой') ?? false)
+            ?.click();
+        settle(fixture);
+        closeByCross(fixture);
+        press(fixture, 'bottom-sheet-confirm-discard');
+        expect(fixture.componentInstance.discards()).toBe(1);
+
+        breakpoints.widen();
+        settle(fixture);
+        openFilters(fixture);
+        expect(filtersSheet()).toBeNull();
+        expect(byQa('thread-list-filters-panel')).not.toBeNull();
+        openFilters(fixture);
+        expect(byQa('thread-list-filters-panel')).toBeNull();
+
+        expect(fixture.componentInstance.discards()).toBe(1);
+    });
+
     it('SC-UKV-2057 — место шторки берётся при открытии', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         openFilters(fixture);

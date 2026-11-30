@@ -97,6 +97,13 @@ test.describe('отборы списка переписок шторкой на 
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
         const all: number = await talks(page).count();
+        // Число строк при пустом состоянии то же и после чтения заново: запись видна только по запросам.
+        const asked: string[] = [];
+        page.on('request', (request: Request): void => {
+            if (isTalksRead(request)) {
+                asked.push(new URL(request.url()).searchParams.get('state') ?? '');
+            }
+        });
 
         await markState(page, 'Закрытый');
         await sheetButton(page, 'bottom-sheet-close').click();
@@ -104,6 +111,7 @@ test.describe('отборы списка переписок шторкой на 
 
         await expect(filtersSheet(page)).toHaveCount(0);
         await expect(talks(page)).toHaveCount(all);
+        expect(asked).not.toContain('closed');
         await filterButton(page).click();
         await expect(stateShown(page)).not.toContainText('Закрытый');
     });
