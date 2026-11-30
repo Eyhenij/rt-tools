@@ -16,8 +16,10 @@
 # with a print word passes. The rest asks the engine by `monitor-call`, which reads the record of the
 # session and answers the task and the file; the refusal comes from the decision table.
 #
+# An engine slower than 10 s, the default limit, is refused: it judged nothing.
+#
 # FAIL-OPEN: no input, no record, a broken engine — the call passes, and the next branches of the
-# dispatcher judge it. An engine slower than 10 s, the default limit, is refused.
+# dispatcher judge it.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=monitor-stream-guard

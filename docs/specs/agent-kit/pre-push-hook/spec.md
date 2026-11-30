@@ -144,7 +144,7 @@ None open.
 ## History of changes
 
 - 30 November 2026 — task RT-3780: with node known to nvm alone, a push of a foreign branch, a red
-  set and a bad commit message passed in silence. The hooks of git refuse now; scenario SC-AK-2038.
+  set and a bad commit message passed in silence. The hooks of git refuse now; scenario SC-AK-2044.
 - 4 November 2026 — the subdomain is created by task RT-3046 from an intake analysis of another
   tree: a kit branch pushed from a foreign session past the kit's gate.
 - 4 November 2026 — by the review of the same task: the hook and the guard run the set by one code,

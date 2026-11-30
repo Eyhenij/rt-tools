@@ -15,8 +15,10 @@
 # The decisions live in the engine — `task-flow-script.mjs guard` — and this file only hands it the
 # input and turns its line into a refusal. The whole rule — rule `task-flow`.
 #
+# An engine that outlives its limit is refused: it judged nothing.
+#
 # FAIL-OPEN: no engine, not a git repository, broken input, an engine that fails or prints nothing
-# → pass. A broken guard must not get in the way of work. An engine that outlives its limit is refused.
+# → pass. A broken guard must not get in the way of work.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=flow-step-guard

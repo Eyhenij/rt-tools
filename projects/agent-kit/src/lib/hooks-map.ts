@@ -325,7 +325,9 @@ export interface IShortTimeout {
 /** Предел одной команды записи, если это команда диспетчера события; иначе `undefined`. */
 function dispatchTimeoutOf(command: unknown, event: string): number | null | undefined {
     const one: Record<string, unknown> = (command ?? {}) as Record<string, unknown>;
-    if (one['command'] !== `$CLAUDE_PROJECT_DIR/${DISPATCH_PATH} ${event}`) {
+    // Распознаётся тем же признаком, что и подключение: иначе запись с другим началом пути
+    // считалась бы подключённой, а её короткий предел оставался невидимым.
+    if (typeof one['command'] !== 'string' || !dispatchesEvent(one['command'], event)) {
         return undefined;
     }
 

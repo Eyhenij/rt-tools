@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/turn-exit-guard.sh · 7130d8e2adad · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/turn-exit-guard.sh · 3d8b2914ab49 · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh, hooks/time-limit.sh
@@ -15,11 +15,11 @@
 # its report (`turn-exit-role.sh`), a window past the stop threshold of `window-fill-guard.sh` ends
 # with the handover, and an engine that fails or cannot be called releases the turn with the
 # outcome «движок упал» written to the journal; the next turn starts with that line. An engine
-# slower than 75 seconds, the default limit, refuses the end of the turn.
+# slower than 75 seconds, the default limit, refuses the end of the turn, and the repeated one is
+# released with a record.
 #
 # FAIL-OPEN: no engine, an engine that fails → the turn is released, and the failure is written to
-# the journal. A broken guard must not jam the conversation. An engine that outlives its limit
-# refuses the end of the turn, and the repeated one is released with a record.
+# the journal. A broken guard must not jam the conversation.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=turn-exit-guard

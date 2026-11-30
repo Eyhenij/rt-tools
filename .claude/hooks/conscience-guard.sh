@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/conscience-guard.sh · d9f9ab6daacb · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/conscience-guard.sh · d00671f62ec0 · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
@@ -18,8 +18,10 @@
 # started an incident analysis, corrected the work or named the repeat to the owner. This is checked
 # on the same turn.
 #
+# An engine that outlives its limit is refused: it judged nothing.
+#
 # FAIL-OPEN: no turn record, the role stays silent or answers out of form — the turn is ALLOWED. A
-# broken conscience has no right to jam the conversation. An engine that outlives its limit is refused.
+# broken conscience has no right to jam the conversation.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the

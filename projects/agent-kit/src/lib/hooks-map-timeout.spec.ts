@@ -80,6 +80,25 @@ describe('предел записи диспетчера', () => {
         }
     });
 
+    it('SC-AK-2039 — запись с другим началом пути называется так же, а запись другого события — нет', (): void => {
+        const root: string = mkdtempSync(join(tmpdir(), 'rt-timeout-'));
+        const bindings: readonly IHookBinding[] = guard('a.sh', 'Stop', 90);
+        const command: string = `"$CLAUDE_PROJECT_DIR"/${DISPATCH_PATH} Stop`;
+        try {
+            mkdirSync(dirname(join(root, SETTINGS_PATH)), { recursive: true });
+            writeFileSync(
+                join(root, SETTINGS_PATH),
+                JSON.stringify({
+                    hooks: { Stop: [{ hooks: [{ type: 'command', command, timeout: 90 }, recordOf('SubagentStop', 5)] }] },
+                })
+            );
+
+            expect(shortInSettings(bindings, root)).toEqual([{ event: 'Stop', need: 690, have: 90 }]);
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+        }
+    });
+
     it('SC-AK-2039 — проверка разложенного краснеет на коротком пределе и называет число и место', (): void => {
         const root: string = mkdtempSync(join(tmpdir(), 'rt-timeout-'));
         const env: IEnvironment = { root, version: '0.1.0', assetsDir: ASSETS };

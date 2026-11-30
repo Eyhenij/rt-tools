@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/time-limit.sh · f0f5926c7098 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/time-limit.sh · 19f53392eaee · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: perl, then `timeout`, then `gtimeout`; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
@@ -9,8 +9,8 @@
 # comes back as it is, and a call the limit ended comes back with 124, as GNU `timeout` gives it.
 #
 # On 124 the caller refuses: `rt_limit_of` reads the limit from the variable that raises it, and
-# `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` and
-# `rt_refusal_journal` are the answer and the record the dispatcher shares with it.
+# `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` is the answer the
+# dispatcher shares with it.
 #
 # A Mac without GNU coreutils has no `timeout`: a call of the missing command failed, the hook took
 # it for a failed engine, and the edit passed unjudged. A limiter counts only when it runs: bash 3.2
@@ -110,5 +110,5 @@ rt_limit_of() {
 rt_limit_refused() {
     local word='NOT JUDGED'
     case "$1" in PreToolUse | Stop | SubagentStop) word=BLOCKED ;; esac
-    rt_refusal_answer "$1" "$word: $2 ran past its limit of $3 s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises $4 under \"env\" of .claude/settings.local.json in their own editor and restarts the session. A value the timeout of the event has no room for is cut; past that timeout in .claude/settings.json the app ends the hooks with no answer." "${5:-}"
+    rt_refusal_answer "$1" "$word: $2 ran past its limit of $3 s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises $4 under \"env\" of .claude/settings.local.json in their own editor and restarts the session. A value far above the default is cut. The limits of the checks of one event add up: past the timeout of its entry in .claude/settings.json the app ends the hooks with no answer, so that number is raised too." "${5:-}"
 }

@@ -113,7 +113,9 @@ that "should work" and code that was checked look the same in the history.
   It judged nothing, and a pass reads as a green verdict: nobody learns that the action went
   unjudged, and a machine without one program works for weeks with no check at all. The refusal
   names what is missing or which limit ran out, and who does what to lift it. A repeated attempt
-  to end a turn is released with a record, so that a session is not held for ever.
+  to end a turn is released with a record, so that a session is not held for ever. The commands
+  meant are those every check runs on: its interpreter, the reader of its input and the limiter of
+  its time. A tool that one check calls for its own verdict is a matter of that check.
 - **A check that did not find what to compare says so and does not count as matched.** An empty
   input is three different states — there is no subject at all, the subject is declared and not
   found, the declaration was not parsed — and merged into one they give a green where nothing was

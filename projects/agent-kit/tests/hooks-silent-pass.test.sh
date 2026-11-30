@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2034–2038: без команды, без ограничителя и по истёкшему пределу хук агента и
+# Сценарии SC-AK-2040–2044:без команды, без ограничителя и по истёкшему пределу хук агента и
 # git запрещает действие и называет выход, а не пропускает его молча. Набор сверяет код выхода,
 # форму ответа и текст отказа.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -41,7 +41,7 @@ CALLED="$TMP/called"
 mkdir -p "$DISP"
 git init -q "$REPO"
 git -C "$REPO" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m base
-dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$DISP/" 2>/dev/null; }
+dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/deny-tail.sh" "$DISP/" 2>/dev/null; }
 dispatcher_files
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook: Stop\n# rt-hook: SubagentStop\n# rt-hook: UserPromptSubmit\ntouch "%s"\n' "$CALLED" >"$DISP/aa_mark.sh"
 
@@ -67,35 +67,43 @@ missing_text() {
     printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$1" "$2"
 }
 LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not parse or is of another version. The owner puts the files of the package back in their own terminal: agent-kit sync.'
+# Два хода из отказа дописывает общий хвост — у запрета вызова и конца хода.
+TAIL="$(. "$HOOKS/deny-tail.sh"; rt_deny_tail '')"
 
-# --- SC-AK-2034 — без node, jq или perl вызов инструмента и конец хода запрещены -------------------
+# --- SC-AK-2040 — без node, jq или perl вызов инструмента и конец хода запрещены -------------------
 for cmd in node jq perl; do
     for event in PreToolUse Stop SubagentStop; do
         out="$(said "no-$cmd" "$event")"
         want="$([ "$event" = PreToolUse ] && echo deny || echo block)"
-        report "SC-AK-2034 — без $cmd: $event — код, форма и ветки не званы" "$(code) $(verdict "$out") $(called)" "0 $want не-звана"
-        report "SC-AK-2034 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $(missing_text "$cmd" "$TMP/no-$cmd")"
+        report "SC-AK-2040 — без $cmd: $event — код, форма и ветки не званы" "$(code) $(verdict "$out") $(called)" "0 $want не-звана"
+        report "SC-AK-2040 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $(missing_text "$cmd" "$TMP/no-$cmd") $TAIL"
     done
 done
 for event in PreToolUse Stop UserPromptSubmit; do
     out="$(said all "$event")"
-    report "SC-AK-2034 — все команды на месте: $event зовёт ветку без отказа" "$(code) $(called) $(printf '%s' "$out" | grep -c 'judged nothing')" '0 звана 0'
+    report "SC-AK-2040 — все команды на месте: $event зовёт ветку без отказа" "$(code) $(called) $(printf '%s' "$out" | grep -c 'judged nothing')" '0 звана 0'
 done
 for event in UserPromptSubmit SessionStart PostToolUse; do
     out="$(said no-jq "$event")"
-    report "SC-AK-2034 — без jq: $event получает сообщение, а не отказ" "$(code) $out" "0 NOT JUDGED: $(missing_text jq "$TMP/no-jq")"
+    report "SC-AK-2040 — без jq: $event получает сообщение, а не отказ" "$(code) $out" "0 NOT JUDGED: $(missing_text jq "$TMP/no-jq")"
 done
 rm -f "$REPO/.git/rt-kit/turn-exit.log"
 out="$(said no-jq Stop true)"
-report "SC-AK-2034 — повторная остановка отпускается" "$(code) [$out]" '0 []'
-report "SC-AK-2034 — отпущенная остановка записана в журнал" "$(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
+report "SC-AK-2040 — повторная остановка отпускается" "$(code) [$out]" '0 []'
+report "SC-AK-2040 — отпущенная остановка записана в журнал" "$(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
+rm -f "$REPO/.git/rt-kit/turn-exit.read"
+printf '2026-01-01T00:00:00Z\tдвижок упал: probe\n' >"$REPO/.git/rt-kit/turn-exit.log"
+said no-jq UserPromptSubmit >/dev/null
+out="$(said all UserPromptSubmit)"
+report "SC-AK-2040 — ввод без команды не съедает строку о сбое движка" "$(printf '%s' "$out" | grep -c 'движок упал: probe')" 1
+rm -f "$REPO/.git/rt-kit/turn-exit.log" "$REPO/.git/rt-kit/turn-exit.read"
 ODD="$TMP/odd \"q\\b"
 mkdir -p "$ODD"
 rm -f "$CALLED"
 out="$(input_of PreToolUse | (cd "$REPO" && PATH="$ODD:$TMP/no-node" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
-report "SC-AK-2034 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(missing_text node "$ODD:$TMP/no-node")"
+report "SC-AK-2040 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(missing_text node "$ODD:$TMP/no-node") $TAIL"
 
-# --- SC-AK-2035 — node, стоящий только в nvm по .nvmrc, служит диспетчеру ---------------------------
+# --- SC-AK-2041 — node, стоящий только в nvm по .nvmrc, служит диспетчеру ---------------------------
 mkdir -p "$TMP/nvm/versions/node/v99.0.0/bin"
 ln -s "$NODE" "$TMP/nvm/versions/node/v99.0.0/bin/node"
 printf '99.0.0\n' >"$REPO/.nvmrc"
@@ -103,43 +111,67 @@ export NVM_DIR="$TMP/nvm"
 for bin in no-node no-jq; do
     out="$(said "$bin" PreToolUse)"
     if [ "$bin" = no-node ]; then
-        report "SC-AK-2035 — node только в nvm: ветка звана без отказа" "$(code) $(called) [$out]" '0 звана []'
+        report "SC-AK-2041 — node только в nvm: ветка звана без отказа" "$(code) $(called) [$out]" '0 звана []'
     else
-        report "SC-AK-2035 — без jq корень берётся из CLAUDE_PROJECT_DIR: названа только jq" "$(reason "$out" | grep -c 'not found in PATH — jq\.')" 1
+        report "SC-AK-2041 — без jq корень берётся из CLAUDE_PROJECT_DIR: названа только jq" "$(reason "$out" | grep -c 'not found in PATH — jq\.')" 1
     fi
 done
+# Вызов может стоять в подкаталоге или вне дерева: пин читается у корня копии, сессии и хуков.
+mkdir -p "$REPO/sub" "$TMP/outside"
+# $1 — каталог вызова, $2 — CLAUDE_PROJECT_DIR.
+said_from() {
+    rm -f "$CALLED"
+    printf '{"session_id":"s","hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":"cd .."},"cwd":"%s"}' "$1" |
+        (cd "$1" && PATH="$TMP/no-node" CLAUDE_PROJECT_DIR="$2" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null)
+}
+out="$(said_from "$REPO/sub" '')"
+report "SC-AK-2041 — вызов из подкаталога: ветка звана без отказа" "$(called) [$out]" 'звана []'
+out="$(said_from "$TMP/outside" "$REPO")"
+report "SC-AK-2041 — вызов вне дерева, корень сессии назван: ветка звана без отказа" "$(called) [$out]" 'звана []'
+out="$(said_from "$TMP/outside" '')"
+report "SC-AK-2041 — вызов вне дерева без корня сессии: пин берётся у дерева хуков" "$(called) [$out]" 'звана []'
+printf '<<<<<<< HEAD\n99.0.0\n' >"$REPO/.nvmrc"
+out="$(said no-node PreToolUse 'git merge --abort')"
+report "SC-AK-2041 — пин в маркерах без слияния: отмена запрещена" "$(verdict "$out")" deny
+git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
+out="$(said no-node PreToolUse 'git merge --abort')"
+report "SC-AK-2041 — пин в маркерах при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
+out="$(said no-node PreToolUse ls)"
+report "SC-AK-2041 — пин в маркерах при слиянии: прочий вызов запрещён" "$(verdict "$out") $(called)" 'deny не-звана'
+rm -f "$REPO/.git/MERGE_HEAD"
 export NVM_DIR="$TMP/no-nvm"
 rm -f "$REPO/.nvmrc"
 
-# --- SC-AK-2036 — без ограничителя действие запрещено, выходы из слияния проходят ------------------
+# --- SC-AK-2042 — без ограничителя действие запрещено, выходы из слияния проходят ------------------
 broken() {
     case "$1" in
         missing) rm -f "$DISP/time-limit.sh" ;;
         unparsed) printf '<<<<<<< HEAD\n' >"$DISP/time-limit.sh" ;;
         old) printf 'rt_limited() { shift; "$@"; }\n' >"$DISP/time-limit.sh" ;;
+        tail) { cat "$HOOKS/time-limit.sh"; printf '<<<<<<< HEAD\n'; } >"$DISP/time-limit.sh" ;;
     esac
 }
-for state in missing unparsed old; do
+for state in missing unparsed old tail; do
     broken "$state"
     for event in PreToolUse Stop; do
         out="$(said all "$event")"
-        report "SC-AK-2036 — ограничитель $state: $event запрещён кодом 2" "$(code) $(called)" '2 не-звана'
-        report "SC-AK-2036 — ограничитель $state: $event — текст отказа" "$(cat "$TMP/err" | tail -1)" "BLOCKED: $LIMITER_TEXT"
+        report "SC-AK-2042 — ограничитель $state: $event запрещён кодом 2" "$(code) $(called)" '2 не-звана'
+        report "SC-AK-2042 — ограничитель $state: $event — текст отказа" "$(cat "$TMP/err" | tail -1)" "BLOCKED: $LIMITER_TEXT $TAIL"
     done
     out="$(said all UserPromptSubmit)"
-    report "SC-AK-2036 — ограничитель $state: ввод владельца получает сообщение" "$(code) $out" "0 NOT JUDGED: $LIMITER_TEXT"
+    report "SC-AK-2042 — ограничитель $state: ввод владельца получает сообщение" "$(code) $out" "0 NOT JUDGED: $LIMITER_TEXT"
     out="$(said all Stop true)"
-    report "SC-AK-2036 — ограничитель $state: повторная остановка отпускается" "$(code) [$out]" '0 []'
+    report "SC-AK-2042 — ограничитель $state: повторная остановка отпускается" "$(code) [$out]" '0 []'
     git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
     out="$(said all PreToolUse 'git merge --abort')"
-    report "SC-AK-2036 — ограничитель $state при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
+    report "SC-AK-2042 — ограничитель $state при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
     rm -f "$REPO/.git/MERGE_HEAD"
     dispatcher_files
 done
 
-# --- SC-AK-2037 — по истёкшему пределу действие запрещено, отказ называет переменную ---------------
+# --- SC-AK-2043 — по истёкшему пределу действие запрещено, отказ называет переменную ---------------
 limit_text() {
-    printf '%s ran past its limit of %s s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises %s under "env" of .claude/settings.local.json in their own editor and restarts the session. A value the timeout of the event has no room for is cut; past that timeout in .claude/settings.json the app ends the hooks with no answer.' "$1" "$2" "$3"
+    printf '%s ran past its limit of %s s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises %s under "env" of .claude/settings.local.json in their own editor and restarts the session. A value far above the default is cut. The limits of the checks of one event add up: past the timeout of its entry in .claude/settings.json the app ends the hooks with no answer, so that number is raised too.' "$1" "$2" "$3"
 }
 # Копия хуков с поддельными движками рядом: `HANG` называет вызов, который виснет.
 PKG="$TMP/pkg"
@@ -162,32 +194,34 @@ call_input() {
     "$JQ" -cn --arg e "$1" --arg t "${2:-}" --arg a "${3:-}" --argjson s "${4:-false}" --arg p "$REC" --arg w "$REPO" \
         '{session_id:"s",hook_event_name:$e,tool_name:$t,tool_input:{command:$a,file_path:$a},transcript_path:$p,cwd:$w,stop_hook_active:$s,prompt:"стоп"}'
 }
-# $1 — хук, дальше — переменные; ввод — со стандартного входа.
+# $1 — хук, дальше — переменные; ввод — со стандартного входа. Код хука — в $TMP/code: отказ,
+# напечатанный с кодом не 0 и не 2, приложение не читает как запрет.
 hung() {
     local hook="$1"
     shift
     rm -rf "$TMP/claude-stop-call"
     (cd "$REPO" && env CLAUDE_PROJECT_DIR="$REPO" RT_FLOW_ENGINE="$HANG" "$@" bash "$PKG/hooks/$hook" 2>/dev/null)
+    echo "$?" >"$TMP/code"
 }
 out="$(call_input PreToolUse Monitor "tail -f $TMP/set.log" | hung monitor-stream-guard.sh RT_MONITOR_CALL_LIMIT=1)"
-report "SC-AK-2037 — монитор: запрет вызова" "$(verdict "$out")" deny
-report "SC-AK-2037 — монитор: текст отказа" "$(reason "$out")" "BLOCKED: $(limit_text monitor-stream-guard.sh 1 RT_MONITOR_CALL_LIMIT)"
+report "SC-AK-2043 — монитор: запрет вызова кодом 0" "$(code) $(verdict "$out")" '0 deny'
+report "SC-AK-2043 — монитор: текст отказа" "$(reason "$out")" "BLOCKED: $(limit_text monitor-stream-guard.sh 1 RT_MONITOR_CALL_LIMIT)"
 out="$(call_input PreToolUse Bash ls | hung owner-stop-call-guard.sh RT_STOP_CALL_LIMIT=1)"
-report "SC-AK-2037 — остановка владельца: вызов инструмента запрещён" "$(reason "$out")" "BLOCKED: $(limit_text owner-stop-call-guard.sh 1 RT_STOP_CALL_LIMIT)"
+report "SC-AK-2043 — остановка владельца: вызов инструмента запрещён кодом 0" "$(code) $(reason "$out")" "0 BLOCKED: $(limit_text owner-stop-call-guard.sh 1 RT_STOP_CALL_LIMIT)"
 out="$(call_input UserPromptSubmit | hung owner-stop-call-guard.sh RT_STOP_CALL_LIMIT=1)"
-report "SC-AK-2037 — остановка владельца: ввод получает сообщение" "$out" "NOT JUDGED: $(limit_text owner-stop-call-guard.sh 1 RT_STOP_CALL_LIMIT)"
+report "SC-AK-2043 — остановка владельца: ввод получает сообщение" "$(code) $out" "0 NOT JUDGED: $(limit_text owner-stop-call-guard.sh 1 RT_STOP_CALL_LIMIT)"
 for call in guard written; do
-    out="$(call_input PreToolUse Edit "$REPO/docs/tasks/x/plan.md" | (cd "$REPO" && env CLAUDE_PROJECT_DIR="$REPO" HANG="$call" RT_FLOW_GUARD_LIMIT=1 bash "$PKG/hooks/flow-step-guard.sh" 2>/dev/null))"
-    report "SC-AK-2037 — проверка шагов, вызов $call: запрет с переменной" "$(reason "$out")" "BLOCKED: $(limit_text flow-step-guard.sh 1 RT_FLOW_GUARD_LIMIT)"
+    out="$(call_input PreToolUse Edit "$REPO/docs/tasks/x/plan.md" | (cd "$REPO" && env CLAUDE_PROJECT_DIR="$REPO" HANG="$call" RT_FLOW_GUARD_LIMIT=1 bash "$PKG/hooks/flow-step-guard.sh" 2>/dev/null; echo "$?" >"$TMP/code"))"
+    report "SC-AK-2043 — проверка шагов, вызов $call: запрет с переменной кодом 0" "$(code) $(reason "$out")" "0 BLOCKED: $(limit_text flow-step-guard.sh 1 RT_FLOW_GUARD_LIMIT)"
 done
 out="$(call_input Stop | hung conscience-guard.sh RT_CONSCIENCE_LIMIT=1)"
-report "SC-AK-2037 — совесть: конец хода запрещён с переменной" "$(reason "$out")" "BLOCKED: $(limit_text conscience-guard.sh 1 RT_CONSCIENCE_LIMIT)"
+report "SC-AK-2043 — совесть: конец хода запрещён с переменной кодом 0" "$(code) $(reason "$out")" "0 BLOCKED: $(limit_text conscience-guard.sh 1 RT_CONSCIENCE_LIMIT)"
 TURN_VARS='RT_FLOW_VERDICT_LIMIT and, for a value above 90, RT_HOOK_LIMIT_TURN_EXIT_GUARD'
 out="$(call_input Stop | hung turn-exit-guard.sh RT_FLOW_VERDICT_LIMIT=1)"
-report "SC-AK-2037 — ход работы: конец хода запрещён с обеими переменными" "$(reason "$out")" "BLOCKED: $(limit_text turn-exit-guard.sh 1 "$TURN_VARS")"
+report "SC-AK-2043 — ход работы: конец хода запрещён с обеими переменными кодом 0" "$(code) $(reason "$out")" "0 BLOCKED: $(limit_text turn-exit-guard.sh 1 "$TURN_VARS")"
 rm -f "$REPO/.git/rt-kit/turn-exit.log"
 out="$(call_input Stop '' '' true | hung turn-exit-guard.sh RT_FLOW_VERDICT_LIMIT=1)"
-report "SC-AK-2037 — ход работы: повторная остановка по пределу отпускается" "[$out] $(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" '[] 1'
+report "SC-AK-2043 — ход работы: повторная остановка по пределу отпускается" "[$out] $(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" '[] 1'
 
 dispatcher_files
 rm -f "$DISP/aa_mark.sh"
@@ -196,20 +230,20 @@ export RT_HOOK_LIMIT_ZZ_HANG_BRANCH=1
 DISPATCH_TEXT="BLOCKED: $(limit_text zz-hang_branch.sh 1 RT_HOOK_LIMIT_ZZ_HANG_BRANCH)"
 for event in PreToolUse Stop; do
     out="$(said all "$event")"
-    report "SC-AK-2037 — ветка диспетчера, $event: код 0 и отказ с переменной файла" "$(code) $(reason "$out")" "0 $DISPATCH_TEXT"
+    report "SC-AK-2043 — ветка диспетчера, $event: код 0 и отказ с переменной файла" "$(code) $(reason "$out")" "0 $DISPATCH_TEXT"
 done
 out="$(said all Stop true)"
-report "SC-AK-2037 — ветка диспетчера: повторная остановка по пределу отпускается" "$(code) [$out]" '0 []'
+report "SC-AK-2043 — ветка диспетчера: повторная остановка по пределу отпускается" "$(code) [$out]" '0 []'
 unset RT_HOOK_LIMIT_ZZ_HANG_BRANCH
 rm -f "$DISP/zz-hang_branch.sh"
 
 # Предел из переменной: целое положительное, не выше того, что оставляет предел события.
 limit_of() { RT_TEST_LIMIT="$2" bash -c '. "$1"; rt_limit_of "$2" RT_TEST_LIMIT 10' _ "$HOOKS/time-limit.sh" "$1"; }
-report "SC-AK-2037 — переменная предела: годная, пустая, ноль, не число, с нулём впереди" \
+report "SC-AK-2043 — переменная предела: годная, пустая, ноль, не число, с нулём впереди" \
     "$(limit_of PreToolUse 3) $(limit_of PreToolUse '') $(limit_of PreToolUse 0) $(limit_of PreToolUse x1) $(limit_of PreToolUse 08)" '3 10 10 10 8'
-report "SC-AK-2037 — переменная предела выше потолка обрезается" "$(limit_of PreToolUse 100000) $(limit_of UserPromptSubmit 100000)" '550 25'
+report "SC-AK-2043 — переменная предела выше потолка обрезается" "$(limit_of PreToolUse 100000) $(limit_of UserPromptSubmit 100000)" '550 25'
 
-# --- SC-AK-2038 — git-хуки судят на узле из .nvmrc и отказывают без node, jq и facts.sh ------------
+# --- SC-AK-2044 — git-хуки судят на узле из .nvmrc и отказывают без node, jq и facts.sh ------------
 GIT_TREE="$TMP/git-tree"
 GIT_HOOKS="$GIT_TREE/.claude/hooks"
 git init -q "$GIT_TREE"
@@ -247,46 +281,57 @@ push_hook() { refs "$1" "$2" | git_hook "$3" "$4" "${5:-.claude/hooks/pre-push.s
 judged() { local c="$1"; printf '%s %s' "$([ "$c" -eq 0 ] && echo passed || echo refused)" "$(printf '%s' "$2" | grep -cF -- "$3")"; }
 
 out="$(push_hook alien "$other" no-node git-nvm)"
-report "SC-AK-2038 — node только в nvm: чужая ветка отбита" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
+report "SC-AK-2044 — node только в nvm: чужая ветка отбита" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
 out="$(push_hook work "$tip" no-node git-nvm)"
-report "SC-AK-2038 — node только в nvm: красный набор отбит" "$(judged $? "$out" 'red checks: 1')" 'refused 1'
+report "SC-AK-2044 — node только в nvm: красный набор отбит" "$(judged $? "$out" 'red checks: 1')" 'refused 1'
 out="$(git_hook no-node git-nvm .claude/hooks/commit-msg.sh "$TMP/bad-msg")"
-report "SC-AK-2038 — node только в nvm: плохое сообщение отбито" "$(judged $? "$out" 'type may not be empty')" 'refused 1'
+report "SC-AK-2044 — node только в nvm: плохое сообщение отбито" "$(judged $? "$out" 'type may not be empty')" 'refused 1'
 out="$(git_hook no-node git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
-report "SC-AK-2038 — node только в nvm: годное сообщение проходит" "$(judged $? "$out" 'refused')" 'passed 0'
+report "SC-AK-2044 — node только в nvm: годное сообщение проходит" "$(judged $? "$out" 'refused')" 'passed 0'
+
+# Старый node в PATH при узле из .nvmrc: судит узел из .nvmrc, а не тот, что нашёлся первым.
+kind old-node jq perl
+printf '#!/bin/sh\necho v1.0.0\nexit 1\n' >"$TMP/old-node/node"
+chmod +x "$TMP/old-node/node"
+out="$(git_hook old-node git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
+report "SC-AK-2044 — старый node в PATH: годное сообщение проходит" "$(judged $? "$out" 'refused')" 'passed 0'
+out="$(git_hook old-node git-nvm .claude/hooks/commit-msg.sh "$TMP/bad-msg")"
+report "SC-AK-2044 — старый node в PATH: плохое сообщение отбито" "$(judged $? "$out" 'type may not be empty')" 'refused 1'
+out="$(push_hook alien "$other" old-node git-nvm)"
+report "SC-AK-2044 — старый node в PATH: чужая ветка отбита по таблице" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
 
 rm -f "$GIT_TREE/.nvmrc"
 for cmd in node jq; do
     out="$(push_hook work "$tip" "no-$cmd" git-nvm)"
-    report "SC-AK-2038 — без $cmd: пуш отбит и называет команду" "$(judged $? "$out" "pre-push: refused — not found in PATH: $cmd — install it")" 'refused 1'
+    report "SC-AK-2044 — без $cmd: пуш отбит и называет команду" "$(judged $? "$out" "pre-push: refused — not found in PATH: $cmd — install it")" 'refused 1'
     out="$(git_hook "no-$cmd" git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
-    report "SC-AK-2038 — без $cmd: коммит отбит и называет команду" "$(judged $? "$out" "commit-msg: refused — not found in PATH: $cmd — install it")" 'refused 1'
+    report "SC-AK-2044 — без $cmd: коммит отбит и называет команду" "$(judged $? "$out" "commit-msg: refused — not found in PATH: $cmd — install it")" 'refused 1'
 done
 
 rm -f "$GIT_HOOKS/facts.sh"
 out="$(push_hook work "$tip" all git-nvm)"
-report "SC-AK-2038 — без facts.sh пуш отбит" "$(judged $? "$out" 'pre-push: refused — no file facts.sh')" 'refused 1'
+report "SC-AK-2044 — без facts.sh пуш отбит" "$(judged $? "$out" 'pre-push: refused — no file facts.sh')" 'refused 1'
 out="$(git_hook all git-nvm .claude/hooks/commit-msg.sh "$TMP/good-msg")"
-report "SC-AK-2038 — без facts.sh коммит отбит" "$(judged $? "$out" 'commit-msg: refused — no file facts.sh')" 'refused 1'
+report "SC-AK-2044 — без facts.sh коммит отбит" "$(judged $? "$out" 'commit-msg: refused — no file facts.sh')" 'refused 1'
 git_files
 
 cp "$GIT_HOOKS/commit-msg.sh" "$GIT_TREE/.git/hooks/commit-msg"
 cp "$GIT_HOOKS/pre-push.sh" "$GIT_TREE/.git/hooks/pre-push"
 out="$(git_hook all git-nvm .git/hooks/commit-msg "$TMP/good-msg")"
-report "SC-AK-2038 — копия в каталоге git: годное сообщение проходит" "$(judged $? "$out" 'refused')" 'passed 0'
+report "SC-AK-2044 — копия в каталоге git: годное сообщение проходит" "$(judged $? "$out" 'refused')" 'passed 0'
 out="$(git_hook all git-nvm .git/hooks/commit-msg "$TMP/bad-msg")"
-report "SC-AK-2038 — копия в каталоге git: плохое сообщение отбито" "$(judged $? "$out" 'type may not be empty')" 'refused 1'
+report "SC-AK-2044 — копия в каталоге git: плохое сообщение отбито" "$(judged $? "$out" 'type may not be empty')" 'refused 1'
 out="$(push_hook alien "$other" all git-nvm .git/hooks/pre-push)"
-report "SC-AK-2038 — копия в каталоге git: чужая ветка отбита" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
+report "SC-AK-2044 — копия в каталоге git: чужая ветка отбита" "$(judged $? "$out" 'a commit the working copy does not stand on')" 'refused 1'
 
 # Решателя нет: отказ остаётся отказом, строку печатает сам хук.
 DECIDER="$TMP/no-decider.mjs"
 out="$(push_hook alien "$other" all git-nvm)"
-report "SC-AK-2038 — без решателя чужая ветка отбита" "$(judged $? "$out" 'pre-push: refused — the push sends a commit')" 'refused 1'
+report "SC-AK-2044 — без решателя чужая ветка отбита" "$(judged $? "$out" 'pre-push: refused — the push sends a commit')" 'refused 1'
 out="$(push_hook work "$tip" all git-nvm)"
-report "SC-AK-2038 — без решателя красный набор отбит" "$(judged $? "$out" 'pre-push: refused — red checks: 1')" 'refused 1'
+report "SC-AK-2044 — без решателя красный набор отбит" "$(judged $? "$out" 'pre-push: refused — red checks: 1')" 'refused 1'
 out="$(git_hook all git-nvm .claude/hooks/commit-msg.sh "$TMP/bad-msg")"
-report "SC-AK-2038 — без решателя плохое сообщение отбито" "$(judged $? "$out" 'commit-msg: refused — the message breaks')" 'refused 1'
+report "SC-AK-2044 — без решателя плохое сообщение отбито" "$(judged $? "$out" 'commit-msg: refused — the message breaks')" 'refused 1'
 unset DECIDER
 
 suite_result "хуки: непроверенное действие не проходит"

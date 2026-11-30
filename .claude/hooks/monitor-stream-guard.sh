@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/monitor-stream-guard.sh · 9f3c3f10082a · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/monitor-stream-guard.sh · 5dabf6edf0d1 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Monitor
 # Requires: checks/task-flow-script.mjs, checks/flow-monitor.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
@@ -17,8 +17,10 @@
 # with a print word passes. The rest asks the engine by `monitor-call`, which reads the record of the
 # session and answers the task and the file; the refusal comes from the decision table.
 #
+# An engine slower than 10 s, the default limit, is refused: it judged nothing.
+#
 # FAIL-OPEN: no input, no record, a broken engine — the call passes, and the next branches of the
-# dispatcher judge it. An engine slower than 10 s, the default limit, is refused.
+# dispatcher judge it.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=monitor-stream-guard

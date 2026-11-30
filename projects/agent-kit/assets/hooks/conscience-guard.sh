@@ -17,8 +17,10 @@
 # started an incident analysis, corrected the work or named the repeat to the owner. This is checked
 # on the same turn.
 #
+# An engine that outlives its limit is refused: it judged nothing.
+#
 # FAIL-OPEN: no turn record, the role stays silent or answers out of form — the turn is ALLOWED. A
-# broken conscience has no right to jam the conversation. An engine that outlives its limit is refused.
+# broken conscience has no right to jam the conversation.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the

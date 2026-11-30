@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/dispatch.sh · dc424e7be59f · правится надстройкой, не здесь
-# Requires: hooks/time-limit.sh
+# rt-kit v0.42.2 · hooks/dispatch.sh · 43f1a9277942 · правится надстройкой, не здесь
+# Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
 # instead of a list.
@@ -21,12 +21,12 @@
 # `# rt-hook:` line in its header, and the map is assembled from them — a list written out
 # separately would diverge from the set of files at the very first one added.
 #
-# FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
-# broken dispatcher has no right to jam the work.
-#
 # What it refuses. With a command of the hooks not found — node, jq, perl — or with `time-limit.sh`
 # not usable, a tool call and the end of a turn are refused, and the way out of an unfinished merge
 # passes. A branch that outlives its declared limit is refused too.
+#
+# FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
+# broken dispatcher has no right to jam the work.
 
 set -u
 
@@ -35,6 +35,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # The limiter of branches and the writer of refusals, `time-limit.sh`. Without it nothing is judged.
 # shellcheck disable=SC1091
 . "$here/time-limit.sh" 2>/dev/null
+rt_dispatch_limiter=$?
 
 event="${1:-}"
 [ -z "$event" ] && exit 0
@@ -71,29 +72,28 @@ rt_dispatch_journal() {
     mkdir -p "$(dirname "$journal_file")" 2>/dev/null || return 0
     printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >> "$journal_file" 2>/dev/null
 }
-if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
-    read_mark="${journal_file%.log}.read"
-    seen="$(cat "$read_mark" 2>/dev/null || echo 0)"
-    total="$(wc -l < "$journal_file" | tr -d ' ')"
-    if [ "$total" -gt "$seen" ] 2>/dev/null; then
-        fresh="$(tail -n "$((total - seen))" "$journal_file" | grep 'движок упал' | cut -f2- | tail -3)"
-        printf '%s\n' "$total" > "$read_mark" 2>/dev/null
-        if [ -n "$fresh" ]; then
-            notice="The previous turn was released by a failure of the exit check, not by the scenario: ${fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."
-            answers="${answers:-}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}' | jq -Rsc . 2>/dev/null)
-"
-            collected="${collected}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}')
-"
-            count=$((${count:-0} + 1))
-        fi
-    fi
-fi
 # A merge of the base leaves conflict markers in the guards themselves, and a guard that does not parse
 # refuses every call, the one that takes the markers off with the rest. They are taken off by the text
 # of this side, for one guard or for all of them, and by the undoing of the merge, the rebase or the
 # cherry-pick. While a file of the guards does not parse and one of the three goes on, exactly these pass
 # unjudged; a call after them is judged as before. Outside of the three the same restore would silently
-# drop an edit nobody committed, and it does not pass.
+# drop an edit nobody committed, and it does not pass. They pass the same way while a command of the
+# hooks is not found: the merge may have taken `.nvmrc`, the only road to `node` on a machine.
+rt_dispatch_has() { local found; found="$(command -v "$1" 2>/dev/null)" && [ -x "$found" ]; }
+# A client started with no node in `PATH` is served by the node `.nvmrc` pins. The pin is read at the
+# root of the working copy of the call, then of the session, then of the hooks: a call may stand in a
+# subdirectory or outside of the tree.
+if ! rt_dispatch_has node && . "$here/facts.sh" 2>/dev/null; then
+    for rt_dispatch_pin in "$(git -C "${RT_HOOK_CWD:-.}" rev-parse --show-toplevel 2>/dev/null)" "${CLAUDE_PROJECT_DIR:-}" "$here/../.."; do
+        [ -n "$rt_dispatch_pin" ] || continue
+        rt_dispatch_node="$(rt_node_pinned_dir "$rt_dispatch_pin" 2>/dev/null)"
+        [ -n "$rt_dispatch_node" ] && export PATH="$rt_dispatch_node:$PATH" && break
+    done
+fi
+rt_dispatch_absent=""
+for rt_dispatch_command in node jq perl; do
+    rt_dispatch_has "$rt_dispatch_command" || rt_dispatch_absent="${rt_dispatch_absent:+$rt_dispatch_absent, }$rt_dispatch_command"
+done
 rt_dispatch_root="$(cd "${CLAUDE_PROJECT_DIR:-${RT_HOOK_CWD:-.}}" 2>/dev/null && pwd -P)"
 rt_dispatch_rel="$(cd "$here" && pwd -P)"
 case "$rt_dispatch_rel" in
@@ -121,22 +121,27 @@ if [ "$event" = PreToolUse ]; then
     case "$rt_dispatch_cmd" in
         "$rt_dispatch_recovery" | 'git merge --abort' | 'git rebase --abort' | 'git cherry-pick --abort')
             # A limiter file of another version parses and still refuses every call, the way out with it.
-            { rt_dispatch_broken >/dev/null || ! command -v rt_limit_refused >/dev/null 2>&1; } && rt_dispatch_merging && exit 0
+            { [ -n "$rt_dispatch_absent" ] || rt_dispatch_broken >/dev/null || ! command -v rt_limit_refused >/dev/null 2>&1; } &&
+                rt_dispatch_merging && exit 0
             ;;
     esac
 fi
 
-# The commands every guard counts on and the limiter file. Without one of them nothing is judged: a
-# tool call and the end of a turn are refused, any other event is told what is missing. The way out of
-# a merge stands above, so it passes while the limiter file is gone.
-rt_dispatch_has() { local found; found="$(command -v "$1" 2>/dev/null)" && [ -x "$found" ]; }
+# Without one of the commands or without the limiter file nothing is judged: a tool call and the end of
+# a turn are refused, any other event is told what is missing. The way out of a merge stands above, so
+# it passes while a command or the limiter file is gone.
 rt_dispatch_refuse() {
     case "$event" in
         PreToolUse | Stop | SubagentStop) ;;
         *) printf 'NOT JUDGED: %s\n' "$1"; exit 0 ;;
     esac
-    if command -v rt_refusal_answer >/dev/null 2>&1; then
-        rt_refusal_answer "$event" "BLOCKED: $1" "$input"
+    # The two moves of every refusal come from the shared tail; with no such file they are left out.
+    local reason="BLOCKED: $1"
+    # shellcheck disable=SC1091
+    . "$here/deny-tail.sh" 2>/dev/null && reason="$reason $(rt_deny_tail '')"
+    # The writer of a file that did not load whole is not trusted.
+    if [ "$rt_dispatch_limiter" -eq 0 ] && command -v rt_refusal_answer >/dev/null 2>&1; then
+        rt_refusal_answer "$event" "$reason" "$input"
         exit 0
     fi
     # No writer of the answer: the refusal goes by the code 2 and the error stream.
@@ -144,24 +149,34 @@ rt_dispatch_refuse() {
         rt_dispatch_journal "движок упал: the repeated stop is released — $1"
         exit 0
     fi
-    printf 'BLOCKED: %s\n' "$1" >&2
+    printf '%s\n' "$reason" >&2
     exit 2
 }
 rt_dispatch_missing() {
-    # A client started with no node in `PATH` is served by the node of `.nvmrc`.
-    if ! rt_dispatch_has node && . "$here/facts.sh" 2>/dev/null; then
-        rt_dispatch_node="$(rt_node_pinned_dir "${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" 2>/dev/null)"
-        [ -n "$rt_dispatch_node" ] && export PATH="$rt_dispatch_node:$PATH"
-    fi
-    rt_dispatch_absent=""
-    for rt_dispatch_command in node jq perl; do
-        rt_dispatch_has "$rt_dispatch_command" || rt_dispatch_absent="${rt_dispatch_absent:+$rt_dispatch_absent, }$rt_dispatch_command"
-    done
     [ -n "$rt_dispatch_absent" ] && rt_dispatch_refuse "$(printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$rt_dispatch_absent" "$PATH")"
-    command -v rt_limited >/dev/null 2>&1 && command -v rt_limit_refused >/dev/null 2>&1 ||
+    [ "$rt_dispatch_limiter" -eq 0 ] && command -v rt_limited >/dev/null 2>&1 && command -v rt_limit_refused >/dev/null 2>&1 ||
         rt_dispatch_refuse 'the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not parse or is of another version. The owner puts the files of the package back in their own terminal: agent-kit sync.'
 }
 rt_dispatch_missing
+
+# Read after the check of the commands: a prompt answered by a refusal leaves the failure unread.
+if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
+    read_mark="${journal_file%.log}.read"
+    seen="$(cat "$read_mark" 2>/dev/null || echo 0)"
+    total="$(wc -l < "$journal_file" | tr -d ' ')"
+    if [ "$total" -gt "$seen" ] 2>/dev/null; then
+        fresh="$(tail -n "$((total - seen))" "$journal_file" | grep 'движок упал' | cut -f2- | tail -3)"
+        printf '%s\n' "$total" > "$read_mark" 2>/dev/null
+        if [ -n "$fresh" ]; then
+            notice="The previous turn was released by a failure of the exit check, not by the scenario: ${fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."
+            answers="${answers:-}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}' | jq -Rsc . 2>/dev/null)
+"
+            collected="${collected}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}')
+"
+            count=$((${count:-0} + 1))
+        fi
+    fi
+fi
 
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ -z "$collected" ] && exit 0

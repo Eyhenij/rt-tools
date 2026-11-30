@@ -138,7 +138,7 @@ Then the step sees none of them
 
 Covered: `projects/agent-kit/tests/push-set-runs.test.sh`.
 
-### SC-AK-2038 — the hooks of git judge with the pinned node and refuse without node, jq or facts
+### SC-AK-2044 — the hooks of git judge with the pinned node and refuse without node, jq or facts
 
 Given the node `.nvmrc` pins is known to nvm alone
 When a foreign branch or a red set is pushed, or a commit message breaks the format
@@ -146,5 +146,6 @@ Then each is refused, and a message that keeps the format passes
 And without node or jq, or without the file of facts, the push and the commit are refused
 And a hook copied into the hooks directory of git judges the same
 And with a decider that gives no answer each refusal still exits non-zero
+And an old node in PATH does not judge, the pinned one does
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.

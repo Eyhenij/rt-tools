@@ -96,16 +96,19 @@ edit guards and the turn-closing guards.
   with everything it started, with the code 124. The answer refuses the event and names the branch
   and the variable that raises its limit: a branch that ran out of time judged nothing.
 - **Without a command of the hooks or without the limiter a tool call and the end of a turn are
-  refused.** The commands are node, jq and perl. The limiter is its own file: present, parsing and of
-  this version. Node missing from PATH is first taken from the version `.nvmrc` pins under nvm. The
-  refusal names what is missing, who restores it in their own terminal, and the whole PATH it saw.
-  Events that cannot be refused get the same words as a message, and no branch is called. A repeated
-  end of a turn is released with a line in the journal. The way out of an unfinished merge passes.
+  refused.** The commands are node, jq and perl. The limiter is its own file: present, loading to its
+  last line and of this version. Node missing from PATH is first taken from the version `.nvmrc` pins
+  under nvm. The pin is read at the root of the copy of the call, then of the session, then of the
+  hooks. The refusal names what is missing, who restores it in their own terminal, and the whole PATH
+  it saw. It ends with the two moves of every refusal. Events that cannot be refused get the words
+  about the miss as a message, and no branch is called. A repeated end of a turn is released with a
+  line in the journal. The way out of an unfinished merge passes, also while a command is not found.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.
 - **The next prompt of the owner starts with the failure the journal holds, once.** A turn released
-  by a failure reads to the executor the same as one released by the scenario, unless it is told.
+  by a failure reads to the executor the same as one released by the scenario, unless it is told. A
+  prompt answered by a message about a missing command leaves the failure unread.
 - **A guard called directly works as before.** It asks the environment for the fields and parses the
   input itself when there is no environment. Otherwise the scenario suites would check not the guard
   but the dispatcher.
@@ -239,7 +242,7 @@ Not applicable.
 
 - 2026-11-30 — task RT-3780: a missing command, a missing limiter and an expired limit of a branch
   passed in silence. They are refused now, and the record of an event has room for the refusal.
-  Scenarios SC-AK-2034, SC-AK-2035, SC-AK-2036 and SC-AK-2039.
+  Scenarios SC-AK-2040, SC-AK-2041, SC-AK-2042 and SC-AK-2039.
 - 2026-11-22 — task RT-3423: a model check with no file of its own or with a refused read lets the call through.
 - 2026-11-20 — the layout writes the records of the model checks from the declaration in the file of each check: the rules and the scenarios SC-AK-1766 to SC-AK-1774.
 - 2026-11-15 — the scenario of the line about a failure at the start of the next turn left for the

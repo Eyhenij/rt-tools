@@ -22,9 +22,11 @@
 # (the tail of the record without one) holds a stop. A refusing turn gets the line of context naming
 # `TaskStop <id>` for own background started before the stop, once per task and stop.
 #
+# An engine slower than 10 s, the default limit, is refused: it judged nothing. The take-down calls
+# pass always.
+#
 # FAIL-OPEN: no input, no record, a broken engine — the call passes, and the next branches of the
-# dispatcher judge it. An engine slower than 10 s, the default limit, is refused. The take-down
-# calls pass always.
+# dispatcher judge it.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=owner-stop-call-guard

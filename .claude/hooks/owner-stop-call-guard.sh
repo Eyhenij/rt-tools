@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/owner-stop-call-guard.sh · 6cac0486c3a0 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/owner-stop-call-guard.sh · 6658c3702206 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PreToolUse .*
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
@@ -23,9 +23,11 @@
 # (the tail of the record without one) holds a stop. A refusing turn gets the line of context naming
 # `TaskStop <id>` for own background started before the stop, once per task and stop.
 #
+# An engine slower than 10 s, the default limit, is refused: it judged nothing. The take-down calls
+# pass always.
+#
 # FAIL-OPEN: no input, no record, a broken engine — the call passes, and the next branches of the
-# dispatcher judge it. An engine slower than 10 s, the default limit, is refused. The take-down
-# calls pass always.
+# dispatcher judge it.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=owner-stop-call-guard

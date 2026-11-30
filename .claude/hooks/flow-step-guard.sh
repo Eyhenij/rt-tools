@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/flow-step-guard.sh · a6c359f39488 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/flow-step-guard.sh · 3450e7ddd2b5 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
 # Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
@@ -16,8 +16,10 @@
 # The decisions live in the engine — `task-flow-script.mjs guard` — and this file only hands it the
 # input and turns its line into a refusal. The whole rule — rule `task-flow`.
 #
+# An engine that outlives its limit is refused: it judged nothing.
+#
 # FAIL-OPEN: no engine, not a git repository, broken input, an engine that fails or prints nothing
-# → pass. A broken guard must not get in the way of work. An engine that outlives its limit is refused.
+# → pass. A broken guard must not get in the way of work.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=flow-step-guard

@@ -167,11 +167,11 @@ None.
   outlived the limit; the limiter now ends the whole process group of the call; scenario SC-AK-2032.
 - 2026-11-30 — task RT-3779: the exit check, the conscience guard, the monitor guard, the guard of
   calls after the owner's stop and the dispatcher limited a call by a plain `alarm`; all of them now
-  call it through the same limiter; scenario SC-AK-2033.
+  call it through the same limiter; scenario SC-AK-2045.
 - 2026-11-30 — task RT-3779: `timeout` moves itself into a process group of its own, so a hook ended
   from outside, a nested limit and a child deaf to TERM left the call running; perl now goes first;
-  scenarios SC-AK-2021 and SC-AK-2033.
+  scenarios SC-AK-2021 and SC-AK-2045.
 - 2026-11-30 — task RT-3780: a call whose engine outlived the limit passed unjudged. The hooks and
-  the dispatcher refuse it now; scenario SC-AK-2037.
+  the dispatcher refuse it now; scenario SC-AK-2043.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.

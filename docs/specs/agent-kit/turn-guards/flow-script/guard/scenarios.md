@@ -317,7 +317,7 @@ and a command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
 
-### SC-AK-2033 — a hook past its limit ends the engine with everything it started
+### SC-AK-2045 — a hook past its limit ends the engine with everything it started
 
 Given an engine that starts a child and hangs, a machine with perl alone, one with `timeout` alone
 and one with both
@@ -332,7 +332,7 @@ a limit and does not fail, while the dispatcher without it refuses the call
 
 Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.
 
-### SC-AK-2037 — a call whose engine outlived the limit is refused and names the variable
+### SC-AK-2043 — a call whose engine outlived the limit is refused and names the variable
 
 Given an engine that hangs under one of the five hooks that limit it, or under a branch of the
 dispatcher with a declared limit

@@ -218,7 +218,7 @@ None.
 
 - 2026-11-30 — task RT-3780: an engine past its limit released the turn. It refuses the end of the
   turn now, and the repeated one is released with the record. Scenarios SC-AK-1437, SC-AK-1438 and
-  SC-AK-2037.
+  SC-AK-2043.
 - 2026-08-25 — the subdomain was split off from the domain "The guards of the end of a turn":
   forty-two scenarios of sixty-three were about one guard.
 - 2026-09-17 — the open epic: a turn with work and a second pass are judged while the epic has an

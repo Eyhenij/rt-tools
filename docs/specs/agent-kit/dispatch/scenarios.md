@@ -287,30 +287,33 @@ And with no merge the refusal of a guard that does not parse names no restore, a
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 
-### SC-AK-2034 — without node, jq or perl a tool call and the end of a turn are refused
+### SC-AK-2040 — without node, jq or perl a tool call and the end of a turn are refused
 
 Given a machine without one of the three commands
 When a tool call or the end of a turn is dispatched
 Then it is refused, and no branch is called
-And the refusal names the command, the way out and the PATH
-And an event that cannot be refused gets the same words as a message
+And the refusal names the command, the way out, the PATH and the two moves of every refusal
+And an event that cannot be refused gets the words about the miss as a message
+And such a message leaves the failure of the engine for the next prompt
 And a repeated end of a turn is released with a line in the journal
 And with all the commands in place the branch is called
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
-### SC-AK-2035 — a node that nvm alone has serves the dispatcher
+### SC-AK-2041 — a node that nvm alone has serves the dispatcher
 
 Given PATH without node, and the node `.nvmrc` pins installed under nvm
 When a tool call is dispatched
 Then the branch is called without a refusal
 And with jq missing too, the refusal names jq alone
+And a call in a subdirectory or outside of the tree finds the pinned node
+And during a merge that left markers in `.nvmrc` the command that undoes it passes, and no other
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
-### SC-AK-2036 — without the limiter an action is refused, and the way out of a merge passes
+### SC-AK-2042 — without the limiter an action is refused, and the way out of a merge passes
 
-Given the limiter file is missing, does not parse or is of another version
+Given the limiter file is missing, does not parse, whole or at its end, or is of another version
 When a tool call or the end of a turn is dispatched
 Then it is refused by the code 2 with the way out, and no branch is called
 And during a merge the command that undoes it passes

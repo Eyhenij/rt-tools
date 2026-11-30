@@ -25,6 +25,15 @@
 - Свежее дерево: записи получают 2400 с и 690 с. `sync --check` на записи 1800 с называет
   нужные 2400 с и место.
 
+Повтор после правок первого круга:
+
+- Диспетчер без `node` и без `jq`: запрет с названием команды. `node` только в `nvm`, вызов из корня
+  и из `projects/agent-kit`: отказа нет.
+- Монитор с зависшим движком и пределом 1 с: запрет за 2 с. На записи сессии 31 МБ проверка остановки
+  0,22 с, затем 0,03 с; проверка выхода 6 с; проверка шагов 0,14 с. Отказов по пределу нет.
+- `pre-push.sh` и `commit-msg.sh` без `jq`: код 1. Свежее дерево: 2400 с и 690 с, на записи 1800 с
+  проверка называет 2400 с.
+
 ## Steps
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
@@ -70,6 +79,54 @@
 - **Отказ от проверки объявления `projects/agent-kit/assets/hooks/dispatch.sh:rt_dispatch_broken`:**
   функция объявлена, строка 103. Сверка замысла принимает ветку `case` со знаками `/*)` за начало
   комментария и теряет объявление. Исправление сверки идёт отдельной задачей.
+- **Связи: `projects/agent-kit/assets/hooks/dispatch.sh` outgoing 2 → 4, превышение.** Отказ о
+  нехватке команды дописывает два хода из общего хвоста `deny-tail.sh`. Этого требует сценарий
+  SC-AK-409.
+- **Связи: `projects/agent-kit/assets/hooks/pre-push.sh` outgoing 3 → 4, превышение.** План назвал
+  базу четырьмя, а было три. Прибавился вызов решателя из своей функции отказа.
+- **Превышение следа: `projects/agent-kit/assets/hooks/dispatch.sh` плюс 68 строк вместо 65, а
+  `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts` — 128 строк при пределе 120.** Это правки
+  первого круга: пин от корня копии, хвост отказа и случай о другой записи команды.
+
+- **Отказ от номеров SC-AK-2034–2038 в `projects/agent-kit/tests/hooks-silent-pass.test.sh`:**
+  главная ветка за это время выдала номера 2033–2038 другим сценариям. Теперь у набора
+  SC-AK-2040–2044. Сценарий RT-3779 в `projects/agent-kit/tests/hooks-time-limit.test.sh` получил
+  номер SC-AK-2045 вместо SC-AK-2033. Номера свободны по `spec:next-id`.
+
+## Первый круг ревью
+
+Роли: `qa-engineer`, `product-strategist`, `goal-critic`.
+
+Исправлено:
+
+- `node` из `nvm` не находился при вызове из подкаталога или вне дерева: запрещалось всё.
+- Конфликт в `.nvmrc` при слиянии запирал сессию: отмена слияния теперь проходит.
+- Файл ограничителя с маркерами в конце пропускал вызов.
+- Ввод владельца без команды помечал строку о сбое движка прочитанной.
+- Отказ диспетчера не звал общий хвост: сценарий SC-AK-409 был красным.
+- Короткий предел не замечался при другой записи команды в настройках.
+- Текст отказа по пределу обещал, что лишнее обрежется: теперь называет и число записи.
+- Правило `turn-conduct`, восемь описаний поведения и описание пакета обещали пропуск или называли
+  один `jq`. Закон уточняет, о каких командах речь.
+- Шапки пяти хуков и диспетчера: фраза об отказе стоит вне блока `FAIL-OPEN`. Команда признака
+  точки C даёт ноль строк.
+- Набор сверяет код выхода по пределу, старый `node` в PATH и новые случаи.
+- `Requires` диспетчера называет `facts.sh` и `deny-tail.sh`, комментарий ограничителя не обещает
+  общий журнал.
+
+Списано с причиной:
+
+- Ветка без своего предела, сетевые пропуски и хук мимо диспетчера пропускают действие: названо в
+  разделе плана о том, чего задача не делает.
+- Пределы своих хуков дерева в сумму записи не входят: у этого дерева таких пределов нет.
+- Поднятые переменные вместе превышают предел записи: одним потолком хука сумму не удержать, отказ
+  называет число записи.
+- Ветка за пределом на входе в сессию обрывает соседние: так было и до задачи, у хуков пакета на этих
+  событиях пределов нет.
+- Перебор таблицы решений считает git-хуки послушными строке «разрешено»: отказ без решателя —
+  решение задачи. Находка записана в план эпика.
+- Три модуля получили вторую обязанность: места назвал одобренный план, деление добавило бы файл в
+  каждую копию диспетчера.
 
 ## Sessions
 
@@ -86,9 +143,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 4 — отказ по истёкшему пределу
-- **Next step:** шаг 2.1 — отказ по пределу в диспетчере и пяти хуках
+- **State:** `разбор-кончился`
+- **Stage:** 4 of 4 — закон, правило, шапки хуков и описания поведения
+- **Next step:** первый круг ревью
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3780-hooks-silent-pass/progress.md`; the plan lies next to it.
@@ -96,26 +153,17 @@ The progress in full — `docs/tasks/RT-3780-hooks-silent-pass/progress.md`; the
 ### Uncommitted
 
 ```
- M docs/tasks/RT-3780-hooks-silent-pass/progress.md
- M projects/agent-kit/assets/hooks/conscience-guard.sh
- M projects/agent-kit/assets/hooks/dispatch.sh
- M projects/agent-kit/assets/hooks/flow-step-guard.sh
- M projects/agent-kit/assets/hooks/monitor-stream-guard.sh
- M projects/agent-kit/assets/hooks/owner-stop-call-guard.sh
- M projects/agent-kit/assets/hooks/time-limit.sh
- M projects/agent-kit/assets/hooks/turn-exit-guard.sh
- M projects/agent-kit/tests/browser-guard-drivers.test.sh
- M projects/agent-kit/tests/dispatch.test.sh
- M projects/agent-kit/tests/hooks-time-limit.test.sh
- M projects/agent-kit/tests/monitor-stream-guard.test.sh
- M projects/agent-kit/tests/owner-stop-call-guard.test.sh
- M projects/agent-kit/tests/turn-exit-guard.test.sh
-?? projects/agent-kit/tests/hooks-silent-pass.test.sh
+none
 ```
 
 ### Commits over the main branch
 
 ```
+754feb010 docs(rt:agent-kit): живая проверка RT-3780 перед первым кругом ревью (RT-3780)
+8e2a3e1da test(rt:agent-kit): уборка нового набора не удаляет текущий каталог при пустом mktemp (RT-3780)
+0ad5ff5da docs(rt:agent-kit): план эпика о пределах дополнен решениями и находками RT-3780 (RT-3780)
+1b2b29c72 docs(rt:agent-kit): решения о расхождениях с замыслом RT-3780 (RT-3780)
+36fd85faf fix(rt:agent-kit): хуки отказывают без команды и по пределу вместо молчаливого пропуска (RT-3780)
 e0b00fea5 docs(rt:agent-kit): разбор и план задачи о хуках без команд и по пределу (RT-3780)
 acfef9e21 chore(rt:agent-kit): главная ветка влита в ветку эпика RT-3778 (RT-3778)
 eff8f1387 [RT-3779] Пять хуков пакета снимают по пределу вызов вместе с потомками (#3785)
@@ -131,7 +179,6 @@ a9905e8c2 docs(rt:agent-kit): сценарий SC-AK-2033 в спеках и р�
 e3bc3ed83 fix(rt:agent-kit): пять хуков ограничивают время через rt_limited и снимают по пределу вызов вместе с потомками (RT-3779)
 d48c19b2a docs(rt:agent-kit): ход работы RT-3779 повторяет шаги плана, план одобрен (RT-3779)
 ed104fe65 docs(rt:agent-kit): разбор и план задачи RT-3779 — пять хуков снимают по пределу вызов вместе с потомками (RT-3779)
-7faf40440 docs(rt:agent-kit): план эпика RT-3778 — хуки снимают потомков по пределу и не пропускают правку без node, jq и perl (RT-3778)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

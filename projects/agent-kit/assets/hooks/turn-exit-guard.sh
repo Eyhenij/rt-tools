@@ -14,11 +14,11 @@
 # its report (`turn-exit-role.sh`), a window past the stop threshold of `window-fill-guard.sh` ends
 # with the handover, and an engine that fails or cannot be called releases the turn with the
 # outcome «движок упал» written to the journal; the next turn starts with that line. An engine
-# slower than 75 seconds, the default limit, refuses the end of the turn.
+# slower than 75 seconds, the default limit, refuses the end of the turn, and the repeated one is
+# released with a record.
 #
 # FAIL-OPEN: no engine, an engine that fails → the turn is released, and the failure is written to
-# the journal. A broken guard must not jam the conversation. An engine that outlives its limit
-# refuses the end of the turn, and the repeated one is released with a record.
+# the journal. A broken guard must not jam the conversation.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=turn-exit-guard
