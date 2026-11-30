@@ -90,7 +90,8 @@ edit guards and the turn-closing guards.
   passes as if the guard were silent. A standing record with a smaller limit is not rewritten — the
   layout names it, and the tree adds the field.
 - **A branch that declares a time limit is stopped at it.** The agent's own limit covers the whole
-  dispatcher, and one slow branch would spend it for all the branches after it.
+  dispatcher, and one slow branch would spend it for all the branches after it. The branch ends with
+  everything it started, with the code 124.
 - **On the event of a stop a branch that failed or ran past its limit releases the turn and writes
   «движок упал» to the journal.** A stop nobody decided is written, never taken for a verdict.
 - **The next prompt of the owner starts with the failure the journal holds, once.** A turn released

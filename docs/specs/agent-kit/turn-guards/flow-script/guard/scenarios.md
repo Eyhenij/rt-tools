@@ -316,3 +316,14 @@ QUIT, and the file of the child does not appear; a call that ends by itself hand
 and a command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
+
+### SC-AK-2033 — a hook past its limit ends the engine with everything it started
+
+Given an engine that starts a child and hangs, a machine with perl alone and one with `timeout`
+When the exit check, the conscience guard, the monitor guard, the guard of calls after the owner's
+stop or a branch of the dispatcher with its own limit of one second calls it
+Then the hook comes back within four seconds, the file of the child does not appear, the refusal of
+a branch that is not a stop names the code 124, and a hook with no limiter file beside it calls the
+engine without a limit and does not fail
+
+Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/monitor-stream-guard.sh · 802a3341e5f5 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/monitor-stream-guard.sh · fc48a610ea58 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Monitor
-# Requires: checks/task-flow-script.mjs, checks/flow-monitor.mjs, hooks/decide.sh, hooks/hook-input.sh
+# Requires: checks/task-flow-script.mjs, checks/flow-monitor.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
 # The guard of monitors over own background. A `Monitor` that prints a line on every step of a live own
 # background task — `tail -f` of its output, or a loop that prints on every round over a file the task
@@ -49,9 +49,13 @@ root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
 [ -n "$engine" ] || for candidate in "$here/../checks/task-flow-script.mjs" "$here/../../tools/task-flow-script.mjs" "$root/tools/task-flow-script.mjs"; do
     [ -f "$candidate" ] && engine="$candidate" && break
 done
-[ -f "$engine" ] && command -v node >/dev/null 2>&1 && command -v perl >/dev/null 2>&1 || exit 0
+[ -f "$engine" ] && command -v node >/dev/null 2>&1 || exit 0
 
-answer="$(printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' "${RT_MONITOR_CALL_LIMIT:-10}" node "$engine" monitor-call 2>/dev/null)"
+# The engine runs under `time-limit.sh`: past the limit its whole group ends.
+# shellcheck disable=SC1091
+. "$here/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
+answer="$(printf '%s' "$input" | rt_limited "${RT_MONITOR_CALL_LIMIT:-10}" node "$engine" monitor-call 2>/dev/null)"
 printf '%s' "$answer" | jq -e '.refuse == true' >/dev/null 2>&1 || exit 0
 
 # shellcheck disable=SC1091
