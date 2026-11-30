@@ -46,6 +46,9 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
+- **Цена:** файл ограничителя 49 строк вместо одной строки perl, набор ограничителя дольше примерно на 12 с. Взамен вызов по пределу и по сигналу снимается вместе с потомками, и набор это проверяет.
+- **Отменено:** нет
+
 ## Sessions
 
 ### 2026-11-30
