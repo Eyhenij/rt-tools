@@ -185,7 +185,7 @@ export interface IAgentDrift {
     readonly path: string;
     /** Что разошлось: каждое строкой, где названы обе стороны. */
     readonly differs: readonly string[];
-    /** Отказывает ли проверка раскладки: слова, образец и предел ниже объявленного — да, остальное только называется. */
+    /** Отказывает ли проверка раскладки: слова, образец, предел ниже объявленного и нет модели при объявленной — да, остальное только называется. */
     readonly refused: boolean;
 }
 
@@ -195,20 +195,35 @@ interface IDifference {
     readonly refused: boolean;
 }
 
+/** The way back to the declared record, shared by the refused limit and the missing model. */
+const RESYNC: string = 'удали запись и повтори sync';
+
 function limitDifference(have: unknown, check: IAgentCheck): readonly IDifference[] {
     if (typeof have !== 'number' || have < check.limit) {
-        return [{ line: `предел: объявлено ${check.limit} с, в настройке ${typeof have === 'number' ? have : 'нет поля'}`, refused: true }];
+        const stands: string = typeof have === 'number' ? String(have) : 'нет поля';
+
+        return [
+            {
+                line: `предел: объявлено ${check.limit} с, в настройке ${stands}; подними timeout до ${check.limit} или ${RESYNC}`,
+                refused: true,
+            },
+        ];
     }
 
     return have > check.limit ? [{ line: `предел выше объявленного: ${have} с против ${check.limit}`, refused: false }] : [];
 }
 
+/** Another model the tree set is only named; no model, or an empty one, where one is declared runs the check on the host's model and refuses. */
 function modelDifference(have: unknown, check: IAgentCheck): readonly IDifference[] {
     const declared: string = check.model ?? '(хоста)';
+    const stands: string | null = typeof have === 'string' && have !== '' ? have : null;
+    if (stands === (check.model ?? null)) {
+        return [];
+    }
+    const missing: boolean = stands === null;
+    const tail: string = missing ? `; чтобы взять объявленную модель, ${RESYNC}; своя модель ставится полем model` : '';
 
-    return (have ?? null) === check.model
-        ? []
-        : [{ line: `модель: объявлено ${declared}, в настройке ${String(have ?? '(хоста)')}`, refused: false }];
+    return [{ line: `модель: объявлено ${declared}, в настройке ${stands ?? '(хоста)'}${tail}`, refused: missing }];
 }
 
 function differencesOf(one: IStanding, check: IAgentCheck): readonly IDifference[] {
