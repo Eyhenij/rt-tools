@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/night.mjs · 943b5d5e522d · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/night.mjs · 5e0906a916a3 · правится надстройкой, не здесь
 /**
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *
@@ -7,15 +7,15 @@
  *
  * The head of a list ends at the first row of the table. A line «Автономно до:» there decides alone:
  * the night runs while its moment lies ahead. With no such line the night is declared by words: the
- * first quote «…» of the paragraph «Граница:» is the order, and the night runs while the owner's last
- * word of the record holds it, or the record holds no word. A record that cannot be read is day:
+ * first quote «…» that opens in the paragraph «Граница:» is the order, and the night runs while the
+ * owner's last word of the record holds it, or the record holds no word. A missing record is day:
  * there is nothing to compare the order with.
  */
 
 /** The words the last line of a list opens with when the night has no work left. */
 const END = 'Работа ночи кончилась';
 
-const headOf = (list) => (list ?? '').split(/^\|/m)[0];
+const headOf = (list) => (list ?? '').replace(/\r\n/g, '\n').split(/^\|/m)[0];
 
 /** A moment as the local `ГГГГ-ММ-ДДTЧЧ:ММ`: boundaries compare as text, the way the other guards compare them. */
 function localMoment(at) {
@@ -34,13 +34,33 @@ export function boundary(list, now) {
 }
 
 /** The paragraph «Граница:» of a head: up to an empty line or the next field of the head. */
-const paragraph = (head) => head.match(/^Граница:.*(?:\n(?!\s*$|\p{Lu}[^:«»\n]*:).*)*/mu)?.[0] ?? '';
+const PARAGRAPH = /^Граница:.*(?:\n(?!\s*$|\p{Lu}[^:«»\n]*:).*)*/mu;
 
 /** A text as it is compared: breaks, runs of spaces and the case tell nothing apart. */
 const plain = (text) => text.replace(/\s+/g, ' ').trim().toLowerCase();
 
-/** The order the head quotes: the first quote of its paragraph, nested quotes included, or ''. */
-const orderOf = (head) => (paragraph(head).match(/«((?:[^«»]|«[^«»]*»)*)»/)?.[1] ?? '').replace(/\s+/g, ' ').trim();
+/**
+ * The order the head quotes: the first quote «…» that opens in the paragraph, read to its own closing
+ * mark — nested quotes, an empty line or a field line inside it end nothing; '' with no whole quote.
+ */
+function orderOf(head) {
+    const found = head.match(PARAGRAPH);
+    const open = found?.[0].indexOf('«') ?? -1;
+    if (open < 0) return '';
+    const quote = head.slice(found.index + open);
+    let depth = 0;
+    for (const { 0: mark, index } of quote.matchAll(/[«»]/g)) {
+        depth += mark === '«' ? 1 : -1;
+        if (depth === 0) return quote.slice(1, index).replace(/\s+/g, ' ').trim();
+    }
+    return '';
+}
+
+/** Whether a word holds the order as whole words: the order «да» is not held by «когда». */
+function holds(word, order) {
+    const sought = plain(order).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?<![\\p{L}\\p{N}])${sought}(?![\\p{L}\\p{N}])`, 'u').test(plain(word));
+}
 
 function running(found, owner) {
     if (!found) return null;
@@ -53,7 +73,7 @@ function running(found, owner) {
     const order = orderOf(head);
     if (!order || !owner.known()) return null;
     const word = owner.words().at(-1)?.text;
-    return word === undefined || plain(word).includes(plain(order)) ? { ...night, order } : null;
+    return word === undefined || holds(word, order) ? { ...night, order } : null;
 }
 
 export function current({ night, owner }) {

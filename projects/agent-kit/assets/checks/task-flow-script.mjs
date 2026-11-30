@@ -246,7 +246,7 @@ async function runVerdict(model, base) {
     // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
     const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
     const cause = menuCause(measured);
-    return { block: holdReason(model, result, step, { cause, task, night: cause ? measured('measure.night.current') : null }) };
+    return { block: holdReason(model, result, step, { cause, task, night: cause && model.measures?.some(({ entry }) => entry === 'night') ? measured('measure.night.current') : null }) };
 }
 
 /**

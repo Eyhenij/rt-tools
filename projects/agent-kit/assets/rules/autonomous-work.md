@@ -19,12 +19,12 @@ with the rule.
 
 | In the law | Here |
 | --- | --- |
-| an autonomous session | the owner's request to work without them, stated in words and with a time boundary; started by the command `/night` |
+| an autonomous session | the owner's request to work without them, stated in words; started by the command `/night` with a time boundary, or by words with no moment named |
 | a default instead of a question | a "Decisions" line in the grill: what was taken, the reason and the cost of a mistake |
 | work visible from outside | pushing a branch — `task:new --epic` pushes one too — opening a PR, merging, publishing the package, sending cargo; moving a card on the work queue is not among them: the session moves it back itself, and nobody acts on it before morning |
 | a chain | the branch of each next piece of work is created from the branch of the previous one |
-| the morning list | a file the command `/night` creates and every closed work appends to: the work, the branch, what backs it, what it waits for; the last message gives it whole |
-| the boundary and the allowance | two lines in the head of the list: `Автономно до: ГГГГ-ММ-ДДTЧЧ:ММ`, which the guards read, and `Разрешено:` with the owner's words |
+| the morning list | a file the command `/night` creates; for a night with no moment the session writes it. Every closed work appends: the work, the branch, what backs it, what it waits for. The last message gives it whole |
+| the boundary and the allowance | lines in the head of the list. `Автономно до: ГГГГ-ММ-ДДTЧЧ:ММ` stands for a night with a moment, and the guards read it. With no moment `Граница:` quotes the order. `Разрешено:` carries the owner's words |
 | postponed work | a task that needs the owner's word: its state on the board does not move |
 
 ## Where it lives
@@ -62,15 +62,16 @@ flowchart TD
   command takes the boundary, raises this rule and the pattern, makes the checks that cost a whole
   night if met at three o'clock, and creates the file of the morning list. A boundary that is an
   event is written there as the latest moment the owner expects it.
-- **A night declared by words starts with the same steps, and its list quotes the order.** The head
-  carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
-  the quote is the owner's last message before leaving, word for word. The turn-exit guard takes it
-  for night while the owner's last word holds the quote, and for day without the list or the quote.
+- **A night declared by words, with no moment named, starts with the same steps, and its list quotes
+  the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
+  line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
+  turn-exit guard takes it for night while the owner's last word holds the quote, and for day without
+  the list or the quote.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
   `Автономно до:` gets the current moment before any other step: until then the guards answer the
-  owner at the desk as if they were away. A night declared by words ends by the owner's next word
+  owner at the desk as if they were away. A night with no moment ends by the owner's next word
   that does not hold the quote.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and
   holds nothing to take: the list is completed, and its last line opens with

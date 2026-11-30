@@ -28,8 +28,8 @@ The owner's word that the night is over, or their return before the boundary, en
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
 menu and windows are back with it.
 
-A night declared by words, without this command, starts with the same steps, and its list is written
-by hand. The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line
+A night declared by words with no moment named, without this command, starts with the same steps.
+Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory. The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line
 `Автономно до:`; the quote is the owner's last message before they leave, word for word. The guards
 of the turn's end take it for night while the owner's last word holds the quote; with no such list
 they take it for day. A new order removes the old line «Работа ночи кончилась» before any other step.
@@ -116,10 +116,11 @@ over. Run with nothing filled in, the block leaves its head as it is; run with t
 it rewrites the three lines of the head, keeps the rows and removes the line «Работа ночи
 кончилась»: the new night has work again. A list whose boundary has passed, or
 carries a boundary the guards cannot read, belongs to a past night: its allowance is not carried
-over, and a new list is created. The block reads the profile itself, from the root the guards read:
+over, and a new list is created. A night with no moment is resumed by reading its list: this block
+is for a night with a boundary. The block reads the profile itself, from the root the guards read:
 the shell keeps nothing between calls.
 
-Two lines of the head are read by the guards and the morning. `Автономно до:` is the boundary as a
+Two lines of the head of a night with a boundary are read by the guards and the morning. `Автономно до:` is the boundary as a
 moment, `ГГГГ-ММ-ДДTЧЧ:ММ`, translated from the owner's words by the session: while it lies ahead,
 the turn-exit guard names a default instead of the owner's menu; once it has passed, the day goes
 as usual. `Разрешено:` carries the owner's words from section 5. The model hook on the turn's end reads

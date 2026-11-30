@@ -20,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 // Next to the laid-out engine one level up, or among the checks of the package.
 const SHARED = [join(HERE, '..', '..', 'record-count.mjs'), join(HERE, '..', '..', 'checks', 'record-count.mjs')].find((p) => existsSync(p));
-const { typedOf } = await import(pathToFileURL(SHARED).href);
+const { typedOf, WRAPPER } = await import(pathToFileURL(SHARED).href);
 
 /** The menu answer as the text of a tool result carries it. */
 const ANSWERED = /^(?:The user answered|Your questions have been answered):/;
@@ -66,8 +66,8 @@ const refusalOf = (entry) =>
 const timeOf = (entry) => ((stamp) => (Number.isFinite(stamp) ? stamp : null))(Date.parse(entry?.timestamp ?? entry?.attachment?.timestamp ?? ''));
 /** A text a person queued counts when it is queued: `/stop` stays in the queue only, a word waits behind notices. */
 const enqueued = (entry) => (entry?.type === 'queue-operation' && entry.operation === 'enqueue' ? String(entry.content ?? '').trim() : null);
-// A text of the harness is no word; «<app-root> пустой» the owner pasted is one.
-const queuedWord = (text) => Boolean(text) && !/^<(?:task-notification|agent-message|cross-session-message|ci-monitor-event|command-|local-command|system-reminder|bash-)/.test(text) && !WAKE.test(text) && !NO_PROMPT.test(text);
+// A text of the harness or of another session is no word; «<app-root> пустой» the owner pasted is one.
+const queuedWord = (text) => Boolean(text) && !WRAPPER.test(text) && !/^<(?:task-notification|agent-message|cross-session-message|teammate-message|ci-monitor-event|command-|local-command|system-reminder|bash-)/.test(text);
 /** The owner's words, oldest first: { text, at, kind, index } — typed, queued, interrupt, menu or refusal; `at` in ms or null, `index` the place of the entry. */
 export function wordsOf(entries) {
     return entries.flatMap((entry, index) => {

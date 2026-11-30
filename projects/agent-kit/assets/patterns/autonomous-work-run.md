@@ -72,8 +72,9 @@ them it used:
 What the allowance does not name stays local, and in the morning the owner decides what to hand
 out of it. The calls are checked before the owner leaves, as the rule `autonomous-work` says.
 
-A night declared by words, with no moment named, has another first line of the head — the owner's
-last message before leaving, quoted word for word, and no line `Автономно до:`:
+A night declared by words, with no moment named, has another list: `<ГГГГ-ММ-ДД>-ночь.md` in the
+handover directory. Its head quotes the owner's last message before leaving word for word and has no
+line `Автономно до:`:
 
 ```markdown
 Граница: до слова владельца — «<приказ дословно>»

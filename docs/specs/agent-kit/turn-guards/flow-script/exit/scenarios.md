@@ -244,9 +244,9 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 
 Given a newest morning list with the line «Граница:» and no line «Автономно до:», and records of the conversation with the words of the owner
 When the measurer reads the night
-Then it is night when the last word holds the first quote of that paragraph, typed, queued, chosen in a menu or written into a refused call
-And it is night when the record holds no word; a queued event of the hosting or message of another session changes nothing
-And it is day on a later word without the quote, an unreadable record, no quote or an empty one, and a quote in another line or past an empty line or table
+Then it is night when the last word holds, as whole words, the quote opened in that paragraph: typed, queued, from a menu or a refused call.
+And it is night when the record holds no word; an event of the hosting, a notice of the host or another message changes nothing.
+And it is day on a later word without the quote, a missing record, no whole quote or an empty one, and a quote opened outside the paragraph.
 And it is day when a line «Автономно до:» stands with a passed or unreadable moment, when the newest list is a day one, and when there is no list
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
@@ -256,7 +256,7 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 Given a held turn of a night and a morning list whose last line opens with «Работа ночи кончилась»
 When the hook on Stop reads the end of the turn
 Then the turn is released in a night declared by words and in a night with a boundary, with the line after the table too
-And the turn is held without the line, with the line not last, and by day; the refusal of a night names the line word for word
+And the turn is held without the line, with it not last, by day, and with the night measurer removed; the refusal of a night names the line.
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 

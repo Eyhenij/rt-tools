@@ -89,6 +89,16 @@ run('приказ ответом окна', 'без меню', quoted(), [typed(
 run('приказ набран в отказе', 'без меню', quoted(), [typed('привет'), refused(ORDER)]);
 run('событие проверки в очереди', 'без меню', quoted(), [said, queued('<ci-monitor-event>run failed</ci-monitor-event>')]);
 run('письмо соседней сессии в очереди', 'без меню', quoted(), [said, queued('<cross-session-message from="x">готово</cross-session-message>')]);
+run('перезапуск приложения в очереди', 'без меню', quoted(), [said, queued('The app was quit while you were working. Please continue from where you left off.')]);
+run('простой соседней сессии в очереди', 'без меню', quoted(), [said, queued('[Cross-session idle notice] "Выпуск" is idle now')]);
+run('поручение другой сессии набранным', 'без меню', quoted(), [said, typed('Task (from the session that started this one): проверь')]);
+run('письмо напарника в очереди', 'без меню', quoted(), [said, queued('<teammate-message from="x">готово</teammate-message>')]);
+const LONG = 'Бери эпик.\n\nГлавное: работай «без остановок» до конца';
+run('цитата с пустой строкой и полем внутри', 'без меню', quoted(LONG), [typed(LONG)]);
+run('список с переносами CRLF', 'без меню', list('Граница: до слова владельца —', `«${ORDER}»`).replaceAll('\n', '\r\n'));
+run('кусок вложенной цитаты', 'меню', quoted('делай «эпик «ночь» целиком» до утра'), [typed('эпик «ночь» целиком брось')]);
+run('приказ внутри слова', 'меню', quoted('да'), [typed('когда это кончится?')]);
+run('цитата не закрыта', 'меню', list(`Граница: «${ORDER}`));
 run('записи нет', 'меню', quoted(), null);
 run('второе сообщение', 'меню', quoted(), [said, typed('что лежит в ветке?')]);
 run('слово в очереди', 'меню', quoted(), [said, queued('подожди, посмотрю')]);
@@ -106,7 +116,7 @@ run('списка нет', 'меню', null);
 rmSync(home, { recursive: true, force: true });
 JS
 )"
-report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "24"
+report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "33"
 while IFS='|' read -r label got want; do
     [ -n "$want" ] || continue
     report "$label" "$got" "$want"
@@ -117,9 +127,13 @@ mkdir -p "$HANDOFF"
 ORDER='работай далее без остановок'
 NIGHT_IDLE="$(input_stop "$(transcript "$(say "$ORDER")" "$(edited)" "$(engine_refused)")")"
 night_end() { printf '# Список к утру\n\n%b' "$1" > "$HANDOFF/2198-01-01-ночь.md"; }
+engine_failures() { local count; count="$(grep -c 'движок упал' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)"; echo "${count:-0}"; }
+# Пустой ответ даёт и упавший движок: отпуск считается, когда журнал не прибавил строки о нём.
 night_stop() {
-    local got=держит
+    local got=держит failed
+    failed="$(engine_failures)"
     [ -n "$(printf '%s' "$NIGHT_IDLE" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null)" ] || got=отпущен
+    [ "$(engine_failures)" = "$failed" ] || got='движок упал'
     report "menu: SC-AK-2040 — $1" "$got" "$2"
 }
 BY_WORDS="Граница: до слова владельца — «${ORDER}».\n\n"
@@ -141,6 +155,12 @@ night_end "${BY_WORDS}${ENDED}Осталось: ничего\n"
 night_stop 'строка не последняя' держит
 night_end "Автономно до: 2001-01-02T08:00\n\n${ENDED}"
 night_stop 'днём' держит
+# Дерево убрало измеритель ночи надстройкой: проверка держит ход, а не падает.
+mkdir -p "$REPO/.claude/rt-kit/overrides/task-flow"
+printf "({ release: { nightOver: null, reason: 'без ночи' }, measure: { night: null, reason: 'без ночи' } });\n" > "$REPO/.claude/rt-kit/overrides/task-flow/flow.js"
+night_end "${BY_WORDS}${ENDED}"
+night_stop 'измеритель убран надстройкой' держит
+rm -rf "$REPO/.claude/rt-kit/overrides"
 rm -rf "$HANDOFF"
 
 # Блок команды `/night`, как он стоит, обеими оболочками: сессия зовёт его из своей, и она бывает zsh.
