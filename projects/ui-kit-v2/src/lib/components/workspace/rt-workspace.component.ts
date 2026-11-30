@@ -39,6 +39,7 @@ import {
     injectRtKitStorage,
     RT_KIT_LABELS,
     RtKitStorage,
+    RtKitStorageArea,
     TRtKitLabelMap,
 } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
@@ -95,7 +96,9 @@ interface IDragState {
     },
 })
 export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
-    readonly #storage: RtKitStorage = injectRtKitStorage();
+    readonly #storage: RtKitStorageArea = injectRtKitStorage();
+
+    readonly #kitStorage: RtKitStorage = inject(RtKitStorage);
 
     readonly #renderer: Renderer2 = inject(Renderer2);
 
@@ -282,7 +285,7 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
         });
 
         // Приложение сбросило сохранённое: следующая тяга не должна вернуть прежние размеры
-        this.#storage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
+        this.#kitStorage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
             this.#listWidthOverride.set(null);
             this.#asideWidthOverride.set(null);
             this.#asideCollapsed.set(false);

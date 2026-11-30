@@ -3,6 +3,7 @@ export * from './message-bus';
 export * from './notification-bus.service';
 export * from './notification-ref';
 export * from './notification.model';
+export * from './rt-kit-storage-area';
 export * from './rt-kit-storage.service';
 export * from './rt-theme-scope.directive';
 export * from './storage-keys.enum';

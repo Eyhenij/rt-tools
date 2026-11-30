@@ -29,15 +29,26 @@ function separateFields(old: IRtSideMenuOldSettings): Record<string, unknown> {
     };
 }
 
+/** Поля одного меню: своё побеждает; меню, чьё значение не объект, уходит как лежит. */
+function mergeMenu(old: unknown, current: unknown): unknown {
+    if (isRecord(old) && isRecord(current)) {
+        return { ...old, ...current };
+    }
+
+    return current === undefined ? old : current;
+}
+
 /**
- * Запись вместе с тем, чего в ней нет, а в старых есть. Своё побеждает: меню берётся старое, только
- * когда нового нет, поле — только когда его нет у `main`. Добавить нечего — та же запись.
+ * Запись вместе с тем, чего в ней нет, а в старых есть, — меню и поля меню. Своё побеждает.
  */
 export function mergeOldSideMenuSettings(record: TRtSideMenuSettingsRecord, old: IRtSideMenuOldSettings): TRtSideMenuSettingsRecord {
-    const menus: TRtSideMenuSettingsRecord = withDefaultCopied({ ...withDefaultCopied(old.record), ...record });
-    const main: unknown = menus[RT_SIDE_MENU_DEFAULT_ID];
-    const fields: Record<string, unknown> = { ...separateFields(old), ...(isRecord(main) ? main : {}) };
-    const merged: TRtSideMenuSettingsRecord = Object.keys(fields).length ? { ...menus, [RT_SIDE_MENU_DEFAULT_ID]: fields } : menus;
+    const menus: TRtSideMenuSettingsRecord = { ...record };
 
-    return JSON.stringify(merged) === JSON.stringify(record) ? record : merged;
+    for (const [id, settings] of Object.entries(withDefaultCopied(old.record))) {
+        menus[id] = mergeMenu(settings, record[id]);
+    }
+
+    const fields: Record<string, unknown> = separateFields(old);
+
+    return Object.keys(fields).length ? { ...menus, [RT_SIDE_MENU_DEFAULT_ID]: mergeMenu(fields, menus[RT_SIDE_MENU_DEFAULT_ID]) } : menus;
 }

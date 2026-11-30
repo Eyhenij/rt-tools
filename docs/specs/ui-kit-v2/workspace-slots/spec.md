@@ -60,8 +60,9 @@ drag.
 
 - **The reset of the application forgets the kept state, and the former records do not bring it back.**
   It covers the workspace and the side menu, its own key of the application included, and leaves the
-  theme and the tables. The keys are shared by the address: a neighbouring application on the kit is
-  reset with it.
+  theme and the tables. The own key is known when the menu settings are provided at the root or the
+  menu was created. A refusal of the storage is answered, not thrown. The keys are shared by the
+  address: a neighbouring application on the kit is reset with it.
 
 ## What is out of scope
 

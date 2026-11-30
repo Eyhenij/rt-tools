@@ -76,6 +76,23 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(service.favoriteIds('b')()).toEqual([2]);
     });
 
+    it('SC-UKV-2054 — меню сливается по полям: ширина своя, избранное из первого кита', (): void => {
+        put(OLD_KEY, { default: { favorites: [1, 2], subMenuWidth: 200 } });
+        put(KEY, { main: { subMenuWidth: 300 } });
+        const service: RtSideMenuSettingsService = launch();
+
+        expect(service.subMenuWidth('')()).toBe(300);
+        expect(service.favoriteIds('')()).toEqual([1, 2]);
+    });
+
+    it('SC-UKV-2054 — свой default второго кита под общим ключом в main не копируется', (): void => {
+        put(KEY, { default: { favorites: [5] } });
+        const service: RtSideMenuSettingsService = launch();
+
+        expect(service.favoriteIds('')()).toEqual([]);
+        expect(saved()).toEqual({ default: { favorites: [5] } });
+    });
+
     it('SC-UKV-2055 — удалённое после переноса не возвращается', (): void => {
         put(OLD_KEY, { user: { favorites: [1] } });
         launch().deleteSettings('user');
@@ -110,6 +127,36 @@ describe('RtSideMenuSettingsService — записи прежних версий
 
         expect(launch().favoriteIds('user')()).toEqual([1]);
         expect(saved()).toEqual({ user: { favorites: [1] } });
+    });
+
+    it('SC-UKV-2057 — перенос не прошёл, запись соседней вкладки и первая удачная правка старого не теряют', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        const full: jest.SpyInstance = jest.spyOn(Storage.prototype, 'setItem').mockImplementation((): void => {
+            throw new DOMException('full', 'QuotaExceededError');
+        });
+        const service: RtSideMenuSettingsService = launch();
+        full.mockRestore();
+        put(KEY, { other: { subMenuMode: 'pinned' } });
+        window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
+
+        expect(service.favoriteIds('user')()).toEqual([1]);
+
+        service.setSubMenuWidth('user', 300);
+
+        expect(saved()).toEqual({ other: { subMenuMode: 'pinned' }, user: { favorites: [1], subMenuWidth: 300 } });
+        expect(launch().favoriteIds('user')()).toEqual([1]);
+    });
+
+    it('SC-UKV-2057 — хранилище не прочлось на старте: первая правка дочитывает старое', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        const closed: jest.SpyInstance = jest.spyOn(Storage.prototype, 'getItem').mockImplementation((): string => {
+            throw new Error('closed');
+        });
+        const service: RtSideMenuSettingsService = launch();
+        closed.mockRestore();
+        service.setSubMenuWidth('user', 300);
+
+        expect(saved()).toEqual({ user: { favorites: [1], subMenuWidth: 300 } });
     });
 
     it('SC-UKV-2058 — сброс убирает свой ключ без создания меню', (): void => {

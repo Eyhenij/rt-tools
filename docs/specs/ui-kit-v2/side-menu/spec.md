@@ -48,8 +48,8 @@ side menu stands next to it as a component of its own.
   put them there.
 - **A storage refusal does not stop the menu.** In a private window the storage is closed, and the
   choice simply does not survive a reload. An unknown mode and a non-numeric width read as no choice.
-- **The settings of the first kit are read once.** A menu the record lacks is taken from the former
-  one, `default` is also laid under `main`, the separate mode and width fill the fields `main` lacks.
+- **The settings of the first kit are read once.** A menu or a field the record lacks is taken from the
+  former one, its `default` is also laid under `main`, the separate mode and width fill what `main` lacks.
   The former records stay. Under an own key of the application the shared records are not read: they
   may belong to a neighbour on the address.
 - **The search goes down into folders and keeps only what matched.** A folder stays as the path to
