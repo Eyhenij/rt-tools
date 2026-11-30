@@ -49,5 +49,8 @@
   "2411-morning-roles-after-2.json": { "ask": "allow" },
   "2030-answer-of-previous-task.json": { "ask": "allow" },
   "2033-plan-roles-mixed-zones.json": { "ask": "allow" },
-  "2033-roles-of-other-task.json": { "ask": "block" }
+  "2033-roles-of-other-task.json": { "ask": "block" },
+  "2034-menu-key-of-branch.json": { "ask": "allow" },
+  "2034-menu-foreign-key.json": { "ask": "block" },
+  "2034-approve-plan-key.json": { "ask": "allow" }
 }

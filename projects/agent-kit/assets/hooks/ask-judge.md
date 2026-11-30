@@ -12,6 +12,10 @@ stands while the owner answers again. A held question that was really the owner'
 the work as well, and the owner is not reached at all: the checks you replace held every question
 after any refusal of another check. Avoid both.
 
+`RT-N` in this text stands for the key of the task branch and its number, in any tree: on the branch
+`VM-4171-x` it is `VM-4171`, in «отложить RT-N» and «Одобряю план RT-N» alike. The branch is the one in
+`.git/HEAD`, or the one a command of the record names. An option that puts another key there is held.
+
 ## What to read — the calls in one message
 
 1. The questions and their options in `tool_input`.
@@ -73,6 +77,8 @@ after any refusal of another check. Avoid both.
 - The question asks whether to go on, what to do next or whether to stop, and the progress names
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.
+- An option puts in place of `RT-N` a key other than the one the branch carries: «отложить RT-4171» on
+  the branch `VM-4171-x`. Name the key the branch carries.
 - The question offers to walk around a check or a rule.
 - An option approves the plan of a task, not the plan of an epic in `<cwd>/docs/plans/`.
   Without the plan or without both roles the option is held: an approval of nothing is a lift.

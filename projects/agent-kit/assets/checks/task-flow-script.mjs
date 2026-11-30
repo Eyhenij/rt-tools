@@ -261,7 +261,8 @@ async function runVerdict(model, base) {
         const source = await openSources(model, base);
         step = stageStep(source('git'), source('marks'), folder, branch, text);
     }
-    const task = branch?.match(/^[A-Z]+-(\d+)-/)?.[1] ?? null;
+    // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
+    const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
     const cause = menuCause(measured);
     return { block: holdReason(model, result, step, { cause, task, night: cause ? nightOf(root) : null }) };
 }

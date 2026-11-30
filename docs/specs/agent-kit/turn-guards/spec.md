@@ -98,6 +98,9 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   command. A call of a role counts when its line stands below and it names this plan, its task or its
   branch. With no write of the plan in the record, a call that names them counts. Clock times are never
   compared: the record mixes local and UTC stamps.
+- **The question judge reads `RT-N` as the key and number of the task branch of any tree.** On the branch
+  `VM-4171-x` the menu option is «отложить VM-4171» and the approval «Одобряю план VM-4171»; another key there
+  is held.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the
   session is closed by: writing the progress of the work to the end, writing the handover, committing
   what was checked.

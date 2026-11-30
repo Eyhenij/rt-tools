@@ -28,6 +28,11 @@ export function findEpicPlan(texts, epic) {
     return texts.map(epicPlan).find((p) => p.epic === epic) ?? null;
 }
 
+/** The key of the task a branch name carries, `VM` of `VM-4171-x`, or null. */
+export function keyOfBranch(branch) {
+    return String(branch ?? '').match(/^([A-Z]+)-\d+-/)?.[1] ?? null;
+}
+
 /** The task number a branch name carries, by the key of the plan, or null. */
 export function taskOfBranch(branch) {
     const m = String(branch).match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);

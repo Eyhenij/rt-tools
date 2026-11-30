@@ -215,6 +215,9 @@ Then the hook holds the question: those calls did not read this plan
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
 recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 
+SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
+with the menu scenarios in `flow-script/exit/scenarios.md`.
+
 ### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
 
 Given a stop mark set before the squeeze, and a turn after the squeeze that makes no call
