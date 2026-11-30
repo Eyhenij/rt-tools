@@ -72,6 +72,26 @@ describe('isOperatorMachine', () => {
         expect(isOperatorMachine(window)).toBe(true);
     });
 
+    it('SC-AUTH-124 — the flag leaves the address, and the other parameters of the entry stay', () => {
+        openPage('?client_id=admin&vm_operator=1&state=s1#frag');
+        expect(isOperatorMachine(window)).toBe(true);
+        expect(window.location.search).toBe('?client_id=admin&state=s1');
+        expect(window.location.hash).toBe('#frag');
+    });
+
+    it('SC-AUTH-124 — a page without the flag keeps its address as it is', () => {
+        openPage('?client_id=admin&vm_operator=0');
+        expect(isOperatorMachine(window)).toBe(false);
+        expect(window.location.search).toBe('?client_id=admin&vm_operator=0');
+    });
+
+    it('SC-AUTH-125 — vm_operator=0 takes no stored mark off', () => {
+        window.localStorage.setItem(OPERATOR_KEY, 'true');
+        openPage('?vm_operator=0');
+        expect(isOperatorMachine(window)).toBe(true);
+        expect(window.localStorage.getItem(OPERATOR_KEY)).toBe('true');
+    });
+
     it('SC-AUTH-124 — the flag marks the page when the storage refuses the write', () => {
         jest.spyOn(Storage.prototype, 'setItem').mockImplementation((): void => {
             throw new Error('the storage is closed');

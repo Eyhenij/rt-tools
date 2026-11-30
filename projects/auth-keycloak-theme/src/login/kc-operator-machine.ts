@@ -66,8 +66,19 @@ function cookieOf(view: Window): string {
 }
 
 /**
+ * Takes the flag out of the address once the key holds the mark: an address copied from the
+ * operator's browser and sent to a person would mark the browser that opens it.
+ */
+function dropFlag(view: Window): void {
+    const address: URL = new URL(view.location.href);
+    address.searchParams.delete(OPERATOR_PARAM);
+    view.history.replaceState(view.history.state, '', address.toString());
+}
+
+/**
  * Whether the page is opened on an operator's machine. The flag in the address stores the key under
- * its exact name, so the next pages of the entry without the flag know the machine too.
+ * its exact name, so the next pages of the entry without the flag know the machine too, and leaves
+ * the address.
  */
 export function isOperatorMachine(view: Window): boolean {
     const verdict: IOperatorVerdict = operatorMachineOf({
@@ -77,6 +88,7 @@ export function isOperatorMachine(view: Window): boolean {
     });
     if (verdict.remember) {
         storeKey(view);
+        dropFlag(view);
     }
 
     return verdict.operator;

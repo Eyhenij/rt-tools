@@ -74,24 +74,35 @@ describe('startCounters', () => {
         expect(Reflect.get(window, 'ym')).toBeUndefined();
     });
 
-    it('SC-AUTH-124 — a page on an operator machine adds no script, no queue, no mark and no listener', () => {
-        const address: string = '/realms/rt/login-actions/action-token?key=eyJ.token&login_hint=ann%40rt.localhost';
-        window.history.replaceState(null, '', address);
-        document.body.innerHTML = '<input name="username" value="ann@rt.localhost" /><script>window.kcContext = {};</script>';
-        const listen: jest.SpyInstance = jest.spyOn(document, 'addEventListener');
-        startCounters(window, { ...pageOf('login.ftl', { ga: GA, metrika: METRIKA }, true), operator: true });
+    describe('on an operator machine', () => {
+        afterEach(() => {
+            jest.restoreAllMocks();
+            document.body.innerHTML = '';
+            window.history.replaceState(null, '', '/');
+        });
 
-        expect(scriptSources()).toEqual(['']);
-        expect(Reflect.get(window, 'dataLayer')).toBeUndefined();
-        expect(Reflect.get(window, 'ym')).toBeUndefined();
-        expect(document.body.classList.contains('ym-hide-content')).toBe(false);
-        expect(document.querySelector('input')?.classList.contains('ym-disable-keys')).toBe(false);
-        expect(document.querySelector('input')?.getAttribute('value')).toBe('ann@rt.localhost');
-        expect(window.location.pathname + window.location.search).toBe(address);
-        expect(listen).not.toHaveBeenCalled();
-        listen.mockRestore();
-        document.body.innerHTML = '';
-        window.history.replaceState(null, '', '/');
+        it('SC-AUTH-124 — a page on an operator machine adds no script, no queue, no mark and no listener', () => {
+            const address: string = '/realms/rt/login-actions/action-token?key=eyJ.token&login_hint=ann%40rt.localhost';
+            window.history.replaceState(null, '', address);
+            document.body.innerHTML =
+                '<input name="username" value="ann@rt.localhost" /><a href="?key=eyJ.token">proceed</a><script>window.kcContext = {};</script>';
+            const listen: jest.SpyInstance = jest.spyOn(document, 'addEventListener');
+            const listenView: jest.SpyInstance = jest.spyOn(window, 'addEventListener');
+            const watch: jest.SpyInstance = jest.spyOn(MutationObserver.prototype, 'observe');
+            startCounters(window, { ...pageOf('login.ftl', { ga: GA, metrika: METRIKA }, true), operator: true });
+
+            expect(scriptSources()).toEqual(['']);
+            expect(Reflect.get(window, 'dataLayer')).toBeUndefined();
+            expect(Reflect.get(window, 'ym')).toBeUndefined();
+            expect(document.body.classList.contains('ym-hide-content')).toBe(false);
+            expect(document.querySelector('input')?.classList.contains('ym-disable-keys')).toBe(false);
+            expect(document.querySelector('input')?.getAttribute('value')).toBe('ann@rt.localhost');
+            expect(window.location.pathname + window.location.search).toBe(address);
+            expect(listen).not.toHaveBeenCalled();
+            expect(listenView).not.toHaveBeenCalled();
+            expect(watch).not.toHaveBeenCalled();
+            expect(document.querySelector('a')?.getAttribute('href')).toBe('?key=eyJ.token');
+        });
     });
 
     it('SC-AUTH-128 — the internal key of the admin leaves both counters loading', () => {

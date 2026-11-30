@@ -36,7 +36,8 @@ Not applicable: the counters show nothing on the screen.
 - **A page on a platform operator's machine loads no counter.** The machine is marked by the flag
   `vm_operator=1` in the page address, by the key `vm.analytics.operator-machine` = `true` in the
   browser storage or by the cookie `vm_operator_machine=1`; any one is enough. The flag stores the
-  key before the page is drawn, so the next pages without the flag load nothing either. The key
+  key before the page is drawn and leaves the address, so the next pages without the flag load
+  nothing either. The key
   `vm.analytics.internal` marks nothing. Such a page gets no tag, no mark and no listener.
 - **Each realm reports to its own pair of numbers.** One Keycloak serves every product, and the
   property holds a pair per realm; a realm without an entry loads no counter, so no product
@@ -89,8 +90,8 @@ Not applicable.
 ## Data
 
 The theme keeps one value: the key `vm.analytics.operator-machine` = `true` in the browser storage
-of the entry host, written when the address carries `vm_operator=1`. The numbers are the theme property `COUNTERS_BY_REALM`
-from the environment of the Keycloak container: `realm=ga:metrika` per product, separated by
+of the entry host, written when the address carries `vm_operator=1`. The numbers are the theme
+property `COUNTERS_BY_REALM` from the environment of the Keycloak container: `realm=ga:metrika` per product, separated by
 commas.
 
 ## Screens and states
@@ -126,11 +127,11 @@ an entry loads nothing. The owner's choice of 14.11.2026: «Пара на каж
   the key. The cookie is read by the page script, so it is set without `HttpOnly` on a domain the
   entry host stands under. A storage the browser refuses leaves the flag and the cookie in force.
   Rejected: the check inside the counters after the drawing — a failed drawing would lose the key.
-- **The theme never takes the mark off.** `vm_operator=0` stores nothing and removes nothing; the
-  key leaves only with the site data of the entry host. On an operator page the flag stays in the
-  address bar, because the address is cleaned only where a counter starts, so an entry address
-  copied from an operator's browser marks the browser that opens it. The price is accepted: the
-  owner's request names no way to take the mark off.
+- **The theme never takes the mark off, and the flag leaves the address at once.** `vm_operator=0`
+  stores nothing and removes nothing; the key leaves only with the site data of the entry host. The
+  flag is taken out of the address as soon as the key is stored, the other parameters stay: an
+  entry address copied from an operator's browser would otherwise mark the browser that opens it.
+  The owner's choice of 30.11.2026: «Убирать признак (Рекомендую)».
 - **A malformed number counts as absent.** A typo in the environment loads no foreign tag.
 - **`https://mc.yandex.ru` is the only host added to `frame-src`.** The login node with a real
   Metrika number showed the refusal of that frame on 14.11.2026; the stand with a made-up number

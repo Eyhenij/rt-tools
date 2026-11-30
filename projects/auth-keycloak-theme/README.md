@@ -59,8 +59,8 @@ The page script reads the cookie, so the cookie is set without `HttpOnly`, and t
 under its domain. The theme writes no cookie. The key `vm.analytics.internal` stops no counter.
 
 The theme never takes the mark off: the key leaves only when the site data of the entry host is
-cleared. The flag stays in the address bar of an operator page, so an entry address copied from an
-operator's browser marks the browser that opens it.
+cleared. The flag leaves the address bar as soon as the key is stored, so an entry address copied
+from an operator's browser marks no other browser.
 
 Four settings live outside the theme:
 

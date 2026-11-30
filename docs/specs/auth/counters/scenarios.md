@@ -78,8 +78,9 @@ security headers keep their values
 Given a page with counter numbers, opened by an address with `vm_operator=1`
 When the page starts
 Then it loads no counter tag, adds no queue and no mark, and the browser storage holds
-`vm.analytics.operator-machine` = `true`; the next page without the flag loads no counter either;
-a storage that refuses the write leaves this page without counters all the same
+`vm.analytics.operator-machine` = `true`; the flag leaves the address and the other parameters
+stay; the next page without the flag loads no counter either; a storage that refuses the write
+leaves this page without counters all the same
 
 ### SC-AUTH-125 — the stored key marks an operator's machine
 
