@@ -27,6 +27,8 @@
 - **Превышение: новых файлов кода 6 вместо 2** — три из них наборы тестов: `projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts`, `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`. Четвёртый, `projects/ui-kit-v2/src/lib/platform/rt-kit-storage-area.ts`, отделён после круга ревью: у каждого места внедрения хранилище своё. Affected stage of the plan: 1.
 - `projects/ui-kit-v2/src/lib/platform/rt-kit-storage-area.ts` outgoing 0 → 1 — превышение: модуль отделён после круга ревью, берёт реестр ключей. Affected stage of the plan: 1.
 - **Первый круг ревью, исправлено** — хранилище дочернего места не подменяет корневого; меню сливается по полям; старое дочитывается до отметки; на сервере хранилище не трогается; `clear()` отвечает об отказе; служебное помечено `@internal`. Affected stage of the plan: 1.
+- **Второй круг ревью, исправлено** — сброс под своим ключом не трогает общую запись; при отказе отметки старое в этой сессии не возвращается; сломанное меню не теряет отдельную ширину; спек называет соседа и предел «до копирования». Affected stage of the plan: 1.
+- **Второй круг ревью, списано** — старое, ставшее читаемым после старта, видно со следующей правки; области закрытых инжекторов остаются в памяти корня. Affected stage of the plan: 1.
 - **Первый круг ревью, списано** — сброс в другой вкладке рабочая область не слышит и не слышала правок вкладок раньше; сброс при полном хранилище, где убирать нечего, отвечает отказом; своё `storageKey` в ленивом маршруте сброс узнаёт после создания меню, назван в спеке; мода и ширина без номера меню ложатся в `main` — в первом ките номера у них не было. Affected stage of the plan: 1.
 - **`projects/ui-kit-v2/CHANGELOG.md` — отказ от правки** — файл собирает выпуск из заголовков коммитов, ручная правка потерялась бы. Affected stage of the plan: 2.
 - **Хранилище и ключ меню, поставленные в дочернем инжекторе, проверяются тестом** — адаптер корневой и может их не видеть. Affected stage of the plan: 1.
@@ -39,3 +41,44 @@
 - Тесты платформы, рабочей области и меню: 22 набора, 250 зелёных. Десять намеренных поломок кода, все пойманы.
 - Живая проверка в витрине, история Playground рабочей области, окно 1400: запись `rt-workspace:inbox` 300 и 400 дала ширины 300px и 400px, под `rt.workspace.inbox` лежит копия, отметка стоит, старая запись цела. Ошибок в консоли нет. Полное хранилище при тяге с ключом и меню живьём не проверены: в витрине нет истории со слотами и ключом; это держат тесты SC-UKV-2052 и SC-UKV-2054…2057.
 - Плана эпика нет в дереве. `gh` на машине нет: состояние работы по задаче не измеряется.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/olgakhutornaya/WebstormProjects/rt-tools
+**Branch:** RT-2881-kit-storage-adapter
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 2 of 2 — тексты и живая проверка
+- **Next step:** живая проверка в витрине, круг ревью, набор перед отправкой; вход в `gh` нужен к PR
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-2881-kit-storage-adapter/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M docs/specs/ui-kit-v2/workspace-slots/spec.md
+ M docs/tasks/RT-2881-kit-storage-adapter/progress.md
+ M projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-old-settings.logic.ts
+ M projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-settings.service.ts
+ M projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts
+ M projects/ui-kit-v2/src/lib/platform/rt-kit-storage-area.ts
+ M projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts
+```
+
+### Commits over the main branch
+
+```
+1569ac5ad fix(rt:ui-kit-v2): хранилище кита и перенос старых настроек после первого круга ревью (RT-2881)
+75409342b docs(rt:ui-kit-v2): живая проверка и решения по бюджету задачи RT-2881 (RT-2881)
+53a0cc0d8 feat(rt:ui-kit-v2): меню и рабочая область хранят состояние одним путём, прежние записи читаются (RT-2881)
+c9129c8dd docs(rt:ui-kit-v2): решения по ходу задачи RT-2881 после чтения плана рецензентами (RT-2881)
+6f1f79858 docs(rt:ui-kit-v2): разбор и план задачи RT-2881, назначение рабочей копии (RT-2881)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

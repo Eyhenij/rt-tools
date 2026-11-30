@@ -29,13 +29,13 @@ function separateFields(old: IRtSideMenuOldSettings): Record<string, unknown> {
     };
 }
 
-/** Поля одного меню: своё побеждает; меню, чьё значение не объект, уходит как лежит. */
+/** Поля одного меню: своё побеждает, сломанное своё уступает целому старому. */
 function mergeMenu(old: unknown, current: unknown): unknown {
     if (isRecord(old) && isRecord(current)) {
         return { ...old, ...current };
     }
 
-    return current === undefined ? old : current;
+    return current === undefined || (isRecord(old) && !isRecord(current)) ? old : current;
 }
 
 /**

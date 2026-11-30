@@ -52,8 +52,8 @@ drag.
   rather than by a shifted one. The centre is drawn whatever is declared.
 
 - **The widths are kept under the key of the registry, and those of the former key are copied once.**
-  A whole new record wins over the former one, a broken one yields to it. The former record stays: an
-  older version of the application still reads it.
+  A whole new record wins over the former one, a broken one yields to it until the copy. The former
+  record stays: an older version of the application still reads it.
 
 - **A storage refusal does not stop the workspace.** Closed, full or absent, the storage costs the
   reader the remembered widths and nothing else: the drag ends where the pointer was released.
@@ -62,7 +62,8 @@ drag.
   It covers the workspace and the side menu, its own key of the application included, and leaves the
   theme and the tables. The own key is known when the menu settings are provided at the root or the
   menu was created. A refusal of the storage is answered, not thrown. The keys are shared by the
-  address: a neighbouring application on the kit is reset with it.
+  address: a neighbouring application on the kit is reset with it, and one not yet updated will not
+  take its former records over. A menu under its own key leaves the shared record alone.
 
 ## What is out of scope
 

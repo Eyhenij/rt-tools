@@ -91,6 +91,8 @@ export class RtSideMenuSettingsService {
     readonly #collapsed: Map<string, Signal<ReadonlyArray<IRtSideMenu.Item['id']>>> = new Map();
     /** Последняя запись в хранилище не удалась — оно полно, и правда лежит в памяти. */
     #unsaved: boolean = false;
+    /** Старое уже в записи или сброшено: отметка могла не встать, но в этой сессии оно не читается. */
+    #oldRead: boolean = false;
     /** Последняя известная запись: ею сервис живёт, пока хранилище недоступно. */
     #record: TRtSideMenuSettingsRecord = this.#start();
     readonly #settings: WritableSignal<Readonly<Record<string, IRtSideMenu.Settings>>> = signal(readSideMenuSettings(this.#record));
@@ -105,6 +107,7 @@ export class RtSideMenuSettingsService {
         this.#kitStorage.claim(this.#key);
         this.#kitStorage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
             this.#unsaved = false;
+            this.#oldRead = true;
             this.#apply({});
         });
 
@@ -262,6 +265,7 @@ export class RtSideMenuSettingsService {
         const saved: boolean = this.#storage.write(this.#key, JSON.stringify(record));
 
         if (saved) {
+            this.#oldRead = true;
             this.#storage.markMigrated(this.#key);
         }
 
@@ -270,7 +274,7 @@ export class RtSideMenuSettingsService {
 
     /** Под своим ключом общие записи первого кита не читаются: они могут быть соседнего приложения. */
     #withOld(record: TRtSideMenuSettingsRecord): TRtSideMenuSettingsRecord {
-        if (this.#storage.isMigrated(this.#key)) {
+        if (this.#oldRead || this.#storage.isMigrated(this.#key)) {
             return record;
         }
 
@@ -292,12 +296,12 @@ export class RtSideMenuSettingsService {
  * ```
  */
 export function provideRtSideMenuSettings(config: IRtSideMenuSettingsConfig = {}): EnvironmentProviders {
-    const ownKey: string | undefined = config.storageKey?.trim();
+    const key: string = config.storageKey?.trim() || ERtStorageKeys.SideMenu;
 
     return makeEnvironmentProviders([
         { provide: RT_SIDE_MENU_SETTINGS_CONFIG, useValue: config },
-        // в корне сброс знает свой ключ приложения, даже если меню ещё не создано
-        ...(ownKey ? [{ provide: RT_KIT_STORAGE_KEYS, useValue: ownKey, multi: true }] : []),
+        // в корне сброс знает ключ меню, даже если меню ещё не создано
+        { provide: RT_KIT_STORAGE_KEYS, useValue: key, multi: true },
         RtSideMenuSettingsService,
     ]);
 }

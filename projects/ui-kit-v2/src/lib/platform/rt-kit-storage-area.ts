@@ -68,7 +68,8 @@ export class RtKitStorageArea {
     /** Убирает состояние меню и рабочей области, отметки не дают старому вернуться. Удалось ли всё. */
     public clear(ownKeys: ReadonlySet<string>): boolean {
         const keys: string[] = this.#keys();
-        const own: string[] = [ERtStorageKeys.SideMenu, ...ownKeys];
+        // меню под своим ключом общей записи не касается: она может быть соседнего приложения
+        const own: string[] = ownKeys.size ? [...ownKeys] : [ERtStorageKeys.SideMenu];
         const migrated: string[] = keys
             .filter((key: string): boolean => key.startsWith(ERtStorageKeys.OldWorkspacePrefix))
             .map((key: string): string => `${ERtStorageKeys.WorkspacePrefix}${key.slice(ERtStorageKeys.OldWorkspacePrefix.length)}`);

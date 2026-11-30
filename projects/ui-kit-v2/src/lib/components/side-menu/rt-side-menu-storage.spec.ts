@@ -100,6 +100,39 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(launch().favoriteIds('user')()).toEqual([]);
     });
 
+    it('SC-UKV-2055 — отметка не встала: удалённое в этой сессии не возвращается', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        const write: (key: string, value: string) => void = Storage.prototype.setItem;
+        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string): void {
+            if (key.startsWith('rt.migrated.')) {
+                throw new DOMException('full', 'QuotaExceededError');
+            }
+            write.call(this, key, value);
+        });
+        const service: RtSideMenuSettingsService = launch();
+        service.deleteSettings('user');
+        service.setSubMenuWidth('b', 300);
+
+        expect(saved()).toEqual({ b: { subMenuWidth: 300 } });
+    });
+
+    it('SC-UKV-2054 — сломанное меню старой записи не теряет отдельную ширину', (): void => {
+        put(OLD_KEY, { default: null });
+        put('rtui-side-menu-sub-menu-width', '300');
+
+        expect(launch().subMenuWidth('')()).toBe(300);
+    });
+
+    it('SC-UKV-2058 — сброс меню под своим ключом общую запись не трогает', (): void => {
+        put('my-menu', { main: { favorites: [3] } });
+        put(KEY, { main: { favorites: [4] } });
+        configure({ storageKey: 'my-menu' });
+        TestBed.inject(RtKitStorage).clear();
+
+        expect(saved('my-menu')).toBeNull();
+        expect(saved()).toEqual({ main: { favorites: [4] } });
+    });
+
     it('SC-UKV-2056 — под своим ключом default лежит и под main, общая запись не читается', (): void => {
         put('my-menu', { default: { favorites: [3] } });
         put(OLD_KEY, { user: { favorites: [1] } });

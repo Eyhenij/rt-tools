@@ -15,6 +15,7 @@ function launch(storage: Storage | null = localStorage, providers: Provider[] = 
         providers: [
             { provide: LOCAL_STORAGE, useValue: storage },
             { provide: RT_KIT_STORAGE_KEYS, useValue: 'my-menu', multi: true },
+            { provide: RT_KIT_STORAGE_KEYS, useValue: MENU, multi: true },
             ...providers,
         ],
     });
