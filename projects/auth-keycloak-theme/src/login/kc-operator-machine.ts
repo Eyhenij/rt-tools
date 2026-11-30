@@ -72,7 +72,11 @@ function cookieOf(view: Window): string {
 function dropFlag(view: Window): void {
     const address: URL = new URL(view.location.href);
     address.searchParams.delete(OPERATOR_PARAM);
-    view.history.replaceState(view.history.state, '', address.toString());
+    try {
+        view.history.replaceState(view.history.state, '', address.toString());
+    } catch {
+        // A history the browser refuses keeps the flag in the address; the page still draws.
+    }
 }
 
 /**

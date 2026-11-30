@@ -79,6 +79,15 @@ describe('isOperatorMachine', () => {
         expect(window.location.hash).toBe('#frag');
     });
 
+    it('SC-AUTH-124 — the flag marks the page when the history refuses the address change', () => {
+        openPage('?vm_operator=1');
+        jest.spyOn(History.prototype, 'replaceState').mockImplementation((): void => {
+            throw new DOMException('the history is closed', 'SecurityError');
+        });
+        expect(isOperatorMachine(window)).toBe(true);
+        expect(window.localStorage.getItem(OPERATOR_KEY)).toBe('true');
+    });
+
     it('SC-AUTH-124 — a page without the flag keeps its address as it is', () => {
         openPage('?client_id=admin&vm_operator=0');
         expect(isOperatorMachine(window)).toBe(false);
