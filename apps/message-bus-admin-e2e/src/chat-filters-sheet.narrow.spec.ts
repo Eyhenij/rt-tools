@@ -111,9 +111,11 @@ test.describe('отборы списка переписок шторкой на 
 
         await expect(filtersSheet(page)).toHaveCount(0);
         await expect(talks(page)).toHaveCount(all);
-        expect(asked).not.toContain('closed');
         await filterButton(page).click();
         await expect(stateShown(page)).not.toContainText('Закрытый');
+        // Запросы проверяются после повторного открытия и тишины сети: запоздавшая запись не проскочит.
+        await page.waitForLoadState('networkidle');
+        expect(asked).not.toContain('closed');
     });
 
     test('SC-UKV-2040 — сброс, затем закрытие — без вопроса, отбор прежний', async ({ page }: { page: Page }) => {

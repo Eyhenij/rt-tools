@@ -32,7 +32,7 @@ import { distinctUntilChanged, map } from 'rxjs';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RT_KIT_LABELS, TRtKitLabelMap, rtFieldValues, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { RT_KIT_LABELS, TRtKitLabelMap, rtFieldValues, rtKitLabel, rtSameFieldValues } from '@rt-tools/ui-kit-v2/core';
 import { searchDebounce } from '@rt-tools/ui-kit-v2/core';
 
 import { RtInfiniteScrollDirective } from '@rt-tools/ui-kit-v2/core';
@@ -116,8 +116,8 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
     readonly #injector: Injector = inject(Injector);
 
-    /** Запись у кнопки уже ждёт отрисовки: следующее событие той же правки её не повторяет. */
-    #applyQueued: boolean = false;
+    /** Значения полей последней записи у кнопки за это открытие: те же значения второй раз не пишутся. */
+    #written: readonly unknown[] | null = null;
 
     readonly #t_uiSearch: Signal<string> = rtKitLabel('uiSearch');
     readonly #t_uiNothingFound: Signal<string> = rtKitLabel('uiNothingFound');
@@ -363,23 +363,15 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     /**
      * Правка в отборах: в шторке — отметка, в панели у кнопки — запись сразу, как было. Запись идёт
      * после отрисовки: поле кита шлёт `change` раньше своего выхода, и потребитель, который берёт
-     * значение из выхода, иначе записал бы прежнее. `input` и `change` одной правки дают одну запись.
+     * значение из выхода, иначе записал бы прежнее. Пишутся только новые значения полей: `input` и
+     * `change` одной правки и `change` поля ввода при потере фокуса второй записи не дают.
      */
     protected onPanelEdit(): void {
         if (this.filtersPopover()?.shownInSheet()) {
             this.filtersSheet.edit(this.filtersPanelBox()?.nativeElement ?? null);
             return;
         }
-        if (!this.#applyQueued) {
-            this.#applyQueued = true;
-            afterNextRender(
-                (): void => {
-                    this.#applyQueued = false;
-                    this.filtersApply.emit();
-                },
-                { injector: this.#injector }
-            );
-        }
+        afterNextRender((): void => this.#applyChanged(), { injector: this.#injector });
     }
 
     /** «Применить» в подвале или в вопросе перед закрытием: пишет один раз и закрывает шторку. */
@@ -409,8 +401,20 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
 
     /** Отборы закрылись: шторка без записи сообщает об отказе от отметок. */
     protected onFiltersClosed(): void {
+        this.#written = null;
         if (this.filtersSheet.close()) {
             this.filtersDiscard.emit();
         }
+    }
+
+    /** Запись у кнопки: значения полей, которых эта панель ещё не писала. */
+    #applyChanged(): void {
+        const box: HTMLElement | undefined = this.filtersPanelBox()?.nativeElement;
+        const values: readonly unknown[] = box ? rtFieldValues(box) : [];
+        if (this.#written !== null && rtSameFieldValues(this.#written, values)) {
+            return;
+        }
+        this.#written = values;
+        this.filtersApply.emit();
     }
 }

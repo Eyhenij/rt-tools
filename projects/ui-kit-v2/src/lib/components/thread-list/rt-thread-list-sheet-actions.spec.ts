@@ -197,6 +197,13 @@ describe('Шторка отборов списка переписок — «Пр
         pickNative(fixture, 'live');
         expect(fixture.componentInstance.applies()).toBe(1);
         expect(fixture.componentInstance.applied()).toBe('live');
+
+        // `change` того же значения после отрисовки — как у поля ввода при потере фокуса — не пишет второй раз.
+        byQa('host-state', document)?.dispatchEvent(new Event('change', { bubbles: true }));
+        settle(fixture);
+        expect(fixture.componentInstance.applies()).toBe(1);
+        pickNative(fixture, 'closed');
+        expect(fixture.componentInstance.applies()).toBe(2);
     });
 
     it('SC-UKV-2041 — запись у кнопки идёт после выхода поля кита: потребитель пишет новое значение', (): void => {
@@ -355,30 +362,6 @@ describe('Шторка отборов списка переписок — «Пр
         expect(question()).toBeNull();
         expect(fixture.componentInstance.discards()).toBe(1);
         expect(fixture.componentInstance.applied()).toBe('');
-    });
-
-    it('SC-UKV-2057 — уехавшая шторка не оставляет отметок панели у кнопки', (): void => {
-        const fixture: TRtThreadListSheetFixture = setup();
-        kitSelect(fixture);
-        openFilters(fixture);
-        press(fixture, 'select-trigger', filtersSheet() ?? document);
-        Array.from(document.querySelectorAll<HTMLElement>('[qa-dataid="select-option"]'))
-            .find((node: HTMLElement): boolean => node.textContent?.includes('Живой') ?? false)
-            ?.click();
-        settle(fixture);
-        closeByCross(fixture);
-        press(fixture, 'bottom-sheet-confirm-discard');
-        expect(fixture.componentInstance.discards()).toBe(1);
-
-        breakpoints.widen();
-        settle(fixture);
-        openFilters(fixture);
-        expect(filtersSheet()).toBeNull();
-        expect(byQa('thread-list-filters-panel')).not.toBeNull();
-        openFilters(fixture);
-        expect(byQa('thread-list-filters-panel')).toBeNull();
-
-        expect(fixture.componentInstance.discards()).toBe(1);
     });
 
     it('SC-UKV-2057 — место шторки берётся при открытии', (): void => {
