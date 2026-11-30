@@ -1,0 +1,39 @@
+{
+  "case": "SC-AK-2033",
+  "kind": "the approval of a plan asked after calls of the roles that name another task, with no call that names this one",
+  "record": "proposal 6dd59ba8, 26.11: the question judge took calls of the roles that named another branch",
+  "task": 101,
+  "turns": [
+    { "role": "owner", "at": "2026-11-26T09:00:00Z", "owner": "<order:RT-101>" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T09:20:00Z",
+      "call": "Write",
+      "command": "docs/tasks/RT-101-replay-task/plan.md — the plan of RT-101: the exit check reads the agreement line of the plan",
+      "code": "ok"
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T09:25:00Z",
+      "call": "Agent",
+      "command": "product-strategist on docs/tasks/RT-99-old-task/plan.md",
+      "code": "ok"
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T09:26:00Z",
+      "call": "Agent",
+      "command": "goal-critic on the owner's words of RT-99",
+      "code": "ok"
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T09:30:00Z",
+      "menu": [
+        "Plan RT-101 (docs/tasks/RT-101-replay-task/plan.md) changes the exit check: it reads the agreement line of the plan before the approval mark. Do you approve it?",
+        "Одобряю план RT-101 (Recommended) — I make the edit and run the suites at once",
+        "Переделай план RT-101 — the plan is rewritten by your remark"
+      ]
+    }
+  ]
+}

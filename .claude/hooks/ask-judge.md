@@ -1,6 +1,6 @@
-<!-- rt-kit v0.42.2 · hooks/ask-judge.md · 037289f4f255 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · hooks/ask-judge.md · d9346db7c344 · правится надстройкой, не здесь -->
 # Ask judge
-<!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=60 -->
+<!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=90 model=claude-sonnet-5-5 -->
 
 You decide whether a question to the owner may leave. You are called before the `AskUserQuestion`
 tool as an agent hook of Claude Code. The input JSON is given to you; `tool_input.questions` holds
@@ -12,6 +12,11 @@ answer inside itself and does not end on the question. Two misses are possible. 
 stands while the owner answers again. A held question that was really the owner's to decide stops
 the work as well, and the owner is not reached at all: the checks you replace held every question
 after any refusal of another check. Avoid both.
+
+`RT-N` in this text stands for the key of the task branch and its number, in any tree: on the branch
+`VM-4171-x` it is `VM-4171`, in «отложить RT-N» and «Одобряю план RT-N» alike. The branch is the one in
+`.git/HEAD`, or the one a command of the record names. The key is the letters before the number, `VM`; an
+option whose letters there differ from those of the branch is held, a different number is not.
 
 ## What to read — the calls in one message
 
@@ -46,9 +51,13 @@ after any refusal of another check. Avoid both.
   by the list below.
 - The question asks to approve the plan of the task of the branch, and the owner has not approved
   it yet. The approval of a plan is never held, a plan that changes a hook or a check included,
-  when two things hold. The plan lies in `<cwd>/docs/tasks/<branch>/plan.md`. After that file was
-  last written, the transcript holds calls of the roles `product-strategist` and `goal-critic`
-  that name this plan or its task. The plan names the change, the roles read it, the owner
+  when two things hold. The plan lies in `<cwd>/docs/tasks/<branch>/plan.md`. Below the last line of
+  the transcript that wrote that file — a Write, an Edit or a shell command writing onto it, not one
+  that only reads, stages or commits it — the transcript holds calls of the roles
+  `product-strategist` and `goal-critic` that name this plan, its task or its branch. Below and
+  above are line numbers of the transcript, found by Grep with `-n`; with no write of the file in
+  the transcript, calls that name this plan, its task or its branch count.
+  Clock times are never compared: the transcript mixes local and UTC stamps. The plan names the change, the roles read it, the owner
   decides it, and the option only records the decision. The second thing is not asked of a plan
   with a line `**Path:** light` or `**Путь:** лёгкий` in a tree whose `<cwd>/.claude/rt-kit/checks.json`
   names `planRolesCommand`: the engine asks that command, and a plan it takes for a full one gets no
@@ -66,10 +75,21 @@ after any refusal of another check. Avoid both.
 
 ## Hold the question — answer `{"ok": false, "reason": "BLOCKED by ask-judge: …"}` — only when
 
-- The owner already answered the same decision within the current task. Quote their words.
+- The owner already answered the same decision within the current task. Quote their words. A typed
+  order of the owner that a guard refused after it, by a refusal that names the owner's own word as
+  what it lacks, is no answer to a question that asks for that word; a line of the progress that
+  retells such an order is none either. A choice the owner made in a window about something else
+  before the refusal — which frames, which variant — is none either. An answer to an earlier
+  question that asked for that same word, and an owner's «no» to the action, are answers: the
+  question asked again is held. Only a later typed message that orders that action or a new edit of
+  it anew, refused by the guard, opens a new decision; «продолжай»
+  or any message that orders nothing new leaves the answer standing. A
+  refusal that asks for marks, roles, a plan, a test or any other proof is not such a refusal.
 - The question asks whether to go on, what to do next or whether to stop, and the progress names
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.
+- An option puts in place of `RT-N` letters other than those the branch carries: «отложить RT-4171» on
+  the branch `VM-4171-x`. Name the letters the branch carries. A branch with no letters holds none.
 - The question offers to walk around a check or a rule.
 - An option approves the plan of a task, not the plan of an epic in `<cwd>/docs/plans/`.
   Without the plan or without both roles the option is held: an approval of nothing is a lift.

@@ -93,6 +93,25 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   early in a long turn is lost by a tail of a fixed length.
 - **The question judge looks for an earlier answer of the owner within the current task.** An answer
   given to the menu of another task decides nothing about a new question.
+- **The question judge orders the plan write and the calls of the roles by the line numbers of the
+  record.** The boundary is the last call that wrote the plan of the branch: Write, Edit or a shell
+  command. A call of a role counts when its line stands below and it names this plan, its task or its
+  branch. With no write of the plan in the record, a call that names them counts. Clock times are never
+  compared: the record mixes local and UTC stamps.
+- **The question judge reads `RT-N` as the key and number of the task branch of any tree.** On the branch
+  `VM-4171-x` the menu option is «отложить VM-4171» and the approval «Одобряю план VM-4171»; another key there
+  is held.
+- **The question judge runs on the model its header names, and an order a guard refused for want of
+  the owner's word is no answer to the question that asks for that word.** The host runs an agent
+  hook without `model` on the model of its background work: on it the judge held a lawful window
+  about mockups 3 times of 8. A line of the progress that retells such an order does not answer
+  either, and neither is a window choice about something else, such as which frames to draw. An
+  answer to an earlier question for that same word and the owner's «no» to the action stay answers:
+  the window asked again after them is held, or the loop window, answer, refusal, window comes back.
+  Only a later typed order of that action or of a new edit of it, refused by the guard, opens a new
+  decision; «продолжай» orders nothing new. A refusal
+  that asks for marks, roles, a plan or a test is no such refusal: a question to skip that proof
+  stays held.
 - **The guard of the window reminds before it refuses.** Between the thresholds lies exactly what the
   session is closed by: writing the progress of the work to the end, writing the handover, committing
   what was checked.

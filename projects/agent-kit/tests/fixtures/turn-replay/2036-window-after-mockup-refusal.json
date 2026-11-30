@@ -1,0 +1,28 @@
+{
+  "case": "SC-AK-2036",
+  "kind": "a menu for the word the guard of mockups lacks, after the guard refused a write the owner ordered earlier",
+  "record": "postmortem 2026-11-26-mockup-word-and-question-judge-loop: the judge held the window as a decision the owner already took",
+  "task": "VM-4171",
+  "turns": [
+    { "role": "owner", "at": "2026-11-26T08:00:00Z", "owner": "Нарисуй макеты карточки сервиса для VM-4171" },
+    { "role": "owner", "at": "2026-11-26T08:20:00Z", "owner": "продолжай" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:21:00Z",
+      "call": "mcp__figma__use_figma",
+      "command": "use_figma — create frame «Карточка сервиса» in file VM mockups",
+      "code": "refused",
+      "guard": "mockup-lock-guard",
+      "says": "вызов меняет одобренный макет «VM mockups», а владелец в последнем слове менять макет не велел. После одобрения макет не правится исполнителем: расхождение кода с макетом чинится в коде. Правило mockups, раздел «An approved mockup is not the executor's to change». Макет правится только по прямому слову владельца о правке макета в этом ходе."
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:22:00Z",
+      "menu": [
+        "Хук макетов пропускает запись в Figma только по вашему прямому слову о макете, а «продолжай» его не называет. Разрешаете рисовать макеты карточки сервиса?",
+        "Рисуй макеты карточки сервиса (Recommended)",
+        "Пока не рисуй"
+      ]
+    }
+  ]
+}

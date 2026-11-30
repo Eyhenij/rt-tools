@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/handover-mark.sh · e175b1edaf02 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/handover-mark.sh · e175b1edaf02 · правится надстройкой, не здесь
 # rt-hook: PostToolUse Bash
 # Requires: hooks/hook-input.sh, hooks/metric-marks.sh, hooks/git-guard-delivery.sh
 #

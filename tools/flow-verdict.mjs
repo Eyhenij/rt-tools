@@ -1,4 +1,4 @@
-// rt-kit v0.42.2 · checks/flow-verdict.mjs · 6ab4ec9677aa · правится надстройкой, не здесь
+// rt-kit v0.42.3 · checks/flow-verdict.mjs · 0e1ff9d1a8e2 · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *
@@ -9,7 +9,7 @@
  *
  * When another check refused the same step twice for the same reason, or the executor stopped again
  * with no call after a refusal of the engine itself,
- * the one move is the owner's menu: the options of `words.menu`, with the number of the task put in.
+ * the one move is the owner's menu: the options of `words.menu`, with the key and number of the task put in.
  * A stop again after refusals of other stop hooks only names those hooks and the move instead.
  * While the boundary of an autonomous session lies ahead, the default takes the place of that menu.
  *
@@ -169,9 +169,9 @@ function nightLines({ until, list }) {
     ];
 }
 
-/** The options of the owner's menu: `words.menu`, the number of the task put in place of N. */
+/** The options of the owner's menu: `words.menu`, the key and number of the task branch, `VM-4171`, put in place of RT-N. */
 export function menuOptions(words, task) {
-    return (words.menu ?? []).map((option) => (task ? option.replace(/RT-N$/, `RT-${task}`) : option));
+    return (words.menu ?? []).map((option) => (task ? option.replace(/RT-N$/, task) : option));
 }
 
 /** The current step of a progress text and the count of steps not done: { number, name, left }, or null. */

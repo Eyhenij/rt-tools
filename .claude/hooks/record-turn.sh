@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/record-turn.sh · 15b5a4283b62 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/record-turn.sh · 15b5a4283b62 · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook: SessionEnd
 # Requires: hooks/observe.sh, hooks/hook-input.sh, hooks/metric-marks.sh, hooks/owner-corrections.sh, checks/record-turn.mjs, checks/record-count.mjs

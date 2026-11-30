@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/flow-step-guard.sh · 3450e7ddd2b5 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/flow-step-guard.sh · 3450e7ddd2b5 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
 # Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.

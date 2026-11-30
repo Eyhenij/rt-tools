@@ -4,7 +4,7 @@ kind: rule
 law: verifiability
 description: Rule under the verifiability law. Load when editing any test file or end-to-end suite. Patterns testing-unit, testing-e2e.
 ---
-<!-- rt-kit v0.42.2 · rules/testing.md · 0d0f0a95286e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/testing.md · 0d0f0a95286e · правится надстройкой, не здесь -->
 
 # Verifiability — how it works here
 

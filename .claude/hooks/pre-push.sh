@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/pre-push.sh · e1576c8adb7c · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/pre-push.sh · e1576c8adb7c · правится надстройкой, не здесь
 # The checks before a push, as a hook of git itself, not of the agent.
 #
 # Requires: hooks/push-set.sh, hooks/git-guard-push-marks.sh, hooks/facts.sh, hooks/decide.sh

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.2 · hooks/role-calls.sh · 2bdf6759d366 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/role-calls.sh · 2bdf6759d366 · правится надстройкой, не здесь
 # rt-hook: PostToolUse Agent|Task
 # rt-hook: UserPromptSubmit
 # rt-hook: SubagentStop

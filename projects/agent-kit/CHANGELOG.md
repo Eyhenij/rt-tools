@@ -1,3 +1,37 @@
+## [0.42.3](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.2...rt-agent-kit%400.42.3) (2026-11-30)
+
+**Метрика выпуска:** пустые отказы ask-judge, вниз
+
+### Bug Fixes
+
+- **rt:agent-kit:** time-limit.sh исполняемый, как все файлы хуков пакета (RT-3773) ([eaa2c4d](https://github.com/Eyhenij/rt-tools/commit/eaa2c4dc06edff64046c2a0fa8f538a0d44f3831))
+- **rt:agent-kit:** time-limit.sh назван подключаемым файлом в таблице решений хуков (RT-3773) ([ad710bf](https://github.com/Eyhenij/rt-tools/commit/ad710bf65314c273a8084655e7b88987d0022190))
+- **rt:agent-kit:** ветки задач эпика ищутся по ключу строки плана после второго круга ревью (RT-3772) ([377230a](https://github.com/Eyhenij/rt-tools/commit/377230abd3bca5b92b42b8f7facadb4525bd55fa))
+- **rt:agent-kit:** выходы эпика берут ключ строки плана, судья называет ключ буквами после первого круга ревью (RT-3772) ([fe903bb](https://github.com/Eyhenij/rt-tools/commit/fe903bb093b3e2ec3ab70d6b3b42214f72683327))
+- **rt:agent-kit:** меню застревания и выходы эпика берут ключ задачи из ветки (RT-3772) ([eceaa35](https://github.com/Eyhenij/rt-tools/commit/eceaa357fc22b5aa81c6867ce0b8ba04f98a6897))
+- **rt:agent-kit:** новая набранная правка открывает новое окно о слове, отказы раскладки называют свои выходы после второго круга ревью (RT-3776) ([2163108](https://github.com/Eyhenij/rt-tools/commit/216310881e9742bcf56541a89af4bfd684841cab))
+- **rt:agent-kit:** ограничитель perl снимает группу процессов вызова, набор проверяет срабатывание предела (RT-3773) ([24ed9f9](https://github.com/Eyhenij/rt-tools/commit/24ed9f93ae6ab902967eae9cc90ecdddee33cfe2))
+- **rt:agent-kit:** ограничитель добивает группу при HUP, INT, QUIT и TERM после первого круга ревью (RT-3773) ([d0589a8](https://github.com/Eyhenij/rt-tools/commit/d0589a8bdcf37587c28c78bfdeb7246cb4a40c27))
+- **rt:agent-kit:** ограничитель стража хода работы после первого круга ревью (RT-3621) ([7c22c1e](https://github.com/Eyhenij/rt-tools/commit/7c22c1e572251fbefad71d659c48555e3355011d))
+- **rt:agent-kit:** ответ окном и «нет» владельца держат повторный вопрос, запись без модели отказывает после первого круга ревью (RT-3776) ([87b9711](https://github.com/Eyhenij/rt-tools/commit/87b97115bad770aedac608fcbf32353874be52da))
+- **rt:agent-kit:** пустые кавычки и длина причины читаются одинаково после второго круга ревью (RT-3771) ([3fe7233](https://github.com/Eyhenij/rt-tools/commit/3fe723389791e35eea921e298e6536942510ffc3))
+- **rt:agent-kit:** случаи ограничителя стража хода работы после второго круга ревью (RT-3621) ([a94b976](https://github.com/Eyhenij/rt-tools/commit/a94b976f148df5f265eea4142af1fd418854a19a))
+- **rt:agent-kit:** страж хода работы зовёт движок под первым ограничителем времени, который есть на машине (RT-3621) ([94014f4](https://github.com/Eyhenij/rt-tools/commit/94014f4ea8335bd656f019cb7196028042c01d8a))
+- **rt:agent-kit:** судья вопросов идёт на своей модели и пропускает окно о слове для хука (RT-3776) ([a25652f](https://github.com/Eyhenij/rt-tools/commit/a25652fbb756adb99c8ebe4756592a136f96d3c0))
+- **rt:agent-kit:** хук и выход 3 выбирают строку договорённости одинаково после первого круга ревью (RT-3771) ([38fcd7f](https://github.com/Eyhenij/rt-tools/commit/38fcd7f01228ff9c48269d5f2a9ff6dae3b9071b))
+
+### Features
+
+- **rt:agent-kit:** одобрение плана не запирает задачу, судья мерит порядок строк (RT-3771) ([00edb69](https://github.com/Eyhenij/rt-tools/commit/00edb69a70b6f3e029b5aaee2cb9a736b5c545ab))
+
+### После обновления
+
+- `agent-kit sync --check` теперь отказывает записи судьи в `.claude/settings.json`, у которой нет модели: он
+  краснеет на старой записи `AskUserQuestion` и на записи `Stop` без `model`. Предел судьи вопросов вырос с 60
+  до 90 с. Удалите эти записи и повторите `agent-kit sync`. Дереву со своей моделью в поле `model` достаточно
+  поднять `timeout` до 90; без модели один поднятый `timeout` отказ не снимает. Обычный `agent-kit sync` только
+  печатает эти строки и выходит с кодом 0.
+
 ## [0.42.2](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.1...rt-agent-kit%400.42.2) (2026-11-29)
 
 **Метрика выпуска:** нет. Выпуск чинит хуки конца хода и текст судьи вопросов, git-guard-push не менялся
