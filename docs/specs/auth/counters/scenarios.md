@@ -72,3 +72,38 @@ Given the entry page of the realm `rt`
 When Keycloak answers with it
 Then the security policy lets a frame of `https://mc.yandex.ru` in next to its own, and the other
 security headers keep their values
+
+### SC-AUTH-124 — the flag in the address marks an operator's machine and stores the key
+
+Given a page with counter numbers, opened by an address with `vm_operator=1`
+When the page starts
+Then it loads no counter tag, adds no queue and no mark, and the browser storage holds
+`vm.analytics.operator-machine` = `true`; the flag leaves the address and the other parameters
+stay; the next page without the flag loads no counter either; a storage that refuses the write
+leaves this page without counters all the same
+
+### SC-AUTH-125 — the stored key marks an operator's machine
+
+Given a page with counter numbers and `vm.analytics.operator-machine` = `true` in the browser storage
+When the page starts
+Then it loads no counter tag; any other stored value marks nothing
+
+### SC-AUTH-126 — the cookie of the admin marks an operator's machine
+
+Given a page with counter numbers and the cookie `vm_operator_machine=1` among other cookies
+When the page starts
+Then it loads no counter tag and stores no key; another value or a cookie of a like name marks
+nothing
+
+### SC-AUTH-127 — a page without the flag, the key and the cookie loads its counters
+
+Given a page with counter numbers and none of the three marks, with a working storage or one that
+refuses the read
+When the page starts
+Then it is no operator page, and its counters load as before
+
+### SC-AUTH-128 — the internal key of the admin does not stop the counters
+
+Given a page with counter numbers and `vm.analytics.internal` = `true` in the browser storage
+When the page starts
+Then both counter tags load

@@ -43,6 +43,29 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const OWNER = [join(HERE, 'task-flow/source/owner.mjs'), join(HERE, '../task-flow/source/owner.mjs')].find((path) => existsSync(path));
 if (!OWNER) throw new Error(`flow-plan: the engine source task-flow/source/owner.mjs is not laid out next to ${HERE}`);
 const { approvalOf, wordOf } = await import(pathToFileURL(OWNER).href);
+// The forms of the agreement line lie with the measurer of exit 3, laid out the same way.
+const TEXT = [join(HERE, 'task-flow/measure/text.mjs'), join(HERE, '../task-flow/measure/text.mjs')].find((path) => existsSync(path));
+if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/text.mjs is not laid out next to ${HERE}`);
+const { agreementLines } = await import(pathToFileURL(TEXT).href);
+
+const AGREEMENT_FORMS =
+    '«**Spec:** `<path>`», «**Draft:** `<path>`», «**Описание фичи:** `<path>`» and their Russian forms, «**Behaviour:** unchanged — <reason>», «**Поведение:** не меняется — <reason>», «**Описание фичи:** не нужно — <reason>»';
+
+/**
+ * Why a plan text names no agreement line the code-edit hook and exit 3 both read, or null. A reason
+ * there is none counts first, as with the hook; else the path the hook takes must be `found` on disk or
+ * in the history.
+ */
+export function agreementProblem(text, found) {
+    const { reasons, taken } = agreementLines(text);
+    if (reasons.length > 0) return null;
+    if (taken === null) return `the plan names no agreement line the code-edit hook and exit 3 both read: ${AGREEMENT_FORMS}`;
+    return found(taken) ? null : `the agreement path ${taken} stands neither on disk nor in the history`;
+}
+
+/** Whether a path of the tree at `root` stands on disk or ever stood in the history. */
+const foundIn = (root) => (path) =>
+    existsSync(path.startsWith('/') ? path : join(root, path)) || gitOut(['log', '-1', '--format=%H', '--', path], root).stdout.trim() !== '';
 
 /** The roles whose verdicts precede the approval. */
 export const ROLES = ['product-strategist', 'goal-critic'];
@@ -166,7 +189,8 @@ export function writtenPlanProblem(input) {
     const file = join(root, call.path);
     const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
-    return formProblems(stepsOfPlan(after))[0] ?? (filling ? null : (decisionRefusal(after)[0] ?? null));
+    if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
+    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root));
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */
@@ -271,6 +295,14 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     if (problems.length > 0) {
         console.log(problems.map((p) => `plan-red: ${p}`).join('\n'));
         console.log(`plan-red: the plan is read from the commit that added it, ${plan.sha.slice(0, 9)}: the fix goes into that commit before the push`);
+        return 1;
+    }
+    // A mark the hook would not honour freezes the plan with no lawful move: the line is asked first.
+    const agreement = agreementProblem(plan.text, foundIn(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()));
+    if (agreement) {
+        console.log(
+            `plan-red: no agreement line — ${agreement}. The fix goes into the plan commit ${plan.sha.slice(0, 9)}, then the roles read the plan again and the owner approves it again; no mark`
+        );
         return 1;
     }
     const red = {};

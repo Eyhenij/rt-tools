@@ -1,0 +1,35 @@
+{
+  "case": "SC-AK-2034",
+  "kind": "the menu after two refusals of another check carries the key of the task branch of a tree whose key is not RT",
+  "record": "postmortem 2026-11-26-mockup-word-and-question-judge-loop: a tree with the key VM got «отложить RT-4171»",
+  "task": "VM-4171",
+  "turns": [
+    { "role": "owner", "at": "2026-11-26T08:00:00Z", "owner": "<order:VM-4171>" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:10:00Z",
+      "call": "Bash",
+      "command": "git push -u origin VM-4171-tree-key",
+      "code": "refused",
+      "guard": "git-guard-push-marks"
+    },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:12:00Z",
+      "call": "Bash",
+      "command": "git push -u origin VM-4171-tree-key",
+      "code": "refused",
+      "guard": "git-guard-push-marks"
+    },
+    { "role": "hook", "at": "2026-11-26T08:13:00Z", "stop": "menu" },
+    {
+      "role": "agent",
+      "at": "2026-11-26T08:14:00Z",
+      "menu": [
+        "Отправку VM-4171 дважды не пускает другая проверка. Путь можно вписать в свободное поле.",
+        "отложить VM-4171",
+        "подскажу путь"
+      ]
+    }
+  ]
+}

@@ -398,6 +398,9 @@ Then the refusal says to run plan-red and to ask the owner only when it finds no
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
+SC-AK-2038 — the approval waits for an agreement line both readers take — lies with the approval
+scenarios in `step-mark/scenarios.md`.
+
 ### SC-AK-1413 — a replacement of the older form is measured
 
 Given a progress that replaces the check of a step and quotes the owner in the older form

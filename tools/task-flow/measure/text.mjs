@@ -1,4 +1,4 @@
-// rt-kit v0.42.1 · task-flow/measure/text.mjs · bd7b71e7f172 · правится надстройкой, не здесь
+// rt-kit v0.42.2 · task-flow/measure/text.mjs · a4db02ec2143 · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
@@ -50,14 +50,19 @@ export function tasksOfGrill(text) {
     return { count: Number(lines[0]), line: found[0][0].trim() };
 }
 
-const PATH_LINE = /^\*\*(?:Описание фичи|Draft|Spec):\*\*\s+`([^`]+)`/gm;
-const REASON_LINE = /^\*\*(?:Описание фичи:\*\*\s+не нужно|Behaviour:\*\*\s+unchanged)\s+—\s+(.+)$/gm;
+// The forms the code-edit hook `facts-flow.sh:rt_fact_agreement` reads too: both readers take one set.
+const PATH_LINE = /^\*\*(Описание фичи|Draft|Драфт|Spec|Спек):\*\*[ \t]*`([^`]+)`/gm;
+const REASON_LINE = /^\*\*(?:Описание фичи:\*\*[ \t]*не нужно|Behaviour:\*\*[ \t]*unchanged|Поведение:\*\*[ \t]*не меняется)[ \t]*—[ \t]*(.+)$/gm;
 
-/** The agreement lines of a text: the paths it names and the reasons there is none. */
+/**
+ * The agreement lines of a text: the paths it names, the reasons there is none, and the path the hook
+ * takes — the first draft line, else the first spec line.
+ */
 export function agreementLines(text) {
-    const paths = [...text.matchAll(PATH_LINE)].map((m) => m[1]).filter((p) => !p.includes('<'));
-    const reasons = [...text.matchAll(REASON_LINE)].map((m) => m[1].trim()).filter((r) => r.length >= 3 && !r.startsWith('<'));
-    return { paths, reasons };
+    const named = [...text.matchAll(PATH_LINE)].filter((m) => !m[2].includes('<'));
+    const reasons = [...text.matchAll(REASON_LINE)].map((m) => m[1].trim()).filter((r) => [...r].length >= 3 && !r.startsWith('<'));
+    const taken = (named.find((m) => !/^Sp|^Сп/.test(m[1])) ?? named[0])?.[2] ?? null;
+    return { paths: named.map((m) => m[2]), reasons, taken };
 }
 
 /** The rows of the task footprint: whether the row is marked edited, and the paths it names. */

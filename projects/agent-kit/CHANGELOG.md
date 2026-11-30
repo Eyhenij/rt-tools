@@ -1,3 +1,23 @@
+## [Unreleased]
+
+### После обновления
+
+- `agent-kit sync --check` теперь отказывает записи судьи в `.claude/settings.json`, у которой нет модели: он
+  краснеет на старой записи `AskUserQuestion` и на записи `Stop` без `model`. Предел судьи вопросов вырос с 60
+  до 90 с. Удалите эти записи и повторите `agent-kit sync`. Дереву со своей моделью в поле `model` достаточно
+  поднять `timeout` до 90; без модели один поднятый `timeout` отказ не снимает. Обычный `agent-kit sync` только
+  печатает эти строки и выходит с кодом 0.
+
+## [0.42.2](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.1...rt-agent-kit%400.42.2) (2026-11-29)
+
+**Метрика выпуска:** нет. Выпуск чинит хуки конца хода и текст судьи вопросов, git-guard-push не менялся
+
+### Bug Fixes
+
+- **rt:agent-kit:** окно после сжатия, старая метка остановки, весь ход хука совести и ответ прошлой задачи (RT-3762) ([532b7a1](https://github.com/Eyhenij/rt-tools/commit/532b7a191a49a4e83d0228493f7c775622b751cd))
+- **rt:agent-kit:** правки хуков хода после второго круга ревью (RT-3762) ([2b2b67a](https://github.com/Eyhenij/rt-tools/commit/2b2b67afffc5c18a34ca1c697dfb73dcf787686d))
+- **rt:agent-kit:** правки хуков хода после первого круга ревью (RT-3762) ([03e2a1a](https://github.com/Eyhenij/rt-tools/commit/03e2a1ae98741796c188e7c02c713295ca4eecfc))
+
 ## [0.42.1](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.0...rt-agent-kit%400.42.1) (2026-11-27)
 
 **Метрика выпуска:** отказов проверок turn-exit-guard, вниз

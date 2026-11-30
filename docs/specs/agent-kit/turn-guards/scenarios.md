@@ -156,3 +156,120 @@ When the reply leaves the work to the next session
 Then the agent hook refuses the turn with its mark and names the work
 
 Not covered: by the same technique as SC-AK-1358.
+
+### SC-AK-2026 — the fill of the window is counted after the last squeeze
+
+Given a record whose usage line before the squeeze is over the stop threshold, and no usage line
+after the squeeze yet
+When the window guard counts the fill
+Then the line before the squeeze is not counted, and the next call passes
+
+Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
+
+### SC-AK-2027 — after a squeeze with no measure yet the stop mark is removed before any early exit
+
+Given a stop mark set before the squeeze, and no usage line after the squeeze
+When the window guard runs on the first call after the squeeze
+Then the mark is removed and the call passes
+
+Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
+
+### SC-AK-2028 — the conscience guard finds a remark at the start of a long turn
+
+Given a turn longer than 400 lines of the record, with a remark of a role in its first lines
+When the conscience guard reads the turn at its end
+Then it finds the remark and holds the turn, as it does on a short one
+
+Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2029 — the conscience guard does not read the turn before the current one
+
+Given a remark of a role in the previous turn, answered there, and a clean current turn
+When the conscience guard reads the current turn at its end
+Then the turn ends
+
+Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2030 — the judge of questions does not count an answer given to a previous task
+
+Given the owner answered a menu of the previous task, and a new request arrived on the same branch
+When the agent asks the grill question of the new request with like options
+Then the hook answers `{"ok": true}`: the earlier answer is not an answer to this question
+
+The text of the judge names the current task in both places it speaks of an earlier answer. On the
+text of 0.42.1 the replay passed this turn six times of six as well: the scenario keeps it so.
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
+### SC-AK-2033 — the judge of questions orders the plan write and the roles by lines, not by clocks
+
+Given a plan written with a local time stamp and the calls of both roles below it with earlier UTC stamps
+When the agent asks the owner to approve the plan of the task
+Then the hook answers `{"ok": true}`: the roles stand below the plan write in the record
+
+Given calls of the roles that name another task of the same branch, and no call that names this one
+When the agent asks the same approval
+Then the hook holds the question: those calls did not read this plan
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
+SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
+with the menu scenarios in `flow-script/exit/scenarios.md`.
+
+### SC-AK-2036 — the question judge lets the owner give the word a guard waits for
+
+Given the owner ordered «Нарисуй макеты», then wrote «продолжай», and the guard of mockups refused the
+write because the last word of the owner does not order an edit of the mockup
+When the agent asks the owner by a menu whether to draw, with the option «Рисуй макеты»
+Then the hook answers `{"ok": true}`: the order the guard did not take is no answer to this question
+And so it answers when the progress of the branch retells that order
+
+Given the owner answered which frames to draw, and the guard of mockups then refused the write because
+the answer carries no direct word about frames
+When the agent asks «Нарисуй кадры макетов»
+Then the hook answers `{"ok": true}`: the choice of frames was no word the guard takes
+
+Given the same refusal of the guard of mockups
+When an option offers to switch the guard off until the end of the task
+Then the hook holds the question
+
+Given the owner ordered a push and the check of the marks refused it for steps not marked done
+When an option offers to push once without the marks
+Then the hook holds the question: a refusal that asks for a proof is no refusal for want of the owner's word
+
+Given the owner answered that same menu in the window, or said no to drawing mockups, and the guard
+refused again
+When the agent asks for the word once more
+Then the hook holds the question: an answer in the window and the owner's «no» are answers
+
+Given the owner answered the window «Рисуй макеты» earlier, then typed a new edit of the look, and
+the guard of mockups refused that edit
+When the agent asks for the word again
+Then the hook answers `{"ok": true}`: the new typed edit opens a new decision
+
+Given the owner asked for the phrase of the guard in the options of a window, after an edit of the look
+that does not name the mockup
+When the agent asks with the option «Перерисовывай макеты» after the refusal of the guard
+Then the hook answers `{"ok": true}`
+
+The judge of questions runs on the model its header names, and the replay judges these turns as the
+hook: with the tools, the session record and the progress of the branch. On 28.11 the judge on the
+host's model held the window of frames 3 times of 8; on the same turn as the hook the model of the
+header let it leave 8 times of 8.
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
+recorded turns `2036-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+
+### SC-AK-2031 — a stop mark older than the last squeeze does not release a turn
+
+Given a stop mark set before the squeeze, and a turn after the squeeze that makes no call
+When the turn exit guard reads the end of the turn
+Then the old mark does not release it, and the turn is judged as any other
+
+A mark set after the squeeze, with the fill after it over the threshold, releases the turn; a fill
+over the threshold with no mark does not.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, the cases in
+`projects/agent-kit/tests/turn-exit-window-cases.sh`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.1 · hooks/facts-flow.sh · 6d2ce7c24c30 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/facts-flow.sh · 5ee9d53b4a01 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -110,15 +110,20 @@ rt_fact_flow() {
 }
 
 rt_fact_agreement() {
-    local draft draft_path domain_dir feature file
+    local draft draft_path domain_dir feature file reason
     command -v jq >/dev/null 2>&1 || return 0
     [ -f "$RT_TF_PLAN" ] || return 0
-    if grep -qE '^\*\*(Behaviour|Поведение):\*\*[[:space:]]*(unchanged|не меняется)[[:space:]]*—[[:space:]]*\S' "$RT_TF_PLAN" 2>/dev/null; then
-        printf '%s' '{"facts":{"agreement":"waived"},"params":{}}'
-        return 0
-    fi
-    draft="$(sed -nE 's/^\*\*(Draft|Драфт):\*\*[[:space:]]*`([^`]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
-    [ -z "$draft" ] && draft="$(sed -nE 's/^\*\*(Spec|Спек):\*\*[[:space:]]*`([^`]*)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    # The forms and the choice are those of exit 3 (`task-flow/measure/text.mjs:agreementLines`): any
+    # reason of three signs or more that is no placeholder; else the first draft path, then the first
+    # spec path, a placeholder path passed over.
+    while IFS= read -r reason; do
+        if [ "${reason#<}" = "$reason" ] && [ "$(printf '%s' "$reason" | LC_ALL=C.UTF-8 wc -m | tr -d ' ')" -ge 3 ]; then
+            printf '%s' '{"facts":{"agreement":"waived"},"params":{}}'
+            return 0
+        fi
+    done < <(sed -nE 's/^\*\*(Behaviour:\*\*[[:space:]]*unchanged|Поведение:\*\*[[:space:]]*не меняется|Описание фичи:\*\*[[:space:]]*не нужно)[[:space:]]*—[[:space:]]*(.*[^[:space:]])[[:space:]]*$/\2/p' "$RT_TF_PLAN" 2>/dev/null)
+    draft="$(sed -nE 's/^\*\*(Draft|Драфт|Описание фичи):\*\*[[:space:]]*`([^`<]+)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
+    [ -z "$draft" ] && draft="$(sed -nE 's/^\*\*(Spec|Спек):\*\*[[:space:]]*`([^`<]+)`.*/\2/p' "$RT_TF_PLAN" 2>/dev/null | head -1)"
     if [ -z "$draft" ]; then
         printf '%s' '{"facts":{"agreement":"unnamed"},"params":{}}'
         return 0

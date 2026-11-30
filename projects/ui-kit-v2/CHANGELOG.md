@@ -1,3 +1,9 @@
+## [0.55.1](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.0...rt-ui-kit-v2%400.55.1) (2026-11-29)
+
+### Bug Fixes
+
+- **rt:ui-kit-v2:** закрытая шторка внутри открытой не видна (RT-3752) ([f40b19f](https://github.com/Eyhenij/rt-tools/commit/f40b19f8da9d236a1d33fef31ce852593860131c))
+
 # [0.55.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.54.0...rt-ui-kit-v2%400.55.0) (2026-11-27)
 
 ### Bug Fixes

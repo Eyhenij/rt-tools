@@ -1,6 +1,6 @@
 import { expect, Page, Request, test } from '@playwright/test';
 
-import { SECTIONS } from '../stand/stand.mjs';
+import { INVITES, SECTIONS } from '../stand/stand.mjs';
 import { expectRealmScreen, openSection, qa, SECTION, signIn, TSectionName } from './support/admin';
 import { expectScreen } from './support/shot';
 
@@ -164,6 +164,10 @@ test.describe('оболочка админки', () => {
         await page.reload();
 
         await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        // Кадр снимается по пришедшим списку и деревьям: пока список читается, страница ростом с окно,
+        // а отбор по дереву без их имён уже своей ширины.
+        await expect(qa(page, SECTION.postmortems.row).first()).toBeVisible();
+        await expect(qa(page, 'list-tree-filter-sizer')).toContainText(INVITES.redeemed);
 
         await expectScreen(page, 'shell-dark');
     });

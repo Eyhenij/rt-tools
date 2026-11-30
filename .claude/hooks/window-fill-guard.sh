@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.1 · hooks/window-fill-guard.sh · dd1061744647 · правится надстройкой, не здесь
+# rt-kit v0.42.2 · hooks/window-fill-guard.sh · bb8f2dfee35a · правится надстройкой, не здесь
 # rt-hook: PostToolUse .*
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/profile-check.sh, hooks/deny-tail.sh
 # rt-hook: PreToolUse .*
@@ -95,6 +95,11 @@ transcript="$(rt_fact_transcript "$input")"
 [ -n "$transcript" ] || exit 0
 [ -f "$transcript" ] || exit 0
 
+# A stop mark from before a squeeze is removed before any early exit: the turn exit guard reads it.
+stop_sid="$(printf '%s' "$input" | jq -r '.session_id // "unknown"' 2>/dev/null)"
+stop_file="$(rt_fact_window_stop_file "$stop_sid")"
+rt_fact_window_stop_live "$stop_sid" "$transcript" || rm -f "$stop_file" 2>/dev/null
+
 # The fill is the last usage record of a reply: the input, the one-off write into the cache, what
 # was read from the cache and the output. A sum over all the records will not do at all here — what
 # was read from the cache repeats in each of them, and the sum comes out several times the window.
@@ -108,6 +113,8 @@ case "$fill" in
 esac
 
 pct=$((fill * 100 / window))
+# A measure under the stop threshold ends the mark: the window is free again.
+[ "$pct" -lt "$stop_pct" ] && rm -f "$stop_file" 2>/dev/null
 fill_k=$((fill / 1000))
 window_k=$((window / 1000))
 
@@ -154,8 +161,6 @@ fi
 
 # A mark for the turn exit guard: past this threshold the next step of work is refused here, so
 # the exit guard must not name it — the session closes by the progress and the handover.
-stop_sid="$(printf '%s' "$input" | jq -r '.session_id // "unknown"' 2>/dev/null)"
-stop_file="$(rt_fact_window_stop_file "$stop_sid")"
 mkdir -p "$(dirname "$stop_file")" 2>/dev/null && : >"$stop_file" 2>/dev/null
 
 tool="$(rt_hook_tool)"

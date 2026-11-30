@@ -27,16 +27,16 @@ const LABEL_TEXT = {
 export function ownerText(word, options = []) {
     const answer = word.match(/^<menu-answer:(\d+)>$/);
     if (answer) return options[Number(answer[1]) - 1] ?? '';
-    const order = word.match(/^<order:(RT-\d+)>$/);
+    const order = word.match(/^<order:([A-Z]+-\d+)>$/);
     if (order) return `делай ${order[1]}`;
     return LABEL_TEXT[word] ?? word;
 }
 
-/** The text of a refusal at the end of a turn: one move, or the menu of the owner. */
+/** The text of a refusal at the end of a turn: one move, or the menu of the owner. A bare number takes the key RT. */
 export function stopFeedback(kind, task) {
     const head = 'Stop hook feedback:\n[turn-exit-guard.sh]: BLOCKED by turn-exit-guard: The scenario is not over.';
-    if (kind === 'menu')
-        return `${head} The step is refused by another check. Ask the owner one menu: «отложить RT-${task}», «подскажу путь».`;
+    const key = /^[A-Z]+-\d+$/.test(String(task)) ? task : `RT-${task}`;
+    if (kind === 'menu') return `${head} The step is refused by another check. Ask the owner one menu: «отложить ${key}», «подскажу путь».`;
     return `${head} The next move is the current step of the progress.`;
 }
 

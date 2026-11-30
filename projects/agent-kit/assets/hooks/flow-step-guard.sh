@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
-# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh
+# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
 #
 # The progress used to say what was done, and the guards believed the line. Now a step is done when
@@ -47,11 +47,18 @@ done
 dir="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
 [ -d "$dir" ] || dir="${CLAUDE_PROJECT_DIR:-.}"
 
-verdict="$(cd "$dir" && printf '%s' "$input" | timeout 60 node "$engine" guard 2>/dev/null)" || exit 0
+# The engine runs under the first time limiter the machine has, `time-limit.sh`: a call of a missing
+# `timeout` failed, `|| exit 0` took it for a failed engine, and every edit passed unjudged. A file
+# that is not there leaves the engine without a limit — judged late beats not judged.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
+
+verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited 60 node "$engine" guard 2>/dev/null)" || exit 0
 # A plan is judged when it is written: a check that is a pipe without `pipefail` or counts an absence by
 # `grep -c` measures nothing, and the decision names its rows. An approved plan is not asked again.
 [ -n "$verdict" ] || case "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)" in
-    */plan.md) verdict="$(cd "$dir" && printf '%s' "$input" | timeout 60 node "$(dirname "$engine")/flow-plan.mjs" written 2>/dev/null)" || exit 0 ;;
+    */plan.md) verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited 60 node "$(dirname "$engine")/flow-plan.mjs" written 2>/dev/null)" || exit 0 ;;
 esac
 [ -n "$verdict" ] || exit 0
 

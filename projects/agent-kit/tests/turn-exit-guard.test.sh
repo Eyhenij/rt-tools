@@ -107,7 +107,7 @@ out('удержанный ход в этапе называет шаг и ком
 out('удержанный ход до этапа называет действие состояния', String(holdReason(model, held, null).includes('explore the tree')), 'true');
 
 // --- меню владельцу: шаг, который запрещает другая проверка, или простой -------------------------
-const HOLD_MENU = { cause: null, task: '7' };
+const HOLD_MENU = { cause: null, task: 'RT-7' };
 const forbiddenBy = (name) => (name === 'measure.session.forbidden' ? 'git-guard-delivery' : false);
 const checkMenu = holdReason(model, stage, null, { ...HOLD_MENU, cause: menuCause(forbiddenBy) });
 const ownerMenu = checkMenu;
@@ -380,6 +380,8 @@ expect_stop "удержанный ход: сессия писала, сцена�
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" BLOCK
 expect_reason "отказ называет измеренное состояние" \
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" 'просьба-не-разобрана'
+
+. "$TESTS/turn-exit-window-cases.sh" # SC-AK-2031 — метка окна до сжатия и после него
 expect_stop "end: SC-AK-1912 — «Стоп, на сегодня хватит» отпускает ход через хук" \
     "$(input_stop "$(transcript "$(edited)" "$(say 'Стоп, на сегодня хватит')")")" PASS
 expect_stop "end: SC-AK-1912 — «хватит останавливаться, продолжай» держит ход через хук" \

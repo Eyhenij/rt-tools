@@ -53,7 +53,7 @@ const read = (list) => (name) => {
         return false;
     }
 };
-const hold = (list) => holdReason(model, stage, step, { cause: menuCause(read(list)), task: '7' });
+const hold = (list) => holdReason(model, stage, step, { cause: menuCause(read(list)), task: 'RT-7' });
 
 // --- SC-AK-1838: задача старше границы — зависшая ---------------------------------------------------
 const hungList = [called('Edit'), BG, started('a', 95)];
