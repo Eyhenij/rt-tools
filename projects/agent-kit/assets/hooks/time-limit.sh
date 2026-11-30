@@ -18,9 +18,10 @@
 #
 # The call is a process group of its own, set from both sides, so a signal never finds the child still
 # in the group of the hook. HUP, INT, QUIT and TERM sent to the limiter go on to the group, and half a
-# second later the group gets KILL: shorter than the grace of the limit, so a limiter inside a limited
-# call ends its own group before the outer one kills it. A KILL cannot be passed on, so the call
-# carries an alarm of its own two seconds past the limit: it ends the direct child, not its children.
+# second later the group gets KILL. A limiter inside a limited call waits half as long as the outer
+# one, `RT_LIMIT_GRACE` carries the wait down, so it ends its own group before the outer one kills it.
+# A KILL cannot be passed on, so the call carries an alarm of its own two seconds past the limit: it
+# ends the direct child, and what that child had started stays.
 
 rt_runs() {
     local found
@@ -32,16 +33,18 @@ rt_limited() {
     shift
     if rt_runs perl; then
         perl -e 'my $limit = shift;
+            my $grace = $ENV{RT_LIMIT_GRACE} || 0.5;
+            $ENV{RT_LIMIT_GRACE} = $grace / 2;
             my $pid = fork;
             exit 125 unless defined $pid;
             if ($pid == 0) { setpgrp(0, 0); alarm($limit + 2) if $limit > 0; exec { $ARGV[0] } @ARGV; exit 127 }
             setpgrp($pid, $pid);
             my $end = sub { kill $_[0], -$pid; select(undef, undef, undef, $_[2]); kill "KILL", -$pid; exit $_[1] };
             $SIG{ALRM} = sub { $end->("TERM", 124, 1) };
-            $SIG{HUP} = sub { $end->("HUP", 129, 0.5) };
-            $SIG{INT} = sub { $end->("INT", 130, 0.5) };
-            $SIG{QUIT} = sub { $end->("QUIT", 131, 0.5) };
-            $SIG{TERM} = sub { $end->("TERM", 143, 0.5) };
+            $SIG{HUP} = sub { $end->("HUP", 129, $grace) };
+            $SIG{INT} = sub { $end->("INT", 130, $grace) };
+            $SIG{QUIT} = sub { $end->("QUIT", 131, $grace) };
+            $SIG{TERM} = sub { $end->("TERM", 143, $grace) };
             alarm $limit;
             waitpid($pid, 0);
             exit(($? & 127) ? 128 + ($? & 127) : $? >> 8);' "$limit" "$@"

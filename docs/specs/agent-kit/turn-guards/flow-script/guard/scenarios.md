@@ -322,11 +322,12 @@ Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
 Given an engine that starts a child and hangs, a machine with perl alone, one with `timeout` alone
 and one with both
 When the exit check, the conscience guard, the monitor guard, the guard of calls after the owner's
-stop or a branch of the dispatcher calls it under a limit of two seconds
-Then the hook comes back within five seconds, the file of the child does not appear and the refusal
-of a branch that is not a stop names the code 124; with perl beside `timeout` a child deaf to TERM,
-a call under a nested limit, a TERM and a KILL sent to the group of the hook leave nothing that
-writes its file; and a hook or the dispatcher with no limiter file beside it calls the engine without
-a limit and does not fail
+stop or a branch of the dispatcher calls it under a limit of three seconds
+Then the hook comes back before the child writes, the file of the child does not appear and the
+refusal of a branch that is not a stop names the code 124; with perl beside `timeout` a call deaf to
+TERM ends past the limit, under a nested limit, on a TERM sent to the group of the hook and on that
+TERM under a nested limit; after a KILL sent to the group of the hook the direct call ends by its own
+alarm, and what it had started stays; and a hook or the dispatcher with no limiter file beside it
+calls the engine without a limit and does not fail
 
 Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.
