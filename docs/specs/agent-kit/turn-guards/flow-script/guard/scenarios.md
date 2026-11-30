@@ -295,13 +295,13 @@ Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
 
 ### SC-AK-2021 — the guard judges a call on a machine without `timeout`
 
-Given a machine whose commands hold no `timeout`: only `gtimeout`, only perl, or none of the three
+Given a machine with only `gtimeout`, only perl, several of the three limiters, or none of them
 When an edit marks a step done by hand, an edit leaves the marks as they are, or a plan with a
 hidden check is written
 Then the hand mark is refused with the command of the step, the plain edit passes, and the plan write
 is refused with the pipe named; `gtimeout` is called with the limit 60, perl with a process group of
-its own and 60 for both calls of the engine, with `timeout` beside them only `timeout` is called,
-with `gtimeout` and perl both only `gtimeout`, a limiter without the exec bit is passed over, and
+its own and 60 for both calls of the engine, with perl beside `timeout` or `gtimeout` only perl is
+called, with `timeout` beside `gtimeout` only `timeout`, a limiter without the exec bit is passed over, and
 with none of them the engine runs without a limit
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
@@ -319,11 +319,14 @@ Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
 
 ### SC-AK-2033 — a hook past its limit ends the engine with everything it started
 
-Given an engine that starts a child and hangs, a machine with perl alone and one with `timeout`
+Given an engine that starts a child and hangs, a machine with perl alone, one with `timeout` alone
+and one with both
 When the exit check, the conscience guard, the monitor guard, the guard of calls after the owner's
-stop or a branch of the dispatcher with its own limit of one second calls it
-Then the hook comes back within four seconds, the file of the child does not appear, the refusal of
-a branch that is not a stop names the code 124, and a hook with no limiter file beside it calls the
-engine without a limit and does not fail
+stop or a branch of the dispatcher calls it under a limit of two seconds
+Then the hook comes back within five seconds, the file of the child does not appear and the refusal
+of a branch that is not a stop names the code 124; with perl beside `timeout` a child deaf to TERM,
+a call under a nested limit, a TERM and a KILL sent to the group of the hook leave nothing that
+writes its file; and a hook or the dispatcher with no limiter file beside it calls the engine without
+a limit and does not fail
 
 Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.

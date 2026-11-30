@@ -666,7 +666,7 @@
         {
             "file": "time-limit.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; flow-step-guard.sh sources it"
+            "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
         },
         {
             "file": "code-writes.sh",

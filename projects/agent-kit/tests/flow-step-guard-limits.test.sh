@@ -34,7 +34,7 @@ limit_bin() {
         case "$stub" in
             timeout | gtimeout) printf '#!/bin/sh\necho "%s $*" >> "%s"\nshift\nexec "$@"\n' "$stub" "${bin%/bin}/mark" > "$bin/$stub" ;;
             # Ограничитель без права на запуск: bash 3.2 всё равно называет его в `command -v`.
-            noexec-gtimeout) printf '#!/bin/sh\necho "gtimeout $*" >> "%s"\n' "${bin%/bin}/mark" > "$bin/gtimeout"; continue ;;
+            noexec-perl) printf '#!/bin/sh\necho "perl $*" >> "%s"\n' "${bin%/bin}/mark" > "$bin/perl"; continue ;;
             perl) printf '#!/bin/sh\necho "perl $*" >> "%s"\nexec "%s" "$@"\n' "${bin%/bin}/mark" "$REAL_PERL" > "$bin/perl" ;;
         esac
         chmod +x "$bin/$stub"
@@ -50,8 +50,9 @@ limit_bin K1 gtimeout
 limit_bin K2 perl
 limit_bin K3
 limit_bin K4 gtimeout perl
-limit_bin K5 noexec-gtimeout perl
+limit_bin K5 noexec-perl gtimeout
 limit_bin K6 timeout gtimeout perl
+limit_bin K7 timeout gtimeout
 PATH_KEEP="$PATH"
 PLAN8="$(printf '# Plan\n\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Этап\n\n- **Steps:**\n    1. Первый шаг\n       Check: `cat a.txt | tail -1` → `готово`\n')"
 
@@ -83,23 +84,29 @@ d "guard: SC-AK-2021 — без ограничителя: запись план�
 expect_reason "guard: SC-AK-2021 — без ограничителя: отказ записи плана называет трубу" "$GUARD" "$(edit_input Write "$R8/docs/tasks/$B8/plan.md" '' "$PLAN8" "$R8")" 'a pipe without'
 PATH="$PATH_KEEP"
 
-# gtimeout и perl рядом: берётся первый по порядку, perl не зовётся.
+# perl и gtimeout рядом: берётся первый по порядку, gtimeout не зовётся.
 PATH="$K4"
 d "guard: SC-AK-2021 — gtimeout и perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — gtimeout и perl: отметка только у gtimeout" "$(grep -q '^gtimeout 60 ' "${K4%/bin}/mark" 2>/dev/null && ! grep -q '^perl ' "${K4%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — gtimeout и perl: отметка только у perl" "$(grep -q 'setpgrp' "${K4%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K4%/bin}/mark" && echo да || echo нет)" да
 
-# gtimeout без права на запуск не выбирается: зовётся perl.
+# perl без права на запуск не выбирается: зовётся gtimeout.
 PATH="$K5"
-d "guard: SC-AK-2021 — gtimeout без права на запуск: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
+d "guard: SC-AK-2021 — perl без права на запуск: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — gtimeout без права на запуск: отметка только у perl" "$(grep -q 'setpgrp' "${K5%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K5%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — perl без права на запуск: отметка только у gtimeout" "$(grep -q '^gtimeout 60 ' "${K5%/bin}/mark" 2>/dev/null && ! grep -q '^perl ' "${K5%/bin}/mark" && echo да || echo нет)" да
 
-# timeout рядом с gtimeout и perl: берётся timeout.
+# perl рядом с timeout и gtimeout: берётся perl.
 PATH="$K6"
 d "guard: SC-AK-2021 — timeout, gtimeout и perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — timeout, gtimeout и perl: отметка только у timeout" "$(grep -q '^timeout 60 node ' "${K6%/bin}/mark" 2>/dev/null && ! grep -qE '^(gtimeout|perl) ' "${K6%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — timeout, gtimeout и perl: отметка только у perl" "$(grep -q 'setpgrp' "${K6%/bin}/mark" 2>/dev/null && ! grep -qE '^(g?timeout) ' "${K6%/bin}/mark" && echo да || echo нет)" да
+
+# timeout рядом с gtimeout без perl: берётся timeout.
+PATH="$K7"
+d "guard: SC-AK-2021 — timeout и gtimeout без perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
+PATH="$PATH_KEEP"
+report "guard: SC-AK-2021 — timeout и gtimeout без perl: отметка только у timeout" "$(grep -q '^timeout 60 node ' "${K7%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K7%/bin}/mark" && echo да || echo нет)" да
 
 # Предел срабатывает на деле: файл ограничителя подключается сам, с одним perl в PATH. Потомок вызова
 # пишет свой файл через 3 с; после снятия по пределу 1 с набор ждёт ещё 3 с и файла не находит.
