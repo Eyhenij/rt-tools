@@ -36,16 +36,14 @@ Then the first and the last meet it, the second does not
 
 Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
 
-### SC-AK-2035 — the exits of an epic find the task branches by the key of the epic branch
+### SC-AK-2035 — the exits of an epic find a task branch by the key of its row
 
-Given the epic branch `VM-10-epic` and the next task with the branch `VM-13-next`, then with `RT-13-next` only
+Given an epic plan whose rows name `VM-11`, `VM-12`, `VM-13`, and the next task with the branch `VM-13-next`, then with `RT-13-next` only
 When exit 11 is measured
 Then the first meets it, the second does not
-And a task marked «влито» whose branch `VM-12-x` is left on the server does not meet exit 12
+And the row `VM-11` marked «влито» meets exit 12 with no trace of its branch, and does not with the branch `VM-11-x` left on the server or with an open PR of it
 And exit 13 takes the tip of the branch `VM-` of a task
-And a task marked «влито» with an open PR of its branch `VM-11-x` does not meet exit 12
-And with an epic branch with no key the key of the current branch `VM-12-x` counts
-And with no key on either branch the key `VM` of the line `**Эпик:**` counts, and `RT-13-next` does not
+And an epic `EP-10` whose branch carries no key finds `VM-13-next` by its rows, and counts neither `EP-13-next` nor `RT-13-next`
 
 Covered: `projects/agent-kit/tests/task-key.test.sh`.
 

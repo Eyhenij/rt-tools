@@ -59,34 +59,34 @@ JS
 tk_run <<'JS'
 import { gitDouble, treeDouble, hostDouble, ownerDouble } from './flow-doubles.mjs';
 import * as epic from '../assets/task-flow/measure/epic.mjs';
-import { keyOfBranch } from '../assets/task-flow/measure/epic-text.mjs';
 
 const out = (label, got, want) => console.log(`${label}|${got}|${want}`);
-const PLAN = (branch, rows) => [
-    '# Эпик', '', `**Эпик:** VM-10 · **Ветка эпика:** \`${branch}\``, '', '| # | Задача | Состояние |', '| --- | --- | --- |',
+const PLAN = (branch, rows, epicKey = 'VM') => [
+    '# Эпик', '', `**Эпик:** ${epicKey}-10 · **Ветка эпика:** \`${branch}\``, '', '| # | Задача | Состояние |', '| --- | --- | --- |',
     ...rows.map(([n, task, state]) => `| ${n} | VM-${task} — задача | ${state} |`), '',
 ].join('\n');
 const ROWS = [['1', 11, 'влито'], ['2', 12, 'идёт'], ['3', 13, 'впереди']];
 const card = { 10: { open: true, status: 'in-progress', epic: null, isEpic: true }, 12: { open: true, status: 'in-progress', epic: '10' } };
-const run = (cap, { epicBranch = 'VM-10-epic', branch = 'VM-12-flow', rows = ROWS, local = [], host = {}, copyEpic = null } = {}) =>
+const run = (cap, { epicBranch = 'VM-10-epic', epicKey = 'VM', branch = 'VM-12-flow', rows = ROWS, local = [], host = {}, copyEpic = null } = {}) =>
     String(cap({
         git: gitDouble({ branch, commits: [], local }),
         host: hostDouble({ ...host, issues: { ...card, ...(host.issues ?? {}) } }),
-        tree: treeDouble({ 'docs/plans/epic.md': PLAN(epicBranch, rows) }, copyEpic),
+        tree: treeDouble({ 'docs/plans/epic.md': PLAN(epicBranch, rows, epicKey) }, copyEpic),
         owner: ownerDouble([]),
     })());
 
-out('epic: SC-AK-2035 — ключ ветки VM-10-epic — VM', keyOfBranch('VM-10-epic'), 'VM');
 out('epic: SC-AK-2035 — выход 11: ветка VM-13-next следующей задачи на сервере', run(epic.nextTaken, { host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
 out('epic: SC-AK-2035 — выход 11: ветка RT-13-next в дереве VM не засчитана', run(epic.nextTaken, { host: { remote: [{ name: 'RT-13-next', sha: 'n' }] } }), 'false');
-out('epic: SC-AK-2035 — выход 12: «влито» без влитого PR, ветка VM-11-x на сервере — не выход', run(epic.mergedMarked, { rows: [['1', 11, 'влито'], ['2', 12, 'идёт']], host: { remote: [{ name: 'VM-11-x', sha: 'x' }] } }), 'false');
+// Выход 12 с одной строкой «влито»: без следов ветки он выполнен, и ключ решает, найден ли след.
+const merged11 = [['1', 11, 'влито']];
+out('epic: SC-AK-2035 — выход 12: «влито» без следов ветки VM-11 — выход', run(epic.mergedMarked, { rows: merged11 }), 'true');
+out('epic: SC-AK-2035 — выход 12: «влито», ветка VM-11-x осталась на сервере — не выход', run(epic.mergedMarked, { rows: merged11, host: { remote: [{ name: 'VM-11-x', sha: 'x' }] } }), 'false');
+out('epic: SC-AK-2035 — выход 12: «влито» при открытом PR ветки VM-11-x — не выход', run(epic.mergedMarked, { rows: merged11, local: [{ name: 'VM-11-x', sha: 'x' }], host: { pulls: { 'VM-11-x': [{ number: 4, state: 'OPEN', base: 'VM-10-epic', reviewers: [] }] } } }), 'false');
 const tips = [{ name: 'VM-11-a', sha: 'a' }, { name: 'VM-12-flow', sha: 'b' }, { name: 'VM-13-next', sha: 'c' }];
 out('epic: SC-AK-2035 — выход 13: вершины веток VM- в ветке эпика, PR эпика есть', run(epic.finished, { local: tips, host: { landed: { 'VM-10-epic': ['a', 'b', 'c'] }, pulls: { 'VM-10-epic': [{ number: 9, state: 'OPEN', base: 'main', reviewers: [] }] } } }), 'true');
-out('epic: SC-AK-2035 — ветка эпика без ключа: ключ текущей ветки VM-12-flow', run(epic.nextTaken, { epicBranch: 'epic-ten', host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
-const ahead13 = [['1', 11, 'влито'], ['2', 12, 'влито'], ['3', 13, 'впереди']];
-out('epic: SC-AK-2035 — без ключа у обеих веток ключ берётся из строки «Эпик:» плана', run(epic.nextTaken, { epicBranch: 'epic-ten', branch: 'main', copyEpic: 10, rows: ahead13, host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
-out('epic: SC-AK-2035 — без ключа у обеих веток ветка RT-13-next плана VM не засчитана', run(epic.nextTaken, { epicBranch: 'epic-ten', branch: 'main', copyEpic: 10, rows: ahead13, host: { remote: [{ name: 'RT-13-next', sha: 'n' }] } }), 'false');
-out('epic: SC-AK-2035 — выход 12: «влито» при открытом PR ветки VM-11-x — не выход', run(epic.mergedMarked, { rows: [['1', 11, 'влито'], ['2', 12, 'идёт']], local: [{ name: 'VM-11-x', sha: 'x' }], host: { pulls: { 'VM-11-x': [{ number: 4, state: 'OPEN', base: 'VM-10-epic', reviewers: [] }] } } }), 'false');
+// Ключ веток берётся из строки задачи: эпик заведён под ключом EP, его ветка ключа не несёт.
+out('epic: SC-AK-2035 — эпик EP-10 без ключа в ветке: строки VM находят ветку VM-13-next', run(epic.nextTaken, { epicKey: 'EP', epicBranch: 'epic-ten', host: { remote: [{ name: 'VM-13-next', sha: 'n' }] } }), 'true');
+out('epic: SC-AK-2035 — эпик EP-10 без ключа в ветке: ветки EP-13 и RT-13 не засчитаны', run(epic.nextTaken, { epicKey: 'EP', epicBranch: 'epic-ten', host: { remote: [{ name: 'EP-13-next', sha: 'n' }, { name: 'RT-13-next', sha: 'r' }] } }), 'false');
 JS
 
 suite_result "ключ задачи дерева"

@@ -79,7 +79,7 @@ option whose letters there differ from those of the branch is held, a different 
   the next step, the epic table names the next task or the owner's order covers it. Quote the line.
 - A rule or a spec answers it plainly. Name the file and the line.
 - An option puts in place of `RT-N` letters other than those the branch carries: «отложить RT-4171» on
-  the branch `VM-4171-x`. Name the letters the branch carries.
+  the branch `VM-4171-x`. Name the letters the branch carries. A branch with no letters holds none.
 - The question offers to walk around a check or a rule.
 - An option approves the plan of a task, not the plan of an epic in `<cwd>/docs/plans/`.
   Without the plan or without both roles the option is held: an approval of nothing is a lift.

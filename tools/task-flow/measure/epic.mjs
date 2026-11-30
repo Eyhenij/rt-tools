@@ -1,4 +1,4 @@
-// rt-kit v0.42.2 · task-flow/measure/epic.mjs · 683e845e261b · правится надстройкой, не здесь
+// rt-kit v0.42.2 · task-flow/measure/epic.mjs · 85391571cac4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.epic» — the exits that read the epic of the work: its plan in the plans
  * directory, its branch and its card.
@@ -27,7 +27,7 @@
  * merged PR when the server removed the branch.
  */
 import { epicOfWork, workTask } from './epic-of.mjs';
-import { keyOfBranch, taskOfBranch } from './epic-text.mjs';
+import { taskOfBranch } from './epic-text.mjs';
 import { tasksOfGrill } from './text.mjs';
 
 /** The card of the task is of work outside an epic; a silent hosting leaves the answer kept before. */
@@ -75,22 +75,18 @@ export function declared({ git, host, tree }) {
 /** A row the work does not wait for: deferred by the owner's word naming the task. */
 const blocked = (row) => row.deferred;
 
-/** The start of the branch names of a task: the key of the epic branch, else of the plan, else of the current branch, else RT. */
-const prefixOf = (git, plan) => {
-    const key = keyOfBranch(plan.branch) ?? plan.key ?? keyOfBranch(git.branch()) ?? 'RT';
-    return (task) => `${key}-${task}-`;
-};
+/** The start of the branch names of the task of a row: its key and number as the row names them, `VM-13-`. */
+const prefix = (row) => `${row.key}-${row.task}-`;
 
 export function nextTaken({ git, host, tree }) {
     return () => {
         const plan = epicOfWork({ git, host, tree });
         if (!plan) return false;
-        const prefix = prefixOf(git, plan);
         const current = taskOfBranch(git.branch());
         // A task with a merged PR is not ahead even unmarked: the hosting removes its branch on merge.
         const merged = new Set(host.mergedPulls().map((p) => taskOfBranch(p.head)).filter((n) => n !== null));
         const ahead = plan.rows.filter((row) => !row.merged && !merged.has(row.task) && row.task !== current && !blocked(row));
-        return ahead.every((row) => git.branches(prefix(row.task)).length > 0 || host.remoteBranches(prefix(row.task)).length > 0);
+        return ahead.every((row) => git.branches(prefix(row)).length > 0 || host.remoteBranches(prefix(row)).length > 0);
     };
 }
 
@@ -98,7 +94,6 @@ export function mergedMarked({ git, host, tree }) {
     return () => {
         const plan = epicOfWork({ git, host, tree });
         if (!plan) return false;
-        const prefix = prefixOf(git, plan);
         // The moment of the merge per task: the latest of its merged PRs.
         const mergedAt = new Map();
         for (const p of host.mergedPulls()) {
@@ -119,7 +114,7 @@ export function mergedMarked({ git, host, tree }) {
             // A mark with no merged PR in view stands for a merge past the window of the hosting: the
             // hosting removed its branch on merge, so a branch left on the server, or any PR of its
             // branches open or closed unmerged, says the mark is ahead of the work.
-            return row.merged && !host.remoteBranches(prefix(row.task)).length && !openPullOrClosedUnmerged({ git, host }, prefix(row.task));
+            return row.merged && !host.remoteBranches(prefix(row)).length && !openPullOrClosedUnmerged({ git, host }, prefix(row));
         });
     };
 }
@@ -131,21 +126,20 @@ const openPullOrClosedUnmerged = ({ git, host }, start) => {
 };
 
 /** The tip of the branch of a task: local, on the server, or the head of its merged PR. */
-const tipOf = ({ git, host }, task, prefix) =>
-    git.branches(prefix(task))[0]?.sha ??
-    host.remoteBranches(prefix(task))[0]?.sha ??
-    host.mergedPulls().find((p) => taskOfBranch(p.head) === task)?.headRefOid ??
+const tipOf = ({ git, host }, row) =>
+    git.branches(prefix(row))[0]?.sha ??
+    host.remoteBranches(prefix(row))[0]?.sha ??
+    host.mergedPulls().find((p) => taskOfBranch(p.head) === row.task)?.headRefOid ??
     null;
 
 export function finished({ git, host, tree }) {
     return () => {
         const plan = epicOfWork({ git, host, tree });
         if (!plan?.branch) return false;
-        const prefix = prefixOf(git, plan);
         const landed = plan.rows
             .filter((row) => !row.deferred)
             .every((row) => {
-                const tip = tipOf({ git, host }, row.task, prefix);
+                const tip = tipOf({ git, host }, row);
                 return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, 'main'));
             });
         return landed && host.pulls(plan.branch).some((p) => p.base === 'main');
