@@ -1,16 +1,29 @@
-import { ApplicationRef, ChangeDetectionStrategy, Component, computed, signal, viewChild, Signal, WritableSignal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, signal, viewChild, Signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { resetMediaQueries, setMediaQueryMatches } from '../../../testing/match-media-stub';
 import { provideRtKitTesting } from '../../../testing/rt-kit-testing';
-import { DRAG_DISMISS_THRESHOLD_PX } from '../bottom-sheet/rt-bottom-sheet.logic';
 import { RtSheetMoreDirective } from '../bottom-sheet/rt-sheet-more.directive';
 import { RtButtonDirective } from '../button/rt-button.directive';
+import { RtConfirmDirective } from '../confirm-popover/rt-confirm.directive';
 import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
 import { RtAsideFooterComponent } from './footer/rt-aside-footer.component';
 import { rtSheetTitleBetween } from './header/rt-aside-header-title';
 import { RtAsideHeaderComponent } from './header/rt-aside-header.component';
 import { RtAsideContentDirective } from './rt-aside-content.directive';
+import {
+    all,
+    foot,
+    footerOrder,
+    headerRow,
+    kitMore,
+    moreOpen,
+    node,
+    openMore,
+    placeOf,
+    settle,
+    swipe,
+} from './rt-aside-sheet-actions-place.fixture';
 import { RtAsideRef } from './rt-aside-ref';
 import { RtAsideComponent } from './rt-aside.component';
 import { RtAsideService } from './rt-aside.service';
@@ -32,6 +45,8 @@ interface IFootButton {
 const footButtons: WritableSignal<readonly IFootButton[]> = signal<readonly IFootButton[]>([]);
 const ownMore: WritableSignal<boolean> = signal<boolean>(false);
 const ownMenu: WritableSignal<boolean> = signal<boolean>(false);
+/** В главном слоте стоит кнопка без значка, которая сперва задаёт вопрос. */
+const withQuestion: WritableSignal<boolean> = signal<boolean>(false);
 const presses: Map<string, number> = new Map<string, number>();
 
 const SAVE: IFootButton = { id: 'save', label: 'Сохранить' };
@@ -64,6 +79,16 @@ const DELETE: IFootButton = { id: 'delete', label: 'Удалить', dismiss: tr
                         [disabled]="b.disabled ?? false"
                         (click)="press(b.id)"></button>
                 }
+                @if (withQuestion()) {
+                    <button
+                        rtButton
+                        asidePrimary
+                        type="button"
+                        qa-dataid="foot-remove"
+                        label="Удалить запись"
+                        rtConfirm="Удалить запись?"
+                        (confirmed)="press('remove')"></button>
+                }
                 @for (b of primaryButtons(); track b.id) {
                     <button
                         rtButton
@@ -90,9 +115,11 @@ const DELETE: IFootButton = { id: 'delete', label: 'Удалить', dismiss: tr
         RtButtonDirective,
         RtIconButtonComponent,
         RtSheetMoreDirective,
+        RtConfirmDirective,
     ],
 })
 class PlaceContentComponent {
+    protected readonly withQuestion: Signal<boolean> = withQuestion;
     protected readonly ownMore: Signal<boolean> = ownMore;
     protected readonly ownMenu: Signal<boolean> = ownMenu;
     protected readonly more: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
@@ -108,17 +135,6 @@ class PlaceContentComponent {
     }
 }
 
-async function settle(): Promise<void> {
-    const app: ApplicationRef = TestBed.inject(ApplicationRef);
-    app.tick();
-    await new Promise<void>((resolve: () => void): void => {
-        requestAnimationFrame((): void => resolve());
-    });
-    app.tick();
-    await app.whenStable();
-    app.tick();
-}
-
 /** Открывает панель службой с этими кнопками подвала. */
 async function open(buttons: readonly IFootButton[]): Promise<RtAsideRef<unknown>> {
     footButtons.set(buttons);
@@ -128,64 +144,6 @@ async function open(buttons: readonly IFootButton[]): Promise<RtAsideRef<unknown
     return ref;
 }
 
-function all(id: string): HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>(`[qa-dataid="${id}"]`));
-}
-
-function node(id: string): HTMLElement | null {
-    return all(id).at(-1) ?? null;
-}
-
-function foot(id: string): HTMLButtonElement {
-    return node(`foot-${id}`) as HTMLButtonElement;
-}
-
-/** Где стоит кнопка подвала: шапка, второй экран, подвал шторки или нигде на виду. */
-function placeOf(id: string): string {
-    const button: HTMLElement | null = node(`foot-${id}`);
-    if (button?.closest('[qa-dataid="aside-sheet-icons"]')) {
-        return 'header';
-    }
-    if (button?.closest('[qa-dataid="aside-sheet-more"]')) {
-        return 'more';
-    }
-    if (button?.closest('[qa-dataid="bottom-sheet-footer"]')) {
-        return 'footer';
-    }
-
-    return 'away';
-}
-
-/** Кнопки справа в шапке слева направо: «⋮» кита, значки панели, значки из подвала. */
-function headerRow(): string[] {
-    const actions: HTMLElement | null = node('aside-actions');
-    const buttons: HTMLElement[] = Array.from(actions?.querySelectorAll<HTMLElement>('rt-icon-button, button.rt-button') ?? []);
-
-    return buttons.map((b: HTMLElement): string => (b.getAttribute('qa-dataid') ?? '').replace('foot-', ''));
-}
-
-function kitMore(): HTMLButtonElement | null {
-    return node('aside-sheet-more-open')?.querySelector('button') ?? null;
-}
-
-/** Второй экран открыт: шторка «Ещё» поднята. */
-function moreOpen(): boolean {
-    return node('bottom-sheet-more-screen')?.classList.contains('rt-bottom-sheet--open') === true;
-}
-
-async function openMore(): Promise<void> {
-    kitMore()?.click();
-    await settle();
-}
-
-/** В jsdom нет `PointerEvent`: `MouseEvent` с теми же именами доходит до тех же слушателей шторки. */
-function swipe(handle: HTMLElement | null): void {
-    const distance: number = DRAG_DISMISS_THRESHOLD_PX + 1;
-    handle?.dispatchEvent(new MouseEvent('pointerdown', { clientY: 0, bubbles: true }));
-    document.dispatchEvent(new MouseEvent('pointermove', { clientY: distance, bubbles: true }));
-    document.dispatchEvent(new MouseEvent('pointerup', { clientY: distance, bubbles: true }));
-}
-
 describe('Кнопки подвала панели на местах шторки телефона', (): void => {
     beforeEach((): void => {
         setMediaQueryMatches(PHONE_QUERY, true);
@@ -193,6 +151,7 @@ describe('Кнопки подвала панели на местах шторк�
         presses.clear();
         ownMore.set(false);
         ownMenu.set(false);
+        withQuestion.set(false);
     });
 
     afterEach((): void => {
@@ -307,6 +266,24 @@ describe('Кнопки подвала панели на местах шторк�
 
             expect(presses.get('archive')).toBe(1);
             expect(moreOpen()).toBe(false);
+        });
+
+        it('SC-UKV-2030 — нажатие мимо кнопок и на кнопку с вопросом оставляет второй экран', async (): Promise<void> => {
+            withQuestion.set(true);
+            await open([ARCHIVE, SAVE]);
+            await openMore();
+
+            node('aside-sheet-more')?.click();
+            await settle();
+            expect(moreOpen()).toBe(true);
+
+            expect(placeOf('remove')).toBe('more');
+            foot('remove').click();
+            await settle();
+
+            expect(moreOpen()).toBe(true);
+            expect(foot('remove').getAttribute('aria-expanded')).toBe('true');
+            expect(presses.get('remove')).toBeUndefined();
         });
 
         it('SC-UKV-2017 — последняя кнопка ушла со второго экрана: первый экран, «⋮» нет', async (): Promise<void> => {
@@ -444,6 +421,26 @@ describe('Кнопки подвала панели на местах шторк�
 
             expect(placeOf('copy')).toBe('footer');
             expect(headerRow()).toEqual([]);
+        });
+
+        it('SC-UKV-2029 — кнопка, вернувшаяся из шапки, встаёт в подвал в порядке подвала', async (): Promise<void> => {
+            await open([DELETE, COPY, SAVE]);
+            expect(headerRow()).toEqual(['copy', 'delete']);
+
+            footButtons.set([{ ...DELETE, place: 'footer' }, COPY, SAVE]);
+            await settle();
+            await settle();
+
+            expect(footerOrder()).toEqual(['delete', 'save']);
+            expect(headerRow()).toEqual(['copy']);
+        });
+
+        it('SC-UKV-2031 — кнопка, оставленная в подвале, видна рядом со спрятанной «Закрыть»', async (): Promise<void> => {
+            await open([CLOSE, { ...DELETE, icon: undefined, place: 'footer' }, SAVE]);
+
+            expect(footerOrder()).toEqual(['delete', 'save']);
+            expect(foot('close').classList).toContain('rt-aside-footer__hidden');
+            expect(foot('delete').classList).not.toContain('rt-aside-footer__hidden');
         });
     });
 

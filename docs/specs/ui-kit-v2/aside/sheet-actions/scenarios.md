@@ -256,3 +256,23 @@ and «Сохранить»
 When the application sets `asideSheetPlace="footer"` on «Дублировать»
 Then «Дублировать» stands outlined at the full width of the footer above «Сохранить», and the header
 holds no icon of it
+
+### SC-UKV-2029 — a button back from the header takes its place in the order of the footer
+
+Given an open panel sheet whose dismiss slot holds «Удалить» marked dangerous with an icon, standing
+on the right of the header, and whose primary slot holds «Дублировать» with an icon and «Сохранить»
+When the application sets `asideSheetPlace="footer"` on «Удалить»
+Then the footer holds «Удалить» above «Сохранить», in the order of the footer
+
+### SC-UKV-2030 — the second screen stays under a press beside a button and under a question
+
+Given an open second screen holding «Архивировать» and a button that asks its question before it acts
+When the person presses beside the buttons, or presses the button with the question
+Then the second screen stays open, and the question stands beside its button
+
+### SC-UKV-2031 — a button kept in the footer stays seen beside the hidden close button
+
+Given a window 375 points wide and a panel whose dismiss slot holds «Закрыть» and «Удалить» marked
+dangerous with `asideSheetPlace="footer"`, and whose primary slot holds «Сохранить»
+When the panel opens
+Then «Закрыть» is hidden, and «Удалить» stands at the full width of the footer above «Сохранить»

@@ -64,6 +64,10 @@ const VIEWPORT_MARGIN: number = 8;
     selector: '[rtConfirm]',
     exportAs: 'rtConfirm',
     host: {
+        // Кнопка объявляет, что открывает окно вопроса и открыто ли оно: так её читает скринридер и
+        // так её узнаёт держатель кнопки — второй экран шторки асайда не уходит из-под вопроса.
+        '[attr.aria-haspopup]': 'disabled() ? null : "dialog"',
+        '[attr.aria-expanded]': 'disabled() ? null : isOpen()',
         '(click)': 'onHostClick()',
     },
 })

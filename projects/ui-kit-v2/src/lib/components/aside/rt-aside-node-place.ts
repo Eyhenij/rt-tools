@@ -5,6 +5,20 @@ interface IRtAsideNodeHome {
     readonly next: Node | null;
 }
 
+/** Узел и место, куда он перенесён; `null` снимает узел со страницы. */
+export interface IRtAsideNodeMove {
+    readonly node: Node;
+    readonly place: HTMLElement | null;
+}
+
+/**
+ * Порядок документа: узел, стоящий раньше, идёт первым. Переносимые узлы друг в друга не вложены,
+ * поэтому соседа ответ называет одним признаком: «следует за» или «предшествует».
+ */
+function documentOrder(a: IRtAsideNodeHome, b: IRtAsideNodeHome): number {
+    return a.node.compareDocumentPosition(b.node) === Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
+}
+
 /**
  * Перенос узлов панели в шторку телефона и обратно. Проекция панели объявлена один раз и не стоит
  * под условием, поэтому шторка получает не копию разметки, а те же узлы: рамку, шапку, подвал,
@@ -13,37 +27,52 @@ interface IRtAsideNodeHome {
  */
 export class RtAsideNodePlace {
     #homes: readonly IRtAsideNodeHome[] = [];
-    #place: HTMLElement | null = null;
+    #moves: readonly IRtAsideNodeMove[] = [];
     #moved: boolean = false;
 
     /**
      * Ставит узлы в конец места; `null` снимает их со страницы. Узлы уже там — ничего не делает.
-     * Узел, которого в списке больше нет, снят приложением — например, его `@if` погас: возвращать
-     * его некуда, и он забывается.
+     * Узел, которого в списке больше нет, возвращается домой; снятый приложением — например, его
+     * `@if` погас — уже без родителя: возвращать его некуда, и он забывается.
      */
     public move(nodes: readonly Node[], place: HTMLElement | null): void {
-        if (this.#moved && this.#place === place && this.#holds(nodes)) {
+        this.moveEach(nodes.map((node: Node): IRtAsideNodeMove => ({ node, place })));
+    }
+
+    /**
+     * Ставит каждый узел в конец своего места, в порядке списка. Дома записываются в порядке
+     * документа, а не списка: так соседи, перенесённые в разные места или в другом порядке,
+     * возвращаются туда, где стояли.
+     */
+    public moveEach(moves: readonly IRtAsideNodeMove[]): void {
+        if (this.#moved && this.#holds(moves)) {
             return;
         }
-        this.#homes = this.#homes.filter((home: IRtAsideNodeHome): boolean => nodes.includes(home.node));
-        // Место сменилось: узлы сперва возвращаются домой, и дом каждого записывается заново.
+        const nodes: Node[] = moves.map((move: IRtAsideNodeMove): Node => move.node);
+        // Узел, ушедший из списка, но стоящий на странице, возвращается домой; снятый приложением
+        // узел без родителя забывается.
+        this.#homes = this.#homes.filter((home: IRtAsideNodeHome): boolean => nodes.includes(home.node) || home.node.parentNode !== null);
+        // Места сменились: узлы сперва возвращаются домой, и дом каждого записывается заново.
         this.restore();
         const homes: IRtAsideNodeHome[] = [];
-        for (const node of nodes) {
-            const parent: ParentNode | null = node.parentNode;
+        const placed: IRtAsideNodeMove[] = [];
+        for (const move of moves) {
+            const parent: ParentNode | null = move.node.parentNode;
             if (parent !== null) {
-                homes.push({ node, parent, next: node.nextSibling });
+                homes.push({ parent, node: move.node, next: move.node.nextSibling });
+                placed.push(move);
             }
         }
-        for (const { node } of homes) {
+        homes.sort(documentOrder);
+        this.#homes = homes;
+        for (const { node, place } of placed) {
             if (place === null) {
                 node.parentNode?.removeChild(node);
             } else {
                 place.appendChild(node);
             }
         }
-        this.#homes = homes;
-        this.#place = place;
+        this.#moves = moves;
         this.#moved = true;
     }
 
@@ -51,7 +80,7 @@ export class RtAsideNodePlace {
     public restore(): void {
         const homes: readonly IRtAsideNodeHome[] = this.#homes;
         this.#homes = [];
-        this.#place = null;
+        this.#moves = [];
         this.#moved = false;
         for (const home of [...homes].reverse()) {
             const next: Node | null = home.next !== null && home.next.parentNode === home.parent ? home.next : null;
@@ -59,10 +88,14 @@ export class RtAsideNodePlace {
         }
     }
 
-    /** Перенесены ровно эти узлы. */
-    #holds(nodes: readonly Node[]): boolean {
+    /** Перенесены ровно эти узлы в эти места. */
+    #holds(moves: readonly IRtAsideNodeMove[]): boolean {
         return (
-            nodes.length === this.#homes.length && nodes.every((node: Node, index: number): boolean => this.#homes[index]?.node === node)
+            moves.length === this.#moves.length &&
+            moves.every(
+                (move: IRtAsideNodeMove, index: number): boolean =>
+                    this.#moves[index]?.node === move.node && this.#moves[index]?.place === move.place
+            )
         );
     }
 }

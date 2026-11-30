@@ -22,8 +22,6 @@ import { IButton } from './rt-button.model';
             (click)="presses.set(presses() + 1)"></button>
         <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
         <button rtButton qa-dataid="archive" label="Архив" icon="box" aria-label="Перенести в архив"></button>
-        <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
-        <button rtButton qa-dataid="reset" label="Сбросить"></button>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RtButtonDirective],
@@ -97,22 +95,12 @@ describe('RtButtonDirective — вид места «только значок»'
         expect(modifiers.sort()).toEqual(['rt-button--icon-only', 'rt-button--place-icon']);
     });
 
-    it('значок места не перебивает свой значок кнопки', (): void => {
+    it('место «только значок» рисует свой значок кнопки', (): void => {
         const fixture: ComponentFixture<PlaceLookHostComponent> = setup();
 
-        place(fixture, 'copy', { iconOnly: true, icon: 'ico-reset' });
+        place(fixture, 'copy', ICON_ONLY);
 
         expect(buttonOf(fixture, 'copy').querySelector('use')?.getAttribute('href')).toBe('#rt-icon-ico-copy');
-    });
-
-    it('значок места встаёт кнопке без своего значка', (): void => {
-        const fixture: ComponentFixture<PlaceLookHostComponent> = setup();
-
-        place(fixture, 'reset', { iconOnly: true, icon: 'ico-reset' });
-
-        const reset: HTMLButtonElement = buttonOf(fixture, 'reset');
-        expect(reset.querySelector('use')?.getAttribute('href')).toBe('#rt-icon-ico-reset');
-        expect(reset.getAttribute('aria-label')).toBe('Сбросить');
     });
 
     it('SC-UKV-2016: ожидание ставит спиннер на место значка, нажатие до обработчика не доходит', (): void => {

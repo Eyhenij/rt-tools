@@ -38,7 +38,8 @@ import {
 import { RtRippleDirective } from '@rt-tools/ui-kit-v2/ripple';
 import { IButton } from '@rt-tools/ui-kit-v2/core';
 
-import { rtBlockClickWhileLoading, rtNamePlaceIcon } from './rt-button-place-look';
+import { rtBlockClickWhileLoading } from './rt-button-loading';
+import { rtNamePlaceIcon } from './rt-button-place-look';
 
 const BEM_BLOCK: string = 'rt-button';
 
@@ -126,11 +127,7 @@ export class RtButtonDirective {
     readonly #appearanceShown: Signal<IButton.Appearance> = computed(() =>
         this.#placeIcon() ? 'filled' : (this.placeLook()?.appearance ?? this.appearance())
     );
-    readonly #icon: Signal<string | null> = computed(() => {
-        const placeIcon: string | null | undefined = this.placeLook()?.icon;
-
-        return placeIcon === null ? null : (this.icon() ?? placeIcon ?? null);
-    });
+    readonly #icon: Signal<string | null> = computed(() => (this.placeLook()?.icon === null ? null : this.icon()));
     /* Подпись, которую несёт кнопка: на месте «только значок» она не рисуется, но остаётся именем. */
     readonly #labelText: Signal<string | null> = computed(() => this.placeLook()?.label ?? this.label());
     readonly #label: Signal<string | null> = computed(() => (this.#placeIcon() ? null : this.#labelText()));

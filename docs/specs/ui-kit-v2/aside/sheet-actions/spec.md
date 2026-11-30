@@ -100,8 +100,9 @@ footer stands outlined at the full width above «Сохранить».
   8736:1944 shows one «⋮»: it is the panel's own menu, and nothing stands behind the kit's «⋮».
 - **The buttons of the second screen stand at the full width with their labels, in the order of the
   footer.** A dangerous button there stays red, a switched-off one is switched off. A press on a
-  button does its action and returns the sheet to its first screen. The layout is the approved frame
-  8805:584.
+  button does its action and returns the sheet to its first screen. A press beside the buttons, on a
+  switched-off button or on a button that opens its question keeps the second screen: the question
+  stays beside its button. The layout is the approved frame 8805:584.
 - **The chevron, a swipe and Escape on the second screen return to the first screen.** It holds for a
   panel opened by the service and for a route panel alike, and the sheet stays open. The return is
   not a closing: a panel with unsaved edits does not ask about them.
@@ -231,9 +232,9 @@ the page Bottom Sheet, section «Адаптив · Телефон 375», were ap
 of «⋮» of a panel — 8805:584, 8805:617 and 8805:657 — were approved on 28 November 2026. The frame
 8636:3060 of the toolbar filters with the reset icon in the header was approved on 27 November 2026
 («Одобряю макеты») with the redraw of task RT-3747. Frame 8811:460 of a button assigned `footer`
-awaits approval: by the law `mockups` it is approved before the code. The
-showcase stories of the panel at width 375 are compared with the frames by numbers and approved
-by the owner.
+was approved on 29 November 2026, before the code («Одобряю кадр и план»). The showcase stories of
+the panel at width 375 match the frames by 147 numbers of 147, and the owner approved the showcase
+on 30 November 2026.
 
 ### Several objects
 

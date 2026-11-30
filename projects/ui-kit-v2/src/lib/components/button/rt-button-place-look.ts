@@ -1,4 +1,4 @@
-import { DestroyRef, Renderer2, Signal } from '@angular/core';
+import { Renderer2 } from '@angular/core';
 
 const ARIA_LABEL: string = 'aria-label';
 
@@ -22,21 +22,4 @@ export function rtNamePlaceIcon(renderer: Renderer2, button: HTMLElement, name: 
     renderer.setAttribute(button, ARIA_LABEL, name);
 
     return name;
-}
-
-/**
- * Ожидание блокирует нажатие и с клавиатуры: на кнопке, у которой подписи не видно, только спиннер
- * говорит, что действие уже идёт. Перехват на погружении стоит раньше обработчика приложения на том
- * же узле.
- */
-export function rtBlockClickWhileLoading(button: HTMLElement, loading: Signal<boolean>, destroyRef: DestroyRef): void {
-    const block: (event: Event) => void = (event: Event): void => {
-        if (loading()) {
-            event.preventDefault();
-            event.stopImmediatePropagation();
-        }
-    };
-
-    button.addEventListener('click', block, true);
-    destroyRef.onDestroy((): void => button.removeEventListener('click', block, true));
 }

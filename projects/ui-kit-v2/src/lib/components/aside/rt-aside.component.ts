@@ -40,7 +40,7 @@ import { IRtAsideFooterSheetNodes, RtAsideFooterComponent } from './footer/rt-as
 import { RtAsideHeaderComponent } from './header/rt-aside-header.component';
 import { RtAsideEmptyDirective } from './rt-aside-empty.directive';
 import { RtAsideContentDirective } from './rt-aside-content.directive';
-import { RtAsideNodePlace } from './rt-aside-node-place';
+import { IRtAsideNodeMove, RtAsideNodePlace } from './rt-aside-node-place';
 import { RT_ASIDE_SHEET, RtAsideSheet, TRtAsideSheetGesture } from './rt-aside-sheet';
 import { RtAsideSheetTabs } from './rt-aside-sheet-tabs';
 import { ERtAsideUnsavedOutcome } from './unsaved-dialog/rt-aside-unsaved.logic';
@@ -139,10 +139,11 @@ export class RtAsideComponent {
     readonly #sheetFrame: RtAsideNodePlace = new RtAsideNodePlace();
     readonly #sheetHeader: RtAsideNodePlace = new RtAsideNodePlace();
     readonly #sheetFooter: RtAsideNodePlace = new RtAsideNodePlace();
-    /** Кнопки подвала на местах шторки: значки в шапке и кнопки второго экрана. */
-    readonly #sheetIcons: RtAsideNodePlace = new RtAsideNodePlace();
-    readonly #sheetMore: RtAsideNodePlace = new RtAsideNodePlace();
-    #placedActions: readonly (HTMLElement | null)[] = [];
+    /**
+     * Кнопки подвала на местах шторки: значки в шапке и кнопки второго экрана. Одно место на оба:
+     * соседи по подвалу, ушедшие в разные места, возвращаются одним проходом в прежнем порядке.
+     */
+    readonly #sheetActions: RtAsideNodePlace = new RtAsideNodePlace();
 
     readonly #t_uiEmptyTitle: Signal<string> = rtKitLabel('uiEmptyTitle');
     readonly #t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
@@ -357,8 +358,7 @@ export class RtAsideComponent {
         const leave: (() => void) | undefined = this.#sheet?.addAside();
         inject(DestroyRef).onDestroy((): void => {
             leave?.();
-            this.#sheetMore.restore();
-            this.#sheetIcons.restore();
+            this.#sheetActions.restore();
             this.#sheetTabs.detach();
             this.#releaseFocus();
         });
@@ -367,6 +367,19 @@ export class RtAsideComponent {
     /** Ответ на вопрос шторки уходит открывшему: он записывает, закрывает или оставляет панель. */
     protected onSheetAnswer(outcome: ERtAsideUnsavedOutcome): void {
         this.#sheet?.answer(outcome);
+    }
+
+    /**
+     * Нажатие на кнопку второго экрана делает её действие и возвращает к первому. Нажатие мимо кнопки,
+     * на запрещённую кнопку и на кнопку, открывающую окно вопроса, оставляет второй экран: иначе вопрос
+     * повис бы без кнопки, к которой привязан.
+     */
+    protected onSheetMoreClick(event: MouseEvent, back: () => void): void {
+        const button: Element | null = event.target instanceof Element ? event.target.closest('button, a, [role="button"]') : null;
+        if (button === null || button.getAttribute('aria-disabled') === 'true' || button.hasAttribute('aria-haspopup')) {
+            return;
+        }
+        back();
     }
 
     /**
@@ -400,26 +413,20 @@ export class RtAsideComponent {
     }
 
     /**
-     * Кнопки подвала на местах шторки. Узел, сменивший место, сперва возвращается в подвал: иначе
-     * новое место записало бы домом прежнее. Места и узлы те же — ничего не трогается.
+     * Кнопки подвала на местах шторки: значки — в шапку по порядку шапки, прочие — на второй экран.
+     * Места нет — кнопка остаётся в подвале. Места и узлы те же — ничего не трогается.
      */
     #placeSheetActions(icons: HTMLElement | null, more: HTMLElement | null, nodes: IRtAsideFooterSheetNodes): void {
-        const placed: readonly (HTMLElement | null)[] = [icons, more, null, ...nodes.header, null, ...nodes.more];
-        if (
-            placed.length === this.#placedActions.length &&
-            placed.every((node: HTMLElement | null, i: number): boolean => node === this.#placedActions[i])
-        ) {
-            return;
+        const moves: IRtAsideNodeMove[] = [];
+        for (const [list, place] of [
+            [nodes.header, icons],
+            [nodes.more, more],
+        ] as const) {
+            if (place !== null) {
+                moves.push(...list.map((node: HTMLElement): IRtAsideNodeMove => ({ node, place })));
+            }
         }
-        this.#placedActions = placed;
-        this.#sheetMore.restore();
-        this.#sheetIcons.restore();
-        if (icons !== null) {
-            this.#sheetIcons.move(nodes.header, icons);
-        }
-        if (more !== null) {
-            this.#sheetMore.move(nodes.more, more);
-        }
+        this.#sheetActions.moveEach(moves);
     }
 
     /** Фокус подъёма шторки: один раз на подъём; держащая Tab панель ставит его ловушкой сама. */

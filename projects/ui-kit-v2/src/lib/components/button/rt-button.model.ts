@@ -33,7 +33,7 @@ export namespace IButton {
         readonly appearance?: Appearance;
         /** Шаг размера места: главная кнопка в шапке шторки стоит шагом `sm`, как действие шапки шторки. */
         readonly size?: Size;
-        readonly icon?: string | null;
+        readonly icon?: null;
         readonly label?: string;
         /**
          * Только значок, видом «×» шапки шторки: круг 40 со значком 20, без цвета темы. Подпись

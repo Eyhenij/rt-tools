@@ -39,6 +39,9 @@ const ANY_SLOT: string = `${DISMISS_SLOT}, ${PRIMARY_SLOT}`;
 /** Атрибут места кнопки в шторке; в разметке HTML имя атрибута — строчными буквами. */
 const PLACE_ATTR: string = 'asideSheetPlace';
 
+/** Класс узла кнопки, спрятанной в шторке: её роль у «×» шапки. */
+const HIDDEN_CLASS: string = 'rt-aside-footer__hidden';
+
 /** Вид кнопки слота `[asidePrimary]`: залитая, основного цвета, без значка. */
 const PRIMARY_LOOK: IButton.PlaceLook = { appearance: 'filled', theme: 'primary', icon: null };
 
@@ -218,6 +221,10 @@ export class RtAsideFooterComponent {
 
                 // Опасную кнопку приложение помечает темой `danger`: место меняет её вид, но не цвет.
                 button.placeLook.set(look && danger && look.iconOnly !== true ? { ...look, theme: 'danger' } : look);
+                // Прячется узел самой кнопки, которая только закрывает, а не весь слот: соседка по слоту,
+                // оставленная в подвале, остаётся видна.
+                const node: HTMLElement | null = host ? slotNode(host) : null;
+                node?.classList.toggle(HIDDEN_CLASS, layout?.spots[index] === ERtAsideSheetSpot.Hidden);
             });
         });
         this.#watchPlaces();
