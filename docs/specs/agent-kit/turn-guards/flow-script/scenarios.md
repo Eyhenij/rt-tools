@@ -398,15 +398,8 @@ Then the refusal says to run plan-red and to ask the owner only when it finds no
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
-### SC-AK-2032 — the approval waits for an agreement line both readers take
-
-Given a plan whose agreement line is the Russian draft form, the English spec form with a missing path, absent with the line only in the grill, or fixed in the tree after the plan commit
-When `plan-red` is run, and the code-edit hook reads the same plan
-Then the Russian form gets the mark and the hook names the path as found
-And every other case gets no mark, the refusal names the forms and the way out, and the hook gives the same verdict
-And a plan written without the line is refused at once, while a template filled in by edits is not judged
-
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/task-flow-draft-guard.test.sh`.
+SC-AK-2032 — the approval waits for an agreement line both readers take — lies with the approval
+scenarios in `step-mark/scenarios.md`.
 
 ### SC-AK-1413 — a replacement of the older form is measured
 

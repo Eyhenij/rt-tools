@@ -470,6 +470,15 @@ Then the first and the last are refused and nothing is written; the step is refu
 
 Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
 
+### SC-AK-2032 — the approval waits for an agreement line both readers take
+
+Given a plan whose agreement line is the Russian draft form, a spec with a missing path, a line only in the grill, or a line fixed after the plan commit
+When `plan-red` is run, and the code-edit hook reads the same plan
+Then the Russian form gets the mark, every other case gets none with the forms and the way out, and the hook gives the same verdict
+And a plan written without the line is refused at once, while a template filled in by edits is not judged
+
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/task-flow-draft-guard.test.sh`.
+
 ### SC-AK-2003 — a step is measured as before
 
 Given a plan of several stages
