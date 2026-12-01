@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.3 · checks/decide.mjs · 9b05fecf7a9c · правится надстройкой, не здесь
+// rt-kit v0.42.3 · checks/decide.mjs · 20f9f80a54c6 · правится надстройкой, не здесь
 /**
  * The decider: one answer for a hook, an action and the facts of the state — the decision, the
  * move the refusal names and its text — taken from the decision table.
@@ -227,7 +227,7 @@ export const fill = (text, params = {}) => text.replace(/\{([a-z_]+)\}/g, (slot,
  * with the text of the window after them; the common closing words of a refusal give way to the night
  * ones. No night, or a table with no night words: the answer stays as it was.
  */
-export function atNight(words, answer, night) {
+function atNight(words, answer, night) {
     if (!night || !words) return answer;
     if (answer.decision === 'ask' && words.ask) return { ...answer, decision: 'deny', text: `${fill(words.ask, night)}\n\n${answer.text}`, tail: false };
     if (answer.decision === 'deny' && answer.tail && words.tail) return { ...answer, text: `${answer.text}\n\n${fill(words.tail, night)}`, tail: false };

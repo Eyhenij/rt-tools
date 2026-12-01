@@ -212,6 +212,17 @@ night_case 'названо, куда идёт ждущее владельца' "
 night_case 'внешний шаг ждёт в списке' "$(night_says 'an outside step the line «Разрешено:» does not name waits there too')" да
 night_reason="$(reason_of "$(input_stop "$(transcript "$(edited)")")")"
 night_case 'в ночи по словам без слов хвост ночной' "$(night_says 'wait for their word') $(night_says 'nothing is asked of the owner before morning')" 'нет да'
+# Замер задачи, к которому отсылает отказ, ночью называет ночное действие.
+night_end 'Автономно до: 2199-01-02T08:00\n'
+night_reason="$(cd "$REPO" && CLAUDE_PROJECT_DIR="$REPO" RT_HANDOFF_DIR="$HANDOFF" node "$TESTS/../assets/checks/task-flow-script.mjs" measure 2>/dev/null | grep '^next:')"
+night_case 'замер задачи ночью называет ночное действие' "$(night_says 'then ask the questions') $(night_says 'each question goes as a line into the morning list')" 'нет да'
+# Удержание на «стоп» владельца ночных слов не берёт: они увели бы к следующей работе.
+ago() { node -e "console.log(new Date(Date.now() - $1 * 60000).toISOString())"; }
+night_bg_run="$(jq -c -n '{type:"assistant",message:{content:[{type:"tool_use",id:"bg1",name:"Bash",input:{command:"pnpm test",run_in_background:true}}]}}')"
+night_bg_on="$(jq -c -n --arg t "$(ago 10)" '{type:"user",timestamp:$t,toolUseResult:{backgroundTaskId:"b1"},message:{content:[{type:"tool_result",tool_use_id:"bg1",content:"Command running in background with ID: b1."}]}}')"
+night_stopped="$(jq -c -n --arg t "$(ago 5)" '{type:"user",timestamp:$t,message:{content:[{type:"text",text:"стоп"}]}}')"
+night_reason="$(reason_of "$(input_stop "$(transcript "$(say 'делай')" "$(edited)" "$night_bg_run" "$night_bg_on" "$night_stopped")")")"
+night_case 'удержание после «стоп» без ночных слов' "$(night_says 'TaskStop b1') $(night_says 'nothing is asked of the owner before morning')" 'да нет'
 rm -rf "$HANDOFF"; mkdir -p "$HANDOFF"
 night_reason="$(reason_of "$FIRST")"
 night_case 'первый отказ днём как прежде' "$(night_says 'then ask the questions') $(night_says 'wait for their word')" 'да да'

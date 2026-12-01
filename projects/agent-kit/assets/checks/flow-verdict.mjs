@@ -158,7 +158,7 @@ const nightNote = ({ list }) =>
     `At night nothing is asked of the owner: what waits for their word goes as a line into the morning list \`${list}\`, and an outside step the line «Разрешено:» does not name waits there too.`;
 
 /** The action of a state: at night the field `night` of the description, where the day action asks the owner. */
-const nightAction = (state, night) => (night && state?.night) || state?.action || '';
+export const nightAction = (state, night) => (night && state?.night) || state?.action || '';
 
 /** The options of the owner's menu: `words.menu`, the key and number of the task branch, `VM-4171`, put in place of RT-N. */
 export function menuOptions(words, task) {

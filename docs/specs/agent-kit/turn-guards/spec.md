@@ -193,7 +193,8 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   `PermissionRequest` only refuses. It passes the exit of the plan mode, the question tool and an edit
   of the morning list. A window the host opens past that event is seen by nobody.
 - **At night a refusal of the turn exit calls nobody.** The action of a state is the night one, and the
-  closing words ask for no word of the owner.
+  closing words ask for no word of the owner. The refusal of the conscience guard closes the same way.
+  The hold of own background after the owner's stop takes no night words.
 - **The line of the end of work is named as an exit only where it releases the turn.**
 - **A turn the host ended after refusals in a row is named at the start of the next one.** Only the
   host knows it ended a turn: with no record of the host nothing is said.

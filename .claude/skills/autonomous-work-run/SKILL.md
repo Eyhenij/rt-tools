@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.42.3 · patterns/autonomous-work-run.md · 1cac28af1971 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · patterns/autonomous-work-run.md · 6f3d2dc4d96b · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -153,9 +153,9 @@ night ends with work, not with an argument with the guard.
   where the demand can be met in the morning, and its list line names the step it waits for.
 - The turn-exit guard names a default instead of the owner's menu: it is done, and the work goes on.
   Work that waits or stops gets its line in the list.
-- A guard's question and the permission window of the host arrive as refusals. The call is not
-  repeated in another form: another way is taken, or the list names the call and the next work is
-  taken. What is ready keeps its card and its branch. A command the `permissions.ask` rules name is
+- A guard's question and the permission window of the host arrive as refusals. Such a call, and one
+  the automatic mode of the host refused, is not repeated in another form: another way is taken, or
+  the list names the call and the next work is taken. What is ready keeps its card and its branch. A command the `permissions.ask` rules name is
   refused at night; `/night` prints them.
 - The refusal repeats at the same place twice — then the skipped step was understood wrongly: the
   rule named in the refusal is read, not the wording rewritten.

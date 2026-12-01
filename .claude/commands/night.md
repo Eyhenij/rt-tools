@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.3 · commands/night.md · 0569b3ee4c0c · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · commands/night.md · 76d0c31b9184 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -108,8 +108,9 @@ from the source of the work, not guessed on the spot. A guard that asks the owne
 is named as well: at night its call is refused even where the allowance names the kind of call. A
 PR behind such a window holds back every PR that stands on it, and that is said too.
 
-No window is opened at night: the permission window of the host and the question of a guard are
-refused, and the work takes another way or waits. The rules by which the settings make the host ask
+At night the permission window of the host and the question of a guard are refused, and the work
+takes another way or waits. A call the automatic mode of the host refused is not repeated in another
+form. The rules by which the settings make the host ask
 are printed now, and the owner hears which of the night's calls they name:
 
 ```bash

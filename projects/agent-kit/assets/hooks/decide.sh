@@ -7,6 +7,8 @@
 # text on stderr, a `deny()` of its own — and the table only described what they did. One call keeps
 # the decision in one place: a row edited in the table is what the guard does.
 #
+# Requires: hooks/night-call.sh
+#
 # WHAT IS HERE. One call, `rt_decide`, and the lookup of the decider.
 #
 #   rt_decide <hook> <action> <facts JSON> [params JSON] [event] [hook input JSON]

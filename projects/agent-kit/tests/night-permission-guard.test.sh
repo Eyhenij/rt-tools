@@ -60,6 +60,12 @@ printf '#!/usr/bin/env bash\n# rt-hook: PermissionRequest\nprintf %s\n' "'{\"sys
 got="$(decision "$(window)" "$TMP/assets/hooks/dispatch.sh" PermissionRequest)"
 case_of 'отказ доходит при двух ветках' "$got" deny
 
+# Вход большого вызова длиннее предела доводов системы: окно отказано и напрямую, и через диспетчер.
+head -c 600000 /dev/zero | tr '\0' a >"$TMP/big.txt"
+big() { jq -cn --arg p "$P" --arg d "$TMP" --arg f "$TMP/big.out" --rawfile c "$TMP/big.txt" '{session_id:"s",hook_event_name:"PermissionRequest",tool_name:"Write",tool_input:{file_path:$f,content:$c},transcript_path:$p,cwd:$d}'; }
+case_of 'большое содержимое вызова ночью отказано' "$(decision "$(big)")" deny
+case_of 'большое содержимое через диспетчер отказано' "$(decision "$(big)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+
 by_words; said "$ORDER"; case_of 'ночь по словам отказывает' "$(decision "$(window)")" deny
 by_words; case_of 'ночь по словам без записи оставляет окно' "$(decision "$(window)")" PASS
 printf 'process.exit(3);\n' >"$TMP/broken.mjs"

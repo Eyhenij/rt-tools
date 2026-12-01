@@ -42,4 +42,15 @@ fresh; capped; line="$(said "$ASSETS/hooks/dispatch.sh" UserPromptSubmit)"
 case_of 'строка доходит через диспетчер' "$(named 'ended by the host')" да
 P="$TMP/none.jsonl"; case_of 'записи нет, проверка молчит' "$(silent)" молчит
 
+# Записи среды после обрыва, которые не просьба человека, строку не съедают.
+typed_by_host() { jq -cn --arg t "$1" '{type:"user",message:{content:$t},timestamp:"2026-12-01T03:00:00.000Z"}' >>"$P"; }
+fresh; capped; typed_by_host '<command-name>/model</command-name>'; typed_by_host '<local-command-stdout>Set model</local-command-stdout>'
+case_of 'команда без ответа модели не съедает строку' "$(silent)" говорит
+fresh; capped; typed_by_host '<agent-message from="a1">готово</agent-message>'; answered; typed_by_host 'Another Claude session sent a message: готово'; answered
+case_of 'ход по сообщению другой сессии не съедает строку' "$(silent)" говорит
+fresh; capped; jq -cn '{type:"user",message:{content:[{type:"image",source:{}}]}}' >>"$P"; answered
+case_of 'запрос одной картинкой с ответом считается' "$(silent)" молчит
+: >"$P"; asked 'делай'; answered; refusal "$OURS" 2026-12-01T02:00:00.000Z; asked 'дальше'; answered; refusal 'BLOCKED by other-guard: другое' 2026-12-01T02:30:00.000Z; capped 4; line="$(said)"
+case_of 'отзыв из прошлого хода в строку не берётся' "$(named '2026-12-01T02:30:09.000Z') $(named 'in the state') $(named ', step ')" 'да нет нет'
+
 suite_result "обрыв хода по отказам"

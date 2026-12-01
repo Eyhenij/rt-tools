@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/night-permission-guard.sh · 724119bc08eb · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/night-permission-guard.sh · 0203c6580d03 · правится надстройкой, не здесь
 # rt-hook: PermissionRequest
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh
 #
@@ -25,10 +25,16 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true
 . "$here/hook-input.sh" 2>/dev/null || exit 0
 rt_hook_read
+# The input of a large call, exported to the commands of the guard or passed to one as an argument,
+# exceeds the limit of the system: each command fails, the guard says nothing, and the window opens.
+# The call stays in a variable of this shell, and the commands further down get its short form.
+export -n RT_HOOK_INPUT RT_HOOK_CMD 2>/dev/null
 input="$RT_HOOK_INPUT"
 [ -n "$input" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
+asked="$(printf '%s' "$input" | jq -c '{session_id, transcript_path, cwd, tool_name, hook_event_name,
+    tool_input: {command: ((.tool_input.command // "") | tostring | .[0:2000]), file_path: .tool_input.file_path}}' 2>/dev/null)"
 tool="$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)"
 case "$tool" in '' | ExitPlanMode | AskUserQuestion) exit 0 ;; esac
 
@@ -44,7 +50,7 @@ permission_refusal() {
     local answer list file
     # shellcheck disable=SC1091
     . "$here/night-call.sh" 2>/dev/null || return 0
-    answer="$(rt_night_call "$input")" || return 0
+    answer="$(rt_night_call "$asked")" || return 0
     list="$(printf '%s' "$answer" | jq -r '.list // empty' 2>/dev/null)"
     case "$tool" in
         Edit | Write | MultiEdit)
@@ -55,7 +61,8 @@ permission_refusal() {
     # shellcheck disable=SC1091
     . "$here/decide.sh" 2>/dev/null
     command -v rt_decide >/dev/null 2>&1 || return 0
-    rt_decide night-permission-guard.sh night_permission '{}' "$(printf '%s' "$answer" | jq -c '{list: .list}')" PermissionRequest "$input"
+    RT_HOOK_INPUT="$asked"
+    rt_decide night-permission-guard.sh night_permission '{}' "$(printf '%s' "$answer" | jq -c '{list: .list}')" PermissionRequest "$asked"
 }
 
 permission_refusal

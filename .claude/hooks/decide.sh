@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/decide.sh · 57f1a08f718c · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/decide.sh · da23a6ce4a83 · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -7,6 +7,8 @@
 # Why a file of its own. Every guard emitted its refusal by itself — a JSON of its own, exit 2 with a
 # text on stderr, a `deny()` of its own — and the table only described what they did. One call keeps
 # the decision in one place: a row edited in the table is what the guard does.
+#
+# Requires: hooks/night-call.sh
 #
 # WHAT IS HERE. One call, `rt_decide`, and the lookup of the decider.
 #
