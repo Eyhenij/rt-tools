@@ -97,16 +97,24 @@ function rowIds(fixture: TMenuFixture): string[] {
     );
 }
 
-function pressArrow(fixture: TMenuFixture, index: number, key: 'ArrowUp' | 'ArrowDown'): void {
+/** Событие на ручке; отвечает, дошло ли оно до меню и отменено ли его умолчание. */
+function onHandle(fixture: TMenuFixture, index: number, event: Event): { passed: boolean; prevented: boolean } {
+    const seen: jest.Mock = jest.fn();
     const handle: HTMLElement = qaAll(fixture, 'side-menu-favorite-handle')[index].nativeElement as HTMLElement;
-    handle.querySelector('button')?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    (fixture.nativeElement as HTMLElement).addEventListener(event.type, seen);
+    handle.querySelector('button')?.dispatchEvent(event);
     fixture.detectChanges();
+    return { passed: seen.mock.calls.length > 0, prevented: event.defaultPrevented };
 }
 
-/** Бросок строки первой на место второй: так о нём сообщает CDK. */
-function drop(fixture: TMenuFixture, isPointerOverContainer: boolean): void {
+function pressArrow(fixture: TMenuFixture, index: number, key: 'ArrowUp' | 'ArrowDown'): { passed: boolean; prevented: boolean } {
+    return onHandle(fixture, index, new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+
+/** Бросок первой строки на другое место: так о нём сообщает CDK. */
+function drop(fixture: TMenuFixture, isPointerOverContainer: boolean, currentIndex: number = 1): void {
     const list: CdkDropList = (qa(fixture, 'side-menu-favorites') as DebugElement).injector.get(CdkDropList);
-    list.dropped.emit({ isPointerOverContainer, previousIndex: 0, currentIndex: 1 } as never);
+    list.dropped.emit({ isPointerOverContainer, previousIndex: 0, currentIndex } as never);
     fixture.detectChanges();
 }
 
@@ -223,19 +231,25 @@ describe('RtSideMenuFavoritesComponent', (): void => {
     });
 
     it('SC-UKV-2101 — бросок внутри блока пишет новый порядок, номер без пункта остаётся на месте', (): void => {
-        const fixture: TMenuFixture = menu(['all', 'ghost', 'sales']);
-        expect(rowIds(fixture)).toEqual(['all', 'sales']);
+        const fixture: TMenuFixture = menu(['all', 'ghost', 'sales', 'stock']);
+        expect(rowIds(fixture)).toEqual(['all', 'sales', 'stock']);
 
-        drop(fixture, true);
+        // Через место: у двух соседних строк перенос вперёд и назад даёт одно и то же.
+        drop(fixture, true, 2);
 
-        expect(rowIds(fixture)).toEqual(['sales', 'all']);
-        expect(stored().favorites).toEqual(['sales', 'ghost', 'all']);
+        expect(rowIds(fixture)).toEqual(['sales', 'stock', 'all']);
+        expect(stored().favorites).toEqual(['sales', 'ghost', 'stock', 'all']);
     });
 
     it('SC-UKV-2101 — стрелка на ручке пишет новый порядок, номер без пункта остаётся на месте', (): void => {
         const fixture: TMenuFixture = menu(['all', 'ghost', 'sales']);
 
-        pressArrow(fixture, 0, 'ArrowDown');
+        // Стрелка не уходит в меню, нажатие ручки — не нажатие ссылки, внутри которой она стоит.
+        expect(pressArrow(fixture, 0, 'ArrowDown')).toEqual({ passed: false, prevented: true });
+        expect(onHandle(fixture, 0, new MouseEvent('click', { bubbles: true, cancelable: true }))).toEqual({
+            passed: false,
+            prevented: true,
+        });
 
         expect(rowIds(fixture)).toEqual(['sales', 'all']);
         expect(stored().favorites).toEqual(['sales', 'ghost', 'all']);

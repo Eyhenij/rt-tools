@@ -298,7 +298,9 @@ describe('Правка на месте — плашка-поле', (): void => {
         expect(input.value).toBe('Отчёт');
         expect(host.classList).toContain('rt-inline-edit--chip-field');
         const label: HTMLElement | null = el(fixture, 'inline-edit-chip');
-        expect(label?.firstElementChild?.classList).toContain('rt-inline-edit__chip-icon');
+        const icon: Element | null = label?.querySelector('rt-icon') ?? null;
+        expect(icon?.classList).toContain('rt-inline-edit__chip-icon');
+        expect(icon?.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(el(fixture, 'inline-edit-value')).toBeNull();
         expect(el(fixture, 'inline-edit-save')).toBeNull();
         expect(el(fixture, 'inline-edit-cancel')).toBeNull();

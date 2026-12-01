@@ -6,12 +6,23 @@ const neighbourReexportMessage =
 const classSearchMessage =
     'Тест ищет узел по роли, тегу или qa-dataid. Класс проверяется в expect у найденного узла, искать по нему нельзя.';
 
-// Селектор по классу: класс в начале или после связки, класс кита после тега, атрибут `class`.
-// Имя файла, почта и ключ хранилища с точкой внутри под него не попадают.
-const CLASS_SELECTOR = '/(^|[\\s>,+~()\\]*])\\.-?[_a-zA-Z]|^[a-z-]+\\.(rt|cdk|own)-|\\[class[~|^$*]?=/';
+// Поиск по классу в строке теста. Предел правила: селектор из переменной, `matches(SEL)` и отбор
+// функцией, вынесенной из вызова, по тексту не видны.
+// Текст стилей с `{`, расширение файла, почта, ключ хранилища и слово с прописной под него не попадают.
+const NOT_FILE = '(?!(?:[cm]?[jt]s|s?css|html|json|mdx?|svg|spec|component)(?![\\w-]))';
+const TAG = '(?:button|div|form|h[1-6]|img|input|label|li|mark|nav|ol|option|section|span|svg|table|td|th|tr|ul)';
+const KIT_CLASS = '\\.(?:rt|cdk|mat|own)-';
+// Класс после тега или id: класс кита — после любого, прочий — после тега HTML.
+const AFTER_TAG = `(?:^|[\\s>,+~(])(?:[a-z#][\\w-]*(?::[\\w-]+(?:\\([^)]*\\))?)*${KIT_CLASS}|${TAG}(?::[\\w-]+)*\\.(?:$|${NOT_FILE}[a-z]))`;
+const INNER = `[\\s>,+~()\\]*]\\.(?:$|-?${NOT_FILE}[_a-z])|${AFTER_TAG}|\\[class[~|^$*]?=`;
+const classIn = (pattern) => `/^(?![^]*\\{)[^]*?(?:${pattern})/`;
+const CLASS_SELECTOR = classIn(`^\\.-?${NOT_FILE}[_a-z]|${INNER}`);
+const CLASS_PREFIX = classIn(`^\\.(?:$|-?${NOT_FILE}[_a-z])|${INNER}`);
+// Кусок шаблона после подстановки: точка в его начале продолжает чужое имя, если это не класс кита.
+const CLASS_TAIL = classIn(`^${KIT_CLASS}|${INNER}`);
 
-// Отбор узла: класс внутри него — тот же поиск.
-const SEARCH = 'CallExpression[callee.property.name=/^(find|findIndex|findLast|filter)$/]';
+// Отбор узла: класс в его условии — тот же поиск. Проверка вида у того, что отбирают, законна.
+const SEARCH = 'CallExpression[callee.property.name=/^(find|findIndex|findLast|filter|query|queryAll)$/] > .arguments';
 
 // Блоки второго кита. Корневой конфиг подключает их после общего запрета реэкспорта: в плоском
 // конфиге правило берётся из последнего подошедшего блока, и исключение для корня кита должно
@@ -89,10 +100,14 @@ export const uiKitV2Config = [
                 { selector: 'ExportNamedDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
                 { selector: 'ExportAllDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
                 { selector: `Literal[value=${CLASS_SELECTOR}]`, message: classSearchMessage },
-                { selector: `TemplateElement[value.raw=${CLASS_SELECTOR}]`, message: classSearchMessage },
+                { selector: `BinaryExpression[operator="+"] > Literal[value=${CLASS_PREFIX}]`, message: classSearchMessage },
+                { selector: `TemplateElement[tail=true]:first-child[value.raw=${CLASS_SELECTOR}]`, message: classSearchMessage },
+                { selector: `TemplateElement[tail=false]:first-child[value.raw=${CLASS_PREFIX}]`, message: classSearchMessage },
+                { selector: `TemplateElement:not(:first-child)[value.raw=${CLASS_TAIL}]`, message: classSearchMessage },
                 { selector: 'CallExpression[callee.property.name="getElementsByClassName"]', message: classSearchMessage },
-                { selector: `${SEARCH} MemberExpression[property.name=/^(classList|className)$/]`, message: classSearchMessage },
+                { selector: `${SEARCH} MemberExpression[property.name=/^(classList|className|classes)$/]`, message: classSearchMessage },
                 { selector: `${SEARCH} Identifier[name=/^(classesOf|hostClasses)$/]`, message: classSearchMessage },
+                { selector: `${SEARCH} CallExpression > Literal[value="class"]`, message: classSearchMessage },
             ],
         },
     },

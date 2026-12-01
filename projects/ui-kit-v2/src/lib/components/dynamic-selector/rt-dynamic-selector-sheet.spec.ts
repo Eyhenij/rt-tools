@@ -137,6 +137,7 @@ describe('Динамический селектор в нижней шторке
 
     it('SC-UKV-1787 — без отметок кнопка закрытия закрывает шторку сразу', (): void => {
         const fixture: TFixture = open();
+        expect(sheetOpen()).toBe(true);
 
         (inSheet('[qa-dataid="bottom-sheet-close"] button')[0] as HTMLButtonElement).click();
         settle(fixture);
@@ -149,6 +150,7 @@ describe('Динамический селектор в нижней шторке
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         settle(fixture);
+        expect(sheetOpen()).toBe(true);
 
         inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0].click();
         settle(fixture);

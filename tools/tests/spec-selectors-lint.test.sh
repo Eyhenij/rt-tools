@@ -25,6 +25,19 @@ const BAD = [
     "nodes.find((node) => node.classList.contains('rt-side-menu__panel-body'));",
     "nodes.filter((node) => classesOf(node).includes('rt-x'));",
     "nodes.filter((node) => node.className === 'rt-x');",
+    "document.querySelector('[qa-dataid=\"x\"] button.rt-select__clear');",
+    "document.querySelector('rt-popover-sheet span.rt-select__label');",
+    "document.querySelector('rt-icon, h2.rt-x');",
+    "document.querySelector('#id.rt-x');",
+    "document.querySelector('input:checked.rt-x');",
+    "document.querySelector('button.primary');",
+    'document.querySelector(`.${NAME}__label`);',
+    'document.querySelector(`rt-icon .${NAME}`);',
+    'document.querySelector(`span.${NAME}`);',
+    'document.querySelector(`${NAME}.rt-x`);',
+    "document.querySelector('.' + NAME);",
+    "debugElement.query((node) => node.classes['rt-x']);",
+    "nodes.find((node) => node.getAttribute('class') === 'rt-x');",
     "export * from '@rt-tools/core';",
     "export { x } from '@rt-tools/core';",
 ];
@@ -40,11 +53,22 @@ const GOOD = [
     "import { x } from '../rt-select.logic';",
     "const rule = /\\.rt-select__panel \\{/;",
     "const text = 'Готово. Дальше';",
+    "const text = 'Пишется на .NET';",
+    "expect(classesOf(node).filter((name) => name.startsWith('rt-x--'))).toEqual([]);",
+    "expect(Array.from(node.classList).find((name) => name === 'rt-x')).toBeUndefined();",
+    "expect(nodes.some((node) => node.classList.contains('rt-x--card'))).toBe(false);",
+    "debugElement.query(By.directive(X)).nativeElement.classList.contains('rt-x');",
+    "file.endsWith('.scss');",
+    'const path = `${file}.scss`;',
+    'const key = `rt.${id}.width`;',
+    "const styles = ['.host { color: red }'];",
 ];
+const SEARCH_MESSAGE = 'Тест ищет узел';
 const eslint = new ESLint();
 const refused = async (code, filePath) => {
     const [{ messages }] = await eslint.lintText(code, { filePath });
-    return messages.some(({ ruleId }) => ruleId === 'no-restricted-syntax');
+    const wanted = code.startsWith('export') ? 'Не реэкспортируй' : SEARCH_MESSAGE;
+    return messages.some(({ ruleId, message }) => ruleId === 'no-restricted-syntax' && message.startsWith(wanted));
 };
 for (const folder of FOLDERS) {
     const file = readdirSync(`${KIT}/${folder}`, { recursive: true }).find((path) => path.endsWith('.spec.ts'));
@@ -58,7 +82,7 @@ JS
 )"
 
 # An empty answer is a broken run, not a green one.
-report "every line was judged" "$(printf '%s\n' "$RESULT" | grep -c "$(printf '\t')")" "126"
+report "every line was judged" "$(printf '%s\n' "$RESULT" | grep -c "$(printf '\t')")" "236"
 while IFS="$(printf '\t')" read -r folder want got code; do
     report "$folder $want: $code" "$got" "true"
 done <<< "$RESULT"

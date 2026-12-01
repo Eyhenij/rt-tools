@@ -228,8 +228,8 @@ describe('RtSelectComponent', (): void => {
             fixture.detectChanges();
             open(fixture);
 
-            expect(options()[1].querySelector('rt-icon')).not.toBeNull();
-            expect(options()[0].querySelector('rt-icon')).toBeNull();
+            expect(options()[1].querySelector('rt-icon[name="check"]')).not.toBeNull();
+            expect(options()[0].querySelector('rt-icon[name="check"]')).toBeNull();
         });
     });
 
@@ -306,7 +306,7 @@ describe('RtSelectComponent', (): void => {
             open(fixture);
 
             const icon: Element | null = document.querySelector('[qa-dataid="select-filter"] rt-icon');
-            expect(icon).not.toBeNull();
+            expect(icon?.classList).toContain('rt-input__icon-left');
             expect((getDebugNode(icon)?.componentInstance as { name: () => string }).name()).toBe('ico-search');
         });
 
@@ -326,7 +326,7 @@ describe('RtSelectComponent', (): void => {
 
     describe('очистка', (): void => {
         it('крестика нет, пока ничего не выбрано', (): void => {
-            expect(qa(setup(), 'select-clear-inline')).toBeNull();
+            expect(el(setup(), '[qa-dataid^="select-clear"]')).toBeNull();
         });
 
         it('крестик сбрасывает значение и сообщает об этом отдельным событием', (): void => {
@@ -418,7 +418,7 @@ describe('RtSelectComponent', (): void => {
             const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ placeholder: 'Город' });
 
             expect(qa(fixture, 'select-label')).not.toBeNull();
-            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon')).not.toBeNull();
+            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon[name="chevron-down"]')).not.toBeNull();
         });
 
         it('SC-UKV-158 — объявленный указатель рисуется вместо зашитого', (): void => {
@@ -426,7 +426,7 @@ describe('RtSelectComponent', (): void => {
 
             expect(ownTrigger(fixture)).not.toBeNull();
             expect(qa(fixture, 'select-label')).toBeNull();
-            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon')).toBeNull();
+            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon[name="chevron-down"]')).toBeNull();
         });
 
         it('SC-UKV-159 — поведение осталось на кнопке кита', (): void => {

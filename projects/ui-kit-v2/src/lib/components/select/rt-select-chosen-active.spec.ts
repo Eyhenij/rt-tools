@@ -24,11 +24,15 @@ function trigger(fixture: ComponentFixture<RtSelectComponent<string>>): HTMLButt
     return qa(fixture, 'select-trigger')?.nativeElement as HTMLButtonElement;
 }
 
-/** Опции живут в оверлее CDK; подсвеченную называет указатель. Вид подсветки проверяется у неё же. */
+/** Опции живут в оверлее CDK; подсвеченную называет указатель. Вид подсветки несёт она одна. */
 function activeLabel(fixture: ComponentFixture<RtSelectComponent<string>>): string | undefined {
     const active: HTMLElement | null = document.getElementById(trigger(fixture).getAttribute('aria-activedescendant') ?? '');
 
-    expect(active?.classList).toContain('rt-select__option--active');
+    const options: HTMLElement[] = Array.from(document.querySelectorAll('[role="option"]'));
+
+    expect(options.map((option: HTMLElement): boolean => option.classList.contains('rt-select__option--active'))).toEqual(
+        options.map((option: HTMLElement): boolean => option === active)
+    );
 
     return active?.textContent?.trim();
 }

@@ -60,11 +60,13 @@ function changesOf<T>(fixture: ComponentFixture<RtSelectComponent<T>>): unknown[
     return changes;
 }
 
-/** Подсвеченную строку называет указатель; вид подсветки проверяется у неё же. */
+/** Подсвеченную строку называет указатель; вид подсветки несёт она одна. */
 function activeValue<T>(fixture: ComponentFixture<T>): string | null {
     const active: HTMLElement | null = document.getElementById(trigger(fixture).getAttribute('aria-activedescendant') ?? '');
 
-    expect(active?.classList).toContain('rt-select__option--active');
+    expect(rows().map((row: HTMLElement): boolean => row.classList.contains('rt-select__option--active'))).toEqual(
+        rows().map((row: HTMLElement): boolean => row === active)
+    );
 
     return active?.getAttribute('data-value') ?? null;
 }

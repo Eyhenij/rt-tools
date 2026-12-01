@@ -337,9 +337,12 @@ describe('Панель выбора в нижней шторке', (): void => {
 
         press(fixture, 'select-trigger');
 
-        const pane: HTMLElement | null = sheet()?.parentElement ?? null;
-        expect(pane?.classList).toContain('cdk-overlay-pane');
-        expect(pane?.style.width).toBe('');
+        const container: HTMLElement = TestBed.inject(OverlayContainer).getContainerElement();
+        const layers: HTMLElement[] = Array.from(container.querySelectorAll<HTMLElement>('*')).filter(
+            (node: HTMLElement): boolean => node.contains(sheet()) && node !== sheet()
+        );
+        expect(layers.length).toBeGreaterThan(0);
+        expect(layers.map((node: HTMLElement): string => node.style.width)).toEqual(layers.map((): string => ''));
     });
 });
 
@@ -372,7 +375,7 @@ describe('Карточки выбора селекта в шторке (вход
         const option: HTMLElement = all('select-option')[0];
         expect(option.lastElementChild?.getAttribute('qa-dataid')).toBe('select-option-mark');
         // Галочки строки нет и у выбранной карточки: выбор показывает радиокнопка.
-        expect(all('select-option')[1].querySelector('rt-icon')).toBeNull();
+        expect(all('select-option')[1].querySelector('rt-icon[name="check"]')).toBeNull();
     });
 
     it('SC-UKV-1796 — пояснение опции стоит второй строкой карточки, у поля его нет', (): void => {
@@ -470,6 +473,6 @@ describe('Карточки выбора селекта в шторке (вход
         expect(document.querySelector('[qa-dataid="select-panel"]')?.classList).not.toContain('rt-select__panel--cards');
         expect(all('select-option-mark')).toEqual([]);
         expect(all('select-option-description')).toEqual([]);
-        expect(all('select-option')[0].querySelector('rt-icon')).not.toBeNull();
+        expect(all('select-option')[0].querySelector('rt-icon[name="check"]')).not.toBeNull();
     });
 });

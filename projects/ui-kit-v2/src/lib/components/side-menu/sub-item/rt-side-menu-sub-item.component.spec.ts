@@ -6,6 +6,7 @@ import { LOCAL_STORAGE } from '@rt-tools/core';
 
 import { createRtFixture, qa, qaAll } from '../../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../../platform';
+import { RtIconButtonComponent } from '../../icon-button/rt-icon-button.component';
 import { provideRtSideMenuSettings } from '../rt-side-menu-settings.service';
 import { RtSideMenuComponent } from '../rt-side-menu.component';
 import { IRtSideMenu } from '../rt-side-menu.model';
@@ -23,6 +24,7 @@ const ITEMS: IRtSideMenu.Item[] = [
             { id: 'all', name: 'Все отчёты', link: '/reports' },
             { id: 'sales', name: 'Продажи', link: '/reports/sales' },
             { id: 'stock', name: 'Склад', link: '/reports/stock' },
+            { id: 'never', name: 'Без звезды', link: '/reports/never', favoriteDisabled: true },
         ],
     },
 ];
@@ -78,11 +80,27 @@ function rowIds(fixture: TMenuFixture): string[] {
     );
 }
 
-function remove(fixture: TMenuFixture, index: number): void {
-    const button: HTMLButtonElement = buttons(fixture, 'side-menu-favorite-remove')[index];
+/** Нажатие кнопки; отвечает, отменён ли переход по ссылке, внутри которой она стоит. */
+function press(fixture: TMenuFixture, button: HTMLButtonElement): boolean {
+    const event: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
     button.focus();
-    button.click();
+    button.dispatchEvent(event);
     fixture.detectChanges();
+    return event.defaultPrevented;
+}
+
+function remove(fixture: TMenuFixture, index: number): boolean {
+    return press(fixture, buttons(fixture, 'side-menu-favorite-remove')[index]);
+}
+
+/** Значок и имя кнопки звезды в строке списка. */
+function starLook(fixture: TMenuFixture, index: number): { icon: unknown; fill: boolean; name: string | null } {
+    const star: RtIconButtonComponent = qaAll(fixture, 'side-menu-favorite-star')[index].injector.get(RtIconButtonComponent);
+    return {
+        icon: star.icon(),
+        fill: star.iconFill(),
+        name: buttons(fixture, 'side-menu-favorite-star')[index].getAttribute('aria-label'),
+    };
 }
 
 /** Номер строки блока, в которой стоит фокус. */
@@ -99,7 +117,7 @@ describe('RtSideMenuSubItemComponent', (): void => {
     it('SC-UKV-2098 — «убрать» снимает строку, и фокус уходит на следующую', (): void => {
         const { fixture, navigate, pressed } = setup(['all', 'sales', 'stock']);
 
-        remove(fixture, 1);
+        expect(remove(fixture, 1)).toBe(true);
 
         expect(rowIds(fixture)).toEqual(['all', 'stock']);
         expect(storedFavorites()).toEqual(['all', 'stock']);
@@ -131,16 +149,15 @@ describe('RtSideMenuSubItemComponent', (): void => {
     it('SC-UKV-2099 — звезда переключает избранное, а перехода и нажатия строки не даёт', (): void => {
         const { fixture, navigate, pressed } = setup([]);
         const star: () => HTMLButtonElement = (): HTMLButtonElement => buttons(fixture, 'side-menu-favorite-star')[1];
-        const added: MouseEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
+        expect(buttons(fixture, 'side-menu-favorite-star')).toHaveLength(3);
+        expect(starLook(fixture, 1)).toEqual({ icon: 'star', fill: false, name: 'Add to favourites' });
 
-        star().dispatchEvent(added);
-        fixture.detectChanges();
+        expect(press(fixture, star())).toBe(true);
         expect(rowIds(fixture)).toEqual(['sales']);
         expect(storedFavorites()).toEqual(['sales']);
-        expect(added.defaultPrevented).toBe(true);
+        expect(starLook(fixture, 1)).toEqual({ icon: 'star-fill', fill: true, name: 'Remove from favourites' });
 
-        star().click();
-        fixture.detectChanges();
+        press(fixture, star());
         expect(rowIds(fixture)).toEqual([]);
         expect(storedFavorites()).toEqual([]);
 
