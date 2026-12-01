@@ -63,7 +63,7 @@ Given a chat without `readonly`, one with `[readonly]="false"` and one with the 
 When they are drawn
 Then the first two draw the composer and «New conversation», and the third draws neither
 
-### SC-UKV-2050 — the heads keep the height of a head with a button
+### SC-UKV-2060 — the heads keep the height of a head with a button
 
 Given a read-only chat without a subtitle with the close button off and no list of conversations, and one on full screen with the column
 When the heads are measured
@@ -72,7 +72,7 @@ Then the header is as high as with a button, and the column head stands level wi
 Not covered: it cannot be closed by a test with an identifier — the heights come from the styles; the
 play step of the showcase story `Heads` measures them.
 
-### SC-UKV-2051 — the chat says that it is read-only
+### SC-UKV-2061 — the chat says that it is read-only
 
 Given a read-only chat in the feed and on the page of conversations, a narrow read-only chat, and a chat without the mode
 When they are drawn

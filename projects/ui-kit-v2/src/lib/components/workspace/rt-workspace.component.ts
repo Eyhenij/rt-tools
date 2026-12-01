@@ -30,18 +30,24 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 
 import { map, mergeMap, Observable, Subject, switchMap } from 'rxjs';
 
-import { StorageService } from '@rt-tools/core';
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RtAsideRef, RtAsideService, TRtAsideContentLayout } from '@rt-tools/ui-kit-v2/aside';
-import { BreakpointsService, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
+import {
+    BreakpointsService,
+    ERtStorageKeys,
+    injectRtKitRecords,
+    RT_KIT_LABELS,
+    RtKitStorage,
+    RtKitStorageArea,
+    TRtKitLabelMap,
+} from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtWorkspaceAsideOverlayComponent } from './rt-workspace-aside-overlay.component';
 import { RtWorkspaceAsideDirective, RtWorkspaceCenterDirective, RtWorkspaceListDirective } from './rt-workspace.directives';
 import { IRtWorkspace } from './rt-workspace.model';
 
 const BEM_BLOCK: string = 'rt-workspace';
-const STORAGE_PREFIX: string = 'rt-workspace:';
 const KEYBOARD_STEP: number = 16;
 const ASIDE_OVERLAY_PANE: string = 'rt-workspace-aside-pane';
 /** Порог одной колонки стилей без входа, пиксели места страницы: то же число стоит в `.scss` */
@@ -90,7 +96,9 @@ interface IDragState {
     },
 })
 export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
-    readonly #storage: StorageService = inject(StorageService);
+    readonly #storage: RtKitStorageArea = injectRtKitRecords();
+
+    readonly #kitStorage: RtKitStorage = inject(RtKitStorage);
 
     readonly #renderer: Renderer2 = inject(Renderer2);
 
@@ -136,6 +144,9 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     });
 
     #overlayRef: RtAsideRef<void> | null = null;
+
+    /** Сохранённое не прочиталось при открытии. */
+    #unread: boolean = false;
 
     readonly #listWidthOverride: WritableSignal<number | null> = signal<number | null>(null);
 
@@ -274,6 +285,14 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
             }
             this.#restoredKey = key;
             untracked((): void => this.#restoreFromStorage(key));
+        });
+
+        // Приложение сбросило сохранённое: следующая тяга не должна вернуть прежние размеры
+        this.#kitStorage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
+            this.#listWidthOverride.set(null);
+            this.#asideWidthOverride.set(null);
+            this.#asideCollapsed.set(false);
+            this.#unread = false;
         });
 
         // Панель поверх окна живёт, пока она открыта и вид её требует: смена ширины её закрывает
@@ -436,18 +455,21 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     }
 
     #restoreFromStorage(key: string): void {
-        const stored: IRtWorkspace.PersistedState | null =
-            this.#storage.getItem<IRtWorkspace.PersistedState>(`${STORAGE_PREFIX}${key}`) ?? null;
-        if (stored === null || typeof stored !== 'object') {
+        const storageKey: string = `${ERtStorageKeys.WorkspacePrefix}${key}`;
+        this.#storage.claim(storageKey);
+        // не прочиталось — что лежит, неизвестно: писать поверх нельзя
+        this.#unread = this.#storage.read(storageKey) === undefined;
+        const record: Record<string, unknown> | null = this.#storage.readRecord(storageKey);
+        if (record === null) {
             return;
         }
-        if (typeof stored.listWidth === 'number') {
-            this.#listWidthOverride.set(this.#clampWidth('list', stored.listWidth));
+        if (typeof record['listWidth'] === 'number') {
+            this.#listWidthOverride.set(this.#clampWidth('list', record['listWidth']));
         }
-        if (typeof stored.asideWidth === 'number') {
-            this.#asideWidthOverride.set(this.#clampWidth('aside', stored.asideWidth));
+        if (typeof record['asideWidth'] === 'number') {
+            this.#asideWidthOverride.set(this.#clampWidth('aside', record['asideWidth']));
         }
-        this.#asideCollapsed.set(stored.asideCollapsed === true);
+        this.#asideCollapsed.set(record['asideCollapsed'] === true);
     }
 
     #persist(): void {
@@ -455,11 +477,17 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
         if (key === null) {
             return;
         }
+        const storageKey: string = `${ERtStorageKeys.WorkspacePrefix}${key}`;
+        // хранилище ожило: пустое — пишем, а непрочитанную запись не затираем
+        this.#unread &&= this.#storage.read(storageKey) !== null;
+        if (this.#unread) {
+            return;
+        }
         const state: IRtWorkspace.PersistedState = {
             listWidth: this.listWidth(),
             asideWidth: this.asideWidth(),
             asideCollapsed: this.asideCollapsed(),
         };
-        this.#storage.setItem(`${STORAGE_PREFIX}${key}`, state);
+        this.#storage.write(storageKey, JSON.stringify(state));
     }
 }

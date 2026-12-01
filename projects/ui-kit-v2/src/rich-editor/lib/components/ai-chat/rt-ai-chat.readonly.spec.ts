@@ -400,7 +400,7 @@ describe('RtAiChatComponent — режим только для чтения', ()
         ]);
     });
 
-    it('SC-UKV-2051 — режим назван меткой в шапке и сообщением на месте поля', (): void => {
+    it('SC-UKV-2061 — режим назван меткой в шапке и сообщением на месте поля', (): void => {
         const fixture: ComponentFixture<ReadonlyHostComponent> = setup({ messages: [QUESTION], threads: THREADS });
         const tagged: () => boolean = (): boolean =>
             element(fixture, 'ai-chat-title').querySelector('[qa-dataid="ai-chat-readonly-tag"]') !== null;
