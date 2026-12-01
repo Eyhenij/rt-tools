@@ -51,8 +51,6 @@ event="${1:-}"
 input="$(cat 2>/dev/null)"
 [ -z "$input" ] && exit 0
 
-export RT_HOOK_INPUT="$input"
-
 # One parse for all the branches: four fields by one call of the parser instead of six per guard.
 # The values arrive already quoted for the shell — that is what `@sh` in the parser is made for: the
 # command line holds both quotes and newlines, and there is no other way to substitute it. It runs
@@ -70,7 +68,7 @@ rt_dispatch_parse() {
     fi
     [ -n "$assignments" ] || return 0
     eval "$assignments" 2>/dev/null || true
-    export RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
+    export RT_HOOK_TOOL RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
     # The sign of parsing: by it the branches tell a ready field from an empty variable that ended
     # up in the run environment by chance. Without it an empty value reads as "there is no field".
     export RT_HOOK_PARSED=1
@@ -173,6 +171,13 @@ rt_dispatch_limiter_ok && rt_probe_limit="$(rt_probe_limit_of "$event")"
 # With no facts perl is not probed, and the probes go under the watcher.
 rt_dispatch_note perl && [ -n "$rt_probe_limit" ] && [ "$rt_dispatch_facts" -eq 0 ] && rt_perl_ok=1
 rt_dispatch_note jq && rt_dispatch_parse
+# A large input in the environment exceeds the limit of the system, and every command after it fails:
+# no branch was found, and the call passed unjudged. Such a call travels by the input stream only.
+# The limit of one variable on Linux is 128 KB, and a character takes up to four bytes.
+if [ "${#input}" -le 30000 ]; then
+    RT_HOOK_INPUT="$input"
+    export RT_HOOK_INPUT RT_HOOK_CMD
+fi
 # The limit of the record of the event bounds the probes after it and every branch.
 rt_dispatch_strict="${CLAUDE_PROJECT_DIR:-$here/../..}"
 rt_dispatch_record=""
@@ -327,6 +332,16 @@ if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
         fi
     fi
 fi
+# A refusal under a zero code comes in three forms: the block decision of the end of a turn, the
+# call-denied decision of an edit and the refusal of the permission window of the host. An unnamed form
+# is glued to the output of a neighbouring branch and lost. A hung `jq` is cut by the limit of a probe.
+rt_dispatch_refused() {
+    [ -n "$1" ] || return 1
+    printf '%s' "$1" | rt_limited "$rt_probe_limit" jq -e '
+        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
+            or .hookSpecificOutput.decision.behavior == "deny"
+    ' >/dev/null 2>&1
+}
 
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ "$rt_answer_count" -eq 0 ] && exit 0
@@ -464,21 +479,10 @@ EOF
         exit "$code"
     fi
 
-    # A refusal from a branch comes not as a return code but as a decision in the output: the guards
-    # of the end of a turn print it and exit with zero. Without stopping here, the dispatcher would
-    # glue this object to the output of the next branch — and what is glued together is not parsed,
-    # so the refusal is lost entirely. There are two forms of a refusal under a zero code: the block
-    # decision of the guards of the end of a turn and the call-denied decision of the guards of an
-    # edit. The second was not recognised at all — the refusal went into the shared collected output
-    # and was glued to the output of a neighbouring branch, and what is glued together is not
-    # parsed: a guard called on its own answered with a denial, while through the dispatcher the
-    # refusal was lost entirely.
+    # A refusal under a zero code ends the call at once: glued to the output of a neighbouring branch it
+    # is not parsed, and the refusal is lost entirely.
     [ -n "$branch_out" ] || continue
-    # The reading of an answer runs under the limit of a probe: a `jq` that hangs here would hold a
-    # ready refusal until the app ended the dispatcher.
-    printf '%s' "$branch_out" | rt_limited "$rt_probe_limit" jq -e '
-        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
-    ' >/dev/null 2>&1
+    rt_dispatch_refused "$branch_out"
     code=$?
     if [ "$code" -eq 0 ]; then
         printf '%s\n' "$branch_out"

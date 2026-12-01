@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/epic.mjs · 85391571cac4 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · task-flow/measure/epic.mjs · 85391571cac4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.epic» — the exits that read the epic of the work: its plan in the plans
  * directory, its branch and its card.

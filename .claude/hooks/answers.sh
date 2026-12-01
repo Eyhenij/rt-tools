@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/answers.sh · bf98741c6d16 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/answers.sh · bf98741c6d16 · правится надстройкой, не здесь
 # The answers of the branches of one event, gathered and given as one.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `dispatch.sh` sources it,

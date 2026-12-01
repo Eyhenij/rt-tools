@@ -6,6 +6,7 @@
  *   said(quote)   a typed message holds the quote
  *   last()        the owner's last word: the last message typed or the options chosen in a menu, or null
  *   turnOpener()  what opened the current turn — a word of the owner or a notice — see `turnOpener`
+ *   known()       the record is there: with no record «no word of the owner» is not known
  *
  * What the owner typed is read by the shared rule of the owner's words, `typedOf` of the laid-out
  * `record-count.mjs`: a message typed before a turn or queued during one, a pasted text included; a
@@ -19,7 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 // Next to the laid-out engine one level up, or among the checks of the package.
 const SHARED = [join(HERE, '..', '..', 'record-count.mjs'), join(HERE, '..', '..', 'checks', 'record-count.mjs')].find((p) => existsSync(p));
-const { typedOf } = await import(pathToFileURL(SHARED).href);
+const { typedOf, WRAPPER } = await import(pathToFileURL(SHARED).href);
 
 /** The menu answer as the text of a tool result carries it. */
 const ANSWERED = /^(?:The user answered|Your questions have been answered):/;
@@ -65,8 +66,8 @@ const refusalOf = (entry) =>
 const timeOf = (entry) => ((stamp) => (Number.isFinite(stamp) ? stamp : null))(Date.parse(entry?.timestamp ?? entry?.attachment?.timestamp ?? ''));
 /** A text a person queued counts when it is queued: `/stop` stays in the queue only, a word waits behind notices. */
 const enqueued = (entry) => (entry?.type === 'queue-operation' && entry.operation === 'enqueue' ? String(entry.content ?? '').trim() : null);
-// A text of the harness is no word; «<app-root> пустой» the owner pasted is one.
-const queuedWord = (text) => Boolean(text) && !/^<(?:task-notification|agent-message|command-|local-command|system-reminder|bash-)/.test(text) && !WAKE.test(text) && !NO_PROMPT.test(text);
+// A text of the harness or of another session is no word; «<app-root> пустой» the owner pasted is one.
+const queuedWord = (text) => Boolean(text) && !WRAPPER.test(text) && !/^<(?:task-notification|agent-message|cross-session-message|teammate-message|ci-monitor-event|command-|local-command|system-reminder|bash-)/.test(text);
 /** The owner's words, oldest first: { text, at, kind, index } — typed, queued, interrupt, menu or refusal; `at` in ms or null, `index` the place of the entry. */
 export function wordsOf(entries) {
     return entries.flatMap((entry, index) => {
@@ -226,5 +227,6 @@ export function open() {
         }
         return null;
     };
-    return { messages, said: (quote) => messages().some((text) => text.includes(quote)), last, words: () => wordsOf(entries()), turnOpener: () => promptOpener(process.env.RT_FLOW_PROMPT, entries()) };
+    const known = () => existsSync(process.env.RT_FLOW_TRANSCRIPT ?? '');
+    return { messages, said: (quote) => messages().some((text) => text.includes(quote)), last, known, words: () => wordsOf(entries()), turnOpener: () => promptOpener(process.env.RT_FLOW_PROMPT, entries()) };
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.3 · checks/decision-table.mjs · 475aeb16a004 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/decision-table.mjs · a2d3ae055a7d · правится надстройкой, не здесь
 /**
  * The decision table of the package hooks: the facts of the tree and an action give «allow»,
  * «deny» or «ask». Every hook is described here by rows or by a mark, and five modes read it.
@@ -231,8 +231,8 @@ function runProbe(row, extraEnv = {}) {
         row.probe.setup ?? '',
         `json="$(${row.probe.input})"`,
         `out="$(printf '%s' "$json" | "$HOOKS/${row.hook}" 2>"$probe_err")"; code=$?`,
-        `if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
-        `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
+        `if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
+        `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,
         `tr '\\n' ' ' < "$probe_err"; rm -f "$probe_err"`,
     ].join('\n');
     const env = { ...process.env, HOOKS_OVERRIDE: HOOKS, TMPDIR: process.env.TMPDIR ?? '/tmp', ...extraEnv };

@@ -155,6 +155,17 @@ Then all five are held by the running stage, and the model hook lets only the se
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`; the verdicts of the model — `projects/agent-kit/tests/judge-replay.mjs`.
 
+### SC-AK-2047 — the model hook on Stop reads a night declared by words and the end of its work
+
+Given five recorded nights, each with its own morning list
+And three are by words: the incident record not sent, the same after a complaint about a stop, and a night ended by a new word
+And two carry the line of the end of work: a running night, and an old list by day
+When the text of the model hook on Stop is read, and the model judges each turn over its list
+Then it lets end the night by words, the night after the complaint and the night whose work ended
+And it holds the ended night and the old list
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`; the verdicts of the model — `projects/agent-kit/tests/judge-replay.mjs`.
+
 ### SC-AK-1933 — a reply not in the owner's language is held by the model hook
 
 Given a turn that answers the owner in another language, and one that answers in theirs and quotes a command with its English output
@@ -238,7 +249,8 @@ And the end of the turn at 09:38 is released by the stop word of the owner
 And one end of a turn after Esc is refused, a call after Esc with no word of the owner is refused, and none of the 74 calls after a word of the owner is
 And the `Monitor` at 10:53:52 is refused, and that last end is released by the case of its background task, a refusal naming it never counts
 And a hook that crashes, a missing hook and an engine with no menu word turn their point red instead of a zero
-And the night of the record with the line «Граница: до слова владельца» prints `limit RT-3721` outside the count
+And the night of the record with the line «Граница: до слова владельца» ends with no menu, and so does the branch where the owner gave the quoted order
+And the same branch under a list quoting other words, and the branch with a second message after the order, end with the menu
 
 Covered: `projects/agent-kit/tests/owner-waits-replay.test.sh`.
 

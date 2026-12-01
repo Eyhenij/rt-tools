@@ -153,6 +153,8 @@ report "replay: SC-AK-1932 — отбитая отправка не считае
 report "replay: SC-AK-1932 — отправка, которой не провести, называется владельцу" "$(has "$TURN_JUDGE" 'So does one the agent cannot carry through')" есть
 report "replay: SC-AK-1932 — разбор мимо роли держится" "$(has "$TURN_JUDGE" 'the transcript shows no call of the role `cargo-writer`')" есть
 report "replay: SC-AK-1932 — ночью без названной отправки ход не держится" "$(has "$TURN_JUDGE" 'the boundary of an autonomous session that named no send')" есть
+report "replay: SC-AK-2047 — ночь по словам без названной отправки ход не держит" "$(has "$TURN_JUDGE" "the night runs while the owner's latest words hold the quote")" есть
+report "replay: SC-AK-2047 — кончившаяся ночь ход не держит" "$(has "$TURN_JUDGE" 'the order of that night is carried out')" есть
 report "replay: SC-AK-1455 — хук меню пропускает меню отказа проверки выхода" "$(has "$ASK_JUDGE" 'The question is the menu named by a refusal of the exit check')" есть
 report "replay: SC-AK-1455 — меню отказа — ровно два варианта" "$(has "$ASK_JUDGE" 'The options are exactly two: «отложить RT-N» with the task number')" есть
 report "replay: SC-AK-1842 — хук меню пропускает «подскажу путь» и вопрос о пути" "$(has "$ASK_JUDGE" 'answered that menu with a bare «подскажу путь»')" есть

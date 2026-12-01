@@ -52,6 +52,14 @@ Then the first refusal reaches the agent as a whole object, and the branches aft
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 
+### SC-AK-2059 — a large input travels to the branches by the stream
+
+Given a call whose command is longer than the limit of the environment of the system
+When the dispatcher walks the branches of the event
+Then each branch is found and called, and it reads the whole command from the stream
+
+Covered: `projects/agent-kit/tests/dispatch.test.sh`.
+
 ### SC-AK-05 — a laid-out guard reaches the setting of the agent
 
 Given a clean tree after `init` and `sync`

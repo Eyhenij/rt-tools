@@ -5,6 +5,7 @@ statement: a removed statement is removed together with its line.
 
 - **An event of the agent is called by the dispatcher, not by a list of guards.** — `projects/agent-kit/src/lib/hooks-map.ts:hooksSection`
 - **The call sample is carried by the header of the guard itself, and the dispatcher checks it.** — `projects/agent-kit/src/lib/hooks-map.ts:bindingsOf` — the declaration is read from the header; it is checked by `projects/agent-kit/assets/hooks/dispatch.sh`.
+- **A large input travels to the branches by the input stream only.** — `projects/agent-kit/assets/hooks/dispatch.sh:RT_HOOK_INPUT` — past the limit the input and the command are not put into the environment; scenario SC-AK-2059
 - **The sample is checked against the name of the tool whole, not against a piece.** — Not checked by a machine: the check goes by a shell expression in `projects/agent-kit/assets/hooks/dispatch.sh`, and it has no anchor on a symbol. This is held by the scenario SC-AK-523.
 - **All the event declarations of a file are read, not the first one.** — `projects/agent-kit/assets/hooks/dispatch.sh:matched` — the declarations are walked, a matched branch is called once; scenario SC-AK-577
 - **The refusal of a branch arrives as a decision in the output on a par with the exit code.** — `projects/agent-kit/assets/hooks/dispatch.sh:branch_out` — the output of a branch is read by the parser, and on a refusal decision the walk stops; scenario SC-AK-578

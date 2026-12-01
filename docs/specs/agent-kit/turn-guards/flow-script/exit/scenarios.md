@@ -39,7 +39,7 @@ And «хватит тупить, чини», «подожди CI и вливай
 And a message within two seconds after the mark of Esc is judged alone, one the host delivers from its queue too
 And a question, swearing, «пиши инцидент», «не вливай пока», «жди, пока я не скажу продолжай», «сука! кто тебе сказал вливай?», «без предпочтения», a notice and a message of another session leave it standing
 And a working order, a menu answer naming a task and «Одобряю план» lift it, and a menu answer «синий» does not
-And a complaint about the stop lifts it, a question too: «почему ты бросил эпик?», «ты снова остановился», «хватит стоять»
+And a complaint about the stop lifts it, a question too: «почему ты бросил эпик?», «ты снова остановился», «хватит стоять», «я запрещаю тебе останавливаться»
 And «continue», «давай RT-3673» and «отправь отчёт об инциденте в приёмник, затем продолжай работу» lift it: the order stands in a part of its own
 And «чини стоп-хук», «как работает стоп?», «Ожидание и убрать «стоп»», «keep going, don't stop» and «Стоп, хватит останавливаться» do not set it
 And «стоп, тебе надо стоять и ждать» and «стоп! сначала спрашивай меня» set it
@@ -93,11 +93,11 @@ Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
 
 ### SC-AK-1433 — a session without a write after «ну что там?» holds the turn
 
-Given a session without a write and the owner's last word «ну что там?»
+Given a session without a write and the owner's last word «ну что там?» or a ban on stopping, «я запрещаю тебе останавливаться»
 When the release cases are read
-Then the push is measured and the turn is held
+Then the push is measured and the turn is held; «не запрещаю тебе останавливаться» and a ban on stopping a server are no push
 
-Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/turn-exit-guard-stop.test.sh`.
 
 ### SC-AK-1440 — a branch outside the scenario releases the turn
 
@@ -238,6 +238,34 @@ Then a list whose boundary lies ahead is continued: run unfilled, its head stays
 And a list with a passed boundary, with none or with one the guards cannot read gives a new one with this night's boundary and words; the old one is put aside, not erased, where it would stand newer
 And quotes, several lines and a substitution in the words, and a missing directory, break nothing
 And a boundary that is no moment ahead or a value left unfilled starts no list and is named, and a failed write is not called done
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2039 — a night declared by words runs while the last word holds the quoted order
+
+Given a newest morning list with the line «Граница:» and no line «Автономно до:», and records of the conversation with the words of the owner
+When the measurer reads the night
+Then it is night when the last word holds, as whole words, the quote opened in that paragraph: typed, queued, from a menu or a refused call.
+And it is night when the record holds no word; a hosting event, a host notice or a message of another session changes nothing. A complaint about a stop or a ban on questions after the order keeps it.
+And it is day on such words alone, on one with a stop in it, on «не запрещаю тебе останавливаться». Day too: any other later word without the quote, a missing record, no whole quote or an empty one, a quote outside the paragraph.
+And it is day when a line «Автономно до:» stands with a passed or unreadable moment, when the newest list is a day one, and when there is no list
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2040 — the line of the end of work releases the turn of a night
+
+Given a held turn of a night and a morning list whose last line opens with «Работа ночи кончилась»
+When the hook on Stop reads the end of the turn
+Then the turn is released in a night declared by words and in a night with a boundary, with the line after the table too
+And the turn is held without the line, with it not last, by day, after a complaint about a stop, and with the night measurer removed; the refusal of a night names the line.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2041 — a continued list loses the line of the end of work
+
+Given the block of the command `/night` and a list whose boundary lies ahead and which carries the line of the end of work
+When it is run by bash or by zsh
+Then run with the owner's new words it removes the line, before the table and after it; run unfilled it leaves the line
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 
