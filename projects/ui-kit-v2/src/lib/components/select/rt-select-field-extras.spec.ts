@@ -89,7 +89,7 @@ describe('RtSelectComponent — строка списка, подпись на �
             expect(own.map((node: HTMLElement): string | null => node.getAttribute('data-selected'))).toEqual(['false', 'true']);
             expect(rows()[0].querySelector('[qa-dataid="select-option-label"]')).toBeNull();
             expect(rows()[1].querySelector('rt-icon[name="check"]')).not.toBeNull();
-            expect(rows()[0].querySelector('rt-icon[name="check"]')).toBeNull();
+            expect(rows()[0].querySelector('rt-icon')).toBeNull();
         });
 
         it('SC-UKV-946 — шаблон строки рисует и выбранное значение в поле', (): void => {

@@ -242,7 +242,7 @@ describe('RtSideMenuFavoritesComponent', (): void => {
     });
 
     it('SC-UKV-2101 — стрелка на ручке пишет новый порядок, номер без пункта остаётся на месте', (): void => {
-        const fixture: TMenuFixture = menu(['all', 'ghost', 'sales']);
+        const fixture: TMenuFixture = menu(['all', 'ghost', 'sales', 'stock']);
 
         // Стрелка не уходит в меню, нажатие ручки — не нажатие ссылки, внутри которой она стоит.
         expect(pressArrow(fixture, 0, 'ArrowDown')).toEqual({ passed: false, prevented: true });
@@ -251,8 +251,8 @@ describe('RtSideMenuFavoritesComponent', (): void => {
             prevented: true,
         });
 
-        expect(rowIds(fixture)).toEqual(['sales', 'all']);
-        expect(stored().favorites).toEqual(['sales', 'ghost', 'all']);
+        expect(rowIds(fixture)).toEqual(['sales', 'all', 'stock']);
+        expect(stored().favorites).toEqual(['sales', 'ghost', 'all', 'stock']);
     });
 
     it('SC-UKV-2101 — стрелка у края и бросок за блоком ничего не пишут', (): void => {

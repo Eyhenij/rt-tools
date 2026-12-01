@@ -245,7 +245,7 @@ describe('Правка на месте', (): void => {
     });
 
     it('SC-UKV-792 — недоступная правка не открывает поле', async (): Promise<void> => {
-        expect(el(await edit(), 'inline-edit-value')?.querySelector('rt-icon')).not.toBeNull();
+        expect(el(await edit(), 'inline-edit-value')?.querySelector('rt-icon[name="pencil"]')).not.toBeNull();
 
         const fixture: ComponentFixture<RtInlineEditComponent> = await edit({ disabled: true });
 

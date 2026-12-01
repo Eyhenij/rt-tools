@@ -27,10 +27,10 @@ const BAD = [
     "nodes.filter((node) => node.className === 'rt-x');",
     "document.querySelector('[qa-dataid=\"x\"] button.rt-select__clear');",
     "document.querySelector('rt-popover-sheet span.rt-select__label');",
-    "document.querySelector('rt-icon, h2.rt-x');",
-    "document.querySelector('#id.rt-x');",
-    "document.querySelector('input:checked.rt-x');",
-    "document.querySelector('button.primary');",
+    "document.querySelector('rt-icon, h2.rt-x');", "document.querySelector('#id.rt-x');", "document.querySelector('input:checked.rt-x');",
+    "document.querySelector('button.primary');", "By.css('a.active');", "node.matches('.component');", "node.closest('[class]');",
+    'By.css(`a.${NAME}__row`);', 'el(fixture, `${ROW}.active`);', "document.querySelector('rt-icon.' + NAME);",
+    "const SEL = 'rt-x span.rt-select__label';", "nodes.find((node) => node['className'] === 'x');",
     'document.querySelector(`.${NAME}__label`);',
     'document.querySelector(`rt-icon .${NAME}`);',
     'document.querySelector(`span.${NAME}`);',
@@ -58,9 +58,9 @@ const GOOD = [
     "expect(Array.from(node.classList).find((name) => name === 'rt-x')).toBeUndefined();",
     "expect(nodes.some((node) => node.classList.contains('rt-x--card'))).toBe(false);",
     "debugElement.query(By.directive(X)).nativeElement.classList.contains('rt-x');",
-    "file.endsWith('.scss');",
-    'const path = `${file}.scss`;',
-    'const key = `rt.${id}.width`;',
+    "file.endsWith('.scss');", 'const path = `${file}.scss`;', 'const key = `rt.${id}.width`;', "const accept = '.pdf,.png';",
+    'const template = `<rt-select [options]="cfg().opts" [label]="items()[0].name" [title]="a || option.value" />`;',
+    "const text = 'Save the form. Выбрано (2).';", "const key = 'label.save';", "document.querySelector('[href=\"a.b\"]');",
     "const styles = ['.host { color: red }'];",
 ];
 const SEARCH_MESSAGE = 'Тест ищет узел';
@@ -82,7 +82,7 @@ JS
 )"
 
 # An empty answer is a broken run, not a green one.
-report "every line was judged" "$(printf '%s\n' "$RESULT" | grep -c "$(printf '\t')")" "236"
+report "every line was judged" "$(printf '%s\n' "$RESULT" | grep -c "$(printf '\t')")" "301"
 while IFS="$(printf '\t')" read -r folder want got code; do
     report "$folder $want: $code" "$got" "true"
 done <<< "$RESULT"

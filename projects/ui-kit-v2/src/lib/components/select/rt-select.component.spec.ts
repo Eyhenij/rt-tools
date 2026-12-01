@@ -229,7 +229,7 @@ describe('RtSelectComponent', (): void => {
             open(fixture);
 
             expect(options()[1].querySelector('rt-icon[name="check"]')).not.toBeNull();
-            expect(options()[0].querySelector('rt-icon[name="check"]')).toBeNull();
+            expect(options()[0].querySelector('rt-icon')).toBeNull();
         });
     });
 
@@ -426,7 +426,7 @@ describe('RtSelectComponent', (): void => {
 
             expect(ownTrigger(fixture)).not.toBeNull();
             expect(qa(fixture, 'select-label')).toBeNull();
-            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon[name="chevron-down"]')).toBeNull();
+            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon')).toBeNull();
         });
 
         it('SC-UKV-159 — поведение осталось на кнопке кита', (): void => {

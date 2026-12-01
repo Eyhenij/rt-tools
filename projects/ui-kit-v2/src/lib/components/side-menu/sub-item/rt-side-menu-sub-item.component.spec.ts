@@ -1,5 +1,6 @@
 import { DebugElement, ErrorHandler, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
 import { LOCAL_STORAGE } from '@rt-tools/core';
@@ -149,7 +150,11 @@ describe('RtSideMenuSubItemComponent', (): void => {
     it('SC-UKV-2099 — звезда переключает избранное, а перехода и нажатия строки не даёт', (): void => {
         const { fixture, navigate, pressed } = setup([]);
         const star: () => HTMLButtonElement = (): HTMLButtonElement => buttons(fixture, 'side-menu-favorite-star')[1];
-        expect(buttons(fixture, 'side-menu-favorite-star')).toHaveLength(3);
+        expect(
+            qaAll(fixture, 'side-menu-sub-item').map(
+                (row: DebugElement): boolean => row.query(By.directive(RtIconButtonComponent)) !== null
+            )
+        ).toEqual([true, true, true, false]);
         expect(starLook(fixture, 1)).toEqual({ icon: 'star', fill: false, name: 'Add to favourites' });
 
         expect(press(fixture, star())).toBe(true);

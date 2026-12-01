@@ -1,4 +1,4 @@
-import { signal, ChangeDetectionStrategy, Component, DebugElement, WritableSignal } from '@angular/core';
+import { getDebugNode, signal, ChangeDetectionStrategy, Component, DebugElement, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -7,6 +7,7 @@ import { LOCAL_STORAGE } from '@rt-tools/core';
 
 import { BreakpointsService } from '../../platform';
 import { createRtFixture, qa, qaAll } from '../../../testing/rt-kit-testing';
+import { RtIconComponent } from '../icon/rt-icon.component';
 import { RtIconButtonContentDirective } from '../icon-button/rt-icon-button-content.directive';
 import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
 import { RtTooltipDirective } from '../tooltip/rt-tooltip.directive';
@@ -50,6 +51,11 @@ function menu(inputs: Readonly<Record<string, unknown>> = {}): ComponentFixture<
 function hoverReports<T>(fixture: ComponentFixture<T>): void {
     (qaAll(fixture, 'side-menu-item')[1].nativeElement as HTMLElement).dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
+}
+
+/** Имя значка кита внутри узла. */
+function iconName(node: HTMLElement): string | null | undefined {
+    return (getDebugNode(node.querySelector('rt-icon'))?.componentInstance as RtIconComponent | undefined)?.name();
 }
 
 /** Тексты подсказок строк подменю: у подписей и у кнопок строк. */
@@ -140,7 +146,7 @@ describe('Переключатели бокового меню', (): void => {
         expect(own?.getAttribute('data-slot')).toBe('iconButton');
         // Кнопка со значком кита шаблон не берёт.
         expect((actions[1].nativeElement as HTMLElement).querySelector('[qa-dataid="own"]')).toBeNull();
-        expect((actions[1].nativeElement as HTMLElement).querySelector('rt-icon')).not.toBeNull();
+        expect(iconName(actions[1].nativeElement as HTMLElement)).toBe('ico-plus');
     });
 
     it('SC-UKV-622 — пункт полосы с именем вне кита отдаёт шаблону своё имя и место', (): void => {
@@ -193,7 +199,7 @@ describe('Содержимое кнопки-иконки', (): void => {
 
         expect(own.querySelector('[qa-dataid="icon-button-content"] [qa-dataid="own-picture"]')).not.toBeNull();
         expect(own.querySelector('rt-icon')).toBeNull();
-        expect(kit.querySelector('rt-icon')).not.toBeNull();
+        expect(iconName(kit)).toBe('ico-plus');
         expect(kit.querySelector('[qa-dataid="own-picture"]')).toBeNull();
     });
 });

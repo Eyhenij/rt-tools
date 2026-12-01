@@ -6,23 +6,20 @@ const neighbourReexportMessage =
 const classSearchMessage =
     'Тест ищет узел по роли, тегу или qa-dataid. Класс проверяется в expect у найденного узла, искать по нему нельзя.';
 
-// Поиск по классу в строке теста. Предел правила: селектор из переменной, `matches(SEL)` и отбор
-// функцией, вынесенной из вызова, по тексту не видны.
-// Текст стилей с `{`, расширение файла, почта, ключ хранилища и слово с прописной под него не попадают.
-const NOT_FILE = '(?!(?:[cm]?[jt]s|s?css|html|json|mdx?|svg|spec|component)(?![\\w-]))';
-const TAG = '(?:button|div|form|h[1-6]|img|input|label|li|mark|nav|ol|option|section|span|svg|table|td|th|tr|ul)';
-const KIT_CLASS = '\\.(?:rt|cdk|mat|own)-';
-// Класс после тега или id: класс кита — после любого, прочий — после тега HTML.
-const AFTER_TAG = `(?:^|[\\s>,+~(])(?:[a-z#][\\w-]*(?::[\\w-]+(?:\\([^)]*\\))?)*${KIT_CLASS}|${TAG}(?::[\\w-]+)*\\.(?:$|${NOT_FILE}[a-z]))`;
-const INNER = `[\\s>,+~()\\]*]\\.(?:$|-?${NOT_FILE}[_a-z])|${AFTER_TAG}|\\[class[~|^$*]?=`;
-const classIn = (pattern) => `/^(?![^]*\\{)[^]*?(?:${pattern})/`;
-const CLASS_SELECTOR = classIn(`^\\.-?${NOT_FILE}[_a-z]|${INNER}`);
-const CLASS_PREFIX = classIn(`^\\.(?:$|-?${NOT_FILE}[_a-z])|${INNER}`);
-// Кусок шаблона после подстановки: точка в его начале продолжает чужое имя, если это не класс кита.
-const CLASS_TAIL = classIn(`^${KIT_CLASS}|${INNER}`);
+// Поиск по классу в тесте. В самом вызове поиска запрещён любой класс: точка с именем или атрибут
+// `class`. В прочих строках — только класс кита и слоёв CDK: точка есть и в разметке, и в именах
+// файлов, и в тексте, и остальное там не отличить. Предел: свой класс в константе или аргументе своего
+// помощника, отбор через `some`, `reduce`, цикл или функцию, вынесенную из вызова.
+const CLASS = '\\.(?:$|-?[_a-zA-Z])|\\[\\s*class\\b';
+const KIT_CLASS = '/\\.(?:rt|cdk|mat|own)-|\\[\\s*class\\s*[~|^$*]?=/';
+// Целая строка: точка внутри кавычек атрибута классом не считается.
+const CLASS_STRING = `/^(?:[^"']|"[^"]*"|'[^']*')*?(?:${CLASS})/`;
+const CALLS = ['callee.property.name=/^(querySelector|querySelectorAll|closest|matches|css)$/', 'callee.name=/^(el|els)$/'];
+const inCalls = (argument) => CALLS.map((call) => `CallExpression[${call}] > ${argument}`).join(', ');
 
 // Отбор узла: класс в его условии — тот же поиск. Проверка вида у того, что отбирают, законна.
-const SEARCH = 'CallExpression[callee.property.name=/^(find|findIndex|findLast|filter|query|queryAll)$/] > .arguments';
+const SEARCH = 'CallExpression[callee.property.name=/^(find|findIndex|findLast|findLastIndex|filter|query|queryAll)$/] > .arguments';
+const CLASS_FIELD = '/^(class|classList|className|classes)$/';
 
 // Блоки второго кита. Корневой конфиг подключает их после общего запрета реэкспорта: в плоском
 // конфиге правило берётся из последнего подошедшего блока, и исключение для корня кита должно
@@ -99,13 +96,14 @@ export const uiKitV2Config = [
                 'error',
                 { selector: 'ExportNamedDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
                 { selector: 'ExportAllDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
-                { selector: `Literal[value=${CLASS_SELECTOR}]`, message: classSearchMessage },
-                { selector: `BinaryExpression[operator="+"] > Literal[value=${CLASS_PREFIX}]`, message: classSearchMessage },
-                { selector: `TemplateElement[tail=true]:first-child[value.raw=${CLASS_SELECTOR}]`, message: classSearchMessage },
-                { selector: `TemplateElement[tail=false]:first-child[value.raw=${CLASS_PREFIX}]`, message: classSearchMessage },
-                { selector: `TemplateElement:not(:first-child)[value.raw=${CLASS_TAIL}]`, message: classSearchMessage },
+                { selector: inCalls(`Literal.arguments[value=${CLASS_STRING}]`), message: classSearchMessage },
+                { selector: inCalls(`TemplateLiteral.arguments > TemplateElement[value.raw=/${CLASS}/]`), message: classSearchMessage },
+                { selector: inCalls(`BinaryExpression.arguments Literal[value=/${CLASS}/]`), message: classSearchMessage },
+                { selector: `Literal[value=${KIT_CLASS}]`, message: classSearchMessage },
+                { selector: `TemplateElement[value.raw=${KIT_CLASS}]`, message: classSearchMessage },
                 { selector: 'CallExpression[callee.property.name="getElementsByClassName"]', message: classSearchMessage },
-                { selector: `${SEARCH} MemberExpression[property.name=/^(classList|className|classes)$/]`, message: classSearchMessage },
+                { selector: `${SEARCH} MemberExpression[property.name=${CLASS_FIELD}]`, message: classSearchMessage },
+                { selector: `${SEARCH} MemberExpression[property.value=${CLASS_FIELD}]`, message: classSearchMessage },
                 { selector: `${SEARCH} Identifier[name=/^(classesOf|hostClasses)$/]`, message: classSearchMessage },
                 { selector: `${SEARCH} CallExpression > Literal[value="class"]`, message: classSearchMessage },
             ],

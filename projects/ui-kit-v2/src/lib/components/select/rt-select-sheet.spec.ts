@@ -338,10 +338,10 @@ describe('Панель выбора в нижней шторке', (): void => {
         press(fixture, 'select-trigger');
 
         const container: HTMLElement = TestBed.inject(OverlayContainer).getContainerElement();
-        const layers: HTMLElement[] = Array.from(container.querySelectorAll<HTMLElement>('*')).filter(
-            (node: HTMLElement): boolean => node.contains(sheet()) && node !== sheet()
+        const layers: HTMLElement[] = Array.from(container.querySelectorAll<HTMLElement>('*')).filter((node: HTMLElement): boolean =>
+            node.contains(all('select-panel')[0])
         );
-        expect(layers.length).toBeGreaterThan(0);
+        expect(layers).toContain(sheet());
         expect(layers.map((node: HTMLElement): string => node.style.width)).toEqual(layers.map((): string => ''));
     });
 });
@@ -375,7 +375,7 @@ describe('Карточки выбора селекта в шторке (вход
         const option: HTMLElement = all('select-option')[0];
         expect(option.lastElementChild?.getAttribute('qa-dataid')).toBe('select-option-mark');
         // Галочки строки нет и у выбранной карточки: выбор показывает радиокнопка.
-        expect(all('select-option')[1].querySelector('rt-icon[name="check"]')).toBeNull();
+        expect(all('select-option')[1].querySelector('rt-icon')).toBeNull();
     });
 
     it('SC-UKV-1796 — пояснение опции стоит второй строкой карточки, у поля его нет', (): void => {
