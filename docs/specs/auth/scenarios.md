@@ -95,6 +95,12 @@ Then the link of a letter lives 86400 seconds, a step of the sign-in 1800 and th
 check 15552000. The address of the bus admin is the production origin. Neither the whole sign-in nor
 the letter of an administrator is named
 
+### SC-AUTH-137 — a person sets a new password by the letter of a reset
+
+Given a person of the stand who asks for a reset letter on the entry screen
+When the person follows its link and sets a new password
+Then the link lives 86400 seconds, and the admin opens to the person
+
 ### SC-AUTH-136 — the lifetimes of the file return to a running realm
 
 Given the stand is raised, and the three lifetimes and the address of the bus admin are changed by
