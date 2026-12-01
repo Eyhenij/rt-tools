@@ -81,6 +81,16 @@ fresh; by_words; said 'привет'; chose "$ORDER"; case_of 'приказ от
 fresh; by_words; worked; case_of 'слов владельца нет' "$(decision "$(call)")" PASS
 fresh; by_words; said 'почему ты стоишь?'; case_of 'одни жалобы без приказа' "$(decision "$(call)")" PASS
 
+# SC-AK-2053 — вход в режим плана среды: из него выходят только окном одобрения плана, ночью он отказан.
+plan_case() { report "SC-AK-2053 — $1" "$2" "$3"; }
+fresh; by_moment; said 'делай'
+plan_case 'вход в режим плана ночью' "$(decision "$(call "$P" EnterPlanMode)")" deny
+got='не назван'; grep -qF '.claude/handoff/2198-01-01-ночь.md' "$TMP/reason" && got=назван; plan_case 'отказ входа называет список' "$got" назван
+plan_case 'выход из режима плана ночью' "$(decision "$(call "$P" ExitPlanMode)")" PASS
+got="$(decision "$(call "$P" EnterPlanMode)" "$ASSETS/hooks/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
+plan_case 'вход через диспетчер' "$got" deny
+fresh; said 'делай'; plan_case 'вход в режим плана днём' "$(decision "$(call "$P" EnterPlanMode)")" PASS
+
 # Каталог списка из профиля дерева: профиль присваивает его без `export`.
 fresh; said 'делай'; mkdir -p "$TMP/elsewhere" "$TMP/.claude/rt-kit"
 printf 'RT_HANDOFF_DIR=elsewhere\n' >"$TMP/.claude/rt-kit/project.sh"
