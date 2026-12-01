@@ -144,3 +144,5 @@ One realm for all admin applications, a client per application.
 - 2026-10-06 — the entry through Google by the keys of the owner, task RT-2534.
 - 2026-11-30 — Keycloak 26.8.2, the scope of the admin API, the released theme and the way back of
   the node, task RT-3791.
+- 2026-12-01 — the lifetimes of the letters and of a step of the sign-in, the address of the bus
+  admin, task RT-3825.

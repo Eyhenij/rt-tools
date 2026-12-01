@@ -74,9 +74,13 @@ follow a letter and to type a new password. The realm of this module names longe
 }
 ```
 
-The first is the link of a letter: a day. The second is a step on a page of the sign-in: half an
-hour. The third is the link of an address check: six months. The cost of the first: whoever reads the
-mailbox of a person can set a new password for a day.
+The first is the link of a letter a person asks for: a day. The second is a step on a page of the
+sign-in: half an hour. The third is the link of an address check: six months. The letter an
+administrator sends keeps its own limit.
+
+The cost of the first: whoever reads the mailbox of a person can set a new password for a day. It
+covers every letter the person asks for without a limit of its own, such as the letter that links an
+outside account.
 
 A working sample of a realm with such a client is the stand of this module,
 `deploy/auth/realm/rt.json`, raised by `pnpm run serve:auth` in the module repository.
