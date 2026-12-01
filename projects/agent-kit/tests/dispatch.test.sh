@@ -256,6 +256,28 @@ report "SC-AK-881 — ветки за запретом не зовутся" "$(p
 rm -f "$DISPATCH_DIR/aaa_denies.sh" "$DISPATCH_DIR/zzz_says.sh"
 
 
+# --- SC-AK-2058 — отказ окна разрешения останавливает обход ------------------------------------
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PermissionRequest\n'
+    printf '%s\n' 'printf "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"message\":\"aaa окно не открывает\"}}}\n"'
+    printf 'exit 0\n'
+} > "$DISPATCH_DIR/aaa_window.sh"
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PermissionRequest\n'
+    printf '%s\n' 'printf "zzz сказал своё\n"'
+    printf 'exit 0\n'
+} > "$DISPATCH_DIR/zzz_says.sh"
+chmod +x "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
+
+WINDOW_OUT="$(printf '%s' "$INPUT_BASH" | bash "$DISPATCH_DIR/dispatch.sh" PermissionRequest 2>/dev/null)"
+report "SC-AK-2058 — отказ окна разрешения остаётся разбираемым" \
+    "$(printf '%s' "$WINDOW_OUT" | jq -r '.hookSpecificOutput.decision.message' 2>/dev/null)" 'aaa окно не открывает'
+report "SC-AK-2058 — ветки за отказом окна не зовутся" "$(printf '%s' "$WINDOW_OUT" | grep -c 'zzz сказал своё')" 0
+rm -f "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
+
+
 # --- SC-AK-700, SC-AK-701 — отбой настоящего стража доходит до вывода --------------------------
 #
 # Сценарий выше судит плотницкую работу: рукописная ветка печатает решение, диспетчер его не

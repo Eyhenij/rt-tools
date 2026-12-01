@@ -296,7 +296,8 @@ The refusal names the list, a way that needs no word of the owner and the postpo
 It says the requests of the window do not apply and no bypass line lifts it, and carries the window text.
 And the answer stays `ask` by day, under a list of words with no record, and with an engine broken or past its limit.
 
-Covered: `projects/agent-kit/tests/decide.test.sh`.
+Covered: `projects/agent-kit/tests/decide.test.sh`, `projects/agent-kit/tests/decision-table.test.sh`,
+`projects/agent-kit/tests/flow-step-guard.test.sh`, `tools/tests/kit-approval-guard.test.sh`.
 
 ### SC-AK-2053 — while the night runs, the plan mode is not entered
 
@@ -353,4 +354,4 @@ The refusal names another way, the list, the postponed task, no repeat in anothe
 The exit of the plan mode, the question tool and an edit of the morning list pass untouched.
 By day, and with an engine broken or past its limit, the window opens; the guard never allows a call.
 
-Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`.
+Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
