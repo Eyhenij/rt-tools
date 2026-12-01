@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — about one turn. Load when a turn is being ended — what it ends with, what the owner is told about a step that is theirs, what backs a statement about the tree, what the guards watch. Pattern task-flow-handoff. The whole course of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/turn-conduct.md · b4c886877989 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/turn-conduct.md · 4f9b0a1d1d0b · правится надстройкой, не здесь -->
 
 # Turn conduct — how it works here
 
@@ -45,6 +45,7 @@ The engine lets a turn end before the scenario does when a case is met, asked in
 - **6** · a role session — `measure.session.role`
 - **7** · the host did not answer twice — `measure.host.silent`
 - **8** · the menu did not reach the owner — `measure.session.menuLost`
+- **9** · the last line of the morning list says the work of the night is over — `measure.night.over`
 <!-- /flow:turn-end -->
 
 A question to the owner, a guard's refusal, a handover and handed-in work do not end a turn. A

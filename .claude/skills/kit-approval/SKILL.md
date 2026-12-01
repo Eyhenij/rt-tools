@@ -31,8 +31,8 @@ The table in `implementation.md` next to it.
 - **The owner is asked for the approval, and only their answer is written down.** An approval
   goes into the record word for word. A refusal is not written: the frame is fixed and shown again.
   The quotes are confirmed by the owner in the permission window that opening the PR shows; the
-  records of the conversations are not searched for them. Before the boundary of an autonomous
-  session the PR is refused instead and waits for the morning.
+  records of the conversations are not searched for them. While an autonomous session runs, with a
+  moment or by words, the PR is refused instead and waits for the morning.
 - **The code is written after the mockup approval, and every state is shown in the showcase.** The
   states are the ones the showcase contract of the kit names; a state not shown is not approved.
 - **The showcase matches the mockup at 100%, and that is measured, not looked at.** The measurement

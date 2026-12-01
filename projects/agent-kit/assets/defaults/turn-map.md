@@ -38,7 +38,9 @@ merge go on without the executor and do not get faster from being watched.
 
 The exit guard holds every other turn and names the one next move. The task flow description adds
 release cases that are not the executor's choice: no write to the tree, a branch outside the
-scenario, a role session, a silent host, a menu that did not reach the owner twice.
+scenario, a role session, a silent host, a menu that did not reach the owner twice. In a night, a
+morning list whose last line opens with «Работа ночи кончилась» releases the turn too; that line is
+the executor's word.
 
 A question, a guard's refusal, a handover and handed-in work do not end a turn. A step that
 another guard refuses twice goes to the owner as one menu: «отложить RT-N», «подскажу путь»; the

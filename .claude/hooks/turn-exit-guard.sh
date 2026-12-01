@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · cc014221845a · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · 370cd4135b2f · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh
@@ -7,9 +7,9 @@
 #
 # The engine measures the branch by the description and answers with a verdict: the turn is released
 # by a release case of the description — the end of the scenario, the owner's stop word or Esc, a
-# session that wrote nothing, a role, the silent hosting, a menu that did not reach the owner — or held with
-# one move named, the next step of the scenario. This file hands the engine the input and turns its
-# verdict into the answer of the hook.
+# session that wrote nothing, a role, the silent hosting, a menu that did not reach the owner, the end
+# of the work of a night — or held with one move named, the next step of the scenario. This file hands
+# the engine the input and turns its verdict into the answer of the hook.
 #
 # Three cases the description cannot express live here: a role session with no edit tool ends with
 # its report (`turn-exit-role.sh`), a window past the stop threshold of `window-fill-guard.sh` ends
@@ -78,6 +78,11 @@ if [ ! -f "$engine" ] || ! command -v node >/dev/null 2>&1 || ! command -v jq >/
     exit 0
 fi
 
+# The handover directory of the tree profile goes to the engine: the profile assigns it without export, and the
+# morning list is read there. Read in a subshell: no other setting of the profile reaches the engine.
+RT_HANDOFF_DIR="$(for profile in "$rt_hooks_dir/../rt-kit/defaults/project.sh" "$rt_hooks_dir/../defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do [ -f "$profile" ] && . "$profile"; done >/dev/null 2>&1; printf '%s' "${RT_HANDOFF_DIR:-}")"
+export RT_HANDOFF_DIR
+
 limit="${RT_FLOW_VERDICT_LIMIT:-75}"
 verdict="$(cd "$dir" && printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' "$limit" node "$engine" verdict 2>/dev/null)"
 code=$?
@@ -114,7 +119,9 @@ case "$reason" in *"The one move is the owner's menu:"*) menu_due=yes ;; esac
 facts="$(jq -cn --arg m "$menu_due" \
     '{flow_scenario_over:"no", menu_due:$m, read_only_role:"no", window_over_stop:"no"}')"
 params="$(jq -cn --arg r "$reason" '{reason:$r}')"
+# The night of the verdict goes to the decider: at night the closing words of a refusal call nobody.
+night_of_verdict() { printf '%s' "$1" | jq -c '.night // empty' 2>/dev/null; }
 # shellcheck disable=SC1091
 . "$rt_hooks_dir/decide.sh" 2>/dev/null
-command -v rt_decide >/dev/null 2>&1 && rt_decide turn-exit-guard.sh end_turn "$facts" "$params" Stop
+command -v rt_decide >/dev/null 2>&1 && RT_DECIDE_NIGHT="$(night_of_verdict "$verdict")" rt_decide turn-exit-guard.sh end_turn "$facts" "$params" Stop
 exit 0

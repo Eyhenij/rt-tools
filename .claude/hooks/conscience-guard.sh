@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/conscience-guard.sh · 007c08a7aeac · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/conscience-guard.sh · e1437bdfaa82 · правится надстройкой, не здесь
 # rt-hook: Stop
-# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs
+# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/night-call.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
 # not end until the repeat has been dealt with or named to the owner.
 #
@@ -17,6 +17,8 @@
 # The turn is released when, after the finding, the executor did at least something about it:
 # started an incident analysis, corrected the work or named the repeat to the owner. This is checked
 # on the same turn.
+#
+# While the night runs, the closing words of the refusal are the night ones: nothing is asked of the owner.
 #
 # FAIL-OPEN: no `jq`, no turn record, the role stays silent or answers out of form — the turn is
 # ALLOWED. A broken conscience has no right to jam the conversation.
@@ -150,8 +152,12 @@ fi
 
 # The decision and the words come from the decision table; the hook names what the conscience found.
 # shellcheck disable=SC1091
+. "$rt_hooks_dir/night-call.sh" 2>/dev/null
+night=''
+command -v rt_night_call >/dev/null 2>&1 && night="$(rt_night_call "$input")"
+# shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/decide.sh" 2>/dev/null
-command -v rt_decide >/dev/null 2>&1 && rt_decide conscience-guard.sh end_turn \
+command -v rt_decide >/dev/null 2>&1 && RT_DECIDE_NIGHT="$night" rt_decide conscience-guard.sh end_turn \
     '{"conscience_repeat_found":"yes","repeat_dealt_with":"no","stop_hook_active":"no"}' \
     "$(jq -cn --arg d "$detail" '{detail:$d}')" Stop
 exit 0
