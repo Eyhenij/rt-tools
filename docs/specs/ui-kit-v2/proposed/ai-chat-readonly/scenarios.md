@@ -12,9 +12,9 @@ Not covered: the code is not written yet.
 
 ### SC-UKV-2041 — a written answer keeps «Copy» and loses the rating
 
-Given a read-only chat with a written answer that was rated «liked»
+Given a read-only chat with a written answer that was rated «liked», once with the copy on, once with the copy off and once with blocks that give no text
 When it is drawn
-Then its row of actions holds «Copy» alone
+Then its row of actions holds «Copy» alone, and with the copy off or without a text the answer draws no row
 
 Not covered: the code is not written yet.
 
@@ -30,7 +30,7 @@ Not covered: the code is not written yet.
 
 Given a read-only chat with suggestions and no messages
 When it is drawn
-Then it reads «No messages yet» with no second line and no suggestion cards, and a title and a text given by the application stand in their place
+Then it reads «No messages yet.» with no second line and no suggestion cards, and a title and a text given by the application stand in their place
 
 Not covered: the code is not written yet.
 
@@ -38,7 +38,7 @@ Not covered: the code is not written yet.
 
 Given a read-only chat with a list of conversations, once with `threadMenu` and once without
 When the row actions are read
-Then the menu holds «Copy ID» alone, and without the menu the row has no actions
+Then the menu holds «Copy ID» alone, and without the menu the list draws no area of row actions at all
 
 Not covered: the code is not written yet.
 
@@ -63,5 +63,29 @@ Not covered: the code is not written yet.
 Given a drawn chat with a draft in the composer
 When `readonly` is turned on and then off
 Then the writing controls leave and come back, and the composer holds the same draft
+
+Not covered: the code is not written yet.
+
+### SC-UKV-2048 — what does not send or change stays
+
+Given a read-only chat that is loading, and then one with a question, a run line with steps and an answer with a link card and a list of sources
+When the spinner is read, the steps are opened, the question is copied and the buttons of the card and of a source are pressed
+Then each works as in a chat without the mode, and the line under the composer stands at the bottom, `disclaimerPosition` being `above` included
+
+Not covered: the code is not written yet.
+
+### SC-UKV-2049 — the mode is off unless asked
+
+Given a chat without `readonly`, one with `[readonly]="false"` and one with the bare attribute
+When they are drawn
+Then the first two draw the composer and «New conversation», and the third draws neither
+
+Not covered: the code is not written yet.
+
+### SC-UKV-2050 — the heads keep the height of a head with a button
+
+Given a read-only chat with the close button off and no list of conversations, and a read-only chat on full screen with the column
+When the heads are measured
+Then the header is as high as with a button, and the column head stands level with the header
 
 Not covered: the code is not written yet.

@@ -12,9 +12,9 @@ sends into a conversation or changes it.
 ## Why
 
 An application shows conversations with the assistant to a person who may read them and may not
-write: it can turn off the close button and the «You» label, and cannot remove the composer, the new
-conversation, the rating, the removal of a conversation or the suggestions. The person sees controls
-whose press the application has to refuse.
+write: it cannot remove the composer, the new conversation, the rating, «Ask again» of an
+interrupted answer or the removal of a conversation. The person sees controls whose press the
+application has to refuse.
 
 ## Terminology
 
@@ -30,7 +30,7 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 | In the agreement            | On the screen                                                    |
 | --------------------------- | ---------------------------------------------------------------- |
-| The empty screen, read-only | the title «No messages yet», with no second line                 |
+| The empty screen, read-only | the title «No messages yet.», with no second line                |
 | The row actions, read-only  | «More actions» with «Copy ID» alone, or nothing without the menu |
 
 ## Rules
@@ -45,7 +45,9 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 - **A read-only chat draws no composer.** With it leave «Send», «Stop», the buttons of the model, the effort and the mode, and the usage ring.
 
-- **A read-only chat draws no «New conversation», neither in the header nor over the column of conversations.** The column head keeps its height.
+- **A read-only chat draws no «New conversation», neither in the header nor over the column of conversations.**
+
+- **The header and the column head of a read-only chat are no lower than with a button in them, unless the application sets `--rt-ai-chat-header-height`.** With the close button off and no list, the header would otherwise shrink and part from the column head; a set token stays the whole height.
 
 - **A read-only chat draws no rating under a written answer.** A rating already given is not drawn either.
 
@@ -59,11 +61,13 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 ### The empty screen
 
-- **The empty screen of a read-only chat reads «No messages yet» with no second line, unless the application gives its own title or text.** The usual texts invite a question that cannot be asked.
+- **The empty screen of a read-only chat reads «No messages yet.» with no second line, unless the application gives its own title or text.** The usual texts invite a question that cannot be asked.
 
 ### What stays
 
 - **The header, the feed, the run line with its steps, the copy of a question and of an answer, the link cards, the sources, the loading and the line under the composer work in a read-only chat as before.**
+
+- **Without the composer the line under it stands at the bottom of the panel with its inset below, wherever `disclaimerPosition` puts it.** The inset of the line above the composer is zero below, and the line would stick to the edge.
 
 - **A run error keeps «Ask again» when the answer can be asked again, and its press emits `retry`.** The owner keeps the retry.
 
@@ -97,16 +101,16 @@ Nothing is stored. The input `readonly` is a `boolean` read through `booleanAttr
 
 ## Screens and states
 
-| state                   | what is drawn                                                  |
-| ----------------------- | -------------------------------------------------------------- |
-| empty                   | the empty screen with «No messages yet», no cards, no composer |
-| loading                 | the spinner, no composer                                       |
-| conversation            | questions and answers with «Copy», no rating, no composer      |
-| interrupted             | the label under the answer, no «Ask again»                     |
-| running                 | the answer as it is written, no «Stop»                         |
-| error                   | the run error with «Ask again», no composer                    |
-| list of conversations   | the rows with «Copy ID» in the menu or with no actions         |
-| column of conversations | the column head without «New conversation»                     |
+| state                   | what is drawn                                                   |
+| ----------------------- | --------------------------------------------------------------- |
+| empty                   | the empty screen with «No messages yet.», no cards, no composer |
+| loading                 | the spinner, no composer                                        |
+| conversation            | questions and answers with «Copy», no rating, no composer       |
+| interrupted             | the label under the answer, no «Ask again»                      |
+| running                 | the answer as it is written, no «Stop»                          |
+| error                   | the run error with «Ask again», no composer                     |
+| list of conversations   | the rows with «Copy ID» in the menu or with no actions          |
+| column of conversations | the column head without «New conversation»                      |
 
 The drawn values are the ones of the approved mockup.
 
@@ -114,8 +118,9 @@ The drawn values are the ones of the approved mockup.
 
 ### Locales
 
-The title «No messages yet» is a new kit label: English in the kit set, Russian «Сообщений пока нет»
-in the showcase set, any other from the application.
+The title is the existing kit label of an empty thread, `chatEmptyThread`: «No messages yet.» in
+the kit set, «Сообщений пока нет.» in the showcase set, any other from the application. No label is
+added.
 
 ### SEO
 
@@ -135,7 +140,9 @@ Each chat on a page reads its own input.
   would let a reader keep a writing control by omission.
 - **The removal of a conversation, «Ask again» of an interrupted answer and the suggestion cards
   leave too** — the owner's choice «Убрать все три (Recommended)».
-- **The empty screen reads «No messages yet»** — the owner's choice «No messages yet» (Recommended).
+- **The empty screen reads «No messages yet.»** — the owner's choice «No messages yet» (Recommended).
+- **The label of an empty thread is taken, not a new one** — the kit already says these words; a
+  second label with the same text would need its own translation.
 - **The retry of the run error stays** — the owner's words.
 - **The line under the composer stays** — it warns the reader of the same answers; the owner sees it
   on the mockup.
