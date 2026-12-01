@@ -82,6 +82,10 @@ The cost of the first: whoever reads the mailbox of a person can set a new passw
 covers every letter the person asks for without a limit of its own, such as the letter that links an
 outside account.
 
+The cost of the third: an unopened letter of an address check works for six months. Where the address
+is still not confirmed and a change of the password waits for the person, its link opens the form of
+a new password without the old one.
+
 A working sample of a realm with such a client is the stand of this module,
 `deploy/auth/realm/rt.json`, raised by `pnpm run serve:auth` in the module repository.
 
