@@ -31,6 +31,18 @@ async function hideColumn(page: Page, key: string): Promise<void> {
 }
 
 test.describe('настройка столбцов', () => {
+    test('SC-MB-78 — подписи панели столбцов идут из словаря приложения', async ({ page }: { page: Page }) => {
+        await openSection(page, 'postmortems');
+        await pageQa(page, 'postmortems', 'columns').click();
+
+        // заголовок, сброс и кнопки панели рисует кит: без словаря они были бы английскими
+        await expect(qa(page, 'table-settings-list')).toBeVisible();
+        await expect(page.getByText('Какие столбцы показывать', { exact: true })).toBeVisible();
+        await expect(qa(page, 'table-settings-reset').locator('button')).toHaveAttribute('aria-label', 'Вернуть как было');
+        await expect(qa(page, 'table-settings-close')).toHaveAttribute('aria-label', 'Закрыть');
+        await expect(qa(page, 'table-settings-save')).toHaveAttribute('aria-label', 'Сохранить');
+    });
+
     test('SC-MB-67 — выбор столбцов переживает возвращение в раздел', async ({ page }: { page: Page }) => {
         await openSection(page, 'postmortems');
 
