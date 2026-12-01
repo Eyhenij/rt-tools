@@ -33,7 +33,10 @@ async function hideColumn(page: Page, key: string): Promise<void> {
 test.describe('настройка столбцов', () => {
     test('SC-MB-78 — подписи панели столбцов идут из словаря приложения', async ({ page }: { page: Page }) => {
         await openSection(page, 'postmortems');
-        await pageQa(page, 'postmortems', 'columns').click();
+
+        const columns: Locator = pageQa(page, 'postmortems', 'columns');
+
+        await columns.click();
 
         // заголовок, сброс и кнопки панели рисует кит: без словаря они были бы английскими
         await expect(qa(page, 'table-settings-list')).toBeVisible();
