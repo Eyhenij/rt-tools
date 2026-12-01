@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/git-guard-push-tests.sh · 4af719e032b3 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/git-guard-push-tests.sh · 4868b3952727 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool|mcp__terminal__run_in_terminal
 # rt-hook-timeout: 1800
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/push-sign.sh, hooks/push-set.sh, hooks/git-guard-push-marks.sh
@@ -258,7 +258,7 @@ if [ -n "${rt_push_set_node:-}" ]; then
         # shellcheck disable=SC1091
         command -v rt_deny_tail >/dev/null 2>&1 || . "$rt_hooks_dir/deny-tail.sh" 2>/dev/null
         command -v rt_deny_tail >/dev/null 2>&1 || rt_deny_tail() { :; }
-        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Install the pinned node by that command and push again. $(rt_deny_tail)" \
+        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Do what the line names and push again. $(rt_deny_tail)" \
             '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"deny", permissionDecisionReason:$r}}')"
     fi
     printf '%s\n' "$said"
