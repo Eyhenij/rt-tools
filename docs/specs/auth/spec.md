@@ -1,6 +1,6 @@
 # The entry module
 
-**Status:** in force · **Revision:** 2026-11-30 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** none
 **Laws:** `verifiability`, `delivery`
 **Procedures:** none
@@ -65,6 +65,10 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
 - **The database of the node is returned from a copy by one command that reads the copy first.** It
   runs on the former composition, reads the copy to its end and raises Keycloak. A load over the
   moved schema leaves a former version that answers a ready check and creates nobody.
+- **A person has a day to follow the letter of a reset and half an hour for a step of the sign-in.**
+  The link of an address check lives six months. The pages of a message, an error and a logout lead
+  back to the admin. The whole sign-in and the letter of an administrator keep their own limits. The
+  realm file names the values: where it is silent, Keycloak gives five minutes.
 
 ## What is out of scope
 
@@ -140,3 +144,5 @@ One realm for all admin applications, a client per application.
 - 2026-10-06 — the entry through Google by the keys of the owner, task RT-2534.
 - 2026-11-30 — Keycloak 26.8.2, the scope of the admin API, the released theme and the way back of
   the node, task RT-3791.
+- 2026-12-01 — the lifetimes of the letters and of a step of the sign-in, the address of the bus
+  admin, task RT-3825.
