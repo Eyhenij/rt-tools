@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/autonomous-work.md · 914cb30aa84c · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/autonomous-work.md · c7d1d9a58461 · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -81,8 +81,8 @@ flowchart TD
 - **No other window is opened at night either.** A guard's question turns into a refusal that carries
   the text of its window. The permission window of the host is refused by `night-permission-guard`.
   That guard only refuses. It passes the exit from the plan mode and an edit of the morning list by
-  `Edit` or `Write`. A call refused so, or by the automatic mode of the host, is not repeated in
-  another form: another way is taken, or the task is postponed.
+  an edit tool. A call refused so, or by the automatic mode of the host, is not repeated in another
+  form: another way is taken, or the task is postponed.
 - **The plan mode is not entered at night.** It is left only through an approval window. A session in
   it leaves it before the owner goes.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and

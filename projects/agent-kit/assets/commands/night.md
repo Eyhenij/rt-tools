@@ -107,8 +107,8 @@ from the source of the work, not guessed on the spot. A guard that asks the owne
 is named as well: at night its call is refused even where the allowance names the kind of call. A
 PR behind such a window holds back every PR that stands on it, and that is said too.
 
-At night the permission window of the host and the question of a guard are refused, and the work
-takes another way or waits. A call the automatic mode of the host refused is not repeated in another
+At night the permission window of the host and the question of a guard are refused, an edit of the
+morning list aside, and the work takes another way or waits. A call the automatic mode of the host refused is not repeated in another
 form. The rules by which the settings make the host ask
 are printed now, and the owner hears which of the night's calls they name:
 

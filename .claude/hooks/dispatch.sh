@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/dispatch.sh · bd5d536add3d · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/dispatch.sh · 845599ad9028 · правится надстройкой, не здесь
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
 # instead of a list.
@@ -40,12 +40,18 @@ input="$(cat 2>/dev/null)"
 assignments="$(printf '%s' "$input" | jq -r '@sh "RT_HOOK_TOOL=\(.tool_name // "") RT_HOOK_CMD=\(.tool_input.command // "") RT_HOOK_FILE=\(.tool_input.file_path // "") RT_HOOK_CWD=\(.cwd // "") RT_HOOK_SOURCE=\(.source // "")"' 2>/dev/null)"
 if [ -n "$assignments" ]; then
     eval "$assignments" 2>/dev/null || true
-    export RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
+    export RT_HOOK_TOOL RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
     # The sign of parsing: by it the branches tell a ready field from an empty variable that ended
     # up in the run environment by chance. Without it an empty value reads as "there is no field".
     export RT_HOOK_PARSED=1
 fi
-export RT_HOOK_INPUT="$input"
+# A large input in the environment exceeds the limit of the system, and every command after it fails:
+# no branch was found, and the call passed unjudged. Such a call travels by the input stream only.
+# The limit of one variable on Linux is 128 KB, and a character takes up to four bytes.
+if [ "${#input}" -le 30000 ]; then
+    RT_HOOK_INPUT="$input"
+    export RT_HOOK_INPUT RT_HOOK_CMD
+fi
 
 collected=""
 

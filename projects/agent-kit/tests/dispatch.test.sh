@@ -278,6 +278,19 @@ report "SC-AK-2058 — ветки за отказом окна не зовутс
 rm -f "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
 
 
+# --- SC-AK-2059 — вход крупнее предела окружения доходит до ветки потоком --------------------------
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PreToolUse Bash\n'
+    printf '. "$(dirname "$0")/hook-input.sh"\n'
+    printf 'printf "длина %%s, в окружении [%%s]\\n" "$(rt_hook_cmd | wc -c | tr -d " ")" "${RT_HOOK_CMD+да}"\n'
+} > "$DISPATCH_DIR/aaa_large.sh"
+chmod +x "$DISPATCH_DIR/aaa_large.sh"
+head -c 600000 /dev/zero | tr '\0' a > "$DISPATCH_DIR/large.txt"
+LARGE_OUT="$(jq -cn --rawfile c "$DISPATCH_DIR/large.txt" '{tool_name:"Bash",tool_input:{command:$c},cwd:"/tmp"}' | bash "$DISPATCH_DIR/dispatch.sh" PreToolUse 2>/dev/null)"
+report "SC-AK-2059 — ветка получила большую команду потоком" "$(printf '%s' "$LARGE_OUT" | grep -o 'длина [0-9]*, в окружении \[[^]]*\]')" 'длина 600001, в окружении []'
+rm -f "$DISPATCH_DIR/aaa_large.sh" "$DISPATCH_DIR/large.txt"
+
 # --- SC-AK-700, SC-AK-701 — отбой настоящего стража доходит до вывода --------------------------
 #
 # Сценарий выше судит плотницкую работу: рукописная ветка печатает решение, диспетчер его не

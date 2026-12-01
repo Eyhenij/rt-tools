@@ -65,6 +65,11 @@ head -c 600000 /dev/zero | tr '\0' a >"$TMP/big.txt"
 big() { jq -cn --arg p "$P" --arg d "$TMP" --arg f "$TMP/big.out" --rawfile c "$TMP/big.txt" '{session_id:"s",hook_event_name:"PermissionRequest",tool_name:"Write",tool_input:{file_path:$f,content:$c},transcript_path:$p,cwd:$d}'; }
 case_of 'большое содержимое вызова ночью отказано' "$(decision "$(big)")" deny
 case_of 'большое содержимое через диспетчер отказано' "$(decision "$(big)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+# Команду диспетчер клал в окружение второй раз, а вход за мегабайт не проходил в него и один.
+long_command() { jq -cn --arg p "$P" --arg d "$TMP" --rawfile c "$TMP/big.txt" '{session_id:"s",hook_event_name:"PermissionRequest",tool_name:"Bash",tool_input:{command:$c},transcript_path:$p,cwd:$d}'; }
+case_of 'большая команда через диспетчер отказана' "$(decision "$(long_command)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+head -c 1500000 /dev/zero | tr '\0' a >"$TMP/big.txt"
+case_of 'содержимое за мегабайт через диспетчер отказано' "$(decision "$(big)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
 
 by_words; said "$ORDER"; case_of 'ночь по словам отказывает' "$(decision "$(window)")" deny
 by_words; case_of 'ночь по словам без записи оставляет окно' "$(decision "$(window)")" PASS

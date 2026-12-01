@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/night-permission-guard.sh · 0203c6580d03 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/night-permission-guard.sh · f721968745af · правится надстройкой, не здесь
 # rt-hook: PermissionRequest
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh
 #
@@ -33,8 +33,10 @@ input="$RT_HOOK_INPUT"
 [ -n "$input" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
-asked="$(printf '%s' "$input" | jq -c '{session_id, transcript_path, cwd, tool_name, hook_event_name,
-    tool_input: {command: ((.tool_input.command // "") | tostring | .[0:2000]), file_path: .tool_input.file_path}}' 2>/dev/null)"
+# The checksum of the whole call keeps two calls apart in the record of refusals.
+sum="$(printf '%s' "$input" | jq -cS '.tool_input' 2>/dev/null | cksum)"
+asked="$(printf '%s' "$input" | jq -c --arg s "$sum" '{session_id, transcript_path, cwd, tool_name, hook_event_name,
+    tool_input: {command: ((.tool_input.command // "") | tostring | .[0:2000]), file_path: .tool_input.file_path, sum: $s}}' 2>/dev/null)"
 tool="$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)"
 case "$tool" in '' | ExitPlanMode | AskUserQuestion) exit 0 ;; esac
 

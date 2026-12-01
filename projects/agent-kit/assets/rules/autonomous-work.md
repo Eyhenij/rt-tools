@@ -80,8 +80,8 @@ flowchart TD
 - **No other window is opened at night either.** A guard's question turns into a refusal that carries
   the text of its window. The permission window of the host is refused by `night-permission-guard`.
   That guard only refuses. It passes the exit from the plan mode and an edit of the morning list by
-  `Edit` or `Write`. A call refused so, or by the automatic mode of the host, is not repeated in
-  another form: another way is taken, or the task is postponed.
+  an edit tool. A call refused so, or by the automatic mode of the host, is not repeated in another
+  form: another way is taken, or the task is postponed.
 - **The plan mode is not entered at night.** It is left only through an approval window. A session in
   it leaves it before the owner goes.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and

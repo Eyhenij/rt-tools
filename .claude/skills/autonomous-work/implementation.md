@@ -29,7 +29,8 @@ The first column is the article verbatim. An autonomous session is held by techn
 guard tells night from day by the newest morning list, by the line «Автономно до:» or by the quoted
 order of the line «Граница:»; it names a default instead of the owner's menu and releases a night
 whose work ended. Windows are refused while the night runs: the guards that ask, the plan mode and
-the permission window of the host ask `.claude/hooks/night-call.sh:rt_night_call`. The model hook on
+the permission window of the host ask `.claude/hooks/night-call.sh:rt_night_call`, and an edit of the
+morning list passes. The model hook on
 the turn's end reads the line «Автономно до:» alone, to ask the send of an incident record. The rest
 is held by no guard, and every article says so outright.
 

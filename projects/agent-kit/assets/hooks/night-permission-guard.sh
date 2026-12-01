@@ -32,8 +32,10 @@ input="$RT_HOOK_INPUT"
 [ -n "$input" ] || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
-asked="$(printf '%s' "$input" | jq -c '{session_id, transcript_path, cwd, tool_name, hook_event_name,
-    tool_input: {command: ((.tool_input.command // "") | tostring | .[0:2000]), file_path: .tool_input.file_path}}' 2>/dev/null)"
+# The checksum of the whole call keeps two calls apart in the record of refusals.
+sum="$(printf '%s' "$input" | jq -cS '.tool_input' 2>/dev/null | cksum)"
+asked="$(printf '%s' "$input" | jq -c --arg s "$sum" '{session_id, transcript_path, cwd, tool_name, hook_event_name,
+    tool_input: {command: ((.tool_input.command // "") | tostring | .[0:2000]), file_path: .tool_input.file_path, sum: $s}}' 2>/dev/null)"
 tool="$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)"
 case "$tool" in '' | ExitPlanMode | AskUserQuestion) exit 0 ;; esac
 

@@ -315,7 +315,8 @@ When a new request of the owner arrives, written to the record or not yet
 Then one line names the count from the host's record, the time, and the state and step of the last turn exit refusal.
 A refusal of an earlier turn is not taken. With none in the ended turn the line goes without the state and the step.
 It is said once. A command the model did not answer does not use it up.
-A turn woken by a notice or by another session does not use it up either.
+A turn woken by a notice or by another session does not use it up either, after a command too.
+A request with a mark of the editor in it counts as a request.
 Quoted words of the host record give none.
 
 Covered: `projects/agent-kit/tests/turn-capped-notice.test.sh`.
@@ -327,7 +328,8 @@ When the turn exit guard refuses it
 Then the action of the state is the night one: questions go into the morning list, a plan approval is not awaited.
 The refusal says where what waits for the owner goes and that an unnamed outside step waits there.
 Its closing words ask for nothing from the owner; by day the refusal is as before.
-The refusal of the conscience guard closes with the same words, and `measure` names the night action.
+The refusal of the conscience guard closes with the same words.
+In a night with a boundary `measure` names the night action.
 The hold of own background after the owner's stop takes no night words.
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`, `projects/agent-kit/tests/conscience-guard.test.sh`.
@@ -354,7 +356,7 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 Given a newest morning list and the event the host calls before it asks for permission
 When the guard of permission windows reads it
 Then at night the call is refused, through the dispatcher and beside a second branch of the event too.
-A large call, hundreds of kilobytes of input, is refused as well.
+A large call is refused as well, past the limit of the environment of the system too.
 The refusal names another way, the list, the postponed task, no repeat in another form and how an owner back ends the night.
 The exit of the plan mode, the question tool and an edit of the morning list pass untouched.
 By day, and with an engine broken or past its limit, the window opens; the guard never allows a call.

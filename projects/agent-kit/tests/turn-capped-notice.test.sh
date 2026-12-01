@@ -48,6 +48,17 @@ fresh; capped; typed_by_host '<command-name>/model</command-name>'; typed_by_hos
 case_of 'команда без ответа модели не съедает строку' "$(silent)" говорит
 fresh; capped; typed_by_host '<agent-message from="a1">готово</agent-message>'; answered; typed_by_host 'Another Claude session sent a message: готово'; answered
 case_of 'ход по сообщению другой сессии не съедает строку' "$(silent)" говорит
+fresh; capped; typed_by_host '<command-name>/model</command-name>'; typed_by_host '<local-command-stdout>Set model</local-command-stdout>'; woke; answered
+case_of 'команда, потом пробуждение с ответом строку не съедают' "$(silent)" говорит
+peer() { jq -cn '{type:"user",isMeta:true,origin:{kind:"peer"},message:{content:"Another Claude session sent a message: готово"}}' >>"$P"; }
+: >"$P"; asked 'делай'; answered; refusal "$OURS" 2026-12-01T02:00:00.000Z; peer; answered; refusal 'BLOCKED by other-guard: другое' 2026-12-01T02:30:00.000Z; capped 4; line="$(said)"
+case_of 'ход по сообщению другой сессии в записи среды не берёт старый отзыв' "$(named '2026-12-01T02:30:09.000Z') $(named 'in the state') $(named ', step ')" 'да нет нет'
+fresh; capped; jq -cn '{type:"user",message:{content:[{type:"text",text:"<ide_opened_file>a.ts</ide_opened_file>"},{type:"text",text:"продолжай"}]}}' >>"$P"; answered
+case_of 'запрос из редактора с отметкой файла считается' "$(silent)" молчит
+fresh; capped; asked '<br> не переносит строку'; answered
+case_of 'запрос, начатый тегом разметки, считается' "$(silent)" молчит
+fresh; capped; asked 'продолжай'; jq -cn '{type:"assistant",message:{model:"<synthetic>",content:[{type:"text",text:"No response requested."}]}}' >>"$P"
+case_of 'служебный ответ без модели запрос не закрывает' "$(silent)" говорит
 fresh; capped; jq -cn '{type:"user",message:{content:[{type:"image",source:{}}]}}' >>"$P"; answered
 case_of 'запрос одной картинкой с ответом считается' "$(silent)" молчит
 : >"$P"; asked 'делай'; answered; refusal "$OURS" 2026-12-01T02:00:00.000Z; asked 'дальше'; answered; refusal 'BLOCKED by other-guard: другое' 2026-12-01T02:30:00.000Z; capped 4; line="$(said)"

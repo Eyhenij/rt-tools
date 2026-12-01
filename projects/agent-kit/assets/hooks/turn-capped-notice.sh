@@ -11,7 +11,7 @@
 # How. The host writes a system record into the conversation record when it does so. The last such
 # record gives the number while the model has answered no request of a person after it: a request
 # may already stand in the record, a command may get no answer, and a turn woken by a notice or by
-# another session is no request. The state, the step and the time come from the last refusal of the
+# another session is no request, and its answer is no answer to the command before it. The state, the step and the time come from the last refusal of the
 # turn exit guard in the turn the host ended, never from an earlier one.
 #
 # FAIL-OPEN: no input, no jq, no record or no such line — nothing is said.
@@ -25,13 +25,17 @@ record="$(printf '%s' "$RT_HOOK_INPUT" | jq -r '.transcript_path // empty' 2>/de
 [ -f "$record" ] || exit 0
 
 # An entry of the record that opens a turn: not a result of a call, not an entry of the host about
-# itself and not the mark of an interruption. `typed` is its text, an image counted as a word.
+# itself and not the mark of an interruption; a message of another session opens one, marked as the
+# host own as it is. `typed` are its texts, an image counted as a word. A turn is woken by a notice or
+# by another session; a request of a person holds a text the host did not write.
 OPENER='def typed: [.message.content] | flatten
-    | map(if type == "string" then . elif .type == "text" then .text elif .type == "image" then "image" else empty end) | join("");
-def opens: .type == "user" and .isSidechain != true and .isMeta != true and .isCompactSummary != true
-    and (has("toolUseResult") | not) and (typed | length > 0 and (startswith("[Request interrupted") | not));
-def person: opens and ((.origin.kind? // "human") == "human") and (typed
-    | test("^\\s*(\\[Cross-session idle notice\\]|Stop hook feedback:|Caveat:|This session is being continued|(Background|Task) \\(from the session|The app was quit|Another Claude session sent a message|<(?!pasted_content\\b|command-name\\b|command-message\\b)[a-z][\\w-]*[\\s>/])") | not);'
+    | map(if type == "string" then . elif .type == "text" then .text elif .type == "image" then "image" else empty end);
+def opens: .type == "user" and .isSidechain != true and (.isMeta != true or .origin.kind? == "peer") and .isCompactSummary != true
+    and (has("toolUseResult") | not) and (typed | join("") | length > 0 and (startswith("[Request interrupted") | not));
+def wake: "^\\s*(\\[Cross-session idle notice\\]|(Background|Task) \\(from the session|Another Claude session sent a message|<(task-notification|agent-message|teammate-message|ci-monitor-event)\\b)";
+def hosts: "^\\s*(Stop hook feedback:|Caveat:|This session is being continued|The app was quit|<(local-command-[a-z]+|bash-[a-z]+|system-reminder|ide_[a-z_]+)\\b)";
+def woke: opens and (((.origin.kind? // "human") != "human") or any(typed[]; test(wake)));
+def person: opens and (woke | not) and any(typed[]; test(hosts) | not);'
 
 # Prints the line about the turn the host ended, or nothing.
 capped_refusals() {
@@ -44,12 +48,12 @@ capped_refusals() {
         | "\($n) \($m.c) \($o.timestamp // "")"' 2>/dev/null | tail -1)"
     [ -n "$cap" ] || return 0
     read -r line count at <<<"$cap"
-    # After the cap: «p» a request of a person, «a» an answer. An answered request means the line was
-    # already said at its start; the reading stops there.
+    # After the cap: «p» a request of a person, «w» a woken turn, «a» an answer of the model. An
+    # answered request means the line was already said at its start; the reading stops there.
     due="$(tail -n "+$((line + 1))" "$1" | jq --unbuffered -Rr "$OPENER"'
         (fromjson? // empty) | select(.isSidechain != true)
-        | if .type == "assistant" then "a" elif person then "p" else empty end' 2>/dev/null \
-        | awk '$0 == "p" { asked = 1 } $0 == "a" && asked { said = 1; exit } END { print said ? "no" : "yes" }')"
+        | if .type == "assistant" and .message.model != "<synthetic>" then "a" elif person then "p" elif woke then "w" else empty end' 2>/dev/null \
+        | awk '$0 == "p" { asked = 1 } $0 == "w" { asked = 0 } $0 == "a" && asked { said = 1; exit } END { print said ? "no" : "yes" }')"
     [ "$due" = yes ] || return 0
     # The turn the host ended starts at the last opener before the cap: an older refusal is dropped there.
     said="$(head -n "$line" "$1" | jq -Rr "$OPENER"'
