@@ -105,4 +105,38 @@ docker_double none
 drop_stale
 report "drop-stale: without a container the digest of the next one is written down" "$(cat "$STALE_BIN/record")" "$DIGEST"
 
+# The question of the stand pattern — who uses the identity server — is read from the laid-out text
+# and put to doubles that carry the command lines of the real callers. The last one is a stranger.
+WHO="$(mktemp -d)"
+WHO_REAL="$(cd "$WHO" && pwd -P)"
+trap 'rm -rf "$STALE_BIN" "$WHO"' EXIT
+CALLERS=()
+while IFS= read -r line; do
+    (cd "$WHO" && exec -a "$line" sleep 30) &
+    CALLERS+=("$!")
+done <<'LINES'
+bash .claude/hooks/git-guard-push-ahead.sh
+bash .claude/hooks/pre-push.sh origin
+/x/actions-runner/bin/Runner.Worker spawnclient
+node ./node_modules/.bin/../nx/dist/bin/nx.js run auth-example-e2e:e2e
+node apps/auth-example-e2e/stand/up.mjs
+node apps/auth-example-e2e/stand/drop-stale.mjs
+node tools/auth-stand-check.mjs
+docker compose -f deploy/auth/compose.yml up -d --wait
+nvim docs/notes.md
+LINES
+NAMED=('the push set' 'a push from a terminal' 'the pipeline runner' 'an end-to-end suite by its target'
+    'a stand script' 'the removal of a stale server' 'the question to the stand' 'the composition'
+    'a stranger stays unnamed')
+QUESTION="$(awk '/^pgrep -f /{on=1} on && /^```/{exit} on' "$ROOT/.claude/skills/browser-verification-stand/SKILL.md")"
+# A double is named only after its exec.
+sleep 1
+ANSWER="$(cd "$ROOT" && bash -c "$QUESTION")"
+for i in "${!CALLERS[@]}"; do
+    report "who uses the stand: ${NAMED[$i]}" "$(grep -cxF "${CALLERS[$i]} $WHO_REAL" <<<"$ANSWER")" \
+        "$([ "$i" -lt 8 ] && echo 1 || echo 0)"
+done
+kill "${CALLERS[@]}" 2>/dev/null
+wait "${CALLERS[@]}" 2>/dev/null
+
 suite_result "auth-stand-fresh"

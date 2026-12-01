@@ -40,6 +40,12 @@ skill_for() {
     case "$kind" in
         edit)
             case "$target" in
+                # The table of assignments and the name of the copy hold the data of a copy, not a
+                # text of the layer: no layer rule says anything about them.
+                */.claude/rt-kit/assignments.md | */.claude/rt-kit/tree-name)
+                    return 0
+                    ;;
+
                 # The roles, the commands, the settings and the session handover: the rule for
                 # them is the thing itself.
                 */.claude/agents/* | */.claude/commands/* | */.claude/workflows/* | */.claude/settings*.json | */.claude/handoff/* | */.claude/rt-kit/proposals/*)
@@ -165,7 +171,10 @@ skill_for() {
                     return 0
                     ;;
 
-                */apps/message-bus-admin-e2e/*)
+                # The two end-to-end suites and the question put to the entry stand: they are judged by
+                # the verifiability rules, not by the rule of the showcase frames. The texts of the
+                # entry suite stay with the wording rule, so its code and settings are named one by one.
+                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json | */tools/auth-stand-check.mjs)
                     printf '%s\n' 'testing'
                     printf '%s\n' 'browser-verification'
                     return 0
@@ -387,6 +396,29 @@ skill_for() {
                 -e 'tools/cargo-(pull|mark|close|fixed)\.mjs'; then
                 printf '%s\n' 'cargo-triage'
                 printf '%s\n' 'cargo-triage-validate'
+            fi
+            # The entry stand is one for every working copy and the pipeline runner, and a call that
+            # changes it recreates the server under a neighbour's run: the stand pattern is demanded
+            # before such a call. Only a command in its own place counts — a mention in a search or a
+            # message would refuse the call and spend the one demand of a session. The lines of a
+            # command are joined by «;», so a change of directory on the line above is seen.
+            e2es='(auth-example|message-bus-admin)-e2e'
+            wrap='((timeout[[:space:]]+[0-9]+[smh]?|nohup|time|env|then|do)[[:space:]]+)*'
+            head='(^|[;&|({])[[:space:]]*'"$wrap"'([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
+            pm='(pnpm|npm|yarn|npx)([[:space:]]+(-s|--silent|run|exec|(-C|--dir|--prefix)([[:space:]]+|=)[^[:space:]]+))*[[:space:]]+'
+            verbs='[[:space:]](up|run|start|restart|down|stop|kill|rm)([[:space:];&|)]|$)'
+            composed='docker([[:space:]]+|-)compose[^;&|]*'
+            if printf '%s' "$target" | tr '\n' ';' | grep -qE \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)([[:space:];&|)]|$)' \
+                -e "$head($pm)?"'nx[[:space:]]+(run[[:space:]]+["'"'"']?'"$e2es"':e2e|e2e[[:space:]]+'"$e2es"')' \
+                -e "$head($pm)?"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]=,]e2e([[:space:],;&|)]|$)' \
+                -e "$head"'node[[:space:]]+[^;&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
+                -e "$head($pm)?"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
+                -e "$e2es"'[^&|]*(;|&&)[[:space:]]*'"$wrap($pm)?"'playwright[[:space:]]+test' \
+                -e "$head$composed"'(deploy/auth/compose\.yml|-p[[:space:]]+rt-auth)[^;&|]*'"$verbs" \
+                -e 'deploy/auth[^&|]*(;|&&)[[:space:]]*'"$composed$verbs" \
+                -e "$head"'docker[[:space:]]+(container[[:space:]]+)?(rm|restart|stop|kill|start)[^;&|]*[[:space:]]rt-auth-'; then
+                printf '%s\n' 'browser-verification-stand'
             fi
             ;;
     esac
