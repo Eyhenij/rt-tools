@@ -74,7 +74,7 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 - **A header too narrow for the title and the tag takes the tag to the next line.** The tag does not push the buttons of the header out of the panel.
 
-- **A read-only chat draws the notice in the place of the composer.** It tells why there is nothing to type into; the page of conversations draws none, as it draws no composer.
+- **A read-only chat draws the notice in the place of the composer.** It tells why there is nothing to type into; the page of conversations draws none, as it draws no composer. A screen reader announces it politely, as a status.
 
 - **The notice keeps an inset from the bottom edge of the panel when no line stands under it.**
 
@@ -90,7 +90,7 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 ### Focus
 
-- **Where the chat would put the focus into the composer, a read-only narrow panel puts it on «Conversations», and a chat without that button leaves the focus where it is.**
+- **Where the chat would put the focus into the composer, a read-only narrow panel puts it on «Conversations», and a chat without that button leaves the focus where it is.** After the choice of a conversation the mode is the one the panel is drawn with, so an application may change it together with the choice.
 
 - **`focusComposer()` of a read-only chat does nothing.**
 

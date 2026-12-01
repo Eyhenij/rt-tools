@@ -57,6 +57,7 @@ let clipboard: ClipboardDouble;
             [(threadsOpen)]="threadsOpen"
             [(draft)]="draft"
             (retry)="retried = retried + 1"
+            (selectThread)="onThreadChosen()"
             (linkOpen)="links.push($event)"
             (sourceOpen)="sources.push($event)" />
     `,
@@ -81,6 +82,14 @@ class ReadonlyHostComponent {
     public readonly links: IRtAiChat.LinkOpen[] = [];
     public readonly sources: IRtAiChat.SourceOpen[] = [];
     public retried: number = 0;
+    /** Режим, который приложение ставит в ответ на выбор беседы; `null` — режим не меняется. */
+    public modeOfChosen: boolean | null = null;
+
+    public onThreadChosen(): void {
+        if (this.modeOfChosen !== null) {
+            this.readonly.set(this.modeOfChosen);
+        }
+    }
 }
 
 @Component({
@@ -262,6 +271,42 @@ describe('RtAiChatComponent — режим только для чтения', ()
         expect(documentRef.activeElement).toBe(elsewhere);
     });
 
+    it.each([
+        { before: false, after: true, target: 'ai-chat-threads' },
+        { before: true, after: false, target: 'ai-prompt-input-field' },
+    ])(
+        'SC-UKV-2046 — режим, сменённый вместе с выбором беседы ($before → $after), решает, куда идёт фокус',
+        async ({ before, after, target }: { before: boolean; after: boolean; target: string }): Promise<void> => {
+            const fixture: ComponentFixture<ReadonlyHostComponent> = setup({ readonly: before, threads: THREADS });
+            const documentRef: Document = (fixture.nativeElement as HTMLElement).ownerDocument;
+
+            documentRef.body.appendChild(fixture.nativeElement as HTMLElement);
+            fixture.componentInstance.modeOfChosen = after;
+            press(fixture, 'ai-chat-threads');
+            await fixture.whenStable();
+            press(fixture, 'thread-list-row', 0);
+            await fixture.whenStable();
+
+            const node: HTMLElement = element(fixture, target);
+
+            expect(documentRef.activeElement).toBe(node.tagName === 'TEXTAREA' ? node : buttonOf(node));
+        }
+    );
+
+    it('SC-UKV-2046 — на весь экран кнопки «Conversations» нет, и выбор беседы фокус не двигает', async (): Promise<void> => {
+        const fixture: ComponentFixture<ReadonlyHostComponent> = setup({ threads: THREADS, fullScreen: true });
+        const documentRef: Document = (fixture.nativeElement as HTMLElement).ownerDocument;
+
+        documentRef.body.appendChild(fixture.nativeElement as HTMLElement);
+        const elsewhere: HTMLButtonElement = buttonOf(element(fixture, 'ai-chat-close'));
+        elsewhere.focus();
+        press(fixture, 'thread-list-row', 1);
+        await fixture.whenStable();
+
+        expect(qa(fixture, 'ai-chat-threads')).toBeNull();
+        expect(documentRef.activeElement).toBe(elsewhere);
+    });
+
     it('SC-UKV-2047 — включение и выключение режима держит черновик', async (): Promise<void> => {
         const fixture: ComponentFixture<ReadonlyHostComponent> = setup({ readonly: false, draft: 'Half a question' });
         const field: () => HTMLTextAreaElement = (): HTMLTextAreaElement =>
@@ -346,6 +391,7 @@ describe('RtAiChatComponent — режим только для чтения', ()
         expect(tagged()).toBe(true);
         expect(textOf(qa(fixture, 'ai-chat-readonly-tag'))).toBe('Read-only');
         expect(textOf(qa(fixture, 'ai-chat-readonly-notice'))).toBe(NOTICE);
+        expect(element(fixture, 'ai-chat-readonly-notice').querySelector('[role]')?.getAttribute('role')).toBe('status');
 
         fixture.componentInstance.threadsOpen.set(true);
         fixture.detectChanges();

@@ -476,13 +476,11 @@ export class RtAiChatComponent {
 
     /** Фокус после списка бесед: в поле сообщения, а в режиме чтения — на «Conversations», где кнопка есть. */
     #focusAfterThreads(): void {
-        if (this.readonly()) {
-            afterNextRender((): void => this.threadsButton()?.nativeElement.querySelector('button')?.focus(), {
-                injector: this.#injector,
-            });
-        } else {
-            this.focusComposer();
-        }
+        // Режим читается после отрисовки: приложение меняет его вместе с выбором беседы.
+        afterNextRender(
+            (): void => (this.readonly() ? this.threadsButton()?.nativeElement.querySelector('button') : this.composer())?.focus(),
+            { injector: this.#injector }
+        );
     }
 
     #pinToBottomDeferred(): void {

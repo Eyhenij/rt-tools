@@ -43,6 +43,7 @@ Then the chat emits `retry`
 Given a read-only narrow chat with the list of conversations open
 When a conversation is chosen or the person returns to the feed
 Then the focus stands on «Conversations», and `focusComposer()` moves nothing
+And a mode changed together with the choice decides where the focus goes, and on full screen without that button it stays
 
 ### SC-UKV-2047 — turning the mode on and off keeps the draft
 
@@ -77,3 +78,4 @@ Given a read-only chat in the feed and on the page of conversations, a narrow re
 When they are drawn
 Then in the feed the title carries the tag «Read-only» and the notice stands in the place of the composer
 And the page of conversations carries the tag alone, the narrow panel takes the tag under the title, the chat without the mode draws neither
+And the notice has the role of a status

@@ -205,7 +205,7 @@
 <ng-template #readonlyNotice>
     <ng-container rtBlock="rt-ai-chat">
         <div rtElem="readonly-notice" qa-dataid="ai-chat-readonly-notice">
-            <rt-message severity="info">{{ t().aiReadOnlyNotice }}</rt-message>
+            <rt-message severity="info" live="status">{{ t().aiReadOnlyNotice }}</rt-message>
         </div>
     </ng-container>
 </ng-template>
