@@ -143,6 +143,7 @@ Covered: `projects/agent-kit/tests/push-set-runs.test.sh`.
 Given `.nvmrc` pins a version no installed node serves, and PATH gives another one
 When a commit message is judged outside `CI`
 Then the commit is refused with the pin, what PATH gives and the install command
+And a serving version that stands and does not run is named in the same line
 And under `CI`, and with a node that serves the pin, it passes
 And a node or jq that runs no code refuses the commit and the push
 

@@ -39,6 +39,8 @@ nvm_node() {
     printf '#!/bin/sh\n%s\n' "${3:-$(node_body "$2")}" >"$bin/node"
     chmod +x "$bin/node"
 }
+# Непустой `nvm.sh` под nvm $1. Как настоящий: без ключа и версии по умолчанию кончается кодом 3.
+nvm_sh() { mkdir -p "$1" && printf '[ "${1:-}" = --no-use ] || return 3\nnvm() { echo "nvm $*"; }\n' >"$1/nvm.sh"; }
 kind all none
 kind no-node node
 kind node22 node "$(node_body 22.1.0)"
@@ -65,6 +67,8 @@ said() {
     code=$?
 }
 reason() { printf '%s' "$out" | "$JQ" -r '(.hookSpecificOutput // {} | select(.permissionDecision == "deny") | .permissionDecisionReason), (select(.decision == "block") | .reason)' 2>/dev/null; }
+# Строка установки из отказа без номера версии.
+INSTALL='source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install'
 # «запрет» или «конец-хода» и то, звана ли ветка; у пропущенного вызова — его код и вывод.
 outcome() {
     local branch=не-звана
@@ -158,28 +162,37 @@ said node22
 report "SC-AK-2047 — узел под nvm не запускается, а соседний годен: берётся соседний" "$(got_node)" "$NVM_DIR/versions/node/v99.1.0/bin/node"
 export NVM_DIR="$TMP/nvm-broken"
 nvm_node "$NVM_DIR" 99.0.0 'exit 1'
-: >"$NVM_DIR/nvm.sh"
+nvm_sh "$NVM_DIR"
 said node22
 report "SC-AK-2047 — стоящая версия пина не запускается: переустановка, а не команда" \
     "$(outcome) $(names 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 1/2'
-printf '99\n' >"$REPO/.nvmrc"
-said node22
-report "SC-AK-2047 — частичный пин и нерабочая стоящая версия: названа она, а не команда" \
-    "$(outcome) $(names 'node v99.0.0 under' 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 2/3'
-rm -f "$REPO/.nvmrc"
-export NVM_DIR="$TMP/nvm-broken-floor"
-nvm_node "$NVM_DIR" 20.19.0 'exit 1'
-: >"$NVM_DIR/nvm.sh"
-said node14
-report "SC-AK-2049 — без пина стоящая 20 не запускается: переустановка, а не команда" \
-    "$(outcome) $(names 'node v20.19.0 under' 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 2/3'
+said node22 "$INSTALL 99.0.0"
+report "SC-AK-2047 — стоящая версия пина не запускается: строка установки запрещена" "$(outcome)" 'запрет не-звана'
+# $1 — название, $2 — пин (пусто — без пина), $3 — стоящая нерабочая версия, $4 — каталог PATH,
+# $5 — версия, которую ставит команда.
+beside() {
+    rm -f "$REPO/.nvmrc"
+    [ -n "$2" ] && printf '%s\n' "$2" >"$REPO/.nvmrc"
+    export NVM_DIR="$TMP/nvm-beside-$3-${2:-floor}"
+    nvm_node "$NVM_DIR" "$3" 'exit 1'
+    nvm_sh "$NVM_DIR"
+    said "$4"
+    report "$1: команда названа, и названа нерабочая v$3" \
+        "$(outcome) $(names "nvm install $5\`" "Node v$3 under" "nvm uninstall $3")" 'запрет не-звана 3/3'
+    said "$4" "$INSTALL $5"
+    report "$1: строка установки проходит" "$(outcome)" '0 не-звана []'
+}
+beside 'SC-AK-2047 — частичный пин, нерабочая под ним' 99 99.0.0 node22 99
+beside 'SC-AK-2047 — полный пин, нерабочая старшая того же мажора' 22.1.0 22.5.0 node14 22.1.0
+beside 'SC-AK-2049 — без пина стоящая 20 не запускается' '' 20.19.0 node14 20
+beside 'SC-AK-2049 — без пина стоящая 24 не запускается' '' 24.0.0 node14 20
 printf '99.0.0\n' >"$REPO/.nvmrc"
 report "SC-AK-2047 — без HOME и NVM_DIR отказ остаётся отказом" "$(unset HOME NVM_DIR; said node22; outcome)" 'запрет не-звана'
 
 # --- SC-AK-2051 — пин старее 18 запрещён -----------------------------------------------------------
 export NVM_DIR="$TMP/nvm-old"
 nvm_node "$NVM_DIR" 14.21.3
-: >"$NVM_DIR/nvm.sh"
+nvm_sh "$NVM_DIR"
 for pin in 14.21.3 14; do
     printf '%s\n' "$pin" >"$REPO/.nvmrc"
     said node22
@@ -222,10 +235,7 @@ done
 
 # --- SC-AK-2050 — выход установкой -----------------------------------------------------------------
 export NVM_DIR="$TMP/nvm-exit"
-mkdir -p "$NVM_DIR"
-# Как настоящий: без ключа и без версии по умолчанию подключение кончается кодом 3.
-printf '[ "${1:-}" = --no-use ] || return 3\nnvm() { echo "nvm $*"; }\n' >"$NVM_DIR/nvm.sh"
-INSTALL='source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install'
+nvm_sh "$NVM_DIR"
 # $1 — название, $2 — каталог PATH, $3 — версия, которую должна ставить команда.
 way_out() {
     local command
@@ -276,6 +286,10 @@ printf '99.0.0\n' >"$HOOKED/.nvmrc"
 report "SC-AK-2048 — стоящая версия пина не запускается: отказ называет переустановку" \
     "$(NVM_DIR="$TMP/nvm-broken" git_hook node22 '' commit-msg.sh)" \
     '1 commit-msg: refused — node v99.0.0 is pinned in .nvmrc, and node v99.0.0 of nvm does not run; PATH gives v22.1.0 — nvm uninstall 99.0.0, then nvm install 99.0.0. The message was not judged.'
+printf '22.1.0\n' >"$HOOKED/.nvmrc"
+report "SC-AK-2048 — нерабочая старшая того же мажора: отказ называет установку пина" \
+    "$(NVM_DIR="$TMP/nvm-beside-22.5.0-22.1.0" git_hook node14 '' commit-msg.sh)" \
+    '1 commit-msg: refused — node v22.1.0 is pinned in .nvmrc, and node v22.5.0 of nvm does not run; PATH gives v14.0.0 — nvm install 22.1.0; if it answers that the version stands already, nvm uninstall 22.5.0 and install again. The message was not judged.'
 rm -f "$HOOKED/.nvmrc"
 for bin in dead-1:node dead-4:jq dead-5:jq; do
     for hook in commit-msg pre-push; do

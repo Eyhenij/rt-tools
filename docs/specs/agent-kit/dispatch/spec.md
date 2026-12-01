@@ -99,14 +99,14 @@ edit guards and the turn-closing guards.
   turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Perl is
   asked first and without a limit, node and jq under 10 s. With no working perl, limiter or facts,
-  node and jq are not run, only looked for: a hung one would hold the hook with no limit. The limiter
-  and the facts are files of their own: present, loading to their last line and of this version. The
-  refusal names the command and its path, who restores it in their own terminal, and the whole PATH
-  it saw. It ends with the two moves of every refusal. Events that cannot
-  be refused get the words about the miss as a message, and no branch is called. A repeated end of a
-  turn is released with a line in the journal. The way out of an unfinished merge passes, also while
-  node, perl or a file is unusable. With no jq the command of the call is not read, and nothing
-  passes.
+  node and jq are not probed, only looked for: a hung one would hold the hook with no limit. The
+  parse of the input calls jq before every check and has no limit. The limiter and the facts are
+  files of their own: present, loading to their last line and of this version. The refusal names the
+  command and its path, who restores it in their own terminal, and the whole PATH it saw. It ends
+  with the two moves of every refusal. Events that cannot be refused get the words about the miss as
+  a message, and no branch is called. A repeated end of a turn is released with a line in the
+  journal. The way out of an unfinished merge passes, also while node, perl or a file is unusable.
+  With no jq the command of the call is not read, and nothing passes.
 - **A node that does not serve the tree is replaced from nvm, and with none the action is
   refused.** The pin of `.nvmrc` at the strict root judges the node of PATH: the root of the
   session, with none named the tree of the hooks. With no pin there a node of 20 or newer serves; an
@@ -116,13 +116,15 @@ edit guards and the turn-closing guards.
   floor, what PATH gives, where nvm was searched and two ways out.
 - **A pin older than 18 is refused.** The checks of the hooks do not run on such a node, and a branch
   whose engine fails lets the action through. The refusal asks the owner to raise the pin and offers
-  no command. The git hooks do not ask this: with a node their decider cannot run on, they refuse.
+  no command. The git hooks do not refuse such a pin: a commit or a push their checks pass goes
+  through, and a failed check refuses with or without the decider.
 - **One command installs the node and passes while it is refused.** It is the line of the refusal,
   `source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install <version>`, alone in the call.
   Without the key, loading nvm with no default version ends with the code 3. It passes only when jq
-  and perl run and nvm is installed where it looks. A version of nvm that serves the pin or the
-  floor, installed and not running, gets no command: installing it again changes nothing, and the
-  refusal names it and asks the owner to reinstall it.
+  and perl run and nvm is installed where it looks. When the very version the line installs stands
+  under nvm and does not run, no command is offered: installing it again changes nothing, and the
+  refusal asks the owner to reinstall it. Another installed version that serves and does not run is
+  named beside the command, with the reinstall for an install that answers it stands already.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.

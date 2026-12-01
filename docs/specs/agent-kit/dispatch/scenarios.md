@@ -312,7 +312,7 @@ And for node, nvm holds none that serves and runs
 When a tool call or the end of a turn is dispatched
 Then it is refused, and no branch is called
 And the refusal names the command with its path
-And with perl unusable node and jq are not run, and with them found perl alone is named
+And with perl unusable node and jq are not probed, and with them found perl alone is named
 And a command past 10 s is refused with that limit
 And without the file of facts of this version the refusal names it
 And during a merge the command that undoes it passes
@@ -326,7 +326,8 @@ When a tool call is dispatched
 Then a node under nvm that serves and runs is handed to the branch
 And with none, the call is refused with the pin, what PATH gives, where nvm was searched and two ways out
 And a node of PATH that serves the pin goes to the branch as it is
-And a version of nvm that serves the pin and does not run is named with a request to reinstall it
+And the pinned version that stands and does not run gets a request to reinstall it and no command
+And another serving version that does not run is named beside the command, and the command passes
 And a pin of another repository refuses nothing
 And without HOME and NVM_DIR the refusal stays a refusal
 
@@ -348,7 +349,7 @@ Given no pin at the strict root
 When a tool call is dispatched with a node older than 20, an unusable one or none in PATH
 Then the highest node of nvm of 20 or newer that runs is handed to the branch
 And with no such node the call is refused with that requirement
-And a node of nvm of 20 or newer that does not run is named with a request to reinstall it
+And a node of nvm of 20 or newer that does not run is named beside the command, and it passes
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 
@@ -357,7 +358,8 @@ Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 Given a call refused for its node, nvm installed, jq and perl running
 When the line of the refusal is run alone in a call
 Then it passes without a branch, and it installs the version on an nvm with no default one
-And the same line with a tail, another version, or with perl unusable is refused
+And the same line with a tail, another version, a standing version that does not run, or with perl
+unusable is refused
 And the end of a turn stays refused
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.

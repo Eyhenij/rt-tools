@@ -395,7 +395,7 @@ rt_node_installed() {
 }
 
 # The highest installed version under nvm that serves pin $1, with no pin one of $2 or newer, whether
-# it runs or not: asked when no node that serves runs, it names the install to put right.
+# it runs or not: asked when no node that serves runs, it names the broken install.
 rt_node_installed_serving() {
     local version
     rt_node_installed | while IFS= read -r version; do
@@ -448,10 +448,16 @@ rt_node_pin_mismatch() {
         have="$(node --version </dev/null 2>/dev/null)"
         shown="${have:+v${have#v}, which runs no script}"
     fi
+    # The pinned version stands and does not run: an install of it changes nothing.
+    if [ -x "${NVM_DIR:-${HOME:-}/.nvm}/versions/node/v$pin/bin/node" ]; then
+        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm uninstall %s, then nvm install %s' \
+            "$pin" "$pin" "${shown:-no node}" "$pin" "$pin"
+        return 0
+    fi
     dead="$(rt_node_installed_serving "$pin")"
     if [ -n "$dead" ]; then
-        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm uninstall %s, then nvm install %s' \
-            "$pin" "$dead" "${shown:-no node}" "$dead" "$dead"
+        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm install %s; if it answers that the version stands already, nvm uninstall %s and install again' \
+            "$pin" "$dead" "${shown:-no node}" "$pin" "$dead"
         return 0
     fi
     printf 'node v%s is pinned in .nvmrc and not installed; PATH gives %s — nvm install %s' \

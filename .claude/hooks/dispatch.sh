@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/dispatch.sh · 3621939f54bd · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/dispatch.sh · aeead87428c0 · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -22,10 +22,10 @@
 # separately would diverge from the set of files at the very first one added.
 #
 # What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
-# `time-limit.sh` or `facts.sh` not usable, or with no node that serves the pin of `.nvmrc` (with no
-# pin, a node 20 or newer), a tool call and the end of a turn are refused. The way out of an
-# unfinished merge passes where `jq` reads the command, and so does the one command that installs the
-# node. A branch that outlives its declared limit is refused too.
+# `time-limit.sh` or `facts.sh` not usable, with a pin of `.nvmrc` older than 18 or with no node that
+# serves the pin (with no pin, a node 20 or newer), a tool call and the end of a turn are refused.
+# The way out of an unfinished merge passes where `jq` reads the command, and so does the one command
+# that installs the node. A branch that outlives its declared limit is refused too.
 #
 # FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
 # broken dispatcher has no right to jam the work.
@@ -104,8 +104,8 @@ rt_dispatch_note() {
         return 1
     fi
     [ "$rt_dispatch_facts" -eq 0 ] || return 0
-    # With no working limit only perl runs: a hung `jq` or `node` would hold the hook, and the app
-    # that ends it lets the action through.
+    # With no working limit only perl is probed: a hung `jq` or `node` would hold the hook, and the app
+    # that ends it lets the action through. The parse of the input above calls `jq` with no limit.
     [ "$1" = perl ] || [ -n "$rt_probe_limit" ] || return 0
     found="$(command -v "$1")"
     rt_command_starts "$found" >/dev/null || code=$?
@@ -243,15 +243,19 @@ rt_dispatch_unmet() {
         esac
     fi
     install='source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install '"$version"
-    # An installed node that serves and does not run: an install of the same version changes nothing.
-    dead="$(rt_node_installed_serving "$rt_dispatch_pin" "$rt_dispatch_floor")"
-    if [ -n "$dead" ]; then
-        way="node v$dead under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $dead, then nvm install $dead)."
-    elif [ -s "$home/nvm.sh" ]; then
-        [ "$event" = PreToolUse ] && [ "$rt_dispatch_cmd" = "$install" ] && exit 0
-        way="Run this command alone in one call, then repeat the action: \`$install\`."
+    # An install of the very version that stands under nvm changes nothing. Any other install may open
+    # the call, and an installed node that serves and does not run is named beside it.
+    if [ -x "$home/versions/node/v$version/bin/node" ]; then
+        way="node v$version under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $version, then nvm install $version)."
     else
-        way="The owner installs node $version in their own terminal: nvm install $version."
+        if [ -s "$home/nvm.sh" ]; then
+            [ "$event" = PreToolUse ] && [ "$rt_dispatch_cmd" = "$install" ] && exit 0
+            way="Run this command alone in one call, then repeat the action: \`$install\`."
+        else
+            way="The owner installs node $version in their own terminal: nvm install $version."
+        fi
+        dead="$(rt_node_installed_serving "$rt_dispatch_pin" "$rt_dispatch_floor")"
+        [ -n "$dead" ] && way="$way Node v$dead under $home does not run: if the install answers that this version stands already, the owner reinstalls it (nvm uninstall $dead, then nvm install $dead)."
     fi
     rt_dispatch_refuse "$(printf 'the hooks judged nothing: %s; %s, and %s/versions/node holds none that serves it and runs. %s Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$want" "$said" "$home" "$way" "$PATH")"
 }
