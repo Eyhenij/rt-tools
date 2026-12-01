@@ -1,6 +1,6 @@
 # The entry screens of the module
 
-**Status:** in force · **Revision:** 2026-11-06 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** none
 **Laws:** `reuse-first`, `verifiability`
 **Procedures:** none
@@ -39,7 +39,9 @@ the entry is not sure the page belongs to the admin.
   Keycloak reads the posted fields by name, and a renamed field reads as an empty one.
 - **A form with an empty required field is not sent.** The field shows its error in place.
 - **The texts of a page are the Keycloak messages in the page locale, and the kit labels follow it.**
-  Otherwise a page mixes two languages, and the realm mails use other words than the screen.
+  Otherwise a page mixes two languages, and the realm mails use other words than the screen. One
+  text is the theme's own in place of a Keycloak message: the text of the logout page, by the rule
+  below.
 - **A Keycloak message is shown as plain text, its HTML entities turned into characters.** The
   messages carry entities such as `&laquo;`; markup in a message is not inserted.
 - **Every field of a form keeps the line for its error, so an error does not move the form.**
@@ -78,7 +80,11 @@ the entry is not sure the page belongs to the admin.
   ends there with nowhere to go. The sign-in address opens «Cookie not found» outside an entry,
   checked on the stand; the address of the application starts a fresh entry instead.
 - **The text of the address confirmation stands on the axis of the card, in balanced lines.** The
-  other pages keep their text at the left edge.
+  other pages keep their text at the left edge, except the logout page.
+- **The logout page says that leaving signs out of every application of the browser, on the axis of the card.**
+  Keycloak asks only «Do you want to log out?», and the person does not learn that the other
+  applications of the browser lose the entry too. The text is the theme's own in every locale of
+  the theme; the Keycloak message stays as it is. The owner chose the text on 1 December 2026.
 - **An address in a page text breaks only at its `@`.** Its name with the `@` and its domain each
   move to the next line whole, and a piece longer than the card breaks inside; a browser would
   otherwise break it at a hyphen of the domain.
@@ -205,6 +211,12 @@ or the realm display name without one.
   of the consumer requires none. Rejected: a field per profile attribute — no mockup draws it.
 - **The theme adds the Russian refusal for a password equal to the address.** Keycloak has the
   English one only. The theme messages reach the server through the Keycloakify build.
+- **The logout text is a theme message of its own, not an override of the Keycloak message.**
+  Rejected: a theme value under the Keycloak key — it would change the question on a page the
+  theme does not draw.
+- **The new password page has placeholders of its own, with the word «new».** Rejected: the
+  placeholders of the sign-in — the person sets a new password there, and the owner chose the
+  words with «new».
 
 ## Open questions
 
@@ -224,3 +236,5 @@ None.
   frame, task RT-3125.
 - 2026-11-26 — the scenario of the language sheet on a phone moves from SC-AUTH-121 to SC-AUTH-123: the
   main branch took that number, task RT-3706.
+- 2026-12-01 — the logout text on the axis of the card, the placeholders of the new password,
+  task RT-3811.

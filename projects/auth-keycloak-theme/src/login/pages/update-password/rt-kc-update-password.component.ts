@@ -95,6 +95,8 @@ export class RtKcUpdatePasswordComponent {
     protected readonly passwordNewLabel: string = this.#i18n.msgStr('passwordNew');
     protected readonly ruleListLabel: string = this.#i18n.msgStr('rtRuleList');
     protected readonly passwordConfirmLabel: string = this.#i18n.msgStr('passwordConfirm');
+    protected readonly passwordNewPlaceholder: string = this.#i18n.msgStr('rtPasswordNewPlaceholder');
+    protected readonly passwordConfirmPlaceholder: string = this.#i18n.msgStr('rtPasswordNewConfirmPlaceholder');
     protected readonly logoutSessionsLabel: string = this.#i18n.msgStr('logoutOtherSessions');
     protected readonly submitLabel: string = this.#i18n.msgStr('doSubmit');
     protected readonly cancelLabel: string = this.#i18n.msgStr('doCancel');

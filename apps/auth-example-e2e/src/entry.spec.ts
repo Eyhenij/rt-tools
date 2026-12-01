@@ -1,6 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, Locator, test } from '@playwright/test';
 
-import { lateCookieProbe, PEOPLE, STAND_PASSWORD } from '../stand/stand.mjs';
+import { KEYCLOAK_ORIGIN, lateCookieProbe, PEOPLE, REALM, STAND_PASSWORD } from '../stand/stand.mjs';
 import { enterOnRealmScreen, expectEntryScreen, signIn } from './support/example';
 
 /** The address typed into the entry form by the counters scenario; no person of the stand has it. */
@@ -169,6 +169,21 @@ test.describe('the entry', () => {
         await expectEntryScreen(page);
         await page.goto('/');
 
+        await expectEntryScreen(page);
+    });
+
+    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, and its button ends the session', async ({
+        page,
+    }) => {
+        await signIn(page, 'reader');
+
+        await page.goto(`${KEYCLOAK_ORIGIN}/realms/${REALM}/protocol/openid-connect/logout`);
+        const text: Locator = page.getByTestId('kc-logout-text');
+        await expect(text).toHaveText('You will be signed out of every application in this browser.');
+        await expect(text).toHaveCSS('text-align', 'center');
+
+        await page.getByTestId('kc-logout-submit').click();
+        await page.goto('/');
         await expectEntryScreen(page);
     });
 });
