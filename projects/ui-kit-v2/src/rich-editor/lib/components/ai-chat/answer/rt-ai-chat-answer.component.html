@@ -22,12 +22,12 @@
     @if (isInterrupted()) {
         <p rtElem="interrupted" qa-dataid="ai-chat-interrupted" [id]="interruptedId">{{ t().aiInterrupted }}</p>
     }
-    @if (isWritten() || isInterrupted()) {
+    @if (hasActions()) {
         <div rtElem="feedback" qa-dataid="ai-chat-feedback">
             @if (isWritten() && canCopy()) {
                 <rt-ai-chat-copy [text]="plainText()" />
             }
-            @if (isInterrupted()) {
+            @if (asksAgain()) {
                 <rt-icon-button
                     qa-dataid="ai-chat-ask-again"
                     size="sm"
@@ -39,7 +39,7 @@
                     [disabled]="sending()"
                     (clicked)="askAgain.emit()" />
             }
-            @if (isWritten()) {
+            @if (isRated()) {
                 <rt-icon-button
                     qa-dataid="ai-chat-like"
                     size="sm"
