@@ -123,6 +123,13 @@ describe('RtWorkspaceComponent — хранение ширин', (): void => {
         ]);
 
         expect(listWidth(fixture)).toBe('320px');
+
+        drag(fixture);
+        document.dispatchEvent(new MouseEvent('pointermove', { clientX: 200 }));
+        fixture.detectChanges();
+
+        expect(listWidth(fixture)).toBe('350px');
+        expect(workspaceNode(fixture).classList.contains('rt-workspace--resizing')).toBe(false);
     });
 
     it('SC-UKV-2052 — сломанная запись читается отсутствием, тяга её заменяет', (): void => {
@@ -151,15 +158,42 @@ describe('RtWorkspaceComponent — хранение ширин', (): void => {
         expect(listWidth(open())).toBe('300px');
     });
 
+    it('SC-UKV-2057 — хранилище ожило пустым: следующая тяга пишет', (): void => {
+        const closed: jest.SpyInstance = jest.spyOn(Storage.prototype, 'getItem').mockImplementation((): string => {
+            throw new Error('closed');
+        });
+        const fixture: THostFixture = open();
+        closed.mockRestore();
+        drag(fixture);
+
+        expect(saved()).toEqual({ listWidth: 350, asideWidth: 360, asideCollapsed: false });
+    });
+
+    it('SC-UKV-2058 — после сброса непрочитанной записи новые ширины пишутся', (): void => {
+        localStorage.setItem(KEY, savedWidth(300));
+        const closed: jest.SpyInstance = jest.spyOn(Storage.prototype, 'getItem').mockImplementation((): string => {
+            throw new Error('closed');
+        });
+        const fixture: THostFixture = open();
+        closed.mockRestore();
+        TestBed.inject(RtKitStorage).clear();
+        drag(fixture);
+
+        expect(saved()).toEqual({ listWidth: 350, asideWidth: 360, asideCollapsed: false });
+    });
+
     it('SC-UKV-2058 — сброс возвращает открытой рабочей области умолчание, и тяга не пишет прежнее', (): void => {
-        localStorage.setItem(KEY, savedWidth(400));
+        localStorage.setItem(KEY, JSON.stringify({ listWidth: 400, asideWidth: 400, asideCollapsed: true }));
         localStorage.setItem('rt-workspace:neighbour', savedWidth(410));
         const fixture: THostFixture = open();
+
+        expect(workspaceNode(fixture).style.getPropertyValue('--rt-workspace-aside-size')).not.toBe('360px');
 
         TestBed.inject(RtKitStorage).clear();
         fixture.detectChanges();
 
         expect(listWidth(fixture)).toBe('320px');
+        expect(workspaceNode(fixture).style.getPropertyValue('--rt-workspace-aside-size')).toBe('360px');
         expect(saved()).toBeNull();
         expect(localStorage.getItem('rt-workspace:neighbour')).toBe(savedWidth(410));
 

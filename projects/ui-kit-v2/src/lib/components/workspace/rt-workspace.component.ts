@@ -292,6 +292,7 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
             this.#listWidthOverride.set(null);
             this.#asideWidthOverride.set(null);
             this.#asideCollapsed.set(false);
+            this.#unread = false;
         });
 
         // Панель поверх окна живёт, пока она открыта и вид её требует: смена ширины её закрывает
@@ -473,7 +474,13 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
 
     #persist(): void {
         const key: string | null = this.storageKey();
-        if (key === null || this.#unread) {
+        if (key === null) {
+            return;
+        }
+        const storageKey: string = `${ERtStorageKeys.WorkspacePrefix}${key}`;
+        // хранилище ожило: пустое — пишем, а непрочитанную запись не затираем
+        this.#unread &&= this.#storage.read(storageKey) !== null;
+        if (this.#unread) {
             return;
         }
         const state: IRtWorkspace.PersistedState = {
@@ -481,6 +488,6 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
             asideWidth: this.asideWidth(),
             asideCollapsed: this.asideCollapsed(),
         };
-        this.#storage.write(`${ERtStorageKeys.WorkspacePrefix}${key}`, JSON.stringify(state));
+        this.#storage.write(storageKey, JSON.stringify(state));
     }
 }

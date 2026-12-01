@@ -62,8 +62,9 @@ drag.
   could not be read on opening is not written over.
 
 - **The reset of the application forgets the kept state of this application alone.** It covers the
-  workspaces opened since the start, those the application names, and the side menu whose key was
-  provided at the root or whose menu was created. The theme, the tables, the records of the first kit
+  workspaces opened since the start, those the application names — they are looked for in the storage
+  service of the root — and the side menu whose key was provided at the root or whose menu was created.
+  The theme, the tables, the records of the first kit
   and the keys of a neighbour stay; two applications with one key share the record. A refusal of the
   storage is answered, not thrown. The records of the first kit do not bring the menu back.
 

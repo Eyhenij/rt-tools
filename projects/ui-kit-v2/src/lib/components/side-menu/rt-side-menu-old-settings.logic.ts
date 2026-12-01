@@ -1,6 +1,6 @@
 import { isRecord } from '@rt-tools/utils';
 
-import { RT_SIDE_MENU_DEFAULT_ID, TRtSideMenuSettingsRecord } from './rt-side-menu-settings.logic';
+import { omitSideMenuSettings, RT_SIDE_MENU_DEFAULT_ID, TRtSideMenuSettingsRecord } from './rt-side-menu-settings.logic';
 
 /** Номер меню без своего номера в первом ките. */
 const OLD_DEFAULT_ID: string = 'default';
@@ -17,6 +17,14 @@ export function withDefaultCopied(record: TRtSideMenuSettingsRecord): TRtSideMen
     return OLD_DEFAULT_ID in record && !(RT_SIDE_MENU_DEFAULT_ID in record)
         ? { ...record, [RT_SIDE_MENU_DEFAULT_ID]: record[OLD_DEFAULT_ID] }
         : record;
+}
+
+/** Меню без номера уходит вместе со своей показанной копией: иначе первая запись оставила бы её. */
+export function omitWithCopy(record: TRtSideMenuSettingsRecord, menuId: string): TRtSideMenuSettingsRecord {
+    const rest: TRtSideMenuSettingsRecord = omitSideMenuSettings(record, menuId);
+    const copied: boolean = menuId === OLD_DEFAULT_ID && isRecord(record[menuId]) && record[menuId] === record[RT_SIDE_MENU_DEFAULT_ID];
+
+    return copied ? omitSideMenuSettings(rest, RT_SIDE_MENU_DEFAULT_ID) : rest;
 }
 
 /** Мода и ширина отдельными ключами; недопустимые не считаются. */

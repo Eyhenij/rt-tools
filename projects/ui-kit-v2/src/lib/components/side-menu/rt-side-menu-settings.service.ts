@@ -14,14 +14,20 @@ import {
 
 import { PlatformService, WINDOW } from '@rt-tools/core';
 
-import { ERtStorageKeys, injectRtKitStorage, RT_KIT_STORAGE_KEYS, RtKitStorage, RtKitStorageArea } from '@rt-tools/ui-kit-v2/core';
+import {
+    ERtStorageKeys,
+    injectRtKitStorage,
+    parseRtKitRecord,
+    RT_KIT_STORAGE_KEYS,
+    RtKitStorage,
+    RtKitStorageArea,
+} from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { moveVisibleSideMenuFavorite, normalizeSideMenuFavorites } from './rt-side-menu-favorites.logic';
-import { mergeOldSideMenuSettings, withDefaultCopied } from './rt-side-menu-old-settings.logic';
+import { mergeOldSideMenuSettings, omitWithCopy, withDefaultCopied } from './rt-side-menu-old-settings.logic';
 import {
     normalizeSideMenuId,
     normalizeSideMenuSettings,
-    omitSideMenuSettings,
     parseSideMenuSettingsRecord,
     patchSideMenuSettings,
     readSideMenuSettings,
@@ -49,6 +55,10 @@ const DEFAULT_FAVORITES_ICONS: IRtSideMenuFavoritesIcons = { remove: 'trash', dr
 export const RT_SIDE_MENU_SETTINGS_CONFIG: InjectionToken<IRtSideMenuSettingsConfig> = new InjectionToken<IRtSideMenuSettingsConfig>(
     'RT_SIDE_MENU_SETTINGS_CONFIG'
 );
+
+function storageKeyOf(config: IRtSideMenuSettingsConfig): string {
+    return config.storageKey?.trim() || ERtStorageKeys.SideMenu;
+}
 
 /** Сигнал на номер меню один: повторный вызов отдаёт тот же. */
 function cached<T>(cache: Map<string, Signal<T>>, menuId: string, read: (menuId: string) => T): Signal<T> {
@@ -83,7 +93,7 @@ export class RtSideMenuSettingsService {
     readonly #config: IRtSideMenuSettingsConfig = inject(RT_SIDE_MENU_SETTINGS_CONFIG, { optional: true }) ?? {};
     readonly #storage: RtKitStorageArea = injectRtKitStorage();
     readonly #kitStorage: RtKitStorage = inject(RtKitStorage);
-    readonly #key: string = this.#config.storageKey?.trim() || ERtStorageKeys.SideMenu;
+    readonly #key: string = storageKeyOf(this.#config);
     readonly #menus: Map<string, Signal<IRtSideMenu.Settings>> = new Map();
     readonly #modes: Map<string, Signal<IRtSideMenu.SubMenuMode>> = new Map();
     readonly #widths: Map<string, Signal<number | null>> = new Map();
@@ -201,7 +211,7 @@ export class RtSideMenuSettingsService {
 
     /** Настройки меню уходят только по вызову приложения: кит сам ничего не удаляет. */
     public deleteSettings(menuId: string): void {
-        this.#commit(omitSideMenuSettings(this.#fresh(), normalizeSideMenuId(menuId)));
+        this.#commit(omitWithCopy(this.#fresh(), normalizeSideMenuId(menuId)));
     }
 
     /** Прочитать хранилище → поправить поля одного меню → записать. */
@@ -224,7 +234,12 @@ export class RtSideMenuSettingsService {
     #commit(record: TRtSideMenuSettingsRecord): void {
         this.#apply(record);
 
-        // хранилище закрыто или полно — настройки живут в памяти до перезагрузки
+        // хранилище не читается — что в нём, неизвестно: правка живёт в памяти и лежащее не затирает
+        if (this.#storage.read(this.#key) === undefined) {
+            return;
+        }
+
+        // хранилище полно — настройки живут в памяти до перезагрузки
         this.#unsaved = !this.#save(record);
     }
 
@@ -245,7 +260,7 @@ export class RtSideMenuSettingsService {
     #load(): TRtSideMenuSettingsRecord | null {
         const raw: string | null | undefined = this.#storage.read(this.#key);
 
-        return raw === undefined ? null : this.#withOld(parseSideMenuSettingsRecord(raw), this.#storage.readRecord(this.#key) !== null);
+        return raw === undefined ? null : this.#withOld(parseSideMenuSettingsRecord(raw), parseRtKitRecord(raw) !== null);
     }
 
     /** Своя запись закрывает первый кит ещё на старте: убранная позже, она его не вернёт. */
@@ -307,12 +322,10 @@ export class RtSideMenuSettingsService {
  * ```
  */
 export function provideRtSideMenuSettings(config: IRtSideMenuSettingsConfig = {}): EnvironmentProviders {
-    const key: string = config.storageKey?.trim() || ERtStorageKeys.SideMenu;
-
     return makeEnvironmentProviders([
         { provide: RT_SIDE_MENU_SETTINGS_CONFIG, useValue: config },
         // в корне сброс знает ключ меню, даже если меню ещё не создано
-        { provide: RT_KIT_STORAGE_KEYS, useValue: key, multi: true },
+        { provide: RT_KIT_STORAGE_KEYS, useFactory: (): string[] => [storageKeyOf(inject(RT_SIDE_MENU_SETTINGS_CONFIG))] },
         RtSideMenuSettingsService,
     ]);
 }

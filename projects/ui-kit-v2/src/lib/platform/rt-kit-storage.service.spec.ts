@@ -12,11 +12,7 @@ const MENU: string = 'rt.side-menu';
 function launch(storage: Storage | null = localStorage, providers: Provider[] = []): RtKitStorage {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
-        providers: [
-            { provide: LOCAL_STORAGE, useValue: storage },
-            { provide: RT_KIT_STORAGE_KEYS, useValue: MENU, multi: true },
-            ...providers,
-        ],
+        providers: [{ provide: LOCAL_STORAGE, useValue: storage }, { provide: RT_KIT_STORAGE_KEYS, useValue: [MENU] }, ...providers],
     });
 
     return TestBed.inject(RtKitStorage);
@@ -68,7 +64,7 @@ describe('RtKitStorage', (): void => {
         expect(area().read('rt.other')).toBeNull();
     });
 
-    it('SC-UKV-2050 — запись рабочей области читается объектом', (): void => {
+    it('запись рабочей области читается объектом', (): void => {
         localStorage.setItem('rt-workspace:inbox', '{"listWidth":300}');
         launch();
 
@@ -128,7 +124,7 @@ describe('RtKitStorage', (): void => {
         expect(localStorage.length).toBe(0);
     });
 
-    it('SC-UKV-2054 — хранилище, поставленное ниже корня, своё у этого места и не меняет корневого', (): void => {
+    it('хранилище, поставленное ниже корня, своё у этого места и не меняет корневого', (): void => {
         const root: RtKitStorage = launch(null);
         const atRoot: RtKitStorageArea = area();
         const parent: EnvironmentInjector = TestBed.inject(EnvironmentInjector);
@@ -150,7 +146,7 @@ describe('RtKitStorage', (): void => {
         expect(area().isMigrated('my-menu')).toBe(false);
     });
 
-    it('SC-UKV-2056 — заявленный компонентом ключ сброс убирает', (): void => {
+    it('SC-UKV-2058 — заявленный компонентом ключ сброс убирает', (): void => {
         const storage: RtKitStorage = launch();
         area().claim('claimed');
         area().write('claimed', '{}');
@@ -190,6 +186,11 @@ describe('RtKitStorage', (): void => {
         expect(area().isMigrated(MENU)).toBe(true);
         expect(localStorage.length).toBe(kept.length + 1);
         expect(cleared).toHaveBeenCalledTimes(1);
+
+        localStorage.setItem('rt-workspace:named', '{}');
+        storage.clear();
+
+        expect(localStorage.getItem('rt-workspace:named')).toBe('{}');
     });
 
     it('SC-UKV-2058 — приложение без бокового меню не трогает меню соседа', (): void => {

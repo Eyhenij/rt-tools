@@ -185,6 +185,14 @@ describe('RtSideMenuSettingsService — записи первого кита', (
         expect(launch({ storageKey: 'my-menu' }).favoriteIds('')()).toEqual([]);
     });
 
+    it('SC-UKV-2056 — удаление default не оставляет его копии под main', (): void => {
+        put('my-menu', { default: { favorites: [3] } });
+        launch({ storageKey: 'my-menu' }).deleteSettings('default');
+
+        expect(saved('my-menu')).toEqual({});
+        expect(launch({ storageKey: 'my-menu' }).menuIds()).toEqual([]);
+    });
+
     it('SC-UKV-2057 — не записалось: правка в памяти, первый кит виден при следующем запуске', (): void => {
         put(OLD_KEY, { user: { favorites: [1] } });
         const full: jest.SpyInstance = fillStorage();
@@ -199,18 +207,48 @@ describe('RtSideMenuSettingsService — записи первого кита', (
         expect(localStorage.length).toBe(1);
     });
 
-    it('SC-UKV-2057 — полное на старте хранилище не мешает увидеть правку соседней вкладки', (): void => {
-        put(OLD_KEY, { user: { favorites: [1] } });
-        const full: jest.SpyInstance = fillStorage();
+    it('SC-UKV-2057 — хранилище не читается и при правке: лежащее цело, следующая правка к нему приходит', (): void => {
+        put(KEY, { main: { favorites: [5] }, b: { favorites: [7] } });
+        const closed: jest.SpyInstance = jest.spyOn(Storage.prototype, 'getItem').mockImplementation((): string => {
+            throw new Error('closed');
+        });
         const service: RtSideMenuSettingsService = launch();
-        full.mockRestore();
-        put(KEY, { user: { favorites: [1, 77] } });
-        service.setSubMenuWidth('user', 300);
+        service.setSubMenuWidth('', 300);
 
-        expect(saved()).toEqual({ user: { favorites: [1, 77], subMenuWidth: 300 } });
+        expect(service.subMenuWidth('')()).toBe(300);
+
+        closed.mockRestore();
+
+        expect(saved()).toEqual({ main: { favorites: [5] }, b: { favorites: [7] } });
+
+        service.setSubMenuMode('', 'pinned');
+
+        expect(saved()).toEqual({ main: { favorites: [5], subMenuMode: 'pinned' }, b: { favorites: [7] } });
     });
 
-    it('SC-UKV-2057 — хранилище приложения заполнилось после старта: его запись не затирается', (): void => {
+    it('SC-UKV-2057 — запись прочлась, а повторное чтение отказало: прочитанное не теряется', (): void => {
+        put(KEY, { main: { favorites: [5] }, b: { favorites: [7] } });
+        const service: RtSideMenuSettingsService = launch();
+        const read: (key: string) => string | null = Storage.prototype.getItem;
+        let calls: number = 0;
+        jest.spyOn(Storage.prototype, 'getItem').mockImplementation(function (this: Storage, key: string): string | null {
+            calls += key === KEY ? 1 : 0;
+            if (key === KEY && calls === 2) {
+                throw new Error('closed');
+            }
+
+            return read.call(this, key);
+        });
+        service.setSubMenuWidth('', 300);
+
+        expect(service.favoriteIds('')()).toEqual([5]);
+
+        service.setSubMenuWidth('', 310);
+
+        expect(saved()).toEqual({ main: { favorites: [5], subMenuWidth: 310 }, b: { favorites: [7] } });
+    });
+
+    it('SC-UKV-2055 — запись, появившаяся после запуска, не затирается первым китом', (): void => {
         put(OLD_KEY, { user: { favorites: [1] } });
         const service: RtSideMenuSettingsService = launch();
 
@@ -238,6 +276,24 @@ describe('RtSideMenuSettingsService — записи первого кита', (
         put('my-menu', { main: { favorites: [3] } });
         put(KEY, { main: { favorites: [4] } });
         configure({ storageKey: 'my-menu' });
+        TestBed.inject(RtKitStorage).clear();
+
+        expect(saved('my-menu')).toBeNull();
+        expect(saved()).toEqual({ main: { favorites: [4] } });
+        expect(localStorage.getItem(MARK)).toBeNull();
+    });
+
+    it('SC-UKV-2058 — ключ назван дважды: сброс убирает последний, общую запись соседа не трогает', (): void => {
+        put(KEY, { main: { favorites: [4] } });
+        put('my-menu', { main: { favorites: [3] } });
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({
+            providers: [
+                provideRtSideMenuSettings(),
+                provideRtSideMenuSettings({ storageKey: 'my-menu' }),
+                { provide: LOCAL_STORAGE, useValue: localStorage },
+            ],
+        });
         TestBed.inject(RtKitStorage).clear();
 
         expect(saved('my-menu')).toBeNull();

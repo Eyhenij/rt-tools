@@ -3,7 +3,12 @@ import { ERtStorageKeys } from './storage-keys.enum';
 /** Что области нужно от хранилища. */
 export type TRtKitStorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 
-function parseRecord(raw: string | null | undefined): Record<string, unknown> | null {
+/**
+ * Запись-объект из сырого значения; сломанная и чужого вида — `null`.
+ *
+ * @internal
+ */
+export function parseRtKitRecord(raw: string | null | undefined): Record<string, unknown> | null {
     if (!raw) {
         return null;
     }
@@ -43,7 +48,7 @@ export class RtKitStorageArea {
 
     /** Запись-объект; сломанная и чужого вида читается отсутствием. */
     public readRecord(key: string): Record<string, unknown> | null {
-        return parseRecord(this.read(key));
+        return parseRtKitRecord(this.read(key));
     }
 
     /** Удалась ли запись. */
@@ -69,9 +74,11 @@ export class RtKitStorageArea {
         this.#claimed.set(key, hasOld);
     }
 
-    /** Убирает занятое; отметка не даёт записям первого кита вернуться. Удалось ли всё. */
-    public clear(): boolean {
-        return [...this.#claimed].map(([key, hasOld]: [string, boolean]): boolean => this.#forget(key, hasOld)).every(Boolean);
+    /** Убирает занятое и названное; отметка не даёт записям первого кита вернуться. Удалось ли всё. */
+    public clear(named: readonly string[] = []): boolean {
+        const keys: Set<string> = new Set([...this.#claimed.keys(), ...named]);
+
+        return [...keys].map((key: string): boolean => this.#forget(key, this.#claimed.get(key) ?? false)).every(Boolean);
     }
 
     #forget(key: string, hasOld: boolean): boolean {
