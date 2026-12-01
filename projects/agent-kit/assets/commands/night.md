@@ -31,7 +31,9 @@ night goes on, and the line stays untouched.
 
 A night declared by words with no moment named, without this command, asks for no boundary and goes
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
-A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. The head
+A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. A list of a
+night still running in the former `.claude/handoff` is not begun anew: its file is first copied whole
+into `.rt-handoff` under the same name, and the night goes on in the copy. The head
 carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
 the quote is the owner's last message before they leave, word for word. The guards take it for night
 while the owner's last word holds the quote, a complaint about a stop apart and a ban on questions
@@ -149,10 +151,11 @@ the shell keeps nothing between calls.
 A tree that names no handover directory keeps the list in `.rt-handoff`, and the file `.gitignore`
 the block puts there hides the directory from history. While that directory holds no list, a running
 list with a boundary in the former `.claude/handoff` is copied there with its rows and goes on in the
-copy; the old file stays as it was. The list of a night with no moment is moved by copying the whole
-file there under the same name; a list begun anew in `.rt-handoff` would hide the old one, and the
-night with it. A text search over the directory finds nothing, since the directory hides itself: the
-list is read by its file. A tree that names its own directory gets no file besides the list.
+copy; the old file stays as it was. The list of a night with no moment is copied by hand, as section
+1 says: a list begun anew in `.rt-handoff` would hide the old one, and with no quote and no boundary
+in its head the night would turn into day. A search that skips ignored files finds nothing in the
+directory, since the directory hides itself: the list is read by its file. A tree that names its own
+directory gets no file besides the list.
 
 Two lines of the head of a night with a boundary are read by the guards and the morning. `Автономно до:` is the boundary as a
 moment, `ГГГГ-ММ-ДДTЧЧ:ММ`, translated from the owner's words by the session: while it lies ahead,

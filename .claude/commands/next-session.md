@@ -2,7 +2,7 @@
 description: Closing the session — the main branch pulled, merged branches removed, the handover written
 argument-hint: '[empty | <what to add to the handover in your own words>]'
 ---
-<!-- rt-kit v0.42.4 · commands/next-session.md · 31f6e5fb8d14 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · commands/next-session.md · e60f0104f936 · правится надстройкой, не здесь -->
 
 Close the session: bring the tree to the main branch, remove the merged branches and write the
 handover for the next session. The owner's addition to the handover: `$ARGUMENTS`
@@ -112,19 +112,20 @@ Dead refs to remote branches were removed by `git fetch --prune` in step 3.
 What stands in it and in which form — pattern `task-flow-handoff`; here only the place and the
 order. One file per branch, and it lies outside the tree history:
 
-The call creates the directory of the profile under the root of the project, from a subdirectory too;
-the default one also gets the file that hides it from history. The file of the handover is
-`<that directory>/<branch>.md`.
+The call creates the directory of the profile under the root of the current tree, from a subdirectory
+too; the default one also gets the file that hides it from history. The call prints the directory, and
+the file of the handover is `<that directory>/<branch>.md`. The path of the hiding file stands in the
+block as written: the guards of the exam and of the window read it there.
 
 ```bash
-root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 for profile in "$root/.claude/rt-kit/defaults/project.sh" "$root/.claude/rt-kit/project.sh"; do
     [ -f "$profile" ] && . "$profile"
 done
 named="${RT_HANDOFF_DIR:-.rt-handoff}"
 dir="$named"
 case "$dir" in /*) ;; *) dir="$root/$dir" ;; esac
-mkdir -p "$dir" && { [ "$named" != .rt-handoff ] || [ -f "$dir/.gitignore" ] || printf '*\n' > "$dir/.gitignore"; } && echo "$dir"
+mkdir -p "$dir" && { [ "$named" != .rt-handoff ] || [ -f "$root/.rt-handoff/.gitignore" ] || printf '*\n' > "$root/.rt-handoff/.gitignore"; } && echo "$dir"
 ```
 
 The name is taken from the branch the work went on — not from the one the command switched to in

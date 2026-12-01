@@ -129,5 +129,10 @@ report "the night of the default directory refuses and names its list" \
 printf 'process.exit(3);\n' >"$TREE/broken.mjs"
 report "a broken engine keeps the night of the default directory refused" \
     "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" deny
+rm -rf "$FRESH"
+mkdir -p "$TREE/linked"
+ln -s "$TREE/linked" "$FRESH"
+list 2198-03-01 "$BEHIND"
+report "a default directory given by a link is read, the former one stays unread" "$(decision)" ask
 
 suite_result "the kit approval guard at night"
