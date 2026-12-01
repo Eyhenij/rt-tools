@@ -46,13 +46,13 @@ import { RtDataTableConfigService } from './rt-data-table-config.service';
 import { RtDataTableIconDirective } from './rt-data-table-icon.directive';
 import { dataTableAriaSort, TRtDataTableAriaSort } from './rt-data-table-sort.logic';
 import { RT_DATA_TABLE_ROW_HOST, RtDataTableRowClickDirective } from './rt-data-table-row-click.directive';
+import { RT_PRESET_MATERIAL_CLASS } from '@rt-tools/ui-kit-v2/core';
 import {
     ERtDataTableColumnType,
     IRtDataTable,
     RT_DATA_TABLE_PRESET_FROM_HOST,
-    RT_PRESET_MATERIAL_CLASS,
     TRtDataTableFilters,
-} from '@rt-tools/ui-kit-v2/core';
+} from '@rt-tools/ui-kit-v2/data-table-model';
 
 const BEM_BLOCK: string = 'rt-data-table';
 

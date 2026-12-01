@@ -5,6 +5,14 @@
 - **rt:ui-kit-v2:** `rt-field` с входом `choiceState` показывает ошибку и звёздочку флажка, переключателя, счётчика и радиокнопки, а они краснеют; без входа поля не меняются (RT-2880)
 - **rt:ui-kit-v2:** `RtFieldControl` — общая основа флажка, переключателя, счётчика и радиокнопки; отключение, касание и запись значения прежние. Наследник этих полей в приложении проверяет у себя занятые имена: `element`, `invalid`, `errors`, `required`, `control$`, `emitChange`, `markTouched`, `speaks`, `requiredValidator`, у радиокнопки ещё `unfit` (RT-2880)
 
+### Code Refactoring
+
+- **rt:ui-kit-v2:** общие типы кита лежат в `models` внутри `core`, модель `rt-data-table` — во входе `@rt-tools/ui-kit-v2/data-table-model`; прежние импорты работают. Новые имена: `TRtLabelCase`, `TRtTooltipPlacement` и `TRtDataTableLook` в корне и в `core`, шесть имён модели таблицы в `data-table` (RT-2883)
+
+### Deprecations
+
+- **rt:ui-kit-v2:** `IRtDataTable`, `TRtDataTableFilters`, `ERtDataTableColumnType`, `ERtDataTableFilterType`, `ERtDataTableCellColor` и `RT_DATA_TABLE_PRESET_FROM_HOST` из `@rt-tools/ui-kit-v2/core` устарели: бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета (RT-2883)
+
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 
 ### Bug Fixes

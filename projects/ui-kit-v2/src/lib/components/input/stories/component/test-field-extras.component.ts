@@ -12,7 +12,7 @@ import { RtSelectOptionDirective } from '../../../select/rt-select-option.direct
 import { RtSelectComponent } from '../../../select/rt-select.component';
 import { IRtSelect } from '../../../select/rt-select.model';
 import { RtInputComponent } from '../../rt-input.component';
-import { IRtInput } from '../../rt-input.model';
+import { IRtInput } from '../../../../models';
 
 /** Какую страницу рисовать: у каждого дополнения поля своя история, и выбирает её этот вход. */
 export type TFieldExtrasPart = 'label' | 'label-toolbar' | 'label-themes' | 'option' | 'icon-actions' | 'clear' | 'affixes';

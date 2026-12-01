@@ -50,6 +50,25 @@ export const uiKitV2Config = [
         },
     },
     {
+        // Прежние имена держат два входа: `core` отдаёт модель таблицы, пока имена не сняты, таблица —
+        // свою модель. Другой вход кита и соседний пакет они не переотдают.
+        files: ['projects/ui-kit-v2/src/lib/core.ts', 'projects/ui-kit-v2/src/lib/components/data-table/index.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'ExportNamedDeclaration[source.value=/^@rt-tools\\//]',
+                    message: neighbourReexportMessage,
+                },
+                {
+                    selector:
+                        'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([exported=null][exportKind="value"][source.value=/^@rt-tools\\/ui-kit-v2\\/data-table-model$/])',
+                    message: neighbourReexportMessage,
+                },
+            ],
+        },
+    },
+    {
         // Второй кит рисует себя сам: `@angular/cdk` и свои свойства оформления, без Material. Из
         // первого кита в него переезжают восемь семейств, и Material стоит в шестидесяти его
         // файлах — приедет он с первым же перенесённым семейством одной строкой импорта, и пакет

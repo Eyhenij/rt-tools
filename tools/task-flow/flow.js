@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/flow.js · 738f4d4645ff · правится надстройкой, не здесь
+// rt-kit v0.42.4 · task-flow/flow.js · dea967cd8809 · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
@@ -15,6 +15,7 @@
     records: { open: {} },
     design: { open: {} },
     coupling: { open: {} },
+    night: { open: {} },
   },
 
   measure: {
@@ -61,6 +62,10 @@
       hung: { session: source.session, tree: source.tree },
     },
     host: { silent: { host: source.host } },
+    night: {
+      current: { night: source.night, owner: source.owner },
+      over: { night: source.night, owner: source.owner },
+    },
     // Read by the verdict before the release cases: a CI run nobody watches or a red run nobody read
     // holds the stop, the end of the scenario included.
     ci: { hold: { git: source.git, host: source.host, tree: source.tree, session: source.session, owner: source.owner } },
@@ -70,6 +75,7 @@
     request: {
       title: 'просьба-не-разобрана',
       action: 'explore the tree, then ask the questions',
+      night: 'explore the tree; each question goes as a line into the morning list with the default taken, and a task only the owner can answer is postponed',
       pattern: 'task-flow-start',
       exit: measure.grill.written,
     },
@@ -94,6 +100,7 @@
     taken: {
       title: 'задача-взята',
       action: 'write the plan; once the owner approves it, run plan-red',
+      night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
       pattern: 'task-flow-start',
       exit: measure.plan.approved,
     },
@@ -179,6 +186,7 @@
     role: { when: measure.session.role, order: 6, log: 'a role session' },
     hostSilent: { when: measure.host.silent, order: 7, log: 'the host did not answer twice' },
     menuLost: { when: measure.session.menuLost, order: 8, log: 'the menu did not reach the owner' },
+    nightOver: { when: measure.night.over, order: 9, log: 'the last line of the morning list says the work of the night is over' },
   },
 
   words: {
@@ -205,14 +213,15 @@
       'почему ты стоишь', 'почему стоишь', 'почему ты встал', 'почему встал', 'почему ты остановил', 'почему остановил',
       'почему ты бросил', 'почему бросил', 'снова остановил', 'опять остановил', 'снова стоишь', 'опять стоишь', 'только что стоял',
       'заблокировал работу', 'блокируешь работу', 'работа заблокирована', 'работа стоит', 'работа полностью стоит',
-      'хватит стоять', 'хватит останавлива', 'хватит ждать', 'хватит спрашива', 'не стой', 'не останавливайся',
+      'хватит стоять', 'хватит останавлива', 'хватит ждать', 'не стой', 'не останавливайся',
       'не останавливайтесь', 'чё стоишь', 'что стоишь', 'чего стоишь', 'чё встал', 'что встал', 'чего встал', 'опять встал',
       'снова встал', 'бросил работу', 'всё бросил', 'прекратил работу', 'почему ты не работаешь', 'почему ничего не делаешь', 'почему ты ничего не делаешь', 'почему ты не продолжаешь',
       'почему не продолжаешь', 'чего ты ждёшь', 'чего ждёшь',
+      'запрещаю останавливаться', 'запрещаю тебе останавливаться', 'запрещаю вам останавливаться', 'запрещено останавливаться', 'не смей останавливаться', 'не вздумай останавливаться', 'запрещаю останавливать работу', 'запрещаю тебе останавливать работу', 'не смей останавливать работу', 'запрещаю вам останавливать работу', 'запрещено останавливать работу', 'не вздумай останавливать работу', 'запрещаю стоять', 'запрещаю тебе стоять', 'запрещаю вам стоять', 'запрещено стоять', 'не смей стоять', 'не вздумай стоять',
     ],
     stopInside: ['стоп', 'стой', 'stop', 'хватит', 'прекрати', 'не двигайся', 'остановить работу', 'остановись', 'прекрати работать', 'сделай паузу', 'сделай перерыв'],
     stay: ['без предпочтения', 'инцидент', 'разбор', 'приёмник', 'приемник'],
-    nudge: '(?<![\\p{L}])(?<!не )(продолжай|доделывай|работай|делай дальше|работаешь)(?![\\p{L}])|почему (ты )?(стоишь|встал|остановил)|что дальше|дальше\\?|^(ну )?(и )?что там|^ну и\\s*[?!.]|какого .*останов',
+    nudge: '(?<![\\p{L}])(?<!не )(продолжай|доделывай|работай|делай дальше|работаешь)(?![\\p{L}])|почему (ты )?(стоишь|встал|остановил)|что дальше|дальше\\?|^(ну )?(и )?что там|^ну и\\s*[?!.]|какого .*останов|(?<!не )(не останавливай(ся|тесь)|(запрещаю( тебе| вам)?|запрещено|не смей|не вздумай) (останавливаться|останавливать работу|стоять))(?! на )',
     write: [
       'git commit', 'git push', 'git add', 'git merge', 'git rm', 'git mv', 'sed -i', 'perl -pi', 'gh pr', 'npm run task:new', 'pnpm run task:new', 'npm run task:move',
       'pnpm run task:move', 'npm run agent-kit:sync', 'pnpm run agent-kit:sync',

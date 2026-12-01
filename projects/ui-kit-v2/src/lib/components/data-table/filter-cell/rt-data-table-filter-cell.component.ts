@@ -43,7 +43,7 @@ import {
     dataTableIsoToDay,
     TRtDataTableFilterValue,
 } from '../rt-data-table-filter.logic';
-import { ERtDataTableFilterType, IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { ERtDataTableFilterType, IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 
 const BEM_BLOCK: string = 'rt-data-table-filter-cell';
 

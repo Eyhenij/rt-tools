@@ -1,10 +1,4 @@
-import { IButton } from '../components/button/rt-button.model';
-import { IRtDataTable } from '../components/data-table/rt-data-table.model';
-import { IRtDynamicSelector } from '../components/dynamic-selector/rt-dynamic-selector.model';
-import { IRtIcon } from '../components/icon/rt-icon.model';
-import { IRtInput } from '../components/input/rt-input.model';
-import { TRtRadius } from '../components/radius/rt-radius.model';
-import { IRtTooltip } from '../components/tooltip/rt-tooltip.model';
+import { IButton, IRtIcon, IRtInput, TRtDataTableLook, TRtLabelCase, TRtRadius, TRtTooltipPlacement } from '../models';
 import { ITheme } from '../platform/theme.model';
 
 /**
@@ -43,7 +37,7 @@ export namespace IRtKitConfig {
     /** Умолчания таблицы первого кита — и отдельной, и той, что стоит внутри списка. */
     export interface DataTable {
         /** Вид семьи. Умолчание кита — вид первого кита. */
-        look?: IRtDataTable.Look;
+        look?: TRtDataTableLook;
     }
 
     /** Умолчания списка первого кита. */
@@ -79,7 +73,7 @@ export namespace IRtKitConfig {
         /** Подпись кнопки применения в окне выбора. Умолчание кита — пустая строка, то есть подпись кита. */
         applyLabel?: string;
         /** Регистр подписи кнопки применения. Умолчание кита — `none`, подпись как есть. */
-        applyLabelCase?: IRtDynamicSelector.LabelCase;
+        applyLabelCase?: TRtLabelCase;
         /** Получает ли поле поиска фокус при открытии окна выбора. Умолчание кита — не получает. */
         autofocusSearch?: boolean;
     }
@@ -92,7 +86,7 @@ export namespace IRtKitConfig {
         /** Прячет ли клик открытую подсказку. Умолчание кита — прячет; `false` — как у Material. */
         hideOnClick?: boolean;
         /** Сторона подсказки. Умолчание кита — сверху, под материальным набором снизу. */
-        placement?: IRtTooltip.Placement;
+        placement?: TRtTooltipPlacement;
         /** Задержка показа при наведении, мс. Умолчание кита — 300. */
         showDelay?: number;
     }

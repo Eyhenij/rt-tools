@@ -5,7 +5,7 @@ import { resetMediaQueries, setMediaQueryMatches } from '../../../../testing/mat
 import { provideRtKitTesting } from '../../../../testing/rt-kit-testing';
 import { RtAsideRef } from '../../aside/rt-aside-ref';
 import { RtAsideService } from '../../aside/rt-aside.service';
-import { ERtDataTableColumnType, IRtDataTable } from '../../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../../data-table-model';
 import { RtDataListSettingsAsideComponent } from './rt-data-list-settings-aside.component';
 
 interface IEntity extends Record<string, unknown> {

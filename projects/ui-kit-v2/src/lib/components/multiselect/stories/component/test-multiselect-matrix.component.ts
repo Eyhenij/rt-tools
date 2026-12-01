@@ -9,7 +9,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { IStoryState, STORY_TRIGGER_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { IRtSelect } from '../../../select/rt-select.model';
 import { RtToggleSwitchComponent } from '../../../toggle-switch/rt-toggle-switch.component';
 import { RtMultiselectExtraDirective } from '../../rt-multiselect-extra.directive';

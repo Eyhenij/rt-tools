@@ -10,8 +10,8 @@ import { provideRtKit } from '../../config/rt-kit-config.providers';
 import { provideRtKitLabels, TRtKitLabelKey, TRtKitLabelParams } from '../../i18n';
 import { createRtFixture, el, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtDataTableConfigService } from '../data-table/rt-data-table-config.service';
-import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable, RT_PRESET_MATERIAL_CLASS } from '../data-table/rt-data-table.model';
-import { IRtInput } from '../input/rt-input.model';
+import { IRtInput, RT_PRESET_MATERIAL_CLASS } from '../../models';
+import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable } from '../data-table-model';
 import { RtDataListComponent } from './rt-data-list.component';
 import { IRtAsideConfig, RtAsideService } from '../aside/rt-aside.service';
 

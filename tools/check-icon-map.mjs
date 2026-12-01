@@ -24,7 +24,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ICON_DIR = join(ROOT, 'projects/ui-kit-v2/src/lib/components/icon');
-const NAMES_FILE = join(ICON_DIR, 'rt-icon-names.ts');
+const NAMES_FILE = join(ROOT, 'projects/ui-kit-v2/src/lib/models/rt-icon-names.ts');
 const SETS_FILE = join(ICON_DIR, 'rt-icon-sets.ts');
 const PAIRS_FILE = join(ROOT, 'projects/ui-kit-v2/migrations/icon-names.json');
 const SOURCES_FILE = join(ROOT, 'tools/material-icon-sources.json');

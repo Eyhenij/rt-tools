@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { STORY_TRIGGER_ATTRIBUTE } from '../../../../../showcase/story-overlay';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtAutocompleteComponent } from '../../rt-autocomplete.component';
 
 /**

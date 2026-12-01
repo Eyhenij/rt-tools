@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, output, OutputEmitterRef } from '@angular/core';
 
-import { IRtIcon } from '../../../../../../lib/components/icon/rt-icon.model';
+import { IRtIcon } from '../../../../../../lib/models';
 import { StoryPresetsComponent } from '../../../../../../showcase/story-presets.component';
 import { RtAiChatComponent } from '../../rt-ai-chat.component';
 import { IRtAiChat } from '../../rt-ai-chat.model';

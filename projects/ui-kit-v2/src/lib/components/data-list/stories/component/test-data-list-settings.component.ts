@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, computed, input, InputSignal, Signa
 
 import { RT_ASIDE_DATA } from '../../../aside/rt-aside.tokens';
 import { RtAsideRef } from '../../../aside/rt-aside-ref';
-import { IRtDataTable, RT_PRESET_MATERIAL_CLASS } from '../../../data-table/rt-data-table.model';
+import { RT_PRESET_MATERIAL_CLASS } from '../../../../models';
+import { IRtDataTable } from '../../../data-table-model';
 import { ITestDataTableRow, TEST_DATA_TABLE_SHORT_COLUMNS } from '../../../data-table/stories/component/test-data-table.rows';
 import { RtDataListSettingsAsideComponent } from '../../settings/rt-data-list-settings-aside.component';
 

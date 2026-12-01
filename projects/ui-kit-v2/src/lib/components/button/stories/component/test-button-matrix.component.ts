@@ -7,8 +7,7 @@ import { IStoryState, STORY_STATES, storyStateLabel } from '../../../../../showc
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtIconButtonComponent } from '../../../icon-button/rt-icon-button.component';
 import { RtButtonDirective } from '../../rt-button.directive';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../radius/rt-radius.model';
-import { IButton } from '../../rt-button.model';
+import { IButton, RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TButtonMatrixPart =

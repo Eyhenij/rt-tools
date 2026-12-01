@@ -4,7 +4,7 @@ import { StoryGridComponent } from '../../../../../showcase/story-grid.component
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../radius/rt-radius.model';
+import { RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 import { TRtSkeletonShape, TRtSkeletonSize, RtSkeletonComponent } from '../../rt-skeleton.component';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */

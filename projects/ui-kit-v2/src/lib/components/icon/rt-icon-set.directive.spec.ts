@@ -11,7 +11,7 @@ import { RtIconSetDirective } from './rt-icon-set.directive';
 import { RtIconSetService } from './rt-icon-set.service';
 import { RT_ICON_SPRITE_ID } from './rt-icon.const';
 import { RtIconComponent } from './rt-icon.component';
-import { IRtIcon } from './rt-icon.model';
+import { IRtIcon } from '../../models';
 import { provideRtIcons } from './rt-icon.providers';
 
 const SVG: string = '<svg viewBox="0 0 16 16"><path d="M0 0h16v16H0z"/></svg>';

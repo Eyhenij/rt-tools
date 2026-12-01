@@ -1,8 +1,7 @@
 import { FormControl, Validators } from '@angular/forms';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon, IRtInput } from '../../../../models';
 import { RtInputComponent } from '../../../input/rt-input.component';
-import { IRtInput } from '../../../input/rt-input.model';
 import { RtInputNumberComponent } from '../../../input-number/rt-input-number.component';
 import { RtSelectComponent } from '../../../select/rt-select.component';
 import { IRtSelect } from '../../../select/rt-select.model';

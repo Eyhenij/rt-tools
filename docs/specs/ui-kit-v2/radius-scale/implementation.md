@@ -3,7 +3,7 @@
 The rule of the subdomain is on the left, the place where it is carried out is on the right. The
 paths are given from the root of the tree.
 
-- **The scale is one, and the step type names all nine steps.** — `projects/ui-kit-v2/src/lib/components/radius/rt-radius.model.ts:TRtRadius`. The list itself stands next to it, `RT_RADIUS_STEPS`
+- **The scale is one, and the step type names all nine steps.** — `projects/ui-kit-v2/src/lib/models/rt-radius.model.ts:TRtRadius`. The list itself stands next to it, `RT_RADIUS_STEPS`
 - **Every component with a surface takes the rounding by one input named `radius`.** — `projects/ui-kit-v2/src/lib/components/radius/rt-radius.directive.ts:radius`. The components take it as a host directive, and the list is checked at `projects/ui-kit-v2/src/lib/components/radius/rt-radius-contract.spec.ts:SURFACES`
 - **An empty input keeps the component's own default, and the default is the one of the mockup.** — `projects/ui-kit-v2/src/lib/components/radius/rt-radius.directive.ts:data-rt-radius`. An empty input writes no attribute, and the default stays in the component's own style
 - **The step reaches the component by an attribute on its host, not by an inherited property.** — `projects/ui-kit-v2/src/lib/components/radius/rt-radius.directive.ts:data-rt-radius`

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@ang
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideRtKitTesting, qa, textOf } from '../../../testing/rt-kit-testing';
-import { IRtIcon } from '../icon/rt-icon.model';
+import { IRtIcon } from '../../models';
 import { RtAsideFooterComponent } from './footer/rt-aside-footer.component';
 import { RtAsideHeaderComponent } from './header/rt-aside-header.component';
 import { RtAsideEmptyDirective } from './rt-aside-empty.directive';

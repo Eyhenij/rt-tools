@@ -7,7 +7,8 @@ import { concatMap, map, switchMap, take, takeUntil, tap } from 'rxjs/operators'
 import { IDBStorageService } from '@rt-tools/core';
 import { areArraysEqual, TNullable } from '@rt-tools/utils';
 
-import { ERtStorageKeys, IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { ERtStorageKeys } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 
 /** Настройка, как её держит хранилище: столбцы там лежат частичными. Форма — первого кита. */
 interface IStoredConfig<ENTITY_TYPE> {

@@ -22,8 +22,10 @@ process.exit(process.env.STUB_FAIL ? 1 : 0);
 STUB
 QUOTES='Макет: «да» · Витрина: «да»'
 
+# The record of the conversation of the case; empty — the host named none.
+RECORD=''
 answer() {
-    printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "${1:-gh pr create --title x}" \
+    printf '{"tool_name":"Bash","tool_input":{"command":"%s"},"transcript_path":"%s"}' "${1:-gh pr create --title x}" "$RECORD" \
         | CLAUDE_PROJECT_DIR="$TREE" bash "$GUARD" 2>/dev/null
 }
 decision() {
@@ -94,6 +96,19 @@ report "the directory of the list comes from the environment, an absolute one to
 list 2198-01-01 "$AHEAD"
 list 2199-01-01 "$BEHIND"
 report "the newest list is judged, not an older one" "$(decision)" ask
+printf '# Список\n\nГраница: до слова владельца — «работай без остановок».\n' >"$HANDOFF/2199-02-01-ночь.md"
+report "a night declared by words with no record opens the window" "$(decision)" ask
+RECORD="$TREE/record.jsonl"
+jq -cn '{type:"user",message:{content:[{type:"text",text:"работай без остановок"}]}}' >"$RECORD"
+report "SC-AK-2052 — a night declared by words refuses" "$(decision)" deny
+report "the words night refusal names the list and the move when the owner is back" \
+    "$(names '.claude/handoff/2199-02-01-ночь.md') $(names 'repeat the call after their new message')" "1 1"
+report "SC-AK-2052 — the words night refusal names no moment" "$(names 'Автономно до') $(names 'Autonomous until')" "0 0"
+printf 'process.exit(3);\n' >"$TREE/broken.mjs"
+report "a broken engine opens the window of a words night" "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" ask
+list 2199-03-01 "$AHEAD"
+report "SC-AK-2052 — a broken engine keeps the moment night refused" "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" deny
+RECORD=''
 rm -rf "$HANDOFF"
 report "no list opens the window" "$(decision)" ask
 

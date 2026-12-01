@@ -273,3 +273,92 @@ over the threshold with no mark does not.
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, the cases in
 `projects/agent-kit/tests/turn-exit-window-cases.sh`.
+
+### SC-AK-2046 — while the night runs, a question window is refused
+
+Given a newest morning list, a record of the conversation, and a call of the question tool
+When the guard of night questions reads the call
+Then it refuses it in a night with a boundary ahead and in a night declared by words.
+It refuses after a complaint about a stop, a ban on questions and the line of the end of work too.
+It refuses with the handover directory of the tree profile and with a tree override that does not build.
+The refusal names the list, the default, the next work, the postponed approval, the line of the end and how an owner back ends the night.
+And it lets the call pass by day, with no list, past the boundary, after a new word without the quote or a ban with a stop.
+It passes with no record or no word of the owner under a list of words, and with an engine broken or past its time limit.
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
+
+### SC-AK-2052 — while the night runs, a question of a guard is a refusal
+
+Given a guard of the decision table whose row answers `ask`, and a newest morning list
+When the guard decides a call before it is made
+Then in a night with a boundary ahead and in a night declared by words the answer is a refusal.
+The refusal names the list, a way that needs no word of the owner and the postponed task.
+It says the requests of the window do not apply and no bypass line lifts it, and carries the window text.
+And the answer stays `ask` by day, under a list of words with no record, and with an engine broken or past its limit.
+
+Covered: `projects/agent-kit/tests/decide.test.sh`, `projects/agent-kit/tests/decision-table.test.sh`,
+`projects/agent-kit/tests/flow-step-guard.test.sh`, `tools/tests/kit-approval-guard.test.sh`.
+
+### SC-AK-2053 — while the night runs, the plan mode is not entered
+
+Given a newest morning list and a call that enters or leaves the plan mode of the host
+When the guard of night questions reads the call
+Then at night the entry is refused, through the dispatcher too, and the refusal names the list.
+The exit passes, and by day the entry passes.
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
+
+### SC-AK-2054 — a turn the host ended is named at the start of the next one
+
+Given a record of the conversation where the host ended a turn after refusals of its end in a row
+When a new request of the owner arrives, written to the record or not yet
+Then one line names the count from the host's record, the time, and the state and step of the last turn exit refusal.
+A refusal of an earlier turn is not taken. With none in the ended turn the line goes without the state and the step.
+It is said once. A command the model did not answer does not use it up.
+A turn woken by a notice or by another session does not use it up either, after a command too.
+A request with a mark of the editor in it counts as a request.
+Quoted words of the host record give none.
+
+Covered: `projects/agent-kit/tests/turn-capped-notice.test.sh`.
+
+### SC-AK-2055 — at night a refusal of the turn exit calls nobody
+
+Given a held turn while the night runs
+When the turn exit guard refuses it
+Then the action of the state is the night one: questions go into the morning list, a plan approval is not awaited.
+The refusal says where what waits for the owner goes and that an unnamed outside step waits there.
+Its closing words ask for nothing from the owner; by day the refusal is as before.
+The refusal of the conscience guard closes with the same words.
+In a night with a boundary `measure` names the night action.
+The hold of own background after the owner's stop takes no night words.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`, `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2056 — the line of the end is named as an exit only where it releases
+
+Given a night declared by words where a complaint about a stop or a ban on questions came after the order
+When the turn exit guard names the default
+Then it says the line of the end of work releases nothing now and names what makes it release.
+Without such a message, and in a night with a boundary, the line is named as the exit.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2057 — the night command prints the rules that make the host ask
+
+Given settings files of the user, the project, the local ones and the managed ones
+When the block of the command `/night` runs in bash and in zsh
+Then every rule of `permissions.ask` is printed with its file, and with no files nothing is printed.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2058 — while the night runs, the permission window of the host is refused
+
+Given a newest morning list and the event the host calls before it asks for permission
+When the guard of permission windows reads it
+Then at night the call is refused, through the dispatcher and beside a second branch of the event too.
+A large call is refused as well, past the limit of the environment of the system too.
+The refusal names another way, the list, the postponed task, no repeat in another form and how an owner back ends the night.
+The exit of the plan mode, the question tool and an edit of the morning list pass untouched.
+By day, and with an engine broken or past its limit, the window opens; the guard never allows a call.
+
+Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtMenuItemComponent } from '../../rt-menu-item.component';
 import { RtMenuContentDirective } from '../../rt-menu-content.directive';
 import { RtMenuComponent } from '../../rt-menu.component';

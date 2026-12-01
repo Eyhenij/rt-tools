@@ -1,6 +1,6 @@
 import type { Type } from '@angular/core';
 
-import type { IRtIcon } from '../components/icon/rt-icon.model';
+import type { IRtIcon } from '../models';
 
 import type { Observable } from 'rxjs';
 

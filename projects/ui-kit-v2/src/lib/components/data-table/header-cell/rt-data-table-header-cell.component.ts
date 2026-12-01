@@ -21,7 +21,7 @@ import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { dataTableIconName } from '../rt-data-table-cell.logic';
 import { IRtDataTableIconContext } from '../rt-data-table-icon.directive';
 import { dataTableNextSortOrder, dataTableSortActive } from '../rt-data-table-sort.logic';
-import { IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 
 const BEM_BLOCK: string = 'rt-data-table-header-cell';
 

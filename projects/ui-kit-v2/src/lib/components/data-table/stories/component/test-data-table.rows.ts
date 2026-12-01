@@ -1,6 +1,6 @@
 import { EListSortOrder } from '@rt-tools/utils';
 
-import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable } from '../../rt-data-table.model';
+import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable } from '../../../data-table-model';
 
 /** Города строк: те же значения стоят и в вариантах отбора. */
 const CITY_MOSCOW: string = 'Москва';

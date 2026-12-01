@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { StoryRowComponent } from '../../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../../showcase/story-themes.component';
 import { RtIconComponent } from '../../../../icon/rt-icon.component';
-import { IRtIcon } from '../../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../../models';
 import { RtDialogHeaderComponent } from '../../rt-dialog-header.component';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */

@@ -9,7 +9,7 @@ import { IStoryState, STORY_FIELD_STATES, storyStateLabel } from '../../../../..
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
 import { RtIconComponent } from '../../../icon/rt-icon.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { RtAutocompleteComponent } from '../../rt-autocomplete.component';
 
 /** Страница выдуманных городов с номерами — длинный список для прокрутки до дна. */

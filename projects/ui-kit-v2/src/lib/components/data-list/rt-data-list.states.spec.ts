@@ -5,7 +5,7 @@ import { IPageModel } from '@rt-tools/utils';
 
 import { createRtFixture, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtDataTableConfigService } from '../data-table/rt-data-table-config.service';
-import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable } from '../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, ERtDataTableFilterType, IRtDataTable } from '../data-table-model';
 import { RtDataListEmptyDirective, RtDataListErrorDirective } from './rt-data-list-states.directive';
 import { RtDataListComponent } from './rt-data-list.component';
 

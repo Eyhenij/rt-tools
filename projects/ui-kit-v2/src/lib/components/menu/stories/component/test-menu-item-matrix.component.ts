@@ -10,7 +10,7 @@ import {
     storyStateLabel,
 } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtMenuItemIconDirective } from '../../rt-menu-item-icon.directive';
 import { RtMenuItemComponent } from '../../rt-menu-item.component';
 

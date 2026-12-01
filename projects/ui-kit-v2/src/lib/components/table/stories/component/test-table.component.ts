@@ -17,7 +17,7 @@ import { RtMenuItemComponent } from '../../../menu/rt-menu-item.component';
 import { RtTableComponent } from '../../rt-table.component';
 import { RtTableRowActionsDirective } from '../../rt-table-row-actions.directive';
 import { IRtTable } from '../../rt-table.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /** Строка витрины: то, что показывают ячейки. */
 export interface ITestTableRow {

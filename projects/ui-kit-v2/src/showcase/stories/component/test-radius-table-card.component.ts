@@ -11,7 +11,7 @@ import {
 } from '@angular/cdk/table';
 import { ChangeDetectionStrategy, Component, input, InputSignal, signal } from '@angular/core';
 
-import { TRtRadius } from '../../../lib/components/radius/rt-radius.model';
+import { TRtRadius } from '../../../lib/models';
 import { RtTableComponent } from '../../../lib/components/table/rt-table.component';
 import { BreakpointsService } from '../../../lib/platform';
 
