@@ -17,7 +17,7 @@ import { PlatformService, WINDOW } from '@rt-tools/core';
 import { ERtStorageKeys, injectRtKitStorage, RT_KIT_STORAGE_KEYS, RtKitStorage, RtKitStorageArea } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { moveVisibleSideMenuFavorite, normalizeSideMenuFavorites } from './rt-side-menu-favorites.logic';
-import { mergeOldSideMenuSettings } from './rt-side-menu-old-settings.logic';
+import { mergeOldSideMenuSettings, withDefaultCopied } from './rt-side-menu-old-settings.logic';
 import {
     normalizeSideMenuId,
     normalizeSideMenuSettings,
@@ -73,7 +73,7 @@ function cached<T>(cache: Map<string, Signal<T>>, menuId: string, read: (menuId:
  *
  * Запись идёт через хранилище кита: оно отвечает, удалась ли она. Без хранилища, вне браузера,
  * закрытое или полное — настройки живут в памяти, и ни чтение, ни запись не бросают. Настройки
- * первого кита дочитываются один раз, сами они остаются.
+ * первого кита видны, пока своей записи нет, сами они остаются. На старте настройки не пишутся.
  *
  * Сервис ставится провайдером окружения — `provideRtSideMenuSettings()`, — а меню берёт его
  * необязательно: не поставлен — меню ничего не хранит, режим и ширина приходят входами.
@@ -104,7 +104,7 @@ export class RtSideMenuSettingsService {
     public readonly menuIds: Signal<string[]> = computed((): string[] => Object.keys(this.#settings()));
 
     constructor() {
-        this.#kitStorage.claim(this.#key);
+        this.#storage.claim(this.#key, true);
         this.#kitStorage.cleared$.pipe(takeUntilDestroyed()).subscribe((): void => {
             this.#unsaved = false;
             this.#oldRead = true;
@@ -239,25 +239,29 @@ export class RtSideMenuSettingsService {
     }
 
     /**
-     * Запись вместе с настройками первого кита, пока их перенос не отмечен. Пусто — хранилища нет или
-     * оно не отвечает. Сломанная запись читается пустой, но читается.
+     * Запись, а пока её нет — настройки первого кита. Пусто — хранилища нет или оно не отвечает.
+     * Сломанная запись читается пустой, но читается.
      */
     #load(): TRtSideMenuSettingsRecord | null {
         const raw: string | null | undefined = this.#storage.read(this.#key);
 
-        return raw === undefined ? null : this.#withOld(parseSideMenuSettingsRecord(raw));
+        return raw === undefined ? null : this.#withOld(parseSideMenuSettingsRecord(raw), this.#storage.readRecord(this.#key) !== null);
     }
 
-    /** Запись на старте. Старое дописывается в неё; не записалось — живёт в памяти и читается снова. */
+    /** Своя запись закрывает первый кит ещё на старте: убранная позже, она его не вернёт. */
     #start(): TRtSideMenuSettingsRecord {
-        const merged: TRtSideMenuSettingsRecord = this.#load() ?? {};
-        const current: TRtSideMenuSettingsRecord = parseSideMenuSettingsRecord(this.#storage.read(this.#key) ?? null);
-
-        if (JSON.stringify(merged) !== JSON.stringify(current)) {
-            this.#unsaved = !this.#save(merged);
+        if (this.#key === ERtStorageKeys.SideMenu && this.#hasOld() && this.#storage.readRecord(this.#key) !== null) {
+            this.#storage.markMigrated(this.#key);
         }
 
-        return merged;
+        return this.#load() ?? {};
+    }
+
+    /** Остались ли записи первого кита под общими ключами. */
+    #hasOld(): boolean {
+        return [ERtStorageKeys.OldSideMenu, ERtStorageKeys.OldSideMenuMode, ERtStorageKeys.OldSideMenuWidth].some(
+            (key: ERtStorageKeys): boolean => typeof this.#storage.read(key) === 'string'
+        );
     }
 
     /** Удачная запись закрывает перенос: она уже со старым, а удалённое после неё не вернётся. */
@@ -272,19 +276,26 @@ export class RtSideMenuSettingsService {
         return saved;
     }
 
-    /** Под своим ключом общие записи первого кита не читаются: они могут быть соседнего приложения. */
-    #withOld(record: TRtSideMenuSettingsRecord): TRtSideMenuSettingsRecord {
+    /**
+     * Под своим ключом общие записи первого кита не читаются: они могут быть соседнего приложения.
+     * Запись под ним и есть запись первого кита, если в ней нет `main`.
+     */
+    #withOld(record: TRtSideMenuSettingsRecord, exists: boolean): TRtSideMenuSettingsRecord {
         if (this.#oldRead || this.#storage.isMigrated(this.#key)) {
             return record;
         }
 
-        const shared: boolean = this.#key === ERtStorageKeys.SideMenu;
+        if (this.#key !== ERtStorageKeys.SideMenu) {
+            return withDefaultCopied(record);
+        }
 
-        return mergeOldSideMenuSettings(record, {
-            record: shared ? parseSideMenuSettingsRecord(this.#storage.read(ERtStorageKeys.OldSideMenu) ?? null) : record,
-            mode: shared ? this.#storage.read(ERtStorageKeys.OldSideMenuMode) : null,
-            width: shared ? this.#storage.read(ERtStorageKeys.OldSideMenuWidth) : null,
-        });
+        return exists
+            ? record
+            : mergeOldSideMenuSettings({
+                  record: parseSideMenuSettingsRecord(this.#storage.read(ERtStorageKeys.OldSideMenu) ?? null),
+                  mode: this.#storage.read(ERtStorageKeys.OldSideMenuMode),
+                  width: this.#storage.read(ERtStorageKeys.OldSideMenuWidth),
+              });
     }
 }
 

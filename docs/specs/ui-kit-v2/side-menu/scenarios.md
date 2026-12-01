@@ -108,17 +108,19 @@ Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.comp
 
 ### SC-UKV-2054 — the settings of the first kit stand in the menu
 
-Given the storage holds the settings of the first kit, the separate mode and width among them
-When the application on the second kit starts
-Then the menus show those settings, `default` stands under `main` too, the kit's own settings win
+Given the storage holds the settings of the first kit, the separate mode and width among them, and no
+record of the second kit
+When the application on the second kit starts, and then the person changes one menu
+Then the menus show those settings, `default` stands under `main` too, the start writes nothing, and the
+change is written together with them
 
 Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
 
-### SC-UKV-2055 — what was deleted after the copy does not come back
+### SC-UKV-2055 — the record of the second kit is not added to
 
-Given the settings of the first kit were copied and the application deleted a menu
-When the application starts again
-Then the deleted menu has no settings
+Given the menu has a record of the second kit next to the settings of the first one
+When the application starts, deletes a menu or removes the record itself
+Then nothing of the first kit is added and nothing deleted comes back
 
 Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
 

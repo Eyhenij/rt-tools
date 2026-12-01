@@ -36,7 +36,7 @@ import { RtAsideRef, RtAsideService, TRtAsideContentLayout } from '@rt-tools/ui-
 import {
     BreakpointsService,
     ERtStorageKeys,
-    injectRtKitStorage,
+    injectRtKitRecords,
     RT_KIT_LABELS,
     RtKitStorage,
     RtKitStorageArea,
@@ -96,7 +96,7 @@ interface IDragState {
     },
 })
 export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
-    readonly #storage: RtKitStorageArea = injectRtKitStorage();
+    readonly #storage: RtKitStorageArea = injectRtKitRecords();
 
     readonly #kitStorage: RtKitStorage = inject(RtKitStorage);
 
@@ -144,6 +144,9 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     });
 
     #overlayRef: RtAsideRef<void> | null = null;
+
+    /** Сохранённое не прочиталось при открытии. */
+    #unread: boolean = false;
 
     readonly #listWidthOverride: WritableSignal<number | null> = signal<number | null>(null);
 
@@ -451,8 +454,11 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
     }
 
     #restoreFromStorage(key: string): void {
-        const stored: Record<string, unknown> | null = this.#storage.readRecord(`${ERtStorageKeys.WorkspacePrefix}${key}`);
-        const record: Record<string, unknown> | null = stored ?? this.#migrateOld(key);
+        const storageKey: string = `${ERtStorageKeys.WorkspacePrefix}${key}`;
+        this.#storage.claim(storageKey);
+        // не прочиталось — что лежит, неизвестно: писать поверх нельзя
+        this.#unread = this.#storage.read(storageKey) === undefined;
+        const record: Record<string, unknown> | null = this.#storage.readRecord(storageKey);
         if (record === null) {
             return;
         }
@@ -465,22 +471,9 @@ export class RtWorkspaceComponent implements IRtWorkspace.PanelApi {
         this.#asideCollapsed.set(record['asideCollapsed'] === true);
     }
 
-    /** Ширины, сохранённые до реестра ключей: копируются один раз, сама запись остаётся. */
-    #migrateOld(key: string): Record<string, unknown> | null {
-        const storageKey: string = `${ERtStorageKeys.WorkspacePrefix}${key}`;
-        const old: Record<string, unknown> | null = this.#storage.isMigrated(storageKey)
-            ? null
-            : this.#storage.readRecord(`${ERtStorageKeys.OldWorkspacePrefix}${key}`);
-        if (old !== null && this.#storage.write(storageKey, JSON.stringify(old))) {
-            this.#storage.markMigrated(storageKey);
-        }
-
-        return old;
-    }
-
     #persist(): void {
         const key: string | null = this.storageKey();
-        if (key === null) {
+        if (key === null || this.#unread) {
             return;
         }
         const state: IRtWorkspace.PersistedState = {

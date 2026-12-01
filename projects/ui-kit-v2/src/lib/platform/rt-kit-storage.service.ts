@@ -2,18 +2,19 @@ import { inject, InjectionToken, Service } from '@angular/core';
 
 import { Observable, Subject } from 'rxjs';
 
-import { LOCAL_STORAGE, PlatformService } from '@rt-tools/core';
+import { LOCAL_STORAGE, PlatformService, StorageService } from '@rt-tools/core';
 
-import { RtKitStorageArea } from './rt-kit-storage-area';
+import { RtKitStorageArea, TRtKitStorageBackend } from './rt-kit-storage-area';
+import { ERtStorageKeys } from './storage-keys.enum';
 
 /**
- * Свои ключи хранилища, которые приложение задало компонентам кита: их тоже убирает сброс.
+ * Ключи меню, известные до его создания: их тоже убирает сброс.
  *
  * @internal
  */
 export const RT_KIT_STORAGE_KEYS: InjectionToken<readonly string[]> = new InjectionToken<readonly string[]>('RT_KIT_STORAGE_KEYS');
 
-/** Хранилище места внедрения; закрытое настройками браузера бросает уже при получении. */
+/** Хранилище браузера места внедрения; закрытое настройками бросает уже при получении. */
 function openStorage(): Storage | null {
     try {
         return inject(PlatformService).isPlatformBrowser ? (inject(LOCAL_STORAGE, { optional: true }) ?? null) : null;
@@ -22,24 +23,50 @@ function openStorage(): Storage | null {
     }
 }
 
+/** Сервис хранения приложения: оно могло подменить его своим, и записи рабочей области лежат там. */
+function openService(): StorageService | null {
+    try {
+        return inject(PlatformService).isPlatformBrowser ? inject(StorageService, { optional: true }) : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Сервис приложения хранит значения, область — строки. */
+function serviceBackend(service: StorageService): TRtKitStorageBackend {
+    return {
+        getItem: (key: string): string | null => {
+            const value: unknown = service.getItem<unknown>(key);
+
+            return value === null || value === undefined ? null : JSON.stringify(value);
+        },
+        setItem: (key: string, value: string): void => service.setItem(key, JSON.parse(value)),
+        removeItem: (key: string): void => service.removeItem(key),
+    };
+}
+
 /**
  * Сохранённое состояние бокового меню и рабочей области. Приложению нужен один вызов — `clear()`.
  *
- * Старые записи сброс не удаляет: ими может пользоваться соседнее приложение адреса. Ключи `rt.*`
- * общие на адрес, и сброс касается соседа на том же ките. Тему и таблицы он не трогает. Свой ключ
- * меню сброс знает, когда `provideRtSideMenuSettings` стоит в корне или меню уже создано.
+ * Сброс трогает только ключи этого приложения: ключ меню, который назвал
+ * `provideRtSideMenuSettings` в корне или создало меню, и ключи открытых с запуска рабочих областей.
+ * Рабочую область, которую ещё не открывали, приложение называет само. Тему, таблицы и записи
+ * первого кита сброс не трогает.
  */
 @Service()
 export class RtKitStorage {
     readonly #clearedSource: Subject<void> = new Subject<void>();
-    readonly #ownKeys: Set<string> = new Set(inject(RT_KIT_STORAGE_KEYS, { optional: true }) ?? []);
-    readonly #areas: Map<Storage, RtKitStorageArea> = new Map();
+    readonly #areas: Map<object, RtKitStorageArea> = new Map();
+    readonly #records: RtKitStorageArea;
 
     /** Приложение сбросило сохранённое: компонент забывает и то, что держит в памяти. */
     public readonly cleared$: Observable<void> = this.#clearedSource.asObservable();
 
     constructor() {
-        this.area(openStorage());
+        const root: RtKitStorageArea = this.area(openStorage());
+
+        (inject(RT_KIT_STORAGE_KEYS, { optional: true }) ?? []).forEach((key: string): void => root.claim(key, true));
+        this.#records = this.records(openService()) ?? root;
     }
 
     /**
@@ -48,40 +75,57 @@ export class RtKitStorage {
      * @internal
      */
     public area(storage: Storage | null): RtKitStorageArea {
-        const known: RtKitStorageArea | undefined = storage ? this.#areas.get(storage) : undefined;
-        const area: RtKitStorageArea = known ?? new RtKitStorageArea(storage);
-
-        if (storage) {
-            this.#areas.set(storage, area);
-        }
-
-        return area;
+        return storage ? this.#known(storage, storage) : new RtKitStorageArea(null);
     }
 
     /**
-     * Свой ключ компонента: сброс убирает и его.
+     * Область над сервисом хранения приложения.
      *
      * @internal
      */
-    public claim(key: string): void {
-        this.#ownKeys.add(key);
+    public records(service: StorageService | null): RtKitStorageArea | null {
+        return service ? this.#known(service, serviceBackend(service)) : null;
     }
 
-    /** Сброс сохранённого. `false` — хранилище не дало убрать часть записей или не отвечает. */
-    public clear(): boolean {
-        const results: boolean[] = [...this.#areas.values()].map((area: RtKitStorageArea): boolean => area.clear(this.#ownKeys));
+    /**
+     * Сброс сохранённого. `workspaces` — ключи рабочих областей, которые с запуска не открывали.
+     * `false` — хранилище не дало убрать часть записей или не отвечает.
+     */
+    public clear(workspaces: readonly string[] = []): boolean {
+        workspaces.forEach((key: string): void => this.#records.claim(`${ERtStorageKeys.WorkspacePrefix}${key}`));
+
+        const results: boolean[] = [...this.#areas.values()].map((area: RtKitStorageArea): boolean => area.clear());
 
         this.#clearedSource.next();
 
         return results.length > 0 && results.every(Boolean);
     }
+
+    #known(owner: object, backend: TRtKitStorageBackend): RtKitStorageArea {
+        const area: RtKitStorageArea = this.#areas.get(owner) ?? new RtKitStorageArea(backend);
+
+        this.#areas.set(owner, area);
+
+        return area;
+    }
 }
 
 /**
- * Хранилище кита в месте внедрения.
+ * Хранилище браузера в месте внедрения.
  *
  * @internal
  */
 export function injectRtKitStorage(): RtKitStorageArea {
     return inject(RtKitStorage).area(openStorage());
+}
+
+/**
+ * Хранилище записей в месте внедрения: через сервис приложения, а без него — хранилище браузера.
+ *
+ * @internal
+ */
+export function injectRtKitRecords(): RtKitStorageArea {
+    const storage: RtKitStorage = inject(RtKitStorage);
+
+    return storage.records(openService()) ?? storage.area(openStorage());
 }

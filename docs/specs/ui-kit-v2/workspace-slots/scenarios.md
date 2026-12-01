@@ -38,19 +38,19 @@ radius, the gap between them is held by the handle
 
 Covered by the component spec of the workspace.
 
-### SC-UKV-2050 — the widths of the former key survive the update
+### SC-UKV-2050 — the widths of an older version survive the update and the way back
 
-Given the widths lie under the former key and there is no new record
-When the workspace is drawn
-Then it stands at those widths, they lie under the key of the registry, and the former record is intact
+Given an older version keeps the widths
+When the workspace is drawn, and then again after the older version wrote another width
+Then it stands at the last written width each time, and the drawing writes nothing
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`.
 
-### SC-UKV-2051 — a whole new record wins, a broken one yields
+### SC-UKV-2051 — the widths stay where the application keeps them
 
-Given the widths lie under both keys
-When the workspace is drawn with the new record whole, and then with it broken
-Then the new widths stand at first and the former ones after
+Given the application put its own storage service, and the widths lie there
+When the workspace is drawn and a handle is dragged
+Then it stands at those widths, and the new width lies there too
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`.
 
@@ -70,11 +70,11 @@ Then every call answers with a refusal and none throws
 
 Covered: `projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts`.
 
-### SC-UKV-2057 — a refused copy is tried again at the next start
+### SC-UKV-2057 — what is kept is not written over unseen
 
-Given the former record cannot be copied because the storage is full
-When the application starts now and starts again with room in the storage
-Then the kept state stands both times, and the second start copies it
+Given the storage refused a read or a write at the start
+When the storage recovers and the person changes a setting
+Then the state kept there stands, with the change where it could be joined to it
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
 
@@ -88,9 +88,10 @@ Covered: `apps/message-bus-admin-e2e/src/chat-section.spec.ts`.
 
 ### SC-UKV-2058 — the reset forgets the kept state for good
 
-Given the workspace and the menu keep their state, former records lie next to it
+Given the workspace and the menu keep their state, records of the first kit and of a neighbour lie next
+to it
 When the application resets the kept state
-Then the records are gone, the open components stand at their defaults, the former records are intact
-and bring nothing back
+Then its own records are gone, the open components stand at their defaults, the other records are
+intact, and the first kit brings nothing back
 
 Covered: `projects/ui-kit-v2/src/lib/platform/rt-kit-storage.service.spec.ts`, `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.

@@ -13,7 +13,7 @@ export interface IRtSideMenuOldSettings {
 }
 
 /** Меню без номера лежало под `default`, теперь — под `main`; сам `default` остаётся. */
-function withDefaultCopied(record: TRtSideMenuSettingsRecord): TRtSideMenuSettingsRecord {
+export function withDefaultCopied(record: TRtSideMenuSettingsRecord): TRtSideMenuSettingsRecord {
     return OLD_DEFAULT_ID in record && !(RT_SIDE_MENU_DEFAULT_ID in record)
         ? { ...record, [RT_SIDE_MENU_DEFAULT_ID]: record[OLD_DEFAULT_ID] }
         : record;
@@ -29,26 +29,11 @@ function separateFields(old: IRtSideMenuOldSettings): Record<string, unknown> {
     };
 }
 
-/** Поля одного меню: своё побеждает, сломанное своё уступает целому старому. */
-function mergeMenu(old: unknown, current: unknown): unknown {
-    if (isRecord(old) && isRecord(current)) {
-        return { ...old, ...current };
-    }
-
-    return current === undefined || (isRecord(old) && !isRecord(current)) ? old : current;
-}
-
-/**
- * Запись вместе с тем, чего в ней нет, а в старых есть, — меню и поля меню. Своё побеждает.
- */
-export function mergeOldSideMenuSettings(record: TRtSideMenuSettingsRecord, old: IRtSideMenuOldSettings): TRtSideMenuSettingsRecord {
-    const menus: TRtSideMenuSettingsRecord = { ...record };
-
-    for (const [id, settings] of Object.entries(withDefaultCopied(old.record))) {
-        menus[id] = mergeMenu(settings, record[id]);
-    }
-
+/** Настройки первого кита одной записью: отдельные мода и ширина заполняют то, чего нет в `main`. */
+export function mergeOldSideMenuSettings(old: IRtSideMenuOldSettings): TRtSideMenuSettingsRecord {
+    const menus: TRtSideMenuSettingsRecord = withDefaultCopied(old.record);
     const fields: Record<string, unknown> = separateFields(old);
+    const main: unknown = menus[RT_SIDE_MENU_DEFAULT_ID];
 
-    return Object.keys(fields).length ? { ...menus, [RT_SIDE_MENU_DEFAULT_ID]: mergeMenu(fields, menus[RT_SIDE_MENU_DEFAULT_ID]) } : menus;
+    return Object.keys(fields).length ? { ...menus, [RT_SIDE_MENU_DEFAULT_ID]: { ...fields, ...(isRecord(main) ? main : {}) } } : menus;
 }

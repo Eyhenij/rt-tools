@@ -1,5 +1,8 @@
 import { ERtStorageKeys } from './storage-keys.enum';
 
+/** Что области нужно от хранилища. */
+export type TRtKitStorageBackend = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
 function parseRecord(raw: string | null | undefined): Record<string, unknown> | null {
     if (!raw) {
         return null;
@@ -15,22 +18,24 @@ function parseRecord(raw: string | null | undefined): Record<string, unknown> | 
 }
 
 /**
- * Одно хранилище браузера глазами кита. Отказ не бросает: закрытое, полное или отсутствующее, оно
- * отвечает `undefined` и `false`, и компонент держит состояние в памяти.
+ * Одно хранилище глазами кита. Отказ не бросает: закрытое, полное или отсутствующее, оно отвечает
+ * `undefined` и `false`, и компонент держит состояние в памяти.
  *
  * @internal
  */
 export class RtKitStorageArea {
-    readonly #storage: Storage | null;
+    readonly #backend: TRtKitStorageBackend | null;
+    /** Занятые ключи: их убирает сброс. `true` — за ключом стоят записи первого кита. */
+    readonly #claimed: Map<string, boolean> = new Map();
 
-    constructor(storage: Storage | null) {
-        this.#storage = storage;
+    constructor(backend: TRtKitStorageBackend | null) {
+        this.#backend = backend;
     }
 
     /** `null` — записи нет, `undefined` — хранилище не отвечает. */
     public read(key: string): string | null | undefined {
         try {
-            return this.#storage?.getItem(key);
+            return this.#backend?.getItem(key);
         } catch {
             return undefined;
         }
@@ -43,16 +48,10 @@ export class RtKitStorageArea {
 
     /** Удалась ли запись. */
     public write(key: string, value: string): boolean {
-        try {
-            this.#storage?.setItem(key, value);
-
-            return this.#storage !== null;
-        } catch {
-            return false;
-        }
+        return this.#attempt((backend: TRtKitStorageBackend): void => backend.setItem(key, value));
     }
 
-    /** Старые записи этого ключа уже перенесены, и читать их больше нельзя. */
+    /** Записи первого кита за этим ключом больше не читаются. */
     public isMigrated(key: string): boolean {
         return this.read(`${ERtStorageKeys.MigratedPrefix}${key}`) === '1';
     }
@@ -65,37 +64,29 @@ export class RtKitStorageArea {
         return current === '1' || (current !== undefined && this.write(mark, '1'));
     }
 
-    /** Убирает состояние меню и рабочей области, отметки не дают старому вернуться. Удалось ли всё. */
-    public clear(ownKeys: ReadonlySet<string>): boolean {
-        const keys: string[] = this.#keys();
-        // меню под своим ключом общей записи не касается: она может быть соседнего приложения
-        const own: string[] = ownKeys.size ? [...ownKeys] : [ERtStorageKeys.SideMenu];
-        const migrated: string[] = keys
-            .filter((key: string): boolean => key.startsWith(ERtStorageKeys.OldWorkspacePrefix))
-            .map((key: string): string => `${ERtStorageKeys.WorkspacePrefix}${key.slice(ERtStorageKeys.OldWorkspacePrefix.length)}`);
-        const removed: boolean[] = keys
-            .filter((key: string): boolean => own.includes(key) || key.startsWith(ERtStorageKeys.WorkspacePrefix))
-            .map((key: string): boolean => this.#remove(key));
-        const marked: boolean[] = [...own, ...migrated].map((key: string): boolean => this.markMigrated(key));
-
-        return [...removed, ...marked].every(Boolean);
+    /** Ключ занят этим приложением: сброс убирает его, а прочие не трогает. */
+    public claim(key: string, hasOld: boolean = false): void {
+        this.#claimed.set(key, hasOld);
     }
 
-    #keys(): string[] {
-        const storage: Storage | null = this.#storage;
-
-        try {
-            return Array.from({ length: storage?.length ?? 0 }, (_: unknown, index: number): string => storage?.key(index) ?? '');
-        } catch {
-            return [];
-        }
+    /** Убирает занятое; отметка не даёт записям первого кита вернуться. Удалось ли всё. */
+    public clear(): boolean {
+        return [...this.#claimed].map(([key, hasOld]: [string, boolean]): boolean => this.#forget(key, hasOld)).every(Boolean);
     }
 
-    #remove(key: string): boolean {
-        try {
-            this.#storage?.removeItem(key);
+    #forget(key: string, hasOld: boolean): boolean {
+        const removed: boolean = this.#attempt((backend: TRtKitStorageBackend): void => backend.removeItem(key));
 
-            return true;
+        return (!hasOld || this.markMigrated(key)) && removed;
+    }
+
+    #attempt(action: (backend: TRtKitStorageBackend) => void): boolean {
+        try {
+            if (this.#backend) {
+                action(this.#backend);
+            }
+
+            return this.#backend !== null;
         } catch {
             return false;
         }

@@ -7,6 +7,7 @@ import { IRtSideMenuSettingsConfig, provideRtSideMenuSettings, RtSideMenuSetting
 
 const KEY: string = 'rt.side-menu';
 const OLD_KEY: string = 'rtui-side-menu';
+const MARK: string = 'rt.migrated.rt.side-menu';
 
 function configure(config?: IRtSideMenuSettingsConfig): void {
     TestBed.resetTestingModule();
@@ -30,7 +31,24 @@ function saved(key: string = KEY): unknown {
     return JSON.parse(localStorage.getItem(key) ?? 'null');
 }
 
-describe('RtSideMenuSettingsService — записи прежних версий', (): void => {
+function fillStorage(): jest.SpyInstance {
+    return jest.spyOn(Storage.prototype, 'setItem').mockImplementation((): void => {
+        throw new DOMException('full', 'QuotaExceededError');
+    });
+}
+
+/** Место есть под всё, кроме отметок. */
+function refuseMarks(): void {
+    const write: (key: string, value: string) => void = Storage.prototype.setItem;
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string): void {
+        if (key.startsWith('rt.migrated.')) {
+            throw new DOMException('full', 'QuotaExceededError');
+        }
+        write.call(this, key, value);
+    });
+}
+
+describe('RtSideMenuSettingsService — записи первого кита', (): void => {
     beforeEach((): void => localStorage.clear());
 
     afterEach((): void => {
@@ -38,7 +56,7 @@ describe('RtSideMenuSettingsService — записи прежних версий
         localStorage.clear();
     });
 
-    it('SC-UKV-2054 — настройки первого кита видны, default лежит и под main, старая запись цела', (): void => {
+    it('SC-UKV-2054 — настройки первого кита видны, default виден и под main, на старте ничего не пишется', (): void => {
         put(OLD_KEY, { default: { favorites: [1, 2] }, user: { subMenuWidth: 300 } });
         const service: RtSideMenuSettingsService = launch();
 
@@ -46,13 +64,26 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(service.favoriteIds('default')()).toEqual([1, 2]);
         expect(service.subMenuWidth('user')()).toBe(300);
         expect(saved(OLD_KEY)).toEqual({ default: { favorites: [1, 2] }, user: { subMenuWidth: 300 } });
-        expect(saved()).toEqual(expect.objectContaining({ main: { favorites: [1, 2] } }));
+        expect(localStorage.length).toBe(1);
     });
 
-    it('SC-UKV-2054 — мода и ширина отдельными ключами дочитаны в main, своё побеждает', (): void => {
+    it('SC-UKV-2054 — первая правка пишет настройки первого кита вместе с собой, старая запись цела', (): void => {
+        put(OLD_KEY, { default: { favorites: [1] }, user: { favorites: [2] } });
+        launch().setSubMenuWidth('user', 300);
+
+        expect(saved()).toEqual({
+            default: { favorites: [1] },
+            main: { favorites: [1] },
+            user: { favorites: [2], subMenuWidth: 300 },
+        });
+        expect(saved(OLD_KEY)).toEqual({ default: { favorites: [1] }, user: { favorites: [2] } });
+        expect(launch().favoriteIds('')()).toEqual([1]);
+    });
+
+    it('SC-UKV-2054 — мода и ширина отдельными ключами заполняют то, чего нет в записи первого кита', (): void => {
+        put(OLD_KEY, { default: { subMenuWidth: 200 } });
         put('rtui-side-menu-sub-menu-mode', 'pinned');
         put('rtui-side-menu-sub-menu-width', '300');
-        put(KEY, { main: { subMenuWidth: 200 } });
         const service: RtSideMenuSettingsService = launch();
 
         expect(service.subMenuMode('')()).toBe('pinned');
@@ -62,58 +93,8 @@ describe('RtSideMenuSettingsService — записи прежних версий
     it('SC-UKV-2054 — недопустимые мода и ширина не считаются', (): void => {
         put('rtui-side-menu-sub-menu-mode', 'sideways');
         put('rtui-side-menu-sub-menu-width', 'wide');
-        launch();
 
-        expect(saved()).toBeNull();
-    });
-
-    it('SC-UKV-2054 — новые меню побеждают, недостающие берутся из старой записи', (): void => {
-        put(OLD_KEY, { a: { favorites: [1] }, b: { favorites: [2] } });
-        put(KEY, { a: { favorites: [9] } });
-        const service: RtSideMenuSettingsService = launch();
-
-        expect(service.favoriteIds('a')()).toEqual([9]);
-        expect(service.favoriteIds('b')()).toEqual([2]);
-    });
-
-    it('SC-UKV-2054 — меню сливается по полям: ширина своя, избранное из первого кита', (): void => {
-        put(OLD_KEY, { default: { favorites: [1, 2], subMenuWidth: 200 } });
-        put(KEY, { main: { subMenuWidth: 300 } });
-        const service: RtSideMenuSettingsService = launch();
-
-        expect(service.subMenuWidth('')()).toBe(300);
-        expect(service.favoriteIds('')()).toEqual([1, 2]);
-    });
-
-    it('SC-UKV-2054 — свой default второго кита под общим ключом в main не копируется', (): void => {
-        put(KEY, { default: { favorites: [5] } });
-        const service: RtSideMenuSettingsService = launch();
-
-        expect(service.favoriteIds('')()).toEqual([]);
-        expect(saved()).toEqual({ default: { favorites: [5] } });
-    });
-
-    it('SC-UKV-2055 — удалённое после переноса не возвращается', (): void => {
-        put(OLD_KEY, { user: { favorites: [1] } });
-        launch().deleteSettings('user');
-
-        expect(launch().favoriteIds('user')()).toEqual([]);
-    });
-
-    it('SC-UKV-2055 — отметка не встала: удалённое в этой сессии не возвращается', (): void => {
-        put(OLD_KEY, { user: { favorites: [1] } });
-        const write: (key: string, value: string) => void = Storage.prototype.setItem;
-        jest.spyOn(Storage.prototype, 'setItem').mockImplementation(function (this: Storage, key: string, value: string): void {
-            if (key.startsWith('rt.migrated.')) {
-                throw new DOMException('full', 'QuotaExceededError');
-            }
-            write.call(this, key, value);
-        });
-        const service: RtSideMenuSettingsService = launch();
-        service.deleteSettings('user');
-        service.setSubMenuWidth('b', 300);
-
-        expect(saved()).toEqual({ b: { subMenuWidth: 300 } });
+        expect(launch().menuIds()).toEqual([]);
     });
 
     it('SC-UKV-2054 — сломанное меню старой записи не теряет отдельную ширину', (): void => {
@@ -123,17 +104,70 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(launch().subMenuWidth('')()).toBe(300);
     });
 
-    it('SC-UKV-2058 — сброс меню под своим ключом общую запись не трогает', (): void => {
-        put('my-menu', { main: { favorites: [3] } });
-        put(KEY, { main: { favorites: [4] } });
-        configure({ storageKey: 'my-menu' });
-        TestBed.inject(RtKitStorage).clear();
+    it('SC-UKV-2054 — сломанная запись второго кита читается отсутствием', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        put(KEY, '{oops');
 
-        expect(saved('my-menu')).toBeNull();
-        expect(saved()).toEqual({ main: { favorites: [4] } });
+        expect(launch().favoriteIds('user')()).toEqual([1]);
     });
 
-    it('SC-UKV-2056 — под своим ключом default лежит и под main, общая запись не читается', (): void => {
+    it.each([
+        ['тронутое меню', { main: { subMenuWidth: 300 } }],
+        ['пустая запись', {}],
+    ])('SC-UKV-2055 — своя запись (%s) не дописывается из первого кита', (_: string, own: object): void => {
+        put(OLD_KEY, { default: { favorites: [1], subMenuMode: 'pinned' }, user: { favorites: [2] } });
+        put('rtui-side-menu-sub-menu-mode', 'pinned');
+        put(KEY, own);
+        const service: RtSideMenuSettingsService = launch();
+
+        expect(service.favoriteIds('')()).toEqual([]);
+        expect(service.subMenuMode('')()).toBe('hover');
+        expect(service.menuIds()).toEqual(Object.keys(own));
+        expect(saved()).toEqual(own);
+    });
+
+    it('SC-UKV-2055 — удалённое не возвращается', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        launch().deleteSettings('user');
+
+        expect(launch().favoriteIds('user')()).toEqual([]);
+    });
+
+    it('SC-UKV-2055 — отметка не встала: удалённое не возвращается и после перезагрузки', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        refuseMarks();
+        const service: RtSideMenuSettingsService = launch();
+        service.deleteSettings('user');
+        service.setSubMenuWidth('b', 300);
+
+        expect(saved()).toEqual({ b: { subMenuWidth: 300 } });
+        expect(launch().favoriteIds('user')()).toEqual([]);
+    });
+
+    it('SC-UKV-2055 — приложение само убрало запись второго кита: первый кит не оживает', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        put(KEY, { user: { favorites: [9] } });
+        launch();
+        localStorage.removeItem(KEY);
+
+        expect(launch().favoriteIds('user')()).toEqual([]);
+    });
+
+    it('SC-UKV-2055 — без записей первого кита старт не пишет и отметки', (): void => {
+        put(KEY, { main: { favorites: [5] } });
+        launch();
+
+        expect(localStorage.length).toBe(1);
+    });
+
+    it('SC-UKV-2055 — свой default второго кита под общим ключом в main не копируется', (): void => {
+        put(KEY, { default: { favorites: [5] } });
+
+        expect(launch().favoriteIds('')()).toEqual([]);
+        expect(saved()).toEqual({ default: { favorites: [5] } });
+    });
+
+    it('SC-UKV-2056 — под своим ключом default виден и под main, общая запись не читается', (): void => {
         put('my-menu', { default: { favorites: [3] } });
         put(OLD_KEY, { user: { favorites: [1] } });
         const service: RtSideMenuSettingsService = launch({ storageKey: 'my-menu' });
@@ -141,17 +175,20 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(service.favoriteIds('')()).toEqual([3]);
         expect(service.favoriteIds('default')()).toEqual([3]);
         expect(service.favoriteIds('user')()).toEqual([]);
+        expect(saved('my-menu')).toEqual({ default: { favorites: [3] } });
     });
 
-    it('SC-UKV-2057 — не записалось: настройки в памяти, перенос повторяется при следующем запуске', (): void => {
+    it('SC-UKV-2056 — под своим ключом убранное main копией default не возвращается', (): void => {
+        put('my-menu', { default: { favorites: [3] } });
+        launch({ storageKey: 'my-menu' }).deleteSettings('');
+
+        expect(launch({ storageKey: 'my-menu' }).favoriteIds('')()).toEqual([]);
+    });
+
+    it('SC-UKV-2057 — не записалось: правка в памяти, первый кит виден при следующем запуске', (): void => {
         put(OLD_KEY, { user: { favorites: [1] } });
-        const full: jest.SpyInstance = jest.spyOn(Storage.prototype, 'setItem').mockImplementation((): void => {
-            throw new DOMException('full', 'QuotaExceededError');
-        });
+        const full: jest.SpyInstance = fillStorage();
         const service: RtSideMenuSettingsService = launch();
-
-        expect(service.favoriteIds('user')()).toEqual([1]);
-
         service.toggleFavorite('user', 2);
 
         expect(service.favoriteIds('user')()).toEqual([1, 2]);
@@ -159,25 +196,30 @@ describe('RtSideMenuSettingsService — записи прежних версий
         full.mockRestore();
 
         expect(launch().favoriteIds('user')()).toEqual([1]);
-        expect(saved()).toEqual({ user: { favorites: [1] } });
+        expect(localStorage.length).toBe(1);
     });
 
-    it('SC-UKV-2057 — перенос не прошёл, запись соседней вкладки и первая удачная правка старого не теряют', (): void => {
+    it('SC-UKV-2057 — полное на старте хранилище не мешает увидеть правку соседней вкладки', (): void => {
         put(OLD_KEY, { user: { favorites: [1] } });
-        const full: jest.SpyInstance = jest.spyOn(Storage.prototype, 'setItem').mockImplementation((): void => {
-            throw new DOMException('full', 'QuotaExceededError');
-        });
+        const full: jest.SpyInstance = fillStorage();
         const service: RtSideMenuSettingsService = launch();
         full.mockRestore();
-        put(KEY, { other: { subMenuMode: 'pinned' } });
-        window.dispatchEvent(new StorageEvent('storage', { key: KEY }));
-
-        expect(service.favoriteIds('user')()).toEqual([1]);
-
+        put(KEY, { user: { favorites: [1, 77] } });
         service.setSubMenuWidth('user', 300);
 
-        expect(saved()).toEqual({ other: { subMenuMode: 'pinned' }, user: { favorites: [1], subMenuWidth: 300 } });
-        expect(launch().favoriteIds('user')()).toEqual([1]);
+        expect(saved()).toEqual({ user: { favorites: [1, 77], subMenuWidth: 300 } });
+    });
+
+    it('SC-UKV-2057 — хранилище приложения заполнилось после старта: его запись не затирается', (): void => {
+        put(OLD_KEY, { user: { favorites: [1] } });
+        const service: RtSideMenuSettingsService = launch();
+
+        expect(saved()).toBeNull();
+
+        put(KEY, { user: { favorites: [5, 6] } });
+        service.setSubMenuMode('user', 'pinned');
+
+        expect(saved()).toEqual({ user: { favorites: [5, 6], subMenuMode: 'pinned' } });
     });
 
     it('SC-UKV-2057 — хранилище не прочлось на старте: первая правка дочитывает старое', (): void => {
@@ -192,12 +234,15 @@ describe('RtSideMenuSettingsService — записи прежних версий
         expect(saved()).toEqual({ user: { favorites: [1], subMenuWidth: 300 } });
     });
 
-    it('SC-UKV-2058 — сброс убирает свой ключ без создания меню', (): void => {
+    it('SC-UKV-2058 — сброс убирает свой ключ без создания меню и общую запись не трогает', (): void => {
         put('my-menu', { main: { favorites: [3] } });
+        put(KEY, { main: { favorites: [4] } });
         configure({ storageKey: 'my-menu' });
         TestBed.inject(RtKitStorage).clear();
 
         expect(saved('my-menu')).toBeNull();
+        expect(saved()).toEqual({ main: { favorites: [4] } });
+        expect(localStorage.getItem(MARK)).toBeNull();
     });
 
     it('SC-UKV-2058 — сброс очищает и память меню, старые настройки не возвращаются', (): void => {
@@ -211,5 +256,6 @@ describe('RtSideMenuSettingsService — записи прежних версий
 
         expect(saved()).toEqual({ user: { subMenuMode: 'pinned' } });
         expect(launch().favoriteIds('user')()).toEqual([]);
+        expect(saved(OLD_KEY)).toEqual({ user: { favorites: [1] } });
     });
 });

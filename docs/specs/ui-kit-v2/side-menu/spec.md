@@ -48,10 +48,11 @@ side menu stands next to it as a component of its own.
   put them there.
 - **A storage refusal does not stop the menu.** In a private window the storage is closed, and the
   choice simply does not survive a reload. An unknown mode and a non-numeric width read as no choice.
-- **The settings of the first kit are read once.** A menu or a field the record lacks is taken from the
-  former one, its `default` is also laid under `main`, the separate mode and width fill what `main` lacks.
-  The former records stay. Under an own key of the application the shared records are not read: they
-  may belong to a neighbour on the address.
+- **The settings of the first kit are read while the menu has no record of its own.** Its `default` is
+  also shown under `main`, the separate mode and width fill what `main` lacks; the first change of the
+  person writes them down. A record of its own is never added to, and the start writes no settings. The
+  former records stay. Under an own key of the application the shared records are not read: they may
+  belong to a neighbour on the address; the record there lacking `main` shows its `default` under it.
 - **The search goes down into folders and keeps only what matched.** A folder stays as the path to
   its matched children, and its contents are filtered by the same rule. A folder matched only by
   its name stands as one row without children. The caller's set is not edited.
@@ -159,4 +160,4 @@ None.
   a warning in development; task RT-2440.
 - 2 October 2026 — the row button takes the own template too, and the warning about it falls
   silent under the template; task RT-2482.
-- 30 November 2026 — the settings of the first kit are read once; task RT-2881.
+- 30 November 2026 — the settings of the first kit are read while there is no own record; task RT-2881.

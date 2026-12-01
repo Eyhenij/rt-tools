@@ -1,10 +1,10 @@
 import { createEnvironmentInjector, EnvironmentInjector, PLATFORM_ID, Provider, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
-import { LOCAL_STORAGE } from '@rt-tools/core';
+import { LOCAL_STORAGE, StorageService } from '@rt-tools/core';
 
 import { RtKitStorageArea } from './rt-kit-storage-area';
-import { injectRtKitStorage, RT_KIT_STORAGE_KEYS, RtKitStorage } from './rt-kit-storage.service';
+import { injectRtKitRecords, injectRtKitStorage, RT_KIT_STORAGE_KEYS, RtKitStorage } from './rt-kit-storage.service';
 
 const MENU: string = 'rt.side-menu';
 
@@ -14,7 +14,6 @@ function launch(storage: Storage | null = localStorage, providers: Provider[] = 
     TestBed.configureTestingModule({
         providers: [
             { provide: LOCAL_STORAGE, useValue: storage },
-            { provide: RT_KIT_STORAGE_KEYS, useValue: 'my-menu', multi: true },
             { provide: RT_KIT_STORAGE_KEYS, useValue: MENU, multi: true },
             ...providers,
         ],
@@ -25,6 +24,22 @@ function launch(storage: Storage | null = localStorage, providers: Provider[] = 
 
 function area(): RtKitStorageArea {
     return TestBed.runInInjectionContext(injectRtKitStorage);
+}
+
+function records(): RtKitStorageArea {
+    return TestBed.runInInjectionContext(injectRtKitRecords);
+}
+
+/** Сервис хранения, которым приложение подменило свой: значения лежат в памяти, а не в браузере. */
+function ownService(values: Map<string, unknown>): Provider {
+    return {
+        provide: StorageService,
+        useValue: {
+            getItem: (key: string): unknown => values.get(key) ?? null,
+            setItem: (key: string, value: unknown): Map<string, unknown> => values.set(key, value),
+            removeItem: (key: string): boolean => values.delete(key),
+        },
+    };
 }
 
 function fillStorage(): void {
@@ -54,17 +69,31 @@ describe('RtKitStorage', (): void => {
     });
 
     it('SC-UKV-2050 — запись рабочей области читается объектом', (): void => {
-        localStorage.setItem('rt.workspace.inbox', '{"listWidth":300}');
+        localStorage.setItem('rt-workspace:inbox', '{"listWidth":300}');
         launch();
 
-        expect(area().readRecord('rt.workspace.inbox')).toEqual({ listWidth: 300 });
+        expect(records().readRecord('rt-workspace:inbox')).toEqual({ listWidth: 300 });
     });
 
-    it.each(['{oops', '[1]', '5', 'null', ''])('SC-UKV-2051 — сломанная запись «%s» читается отсутствием', (raw: string): void => {
-        localStorage.setItem('rt.workspace.inbox', raw);
+    it('SC-UKV-2051 — записи лежат там, где их держит сервис хранения приложения', (): void => {
+        const values: Map<string, unknown> = new Map([['rt-workspace:inbox', { listWidth: 410 }]]);
+        const storage: RtKitStorage = launch(localStorage, [ownService(values)]);
+
+        expect(records().readRecord('rt-workspace:inbox')).toEqual({ listWidth: 410 });
+        expect(records().write('rt-workspace:inbox', '{"listWidth":420}')).toBe(true);
+        expect(values.get('rt-workspace:inbox')).toEqual({ listWidth: 420 });
+        expect(localStorage.length).toBe(0);
+
+        storage.clear(['inbox']);
+
+        expect(values.size).toBe(0);
+    });
+
+    it.each(['{oops', '[1]', '5', 'null', ''])('SC-UKV-2052 — сломанная запись «%s» читается отсутствием', (raw: string): void => {
+        localStorage.setItem('rt-workspace:inbox', raw);
         launch();
 
-        expect(area().readRecord('rt.workspace.inbox')).toBeNull();
+        expect(area().readRecord('rt-workspace:inbox')).toBeNull();
     });
 
     it('SC-UKV-2052 — полное хранилище отвечает отказом и не бросает', (): void => {
@@ -78,6 +107,7 @@ describe('RtKitStorage', (): void => {
         const storage: RtKitStorage = launch(null, [{ provide: LOCAL_STORAGE, useFactory: closedStorage }]);
 
         expect(area().read(MENU)).toBeUndefined();
+        expect(records().read('rt-workspace:inbox')).toBeUndefined();
         expect(area().write(MENU, '{}')).toBe(false);
         expect(storage.clear()).toBe(false);
     });
@@ -94,6 +124,7 @@ describe('RtKitStorage', (): void => {
         launch(localStorage, [{ provide: PLATFORM_ID, useValue: 'server' }]);
 
         expect(area().write(MENU, '{}')).toBe(false);
+        expect(records().write('rt-workspace:inbox', '{}')).toBe(false);
         expect(localStorage.length).toBe(0);
     });
 
@@ -102,24 +133,26 @@ describe('RtKitStorage', (): void => {
         const atRoot: RtKitStorageArea = area();
         const parent: EnvironmentInjector = TestBed.inject(EnvironmentInjector);
         const child: EnvironmentInjector = createEnvironmentInjector([{ provide: LOCAL_STORAGE, useValue: localStorage }], parent);
+        const below: RtKitStorageArea = runInInjectionContext(child, injectRtKitStorage);
+        below.claim(MENU);
 
-        expect(runInInjectionContext(child, injectRtKitStorage).write(MENU, '{}')).toBe(true);
+        expect(below.write(MENU, '{}')).toBe(true);
         expect(atRoot.read(MENU)).toBeUndefined();
         expect(root.clear()).toBe(true);
         expect(localStorage.getItem(MENU)).toBeNull();
     });
 
-    it('SC-UKV-2055 — отметка переноса у каждого ключа своя', (): void => {
+    it('SC-UKV-2055 — отметка первого кита у каждого ключа своя', (): void => {
         launch();
 
         expect(area().markMigrated(MENU)).toBe(true);
         expect(area().isMigrated(MENU)).toBe(true);
-        expect(area().isMigrated('rt.workspace.inbox')).toBe(false);
+        expect(area().isMigrated('my-menu')).toBe(false);
     });
 
     it('SC-UKV-2056 — заявленный компонентом ключ сброс убирает', (): void => {
         const storage: RtKitStorage = launch();
-        storage.claim('claimed');
+        area().claim('claimed');
         area().write('claimed', '{}');
         storage.clear();
 
@@ -141,21 +174,32 @@ describe('RtKitStorage', (): void => {
         expect(area().isMigrated(MENU)).toBe(false);
     });
 
-    it('SC-UKV-2058 — сброс убирает записи меню и рабочей области, остальное остаётся, старое не вернётся', (): void => {
+    it('SC-UKV-2058 — сброс убирает занятое и названное, записи соседа и первого кита остаются', (): void => {
         const storage: RtKitStorage = launch();
-        const kept: string[] = ['rt.theme', 'rt-workspace:inbox', 'rtui-side-menu', 'foreign'];
-        const dropped: string[] = [MENU, 'rt.workspace.a', 'rt.workspace.b', 'my-menu'];
+        const kept: string[] = ['rt.theme', 'rt-workspace:neighbour', 'neighbour-menu', 'rtui-side-menu', 'foreign'];
+        const dropped: string[] = [MENU, 'rt-workspace:opened', 'rt-workspace:named'];
         const cleared: jest.Mock = jest.fn();
         [...kept, ...dropped].forEach((key: string): void => localStorage.setItem(key, '{}'));
+        records().claim('rt-workspace:opened');
         storage.cleared$.subscribe(cleared);
 
-        expect(storage.clear()).toBe(true);
+        expect(storage.clear(['named'])).toBe(true);
 
         dropped.forEach((key: string): void => expect(localStorage.getItem(key)).toBeNull());
         kept.forEach((key: string): void => expect(localStorage.getItem(key)).toBe('{}'));
-        expect(area().isMigrated('rt.workspace.inbox')).toBe(true);
         expect(area().isMigrated(MENU)).toBe(true);
+        expect(localStorage.length).toBe(kept.length + 1);
         expect(cleared).toHaveBeenCalledTimes(1);
+    });
+
+    it('SC-UKV-2058 — приложение без бокового меню не трогает меню соседа', (): void => {
+        localStorage.setItem(MENU, '{"main":{"favorites":[1]}}');
+        TestBed.resetTestingModule();
+        TestBed.configureTestingModule({ providers: [{ provide: LOCAL_STORAGE, useValue: localStorage }] });
+
+        expect(TestBed.inject(RtKitStorage).clear()).toBe(true);
+        expect(localStorage.getItem(MENU)).toBe('{"main":{"favorites":[1]}}');
+        expect(localStorage.length).toBe(1);
     });
 
     it('SC-UKV-2058 — сброс отвечает отказом, когда запись не убралась', (): void => {

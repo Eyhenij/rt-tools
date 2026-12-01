@@ -51,20 +51,21 @@ drag.
   remaining panels but an empty component, and the consumer learns of the miss by an empty frame
   rather than by a shifted one. The centre is drawn whatever is declared.
 
-- **The widths are kept under the key of the registry, and those of the former key are copied once.**
-  A whole new record wins over the former one, a broken one yields to it until the copy. The former
-  record stays: an older version of the application still reads it.
+- **The key of the widths does not change between versions.** An older version in a neighbouring tab
+  and a rolled back one read and write the same record, so the last width the reader set wins.
+
+- **The widths are kept by the storage service of the application.** An application that put its own
+  service there keeps them where it did; without a service the browser storage is taken.
 
 - **A storage refusal does not stop the workspace.** Closed, full or absent, the storage costs the
-  reader the remembered widths and nothing else: the drag ends where the pointer was released.
+  reader the remembered widths and nothing else: the drag ends where the pointer was released. What
+  could not be read on opening is not written over.
 
-- **The reset of the application forgets the kept state, and the former records do not bring it back.**
-  It covers the workspace and the side menu, its own key of the application included, and leaves the
-  theme and the tables. The own key is known when the menu settings are provided at the root or the
-  menu was created. A refusal of the storage is answered, not thrown. The keys are shared by the
-  address: a neighbouring application on the kit is reset with it, and one not yet updated will not
-  take its former records over. A menu whose own key is known leaves the shared record
-  alone; before that the reset takes the shared record instead.
+- **The reset of the application forgets the kept state of this application alone.** It covers the
+  workspaces opened since the start, those the application names, and the side menu whose key was
+  provided at the root or whose menu was created. The theme, the tables, the records of the first kit
+  and the keys of a neighbour stay; two applications with one key share the record. A refusal of the
+  storage is answered, not thrown. The records of the first kit do not bring the menu back.
 
 ## What is out of scope
 
@@ -89,7 +90,7 @@ nothing.
 
 None of its own. The content of every panel belongs to the consumer, and the workspace stores only
 the panel widths and the closed state of the details under the prefix of the kit and the key the
-consumer names. A mark next to the record says that the former record was copied.
+consumer names.
 
 ## Screens and states
 
@@ -138,4 +139,4 @@ None.
 
 - 2026-09-15 — written by the task RT-2102, which found the workspace drawing all three panels
   whatever was declared.
-- 2026-11-30 — the storage of the widths, the copy of the former record and the reset; task RT-2881.
+- 2026-11-30 — the storage of the widths and the reset; task RT-2881.

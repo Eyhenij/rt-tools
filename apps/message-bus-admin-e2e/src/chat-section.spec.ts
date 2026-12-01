@@ -148,7 +148,7 @@ test.describe('раздел чата', () => {
         await expect(handle).toHaveAttribute('aria-valuenow', String(chosen));
 
         const keys: string[] = await page.evaluate((): string[] => Object.keys(localStorage));
-        expect(keys.some((key: string): boolean => key.startsWith('rt.workspace.'))).toBe(true);
+        expect(keys.some((key: string): boolean => key.startsWith('rt-workspace:'))).toBe(true);
     });
 
     test('SC-CH-37 — без единого права раздела чата нет в шапке, и адрес его не открывается', async ({ page }: { page: Page }) => {
