@@ -2,39 +2,23 @@
 
 ## Where we stand
 
-Rewritten by every session, not appended to.
-
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `задача-взята`
+- **Stage:** 1 of 2 — Номера сценариев темы входа
+- **Done:** задача заведена в эпик, ветка от вершины эпика со слиянием главной ветки, план написан
+- **Next step:** одобрение плана владельцем, затем plan-red
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
-- `[x]` done · `[>]` going on right now · `[ ]` not begun
-
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Сценарии темы входа SC-AUTH-135 и SC-AUTH-136 получают SC-AUTH-138 и SC-AUTH-139 в спеке и в названиях их тестов
+- [ ] 2.1 SC-UKV-2071 ждёт ответа на чтение списка с отбором перед подсчётом строк
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
-
 ## Sessions
 
-### <date>
+### 2026-12-01
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
+- Запуск 46716217035 PR эпика #3809 красный на SC-UKV-2071: 19 строк ожидалось, 14 получено.
+- Слияние главной ветки в ветку эпика: конфликт в `apps/auth-example-e2e/src/entry.spec.ts`
+  (оба теста оставлены), `check-specs` — SC-AUTH-135 и 136 заняты дважды.
