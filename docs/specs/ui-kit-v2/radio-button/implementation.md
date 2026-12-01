@@ -13,8 +13,8 @@ calls it.
 - **A press on a radio button that is not chosen makes its value the model and gives it to the form.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:onClick`; scenario `SC-UKV-278`
 - **A press on the chosen radio button does not take the choice off.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:onClick`; scenario `SC-UKV-279`
 - **A value written by the form does not come back to the form as an edit.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:writeValue`; scenario `SC-UKV-280`
-- **Any press marks the radio button touched, including one that changes nothing.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:registerOnTouched`; scenario `SC-UKV-281`
-- **The radio button is unavailable when the input says so or the form says so.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:setDisabledState`; scenarios `SC-UKV-282`, `SC-UKV-283`
+- **Any press marks the radio button touched, including one that changes nothing.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:markTouched`; scenario `SC-UKV-281`
+- **The radio button is unavailable when the input says so or the form says so.** — `projects/ui-kit-v2/src/lib/components/form-control/rt-field-control.ts:setDisabledState`; scenarios `SC-UKV-282`, `SC-UKV-283`
 - **An unavailable radio button changes the choice neither by a press nor by a key.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:isDisabled`; scenario `SC-UKV-284`
 - **Every press is reported outward, whether or not it changed the choice.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:clickAction`; scenario `SC-UKV-285`
 - **A press on the radio button does not reach the element around it.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:stopPropagation`; scenario `SC-UKV-286`
@@ -22,7 +22,7 @@ calls it.
 - **The radio button names its role, its choice and its unavailability to the assistive means.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.html:aria-checked`; scenario `SC-UKV-289`
 - **The radio button is one stop of the keyboard focus, the unavailable one included.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.html:tabindex`; scenario `SC-UKV-290`
 - **Choosing one radio button of a control takes the choice off the rest bound to the same control.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:valueChanges`; scenario `SC-UKV-373`
-- **A radio button follows only the control it is bound to now.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.ts:registerOnChange`; scenario `SC-UKV-380`
+- **A radio button follows only the control it is bound to now.** — `projects/ui-kit-v2/src/lib/components/form-control/rt-field-control.ts:registerOnChange`; scenario `SC-UKV-380`
 - **The focus reached from the keyboard is visible by the ring of the kit; the focus from a press is not.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.scss:focus-visible`; scenario `SC-UKV-291`
 - **The label and the explanation are texts given by the caller, and each is drawn only when given.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.html:description`; scenarios `SC-UKV-292`, `SC-UKV-293`
 - **The explanation is smaller than the label and drawn in the muted colour.** — `projects/ui-kit-v2/src/lib/components/radio-button/rt-radio-button.component.scss:text-muted`; scenario `SC-UKV-293`

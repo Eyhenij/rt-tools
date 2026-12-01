@@ -2,7 +2,7 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
+- **State:** `этапы-кончились`
 - **Stage:** 1 of 2 — Состояние доходит до `rt-field`
 - **Done:** разбор, договорённость, план; карточка в работе; план исправлен по находкам читателей и слову «По входу rt-field»
 - **Next step:** тесты прежнего поведения до правки
@@ -15,13 +15,18 @@
 - [x] 1.3 Написать основу поля выбора и перевести на неё четыре поля, копии отключения снять
 - [x] 1.4 Дать `rt-field` вход `choiceState` и написать тесты SC-UKV-2060…2083
 - [x] 2.1 Нарисовать красный вид четырёх полей, тест SC-UKV-2084 и истории витрины: обычный, выбранный, смешанный, карточка, отключённый, две темы
-- [>] 2.2 Одобрить вид у владельца и записать его слова
-- [ ] 2.3 Описать поля и вход в `CONTEXT.md`, в журнале кита и в спеке, влить договорённость
+- [x] 2.2 Одобрить вид у владельца и записать его слова
+- [x] 2.3 Описать поля и вход в `CONTEXT.md`, в журнале кита и в спеке, влить договорённость
 
 ## Decisions along the way
 
 - **Рабочее дерево — эта копия, ветка от ветки эпика `RT-2863-ui-kit-v2-foundations`.** Affected stage of the plan: 1.
 - **Прежнее одобрение плана не используется** — оно дано до разбора читателями, план с тех пор другой. Affected stage of the plan: 1.
+- **Стили написаны раньше макета** — правило `kit-approval` велит наоборот, это промах исполнителя. Макет нарисован вторым, с теми же числами, и показан владельцу вместе с витриной. Affected stage of the plan: 2.
+- **Согласия владельца по киту** — «Одобряю макет» и «если матчится то ок», запись в `approvals.md`. Совпадение 108 из 108 чисел. Места и высоты блоков сошлись, кроме 0,5 px высоты текста в карточке: Figma её округляет. Affected stage of the plan: 2.
+- **Превышение: `projects/ui-kit-v2/src/lib/components/field/rt-field.component.ts` вырос на 51 строку вместо 50** — регистрация полей выбора. Affected stage of the plan: 1.
+- **Превышение: новых файлов кода 5 вместо 4** — пятый это компонент истории витрины, план назвал историю без него. Affected stage of the plan: 2.
+- **Превышение: новые файлы истории `projects/ui-kit-v2/src/lib/components/field/stories/component/test-field-choice.component.ts` и `projects/ui-kit-v2/src/lib/components/field/stories/component/test-field-choice.component.html`** — план назвал историю витрины, но не её файлы. Affected stage of the plan: 2.
 
 ## Sessions
 
@@ -29,4 +34,47 @@
 
 - Проверено, что задача не сделана и ни одна ветка, PR или карточка её не содержит; эпик шторок её файлов не правит.
 - План исправлен: вход `choiceState`, `requiredTrue` у флажка и переключателя, одна основа вместо четырёх копий.
+- Живая проверка, витрина `Choice`, ширина 1100: 11 негодных полей красные в обеих темах, поле без входа прежнее, ошибок консоли нет. Отметка флажка убирает ошибку, снятие возвращает. Счётчик: 3 — чисто, 2 — «Не меньше трёх». Выбор радиокнопки ошибку убирает.
 - Второе чтение плана, `product-strategist` и `goal-critic`, по 8 находок. Взяты все, кроме двух: звёздочка без подписи и связь текста для программ чтения названы пределами — у поля ввода их тоже нет.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/olgakhutornaya/WebstormProjects/rt-tools
+**Branch:** RT-2880-field-state-of-toggles
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 1 of 2 — Состояние доходит до `rt-field`
+- **Next step:** тесты прежнего поведения до правки
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-2880-field-state-of-toggles/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+D  docs/specs/ui-kit-v2/proposed/toggle-field-state/implementation.md
+M  docs/specs/ui-kit-v2/radio-button/implementation.md
+M  docs/specs/ui-kit-v2/radio-button/spec.md
+M  docs/specs/ui-kit-v2/signal-forms/implementation.md
+M  docs/specs/ui-kit-v2/spec.md
+A  docs/specs/ui-kit-v2/toggle-field-state/implementation.md
+R  docs/specs/ui-kit-v2/proposed/toggle-field-state/scenarios.md -> docs/specs/ui-kit-v2/toggle-field-state/scenarios.md
+R  docs/specs/ui-kit-v2/proposed/toggle-field-state/spec.md -> docs/specs/ui-kit-v2/toggle-field-state/spec.md
+A  docs/tasks/RT-2880-field-state-of-toggles/approvals.md
+M  docs/tasks/RT-2880-field-state-of-toggles/progress.md
+```
+
+### Commits over the main branch
+
+```
+4142d341a feat(rt:ui-kit-v2): поле по входу choiceState показывает ошибку флажка, переключателя, счётчика и радиокнопки (RT-2880)
+6449922f8 docs(rt:ui-kit-v2): разбор, договорённость и план ошибки полей выбора (RT-2880)
+f4ca82e06 docs(rt:ui-kit-v2): объявлен эпик общих основ второго кита (RT-2863)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

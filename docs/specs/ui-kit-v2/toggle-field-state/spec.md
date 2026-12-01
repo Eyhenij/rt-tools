@@ -1,6 +1,6 @@
 # The state of a form at a checkbox, a switch, a counter and a radio button
 
-**Status:** proposed · **Revision:** 1 December 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 1 December 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** a field of the set and a signal form — the state and its two sources are the same
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
