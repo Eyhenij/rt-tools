@@ -101,23 +101,30 @@ edit guards and the turn-closing guards.
   context.
 - **The record of the event bounds every limit.** The dispatcher reads the smallest `timeout` of its
   commands for the event in `.claude/settings.json` and `.claude/settings.local.json` of the project.
-  A command with no field, and settings that do not parse, count as the app's default: 600 s, on the
-  prompt 30. A tenth of the record is kept back, from 2 to 20 s, so the refusal is written before the
-  app ends the dispatcher. A branch with nothing left is not started and counts as past its limit. A
+  A command with no field counts as the app's default: 600 s, on the prompt 30. Each file is read
+  apart: one that does not parse or names no command leaves the entry of the other in force, and with
+  no entry read the default stands. A tenth of the record is kept back, from 3 to 20 s, so the refusal
+  is written before the app ends the dispatcher. The probes made after the record is read share what
+  is left before that part. A branch with nothing left is not started and counts as past its limit. A
   refusal of a limit cut this way names the `timeout` field instead of the variable.
 - **The input and the streams of a branch are files.** A process the branch left behind does not hold
   the dispatcher, and it lives on after an ordinary exit. With no temporary file, or with the input
-  written in part, no branch runs: the three refused events are refused, the others are told. The
-  refusal names the directory of temporary files, which the owner frees or fixes in their terminal.
+  written in part, no branch runs: the three refused events are refused, the others are told. After
+  each branch the directory must still take four bytes for a character of its answer and 4 KB more:
+  an answer cut by a full disk is refused the same way. The refusal names the directory of temporary
+  files, which the owner frees or fixes in their terminal.
 - **Without a working command of the hooks, the limiter or the facts, a tool call and the end of a
   turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Every probe
   has a limit: 10 s, on the prompt 8; `RT_HOOK_LIMIT_PROBE` raises it to 30, there to 8, and the
   record bounds the probes after it is read. Perl is probed under a limiter of the shell itself, the
   others under perl once it has answered. With no working perl, node is only looked for. With no
-  limiter or facts only perl is probed, and node and jq are looked for. The parse of the input runs
-  under the limit of a probe: a jq that hangs there is refused. The limiter and the facts are
-  files of their own: present, loading to their last line and of this version. The refusal names the
+  facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
+  no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
+  the limit of a probe: a jq that hangs there is refused. The node of PATH is probed once, and the
+  refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
+  their own: present, loading to their last line and of this version — every function the dispatcher
+  calls from the limiter is there. The refusal names the
   command and its path, who restores it in their own terminal, and the whole PATH it saw. It ends
   with the two moves of every refusal. Events that cannot be refused get the words about the miss as
   a message, and no branch is called. A repeated end of a turn is released with a line in the
@@ -219,7 +226,10 @@ edit guards and the turn-closing guards.
   git is not a command of the hooks, and jq has parsed the input by then.
 - The app ending the dispatcher at the limit of its record is not turned into a refusal. A record of
   the dispatcher in the settings of the user is not read.
-- The end of a session: the app gives its hooks a second and a half, and no limit fires there.
+- The end of a session: the app ends its hooks on a budget of its own, a second and a half by
+  default, and the limit of a branch is longer than that.
+- With no limiter file the probe of perl and the parse of the input run under no limit: that is two
+  failures at once, the file and a command that hangs.
 - A branch that exits with a code other than 0 and 2 on a tool call does not refuse it.
 - A hook wired past the dispatcher: it runs under no limit of a branch, and on a command that runs no
   code it passes.

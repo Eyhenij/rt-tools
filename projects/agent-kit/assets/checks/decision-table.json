@@ -669,6 +669,11 @@
             "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
         },
         {
+            "file": "answers.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the dispatcher sources it and gives the answers of the branches as one"
+        },
+        {
             "file": "code-writes.sh",
             "kind": "helper",
             "reason": "hooks into no agent event; write-targets.sh sources it"

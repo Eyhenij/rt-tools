@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Сценарии SC-AK-2052, SC-AK-2053 и SC-AK-2054: каждая ветка диспетчера идёт под пределом внутри
 # предела записи настроек, ветка за пределом на событии без запрета не обрывает соседние, а зависшие
-# perl, `jq` и `node` запрещают вызов. Заглушки спят конечное время: на хуках, где предела нет, набор
-# краснеет, а не висит.
+# perl, `jq` и `node` запрещают вызов. SC-AK-2042 — негодный файл рядом с диспетчером. Заглушки спят
+# конечное время: на хуках, где предела нет, набор краснеет, а не висит.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "диспетчер: предел каждой ветки и каждого проверочного запуска"
@@ -14,11 +14,13 @@ export NVM_DIR="$TMP/no-nvm"
 REPO="$TMP/repo"
 git init -q "$REPO"
 REAL_PERL="$(command -v perl)" REAL_JQ="$(command -v jq)" REAL_NODE="$(command -v node)"
+# Сон заглушек несёт номер запуска набора: поиск оставшихся процессов не видит соседнего запуска.
+HANG="sleep 12.3$$" LEFT="sleep 12.5$$"
 
 # Каталог хуков из диспетчера и его соседей; ветки кладёт сам случай.
 kit() {
     mkdir -p "$TMP/$1"
-    for f in dispatch hook-input utf8 time-limit facts deny-tail roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
+    for f in dispatch hook-input utf8 time-limit facts answers deny-tail roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
 }
 # Ветка: $1 — каталог, $2 — имя, $3 — объявление события, $4 — тело, дальше строки шапки.
 branch() {
@@ -92,6 +94,8 @@ ROOT="$(root nofield "$(settings PreToolUse)")"
 report "SC-AK-2052 — запись без поля берётся умолчанием приложения" "$(between "$(passed_limit long PreToolUse)" 576 580)" да
 ROOT="$(root broken '{ broken')"
 report "SC-AK-2052 — настройки не разбираются: умолчание приложения" "$(between "$(passed_limit long PreToolUse)" 576 580)" да
+ROOT="$(root half "$(settings PreToolUse 50)" '{ broken')"
+report "SC-AK-2052 — негодный второй файл настроек не отменяет короткую запись" "$(between "$(passed_limit plain PreToolUse)" 41 45)" да
 ROOT="$(root raised "$(settings PreToolUse 900)")"
 report "SC-AK-2052 — поднятая запись даёт переменной больше" "$(passed_limit plain PreToolUse RT_HOOK_LIMIT_ZZ_QUICK=700)" 700
 kit own
@@ -101,9 +105,9 @@ report "SC-AK-2052 — своя ветка вне суммы режется по
 
 kit hang
 branch hang zz-hang 'PreToolUse .*' 'sleep 12'
-ROOT="$(root short "$(settings PreToolUse 6)")"
+ROOT="$(root short "$(settings PreToolUse 10)")"
 run hang PreToolUse
-report "SC-AK-2052 — короткая запись: запрет раньше её предела" "$(yes_if denied) $([ "$TOOK" -lt 6 ] && echo быстро || echo "долго:$TOOK")" 'да быстро'
+report "SC-AK-2052 — короткая запись: запрет раньше её предела" "$(yes_if denied) $([ "$TOOK" -lt 10 ] && echo быстро || echo "долго:$TOOK")" 'да быстро'
 report "SC-AK-2052 — короткая запись: отказ называет поле записи" "$(yes_if has 'raises \"timeout\" of the dispatcher entry of PreToolUse')" да
 ROOT="$(root bare)"
 
@@ -131,6 +135,26 @@ rm -f "$TMP/called"
 OUT="$(input PreToolUse | (cd "$REPO" && CLAUDE_PROJECT_DIR="$ROOT" bash -c 'trap "" XFSZ; ulimit -f 0; exec bash "$0" PreToolUse' "$TMP/notmp/dispatch.sh" 2>&1))"
 CODE=$?
 report "SC-AK-2052 — оборванная запись ввода: запрет, ветка не зовётся" "$({ denied || [ "$CODE" = 2 ]; } && echo да || echo "нет:$CODE") $(yes_if test -e "$TMP/called")" 'да нет'
+DENY="printf '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"%3000s\"}}\\n' x"
+for case in "cut0:$DENY; exit 0:с кодом 0" "cut1:$DENY:с кодом записи"; do
+    name="${case%%:*}" body="${case#*:}"
+    kit "$name"
+    branch "$name" zz-deny 'PreToolUse .*' "${body%:*}"
+    OUT="$(input PreToolUse | (cd "$REPO" && CLAUDE_PROJECT_DIR="$ROOT" bash -c 'trap "" XFSZ; ulimit -f 1; exec bash "$0" PreToolUse' "$TMP/$name/dispatch.sh" 2>/dev/null))"
+    report "SC-AK-2052 — оборванный ответ ветки ${case##*:}: запрет с выходом" "$(yes_if denied) $(yes_if has 'frees the disk or fixes TMPDIR')" 'да да'
+done
+
+# --- файлы рядом с диспетчером ----------------------------------------------------------------
+kit stale
+branch stale zz-mark 'PreToolUse .*' "touch \"$TMP/stale-called\""
+sed 's/^rt_record_room()/rt_record_room_gone()/' "$HOOKS/time-limit.sh" >"$TMP/stale/time-limit.sh"
+run stale PreToolUse
+report "SC-AK-2042 — ограничитель прежней редакции: запрет называет файл" \
+    "$(yes_if denied) $(yes_if has 'the file time-limit.sh') $(yes_if test -e "$TMP/stale-called")" 'да да нет'
+kit stale
+rm -f "$TMP/stale/answers.sh"
+run stale PreToolUse
+report "SC-AK-2042 — нет файла ответов: запрет называет файл" "$(yes_if denied) $(yes_if has 'the file answers.sh')" 'да да'
 
 # --- пары «ветка, событие» пакета -------------------------------------------------------------
 # Каждая пара — каталог с одной веткой: шапка пакетной, тело — зависание.
@@ -144,7 +168,15 @@ pair() {
     { echo '#!/usr/bin/env bash'; grep -E '^# rt-hook(-timeout)?:' "$file"; echo 'sleep 12'; } >"$TMP/pair$n/$name.sh"
     start="$(date +%s)"
     out="$(input "$event" "${subject:-Bash}" | (cd "$REPO" && env CLAUDE_PROJECT_DIR="$TMP/bare" "$variable=1" bash "$TMP/pair$n/dispatch.sh" "$event" 2>/dev/null))"
-    if printf '%s' "$out" | grep -qF "$name.sh ran past its limit of 1 s" && [ $(($(date +%s) - start)) -lt 9 ]; then echo да; else echo нет; fi >"$TMP/pair$n.result"
+    if printf '%s' "$out" | grep -qF "$name.sh ran past its limit of 1 s" && [ $(($(date +%s) - start)) -lt 9 ] &&
+        refused_on "$event" "$out"; then echo да; else echo нет; fi >"$TMP/pair$n.result"
+}
+# На событии с запретом слова о пределе должны быть запретом, а не сообщением.
+refused_on() {
+    case "$1" in
+        PreToolUse | Stop | SubagentStop) OUT="$2" denied ;;
+        *) return 0 ;;
+    esac
 }
 n=0 labels=()
 for file in "$HOOKS"/*.sh; do
@@ -187,12 +219,14 @@ fake() {
     printf '#!/bin/sh\n%s\n' "$3" >"$TMP/$1/$2"
     chmod +x "$TMP/$1/$2"
 }
-fake perl-hang perl 'sleep 12.341'
-fake jq-hang jq 'sleep 12.341'
-fake both-hang perl 'sleep 12.341'
-fake both-hang jq 'sleep 12.341'
-fake parse-hang jq "case \"\$*\" in *@sh*) sleep 12.341 ;; *) exec '$REAL_JQ' \"\$@\" ;; esac"
-fake node-hang node 'sleep 12.341'
+fake perl-hang perl "$HANG"
+fake jq-hang jq "$HANG"
+fake both-hang perl "$HANG"
+fake both-hang jq "$HANG"
+fake parse-hang jq "case \"\$*\" in *@sh*) $HANG ;; *) exec '$REAL_JQ' \"\$@\" ;; esac"
+fake node-hang node "$HANG"
+fake node-count node "echo x >>'$TMP/node-calls'; $HANG"
+for v in 21.0.0 22.0.0; do fake "nvm-hang/versions/node/v$v/bin" node "$HANG"; done
 fake node-slow node "sleep 3; exec '$REAL_NODE' \"\$@\""
 kit probe
 branch probe zz-mark 'PreToolUse .*' "touch \"$TMP/probed\""
@@ -214,15 +248,27 @@ run probe PreToolUse PATH="$TMP/node-slow:$PATH" RT_HOOK_LIMIT_PROBE=8
 slow="${OUT:-пусто} $(yes_if test -e "$TMP/probed")"
 run probe PreToolUse PATH="$TMP/node-slow:$PATH" RT_HOOK_LIMIT_PROBE=1
 report "SC-AK-2054 — предел поднят переменной, а без неё запрет" "$slow $(yes_if has 'did not answer within 1 s')" 'пусто да да'
+run probe PreToolUse PATH="$TMP/node-count:$PATH" RT_HOOK_LIMIT_PROBE=2
+report "SC-AK-2054 — зависший node запускается один раз" "$(wc -l <"$TMP/node-calls" 2>/dev/null | tr -d ' ')" 1
+ROOT="$(root ten "$(settings PreToolUse 10)")"
+run probe PreToolUse PATH="$TMP/node-hang:$PATH" NVM_DIR="$TMP/nvm-hang" RT_HOOK_LIMIT_PROBE=30
+report "SC-AK-2054 — проверки узлов делят остаток записи" "$(yes_if denied) $([ "$TOOK" -lt 10 ] && echo в-записи || echo "долго:$TOOK")" 'да в-записи'
+ROOT="$(root bare)"
+kit nofacts
+branch nofacts zz-mark 'PreToolUse .*' ':'
+rm -f "$TMP/nofacts/facts.sh"
+run nofacts PreToolUse PATH="$TMP/jq-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
+report "SC-AK-2054 — без facts.sh разбор ввода идёт под пределом" \
+    "$(yes_if denied) $(yes_if has 'on the input') $([ "$TOOK" -lt 9 ] && echo быстро || echo "долго:$TOOK")" 'да да быстро'
 
 kit left
-branch left zz-hang 'PreToolUse .*' 'sleep 12.567 & sleep 12.567'
+branch left zz-hang 'PreToolUse .*' "$LEFT & $LEFT"
 ROOT="$(root bare)"
 run left PreToolUse RT_HOOK_LIMIT_ZZ_HANG=1
 branch_took=$TOOK
 run probe PreToolUse PATH="$TMP/both-hang:$PATH" RT_HOOK_LIMIT_PROBE=1
 sleep 1
 report "SC-AK-2054 — после отказа процессов нет" \
-    "$([ "$branch_took" -lt 7 ] && [ "$TOOK" -lt 7 ] && echo быстро || echo "долго:$branch_took,$TOOK") $(pgrep -f 'sleep 12\.(341|567)' >/dev/null && echo живы || echo сняты)" 'быстро сняты'
+    "$([ "$branch_took" -lt 7 ] && [ "$TOOK" -lt 7 ] && echo быстро || echo "долго:$branch_took,$TOOK") $(pgrep -f "sleep 12\.(3|5)$$\$" >/dev/null && echo живы || echo сняты)" 'быстро сняты'
 
 suite_result "диспетчер: предел каждой ветки и каждого проверочного запуска"

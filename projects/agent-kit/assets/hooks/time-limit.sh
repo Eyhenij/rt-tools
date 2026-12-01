@@ -12,7 +12,7 @@
 # dispatcher shares with it.
 #
 # The dispatcher takes from here the limits of its branches and probes — the timeout of the record of
-# the event among them —, the run of a branch, and the merge of the answers of several branches.
+# the event among them —, and the run of a branch.
 #
 # A Mac without GNU coreutils has no `timeout`: a call of the missing command failed, the hook took
 # it for a failed engine, and the edit passed unjudged. A limiter counts only when it runs: bash 3.2
@@ -72,11 +72,11 @@ rt_watched() {
     set -m
     "$@" <&0 &
     pid=$!
+    # The trap stands before the sleep: a call that ends at once ends the watcher before it has one.
     (
+        trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
         sleep "$limit" &
-        nap=$!
-        trap 'kill "$nap" 2>/dev/null; exit 0' TERM
-        wait "$nap"
+        wait "$!"
         kill -KILL -- "-$pid" 2>/dev/null
     ) </dev/null >/dev/null 2>&1 &
     watcher=$!
@@ -89,9 +89,19 @@ rt_watched() {
     return "$code"
 }
 
-# The limiter of a probe: perl once the caller has proved it runs and set `rt_perl_ok`, else the watcher.
+# The limiter of a probe: perl once the caller has proved it runs and set `rt_perl_ok`, else the
+# watcher. A caller that set `rt_probe_deadline` gets no probe past that second of the run: several
+# probes in a row share what is left, and with nothing left the code is 124.
+#   rt_probe_run <limit> <command> [args…]
 rt_probe_run() {
-    if [ -n "${rt_perl_ok:-}" ]; then rt_limited "$@"; else rt_watched "$@" 2>/dev/null; fi
+    local limit="$1" left
+    shift
+    if [ -n "${rt_probe_deadline:-}" ]; then
+        left=$((rt_probe_deadline - SECONDS))
+        [ "$left" -ge 1 ] || return 124
+        [ "$limit" -le "$left" ] || limit=$left
+    fi
+    if [ -n "${rt_perl_ok:-}" ]; then rt_limited "$limit" "$@"; else rt_watched "$limit" "$@" 2>/dev/null; fi
 }
 
 # The limit of a probe of a command: 10 s, on the prompt of the owner 8; `RT_HOOK_LIMIT_PROBE` raises
@@ -109,28 +119,30 @@ rt_probe_limit_of() {
 
 # The limit of the record of an event: the smallest `timeout` of the dispatcher commands of the event
 # in the settings of the project. A command with no field counts as the default of the app — 600 s, on
-# the prompt of the owner 30 —, and so does a file that does not parse or names no such command.
+# the prompt of the owner 30. Each file is read apart: one that does not parse or names no such command
+# leaves the entry of the other in force, and with no entry read the default stands.
 #   rt_record_limit <event> <root of the project> <limit of the read>
 rt_record_limit() {
-    local default=600 file files=() found=""
+    local default=600 file one found=""
     [ "$1" = UserPromptSubmit ] && default=30
     for file in "$2/.claude/settings.json" "$2/.claude/settings.local.json"; do
-        [ -f "$file" ] && files[${#files[@]}]="$file"
+        [ -f "$file" ] || continue
+        one="$(rt_probe_run "$3" jq -r --arg e "$1" --argjson d "$default" '
+            [.hooks[$e][]? | .hooks[]?
+                | select((.command | type) == "string" and (.command | test("dispatch\\.sh[^A-Za-z0-9_]+" + $e + "([^A-Za-z]|$)")))
+                | if (.timeout | type) == "number" then (.timeout | floor) else $d end] | min // empty' "$file" 2>/dev/null)"
+        case "$one" in '' | *[!0-9]*) continue ;; esac
+        [ -n "$found" ] && [ "$found" -le "$one" ] || found="$one"
     done
-    [ "${#files[@]}" -gt 0 ] && found="$(rt_probe_run "$3" jq -rs --arg e "$1" --argjson d "$default" '
-        [.[] | .hooks[$e][]? | .hooks[]?
-            | select((.command | type) == "string" and (.command | test("dispatch\\.sh[^A-Za-z0-9_]+" + $e + "([^A-Za-z]|$)")))
-            | if (.timeout | type) == "number" then (.timeout | floor) else $d end] | min // $d' "${files[@]}" 2>/dev/null)"
-    case "$found" in '' | *[!0-9]*) found=$default ;; esac
-    printf '%s' "$found"
+    printf '%s' "${found:-$default}"
 }
 
 # What is left of the limit of the record after <elapsed> s: a tenth of the record is kept back, no
-# less than 2 s and no more than 20, so the refusal is written before the app ends the dispatcher.
+# less than 3 s and no more than 20, so the refusal is written before the app ends the dispatcher.
 #   rt_record_room <record> <elapsed>
 rt_record_room() {
     local keep=$(($1 / 10))
-    [ "$keep" -ge 2 ] || keep=2
+    [ "$keep" -ge 3 ] || keep=3
     [ "$keep" -le 20 ] || keep=20
     printf '%s' $(($1 - $2 - keep))
 }
@@ -162,6 +174,13 @@ rt_branch_run() {
     rt_limited "$1" bash "$2" <"$3" >"$4" 2>"$5"
 }
 
+# A full disk cuts the answer of a branch short, and a refusal cut short is read as nothing: the
+# directory must still take <bytes> more, written into <file>.
+#   rt_room_left <file> <bytes>
+rt_room_left() {
+    printf '%*s' "$2" '' 2>/dev/null >"$1"
+}
+
 # A line of the journal of the turn exit in the common directory of git. The next turn starts with a
 # «движок упал» line, so a released turn is not released in silence.
 rt_refusal_journal() {
@@ -190,41 +209,6 @@ rt_refusal_answer() {
             ;;
         *) printf '%s\n' "$2" ;;
     esac
-}
-
-# The answers of several branches are merged into one object. Objects printed one after another are
-# no longer one answer: the agent read them as raw text, and the laws and the handover of a session
-# start arrived cut. The texts of the context and of the system message are joined by an empty line,
-# the plain text of a branch goes into the context, the other fields are taken in the order of the
-# branches. An event without a context field keeps the text in the system message.
-#   rt_answer_merge <event> <the answers, a JSON string per line>
-rt_answer_merge() {
-    local with_context=false
-    case "$1" in SessionStart | UserPromptSubmit | PreToolUse | PostToolUse) with_context=true ;; esac
-    printf '%s' "$2" | jq -sc --arg ev "$1" --argjson ctx "$with_context" '
-        map(. as $s | (try ($s | fromjson) catch null) as $j
-            | if ($j | type) == "object" then {obj: $j} else {text: ($s | sub("\\s+$"; ""))} end)
-        | [.[] | .obj // empty] as $objs
-        | ([$objs[] | .hookSpecificOutput.additionalContext // empty]
-            + [.[] | .text // empty | select(length > 0)]) as $texts
-        | [$objs[] | .systemMessage // empty] as $sys
-        | (reduce $objs[] as $o ({};
-            . * ($o | del(.systemMessage)
-                | if (.hookSpecificOutput | type) == "object"
-                  then .hookSpecificOutput |= del(.additionalContext) else . end))) as $base
-        | if $ctx then
-            $base
-            | if ($texts | length) > 0 then
-                .hookSpecificOutput = ((.hookSpecificOutput // {})
-                    + {hookEventName: $ev, additionalContext: ($texts | join("\n\n"))})
-              else . end
-            | if ($sys | length) > 0 then .systemMessage = ($sys | join("\n\n")) else . end
-          else
-            ($base | del(.hookSpecificOutput))
-            | if (($sys + $texts) | length) > 0 then .systemMessage = (($sys + $texts) | join("\n\n"))
-              else . end
-          end
-    ' 2>/dev/null
 }
 
 # The limit of a check: the variable when it holds a positive whole number, cut to what the timeout of

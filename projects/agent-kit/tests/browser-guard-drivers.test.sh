@@ -111,7 +111,7 @@ tool_call "SC-AK-1267 — закреплённое расширение прох
 # возвращался. Поэтому имя инструмента прогоняется через диспетчер.
 DISPATCH_DIR="$(mktemp -d)"
 cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" \
-    "$ASSETS/hooks/deny-tail.sh" "$ASSETS/hooks/decide.sh" "$ASSETS/hooks/facts.sh" \
+    "$ASSETS/hooks/deny-tail.sh" "$ASSETS/hooks/decide.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" \
     "$ASSETS/hooks/browser-guard-no-other-drivers.sh" "$DISPATCH_DIR/" 2>/dev/null
 # The copied guard asks the decider of the package: the copy has no checks directory next to it.
 export RT_DECIDE_CMD="$ASSETS/checks/decide.mjs"

@@ -42,7 +42,7 @@ mkdir -p "$DISP"
 git init -q "$REPO"
 git -C "$REPO" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m base
 # $1 — каталог диспетчера; без него — $DISP.
-dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/deny-tail.sh" "${1:-$DISP}/" 2>/dev/null; }
+dispatcher_files() { cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/answers.sh" "$HOOKS/deny-tail.sh" "${1:-$DISP}/" 2>/dev/null; }
 dispatcher_files
 printf '#!/usr/bin/env bash\n# rt-hook: PreToolUse .*\n# rt-hook: Stop\n# rt-hook: SubagentStop\n# rt-hook: UserPromptSubmit\ntouch "%s"\n' "$CALLED" >"$DISP/aa_mark.sh"
 

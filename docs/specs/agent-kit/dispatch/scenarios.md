@@ -386,8 +386,11 @@ Given the limiter file is missing, does not parse, does not load to its end or i
 When a tool call or the end of a turn is dispatched
 Then it is refused by the code 2 with the way out, and no branch is called
 And during a merge the command that undoes it passes
+And a limiter that lacks a function the dispatcher calls, or a missing file of the answers, is
+refused by a decision that names the file
 
-Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`,
+`projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
 ### SC-AK-2052 — every branch runs under a limit inside the record of the event
 
@@ -397,8 +400,10 @@ Then the branch is ended at its declared limit, at 300 s or on the prompt at 8, 
 the timeout of the record in the settings of the project leaves
 And a tool call and the end of a turn are refused, naming the variable of the branch or, with the
 limit cut by the record, its `timeout` field
+And a settings file that does not parse leaves the entry of the other file in force
 And a process left behind by a branch does not hold the dispatcher
 And with no temporary file for the branches none runs, and the action is refused with the way out
+And an answer of a branch cut short by a full disk is refused the same way
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
@@ -417,6 +422,8 @@ Given a perl, a jq, both of them or a node that does not answer, or a jq that ha
 When a tool call is dispatched
 Then it is refused, naming the command and `RT_HOOK_LIMIT_PROBE`, and no process of the call is left
 And a slow node passes within a raised limit and is refused without it
+And a hung node of PATH is started once, and the probes of the nodes share what the record leaves
+And with no file of the facts the parse of the input still runs under the limit of a probe
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 

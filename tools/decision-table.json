@@ -1,4 +1,4 @@
-# rt-kit v0.42.3 · checks/decision-table.json · 1117744abf19 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · checks/decision-table.json · 7fdfc8feff0a · правится надстройкой, не здесь
 {
     "areas": {
         "browser": {
@@ -668,6 +668,11 @@
             "file": "time-limit.sh",
             "kind": "helper",
             "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
+        },
+        {
+            "file": "answers.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the dispatcher sources it and gives the answers of the branches as one"
         },
         {
             "file": "code-writes.sh",
