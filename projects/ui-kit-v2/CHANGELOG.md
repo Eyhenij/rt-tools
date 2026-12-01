@@ -1,3 +1,10 @@
+## [Unreleased]
+
+### Features
+
+- **rt:ui-kit-v2:** `rt-field` с входом `choiceState` показывает ошибку и звёздочку флажка, переключателя, счётчика и радиокнопки, а они краснеют; без входа поля не меняются (RT-2880)
+- **rt:ui-kit-v2:** `RtFieldControl` — общая основа флажка, переключателя, счётчика и радиокнопки; отключение, касание и запись значения прежние. Наследник этих полей в приложении проверяет у себя занятые имена: `element`, `invalid`, `errors`, `required`, `control$`, `emitChange`, `markTouched`, `speaks`, `requiredValidator`, у радиокнопки ещё `unfit` (RT-2880)
+
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 
 ### Bug Fixes

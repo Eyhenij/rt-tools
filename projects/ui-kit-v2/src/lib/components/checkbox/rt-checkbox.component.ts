@@ -4,9 +4,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     computed,
-    ElementRef,
     forwardRef,
-    inject,
     input,
     InputSignal,
     InputSignalWithTransform,
@@ -17,11 +15,12 @@ import {
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, ValidatorFn, Validators } from '@angular/forms';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtAnnounceChange, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
+import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 
@@ -82,28 +81,15 @@ function checkedAttribute(value: BooleanInput | null | undefined): boolean | nul
         class: BEM_BLOCK,
     },
 })
-export class RtCheckboxComponent implements ControlValueAccessor {
-    readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    #onChange: (value: boolean) => void = (): void => undefined;
-    #onTouched: () => void = (): void => undefined;
-
-    /** Отключение, назначенное формой через CVA (`setDisabledState`). */
-    readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
-
+export class RtCheckboxComponent extends RtFieldControl<boolean> {
     /** Отметка, записанная формой или нажатием. */
     readonly #model: WritableSignal<boolean> = signal<boolean>(false);
 
     protected readonly isChecked: Signal<boolean> = computed((): boolean => this.checked() ?? this.#model());
-    protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
 
     public readonly inputId: InputSignal<string | null> = input<string | null>(null);
 
     public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
-
-    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
-        transform: booleanAttribute,
-    });
 
     /** Отметка без формы; не заданный вход оставляет решение форме. */
     public readonly checked: InputSignalWithTransform<boolean | null, BooleanInput | null | undefined> = input<
@@ -127,23 +113,16 @@ export class RtCheckboxComponent implements ControlValueAccessor {
     public readonly description: InputSignal<string> = input<string>('');
 
     constructor() {
-        rtRegisterControlValue(this.#host, (): boolean => this.isChecked());
+        super();
+        rtRegisterControlValue(this.element, (): boolean => this.isChecked());
     }
 
-    public writeValue(value: boolean | null | undefined): void {
+    public override writeValue(value: boolean | null | undefined): void {
         this.#model.set(value === true);
     }
 
-    public registerOnChange(fn: (value: boolean) => void): void {
-        this.#onChange = fn;
-    }
-
-    public registerOnTouched(fn: () => void): void {
-        this.#onTouched = fn;
-    }
-
-    public setDisabledState(disabled: boolean): void {
-        this.#disabledByForm.set(disabled);
+    protected override requiredValidator(): ValidatorFn {
+        return Validators.requiredTrue;
     }
 
     protected toggle(): void {
@@ -154,9 +133,9 @@ export class RtCheckboxComponent implements ControlValueAccessor {
         const next: boolean = this.indeterminate() ? true : !this.isChecked();
         const previous: boolean = this.isChecked();
         this.#model.set(next);
-        this.#onChange(next);
-        rtAnnounceChange(this.#host, next, previous);
-        this.#onTouched();
+        this.emitChange(next);
+        rtAnnounceChange(this.element, next, previous);
+        this.markTouched();
         this.checkedChange.emit(next);
     }
 }

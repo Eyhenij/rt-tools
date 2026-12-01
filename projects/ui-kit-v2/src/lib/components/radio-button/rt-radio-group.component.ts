@@ -1,9 +1,11 @@
 import {
     afterRenderEffect,
     computed,
+    effect,
     inject,
     input,
     ElementRef,
+    Renderer2,
     signal,
     ChangeDetectionStrategy,
     Component,
@@ -16,6 +18,8 @@ import {
 import { IRtRadioGroupHost, IRtRadioGroupMember, RT_RADIO_GROUP } from './rt-radio-group.token';
 
 const BEM_BLOCK: string = 'rt-radio-group';
+
+const INVALID_SIGN: string = 'aria-invalid';
 
 /** Клавиши, переводящие выбор на соседа: вперёд и назад. */
 const NEXT_KEYS: ReadonlySet<string> = new Set<string>(['ArrowDown', 'ArrowRight']);
@@ -50,6 +54,13 @@ export type TRtRadioGroupOrientation = 'vertical' | 'horizontal';
 })
 export class RtRadioGroupComponent implements IRtRadioGroupHost {
     readonly #host: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #renderer: Renderer2 = inject(Renderer2);
+
+    /** Стоит ли знак негодности группы. */
+    #marked: boolean = false;
+
+    /** Знак, который стоял до знака группы: его поставило приложение, и он возвращается на место. */
+    #ownSign: string | null = null;
 
     /**
      * Радиокнопки группы. Их список ведут сами радиокнопки, а не запрос по содержимому: запрос не
@@ -64,6 +75,11 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
             (a: IRtRadioGroupMember, b: IRtRadioGroupMember): number => order.indexOf(a.element) - order.indexOf(b.element)
         );
     });
+
+    /** Негодна ли хоть одна: у роли `radio` своего знака негодности нет. */
+    readonly #unfit: Signal<boolean> = computed((): boolean =>
+        this.#members().some((radio: IRtRadioGroupMember): boolean => radio.unfit?.() ?? false)
+    );
 
     /** Радиокнопка, стоящая в порядке обхода: выбранная, иначе первая включённая. */
     protected readonly tabStop: Signal<IRtRadioGroupMember | null> = computed((): IRtRadioGroupMember | null => {
@@ -81,6 +97,23 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
     public readonly orientation: InputSignal<TRtRadioGroupOrientation> = input<TRtRadioGroupOrientation>('vertical');
 
     constructor() {
+        // Привязка на хосте стёрла бы `aria-invalid`, который приложение поставило само.
+        effect((): void => {
+            const unfit: boolean = this.#unfit();
+            if (unfit === this.#marked) {
+                return;
+            }
+            this.#marked = unfit;
+            if (unfit) {
+                this.#ownSign = this.#host.nativeElement.getAttribute(INVALID_SIGN);
+            }
+            const sign: string | null = unfit ? 'true' : this.#ownSign;
+            if (sign === null) {
+                this.#renderer.removeAttribute(this.#host.nativeElement, INVALID_SIGN);
+            } else {
+                this.#renderer.setAttribute(this.#host.nativeElement, INVALID_SIGN, sign);
+            }
+        });
         // Шаг Tab раздаётся после отрисовки: радиокнопки, выведенные `@for`, получают значение по
         // одной, и чтение выбора соседки до того, как ей поставили значение, роняет вид (NG0950).
         afterRenderEffect({

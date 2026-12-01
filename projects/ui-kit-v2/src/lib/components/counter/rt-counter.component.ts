@@ -1,6 +1,5 @@
-import { BooleanInput, NumberInput } from '@angular/cdk/coercion';
+import { NumberInput } from '@angular/cdk/coercion';
 import {
-    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
     computed,
@@ -14,11 +13,12 @@ import {
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR } from '@angular/forms';
 
-import { BlockDirective, ElemDirective } from '@rt-tools/core';
+import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RT_COUNTER_DECREASE_KEY, RT_COUNTER_INCREASE_KEY } from './rt-counter.const';
 
@@ -60,6 +60,7 @@ function clamp(value: number, min: number, max: number): number {
         // rt-tools
         BlockDirective,
         ElemDirective,
+        ModDirective,
 
         // components
         RtIconButtonComponent,
@@ -77,17 +78,14 @@ function clamp(value: number, min: number, max: number): number {
         '[attr.aria-label]': 'ariaLabel()',
     },
 })
-export class RtCounterComponent implements ControlValueAccessor {
-    #onChange: (value: number) => void = (): void => undefined;
-    #onTouched: () => void = (): void => undefined;
-
+export class RtCounterComponent extends RtFieldControl<number> {
     readonly #decreaseFallback: Signal<string> = rtKitLabel(RT_COUNTER_DECREASE_KEY);
     readonly #increaseFallback: Signal<string> = rtKitLabel(RT_COUNTER_INCREASE_KEY);
-    /** Отключение, назначенное формой через CVA (`setDisabledState`). */
-    readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
+
+    /** Число, которое держит форма: показанное бывает поднято до границы без её ведома. */
+    readonly #written: WritableSignal<number | null> = signal<number | null>(null);
 
     protected readonly value: WritableSignal<number> = signal<number>(0);
-    protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
     /** Своя подпись важнее умолчания: форма знает, что именно считает */
     protected readonly decreaseAriaLabel: Signal<string> = computed((): string => this.decreaseLabel() || this.#decreaseFallback());
     protected readonly increaseAriaLabel: Signal<string> = computed((): string => this.increaseLabel() || this.#increaseFallback());
@@ -118,24 +116,15 @@ export class RtCounterComponent implements ControlValueAccessor {
 
     public readonly increaseLabel: InputSignal<string> = input<string>('');
 
-    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
-        transform: booleanAttribute,
-    });
-
-    public writeValue(value: number | null | undefined): void {
+    public override writeValue(value: number | null | undefined): void {
+        this.#written.set(value ?? null);
         this.value.set(clamp(Number(value ?? this.min()), this.min(), this.max()));
     }
 
-    public registerOnChange(fn: (value: number) => void): void {
-        this.#onChange = fn;
-    }
-
-    public registerOnTouched(fn: () => void): void {
-        this.#onTouched = fn;
-    }
-
-    public setDisabledState(disabled: boolean): void {
-        this.#disabledByForm.set(disabled);
+    protected override speaks(): boolean {
+        const written: number | null = this.#written();
+        // Пустая строка — то же пустое значение: `Validators.required` отвергает и её.
+        return written === null || String(written) === '' || Number(written) === this.value();
     }
 
     protected decrease(): void {
@@ -155,7 +144,8 @@ export class RtCounterComponent implements ControlValueAccessor {
             return;
         }
         this.value.set(next);
-        this.#onChange(next);
-        this.#onTouched();
+        this.#written.set(next);
+        this.emitChange(next);
+        this.markTouched();
     }
 }

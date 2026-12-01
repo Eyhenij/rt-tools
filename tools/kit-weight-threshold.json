@@ -8,13 +8,12 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 204795,
-  "gzip": 51888,
+  "total": 206656,
+  "gzip": 52277,
   "parts": {
-    "select": 39427,
-    "form-control": 3684,
-    "input": 30022,
-    "popover": 12365,
+    "select": 39420,
+    "input": 30014,
+    "popover": 12359,
     "menu": 20742,
     "bottom-sheet": 21176,
     "icon": 15022,
@@ -23,6 +22,7 @@
     "icon-button": 13895,
     "core": 26416,
     "radius": 498,
+    "form-control": 5443,
     "dialog": 11344
   },
   "styles": {

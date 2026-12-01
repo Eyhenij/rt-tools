@@ -17,9 +17,10 @@ import {
     WritableSignal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AbstractControl, ControlValueAccessor, NgControl, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, ControlValueAccessor, NgControl, ValidationErrors } from '@angular/forms';
 
 import { IRtInput, IRtKitConfig, rtAnnounceChange, rtKitDefault, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
+import { RtControlState } from './rt-form-control.state';
 
 /**
  * Базовый класс input-семейства common/ui. Владеет единым CVA-ядром:
@@ -35,40 +36,6 @@ import { IRtInput, IRtKitConfig, rtAnnounceChange, rtKitDefault, rtRegisterContr
  * с отдельным display-состоянием (autocomplete, input-number) дополнительно
  * переопределяют `writeValue`/`clearValue`, синхронизируя свой display-сигнал.
  */
-/**
- * Состояние формы, каким его видит поле: негодность, ошибки и обязательность.
- *
- * Собрано одной записью затем, что источников у него два и говорят они по-разному. Прежняя
- * привязка рассылает состояние событиями контрола, сигнальная — не рассылает вовсе и отдаёт
- * его чтениями своего переходника. Порознь эти два пути дали бы полю два набора сигналов, и
- * обёртке пришлось бы знать, какой из них живой.
- */
-interface IControlState {
-    invalid: boolean;
-    errors: ValidationErrors | null;
-    required: boolean;
-    /** Касались ли контрола или правили его: до этого пустое обязательное поле не краснеет. */
-    interacted: boolean;
-}
-
-/** Состояние поля, которому форма ещё ничего не сказала. */
-const PRISTINE_STATE: IControlState = { invalid: false, errors: null, required: false, interacted: false };
-
-/** Рассылает ли контрол своё состояние. Переходник сигнальной формы — не рассылает. */
-function emitsEvents(control: AbstractControl): boolean {
-    return typeof (control.events as { pipe?: unknown } | undefined)?.pipe === 'function';
-}
-
-/** Состояние формы, снятое с контрола любого рода. */
-function stateOf(control: AbstractControl): IControlState {
-    return {
-        invalid: !!control.invalid && (control.touched || control.dirty),
-        errors: control.errors,
-        required: control.hasValidator(Validators.required),
-        interacted: control.touched || control.dirty,
-    };
-}
-
 @Directive()
 export abstract class RtFormControlBase<TValue> implements ControlValueAccessor, OnInit {
     readonly #ngControl: NgControl | null = inject(NgControl, { self: true, optional: true });
@@ -96,13 +63,8 @@ export abstract class RtFormControlBase<TValue> implements ControlValueAccessor,
     readonly #requiredAssigned: WritableSignal<boolean> = signal<boolean>(false);
     /** Подпись поля, объявленная rt-field: заголовок шторки, в которой на телефоне открывается выбор. */
     readonly #fieldLabelAssigned: WritableSignal<string> = signal<string>('');
-    /** Состояние, разосланное прежней привязкой: её контрол сигналами не читается. */
-    readonly #pushedState: WritableSignal<IControlState> = signal<IControlState>(PRISTINE_STATE);
-    /**
-     * Контрол сигнальной привязки. Его состояние не рассылается, а читается геттерами, и
-     * внутри геттеров стоят вызовы сигналов формы — то есть из `computed` оно реактивно.
-     */
-    readonly #signalControl: WritableSignal<AbstractControl | null> = signal<AbstractControl | null>(null);
+    /** Состояние формы: у сигнальной привязки читается, у прежней берётся разосланное. */
+    readonly #state: RtControlState = new RtControlState();
     /** Отключение, назначенное формой через CVA (`setDisabledState`). */
     readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
 
@@ -115,21 +77,15 @@ export abstract class RtFormControlBase<TValue> implements ControlValueAccessor,
      * контрол, созданный отключённым, оказывался бы редактируемым.
      */
     protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
-    /** Состояние формы: у сигнальной привязки читается, у прежней берётся разосланное. */
-    readonly #state: Signal<IControlState> = computed((): IControlState => {
-        const control: AbstractControl | null = this.#signalControl();
-        return control === null ? this.#pushedState() : stateOf(control);
-    });
-
     /**
      * Пустое поле, обязательное по слову rt-field, которого уже коснулись. Валидатор формы здесь
      * не нужен: его ошибку контрол и так получает от формы.
      */
     readonly #missingRequired: Signal<boolean> = computed(
-        (): boolean => this.#requiredAssigned() && !this.#state().required && this.#state().interacted && !this.hasValue()
+        (): boolean => this.#requiredAssigned() && !this.#state.required() && this.#state.interacted() && !this.hasValue()
     );
 
-    protected readonly isInvalid: Signal<boolean> = computed((): boolean => this.#state().invalid || this.#missingRequired());
+    protected readonly isInvalid: Signal<boolean> = computed((): boolean => this.#state.invalid() || this.#missingRequired());
 
     /** Видимость кнопки очистки: включена, есть значение, поле активно. */
     protected readonly showClearButton: Signal<boolean> = computed(
@@ -198,11 +154,11 @@ export abstract class RtFormControlBase<TValue> implements ControlValueAccessor,
 
     /** Текущие ошибки связанного контрола — источник текста ошибки в rt-field. */
     public readonly errors: Signal<ValidationErrors | null> = computed(
-        (): ValidationErrors | null => this.#state().errors ?? (this.#missingRequired() ? { required: true } : null)
+        (): ValidationErrors | null => this.#state.errors() ?? (this.#missingRequired() ? { required: true } : null)
     );
 
     /** Обязателен ли контрол — по валидатору формы или по слову rt-field. Для авто-«*». */
-    public readonly required: Signal<boolean> = computed((): boolean => this.#state().required || this.#requiredAssigned());
+    public readonly required: Signal<boolean> = computed((): boolean => this.#state.required() || this.#requiredAssigned());
 
     /**
      * Заголовок шторки выбора на телефоне: подпись поля, затем собственная подпись контрола
@@ -233,18 +189,11 @@ export abstract class RtFormControlBase<TValue> implements ControlValueAccessor,
         if (control === null) {
             return;
         }
-        // Контрол, который состояния не рассылает, — переходник сигнальной формы: событий у
-        // него нет вовсе, и подписка на них роняла поле из запуска вместе со всем поддеревом
-        // разметки. Состояние у него читается геттерами, поэтому берётся вычислением.
-        if (!emitsEvents(control)) {
-            this.#signalControl.set(control);
-            return;
-        }
         // Авто-подсветка invalid + зеркало ошибок/required для rt-field.
-        this.#pushedState.set(stateOf(control));
-        control.events.pipe(takeUntilDestroyed(this.#destroyRef)).subscribe((): void => {
-            this.#pushedState.set(stateOf(control));
-        });
+        this.#state
+            .follow(control)
+            .pipe(takeUntilDestroyed(this.#destroyRef))
+            .subscribe((): void => this.#state.refresh());
     }
 
     public writeValue(value: TValue | null): void {

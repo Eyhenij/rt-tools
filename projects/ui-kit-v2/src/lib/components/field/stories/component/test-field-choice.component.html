@@ -1,0 +1,46 @@
+<app-story-themes caption="Негодные поля выбора в обеих темах">
+    <ng-template>
+        <rt-field choiceState label="Согласие" hint="Нужно для заказа">
+            <rt-checkbox [formControl]="unticked">Согласен с условиями</rt-checkbox>
+        </rt-field>
+        <rt-field choiceState label="Отмечен" [errors]="texts">
+            <rt-checkbox [formControl]="ticked">Отмеченный негодный</rt-checkbox>
+        </rt-field>
+        <rt-field choiceState label="Смешанный">
+            <rt-checkbox indeterminate [formControl]="unticked">Смешанный негодный</rt-checkbox>
+        </rt-field>
+        <rt-field choiceState label="Карточка">
+            <rt-checkbox card description="Пояснение второй строкой" [formControl]="unticked">Флажок карточкой</rt-checkbox>
+        </rt-field>
+        <rt-field choiceState label="Карточка отмечена" [errors]="texts">
+            <rt-checkbox card [formControl]="ticked">Отмеченная карточка</rt-checkbox>
+        </rt-field>
+        <rt-field choiceState label="Выключен">
+            <rt-toggle-switch label="Переключатель" [formControl]="unticked" />
+        </rt-field>
+        <rt-field choiceState label="Включён" [errors]="texts">
+            <rt-toggle-switch label="Переключатель" [formControl]="ticked" />
+        </rt-field>
+        <rt-field choiceState label="Гости" [errors]="texts">
+            <rt-counter ariaLabel="Гости" [formControl]="count" />
+        </rt-field>
+        <rt-field choiceState label="Номер">
+            <rt-radio-group ariaLabel="Номер">
+                <rt-radio-button value="single" label="Одноместный" [formControl]="unpicked" />
+                <rt-radio-button value="double" label="Двухместный" [formControl]="unpicked" />
+            </rt-radio-group>
+        </rt-field>
+        <rt-field choiceState label="Номер выбран" [errors]="texts">
+            <rt-radio-group ariaLabel="Номер">
+                <rt-radio-button card value="single" label="Одноместный" [formControl]="picked" />
+                <rt-radio-button card value="double" label="Двухместный" [formControl]="picked" />
+            </rt-radio-group>
+        </rt-field>
+        <rt-field choiceState label="Отключён входом">
+            <rt-checkbox disabled [formControl]="unticked">Отключённый негодный</rt-checkbox>
+        </rt-field>
+        <rt-field label="Без входа" hint="Поле о флажке молчит">
+            <rt-checkbox [formControl]="unticked">Вид прежний</rt-checkbox>
+        </rt-field>
+    </ng-template>
+</app-story-themes>

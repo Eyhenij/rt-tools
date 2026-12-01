@@ -172,6 +172,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `help`             | `string`                       | `''`      |
 | `readonly`         | `boolean`                      | `false`   |
 | `required`         | `boolean`                      | `false`   |
+| `choiceState`      | `boolean`                      | `false`   |
 | `loading`          | `boolean`                      | `false`   |
 | `hideRequiredMark` | `boolean`                      | `false`   |
 | `reserveHintSpace` | `boolean`                      | `false`   |
@@ -180,6 +181,10 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 Звёздочку поле рисует, обнаружив у контрола валидатор `required`. Шаблонной форме валидатор на
 контроле не виден, и обязательность она объявляет входом `required`. `hideRequiredMark` звёздочку
 глушит — для форм, где обязательны все поля и маркер становится шумом.
+
+`choiceState` включает ошибку, звёздочку и красный вид флажка, переключателя, счётчика и
+радиокнопки; без него поле о них молчит. Флажок и переключатель обязательны по
+`Validators.requiredTrue`. Вид — в истории [`Choice`](./?path=/story/molecules-forms-field--choice).
 
 ## Выходы
 
