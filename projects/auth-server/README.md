@@ -84,7 +84,9 @@ The refusals are `unauthenticated` and `permission_denied`. A procedure reads th
 
 `syncPermissionCatalog` creates the roles the client of the admin lacks and removes none. Removing
 a role takes it from every person who holds it. The rights Keycloak holds beyond the catalog are
-named in the log. The sync client needs a service account with `view-clients` and `manage-clients`.
+named in the log. The sync client needs a service account with `view-clients` and `manage-clients`
+and, since Keycloak 26.8.2, the default client scope `kc-admin-api`: without it the admin API answers
+401.
 
 ## Connecting it to an application
 
