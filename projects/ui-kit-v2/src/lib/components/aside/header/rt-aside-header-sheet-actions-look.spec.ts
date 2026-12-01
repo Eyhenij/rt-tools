@@ -79,6 +79,22 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(radiusOf(fixture, 'row')).toBeNull();
     });
 
+    it('SC-UKV-2060: вид места, который значку вне слота поставил другой хозяин, шапка не снимает', (): void => {
+        const { fixture, sheet } = setup(false);
+        const row: RtIconButtonComponent = fixture.debugElement.query(By.css('[qa-dataid="row"]'))
+            .componentInstance as RtIconButtonComponent;
+        row.setPlaceLook({ variant: 'primary', size: 'lg', radius: 'sm' });
+        fixture.detectChanges();
+
+        sheet.activate(true);
+        fixture.detectChanges();
+        sheet.activate(false);
+        fixture.detectChanges();
+
+        expect(controlClasses(fixture, 'row')).toEqual(expect.arrayContaining(['rt-icon-button--primary', 'rt-icon-button--lg']));
+        expect(radiusOf(fixture, 'row')).toBe('sm');
+    });
+
     it('SC-UKV-2060: вне шторки значки слота в своём виде, и шторка, ставшая панелью, его возвращает', (): void => {
         const { fixture, sheet } = setup(false);
 

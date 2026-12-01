@@ -24,8 +24,8 @@ export namespace IRtIconButton {
     export type HasPopup = 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
 
     /**
-     * Вид места, куда значок попал: его ставит хозяин места, и он сильнее входов `variant`, `size` и
-     * `radius`. Шапка шторки так даёт значкам панели вид своего «×».
+     * Вид места, куда значок попал: его ставит хозяин места, и он сильнее входов `variant`, `size`,
+     * `iconSize` и `radius`. Шапка шторки так даёт значкам панели вид своего «×».
      */
     export interface PlaceLook {
         readonly variant: Variant;

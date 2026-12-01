@@ -111,6 +111,10 @@ describe('RtRadiusDirective', (): void => {
             fixture.componentInstance.step.set(null);
             fixture.detectChanges();
             expect(host.getAttribute('data-rt-radius')).toBe('full');
+
+            directive.placeStep.set('sm');
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('sm');
         });
     });
 });

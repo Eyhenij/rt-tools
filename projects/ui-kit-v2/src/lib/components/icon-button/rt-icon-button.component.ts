@@ -178,7 +178,7 @@ export class RtIconButtonComponent {
     /** Размер квадрата. */
     public readonly size: InputSignal<IRtIconButton.Size> = input<IRtIconButton.Size>('md');
 
-    /** Размер иконки; пусто — берётся от размера кнопки. */
+    /** Размер иконки; пусто — берётся от размера кнопки. Вид места (`setPlaceLook`) этот вход перекрывает. */
     public readonly iconSize: InputSignal<IRtIcon.Size | null> = input<IRtIcon.Size | null>(null);
 
     /** HTML-type для нативного `<button>`. */
