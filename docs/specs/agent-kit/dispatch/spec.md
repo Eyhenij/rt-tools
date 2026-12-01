@@ -116,10 +116,17 @@ edit guards and the turn-closing guards.
   command, since a probe never started says nothing about its command.
 - **The input and the streams of a branch are files.** A process the branch left behind does not hold
   the dispatcher, and it lives on after an ordinary exit. With no temporary file, or with the input
-  written in part, no branch runs: the three refused events are refused, the others are told. After
+  written in part, no branch runs: the refused events are refused, the others are told. After
   each branch the directory must still take four bytes for a character of its answer and 4 KB more:
   an answer cut by a full disk is refused the same way. The refusal names the directory of temporary
   files, which the owner frees or fixes in their terminal.
+- **The refused events are a tool call, its permission window and the end of a turn.** The window of
+  `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
+  failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
+  temporary file and with a hung jq. The host reads only its decision with the code 0 there, so the
+  dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
+  limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
+  a merge and the install of node pass the window as they pass the call.
 - **Without a working command of the hooks, the limiter or the facts, a tool call and the end of a
   turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Every probe
@@ -129,7 +136,7 @@ edit guards and the turn-closing guards.
   facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
   no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
   the limit of a probe: a jq that hangs there is refused. The answer of a branch is read under the
-  same limit: a jq that hangs on it refuses the three refused events, naming jq and the branch, and on
+  same limit: a jq that hangs on it refuses the refused events, naming jq and the branch, and on
   the others it is told. The node of PATH is probed once, and the refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
   their own: present, loading to their last line and of this version — every function the dispatcher
   calls from the limiter is there. The refusal names the
@@ -310,6 +317,8 @@ Not applicable.
 
 ## History of changes
 
+- 2026-12-01 — task RT-3832: the dispatcher refused the permission window of nothing but a branch
+  that said so, and past a limit or with a broken neighbour it opened. Scenario SC-AK-2070.
 - 2026-12-01 — task RT-3797: a branch without a declared limit, a hung probe of perl and a hung parse
   of the input ran until the app ended the dispatcher, and the action passed. Every one has a limit
   inside the record of the event now. Scenarios SC-AK-2052, SC-AK-2053 and SC-AK-2054.

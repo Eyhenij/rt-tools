@@ -304,4 +304,35 @@ for bin in dead-1:node dead-4:jq dead-5:jq; do
     done
 done
 
+# --- SC-AK-2070 — окно разрешения запрещено там же, где вызов ---------------------------------------
+rm -f "$REPO/.nvmrc" "$REPO/.git/MERGE_HEAD"
+export NVM_DIR="$TMP/no-nvm"
+dispatcher_files
+# Запрет окна приложение читает только решением с кодом 0.
+window() {
+    if [ "$code" = 0 ] && printf '%s' "$out" | "$JQ" -e '.hookSpecificOutput.decision.behavior == "deny"' >/dev/null 2>&1; then
+        echo запрет-окна
+    else
+        printf '%s [%s]' "$code" "$out"
+    fi
+}
+kind w-no-perl perl
+kind w-no-jq jq
+kind w-bad-node node 'exit 1'
+for case in w-no-perl:'без perl окно запрещено' w-no-jq:'без jq окно запрещено' w-bad-node:'негодный node запрещает окно'; do
+    said "${case%%:*}" ls PermissionRequest
+    report "SC-AK-2070 — ${case#*:}" "$(window)" запрет-окна
+done
+git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
+said w-bad-node 'git merge --abort' PermissionRequest
+report 'SC-AK-2070 — выход из слияния проходит окно' "$(outcome)" '0 не-звана []'
+said w-bad-node ls PermissionRequest
+report 'SC-AK-2070 — другая команда при слиянии запрещена в окне' "$(window)" запрет-окна
+rm -f "$REPO/.git/MERGE_HEAD"
+printf '99.0.0\n' >"$REPO/.nvmrc"
+export NVM_DIR="$TMP/w-nvm"
+nvm_sh "$NVM_DIR"
+said node22 "$INSTALL 99.0.0" PermissionRequest
+report 'SC-AK-2070 — установка node проходит окно' "$(outcome)" '0 не-звана []'
+
 suite_result "хуки: негодная команда и node не по пину запрещают действие"

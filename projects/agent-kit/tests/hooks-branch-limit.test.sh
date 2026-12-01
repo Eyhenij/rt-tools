@@ -43,7 +43,7 @@ settings() {
 }
 input() {
     jq -cn --arg e "$1" --arg t "${2:-Bash}" --arg w "$REPO" '{session_id:"s",hook_event_name:$e,cwd:$w,stop_hook_active:false}
-        + (if $e == "PreToolUse" or $e == "PostToolUse" then {tool_name:$t,tool_input:{command:"ls"}} elif $e == "SessionStart" then {source:$t} else {} end)'
+        + (if $e == "PreToolUse" or $e == "PostToolUse" or $e == "PermissionRequest" then {tool_name:$t,tool_input:{command:"ls"}} elif $e == "SessionStart" then {source:$t} else {} end)'
 }
 # $1 — каталог хуков, $2 — событие, дальше переменные окружения. Кладёт вывод в OUT, секунды в TOOK.
 run() {
@@ -57,6 +57,7 @@ run() {
 }
 denied() { printf '%s' "$OUT" | jq -e '.hookSpecificOutput.permissionDecision == "deny" or .decision == "block"' >/dev/null 2>&1; }
 has() { printf '%s' "$OUT" | grep -qF -- "$1"; }
+window_denied() { printf '%s' "$OUT" | jq -e '.hookSpecificOutput.hookEventName == "PermissionRequest" and .hookSpecificOutput.decision.behavior == "deny"' >/dev/null 2>&1; }
 yes_if() { if "$@"; then echo да; else echo нет; fi; }
 
 # --- предел, который получает ограничитель на настоящем запуске --------------------------------
@@ -187,6 +188,7 @@ pair() {
 refused_on() {
     case "$1" in
         PreToolUse | Stop | SubagentStop) OUT="$2" denied ;;
+        PermissionRequest) OUT="$2" window_denied ;;
         *) return 0 ;;
     esac
 }
@@ -289,5 +291,42 @@ run probe PreToolUse PATH="$TMP/both-hang:$PATH" RT_HOOK_LIMIT_PROBE=1
 sleep 1
 report "SC-AK-2054 — после отказа процессов нет" \
     "$([ "$branch_took" -lt 7 ] && [ "$TOOK" -lt 7 ] && echo быстро || echo "долго:$branch_took,$TOOK") $(pgrep -f "sleep 12\.(3|5)$$\$" >/dev/null && echo живы || echo сняты)" 'быстро сняты'
+
+# --- SC-AK-2070 — окно разрешения запрещено там же, где вызов ---------------------------------------
+ROOT="$(root bare)"
+# Запрет окна приложение читает только решением с кодом 0; $1 — что должен назвать отказ.
+window_refused() { { [ "$CODE" = 0 ] && window_denied && has "$1"; } && echo да || echo "нет:$CODE"; }
+# $1 — каталог, $2 — тело ветки окна, дальше переменные запуска.
+window_case() {
+    local dir="$1" body="$2"
+    shift 2
+    kit "$dir"
+    branch "$dir" zz-window PermissionRequest "$body"
+    run "$dir" PermissionRequest "$@"
+}
+window_case w-limit 'sleep 12' RT_HOOK_LIMIT_ZZ_WINDOW=1
+report 'SC-AK-2070 — ветка за пределом запрещает окно' "$(window_refused 'zz-window.sh ran past its limit of 1 s')" да
+window_case w-unparsed '<<<<<<< HEAD'
+report 'SC-AK-2070 — неразобранная ветка запрещает окно' "$(window_refused 'zz-window.sh does not parse')" да
+window_case w-code 'echo SAID >&2; exit 2'
+report 'SC-AK-2070 — ветка с кодом 2 запрещает окно' "$(window_refused SAID)" да
+window_case w-notmp ':' TMPDIR="$TMP/absent/dir"
+report 'SC-AK-2070 — без временного файла окно запрещено' "$(window_refused 'frees the disk or fixes TMPDIR')" да
+window_case w-answer "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"permissionDecision\":\"x\"}}}'" \
+    PATH="$TMP/answer-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
+report 'SC-AK-2070 — зависший jq на ответе запрещает окно' "$(window_refused 'on the answer of zz-window.sh')" да
+# Файл рядом с диспетчером: $1 — каталог, $2 — файл, $3 — выражение sed, пустое — файла нет.
+window_stale() {
+    kit "$1"
+    branch "$1" zz-window PermissionRequest ':'
+    if [ -n "$3" ]; then sed "$3" "$HOOKS/$2" >"$TMP/$1/$2"; else rm -f "$TMP/$1/$2"; fi
+    run "$1" PermissionRequest
+    window_refused "the file $2"
+}
+report 'SC-AK-2070 — без time-limit.sh окно запрещено' "$(window_stale w-nolimit time-limit.sh '')" да
+report 'SC-AK-2070 — прежний time-limit.sh запрещает окно' \
+    "$(window_stale w-oldlimit time-limit.sh '/^rt_window_deny() {$/,/^}$/d')" да
+report 'SC-AK-2070 — прежний answers.sh запрещает окно' \
+    "$(window_stale w-oldjournal answers.sh '/^rt_answer_journal() {$/,/^}$/d') $(window_stale w-oldunparsed answers.sh '/^rt_answer_unparsed() {$/,/^}$/d')" 'да да'
 
 suite_result "диспетчер: предел каждой ветки и каждого проверочного запуска"

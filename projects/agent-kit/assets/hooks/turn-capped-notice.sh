@@ -14,7 +14,8 @@
 # another session is no request, and its answer is no answer to the command before it. The state, the step and the time come from the last refusal of the
 # turn exit guard in the turn the host ended, never from an earlier one.
 #
-# FAIL-OPEN: no input, no jq, no record or no such line — nothing is said.
+# FAIL-OPEN: no input, no record or no such line — nothing is said.
+# A missing command: the dispatcher says it first; called past it, this hook says nothing.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true

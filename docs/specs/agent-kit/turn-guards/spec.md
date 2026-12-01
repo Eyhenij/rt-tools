@@ -188,6 +188,11 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **While the night runs, a question of a guard is a refusal.** A row of the decision table that
   answers `ask` before a call refuses at night and carries the text of its window. A broken engine
   leaves the window, as by day.
+- **A night engine past its limit refuses the action.** It judged nothing, so the question, the entry
+  into the plan mode, the question of a guard and the permission window are refused. The refusal names
+  `RT_NIGHT_CALL_LIMIT` and the move of a night: retry once, then take a way that opens no window and
+  write the question into the morning list. The processes of the engine end with it. By day the
+  refusal stands too: whether the night runs is not known then.
 - **While the night runs, the entry into the plan mode is refused.** The mode is left only through an
   approval window. The exit passes.
 - **While the night runs, the permission window of the host is refused.** The guard of the event
@@ -292,3 +297,5 @@ None.
   and the reply names the task and the step that goes on by its notice.
 - 2026-11-24 — the agent hook of the Stop event lets a turn end on the owner's word to stop or to
   wait again, next to Esc.
+- 2026-12-01 — task RT-3832: a hung engine of the night passed the question and the permission window.
+  It refuses them now. Scenario SC-AK-2069.

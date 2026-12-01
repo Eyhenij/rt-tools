@@ -454,3 +454,15 @@ And an event with no declared limit gets no field
 And the check of the layout refuses a record with a shorter limit, naming the number and the place
 
 Covered: `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts`.
+
+### SC-AK-2070 — the permission window is refused where a call is
+
+Given the dispatcher on the event of the permission window
+When a branch runs past its limit, fails with a code or does not parse, a command or node is unusable,
+a file next to the dispatcher is lost or of another version, no temporary file can be written, or jq
+hangs on an answer
+Then the window is refused by the decision of the host with the code 0
+And the way out of a merge and the install of node pass, while another command during a merge is refused
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`,
+`projects/agent-kit/tests/hooks-broken-command.test.sh`.
