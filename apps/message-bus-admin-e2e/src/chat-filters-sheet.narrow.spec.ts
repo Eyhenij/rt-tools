@@ -76,7 +76,7 @@ test.describe('отборы списка переписок шторкой на 
         expect(new Set(marks).size).toBe(1);
     });
 
-    test('SC-UKV-2054 — точка горит по состоянию, а не по сайту', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2065 — точка горит по состоянию, а не по сайту', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
 
@@ -137,7 +137,7 @@ test.describe('отборы списка переписок шторкой на 
         await expect(stateShown(page)).toContainText('Живой');
     });
 
-    test('SC-UKV-2055 — отказ чтения после «Применить» оставляет отбор, повтор читает с ним', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2066 — отказ чтения после «Применить» оставляет отбор, повтор читает с ним', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
 
