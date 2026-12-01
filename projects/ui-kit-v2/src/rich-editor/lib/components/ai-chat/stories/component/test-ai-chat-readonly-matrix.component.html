@@ -1,0 +1,117 @@
+<ng-template #states>
+    <div data-story-root [style]="row">
+        <div data-frame="empty" [style]="panel">
+            <rt-ai-chat readonly fullScreenable disclaimer="" [subtitle]="subtitle" [suggestions]="suggestions" [threads]="threads" />
+        </div>
+        <div data-frame="loading" [style]="panel">
+            <rt-ai-chat readonly fullScreenable loading disclaimer="" [subtitle]="subtitle" [threads]="threads" />
+        </div>
+        <div data-frame="conversation" [style]="panel">
+            <rt-ai-chat readonly fullScreenable disclaimer="" [subtitle]="subtitle" [messages]="conversation" [threads]="threads" />
+        </div>
+        <div data-frame="interrupted" [style]="panel">
+            <rt-ai-chat readonly fullScreenable disclaimer="" [subtitle]="subtitle" [messages]="interrupted" [threads]="threads" />
+        </div>
+        <div data-frame="running" [style]="panel">
+            <rt-ai-chat readonly fullScreenable sending disclaimer="" [subtitle]="subtitle" [messages]="running" [threads]="threads" />
+        </div>
+        <div data-frame="error" [style]="panel">
+            <rt-ai-chat
+                readonly
+                fullScreenable
+                disclaimer=""
+                [subtitle]="subtitle"
+                [messages]="failed"
+                [error]="error"
+                [threads]="threads" />
+        </div>
+        <div data-frame="threads-menu" [style]="panel">
+            <rt-ai-chat
+                readonly
+                fullScreenable
+                threadMenu
+                activeThreadId="t1"
+                [threadsOpen]="true"
+                [subtitle]="subtitle"
+                [threads]="threads" />
+        </div>
+        <div data-frame="threads-plain" [style]="panel">
+            <rt-ai-chat readonly fullScreenable activeThreadId="t1" [threadsOpen]="true" [subtitle]="subtitle" [threads]="threads" />
+        </div>
+        <div data-frame="column" [style]="panel" [style.inline-size.px]="980">
+            <rt-ai-chat
+                readonly
+                fullScreenable
+                activeThreadId="t1"
+                disclaimer=""
+                [fullScreen]="true"
+                [subtitle]="subtitle"
+                [messages]="conversation"
+                [threads]="threads" />
+        </div>
+        <div data-frame="bare" [style]="panel">
+            <rt-ai-chat readonly disclaimerPosition="above" [closable]="false" [messages]="conversation" />
+        </div>
+        <div data-frame="narrow" [style]="panel" [style.inline-size.px]="328">
+            <rt-ai-chat readonly fullScreenable disclaimer="" [subtitle]="subtitle" [messages]="narrowConversation" [threads]="threads" />
+        </div>
+    </div>
+</ng-template>
+
+<ng-template #sample>
+    <div data-story-root [style]="row">
+        <div data-frame="conversation" [style]="panel">
+            <rt-ai-chat readonly fullScreenable disclaimer="" [subtitle]="subtitle" [messages]="conversation" [threads]="threads" />
+        </div>
+        <div data-frame="threads-plain" [style]="panel">
+            <rt-ai-chat readonly fullScreenable activeThreadId="t1" [threadsOpen]="true" [threads]="threads" />
+        </div>
+    </div>
+</ng-template>
+
+@switch (part) {
+    @case ('states') {
+        <ng-container [ngTemplateOutlet]="states" />
+    }
+    @case ('menu') {
+        <div data-story-root [style]="row">
+            <div data-frame="threads-menu" [style]="panel">
+                <rt-ai-chat
+                    readonly
+                    fullScreenable
+                    threadMenu
+                    activeThreadId="t1"
+                    [threadsOpen]="true"
+                    [subtitle]="subtitle"
+                    [threads]="threads" />
+            </div>
+        </div>
+    }
+    @case ('heads') {
+        <div data-story-root [style]="row">
+            <div data-frame="reference" [style]="panel">
+                <rt-ai-chat [messages]="conversation" />
+            </div>
+            <div data-frame="bare" [style]="panel">
+                <rt-ai-chat readonly [closable]="false" [messages]="conversation" />
+            </div>
+            <div data-frame="column" [style]="panel" [style.inline-size.px]="980">
+                <rt-ai-chat readonly activeThreadId="t1" [fullScreen]="true" [messages]="conversation" [threads]="threads" />
+            </div>
+        </div>
+    }
+    @case ('presets') {
+        <app-story-presets caption="Только чтение в обоих наборах">
+            <ng-template>
+                <ng-container [ngTemplateOutlet]="sample" />
+            </ng-template>
+        </app-story-presets>
+    }
+    @case ('themes') {
+        <app-story-themes>
+            <ng-template>
+                <ng-container [ngTemplateOutlet]="sample" />
+            </ng-template>
+        </app-story-themes>
+    }
+}

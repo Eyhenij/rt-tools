@@ -88,9 +88,16 @@
             gap: var(--rt-space-xs);
         }
 
+        // Без кнопки шапка колонки не ниже прежней; заданный токен высоты держит всю шапку.
         &__column-title {
             font-size: var(--rt-text-md);
             font-weight: var(--rt-font-weight-semibold);
+
+            &--readonly {
+                display: flex;
+                align-items: center;
+                min-block-size: var(--rt-control-height-sm);
+            }
         }
 
         &__conversation {
@@ -118,8 +125,14 @@
             flex: 1 1 auto;
             flex-direction: column;
             min-inline-size: 0;
+
+            &--readonly {
+                justify-content: center;
+                min-block-size: var(--rt-control-height-sm);
+            }
         }
 
+        // В режиме чтения метка, не вошедшая в строку названия, переносится под него.
         &__title {
             display: inline-flex;
             align-items: center;
@@ -127,6 +140,16 @@
             font-weight: var(--rt-font-weight-semibold);
             gap: var(--rt-space-xs);
             line-height: var(--rt-leading-snug);
+
+            &--readonly {
+                flex-wrap: wrap;
+            }
+        }
+
+        &__title-name {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--rt-space-xs);
         }
 
         &__subtitle {
@@ -248,6 +271,18 @@
             flex: none;
             padding-block: var(--rt-space-sm) 0;
             padding-inline: max(var(--rt-space-md), calc((100% - var(--rt-ai-chat-content-max-width)) / 2));
+        }
+
+        // Сообщение о режиме чтения стоит на месте поля; без подписи под ним держит отступ снизу.
+        &__readonly-notice {
+            box-sizing: border-box;
+            flex: none;
+            padding-block: var(--rt-space-sm) 0;
+            padding-inline: max(var(--rt-space-md), calc((100% - var(--rt-ai-chat-content-max-width)) / 2));
+
+            &:last-child {
+                padding-block-end: var(--rt-space-md);
+            }
         }
 
         &__disclaimer {

@@ -1,0 +1,7 @@
+@layer rt-kit.components {
+    /* rt-ai-chat-thread-actions — действия строки беседы. Своей коробки у них нет: кнопки стоят
+       прямо в подложке действий списка бесед и берут её раскладку. */
+    .rt-ai-chat-thread-actions {
+        display: contents;
+    }
+}
