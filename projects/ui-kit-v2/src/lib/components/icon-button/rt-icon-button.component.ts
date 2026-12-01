@@ -108,7 +108,8 @@ export class RtIconButtonComponent {
             xl: 'xl',
             '2xl': '2xl',
         };
-        return this.iconSize() ?? map[this.#sizeShown()];
+        // Вид места задаёт и значок: свой размер значка рисовал бы мелкий значок в круге «×».
+        return this.#placeLook() === null ? (this.iconSize() ?? map[this.size()]) : map[this.#sizeShown()];
     });
 
     protected readonly buttonEl: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild<ElementRef<HTMLButtonElement>>('buttonEl');

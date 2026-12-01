@@ -225,13 +225,17 @@ export class RtAsideHeaderComponent {
         // Значки панели в `[asideActions]` в шторке получают вид «×» шапки, вне шторки — свой вид.
         effect((): void => {
             const sheet: boolean = this.sheetMode();
+            // Шапка ставит и снимает вид только узлам своего слота: вид места других хозяев она не трогает.
             this.iconButtons().forEach((button: RtIconButtonComponent, index: number): void => {
-                const inSlot: boolean = this.#inActionsSlot(this.iconHosts()[index]);
-                untracked((): void => button.setPlaceLook(sheet && inSlot ? SHEET_ICON_LOOK : null));
+                if (this.#inActionsSlot(this.iconHosts()[index])) {
+                    untracked((): void => button.setPlaceLook(sheet ? SHEET_ICON_LOOK : null));
+                }
             });
             this.buttons().forEach((button: RtButtonDirective, index: number): void => {
-                const placed: boolean = sheet && this.#inActionsSlot(this.buttonHosts()[index]) && button.icon() !== null;
-                untracked((): void => button.placeLook.set(placed ? SHEET_BUTTON_LOOK : null));
+                if (this.#inActionsSlot(this.buttonHosts()[index])) {
+                    const placed: boolean = sheet && button.icon() !== null;
+                    untracked((): void => button.placeLook.set(placed ? SHEET_BUTTON_LOOK : null));
+                }
             });
         });
         const leave: (() => void) | undefined = this.#sheet?.addHeader();

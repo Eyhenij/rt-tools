@@ -88,10 +88,16 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
 
         sheet.activate(true);
         fixture.detectChanges();
+        expect(controlClasses(fixture, 'menu')).toContain('rt-icon-button--secondary');
+        expect(labelShown(fixture, 'print-icon')).toBe(false);
+
         sheet.activate(false);
         fixture.detectChanges();
 
         expect(controlClasses(fixture, 'remove')).toEqual(expect.arrayContaining(['rt-icon-button--danger', 'rt-icon-button--sm']));
         expect(radiusOf(fixture, 'remove')).toBeNull();
+        expect(controlClasses(fixture, 'menu')).toContain('rt-icon-button--ghost');
+        expect(radiusOf(fixture, 'menu')).toBeNull();
+        expect(labelShown(fixture, 'print-icon')).toBe(true);
     });
 });
