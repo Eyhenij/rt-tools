@@ -1,6 +1,6 @@
 # The interrupted answer of the assistant chat
 
-**Status:** in force · **Revision:** 2026-11-20 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the assistant chat (the answer, its copy and rating, the outputs of the chat, the
 run error with «Ask again»), the run status of the kit (the run line above an answer)
 **Laws:** `frontend-application`, `reuse-first`, `verifiability`
@@ -36,12 +36,12 @@ declared by `docs/specs/ui-kit-v2/ai-chat/` and are not declared again here.
 
 ### What it is called in the interface
 
-| In the domain         | On the screen                                                            |
-| --------------------- | ------------------------------------------------------------------------ |
-| The interrupted label | the muted line «Answer interrupted» under the answer                     |
-| The action            | the icon `sync` with the tooltip «Ask again» after the icon of «Copy»    |
-| The partial answer    | the blocks drawn so far, the label, then the row of actions              |
-| The empty interrupted | the run line and the attachments if given, the label, the action alone   |
+| In the domain         | On the screen                                                          |
+| --------------------- | ---------------------------------------------------------------------- |
+| The interrupted label | the muted line «Answer interrupted» under the answer                   |
+| The action            | the icon `sync` with the tooltip «Ask again» after the icon of «Copy»  |
+| The partial answer    | the blocks drawn so far, the label, then the row of actions            |
+| The empty interrupted | the run line and the attachments if given, the label, the action alone |
 
 ## Rules
 
@@ -57,11 +57,11 @@ declared by `docs/specs/ui-kit-v2/ai-chat/` and are not declared again here.
 
 ### The label and the action
 
-- **An interrupted answer draws the interrupted label under its blocks and its attachments, and the action in the row of «Copy» and the rating under the label.** The answer's gap of 8 stands on each side of the label.
+- **An interrupted answer draws the interrupted label under its blocks and its attachments, and the action in the row of «Copy» and the rating under the label.** The answer's gap of 8 stands on each side of the label. A read-only chat draws the label without the action, by `docs/specs/ui-kit-v2/ai-chat-readonly/`.
 
 - **A partial answer draws its blocks as given, the label under them and the action in its row of actions.** The blocks are drawn by the rules of the chat and of their own subdomains; the flag changes none of them.
 
-- **An empty interrupted answer draws the run line when it has one, then the consumer's attachments, then the label, then a row with the action alone.** Nothing is drawn between them and the label: no blocks container, no placeholder box.
+- **An empty interrupted answer draws the run line when it has one, then the consumer's attachments, then the label, then a row with the action alone.** Nothing is drawn between them and the label: no blocks container, no placeholder box. In a read-only chat the empty answer ends with the label and draws no row.
 
 - **The label is a quiet line: muted 12 px text with a line of 135%, with no icon, no strip and no plate.**
 
@@ -91,7 +91,7 @@ declared by `docs/specs/ui-kit-v2/ai-chat/` and are not declared again here.
 
 ### Copy and rating
 
-- **A partial answer keeps «Copy» and the rating by the rules of the chat: they appear once the answer is no longer written.** A partial answer whose blocks give no text, or a chat with the copy turned off, shows the rating without «Copy», as any answer does.
+- **A partial answer keeps «Copy» and the rating by the rules of the chat: they appear once the answer is no longer written.** A partial answer whose blocks give no text, or a chat with the copy turned off, shows the rating without «Copy», as any answer does. A read-only chat draws no rating, so its partial answer keeps «Copy» alone.
 
 - **The copy of a partial answer is the text of its blocks, as for any answer; the interrupted label and «Ask again» do not go into the copy.**
 
@@ -153,19 +153,19 @@ gives the id of a conversation.
 
 ## Screens and states
 
-| state                        | what is drawn                                                        |
-| ---------------------------- | -------------------------------------------------------------------- |
-| partial                      | the blocks, the label and the action, «Copy» and the rating          |
-| empty interrupted            | the label and the action, no blocks, no «Copy», no rating            |
-| empty interrupted with a run | the run line, the attachments if given, the label and the action     |
-| streaming and interrupted    | the answer as it is being written, no label, no action               |
+| state                        | what is drawn                                                                     |
+| ---------------------------- | --------------------------------------------------------------------------------- |
+| partial                      | the blocks, the label and the action, «Copy» and the rating                       |
+| empty interrupted            | the label and the action, no blocks, no «Copy», no rating                         |
+| empty interrupted with a run | the run line, the attachments if given, the label and the action                  |
+| streaming and interrupted    | the answer as it is being written, no label, no action                            |
 | hover                        | the action with the kit hover fill of the icon button and the tooltip «Ask again» |
-| focus from the keyboard      | the action with the kit focus ring, not clipped, and the tooltip «Ask again» |
-| disabled, while sending      | the action in the kit disabled look; the label keeps its look        |
-| with the run error           | the answer with its label and action, the error strip under the feed |
-| narrow, 240 and 328          | the label in one line, the row of actions in one line                |
-| right to left                | the label at the right, «Copy» at the right of the row, the action after it |
-| dark theme                   | the same label and row in the dark palette                           |
+| focus from the keyboard      | the action with the kit focus ring, not clipped, and the tooltip «Ask again»      |
+| disabled, while sending      | the action in the kit disabled look; the label keeps its look                     |
+| with the run error           | the answer with its label and action, the error strip under the feed              |
+| narrow, 240 and 328          | the label in one line, the row of actions in one line                             |
+| right to left                | the label at the right, «Copy» at the right of the row, the action after it       |
+| dark theme                   | the same label and row in the dark palette                                        |
 
 The drawn values of every row are the ones of the approved mockup.
 
@@ -246,3 +246,4 @@ None. Q-1, the owner's approval of the mockup, is closed by «Одобряю м�
   and the play steps of the showcase.
 - 2026-11-20 — the showcase approved, the tooltip «Ask again» stands above the button as the kit
   tooltip does; the agreement merged into the spec after two rounds of review.
+- 2026-12-01 — the task RT-3800: a read-only chat draws neither the action nor the rating.

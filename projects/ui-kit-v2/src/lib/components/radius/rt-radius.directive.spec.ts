@@ -96,7 +96,7 @@ describe('RtRadiusDirective', (): void => {
             expect(host.getAttribute('data-rt-radius')).toBe('none');
         });
 
-        it('SC-UKV-2060 — шаг от места сильнее входа и умолчания, снятый возвращает их', (): void => {
+        it('SC-UKV-2091 — шаг от места сильнее входа и умолчания, снятый возвращает их', (): void => {
             const directive: RtRadiusDirective = fixture.debugElement.children[0].injector.get(RtRadiusDirective);
             fixture.componentInstance.step.set('none');
             directive.placeStep.set('sm');

@@ -57,6 +57,8 @@ export const RT_KIT_LABELS_EN = {
     aiPromptEffortAria: 'Effort',
     aiPromptModeAria: 'Mode',
     aiPromptModelAria: 'Model',
+    aiReadOnly: 'Read-only',
+    aiReadOnlyNotice: 'Read-only: you cannot send messages or change the conversation.',
     aiReference: 'Reference',
     aiRetry: 'Ask again',
     aiSearchThreads: 'Search conversations',

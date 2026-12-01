@@ -55,7 +55,7 @@ function setup(active: boolean): { fixture: TFixture; sheet: RtAsideSheet } {
 }
 
 describe('RtAsideHeaderComponent — значки панели в шапке шторки', (): void => {
-    it('SC-UKV-2060: в шторке значки слота `[asideActions]` — серый круг 40, как «×», при любом variant и size', (): void => {
+    it('SC-UKV-2091:в шторке значки слота `[asideActions]` — серый круг 40, как «×», при любом variant и size', (): void => {
         const { fixture } = setup(true);
 
         for (const id of ['menu', 'remove']) {
@@ -65,21 +65,21 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(controlClasses(fixture, 'remove')).not.toContain('rt-icon-button--danger');
     });
 
-    it('SC-UKV-2060: кнопка со значком в слоте — только значок, кнопка без значка остаётся с подписью', (): void => {
+    it('SC-UKV-2091:кнопка со значком в слоте — только значок, кнопка без значка остаётся с подписью', (): void => {
         const { fixture } = setup(true);
 
         expect(labelShown(fixture, 'print-icon')).toBe(false);
         expect(labelShown(fixture, 'print-text')).toBe(true);
     });
 
-    it('SC-UKV-2060: значок в соседнем слоте шапки вид не меняет', (): void => {
+    it('SC-UKV-2091:значок в соседнем слоте шапки вид не меняет', (): void => {
         const { fixture } = setup(true);
 
         expect(controlClasses(fixture, 'row')).toContain('rt-icon-button--ghost');
         expect(radiusOf(fixture, 'row')).toBeNull();
     });
 
-    it('SC-UKV-2060: вид места, который значку вне слота поставил другой хозяин, шапка не снимает', (): void => {
+    it('SC-UKV-2091:вид места, который значку вне слота поставил другой хозяин, шапка не снимает', (): void => {
         const { fixture, sheet } = setup(false);
         const row: RtIconButtonComponent = fixture.debugElement.query(By.css('[qa-dataid="row"]'))
             .componentInstance as RtIconButtonComponent;
@@ -95,7 +95,7 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(radiusOf(fixture, 'row')).toBe('sm');
     });
 
-    it('SC-UKV-2060: вне шторки значки слота в своём виде, и шторка, ставшая панелью, его возвращает', (): void => {
+    it('SC-UKV-2091:вне шторки значки слота в своём виде, и шторка, ставшая панелью, его возвращает', (): void => {
         const { fixture, sheet } = setup(false);
 
         expect(controlClasses(fixture, 'menu')).toContain('rt-icon-button--ghost');

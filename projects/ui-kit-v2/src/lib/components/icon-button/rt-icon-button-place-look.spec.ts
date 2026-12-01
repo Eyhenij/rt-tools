@@ -45,7 +45,7 @@ function setup(): ComponentFixture<PlaceLookHostComponent> {
 }
 
 describe('RtIconButtonComponent — вид места', (): void => {
-    it('SC-UKV-2060: вид места сильнее входов variant, size и radius', (): void => {
+    it('SC-UKV-2091:вид места сильнее входов variant, size и radius', (): void => {
         const fixture: ComponentFixture<PlaceLookHostComponent> = setup();
 
         place(fixture, CROSS_LOOK);
@@ -57,7 +57,7 @@ describe('RtIconButtonComponent — вид места', (): void => {
         expect(iconSizeOf(fixture)).toBe('md');
     });
 
-    it('SC-UKV-2060: снятый вид места возвращает вид входов', (): void => {
+    it('SC-UKV-2091:снятый вид места возвращает вид входов', (): void => {
         const fixture: ComponentFixture<PlaceLookHostComponent> = setup();
 
         place(fixture, CROSS_LOOK);

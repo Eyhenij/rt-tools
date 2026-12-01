@@ -278,7 +278,7 @@ dangerous with `asideSheetPlace="footer"`, and whose primary slot holds «Сох
 When the panel opens
 Then «Закрыть» is hidden, and «Удалить» stands at the full width of the footer above «Сохранить»
 
-### SC-UKV-2060 — an icon the panel puts into its header takes the look of «×» in the sheet
+### SC-UKV-2091 — an icon the panel puts into its header takes the look of «×» in the sheet
 
 Given a panel whose header slot `[asideActions]` holds a menu icon, an icon marked `danger` of size
 `sm`, a button «Печать» with an icon and a button «Печать» without one, and whose row slot holds a
