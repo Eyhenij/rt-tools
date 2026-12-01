@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/dispatch.sh · 65a7ad9c700d · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/dispatch.sh · 3621939f54bd · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -104,6 +104,9 @@ rt_dispatch_note() {
         return 1
     fi
     [ "$rt_dispatch_facts" -eq 0 ] || return 0
+    # With no working limit only perl runs: a hung `jq` or `node` would hold the hook, and the app
+    # that ends it lets the action through.
+    [ "$1" = perl ] || [ -n "$rt_probe_limit" ] || return 0
     found="$(command -v "$1")"
     rt_command_starts "$found" >/dev/null || code=$?
     [ "$code" -eq 0 ] && return 0
@@ -117,9 +120,14 @@ rt_dispatch_note() {
 # do is replaced by one under nvm; the pins of the other roots only help to find it: a call may stand
 # in a subdirectory, outside of the tree or in another repository with a pin of its own.
 rt_dispatch_floor=20
+# A pin under this one is refused: the checks of the hooks do not run on such a node, and a branch
+# whose engine fails lets the action through.
+rt_dispatch_pin_floor=18
+rt_dispatch_old_pin() { [ -n "$rt_dispatch_pin" ] && ! rt_node_at_least "$rt_dispatch_pin" "$rt_dispatch_pin_floor"; }
 rt_dispatch_node() {
     local strict="${CLAUDE_PROJECT_DIR:-$here/../..}" root dir="" have version
     rt_dispatch_pin="$(rt_node_pin "$strict")"
+    rt_dispatch_old_pin && return 1
     if have="$(rt_command_starts node)"; then
         if [ -n "$rt_dispatch_pin" ]; then
             rt_node_serves "$have" "$rt_dispatch_pin" && return 0
@@ -144,10 +152,10 @@ rt_dispatch_node() {
 }
 
 rt_probe_limit=""
-rt_dispatch_note perl && rt_dispatch_limiter_ok && rt_probe_limit=10
+rt_dispatch_note perl && rt_dispatch_limiter_ok && [ "$rt_dispatch_facts" -eq 0 ] && rt_probe_limit=10
 rt_dispatch_note jq
 rt_dispatch_unserved=""
-if [ "$rt_dispatch_facts" -ne 0 ]; then
+if [ -z "$rt_probe_limit" ]; then
     rt_dispatch_note node
 elif ! rt_dispatch_node; then
     rt_dispatch_unserved=yes
@@ -218,7 +226,9 @@ rt_dispatch_lost() {
 # The refusal of a node that does not serve. One install command passes, alone in the call, and the
 # dispatcher finds what it installed under nvm.
 rt_dispatch_unmet() {
-    local home="${NVM_DIR:-$HOME/.nvm}" version="${rt_dispatch_pin:-$rt_dispatch_floor}" want found have code=0 said way install
+    local home="${NVM_DIR:-${HOME:-}/.nvm}" version="${rt_dispatch_pin:-$rt_dispatch_floor}" want found have code=0 said way install dead
+    rt_dispatch_old_pin &&
+        rt_dispatch_refuse "the hooks judged nothing: node v$rt_dispatch_pin is pinned in .nvmrc, and the checks of the hooks do not run on a node older than $rt_dispatch_pin_floor. The owner raises the pin to $rt_dispatch_pin_floor or newer in their own editor."
     want="node $rt_dispatch_floor or newer is needed"
     [ -n "$rt_dispatch_pin" ] && want="node v$rt_dispatch_pin is pinned in .nvmrc"
     if ! rt_dispatch_has node; then
@@ -233,13 +243,15 @@ rt_dispatch_unmet() {
         esac
     fi
     install='source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install '"$version"
-    if [ -x "$home/versions/node/v$version/bin/node" ]; then
-        way="node v$version under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $version, then nvm install $version)."
+    # An installed node that serves and does not run: an install of the same version changes nothing.
+    dead="$(rt_node_installed_serving "$rt_dispatch_pin" "$rt_dispatch_floor")"
+    if [ -n "$dead" ]; then
+        way="node v$dead under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $dead, then nvm install $dead)."
     elif [ -s "$home/nvm.sh" ]; then
         [ "$event" = PreToolUse ] && [ "$rt_dispatch_cmd" = "$install" ] && exit 0
         way="Run this command alone in one call, then repeat the action: \`$install\`."
     else
-        way="The owner installs node $version in their own terminal."
+        way="The owner installs node $version in their own terminal: nvm install $version."
     fi
     rt_dispatch_refuse "$(printf 'the hooks judged nothing: %s; %s, and %s/versions/node holds none that serves it and runs. %s Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$want" "$said" "$home" "$way" "$PATH")"
 }

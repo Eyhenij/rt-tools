@@ -31,7 +31,13 @@
 #                                    the facts the neighbours judge a named move by, as JSON: the
 #                                    exam, the window, the rules the gate wants for the move, the
 #                                    rule of the course of work and the entry from a handover
-#   rt_command_starts <command>      whether `node`, `jq` or perl runs code; `node` gives its version
+#   rt_command_starts <command>      whether `node`, `jq` or perl runs code; `node` gives its version.
+#                                    A caller that set `rt_probe_limit` has the call limited to it
+#   rt_node_pin [root]               the version `.nvmrc` pins; empty for an alias and for no pin
+#   rt_node_serves <version> <pin>   whether the version serves the pin
+#   rt_node_at_least <a> <b>         whether version a is not lower than b
+#   rt_node_installed                the versions of nvm with an executable node, the highest first
+#   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
 #   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
 #   rt_node_pin_mismatch [root]      one line when no installed node serves the pin and the node
@@ -381,11 +387,21 @@ rt_command_starts() {
 # The versions installed under nvm with an executable node, the highest first.
 rt_node_installed() {
     local found version
-    for found in "${NVM_DIR:-$HOME/.nvm}"/versions/node/v*/bin/node; do
+    for found in "${NVM_DIR:-${HOME:-}/.nvm}"/versions/node/v*/bin/node; do
         [ -x "$found" ] || continue
         version="${found%/bin/node}"
         printf '%s\n' "${version##*/v}"
     done | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -t. -k1,1nr -k2,2nr -k3,3nr
+}
+
+# The highest installed version under nvm that serves pin $1, with no pin one of $2 or newer, whether
+# it runs or not: asked when no node that serves runs, it names the install to put right.
+rt_node_installed_serving() {
+    local version
+    rt_node_installed | while IFS= read -r version; do
+        if [ -n "$1" ]; then rt_node_serves "$version" "$1"; else rt_node_at_least "$version" "$2"; fi &&
+            printf '%s' "$version" && break
+    done || true
 }
 
 # The bin directory of the pinned node under nvm. A full version takes its own directory, and with
@@ -397,7 +413,7 @@ rt_node_pinned_dir() {
     local pin base version
     pin="$(rt_node_pin "${1:-.}")"
     [ -n "$pin" ] || return 0
-    base="${NVM_DIR:-$HOME/.nvm}/versions/node"
+    base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node"
     [ -x "$base/v$pin/bin/node" ] && rt_command_starts "$base/v$pin/bin/node" >/dev/null &&
         printf '%s' "$base/v$pin/bin" && return 0
     rt_node_installed | while IFS= read -r version; do
@@ -409,7 +425,7 @@ rt_node_pinned_dir() {
 
 # The bin directory of the highest node under nvm that runs code and is not lower than $1.
 rt_node_newest_dir() {
-    local base="${NVM_DIR:-$HOME/.nvm}/versions/node" version
+    local base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node" version
     rt_node_installed | while IFS= read -r version; do
         rt_node_at_least "$version" "$1" || break
         rt_command_starts "$base/v$version/bin/node" >/dev/null && printf '%s' "$base/v$version/bin" && break
@@ -421,7 +437,7 @@ rt_node_newest_dir() {
 # step of a set runs then, and the line names the command that installs it. A node of PATH that
 # serves the pin runs the steps as before.
 rt_node_pin_mismatch() {
-    local root="${1:-.}" pin have shown
+    local root="${1:-.}" pin have shown dead
     pin="$(rt_node_pin "$root")"
     [ -n "$pin" ] || return 0
     [ -n "$(rt_node_pinned_dir "$root")" ] && return 0
@@ -431,6 +447,12 @@ rt_node_pin_mismatch() {
     else
         have="$(node --version </dev/null 2>/dev/null)"
         shown="${have:+v${have#v}, which runs no script}"
+    fi
+    dead="$(rt_node_installed_serving "$pin")"
+    if [ -n "$dead" ]; then
+        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm uninstall %s, then nvm install %s' \
+            "$pin" "$dead" "${shown:-no node}" "$dead" "$dead"
+        return 0
     fi
     printf 'node v%s is pinned in .nvmrc and not installed; PATH gives %s — nvm install %s' \
         "$pin" "${shown:-no node}" "$pin"

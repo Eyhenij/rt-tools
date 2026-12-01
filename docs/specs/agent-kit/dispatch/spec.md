@@ -98,10 +98,11 @@ edit guards and the turn-closing guards.
 - **Without a working command of the hooks, the limiter or the facts, a tool call and the end of a
   turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Perl is
-  asked first and without a limit, node and jq under 10 s, once perl runs. The limiter and the facts
-  are files of their own: present, loading to their last line and of this version. The refusal names
-  the command and its path, who restores it in their own terminal, and the whole PATH it saw. With
-  perl unusable, perl alone is named. It ends with the two moves of every refusal. Events that cannot
+  asked first and without a limit, node and jq under 10 s. With no working perl, limiter or facts,
+  node and jq are not run, only looked for: a hung one would hold the hook with no limit. The limiter
+  and the facts are files of their own: present, loading to their last line and of this version. The
+  refusal names the command and its path, who restores it in their own terminal, and the whole PATH
+  it saw. It ends with the two moves of every refusal. Events that cannot
   be refused get the words about the miss as a message, and no branch is called. A repeated end of a
   turn is released with a line in the journal. The way out of an unfinished merge passes, also while
   node, perl or a file is unusable. With no jq the command of the call is not read, and nothing
@@ -113,11 +114,15 @@ edit guards and the turn-closing guards.
   no pin the pins of the hooks and of the copy of the call help to find it, and then the highest node
   of nvm of 20 or newer. A pin of another root never refuses. The refusal names the pin or the
   floor, what PATH gives, where nvm was searched and two ways out.
+- **A pin older than 18 is refused.** The checks of the hooks do not run on such a node, and a branch
+  whose engine fails lets the action through. The refusal asks the owner to raise the pin and offers
+  no command. The git hooks do not ask this: with a node their decider cannot run on, they refuse.
 - **One command installs the node and passes while it is refused.** It is the line of the refusal,
   `source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install <version>`, alone in the call.
   Without the key, loading nvm with no default version ends with the code 3. It passes only when jq
-  and perl run and nvm is installed where it looks. A pinned version installed and not running gets no command:
-  installing it again changes nothing, and the refusal asks the owner to reinstall it.
+  and perl run and nvm is installed where it looks. A version of nvm that serves the pin or the
+  floor, installed and not running, gets no command: installing it again changes nothing, and the
+  refusal names it and asks the owner to reinstall it.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.
@@ -263,8 +268,9 @@ Not applicable.
 ## History of changes
 
 - 2026-12-01 — task RT-3796: a command that is found and runs no code, and a node that did not serve
-  the pin, passed in silence. They are refused now, and one command installs the node. Scenarios
-  SC-AK-2046, SC-AK-2047, SC-AK-2049 and SC-AK-2050.
+  the pin, passed in silence. They are refused now, and one command installs the node. A pin older
+  than 18 is refused by the owner's word. Scenarios SC-AK-2046, SC-AK-2047, SC-AK-2049, SC-AK-2050
+  and SC-AK-2051.
 - 2026-11-30 — task RT-3780: a missing command, a missing limiter and an expired limit of a branch
   passed in silence. They are refused now, and the record of an event has room for the refusal.
   Scenarios SC-AK-2040, SC-AK-2041, SC-AK-2042 and SC-AK-2039.

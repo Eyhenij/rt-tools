@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2046–2050: команда, которая стоит и не исполняет код, и `node`, не подходящий пину
-# дерева или старее 20 без пина, запрещают действие. Из отказа по `node` проходит одна команда
-# установки. Набор сверяет форму ответа, названное в отказе и то, какой `node` получает ветка.
+# Сценарии SC-AK-2046–2051: команда, которая стоит и не исполняет код, `node`, не подходящий пину
+# дерева или старее 20 без пина, и пин старее 18 запрещают действие. Из отказа по `node` проходит
+# одна команда установки. Набор сверяет ответ, названное в отказе и то, какой `node` получает ветка.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "хуки: негодная команда и node не по пину запрещают действие"
@@ -111,9 +111,20 @@ kind hung-node node 'exec sleep 30'
 said hung-node
 report "SC-AK-2046 — зависший node: запрет с пределом" "$(outcome) $(names 'did not answer within 10 s')" 'запрет не-звана 1/1'
 git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
-said dead-1 'git merge --abort'
-report "SC-AK-2046 — негодный node при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
+for bin in dead-1:node dead-6:perl; do
+    said "${bin%:*}" 'git merge --abort'
+    report "SC-AK-2046 — негодный ${bin#*:} при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
+done
 rm -f "$REPO/.git/MERGE_HEAD"
+# Без perl предела нет: зависший `node` держал бы диспетчер до снятия приложением.
+kind perl-hung perl 'exit 1'
+rm -f "$TMP/perl-hung/node"
+printf '#!/bin/sh\nexec sleep 30\n' >"$TMP/perl-hung/node"
+chmod +x "$TMP/perl-hung/node"
+started=$SECONDS
+said perl-hung
+report "SC-AK-2046 — негодный perl и зависший node: названа одна perl, node не запускался" \
+    "$(outcome) $(names 'perl at ' 'node at ') $((SECONDS - started < 20))" 'запрет не-звана 1/2 1'
 
 for state in missing unparsed old; do
     case "$state" in
@@ -135,7 +146,7 @@ printf '99.0.0\n' >"$REPO/.nvmrc"
 said node22
 report "SC-AK-2047 — узел не по пину: запрет" "$(outcome)" 'запрет не-звана'
 report "SC-AK-2047 — отказ называет пин, найденное, каталог поиска и два хода" \
-    "$(names 'node v99.0.0 is pinned in .nvmrc' "PATH gives v22.1.0 at $TMP/node22/node" "$NVM_DIR/versions/node holds none" 'The owner installs node 99.0.0' 'under "env"')" '5/5'
+    "$(names 'node v99.0.0 is pinned in .nvmrc' "PATH gives v22.1.0 at $TMP/node22/node" "$NVM_DIR/versions/node holds none" 'The owner installs node 99.0.0' 'nvm install 99.0.0.' 'under "env"')" '6/6'
 printf '22.1.0\n' >"$REPO/.nvmrc"
 said node22
 report "SC-AK-2047 — узел по пину из PATH: вызов проходит на нём" "$(outcome) $(got_node)" "$passed $TMP/node22/node"
@@ -151,6 +162,40 @@ nvm_node "$NVM_DIR" 99.0.0 'exit 1'
 said node22
 report "SC-AK-2047 — стоящая версия пина не запускается: переустановка, а не команда" \
     "$(outcome) $(names 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 1/2'
+printf '99\n' >"$REPO/.nvmrc"
+said node22
+report "SC-AK-2047 — частичный пин и нерабочая стоящая версия: названа она, а не команда" \
+    "$(outcome) $(names 'node v99.0.0 under' 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 2/3'
+rm -f "$REPO/.nvmrc"
+export NVM_DIR="$TMP/nvm-broken-floor"
+nvm_node "$NVM_DIR" 20.19.0 'exit 1'
+: >"$NVM_DIR/nvm.sh"
+said node14
+report "SC-AK-2049 — без пина стоящая 20 не запускается: переустановка, а не команда" \
+    "$(outcome) $(names 'node v20.19.0 under' 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 2/3'
+printf '99.0.0\n' >"$REPO/.nvmrc"
+report "SC-AK-2047 — без HOME и NVM_DIR отказ остаётся отказом" "$(unset HOME NVM_DIR; said node22; outcome)" 'запрет не-звана'
+
+# --- SC-AK-2051 — пин старее 18 запрещён -----------------------------------------------------------
+export NVM_DIR="$TMP/nvm-old"
+nvm_node "$NVM_DIR" 14.21.3
+: >"$NVM_DIR/nvm.sh"
+for pin in 14.21.3 14; do
+    printf '%s\n' "$pin" >"$REPO/.nvmrc"
+    said node22
+    report "SC-AK-2051 — пин $pin: запрет и просьба поднять пин, без команды" \
+        "$(outcome) $(names "node v$pin is pinned" 'older than 18' 'raises the pin' 'Run this command')" 'запрет не-звана 3/4'
+done
+said node22 'source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install 14'
+report "SC-AK-2051 — пин 14: строка установки не проходит" "$(outcome)" 'запрет не-звана'
+git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
+said node22 'git merge --abort'
+report "SC-AK-2051 — пин 14 при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
+rm -f "$REPO/.git/MERGE_HEAD"
+printf '18.20.0\n' >"$REPO/.nvmrc"
+kind node18 node "$(node_body 18.20.0)"
+said node18
+report "SC-AK-2051 — пин 18: вызов проходит" "$(outcome)" "$passed"
 export NVM_DIR="$TMP/no-nvm"
 rm -f "$REPO/.nvmrc"
 git init -q "$TMP/other"
@@ -227,6 +272,10 @@ report "SC-AK-2048 — коммит при узле не по пину: отка
 report "SC-AK-2048 — коммит при узле не по пину под CI проходит" "$(git_hook node22 true commit-msg.sh)" '0 '
 printf '22.1.0\n' >"$HOOKED/.nvmrc"
 report "SC-AK-2048 — коммит при узле по пину проходит" "$(git_hook node22 '' commit-msg.sh)" '0 '
+printf '99.0.0\n' >"$HOOKED/.nvmrc"
+report "SC-AK-2048 — стоящая версия пина не запускается: отказ называет переустановку" \
+    "$(NVM_DIR="$TMP/nvm-broken" git_hook node22 '' commit-msg.sh)" \
+    '1 commit-msg: refused — node v99.0.0 is pinned in .nvmrc, and node v99.0.0 of nvm does not run; PATH gives v22.1.0 — nvm uninstall 99.0.0, then nvm install 99.0.0. The message was not judged.'
 rm -f "$HOOKED/.nvmrc"
 for bin in dead-1:node dead-4:jq dead-5:jq; do
     for hook in commit-msg pre-push; do

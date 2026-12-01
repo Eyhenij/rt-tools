@@ -308,9 +308,11 @@ Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 ### SC-AK-2046 — a command that runs no code is refused like a missing one
 
 Given node, jq or perl is found, and it runs no code or only answers its version or the code 0
+And for node, nvm holds none that serves and runs
 When a tool call or the end of a turn is dispatched
 Then it is refused, and no branch is called
-And the refusal names the command with its path, and with perl unusable, perl alone
+And the refusal names the command with its path
+And with perl unusable node and jq are not run, and with them found perl alone is named
 And a command past 10 s is refused with that limit
 And without the file of facts of this version the refusal names it
 And during a merge the command that undoes it passes
@@ -324,8 +326,19 @@ When a tool call is dispatched
 Then a node under nvm that serves and runs is handed to the branch
 And with none, the call is refused with the pin, what PATH gives, where nvm was searched and two ways out
 And a node of PATH that serves the pin goes to the branch as it is
-And a pinned version installed and not running is refused with a request to reinstall it
+And a version of nvm that serves the pin and does not run is named with a request to reinstall it
 And a pin of another repository refuses nothing
+And without HOME and NVM_DIR the refusal stays a refusal
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
+### SC-AK-2051 — a pin older than 18 is refused
+
+Given `.nvmrc` at the strict root pins a version older than 18
+When a tool call is dispatched
+Then it is refused with a request to raise the pin, and no command passes
+And during a merge the command that undoes it passes
+And a pin of 18 with a node that serves it passes
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 
@@ -335,6 +348,7 @@ Given no pin at the strict root
 When a tool call is dispatched with a node older than 20, an unusable one or none in PATH
 Then the highest node of nvm of 20 or newer that runs is handed to the branch
 And with no such node the call is refused with that requirement
+And a node of nvm of 20 or newer that does not run is named with a request to reinstall it
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 

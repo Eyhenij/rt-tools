@@ -68,7 +68,7 @@ missing_text() {
     printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$1" "$2"
 }
 node_text() {
-    printf 'the hooks judged nothing: node 20 or newer is needed; PATH gives no node, and %s/versions/node holds none that serves it and runs. The owner installs node 20 in their own terminal. Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$NVM_DIR" "$1"
+    printf 'the hooks judged nothing: node 20 or newer is needed; PATH gives no node, and %s/versions/node holds none that serves it and runs. The owner installs node 20 in their own terminal: nvm install 20. Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$NVM_DIR" "$1"
 }
 LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not load or is of another version. The owner restores it in their own terminal: removes the file or takes it back from git, then agent-kit sync. During a merge one of two commands passes here, alone in the call: git checkout --ours -- .claude/hooks, or git merge --abort.'
 # Два хода из отказа дописывает общий хвост — у запрета вызова и конца хода.
