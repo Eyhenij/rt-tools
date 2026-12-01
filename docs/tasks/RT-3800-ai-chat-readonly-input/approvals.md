@@ -25,3 +25,5 @@ https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-4258
 ## Запись
 
 - **Макет:** «Одобряю» — https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-4258
+- **Совпадение:** 1017 из 1017 чисел
+- **Витрина:** «Одобряю»
