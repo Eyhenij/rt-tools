@@ -7,6 +7,7 @@
         [rtMod]="bemMods()"
         [attr.id]="label() ? controlId() : inputId()"
         [attr.aria-checked]="isOn()"
+        [attr.aria-invalid]="invalid() ? 'true' : null"
         [attr.aria-label]="ariaLabel()"
         [attr.aria-labelledby]="label() ? labelId : null"
         [disabled]="isDisabled()"

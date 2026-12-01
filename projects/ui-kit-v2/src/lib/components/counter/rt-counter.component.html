@@ -7,7 +7,7 @@
         [ariaLabel]="decreaseAriaLabel()"
         [disabled]="!canDecrease()"
         (clicked)="decrease()" />
-    <span rtElem="value" qa-dataid="counter-value" aria-live="polite">{{ value() }}</span>
+    <span rtElem="value" qa-dataid="counter-value" aria-live="polite" [rtMod]="{ invalid: invalid() }">{{ value() }}</span>
     <rt-icon-button
         qa-dataid="counter-increase"
         icon="ico-plus"

@@ -1,26 +1,22 @@
-import { BooleanInput } from '@angular/cdk/coercion';
 import {
-    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
     computed,
-    ElementRef,
     forwardRef,
-    inject,
     input,
     InputSignal,
-    InputSignalWithTransform,
     Signal,
     signal,
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, ValidatorFn, Validators } from '@angular/forms';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon, rtAnnounceChange, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
+import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
+import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtToggleSwitch } from './rt-toggle-switch.model';
 
@@ -94,19 +90,10 @@ function nextAutoId(): string {
         '[class.rt-toggle-switch--disabled]': 'isDisabled()',
     },
 })
-export class RtToggleSwitchComponent implements ControlValueAccessor {
-    readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    #onChange: (value: boolean) => void = (): void => undefined;
-    #onTouched: () => void = (): void => undefined;
-
-    /** Отключение, назначенное формой через CVA (`setDisabledState`). */
-    readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
-
+export class RtToggleSwitchComponent extends RtFieldControl<boolean> {
     readonly #autoId: string = nextAutoId();
 
     protected readonly isOn: WritableSignal<boolean> = signal<boolean>(false);
-    protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
 
     /** Id кнопки: заданный входом или свой — на него указывает подпись. */
     protected readonly controlId: Signal<string> = computed((): string => this.inputId() ?? this.#autoId);
@@ -122,6 +109,7 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
         [this.size()]: true,
         on: this.isOn(),
         disabled: this.isDisabled(),
+        invalid: this.invalid(),
         withIcons: this.iconOff() !== null || this.iconOn() !== null,
     }));
 
@@ -141,28 +129,17 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
     /** Иконка включённого состояния — в конечной половине трека. Пусто — без иконки. */
     public readonly iconOn: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
-    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
-        transform: booleanAttribute,
-    });
-
     constructor() {
-        rtRegisterControlValue(this.#host, (): boolean => this.isOn());
+        super();
+        rtRegisterControlValue(this.element, (): boolean => this.isOn());
     }
 
-    public writeValue(value: boolean | null | undefined): void {
+    public override writeValue(value: boolean | null | undefined): void {
         this.isOn.set(value === true);
     }
 
-    public registerOnChange(fn: (value: boolean) => void): void {
-        this.#onChange = fn;
-    }
-
-    public registerOnTouched(fn: () => void): void {
-        this.#onTouched = fn;
-    }
-
-    public setDisabledState(disabled: boolean): void {
-        this.#disabledByForm.set(disabled);
+    protected override requiredValidator(): ValidatorFn {
+        return Validators.requiredTrue;
     }
 
     protected toggle(): void {
@@ -171,8 +148,8 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
         }
         const next: boolean = !this.isOn();
         this.isOn.set(next);
-        this.#onChange(next);
-        rtAnnounceChange(this.#host, next, !next);
-        this.#onTouched();
+        this.emitChange(next);
+        rtAnnounceChange(this.element, next, !next);
+        this.markTouched();
     }
 }

@@ -9,6 +9,8 @@ export interface IRtRadioGroupMember {
     readonly element: HTMLElement;
     readonly selected: () => boolean;
     readonly off: () => boolean;
+    /** Негодна ли; нет у радиокнопки, написанной раньше этого признака. */
+    readonly unfit?: () => boolean;
     readonly setTabStop: (on: boolean) => void;
     readonly contains: (target: EventTarget | null) => boolean;
     readonly selectFromKeyboard: () => void;

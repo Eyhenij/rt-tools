@@ -45,6 +45,7 @@ export type TRtRadioGroupOrientation = 'vertical' | 'horizontal';
         '[class.rt-radio-group--horizontal]': "orientation() === 'horizontal'",
         '[attr.aria-label]': 'ariaLabel()',
         '[attr.aria-orientation]': 'orientation()',
+        '[attr.aria-invalid]': "unfit() ? 'true' : null",
         '(keydown)': 'onKeydown($event)',
     },
 })
@@ -64,6 +65,11 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
             (a: IRtRadioGroupMember, b: IRtRadioGroupMember): number => order.indexOf(a.element) - order.indexOf(b.element)
         );
     });
+
+    /** Негодна ли хоть одна: у роли `radio` своего знака негодности нет. */
+    protected readonly unfit: Signal<boolean> = computed((): boolean =>
+        this.#members().some((radio: IRtRadioGroupMember): boolean => radio.unfit?.() ?? false)
+    );
 
     /** Радиокнопка, стоящая в порядке обхода: выбранная, иначе первая включённая. */
     protected readonly tabStop: Signal<IRtRadioGroupMember | null> = computed((): IRtRadioGroupMember | null => {

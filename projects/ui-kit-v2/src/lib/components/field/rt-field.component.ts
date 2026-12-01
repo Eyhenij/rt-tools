@@ -16,15 +16,17 @@ import {
     InputSignal,
     InputSignalWithTransform,
     Signal,
+    signal,
     TemplateRef,
     ViewEncapsulation,
+    WritableSignal,
 } from '@angular/core';
 import { ValidationErrors } from '@angular/forms';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RT_KIT_LABELS, TRtKitLabelKey, TRtKitLabelMap, rtKitLabel, rtSlotTemplates } from '@rt-tools/ui-kit-v2/core';
-import { rtNotchWidth, RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
+import { IRtFieldChoice, IRtFieldChoiceMember, rtNotchWidth, RtFormControlBase, RT_FIELD_CHOICE } from '@rt-tools/ui-kit-v2/form-control';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtSkeletonComponent } from '@rt-tools/ui-kit-v2/skeleton';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -39,6 +41,11 @@ let uidSeed: number = 0;
 function nextAutoId(): string {
     uidSeed += 1;
     return `rt-field-${uidSeed}`;
+}
+
+/** Порядок полей выбора на странице: регистрируются они в порядке создания. */
+function byPage(a: IRtFieldChoiceMember, b: IRtFieldChoiceMember): number {
+    return a.element.compareDocumentPosition(b.element) === a.element.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 }
 
 /**
@@ -72,6 +79,7 @@ function nextAutoId(): string {
         ElemDirective,
         ModDirective,
     ],
+    providers: [{ provide: RT_FIELD_CHOICE, useExisting: RtFieldComponent }],
     host: {
         class: BEM_BLOCK,
         '[class.rt-field--filled]': 'filled()',
@@ -81,7 +89,7 @@ function nextAutoId(): string {
         '[style.--rt-field-notch-width]': "notchWidth() + 'px'",
     },
 })
-export class RtFieldComponent implements AfterContentInit {
+export class RtFieldComponent implements AfterContentInit, IRtFieldChoice {
     // contentChild нельзя объявлять на ES-private (#) поле — Angular это запрещает,
     // поэтому проекция контрола живёт в protected-поле.
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
@@ -95,6 +103,17 @@ export class RtFieldComponent implements AfterContentInit {
     );
 
     readonly #autoId: string = nextAutoId();
+
+    /** Поля выбора, вставшие в это поле: список ведут они сами, в порядке создания. */
+    readonly #choices: WritableSignal<readonly IRtFieldChoiceMember[]> = signal<readonly IRtFieldChoiceMember[]>([]);
+
+    /** Первое негодное поле выбора в порядке страницы. */
+    readonly #unfitChoice: Signal<IRtFieldChoiceMember | null> = computed(
+        (): IRtFieldChoiceMember | null =>
+            this.#choices()
+                .filter((it: IRtFieldChoiceMember): boolean => it.invalid())
+                .sort(byPage)[0] ?? null
+    );
 
     /** id узла с текстом пояснения: им кнопка «?» описана для программы чтения экрана. */
     protected readonly helpId: string = `${this.#autoId}-help`;
@@ -111,9 +130,18 @@ export class RtFieldComponent implements AfterContentInit {
     /** Итоговый id: явный controlId контрола важнее авто-id. */
     protected readonly controlId: Signal<string> = computed((): string => this.projectedControl()?.effectiveControlId() ?? this.#autoId);
 
-    protected readonly isRequired: Signal<boolean> = computed((): boolean => this.projectedControl()?.required() ?? false);
+    /** Обязательность поля выбора: по слову формы или по входу `required`, который ошибки ему не даёт. */
+    readonly #choiceRequired: Signal<boolean> = computed(
+        (): boolean => this.choiceState() && this.#choices().some((it: IRtFieldChoiceMember): boolean => this.required() || it.required())
+    );
 
-    protected readonly showError: Signal<boolean> = computed((): boolean => !!this.projectedControl()?.invalid());
+    protected readonly isRequired: Signal<boolean> = computed(
+        (): boolean => !!this.projectedControl()?.required() || this.#choiceRequired()
+    );
+
+    protected readonly showError: Signal<boolean> = computed(
+        (): boolean => !!this.projectedControl()?.invalid() || this.#unfitChoice() !== null
+    );
 
     /**
      * У контрола есть значение. Под материальным набором по нему подпись поднимается на рамку:
@@ -134,7 +162,9 @@ export class RtFieldComponent implements AfterContentInit {
 
     /** Имя первого сработавшего валидатора: сообщений показываем по одному */
     readonly #failedValidator: Signal<string> = computed((): string => {
-        const errs: ValidationErrors | null = this.projectedControl()?.errors() ?? null;
+        const control: RtFormControlBase<unknown> | undefined = this.projectedControl();
+        const choice: IRtFieldChoiceMember | null = control?.invalid() ? null : this.#unfitChoice();
+        const errs: ValidationErrors | null = (choice ?? control)?.errors() ?? null;
         return errs ? (Object.keys(errs)[0] ?? '') : '';
     });
 
@@ -181,6 +211,14 @@ export class RtFieldComponent implements AfterContentInit {
     public readonly required: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+    /**
+     * Показать состояние полей выбора — флажка, переключателя, счётчика и радиокнопки: текст ошибки,
+     * звёздочку и красный вид. Без входа поле о них молчит, как раньше: приложение могло нарисовать
+     * ошибку само. Ошибка поля ввода, стоящего рядом, идёт первой.
+     */
+    public readonly choiceState: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
     public readonly hideRequiredMark: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
@@ -188,6 +226,9 @@ export class RtFieldComponent implements AfterContentInit {
         transform: booleanAttribute,
     });
     public readonly errors: InputSignal<IRtField.ErrorMessages> = input<IRtField.ErrorMessages>({});
+
+    /** Слово поля полям выбора: показывать ли им состояние формы. */
+    public readonly choiceShown: Signal<boolean> = this.choiceState;
 
     constructor() {
         // Реактивно прокидываем read-only режим в спроецированный контрол.
@@ -200,6 +241,16 @@ export class RtFieldComponent implements AfterContentInit {
         effect((): void => {
             this.projectedControl()?.setFieldLabel(this.label());
         });
+    }
+
+    public registerChoice(member: IRtFieldChoiceMember): void {
+        this.#choices.update((members: readonly IRtFieldChoiceMember[]): readonly IRtFieldChoiceMember[] => [...members, member]);
+    }
+
+    public unregisterChoice(member: IRtFieldChoiceMember): void {
+        this.#choices.update((members: readonly IRtFieldChoiceMember[]): readonly IRtFieldChoiceMember[] =>
+            members.filter((it: IRtFieldChoiceMember): boolean => it !== member)
+        );
     }
 
     public ngAfterContentInit(): void {
