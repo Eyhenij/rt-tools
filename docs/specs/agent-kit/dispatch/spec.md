@@ -226,8 +226,10 @@ edit guards and the turn-closing guards.
 
 - What each guard judges: those are the neighbouring subdomains.
 - The calls of git by the dispatcher itself have no limit: git is not a command of the hooks.
-- The calls of jq that gather, word and merge the answers have no limit: by then jq has parsed the
-  input and read the answer of the branch under one.
+- The calls of jq that gather the answers, word the dispatcher's own lines and merge them have no
+  limit. A refusal of a branch or of the dispatcher does not go through them. A jq that answers under
+  a limit and hangs there holds the dispatcher until the app ends it: the words are lost, and the
+  branches left are not run.
 - The app ending the dispatcher at the limit of its record is not turned into a refusal. A record of
   the dispatcher in the settings of the user is not read.
 - The end of a session: the app ends its hooks on a budget of its own, a second and a half by
