@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a stand from the production build is needed — the build of the site, the admin stand, a stand behind real nginx, signing in to the admin, finding out what sits on a port. Not for layout measurements — that is pattern browser-verification-measure.
 ---
-<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · 15016e119e1e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · 97d071598295 · правится надстройкой, не здесь -->
 
 # A stand from the production build
 
@@ -268,13 +268,15 @@ suites, the push set, and a plan step whose check calls one of these — `step <
 call it is asked who runs:
 
 ```bash
-pgrep -f 'git-guard-push-ahead[.]sh|pre-push[.]sh|Runner[.]Worker|[-]e2e:e2e|[-]e2e/stand/(up|drop-stale)[.]mjs|auth-stand[-]check|deploy/auth/compose[.]yml' |
-    while read -r p; do echo "$p $(lsof -a -p "$p" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"; done
+pgrep -f 'pre-push[.]sh|git-guard-push-ahead[.]sh|Runner[.]Worker|[-]e2e:e2e|[-]e2e/stand/(up|drop-stale)[.]mjs|auth-stand[-]check|deploy/auth/compose[.]yml' |
+    while read -r p; do ps -o command= -p "$p" | grep -q 'shell-snapshots/' ||
+        echo "$p $(lsof -a -p "$p" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"; done
 ```
 
 A line naming another copy or the runner means the call waits in the background on this same query.
-An empty list of pipeline runs says nothing about the other copies. This holds for the identity
-server alone: the ports of the other stands are moved.
+An empty list of pipeline runs says nothing about the other copies. The shell of an agent's call is
+left out: its text holds the whole call, a wait with the command after it included, and the command
+that really runs has a line of its own.
 
 The ports of the end-to-end stand are overridden by the variables `E2E_API_PORT` and
 `E2E_ADMIN_PORT` — they are declared in `apps/message-bus-admin-e2e/stand/stand.mjs`. The stand

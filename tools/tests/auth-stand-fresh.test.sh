@@ -105,12 +105,14 @@ docker_double none
 drop_stale
 report "drop-stale: without a container the digest of the next one is written down" "$(cat "$STALE_BIN/record")" "$DIGEST"
 
-# The question of the stand pattern — who uses the identity server — is read from the laid-out text
-# and put to doubles that carry the command lines of the real callers. The last one is a stranger.
+# The second subject of the set: the question of the stand pattern — who uses the identity server. It
+# is read from the laid-out text and put to doubles that carry the command lines of the real callers.
+# The last two must stay unnamed: a stranger, and the shell of an agent's call that only waits. A
+# question of a neighbouring copy sees the doubles for the second they live.
 WHO="$(mktemp -d)"
 WHO_REAL="$(cd "$WHO" && pwd -P)"
-trap 'rm -rf "$STALE_BIN" "$WHO"' EXIT
 CALLERS=()
+trap 'kill "${CALLERS[@]}" 2>/dev/null; rm -rf "$STALE_BIN" "$WHO"' EXIT
 while IFS= read -r line; do
     (cd "$WHO" && exec -a "$line" sleep 30) &
     CALLERS+=("$!")
@@ -124,10 +126,11 @@ node apps/auth-example-e2e/stand/drop-stale.mjs
 node tools/auth-stand-check.mjs
 docker compose -f deploy/auth/compose.yml up -d --wait
 nvim docs/notes.md
+/bin/zsh -c source /x/.claude/shell-snapshots/snapshot-zsh-1.sh; sleep 30; pnpm exec nx run auth-example-e2e:e2e
 LINES
 NAMED=('the push set' 'a push from a terminal' 'the pipeline runner' 'an end-to-end suite by its target'
     'a stand script' 'the removal of a stale server' 'the question to the stand' 'the composition'
-    'a stranger stays unnamed')
+    'a stranger stays unnamed' 'a waiting shell of a call stays unnamed')
 QUESTION="$(awk '/^pgrep -f /{on=1} on && /^```/{exit} on' "$ROOT/.claude/skills/browser-verification-stand/SKILL.md")"
 # A double is named only after its exec.
 sleep 1

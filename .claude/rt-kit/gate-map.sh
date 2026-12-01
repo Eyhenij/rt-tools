@@ -400,23 +400,53 @@ skill_for() {
             # The entry stand is one for every working copy and the pipeline runner, and a call that
             # changes it recreates the server under a neighbour's run: the stand pattern is demanded
             # before such a call. Only a command in its own place counts — a mention in a search or a
-            # message would refuse the call and spend the one demand of a session. The lines of a
-            # command are joined by «;», so a change of directory on the line above is seen.
+            # message would refuse the call and spend the one demand of a session. So the text a
+            # command carries is cut first: bodies of here-documents and quoted words that hold a
+            # space or a separator. A continued line is joined, the others are joined by «;», so a
+            # change of directory on the line above is seen.
+            called="$(printf '%s\n' "$target" | awk '
+                tag != "" { line = $0; sub(/^\t+/, "", line); if (line == tag) tag = ""; next }
+                {
+                    text = text $0 "\n"
+                    if (match($0, /(^|[^<])<<-?[ \t]*[\047"]?[A-Za-z_][A-Za-z0-9_]*/)) {
+                        tag = substr($0, RSTART, RLENGTH); sub(/^[^<]?<<-?[ \t]*[\047"]?/, "", tag)
+                    }
+                }
+                END {
+                    gsub(/\\\n/, " ", text)
+                    while (match(text, /["\047]/)) {
+                        before = substr(text, 1, RSTART - 1); quote = substr(text, RSTART, 1); text = substr(text, RSTART + 1)
+                        gsub(/\n/, ";", before); printf "%s", before
+                        end = index(text, quote)
+                        if (end == 0) break
+                        word = substr(text, 1, end - 1); text = substr(text, end + 1)
+                        printf "%s", (word ~ /[ \t\n;&|(){}<>]/ ? "Q" : word)
+                    }
+                    gsub(/\n/, ";", text); print text
+                }')"
             e2es='(auth-example|message-bus-admin)-e2e'
-            wrap='((timeout[[:space:]]+[0-9]+[smh]?|nohup|time|env|then|do)[[:space:]]+)*'
-            head='(^|[;&|({])[[:space:]]*'"$wrap"'([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
-            pm='(pnpm|npm|yarn|npx)([[:space:]]+(-s|--silent|run|exec|(-C|--dir|--prefix)([[:space:]]+|=)[^[:space:]]+))*[[:space:]]+'
-            verbs='[[:space:]](up|run|start|restart|down|stop|kill|rm)([[:space:];&|)]|$)'
+            # What may stand before the command in its place: wrappers and variables, in any order.
+            before='((timeout[[:space:]]+(-[a-z][[:space:]]+[0-9]+[[:space:]]+)?[0-9]+[smh]?|gtimeout[[:space:]]+[0-9]+|caffeinate([[:space:]]+-[a-z]+)*|command|nohup|time|env|then|do|if|else|while|until|!|node[[:space:]]+[^[:space:]]*shot-browser\.mjs|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*)[[:space:]]+)*'
+            head='(^|[;&|({])[[:space:]]*'"$before"
+            pm='(pnpm|npm|yarn|npx)([[:space:]]+(-s|--silent|-w|run|exec|(-C|--dir|--prefix|--filter)([[:space:]]+|=)[^[:space:]]+))*[[:space:]]+'
+            bin='([^[:space:];&|]*/)?'
+            flags='([[:space:]]+-[^[:space:];&|]+)*[[:space:]]+'
+            end='([[:space:];&|)<>]|$)'
+            verbs='[[:space:]](up|run|create|start|restart|pause|down|stop|kill|rm)'"$end"
             composed='docker([[:space:]]+|-)compose[^;&|]*'
-            if printf '%s' "$target" | tr '\n' ';' | grep -qE \
-                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)([[:space:];&|)]|$)' \
-                -e "$head($pm)?"'nx[[:space:]]+(run[[:space:]]+["'"'"']?'"$e2es"':e2e|e2e[[:space:]]+'"$e2es"')' \
-                -e "$head($pm)?"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]=,]e2e([[:space:],;&|)]|$)' \
-                -e "$head"'node[[:space:]]+[^;&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
-                -e "$head($pm)?"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
-                -e "$e2es"'[^&|]*(;|&&)[[:space:]]*'"$wrap($pm)?"'playwright[[:space:]]+test' \
-                -e "$head$composed"'(deploy/auth/compose\.yml|-p[[:space:]]+rt-auth)[^;&|]*'"$verbs" \
-                -e 'deploy/auth[^&|]*(;|&&)[[:space:]]*'"$composed$verbs" \
+            into="$head"'cd[[:space:]]+[^;&|]*'
+            if printf '%s' "$called" | grep -qE \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)'"$end" \
+                -e "$head($pm)?$bin"'nx[[:space:]]+run'"$flags$e2es"':e2e' \
+                -e "$head($pm)?$bin"'nx[[:space:]]+e2e'"$flags$e2es" \
+                -e "$head($pm)?$bin"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]](-t|--targets?)([[:space:]]+|=)([a-z0-9:-]+(,|[[:space:]]+))*e2e([[:space:],;&|)<>]|$)' \
+                -e "$head"'node[[:space:]]+(--[a-z-]+=[^[:space:]]+[[:space:]]+)*[^-[:space:];&|][^[:space:];&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
+                -e "$head"'node[[:space:]]+tools/auth-stand-check\.mjs' \
+                -e "$head($pm)?$bin"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
+                -e "$into$e2es"'[^&|]*(;|&&)'"[[:space:]]*$before($pm)?$bin"'playwright[[:space:]]+test' \
+                -e "$into$e2es"'[^&|]*(;|&&)'"[[:space:]]*$before"'node[[:space:]]+stand/(up|drop-stale)\.mjs' \
+                -e "$head$composed"'(deploy/auth/compose\.yml|(-p|--project-name)([[:space:]]+|=)rt-auth)[^;&|]*'"$verbs" \
+                -e "$into"'deploy/auth/?[[:space:]]*(;|&&)[[:space:]]*'"$composed$verbs" \
                 -e "$head"'docker[[:space:]]+(container[[:space:]]+)?(rm|restart|stop|kill|start)[^;&|]*[[:space:]]rt-auth-'; then
                 printf '%s\n' 'browser-verification-stand'
             fi

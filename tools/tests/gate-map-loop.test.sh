@@ -125,6 +125,33 @@ report "the entry stand: a search stays silent" "$(rules bash "grep -rn \"serve:
 report "the entry stand: a history search stays silent" "$(rules bash "git log --grep serve:stand")" ""
 report "the entry stand: a commit message does not demand it" "$(rules bash "git commit -m \"docs: serve:auth is shared\"")" "git-workflow git-workflow-push"
 report "the entry stand: an echo stays silent" "$(rules bash "echo \"pnpm run serve:auth\"")" ""
+report "the entry stand: a variable before a wrapper" "$(rules bash "E2E_API_PORT=1 nohup pnpm exec nx run message-bus-admin-e2e:e2e")" "$ONLY"
+report "the entry stand: a variable after a change of directory" "$(rules bash "cd apps/message-bus-admin-e2e && E2E_API_PORT=3377 npx playwright test")" "$ONLY"
+report "the entry stand: the suite as its project writes it" "$(rules bash "cd apps/message-bus-admin-e2e && node ../../tools/shot-browser.mjs npx playwright test")" "$ONLY"
+report "the entry stand: a flag before the target" "$(rules bash "pnpm exec nx run --skip-nx-cache auth-example-e2e:e2e")" "$ONLY"
+report "the entry stand: a binary by its path" "$(rules bash "./node_modules/.bin/nx run auth-example-e2e:e2e")" "$ONLY"
+report "the entry stand: in a condition" "$(rules bash "if pnpm run check:auth-stand; then echo ok; fi")" "$ONLY"
+report "the entry stand: the output redirected" "$(rules bash "pnpm run serve:auth>/tmp/log")" "$ONLY"
+report "the entry stand: a continued line" "$(rules bash "pnpm exec nx run \\
+auth-example-e2e:e2e")" "$ONLY"
+report "the entry stand: the stand script from the suite" "$(rules bash "cd apps/auth-example-e2e && node stand/up.mjs")" "$ONLY"
+report "the entry stand: compose by the long name of the project" "$(rules bash "docker compose --project-name rt-auth down")" "$ONLY git-workflow"
+report "the entry stand: a command after a message" "$(rules bash "echo \"a b\"; pnpm run serve:auth")" "$ONLY"
+report "the entry stand: a command after a here-document" "$(rules bash "cat > x <<'E'
+text
+E
+pnpm run serve:auth")" "$ONLY"
+report "the entry stand: a quoted separator is no command" "$(rules bash "git commit -m \"docs: note; pnpm run serve:auth is shared\"")" "git-workflow git-workflow-push"
+report "the entry stand: a quoted bracket is no command" "$(rules bash "rg \"(pnpm run serve:auth)\" docs")" ""
+report "the entry stand: a quoted bar is no command" "$(rules bash "rg \"serve:auth|nx run auth-example-e2e:e2e\" docs")" ""
+report "the entry stand: a here-document is no command" "$(rules bash "cat > body.md <<'E'
+pnpm run check:auth-stand
+E")" ""
+report "the entry stand: another composition stays" "$(rules bash "git add deploy/auth/compose.yml && docker compose up -d db")" "git-workflow"
+report "the entry stand: a production directory stays" "$(rules bash "cd deploy/auth/prod && docker compose up -d")" "git-workflow"
+report "the entry stand: another playwright run stays silent" "$(rules bash "grep -rn auth-example-e2e apps; pnpm exec playwright test -c tools/probe.config.ts")" ""
+report "the entry stand: an excluded target stays silent" "$(rules bash "pnpm exec nx affected -t lint test --exclude=e2e")" ""
+report "the entry stand: a syntax check stays silent" "$(rules bash "node --check tools/auth-stand-check.mjs")" ""
 report "the entry suite: a test takes the verifiability rules" "$(rules edit "$P/apps/auth-example-e2e/src/entry.spec.ts")" "testing browser-verification"
 report "the entry suite: the stand takes the verifiability rules" "$(rules edit "$P/apps/auth-example-e2e/stand/up.mjs")" "testing browser-verification"
 report "the entry suite: the question to the stand takes them too" "$(rules edit "$P/tools/auth-stand-check.mjs")" "testing browser-verification"
