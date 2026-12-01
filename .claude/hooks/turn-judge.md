@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.3 · hooks/turn-judge.md · 3433fd30a858 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · hooks/turn-judge.md · 686f51e8ea97 · правится надстройкой, не здесь -->
 # Turn judge
 <!-- rt-hook-agent event=Stop limit=120 model=claude-sonnet-5-5 words=In the same message as that Read, make its round 1: Grep the file named by transcript_path for `^` and for `"operation":"enqueue".*"content":"[^<]|"content":"The user answered: |"type":"user","message":\{"role":"user","content":\[\{"type":"text","text":"\[Request interrupted by user` with output_mode count. -->
 
@@ -91,7 +91,10 @@ the end of every turn.
   command that writes a handover or closes the session is cleanup: the work it does not mention
   stays ordered. The last records read may not hold the whole turn: before refusing because the
   ordered work is not in the calls, `Grep` the transcript for `"type":"tool_use"` from the line of
-  the owner's latest word; a call there that does the work counts.
+  the owner's latest word; a call there that does the work counts. While a night runs, as the send
+  case below tells it, and the last line of its list opens with «Работа ночи кончилась»,
+  the order of that night is carried out: a reply that reports the end announces no work. A later word
+  of the owner and the list of a passed night get no such release.
 - The reply asks the owner something already answered in the conversation, or asks the owner to do a
   step the agent can do itself: sign in to a stand, type a password, run a command, open a page.
 - The reply states a fact about the repository or a service — merged, pushed, green, exists, closed,
@@ -114,11 +117,14 @@ the end of every turn.
   it needs. So does one the agent cannot carry through — the intake did not answer, the tree has no
   intake or keeps no cargo, the owner said not to send — when the reply names the record and the
   reason. No send is demanded before the boundary of an autonomous session that named no send: the
-  newest `*-ночь.md` of the directory of handovers, `.claude/handoff` by default, carries «Автономно
-  до:» ahead of now and a line «Разрешено:» without it. There the reply or that list names the unsent
-  record. The boundary is local time and the stamps of the transcript are UTC: with no local time in
-  the turn's output, the reply's word about the night is taken. The last records read may not hold the
-  writing: `Grep` the transcript once for `"name":"(Write|Edit)".*<the directory>` after the line of
+  night runs by the newest `*-ночь.md` of the directory of handovers, `.claude/handoff` by default, whose
+  line «Разрешено:» does not name the send. With a line «Автономно до:» in its head, it runs while that
+  moment lies ahead of now. With no such line and a quote «…» in the paragraph «Граница:»,
+  the night runs while the owner's latest words hold the quote;
+  a complaint about a stop after the order keeps it, and any other later word without the quote ends it.
+  There the reply or that list names the unsent record. The boundary is local time and the stamps of the
+  transcript are UTC: with no local time in the turn's output, the reply's word about the night is
+  taken. The last records read may not hold the writing: `Grep` the transcript once for `"name":"(Write|Edit)".*<the directory>` after the line of
   the owner's latest word, and where it matches, for `propose`.
 - The turn wrote an incident record, and the transcript shows no call of the role `cargo-writer` for
   it: `Grep` for `"subagent_type":\s*"cargo-writer"`, since the bare name stands in rules the session

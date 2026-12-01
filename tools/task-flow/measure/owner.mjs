@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/owner.mjs · 02cac9414fb2 · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/owner.mjs · 373a47b8a4ce · правится надстройкой, не здесь
 /**
  * The measurer «measure.owner» — what the owner's words say about the turn: a stop that stands, an
  * interrupt, or a push to go on.
@@ -58,9 +58,16 @@ const keyed = (part) => ((part.replace(TASK, ' ').match(/\p{L}+/gu) ?? []).lengt
 /** A part that puts the order off: «жди, пока я не скажу продолжай», «я не говорил продолжай». */
 const PUT_OFF = /(?<![\p{L}])(?:пока\s+(?:я\s+)?|я\s+)?не\s+(?:скаж|говор|сказал|велел|просил|разреш)/iu;
 /** A complaint that work was not stopped keeps the stop in its sentence: «почему ты всё бросил и не остановил набор?». */
-const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
+const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|не\s+запрещ|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
 /** The sentence around `index`: «почему ты встал? набор без присмотра» is two. */
 const sentenceOf = (text, index) => ((to) => text.slice(Math.max(...[...'.!?…\n'].map((m) => text.lastIndexOf(m, index - 1))) + 1, to < 0 ? undefined : index + to))(text.slice(index).search(/[.!?…\n]/u));
+/** The places of complaints about a stop in an unquoted text. */
+const complaintsAt = (text, words) => at(listRe(words.stopComplaint, true), text).filter((index) => !notStopped.test(sentenceOf(text, index)));
+
+/** Whether the message complains about a stop and its last signal orders the work on: «хватит спрашивать, стоп» does not. */
+export function complains(message, words = {}) {
+    return complaintsAt(unquoted(message.trim()), words).length > 0 && signalOf(message, words) === 'resume';
+}
 
 /** The last signal of a message: 'stop', 'resume' or null. */
 function signalOf(message, words) {
@@ -78,7 +85,7 @@ function signalOf(message, words) {
     const resume = listRe(words.resume);
     const stay = listRe(words.stay, true);
     // A complaint about the stop orders work anywhere, a question too; one that work was not stopped does not.
-    for (const index of at(listRe(words.stopComplaint, true), text)) if (!notStopped.test(sentenceOf(text, index))) signals.push({ at: index, kind: 'resume' });
+    for (const index of complaintsAt(text, words)) signals.push({ at: index, kind: 'resume' });
     let offset = 0;
     for (const part of text.split(PART_SPLIT)) {
         const start = text.indexOf(part, offset);

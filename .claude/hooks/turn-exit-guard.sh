@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · 21a0993ed243 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · d9af42ae147d · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh
@@ -77,6 +77,11 @@ if [ ! -f "$engine" ] || ! command -v node >/dev/null 2>&1 || ! command -v jq >/
     journal "движок упал: the engine cannot be called"
     exit 0
 fi
+
+# The handover directory of the tree profile goes to the engine: the profile assigns it without export, and the
+# morning list is read there. Read in a subshell: no other setting of the profile reaches the engine.
+RT_HANDOFF_DIR="$(for profile in "$rt_hooks_dir/../rt-kit/defaults/project.sh" "$rt_hooks_dir/../defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do [ -f "$profile" ] && . "$profile"; done >/dev/null 2>&1; printf '%s' "${RT_HANDOFF_DIR:-}")"
+export RT_HANDOFF_DIR
 
 limit="${RT_FLOW_VERDICT_LIMIT:-75}"
 verdict="$(cd "$dir" && printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' "$limit" node "$engine" verdict 2>/dev/null)"
