@@ -1,6 +1,6 @@
 # The git hook before a push
 
-**Status:** in force · **Revision:** 2026-11-30 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AK`
 **Depends on:** `delivery-gate`, `push-sign`
 **Laws:** `delivery`
 **Procedures:** none
@@ -70,9 +70,10 @@ There is no interface: the hook is seen as its lines in the push output and as a
   directory of the tree; a hook without the shared set code says that no check ran.
 - **The hooks of git refuse without a command they judge by.** The push hook and the commit message
   hook put the node `.nvmrc` pins first in PATH, so a client without the shell profile judges too.
-  Without node or jq, or without the file of facts of this version, the push and the commit are
-  refused with the way out. A refusal holds when the decider gives no answer: the hook prints its own
-  line and exits non-zero.
+  Without a node or jq that runs code, or without the file of facts of this version, the push and
+  the commit are refused with the way out. Outside `CI` the commit message hook refuses too when the
+  pin is older than 18 or no node serves it, as the push hook does for a push with checks to run. A
+  refusal holds when the decider gives no answer: the hook prints its own line and exits non-zero.
 
 ## What is out of scope
 
@@ -143,6 +144,8 @@ None open.
 
 ## History of changes
 
+- 1 December 2026 — task RT-3796: a command that ran no code, a commit under a node that did not
+  serve the pin, and a pin older than 18 passed. All are refused; scenarios SC-AK-2048, SC-AK-2051.
 - 30 November 2026 — task RT-3780: with node known to nvm alone, a push of a foreign branch, a red
   set and a bad commit message passed in silence. The hooks of git refuse now; scenario SC-AK-2044.
 - 4 November 2026 — the subdomain is created by task RT-3046 from an intake analysis of another

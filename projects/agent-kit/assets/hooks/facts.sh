@@ -31,12 +31,21 @@
 #                                    the facts the neighbours judge a named move by, as JSON: the
 #                                    exam, the window, the rules the gate wants for the move, the
 #                                    rule of the course of work and the entry from a handover
+#   rt_command_starts <command>      whether `node`, `jq` or perl runs code; `node` gives its version.
+#                                    A caller that set `rt_probe_limit` has the call limited to it
+#   rt_node_pin [root]               the version `.nvmrc` pins; empty for an alias and for no pin
+#   rt_node_serves <version> <pin>   whether the version serves the pin
+#   rt_node_at_least <a> <b>         whether version a is not lower than b
+#   rt_node_pin_old <pin>            whether the pin is under `rt_node_pin_floor`, a node 18
+#   rt_node_installed                the versions of nvm with an executable node, the highest first
+#   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
-#   rt_node_pin_mismatch [root]      one line when no installed node serves the pin and the node
-#                                    of PATH does not either; empty otherwise
+#   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
+#   rt_node_pin_mismatch [root]      one line when the pin is too old, or when no installed node
+#                                    serves it and the node of PATH does not either; empty otherwise
 #   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
 #                                    PATH of the caller; 1 with the line in `rt_hook_missing` when
-#                                    node or jq is not found
+#                                    node or jq is not found or runs no code
 #
 # FAIL-OPEN: a fact that cannot be read is empty. The guard decides by an empty fact as it did when
 # its own call failed.
@@ -344,6 +353,10 @@ rt_node_at_least() {
         for (i = 1; i <= n; i++) { if (x[i] + 0 > y[i] + 0) exit 0; if (x[i] + 0 < y[i] + 0) exit 1 } exit 0 }'
 }
 
+# A pin under this version is refused: the checks of the hooks do not run on such a node.
+rt_node_pin_floor=18
+rt_node_pin_old() { [ -n "$1" ] && ! rt_node_at_least "$1" "$rt_node_pin_floor"; }
+
 # Whether node $1 serves pin $2: the pinned version itself; for a major or a major and a minor, any
 # version under it; for a full version, a newer one of the same major too.
 rt_node_serves() {
@@ -352,39 +365,111 @@ rt_node_serves() {
     case "$pin" in *.*.*) [ "${have%%.*}" = "${pin%%.*}" ] && rt_node_at_least "$have" "$pin" ;; *) return 1 ;; esac
 }
 
-# The bin directory of the pinned node under nvm. A full version takes its own directory, and with
-# none — the highest installed one of the same major above it; a major or a major and a minor takes
-# the highest installed version under it. An install with no executable node is passed over. The
-# steps of a set run on it: the node the hook inherits may be another one, and a tree that demands
-# its node refuses that.
-rt_node_pinned_dir() {
-    local pin base found version
-    pin="$(rt_node_pin "${1:-.}")"
-    [ -n "$pin" ] || return 0
-    base="${NVM_DIR:-$HOME/.nvm}/versions/node"
-    [ -x "$base/v$pin/bin/node" ] && printf '%s' "$base/v$pin/bin" && return 0
-    for found in "$base"/v*/bin/node; do
+# Whether `node`, `jq` or perl at $1 runs code and prints what that code asks for: a half-removed
+# install, a broken wrapper or a stub answers a version or exits zero with nothing run. Prints the
+# answer: `node` gives its version. Returns 124 when the call outlived the limit. The call goes under
+# the limiter only when the caller has loaded it and set `rt_probe_limit`, which says that perl runs.
+rt_command_starts() {
+    local said code
+    case "${1##*/}" in
+        node) set -- "$1" -e 'process.stdout.write("rt " + process.versions.node)' ;;
+        jq) set -- "$1" -nr '"rt \(1 + 1)"' ;;
+        perl) set -- "$1" -e 'print "rt ", 1 + 1' ;;
+        *) return 1 ;;
+    esac
+    # No input is handed over: a git hook reads its own input after this call.
+    if [ -n "${rt_probe_limit:-}" ]; then
+        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+    else
+        said="$("$@" </dev/null 2>/dev/null)"
+    fi
+    code=$?
+    [ "$code" -eq 124 ] && return 124
+    [ "$code" -eq 0 ] || return 1
+    case "$said" in 'rt '[0-9]*) printf '%s' "${said#rt }" ;; *) return 1 ;; esac
+}
+
+# The versions installed under nvm with an executable node, the highest first.
+rt_node_installed() {
+    local found version
+    for found in "${NVM_DIR:-${HOME:-}/.nvm}"/versions/node/v*/bin/node; do
         [ -x "$found" ] || continue
         version="${found%/bin/node}"
         printf '%s\n' "${version##*/v}"
-    done | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -t. -k1,1nr -k2,2nr -k3,3nr | while IFS= read -r version; do
-        rt_node_serves "$version" "$pin" && printf '%s' "$base/v$version/bin" && break
+    done | grep -E '^[0-9]+(\.[0-9]+)*$' | sort -t. -k1,1nr -k2,2nr -k3,3nr
+}
+
+# The highest installed version under nvm that serves pin $1, with no pin one of $2 or newer, whether
+# it runs or not: asked when no node that serves runs, it names the broken install.
+rt_node_installed_serving() {
+    local version
+    rt_node_installed | while IFS= read -r version; do
+        if [ -n "$1" ]; then rt_node_serves "$version" "$1"; else rt_node_at_least "$version" "$2"; fi &&
+            printf '%s' "$version" && break
+    done || true
+}
+
+# The bin directory of the pinned node under nvm. A full version takes its own directory, and with
+# none — the highest installed one of the same major above it; a major or a major and a minor takes
+# the highest installed version under it. A node that runs no code is passed over. The steps of a set
+# run on it: the node the hook inherits may be another one, and a tree that demands its node refuses
+# that.
+rt_node_pinned_dir() {
+    local pin base version
+    pin="$(rt_node_pin "${1:-.}")"
+    [ -n "$pin" ] || return 0
+    base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node"
+    [ -x "$base/v$pin/bin/node" ] && rt_command_starts "$base/v$pin/bin/node" >/dev/null &&
+        printf '%s' "$base/v$pin/bin" && return 0
+    rt_node_installed | while IFS= read -r version; do
+        rt_node_serves "$version" "$pin" && rt_command_starts "$base/v$version/bin/node" >/dev/null &&
+            printf '%s' "$base/v$version/bin" && break
     done || true
     return 0
 }
 
-# One line when no installed node serves the pin and the node of PATH does not serve it either: no
-# step of a set runs then, and the line names the command that installs it. A node of PATH that
-# serves the pin runs the steps as before.
+# The bin directory of the highest node under nvm that runs code and is not lower than $1.
+rt_node_newest_dir() {
+    local base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node" version
+    rt_node_installed | while IFS= read -r version; do
+        rt_node_at_least "$version" "$1" || break
+        rt_command_starts "$base/v$version/bin/node" >/dev/null && printf '%s' "$base/v$version/bin" && break
+    done || true
+    return 0
+}
+
+# One line when the pin is too old, or when no installed node serves it and the node of PATH does not
+# serve it either: no step of a set runs then, and the line names what to put right. A node of PATH
+# that serves the pin runs the steps as before.
 rt_node_pin_mismatch() {
-    local root="${1:-.}" pin have shown
+    local root="${1:-.}" pin have shown dead
     pin="$(rt_node_pin "$root")"
     [ -n "$pin" ] || return 0
+    if rt_node_pin_old "$pin"; then
+        printf 'node v%s is pinned in .nvmrc, and the checks of the hooks do not run on a node older than %s — raise the pin to %s or newer' \
+            "$pin" "$rt_node_pin_floor" "$rt_node_pin_floor"
+        return 0
+    fi
     [ -n "$(rt_node_pinned_dir "$root")" ] && return 0
-    have="$(node --version 2>/dev/null)"
-    have="${have#v}"
-    [ -n "$have" ] && rt_node_serves "$have" "$pin" && return 0
-    shown="${have:+v$have}"
+    if have="$(rt_command_starts node)"; then
+        rt_node_serves "$have" "$pin" && return 0
+        shown="v$have"
+    else
+        have="$(node --version </dev/null 2>/dev/null)"
+        shown="${have:+v${have#v}, which runs no script}"
+    fi
+    # The pinned version stands and does not run: an install of it changes nothing.
+    if [ -x "${NVM_DIR:-${HOME:-}/.nvm}/versions/node/v$pin/bin/node" ]; then
+        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm uninstall %s, then nvm install %s' \
+            "$pin" "$pin" "${shown:-no node}" "$pin" "$pin"
+        return 0
+    fi
+    dead="$(rt_node_installed_serving "$pin")"
+    if [ -n "$dead" ]; then
+        printf 'node v%s is pinned in .nvmrc, and node v%s of nvm does not run; PATH gives %s — nvm install %s; if it answers that the version stands already, nvm uninstall %s and install again' \
+            "$pin" "$dead" "${shown:-no node}" "$pin" "$dead"
+        return 0
+    fi
     printf 'node v%s is pinned in .nvmrc and not installed; PATH gives %s — nvm install %s' \
         "$pin" "${shown:-no node}" "$pin"
 }
@@ -397,13 +482,13 @@ rt_hook_needs() {
     rt_hook_missing=""
     pinned="$(rt_node_pinned_dir "$root")"
     [ -n "$pinned" ] && PATH="$pinned:$PATH" && export PATH
-    if ! command -v node >/dev/null 2>&1; then
+    if ! rt_command_starts node >/dev/null; then
         rt_hook_missing="$(rt_node_pin_mismatch "$root")"
         [ -n "$rt_hook_missing" ] && return 1
         missing=" node"
     fi
-    command -v jq >/dev/null 2>&1 || missing="$missing jq"
+    rt_command_starts jq >/dev/null || missing="$missing jq"
     [ -z "$missing" ] && return 0
-    rt_hook_missing="not found in PATH:$missing — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: $PATH"
+    rt_hook_missing="not found in PATH or running no code:$missing — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: $PATH"
     return 1
 }

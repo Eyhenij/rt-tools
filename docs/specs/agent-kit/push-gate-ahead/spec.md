@@ -1,6 +1,6 @@
 # The push set against its base, from its marks and ahead
 
-**Status:** in force · **Revision:** 2026-11-23 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AK`
 **Depends on:** the subdomain of the delivery guards and the push gate
 **Laws:** `delivery`, `verifiability`
 **Procedures:** none
@@ -81,16 +81,18 @@ There is no interface: the guard answers with a refusal text, the run ahead with
   steps and for their selection alike. The first line of `.nvmrc` that is not a comment counts. A
   full version takes its own directory, and with none the highest installed version of the same
   major above it; a pin of a major or a minor takes the highest installed match; an install with no
-  executable node is passed over. An alias and a tree without `.nvmrc` run on the node of `PATH`, as
+  executable node, or with one that runs no code, is passed over. An alias and a tree without `.nvmrc` run on the node of `PATH`, as
   before. With no installed node that serves the pin, a node of `PATH` that serves it — the same
   version, one under a pinned major or minor, a newer one of a pinned major — runs the steps as
   before.
 - **No installed node serves the pin and `PATH` does not either: no step starts.** The push guard
   and the git hook refuse by one line: the pinned version, the one `PATH` gives and the command
-  that installs it. The git hook refuses before it counts the steps. When `PATH` gives no node, or
-  one too old to run the decision table, both say the line themselves. The run ahead says the same line
-  and ends with the code of a run that did not start. An empty set does not let such a push
-  through.
+  that installs it. A version installed and not running is named too: the pinned one itself with
+  the commands that reinstall it, another one beside the install of the pin. The git hook refuses
+  before it counts the steps. When `PATH` gives no node, or one too old to run the decision table,
+  both say the line themselves. The run ahead says the same line and ends with the code of a run
+  that did not start. An empty set does not let such a push through. A pin older than 18 stops the
+  set the same way, whatever node serves it.
 - **A call that runs the set ahead and does not end with its exit code is refused with the ready
   form.** A background notice carries the code of the last command of the call, and a code printed
   into the output is no substitute for it. Only a background call is judged: a call in the
@@ -308,6 +310,8 @@ None.
 
 ## History of changes
 
+- 2026-12-01 — task RT-3796: a node that runs no code is passed over, and a version installed and
+  not running is named in the refusal line.
 - 2026-11-03 — the subdomain was created: the push of a kit branch did not fit the hook limit, and
   the scenario file of the delivery gate is at its length limit. Task RT-3092.
 - 2026-11-12 — the base is the remote branch the head has the fewest commits over; the reflog

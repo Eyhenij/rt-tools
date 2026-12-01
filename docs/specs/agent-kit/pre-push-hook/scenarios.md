@@ -138,6 +138,17 @@ Then the step sees none of them
 
 Covered: `projects/agent-kit/tests/push-set-runs.test.sh`.
 
+### SC-AK-2048 — a commit under a node that does not serve the pin is refused
+
+Given `.nvmrc` pins a version no installed node serves, and PATH gives another one
+When a commit message is judged outside `CI`
+Then the commit is refused with the pin, what PATH gives and the install command
+And a serving version that stands and does not run is named in the same line
+And under `CI`, and with a node that serves the pin, it passes
+And a node or jq that runs no code refuses the commit and the push
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
 ### SC-AK-2044 — the hooks of git judge with the pinned node and refuse without node, jq or facts
 
 Given the node `.nvmrc` pins is known to nvm alone

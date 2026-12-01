@@ -257,7 +257,7 @@ if [ -n "${rt_push_set_node:-}" ]; then
         # shellcheck disable=SC1091
         command -v rt_deny_tail >/dev/null 2>&1 || . "$rt_hooks_dir/deny-tail.sh" 2>/dev/null
         command -v rt_deny_tail >/dev/null 2>&1 || rt_deny_tail() { :; }
-        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Install the pinned node by that command and push again. $(rt_deny_tail)" \
+        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Do what the line names and push again. $(rt_deny_tail)" \
             '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"deny", permissionDecisionReason:$r}}')"
     fi
     printf '%s\n' "$said"
