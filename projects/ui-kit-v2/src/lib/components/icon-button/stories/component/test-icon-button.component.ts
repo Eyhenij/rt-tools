@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtIconButtonComponent } from '../../rt-icon-button.component';
-import { IRtIcon } from '../../../../models';
-import { TRtRadius } from '../../../../models';
+import { IRtIcon, TRtRadius } from '../../../../models';
 import { IRtIconButton } from '../../rt-icon-button.model';
 
 /**

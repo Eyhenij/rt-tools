@@ -4,9 +4,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { provideRtKit } from '../../config/rt-kit-config.providers';
 import { classesOf, createRtFixture, el, textOf } from '../../../testing/rt-kit-testing';
-import { TRtRadius } from '../../models';
+import { IButton, TRtRadius } from '../../models';
 import { RtButtonDirective } from './rt-button.directive';
-import { IButton } from '../../models';
 
 /** Модификаторы блока кнопки: рядом с ними на хосте законно стоят классы директив-хозяев. */
 const modifiersOf: (node: HTMLElement) => string[] = (node: HTMLElement): string[] =>

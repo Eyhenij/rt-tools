@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IButton } from '../../../../models';
-import { IRtIcon } from '../../../../models';
+import { IButton, IRtIcon } from '../../../../models';
 import { IRtImageCropper } from '../../../image-cropper';
 import { RtImageUploadComponent } from '../../rt-image-upload.component';
 import { IRtImageUpload } from '../../rt-image-upload.model';

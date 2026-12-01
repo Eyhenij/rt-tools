@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtInputComponent } from '../../rt-input.component';
-import { IRtInput } from '../../../../models';
-import { IRtIcon } from '../../../../models';
+import { IRtIcon, IRtInput } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

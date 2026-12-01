@@ -2,8 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { categoryOf, CATEGORY_ORDER } from './icon-categories';
-import { iconsName } from '../../models';
-import { IRtIcon } from '../../models';
+import { iconsName, IRtIcon } from '../../models';
 
 const ICONS_DIR: string = join(__dirname, '../../../assets/icons');
 

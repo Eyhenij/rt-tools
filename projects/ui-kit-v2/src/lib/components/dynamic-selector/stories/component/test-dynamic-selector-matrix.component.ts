@@ -10,9 +10,7 @@ import { RtDynamicSelectorPopupComponent } from '../../popup/rt-dynamic-selector
 import { RtDynamicSelectorComponent } from '../../rt-dynamic-selector.component';
 import { RtDynamicSelectorRowControlsDirective, RtDynamicSelectorRowTitleDirective } from '../../rt-dynamic-selector.directives';
 import { IRtDynamicSelector } from '../../rt-dynamic-selector.model';
-import { TRtRadius } from '../../../../models';
-import { IButton } from '../../../../models';
-import { IRtIcon } from '../../../../models';
+import { IButton, IRtIcon, TRtRadius } from '../../../../models';
 import { RtFieldComponent } from '../../../field/rt-field.component';
 import { IStoryPerson, STORY_PEOPLE } from './test-dynamic-selector.component';
 

@@ -7,7 +7,7 @@
 
 ### Code Refactoring
 
-- **rt:ui-kit-v2:** общие типы кита лежат в `models` внутри `core`, модель `rt-data-table` — во входе `@rt-tools/ui-kit-v2/data-table-model`; прежние импорты работают (RT-2883)
+- **rt:ui-kit-v2:** общие типы кита лежат в `models` внутри `core`, модель `rt-data-table` — во входе `@rt-tools/ui-kit-v2/data-table-model`; прежние импорты работают. Новые имена: `TRtLabelCase` и `TRtDataTableLook` в корне и в `core`, `IRtTooltip` в `core`, шесть имён модели таблицы в `data-table` (RT-2883)
 
 ### Deprecations
 

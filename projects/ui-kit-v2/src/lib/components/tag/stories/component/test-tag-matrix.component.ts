@@ -4,8 +4,7 @@ import { StoryGridComponent } from '../../../../../showcase/story-grid.component
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../../models';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
+import { IRtIcon, RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 import { RtTagComponent } from '../../rt-tag.component';
 import { IRtTag } from '../../rt-tag.model';
 

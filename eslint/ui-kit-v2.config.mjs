@@ -32,15 +32,9 @@ export const uiKitV2Config = [
     },
     {
         // Корень второго кита переотдаёт свои же точки входа: так приложение берёт компонент из
-        // корня, а сборщик кладёт в кусок только модуль этого компонента. Так же вход `core` отдаёт
-        // прежние имена модели таблицы, таблица — свою модель, подсказка — тип из общих типов.
-        // Соседний пакет реэкспортировать по-прежнему нельзя.
-        files: [
-            'projects/ui-kit-v2/src/public-api.ts',
-            'projects/ui-kit-v2/src/lib/core.ts',
-            'projects/ui-kit-v2/src/lib/components/data-table/index.ts',
-            'projects/ui-kit-v2/src/lib/components/tooltip/index.ts',
-        ],
+        // корня, а сборщик кладёт в кусок только модуль этого компонента. Соседний пакет
+        // реэкспортировать по-прежнему нельзя.
+        files: ['projects/ui-kit-v2/src/public-api.ts'],
         rules: {
             'no-restricted-syntax': [
                 'error',
@@ -50,6 +44,31 @@ export const uiKitV2Config = [
                 },
                 {
                     selector: 'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([source.value=/^@rt-tools\\/ui-kit-v2\\//])',
+                    message: neighbourReexportMessage,
+                },
+            ],
+        },
+    },
+    {
+        // Прежние имена держат три входа: `core` отдаёт модель таблицы, пока имена не сняты, таблица —
+        // свою модель, подсказка — тип из общих типов. Другой вход кита и соседний пакет они не
+        // переотдают.
+        files: [
+            'projects/ui-kit-v2/src/lib/core.ts',
+            'projects/ui-kit-v2/src/lib/components/data-table/index.ts',
+            'projects/ui-kit-v2/src/lib/components/tooltip/index.ts',
+        ],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        'ExportNamedDeclaration[source.value=/^@rt-tools\\//]:not([source.value=/^@rt-tools\\/ui-kit-v2\\/(core|data-table-model)$/])',
+                    message: neighbourReexportMessage,
+                },
+                {
+                    selector:
+                        'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([source.value=/^@rt-tools\\/ui-kit-v2\\/data-table-model$/])',
                     message: neighbourReexportMessage,
                 },
             ],

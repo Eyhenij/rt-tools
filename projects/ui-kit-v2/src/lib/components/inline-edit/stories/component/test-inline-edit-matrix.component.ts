@@ -4,8 +4,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { IStoryState, STORY_CONTROL_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../../models';
-import { IRtInput } from '../../../../models';
+import { IRtIcon, IRtInput } from '../../../../models';
 import { RtInlineEditComponent } from '../../rt-inline-edit.component';
 import { IRtInlineEdit } from '../../rt-inline-edit.model';
 

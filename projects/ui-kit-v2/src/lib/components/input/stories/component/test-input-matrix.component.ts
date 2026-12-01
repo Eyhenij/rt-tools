@@ -7,9 +7,8 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { IStoryState, STORY_FIELD_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
-import { IRtIcon } from '../../../../models';
+import { IRtIcon, IRtInput } from '../../../../models';
 import { RtInputComponent } from '../../rt-input.component';
-import { IRtInput } from '../../../../models';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TInputMatrixPart = 'size' | 'type' | 'icons' | 'filling' | 'bordered' | 'appearance' | 'states' | 'presets' | 'themes';
