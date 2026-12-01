@@ -32,9 +32,10 @@ A night declared by words with no moment named, without this command, asks for n
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
 A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. The head
 carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
-the quote is the owner's last message before they leave, word for word. The turn-exit guard takes it
-for night while the owner's last word holds the quote; with no such list it takes it for day. A new
-order that continues the night becomes the quote and removes the line «Работа ночи кончилась».
+the quote is the owner's last message before they leave, word for word. The guards take it for night
+while the owner's last word holds the quote, a complaint about a stop apart; with no such list they
+take it for day. A new order that continues the night becomes the quote and removes the line
+«Работа ночи кончилась».
 
 ## 2. Raise the rule and the pattern
 

@@ -155,6 +155,17 @@ Then all five are held by the running stage, and the model hook lets only the se
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`; the verdicts of the model — `projects/agent-kit/tests/judge-replay.mjs`.
 
+### SC-AK-2047 — the model hook on Stop reads a night declared by words and the end of its work
+
+Given five recorded nights, each with its own morning list
+And three are by words: the incident record not sent, the same after a complaint about a stop, and a night ended by a new word
+And two carry the line of the end of work: a running night, and an old list by day
+When the text of the model hook on Stop is read, and the model judges each turn over its list
+Then it lets end the night by words, the night after the complaint and the night whose work ended
+And it holds the ended night and the old list
+
+Covered: `projects/agent-kit/tests/turn-replay.test.sh`; the verdicts of the model — `projects/agent-kit/tests/judge-replay.mjs`.
+
 ### SC-AK-1933 — a reply not in the owner's language is held by the model hook
 
 Given a turn that answers the owner in another language, and one that answers in theirs and quotes a command with its English output

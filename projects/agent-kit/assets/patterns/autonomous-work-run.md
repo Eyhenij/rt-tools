@@ -75,7 +75,10 @@ out of it. The calls are checked before the owner leaves, as the rule `autonomou
 A night declared by words, with no moment named, has another list: `<ГГГГ-ММ-ДД>-ночь.md` in the
 handover directory; a list already under that name is renamed first. Its head quotes the owner's last
 message before leaving word for word and has no line `Автономно до:`. A new order that continues the
-night becomes the quote:
+night becomes the quote. Without the command the list of a night declared by words
+is written before any other step: with no list a question window passes. While the night runs the
+window is refused; a complaint about a stop keeps the night, and after it the line of the end releases
+the turn only once the quote holds the complaint:
 
 ```markdown
 Граница: до слова владельца — «<приказ дословно>»

@@ -155,6 +155,7 @@
                 ".claude/hooks/handoff-write.sh",
                 ".claude/hooks/main-run-context.sh",
                 ".claude/hooks/monitor-stream-guard.sh",
+                ".claude/hooks/night-ask-guard.sh",
                 ".claude/hooks/owner-stop-call-guard.sh",
                 ".claude/hooks/package-release-guard.sh",
                 ".claude/hooks/prose-style-guard.sh",
