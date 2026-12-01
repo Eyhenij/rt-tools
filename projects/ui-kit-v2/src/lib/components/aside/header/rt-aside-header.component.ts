@@ -4,6 +4,8 @@ import {
     afterRenderEffect,
     booleanAttribute,
     computed,
+    contentChildren,
+    effect,
     inject,
     input,
     output,
@@ -24,8 +26,9 @@ import {
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
-import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
+import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { IButton, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtSkeletonWrapperComponent, RtSkeletonWrapperContentDirective } from '@rt-tools/ui-kit-v2/skeleton-wrapper';
 import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
 import { RtAsideRef } from '../rt-aside-ref';
@@ -38,6 +41,15 @@ const BEM_BLOCK: string = 'rt-aside-header';
 
 /** Селектор слота содержимого колонки заголовка. */
 const HEADING_CONTENT_SLOT: string = '[asideHeadingContent]';
+
+/** Атрибут слота значков панели справа в шапке. */
+const ACTIONS_SLOT_ATTR: string = 'asideActions';
+
+/** Вид «×» шапки шторки: его получают значки, которые панель кладёт в `[asideActions]`. */
+const SHEET_ICON_LOOK: IRtIconButton.PlaceLook = { variant: 'secondary', size: 'md', radius: 'full' };
+
+/** Кнопка со значком в `[asideActions]` в шторке — значок, как перенесённый из подвала. */
+const SHEET_BUTTON_LOOK: IButton.PlaceLook = { iconOnly: true };
 
 /**
  * Заголовок side-sheet'а; работает в двух modes:
@@ -116,6 +128,15 @@ export class RtAsideHeaderComponent {
     protected readonly heading: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('heading');
     /** Блок под шапкой шторки; вне шторки его нет. */
     protected readonly sheetMeta: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('sheetMeta');
+
+    /**
+     * Значки и кнопки, лежащие прямо в содержимом шапки; из них в слоте `[asideActions]` — те, чей
+     * хост несёт атрибут слота. Значок в своём компоненте приложения сюда не попадает.
+     */
+    protected readonly iconButtons: Signal<readonly RtIconButtonComponent[]> = contentChildren(RtIconButtonComponent);
+    protected readonly iconHosts: Signal<readonly ElementRef<HTMLElement>[]> = contentChildren(RtIconButtonComponent, { read: ElementRef });
+    protected readonly buttons: Signal<readonly RtButtonDirective[]> = contentChildren(RtButtonDirective);
+    protected readonly buttonHosts: Signal<readonly ElementRef<HTMLElement>[]> = contentChildren(RtButtonDirective, { read: ElementRef });
 
     /**
      * Заголовок шторки не влазит по центру шапки: он стоит на всём месте между «×» и кнопками справа,
@@ -201,11 +222,28 @@ export class RtAsideHeaderComponent {
             const heading: HTMLElement = this.heading().nativeElement;
             untracked((): void => this.#placeHeadingContent(heading, meta));
         });
+        // Значки панели в `[asideActions]` в шторке получают вид «×» шапки, вне шторки — свой вид.
+        effect((): void => {
+            const sheet: boolean = this.sheetMode();
+            this.iconButtons().forEach((button: RtIconButtonComponent, index: number): void => {
+                const inSlot: boolean = this.#inActionsSlot(this.iconHosts()[index]);
+                untracked((): void => button.setPlaceLook(sheet && inSlot ? SHEET_ICON_LOOK : null));
+            });
+            this.buttons().forEach((button: RtButtonDirective, index: number): void => {
+                const placed: boolean = sheet && this.#inActionsSlot(this.buttonHosts()[index]) && button.icon() !== null;
+                untracked((): void => button.placeLook.set(placed ? SHEET_BUTTON_LOOK : null));
+            });
+        });
         const leave: (() => void) | undefined = this.#sheet?.addHeader();
         inject(DestroyRef).onDestroy((): void => {
             this.#titleFit.detach();
             leave?.();
         });
+    }
+
+    /** Хост лежит в слоте `[asideActions]`. */
+    #inActionsSlot(host: ElementRef<HTMLElement> | undefined): boolean {
+        return host?.nativeElement.hasAttribute(ACTIONS_SLOT_ATTR) ?? false;
     }
 
     /** Узлы слота `[asideHeadingContent]` под шапкой шторки; шторки нет — в колонке заголовка. */
