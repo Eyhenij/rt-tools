@@ -46,6 +46,7 @@ uses the **code flow with PKCE (S256)** and refuses the password grant.
     "publicClient": true,
     "standardFlowEnabled": true,
     "directAccessGrantsEnabled": false,
+    "baseUrl": "https://orders.example.com/",
     "redirectUris": ["https://orders.example.com/*"],
     "webOrigins": ["https://orders.example.com"],
     "attributes": {
@@ -60,6 +61,22 @@ uses the **code flow with PKCE (S256)** and refuses the password grant.
   error page.
 - `webOrigins` lets the page call the token endpoint; without it the silent check fails.
 - The roles of the client are not written by hand: the server sends them (step 2).
+- `baseUrl` is where the pages of a message, an error and a logout lead the person back.
+
+**The lifetimes of the realm.** Where the realm is silent, Keycloak gives a person five minutes to
+follow a letter and to type a new password. The realm of this module names longer ones:
+
+```json
+{
+    "actionTokenGeneratedByUserLifespan": 86400,
+    "accessCodeLifespanUserAction": 1800,
+    "attributes": { "actionTokenGeneratedByUserLifespan.verify-email": "15552000" }
+}
+```
+
+The first is the link of a letter: a day. The second is a step on a page of the sign-in: half an
+hour. The third is the link of an address check: six months. The cost of the first: whoever reads the
+mailbox of a person can set a new password for a day.
 
 A working sample of a realm with such a client is the stand of this module,
 `deploy/auth/realm/rt.json`, raised by `pnpm run serve:auth` in the module repository.
