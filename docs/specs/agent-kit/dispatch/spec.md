@@ -54,7 +54,8 @@ edit guards and the turn-closing guards.
 - **The refusal of a branch arrives as a decision in the output on a par with the exit code.** The
   turn-closing guards refuse by a decision and leave with zero: the dispatcher, looking only at the
   code, went on and glued their object together with the output of the next branch — and what is glued
-  does not parse, and the refusal vanished whole.
+  does not parse, and the refusal vanished whole. Three forms are refusals: the block decision, the
+  denied call and the denied permission window of `PermissionRequest`.
 - **A refusal said into the error stream reaches the executor.** The error stream of a branch on a
   successful move is noise, and it does not go outward; on a refusal it is the reason itself. A guard
   printing its refusal there arrived as a line about a broken file — at a whole file and an

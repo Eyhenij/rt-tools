@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.3 · checks/task-flow-script.mjs · b9faedd979ce · правится надстройкой, не здесь
+// rt-kit v0.42.3 · checks/task-flow-script.mjs · c4288f9c3ef8 · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -216,7 +216,7 @@ async function runGuard(model, base) {
 
 /**
  * The verdict at the end of a turn on the Stop input from stdin: `{ release: <log> }` or
- * `{ block: <reason> }` as one JSON line.
+ * `{ block: <reason> }` as one JSON line; a refusal of a night carries `night` with its list and end.
  */
 async function runVerdict(model, base) {
     const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
@@ -229,8 +229,11 @@ async function runVerdict(model, base) {
         return cache.get(name);
     };
     const result = measureStates(model, measured);
+    const night = () => (model.measures?.some(({ entry }) => entry === 'night') ? measured('measure.night.current') : null);
+    // A refusal of a night goes out with the night: the guard gives it to the decider for the closing words.
+    const withNight = (verdict, held = verdict.block ? night() : null) => (held ? { ...verdict, night: { list: held.list, end: held.end } } : verdict);
     const decided = decide(model, measured, result);
-    if (decided) return decided;
+    if (decided) return withNight(decided);
     const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout?.trim();
     const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout?.trim();
     const progress = join(root ?? '.', GUARD_SETTINGS.tasksDir, branch ?? '', 'progress.md');
@@ -247,7 +250,7 @@ async function runVerdict(model, base) {
     // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
     const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
     const cause = menuCause(measured);
-    return { block: holdReason(model, result, step, { cause, task, night: cause && model.measures?.some(({ entry }) => entry === 'night') ? measured('measure.night.current') : null }) };
+    return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
 }
 
 /**

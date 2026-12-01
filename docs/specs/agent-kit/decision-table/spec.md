@@ -46,6 +46,8 @@ the permission window of the host.
   decision; a helper and a model hook carry a mark with its kind.
 - **A row matches the hook it describes.** The hook run on a fixture of the row's facts gives the
   row's decision; a helper run on the fixtures refuses nothing.
+- **At night a question of the table is a refusal.** The table carries the night words apart from its
+  rows: they turn an `ask` into a refusal and replace the common closing words of a refusal.
 - **A probe runs its hook as the session sees it.** The variables of the pipeline, `CI` and
   `GITHUB_ACTIONS`, do not reach the hook: a hook that passes everything on the pipeline would make
   the sweep there disagree with the table. Today only `CI` is read by a hook; `GITHUB_ACTIONS` is
@@ -142,7 +144,9 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `metric-marks.sh` | — | helper | — | — | — |
 | `metric-send-start.sh` | SessionStart / Stop / SessionEnd | helper (no decision) | — | — | — |
 | `monitor-stream-guard.sh` | PreToolUse Monitor | guard | monitor_stream (engine `task-flow-script.mjs monitor-call`) | Monitor:line on every step of own background | deny |
-| `night-ask-guard.sh` | PreToolUse AskUserQuestion | guard | night_ask (engine `task-flow-script.mjs night-call`) | AskUserQuestion:night runs | deny |
+| `night-ask-guard.sh` | PreToolUse AskUserQuestion\|EnterPlanMode | guard | night_ask, night_plan_mode (engine `task-flow-script.mjs night-call`) | AskUserQuestion:night runs, EnterPlanMode:night runs | deny |
+| `night-call.sh` | — | helper | night runs (engine `task-flow-script.mjs night-call`) | — | — |
+| `night-permission-guard.sh` | PermissionRequest | guard | night_permission (engine `task-flow-script.mjs night-call`) | PermissionRequest:night runs, but the plan exit, the question and the morning list | deny |
 | `observe.sh` | — | helper | — | — | — |
 | `override-write-guard.sh` | PreToolUse Write\|Bash\|webstorm | guard | override_exists_nonempty | Write:override, Bash:overwrite (>, tee, cp, mv) | deny |
 | `owner-corrections.sh` | UserPromptSubmit | helper (no decision) | — | — | — |
@@ -176,6 +180,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `task-flow-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | edit_is_app_code, merge_conflict_only, branch_is_task_branch, task_folder_archived, plan_exists, progress_exists, flow_state_known, flow_state_allows_code, task_folder_committed | Edit:app-code, Edit:laid-out, Bash:app-code-write | deny |
 | `tree-assignment-guard.sh` | PreToolUse Bash\|webstorm | guard | takes_new_work, creates_epic, copy_assignment_ok | Bash:task-new, Bash:task-move-in-progress | deny |
 | `turn-entry-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | handover_present | SessionStart | context-only |
+| `turn-capped-notice.sh` | UserPromptSubmit | helper (no decision) | — | — | — |
 | `turn-exit-guard.sh` | Stop | guard | read_only_role, engine_available, flow_scenario_over (engine `verdict`) | Stop | block |
 | `turn-exit-role.sh` | — | helper | read_only_role | — | — |
 | `script-files.sh` | — | helper | — | — | — |

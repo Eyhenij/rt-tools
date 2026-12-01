@@ -76,9 +76,9 @@ A night declared by words, with no moment named, has another list: `<ГГГГ-М
 handover directory; a list already under that name is renamed first. Its head quotes the owner's last
 message before leaving word for word and has no line `Автономно до:`. A new order that continues the
 night becomes the quote. Without the command the list of a night declared by words
-is written before any other step: with no list a question window passes. While the night runs the
-window is refused; a complaint about a stop or a ban on questions keeps the night. After it the line
-of the end is removed, that message goes into the quote, and the queue is asked again:
+is written before any other step: with no list every window opens. While the night runs a window is
+refused; a complaint about a stop or a ban on questions keeps the night. After it the line of the end
+is removed, that message goes into the quote, and the queue is asked again:
 
 ```markdown
 Граница: до слова владельца — «<приказ дословно>»
@@ -152,8 +152,10 @@ night ends with work, not with an argument with the guard.
   where the demand can be met in the morning, and its list line names the step it waits for.
 - The turn-exit guard names a default instead of the owner's menu: it is done, and the work goes on.
   Work that waits or stops gets its line in the list.
-- A guard asks the owner by its own window: the call is not made, the list names it, and the next
-  work is taken. What is ready keeps its card and its branch.
+- A guard's question and the permission window of the host arrive as refusals. The call is not
+  repeated in another form: another way is taken, or the list names the call and the next work is
+  taken. What is ready keeps its card and its branch. A command the `permissions.ask` rules name is
+  refused at night; `/night` prints them.
 - The refusal repeats at the same place twice — then the skipped step was understood wrongly: the
   rule named in the refusal is read, not the wording rewritten.
 
