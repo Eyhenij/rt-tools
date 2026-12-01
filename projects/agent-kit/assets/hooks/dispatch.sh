@@ -24,12 +24,15 @@
 # `time-limit.sh` or `facts.sh` not usable, with a pin of `.nvmrc` older than 18 or with no node that
 # serves the pin (with no pin, a node 20 or newer), a tool call and the end of a turn are refused.
 # The way out of an unfinished merge passes where `jq` reads the command, and so does the one command
-# that installs the node. A branch that outlives its declared limit is refused too.
+# that installs the node. Every branch has a limit — its declared one, else 300 s, on the prompt 8 —
+# and never more than the record of the event leaves; past it the branch is refused, and so is a call
+# with no temporary file for the branches.
 #
 # FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
 # broken dispatcher has no right to jam the work.
 
 set -u
+SECONDS=0
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true
@@ -44,30 +47,34 @@ event="${1:-}"
 input="$(cat 2>/dev/null)"
 [ -z "$input" ] && exit 0
 
+export RT_HOOK_INPUT="$input"
+
+collected=""
+
 # One parse for all the branches: four fields by one call of the parser instead of six per guard.
 # The values arrive already quoted for the shell — that is what `@sh` in the parser is made for: the
-# command line holds both quotes and newlines, and there is no other way to substitute it.
-assignments="$(printf '%s' "$input" | jq -r '@sh "RT_HOOK_TOOL=\(.tool_name // "") RT_HOOK_CMD=\(.tool_input.command // "") RT_HOOK_FILE=\(.tool_input.file_path // "") RT_HOOK_CWD=\(.cwd // "") RT_HOOK_SOURCE=\(.source // "")"' 2>/dev/null)"
-if [ -n "$assignments" ]; then
+# command line holds both quotes and newlines, and there is no other way to substitute it. It runs
+# under the limit of a probe: a `jq` that answers the probe may still hang on the input.
+rt_dispatch_parse() {
+    local assignments code=0 filter='@sh "RT_HOOK_TOOL=\(.tool_name // "") RT_HOOK_CMD=\(.tool_input.command // "") RT_HOOK_FILE=\(.tool_input.file_path // "") RT_HOOK_CWD=\(.cwd // "") RT_HOOK_SOURCE=\(.source // "")"'
+    if [ -n "$rt_probe_limit" ]; then
+        assignments="$(printf '%s' "$input" | rt_probe_run "$rt_probe_limit" jq -r "$filter" 2>/dev/null)" || code=$?
+    else
+        assignments="$(printf '%s' "$input" | jq -r "$filter" 2>/dev/null)"
+    fi
+    if [ "$code" -eq 124 ]; then
+        rt_dispatch_dead="${rt_dispatch_dead:+$rt_dispatch_dead; }jq at $(command -v jq) did not answer within $rt_probe_limit s on the input"
+        return 1
+    fi
+    [ -n "$assignments" ] || return 0
     eval "$assignments" 2>/dev/null || true
     export RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
     # The sign of parsing: by it the branches tell a ready field from an empty variable that ended
     # up in the run environment by chance. Without it an empty value reads as "there is no field".
     export RT_HOOK_PARSED=1
-fi
-export RT_HOOK_INPUT="$input"
+}
 
-collected=""
-
-# The journal of the turn exit: a Stop branch that failed writes «движок упал» here, and the next
-# turn starts with that line, so a released turn is never released in silence.
 journal_file=""
-journal_common="$(git -C "${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" rev-parse --git-common-dir 2>/dev/null)"
-case "$journal_common" in
-    '') ;;
-    /*) journal_file="$journal_common/rt-kit/turn-exit.log" ;;
-    *) journal_file="${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}/$journal_common/rt-kit/turn-exit.log" ;;
-esac
 rt_dispatch_journal() {
     [ -n "$journal_file" ] || return 0
     mkdir -p "$(dirname "$journal_file")" 2>/dev/null || return 0
@@ -103,8 +110,8 @@ rt_dispatch_note() {
         return 1
     fi
     [ "$rt_dispatch_facts" -eq 0 ] || return 0
-    # With no working limit only perl is probed: a hung `jq` or `node` would hold the hook, and the app
-    # that ends it lets the action through. The parse of the input above calls `jq` with no limit.
+    # With no limiter or facts only perl is probed: a hung `jq` or `node` would hold the hook, and the
+    # app that ends it lets the action through.
     [ "$1" = perl ] || [ -n "$rt_probe_limit" ] || return 0
     found="$(command -v "$1")"
     rt_command_starts "$found" >/dev/null || code=$?
@@ -120,7 +127,7 @@ rt_dispatch_note() {
 # in a subdirectory, outside of the tree or in another repository with a pin of its own.
 rt_dispatch_floor=20
 rt_dispatch_node() {
-    local strict="${CLAUDE_PROJECT_DIR:-$here/../..}" root dir="" have version
+    local strict="$rt_dispatch_strict" root dir="" have version
     rt_dispatch_pin="$(rt_node_pin "$strict")"
     # A branch whose engine fails on a too old node lets the action through.
     rt_node_pin_old "$rt_dispatch_pin" && return 1
@@ -148,11 +155,31 @@ rt_dispatch_node() {
 }
 
 rt_probe_limit=""
-rt_dispatch_note perl && rt_dispatch_limiter_ok && [ "$rt_dispatch_facts" -eq 0 ] && rt_probe_limit=10
-rt_dispatch_note jq
+rt_perl_ok=""
+rt_dispatch_limiter_ok && [ "$rt_dispatch_facts" -eq 0 ] && rt_probe_limit="$(rt_probe_limit_of "$event")"
+rt_dispatch_note perl && [ -n "$rt_probe_limit" ] && rt_perl_ok=1
+rt_dispatch_note jq && rt_dispatch_parse
+# The limit of the record of the event bounds the probes after it and every branch.
+rt_dispatch_strict="${CLAUDE_PROJECT_DIR:-$here/../..}"
+rt_dispatch_record=""
+if [ -n "$rt_perl_ok" ] && [ -z "$rt_dispatch_absent$rt_dispatch_dead" ]; then
+    rt_dispatch_record="$(rt_record_limit "$event" "$rt_dispatch_strict" "$rt_probe_limit")"
+    rt_dispatch_room="$(rt_record_room "$rt_dispatch_record" "$SECONDS")"
+    [ "$rt_probe_limit" -le "$rt_dispatch_room" ] || rt_probe_limit=$((rt_dispatch_room > 1 ? rt_dispatch_room : 1))
+fi
+
+# The journal of the turn exit: a Stop branch that failed writes «движок упал» here, and the next
+# turn starts with that line, so a released turn is never released in silence.
+journal_common="$(git -C "${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}" rev-parse --git-common-dir 2>/dev/null)"
+case "$journal_common" in
+    '') ;;
+    /*) journal_file="$journal_common/rt-kit/turn-exit.log" ;;
+    *) journal_file="${RT_HOOK_CWD:-${CLAUDE_PROJECT_DIR:-.}}/$journal_common/rt-kit/turn-exit.log" ;;
+esac
+
 rt_dispatch_unserved=""
-if [ -z "$rt_probe_limit" ]; then
-    rt_dispatch_note node
+if [ -z "$rt_perl_ok" ]; then
+    rt_dispatch_has node || rt_dispatch_note node
 elif ! rt_dispatch_node; then
     rt_dispatch_unserved=yes
     # Beside another unusable command the node is listed with it: one install does not open the call.
@@ -234,7 +261,7 @@ rt_dispatch_unmet() {
         have="$(rt_command_starts node)" || code=$?
         case "$code" in
             0) said="PATH gives v$have at $found" ;;
-            124) said="node at $found did not answer within $rt_probe_limit s" ;;
+            124) said="node at $found did not answer within $rt_probe_limit s (RT_HOOK_LIMIT_PROBE raises that limit)" ;;
             *) said="node at $found runs no script" ;;
         esac
     fi
@@ -259,12 +286,40 @@ rt_dispatch_missing() {
     local listed=""
     [ -n "$rt_dispatch_absent" ] && listed="not found in PATH — $rt_dispatch_absent"
     [ -n "$rt_dispatch_dead" ] && listed="${listed:+$listed; }$rt_dispatch_dead"
+    case "$rt_dispatch_dead" in *'did not answer'*) listed="$listed (a command that is only slow gets time by RT_HOOK_LIMIT_PROBE)" ;; esac
     [ -n "$listed" ] && rt_dispatch_refuse "$(printf 'the hooks judged nothing: %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$listed" "$PATH")"
     rt_dispatch_limiter_ok || rt_dispatch_lost time-limit.sh
     [ "$rt_dispatch_facts" -eq 0 ] || rt_dispatch_lost facts.sh
     [ -z "$rt_dispatch_unserved" ] || rt_dispatch_unmet
 }
 rt_dispatch_missing
+
+# Each answer is kept apart, as a JSON string per line: glued together, two objects are no longer one
+# answer, and the merge at the end needs to know where one ends.
+rt_dispatch_keep() {
+    answers="${answers:-}$(printf '%s' "$1" | jq -Rsc . 2>/dev/null)
+"
+    collected="${collected}${1}
+"
+    count=$((${count:-0} + 1))
+}
+# Words of the dispatcher on an event that is not refused, in the form the app reads for it.
+rt_dispatch_say() {
+    case "$event" in
+        SessionStart | UserPromptSubmit | PostToolUse) rt_dispatch_keep "$(jq -cn --arg e "$event" --arg c "$1" '{hookSpecificOutput:{hookEventName:$e,additionalContext:$c}}')" ;;
+        *) rt_dispatch_keep "$(jq -cn --arg c "$1" '{systemMessage:$c}')" ;;
+    esac
+}
+
+rt_dispatch_answer() {
+    local merged=""
+    [ "${count:-0}" -gt 1 ] && merged="$(rt_answer_merge "$event" "$answers")"
+    if [ -n "$merged" ]; then
+        printf '%s\n' "$merged"
+    elif [ -n "${collected:-}" ]; then
+        printf '%s' "$collected"
+    fi
+}
 
 # Read after the check of the commands: a prompt answered by a refusal leaves the failure unread.
 if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
@@ -276,17 +331,28 @@ if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
         printf '%s\n' "$total" > "$read_mark" 2>/dev/null
         if [ -n "$fresh" ]; then
             notice="The previous turn was released by a failure of the exit check, not by the scenario: ${fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."
-            answers="${answers:-}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}' | jq -Rsc . 2>/dev/null)
-"
-            collected="${collected}$(jq -cn --arg c "$notice" '{hookSpecificOutput:{hookEventName:"UserPromptSubmit",additionalContext:$c}}')
-"
-            count=$((${count:-0} + 1))
+            rt_dispatch_say "$notice"
         fi
     fi
 fi
 
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ -z "$collected" ] && exit 0
+
+# The input and both streams of every branch are files of one directory. Without it, or with the input
+# written in part, nothing is judged: the loop below reads its own lines through a temporary file too.
+rt_tmp="$(mktemp -d "${TMPDIR:-/tmp}/rt-dispatch.XXXXXX" 2>/dev/null)"
+[ -n "$rt_tmp" ] && trap 'rm -rf "$rt_tmp"' EXIT
+if [ -z "$rt_tmp" ] || ! printf '%s' "$input" 2>/dev/null >"$rt_tmp/in"; then
+    rt_dispatch_unwritten="no temporary file could be written whole under ${TMPDIR:-/tmp}. The owner frees the disk or fixes TMPDIR in their own terminal, then the action is repeated."
+    case "$event" in
+        PreToolUse | Stop | SubagentStop) rt_dispatch_refuse "the hooks judged nothing: $rt_dispatch_unwritten" ;;
+    esac
+    rt_dispatch_say "NOT JUDGED: the hooks judged nothing: $rt_dispatch_unwritten"
+    rt_dispatch_answer
+    exit 0
+fi
+number=0
 
 # A file happens to have several declarations: a guard standing both on a tool call and on the end
 # of a turn names both events by lines of its own. Before, only the first was read — and the second
@@ -333,31 +399,38 @@ EOF
     # is noise and does not go out, and on a refusal it is the reason itself. A guard that prints
     # its refusal there reached the executor as a line about a broken file — with the file whole and
     # the text plain, which nobody saw. In one session two refusals in a row were lost that way.
-    # A branch names its own limit by `# rt-hook-timeout: <seconds>`; past it the branch is stopped
-    # together with everything it started, by `rt_limited` of `time-limit.sh`, with the code 124.
+    # A branch runs under its limit, `rt_branch_limit` of `time-limit.sh`; past it the branch is
+    # stopped together with everything it started, with the code 124. The owner raises the limit of one
+    # branch by its own variable, named after the file.
+    number=$((number + 1))
     limit="$(sed -n 's/^# rt-hook-timeout:[[:space:]]*\([0-9][0-9]*\).*/\1/p' "$branch" 2>/dev/null | head -1)"
-    run=(bash "$branch")
-    if [ -n "$limit" ]; then
-        # The owner raises the limit of one branch by its own variable, named after the file.
-        limit_name="RT_HOOK_LIMIT_$(basename "$branch" .sh | tr 'a-z-' 'A-Z_')"
-        limit="$(rt_limit_of "$event" "$limit_name" "$limit")"
-        run=(rt_limited "$limit" bash "$branch")
-    fi
-    branch_err="$(mktemp 2>/dev/null)"
-    if [ -n "$branch_err" ]; then
-        branch_out="$(printf '%s' "$input" | "${run[@]}" 2>"$branch_err")"
+    limit_name=""
+    [ -n "${!RT_HOOK_LIMIT_*}" ] && limit_name="$(rt_branch_variable "$branch")"
+    # shellcheck disable=SC2046
+    set -- $(rt_branch_limit "$event" "$limit" "$limit_name" "$(rt_record_room "$rt_dispatch_record" "$SECONDS")")
+    limit="$1" cut="${2:+$rt_dispatch_record}"
+    code=124 branch_out="" said_err=""
+    # With nothing left of the record the branch is not started and counts as past its limit.
+    if [ "$limit" -ge 1 ]; then
+        files="$rt_tmp/$number"
+        rt_branch_run "$limit" "$branch" "$rt_tmp/in" "$files.out" "$files.err"
         code=$?
-        said_err="$(cat "$branch_err" 2>/dev/null)"
-        rm -f "$branch_err" 2>/dev/null
+        [ -s "$files.out" ] && branch_out="$(<"$files.out")"
+        [ -s "$files.err" ] && said_err="$(<"$files.err")"
     else
-        branch_out="$(printf '%s' "$input" | "${run[@]}" 2>/dev/null)"
-        code=$?
-        said_err=""
+        limit=0
     fi
     # A branch past its limit judged nothing: the call or the end of the turn is refused. A repeated
-    # stop is released, and the writer of the refusal puts it into the journal.
-    if [ "$code" -eq 124 ] && [ -n "$limit" ]; then
-        rt_limit_refused "$event" "$(basename "$branch")" "$limit" "$limit_name" "$input" && exit 0
+    # stop is released, and the writer of the refusal puts it into the journal. An event that is not
+    # refused is told, and the branches after this one run.
+    if [ "$code" -eq 124 ]; then
+        [ -n "$limit_name" ] || limit_name="$(rt_branch_variable "$branch")"
+        refusal="$(rt_limit_refused "$event" "${branch##*/}" "$limit" "$limit_name" "$input" "$cut")"
+        code=$?
+        case "$event" in
+            PreToolUse | Stop | SubagentStop) [ "$code" -eq 0 ] && { printf '%s\n' "$refusal"; exit 0; } ;;
+            *) rt_dispatch_say "$refusal" ;;
+        esac
         continue
     fi
     # On Stop a branch that failed releases the turn and says so in the journal: a stop the engine
@@ -411,64 +484,10 @@ EOF
         exit 0
     fi
 
-    # Each answer is kept apart, as a JSON string per line: glued together, two objects are no longer
-    # one answer, and the merge at the end needs to know where one ends.
-    if [ -n "$branch_out" ]; then
-        answers="${answers:-}$(printf '%s' "$branch_out" | jq -Rsc . 2>/dev/null)
-"
-        collected="${collected}${branch_out}
-"
-        count=$((${count:-0} + 1))
-    fi
+    [ -n "$branch_out" ] && rt_dispatch_keep "$branch_out"
 done
-
-# The answers of several branches are merged into one object. Objects printed one after another are
-# no longer one answer: the agent read them as raw text, and the laws and the handover of a session
-# start arrived cut. The texts of the context and of the system message are joined by an empty line,
-# the plain text of a branch goes into the context, the other fields are taken in the order of the
-# branches. An event without a context field keeps the text in the system message.
-rt_dispatch_merge() {
-    case "$event" in
-        SessionStart | UserPromptSubmit | PreToolUse | PostToolUse) with_context=true ;;
-        *) with_context=false ;;
-    esac
-    printf '%s' "$answers" | jq -sc --arg ev "$event" --argjson ctx "$with_context" '
-        map(. as $s | (try ($s | fromjson) catch null) as $j
-            | if ($j | type) == "object" then {obj: $j} else {text: ($s | sub("\\s+$"; ""))} end)
-        | [.[] | .obj // empty] as $objs
-        | ([$objs[] | .hookSpecificOutput.additionalContext // empty]
-            + [.[] | .text // empty | select(length > 0)]) as $texts
-        | [$objs[] | .systemMessage // empty] as $sys
-        | (reduce $objs[] as $o ({};
-            . * ($o | del(.systemMessage)
-                | if (.hookSpecificOutput | type) == "object"
-                  then .hookSpecificOutput |= del(.additionalContext) else . end))) as $base
-        | if $ctx then
-            $base
-            | if ($texts | length) > 0 then
-                .hookSpecificOutput = ((.hookSpecificOutput // {})
-                    + {hookEventName: $ev, additionalContext: ($texts | join("\n\n"))})
-              else . end
-            | if ($sys | length) > 0 then .systemMessage = ($sys | join("\n\n")) else . end
-          else
-            ($base | del(.hookSpecificOutput))
-            | if (($sys + $texts) | length) > 0 then .systemMessage = (($sys + $texts) | join("\n\n"))
-              else . end
-          end
-    ' 2>/dev/null
-}
 
 # Not one branch refused: what they printed is given out — hints and digests. A single answer goes
 # out as it is; where the merge has no parser, the former glued output is better than silence.
-if [ "${count:-0}" -gt 1 ]; then
-    merged="$(rt_dispatch_merge)"
-    if [ -n "$merged" ]; then
-        printf '%s\n' "$merged"
-    else
-        printf '%s' "$collected"
-    fi
-elif [ -n "${collected:-}" ]; then
-    printf '%s' "$collected"
-fi
-
+rt_dispatch_answer
 exit 0

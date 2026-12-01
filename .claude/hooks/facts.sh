@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/facts.sh · fd29ff3ed3d6 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/facts.sh · dd94bfa4a4fa · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -369,7 +369,7 @@ rt_node_serves() {
 # Whether `node`, `jq` or perl at $1 runs code and prints what that code asks for: a half-removed
 # install, a broken wrapper or a stub answers a version or exits zero with nothing run. Prints the
 # answer: `node` gives its version. Returns 124 when the call outlived the limit. The call goes under
-# the limiter only when the caller has loaded it and set `rt_probe_limit`, which says that perl runs.
+# a limiter only when the caller has loaded `time-limit.sh` and set `rt_probe_limit`.
 rt_command_starts() {
     local said code
     case "${1##*/}" in
@@ -380,7 +380,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi

@@ -389,6 +389,37 @@ And during a merge the command that undoes it passes
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
+### SC-AK-2052 — every branch runs under a limit inside the record of the event
+
+Given a branch of the package or of the tree that hangs on any event it declares
+When the event is dispatched
+Then the branch is ended at its declared limit, at 300 s or on the prompt at 8, and never past what
+the timeout of the record in the settings of the project leaves
+And a tool call and the end of a turn are refused, naming the variable of the branch or, with the
+limit cut by the record, its `timeout` field
+And a process left behind by a branch does not hold the dispatcher
+And with no temporary file for the branches none runs, and the action is refused with the way out
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
+
+### SC-AK-2053 — a branch past its limit does not silence its neighbours on an event not refused
+
+Given a hung branch and another after it on a session start, a completed call or a prompt
+When the hung one reaches its limit
+Then one answer names it and carries the words of the other
+And with every branch of the prompt hung, all are named inside the record of the prompt
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
+
+### SC-AK-2054 — a command that does not answer is refused, probe and parse alike
+
+Given a perl, a jq, both of them or a node that does not answer, or a jq that hangs only on the input
+When a tool call is dispatched
+Then it is refused, naming the command and `RT_HOOK_LIMIT_PROBE`, and no process of the call is left
+And a slow node passes within a raised limit and is refused without it
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
+
 ### SC-AK-2039 — the record of an event has room for the declared limits, and a short one is refused
 
 Given guards of an event declare time limits in their headers
