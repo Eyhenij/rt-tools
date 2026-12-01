@@ -30,6 +30,7 @@
 - **Порог веса поднят: `form-control` 3684 → 5443 байт** — основа полей выбора лежит в той же точке входа. Порог проверки Angular: имя класса 527 → 529, тест 539 → 540, прежние формы 100 → 101, из них три находки у истории витрины. Affected stage of the plan: 2.
 - **Списано из первого круга: порядок негодных полей после переноса узла без пересоздания** — пересчёт придёт со следующей правкой состояния, предел назван в спеке. Affected stage of the plan: 1.
 - **Списано из первого круга: два дела в `RtFieldControl`** — связь с полем читает контрол той же `registerOnChange`, раздельные классы дали бы два наследования. Affected stage of the plan: 1.
+- **Отказ от номеров SC-UKV-2060 и SC-UKV-2061 в `projects/ui-kit-v2/src/lib/components/form-control/rt-field-control.spec.ts`** — их раньше влила в главную RT-3801; мои сценарии переехали на SC-UKV-2087 и SC-UKV-2088. Affected stage of the plan: 1.
 - **Цена** — четыре поля стали общей основой, стартовый набор кита вырос на 1,9 КБ. Affected stage of the plan: 1.
 - **Отменено** — обязательность и ошибка всем полям сразу: слово владельца «По входу rt-field». Affected stage of the plan: 1.
 - **Превышение: новые файлы истории `projects/ui-kit-v2/src/lib/components/field/stories/component/test-field-choice.component.ts` и `projects/ui-kit-v2/src/lib/components/field/stories/component/test-field-choice.component.html`** — план назвал историю витрины, но не её файлы. Affected stage of the plan: 2.

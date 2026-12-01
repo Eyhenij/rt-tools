@@ -34,6 +34,7 @@ export class TestRtAiChatComponent {
     public fullScreenable: boolean = false;
     public copyable: boolean = true;
     public threadMenu: boolean = false;
+    public readonly: boolean = false;
     public headerIconPreset: IRtIcon.Preset = 'base';
 
     public readonly send: OutputEmitterRef<string> = output<string>();

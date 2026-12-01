@@ -1,0 +1,26 @@
+@if (menu()) {
+    <rt-menu qa-dataid="ai-chat-thread-menu" icon="ellipsis-v" triggerSize="xs" size="sm" [ariaLabel]="t().uiMoreActions">
+        <ng-template rtMenuContent>
+            <rt-menu-item qa-dataid="ai-chat-thread-copy-id" icon="copy" [label]="t().aiCopyThreadId" (selected)="copyId.emit()" />
+            @if (removable()) {
+                <rt-menu-item
+                    qa-dataid="ai-chat-thread-delete"
+                    icon="trash"
+                    danger
+                    [label]="t().uiRemove"
+                    [disabled]="removeDisabled()"
+                    (selected)="remove.emit()" />
+            }
+        </ng-template>
+    </rt-menu>
+} @else if (removable()) {
+    <rt-icon-button
+        qa-dataid="ai-chat-delete-thread"
+        size="xs"
+        iconSize="sm"
+        icon="trash"
+        [disabled]="removeDisabled()"
+        [ariaLabel]="t().aiDeleteThread"
+        [tooltip]="t().aiDeleteThread"
+        (clicked)="remove.emit()" />
+}

@@ -292,7 +292,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2060 — шаблонная форма показывает ошибку после нажатия', async (): Promise<void> => {
+    it('SC-UKV-2087 — шаблонная форма показывает ошибку после нажатия', async (): Promise<void> => {
         const fixture: ComponentFixture<DirectiveHostComponent> = createRtFixture(DirectiveHostComponent);
         fixture.componentInstance.group.set(new FormGroup({ agree: new FormControl<unknown>(true) }));
         await fixture.whenStable();
@@ -306,7 +306,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2061 — правка без касания показывает ошибку', (): void => {
+    it('SC-UKV-2088 — правка без касания показывает ошибку', (): void => {
         const fixture: ComponentFixture<NumberHostComponent> = createRtFixture(NumberHostComponent);
         fixture.componentInstance.control.markAsDirty();
         fixture.detectChanges();

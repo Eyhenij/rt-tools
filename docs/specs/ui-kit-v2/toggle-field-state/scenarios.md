@@ -1,12 +1,12 @@
 # Scenarios — the state of a form at a choice control
 
-### SC-UKV-2060 — an unticked consent shows the error of the field
+### SC-UKV-2087 — an unticked consent shows the error of the field
 
 Given a field with the sign and a checkbox whose control demands a tick
 When the page is drawn and then the form marks everything touched
 Then the asterisk stands at the label from the start, and the text of the error after the touch
 
-### SC-UKV-2061 — an untouched control is not red
+### SC-UKV-2088 — an untouched control is not red
 
 Given a field with the sign and a choice control whose form is unfit, neither pressed nor touched
 When the page is drawn

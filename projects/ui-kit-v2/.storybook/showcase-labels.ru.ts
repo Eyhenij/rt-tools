@@ -50,6 +50,8 @@ export const RT_KIT_LABELS_RU: Readonly<Record<TRtKitLabelKey, string>> = {
     aiPromptEffortAria: 'Усилие',
     aiPromptModeAria: 'Режим',
     aiPromptModelAria: 'Модель',
+    aiReadOnly: 'Только чтение',
+    aiReadOnlyNotice: 'Только чтение: писать и менять беседу нельзя.',
     aiReference: 'Номер обращения',
     aiRetry: 'Спросить снова',
     aiSearchThreads: 'Поиск по беседам',

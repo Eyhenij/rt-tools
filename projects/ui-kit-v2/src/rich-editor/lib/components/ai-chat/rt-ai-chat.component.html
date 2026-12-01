@@ -2,8 +2,8 @@
     @if (isThreadColumn()) {
         <aside rtElem="thread-column" qa-dataid="ai-chat-thread-column" [attr.aria-label]="t().aiThreads">
             <div rtElem="column-head">
-                <span rtElem="column-title">{{ t().aiThreads }}</span>
-                <ng-container [ngTemplateOutlet]="newThreadButton" />
+                <span rtElem="column-title" [rtMod]="{ readonly: readonly() }">{{ t().aiThreads }}</span>
+                <ng-container [ngTemplateOutlet]="readonly() ? null : newThreadButton" />
             </div>
             <ng-container [ngTemplateOutlet]="threadList" />
         </aside>
@@ -23,12 +23,15 @@
                     (clicked)="onToggleThreads()" />
             }
 
-            <div rtElem="heading">
-                <span rtElem="title" qa-dataid="ai-chat-title">
-                    @if (!isThreadPage()) {
-                        <rt-icon name="sparkle" size="sm" color="primary" aria-hidden="true" />
-                    }
-                    {{ isThreadPage() ? t().aiThreads : titleText() }}
+            <div rtElem="heading" [rtMod]="{ readonly: readonly() }">
+                <span rtElem="title" qa-dataid="ai-chat-title" [rtMod]="{ readonly: readonly() }">
+                    <span rtElem="title-name">
+                        @if (!isThreadPage()) {
+                            <rt-icon name="sparkle" size="sm" color="primary" aria-hidden="true" />
+                        }
+                        {{ isThreadPage() ? t().aiThreads : titleText() }}
+                    </span>
+                    <ng-container [ngTemplateOutlet]="readonly() ? readonlyTag : null" />
                 </span>
                 @if (!isThreadPage() && subtitle()) {
                     <span rtElem="subtitle" qa-dataid="ai-chat-subtitle">{{ subtitle() }}</span>
@@ -58,7 +61,7 @@
                         (clicked)="onToggleThreads()" />
                 }
                 @if (!isThreadColumn()) {
-                    <ng-container [ngTemplateOutlet]="newThreadButton" />
+                    <ng-container [ngTemplateOutlet]="readonly() ? null : newThreadButton" />
                 }
                 @if (closable()) {
                     <rt-icon-button
@@ -82,9 +85,9 @@
                 } @else if (isEmpty()) {
                     <div rtElem="empty" qa-dataid="ai-chat-empty">
                         <rt-empty-state icon="comments" [title]="emptyTitleText()" [description]="emptyDescriptionText()" />
-                        @if (suggestions().length) {
+                        @if (suggestionCards().length) {
                             <div rtElem="suggestions">
-                                @for (suggestion of suggestions(); track suggestion) {
+                                @for (suggestion of suggestionCards(); track suggestion) {
                                     <rt-prompt-suggestion
                                         qa-dataid="ai-chat-suggestion"
                                         [label]="suggestion"
@@ -118,6 +121,7 @@
                             [message]="message"
                             [copyable]="copyable()"
                             [sending]="sending()"
+                            [readonly]="readonly()"
                             [extra]="extraTemplate()?.templateRef ?? null"
                             [expanded]="openRuns().has(message.id)"
                             (expandedChange)="onToggleRun(message.id, $event)"
@@ -155,22 +159,8 @@
                 <p rtElem="disclaimer" qa-dataid="ai-chat-disclaimer" [rtMod]="{ above: true }">{{ disclaimerText() }}</p>
             }
 
-            <rt-ai-prompt-input
-                rtElem="composer"
-                qa-dataid="ai-chat-composer"
-                stoppable
-                hint=""
-                [placeholder]="placeholder()"
-                [model]="model()"
-                [effort]="effort()"
-                [mode]="mode()"
-                [usage]="usage()"
-                [usageHint]="usageHint()"
-                [sending]="sending()"
-                [(text)]="draft"
-                (submitted)="onSubmitted($event)"
-                (stopped)="onStop()"
-                (controlPicked)="controlPicked.emit($event)" />
+            <ng-container [ngTemplateOutlet]="readonly() ? null : composerField" />
+            <ng-container [ngTemplateOutlet]="readonly() ? readonlyNotice : null" />
 
             @if (disclaimerText() && !disclaimerAbove()) {
                 <p rtElem="disclaimer" qa-dataid="ai-chat-disclaimer">{{ disclaimerText() }}</p>
@@ -183,6 +173,39 @@
 <ng-template #authorLabel>
     <ng-container rtBlock="rt-ai-chat">
         <span rtElem="author">{{ t().aiYou }}</span>
+    </ng-container>
+</ng-template>
+
+<ng-template #readonlyTag>
+    <rt-tag qa-dataid="ai-chat-readonly-tag" size="sm" icon="eye" [value]="t().aiReadOnly" />
+</ng-template>
+
+<ng-template #composerField>
+    <ng-container rtBlock="rt-ai-chat">
+        <rt-ai-prompt-input
+            rtElem="composer"
+            qa-dataid="ai-chat-composer"
+            stoppable
+            hint=""
+            [placeholder]="placeholder()"
+            [model]="model()"
+            [effort]="effort()"
+            [mode]="mode()"
+            [usage]="usage()"
+            [usageHint]="usageHint()"
+            [sending]="sending()"
+            [(text)]="draft"
+            (submitted)="onSubmitted($event)"
+            (stopped)="onStop()"
+            (controlPicked)="controlPicked.emit($event)" />
+    </ng-container>
+</ng-template>
+
+<ng-template #readonlyNotice>
+    <ng-container rtBlock="rt-ai-chat">
+        <div rtElem="readonly-notice" qa-dataid="ai-chat-readonly-notice">
+            <rt-message severity="info" live="status">{{ t().aiReadOnlyNotice }}</rt-message>
+        </div>
     </ng-container>
 </ng-template>
 
@@ -229,36 +252,16 @@
                     }
                 </span>
             </ng-template>
-            <ng-template let-row [rtThreadListRowActions]="threadRows()">
-                @if (threadMenu()) {
-                    <rt-menu qa-dataid="ai-chat-thread-menu" icon="ellipsis-v" triggerSize="xs" size="sm" [ariaLabel]="t().uiMoreActions">
-                        <ng-template rtMenuContent>
-                            <rt-menu-item
-                                qa-dataid="ai-chat-thread-copy-id"
-                                icon="copy"
-                                [label]="t().aiCopyThreadId"
-                                (selected)="onCopyThreadId(row.id)" />
-                            <rt-menu-item
-                                qa-dataid="ai-chat-thread-delete"
-                                icon="trash"
-                                danger
-                                [label]="t().uiRemove"
-                                [disabled]="sending() && row.id === activeThreadId()"
-                                (selected)="deleteThread.emit(row.id)" />
-                        </ng-template>
-                    </rt-menu>
-                } @else {
-                    <rt-icon-button
-                        qa-dataid="ai-chat-delete-thread"
-                        size="xs"
-                        iconSize="sm"
-                        icon="trash"
-                        [disabled]="sending() && row.id === activeThreadId()"
-                        [ariaLabel]="t().aiDeleteThread"
-                        [tooltip]="t().aiDeleteThread"
-                        (clicked)="deleteThread.emit(row.id)" />
-                }
-            </ng-template>
+            @if (hasRowActions()) {
+                <ng-template let-row [rtThreadListRowActions]="threadRows()">
+                    <rt-ai-chat-thread-actions
+                        [menu]="threadMenu()"
+                        [removable]="!readonly()"
+                        [removeDisabled]="sending() && row.id === activeThreadId()"
+                        (remove)="deleteThread.emit(row.id)"
+                        (copyId)="onCopyThreadId(row.id)" />
+                </ng-template>
+            }
         </rt-thread-list>
     </ng-container>
 </ng-template>

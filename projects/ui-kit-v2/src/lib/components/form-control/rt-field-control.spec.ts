@@ -211,7 +211,7 @@ function error<T>(fixture: ComponentFixture<T>): string | null {
 }
 
 describe('Состояние поля выбора в rt-field', (): void => {
-    it('SC-UKV-2060 — непоставленная галочка согласия даёт звёздочку сразу и ошибку после касания', (): void => {
+    it('SC-UKV-2087 — непоставленная галочка согласия даёт звёздочку сразу и ошибку после касания', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
 
         expect(qa(fixture, 'field-required')).not.toBeNull();
@@ -224,7 +224,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(qa(fixture, 'field-hint')).toBeNull();
     });
 
-    it('SC-UKV-2061 — нетронутое поле не краснеет', (): void => {
+    it('SC-UKV-2088 — нетронутое поле не краснеет', (): void => {
         const fixture: ComponentFixture<AllHostComponent> = createRtFixture(AllHostComponent);
 
         expect(error(fixture)).toBeNull();
