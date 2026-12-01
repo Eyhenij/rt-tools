@@ -12,6 +12,8 @@
 
 /** The late cookie probe of Keycloak: one helper for every suite, taken here like the seeding. */
 export { lateCookieProbe } from '../../../tools/keycloak-cookie-probe.mjs';
+/** The seeding of people, for a spec that needs a person of its own. */
+export { seedRealmPeople } from '../../../tools/keycloak-stand.mjs';
 
 /** Keycloak of the stand, raised by `pnpm run serve:auth`. */
 export const KEYCLOAK_ORIGIN = 'http://localhost:58080';
