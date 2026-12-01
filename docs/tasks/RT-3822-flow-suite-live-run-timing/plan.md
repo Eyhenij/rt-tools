@@ -31,7 +31,7 @@
     1. Фоновый запуск набора живёт 30 секунд, и запись о возврате ждут 30 секунд
        Check: `grep -cE 'sleep 30; echo готово|seq 300\)' projects/agent-kit/tests/task-flow-script-archive.test.sh` → = 2
     2. Набор сходится с задержкой перед третьим запуском движка
-       Check: `set -o pipefail; D="$(mktemp -d)" && mkdir "$D/tests" && cp projects/agent-kit/tests/lib.sh "$D/tests/" && cp -R projects/agent-kit/assets "$D/assets" && awk '/^report "archive: SC-AK-1822 — step --done во время/ {print "sleep 4"} {print}' projects/agent-kit/tests/task-flow-script-archive.test.sh > "$D/tests/slow.test.sh" && grep -q '^sleep 4$' "$D/tests/slow.test.sh" && bash "$D/tests/slow.test.sh" 2>&1 | tail -1` → `/ 0 провалов$/`
+       Check: `set -o pipefail; D="$(cd "$(mktemp -d)" && pwd -P)" && mkdir "$D/tests" && cp projects/agent-kit/tests/lib.sh "$D/tests/" && cp -R projects/agent-kit/assets "$D/assets" && awk '/^report "archive: SC-AK-1822 — step --done во время/ {print "sleep 4"} {print}' projects/agent-kit/tests/task-flow-script-archive.test.sh > "$D/tests/slow.test.sh" && grep -q '^sleep 4$' "$D/tests/slow.test.sh" && bash "$D/tests/slow.test.sh" 2>&1 | tail -1` → `/ 0 провалов$/`
 - **Readiness sign:** обе проверки шагов совпали
 - **Verified by:** `bash projects/agent-kit/tests/task-flow-script.test.sh` — в последней строке 0 провалов
 
