@@ -100,14 +100,14 @@ printf '# Список\n\nГраница: до слова владельца —
 report "a night declared by words with no record opens the window" "$(decision)" ask
 RECORD="$TREE/record.jsonl"
 jq -cn '{type:"user",message:{content:[{type:"text",text:"работай без остановок"}]}}' >"$RECORD"
-report "a night declared by words refuses" "$(decision)" deny
+report "SC-AK-2052 — a night declared by words refuses" "$(decision)" deny
 report "the words night refusal names the list and the move when the owner is back" \
     "$(names '.claude/handoff/2199-02-01-ночь.md') $(names 'repeat the call after their new message')" "1 1"
-report "the words night refusal names no moment" "$(names 'Автономно до') $(names 'Autonomous until')" "0 0"
+report "SC-AK-2052 — the words night refusal names no moment" "$(names 'Автономно до') $(names 'Autonomous until')" "0 0"
 printf 'process.exit(3);\n' >"$TREE/broken.mjs"
 report "a broken engine opens the window of a words night" "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" ask
 list 2199-03-01 "$AHEAD"
-report "a broken engine keeps the moment night refused" "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" deny
+report "SC-AK-2052 — a broken engine keeps the moment night refused" "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" deny
 RECORD=''
 rm -rf "$HANDOFF"
 report "no list opens the window" "$(decision)" ask
