@@ -47,7 +47,7 @@ named 'откладывание без одобрения' 'that task is postpon
 named 'строку конца' 'opens with «Работа ночи кончилась»'
 named 'возврат владельца' 'a complaint about a stop apart'
 named 'запрет вопросов среди возвратов' 'a ban on questions apart'
-named 'строку конца после жалобы' 'only once the quote of «Граница:» holds that message'
+named 'строку конца после жалобы' 'put that message into the quote of «Граница:», ask the queue again'
 named 'нетронутую строку без сообщения владельца' 'the line stays untouched'
 got='не велит'; grep -qF 'wait for their word' "$TMP/reason" && got='велит'; case_of 'отказ не велит ждать' "$got" 'не велит'
 case_of 'одобрение плана ночью' "$(decision "$(call "$P" AskUserQuestion 'Одобряете план RT-1?')")" deny
@@ -73,6 +73,7 @@ fresh; by_words; said "$ORDER"; case_of 'приказ словами' "$(decisio
 said 'почему ты стоишь?'; case_of 'жалоба после приказа' "$(decision "$(call)")" deny
 said 'не задавай мне вопросов'; case_of 'запрет вопросов после приказа' "$(decision "$(call)")" deny
 fresh; by_words; said "$ORDER"; said 'стой, не задавай мне вопросов'; case_of 'запрет вопросов со стопом' "$(decision "$(call)")" PASS
+fresh; by_words; said "$ORDER"; said 'стоп, хватит спрашивать'; case_of 'стоп перед запретом вопросов' "$(decision "$(call)")" PASS
 fresh; by_words; said "$ORDER"
 said 'что лежит в ветке?'; case_of 'новое сообщение без приказа' "$(decision "$(call)")" PASS
 case_of 'записи нет, ночь по словам' "$(decision "$(call "$TMP/none.jsonl")")" PASS

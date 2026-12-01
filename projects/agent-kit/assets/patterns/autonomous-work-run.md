@@ -77,8 +77,8 @@ handover directory; a list already under that name is renamed first. Its head qu
 message before leaving word for word and has no line `Автономно до:`. A new order that continues the
 night becomes the quote. Without the command the list of a night declared by words
 is written before any other step: with no list a question window passes. While the night runs the
-window is refused; a complaint about a stop or a ban on questions keeps the night, and after it the
-line of the end releases the turn only once the quote holds that message:
+window is refused; a complaint about a stop or a ban on questions keeps the night. After it the line
+of the end is removed, that message goes into the quote, and the queue is asked again:
 
 ```markdown
 Граница: до слова владельца — «<приказ дословно>»

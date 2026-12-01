@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/owner.mjs · e054092f25d2 · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/owner.mjs · 69a315a7fc51 · правится надстройкой, не здесь
 /**
  * The measurer «measure.owner» — what the owner's words say about the turn: a stop that stands, an
  * interrupt, or a push to go on.
@@ -15,7 +15,7 @@
  * Inside one message the last signal decides. A word of `words.stop` signals a stop at the opening of
  * the message, unless a word of `words.holdAfter` follows it; a phrase of `words.stopInside` anywhere,
  * and its one word where it closes its part of the message. A word of `words.resume` is a working
- * order. A word with «не» before it is no signal. A part of the message — split by «.», «,», «;» and
+ * order. A word with «не» before it is no signal, and neither is a word inside a ban on questions. A part of the message — split by «.», «,», «;» and
  * by «и», «затем», «потом» — that holds a word of `words.stay` carries no order, while a stop word in
  * it still stops. While the stop stands, `stopCall` refuses the calls of a turn no word of the owner
  * opened, and `backgroundBeforeStop` holds the end of a turn until own background before the stop is down.
@@ -58,22 +58,40 @@ const keyed = (part) => ((part.replace(TASK, ' ').match(/\p{L}+/gu) ?? []).lengt
 /** A part that puts the order off: «жди, пока я не скажу продолжай», «я не говорил продолжай». */
 const PUT_OFF = /(?<![\p{L}])(?:пока\s+(?:я\s+)?|я\s+)?не\s+(?:скаж|говор|сказал|велел|просил|разреш)/iu;
 /** A complaint that work was not stopped keeps the stop in its sentence: «почему ты всё бросил и не остановил набор?». */
-const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
+const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|не\s+был[оа]?\s+запрещ|не\s+(?:говорил|сказал)а?[,\s]+что\s+запрещ|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
 /** The sentence around `index`: «почему ты встал? набор без присмотра» is two. */
 const sentenceOf = (text, index) => ((to) => text.slice(Math.max(...[...'.!?…\n'].map((m) => text.lastIndexOf(m, index - 1))) + 1, to < 0 ? undefined : index + to))(text.slice(index).search(/[.!?…\n]/u));
 /** The places of complaints about a stop in an unquoted text. */
 const complaintsAt = (text, words) => at(listRe(words.stopComplaint, true), text).filter((index) => !notStopped.test(sentenceOf(text, index)));
 
-const ASK_BAN = /(?<![\p{L}])(?<!не\s)(?:не\s+(?:спрашивай(?:те)?|задавай(?:те)?\s+(?:\p{L}+\s+){0,2}вопрос)|(?:(?:хватит|прекрати(?:те)?|перестань(?:те)?)|запрещаю(?:\s+(?:тебе|вам))?)\s+(?:спрашивать|задавать\s+(?:мне\s+)?вопрос)|(?:работай|делай|продолжай)(?:те)?\s+без\s+вопросов)|^без\s+вопросов/iu;
-/** A complaint about a stop whose last signal orders the work on, or a ban on questions; no message whose last signal stops. */
+/** Words that may stand inside a ban on questions: «хватит уже мне задавать тупые вопросы». */
+const FILL = '(?:\\s+(?:уже|мне|меня|нам|тут|больше|вообще|пожалуйста|блять|бля|тебе|вам|никаких|любые|любых|лишние|лишних|тупые|тупых|дурацкие|дурацких|глупые|глупых|эти|этих|свои|своих|одни|и|те|же)){0,4}?';
+const LEAD = '(?:хватит|прекрати(?:те)?|перестань(?:те)?|запрещаю|запрещено|не\\s+(?:смей(?:те)?|вздумай(?:те)?|надо|нужно))';
+/** Asking another than the owner, «не спрашивай базу в цикле», is no ban; any other words may follow one. */
+const OTHER = '(?!\\s+(?:[a-z]|у\\s+(?!меня)|базу|сервер|приёмник|приемник))';
+const ASK = `(?:спрашивать${OTHER}|задавать${FILL}\\s+вопрос(?:ы|ов)?|вопрос(?:ы|ов))`;
+const BANS = [`${LEAD}${FILL}\\s+${ASK}`, `не\\s+(?:спрашивай(?:те)?${OTHER}|задавай(?:те)?${FILL}\\s+вопрос(?:ы|ов)?)`, `вопросов\\s+не\\s+задавай(?:те)?`, `(?<=(?<![\\p{L}])(?<!не\\s)(?:работай|делай|сделай|продолжай)(?:те)?(?:\\s+(?:дальше|всё|все)){0,2}\\s+)без\\s+вопросов`];
+/** «без вопросов» is a ban after an order, which stays an order, or as the whole message. */
+const ASK_BAN = new RegExp(`(?<![\\p{L}])(?<!не\\s)(?:${BANS.join('|')})(?![\\p{L}])|^(?:без|никаких)\\s+вопросов(?=[\\s.!]*$)`, 'giu');
+const QUESTION = /(?<![\p{L}])(?:что|кто|почему|зачем|где|откуда|разве)(?![\p{L}])/iu;
+/** The bans of an unquoted text; one asked about, «что значит не спрашивай?», or retold is none. */
+const bansOf = (text) =>
+    [...text.matchAll(ASK_BAN)].filter(({ index }) => {
+        const before = text.slice(0, index).split(/[.!?…\n]/).at(-1);
+        return !PUT_OFF.test(before) && !(asked(text, index) && QUESTION.test(before));
+    });
+/** The text with its bans blanked: a ban sets no stop and lifts none, and a stop word next to it stands. */
+const unbanned = (text) => bansOf(text).reduce((out, { 0: ban, index }) => out.slice(0, index) + ' '.repeat(ban.length) + out.slice(index + ban.length), text);
+
+/** A complaint about a stop or a ban on questions; no message whose last signal stops. */
 export function complains(message, words = {}) {
-    const [text, signal] = [unquoted(message.trim()), signalOf(message, words)];
-    return signal !== 'stop' && (ASK_BAN.test(text) || (signal === 'resume' && complaintsAt(text, words).length > 0));
+    const text = unquoted(message.trim());
+    return signalOf(message, words) !== 'stop' && (bansOf(text).length > 0 || complaintsAt(text, words).length > 0);
 }
 
 /** The last signal of a message: 'stop', 'resume' or null. */
 function signalOf(message, words) {
-    const text = unquoted(message.trim());
+    const text = unbanned(unquoted(message.trim()));
     const signals = [];
     const head = text.replace(/^[\s\p{P}]+/u, '');
     const stops = [...(words.stop ?? []), ...(words.stopInside ?? []).filter((w) => !w.includes(' '))].map(escapeRe).join('|') || '(?!)';

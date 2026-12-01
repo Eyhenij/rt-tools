@@ -109,10 +109,12 @@ not by a person.
 - **While the night runs, the refusal names the default of the rule `autonomous-work` with the morning list instead of the owner's menu; once the night is over, the menu is back.**
 - **The night of a list with a line «Автономно до:» runs while its moment lies ahead, and that line decides alone.**
 - **A night declared by words runs while the owner's last word that is no complaint or ban holds the order quoted by the line «Граница:», or the record holds no word of the owner.**
-  A complaint is one about a stop. A ban is one on questions: «не задавай мне вопросов», «хватит
-  спрашивать» and a few such forms. A message with a stop in it is neither. A ban alone neither sets
-  the stop nor lifts it. Words that are all complaints and bans are day. For the release by the line
-  of the end nothing is passed over.
+  A complaint is one about a stop. A ban is one on questions in the forms the measurer knows: «не
+  задавай мне вопросов», «хватит спрашивать» and such, with any words after them. A known ban sets no
+  stop and lifts none, and a stop word next to it stands. Asking another, «не спрашивай базу», a
+  question about a ban and a retold one are none. A message whose last signal stops is neither. Words
+  that are all complaints and bans are day. For the release by the line of the end nothing is passed
+  over.
   The order is the first quote «…» that opens in the paragraph of that line, read to its own closing
   mark. Nested quotes and empty lines stand inside it. A word holds it as whole words; breaks, spaces
   and the case are not told apart. A missing record is day. So is a head with no whole quote or with

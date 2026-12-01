@@ -26,7 +26,8 @@ merge, the end of an epic — is written as the latest moment the owner expects 
 
 The owner's word that the night is over, or their return before the boundary, ends it at once: the
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
-menu and windows are back with it.
+menu and windows are back with it. A complaint about a stop or a ban on questions is neither: the
+night goes on, and the line stays untouched.
 
 A night declared by words with no moment named, without this command, asks for no boundary and goes
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.

@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.3 · commands/night.md · e210a45ce73a · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · commands/night.md · 7fae3f5c5914 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -27,7 +27,8 @@ merge, the end of an epic — is written as the latest moment the owner expects 
 
 The owner's word that the night is over, or their return before the boundary, ends it at once: the
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
-menu and windows are back with it.
+menu and windows are back with it. A complaint about a stop or a ban on questions is neither: the
+night goes on, and the line stays untouched.
 
 A night declared by words with no moment named, without this command, asks for no boundary and goes
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
