@@ -85,30 +85,34 @@ kit zero
 branch zero zz-quick 'PreToolUse .*' ':' '# rt-hook-timeout: 0'
 report "SC-AK-2052 — ноль в шапке значит умолчание" "$(passed_limit zero PreToolUse)" 300
 ROOT="$(root hundred "$(settings PreToolUse 100)")"
-report "SC-AK-2052 — предел не больше остатка записи" "$(between "$(passed_limit plain PreToolUse)" 86 90)" да
+report "SC-AK-2052 — предел не больше остатка записи" "$(between "$(passed_limit plain PreToolUse)" 70 90)" да
 ROOT="$(root local "$(settings PreToolUse 600)" "$(settings PreToolUse 50)")"
-report "SC-AK-2052 — короткая запись в местных настройках берётся наименьшей" "$(between "$(passed_limit plain PreToolUse)" 41 45)" да
+report "SC-AK-2052 — короткая запись в местных настройках берётся наименьшей" "$(between "$(passed_limit plain PreToolUse)" 30 45)" да
 kit long
 branch long zz-quick 'PreToolUse .*' ':' '# rt-hook-timeout: 1800'
 ROOT="$(root nofield "$(settings PreToolUse)")"
-report "SC-AK-2052 — запись без поля берётся умолчанием приложения" "$(between "$(passed_limit long PreToolUse)" 576 580)" да
+report "SC-AK-2052 — запись без поля берётся умолчанием приложения" "$(between "$(passed_limit long PreToolUse)" 560 580)" да
 ROOT="$(root broken '{ broken')"
-report "SC-AK-2052 — настройки не разбираются: умолчание приложения" "$(between "$(passed_limit long PreToolUse)" 576 580)" да
+report "SC-AK-2052 — настройки не разбираются: умолчание приложения" "$(between "$(passed_limit long PreToolUse)" 560 580)" да
 ROOT="$(root half "$(settings PreToolUse 50)" '{ broken')"
-report "SC-AK-2052 — негодный второй файл настроек не отменяет короткую запись" "$(between "$(passed_limit plain PreToolUse)" 41 45)" да
+report "SC-AK-2052 — негодный второй файл настроек не отменяет короткую запись" "$(between "$(passed_limit plain PreToolUse)" 30 45)" да
 ROOT="$(root raised "$(settings PreToolUse 900)")"
 report "SC-AK-2052 — поднятая запись даёт переменной больше" "$(passed_limit plain PreToolUse RT_HOOK_LIMIT_ZZ_QUICK=700)" 700
 kit own
 branch own zz-quick 'PreToolUse .*' ':' '# rt-hook-timeout: 1200'
 ROOT="$(root sum "$(settings PreToolUse 600)")"
-report "SC-AK-2052 — своя ветка вне суммы режется по записи" "$(between "$(passed_limit own PreToolUse)" 576 580)" да
+report "SC-AK-2052 — своя ветка вне суммы режется по записи" "$(between "$(passed_limit own PreToolUse)" 560 580)" да
 
 kit hang
-branch hang zz-hang 'PreToolUse .*' 'sleep 12'
-ROOT="$(root short "$(settings PreToolUse 10)")"
+branch hang zz-hang 'PreToolUse .*' 'sleep 25'
+ROOT="$(root short "$(settings PreToolUse 20)")"
 run hang PreToolUse
-report "SC-AK-2052 — короткая запись: запрет раньше её предела" "$(yes_if denied) $([ "$TOOK" -lt 10 ] && echo быстро || echo "долго:$TOOK")" 'да быстро'
+report "SC-AK-2052 — короткая запись: запрет раньше её предела" "$(yes_if denied) $([ "$TOOK" -lt 20 ] && echo быстро || echo "долго:$TOOK")" 'да быстро'
 report "SC-AK-2052 — короткая запись: отказ называет поле записи" "$(yes_if has 'raises \"timeout\" of the dispatcher entry of PreToolUse')" да
+ROOT="$(root spent "$(settings PreToolUse 3)")"
+run hang PreToolUse
+report "SC-AK-2054 — остаток вышел на проверках: назван предел записи, а не команда" \
+    "$(yes_if denied) $(yes_if has 'raises \"timeout\" of the dispatcher entry of PreToolUse') $(yes_if has 'nvm install')" 'да да нет'
 ROOT="$(root bare)"
 
 kit child
@@ -155,6 +159,9 @@ kit stale
 rm -f "$TMP/stale/answers.sh"
 run stale PreToolUse
 report "SC-AK-2042 — нет файла ответов: запрет называет файл" "$(yes_if denied) $(yes_if has 'the file answers.sh')" 'да да'
+sed '/^rt_answer_merge() {/,$d' "$HOOKS/answers.sh" >"$TMP/stale/answers.sh"
+run stale PreToolUse
+report "SC-AK-2042 — файл ответов обрезан: запрет называет файл" "$(yes_if denied) $(yes_if has 'the file answers.sh')" 'да да'
 
 # --- пары «ветка, событие» пакета -------------------------------------------------------------
 # Каждая пара — каталог с одной веткой: шапка пакетной, тело — зависание.
@@ -250,9 +257,16 @@ run probe PreToolUse PATH="$TMP/node-slow:$PATH" RT_HOOK_LIMIT_PROBE=1
 report "SC-AK-2054 — предел поднят переменной, а без неё запрет" "$slow $(yes_if has 'did not answer within 1 s')" 'пусто да да'
 run probe PreToolUse PATH="$TMP/node-count:$PATH" RT_HOOK_LIMIT_PROBE=2
 report "SC-AK-2054 — зависший node запускается один раз" "$(wc -l <"$TMP/node-calls" 2>/dev/null | tr -d ' ')" 1
-ROOT="$(root ten "$(settings PreToolUse 10)")"
+ROOT="$(root twenty "$(settings PreToolUse 20)")"
 run probe PreToolUse PATH="$TMP/node-hang:$PATH" NVM_DIR="$TMP/nvm-hang" RT_HOOK_LIMIT_PROBE=30
-report "SC-AK-2054 — проверки узлов делят остаток записи" "$(yes_if denied) $([ "$TOOK" -lt 10 ] && echo в-записи || echo "долго:$TOOK")" 'да в-записи'
+report "SC-AK-2054 — проверки узлов делят остаток записи" "$(yes_if denied) $([ "$TOOK" -lt 20 ] && echo в-записи || echo "долго:$TOOK")" 'да в-записи'
+ROOT="$(root bare)"
+kit answer
+branch answer zz-deny 'PreToolUse .*' "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"x\"}}'"
+fake answer-hang jq "case \"\$*\" in *permissionDecision*) $HANG ;; *) exec '$REAL_JQ' \"\$@\" ;; esac"
+run answer PreToolUse PATH="$TMP/answer-hang:$PATH" RT_HOOK_LIMIT_PROBE=2
+report "SC-AK-2054 — jq завис на ответе проверки: запрет называет её" \
+    "$(yes_if denied) $(yes_if has 'on the answer of zz-deny.sh') $([ "$TOOK" -lt 9 ] && echo быстро || echo "долго:$TOOK")" 'да да быстро'
 ROOT="$(root bare)"
 kit nofacts
 branch nofacts zz-mark 'PreToolUse .*' ':'

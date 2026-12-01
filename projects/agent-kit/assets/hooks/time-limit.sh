@@ -72,18 +72,18 @@ rt_watched() {
     set -m
     "$@" <&0 &
     pid=$!
-    # The trap stands before the sleep: a call that ends at once ends the watcher before it has one.
     (
-        trap 'kill $(jobs -p) 2>/dev/null; exit 0' TERM
-        sleep "$limit" &
-        wait "$!"
+        sleep "$limit"
         kill -KILL -- "-$pid" 2>/dev/null
     ) </dev/null >/dev/null 2>&1 &
     watcher=$!
     set +m
     wait "$pid" 2>/dev/null
     code=$?
-    kill -TERM "$watcher" 2>/dev/null
+    # KILL, to the group and to the process: bash 3.2 puts off a trap of TERM while it starts the
+    # sleep, and the call would wait for the whole limit.
+    kill -KILL -- "-$watcher" 2>/dev/null
+    kill -KILL "$watcher" 2>/dev/null
     wait "$watcher" 2>/dev/null
     [ "$code" -eq 137 ] && return 124
     return "$code"
@@ -172,13 +172,6 @@ rt_branch_limit() {
 #   rt_branch_run <limit> <branch> <input file> <output file> <error file>
 rt_branch_run() {
     rt_limited "$1" bash "$2" <"$3" >"$4" 2>"$5"
-}
-
-# A full disk cuts the answer of a branch short, and a refusal cut short is read as nothing: the
-# directory must still take <bytes> more, written into <file>.
-#   rt_room_left <file> <bytes>
-rt_room_left() {
-    printf '%*s' "$2" '' 2>/dev/null >"$1"
 }
 
 # A line of the journal of the turn exit in the common directory of git. The next turn starts with a

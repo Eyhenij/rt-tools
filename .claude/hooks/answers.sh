@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/answers.sh · 9997ddd88e13 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/answers.sh · bf98741c6d16 · правится надстройкой, не здесь
 # The answers of the branches of one event, gathered and given as one.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `dispatch.sh` sources it,
 # keeps here what each branch printed and its own words on an event it does not refuse, and prints
-# them at the end.
+# them at the end. It reads `rt_answer_count`, and asks that the file ends in `rt_answer_merge`.
 #
 # Each answer is kept apart, as a JSON string per line: glued together, two objects are no longer one
 # answer, and the merge at the end needs to know where one ends.
@@ -12,6 +12,13 @@
 rt_answer_kept=""
 rt_answer_collected=""
 rt_answer_count=0
+
+# A full disk cuts the answer of a branch short, and a refusal cut short is read as nothing: the
+# directory must still take <bytes> more, written into <file>.
+#   rt_answer_room <file> <bytes>
+rt_answer_room() {
+    printf '%*s' "$2" '' 2>/dev/null >"$1"
+}
 
 #   rt_answer_keep <answer>
 rt_answer_keep() {

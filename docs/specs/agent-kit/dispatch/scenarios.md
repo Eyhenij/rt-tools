@@ -423,7 +423,9 @@ When a tool call is dispatched
 Then it is refused, naming the command and `RT_HOOK_LIMIT_PROBE`, and no process of the call is left
 And a slow node passes within a raised limit and is refused without it
 And a hung node of PATH is started once, and the probes of the nodes share what the record leaves
+And with nothing left of the record after them the refusal names its `timeout` field and no command
 And with no file of the facts the parse of the input still runs under the limit of a probe
+And a jq that hangs on the answer of a branch refuses the call, naming jq and the branch
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 

@@ -106,7 +106,9 @@ edit guards and the turn-closing guards.
   no entry read the default stands. A tenth of the record is kept back, from 3 to 20 s, so the refusal
   is written before the app ends the dispatcher. The probes made after the record is read share what
   is left before that part. A branch with nothing left is not started and counts as past its limit. A
-  refusal of a limit cut this way names the `timeout` field instead of the variable.
+  refusal of a limit cut this way names the `timeout` field instead of the variable. Probes that spent
+  all that was left and got no answer are refused the same way: the refusal names the field and no
+  command, since a probe never started says nothing about its command.
 - **The input and the streams of a branch are files.** A process the branch left behind does not hold
   the dispatcher, and it lives on after an ordinary exit. With no temporary file, or with the input
   written in part, no branch runs: the three refused events are refused, the others are told. After
@@ -121,8 +123,9 @@ edit guards and the turn-closing guards.
   others under perl once it has answered. With no working perl, node is only looked for. With no
   facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
   no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
-  the limit of a probe: a jq that hangs there is refused. The node of PATH is probed once, and the
-  refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
+  the limit of a probe: a jq that hangs there is refused. The answer of a branch is read under the
+  same limit: a jq that hangs on it refuses the three refused events, naming jq and the branch, and on
+  the others it is told. The node of PATH is probed once, and the refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
   their own: present, loading to their last line and of this version — every function the dispatcher
   calls from the limiter is there. The refusal names the
   command and its path, who restores it in their own terminal, and the whole PATH it saw. It ends
@@ -222,8 +225,9 @@ edit guards and the turn-closing guards.
 ## What is out of scope
 
 - What each guard judges: those are the neighbouring subdomains.
-- The calls of git by the dispatcher itself and its reading of the answer of a branch have no limit:
-  git is not a command of the hooks, and jq has parsed the input by then.
+- The calls of git by the dispatcher itself have no limit: git is not a command of the hooks.
+- The calls of jq that gather, word and merge the answers have no limit: by then jq has parsed the
+  input and read the answer of the branch under one.
 - The app ending the dispatcher at the limit of its record is not turned into a refusal. A record of
   the dispatcher in the settings of the user is not read.
 - The end of a session: the app ends its hooks on a budget of its own, a second and a half by

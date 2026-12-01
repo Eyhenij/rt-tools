@@ -42,7 +42,7 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 rt_dispatch_limiter=$?
 # The answers of the branches, gathered and given as one — `answers.sh`.
 # shellcheck disable=SC1091
-. "$here/answers.sh" 2>/dev/null && command -v rt_answer_print >/dev/null 2>&1
+. "$here/answers.sh" 2>/dev/null && command -v rt_answer_merge >/dev/null 2>&1
 rt_dispatch_answers=$?
 
 event="${1:-}"
@@ -98,7 +98,7 @@ rt_dispatch_limiter_ok() {
     local one
     [ "$rt_dispatch_limiter" -eq 0 ] || return 1
     for one in rt_limited rt_limit_refused rt_probe_run rt_probe_limit_of rt_record_limit rt_record_room \
-        rt_branch_variable rt_branch_limit rt_branch_run rt_room_left; do
+        rt_branch_variable rt_branch_limit rt_branch_run; do
         command -v "$one" >/dev/null 2>&1 || return 1
     done
 }
@@ -298,6 +298,10 @@ rt_dispatch_unmet() {
 }
 rt_dispatch_missing() {
     local listed=""
+    # With the time of the record spent on the probes, one cut short or never started says nothing
+    # about its command: the way out is the record.
+    [ -n "$rt_dispatch_dead$rt_dispatch_unserved" ] && [ -n "${rt_probe_deadline:-}" ] && [ "$SECONDS" -ge "$rt_probe_deadline" ] &&
+        rt_dispatch_refuse "the hooks judged nothing: the probes of the commands took all that the timeout of the entry of $event ($rt_dispatch_record s) leaves. The owner raises \"timeout\" of the dispatcher entry of $event in .claude/settings.json or settings.local.json in their own editor and restarts the session; a command that hangs is named then."
     [ -n "$rt_dispatch_absent" ] && listed="not found in PATH — $rt_dispatch_absent"
     [ -n "$rt_dispatch_dead" ] && listed="${listed:+$listed; }$rt_dispatch_dead"
     case "$rt_dispatch_dead" in *'did not answer'*) listed="$listed (a command that is only slow gets time by RT_HOOK_LIMIT_PROBE)" ;; esac
@@ -408,7 +412,7 @@ EOF
             [ -s "$files.err" ] && said_err="$(<"$files.err")"
         fi
         # An answer cut by a full disk is no answer: four bytes a character and 4 KB must still fit.
-        [ "$code" -eq 124 ] || rt_room_left "$rt_tmp/room" $((4 * ${#branch_out} + 4096)) || rt_dispatch_unwritten
+        [ "$code" -eq 124 ] || rt_answer_room "$rt_tmp/room" $((4 * ${#branch_out} + 4096)) || rt_dispatch_unwritten
     else
         limit=0
     fi
@@ -469,14 +473,24 @@ EOF
     # and was glued to the output of a neighbouring branch, and what is glued together is not
     # parsed: a guard called on its own answered with a denial, while through the dispatcher the
     # refusal was lost entirely.
-    if [ -n "$branch_out" ] && printf '%s' "$branch_out" | jq -e '
+    [ -n "$branch_out" ] || continue
+    # The reading of an answer runs under the limit of a probe: a `jq` that hangs here would hold a
+    # ready refusal until the app ended the dispatcher.
+    printf '%s' "$branch_out" | rt_limited "$rt_probe_limit" jq -e '
         .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
-    ' >/dev/null 2>&1; then
+    ' >/dev/null 2>&1
+    code=$?
+    if [ "$code" -eq 0 ]; then
         printf '%s\n' "$branch_out"
         exit 0
     fi
-
-    [ -n "$branch_out" ] && rt_answer_keep "$branch_out"
+    if [ "$code" -eq 124 ]; then
+        said_err="the hooks judged nothing: jq did not answer within $rt_probe_limit s on the answer of ${branch##*/}. Retry the action. If it repeats, the owner reinstalls jq in their own terminal."
+        case "$event" in PreToolUse | Stop | SubagentStop) rt_dispatch_refuse "$said_err" ;; esac
+        rt_answer_say "$event" "NOT JUDGED: $said_err"
+        continue
+    fi
+    rt_answer_keep "$branch_out"
 done
 
 # Not one branch refused: what they printed is given out — hints and digests.
