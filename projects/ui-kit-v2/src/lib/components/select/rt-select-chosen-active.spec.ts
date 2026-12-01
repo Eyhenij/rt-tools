@@ -24,9 +24,13 @@ function trigger(fixture: ComponentFixture<RtSelectComponent<string>>): HTMLButt
     return qa(fixture, 'select-trigger')?.nativeElement as HTMLButtonElement;
 }
 
-/** Опции живут в оверлее CDK — ищутся в документе. */
-function activeLabel(): string | undefined {
-    return document.querySelector<HTMLElement>('.rt-select__option--active')?.textContent?.trim();
+/** Опции живут в оверлее CDK; подсвеченную называет указатель. Вид подсветки проверяется у неё же. */
+function activeLabel(fixture: ComponentFixture<RtSelectComponent<string>>): string | undefined {
+    const active: HTMLElement | null = document.getElementById(trigger(fixture).getAttribute('aria-activedescendant') ?? '');
+
+    expect(active?.classList).toContain('rt-select__option--active');
+
+    return active?.textContent?.trim();
 }
 
 describe('RtSelectComponent — подсветка выбранного при открытии', (): void => {
@@ -36,7 +40,7 @@ describe('RtSelectComponent — подсветка выбранного при �
         trigger(fixture).click();
         fixture.detectChanges();
 
-        expect(activeLabel()).toBe('Минск');
+        expect(activeLabel(fixture)).toBe('Минск');
     });
 
     it('SC-UKV-762 — открытый стрелкой список подсвечивает выбранную опцию, и следующая стрелка идёт от неё', (): void => {
@@ -45,11 +49,11 @@ describe('RtSelectComponent — подсветка выбранного при �
         trigger(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         fixture.detectChanges();
 
-        expect(activeLabel()).toBe('Минск');
+        expect(activeLabel(fixture)).toBe('Минск');
 
         trigger(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
         fixture.detectChanges();
 
-        expect(activeLabel()).toBe('Казань');
+        expect(activeLabel(fixture)).toBe('Казань');
     });
 });

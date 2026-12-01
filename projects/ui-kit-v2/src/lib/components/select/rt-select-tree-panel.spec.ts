@@ -60,18 +60,26 @@ function changesOf<T>(fixture: ComponentFixture<RtSelectComponent<T>>): unknown[
     return changes;
 }
 
-function activeValue(): string | null {
-    return document.querySelector('.rt-select__option--active')?.getAttribute('data-value') ?? null;
+/** Подсвеченную строку называет указатель; вид подсветки проверяется у неё же. */
+function activeValue<T>(fixture: ComponentFixture<T>): string | null {
+    const active: HTMLElement | null = document.getElementById(trigger(fixture).getAttribute('aria-activedescendant') ?? '');
+
+    expect(active?.classList).toContain('rt-select__option--active');
+
+    return active?.getAttribute('data-value') ?? null;
 }
 
 describe('RtSelectComponent — дерево опций', (): void => {
     it('SC-UKV-408 — у плоского списка нет ни стрелок, ни места под них', (): void => {
+        open(setup());
+        expect(rows()[1].querySelector('[qa-dataid="select-toggle-space"]')).not.toBeNull();
+
         const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ options: [{ label: 'Минск', value: 'msq' }] });
 
         open(fixture);
 
         expect(toggles().length).toBe(0);
-        expect(document.querySelector('.rt-select__toggle-space')).toBeNull();
+        expect(document.querySelector('[qa-dataid="select-toggle-space"]')).toBeNull();
         expect(rows()[0].getAttribute('aria-level')).toBeNull();
     });
 
@@ -86,7 +94,7 @@ describe('RtSelectComponent — дерево опций', (): void => {
 
         expect(values()).toEqual(['ru', 'msk', 'tvr', 'msq']);
         expect(changes).toEqual([]);
-        expect(document.querySelector('.rt-select__panel')).not.toBeNull();
+        expect(document.querySelector('[qa-dataid="select-panel"]')).not.toBeNull();
         expect(rows()[1].getAttribute('aria-level')).toBe('2');
 
         toggles()[0].click();
@@ -121,7 +129,7 @@ describe('RtSelectComponent — дерево опций', (): void => {
     it('SC-UKV-415 — поиск показывает лист в свёрнутой ветке вместе с путём к нему', (): void => {
         const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ filter: true });
         open(fixture);
-        const search: HTMLInputElement = document.querySelector('.rt-select__filter input') as HTMLInputElement;
+        const search: HTMLInputElement = document.querySelector('[qa-dataid="select-filter"] input') as HTMLInputElement;
 
         search.value = 'твер';
         search.dispatchEvent(new Event('input'));
@@ -133,17 +141,17 @@ describe('RtSelectComponent — дерево опций', (): void => {
     it('SC-UKV-416 — боковые стрелки раскрывают ветку, спускаются к ребёнку, поднимаются и сворачивают', (): void => {
         const fixture: ComponentFixture<RtSelectComponent<string>> = setup();
         key(fixture, 'ArrowDown');
-        expect(activeValue()).toBe('ru');
+        expect(activeValue(fixture)).toBe('ru');
 
         key(fixture, 'ArrowRight');
         expect(values()).toEqual(['ru', 'msk', 'tvr', 'msq']);
-        expect(activeValue()).toBe('ru');
+        expect(activeValue(fixture)).toBe('ru');
 
         key(fixture, 'ArrowRight');
-        expect(activeValue()).toBe('msk');
+        expect(activeValue(fixture)).toBe('msk');
 
         key(fixture, 'ArrowLeft');
-        expect(activeValue()).toBe('ru');
+        expect(activeValue(fixture)).toBe('ru');
 
         key(fixture, 'ArrowLeft');
         expect(values()).toEqual(['ru', 'msq']);
