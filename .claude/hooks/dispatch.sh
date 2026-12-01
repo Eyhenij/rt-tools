@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/dispatch.sh · 8cd8d387e83e · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/dispatch.sh · bd5d536add3d · правится надстройкой, не здесь
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
 # instead of a list.
@@ -116,6 +116,20 @@ if [ "$event" = PreToolUse ]; then
     esac
 fi
 
+# A refusal from a branch comes not as a return code but as a decision in the output: the guards of the
+# end of a turn print it and exit with zero. There are three forms of it: the block decision of the
+# guards of the end of a turn, the call-denied decision of the guards of an edit, and the refusal of the
+# permission window of the host. A form left unnamed here went into the shared collected output, was
+# glued to the output of a neighbouring branch, and what is glued together is not parsed: a guard called
+# on its own answered with a refusal, while through the dispatcher the refusal was lost entirely.
+rt_dispatch_refused() {
+    [ -n "$1" ] || return 1
+    printf '%s' "$1" | jq -e '
+        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
+            or .hookSpecificOutput.decision.behavior == "deny"
+    ' >/dev/null 2>&1
+}
+
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ -z "$collected" ] && exit 0
 
@@ -214,18 +228,9 @@ EOF
         exit "$code"
     fi
 
-    # A refusal from a branch comes not as a return code but as a decision in the output: the guards
-    # of the end of a turn print it and exit with zero. Without stopping here, the dispatcher would
-    # glue this object to the output of the next branch — and what is glued together is not parsed,
-    # so the refusal is lost entirely. There are two forms of a refusal under a zero code: the block
-    # decision of the guards of the end of a turn and the call-denied decision of the guards of an
-    # edit. The second was not recognised at all — the refusal went into the shared collected output
-    # and was glued to the output of a neighbouring branch, and what is glued together is not
-    # parsed: a guard called on its own answered with a denial, while through the dispatcher the
-    # refusal was lost entirely.
-    if [ -n "$branch_out" ] && printf '%s' "$branch_out" | jq -e '
-        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
-    ' >/dev/null 2>&1; then
+    # A refusal under a zero code ends the call at once: glued to the output of a neighbouring branch it
+    # is not parsed, and the refusal is lost entirely.
+    if rt_dispatch_refused "$branch_out"; then
         printf '%s\n' "$branch_out"
         exit 0
     fi

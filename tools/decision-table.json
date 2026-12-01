@@ -1,5 +1,9 @@
-# rt-kit v0.42.3 · checks/decision-table.json · 7971c85faa75 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · checks/decision-table.json · 7c2b92bc44a7 · правится надстройкой, не здесь
 {
+    "night": {
+        "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
+        "tail": "Two moves from here: fix what is named and repeat the call, or, where the way needs a word of the owner, leave that work — its line in the morning list {list} names what it waits for — and take the next work. This is the night: nothing is asked of the owner before morning. There is no lawful form of bypass for this refusal. An edit is not laid past the guard in silence: it refuses one call, and a bypassed one lifts the requirement from the whole tree and says nothing about it."
+    },
     "areas": {
         "browser": {
             "facts": {
@@ -372,6 +376,8 @@
                 "owner_stop_call",
                 "monitor_stream",
                 "night_ask",
+                "night_plan_mode",
+                "night_permission",
                 "rerun_run",
                 "read_run_log"
             ],
@@ -808,6 +814,15 @@
         },
         {
             "file": "monitor-stream-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "night-call.sh",
+            "kind": "helper",
+            "reason": "asks the engine whether the night runs; hooks and the decider source it"
+        },
+        {
+            "file": "night-permission-guard.sh",
             "kind": "guard"
         },
         {
@@ -9131,6 +9146,34 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"AskUserQuestion\",tool_input:{questions:[]},cwd:env.T}'"
             },
             "text": "BLOCKED by night-ask-guard: the night runs by the morning list {list}, and a question window waits for an owner who is away — the approval of a plan included. The lawful move: write the chosen default into the grill of the task, add a line about the question to {list}, and take the next work. A plan approval or another word of the owner has no default: that task is postponed, and the list names what it waits for. With no work left, the last line of the list opens with «{end}», and the turn ends without a question. In a night declared by words that line releases nothing after a complaint about a stop or a ban on questions: remove it, put that message into the quote of «Граница:», ask the queue again, and write the line back only with no work left. An owner who is back ends a night declared by words by a new message, a complaint about a stop apart and a ban on questions apart. A night with «Автономно до:» ends only on a message the owner sent after leaving, a complaint about a stop apart and a ban on questions apart: on it that line gets the current moment, and with no such message the line stays untouched. There is no lawful form of bypass for this refusal."
+        },
+        {
+            "area": "turn",
+            "hook": "night-ask-guard.sh",
+            "when": {},
+            "action": "night_plan_mode",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "write the plan into the files of the task folder without entering the mode",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/handoff\"; printf '# Список к утру\\n\\nАвтономно до: 2199-01-02T08:00\\n' > \"$T/.claude/handoff/2198-01-01-ночь.md\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"EnterPlanMode\",tool_input:{},cwd:env.T}'"
+            },
+            "text": "BLOCKED by night-ask-guard: the night runs by the morning list {list}, and the plan mode is left only through its approval window, which waits for an owner who is away. The lawful move: write the plan into the files of the task folder without entering the mode; a plan that waits for approval is postponed, its line in {list} names what it waits for, and the next work is taken. There is no lawful form of bypass for this refusal."
+        },
+        {
+            "area": "turn",
+            "hook": "night-permission-guard.sh",
+            "when": {},
+            "action": "night_permission",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "take another way to the same result that needs no permission",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/handoff\"; printf '# Список к утру\\n\\nАвтономно до: 2199-01-02T08:00\\n' > \"$T/.claude/handoff/2198-01-01-ночь.md\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PermissionRequest\",tool_name:\"Bash\",tool_input:{command:\"rm -r build\"},cwd:env.T}'"
+            },
+            "text": "BLOCKED by night-permission-guard: the night runs by the morning list {list}, and the host is about to ask the owner for permission; nobody answers before morning, so the call is refused. The lawful move: take another way to the same result that needs no permission; with none, postpone the task — its line in {list} names the refused call and what it waits for — and take the next work. The refused call is not repeated in another form. An owner who is back ends a night with «Автономно до:» by a message of their own, and that line then gets the current moment; a night declared by words ends by their new message. With no such message the list keeps its boundary. There is no lawful form of bypass for this refusal."
         },
         {
             "area": "turn",

@@ -17,7 +17,8 @@
 #
 # It prints the answer for the agent and returns 1 when the table refuses or asks; prints nothing and
 # returns 0 when it allows. The event is `PreToolUse` unless named: a Stop hook gets the block form,
-# and the event `git` — a hook of git itself — gets the bare text on the error stream. The event
+# `PermissionRequest` the refusal of the permission window of the host, and the event `git` — a hook
+# of git itself — gets the bare text on the error stream. The event
 # `stderr` is the same form for a guard of the agent that refuses by the code 2: the text goes to the
 # error stream, and the guard exits with what `rt_decide` returned.
 #
@@ -145,6 +146,9 @@ $_after"
         printf '%s\n' "$_text" >&2
     elif [ "$_event" = Stop ] || [ "$_event" = SubagentStop ]; then
         jq -cn --arg r "$_text" '{decision:"block", reason:$r}'
+    elif [ "$_event" = PermissionRequest ]; then
+        # The window of the host takes a form of its own, and only a refusal is ever said to it.
+        [ "$_decision" != deny ] || jq -cn --arg r "$_text" --arg e "$_event" '{hookSpecificOutput:{hookEventName:$e, decision:{behavior:"deny", message:$r}}}'
     else
         jq -cn --arg d "$_decision" --arg r "$_text" --arg e "$_event" \
             '{hookSpecificOutput:{hookEventName:$e, permissionDecision:$d, permissionDecisionReason:$r}}'

@@ -376,6 +376,7 @@
                 "monitor_stream",
                 "night_ask",
                 "night_plan_mode",
+                "night_permission",
                 "rerun_run",
                 "read_run_log"
             ],
@@ -818,6 +819,10 @@
             "file": "night-call.sh",
             "kind": "helper",
             "reason": "asks the engine whether the night runs; hooks and the decider source it"
+        },
+        {
+            "file": "night-permission-guard.sh",
+            "kind": "guard"
         },
         {
             "file": "night-ask-guard.sh",
@@ -9154,6 +9159,20 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"EnterPlanMode\",tool_input:{},cwd:env.T}'"
             },
             "text": "BLOCKED by night-ask-guard: the night runs by the morning list {list}, and the plan mode is left only through its approval window, which waits for an owner who is away. The lawful move: write the plan into the files of the task folder without entering the mode; a plan that waits for approval is postponed, its line in {list} names what it waits for, and the next work is taken. There is no lawful form of bypass for this refusal."
+        },
+        {
+            "area": "turn",
+            "hook": "night-permission-guard.sh",
+            "when": {},
+            "action": "night_permission",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "take another way to the same result that needs no permission",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/handoff\"; printf '# Список к утру\\n\\nАвтономно до: 2199-01-02T08:00\\n' > \"$T/.claude/handoff/2198-01-01-ночь.md\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PermissionRequest\",tool_name:\"Bash\",tool_input:{command:\"rm -r build\"},cwd:env.T}'"
+            },
+            "text": "BLOCKED by night-permission-guard: the night runs by the morning list {list}, and the host is about to ask the owner for permission; nobody answers before morning, so the call is refused. The lawful move: take another way to the same result that needs no permission; with none, postpone the task — its line in {list} names the refused call and what it waits for — and take the next work. The refused call is not repeated in another form. An owner who is back ends a night with «Автономно до:» by a message of their own, and that line then gets the current moment; a night declared by words ends by their new message. With no such message the list keeps its boundary. There is no lawful form of bypass for this refusal."
         },
         {
             "area": "turn",

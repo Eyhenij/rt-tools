@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/decide.sh · 49f3de577c18 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/decide.sh · 57f1a08f718c · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -18,7 +18,8 @@
 #
 # It prints the answer for the agent and returns 1 when the table refuses or asks; prints nothing and
 # returns 0 when it allows. The event is `PreToolUse` unless named: a Stop hook gets the block form,
-# and the event `git` — a hook of git itself — gets the bare text on the error stream. The event
+# `PermissionRequest` the refusal of the permission window of the host, and the event `git` — a hook
+# of git itself — gets the bare text on the error stream. The event
 # `stderr` is the same form for a guard of the agent that refuses by the code 2: the text goes to the
 # error stream, and the guard exits with what `rt_decide` returned.
 #
@@ -86,10 +87,24 @@ rt_decide() {
     case "$_action" in "?"*) _fallback="${_action#\?}"; _action='' ;; esac
     _base=''
     case "$_action" in *">"*) _base="${_action#*>}"; _action="${_action%%>*}" ;; esac
-    _query="$(jq -cn --arg h "$_hook" --arg a "$_action" --arg fb "$_fallback" --arg bs "$_base" --argjson f "$_facts" --argjson p "$_params" --argjson i "$_input" \
-        '{hook:$h, action:$a, facts:$f, params:$p} + (if $i == null then {} else {input:$i} end) + (if $fb == "" then {} else {fallback:$fb} end) + (if $bs == "" then {} else {base:$bs} end)' 2>/dev/null)" || return 0
+    # A caller that already knows the night — the turn exit guard takes it from the verdict of the
+    # engine — names it in `RT_DECIDE_NIGHT`, a JSON of `list` and `end`.
+    _night="${RT_DECIDE_NIGHT:-null}"
+    printf '%s' "$_night" | jq -e . >/dev/null 2>&1 || _night=null
+    _query="$(jq -cn --arg h "$_hook" --arg a "$_action" --arg fb "$_fallback" --arg bs "$_base" --argjson f "$_facts" --argjson p "$_params" --argjson i "$_input" --argjson n "$_night" \
+        '{hook:$h, action:$a, facts:$f, params:$p} + (if $i == null then {} else {input:$i} end) + (if $fb == "" then {} else {fallback:$fb} end) + (if $bs == "" then {} else {base:$bs} end) + (if $n == null then {} else {night:$n} end)' 2>/dev/null)" || return 0
     _answer="$(node "$_cmd" "$_query" 2>/dev/null)"
     [ -n "$_answer" ] || return 0
+    # Nobody answers a question window at night. The engine is asked about the night only for a
+    # question before a call: it costs a run of node, and the other answers do not need it.
+    if [ "$_event" = PreToolUse ] && [ "$(printf '%s' "$_answer" | jq -r '.decision // empty' 2>/dev/null)" = ask ]; then
+        # shellcheck disable=SC1091
+        command -v rt_night_call >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/night-call.sh" 2>/dev/null
+        if command -v rt_night_call >/dev/null 2>&1 && _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"; then
+            _atnight="$(node "$_cmd" "$(printf '%s' "$_query" | jq -c --argjson n "$_night" '. + {night:$n}' 2>/dev/null)" 2>/dev/null)"
+            [ -n "$_atnight" ] && _answer="$_atnight"
+        fi
+    fi
 
     _decision="$(printf '%s' "$_answer" | jq -r '.decision // empty' 2>/dev/null)"
     _text="$(printf '%s' "$_answer" | jq -r '.text // empty' 2>/dev/null)"
@@ -132,6 +147,9 @@ $_after"
         printf '%s\n' "$_text" >&2
     elif [ "$_event" = Stop ] || [ "$_event" = SubagentStop ]; then
         jq -cn --arg r "$_text" '{decision:"block", reason:$r}'
+    elif [ "$_event" = PermissionRequest ]; then
+        # The window of the host takes a form of its own, and only a refusal is ever said to it.
+        [ "$_decision" != deny ] || jq -cn --arg r "$_text" --arg e "$_event" '{hookSpecificOutput:{hookEventName:$e, decision:{behavior:"deny", message:$r}}}'
     else
         jq -cn --arg d "$_decision" --arg r "$_text" --arg e "$_event" \
             '{hookSpecificOutput:{hookEventName:$e, permissionDecision:$d, permissionDecisionReason:$r}}'
