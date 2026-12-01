@@ -54,7 +54,7 @@ TA_PLAN='# Plan
     2. Второй
        Check: `grep -c '"'"'^- \[ \]'"'"' docs/tasks/RT-6-arc/progress.md` → = 1
     3. Третий
-       Check: `sleep 3; echo готово` → `готово`
+       Check: `sleep 30; echo готово` → `готово`
     4. Четвёртый
        Check: `cat docs/tasks/RT-6-arc/probe.txt | tee docs/tasks/RT-6-arc/out.log` → `один`
 - **Readiness sign:** шаги измерены
@@ -123,9 +123,11 @@ report "archive: SC-AK-1823 — правленый после плана раз�
 # --- SC-AK-1824 — старт движка чистит папку мёртвого запуска и не трогает живой -------------------
 TB="$(ta_repo arc-broken "$TA_PLAN" "$TA_DONE2")"
 ta_broken_run() { # запускает шаг 1.3 в фоне и ждёт записи о возврате; печатает номер процесса
-    (cd "$TB" && RT_FLOW_STEP_LIMIT_MS=20000 exec node "$TA_ENGINE" step 1.3) >/dev/null 2>&1 &
+    # Запуск обрывает сам набор. Пока он жив, набор успевает трижды запустить движок и на загруженной
+    # машине, поэтому и команда шага, и ожидание записи взяты с запасом.
+    (cd "$TB" && RT_FLOW_STEP_LIMIT_MS=40000 exec node "$TA_ENGINE" step 1.3) >/dev/null 2>&1 &
     local i
-    for i in $(seq 50); do [ -e "$TB/.git/rt-kit-restored.json" ] && break; sleep 0.1; done
+    for i in $(seq 300); do [ -e "$TB/.git/rt-kit-restored.json" ] && break; sleep 0.1; done
     jq -r .pid "$TB/.git/rt-kit-restored.json"
 }
 # Ход работы истории отмечает 1.3 сделанным, чтобы шаг пошёл, а не был отказан.
