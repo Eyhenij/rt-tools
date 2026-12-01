@@ -197,7 +197,7 @@ rt_window_deny() {
 #   rt_refusal_answer <event> <text> [the input of the hook]
 rt_refusal_answer() {
     local json
-    json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
     case "$1" in
         PreToolUse) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$json" ;;
         PermissionRequest) rt_window_deny "$json" ;;

@@ -248,7 +248,7 @@ rt_dispatch_refusing() {
 # Written here, so it stands with any neighbour lost or old: there a text or the code 2 decides nothing.
 rt_dispatch_window_deny() {
     local json
-    json="$(printf '%s' "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    json="$(printf '%s' "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
     printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$json"
 }
 # Without a command that runs, without a file the dispatcher sources and without a node that serves

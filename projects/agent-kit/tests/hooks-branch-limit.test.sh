@@ -56,7 +56,8 @@ run() {
     TOOK=$(($(date +%s) - start))
 }
 denied() { printf '%s' "$OUT" | jq -e '.hookSpecificOutput.permissionDecision == "deny" or .decision == "block"' >/dev/null 2>&1; }
-has() { printf '%s' "$OUT" | grep -qF -- "$1"; }
+# Побайтно: за негодным байтом `grep` в UTF-8 слово не находит.
+has() { printf '%s' "$OUT" | LC_ALL=C grep -qF -- "$1"; }
 window_denied() { printf '%s' "$OUT" | jq -e '.hookSpecificOutput.hookEventName == "PermissionRequest" and .hookSpecificOutput.decision.behavior == "deny"' >/dev/null 2>&1; }
 yes_if() { if "$@"; then echo да; else echo нет; fi; }
 
@@ -309,6 +310,15 @@ report 'SC-AK-2070 — ветка за пределом запрещает ок�
 # Возврат каретки и цвет в выводе ветки: с ними в тексте решение перестаёт разбираться.
 window_case w-control 'printf "SAID\r\033[31m\n" >&2; exit 1'
 report 'SC-AK-2070 — управляющий знак в выводе ветки не ломает запрет окна' "$(window_refused SAID)" да
+# Половина буквы в выводе: `sed` в UTF-8 отказывался от всей строки, и запрет оставался без слов.
+window_case w-byte 'printf "SAID \320 tail\n" >&2; exit 2'
+report 'SC-AK-2070 — негодный байт не стирает слова запрета окна' "$(window_refused SAID) $(window_refused tail)" 'да да'
+# Второй писатель отказа — у ограничителя: его слова доходят и с управляющим знаком, и с половиной буквы.
+limiter_said() {
+    (. "$HOOKS/time-limit.sh"; rt_refusal_answer PermissionRequest "$(printf 'SAID\r\033 \320 tail')") |
+        jq -r '.hookSpecificOutput.decision.message' 2>/dev/null
+}
+report 'SC-AK-2070 — писатель отказа у ограничителя держит те же знаки' "$(limiter_said | grep -c '^SAID.*tail$')" 1
 window_case w-unparsed '<<<<<<< HEAD'
 report 'SC-AK-2070 — неразобранная ветка запрещает окно' "$(window_refused 'zz-window.sh does not parse')" да
 window_case w-code 'echo SAID >&2; exit 2'

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/time-limit.sh · 9c3b7cb3d618 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/time-limit.sh · 976e4c688e39 · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: perl, then `timeout`, then `gtimeout`; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
@@ -198,7 +198,7 @@ rt_window_deny() {
 #   rt_refusal_answer <event> <text> [the input of the hook]
 rt_refusal_answer() {
     local json
-    json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
     case "$1" in
         PreToolUse) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$json" ;;
         PermissionRequest) rt_window_deny "$json" ;;

@@ -9,15 +9,15 @@
 # night — and returns 0 while a call is refused at night. Prints nothing and returns 1 otherwise: day,
 # a night declared by words with no record to compare its order with, and everything the engine
 # cannot be asked about. Returns 124 when the engine ran past its limit: nothing was judged. The
-# guards of the night and the decider then refuse by `rt_night_refused`, the conscience guard in its
-# own words.
+# guards of the night and the decider then refuse by `rt_night_refused`; the conscience guard reads
+# no limit and refuses by its own finding.
 #
 # Why a file of its own. The guard of night questions, the call of the decider and the guard of the
 # permission window need one answer about the night; a copy of the search of the engine and of the
 # profile would diverge in silence.
 #
 # The engine runs under `time-limit.sh`: past `RT_NIGHT_CALL_LIMIT` seconds (10) its whole group ends.
-# Without perl the limit goes by `timeout`; with neither command the engine runs unlimited.
+# Without perl the limit goes by `timeout` or `gtimeout`; with none of the three there is no limit.
 #
 # FAIL-OPEN: no engine or a broken one — the answer is «day», and the window opens as it does by day.
 # With node or jq missing the answer is «day» too. The dispatcher refuses a missing command first.

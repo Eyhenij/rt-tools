@@ -7,7 +7,7 @@
 - **Done:** задача, ветка и разбор; главная влита в ветку эпика коммитами `b8ffe21b5` и `8229e6ffa`;
   план прочитан ролями трижды и одобрен владельцем 01.12; все три этапа сделаны и проверены, живая
   проверка записана ниже
-- **Next step:** соседние наборы, первый круг ревью, набор перед отправкой
+- **Next step:** живая проверка после второго круга, набор перед отправкой, разбор папки в архив
 - **PR:** не открыт
 
 ## Steps
@@ -119,6 +119,31 @@
 Не меняется без владельца: проверка с кодом 1 запрещает окно разрешения, а вызов пропускает. Так
 записано в одобренном плане; договорённость теперь говорит об этом прямо, вопрос — в списке к утру.
 
+### Второй круг — QA, проверка цели и стратег
+
+Круг читал исправления первого. Отчёты получены 02.12.
+
+Исправлено в этой ветке, новые случаи сначала краснели на коде после первого круга:
+
+- байт вне UTF-8 стирал весь текст отказа: `LC_ALL=C` стоял только у `tr` (QA, проверка цели) —
+  локаль задана и у `sed` в обоих писателях, два случая в `hooks-branch-limit`. Первая запись правки
+  склеила `sed` с его выражением, и наборы это поймали;
+- постоянный случай о голом `alarm` пропускал часть написаний (QA) — шаблон расширен;
+- договорённости и сценарии обещали пропуск правки списка и закрытие отказа совести при любом движке:
+  теперь только при ответившем вовремя (QA);
+- журнал пакета, README, привязки и холодная часть правила о тестах не называли окно среди
+  запрещаемых событий; журнал не называл git-хуки среди мест без предела (проверка цели, стратег);
+- шапка `night-call.sh`, фраза правила автономной работы и статьи двух договорённостей говорили не то,
+  что делает код (QA, проверка цели).
+
+Списано с причиной:
+
+- «все проверки» ещё не выполнено: места без предела названы в списке к утру и в журнале пакета;
+- окно при коде 1: как в одобренном плане, вопрос в списке к утру;
+- совет «в список к утру» при зависшем движке: цена названа в разборе, тексты теперь с оговоркой;
+- конец хода у проверки совести: вне плана;
+- проверка одобрения кита при зависшем движке отвечает `ask`: вне плана, находка эпика и список к утру.
+
 ## Sessions
 
 ### 2026-12-02
@@ -145,9 +170,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 3 — Проверки сценариев и длины сходятся
-- **Next step:** шаг 2.1
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — Тексты и установленная копия
+- **Next step:** соседние наборы, первый круг ревью, набор перед отправкой
 - **PR:** не открыт
 
 The progress in full — `docs/tasks/RT-3832-night-checks-under-limit/progress.md`; the plan lies next to it.
@@ -155,12 +180,37 @@ The progress in full — `docs/tasks/RT-3832-night-checks-under-limit/progress.m
 ### Uncommitted
 
 ```
-none
+ M .claude/hooks/dispatch.sh
+ M .claude/hooks/night-call.sh
+ M .claude/hooks/time-limit.sh
+ M .claude/skills/autonomous-work/SKILL.md
+ M .claude/skills/testing/implementation.md
+ M .claude/skills/testing/pitfalls.md
+ M docs/plans/hooks-limit-and-silence-findings.md
+ M docs/specs/agent-kit/dispatch/spec.md
+ M docs/specs/agent-kit/push-gate-ahead/spec.md
+ M docs/specs/agent-kit/turn-guards/scenarios.md
+ M docs/specs/agent-kit/turn-guards/spec.md
+ M projects/agent-kit/CHANGELOG.md
+ M projects/agent-kit/README.md
+ M projects/agent-kit/assets/hooks/dispatch.sh
+ M projects/agent-kit/assets/hooks/night-call.sh
+ M projects/agent-kit/assets/hooks/time-limit.sh
+ M projects/agent-kit/assets/pitfalls/testing.md
+ M projects/agent-kit/assets/rules/autonomous-work.md
+ M projects/agent-kit/tests/hooks-branch-limit.test.sh
+ M projects/agent-kit/tests/hooks-time-limit.test.sh
 ```
 
 ### Commits over the main branch
 
 ```
+c7c775ab7 docs(rt:agent-kit): ход задачи называет два пути следа, которые не понадобились (RT-3832)
+c3f3cb9bd docs(rt:agent-kit): две записи архива старше недели убраны (RT-3832)
+efb28ebdb fix(rt:agent-kit): отказ окна разбирается при управляющем знаке, повторный конец хода отпущен после первого круга ревью (RT-3832)
+e456d57d6 docs(rt:agent-kit): ход задачи записывает живую проверку, превышения бюджета и цену (RT-3832)
+4605506b2 docs(rt:agent-kit): журнал пакета и веха эпика называют отказ ночи по пределу и отказ окна разрешения (RT-3832)
+f0d9d1f5c chore(rt:agent-kit): повторные номера сценариев сменены, длинные файлы укладываются в предел (RT-3832)
 4d67a1afb fix(rt:agent-kit): зависшая проверка ночи запрещает действие, а окно разрешения запрещается там же, где вызов (RT-3832)
 68637c20a docs(rt:agent-kit): план задачи о пределе ночных проверок (RT-3832)
 477734210 docs(rt:agent-kit): разбор задачи о пределе ночных проверок (RT-3832)
@@ -175,12 +225,6 @@ abe13c66f [RT-3822] Набор хода работы не краснеет на 
 3a68c4ebc Merge branch 'RT-3778-hooks-limit-and-silence' into RT-3822-flow-suite-live-run-timing
 ad9d43e70 chore(rt:agent-kit): главная ветка влита в ветку эпика RT-3778 перед задачей RT-3822 (RT-3778)
 3210e26dc docs(rt:agent-kit): ход задачи RT-3822 называет раздел сессий словом дерева (RT-3822)
-c5230f2e1 fix(rt:agent-kit): набор хода работы ждёт метку команды шага после первого круга ревью (RT-3822)
-a48f2e0f8 fix(rt:agent-kit): набор хода работы держит живой запуск 30 секунд и не краснеет под нагрузкой (RT-3822)
-bf8f7f194 docs(rt:agent-kit): проверка шага плана RT-3822 копирует пакет по настоящему пути (RT-3822)
-6cadbb112 docs(rt:agent-kit): разбор и план задачи о красных проверках набора хода работы (RT-3822)
-b2efb3042 docs(rt:agent-kit): план эпика RT-3778 берёт в состав задачу RT-3822 о красных проверках набора (RT-3778)
-6e8b4e3f5 docs(rt:agent-kit): план эпика RT-3778 называет все места без предела и находки проверок эпика (RT-3778)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

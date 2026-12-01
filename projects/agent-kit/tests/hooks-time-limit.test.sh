@@ -155,6 +155,6 @@ report "SC-AK-2045 — без time-limit.sh: диспетчер запрещае
 
 # Постоянный сторож по всем хукам пакета: поиск по названным файлам пропустил новый хук с голым alarm.
 report "SC-AK-2069 — голого alarm нет ни в одном хуке" \
-    "$(find "$HOOKS" -name '*.sh' ! -name time-limit.sh -exec grep -lE 'alarm[[:space:]]*(\(|shift|[0-9]|\$)' {} + | wc -l | tr -d ' ')" 0
+    "$(find "$HOOKS" -name '*.sh' ! -name time-limit.sh -exec grep -lE '^[^#]*alarm[[:space:]]*(\(|shift|[0-9]|\$|@)' {} + | wc -l | tr -d ' ')" 0
 
 suite_result "хуки: предел снимает вызов вместе с потомками"

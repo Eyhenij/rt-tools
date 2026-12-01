@@ -361,7 +361,7 @@ When the guard of permission windows reads it
 Then at night the call is refused, through the dispatcher and beside a second branch of the event too.
 A large call is refused as well, past the limit of the environment of the system too.
 The refusal names another way, the list, the postponed task, no repeat in another form and how an owner back ends the night.
-The exit of the plan mode, the question tool and an edit of the morning list pass untouched.
+The exit of the plan mode and the question tool pass untouched, an edit of the morning list while the engine is in time.
 By day with the engine in time, and with an engine broken, the window opens; the guard never allows a call.
 
 Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
@@ -374,7 +374,7 @@ Then the call is refused, and the refusal names the variable and the move of a n
 The processes the engine started end with it.
 A raised variable changes the outcome, and a word instead of a number does not lift the limit.
 By day an engine within the limit passes the call, and so does a missing one.
-An end of a turn refused this way is released when it repeats.
+`rt_night_refused` given the input of the hook releases a repeated end of a turn.
 No hook of the package starts a command under a bare `alarm`.
 
 Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`,

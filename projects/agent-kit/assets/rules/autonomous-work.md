@@ -148,8 +148,8 @@ turn-exit guard reads the newest list to name a default instead of the owner's m
 night whose work ended; the model hook on the turn's end reads both lines of the night with its own
 tools, for the send of an incident record and a night whose work ended.
 
-Where there is no list, every window opens, a hung engine aside: its call is refused by day too.
-That an order given by words starts the list is held by the rule. A window the host opens past its permission event is seen by nobody. Such are a network
+Where there is no list, the night guards open every window, a hung engine aside, and the dispatcher
+refuses as by day. That an order given by words starts the list is held by the rule. A window the host opens past its permission event is seen by nobody. Such are a network
 request of the sandbox and a dialog of a tool server. A turn the host ended is continued by nobody
 until the next request. A tree guard that opens a window of its own reads the night itself, and the
 companion names it. A commit with a line `Docs-skip:` is not asked about a law anchor, at night

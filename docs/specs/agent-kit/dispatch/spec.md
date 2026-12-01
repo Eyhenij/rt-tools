@@ -123,8 +123,8 @@ edit guards and the turn-closing guards.
 - **The refused events are a tool call, its permission window and the end of a turn.** The window of
   `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
   failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
-  temporary file and with a hung jq. A branch failed there with any non-zero code, while a call is
-  not refused by a code other than 2. The host reads only its decision with the code 0 there, so the
+  temporary file and with a hung jq. There any non-zero code of a branch refuses the window, while a
+  call is refused by the code 2 alone. The host reads only its decision with the code 0 there, so the
   dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
   limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
   a merge and the install of node pass the window as they pass the call.
