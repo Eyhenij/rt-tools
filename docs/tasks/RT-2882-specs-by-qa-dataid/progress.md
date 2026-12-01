@@ -72,8 +72,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 1 of 2 — тесты ищут по `qa-dataid` и роли
-- **Next step:** красная проверка плана, затем шаг 1.1
+- **Stage:** 2 of 2 — недостающие тесты и тексты
+- **Next step:** второй круг по риску, набор перед отправкой
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-2882-specs-by-qa-dataid/progress.md`; the plan lies next to it.
@@ -81,21 +81,24 @@ The progress in full — `docs/tasks/RT-2882-specs-by-qa-dataid/progress.md`; th
 ### Uncommitted
 
 ```
- M docs/tasks/RT-2882-specs-by-qa-dataid/progress.md
- M eslint/ui-kit-v2.config.mjs
- M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button-content.directive.spec.ts
- M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.html
- M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.spec.ts
- M projects/ui-kit-v2/src/lib/components/inline-edit/rt-inline-edit.component.html
- M projects/ui-kit-v2/src/lib/components/inline-edit/rt-inline-edit.component.spec.ts
- M projects/ui-kit-v2/src/lib/components/select/rt-select.component.html
- M projects/ui-kit-v2/src/lib/components/select/rt-select.component.spec.ts
-?? tools/tests/spec-selectors-lint.test.sh
+none
 ```
 
 ### Commits over the main branch
 
 ```
+791895b12 test(rt:ui-kit-v2): правило линтера и тесты после второго круга ревью (RT-2882)
+aa1499f04 chore: убраны записи архива старше недели (RT-2882)
+2ba300743 test(rt:ui-kit-v2): тесты и правило линтера после первого круга ревью (RT-2882)
+22338ee0a docs(rt:ui-kit-v2): замеры витрины и веса (RT-2882)
+7b0be5c16 chore(rt:ui-kit-v2): порог Angular Doctor после новых тестов (RT-2882)
+7ae448507 docs(rt:ui-kit-v2): сценарии меню, журнал и вес кита (RT-2882)
+58026a596 test(rt:ui-kit-v2): тесты избранного меню и строки подменю (RT-2882)
+c2c7a80e2 test(rt:ui-kit-v2): тесты двух шторок ищут по якорям и тегам (RT-2882)
+bd4566990 test(rt:ui-kit-v2): тесты dynamic-selector ищут по якорям и тегам (RT-2882)
+295ee1628 test(rt:ui-kit-v2): тесты side-menu ищут по якорям и тегам (RT-2882)
+2a0a7bd5c test(rt:ui-kit-v2): тесты select ищут по якорям и ролям (RT-2882)
+508417f78 test(rt:ui-kit-v2): запрет поиска по CSS-классу, icon-button и inline-edit (RT-2882)
 b377cc7e5 docs(rt:ui-kit-v2): первый шаг задачи о тестах начат (RT-2882)
 5c45b77b1 docs(rt:ui-kit-v2): план задачи о тестах без CSS-классов (RT-2882)
 034987d29 docs(rt:ui-kit-v2): разбор задачи о тестах без CSS-классов (RT-2882)
@@ -104,18 +107,6 @@ b377cc7e5 docs(rt:ui-kit-v2): первый шаг задачи о тестах �
 cddf5a8ab docs(rt:ui-kit-v2): связь модели подсказки с общими типами записана в ход задачи (RT-2883)
 4477870fe fix(rt:ui-kit-v2): тест общих типов разбирает импорты и имена компилятором после ревью (RT-2883)
 bd88ab5a5 fix(rt:ui-kit-v2): общие типы не переотдаются именами, модель подсказки остаётся в подсказке (RT-2883)
-39ba6db9b fix(rt:ui-kit-v2): сверка импортов видит расширения и комментарии, план эпика называет снятие имён после второго круга ревью (RT-2883)
-f9b20195a Merge branch 'RT-2863-ui-kit-v2-foundations' into RT-2883-core-without-component-models
-14a923b24 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
-c2fe2d5dc fix(rt:ui-kit-v2): сверка импортов общих типов разбирает путь, исключение линтера сужено после первого круга ревью (RT-2883)
-60044c045 refactor(rt:ui-kit-v2): общие типы кита не лежат в компонентах (RT-2883)
-94fc78905 docs(rt:ui-kit-v2): план задачи об общих типах кита (RT-2883)
-2d85a2fca docs(rt:ui-kit-v2): разбор задачи об общих типах кита (RT-2883)
-8a49703e5 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
-bdb17c10f [RT-2880] флажок, переключатель, счётчик и радиокнопка показывают ошибку поля по входу choiceState (#3833)
-310a68ae1 docs: папка задачи RT-2880 разобрана в запись архива (RT-2880)
-311ce5d10 docs(rt:ui-kit-v2): цена и отменённое записаны в ход задачи (RT-2880)
-47e7965c5 fix(rt:ui-kit-v2): сверка страниц витрины видит входы общей основы полей выбора (RT-2880)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
