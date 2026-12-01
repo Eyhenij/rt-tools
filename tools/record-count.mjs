@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · checks/record-count.mjs · f58f2a639c6d · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/record-count.mjs · dfbd90480e43 · правится надстройкой, не здесь
 /**
  * The counter of a session record: what the owner said and what the agent was refused, read from the
  * conversation record Claude Code keeps per session.
@@ -33,9 +33,9 @@
  * The decisions take the entries as they are and never read the clock or the disk.
  */
 
-/** The opening of a typed entry that the harness writes, not a person. */
-const WRAPPER =
-    /^(?:\[Request interrupted|Stop hook feedback:|PreToolUse:|PostToolUse:|Caveat:|This session is being continued|Background \(from the session|The app was quit|Another Claude session sent a message)/;
+/** The opening of a text that the host or another session writes, not a person. */
+export const WRAPPER =
+    /^(?:\[Request interrupted|\[Cross-session idle notice\]|Stop hook feedback:|PreToolUse:|PostToolUse:|Caveat:|This session is being continued|(?:Background|Task) \(from the session|The app was quit|Another Claude session sent a message)/;
 
 /** An opening tag of the harness; the text a person pasted opens with a tag too and stays a word. */
 const HARNESS_TAG = /^<(?!pasted_content\b)[a-z][\w-]*[\s>/]/;

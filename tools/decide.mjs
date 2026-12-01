@@ -1,12 +1,12 @@
 #!/usr/bin/env node
-// rt-kit v0.42.3 · checks/decide.mjs · 3966a05905a9 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/decide.mjs · 20f9f80a54c6 · правится надстройкой, не здесь
 /**
  * The decider: one answer for a hook, an action and the facts of the state — the decision, the
  * move the refusal names and its text — taken from the decision table.
  *
- *   node decide.mjs '<json>'   the query {hook, action, facts, params}; prints {decision, move, text,
- *                              tail} or nothing when no row refuses; `tail` says the common closing
- *                              words of a refusal follow the text
+ *   node decide.mjs '<json>'   the query {hook, action, facts, params, night}; prints {decision, move,
+ *                              text, tail} or nothing when no row refuses; `tail` says the common
+ *                              closing words of a refusal follow the text
  *
  * The rows that say «this comes first» are not stored: a hook that refuses and names a move asks its
  * neighbours whether that move is refused in the same state, and their first refusal goes into its
@@ -222,13 +222,25 @@ const placeFirst = (text, first) => {
 /** Fills `{name}` from the params; a slot with no param stays as written. */
 export const fill = (text, params = {}) => text.replace(/\{([a-z_]+)\}/g, (slot, name) => (name in params ? String(params[name]) : slot));
 
+/**
+ * At night nobody answers a window. A question turns into a refusal by the night words of the table,
+ * with the text of the window after them; the common closing words of a refusal give way to the night
+ * ones. No night, or a table with no night words: the answer stays as it was.
+ */
+function atNight(words, answer, night) {
+    if (!night || !words) return answer;
+    if (answer.decision === 'ask' && words.ask) return { ...answer, decision: 'deny', text: `${fill(words.ask, night)}\n\n${answer.text}`, tail: false };
+    if (answer.decision === 'deny' && answer.tail && words.tail) return { ...answer, text: `${answer.text}\n\n${fill(words.tail, night)}`, tail: false };
+    return answer;
+}
+
 const contexts = new WeakMap();
 
 /**
  * The answer for a query, or null when no row of the hook and action fits the facts. `opts.flip` is
  * the key of a row to decide «allow» — the mutation sweep.
  */
-export function decide(table, { hook, action, facts = {}, params = {}, input, fallback, base }, opts = {}) {
+export function decide(table, { hook, action, facts = {}, params = {}, input, fallback, base, night }, opts = {}) {
     if (!contexts.has(table)) contexts.set(table, context(table));
     const ctx = contexts.get(table);
     const known = new Set(ctx.rows.filter((r) => r.hook === hook).map((r) => r.action));
@@ -263,7 +275,7 @@ export function decide(table, { hook, action, facts = {}, params = {}, input, fa
     const answer = plain ? run(ctx, hook, base, facts, 0, opts) : own;
     if (!answer) return null;
     const { first, ...rest } = answer;
-    return { ...rest, text: placeFirst(fill(answer.text, params), first ? fill(first, params) : '') };
+    return atNight(table.night, { ...rest, text: placeFirst(fill(answer.text, params), first ? fill(first, params) : '') }, night);
 }
 
 export function loadTable(path = process.env.RT_DECISION_TABLE ?? join(dirname(fileURLToPath(import.meta.url)), 'decision-table.json')) {
