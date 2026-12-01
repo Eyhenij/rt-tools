@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.3 · defaults/turn-map.md · b9621198ca28 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · defaults/turn-map.md · b9621198ca28 · правится надстройкой, не здесь -->
 # Turn map
 
 This is not the rule but its short digest: the rule explains, the map names. The full text is

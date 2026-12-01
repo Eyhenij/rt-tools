@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/night.mjs · f69c075b25a4 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · task-flow/measure/night.mjs · f69c075b25a4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *

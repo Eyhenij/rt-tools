@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/night-ask-guard.sh · 3ab7f84d617d · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/night-ask-guard.sh · 3ab7f84d617d · правится надстройкой, не здесь
 # rt-hook: PreToolUse AskUserQuestion|EnterPlanMode
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh
 #
