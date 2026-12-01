@@ -1,6 +1,6 @@
-import { expect, Locator, test } from '@playwright/test';
+import { expect, Locator, Response, test } from '@playwright/test';
 
-import { lateCookieProbe, PEOPLE, STAND_PASSWORD } from '../stand/stand.mjs';
+import { KEYCLOAK_ORIGIN, lateCookieProbe, PEOPLE, REALM, STAND_PASSWORD } from '../stand/stand.mjs';
 import { enterOnRealmScreen, expectEntryScreen, signIn } from './support/example';
 
 /** The address typed into the entry form by the counters scenario; no person of the stand has it. */
@@ -186,6 +186,28 @@ test.describe('the entry', () => {
         await expectEntryScreen(page);
         await page.goto('/');
 
+        await expectEntryScreen(page);
+    });
+
+    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
+        page,
+    }) => {
+        await signIn(page, 'reader');
+
+        await page.goto(`${KEYCLOAK_ORIGIN}/realms/${REALM}/protocol/openid-connect/logout`);
+        const text: Locator = page.getByTestId('kc-logout-text');
+        await expect(text).toHaveText('You will be signed out of every application in this browser.');
+        await expect(text).toHaveCSS('text-align', 'center');
+
+        // The return to the admin is asked only after Keycloak has taken the logout: a click waits for the start
+        // of the navigation alone, and an admin asked earlier enters again by the session still alive.
+        const loggedOut: Promise<Response> = page.waitForResponse(
+            (response: Response): boolean => response.request().method() === 'POST' && response.url().includes('/logout'),
+            { timeout: 15_000 }
+        );
+        await page.getByTestId('kc-logout-submit').click();
+        expect((await loggedOut).ok()).toBe(true);
+        await page.goto('/');
         await expectEntryScreen(page);
     });
 });

@@ -1,4 +1,4 @@
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { IKcSubmitted, kcContextOf, kcNode, renderKcPage, submitForm, typeInto } from '../../../testing/kc-page-fixture';
 import { RtKcResetPasswordComponent } from '../reset-password/rt-kc-reset-password.component';
@@ -19,6 +19,21 @@ function ruleLines(fixture: ComponentFixture<unknown>): { text: string; met: boo
         text: line.textContent?.trim() ?? '',
         met: line.getAttribute('data-met') === 'true',
     }));
+}
+
+/** The placeholders of the new password and its confirmation on the page in one language. */
+async function placeholdersIn(languageTag: string): Promise<(string | null | undefined)[]> {
+    TestBed.resetTestingModule();
+    const update: ComponentFixture<RtKcUpdatePasswordComponent> = await renderKcPage(
+        RtKcUpdatePasswordComponent,
+        kcContextOf('login-update-password.ftl', {
+            locale: { currentLanguageTag: languageTag, supported: [{ languageTag, label: languageTag, url: `/${languageTag}` }] },
+        })
+    );
+
+    return ['kc-password-new', 'kc-password-confirm'].map((anchor: string): string | null | undefined =>
+        kcNode(update, anchor)?.querySelector('input')?.getAttribute('placeholder')
+    );
 }
 
 describe('the password forms', () => {
@@ -133,5 +148,27 @@ describe('the password forms', () => {
 
         expect(kcNode(update, 'kc-password-new')).not.toBeNull();
         expect(kcNode(update, 'kc-password-rules')).toBeNull();
+    });
+
+    it('SC-AUTH-136 — the new password field asks for a new password, and the confirmation asks to repeat it', async () => {
+        expect(await placeholdersIn('en')).toEqual(['Enter a new password', 'Repeat the password']);
+    });
+
+    it('SC-AUTH-136 — the Russian page asks in Russian', async () => {
+        expect(await placeholdersIn('ru')).toEqual(['Введите новый пароль', 'Повторите пароль']);
+    });
+
+    it('SC-AUTH-136 — every language of the theme has placeholders of its own, not the English ones', async () => {
+        const english: (string | null | undefined)[] = await placeholdersIn('en');
+        const pairs: (string | null | undefined)[][] = [];
+        for (const languageTag of ['ru', 'de', 'th', 'zh-CN', 'zh-TW']) {
+            pairs.push(await placeholdersIn(languageTag));
+        }
+
+        const own: boolean = pairs.every((pair: (string | null | undefined)[]): boolean =>
+            pair.every((text: string | null | undefined, index: number): boolean => !!text && text !== english[index])
+        );
+        expect(own).toBe(true);
+        expect(new Set(pairs.map((pair: (string | null | undefined)[]): string => pair.join('|'))).size).toBe(pairs.length);
     });
 });
