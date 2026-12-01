@@ -112,6 +112,14 @@ footer stands outlined at the full width above «Сохранить».
   puts into its header, the moved icons, the dangerous action.** The moved icons keep the order of
   the footer. The icon buttons stand 8 points apart. The order of «⋮» left of the icons is the rule
   of task RT-3747.
+- **An icon button the panel puts into its header has the look of «×» in the sheet, whatever its own
+  look.** 40 by 40, round, the background and the dark icon of «×», for any variant and size the
+  panel gave it; a button with an icon in the same slot becomes an icon, as a moved one; a button
+  without an icon keeps its label. Only a node standing right in the slot takes the look: an icon in
+  another slot of the header or inside an own component of the application keeps its own. Out of the
+  sheet the icons keep the look the panel gave them. The owner's word of 27 November 2026: «кнопки
+  доп действий показывать в шапке в стиле кнопки крестика закрытия», and the answer of 1 December
+  2026 «Да, отдельной задачей»; frames 8736:1944 and 8636:3160.
 - **A dangerous action with an icon is always the last on the right of the header.** It stands there
   wherever the footer draws it, with its own icon. Several such actions stand at the right end in the
   order of the footer. The kit tells it as before: a footer button of the theme `danger`. The owner's

@@ -125,6 +125,32 @@ test.describe('раздел чата', () => {
         await expect(page.getByRole('separator')).toHaveCount(2);
     });
 
+    test('SC-UKV-2059 — выставленная ширина списка остаётся после перезагрузки страницы', async ({ page }: { page: Page }) => {
+        await openSection(page, 'chat');
+
+        const handle: Locator = qa(page, 'workspace-handle-list');
+        await expect(handle).toBeVisible();
+
+        const initial: number = Number(await handle.getAttribute('aria-valuenow'));
+
+        // дважды: вторая запись идёт поверх первой
+        await handle.press('ArrowRight');
+        await expect(handle).not.toHaveAttribute('aria-valuenow', String(initial));
+        const once: number = Number(await handle.getAttribute('aria-valuenow'));
+        await handle.press('ArrowRight');
+        await expect(handle).not.toHaveAttribute('aria-valuenow', String(once));
+
+        const chosen: number = Number(await handle.getAttribute('aria-valuenow'));
+        expect(once).toBeGreaterThan(initial);
+        expect(chosen).toBeGreaterThan(once);
+
+        await page.reload();
+        await expect(handle).toHaveAttribute('aria-valuenow', String(chosen));
+
+        const keys: string[] = await page.evaluate((): string[] => Object.keys(localStorage));
+        expect(keys.some((key: string): boolean => key.startsWith('rt-workspace:'))).toBe(true);
+    });
+
     test('SC-CH-37 — без единого права раздела чата нет в шапке, и адрес его не открывается', async ({ page }: { page: Page }) => {
         await page.goto(SECTIONS.chat);
         await signIn(page, PEOPLE.entrant);
@@ -176,7 +202,7 @@ test.describe('раздел чата', () => {
         await expect(qa(page, 'chat-message-status').last()).toHaveAttribute('data-status', 'sending');
     });
 
-    test('SC-UKV-2059 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2070 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
         let refuse: boolean = true;
         await page.route(
             (url: URL): boolean => url.pathname.endsWith('/api/chat/conversations'),

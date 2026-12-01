@@ -7,6 +7,7 @@ import {
     Component,
     computed,
     ElementRef,
+    inject,
     input,
     InputSignal,
     InputSignalWithTransform,
@@ -14,8 +15,10 @@ import {
     output,
     OutputEmitterRef,
     Signal,
+    signal,
     viewChild,
     ViewEncapsulation,
+    WritableSignal,
     contentChildren,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
@@ -74,6 +77,18 @@ const BEM_BLOCK: string = 'rt-icon-button';
     },
 })
 export class RtIconButtonComponent {
+    readonly #radius: RtRadiusDirective = inject(RtRadiusDirective, { self: true });
+
+    /** Вид места, куда значок попал; `null` — значок в своём виде. Ставит его `setPlaceLook`. */
+    readonly #placeLook: WritableSignal<IRtIconButton.PlaceLook | null> = signal<IRtIconButton.PlaceLook | null>(null);
+
+    /** Вариант и размер, которые значок рисует: от места, иначе от входов. */
+    readonly #variantShown: Signal<IRtIconButton.Variant> = computed(
+        (): IRtIconButton.Variant => this.#placeLook()?.variant ?? this.variant()
+    );
+
+    readonly #sizeShown: Signal<IRtIconButton.Size> = computed((): IRtIconButton.Size => this.#placeLook()?.size ?? this.size());
+
     /** Шаблоны своего содержимого: рисуются, только пока у кнопки нет значка и загрузки. */
     protected readonly contents: Signal<readonly RtIconButtonContentDirective[]> = contentChildren(RtIconButtonContentDirective);
 
@@ -93,7 +108,8 @@ export class RtIconButtonComponent {
             xl: 'xl',
             '2xl': '2xl',
         };
-        return this.iconSize() ?? map[this.size()];
+        // Вид места задаёт и значок: свой размер значка рисовал бы мелкий значок в круге «×».
+        return this.#placeLook() === null ? (this.iconSize() ?? map[this.size()]) : map[this.#sizeShown()];
     });
 
     protected readonly buttonEl: Signal<ElementRef<HTMLButtonElement> | undefined> = viewChild<ElementRef<HTMLButtonElement>>('buttonEl');
@@ -120,8 +136,8 @@ export class RtIconButtonComponent {
      * camelCase ключи `hasIndicator` директива автоматически конвертирует в `has-indicator`.
      */
     protected readonly bemMods: Signal<Record<string, boolean>> = computed((): Record<string, boolean> => ({
-        [this.variant()]: true,
-        [this.size()]: true,
+        [this.#variantShown()]: true,
+        [this.#sizeShown()]: true,
         loading: this.loading(),
         active: this.active(),
         hasIndicator: this.indicator(),
@@ -162,7 +178,7 @@ export class RtIconButtonComponent {
     /** Размер квадрата. */
     public readonly size: InputSignal<IRtIconButton.Size> = input<IRtIconButton.Size>('md');
 
-    /** Размер иконки; пусто — берётся от размера кнопки. */
+    /** Размер иконки; пусто — берётся от размера кнопки. Вид места (`setPlaceLook`) этот вход перекрывает. */
     public readonly iconSize: InputSignal<IRtIcon.Size | null> = input<IRtIcon.Size | null>(null);
 
     /** HTML-type для нативного `<button>`. */
@@ -241,6 +257,15 @@ export class RtIconButtonComponent {
 
     /** Эмиттит MouseEvent при клике (только когда не disabled и не loading). */
     public readonly clicked: OutputEmitterRef<MouseEvent> = output<MouseEvent>();
+
+    /**
+     * Ставит вид места, куда значок попал, или снимает его (`null`). Вид места сильнее входов
+     * `variant`, `size` и `radius`; входы при этом не меняются и вернутся, когда место вид снимет.
+     */
+    public setPlaceLook(look: IRtIconButton.PlaceLook | null): void {
+        this.#placeLook.set(look);
+        this.#radius.placeStep.set(look?.radius ?? null);
+    }
 
     /** Фокусирует кнопку или ссылку внутри — например, когда закрылось меню, которое она открыла. */
     public focus(options?: FocusOptions): void {

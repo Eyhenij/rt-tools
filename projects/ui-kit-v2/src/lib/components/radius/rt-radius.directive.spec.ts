@@ -95,5 +95,26 @@ describe('RtRadiusDirective', (): void => {
 
             expect(host.getAttribute('data-rt-radius')).toBe('none');
         });
+
+        it('SC-UKV-2060 — шаг от места сильнее входа и умолчания, снятый возвращает их', (): void => {
+            const directive: RtRadiusDirective = fixture.debugElement.children[0].injector.get(RtRadiusDirective);
+            fixture.componentInstance.step.set('none');
+            directive.placeStep.set('sm');
+            fixture.detectChanges();
+
+            expect(host.getAttribute('data-rt-radius')).toBe('sm');
+
+            directive.placeStep.set(null);
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('none');
+
+            fixture.componentInstance.step.set(null);
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('full');
+
+            directive.placeStep.set('sm');
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('sm');
+        });
     });
 });

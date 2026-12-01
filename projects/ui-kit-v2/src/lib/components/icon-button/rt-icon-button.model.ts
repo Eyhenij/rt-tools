@@ -1,3 +1,5 @@
+import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
+
 /**
  * Модель `<rt-icon-button>`: один корневой неймспейс с префиксом `I`.
  * Внутри — литеральные union-типы для variant / size / type, чтобы:
@@ -20,4 +22,14 @@ export namespace IRtIconButton {
 
     /** Какую панель открывает кнопка — значения `aria-haspopup`. */
     export type HasPopup = 'menu' | 'listbox' | 'tree' | 'grid' | 'dialog';
+
+    /**
+     * Вид места, куда значок попал: его ставит хозяин места, и он сильнее входов `variant`, `size`,
+     * `iconSize` и `radius`. Шапка шторки так даёт значкам панели вид своего «×».
+     */
+    export interface PlaceLook {
+        readonly variant: Variant;
+        readonly size: Size;
+        readonly radius: TRtRadius;
+    }
 }
