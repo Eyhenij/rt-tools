@@ -93,3 +93,9 @@ Given a person who has just passed the entry form of Keycloak
 And a Keycloak that never answers the exchange of the code
 When the admin starts on the return address
 Then the admin starts after the limit of the exchange with nobody signed in
+
+### SC-AUTH-134 — a name of the answer of Keycloak in the address passes the entry
+
+Given a person who is not signed in opens an address with `state` or `code` of the application
+When they pass the entry form
+Then Keycloak shows the form, and the admin opens at the address as it was asked
