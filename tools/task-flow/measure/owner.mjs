@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/owner.mjs · 373a47b8a4ce · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/owner.mjs · e054092f25d2 · правится надстройкой, не здесь
 /**
  * The measurer «measure.owner» — what the owner's words say about the turn: a stop that stands, an
  * interrupt, or a push to go on.
@@ -58,15 +58,17 @@ const keyed = (part) => ((part.replace(TASK, ' ').match(/\p{L}+/gu) ?? []).lengt
 /** A part that puts the order off: «жди, пока я не скажу продолжай», «я не говорил продолжай». */
 const PUT_OFF = /(?<![\p{L}])(?:пока\s+(?:я\s+)?|я\s+)?не\s+(?:скаж|говор|сказал|велел|просил|разреш)/iu;
 /** A complaint that work was not stopped keeps the stop in its sentence: «почему ты всё бросил и не остановил набор?». */
-const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|не\s+запрещ|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
+const notStopped = /(?<![\p{L}])(?:не\s+остановил|не\s+снял|без\s+присмотра|(?<!не\s)продолжаешь\s+работать)/iu;
 /** The sentence around `index`: «почему ты встал? набор без присмотра» is two. */
 const sentenceOf = (text, index) => ((to) => text.slice(Math.max(...[...'.!?…\n'].map((m) => text.lastIndexOf(m, index - 1))) + 1, to < 0 ? undefined : index + to))(text.slice(index).search(/[.!?…\n]/u));
 /** The places of complaints about a stop in an unquoted text. */
 const complaintsAt = (text, words) => at(listRe(words.stopComplaint, true), text).filter((index) => !notStopped.test(sentenceOf(text, index)));
 
-/** Whether the message complains about a stop and its last signal orders the work on: «хватит спрашивать, стоп» does not. */
+const ASK_BAN = /(?<![\p{L}])(?<!не\s)(?:не\s+(?:спрашивай(?:те)?|задавай(?:те)?\s+(?:\p{L}+\s+){0,2}вопрос)|(?:(?:хватит|прекрати(?:те)?|перестань(?:те)?)|запрещаю(?:\s+(?:тебе|вам))?)\s+(?:спрашивать|задавать\s+(?:мне\s+)?вопрос)|(?:работай|делай|продолжай)(?:те)?\s+без\s+вопросов)|^без\s+вопросов/iu;
+/** A complaint about a stop whose last signal orders the work on, or a ban on questions; no message whose last signal stops. */
 export function complains(message, words = {}) {
-    return complaintsAt(unquoted(message.trim()), words).length > 0 && signalOf(message, words) === 'resume';
+    const [text, signal] = [unquoted(message.trim()), signalOf(message, words)];
+    return signal !== 'stop' && (ASK_BAN.test(text) || (signal === 'resume' && complaintsAt(text, words).length > 0));
 }
 
 /** The last signal of a message: 'stop', 'resume' or null. */

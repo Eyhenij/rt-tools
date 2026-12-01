@@ -93,11 +93,11 @@ Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
 
 ### SC-AK-1433 — a session without a write after «ну что там?» holds the turn
 
-Given a session without a write and the owner's last word «ну что там?»
+Given a session without a write and the owner's last word «ну что там?» or a ban on stopping, «я запрещаю тебе останавливаться»
 When the release cases are read
-Then the push is measured and the turn is held
+Then the push is measured and the turn is held; «не запрещаю тебе останавливаться» and a ban on stopping a server are no push
 
-Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
+Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/turn-exit-guard-stop.test.sh`.
 
 ### SC-AK-1440 — a branch outside the scenario releases the turn
 
@@ -245,8 +245,8 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 Given a newest morning list with the line «Граница:» and no line «Автономно до:», and records of the conversation with the words of the owner
 When the measurer reads the night
 Then it is night when the last word holds, as whole words, the quote opened in that paragraph: typed, queued, from a menu or a refused call.
-And it is night when the record holds no word; a hosting event, a host notice or a message of another session changes nothing. A complaint about a stop after the order keeps it.
-And it is day on complaints alone, on one with a stop in it, on «не запрещаю тебе останавливаться». Day too: any other later word without the quote, a missing record, no whole quote or an empty one, a quote outside the paragraph.
+And it is night when the record holds no word; a hosting event, a host notice or a message of another session changes nothing. A complaint about a stop or a ban on questions after the order keeps it.
+And it is day on such words alone, on one with a stop in it, on «не запрещаю тебе останавливаться». Day too: any other later word without the quote, a missing record, no whole quote or an empty one, a quote outside the paragraph.
 And it is day when a line «Автономно до:» stands with a passed or unreadable moment, when the newest list is a day one, and when there is no list
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.

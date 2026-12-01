@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/measure/night.mjs · 6afa08541a1b · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/night.mjs · 3f4a6a708df4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *
@@ -10,8 +10,8 @@
  * the night runs while its moment lies ahead. With no such line the night is declared by words: the
  * first quote «…» that opens in the paragraph «Граница:» is the order, and the night runs while the
  * owner's last word of the record holds it, or the record holds no word. For `current` a complaint
- * about a stop after the order keeps the night; for `over` any word without the order ends it. A
- * missing record is day: there is nothing to compare the order with.
+ * about a stop or a ban on questions after the order keeps the night; for `over` any word without the
+ * order ends it. A missing record is day: there is nothing to compare the order with.
  */
 import { complains } from './owner.mjs';
 
@@ -71,7 +71,7 @@ function holds(word, order) {
     return false;
 }
 
-/** `words` of the flow: given, a complaint about a stop is passed over to the word before it. */
+/** `words` of the flow: given, a complaint or a ban on questions is passed over to the word before it. */
 function running(found, owner, words) {
     if (!found) return null;
     const head = headOf(found.text);
@@ -84,7 +84,7 @@ function running(found, owner, words) {
     if (!order || !owner.known()) return null;
     const said = owner.words();
     const decides = said.findLast(({ text }) => holds(text, order) || !(words && complains(text, words)));
-    // Words that are all complaints give no order: that is day.
+    // Words that are all complaints and bans give no order: that is day.
     return said.length === 0 || (decides && holds(decides.text, order)) ? { ...night, order, heard: said.length > 0 } : null;
 }
 

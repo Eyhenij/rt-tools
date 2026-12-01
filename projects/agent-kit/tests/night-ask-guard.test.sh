@@ -46,11 +46,21 @@ named 'следующую работу' 'take the next work'
 named 'откладывание без одобрения' 'that task is postponed'
 named 'строку конца' 'opens with «Работа ночи кончилась»'
 named 'возврат владельца' 'a complaint about a stop apart'
+named 'запрет вопросов среди возвратов' 'a ban on questions apart'
+named 'строку конца после жалобы' 'only once the quote of «Граница:» holds that message'
+named 'нетронутую строку без сообщения владельца' 'the line stays untouched'
+got='не велит'; grep -qF 'wait for their word' "$TMP/reason" && got='велит'; case_of 'отказ не велит ждать' "$got" 'не велит'
 case_of 'одобрение плана ночью' "$(decision "$(call "$P" AskUserQuestion 'Одобряете план RT-1?')")" deny
 case_of 'другой инструмент' "$(decision "$(call "$P" Read)")" PASS
 case_of 'записи нет, ночь с границей' "$(decision "$(call "$TMP/none.jsonl")")" deny
 printf 'process.exit(3);\n' >"$TMP/broken.mjs"
 case_of 'сломанный движок' "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call)")" PASS
+printf "setTimeout(() => console.log('{\"refuse\":true,\"list\":\"x\",\"end\":\"y\"}'), 2000);\n" >"$TMP/slow.mjs"
+case_of 'движок в пределе' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" decision "$(call)")" deny
+case_of 'движок дольше предела' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_NIGHT_CALL_LIMIT=1 decision "$(call)")" PASS
+mkdir -p "$TMP/.claude/rt-kit/overrides/task-flow"; printf '({ release: \n' >"$TMP/.claude/rt-kit/overrides/task-flow/flow.js"
+case_of 'надстройка дерева не собирается' "$(decision "$(call)")" deny
+rm -rf "$TMP/.claude/rt-kit"
 got="$(decision "$(call)" "$ASSETS/hooks/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
 case_of 'через диспетчер' "$got" deny
 by_moment; printf 'Работа ночи кончилась: очередь пуста.\n' >>"$HOME_DIR/2198-01-01-ночь.md"
@@ -61,6 +71,9 @@ fresh; said "$ORDER"; case_of 'списка нет' "$(decision "$(call)")" PASS
 
 fresh; by_words; said "$ORDER"; case_of 'приказ словами' "$(decision "$(call)")" deny
 said 'почему ты стоишь?'; case_of 'жалоба после приказа' "$(decision "$(call)")" deny
+said 'не задавай мне вопросов'; case_of 'запрет вопросов после приказа' "$(decision "$(call)")" deny
+fresh; by_words; said "$ORDER"; said 'стой, не задавай мне вопросов'; case_of 'запрет вопросов со стопом' "$(decision "$(call)")" PASS
+fresh; by_words; said "$ORDER"
 said 'что лежит в ветке?'; case_of 'новое сообщение без приказа' "$(decision "$(call)")" PASS
 case_of 'записи нет, ночь по словам' "$(decision "$(call "$TMP/none.jsonl")")" PASS
 fresh; by_words; said 'привет'; chose "$ORDER"; case_of 'приказ ответом окна' "$(decision "$(call)")" deny

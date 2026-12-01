@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/autonomous-work.md · 7336f2e6c855 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · rules/autonomous-work.md · bceffa81b33b · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -66,15 +66,15 @@ flowchart TD
 - **A night declared by words, with no moment named, starts with the same steps, and its list quotes
   the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
   line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
-  guards take it for night while the owner's last word holds the quote, a complaint about a stop apart,
-  and for day without the list or the quote. A new order that continues the night becomes the quote.
+  guards take it for night while the owner's last word holds the quote, a complaint about a stop apart
+  and a ban on questions too, and for day without the list or the quote. A new order that continues the night becomes the quote.
   Without the command the list is written before any other step: with no list no guard sees the night.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
   `Автономно до:` gets the current moment before any other step: until then the guards answer the
   owner at the desk as if they were away. A night with no moment ends by the owner's next word
-  that neither holds the quote nor complains about a stop.
+  that neither holds the quote, nor complains about a stop, nor bans questions.
 - **A question window is not opened while the night runs.** `night-ask-guard` refuses it, after the
   line of the end of work too, and names the default: the grill, the morning list, the next work. A
   plan approval has no default: its task is postponed.
@@ -82,7 +82,7 @@ flowchart TD
   holds nothing to take: the list is completed, and its last line opens with
   «Работа ночи кончилась». The turn-exit guard releases the turn by it. A new order of a night
   removes that line before any other step: left in place, it releases the first turn of the new night.
-  After a complaint about a stop the line releases nothing: the complaint is written into the quote.
+  After a complaint or a ban the line releases nothing: that message is written into the quote.
 - **The command does not repeat the order of the night.** It raises the rule and the pattern:
   rewritten into the command, the order would become a second source and diverge from the first
   silently.
