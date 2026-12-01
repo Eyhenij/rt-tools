@@ -205,5 +205,5 @@ site is named in every row, and the narrowing by site is a narrowing, not the on
   screens.
 - 2026-11-30 — on a phone the state narrows by «Применить» of the filters sheet, and a refused
   reading of the list shows a retry, by the task RT-3766 of the epic RT-3746; the scenarios are
-  those of the kit's subdomain `thread-list/sheet-actions`, `SC-UKV-2043`, `SC-UKV-2054`,
-  `SC-UKV-2055`, `SC-UKV-2059`.
+  those of the kit's subdomain `thread-list/sheet-actions`, `SC-UKV-2043`, `SC-UKV-2065`,
+  `SC-UKV-2066`, `SC-UKV-2070`.
