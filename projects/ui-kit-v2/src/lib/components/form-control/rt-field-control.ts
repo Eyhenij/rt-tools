@@ -1,6 +1,6 @@
 import { BooleanInput } from '@angular/cdk/coercion';
 import {
-    AfterContentInit,
+    afterNextRender,
     booleanAttribute,
     computed,
     DestroyRef,
@@ -17,7 +17,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, ControlValueAccessor, NgControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { distinctUntilChanged, Observable, Subject, switchMap } from 'rxjs';
+import { distinctUntilChanged, EMPTY, Observable, Subject, switchMap } from 'rxjs';
 
 import { RtControlState } from './rt-form-control.state';
 
@@ -36,7 +36,7 @@ export interface IRtFieldChoiceMember {
  */
 export interface IRtFieldChoice {
     /** Показывает ли поле состояние полей выбора — вход `choiceState`. */
-    readonly choiceShown: () => boolean;
+    readonly choiceState: () => boolean;
     readonly registerChoice: (member: IRtFieldChoiceMember) => void;
     readonly unregisterChoice: (member: IRtFieldChoiceMember) => void;
 }
@@ -52,7 +52,7 @@ export const RT_FIELD_CHOICE: InjectionToken<IRtFieldChoice> = new InjectionToke
  * `registerOnChange` — его зовут обе привязки, и первой привязкой, и после смены контрола.
  */
 @Directive()
-export abstract class RtFieldControl<TValue> implements ControlValueAccessor, AfterContentInit {
+export abstract class RtFieldControl<TValue> implements ControlValueAccessor {
     readonly #injector: Injector = inject(Injector);
     readonly #destroyRef: DestroyRef = inject(DestroyRef);
     readonly #field: IRtFieldChoice | null = inject(RT_FIELD_CHOICE, { optional: true });
@@ -66,7 +66,7 @@ export abstract class RtFieldControl<TValue> implements ControlValueAccessor, Af
     /** Отключение, назначенное формой через `setDisabledState`. */
     readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
 
-    readonly #shown: Signal<boolean> = computed((): boolean => this.#field?.choiceShown() ?? false);
+    readonly #shown: Signal<boolean> = computed((): boolean => this.#field?.choiceState() ?? false);
 
     /**
      * Контрол, к которому поле привязано сейчас. Директива формы меняет его, не пересоздавая себя:
@@ -102,14 +102,10 @@ export abstract class RtFieldControl<TValue> implements ControlValueAccessor, Af
         this.#destroyRef.onDestroy((): void => this.#field?.unregisterChoice(this));
         this.control$
             .pipe(
-                switchMap((control: AbstractControl | null): Observable<unknown> => this.#state.follow(control)),
+                switchMap((control: AbstractControl | null): Observable<unknown> => this.#follow(control)),
                 takeUntilDestroyed(this.#destroyRef)
             )
-            .subscribe();
-    }
-
-    public ngAfterContentInit(): void {
-        this.#state.refresh();
+            .subscribe((): void => this.#state.refresh());
     }
 
     public registerOnChange(fn: (value: TValue) => void): void {
@@ -143,5 +139,15 @@ export abstract class RtFieldControl<TValue> implements ControlValueAccessor, Af
     /** Показывает ли поле то значение, о котором говорит форма. */
     protected speaks(): boolean {
         return true;
+    }
+
+    /** Вне `rt-field` состояние никто не показывает, и слушать контрол незачем. */
+    #follow(control: AbstractControl | null): Observable<unknown> {
+        if (this.#field === null) {
+            return EMPTY;
+        }
+        // Валидатор директивы ложится на контрол после привязки и события не шлёт.
+        afterNextRender({ write: (): void => this.#state.refresh() }, { injector: this.#injector });
+        return this.#state.follow(control);
     }
 }

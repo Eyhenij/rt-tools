@@ -227,9 +227,6 @@ export class RtFieldComponent implements AfterContentInit, IRtFieldChoice {
     });
     public readonly errors: InputSignal<IRtField.ErrorMessages> = input<IRtField.ErrorMessages>({});
 
-    /** Слово поля полям выбора: показывать ли им состояние формы. */
-    public readonly choiceShown: Signal<boolean> = this.choiceState;
-
     constructor() {
         // Реактивно прокидываем read-only режим в спроецированный контрол.
         effect((): void => {

@@ -122,7 +122,7 @@ export class RtCounterComponent extends RtFieldControl<number> {
     }
 
     protected override speaks(): boolean {
-        return this.#written() !== null && Number(this.#written()) === this.value();
+        return this.#written() === null || Number(this.#written()) === this.value();
     }
 
     protected decrease(): void {

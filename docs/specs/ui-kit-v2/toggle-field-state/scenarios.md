@@ -123,8 +123,8 @@ Then the checkbox of the inner field is silent, and the one of the component sho
 ### SC-UKV-2080 — a counter and a radio button are obligatory by the usual validator
 
 Given a field with the sign and a counter, then a radio button, whose controls hold `Validators.required`
-When the page is drawn
-Then the asterisk stands, also when only the second of two controls is obligatory
+When the page is drawn and then the form marks them touched
+Then the asterisk stands, also when only the second of two controls is obligatory, and the empty counter shows its error until it gets a number
 
 ### SC-UKV-2081 — the counter is silent about a number the person does not see
 
@@ -149,3 +149,15 @@ Then the checkbox stays in the reading mode, hides under the loading, and the as
 Given the styles of the four choice controls
 When an unfit one is chosen, mixed or a card
 Then the rule of the red look is the one that applies
+
+### SC-UKV-2085 — the group of radio buttons keeps a sign of unfitness set by the application
+
+Given a group of radio buttons with `aria-invalid` set by the application, as text and as a binding
+When the page is drawn and then the application takes the bound one off
+Then the first stands all along, and the second goes with the binding
+
+### SC-UKV-2086 — an exception does not end the following of a control
+
+Given an input of the kit in a field, whose control is rechecked by the application where the writing of a signal is refused
+When the refusal happened and then the form marks the control touched
+Then the error of the input stands under the field

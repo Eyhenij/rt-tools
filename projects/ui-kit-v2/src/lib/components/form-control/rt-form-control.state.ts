@@ -1,6 +1,6 @@
 import { computed, signal, Signal, WritableSignal } from '@angular/core';
 import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { EMPTY, Observable, tap } from 'rxjs';
+import { EMPTY, Observable } from 'rxjs';
 
 /**
  * Состояние формы, каким его видит поле: негодность, ошибки и обязательность.
@@ -69,7 +69,8 @@ export class RtControlState {
     }
 
     /**
-     * Взять состояние у контрола и следить за ним, пока жива подписка на возвращённый поток.
+     * Взять состояние у контрола и отдать его события: подписчик зовёт на каждое `refresh`. Снимать
+     * состояние внутри потока нельзя — исключение при снятии оборвало бы подписку навсегда.
      *
      * Контрол, который состояния не рассылает, — переходник сигнальной формы: событий у него нет
      * вовсе, и подписка на них роняла поле из запуска вместе со всем поддеревом разметки.
@@ -80,7 +81,7 @@ export class RtControlState {
         this.#signalControl.set(emits ? null : control);
         this.#pushed.set(PRISTINE_STATE);
         this.refresh();
-        return this.#emitting?.events.pipe(tap((): void => this.refresh())) ?? EMPTY;
+        return this.#emitting?.events ?? EMPTY;
     }
 
     /** Снять состояние заново: валидатор директивы ложится на контрол без события. */

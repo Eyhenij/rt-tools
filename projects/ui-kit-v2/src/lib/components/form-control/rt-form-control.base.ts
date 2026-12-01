@@ -190,7 +190,10 @@ export abstract class RtFormControlBase<TValue> implements ControlValueAccessor,
             return;
         }
         // Авто-подсветка invalid + зеркало ошибок/required для rt-field.
-        this.#state.follow(control).pipe(takeUntilDestroyed(this.#destroyRef)).subscribe();
+        this.#state
+            .follow(control)
+            .pipe(takeUntilDestroyed(this.#destroyRef))
+            .subscribe((): void => this.#state.refresh());
     }
 
     public writeValue(value: TValue | null): void {

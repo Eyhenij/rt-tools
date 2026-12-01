@@ -1,9 +1,11 @@
 import {
     afterRenderEffect,
     computed,
+    effect,
     inject,
     input,
     ElementRef,
+    Renderer2,
     signal,
     ChangeDetectionStrategy,
     Component,
@@ -45,12 +47,15 @@ export type TRtRadioGroupOrientation = 'vertical' | 'horizontal';
         '[class.rt-radio-group--horizontal]': "orientation() === 'horizontal'",
         '[attr.aria-label]': 'ariaLabel()',
         '[attr.aria-orientation]': 'orientation()',
-        '[attr.aria-invalid]': "unfit() ? 'true' : null",
         '(keydown)': 'onKeydown($event)',
     },
 })
 export class RtRadioGroupComponent implements IRtRadioGroupHost {
     readonly #host: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
+    readonly #renderer: Renderer2 = inject(Renderer2);
+
+    /** Поставила ли знак негодности сама группа: знак приложения она не снимает. */
+    #marked: boolean = false;
 
     /**
      * Радиокнопки группы. Их список ведут сами радиокнопки, а не запрос по содержимому: запрос не
@@ -67,7 +72,7 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
     });
 
     /** Негодна ли хоть одна: у роли `radio` своего знака негодности нет. */
-    protected readonly unfit: Signal<boolean> = computed((): boolean =>
+    readonly #unfit: Signal<boolean> = computed((): boolean =>
         this.#members().some((radio: IRtRadioGroupMember): boolean => radio.unfit?.() ?? false)
     );
 
@@ -87,6 +92,19 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
     public readonly orientation: InputSignal<TRtRadioGroupOrientation> = input<TRtRadioGroupOrientation>('vertical');
 
     constructor() {
+        // Привязка на хосте стёрла бы `aria-invalid`, который приложение поставило само.
+        effect((): void => {
+            const unfit: boolean = this.#unfit();
+            if (unfit === this.#marked) {
+                return;
+            }
+            this.#marked = unfit;
+            if (unfit) {
+                this.#renderer.setAttribute(this.#host.nativeElement, 'aria-invalid', 'true');
+            } else {
+                this.#renderer.removeAttribute(this.#host.nativeElement, 'aria-invalid');
+            }
+        });
         // Шаг Tab раздаётся после отрисовки: радиокнопки, выведенные `@for`, получают значение по
         // одной, и чтение выбора соседки до того, как ей поставили значение, роняет вид (NG0950).
         afterRenderEffect({
