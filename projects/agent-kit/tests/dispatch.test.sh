@@ -256,6 +256,42 @@ report "SC-AK-881 — ветки за запретом не зовутся" "$(p
 rm -f "$DISPATCH_DIR/aaa_denies.sh" "$DISPATCH_DIR/zzz_says.sh"
 
 
+# --- SC-AK-2058 — отказ окна разрешения останавливает обход ------------------------------------
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PermissionRequest\n'
+    printf '%s\n' 'printf "{\"hookSpecificOutput\":{\"hookEventName\":\"PermissionRequest\",\"decision\":{\"behavior\":\"deny\",\"message\":\"aaa окно не открывает\"}}}\n"'
+    printf 'exit 0\n'
+} > "$DISPATCH_DIR/aaa_window.sh"
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PermissionRequest\n'
+    printf '%s\n' 'printf "zzz сказал своё\n"'
+    printf 'exit 0\n'
+} > "$DISPATCH_DIR/zzz_says.sh"
+chmod +x "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
+
+WINDOW_OUT="$(printf '%s' "$INPUT_BASH" | bash "$DISPATCH_DIR/dispatch.sh" PermissionRequest 2>/dev/null)"
+report "SC-AK-2058 — отказ окна разрешения остаётся разбираемым" \
+    "$(printf '%s' "$WINDOW_OUT" | jq -r '.hookSpecificOutput.decision.message' 2>/dev/null)" 'aaa окно не открывает'
+report "SC-AK-2058 — ветки за отказом окна не зовутся" "$(printf '%s' "$WINDOW_OUT" | grep -c 'zzz сказал своё')" 0
+rm -f "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
+
+
+# --- SC-AK-2059 — вход крупнее предела окружения доходит до ветки потоком --------------------------
+{
+    printf '#!/usr/bin/env bash\n'
+    printf '# rt-hook: PreToolUse Bash\n'
+    # Поток читается самой веткой: общий читатель кладёт вход в окружение, а на Linux предел одной переменной
+    # меньше этой команды.
+    printf 'printf "длина %%s, в окружении [%%s]\\n" "$(jq -r .tool_input.command | wc -c | tr -d " ")" "${RT_HOOK_INPUT+да}${RT_HOOK_CMD+да}"\n'
+} > "$DISPATCH_DIR/aaa_large.sh"
+chmod +x "$DISPATCH_DIR/aaa_large.sh"
+head -c 600000 /dev/zero | tr '\0' a > "$DISPATCH_DIR/large.txt"
+LARGE_OUT="$(jq -cn --rawfile c "$DISPATCH_DIR/large.txt" '{tool_name:"Bash",tool_input:{command:$c},cwd:"/tmp"}' | bash "$DISPATCH_DIR/dispatch.sh" PreToolUse 2>/dev/null)"
+report "SC-AK-2059 — ветка получила большую команду потоком" "$(printf '%s' "$LARGE_OUT" | grep -o 'длина [0-9]*, в окружении \[[^]]*\]')" 'длина 600001, в окружении []'
+rm -f "$DISPATCH_DIR/aaa_large.sh" "$DISPATCH_DIR/large.txt"
+
 # --- SC-AK-700, SC-AK-701 — отбой настоящего стража доходит до вывода --------------------------
 #
 # Сценарий выше судит плотницкую работу: рукописная ветка печатает решение, диспетчер его не

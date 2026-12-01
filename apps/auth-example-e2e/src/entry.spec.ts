@@ -6,6 +6,23 @@ import { enterOnRealmScreen, expectEntryScreen, signIn } from './support/example
 /** The address typed into the entry form by the counters scenario; no person of the stand has it. */
 const TYPED_ADDRESS: string = 'nobody-typed@rt.localhost';
 
+test.describe('the entry in Russian', () => {
+    // Keycloak takes the locale of the page from the languages of the browser
+    test.use({ locale: 'ru-RU' });
+
+    test('SC-AUTH-24 — the kit labels follow the page locale', async ({ page }) => {
+        await page.goto('/');
+        await expectEntryScreen(page);
+
+        // The name of the password eye is a label of the kit, not a message of Keycloak
+        const eye: Locator = page.getByTestId('kc-password').getByTestId('input-password-toggle');
+
+        await expect(eye).toHaveAttribute('aria-label', 'Показать пароль');
+        await eye.click();
+        await expect(eye).toHaveAttribute('aria-label', 'Скрыть пароль');
+    });
+});
+
 test.describe('the entry', () => {
     test('SC-AUTH-47 — a person enters through Keycloak and sees the records', async ({ page }) => {
         await signIn(page, 'reader');

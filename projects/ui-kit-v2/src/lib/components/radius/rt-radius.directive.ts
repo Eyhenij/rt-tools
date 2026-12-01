@@ -1,4 +1,4 @@
-import { computed, Directive, inject, input, InputSignal, Signal } from '@angular/core';
+import { computed, Directive, inject, input, InputSignal, Signal, signal, WritableSignal } from '@angular/core';
 
 import { RT_RADIUS_DEFAULT, TRtRadius } from '@rt-tools/ui-kit-v2/core';
 
@@ -35,6 +35,12 @@ export class RtRadiusDirective {
     /** Шаг шкалы. Пусто — скругление компонента по умолчанию. */
     public readonly radius: InputSignal<TRtRadius | null | undefined> = input<TRtRadius | null | undefined>(null);
 
-    /** Шаг на хосте: названный входом, иначе умолчание хоста, если оно задано. */
-    public readonly step: Signal<TRtRadius | null> = computed((): TRtRadius | null => this.radius() ?? this.#fallback);
+    /**
+     * Шаг от места, куда компонент попал: его ставит хозяин места — шапка шторки скругляет значки
+     * панели, как свой «×». Сильнее входа; `null` — места нет, и решает вход.
+     */
+    public readonly placeStep: WritableSignal<TRtRadius | null> = signal<TRtRadius | null>(null);
+
+    /** Шаг на хосте: от места, иначе названный входом, иначе умолчание хоста, если оно задано. */
+    public readonly step: Signal<TRtRadius | null> = computed((): TRtRadius | null => this.placeStep() ?? this.radius() ?? this.#fallback);
 }
