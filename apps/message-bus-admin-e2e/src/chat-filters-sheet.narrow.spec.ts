@@ -53,7 +53,7 @@ function isTalksRead(request: Request): boolean {
 }
 
 test.describe('отборы списка переписок шторкой на телефоне', () => {
-    test('SC-UKV-2043 — состояние сужает список только по «Применить»', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2074 — состояние сужает список только по «Применить»', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
         const all: number = await talks(page).count();
@@ -76,7 +76,7 @@ test.describe('отборы списка переписок шторкой на 
         expect(new Set(marks).size).toBe(1);
     });
 
-    test('SC-UKV-2054 — точка горит по состоянию, а не по сайту', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2085 — точка горит по состоянию, а не по сайту', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
 
@@ -117,7 +117,7 @@ test.describe('отборы списка переписок шторкой на 
         expect(asked).not.toContain('closed');
     });
 
-    test('SC-UKV-2040 — сброс, затем закрытие — без вопроса, отбор прежний', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2071 — сброс, затем закрытие — без вопроса, отбор прежний', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
         await markState(page, 'Живой');
@@ -137,7 +137,7 @@ test.describe('отборы списка переписок шторкой на 
         await expect(stateShown(page)).toContainText('Живой');
     });
 
-    test('SC-UKV-2055 — отказ чтения после «Применить» оставляет отбор, повтор читает с ним', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2086 — отказ чтения после «Применить» оставляет отбор, повтор читает с ним', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
 
