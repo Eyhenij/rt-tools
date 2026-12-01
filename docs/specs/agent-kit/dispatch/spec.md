@@ -98,7 +98,8 @@ edit guards and the turn-closing guards.
   everything it started, with the code 124. A tool call, the end of a turn and the end of a helper's
   turn are refused, naming the branch and the variable. Every other event is told in one answer, and
   the branches after it run; on a session start, a prompt and a completed call the words go into the
-  context.
+  context. The delivery guard declares 3600 s: on the opening of a PR it measures every done step of
+  the plan again, and those checks take tens of minutes. Under the default no such PR opens.
 - **The record of the event bounds every limit.** The dispatcher reads the smallest `timeout` of its
   commands for the event in `.claude/settings.json` and `.claude/settings.local.json` of the project.
   A command with no field counts as the app's default: 600 s, on the prompt 30. Each file is read
@@ -308,6 +309,8 @@ Not applicable.
 - 2026-12-01 — task RT-3797: a branch without a declared limit, a hung probe of perl and a hung parse
   of the input ran until the app ended the dispatcher, and the action passed. Every one has a limit
   inside the record of the event now. Scenarios SC-AK-2052, SC-AK-2053 and SC-AK-2054.
+- 2026-12-01 — task RT-3797: under the default limit the delivery guard refused the opening of a PR
+  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2055.
 - 2026-12-01 — task RT-3796: a command that is found and runs no code, and a node that did not serve
   the pin, passed in silence. They are refused now, and one command installs the node. A pin older
   than 18 is refused by the owner's word. Scenarios SC-AK-2046, SC-AK-2047, SC-AK-2049, SC-AK-2050

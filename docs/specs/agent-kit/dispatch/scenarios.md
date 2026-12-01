@@ -429,6 +429,14 @@ And a jq that hangs on the answer of a branch refuses the call, naming jq and th
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
+### SC-AK-2055 — the opening of a PR gets the time its rerun of the steps takes
+
+Given a record of the event with room above the limit of the delivery guard
+When a tool call is dispatched to it
+Then it runs under the 3600 s its header declares, not under the default
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
+
 ### SC-AK-2039 — the record of an event has room for the declared limits, and a short one is refused
 
 Given guards of an event declare time limits in their headers

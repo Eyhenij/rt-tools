@@ -98,6 +98,11 @@ ROOT="$(root half "$(settings PreToolUse 50)" '{ broken')"
 report "SC-AK-2052 — негодный второй файл настроек не отменяет короткую запись" "$(between "$(passed_limit plain PreToolUse)" 30 45)" да
 ROOT="$(root raised "$(settings PreToolUse 900)")"
 report "SC-AK-2052 — поднятая запись даёт переменной больше" "$(passed_limit plain PreToolUse RT_HOOK_LIMIT_ZZ_QUICK=700)" 700
+# Повтор проверок всех шагов плана при открытии PR идёт минутами: под умолчанием PR не открыть.
+kit rerun
+branch rerun zz-quick 'PreToolUse .*' ':' "$(grep -m1 '^# rt-hook-timeout:' "$HOOKS/git-guard-delivery.sh")"
+ROOT="$(root roomy "$(settings PreToolUse 6000)")"
+report "SC-AK-2055 — проверке открытия PR хватает предела на повтор шагов" "$(passed_limit rerun PreToolUse)" 3600
 kit own
 branch own zz-quick 'PreToolUse .*' ':' '# rt-hook-timeout: 1200'
 ROOT="$(root sum "$(settings PreToolUse 600)")"
