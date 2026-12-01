@@ -108,6 +108,70 @@ describe('RtAuthService', () => {
         expect(double.logoutCalls).toEqual([{ redirectUri: document.baseURI }]);
     });
 
+    it('SC-AUTH-134 — the return from the form puts the names of the application back into the address', async () => {
+        const page: string = window.location.pathname;
+        window.history.replaceState(null, '', `${page}?rt-kept-state=new#state=s-1&session_state=k-1&code=c-1`);
+        const double: KeycloakDouble = new KeycloakDouble();
+
+        await startAuth(double);
+
+        expect(`${window.location.search}${window.location.hash}`).toBe('?state=new#state=s-1&session_state=k-1&code=c-1');
+        expect(double.initCalls[0]).not.toHaveProperty('redirectUri');
+        expect(double.initCalls[0]).not.toHaveProperty('silentCheckSsoRedirectUri');
+    });
+
+    it('SC-AUTH-134 — the marks come off after the adapter has read the page', async () => {
+        const page: string = window.location.pathname;
+        window.history.replaceState(null, '', `${page}#rt-kept-error=timeout&state=s-1&session_state=k-1&code=c-1`);
+        const double: KeycloakDouble = new KeycloakDouble();
+
+        await startAuth(double);
+
+        expect(double.pagesAtStart[0]).toContain('#rt-kept-error=timeout&');
+        expect(window.location.hash).toBe('#error=timeout&state=s-1&session_state=k-1&code=c-1');
+    });
+
+    it('SC-AUTH-134 — a start cut by its limit still gives the page its address', async () => {
+        window.history.replaceState(null, '', `${window.location.pathname}?rt-kept-state=new`);
+        const double: KeycloakDouble = new KeycloakDouble();
+        double.silentCheckSilent = true;
+
+        await startAuth(double, { ...TEST_CONFIG, silentCheckTimeoutMs: 10 });
+
+        expect(window.location.search).toBe('?state=new');
+    });
+
+    it('SC-AUTH-134 — a start on an address with a name of the answer names the adapter the marked one', async () => {
+        const page: string = window.location.pathname;
+        window.history.replaceState(null, '', `${page}?state=new`);
+        const double: KeycloakDouble = new KeycloakDouble();
+
+        await startAuth(double);
+
+        expect(double.initCalls[0].redirectUri).toBe(`${window.location.origin}${page}?rt-kept-state=new`);
+        expect(window.location.search).toBe('?state=new');
+    });
+
+    it('SC-AUTH-134 — the entry from a page with a name of the answer names the address Keycloak accepts', async () => {
+        const double: KeycloakDouble = new KeycloakDouble();
+        const auth: RtAuthService = await startAuth(double);
+        window.history.replaceState(null, '', `${window.location.pathname}?code=7`);
+
+        await auth.login();
+
+        expect(double.initCalls[0]).not.toHaveProperty('redirectUri');
+        expect(double.loginCalls).toEqual([{ redirectUri: window.location.href.replace('?code=', '?rt-kept-code=') }]);
+    });
+
+    it('SC-AUTH-134 — the exit returns to an address Keycloak accepts', async () => {
+        const double: KeycloakDouble = new KeycloakDouble();
+        const auth: RtAuthService = await startAuth(double, { ...TEST_CONFIG, logoutRedirectUri: 'https://admin.test/bye?state=out' });
+
+        await auth.logout();
+
+        expect(double.logoutCalls).toEqual([{ redirectUri: 'https://admin.test/bye?rt-kept-state=out' }]);
+    });
+
     it('a refresh that fails ends the session on the page', async () => {
         const double: KeycloakDouble = new KeycloakDouble();
         double.signIn(claimsWith(['orders:read']));

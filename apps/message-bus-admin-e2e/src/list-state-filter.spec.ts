@@ -181,6 +181,14 @@ test.describe('отбор по состоянию', () => {
             .toEqual([STATE.new, STATE.inWork, STATE.fixed, STATE.released]);
     });
 
+    // Параметр `state` Keycloak держит за своим ответом: пакет входа прячет его на время входа.
+    test('SC-AUTH-134 — ссылка с отбором по состоянию открывается после входа с этим же отбором', async ({ page }: { page: Page }) => {
+        await openSection(page, 'postmortems', '?state=in_work');
+
+        await expect(rowsOf(page, 'postmortems')).toHaveCount(IN_WORK_ROWS);
+        expect(queryOf(page).get('state')).toBe('in_work');
+    });
+
     test('SC-MB-233 — состояние, написанное в адресе с опечаткой, читается как снятый отбор', async ({ page }: { page: Page }) => {
         await openSection(page, 'postmortems', '?state=починен-наверное');
 

@@ -50,3 +50,39 @@ When the entry page of the realm is opened
 Then the Google provider is switched on and offered only when the keys are given
 
 Not covered: the command `check:auth-stand` asks a raised stand. It runs in the gate before sending and in the pipeline, and the audit of specs reads only `.spec.ts` files
+
+### SC-AUTH-129 — a service client reaches the admin API only with the scope of that API
+
+Given the stand is raised, one service client holds a role of the admin API and the scope
+`kc-admin-api`, and another holds neither
+When each asks the admin API for the users of the realm by its own token
+Then the first is answered 200 and the second 401
+
+### SC-AUTH-130 — the database of the node is returned from a copy that was read first
+
+Given a copy file on the node of Keycloak and the version the copy belongs to
+When the way back is run
+Then a composition of another version, a silent database or a copy that does not read to its end
+changes nothing, and a sound copy stops Keycloak, makes the database anew, loads the copy and raises
+Keycloak
+
+### SC-AUTH-131 — every caller of the admin API gets its scope and is asked by its own token
+
+Given service clients with and without a role of the admin API
+When the scope command of the node is run
+Then the list and the asking change nothing, the apply gives the scope to each caller, a scope held
+as optional included, prints no secret, and ends red when the API answers one by anything but 200 or
+403
+
+### SC-AUTH-132 — the rollout is green only when every realm answers
+
+Given the realm files of the node
+When the realm check is run
+Then it is green only when `master` and each realm of a file answer 200 on the discovery document
+and the entry page, and its answer carries no realm name and no file name
+
+### SC-AUTH-133 — a former Keycloak gets a realm file without the scope of the admin API
+
+Given a production composition of a Keycloak older than the scope
+When the production realm file is built
+Then it names neither the scope nor a list of client scopes

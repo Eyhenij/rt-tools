@@ -35,6 +35,29 @@ report "the mail of the realm comes from the node" \
     "$(field "realm.smtpServer.host + ' ' + realm.verifyEmail")" '$(env:RT_SMTP_HOST) $(env:RT_VERIFY_EMAIL)'
 report "the service accounts and their roles are kept" \
     "$(field "realm.users.map((u) => u.serviceAccountClientId).sort().join(',')")" 'rt-cargo-tools,rt-catalog-sync,rt-user-import'
+# Since Keycloak 26.8.2 the admin API answers 401 to a token without the scope `kc-admin-api`. The
+# compositions are made here, so the way back, which returns a former one to the tree, stays green.
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+printf '        image: quay.io/keycloak/keycloak:26.8.2-3@sha256:0\n' > "$WORK/with.yml"
+printf '        image: quay.io/keycloak/keycloak:27.0.0\n' > "$WORK/later.yml"
+printf '        image: quay.io/keycloak/keycloak:26.5.5\n' > "$WORK/former.yml"
+printf '        image: example\n' > "$WORK/unnamed.yml"
+without_scope="realm.users.filter((u) => u.clientRoles?.['realm-management']).filter((u) => !realm.clients.find((c) => c.clientId === u.serviceAccountClientId)?.defaultClientScopes?.includes('kc-admin-api')).length"
+
+for composition in with later; do
+    REALM="$(node "$BUILD" --bus-origin https://bus.example --compose "$WORK/$composition.yml" 2>&1)"
+    report "SC-AUTH-129: every client with a role of the admin API gets its scope ($composition)" "$(field "$without_scope")" 0
+done
+report "the clients of the admin API are there to be judged" \
+    "$(field "realm.users.filter((u) => u.clientRoles?.['realm-management']).length")" 2
+REALM="$(node "$BUILD" --bus-origin https://bus.example --compose "$WORK/former.yml" 2>&1)"
+report "SC-AUTH-133: a former Keycloak gets a realm file without the scope" \
+    "$(field "JSON.stringify(realm).includes('kc-admin-api') + ' ' + $without_scope")" 'false 2'
+report "SC-AUTH-133: a former Keycloak gets no list of scopes at all" \
+    "$(field "realm.clients.filter((c) => c.defaultClientScopes).length")" 0
+report "SC-AUTH-133: a composition without a version is refused" \
+    "$(node "$BUILD" --bus-origin https://bus.example --compose "$WORK/unnamed.yml" >/dev/null 2>&1; echo $?)" 1
 
 report "an origin without https is refused" \
     "$(node "$BUILD" --bus-origin http://bus.example >/dev/null 2>&1; echo $?)" 1

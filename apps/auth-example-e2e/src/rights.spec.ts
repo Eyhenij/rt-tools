@@ -1,6 +1,6 @@
 import { APIResponse, expect, Page, Request, test } from '@playwright/test';
 
-import { API_ORIGIN } from '../stand/stand.mjs';
+import { API_ORIGIN, KEYCLOAK_ORIGIN, REALM } from '../stand/stand.mjs';
 import { signIn } from './support/example';
 
 test.describe('the rights', () => {
@@ -38,5 +38,22 @@ test.describe('the rights', () => {
         });
 
         expect(answer.status()).toBe(403);
+    });
+
+    test('SC-AUTH-129 — a service client reaches the admin API only with the scope of that API', async ({ request }) => {
+        // The secrets are test values of the realm file: the stand is local.
+        const asked: (client: string, secret: string) => Promise<number> = async (client: string, secret: string): Promise<number> => {
+            const issued: APIResponse = await request.post(`${KEYCLOAK_ORIGIN}/realms/${REALM}/protocol/openid-connect/token`, {
+                form: { grant_type: 'client_credentials', client_id: client, client_secret: secret },
+            });
+            const { access_token: token } = (await issued.json()) as { access_token: string };
+            const answer: APIResponse = await request.get(`${KEYCLOAK_ORIGIN}/admin/realms/${REALM}/users?max=1`, {
+                headers: { authorization: `Bearer ${token}` },
+            });
+            return answer.status();
+        };
+
+        expect(await asked('rt-user-import', 'rt-user-import-stand')).toBe(200);
+        expect(await asked('rt-cargo-tools', 'rt-cargo-tools-stand')).toBe(401);
     });
 });

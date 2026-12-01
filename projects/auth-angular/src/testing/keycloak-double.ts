@@ -52,6 +52,8 @@ export class KeycloakDouble implements TRtKeycloak {
      */
     public claimsOnStart: IKeycloakClaims | null = null;
     public readonly initCalls: KeycloakInitOptions[] = [];
+    /** The address of the page the adapter read at each start. */
+    public readonly pagesAtStart: string[] = [];
     public readonly updateCalls: number[] = [];
     public readonly loginCalls: (KeycloakLoginOptions | undefined)[] = [];
     public readonly logoutCalls: (KeycloakLogoutOptions | undefined)[] = [];
@@ -72,6 +74,7 @@ export class KeycloakDouble implements TRtKeycloak {
 
     public init(options: KeycloakInitOptions): Promise<boolean> {
         this.initCalls.push(options);
+        this.pagesAtStart.push(window.location.href);
         if (this.silentCheckSilent) {
             return new Promise<boolean>((): void => undefined);
         }
