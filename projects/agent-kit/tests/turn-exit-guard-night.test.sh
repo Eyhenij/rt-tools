@@ -198,6 +198,33 @@ printf "({ release: { nightOver: null, reason: 'без ночи' }, measure: { n
 night_end "${BY_WORDS}${ENDED}"
 night_stop 'измеритель убран надстройкой' держит
 rm -rf "$REPO/.claude/rt-kit/overrides"
+
+# Отказ конца хода ночью не велит задавать вопросы и не зовёт владельца; днём он прежний.
+reason_of() { printf '%s' "$1" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null | jq -r '.reason // ""' 2>/dev/null; }
+night_says() { grep -qF -- "$1" <<<"$night_reason" && echo да || echo нет; }
+night_case() { report "menu: SC-AK-2055 — $1" "$2" "$3"; }
+FIRST="$(input_stop "$(transcript "$(say "$ORDER")" "$(edited)")")"
+night_end "$BY_WORDS"
+night_reason="$(reason_of "$FIRST")"
+night_case 'первый отказ ночью без вопроса' "$(night_says 'then ask the questions') $(night_says 'each question goes as a line into the morning list')" 'нет да'
+night_case 'хвост отказа не зовёт владельца' "$(night_says 'wait for their word') $(night_says 'bring the owner') $(night_says 'nothing is asked of the owner before morning')" 'нет нет да'
+night_case 'названо, куда идёт ждущее владельца' "$(night_says 'goes as a line into the morning list `.claude/handoff/2198-01-01-ночь.md`')" да
+night_case 'внешний шаг ждёт в списке' "$(night_says 'an outside step the line «Разрешено:» does not name waits there too')" да
+night_reason="$(reason_of "$(input_stop "$(transcript "$(edited)")")")"
+night_case 'в ночи по словам без слов хвост ночной' "$(night_says 'wait for their word') $(night_says 'nothing is asked of the owner before morning')" 'нет да'
+rm -rf "$HANDOFF"; mkdir -p "$HANDOFF"
+night_reason="$(reason_of "$FIRST")"
+night_case 'первый отказ днём как прежде' "$(night_says 'then ask the questions') $(night_says 'wait for their word')" 'да да'
+approval="$(cd "$TESTS" && node --input-type=module 2>&1 <<'JS'
+import { buildModel } from '../assets/checks/flow-model.mjs';
+import { holdReason } from '../assets/checks/flow-verdict.mjs';
+const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
+const index = model.states.findIndex((state) => state.key === 'taken') + 1;
+const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('once the owner approves it');
+console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
+JS
+)"
+night_case 'ожидание одобрения не названо' "$approval" 'false true'
 rm -rf "$HANDOFF"
 
 # Блок команды `/night`, как он стоит, обеими оболочками: сессия зовёт его из своей, и она бывает zsh.

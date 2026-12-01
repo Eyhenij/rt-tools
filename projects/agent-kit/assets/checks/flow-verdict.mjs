@@ -151,6 +151,13 @@ function nightLines({ until, order, list, end }) {
     ];
 }
 
+/** The line of a refusal at night where the default is not spelled out: where the waiting on the owner goes. */
+const nightNote = ({ list }) =>
+    `At night nothing is asked of the owner: what waits for their word goes as a line into the morning list \`${list}\`, and an outside step the line «Разрешено:» does not name waits there too.`;
+
+/** The action of a state: at night the field `night` of the description, where the day action asks the owner. */
+const nightAction = (state, night) => (night && state?.night) || state?.action || '';
+
 /** The options of the owner's menu: `words.menu`, the key and number of the task branch, `VM-4171`, put in place of RT-N. */
 export function menuOptions(words, task) {
     return (words.menu ?? []).map((option) => (task ? option.replace(/RT-N$/, task) : option));
@@ -208,11 +215,11 @@ function stepLines(step) {
 }
 
 /** The lines with the move of the state after them: the step when the stages go on, else the action. */
-function withNextMove(lines, step, state) {
+function withNextMove(lines, step, state, night = null) {
     if (step && state?.key === 'stage') {
         lines.push(...stepLines(step));
     } else {
-        lines.push(`The next move is the action of this state: ${state?.action ?? ''} (pattern \`${state?.pattern ?? ''}\`).`);
+        lines.push(`The next move is the action of this state: ${nightAction(state, night)} (pattern \`${state?.pattern ?? ''}\`).`);
     }
     lines.push('`node tools/task-flow-script.mjs measure` names the exits read.');
     return lines.join('\n');
@@ -221,7 +228,8 @@ function withNextMove(lines, step, state) {
 /**
  * The reason of a held turn: the measured state, its action, and the step when the stages go on. With a
  * cause of the menu the one move is the owner's menu instead, or the default when `menu.night` carries
- * the night of `measure.night.current`: `{ list, end, until }` or `{ list, end, order }`.
+ * the night of `measure.night.current`: `{ list, end, until }` or `{ list, end, order }`. At night the
+ * action of a state is the night one, and no refusal calls the owner.
  */
 export function holdReason(model, result, step, menu = null) {
     const total = model.states.length;
@@ -258,12 +266,13 @@ export function holdReason(model, result, step, menu = null) {
         if (menu.night) {
             lines.push(...nightLines(menu.night));
             // An idle stop has a move of its own below; a step refused twice is the one the default replaces.
-            return menu.cause.idle ? withNextMove(lines, step, state) : lines.join('\n');
+            return menu.cause.idle ? withNextMove(lines, step, state, menu.night) : lines.join('\n');
         }
         const options = menuOptions(model.words, menu.task);
         lines.push(`The one move is the owner's menu: ask through the question tool with exactly these options — ${options.map((o) => `«${o}»`).join(', ')} — and say in the question that the way goes into its free field.`);
         lines.push('Then do what the owner chose: a deferral marks the task «отложено» in the plan of the epic and takes the next unblocked task; a way written by the owner is taken in the same step. A bare «подскажу путь» with no text is followed by one question with a free field only.');
         return lines.join('\n');
     }
-    return withNextMove(lines, step, state);
+    if (menu?.night) lines.push(nightNote(menu.night));
+    return withNextMove(lines, step, state, menu?.night);
 }

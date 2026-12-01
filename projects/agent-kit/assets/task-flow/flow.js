@@ -74,6 +74,7 @@
     request: {
       title: 'просьба-не-разобрана',
       action: 'explore the tree, then ask the questions',
+      night: 'explore the tree; each question goes as a line into the morning list with the default taken, and a task only the owner can answer is postponed',
       pattern: 'task-flow-start',
       exit: measure.grill.written,
     },
@@ -98,6 +99,7 @@
     taken: {
       title: 'задача-взята',
       action: 'write the plan; once the owner approves it, run plan-red',
+      night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
       pattern: 'task-flow-start',
       exit: measure.plan.approved,
     },
