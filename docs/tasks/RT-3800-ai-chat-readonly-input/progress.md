@@ -60,11 +60,10 @@
   исходящие 0 → 1, превышение против списка — тот самый выход плана на вход кита.
 - **Превышение бюджета стилей чата** — `rt-ai-chat.component.scss` плюс 35 вместо плюс 14, причина:
   пересмотр этапов 2–4, плашка на месте поля и перенос метки в узкой шапке.
-- **Превышение числа новых файлов: у части действий строки отдельные разметка и стили** —
-  `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/thread-actions/rt-ai-chat-thread-actions.component.html`
-  и
-  `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/thread-actions/rt-ai-chat-thread-actions.component.scss`:
-  правило дерева требует у компонента три файла, а шаблон и стили в классе запрещены.
+- **Превышение числа новых файлов кода: пять вместо четырёх** — у части действий строки отдельные
+  разметка и стили, правило дерева требует у компонента три файла, а шаблон и стили в классе
+  запрещены. Это `rt-ai-chat-thread-actions.component.html` и
+  `rt-ai-chat-thread-actions.component.scss`.
 - **Подписи метки и плашки лежат вне каталога чата, это превышение следа задачи** —
   `projects/ui-kit-v2/src/lib/i18n/rt-kit-labels.en.ts` и
   `projects/ui-kit-v2/.storybook/showcase-labels.ru.ts`: причина — пересмотр этапов 2–4.
