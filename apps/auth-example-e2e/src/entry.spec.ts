@@ -172,7 +172,7 @@ test.describe('the entry', () => {
         await expectEntryScreen(page);
     });
 
-    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, and its button ends the session', async ({
+    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
         page,
     }) => {
         await signIn(page, 'reader');
@@ -185,10 +185,11 @@ test.describe('the entry', () => {
         // The return to the admin is asked only after Keycloak has taken the logout: a click waits for the start
         // of the navigation alone, and an admin asked earlier enters again by the session still alive.
         const loggedOut: Promise<Response> = page.waitForResponse(
-            (response: Response): boolean => response.request().method() === 'POST' && response.url().includes('/logout')
+            (response: Response): boolean => response.request().method() === 'POST' && response.url().includes('/logout'),
+            { timeout: 15_000 }
         );
         await page.getByTestId('kc-logout-submit').click();
-        await loggedOut;
+        expect((await loggedOut).ok()).toBe(true);
         await page.goto('/');
         await expectEntryScreen(page);
     });
