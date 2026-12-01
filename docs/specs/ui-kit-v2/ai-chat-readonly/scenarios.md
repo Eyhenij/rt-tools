@@ -43,7 +43,7 @@ Then the chat emits `retry`
 Given a read-only narrow chat with the list of conversations open
 When a conversation is chosen or the person returns to the feed
 Then the focus stands on «Conversations», and `focusComposer()` moves nothing
-And a mode changed together with the choice decides where the focus goes, and on full screen without that button it stays
+And a mode changed together with the choice or with «New conversation» decides where the focus goes, and on full screen without that button it stands on the chosen conversation
 
 ### SC-UKV-2047 — turning the mode on and off keeps the draft
 

@@ -54,6 +54,7 @@ import {
 import { nextAtBottom, RT_CHAT_PIN_RETRY_DELAYS_MS } from '../chat/rt-chat-thread.logic';
 import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
+import { readonlyFocusTarget } from './rt-ai-chat-focus.util';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
 import { IRtAiChat } from './rt-ai-chat.model';
 import { RtAiChatThreadActionsComponent } from './thread-actions/rt-ai-chat-thread-actions.component';
@@ -126,10 +127,10 @@ export class RtAiChatComponent {
 
     readonly #injector: Injector = inject(Injector);
     readonly #clipboard: Clipboard = inject(Clipboard);
+    readonly #host: ElementRef<HTMLElement> = inject(ElementRef);
 
     protected readonly composer: Signal<RtAiPromptInputComponent | undefined> = viewChild(RtAiPromptInputComponent);
     protected readonly backButton: Signal<ElementRef<HTMLElement> | undefined> = viewChild('back', { read: ElementRef });
-    protected readonly threadsButton: Signal<ElementRef<HTMLElement> | undefined> = viewChild('threadsButton', { read: ElementRef });
     protected readonly feed: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('feed');
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
@@ -446,12 +447,12 @@ export class RtAiChatComponent {
 
     protected onNewThread(): void {
         this.newThread.emit();
-        this.focusComposer();
+        this.#focusAfterThreads();
     }
 
     protected onStop(): void {
         this.stop.emit();
-        this.focusComposer();
+        this.#focusAfterThreads();
     }
 
     protected onToggleFullScreen(): void {
@@ -467,18 +468,19 @@ export class RtAiChatComponent {
         this.threadsOpen.set(false);
         this.#forceScroll = true;
         this.selectThread.emit(String(id));
-        this.#focusAfterThreads();
+        this.#focusAfterThreads(String(id));
     }
 
     protected onCopyThreadId(id: string): void {
         this.#clipboard.copy(id);
     }
 
-    /** Фокус после списка бесед: в поле сообщения, а в режиме чтения — на «Conversations», где кнопка есть. */
-    #focusAfterThreads(): void {
-        // Режим читается после отрисовки: приложение меняет его вместе с выбором беседы.
+    /** Фокус после действия панели: в поле сообщения, а в режиме чтения — по `readonlyFocusTarget`. */
+    #focusAfterThreads(chosen: string | null = null): void {
+        // Режим читается после отрисовки: приложение меняет его вместе с действием.
         afterNextRender(
-            (): void => (this.readonly() ? this.threadsButton()?.nativeElement.querySelector('button') : this.composer())?.focus(),
+            (): void =>
+                (this.readonly() ? readonlyFocusTarget(this.#host.nativeElement, this.threadRows(), chosen) : this.composer())?.focus(),
             { injector: this.#injector }
         );
     }
