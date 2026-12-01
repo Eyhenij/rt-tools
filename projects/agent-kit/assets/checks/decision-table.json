@@ -1,4 +1,8 @@
 {
+    "night": {
+        "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
+        "tail": "Two moves from here: fix what is named and repeat the call, or, where the way needs a word of the owner, leave that work — its line in the morning list {list} names what it waits for — and take the next work. This is the night: nothing is asked of the owner before morning. There is no lawful form of bypass for this refusal. An edit is not laid past the guard in silence: it refuses one call, and a bypassed one lifts the requirement from the whole tree and says nothing about it."
+    },
     "areas": {
         "browser": {
             "facts": {
@@ -808,6 +812,11 @@
         {
             "file": "monitor-stream-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "night-call.sh",
+            "kind": "helper",
+            "reason": "asks the engine whether the night runs; hooks and the decider source it"
         },
         {
             "file": "night-ask-guard.sh",
