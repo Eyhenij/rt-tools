@@ -44,3 +44,12 @@ statement: a removed statement is removed together with its line.
 - **The question judge orders the plan write and the calls of the roles by the line numbers of the record.** — `projects/agent-kit/assets/hooks/ask-judge.md:ask-judge` — the item on the approval of a plan in the list of what leaves; scenario SC-AK-2033
 - **The question judge reads `RT-N` as the key and number of the task branch of any tree.** — `projects/agent-kit/assets/hooks/ask-judge.md:ask-judge` — the line that defines `RT-N` for the whole text; scenario SC-AK-2034
 - **The question judge runs on the model its header names, and an order a guard refused for want of the owner's word is no answer to the question that asks for that word.** — `projects/agent-kit/assets/hooks/ask-judge.md:ask-judge` — the header `model=claude-sonnet-5-5 limit=90` and the item of a decision already answered; `projects/agent-kit/src/lib/agent-checks.ts:limitDifference` — the refusal that brings the model to a standing record; scenario SC-AK-2036
+
+## Live calls
+
+Made on 01.12.2026 in the application host 2.1.331. The first two cover the night guards, the third
+the record the notice reads.
+
+- Live call without a counterpart: a headless session in a temporary tree under a temporary night list ran `rm -r` in the default permission mode. The host called `PermissionRequest`, the refusal of `night-permission-guard` reached the model, and the directory stayed. In a tree with no laid-out checks the guard passed the window, as every guard does there. The headless session had no `EnterPlanMode`.
+- Live call in the owner session: a temporary `permissions.ask` rule on a harmless `echo`, auto mode. By day the call waited 6 seconds on the host and ran. Under a temporary night list the same call got the refusal of `night-permission-guard` in place of the window, and `EnterPlanMode` was refused by `night-ask-guard`. The list and the rule were removed.
+- Live end of turn by the host cap: a headless session with an always refusing Stop hook and the cap of 3. The host wrote a `system` record of the subtype `informational`: «A hook blocked the turn from ending 4 consecutive times—overriding and ending turn». `turn-capped-notice` named it from that record.
