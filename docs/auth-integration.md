@@ -146,13 +146,19 @@ A procedure reads the caller by `context.values.get(CONNECT_CALLER)`.
 **The catalog sync.** With `sync` given, the server creates in Keycloak the roles its client lacks
 and removes none: removing a role would take it from every person who holds it. The sync client is
 a confidential client with a service account and the `realm-management` roles `view-clients` and
-`manage-clients`. Its secret goes in the environment.
+`manage-clients`. Its secret goes in the environment. Since Keycloak 26.8.2 it also needs the
+default client scope `kc-admin-api`, otherwise the admin API answers 401; a realm file that lists
+`defaultClientScopes` gives the whole list.
 
 ## 3. The admin: `@rt-tools/auth-angular`
 
 ```bash
 npm install @rt-tools/auth-angular
 ```
+
+Keycloak 26.8 refuses a return address with `state`, `code` or another name of its answer; take the
+package from version 0.1.2, which lets such an address through the entry — its README names the
+cases it does not cover.
 
 The package brings `@rt-tools/auth-contract` and the official adapter `keycloak-js` itself. Peer
 packages: Angular 22 (`@angular/common`, `@angular/core`, `@angular/router`), `rxjs`;
@@ -279,7 +285,8 @@ Run once per application, from a terminal, never from the application code.
 1. The application exports its people into a JSON file in its own repository: address, names,
    `emailVerified`, the password hash and the rights by client. The format is in the package README.
 2. The realm gets a confidential client with a service account and the `realm-management` roles
-   `manage-users` and `view-clients`.
+   `manage-users` and `view-clients`, and since Keycloak 26.8.2 the default client scope
+   `kc-admin-api`.
 3. The roles named in the file must already exist: start the server of step 2 with `sync` first.
 4. Run the command with the secret in the environment:
 

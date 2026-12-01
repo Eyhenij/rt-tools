@@ -1,6 +1,6 @@
 # The client of the entry module
 
-**Status:** in force · **Revision:** 2026-10-06 · **Scenario prefix:** `SC-AUTH`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AUTH`
 **Depends on:** `auth/contract`
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none
@@ -53,6 +53,12 @@ Not applicable: the package has no screens. The entry form is the theme of the m
   refresh sends the person to the entry: a loop of repeats would hide a broken session.
 - **A route that needs an entry sends a person who is not signed in to Keycloak.** After the entry
   the person comes back to the address they asked for.
+- **An address with a name of the answer of Keycloak passes the entry and comes back as it was.**
+  Keycloak 26.8 refuses a return address carrying `state`, `code` or another name of its answer:
+  the package marks such a name for the way and takes the mark off at the start, after the adapter
+  has read the page. Two cases are outside the rule: a fragment holding `state` with `code` or
+  `error` in lower case is read as the answer of Keycloak, and a mark stays on a page that does not
+  start the package.
 - **A route that needs rights names whether all or any are needed.** Without the rights the person
   goes to the address the application named, or stays where they were.
 - **A block shown by a right appears and disappears when the rights change.** The rights change
@@ -121,3 +127,4 @@ None.
 ## History of changes
 
 - 2026-10-06 — the client, task RT-2531.
+- 2026-12-01 — the names of the answer of Keycloak in a return address, task RT-3791.
