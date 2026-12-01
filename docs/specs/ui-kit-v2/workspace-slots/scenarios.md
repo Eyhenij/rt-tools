@@ -78,6 +78,14 @@ Then the kept state stands both times, and the second start copies it
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace-storage.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-storage.spec.ts`.
 
+### SC-UKV-2059 — the width the reader set stands after a reload
+
+Given a screen with a workspace that has a key
+When the reader moves the list handle and reloads the page
+Then the list stands at the moved width, kept under the key of the registry
+
+Covered: `apps/message-bus-admin-e2e/src/chat-section.spec.ts`.
+
 ### SC-UKV-2058 — the reset forgets the kept state for good
 
 Given the workspace and the menu keep their state, former records lie next to it
