@@ -348,6 +348,30 @@ PR в main не открывай \\n" >/dev/null
     report "$at — граница пять минут назад — прошла" "$(TZ=Asia/Vladivostok night_run 'до 9' "$(night_far -5)" нет | grep -c 'список не создан')" "1"
     rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/sub"
 }
+# Блок команды `/night`, печатающий правила `permissions.ask` из настроек пользователя, проекта, местных и
+# управляемых, обеими оболочками.
+night_ask_cases() {
+    local sh="$1" home tree got
+    home="$(mktemp -d)"; tree="$(mktemp -d)"
+    ask_run() { (cd "$tree" && env HOME="$home" CLAUDE_PROJECT_DIR="$tree" RT_MANAGED_SETTINGS="$home/managed.json" CLAUDE_CONFIG_DIR= "$sh" "$ASK_BLOCK" 2>&1); }
+    report "menu: SC-AK-2057 — ${sh##*/}: без файлов настроек тихо" "$(ask_run)" ''
+    mkdir -p "$home/.claude" "$tree/.claude"
+    printf '{"permissions":{"ask":["Bash(rm:*)"]}}\n' >"$home/.claude/settings.json"
+    printf '{"permissions":{"ask":["Bash(git push:*)"]}}\n' >"$tree/.claude/settings.json"
+    printf '{"permissions":{"ask":["Bash(docker:*)"]}}\n' >"$tree/.claude/settings.local.json"
+    printf '{"permissions":{"ask":["WebFetch"]}}\n' >"$home/managed.json"
+    got="$(ask_run | sed 's/.*: //' | tr '\n' ' ')"
+    report "menu: SC-AK-2057 — ${sh##*/}: правила ask всех файлов напечатаны" "$got" 'Bash(rm:*) Bash(git push:*) Bash(docker:*) WebFetch '
+    rm -rf "$home" "$tree"
+}
+ASK_BLOCK="$(mktemp)"
+awk '/^```bash$/ { inside = 1; text = ""; next } /^```$/ { if (inside && text ~ /permissions\.ask/) printf "%s", text; inside = 0; next } inside { text = text $0 "\n" }' \
+    "$TESTS/../assets/commands/night.md" > "$ASK_BLOCK"
+for night_shell in bash zsh; do
+    command -v "$night_shell" >/dev/null && night_ask_cases "$(command -v "$night_shell")"
+done
+rm -f "$ASK_BLOCK"
+
 NIGHT_TREE="$(mktemp -d)"
 git init -q "$NIGHT_TREE" >/dev/null 2>&1
 NIGHT_BLOCK="$NIGHT_TREE/block.sh"
