@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.4 · pitfalls/testing.md · b9a9dacb9c91 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · pitfalls/testing.md · 655290dd1f5d · правится надстройкой, не здесь -->
 # Verification — cold part
 
 Pitfalls: traps already stepped on. Loaded not with the rule but on demand — an ordinary
@@ -110,8 +110,8 @@ The rule is `testing`; the articles that hold the law stand there.
 - **The mask and the width.** The list frame shifted by a pixel whole, including the columns
   where nothing changed.
 - **The missing command and the expired limit.** A guard in such a case judged nothing, and the
-  zero exit read as a verdict. The dispatcher of the events refuses a tool call and the end of a
-  turn when an interpreter, the parser of the input or the limiter is not there. A guard whose call
-  ran past its limit refuses and names the variable that raises it, and a hook of git exits
-  non-zero. The way out is a move of the owner in their own terminal or editor.
+  zero exit read as a verdict. The dispatcher of the events refuses a tool call, its permission
+  window and the end of a turn when an interpreter, the parser of the input or the limiter is not
+  there. A guard whose call ran past its limit refuses and names the variable that raises it, and a
+  hook of git exits non-zero. The way out is a move of the owner in their own terminal or editor.
 

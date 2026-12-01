@@ -305,7 +305,10 @@ window_case() {
     run "$dir" PermissionRequest "$@"
 }
 window_case w-limit 'sleep 12' RT_HOOK_LIMIT_ZZ_WINDOW=1
-report 'SC-AK-2070 — ветка за пределом запрещает окно' "$(window_refused 'zz-window.sh ran past its limit of 1 s')" да
+report 'SC-AK-2070 — ветка за пределом запрещает окно' "$(window_refused 'BLOCKED: zz-window.sh ran past its limit of 1 s')" да
+# Возврат каретки и цвет в выводе ветки: с ними в тексте решение перестаёт разбираться.
+window_case w-control 'printf "SAID\r\033[31m\n" >&2; exit 1'
+report 'SC-AK-2070 — управляющий знак в выводе ветки не ломает запрет окна' "$(window_refused SAID)" да
 window_case w-unparsed '<<<<<<< HEAD'
 report 'SC-AK-2070 — неразобранная ветка запрещает окно' "$(window_refused 'zz-window.sh does not parse')" да
 window_case w-code 'echo SAID >&2; exit 2'

@@ -8,17 +8,19 @@
 # Prints the answer of `night-call` — one JSON line with the morning list and the line that ends the
 # night — and returns 0 while a call is refused at night. Prints nothing and returns 1 otherwise: day,
 # a night declared by words with no record to compare its order with, and everything the engine
-# cannot be asked about. Returns 124 when the engine ran past its limit: nothing was judged, and the
-# caller refuses by `rt_night_refused`.
+# cannot be asked about. Returns 124 when the engine ran past its limit: nothing was judged. The
+# guards of the night and the decider then refuse by `rt_night_refused`, the conscience guard in its
+# own words.
 #
 # Why a file of its own. The guard of night questions, the call of the decider and the guard of the
 # permission window need one answer about the night; a copy of the search of the engine and of the
 # profile would diverge in silence.
 #
 # The engine runs under `time-limit.sh`: past `RT_NIGHT_CALL_LIMIT` seconds (10) its whole group ends.
+# Without perl the limit goes by `timeout`; with neither command the engine runs unlimited.
 #
 # FAIL-OPEN: no engine or a broken one — the answer is «day», and the window opens as it does by day.
-# A missing command: the dispatcher refuses first; called past it, this file answers «day».
+# With node or jq missing the answer is «day» too. The dispatcher refuses a missing command first.
 
 # shellcheck disable=SC1091
 command -v rt_limit_refused >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/time-limit.sh" 2>/dev/null
@@ -28,9 +30,9 @@ rt_night_limit() { rt_limit_of PreToolUse RT_NIGHT_CALL_LIMIT 10; }
 
 # The refusal of an engine past its limit, in the form of the event. Whether the night runs is not
 # known then, so the words name the move of a night as well.
-#   rt_night_refused <event> <hook>
+#   rt_night_refused <event> <hook> [the input of the hook: a repeated end of a turn is released]
 rt_night_refused() {
-    rt_refusal_answer "$1" "BLOCKED: $2 ran past its limit of $(rt_night_limit) s: the engine of the night did not answer, so the call was not judged. Retry once. If it repeats and nobody answers, do not repeat it again: take a way that opens no window, add the question to the morning list and take the next work. The owner raises RT_NIGHT_CALL_LIMIT under \"env\" of .claude/settings.local.json in their own editor and restarts the session."
+    rt_refusal_answer "$1" "BLOCKED: $2 ran past its limit of $(rt_night_limit) s: the engine of the night did not answer, so the call was not judged. Retry once. If it repeats and nobody answers, do not repeat it again: take a way that opens no window, add the question to the morning list and take the next work. The owner raises RT_NIGHT_CALL_LIMIT under \"env\" of .claude/settings.local.json in their own editor and restarts the session." "${3:-}"
 }
 
 rt_night_call() {

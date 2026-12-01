@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/git-guard-push-ahead.sh · 16456b36fe4f · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/git-guard-push-ahead.sh · 12ee80280629 · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #
 # NOT a guard: it has no `rt-hook:` declaration and is called by hand or by the agent —
 # `bash .claude/hooks/git-guard-push-ahead.sh`, in the background. The guard cannot run a step
-# longer than its hook limit, and a guard cut by the limit lets the call through with no verdict;
+# longer than its hook limit: past it the dispatcher refuses the call with no verdict on the push;
 # here no limit cuts the run.
 #
 # The base, the profile and the marks are the guard's own — the helper `git-guard-push-marks.sh`

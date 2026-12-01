@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/dispatch.sh · b8b19e9104d1 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/dispatch.sh · fc4e90980b51 · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -249,7 +249,7 @@ rt_dispatch_refusing() {
 # Written here, so it stands with any neighbour lost or old: there a text or the code 2 decides nothing.
 rt_dispatch_window_deny() {
     local json
-    json="$(printf '%s' "$1" | tr '\n\t' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    json="$(printf '%s' "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
     printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$json"
 }
 # Without a command that runs, without a file the dispatcher sources and without a node that serves

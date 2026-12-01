@@ -114,6 +114,10 @@ setTimeout(() => {}, 20000);
 EOF
 CHILD="$TMP/child-left" limited "$TMP/child.mjs" 1 >/dev/null; sleep 4
 limit_case 'потомок движка снят по пределу' "$([ -e "$TMP/child-left" ] && echo жив || echo снят)" снят
+# Повторный конец хода отказ ночи отпускает: иначе зависший движок держит сессию в петле.
+stop_refused() { (export RT_HOOK_CWD="$TMP"; . "$HOOKS/night-call.sh"; rt_night_refused Stop zz-stop.sh "$1" | jq -r '.decision // empty'); }
+limit_case 'первый конец хода запрещён, повторный отпущен' \
+    "$(stop_refused '{}') [$(stop_refused '{"stop_hook_active":true}')]" 'block []'
 
 # Каталог списка из профиля дерева: профиль присваивает его без `export`.
 fresh; said 'делай'; mkdir -p "$TMP/elsewhere" "$TMP/.claude/rt-kit"

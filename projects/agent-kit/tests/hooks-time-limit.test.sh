@@ -154,6 +154,7 @@ code="$(input_of stop-call | (cd "$REPO" && PATH="$TMP/perl-only" CLAUDE_PROJECT
 report "SC-AK-2045 — без time-limit.sh: диспетчер запрещает вызов и ветку не зовёт" "$code $([ -e "$TMP/asked" ] && echo зван || echo не-зван)" '2 не-зван'
 
 # Постоянный сторож по всем хукам пакета: поиск по названным файлам пропустил новый хук с голым alarm.
-report "SC-AK-2069 — голого alarm нет ни в одном хуке" "$(grep -l 'alarm shift' "$HOOKS"/*.sh | wc -l | tr -d ' ')" 0
+report "SC-AK-2069 — голого alarm нет ни в одном хуке" \
+    "$(find "$HOOKS" -name '*.sh' ! -name time-limit.sh -exec grep -lE 'alarm[[:space:]]*(\(|shift|[0-9]|\$)' {} + | wc -l | tr -d ' ')" 0
 
 suite_result "хуки: предел снимает вызов вместе с потомками"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/night-permission-guard.sh · ba8c50d75cce · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/night-permission-guard.sh · f66be5ff62ce · правится надстройкой, не здесь
 # rt-hook: PermissionRequest
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh, hooks/time-limit.sh
 #
@@ -18,7 +18,7 @@
 # The guard only refuses or says nothing: it never allows a call.
 #
 # FAIL-OPEN: no input, no engine or a broken one — the window opens.
-# A missing command: the dispatcher refuses first; called past it, this hook passes.
+# With node or jq missing this hook passes. The dispatcher refuses a missing command first.
 
 RT_GUARD_NAME=night-permission-guard
 RT_GUARD_RULE=autonomous-work

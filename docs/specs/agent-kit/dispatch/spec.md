@@ -99,8 +99,8 @@ edit guards and the turn-closing guards.
   dispatcher, and one slow branch would spend it for all the branches after it. The limit is the one
   the branch declares; with none or zero it is 300 s, on the prompt of the owner 8. The variable
   `RT_HOOK_LIMIT_<NAME>`, named after the file, raises it. Past the limit the branch ends with
-  everything it started, with the code 124. A tool call, the end of a turn and the end of a helper's
-  turn are refused, naming the branch and the variable. Every other event is told in one answer, and
+  everything it started, with the code 124. A tool call, its permission window, the end of a turn and
+  the end of a helper's turn are refused, naming the branch and the variable. Every other event is told in one answer, and
   the branches after it run; on a session start, a prompt and a completed call the words go into the
   context. The delivery guard declares 3600 s: on the opening of a PR it measures every done step of
   the plan again, and those checks take tens of minutes. Under the default no such PR opens.
@@ -123,12 +123,13 @@ edit guards and the turn-closing guards.
 - **The refused events are a tool call, its permission window and the end of a turn.** The window of
   `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
   failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
-  temporary file and with a hung jq. The host reads only its decision with the code 0 there, so the
+  temporary file and with a hung jq. A branch failed there with any non-zero code, while a call is
+  not refused by a code other than 2. The host reads only its decision with the code 0 there, so the
   dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
   limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
   a merge and the install of node pass the window as they pass the call.
-- **Without a working command of the hooks, the limiter or the facts, a tool call and the end of a
-  turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
+- **Without a working command of the hooks, the limiter or the facts, a tool call, its permission
+  window and the end of a turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Every probe
   has a limit: 10 s, on the prompt 8; `RT_HOOK_LIMIT_PROBE` raises it to 30, there to 8, and the
   record bounds the probes after it is read. Perl is probed under a limiter of the shell itself, the

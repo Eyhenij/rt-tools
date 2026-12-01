@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/night-ask-guard.sh · 15308b23665d · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/night-ask-guard.sh · ead17b581f76 · правится надстройкой, не здесь
 # rt-hook: PreToolUse AskUserQuestion|EnterPlanMode
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh, hooks/time-limit.sh
 #
@@ -18,7 +18,7 @@
 #
 # FAIL-OPEN: no input, no engine or a broken one — the call passes. A false refusal would lock the
 # conversation with an owner who is back.
-# A missing command: the dispatcher refuses first; called past it, this hook passes.
+# With node or jq missing this hook passes. The dispatcher refuses a missing command first.
 
 RT_GUARD_NAME=night-ask-guard
 RT_GUARD_RULE=autonomous-work

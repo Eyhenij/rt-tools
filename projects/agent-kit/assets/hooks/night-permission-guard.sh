@@ -17,7 +17,7 @@
 # The guard only refuses or says nothing: it never allows a call.
 #
 # FAIL-OPEN: no input, no engine or a broken one — the window opens.
-# A missing command: the dispatcher refuses first; called past it, this hook passes.
+# With node or jq missing this hook passes. The dispatcher refuses a missing command first.
 
 RT_GUARD_NAME=night-permission-guard
 RT_GUARD_RULE=autonomous-work
