@@ -273,3 +273,16 @@ over the threshold with no mark does not.
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, the cases in
 `projects/agent-kit/tests/turn-exit-window-cases.sh`.
+
+### SC-AK-2046 — while the night runs, a question window is refused
+
+Given a newest morning list, a record of the conversation, and a call of the question tool
+When the guard of night questions reads the call
+Then it refuses it in a night with a boundary ahead and in a night declared by words.
+It refuses after a complaint about a stop, a ban on questions and the line of the end of work too.
+It refuses with the handover directory of the tree profile and with a tree override that does not build.
+The refusal names the list, the default, the next work, the postponed approval, the line of the end and how an owner back ends the night.
+And it lets the call pass by day, with no list, past the boundary, after a new word without the quote or a ban with a stop.
+It passes with no record or no word of the owner under a list of words, and with an engine broken or past its time limit.
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.

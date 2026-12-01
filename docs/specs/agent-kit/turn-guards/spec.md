@@ -179,6 +179,12 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   of an agent hook for the question tool; a refusal of another check is never a reason to hold the
   question, and a held one starts with `BLOCKED by ask-judge:`. The approval of a plan leaves after
   the calls of the roles the plan needs: a light plan of a tree that names such plans needs none.
+- **While the night runs, a question window is refused, and the refusal names the default.** The night
+  is read by the measurer of the task flow, after the line of the end of its work too. Under a list of
+  words a record with no word of the owner passes the question. So do a broken engine and a missing one:
+  a false refusal would lock the conversation with an owner who is back. The window of the host that
+  approves a plan is not refused.
+- **The guards of the turn exit and of night questions read the morning list in the handover directory of the tree profile.**
 
 ## What is out of scope
 

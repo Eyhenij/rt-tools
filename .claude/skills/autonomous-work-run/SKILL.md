@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.42.3 · patterns/autonomous-work-run.md · 8120d4f9c700 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · patterns/autonomous-work-run.md · f964d0482062 · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -76,7 +76,10 @@ out of it. The calls are checked before the owner leaves, as the rule `autonomou
 A night declared by words, with no moment named, has another list: `<ГГГГ-ММ-ДД>-ночь.md` in the
 handover directory; a list already under that name is renamed first. Its head quotes the owner's last
 message before leaving word for word and has no line `Автономно до:`. A new order that continues the
-night becomes the quote:
+night becomes the quote. Without the command the list of a night declared by words
+is written before any other step: with no list a question window passes. While the night runs the
+window is refused; a complaint about a stop or a ban on questions keeps the night. After it the line
+of the end is removed, that message goes into the quote, and the queue is asked again:
 
 ```markdown
 Граница: до слова владельца — «<приказ дословно>»

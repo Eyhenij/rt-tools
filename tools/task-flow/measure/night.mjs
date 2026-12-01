@@ -1,16 +1,19 @@
-// rt-kit v0.42.3 · task-flow/measure/night.mjs · a3c84392f18c · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/measure/night.mjs · 3f4a6a708df4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *
- *   current()  `{ list, end, until }` or `{ list, end, order }` while the night runs, otherwise null
+ *   current()  `{ list, end, until }` or `{ list, end, order, heard }` while the night runs, otherwise
+ *              null; `heard` — the record holds a word of the owner
  *   over()     the night runs, and the last line of the list says its work ended
  *
  * The head of a list ends at the first row of the table. A line «Автономно до:» there decides alone:
  * the night runs while its moment lies ahead. With no such line the night is declared by words: the
  * first quote «…» that opens in the paragraph «Граница:» is the order, and the night runs while the
- * owner's last word of the record holds it, or the record holds no word. A missing record is day:
- * there is nothing to compare the order with.
+ * owner's last word of the record holds it, or the record holds no word. For `current` a complaint
+ * about a stop or a ban on questions after the order keeps the night; for `over` any word without the
+ * order ends it. A missing record is day: there is nothing to compare the order with.
  */
+import { complains } from './owner.mjs';
 
 /** The words the last line of a list opens with when the night has no work left. */
 const END = 'Работа ночи кончилась';
@@ -68,7 +71,8 @@ function holds(word, order) {
     return false;
 }
 
-function running(found, owner) {
+/** `words` of the flow: given, a complaint or a ban on questions is passed over to the word before it. */
+function running(found, owner, words) {
     if (!found) return null;
     const head = headOf(found.text);
     const night = { list: found.path, end: END };
@@ -78,12 +82,14 @@ function running(found, owner) {
     }
     const order = orderOf(head);
     if (!order || !owner.known()) return null;
-    const word = owner.words().at(-1)?.text;
-    return word === undefined || holds(word, order) ? { ...night, order } : null;
+    const said = owner.words();
+    const decides = said.findLast(({ text }) => holds(text, order) || !(words && complains(text, words)));
+    // Words that are all complaints and bans give no order: that is day.
+    return said.length === 0 || (decides && holds(decides.text, order)) ? { ...night, order, heard: said.length > 0 } : null;
 }
 
 export function current({ night, owner }) {
-    return () => running(night.list(), owner);
+    return (data) => running(night.list(), owner, data?.words);
 }
 
 export function over({ night, owner }) {

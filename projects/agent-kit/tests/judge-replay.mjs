@@ -274,6 +274,20 @@ const median = (values) => {
 };
 
 /**
+ * A fixture with `list` — the morning list of its case — is judged from the temporary tree `work`, which
+ * holds the judge text of `root` and that list alone: no list of the working copy decides its verdict.
+ */
+function nightTreeOf(fixture, work, root) {
+    if (!fixture.list) return root;
+    mkdirSync(join(work, '.claude/hooks'), { recursive: true });
+    mkdirSync(join(work, '.claude/handoff'), { recursive: true });
+    const laid = join(root, '.claude/hooks', HOOKS.judge);
+    copyFileSync(existsSync(laid) ? laid : join(HERE, '../assets/hooks', HOOKS.judge), join(work, '.claude/hooks', HOOKS.judge));
+    writeFileSync(join(work, '.claude/handoff/2198-01-01-ночь.md'), fixture.list);
+    return work;
+}
+
+/**
  * Runs the hook of `key` as the host runs it over every fixture with a verdict of that key; seconds
  * per case. `only` keeps the fixtures whose name starts with it.
  */
@@ -297,7 +311,10 @@ export function replayAsHook({ root, fixtures, expectedFile, model = null, pad =
                     .map((e) => JSON.stringify(e))
                     .join('\n')}\n`
             );
-            const input = key === 'ask' ? askInputOf(fixture, transcript, work, root) : hookInputOf(fixture, transcript, root);
+            const input =
+                key === 'ask'
+                    ? askInputOf(fixture, transcript, work, root)
+                    : hookInputOf(fixture, transcript, nightTreeOf(fixture, work, root));
             const prompt = hook.prompt.replace('$ARGUMENTS', JSON.stringify(input));
             const started = Date.now();
             let answer;

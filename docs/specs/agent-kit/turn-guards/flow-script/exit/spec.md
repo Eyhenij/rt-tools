@@ -108,12 +108,18 @@ not by a person.
   with no key or no number leaves «отложить RT-N».
 - **While the night runs, the refusal names the default of the rule `autonomous-work` with the morning list instead of the owner's menu; once the night is over, the menu is back.**
 - **The night of a list with a line «Автономно до:» runs while its moment lies ahead, and that line decides alone.**
-- **A night declared by words runs while the owner's last word holds the order quoted by the line «Граница:», or the record holds no word of the owner.**
+- **A night declared by words runs while the owner's last word that is no complaint or ban holds the order quoted by the line «Граница:», or the record holds no word of the owner.**
+  A complaint is one about a stop. A ban is one on questions in the forms the measurer knows: «не
+  задавай мне вопросов», «хватит спрашивать» and such, with any words after them. A known ban sets no
+  stop and lifts none, and a stop word next to it stands. Asking another, «не спрашивай базу», a
+  question about a ban and a retold one are none. A message whose last signal stops is neither. Words
+  that are all complaints and bans are day. For the release by the line of the end nothing is passed
+  over.
   The order is the first quote «…» that opens in the paragraph of that line, read to its own closing
   mark. Nested quotes and empty lines stand inside it. A word holds it as whole words; breaks, spaces
   and the case are not told apart. A missing record is day. So is a head with no whole quote or with
-  an empty one, and a later word without the quote. A queued event of the hosting, a notice of the
-  host and a message of another session are no word of the owner.
+  an empty one, and a later word without the quote that is neither. A queued event of the hosting, a
+  notice of the host and a message of another session are no word of the owner.
 - **While the night runs, a morning list whose last line opens with «Работа ночи кончилась» releases the turn, and the refusal of a night names that line.**
 - **The command `/night` that continues a list with new words removes the line of the end of work.**
 - **The command `/night` continues only a list whose boundary lies ahead, and the owner's new words rewrite its head; any other night gets a new list with its own boundary and words, and a boundary that is no moment ahead starts none.**
@@ -222,7 +228,7 @@ Not applicable: the guard judges one turn of one session.
   it. The line is not dated, since the age of the file tells nothing. In a night with a boundary an
   old line releases every turn until the session sets the current moment; a new order of a night
   removes it.
-- **A night declared by words leans to day.** The menu still comes after a second message without the
+- **A night declared by words leans to day.** The menu still comes after a second message that is no complaint or ban and holds no
   quote, a quote that differs by a mark, a letter or a straight quote, and a message of the hosting
   the host records as typed. The session picks the quote itself. A short one is held by any later
   message that says it, and a longer message holds it even when it negates it. A lone «»» inside the

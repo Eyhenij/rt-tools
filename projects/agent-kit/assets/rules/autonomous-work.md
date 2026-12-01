@@ -65,18 +65,23 @@ flowchart TD
 - **A night declared by words, with no moment named, starts with the same steps, and its list quotes
   the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
   line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
-  turn-exit guard takes it for night while the owner's last word holds the quote, and for day without
-  the list or the quote. A new order that continues the night becomes the quote.
+  guards take it for night while the owner's last word holds the quote, a complaint about a stop apart
+  and a ban on questions too, and for day without the list or the quote. A new order that continues the night becomes the quote.
+  Without the command the list is written before any other step: with no list no guard sees the night.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
   `Автономно до:` gets the current moment before any other step: until then the guards answer the
   owner at the desk as if they were away. A night with no moment ends by the owner's next word
-  that does not hold the quote.
+  without the quote. A complaint about a stop or a ban on questions ends no night, timed or not.
+- **A question window is not opened while the night runs.** `night-ask-guard` refuses it, after the
+  line of the end of work too, and names the default: the grill, the morning list, the next work. A
+  plan approval has no default: its task is postponed.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and
   holds nothing to take: the list is completed, and its last line opens with
   «Работа ночи кончилась». The turn-exit guard releases the turn by it. A new order of a night
   removes that line before any other step: left in place, it releases the first turn of the new night.
+  After a complaint or a ban it releases nothing: removed, the message quoted, the queue re-asked.
 - **The command does not repeat the order of the night.** It raises the rule and the pattern:
   rewritten into the command, the order would become a second source and diverge from the first
   silently.
@@ -130,9 +135,10 @@ flowchart TD
 Nothing checks that the session ended at its boundary or by the owner's word, and nothing asks the
 queue: the line of the end of work is the executor's word, and the guard releases the turn by it. The
 turn-exit guard reads the newest list to name a default instead of the owner's menu and to release a
-night whose work ended; the model hook on the turn's end reads the line `Автономно до:` alone, for
-the send of an incident record. The guards that ask by their own window read neither, and a tree
-that has taught one of them names it in the companion. The ban on what is visible from outside past the
+night whose work ended; the model hook on the turn's end reads both lines of the night with its own
+tools, for the send of an incident record and a night whose work ended. The guards that ask by their
+own window read neither, and a tree that has taught one of them names it in the companion. Where there
+is no list, a question window passes: that an order given by words starts the list is held by the rule. The ban on what is visible from outside past the
 allowance, the chain's base, a written default and a readiness command named before the stage are
 held by the rule, not by a guard: the push command is no different from the one made by day.
 

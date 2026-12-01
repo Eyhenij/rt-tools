@@ -179,7 +179,7 @@ export function measureJson(model, result) {
     return { ...result, action: state?.action ?? null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -288,6 +288,18 @@ async function runMonitorCall(model, base) {
 }
 
 /**
+ * Whether a window asking the owner is refused now, on the hook input from stdin: `{ refuse, list, end }`
+ * with `until` or `order` as one JSON line, exit 0 when it is refused — the night runs, and where it is
+ * declared by words the record holds a word to compare its order with. The guard of night questions asks it.
+ */
+async function runNightCall(model, base) {
+    const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
+    if (input.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
+    const night = (await openReaders(model, base))('measure.night.current');
+    return { refuse: night !== null && night.heard !== false, ...night };
+}
+
+/**
  * Cleans the folder a broken step run put back, at a start of the engine, by `cleanBroken` of the
  * history source: `{ verdict, folder }` or null. A folder kept because it was edited after the run is
  * named on stderr, so nobody reads its older progress for the branch's own.
@@ -300,9 +312,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -356,6 +368,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const verdict = await runMonitorCall(model, dirname(path));
             console.log(JSON.stringify(verdict));
             process.exit(verdict.refuse ? 0 : 1);
+        } else if (command === 'night-call') {
+            const call = await runNightCall(model, dirname(path));
+            console.log(JSON.stringify(call));
+            process.exit(call.refuse ? 0 : 1);
         } else if (command === 'guard') {
             console.log((await runGuard(model, dirname(path))) ?? '');
         } else if (command === 'forecast') {

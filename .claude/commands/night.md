@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.3 · commands/night.md · 58708832b056 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · commands/night.md · 7fae3f5c5914 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -27,15 +27,17 @@ merge, the end of an epic — is written as the latest moment the owner expects 
 
 The owner's word that the night is over, or their return before the boundary, ends it at once: the
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
-menu and windows are back with it.
+menu and windows are back with it. A complaint about a stop or a ban on questions is neither: the
+night goes on, and the line stays untouched.
 
 A night declared by words with no moment named, without this command, asks for no boundary and goes
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
 A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. The head
 carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
-the quote is the owner's last message before they leave, word for word. The turn-exit guard takes it
-for night while the owner's last word holds the quote; with no such list it takes it for day. A new
-order that continues the night becomes the quote and removes the line «Работа ночи кончилась».
+the quote is the owner's last message before they leave, word for word. The guards take it for night
+while the owner's last word holds the quote, a complaint about a stop apart and a ban on questions
+too; with no such list they take it for day. A new order that continues the night becomes the quote and removes the line
+«Работа ночи кончилась».
 
 ## 2. Raise the rule and the pattern
 
