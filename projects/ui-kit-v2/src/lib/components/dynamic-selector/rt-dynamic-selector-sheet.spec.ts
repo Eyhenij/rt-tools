@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ApplicationRef, EnvironmentProviders, Provider, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
@@ -59,7 +60,11 @@ function settle(fixture: TFixture): void {
 
 /** Шторка и её пункты живут в оверлее CDK — ищем их в документе. */
 function inSheet(selector: string): HTMLElement[] {
-    return Array.from(document.querySelectorAll<HTMLElement>(`.rt-popover-sheet ${selector}`));
+    return Array.from(document.querySelectorAll<HTMLElement>(`rt-popover-sheet ${selector}`));
+}
+
+function sheetOpen(): boolean {
+    return document.querySelector('[qa-dataid="popover-sheet"]')?.classList.contains('rt-bottom-sheet--open') ?? false;
 }
 
 describe('Динамический селектор в нижней шторке (вход sheetCards)', (): void => {
@@ -69,7 +74,7 @@ describe('Динамический селектор в нижней шторке
     });
 
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-1914 — выбор нескольких: каждый пункт — карточка с флажком кита', (): void => {
@@ -95,7 +100,9 @@ describe('Динамический селектор в нижней шторке
         const rows: HTMLElement[] = inSheet('[qa-dataid="dynamic-selector-row"]');
         expect(rows).toHaveLength(3);
         expect(rows.every((row: HTMLElement): boolean => row.classList.contains('rt-dynamic-selector-popup__row--card'))).toBe(true);
-        expect(inSheet('.rt-radio-button--card')).toEqual([]);
+        const radios: HTMLElement[] = inSheet('[qa-dataid="dynamic-selector-option"] [role="radio"]');
+        expect(radios).toHaveLength(3);
+        expect(radios.some((radio: HTMLElement): boolean => radio.classList.contains('rt-radio-button--card'))).toBe(false);
     });
 
     it('шторка открыта по высоте содержимого, «Применить» стоит в её шапке, своих кнопок окно не рисует', (): void => {
@@ -106,7 +113,9 @@ describe('Динамический селектор в нижней шторке
             '[qa-dataid="bottom-sheet-action"] [qa-dataid="dynamic-selector-sheet-apply"]'
         )[0] as HTMLButtonElement;
         expect(apply.disabled).toBe(true);
-        expect(inSheet('.rt-dynamic-selector-popup__foot--empty')).toHaveLength(1);
+        const feet: HTMLElement[] = inSheet('[qa-dataid="dynamic-selector-foot"]');
+        expect(feet).toHaveLength(1);
+        expect(feet[0].classList).toContain('rt-dynamic-selector-popup__foot--empty');
     });
 
     it('SC-UKV-1789 — с отметками шторка спрашивает перед закрытием, «Применить» вопроса пишет выбор', (): void => {
@@ -133,7 +142,7 @@ describe('Динамический селектор в нижней шторке
         settle(fixture);
 
         expect(inSheet('[qa-dataid="bottom-sheet-confirm"]')).toEqual([]);
-        expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
+        expect(sheetOpen()).toBe(false);
     });
 
     it('«Применить» в шапке пишет отмеченное и закрывает шторку', (): void => {
@@ -145,7 +154,7 @@ describe('Динамический селектор в нижней шторке
         settle(fixture);
 
         expect(valueOf(fixture)).toEqual([1]);
-        expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
+        expect(sheetOpen()).toBe(false);
     });
 
     it('SC-UKV-1767 — пока список загружается, «Применить» в шапке выключена и с отметками', (): void => {
@@ -166,6 +175,8 @@ describe('Динамический селектор в нижней шторке
 
         expect(inSheet('[qa-dataid="dynamic-selector-option"]')).toHaveLength(3);
         expect(inSheet('[qa-dataid="dynamic-selector-options"]')[0].classList).not.toContain('rt-dynamic-selector-popup__list--cards');
-        expect(inSheet('.rt-checkbox--card')).toEqual([]);
+        const boxes: HTMLElement[] = inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]');
+        expect(boxes).toHaveLength(3);
+        expect(boxes.some((box: HTMLElement): boolean => box.classList.contains('rt-checkbox--card'))).toBe(false);
     });
 });
