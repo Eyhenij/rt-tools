@@ -290,6 +290,12 @@ printf '22.1.0\n' >"$HOOKED/.nvmrc"
 report "SC-AK-2048 — нерабочая старшая того же мажора: отказ называет установку пина" \
     "$(NVM_DIR="$TMP/nvm-beside-22.5.0-22.1.0" git_hook node14 '' commit-msg.sh)" \
     '1 commit-msg: refused — node v22.1.0 is pinned in .nvmrc, and node v22.5.0 of nvm does not run; PATH gives v14.0.0 — nvm install 22.1.0; if it answers that the version stands already, nvm uninstall 22.5.0 and install again. The message was not judged.'
+printf '14.0.0\n' >"$HOOKED/.nvmrc"
+report "SC-AK-2051 — коммит при пине 14 и узле 14: отказ строкой целиком" "$(git_hook node14 '' commit-msg.sh)" \
+    '1 commit-msg: refused — node v14.0.0 is pinned in .nvmrc, and the checks of the hooks do not run on a node older than 18 — raise the pin to 18 or newer. The message was not judged.'
+report "SC-AK-2051 — коммит при пине 14 под CI проходит" "$(git_hook node14 true commit-msg.sh)" '0 '
+printf '18.20.0\n' >"$HOOKED/.nvmrc"
+report "SC-AK-2051 — коммит при пине 18 проходит" "$(git_hook node18 '' commit-msg.sh)" '0 '
 rm -f "$HOOKED/.nvmrc"
 for bin in dead-1:node dead-4:jq dead-5:jq; do
     for hook in commit-msg pre-push; do

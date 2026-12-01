@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/pre-push.sh · e1576c8adb7c · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/pre-push.sh · b905100f947d · правится надстройкой, не здесь
 # The checks before a push, as a hook of git itself, not of the agent.
 #
 # Requires: hooks/push-set.sh, hooks/git-guard-push-marks.sh, hooks/facts.sh, hooks/decide.sh
@@ -37,7 +37,8 @@
 # the runner too, and the pipeline's own pushes would wait for the whole set there.
 #
 # It judges with the node `.nvmrc` pins, put first in PATH, and with `jq`. Without either of them or
-# without `facts.sh` the push is refused with the way out, and a refusal holds with no decider.
+# without `facts.sh` the push is refused with the way out, and a refusal holds with no decider. A pin
+# older than 18, or one no node serves, refuses a push with checks to run before the first of them.
 #
 # FAIL-OPEN: not a repository, no file `push-set.sh`, no profile or no `rt_push_checks`, an empty
 # set, under `CI` — pass.

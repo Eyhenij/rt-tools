@@ -36,12 +36,13 @@
 #   rt_node_pin [root]               the version `.nvmrc` pins; empty for an alias and for no pin
 #   rt_node_serves <version> <pin>   whether the version serves the pin
 #   rt_node_at_least <a> <b>         whether version a is not lower than b
+#   rt_node_pin_old <pin>            whether the pin is under `rt_node_pin_floor`, a node 18
 #   rt_node_installed                the versions of nvm with an executable node, the highest first
 #   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
 #   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
-#   rt_node_pin_mismatch [root]      one line when no installed node serves the pin and the node
-#                                    of PATH does not either; empty otherwise
+#   rt_node_pin_mismatch [root]      one line when the pin is too old, or when no installed node
+#                                    serves it and the node of PATH does not either; empty otherwise
 #   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
 #                                    PATH of the caller; 1 with the line in `rt_hook_missing` when
 #                                    node or jq is not found or runs no code
@@ -352,6 +353,10 @@ rt_node_at_least() {
         for (i = 1; i <= n; i++) { if (x[i] + 0 > y[i] + 0) exit 0; if (x[i] + 0 < y[i] + 0) exit 1 } exit 0 }'
 }
 
+# A pin under this version is refused: the checks of the hooks do not run on such a node.
+rt_node_pin_floor=18
+rt_node_pin_old() { [ -n "$1" ] && ! rt_node_at_least "$1" "$rt_node_pin_floor"; }
+
 # Whether node $1 serves pin $2: the pinned version itself; for a major or a major and a minor, any
 # version under it; for a full version, a newer one of the same major too.
 rt_node_serves() {
@@ -433,13 +438,18 @@ rt_node_newest_dir() {
     return 0
 }
 
-# One line when no installed node serves the pin and the node of PATH does not serve it either: no
-# step of a set runs then, and the line names the command that installs it. A node of PATH that
-# serves the pin runs the steps as before.
+# One line when the pin is too old, or when no installed node serves it and the node of PATH does not
+# serve it either: no step of a set runs then, and the line names what to put right. A node of PATH
+# that serves the pin runs the steps as before.
 rt_node_pin_mismatch() {
     local root="${1:-.}" pin have shown dead
     pin="$(rt_node_pin "$root")"
     [ -n "$pin" ] || return 0
+    if rt_node_pin_old "$pin"; then
+        printf 'node v%s is pinned in .nvmrc, and the checks of the hooks do not run on a node older than %s — raise the pin to %s or newer' \
+            "$pin" "$rt_node_pin_floor" "$rt_node_pin_floor"
+        return 0
+    fi
     [ -n "$(rt_node_pinned_dir "$root")" ] && return 0
     if have="$(rt_command_starts node)"; then
         rt_node_serves "$have" "$pin" && return 0

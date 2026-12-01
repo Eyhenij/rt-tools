@@ -119,14 +119,11 @@ rt_dispatch_note() {
 # do is replaced by one under nvm; the pins of the other roots only help to find it: a call may stand
 # in a subdirectory, outside of the tree or in another repository with a pin of its own.
 rt_dispatch_floor=20
-# A pin under this one is refused: the checks of the hooks do not run on such a node, and a branch
-# whose engine fails lets the action through.
-rt_dispatch_pin_floor=18
-rt_dispatch_old_pin() { [ -n "$rt_dispatch_pin" ] && ! rt_node_at_least "$rt_dispatch_pin" "$rt_dispatch_pin_floor"; }
 rt_dispatch_node() {
     local strict="${CLAUDE_PROJECT_DIR:-$here/../..}" root dir="" have version
     rt_dispatch_pin="$(rt_node_pin "$strict")"
-    rt_dispatch_old_pin && return 1
+    # A branch whose engine fails on a too old node lets the action through.
+    rt_node_pin_old "$rt_dispatch_pin" && return 1
     if have="$(rt_command_starts node)"; then
         if [ -n "$rt_dispatch_pin" ]; then
             rt_node_serves "$have" "$rt_dispatch_pin" && return 0
@@ -226,8 +223,8 @@ rt_dispatch_lost() {
 # dispatcher finds what it installed under nvm.
 rt_dispatch_unmet() {
     local home="${NVM_DIR:-${HOME:-}/.nvm}" version="${rt_dispatch_pin:-$rt_dispatch_floor}" want found have code=0 said way install dead
-    rt_dispatch_old_pin &&
-        rt_dispatch_refuse "the hooks judged nothing: node v$rt_dispatch_pin is pinned in .nvmrc, and the checks of the hooks do not run on a node older than $rt_dispatch_pin_floor. The owner raises the pin to $rt_dispatch_pin_floor or newer in their own editor."
+    rt_node_pin_old "$rt_dispatch_pin" &&
+        rt_dispatch_refuse "the hooks judged nothing: node v$rt_dispatch_pin is pinned in .nvmrc, and the checks of the hooks do not run on a node older than $rt_node_pin_floor. The owner raises the pin to $rt_node_pin_floor or newer in their own editor."
     want="node $rt_dispatch_floor or newer is needed"
     [ -n "$rt_dispatch_pin" ] && want="node v$rt_dispatch_pin is pinned in .nvmrc"
     if ! rt_dispatch_has node; then

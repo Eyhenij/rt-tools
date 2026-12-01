@@ -91,7 +91,8 @@ There is no interface: the guard answers with a refusal text, the run ahead with
   the commands that reinstall it, another one beside the install of the pin. The git hook refuses
   before it counts the steps. When `PATH` gives no node, or one too old to run the decision table,
   both say the line themselves. The run ahead says the same line and ends with the code of a run
-  that did not start. An empty set does not let such a push through.
+  that did not start. An empty set does not let such a push through. A pin older than 18 stops the
+  set the same way, whatever node serves it.
 - **A call that runs the set ahead and does not end with its exit code is refused with the ready
   form.** A background notice carries the code of the last command of the call, and a code printed
   into the output is no substitute for it. Only a background call is judged: a call in the

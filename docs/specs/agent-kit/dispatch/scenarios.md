@@ -340,8 +340,11 @@ When a tool call is dispatched
 Then it is refused with a request to raise the pin, and no command passes
 And during a merge the command that undoes it passes
 And a pin of 18 with a node that serves it passes
+And a commit message outside `CI` and a push with checks to run are refused under such a pin
+And under `CI` the commit message passes
 
-Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`,
+`projects/agent-kit/tests/pre-push.test.sh`.
 
 ### SC-AK-2049 — with no pin a node of 20 or newer is needed
 

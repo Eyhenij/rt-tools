@@ -116,8 +116,8 @@ edit guards and the turn-closing guards.
   floor, what PATH gives, where nvm was searched and two ways out.
 - **A pin older than 18 is refused.** The checks of the hooks do not run on such a node, and a branch
   whose engine fails lets the action through. The refusal asks the owner to raise the pin and offers
-  no command. The git hooks do not refuse such a pin: a commit or a push their checks pass goes
-  through, and a failed check refuses with or without the decider.
+  no command. The git hooks refuse such a pin too: the commit message hook outside `CI`, the push
+  before its first step.
 - **One command installs the node and passes while it is refused.** It is the line of the refusal,
   `source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install <version>`, alone in the call.
   Without the key, loading nvm with no default version ends with the code 3. It passes only when jq

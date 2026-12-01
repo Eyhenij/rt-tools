@@ -20,8 +20,8 @@
 # why the format is checked here, on the spot, and not by eye at review.
 #
 # It judges with the node `.nvmrc` pins, put first in PATH, and with `jq`. Without either of them
-# running, without `facts.sh`, or outside of `CI` with no node serving the pin, the commit is refused
-# with the way out, and a refusal holds with no decider.
+# running or without `facts.sh` the commit is refused with the way out, and so it is outside of `CI`
+# with a pin older than 18 or one no node serves. A refusal holds with no decider.
 #
 # FAIL-OPEN: no checker (a fresh clone without installed dependencies) — pass. The format is not
 # checked then, and that is better than a jammed commit.
