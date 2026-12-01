@@ -8,6 +8,7 @@
 ### Code Refactoring
 
 - **rt:ui-kit-v2:** общие типы кита лежат в `models` внутри `core`, модель `rt-data-table` — во входе `@rt-tools/ui-kit-v2/data-table-model`; прежние импорты работают. Новые имена: `TRtLabelCase`, `TRtTooltipPlacement` и `TRtDataTableLook` в корне и в `core`, шесть имён модели таблицы в `data-table` (RT-2883)
+- **rt:ui-kit-v2:** новые `qa-dataid` в разметке; вид, классы и прежние имена не меняются. Выбор из списка: `select-label`, `select-readonly`, `select-option-label`, `select-toggle-space`, `select-clear-slot`, `select-clear-inline`. Выпадающий список: `dynamic-selector-foot`, `dynamic-selector-title`. Боковое меню: `side-menu-rail-title`, `side-menu-rail-icon`, `side-menu-panel-body`, `side-menu-sub-item-title`, `side-menu-sub-item-icon`, `side-menu-sub-item-match`. Кнопка-значок: `icon-button-indicator`. Правка на месте: `inline-edit-chip`, `inline-edit-middle`, `inline-edit-head`, `inline-edit-tail` (RT-2882)
 
 ### Deprecations
 
