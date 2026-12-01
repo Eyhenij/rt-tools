@@ -126,7 +126,7 @@ ta_broken_run() { # запускает шаг 1.3 в фоне и ждёт нач
     # Метку ставит команда шага: к этому времени папка возвращена целиком, а запись о возврате — этого
     # запуска. Запуск обрывает набор; пока он жив, набор успевает трижды запустить движок и под нагрузкой.
     rm -f "$TB/.git/ta-live" "$TB/.git/rt-kit-restored.json"
-    (cd "$TB" && RT_FLOW_STEP_LIMIT_MS=20000 exec node "$TA_ENGINE" step 1.3) >/dev/null 2>&1 &
+    (cd "$TB" && exec node "$TA_ENGINE" step 1.3) >/dev/null 2>&1 &
     local i
     for i in $(seq 300); do [ -e "$TB/.git/ta-live" ] && break; sleep 0.1; done
     jq -r .pid "$TB/.git/rt-kit-restored.json"
@@ -165,6 +165,9 @@ rm -rf "$TB/docs/tasks/RT-6-arc"
 pid="$(ta_broken_run)"
 kill -9 "$pid" 2>/dev/null
 wait 2>/dev/null
+# Без этой проверки следующая зелёная и тогда, когда запуск папку не вернул.
+report "archive: SC-AK-1824 — оборванный запуск вернул папку целиком" \
+    "$(test -e "$TB/docs/tasks/RT-6-arc/probe.txt" && echo есть || echo нет)" 'есть'
 rm -f "$TB/docs/tasks/RT-6-arc/probe.txt"
 ta_engine "$TB" states >/dev/null
 report "archive: SC-AK-1824 — неполная папка оборванного возврата убрана" "$(ta_folder "$TB")" 'нет'
