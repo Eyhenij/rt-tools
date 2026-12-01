@@ -5,8 +5,8 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { IStoryState, STORY_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../radius/rt-radius.model';
+import { IRtIcon } from '../../../../models';
+import { RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 import { RtIconButtonContentDirective } from '../../rt-icon-button-content.directive';
 import { RtIconButtonComponent } from '../../rt-icon-button.component';
 import { IRtIconButton } from '../../rt-icon-button.model';

@@ -6,7 +6,7 @@ import { classesOf, createRtFixture, el } from '../../../testing/rt-kit-testing'
 import { RT_ICON_GLYPH_STRATEGY, RtIconFontService } from './rt-icon-font.service';
 import { RtIconComponent } from './rt-icon.component';
 import { RT_ICON_SPRITE_ID } from './rt-icon.const';
-import { IRtIcon } from './rt-icon.model';
+import { IRtIcon } from '../../models';
 import { provideRtIcons } from './rt-icon.providers';
 import { RT_ICON_SETS_CONFIG } from './rt-icon.registry';
 import { IRtIconSetsConfig } from './rt-icon-sets.logic';

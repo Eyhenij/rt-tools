@@ -7,7 +7,7 @@ import { EListSortOrder, ISortModel, TNullable } from '@rt-tools/utils';
 import { createRtFixture, qa, qaAll, textOf } from '../../../../testing/rt-kit-testing';
 import { RtIconComponent } from '../../icon/rt-icon.component';
 import { RtDataTableIconDirective } from '../rt-data-table-icon.directive';
-import { ERtDataTableColumnType, IRtDataTable } from '../rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../../data-table-model';
 import { RtDataTableHeaderCellComponent } from './rt-data-table-header-cell.component';
 
 interface IEntity extends Record<string, unknown> {

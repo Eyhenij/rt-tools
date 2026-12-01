@@ -8,7 +8,7 @@ import { createRtFixture, qa, qaAll, textOf } from '../../../testing/rt-kit-test
 import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
 import { RtPopoverDirective } from '../popover/rt-popover.directive';
 import { RtRadiusDirective } from '../radius/rt-radius.directive';
-import { TRtRadius } from '../radius/rt-radius.model';
+import { TRtRadius } from '../../models';
 import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
 import { IRtDynamicSelector } from './rt-dynamic-selector.model';
 

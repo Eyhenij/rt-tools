@@ -1,3 +1,5 @@
+import { TRtLabelCase } from '@rt-tools/ui-kit-v2/core';
+
 /**
  * Модель `rt-dynamic-selector`: один корневой неймспейс с префиксом `I`.
  */
@@ -9,7 +11,7 @@ export namespace IRtDynamicSelector {
     export type Mode = 'single' | 'multi';
 
     /** Регистр подписи кнопки: как есть, каждое слово с заглавной или вся заглавными. */
-    export type LabelCase = 'none' | 'title' | 'upper';
+    export type LabelCase = TRtLabelCase;
 
     /** Строки всплывающего выбора: отмеченные раньше над разделителем и найденные под ним. */
     export interface PopupRows<T> {

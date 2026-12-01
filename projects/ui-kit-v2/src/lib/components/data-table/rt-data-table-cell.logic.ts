@@ -2,7 +2,7 @@ import { isNumber, isString, TNullable } from '@rt-tools/utils';
 
 import { kitNameOf } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 
 /** Значение ячейки: как его отдала запись или как его переделала колонка. */
 export function dataTableCellValue<T>(row: T, column: IRtDataTable.Column<T>): T[keyof T] | string | number {

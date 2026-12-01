@@ -6,15 +6,25 @@
  */
 export * from './config';
 export * from './i18n';
+export * from './models';
 export * from './options';
 export * from './platform';
 export * from './pipes';
 export * from './scroll';
 export * from './tokens';
 export * from './util';
-export * from './components/button/rt-button.model';
-export * from './components/data-table/rt-data-table.model';
-export * from './components/input/rt-input.model';
-export * from './components/radius/rt-radius.model';
-export * from './components/icon/rt-icon.model';
-export * from './components/icon/rt-icon-names';
+
+export {
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    ERtDataTableCellColor,
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    ERtDataTableColumnType,
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    ERtDataTableFilterType,
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    RT_DATA_TABLE_PRESET_FROM_HOST,
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    type IRtDataTable,
+    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
+    type TRtDataTableFilters,
+} from '@rt-tools/ui-kit-v2/data-table-model';

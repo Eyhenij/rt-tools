@@ -29,7 +29,7 @@ import { filter, Observable, Subject, switchMap } from 'rxjs';
 import { carryThemeScope, IRtKitConfig, materialPresetClassesOf, rtKitDefault } from '@rt-tools/ui-kit-v2/core';
 import { RtTooltipComponent } from './rt-tooltip.component';
 import { isTooltipTextCut, tooltipPlacement, tooltipPositions } from './rt-tooltip.logic';
-import { IRtTooltip } from './rt-tooltip.model';
+import { IRtTooltip } from '@rt-tools/ui-kit-v2/core';
 
 const SHOW_DELAY_MS: number = 300;
 const VIEWPORT_MARGIN: number = 8;

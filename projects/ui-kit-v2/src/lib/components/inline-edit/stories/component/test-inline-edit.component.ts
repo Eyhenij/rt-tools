@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject } from '@angular/core';
 
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { RtInlineEditComponent } from '../../rt-inline-edit.component';
 import { IRtInlineEdit } from '../../rt-inline-edit.model';
 

@@ -19,7 +19,7 @@ import { BreakpointsService } from '../../platform';
 import { classesOf, createRtFixture, el, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';
 import { EFilterOperatorType, IFilterModel } from '@rt-tools/utils';
 
-import { TRtRadius } from '../radius/rt-radius.model';
+import { TRtRadius } from '../../models';
 import { IRtTable } from './rt-table.model';
 import { RtTableComponent } from './rt-table.component';
 

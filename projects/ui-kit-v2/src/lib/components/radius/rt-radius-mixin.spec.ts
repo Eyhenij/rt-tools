@@ -2,7 +2,7 @@ import { join } from 'node:path';
 
 import { compileString } from 'sass';
 
-import { RT_RADIUS_STEPS } from './rt-radius.model';
+import { RT_RADIUS_STEPS } from '../../models';
 
 interface ICompiledRule {
     selector: string;

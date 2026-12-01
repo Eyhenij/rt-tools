@@ -7,7 +7,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { IStoryState, STORY_CONTROL_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { TRtTextareaAppearance, TRtTextareaResize, RtTextareaComponent } from '../../rt-textarea.component';
 
 /** Короткий текст — им показаны состояния поля. */

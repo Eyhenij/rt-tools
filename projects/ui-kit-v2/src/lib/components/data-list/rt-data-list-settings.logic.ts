@@ -2,7 +2,7 @@ import { TitleCasePipe } from '@angular/common';
 
 import { BreakStringPipe } from '@rt-tools/core';
 
-import { IRtDataTable } from '@rt-tools/ui-kit-v2/core';
+import { IRtDataTable } from '@rt-tools/ui-kit-v2/data-table-model';
 import { IRtTable } from '@rt-tools/ui-kit-v2/table';
 
 const breakString: BreakStringPipe = new BreakStringPipe();

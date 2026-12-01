@@ -5,7 +5,7 @@ import { EFilterOperatorType, EListSortOrder, IFilterModel, ISortModel, TNullabl
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtDataTable } from '../../rt-data-table.model';
+import { IRtDataTable } from '../../../data-table-model';
 import { TestRtDataTableCellComponent } from './test-data-table-cell.component';
 import {
     ITestDataTableRow,

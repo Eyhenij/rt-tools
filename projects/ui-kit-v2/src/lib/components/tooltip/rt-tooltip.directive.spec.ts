@@ -5,7 +5,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRtKit } from '../../config/rt-kit-config.providers';
 import { createRtFixture, el } from '../../../testing/rt-kit-testing';
 import { RtTooltipDirective } from './rt-tooltip.directive';
-import { IRtTooltip } from './rt-tooltip.model';
+import { IRtTooltip } from '../../models';
 
 /** Подсказка живёт в оверлее CDK — ищем её в документе. */
 function tip(): HTMLElement | null {

@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtButtonDirective } from '../../rt-button.directive';
-import { TRtRadius } from '../../../radius/rt-radius.model';
-import { IButton } from '../../rt-button.model';
+import { TRtRadius } from '../../../../models';
+import { IButton } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

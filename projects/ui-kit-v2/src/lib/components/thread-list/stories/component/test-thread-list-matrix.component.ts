@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import {
     PLACEHOLDER_MARK_BARS,
     PLACEHOLDER_MARK_BLOCK,

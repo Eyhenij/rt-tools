@@ -5,7 +5,7 @@ import { IPageModel, TNullable } from '@rt-tools/utils';
 
 import { createRtFixture, el, els, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtDataTableConfigService } from '../data-table/rt-data-table-config.service';
-import { ERtDataTableColumnType, IRtDataTable } from '../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../data-table-model';
 import { RtDataListComponent } from './rt-data-list.component';
 import { RtDataListSelectorsDirective } from './rt-data-list-selectors.directive';
 

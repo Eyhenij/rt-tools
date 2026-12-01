@@ -2,7 +2,7 @@ import { Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RtRadiusDirective } from './rt-radius.directive';
-import { RT_RADIUS_DEFAULT, TRtRadius } from './rt-radius.model';
+import { RT_RADIUS_DEFAULT, TRtRadius } from '../../models';
 
 @Component({
     selector: 'rt-radius-host',

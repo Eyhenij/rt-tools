@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtMenuItemComponent } from '../../rt-menu-item.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { IRtMenu } from '../../rt-menu.model';
 
 /**

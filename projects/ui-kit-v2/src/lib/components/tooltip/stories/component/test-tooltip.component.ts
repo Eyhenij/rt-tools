@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtButtonDirective } from '../../../button/rt-button.directive';
 import { RtTooltipDirective } from '../../rt-tooltip.directive';
-import { IRtTooltip } from '../../rt-tooltip.model';
+import { IRtTooltip } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

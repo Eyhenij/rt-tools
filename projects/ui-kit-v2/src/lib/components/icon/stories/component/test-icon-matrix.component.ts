@@ -5,9 +5,9 @@ import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { CATEGORY_ORDER, categoryOf, TIconCategory } from '../../icon-categories';
 import { iconMaterialDrawn } from '../../rt-icon-sets';
-import { iconsName } from '../../rt-icon-names';
+import { iconsName } from '../../../../models';
 import { RtIconComponent } from '../../rt-icon.component';
-import { IRtIcon } from '../../rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TIconMatrixPart =

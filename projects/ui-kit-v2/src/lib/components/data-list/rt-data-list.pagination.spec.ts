@@ -5,7 +5,7 @@ import { IPageModel } from '@rt-tools/utils';
 
 import { createRtFixture, el, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';
 import { RtDataTableConfigService } from '../data-table/rt-data-table-config.service';
-import { ERtDataTableColumnType, IRtDataTable } from '../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../data-table-model';
 import { RtDataListComponent } from './rt-data-list.component';
 
 interface IEntity extends Record<string, unknown> {

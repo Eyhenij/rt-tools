@@ -8,6 +8,16 @@
 // ядро: настройки, словари, среда исполнения, токены, пайпы, прокрутка, чистые функции
 export * from '@rt-tools/ui-kit-v2/core';
 
+// имена модели таблицы называются явно: через `core` они устарели, из корня — нет
+export {
+    ERtDataTableCellColor,
+    ERtDataTableColumnType,
+    ERtDataTableFilterType,
+    type IRtDataTable,
+    RT_DATA_TABLE_PRESET_FROM_HOST,
+    type TRtDataTableFilters,
+} from '@rt-tools/ui-kit-v2/data-table';
+
 // компоненты
 export * from '@rt-tools/ui-kit-v2/accordion';
 export * from '@rt-tools/ui-kit-v2/ai-prompt-input';

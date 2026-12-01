@@ -4,7 +4,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { FormControl } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 
-import { IRtIcon } from '../../../../lib/components/icon/rt-icon.model';
+import { IRtIcon } from '../../../../lib/models';
 import { RT_ICON_PRESET_ATTRIBUTE } from '../../../../lib/components/icon/rt-icon.const';
 
 import { createRtFixture, qa, qaAll, textOf } from '../../../../testing/rt-kit-testing';

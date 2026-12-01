@@ -32,9 +32,15 @@ export const uiKitV2Config = [
     },
     {
         // Корень второго кита переотдаёт свои же точки входа: так приложение берёт компонент из
-        // корня, а сборщик кладёт в кусок только модуль этого компонента. Соседний пакет
-        // реэкспортировать по-прежнему нельзя.
-        files: ['projects/ui-kit-v2/src/public-api.ts'],
+        // корня, а сборщик кладёт в кусок только модуль этого компонента. Так же вход `core` отдаёт
+        // прежние имена модели таблицы, таблица — свою модель, подсказка — тип из общих типов.
+        // Соседний пакет реэкспортировать по-прежнему нельзя.
+        files: [
+            'projects/ui-kit-v2/src/public-api.ts',
+            'projects/ui-kit-v2/src/lib/core.ts',
+            'projects/ui-kit-v2/src/lib/components/data-table/index.ts',
+            'projects/ui-kit-v2/src/lib/components/tooltip/index.ts',
+        ],
         rules: {
             'no-restricted-syntax': [
                 'error',

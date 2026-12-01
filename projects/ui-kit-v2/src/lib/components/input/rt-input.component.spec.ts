@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 
 import { createRtFixture, el, hostClasses, qa, setInputs, textOf } from '../../../testing/rt-kit-testing';
 import { RtInputComponent } from './rt-input.component';
-import { IRtInput } from './rt-input.model';
+import { IRtInput } from '../../models';
 
 @Component({
     selector: 'rt-input-host',

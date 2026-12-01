@@ -6,7 +6,7 @@ import { TNullable } from '@rt-tools/utils';
 
 import { createRtFixture, el, qa, textOf } from '../../../../testing/rt-kit-testing';
 import { RtIconButtonComponent } from '../../icon-button/rt-icon-button.component';
-import { IRtInput } from '../../input/rt-input.model';
+import { IRtInput } from '../../../models';
 import { RtDataListToolbarActionsDirective, RtDataListToolbarSelectorsDirective } from '../rt-data-list-toolbar.directive';
 import { RtDataListToolbarComponent } from './rt-data-list-toolbar.component';
 

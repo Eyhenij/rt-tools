@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { RtMessageComponent } from '../../rt-message.component';
 import { IRtTag } from '../../../tag/rt-tag.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

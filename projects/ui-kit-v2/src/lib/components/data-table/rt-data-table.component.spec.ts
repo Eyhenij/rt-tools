@@ -10,7 +10,7 @@ import { createRtFixture, el, els, qa, qaAll, textOf } from '../../../testing/rt
 import { RtIconComponent } from '../icon/rt-icon.component';
 import { RtDataTableConfigService } from './rt-data-table-config.service';
 import { RtDataTableComponent } from './rt-data-table.component';
-import { ERtDataTableColumnType, IRtDataTable } from './rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../data-table-model';
 import { RtDataTableCustomCellsDirective, RtDataTableRowActionsDirective } from './rt-data-table-cells.directive';
 import { RtDataTableIconDirective } from './rt-data-table-icon.directive';
 

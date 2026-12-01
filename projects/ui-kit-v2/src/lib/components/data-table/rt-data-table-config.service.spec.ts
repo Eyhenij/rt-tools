@@ -4,7 +4,7 @@ import { Observable, Subject } from 'rxjs';
 import { IDBStorageService } from '@rt-tools/core';
 
 import { RtDataTableConfigService } from './rt-data-table-config.service';
-import { ERtDataTableColumnType, IRtDataTable } from './rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../data-table-model';
 
 interface IEntity {
     id: string;

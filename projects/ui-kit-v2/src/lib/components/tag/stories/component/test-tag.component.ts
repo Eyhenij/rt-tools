@@ -2,8 +2,8 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtTagComponent } from '../../rt-tag.component';
 import { IRtTag } from '../../rt-tag.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
-import { TRtRadius } from '../../../radius/rt-radius.model';
+import { IRtIcon } from '../../../../models';
+import { TRtRadius } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

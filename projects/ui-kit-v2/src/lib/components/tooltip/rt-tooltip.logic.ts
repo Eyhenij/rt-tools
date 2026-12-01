@@ -1,6 +1,6 @@
 import { ConnectedPosition } from '@angular/cdk/overlay';
 
-import { IRtTooltip } from './rt-tooltip.model';
+import { IRtTooltip } from '@rt-tools/ui-kit-v2/core';
 
 /** Зазор между подсказкой и host'ом. */
 const TOOLTIP_GAP_PX: number = 6;
