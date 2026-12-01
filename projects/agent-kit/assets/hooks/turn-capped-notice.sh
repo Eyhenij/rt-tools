@@ -42,9 +42,9 @@ capped_refusals() {
     local cap line count at due said state step
     # The words alone also stand in texts that quote them: the shape of the record decides.
     cap="$(grep -nF 'A hook blocked the turn from ending' "$1" 2>/dev/null | jq -Rr '
-        capture("^(?<n>[0-9]+):(?<j>.*)$") | .n as $n | (.j | fromjson?) as $o
+        index(":") as $i | .[:$i] as $n | (.[$i + 1:] | fromjson?) as $o
         | select($o.type == "system" and $o.subtype == "informational" and $o.isSidechain != true)
-        | ($o.content | tostring | capture("^A hook blocked the turn from ending (?<c>[0-9]+) consecutive times")) as $m
+        | ($o.content | tostring | capture("^A hook blocked the turn from ending (?<c>\\d+) consecutive times")) as $m
         | "\($n) \($m.c) \($o.timestamp // "")"' 2>/dev/null | tail -1)"
     [ -n "$cap" ] || return 0
     read -r line count at <<<"$cap"

@@ -282,8 +282,9 @@ rm -f "$DISPATCH_DIR/aaa_window.sh" "$DISPATCH_DIR/zzz_says.sh"
 {
     printf '#!/usr/bin/env bash\n'
     printf '# rt-hook: PreToolUse Bash\n'
-    printf '. "$(dirname "$0")/hook-input.sh"\n'
-    printf 'printf "длина %%s, в окружении [%%s]\\n" "$(rt_hook_cmd | wc -c | tr -d " ")" "${RT_HOOK_CMD+да}"\n'
+    # Поток читается самой веткой: общий читатель кладёт вход в окружение, а на Linux предел одной переменной
+    # меньше этой команды.
+    printf 'printf "длина %%s, в окружении [%%s]\\n" "$(jq -r .tool_input.command | wc -c | tr -d " ")" "${RT_HOOK_INPUT+да}${RT_HOOK_CMD+да}"\n'
 } > "$DISPATCH_DIR/aaa_large.sh"
 chmod +x "$DISPATCH_DIR/aaa_large.sh"
 head -c 600000 /dev/zero | tr '\0' a > "$DISPATCH_DIR/large.txt"
