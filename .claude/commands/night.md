@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.3 · commands/night.md · 71b808922712 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.3 · commands/night.md · 58708832b056 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -29,8 +29,13 @@ The owner's word that the night is over, or their return before the boundary, en
 line `Автономно до:` gets the current moment by a file edit, before any other step, and the day's
 menu and windows are back with it.
 
-A night declared by words, without this command, starts with the same steps: without the list and
-its boundary line the guards take it for day.
+A night declared by words with no moment named, without this command, asks for no boundary and goes
+by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
+A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. The head
+carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
+the quote is the owner's last message before they leave, word for word. The turn-exit guard takes it
+for night while the owner's last word holds the quote; with no such list it takes it for day. A new
+order that continues the night becomes the quote and removes the line «Работа ночи кончилась».
 
 ## 2. Raise the rule and the pattern
 
@@ -111,12 +116,14 @@ The list lies next to the handover of the session, is created by this command wi
 its head, and is appended to after each closed piece of work. A newest list whose boundary still
 lies ahead means a broken night resumed — after midnight too: it is read and continued, not written
 over. Run with nothing filled in, the block leaves its head as it is; run with the owner's new words,
-it rewrites the three lines of the head and keeps the rows. A list whose boundary has passed, or
+it rewrites the three lines of the head, keeps the rows and removes the line «Работа ночи
+кончилась»: the new night has work again. A list whose boundary has passed, or
 carries a boundary the guards cannot read, belongs to a past night: its allowance is not carried
-over, and a new list is created. The block reads the profile itself, from the root the guards read:
+over, and a new list is created. A night with no moment is resumed by reading its list: this block
+is for a night with a boundary. The block reads the profile itself, from the root the guards read:
 the shell keeps nothing between calls.
 
-Two lines of the head are read by the guards and the morning. `Автономно до:` is the boundary as a
+Two lines of the head of a night with a boundary are read by the guards and the morning. `Автономно до:` is the boundary as a
 moment, `ГГГГ-ММ-ДДTЧЧ:ММ`, translated from the owner's words by the session: while it lies ahead,
 the turn-exit guard names a default instead of the owner's menu; once it has passed, the day goes
 as usual. `Разрешено:` carries the owner's words from section 5. The model hook on the turn's end reads
@@ -162,6 +169,7 @@ if [ -z "$empty" ] && ahead "$moment"; then
             !table && /^Граница:/ { print "Граница: " ENVIRON["W"]; next }
             !table && /^Автономно до:/ { print "Автономно до: " ENVIRON["U"]; next }
             !table && /^Разрешено:/ { print "Разрешено: " ENVIRON["A"]; next }
+            /^[[:space:]]*Работа ночи кончилась/ { next }
             { print }' "$list" > "$list.new" && mv "$list.new" "$list"
     else
         today="$dir/$(date +%Y-%m-%d)-ночь.md"
@@ -193,11 +201,12 @@ the line of a postponed task are in the pattern `autonomous-work-run`.
 Then the work goes by the rule and the pattern, and the last reply gives the list — the same one
 that lies in the file.
 
-Where a turn-exit guard is laid out, it holds a working turn until the scenario is over or the
-owner stops it by a stop word or Esc. Before the boundary it names a default instead of a menu, and
-a question does not end the turn either. So the list is appended along the way and lies in the file
-at any minute. The guards do not end the night: the boundary only gives the owner's menu back, and
-the night ends with the end of the scenario, or with the owner's stop word, Esc or return.
+Where a turn-exit guard is laid out, it holds a working turn until the scenario is over, the owner
+stops it by a stop word or Esc, or the work of the night ends. During the night it names a default
+instead of a menu, and a question does not end the turn either. So the list is appended along the
+way and lies in the file at any minute. With no work left, the last line of the list opens with
+«Работа ночи кончилась», and the guard releases the turn. The boundary gives the owner's menu back,
+and the night also ends with the owner's stop word, Esc or return.
 
 ## What this command does not do
 

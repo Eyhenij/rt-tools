@@ -44,6 +44,7 @@ The engine lets a turn end before the scenario does when a case is met, asked in
 - **6** · a role session — `measure.session.role`
 - **7** · the host did not answer twice — `measure.host.silent`
 - **8** · the menu did not reach the owner — `measure.session.menuLost`
+- **9** · the work of the night is over — `measure.night.over`
 <!-- /flow:turn-end -->
 
 A question to the owner, a guard's refusal, a handover and handed-in work do not end a turn. A

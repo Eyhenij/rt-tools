@@ -29,7 +29,8 @@ te_run() {
 te_run <<'JS'
 import { buildModel } from '../assets/checks/flow-model.mjs';
 import { isWriteCommand, saysStop } from '../assets/checks/flow-data.mjs';
-import { releaseCase, holdReason, menuCause, menuOptions, nightBoundary, decide } from '../assets/checks/flow-verdict.mjs';
+import { releaseCase, holdReason, menuCause, menuOptions, decide } from '../assets/checks/flow-verdict.mjs';
+import { boundary as nightBoundary } from '../assets/task-flow/measure/night.mjs';
 import * as ci from '../assets/task-flow/measure/ci.mjs';
 import { judgeCall } from '../assets/checks/flow-guard.mjs';
 import { wordOf as sourceWordOf } from '../assets/task-flow/source/owner.mjs';
@@ -193,7 +194,6 @@ out('menu: SC-AK-1797 — старше предела: идущая задача
 out('menu: SC-AK-1797 — простой без кончившейся задачи по-прежнему зовёт меню', `${idlesAt([called('Edit'), refused])} ${unreadOf([called('Edit'), refused])}`, 'true false');
 out('end: SC-AK-1764 — в состоянии «работа-отдана» ожидание не отпускает', released({ ...WAITING, 'measure.pr.handed': true }), 'held');
 out('end: SC-AK-1764 — молчащий хостинг на вопросе о PR ожидание не держит', releaseCase(model, (name) => { if (name === 'measure.pr.handed') throw Object.assign(new Error('silent'), { name: 'HostSilent' }); return WAITING[name] ?? false; }, held)?.log ?? 'held', 'a background task of the session runs');
-
 out('menu: SC-AK-1443 — заблокированная задача — берётся следующая незаблокированная', String(ownerMenu.includes('takes the next unblocked task')), 'true');
 
 out('menu: SC-AK-1842 — меню отказа несёт «отложить RT-N» и «подскажу путь», без «стоп»', String(['«отложить RT-7»', '«подскажу путь»'].every((option) => ownerMenu.includes(option)) && !ownerMenu.includes('«стоп»')), 'true');
@@ -212,7 +212,7 @@ out('menu: SC-AK-1930 — строка после таблицы границе�
 out('menu: SC-AK-1930 — строка не с начала границей не считается', `${boundary('Слова: Автономно до: 2026-11-24T08:00')} ${boundary('**Автономно до:** 2026-11-24T08:00')}`, 'null null');
 out('menu: SC-AK-1930 — момент, которого нет на часах, — не граница', ['2026-11-24T25:00', '2026-13-01T08:00', '2026-11-32T08:00', '2026-11-24T08:60'].map((at) => boundary(`Автономно до: ${at}`)).join(' '), 'null null null null');
 out('menu: SC-AK-1930 — граница с возвратом каретки читается', boundary('Автономно до: 2026-11-24T08:00\r'), '2026-11-24T08:00');
-const NIGHT = { until: '2026-11-24T08:00', list: '.claude/handoff/2026-11-24-ночь.md' };
+const NIGHT = { until: '2026-11-24T08:00', list: '.claude/handoff/2026-11-24-ночь.md', end: 'Работа ночи кончилась' };
 const nightOfCause = (cause) => holdReason(model, stage, null, { ...HOLD_MENU, cause, night: NIGHT });
 const isDefault = (text) => String(text.includes('An autonomous session does not ask the owner') && text.includes(NIGHT.list) && text.includes(NIGHT.until) && !text.includes("owner's menu:") && !text.includes('подскажу путь'));
 out('menu: SC-AK-1930 — night boundary ahead gives a default: шаг запрещает другая проверка', isDefault(nightOfCause(menuCause(forbiddenBy))), 'true');

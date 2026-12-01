@@ -14,6 +14,7 @@
     records: { open: {} },
     design: { open: {} },
     coupling: { open: {} },
+    night: { open: {} },
   },
 
   measure: {
@@ -60,6 +61,10 @@
       hung: { session: source.session, tree: source.tree },
     },
     host: { silent: { host: source.host } },
+    night: {
+      current: { night: source.night, owner: source.owner },
+      over: { night: source.night, owner: source.owner },
+    },
     // Read by the verdict before the release cases: a CI run nobody watches or a red run nobody read
     // holds the stop, the end of the scenario included.
     ci: { hold: { git: source.git, host: source.host, tree: source.tree, session: source.session, owner: source.owner } },
@@ -178,6 +183,7 @@
     role: { when: measure.session.role, order: 6, log: 'a role session' },
     hostSilent: { when: measure.host.silent, order: 7, log: 'the host did not answer twice' },
     menuLost: { when: measure.session.menuLost, order: 8, log: 'the menu did not reach the owner' },
+    nightOver: { when: measure.night.over, order: 9, log: 'the work of the night is over' },
   },
 
   words: {

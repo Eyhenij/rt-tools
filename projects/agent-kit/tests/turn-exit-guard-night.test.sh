@@ -13,10 +13,10 @@ fi
 
 # Граница — местное время: под UTC случай ловит чтение как UTC.
 night_local="$(cd "$TESTS" && TZ=Asia/Vladivostok node --input-type=module 2>&1 <<'JS'
-import { nightBoundary } from '../assets/checks/flow-verdict.mjs';
+import { boundary } from '../assets/task-flow/measure/night.mjs';
 const at = (hour) => new Date(2026, 10, 24, hour, 0);
 const list = 'Автономно до: 2026-11-24T08:00\n';
-console.log(`${nightBoundary(list, at(7))} ${nightBoundary(list, at(9))}`);
+console.log(`${boundary(list, at(7))} ${boundary(list, at(9))}`);
 JS
 )"
 report "menu: SC-AK-1930 — граница читается местным временем" "$night_local" "2026-11-24T08:00 null"
@@ -45,6 +45,130 @@ night_list "$ELSEWHERE" 2199-01-02T08:00 2198-01-01
 RT_HANDOFF_DIR="$ELSEWHERE" expect_reason "menu: SC-AK-1930 — каталог списка из окружения, абсолютный тоже" "$IDLE" 'An autonomous session does not ask the owner'
 rm -rf "$ELSEWHERE"
 
+# Ночь по словам над настоящими источниками: список в каталоге передачи и запись разговора. «без меню» —
+# измеритель называет ночь, «меню» — день.
+night_cases="$(cd "$TESTS" && node --input-type=module 2>&1 <<'JS'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { current } from '../assets/task-flow/measure/night.mjs';
+import * as nightSource from '../assets/task-flow/source/night.mjs';
+import * as ownerSource from '../assets/task-flow/source/owner.mjs';
+
+const ORDER = 'работай далее без остановок';
+const list = (...head) => `# Список к утру\n\n${head.join('\n')}\n`;
+const quoted = (quote = ORDER) => list(`Граница: до слова владельца — «${quote}».`);
+const typed = (text) => ({ type: 'user', message: { content: [{ type: 'text', text }] } });
+const queued = (content) => ({ type: 'queue-operation', operation: 'enqueue', content });
+const answer = (text) => ({ type: 'user', toolUseResult: { answers: { q: text } }, message: { content: [{ type: 'tool_result', content: `The user answered: "q"="${text}"` }] } });
+const refused = (text) => ({ type: 'user', message: { content: [{ type: 'tool_result', content: `The user doesn't want to proceed with this tool use. The tool use was rejected. To tell you how to proceed, the user said:\n${text}` }] } });
+const silent = [{ type: 'assistant', message: { content: [{ type: 'text', text: 'дальше' }] } }];
+const said = typed(ORDER);
+
+const home = mkdtempSync(join(tmpdir(), 'night-'));
+process.env.CLAUDE_PROJECT_DIR = home;
+delete process.env.RT_HANDOFF_DIR;
+const run = (name, want, lists, record = [said]) => {
+    rmSync(join(home, '.claude'), { recursive: true, force: true });
+    mkdirSync(join(home, '.claude/handoff'), { recursive: true });
+    [lists].flat().filter(Boolean).forEach((text, index) => writeFileSync(join(home, `.claude/handoff/2198-01-0${index + 1}-ночь.md`), text));
+    process.env.RT_FLOW_TRANSCRIPT = join(home, 'record.jsonl');
+    rmSync(process.env.RT_FLOW_TRANSCRIPT, { force: true });
+    if (record) writeFileSync(process.env.RT_FLOW_TRANSCRIPT, record.map((entry) => JSON.stringify(entry)).join('\n'));
+    const got = current({ night: nightSource.open(), owner: ownerSource.open() })() ? 'без меню' : 'меню';
+    console.log(`menu: SC-AK-2039 — ${name}|${got}|${want}`);
+};
+
+run('приказ хвостом', 'без меню', quoted(), [typed('отчёт готов? Дальше работай далее без остановок в режиме ночи')]);
+run('цитата на три строки', 'без меню', list('Граница: до слова — «работай', 'далее без', 'остановок».'));
+run('регистр цитаты', 'без меню', quoted('Работай Далее без остановок'));
+run('первая из двух цитат', 'без меню', list(`Граница: «${ORDER}», а не «хватит»`));
+run('слов нет', 'без меню', quoted(), silent);
+run('приказ в очереди', 'без меню', quoted(), [typed('привет'), queued(ORDER)]);
+run('приказ ответом окна', 'без меню', quoted(), [typed('привет'), answer(ORDER)]);
+run('приказ набран в отказе', 'без меню', quoted(), [typed('привет'), refused(ORDER)]);
+run('событие проверки в очереди', 'без меню', quoted(), [said, queued('<ci-monitor-event>run failed</ci-monitor-event>')]);
+run('письмо соседней сессии в очереди', 'без меню', quoted(), [said, queued('<cross-session-message from="x">готово</cross-session-message>')]);
+run('перезапуск приложения в очереди', 'без меню', quoted(), [said, queued('The app was quit while you were working. Please continue from where you left off.')]);
+run('простой соседней сессии в очереди', 'без меню', quoted(), [said, queued('[Cross-session idle notice] "Выпуск" is idle now')]);
+run('поручение другой сессии набранным', 'без меню', quoted(), [said, typed('Task (from the session that started this one): проверь')]);
+run('письмо напарника в очереди', 'без меню', quoted(), [said, queued('<teammate-message from="x">готово</teammate-message>')]);
+const LONG = 'Бери эпик.\n\nГлавное: работай «без остановок» до конца';
+run('цитата с пустой строкой и полем внутри', 'без меню', quoted(LONG), [typed(LONG)]);
+run('список с переносами CRLF', 'без меню', list('Граница: до слова владельца —', `«${ORDER}»`).replaceAll('\n', '\r\n'));
+run('кусок вложенной цитаты', 'меню', quoted('делай «эпик «ночь» целиком» до утра'), [typed('эпик «ночь» целиком брось')]);
+run('приказ внутри слова', 'меню', quoted('да'), [typed('когда это кончится?')]);
+run('цитата не закрыта', 'меню', list(`Граница: «${ORDER}`));
+run('приказ началом слова', 'меню', quoted('да'), [typed('дата какая?')]);
+run('вложенная цитата читается до своей кавычки', 'меню', quoted('делай «эпик» целиком'), [typed('делай «эпик» брось')]);
+const HUGE = 'иди '.repeat(9000).trim();
+run('приказ длиннее предела шаблона', 'без меню', quoted(HUGE), [typed(HUGE)]);
+run('только поручение другой сессии', 'без меню', quoted(), [typed('Task (from the session that started this one): проверь')]);
+run('команда в очереди', 'меню', quoted(), [said, queued('/compact')]);
+run('записи нет', 'меню', quoted(), null);
+run('второе сообщение', 'меню', quoted(), [said, typed('что лежит в ветке?')]);
+run('слово в очереди', 'меню', quoted(), [said, queued('подожди, посмотрю')]);
+run('ответ окном без приказа', 'меню', quoted(), [said, answer('да')]);
+run('слово набрано в отказе', 'меню', quoted(), [said, refused('не так')]);
+run('граница без цитаты', 'меню', list('Граница: до утра'));
+run('пустая цитата', 'меню', list('Граница: «»'));
+run('цитата другой строки', 'меню', list('Граница: до утра', `Разрешено: «${ORDER}»`));
+run('цитата за пустой строкой', 'меню', list('Граница: до утра', '', `«${ORDER}»`));
+run('граница после таблицы', 'меню', list('| Работа |', '| --- |', `Граница: «${ORDER}»`));
+run('прошедшая граница с цитатой', 'меню', quoted() + 'Автономно до: 2001-01-02T08:00\n');
+run('нечитаемая граница с цитатой', 'меню', quoted() + 'Автономно до: 8 утра\n');
+run('новейший список дневной', 'меню', [quoted(), list('Граница: до утра')]);
+run('списка нет', 'меню', null);
+rmSync(home, { recursive: true, force: true });
+JS
+)"
+report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "38"
+while IFS='|' read -r label got want; do
+    [ -n "$want" ] || continue
+    report "$label" "$got" "$want"
+done <<< "$night_cases"
+
+# Строка конца работы через хук: отказ с умолчанием называет её, а ночь с ней последней отпускает ход.
+mkdir -p "$HANDOFF"
+ORDER='работай далее без остановок'
+NIGHT_IDLE="$(input_stop "$(transcript "$(say "$ORDER")" "$(edited)" "$(engine_refused)")")"
+night_end() { printf '# Список к утру\n\n%b' "$1" > "$HANDOFF/2198-01-01-ночь.md"; }
+engine_failures() { local count; count="$(grep -c 'движок упал' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)"; echo "${count:-0}"; }
+# Пустой ответ даёт и упавший движок: отпуск считается, когда журнал не прибавил строки о нём.
+night_stop() {
+    local got=держит failed
+    failed="$(engine_failures)"
+    [ -n "$(printf '%s' "$NIGHT_IDLE" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null)" ] || got=отпущен
+    [ "$(engine_failures)" = "$failed" ] || got='движок упал'
+    report "menu: SC-AK-2040 — $1" "$got" "$2"
+}
+BY_WORDS="Граница: до слова владельца — «${ORDER}».\n\n"
+ENDED='Работа ночи кончилась: очередь пуста.\n'
+night_end "${BY_WORDS}${ENDED}"
+night_stop 'ночь по словам, строка последней' отпущен
+night_end "Автономно до: 2199-01-02T08:00\n\n${ENDED}"
+night_stop 'ночь с границей, строка последней' отпущен
+night_end "${BY_WORDS}| Работа |\n| --- |\n| RT-1 |\n\n${ENDED}\n\n"
+night_stop 'строка после таблицы' отпущен
+night_end "$BY_WORDS"
+night_stop 'без строки' держит
+case "$(printf '%s' "$NIGHT_IDLE" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null | jq -r '.reason // ""' 2>/dev/null)" in
+    *"holds its order «${ORDER}»"*'opens with «Работа ночи кончилась»'*) named=названа ;;
+    *) named='не названа' ;;
+esac
+report "menu: SC-AK-2040 — отказ называет строку" "$named" названа
+night_end "${BY_WORDS}${ENDED}Осталось: ничего\n"
+night_stop 'строка не последняя' держит
+night_end "Автономно до: 2001-01-02T08:00\n\n${ENDED}"
+night_stop 'днём' держит
+# Дерево убрало измеритель ночи надстройкой: проверка держит ход, а не падает.
+mkdir -p "$REPO/.claude/rt-kit/overrides/task-flow"
+printf "({ release: { nightOver: null, reason: 'без ночи' }, measure: { night: null, reason: 'без ночи' } });\n" > "$REPO/.claude/rt-kit/overrides/task-flow/flow.js"
+night_end "${BY_WORDS}${ENDED}"
+night_stop 'измеритель убран надстройкой' держит
+rm -rf "$REPO/.claude/rt-kit/overrides"
+rm -rf "$HANDOFF"
+
 # Блок команды `/night`, как он стоит, обеими оболочками: сессия зовёт его из своей, и она бывает zsh.
 # Прошлая ночь своей границей и разрешением не живёт.
 NIGHT_WORDS='<the boundary in the owner words>'
@@ -65,6 +189,24 @@ night_fresh() {
     mkdir -p "$NIGHT_TREE/$HAND"
 }
 night_far() { TZ=Asia/Vladivostok node -e "const d = new Date(Date.now() + $1 * 60000); const p = (n) => String(n).padStart(2, '0'); console.log(\`\${d.getFullYear()}-\${p(d.getMonth() + 1)}-\${p(d.getDate())}T\${p(d.getHours())}:\${p(d.getMinutes())}\`)"; }
+# Строка конца работы в продолженном списке: новые слова начинают ночь с работой, и строка уходит.
+night_end_cases() {
+    local at="menu: SC-AK-2041 [${NIGHT_SHELL##*/}]" list="$NIGHT_TREE/$HAND/2001-01-01-ночь.md"
+    local head='Граница: до 8\nАвтономно до: 2199-01-02T08:00\nРазрешено: нет\n\n'
+    local end='Работа ночи кончилась: очередь пуста\n'
+    night_left() { grep -q 'Работа ночи кончилась' "$list" && echo остаётся || echo убрана; }
+    night_fresh
+    printf '%b' "${head}${end}" > "$list"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — новые слова" "$(night_left)" убрана
+    printf '%b' "${head}| Работа |\n| --- |\n| RT-1 |\n\n${end}" > "$list"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — строка после таблицы" "$(night_left)" убрана
+    printf '%b' "${head}${end}" > "$list"
+    night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" >/dev/null
+    report "$at — без новых слов" "$(night_left)" остаётся
+    night_fresh
+}
 night_block_cases() {
     local at="menu: SC-AK-1931 [${NIGHT_SHELL##*/}]" today bad
     today="$(date +%Y-%m-%d)"
@@ -83,6 +225,7 @@ PR в main не открывай \\n" >/dev/null
     report "$at — новые слова до старой границы меняют голову, строки остаются, из подкаталога тоже" \
         "$(night_head "$today")$(grep -c 'строка таблицы' "$NIGHT_TREE/$HAND/$today-ночь.md") $(find "$NIGHT_TREE/sub" -name '*ночь*' | wc -l | tr -d ' ')" \
         "${new}Разрешено: в строке после таблицы 1 0"
+    night_end_cases
     night_list "$NIGHT_TREE/$HAND" 2001-01-02T08:00 "$today"
     night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
     report "$at — вторая ночь того же дня получает свою границу и своё разрешение" "$(night_head "$today")" "$new"

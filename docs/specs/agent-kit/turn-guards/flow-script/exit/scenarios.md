@@ -240,6 +240,34 @@ And a boundary that is no moment ahead or a value left unfilled starts no list a
 
 Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 
+### SC-AK-2039 — a night declared by words runs while the last word holds the quoted order
+
+Given a newest morning list with the line «Граница:» and no line «Автономно до:», and records of the conversation with the words of the owner
+When the measurer reads the night
+Then it is night when the last word holds, as whole words, the quote opened in that paragraph: typed, queued, from a menu or a refused call.
+And it is night when the record holds no word; a hosting event, a host notice or a message of another session changes nothing.
+And it is day on a later word without the quote, a missing record, no whole quote or an empty one, and a quote opened outside the paragraph.
+And it is day when a line «Автономно до:» stands with a passed or unreadable moment, when the newest list is a day one, and when there is no list
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2040 — the line of the end of work releases the turn of a night
+
+Given a held turn of a night and a morning list whose last line opens with «Работа ночи кончилась»
+When the hook on Stop reads the end of the turn
+Then the turn is released in a night declared by words and in a night with a boundary, with the line after the table too
+And the turn is held without the line, with it not last, by day, and with the night measurer removed; the refusal of a night names the line.
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2041 — a continued list loses the line of the end of work
+
+Given the block of the command `/night` and a list whose boundary lies ahead and which carries the line of the end of work
+When it is run by bash or by zsh
+Then run with the owner's new words it removes the line, before the table and after it; run unfilled it leaves the line
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
 ### SC-AK-1467 — an option of the menu is the owner's word and releases no turn
 
 Given the owner chose «подскажу путь» in the menu

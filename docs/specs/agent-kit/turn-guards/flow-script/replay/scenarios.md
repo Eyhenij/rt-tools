@@ -238,7 +238,8 @@ And the end of the turn at 09:38 is released by the stop word of the owner
 And one end of a turn after Esc is refused, a call after Esc with no word of the owner is refused, and none of the 74 calls after a word of the owner is
 And the `Monitor` at 10:53:52 is refused, and that last end is released by the case of its background task, a refusal naming it never counts
 And a hook that crashes, a missing hook and an engine with no menu word turn their point red instead of a zero
-And the night of the record with the line «Граница: до слова владельца» prints `limit RT-3721` outside the count
+And the night of the record with the line «Граница: до слова владельца» ends with no menu, and so does the branch where the owner gave the quoted order
+And the same branch under a list quoting other words, and the branch with a second message after the order, end with the menu
 
 Covered: `projects/agent-kit/tests/owner-waits-replay.test.sh`.
 

@@ -25,12 +25,12 @@ The names and bindings of this tree, next to the rule `SKILL.md` beside it.
 
 ## Where the articles are carried out
 
-The first column is the article verbatim. An autonomous session is held by technique. Two checks
-tell night from day by the line «Автономно до:» of the newest morning list, the turn-exit guard and
-the kit approval guard: the first names a default instead of the owner's menu, the second
-refuses the PR instead of opening its window. The model hook on the turn's end reads it too, for the
-send of an incident record. The rest is held by no guard, and every article says so
-outright.
+The first column is the article verbatim. An autonomous session is held by technique. The turn-exit
+guard tells night from day by the newest morning list, by the line «Автономно до:» or by the quoted
+order of the line «Граница:»; it names a default instead of the owner's menu and releases a night
+whose work ended. The kit approval guard and the model hook on the turn's end read the line
+«Автономно до:» alone: the first refuses the PR instead of opening its window, the second asks the
+send of an incident record. The rest is held by no guard, and every article says so outright.
 
 - **The branch of the next work is created from the previous one, not from main.** — **Not checked.** No guard demands the previous branch as the base; the delivery guards judge whether the base is fresh, and a base that moved during the night is refused by them on every task branch. `.claude/hooks/git-guard-delivery.sh` refuses a base without the tip of main when there is no epic, and in every case a local reference to main that lags behind the server — fixed by `git fetch`. With an epic, `.claude/hooks/git-guard-delivery-epic.sh:rt_epic_base` refuses a base without the remote epic branch and proposes a branch from the epic, and refuses an epic branch without main's tip and proposes a merge into it and a push. Each of the fixes they name breaks the chain or needs a push; the rule's fix — merge the moved base into the previous branch locally — passes all of them. It is held by the technique `git checkout -b RT-<number>-<slug> <the previous branch>` and by the order in the morning list
 - **Nothing goes outside during the night except what the owner named when leaving.** — **Not checked.** A push command at night differs in nothing from a daytime one, and the push gate lets it through; it is held by the line «Разрешено:» with the owner's words in the head of the morning list
@@ -42,7 +42,9 @@ outright.
 - **A default is written where the owner's answer would have been written.** — **Not checked.** It is written into the section «Decisions» of the grill — `docs/tasks/RT-<number>-<slug>/grill.md`; the completeness of the section is not judged by a machine
 - **The readiness sign is named as a command before the stage begins.** — **Not checked.** The step guard `.claude/hooks/flow-step-guard.sh` refuses a step marked done without the mark that `tools/task-flow-script.mjs step` writes after its check passed. A plan step without a check line it lets through, and the minute the command was named it does not read
 - **A red run is fixed in the same branch, not postponed.** — **Not checked.** The push gate set (`.claude/rt-kit/project.sh:rt_push_checks`) only lists commands, and its callers run on a push — and at night only the allowed is pushed. Even on a push it refuses red; it cannot tell a fix in the same branch from a postponed one
-- **A guard's refusal is a work step, not the end of the session.** — `tools/flow-verdict.mjs:nightBoundary` — before the boundary the turn-exit guard names the default instead of the owner's menu. `.claude/hooks/kit-approval-guard.sh` refuses the PR with a kit edit instead of opening its window, with the reason that the PR waits for the morning. The guards that ask by the decision table do not read the boundary: `.claude/hooks/epic-stop-guard.sh`, `.claude/hooks/docs-guard.sh`, `.claude/hooks/flow-step-guard.sh` — RT-3572. `.claude/hooks/ask-judge.md` does not know it either and lets a question of the owner's leave. A refusal is no release case: the turn is held until the scenario is over or the owner presses Esc. Whether the skipped step the refusal named was done nobody judges
+- **A guard's refusal is a work step, not the end of the session.** — `tools/flow-verdict.mjs:nightLines` — while the night runs the turn-exit guard names the default instead of the owner's menu. `.claude/hooks/kit-approval-guard.sh` refuses the PR with a kit edit instead of opening its window, with the reason that the PR waits for the morning. The guards that ask by the decision table do not read the boundary: `.claude/hooks/epic-stop-guard.sh`, `.claude/hooks/docs-guard.sh`, `.claude/hooks/flow-step-guard.sh` — RT-3572. `.claude/hooks/ask-judge.md` does not know it either and lets a question of the owner's leave. A refusal is no release case. Whether the skipped step the refusal named was done nobody judges
+- **A night declared by words, with no moment named, starts with the same steps, and its list quotes the order.** — `tools/task-flow/measure/night.mjs:current` — the owner's last word holds the quote of the line «Граница:» as whole words; a list with no quote is day. That the quote is the last message before leaving nobody judges
+- **A night with no work left ends by a line of the list.** — `tools/task-flow/measure/night.mjs:over` — the last line of the newest list opens with «Работа ночи кончилась», and the release case `nightOver` lets the turn end. That the queue holds nothing nobody asks. A new night of the command `.claude/commands/night.md` removes the line
 - **The morning list is written along the way, not recalled at the end.** — **Not checked.** The file is created by the command `/night`; that it was appended in time is invisible to a machine
 - **The session is started by the command `/night`, and the time boundary goes to it as an argument.** — **Not checked.** The command `.claude/commands/night.md` takes the boundary in `ARGUMENTS`, and the session fills it into the block that writes the head of the list; that a night is started by this command and not by words alone nothing judges
 - **The command called without a boundary asks the owner for one and starts nothing.** — **Not checked.** No guard reads the arguments of a command; it is held by the text of the command
@@ -62,8 +64,8 @@ outright.
   it.
 - The turn-exit guard holds a working turn until the scenario of the task flow is over or a release
   case of its description is met (`.claude/hooks/turn-exit-guard.sh`, `tools/flow-verdict.mjs`).
-  The boundary from `/night` is not among them: it only turns the owner's menu into a default, and
-  the night ends with the end of the scenario or with the owner's Esc.
+  The night adds one case, the line of the end of its work; its boundary only turns the owner's menu
+  into a default.
 
 ## What this is checked by
 

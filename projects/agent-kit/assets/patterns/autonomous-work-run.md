@@ -72,6 +72,16 @@ them it used:
 What the allowance does not name stays local, and in the morning the owner decides what to hand
 out of it. The calls are checked before the owner leaves, as the rule `autonomous-work` says.
 
+A night declared by words, with no moment named, has another list: `<ГГГГ-ММ-ДД>-ночь.md` in the
+handover directory; a list already under that name is renamed first. Its head quotes the owner's last
+message before leaving word for word and has no line `Автономно до:`. A new order that continues the
+night becomes the quote:
+
+```markdown
+Граница: до слова владельца — «<приказ дословно>»
+Разрешено: нет
+```
+
 ## A default instead of a question
 
 Written into the grill, into the decisions section — where the owner's answer would have been
@@ -118,6 +128,17 @@ Appended along the way, after each closed piece of work, not assembled at the en
 ```
 
 The order of rows is the merge order. Below the list — the postponed tasks with their questions.
+
+## The end of the work
+
+The queue is asked by a command and holds nothing to take: the list is completed, and its last line
+says so. The turn-exit guard releases the turn by that line, written from the start of the line:
+
+```markdown
+Работа ночи кончилась: <что осталось и чего оно ждёт>.
+```
+
+A new order of a night removes the line first.
 
 ## A guard's refusal
 

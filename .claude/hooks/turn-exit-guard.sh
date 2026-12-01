@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · cc014221845a · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/turn-exit-guard.sh · 21a0993ed243 · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook-timeout: 90
 # Requires: checks/task-flow-script.mjs, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/turn-exit-role.sh
@@ -7,9 +7,9 @@
 #
 # The engine measures the branch by the description and answers with a verdict: the turn is released
 # by a release case of the description — the end of the scenario, the owner's stop word or Esc, a
-# session that wrote nothing, a role, the silent hosting, a menu that did not reach the owner — or held with
-# one move named, the next step of the scenario. This file hands the engine the input and turns its
-# verdict into the answer of the hook.
+# session that wrote nothing, a role, the silent hosting, a menu that did not reach the owner, the end
+# of the work of a night — or held with one move named, the next step of the scenario. This file hands
+# the engine the input and turns its verdict into the answer of the hook.
 #
 # Three cases the description cannot express live here: a role session with no edit tool ends with
 # its report (`turn-exit-role.sh`), a window past the stop threshold of `window-fill-guard.sh` ends
