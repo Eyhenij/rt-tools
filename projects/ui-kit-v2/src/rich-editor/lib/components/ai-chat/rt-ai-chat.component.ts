@@ -40,12 +40,10 @@ import {
     RtEmptyStateComponent,
     RtIconButtonComponent,
     RtIconComponent,
-    RtMenuComponent,
-    RtMenuContentDirective,
-    RtMenuItemComponent,
     RtMessageComponent,
     RtPromptSuggestionComponent,
     RtSpinnerComponent,
+    RtTagComponent,
     RtThreadListComponent,
     RtThreadListRowActionsDirective,
     RtThreadListRowDirective,
@@ -58,6 +56,7 @@ import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
 import { IRtAiChat } from './rt-ai-chat.model';
+import { RtAiChatThreadActionsComponent } from './thread-actions/rt-ai-chat-thread-actions.component';
 
 const BEM_BLOCK: string = 'rt-ai-chat';
 
@@ -82,6 +81,8 @@ interface IThreadRow extends IRtThreadList.Row {
  * Компонент презентационный: сообщения, ход работы, беседы и ошибка приходят входами, действия
  * уходят выходами. Вложения ответа — графики и прочее — приложение отдаёт шаблоном
  * `rtAiChatMessageExtra`.
+ *
+ * С входом `readonly` панель только читается: нет поля сообщения и действий, меняющих беседу.
  */
 @Component({
     selector: 'rt-ai-chat',
@@ -99,18 +100,17 @@ interface IThreadRow extends IRtThreadList.Row {
         ModDirective,
         RtAiChatAnswerComponent,
         RtAiChatCopyComponent,
+        RtAiChatThreadActionsComponent,
         RtButtonDirective,
         RtCopyValueComponent,
         RtEmptyStateComponent,
         RtIconButtonComponent,
         RtIconComponent,
-        RtMenuComponent,
-        RtMenuContentDirective,
-        RtMenuItemComponent,
         RtMessageComponent,
         RtAiPromptInputComponent,
         RtPromptSuggestionComponent,
         RtSpinnerComponent,
+        RtTagComponent,
         RtThreadListComponent,
         RtThreadListRowActionsDirective,
         RtThreadListRowDirective,
@@ -129,6 +129,7 @@ export class RtAiChatComponent {
 
     protected readonly composer: Signal<RtAiPromptInputComponent | undefined> = viewChild(RtAiPromptInputComponent);
     protected readonly backButton: Signal<ElementRef<HTMLElement> | undefined> = viewChild('back', { read: ElementRef });
+    protected readonly threadsButton: Signal<ElementRef<HTMLElement> | undefined> = viewChild('threadsButton', { read: ElementRef });
     protected readonly feed: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('feed');
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
@@ -139,8 +140,19 @@ export class RtAiChatComponent {
     protected readonly openRuns: WritableSignal<ReadonlySet<string>> = signal<ReadonlySet<string>>(new Set<string>());
 
     protected readonly titleText: Signal<string> = computed((): string => this.title() || this.t().aiTitle);
-    protected readonly emptyTitleText: Signal<string> = computed((): string => this.emptyTitle() || this.t().aiEmptyTitle);
-    protected readonly emptyDescriptionText: Signal<string> = computed((): string => this.emptyDescription() || this.t().aiEmptyText);
+    /** Пустой экран без своих текстов приложения: в режиме чтения он не зовёт задать вопрос. */
+    protected readonly emptyTitleText: Signal<string> = computed(
+        (): string => this.emptyTitle() || (this.readonly() ? this.t().chatEmptyThread : this.t().aiEmptyTitle)
+    );
+    protected readonly emptyDescriptionText: Signal<string> = computed(
+        (): string => this.emptyDescription() || (this.readonly() ? '' : this.t().aiEmptyText)
+    );
+    /** Карточки готовых вопросов пустого экрана: читателю отправлять нечего. */
+    protected readonly suggestionCards: Signal<readonly string[]> = computed((): readonly string[] =>
+        this.readonly() ? [] : this.suggestions()
+    );
+    /** Есть что нарисовать над строкой беседы: удаление или меню. Пустой шаблон оставил бы подложку. */
+    protected readonly hasRowActions: Signal<boolean> = computed((): boolean => !this.readonly() || this.threadMenu());
     protected readonly disclaimerText: Signal<string> = computed((): string => this.disclaimer() ?? this.t().aiDisclaimer);
 
     protected readonly disclaimerAbove: Signal<boolean> = computed((): boolean => this.disclaimerPosition() === 'above');
@@ -265,6 +277,15 @@ export class RtAiChatComponent {
     });
 
     /**
+     * Только чтение: нет поля сообщения, «New conversation», оценки, «Ask again» прерванного ответа,
+     * готовых вопросов и удаления беседы. Режим назван меткой в шапке и сообщением на месте поля.
+     * Повтор после ошибки, копирование и список бесед остаются.
+     */
+    public readonly readonly: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /**
      * Действия строки беседы меню «More actions» вместо кнопки удаления: «Copy ID» кладёт id беседы
      * в буфер, «Delete» отдаёт `deleteThread` без подтверждения — его показывает приложение.
      */
@@ -358,7 +379,10 @@ export class RtAiChatComponent {
         });
     }
 
-    /** Фокус в поле сообщения после отрисовки: приложению — после своих действий вне панели. */
+    /**
+     * Фокус в поле сообщения после отрисовки: приложению — после своих действий вне панели. В режиме
+     * чтения поля нет, и вызов ничего не делает.
+     */
     public focusComposer(): void {
         afterNextRender((): void => this.composer()?.focus(), { injector: this.#injector });
     }
@@ -416,7 +440,7 @@ export class RtAiChatComponent {
         if (this.threadsOpen()) {
             afterNextRender((): void => this.backButton()?.nativeElement.querySelector('button')?.focus(), { injector: this.#injector });
         } else {
-            this.focusComposer();
+            this.#focusAfterThreads();
         }
     }
 
@@ -443,11 +467,22 @@ export class RtAiChatComponent {
         this.threadsOpen.set(false);
         this.#forceScroll = true;
         this.selectThread.emit(String(id));
-        this.focusComposer();
+        this.#focusAfterThreads();
     }
 
     protected onCopyThreadId(id: string): void {
         this.#clipboard.copy(id);
+    }
+
+    /** Фокус после списка бесед: в поле сообщения, а в режиме чтения — на «Conversations», где кнопка есть. */
+    #focusAfterThreads(): void {
+        if (this.readonly()) {
+            afterNextRender((): void => this.threadsButton()?.nativeElement.querySelector('button')?.focus(), {
+                injector: this.#injector,
+            });
+        } else {
+            this.focusComposer();
+        }
     }
 
     #pinToBottomDeferred(): void {
