@@ -29,7 +29,7 @@ const ITEMS: IRtSideMenu.Item[] = [
         <rt-side-menu [menuItems]="items" [activeMenuIds]="[]">
             @if (withOwn()) {
                 <ng-template rtSideMenuIcon let-item>
-                    <i class="own" [attr.data-icon]="item.icon"></i>
+                    <i qa-dataid="own" [attr.data-icon]="item.icon"></i>
                 </ng-template>
             }
         </rt-side-menu>
@@ -70,10 +70,10 @@ describe('RtSideMenuComponent — значки вне набора', (): void =>
 
     it('SC-UKV-531 — имя Material с парой рисуется значком кита, а не пустым местом', (): void => {
         const fixture: ComponentFixture<RtSideMenuIconTestHostComponent> = setup(true);
-        const icons: HTMLElement[] = [...root(fixture).querySelectorAll<HTMLElement>('.rt-side-menu__rail-icon rt-icon')];
+        const icons: HTMLElement[] = [...root(fixture).querySelectorAll<HTMLElement>('[qa-dataid="side-menu-rail-icon"] rt-icon')];
 
         expect(icons).toHaveLength(1);
-        expect(root(fixture).querySelector('.rt-side-menu__rail-icon use')?.getAttribute('href')).toContain('cog');
+        expect(root(fixture).querySelector('[qa-dataid="side-menu-rail-icon"] use')?.getAttribute('href')).toContain('cog');
     });
 
     it('SC-UKV-532 — имя, которого кит не рисует, берёт свой шаблон меню и получает пункт', (): void => {
@@ -81,14 +81,16 @@ describe('RtSideMenuComponent — значки вне набора', (): void =>
         const own: HTMLElement[] = [...root(fixture).querySelectorAll<HTMLElement>('[qa-dataid="side-menu-own-icon"]')];
 
         expect(own).toHaveLength(1);
-        expect(own[0].querySelector('.own')?.getAttribute('data-icon')).toBe('rocket_launch');
+        expect(own[0].querySelector('[qa-dataid="own"]')?.getAttribute('data-icon')).toBe('rocket_launch');
         expect(own[0].getAttribute('aria-hidden')).toBe('true');
     });
 
     it('SC-UKV-532 — свой шаблон не перебивает значок, который кит рисует сам', (): void => {
         const fixture: ComponentFixture<RtSideMenuIconTestHostComponent> = setup(true);
 
-        expect(root(fixture).querySelectorAll('.own[data-icon="settings"]')).toHaveLength(0);
+        const own: HTMLElement[] = [...root(fixture).querySelectorAll<HTMLElement>('[qa-dataid="own"]')];
+
+        expect(own.map((node: HTMLElement): string | null => node.getAttribute('data-icon'))).toEqual(['rocket_launch']);
     });
 
     it('SC-UKV-533 — без своего шаблона меню предупреждает разработчика об имени без значка', (): void => {

@@ -16,7 +16,7 @@ function el<T>(fixture: ComponentFixture<T>, id: string): HTMLElement | null {
 }
 
 function field<T>(fixture: ComponentFixture<T>): HTMLInputElement {
-    return (fixture.nativeElement as HTMLElement).querySelector('.rt-inline-edit__field input') as HTMLInputElement;
+    return el(fixture, 'inline-edit-field')?.querySelector('input') as HTMLInputElement;
 }
 
 function button<T>(fixture: ComponentFixture<T>, id: string): RtIconButtonComponent {
@@ -245,6 +245,8 @@ describe('Правка на месте', (): void => {
     });
 
     it('SC-UKV-792 — недоступная правка не открывает поле', async (): Promise<void> => {
+        expect(el(await edit(), 'inline-edit-value')?.querySelector('rt-icon[name="pencil"]')).not.toBeNull();
+
         const fixture: ComponentFixture<RtInlineEditComponent> = await edit({ disabled: true });
 
         await press(fixture, 'inline-edit-value');
@@ -253,7 +255,8 @@ describe('Правка на месте', (): void => {
 
         expect(fixture.componentInstance.editing()).toBe(false);
         expect(el(fixture, 'inline-edit-field')).toBeNull();
-        expect(el(fixture, 'inline-edit-value')?.querySelector('.rt-inline-edit__pencil')).toBeNull();
+        expect(el(fixture, 'inline-edit-value')).not.toBeNull();
+        expect(el(fixture, 'inline-edit-value')?.querySelector('rt-icon')).toBeNull();
     });
 });
 
@@ -294,8 +297,10 @@ describe('Правка на месте — плашка-поле', (): void => {
 
         expect(input.value).toBe('Отчёт');
         expect(host.classList).toContain('rt-inline-edit--chip-field');
-        const label: HTMLElement | null = host.querySelector('.rt-inline-edit__chip-field');
-        expect(label?.firstElementChild?.classList).toContain('rt-inline-edit__chip-icon');
+        const label: HTMLElement | null = el(fixture, 'inline-edit-chip');
+        const icon: Element | null = label?.querySelector('rt-icon') ?? null;
+        expect(icon?.classList).toContain('rt-inline-edit__chip-icon');
+        expect(icon?.compareDocumentPosition(input)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
         expect(el(fixture, 'inline-edit-value')).toBeNull();
         expect(el(fixture, 'inline-edit-save')).toBeNull();
         expect(el(fixture, 'inline-edit-cancel')).toBeNull();
@@ -379,7 +384,7 @@ describe('Правка на месте — плашка-поле', (): void => {
         const fixture: ComponentFixture<RtInlineEditComponent> = await chipField({ disabled: true });
 
         expect(chip(fixture).disabled).toBe(true);
-        expect((fixture.nativeElement as HTMLElement).querySelector('.rt-inline-edit__chip-field--disabled')).not.toBeNull();
+        expect(el(fixture, 'inline-edit-chip')?.classList).toContain('rt-inline-edit__chip-field--disabled');
     });
 
     it('SC-UKV-848 — обрезка посередине рисует начало и конец черновика, по умолчанию её нет', async (): Promise<void> => {
@@ -388,14 +393,16 @@ describe('Правка на месте — плашка-поле', (): void => {
         const byMiddle: ComponentFixture<RtInlineEditComponent> = await chipField({ value: long, truncate: 'middle' });
         const middleOf: (fixture: ComponentFixture<RtInlineEditComponent>) => HTMLElement | null = (
             fixture: ComponentFixture<RtInlineEditComponent>
-        ): HTMLElement | null => (fixture.nativeElement as HTMLElement).querySelector('.rt-inline-edit__middle');
+        ): HTMLElement | null => el(fixture, 'inline-edit-middle');
 
         // Сперва видно, что плашка-поле на месте, и только потом — что слоя обрезки в ней нет
         expect(chip(byEnd).value).toBe(long);
         expect(middleOf(byEnd)).toBeNull();
 
-        expect(middleOf(byMiddle)?.querySelector('.rt-inline-edit__head')?.textContent).toBe('Отчёт по продажам всех филиалов за втор');
-        expect(middleOf(byMiddle)?.querySelector('.rt-inline-edit__tail')?.textContent).toBe('ой квартал');
+        expect(middleOf(byMiddle)?.querySelector('[qa-dataid="inline-edit-head"]')?.textContent).toBe(
+            'Отчёт по продажам всех филиалов за втор'
+        );
+        expect(middleOf(byMiddle)?.querySelector('[qa-dataid="inline-edit-tail"]')?.textContent).toBe('ой квартал');
         expect(chip(byMiddle).value).toBe(long);
 
         await typeChip(byMiddle, '');

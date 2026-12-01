@@ -28,13 +28,13 @@ function options(): HTMLElement[] {
  */
 function panelRule(): string {
     const css: string = sass.compile(join(__dirname, 'rt-select.component.scss')).css;
-    const at: number = css.indexOf('.rt-select__panel {');
+    const at: number = css.search(/\.rt-select__panel \{/);
 
     return at < 0 ? '' : css.slice(at, css.indexOf('}', at));
 }
 
 function panel(): HTMLElement | null {
-    return document.querySelector('.rt-select__panel');
+    return document.querySelector('[qa-dataid="select-panel"]');
 }
 
 @Component({
@@ -57,7 +57,7 @@ class SelectHostComponent {
     template: `
         <rt-select [options]="opts" [disabled]="off()">
             <ng-template rtSelectTrigger let-state>
-                <span class="own-trigger" [attr.data-open]="state.isOpen" [attr.data-off]="state.isDisabled">
+                <span qa-dataid="own-trigger" [attr.data-open]="state.isOpen" [attr.data-off]="state.isDisabled">
                     {{ state.label || 'ничего' }}
                 </span>
             </ng-template>
@@ -72,7 +72,7 @@ class SelectTriggerHostComponent {
 }
 
 function ownTrigger(fixture: ComponentFixture<SelectTriggerHostComponent>): HTMLElement | null {
-    return fixture.nativeElement.querySelector('.own-trigger');
+    return fixture.nativeElement.querySelector('[qa-dataid="own-trigger"]');
 }
 
 function hostButton(fixture: ComponentFixture<SelectTriggerHostComponent>): HTMLButtonElement {
@@ -105,7 +105,7 @@ describe('RtSelectComponent', (): void => {
     it('без значения показывает подсказку вместо подписи', (): void => {
         const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ placeholder: 'Город' });
 
-        expect(textOf(el(fixture, '.rt-select__label'))).toBe('Город');
+        expect(textOf(qa(fixture, 'select-label'))).toBe('Город');
     });
 
     describe('открытие', (): void => {
@@ -169,7 +169,7 @@ describe('RtSelectComponent', (): void => {
 
             open(fixture);
 
-            expect(document.querySelector('.rt-select__empty')?.textContent?.trim()).toBe('No options');
+            expect(document.querySelector('[qa-dataid="select-empty"]')?.textContent?.trim()).toBe('No options');
         });
     });
 
@@ -181,7 +181,7 @@ describe('RtSelectComponent', (): void => {
             options()[0].click();
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('Москва');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('Москва');
             expect(panel()).toBeNull();
         });
 
@@ -206,7 +206,7 @@ describe('RtSelectComponent', (): void => {
             options()[2].click();
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('');
             expect(panel()).not.toBeNull();
         });
 
@@ -228,8 +228,8 @@ describe('RtSelectComponent', (): void => {
             fixture.detectChanges();
             open(fixture);
 
-            expect(options()[1].querySelector('.rt-select__check')).not.toBeNull();
-            expect(options()[0].querySelector('.rt-select__check')).toBeNull();
+            expect(options()[1].querySelector('rt-icon[name="check"]')).not.toBeNull();
+            expect(options()[0].querySelector('rt-icon')).toBeNull();
         });
     });
 
@@ -260,7 +260,7 @@ describe('RtSelectComponent', (): void => {
 
             key(fixture, 'Enter');
 
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('Москва');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('Москва');
         });
 
         it('Escape закрывает список без выбора', (): void => {
@@ -270,7 +270,7 @@ describe('RtSelectComponent', (): void => {
             key(fixture, 'Escape');
 
             expect(panel()).toBeNull();
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('');
         });
 
         it('подсвеченная опция называется скринридеру ссылкой на её идентификатор', (): void => {
@@ -288,7 +288,7 @@ describe('RtSelectComponent', (): void => {
 
             open(fixture);
 
-            expect(document.querySelector('.rt-select__filter')).toBeNull();
+            expect(document.querySelector('[qa-dataid="select-filter"]')).toBeNull();
         });
 
         it('появляется по входу и подписан переведённой подсказкой', (): void => {
@@ -296,7 +296,7 @@ describe('RtSelectComponent', (): void => {
 
             open(fixture);
 
-            const search: HTMLInputElement | null = document.querySelector('.rt-select__filter input');
+            const search: HTMLInputElement | null = document.querySelector('[qa-dataid="select-filter"] input');
             expect(search?.placeholder).toBe('Search');
         });
 
@@ -305,15 +305,15 @@ describe('RtSelectComponent', (): void => {
 
             open(fixture);
 
-            const icon: Element | null = document.querySelector('.rt-select__filter .rt-input__icon-left');
-            expect(icon).not.toBeNull();
+            const icon: Element | null = document.querySelector('[qa-dataid="select-filter"] rt-icon');
+            expect(icon?.classList).toContain('rt-input__icon-left');
             expect((getDebugNode(icon)?.componentInstance as { name: () => string }).name()).toBe('ico-search');
         });
 
         it('оставляет только совпадающие опции', (): void => {
             const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ filter: true });
             open(fixture);
-            const search: HTMLInputElement = document.querySelector('.rt-select__filter input') as HTMLInputElement;
+            const search: HTMLInputElement = document.querySelector('[qa-dataid="select-filter"] input') as HTMLInputElement;
 
             search.value = 'мин';
             search.dispatchEvent(new Event('input'));
@@ -326,7 +326,7 @@ describe('RtSelectComponent', (): void => {
 
     describe('очистка', (): void => {
         it('крестика нет, пока ничего не выбрано', (): void => {
-            expect(el(setup(), '.rt-select__clear')).toBeNull();
+            expect(el(setup(), '[qa-dataid^="select-clear"]')).toBeNull();
         });
 
         it('крестик сбрасывает значение и сообщает об этом отдельным событием', (): void => {
@@ -339,10 +339,10 @@ describe('RtSelectComponent', (): void => {
                 picks.push(value);
             });
 
-            el(fixture, '.rt-select__clear button')?.nativeElement.click();
+            el(fixture, '[qa-dataid="select-clear-inline"] button')?.nativeElement.click();
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('Город');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('Город');
             expect(picks).toEqual([null]);
         });
     });
@@ -354,7 +354,7 @@ describe('RtSelectComponent', (): void => {
             fixture.componentInstance.control.setValue('msq');
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__label'))).toBe('Минск');
+            expect(textOf(qa(fixture, 'select-label'))).toBe('Минск');
         });
 
         it('выбор пишет значение в форму', (): void => {
@@ -400,7 +400,7 @@ describe('RtSelectComponent', (): void => {
             fixture.componentInstance.setReadonly(true);
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__readonly'))).toBe('Москва');
+            expect(textOf(qa(fixture, 'select-readonly'))).toBe('Москва');
         });
 
         it('без значения рисуется прочерк', (): void => {
@@ -409,7 +409,7 @@ describe('RtSelectComponent', (): void => {
             fixture.componentInstance.setReadonly(true);
             fixture.detectChanges();
 
-            expect(textOf(el(fixture, '.rt-select__readonly'))).toBe('—');
+            expect(textOf(qa(fixture, 'select-readonly'))).toBe('—');
         });
     });
 
@@ -417,16 +417,16 @@ describe('RtSelectComponent', (): void => {
         it('SC-UKV-157 — без объявленного указателя рисует свой', (): void => {
             const fixture: ComponentFixture<RtSelectComponent<string>> = setup({ placeholder: 'Город' });
 
-            expect(el(fixture, '.rt-select__label')).not.toBeNull();
-            expect(el(fixture, '.rt-select__chevron')).not.toBeNull();
+            expect(qa(fixture, 'select-label')).not.toBeNull();
+            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon[name="chevron-down"]')).not.toBeNull();
         });
 
         it('SC-UKV-158 — объявленный указатель рисуется вместо зашитого', (): void => {
             const fixture: ComponentFixture<SelectTriggerHostComponent> = createRtFixture(SelectTriggerHostComponent);
 
             expect(ownTrigger(fixture)).not.toBeNull();
-            expect(fixture.nativeElement.querySelector('.rt-select__label')).toBeNull();
-            expect(fixture.nativeElement.querySelector('.rt-select__chevron')).toBeNull();
+            expect(qa(fixture, 'select-label')).toBeNull();
+            expect(el(fixture, '[qa-dataid="select-trigger"] rt-icon')).toBeNull();
         });
 
         it('SC-UKV-159 — поведение осталось на кнопке кита', (): void => {
@@ -494,6 +494,6 @@ describe('RtSelectComponent', (): void => {
         setInputs(fixture, { options: [{ label: 'Москва (обн.)', value: 'msk' }] });
         fixture.detectChanges();
 
-        expect(textOf(el(fixture, '.rt-select__label'))).toBe('Москва (обн.)');
+        expect(textOf(qa(fixture, 'select-label'))).toBe('Москва (обн.)');
     });
 });

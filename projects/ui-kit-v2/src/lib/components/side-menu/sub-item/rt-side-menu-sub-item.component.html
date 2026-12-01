@@ -26,11 +26,11 @@
                     <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ $implicit: row }" />
                 }
 
-                <span rtElem="title" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
+                <span rtElem="title" qa-dataid="side-menu-sub-item-title" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
                     <!-- Кусок без отметки тоже узел: голая интерполяция разрывала бы подпись пробелами. -->
                     @for (part of row.name | rtSideMenuTitleParts: menuRef.subMenuQuery(); track $index) {
                         @if (part.matched) {
-                            <span rtElem="match">{{ part.text }}</span>
+                            <span rtElem="match" qa-dataid="side-menu-sub-item-match">{{ part.text }}</span>
                         } @else {
                             <span rtElem="part">{{ part.text }}</span>
                         }
@@ -125,7 +125,7 @@
                 <span rtElem="title" qa-dataid="side-menu-folder" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
                     @for (part of row.name | rtSideMenuTitleParts: menuRef.subMenuQuery(); track $index) {
                         @if (part.matched) {
-                            <span rtElem="match">{{ part.text }}</span>
+                            <span rtElem="match" qa-dataid="side-menu-sub-item-match">{{ part.text }}</span>
                         } @else {
                             <span rtElem="part">{{ part.text }}</span>
                         }
@@ -147,7 +147,7 @@
     <ng-template #iconTpl let-row>
         @let kitIcon = row.icon | rtSideMenuIcon;
         @if (kitIcon) {
-            <rt-icon rtElem="icon" size="sm" [name]="kitIcon" [fill]="menuRef.subItemIconFill()" />
+            <rt-icon rtElem="icon" qa-dataid="side-menu-sub-item-icon" size="sm" [name]="kitIcon" [fill]="menuRef.subItemIconFill()" />
         } @else if (menuRef.ownIconTpl(); as own) {
             <span rtElem="own-icon" qa-dataid="side-menu-own-icon" aria-hidden="true">
                 <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: row, icon: row.icon, slot: 'icon' }" />

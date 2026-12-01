@@ -139,3 +139,67 @@ When the menu is drawn in development, with and without its own template
 Then the warning names each such name once; the template silences the items and the buttons alike
 
 Covered: `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.logic.spec.ts`, `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.component.spec.ts`.
+
+### SC-UKV-2095 — the header of the favourites block keeps its collapse
+
+Given the submenu shows the favourites block of a section
+When the person presses its header, and then presses it during a search
+Then the first press is written under the former key, and the press during the search is not written
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.spec.ts`.
+
+### SC-UKV-2096 — the number of the favourites stands by the input of the menu
+
+Given the block holds two rows
+When the menu asks for the number always, at the collapsed block, or never
+Then the header shows it always, only while collapsed, or not at all
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.spec.ts`.
+
+### SC-UKV-2097 — the block is absent where it is not asked for
+
+Given the section has favourites
+When the application set up no menu settings, or the person searches with the favourites turned off in the search
+Then the submenu shows its rows and no block
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.spec.ts`.
+
+### SC-UKV-2098 — a removed favourite passes the focus on
+
+Given the block holds rows and the focus stands on a remove button
+When the person removes a middle row, the last row, and the only row
+Then the row leaves the block and the record, the focus goes to the next row, to the previous one, and the block itself leaves
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.spec.ts`.
+
+### SC-UKV-2099 — the star only switches the favourite
+
+Given a section with favourites
+When the person presses the star of a row twice
+Then the row joins the record and leaves it, and neither a navigation nor a press of the row happens
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.spec.ts`.
+
+### SC-UKV-2100 — a dragged favourite holds the submenu
+
+Given a submenu opened by hover and a favourite in the hand
+When the pointer leaves the panel, the row is dropped inside or outside it, or the block is destroyed
+Then the submenu stays during the drag, closes at once after a drop outside, and is released after any end
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.spec.ts`.
+
+### SC-UKV-2101 — the order of the favourites is written in place
+
+Given the record holds an identifier without an item between two shown ones
+When the person drops a row inside the block, presses an arrow on the handle, presses it at the edge, or drops outside the block
+Then the drop and the arrow write the new order with that identifier in its place, and the edge and the drop outside write nothing
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.spec.ts`.
+
+### SC-UKV-2102 — a refused navigation reaches the application
+
+Given the router refuses the address of a row
+When the person presses the row
+Then the error handler of the application receives the refusal
+
+Covered: `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.spec.ts`.

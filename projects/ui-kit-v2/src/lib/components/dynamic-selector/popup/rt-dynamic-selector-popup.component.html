@@ -133,7 +133,7 @@
         В шторке «Применить» стоит в её шапке, а закрывает кнопка шторки: своих кнопок окно там не
         рисует, и подвал без ссылки пуст — он прячется целиком.
     -->
-    <div rtElem="foot" [rtMod]="{ nav: isNavShown(), empty: settings.inSheet() && !isNavShown() }">
+    <div rtElem="foot" qa-dataid="dynamic-selector-foot" [rtMod]="{ nav: isNavShown(), empty: settings.inSheet() && !isNavShown() }">
         @if (isNavShown()) {
             <a rtElem="nav" qa-dataid="dynamic-selector-nav" [routerLink]="settings.navigateLink()" [rtTooltip]="settings.navigateTitle()">
                 {{ settings.navigateTitle() }}

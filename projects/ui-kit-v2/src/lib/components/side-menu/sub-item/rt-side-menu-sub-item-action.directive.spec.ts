@@ -112,7 +112,9 @@ function favoritesMenu(): ComponentFixture<RtSideMenuComponent> {
 
 function favoriteNames(fixture: ComponentFixture<RtSideMenuComponent>): string[] {
     return Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('.rt-side-menu-favorites__row .rt-side-menu-sub-item__title')
+        (fixture.nativeElement as HTMLElement).querySelectorAll(
+            '[qa-dataid="side-menu-favorite-row"] [qa-dataid="side-menu-sub-item-title"]'
+        )
     ).map((node: Element): string => node.textContent?.trim() ?? '');
 }
 
@@ -154,7 +156,7 @@ describe('Действие строки подменю', (): void => {
         fixture.detectChanges();
         await fixture.whenStable();
 
-        const first: HTMLElement = (fixture.nativeElement as HTMLElement).querySelector('.rt-side-menu-favorites__row') as HTMLElement;
+        const first: HTMLElement = qaAll(fixture, 'side-menu-favorite-row')[0].nativeElement as HTMLElement;
         expect(first.textContent).toContain('Продажи');
         expect(first.contains(document.activeElement)).toBe(true);
         expect(document.activeElement).toBe(handleButtons(fixture)[0]);
