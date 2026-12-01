@@ -141,5 +141,9 @@ for i in "${!CALLERS[@]}"; do
 done
 kill "${CALLERS[@]}" 2>/dev/null
 wait "${CALLERS[@]}" 2>/dev/null
+# The report of session times counts `pgrep` followed by the name of the push set, with no separator
+# between, as a wait for one's own set: the question names another process first.
+report "who uses the stand: the question is no wait for the set" \
+    "$(grep -cE 'pgrep[^;|&]*push-ahead' <<<"$QUESTION")" "0"
 
 suite_result "auth-stand-fresh"

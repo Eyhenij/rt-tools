@@ -141,12 +141,38 @@ report "the entry stand: a command after a here-document" "$(rules bash "cat > x
 text
 E
 pnpm run serve:auth")" "$ONLY"
-report "the entry stand: a quoted separator is no command" "$(rules bash "git commit -m \"docs: note; pnpm run serve:auth is shared\"")" "git-workflow git-workflow-push"
-report "the entry stand: a quoted bracket is no command" "$(rules bash "rg \"(pnpm run serve:auth)\" docs")" ""
-report "the entry stand: a quoted bar is no command" "$(rules bash "rg \"serve:auth|nx run auth-example-e2e:e2e\" docs")" ""
-report "the entry stand: a here-document is no command" "$(rules bash "cat > body.md <<'E'
+report "the entry stand: a substitution in quotes" "$(rules bash "out=\"\$(pnpm run check:auth-stand 2>&1)\"; echo \"\$out\"")" "$ONLY"
+report "the entry stand: apostrophes in the comments around" "$(rules bash "# the neighbour's stand
+pnpm run serve:auth
+# that's it")" "$ONLY"
+report "the entry stand: an escaped quote before it" "$(rules bash "echo 5\\\" ; pnpm run serve:auth; echo \"ok\"")" "$ONLY"
+report "the entry stand: a shift taken for a here-document" "$(rules bash "echo \$((1<<n))
+pnpm run serve:auth")" "$ONLY"
+report "the entry stand: a here-document fed to a shell" "$(rules bash "bash <<'E'
+pnpm run serve:auth
+E")" "$ONLY"
+report "the entry stand: a node flag before the script" "$(rules bash "node --enable-source-maps tools/auth-stand-check.mjs")" "$ONLY"
+report "the entry stand: a flag with its value before the script" "$(rules bash "node --import=./hook.mjs apps/auth-example-e2e/stand/up.mjs")" "$ONLY"
+report "the entry stand: a variable with a space in its value" "$(rules bash "NOTE=\"a b\" pnpm run serve:auth")" "$ONLY"
+report "the entry stand: a variable in single quotes" "$(rules bash "NOTE='a b' pnpm run serve:auth")" "$ONLY"
+report "the entry stand: a quoted list of targets" "$(rules bash "pnpm exec nx affected -t \"e2e\"")" "$ONLY"
+report "the entry stand: a command between the directory and playwright" "$(rules bash "cd apps/auth-example-e2e && rm -rf test-results && npx playwright test")" "$ONLY"
+report "the entry stand: the directory left on failure" "$(rules bash "cd apps/auth-example-e2e || exit 1
+npx playwright test")" "$ONLY"
+report "the entry stand: pushd into the suite" "$(rules bash "pushd apps/auth-example-e2e && npx playwright test")" "$ONLY"
+report "the entry stand: compose after a read of it" "$(rules bash "cd deploy/auth
+docker compose ps
+docker compose up -d")" "$ONLY git-workflow"
+report "the entry stand: compose behind a variable" "$(rules bash "cd deploy/auth && KC_PORT=58080 docker compose up -d")" "$ONLY git-workflow"
+report "the entry stand: compose from a quoted full path" "$(rules bash "cd \"\$(git rev-parse --show-toplevel)/deploy/auth\" && docker compose up -d")" "$ONLY git-workflow"
+report "the entry stand: another directory of a like name" "$(rules bash "cd deploy/authx && docker compose up -d")" "git-workflow"
+report "the entry stand: a read from the directory of the composition" "$(rules bash "cd deploy/auth && docker compose ps")" "git-workflow"
+report "the entry stand: a read from the directory of the suite" "$(rules bash "cd apps/auth-example-e2e && git log --oneline -3")" ""
+# The text of a call is not parsed as a shell would: a mention behind a separator costs one read.
+report "the entry stand: a mention behind a separator in a message" "$(rules bash "git commit -m \"docs: note; pnpm run serve:auth is shared\"")" "$ONLY git-workflow git-workflow-push"
+report "the entry stand: a command line of a here-document" "$(rules bash "cat > body.md <<'E'
 pnpm run check:auth-stand
-E")" ""
+E")" "$ONLY"
 report "the entry stand: another composition stays" "$(rules bash "git add deploy/auth/compose.yml && docker compose up -d db")" "git-workflow"
 report "the entry stand: a production directory stays" "$(rules bash "cd deploy/auth/prod && docker compose up -d")" "git-workflow"
 report "the entry stand: another playwright run stays silent" "$(rules bash "grep -rn auth-example-e2e apps; pnpm exec playwright test -c tools/probe.config.ts")" ""
