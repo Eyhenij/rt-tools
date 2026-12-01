@@ -101,7 +101,7 @@
                     }
                 </div>
 
-                <rt-scroll-area rtElem="panel-body" [isScrollHintShown]="panelScrollHintShown()">
+                <rt-scroll-area rtElem="panel-body" qa-dataid="side-menu-panel-body" [isScrollHintShown]="panelScrollHintShown()">
                     <ng-container *rtScrollAreaContent>
                         <ng-container [ngTemplateOutlet]="subMenuTpl" />
                     </ng-container>
@@ -201,7 +201,7 @@
         @if (item.icon) {
             <!-- Имя Material первого кита рисуется своей парой; имя, которого кит не рисует, — своим шаблоном меню. -->
             @let kitIcon = item.icon | rtSideMenuIcon;
-            <span rtElem="rail-icon">
+            <span rtElem="rail-icon" qa-dataid="side-menu-rail-icon">
                 @if (kitIcon) {
                     <rt-icon [name]="kitIcon" [fill]="railIconFill()" />
                 } @else if (ownIconTpl(); as own) {
@@ -215,7 +215,7 @@
         }
 
         @if (item.name && railTitlesShown()) {
-            <span rtElem="rail-title">{{ item.name }}</span>
+            <span rtElem="rail-title" qa-dataid="side-menu-rail-title">{{ item.name }}</span>
         }
     </ng-template>
 

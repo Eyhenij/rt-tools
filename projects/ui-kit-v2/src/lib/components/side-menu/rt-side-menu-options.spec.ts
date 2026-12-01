@@ -56,7 +56,7 @@ function hoverReports<T>(fixture: ComponentFixture<T>): void {
 function rowTooltips<T>(fixture: ComponentFixture<T>): string[] {
     return fixture.debugElement
         .queryAll(By.directive(RtTooltipDirective))
-        .filter((node: DebugElement): boolean => (node.nativeElement as HTMLElement).closest('.rt-side-menu-sub-item') !== null)
+        .filter((node: DebugElement): boolean => (node.nativeElement as HTMLElement).closest('rt-side-menu-sub-item') !== null)
         .map((node: DebugElement): string => node.injector.get(RtTooltipDirective).text());
 }
 
@@ -65,7 +65,7 @@ function rowTooltips<T>(fixture: ComponentFixture<T>): string[] {
     template: `
         <rt-side-menu menuId="own-button" subMenuMode="pinned" [menuItems]="items" [activeMenuIds]="['reports', 'sales']">
             <ng-template rtSideMenuIcon let-icon="icon" let-slot="slot">
-                <i class="own" [attr.data-icon]="icon" [attr.data-slot]="slot"></i>
+                <i qa-dataid="own" [attr.data-icon]="icon" [attr.data-slot]="slot"></i>
             </ng-template>
         </rt-side-menu>
     `,
@@ -133,13 +133,13 @@ describe('Переключатели бокового меню', (): void => {
         const fixture: ComponentFixture<OwnButtonHostComponent> = TestBed.createComponent(OwnButtonHostComponent);
         fixture.detectChanges();
         const actions: DebugElement[] = qaAll(fixture, 'side-menu-sub-item-action');
-        const own: HTMLElement | null = (actions[0].nativeElement as HTMLElement).querySelector('.own');
+        const own: HTMLElement | null = (actions[0].nativeElement as HTMLElement).querySelector('[qa-dataid="own"]');
 
         expect(actions).toHaveLength(2);
         expect(own?.getAttribute('data-icon')).toBe('qr_code_scanner');
         expect(own?.getAttribute('data-slot')).toBe('iconButton');
         // Кнопка со значком кита шаблон не берёт.
-        expect((actions[1].nativeElement as HTMLElement).querySelector('.own')).toBeNull();
+        expect((actions[1].nativeElement as HTMLElement).querySelector('[qa-dataid="own"]')).toBeNull();
         expect((actions[1].nativeElement as HTMLElement).querySelector('rt-icon')).not.toBeNull();
     });
 
@@ -148,7 +148,9 @@ describe('Переключатели бокового меню', (): void => {
         const fixture: ComponentFixture<OwnButtonHostComponent> = TestBed.createComponent(OwnButtonHostComponent);
         fixture.componentInstance.items = [{ id: 'launches', icon: 'rocket_launch', name: 'Запуски', link: '/launches' }, ...ITEMS];
         fixture.detectChanges();
-        const own: HTMLElement | null = (qaAll(fixture, 'side-menu-item')[0].nativeElement as HTMLElement).querySelector('.own');
+        const own: HTMLElement | null = (qaAll(fixture, 'side-menu-item')[0].nativeElement as HTMLElement).querySelector(
+            '[qa-dataid="own"]'
+        );
 
         expect(own?.getAttribute('data-icon')).toBe('rocket_launch');
         expect(own?.getAttribute('data-slot')).toBe('icon');
@@ -167,10 +169,10 @@ describe('Переключатели бокового меню', (): void => {
     selector: 'rt-icon-button-content-host',
     template: `
         <rt-icon-button ariaLabel="Свой рисунок" [icon]="null">
-            <ng-template rtIconButtonContent><i class="own-picture"></i></ng-template>
+            <ng-template rtIconButtonContent><i qa-dataid="own-picture"></i></ng-template>
         </rt-icon-button>
         <rt-icon-button ariaLabel="Значок кита" icon="ico-plus">
-            <ng-template rtIconButtonContent><i class="ignored"></i></ng-template>
+            <ng-template rtIconButtonContent><i qa-dataid="own-picture"></i></ng-template>
         </rt-icon-button>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -189,9 +191,9 @@ describe('Содержимое кнопки-иконки', (): void => {
         const own: HTMLElement = buttons[0];
         const kit: HTMLElement = buttons[1];
 
-        expect(own.querySelector('[qa-dataid="icon-button-content"] .own-picture')).not.toBeNull();
+        expect(own.querySelector('[qa-dataid="icon-button-content"] [qa-dataid="own-picture"]')).not.toBeNull();
         expect(own.querySelector('rt-icon')).toBeNull();
         expect(kit.querySelector('rt-icon')).not.toBeNull();
-        expect(kit.querySelector('.ignored')).toBeNull();
+        expect(kit.querySelector('[qa-dataid="own-picture"]')).toBeNull();
     });
 });
