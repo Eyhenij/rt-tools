@@ -1,6 +1,6 @@
 # The assistant chat
 
-**Status:** in force · **Revision:** 2026-11-15 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the run status, the value with a copy button, the prompt suggestion, the AI prompt input with the usage ring, the thread list and the markdown text of the kit
 **Laws:** `frontend-application`, `reuse-first`, `verifiability`
 **Procedures:** none
@@ -29,6 +29,8 @@ conversations. Every application repeats the same screen, and every copy drifts 
   own «Ask again» follow `docs/specs/ui-kit-v2/ai-chat-interrupted/`.
 - **The look handles** — the properties `--rt-ai-chat-*` and the input `questionAuthor` by which an
   application sets the look of the chat; they follow `docs/specs/ui-kit-v2/ai-chat-theme-tokens/`.
+- **The read-only chat** — the chat with the input `readonly`: it draws nothing that sends or changes
+  a conversation. Its exceptions to the rules below follow `docs/specs/ui-kit-v2/ai-chat-readonly/`.
 
 ### What it is called in the interface
 
@@ -48,7 +50,7 @@ conversations. Every application repeats the same screen, and every copy drifts 
 
 ## Rules
 
-- **An empty conversation shows the greeting and the suggestion cards, and a pressed card sends its text.**
+- **An empty conversation shows the greeting and the suggestion cards, and a pressed card sends its text.** A read-only chat is the exception: it reads «No messages yet.» and draws no cards.
 
 - **A question stands on the right in a bubble with «You», an answer on the left as its blocks.**
 
@@ -64,7 +66,7 @@ conversations. Every application repeats the same screen, and every copy drifts 
 
 - **The run line stands above the answer blocks, and its steps open for one answer at a time.**
 
-- **The rating appears once the answer has a block and is no longer written, and pressing the chosen rating again removes it.**
+- **The rating appears once the answer has a block and is no longer written, and pressing the chosen rating again removes it.** A read-only chat is the exception: it draws no rating.
 
 - **A written answer has «Copy» first in its rating row, and the press copies the visible text of its blocks without markdown signs or unknown blocks and shows «Copied» for two seconds.**
 
@@ -72,7 +74,7 @@ conversations. Every application repeats the same screen, and every copy drifts 
 
 - **A table block and a KPI block go into the copy as tab-separated lines, their values written as the block shows them in the kit locale.** A link block goes into the copy as one tab-separated line, and a sources block as a header line and one line per source. A section goes into the copy as its title and the texts of the blocks it holds, by the rules of `docs/specs/ui-kit-v2/ai-chat-section/`.
 
-- **A written answer whose blocks give no text shows no «Copy», and its rating stays.**
+- **A written answer whose blocks give no text shows no «Copy», and its rating stays.** In a read-only chat such an answer has no row of actions.
 
 - **A question has «Copy» in a row under its bubble at the bubble's side, it copies the question text, and the consumer can turn both copy buttons off.**
 
@@ -90,11 +92,11 @@ conversations. Every application repeats the same screen, and every copy drifts 
 
 - **The search over conversations marks every match, and an empty result says «Nothing found» instead of «No conversations yet».**
 
-- **Deleting a conversation is an action of its row and does not open the conversation.**
+- **Deleting a conversation is an action of its row and does not open the conversation.** A read-only chat is the exception: it offers no deleting.
 
-- **The consumer can put «More actions» in the row in place of the delete button: its menu holds «Copy ID», which puts the conversation id into the clipboard, and «Delete», which reports the delete request without asking for confirmation; neither opens the conversation.**
+- **The consumer can put «More actions» in the row in place of the delete button: its menu holds «Copy ID», which puts the conversation id into the clipboard, and «Delete», which reports the delete request without asking for confirmation; neither opens the conversation.** The menu of a read-only chat holds «Copy ID» alone.
 
-- **Focus follows the person: the open list of conversations puts it on «Back to conversation», and choosing a conversation, a new conversation, Stop and the return to the feed put it into the composer.**
+- **Focus follows the person: the open list of conversations puts it on «Back to conversation», and choosing a conversation, a new conversation, Stop and the return to the feed put it into the composer.** A read-only chat has no composer: its narrow panel puts the focus on «Conversations».
 
 - **The empty list of conversations draws preview rows with the assistant's marks, and the consumer sets its own icons.**
 
@@ -233,3 +235,4 @@ None.
 - 2026-11-17 — the task RT-3361 of the epic RT-3346: a notice in an answer is announced as a status, not as an alert.
 - 2026-11-20 — the task RT-3340: the sources block is a type of the kit, and a press on a source leaves the chat as `sourceOpen`.
 - 2026-11-20 — the task RT-3341: an answer may be marked interrupted, its «Ask again» leaves the chat as `askAgain` with the id of the answer, and the run error term reads «the last run failed».
+- 2026-12-01 — the task RT-3800 of the epic RT-3799: the read-only chat, an exception to the rules of the empty screen, the rating, the deleting of a conversation and the focus.
