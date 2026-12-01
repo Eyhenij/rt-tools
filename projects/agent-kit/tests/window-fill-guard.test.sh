@@ -84,6 +84,9 @@ expect_window "до порога остановки работа идёт" "$(in
 # SC-AK-39 — закрытие захода после порога остановки проходит
 expect_window "ход работы" "$(input_window "$STOP" PreToolUse s3 Edit "$TREE/docs/tasks/RT-1-x/progress.md")" PASS
 expect_window "передача" "$(input_window "$STOP" PreToolUse s3 Write "$TREE/.claude/handoff/RT-1-x.md")" PASS
+expect_window "SC-AK-2066 — передача в новом каталоге" "$(input_window "$STOP" PreToolUse s3 Write "$TREE/.rt-handoff/RT-1-x.md")" PASS
+expect_window "SC-AK-2066 — список прежнего каталога по относительному пути" "$(input_window "$STOP" PreToolUse s3 Edit '.claude/handoff/2198-01-01-ночь.md')" PASS
+expect_window "SC-AK-2066 — похожий путь вне каталогов отбит" "$(input_window "$STOP" PreToolUse s3 Edit "$TREE/docs/rt-handoff/x.md")" DENY
 expect_window "коммит" "$(input_window "$STOP" PreToolUse s3 Bash '' 'git commit -m x')" PASS
 expect_window "клиент хостинга" "$(input_window "$STOP" PreToolUse s3 Bash '' 'gh pr create --base main')" PASS
 expect_window "сверка" "$(input_window "$STOP" PreToolUse s3 Bash '' 'npm run check:board')" PASS

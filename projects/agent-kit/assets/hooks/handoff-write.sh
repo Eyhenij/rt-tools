@@ -71,11 +71,13 @@ fi
 root="$(git rev-parse --show-toplevel 2>/dev/null)"
 [ -z "$root" ] && exit 0
 
-handoff_dir="${RT_HANDOFF_DIR:-.claude/handoff}"
+handoff_dir="${RT_HANDOFF_DIR:-.rt-handoff}"
 tasks_dir="${RT_TASKS_DIR:-docs/tasks}"
 
 mkdir -p "$root/$handoff_dir" 2>/dev/null || exit 0
 [ -d "$root/$handoff_dir" ] || exit 0
+# The default directory hides itself from history: the tree adds no line anywhere.
+[ "$handoff_dir" != .rt-handoff ] || [ -f "$root/$handoff_dir/.gitignore" ] || printf '*\n' > "$root/$handoff_dir/.gitignore" 2>/dev/null
 
 # Manual compaction differs from automatic in one thing: at a manual one the executor is at the
 # keyboard and can add to the handover himself. It is written in both cases — a session compacted by

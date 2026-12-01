@@ -26,6 +26,10 @@
     }
   },
   "paths": {
+    ".rt-handoff/": {
+      "reason": "a directory of the working copy, deliberately outside version control: its own .gitignore hides it, a fresh copy has none until the entry hook creates it, so the address reads as dead there",
+      "task": "RT-3807"
+    },
     ".claude/rt-kit/browser-device-id": {
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"

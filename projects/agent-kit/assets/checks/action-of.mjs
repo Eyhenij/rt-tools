@@ -93,7 +93,7 @@ function editClasses(tool, input, cwd) {
     const out = [];
     const at = (re) => re.test(path);
     if (at(/\.git\/rt-kit\/steps\//)) out.push('write_marks');
-    if (at(/\/\.claude\/handoff\//)) out.push('write_handover');
+    if (at(/\/(\.claude\/handoff|\.rt-handoff)\//)) out.push('write_handover');
     if (at(/\/docs\/tasks\/[^/]+\/progress\.md$/)) {
         if (/- \[x\]/.test(added) || /- \[x\]/.test(removed)) out.push('mark_step_done');
         if (/`[а-яё]+(-[а-яё]+)+`/.test(added + removed)) out.push('set_state');

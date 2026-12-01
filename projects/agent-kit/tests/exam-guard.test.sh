@@ -230,6 +230,12 @@ expect_decision "SC-AK-758 — правка надстройки профиля 
     "$(free_edit "$(transcript "$(say 'x')")" '.claude/rt-kit/gate-map.sh')" PASS
 expect_decision "SC-AK-758 — передача захода пишется без экзамена" exam-guard.sh \
     "$(free_edit "$(transcript "$(say 'x')")" '.claude/handoff/RT-1-probe.md')" PASS
+expect_decision "SC-AK-2067 — передача в новом каталоге пишется без экзамена" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" '.rt-handoff/RT-1-probe.md')" PASS
+expect_decision "SC-AK-2067 — и по полному пути" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" '/tree/.rt-handoff/2198-01-01-ночь.md')" PASS
+expect_decision "SC-AK-2067 — похожий путь вне каталога судится" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" 'libs/rt-handoff/x.ts')" deny
 expect_decision "SC-AK-758 — обычный файл судится как прежде" exam-guard.sh \
     "$(free_edit "$(transcript "$(say 'x')")" 'libs/x/src/lib/x.ts')" deny
 

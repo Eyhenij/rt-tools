@@ -226,6 +226,117 @@ of the package passes
 
 Covered: `projects/agent-kit/tests/checks-turn-map.test.sh`.
 
+### SC-AK-2060 — the handover goes into the new directory, and history does not see it
+
+Given a repository whose profile names no directory of handovers
+When the hook of the handover fires before a squeeze
+Then the file lies in `.rt-handoff` of the project root, and the status of the repository names
+nothing from that directory
+
+Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
+
+### SC-AK-2061 — a handover left in the old directory arrives at the launch
+
+Given the handover of the branch lies in `.claude/handoff`, and the new directory holds other files
+only
+When the session starts
+Then the entry serves that handover and names the path it read
+
+Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
+
+### SC-AK-2062 — the handover of the new directory wins
+
+Given the handover of the branch lies in both directories
+When the session starts
+Then the entry serves the one of `.rt-handoff`
+
+Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
+
+### SC-AK-2063 — a morning list of the old directory still holds the night
+
+Given the only morning list lies in `.claude/handoff`, its boundary is ahead, and the new directory
+holds no list
+When a hook asks whether the night runs
+Then the answer is night and names that list
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
+
+### SC-AK-2064 — a directory named by the profile is the only one read
+
+Given the profile names a directory of its own, and a list with a boundary ahead lies in
+`.claude/handoff`
+When a hook asks whether the night runs
+Then the answer is day
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
+
+### SC-AK-2065 — the start of a night writes its list into the new directory
+
+Given a repository with no directory of handovers
+When the call of the night runs with the words and the boundary of the owner
+Then the list lies in `.rt-handoff`, and the status of the repository names nothing from it
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2066 — a session past the stop threshold writes into either directory
+
+Given the window is past the stop threshold, and the profile names no directory of handovers
+When the session edits a file of `.rt-handoff` or of `.claude/handoff`
+Then the guard of the window lets the call through
+
+Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
+
+### SC-AK-2067 — the handover is written without the exam in either directory
+
+Given a session that has not passed the exam
+When it edits a file of `.rt-handoff` or of `.claude/handoff`
+Then the guard of the exam lets the call through
+
+Covered: `projects/agent-kit/tests/exam-guard.test.sh`.
+
+### SC-AK-2068 — the call of the night carries a running list into the new directory
+
+Given a morning list with a boundary ahead lies in `.claude/handoff`, and the new directory holds no
+list
+When the call of the night runs, with new words of the owner or without them
+Then the list goes on in `.rt-handoff` with the same rows, and the old file stays as it was
+
+Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2069 — the closing of a session hides the directory it creates
+
+Given a repository with no directory of handovers
+When the block of the closing that creates the directory runs
+Then the default directory holds the file that hides it, and a directory named by the profile is
+created without such a file
+
+Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
+
+### SC-AK-2070 — a write into the new directory counts as a write of the handover
+
+Given a call that writes a file of `.rt-handoff`
+When the action of the call is read
+Then it is a write of the handover, as one of `.claude/handoff` is
+
+Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
+
+### SC-AK-2071 — the launch makes the hidden directory
+
+Given a repository whose profile names no directory of handovers
+When the session starts
+Then `.rt-handoff` holds the file that hides it, and a repository whose profile names its own
+directory gets neither
+
+Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
+
+### SC-AK-2072 — the rules gate asks no rule for a write into the new directory
+
+Given a session that has loaded no rule
+When it writes a text file of `.rt-handoff`
+Then the gate lets the call through
+
+Covered: `projects/agent-kit/tests/skill-gate.test.sh`.
+
 ### SC-AK-1105 — the line about the run of the main branch arrives in the context at the launch
 
 Given a tree with a laid-out reading of the main branch run in the checks directory it named

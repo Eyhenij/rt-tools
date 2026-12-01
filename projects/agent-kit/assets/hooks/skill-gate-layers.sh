@@ -139,7 +139,7 @@ fi
 # decides about these files whole. A layer laid on top would demand a rule where the map left it
 # unnamed on purpose.
 case "$target" in
-    */.claude/*) ;;
+    */.claude/* | */.rt-handoff/* | .rt-handoff/*) ;;
     *.md|*-allowlist.json) rt_layer_allowed doc-style "$target" && rt_layer_add doc-style ;;
 esac
 

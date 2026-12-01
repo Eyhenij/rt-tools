@@ -97,4 +97,23 @@ printf 'RT_HANDOFF_DIR=elsewhere\n' >"$TMP/.claude/rt-kit/project.sh"
 printf 'Автономно до: 2199-01-02T08:00\n' >"$TMP/elsewhere/2198-01-01-ночь.md"
 case_of 'свой каталог списка' "$(decision "$(call)")" deny
 
+# Каталог по умолчанию — `.rt-handoff`: список прежнего каталога читается, пока в новом нет ни одного.
+new_list() { printf '# Список к утру\n\nАвтономно до: %s\n' "$1" >"$TMP/.rt-handoff/2198-01-02-ночь.md"; }
+fresh; rm -rf "$TMP/.rt-handoff"; mkdir -p "$TMP/.rt-handoff"; by_moment; said 'делай'
+printf '*\n' >"$TMP/.rt-handoff/.gitignore"; printf '# Передача\n' >"$TMP/.rt-handoff/RT-1-probe.md"
+report 'SC-AK-2063 — список прежнего каталога держит ночь, пока в новом нет списка' "$(decision "$(call)")" deny
+got='не назван'; grep -qF '.claude/handoff/2198-01-01-ночь.md' "$TMP/reason" && got=назван
+report 'SC-AK-2063 — отказ называет прочитанный путь' "$got" назван
+new_list 2001-01-02T08:00
+report 'SC-AK-2063 — список нового каталога главнее прежнего' "$(decision "$(call)")" PASS
+new_list 2199-01-02T08:00; by_moment 2001-01-02T08:00
+report 'SC-AK-2063 — ночь по новому списку' "$(decision "$(call)")" deny
+got='не назван'; grep -qF '.rt-handoff/2198-01-02-ночь.md' "$TMP/reason" && got=назван
+report 'SC-AK-2063 — отказ называет новый путь' "$got" назван
+rm -rf "$TMP/.rt-handoff"
+
+fresh; by_moment; said 'делай'; mkdir -p "$TMP/elsewhere" "$TMP/.claude/rt-kit"
+printf 'RT_HANDOFF_DIR=elsewhere\n' >"$TMP/.claude/rt-kit/project.sh"
+report 'SC-AK-2064 — свой каталог дерева: прежний не читается' "$(decision "$(call)")" PASS
+
 suite_result "вопрос владельцу ночью"

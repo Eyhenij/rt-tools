@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/skill-gate-layers.sh · 7658ed905784 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/skill-gate-layers.sh · 46b547fc17d2 · правится надстройкой, не здесь
 # Layers of the rules gate: requirements that come ON TOP of the domain one.
 #
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event. The rules gate
@@ -140,7 +140,7 @@ fi
 # decides about these files whole. A layer laid on top would demand a rule where the map left it
 # unnamed on purpose.
 case "$target" in
-    */.claude/*) ;;
+    */.claude/* | */.rt-handoff/* | .rt-handoff/*) ;;
     *.md|*-allowlist.json) rt_layer_allowed doc-style "$target" && rt_layer_add doc-style ;;
 esac
 

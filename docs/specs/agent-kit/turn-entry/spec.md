@@ -1,6 +1,6 @@
 # The handover of a session and the entry into a new one
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Procedures:** none
 **Laws:** `work-conduct`, `verifiability`
@@ -65,6 +65,23 @@ session.
 - **There is no handover — the entry stays silent about it.** A branch at which the session has not
   yet closed is an ordinary start of work, not a breakage; a refusal at it would turn every first
   session into a review of the hook.
+- **Where the profile of the tree names no directory of handovers, it is `.rt-handoff` of the project
+  root, for the handovers and the morning lists alike.** The host protects `.claude`: a write there
+  opens a permission window, and at night nobody answers it. In a mode where the host asks about every
+  edit the window opens in the new directory too.
+- **That directory keeps itself out of history by a file of its own, and whoever creates the directory
+  writes it.** The tree adds no line anywhere, and a handover never lands in a commit.
+- **The entry makes that directory at the launch, with its file.** A list or a handover written by the
+  session itself lands in a directory that is hidden already.
+- **While the new directory holds no file of a kind, that kind is read in `.claude/handoff`.** The kinds
+  are the morning list and the handover of the branch. A night or a handover left from before the
+  upgrade is not lost, and the entry names the path it read. The next write goes to the new directory.
+- **The call of the night carries a running list of the old directory into the new one.** The rows stay,
+  and the night goes on where a write opens no window.
+- **A directory named by the profile of the tree is read and written as named, with no second place.** A
+  tree that chose its place keeps it, and no file is added to it.
+- **The new directory is housekeeping of the agent, not a text of the tree.** The rules gate asks no
+  rule for a write there, and the guards of the window and of the exam let it through.
 - **The map of the turn arrives in the context at the same launch as the handover.** A session that
   knows the task and does not know the order goes to read the rule whole — that is, pays with the
   window for what is already written down.
@@ -137,7 +154,7 @@ and what it puts into the context.
 | ------------------------------- | ------------------------------------------------------------------------------------------------ |
 | the kind of launch              | the event field of the startup hook: the first launch, a resumption, a squeeze, a clearing       |
 | the name of the branch          | the version control system of the current tree                                                   |
-| the directory of handovers      | an environment variable; not set — the default of the profile of the tree                        |
+| the directory of handovers      | an environment variable; not set — the profile of the tree, and by default `.rt-handoff`         |
 | the text of the map of the turn | the file of the package resource, laid out into the tree on a par with the rest of the resources |
 
 ### Refusal codes
@@ -150,7 +167,8 @@ skip stands as the rules above.
 
 The subdomain holds no data of its own. The hook of the record puts one file — the handover under the
 name of the branch in the directory of handovers; the hook of the entry reads it and the text of the
-map of the turn among the laid-out resources, and writes nothing itself.
+map of the turn among the laid-out resources. The one thing the entry writes is the default directory
+`.rt-handoff` with the file that hides it, and nothing in a directory the tree named itself.
 
 ## Screens and states
 
@@ -183,7 +201,7 @@ Not applicable: the entry has no markup.
 
 Every working tree holds its own directory of handovers, and the name of a file in it is the name of
 a branch. Two trees on one machine do not substitute entries for each other: the directory is taken
-from the root of the current tree.
+from the root of the current tree, `.rt-handoff` there as much as one the profile names.
 
 ## Decisions
 
@@ -207,6 +225,9 @@ from the root of the current tree.
 
 ## History of changes
 
+- 2026-12-01 — task RT-3807: the directory of handovers and morning lists moves out of `.claude` into
+  `.rt-handoff`, which hides itself; the old directory is read while the new one holds no file of a
+  kind: scenarios `SC-AK-2060` to `SC-AK-2072`.
 - 2026-11-24 — the map names the owner's stop word as an end of a turn again, next to Esc.
 - 2026-11-22 — the second end of a turn in the map is the owner's interrupt by Esc, «the owner
   interrupted the turn», in place of the stop word: no typed word stops the work.

@@ -41,6 +41,9 @@ g "документ" "$TREE/docs/adr/0001-x.md" doc-style
 g "SC-AK-741 — собранный артефакт правила не требует" "$TREE/dist/site/a.component.ts" PASS
 g "SC-AK-741 — зависимость правила не требует" "$TREE/node_modules/pkg/lib/a.ts" PASS
 g "SC-AK-741 — тот же путь под исходниками правило требует" "$TREE/libs/site/x/ui/src/lib/a.component.ts" component-structure
+g "SC-AK-2072 — записка в каталоге передач правила не требует" "$TREE/.rt-handoff/RT-1-probe.md" PASS
+g "SC-AK-2072 — список ночи по относительному пути тоже" ".rt-handoff/2198-01-01-ночь.md" PASS
+g "SC-AK-2072 — похожий каталог в документах правило требует" "$TREE/docs/rt-handoff/x.md" doc-style
 g "спек домена" "$TREE/docs/specs/bookings/spec.md" spec-driven
 g "папка задачи" "$TREE/docs/tasks/RT-1-x/plan.md" task-flow
 

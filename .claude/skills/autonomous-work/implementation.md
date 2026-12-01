@@ -8,7 +8,7 @@ The names and bindings of this tree, next to the rule `SKILL.md` beside it.
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | the run task key        | `RT-<number>`; the branch is `RT-<number>-<slug>`                                                                             |
 | the work queue          | the project board on GitHub; the columns are moved by `npm run task:move`                                                     |
-| the morning list        | `.claude/handoff/<год>-<месяц>-<день>-ночь.md`, and the last reply of the session repeats it; a line per closed piece of work |
+| the morning list        | `.rt-handoff/<год>-<месяц>-<день>-ночь.md`, and the last reply of the session repeats it; a line per closed piece of work |
 | description of the past | `docs/archive/RT-<number>-<slug>.md`                                                                                          |
 | the task folder         | `docs/tasks/RT-<number>-<slug>/` — the grill, the plan, the progress                                                          |
 

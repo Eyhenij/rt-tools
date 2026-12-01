@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/action-of.mjs · e2b69960e33d · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/action-of.mjs · 998a9bcf3137 · правится надстройкой, не здесь
 /**
  * The action of a call: the class the decision table knows a tool call by.
  *
@@ -94,7 +94,7 @@ function editClasses(tool, input, cwd) {
     const out = [];
     const at = (re) => re.test(path);
     if (at(/\.git\/rt-kit\/steps\//)) out.push('write_marks');
-    if (at(/\/\.claude\/handoff\//)) out.push('write_handover');
+    if (at(/\/(\.claude\/handoff|\.rt-handoff)\//)) out.push('write_handover');
     if (at(/\/docs\/tasks\/[^/]+\/progress\.md$/)) {
         if (/- \[x\]/.test(added) || /- \[x\]/.test(removed)) out.push('mark_step_done');
         if (/`[а-яё]+(-[а-яё]+)+`/.test(added + removed)) out.push('set_state');

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/facts.sh · 711f979032f6 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/facts.sh · 55d25daff61f · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -232,7 +232,7 @@ rt_fact_window_params() {
         [ "$_rt_w" -gt 0 ] && _rt_pct=$((_rt_f * 100 / _rt_w))
         jq -cn --arg pct "$_rt_pct" --arg fill_k "$((_rt_f / 1000))" --arg window_k "$((_rt_w / 1000))" \
             --arg stop_pct "${RT_WINDOW_STOP_PCT:-50}" --arg tasks_dir "${RT_TASKS_DIR:-docs/tasks}" \
-            --arg handoff_dir "${RT_HANDOFF_DIR:-.claude/handoff}" \
+            --arg handoff_dir "${RT_HANDOFF_DIR:-.rt-handoff}" \
             '{pct:$pct, fill_k:$fill_k, window_k:$window_k, stop_pct:$stop_pct, tasks_dir:$tasks_dir, handoff_dir:$handoff_dir}'
     )
 }

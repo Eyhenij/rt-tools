@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · defaults/gate-map.sh · 34042ede6d06 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · defaults/gate-map.sh · 050c14021361 · правится надстройкой, не здесь
 # Map "what is edited — which rule". The package default: real paths, not samples.
 #
 # The trees of this workshop are built alike — Nx, `apps/` and `libs/`, the same extensions and the
@@ -66,6 +66,10 @@ skill_for_default() {
                 # The rest of the agent's own files are edited without a rule: the rule for them is
                 # the file itself.
                 */.claude/skills/* | */.claude/agents/* | */.claude/commands/* | */.claude/workflows/*) return 0 ;;
+
+                # The handovers and the morning lists: housekeeping of the session, not a text of
+                # the tree.
+                */.rt-handoff/* | .rt-handoff/*) return 0 ;;
 
                 # The project's texts. A spec holds the structure of a domain, a law holds the
                 # agreement, and both are edited differently from code.
