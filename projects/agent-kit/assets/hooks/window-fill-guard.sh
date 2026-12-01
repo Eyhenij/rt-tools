@@ -85,7 +85,11 @@ esac
 [ -n "$compact_pct" ] && [ "$compact_pct" -ge "$stop_pct" ] 2>/dev/null && compact_pct=''
 
 tasks_dir="${RT_TASKS_DIR:-docs/tasks}"
-handoff_dir="${RT_HANDOFF_DIR:-.claude/handoff}"
+handoff_dir="${RT_HANDOFF_DIR:-.rt-handoff}"
+# With the default directory the old place is read while the new one is empty, so it is written at the
+# closing too.
+old_dir="$handoff_dir"
+[ "$handoff_dir" = .rt-handoff ] && old_dir=.claude/handoff
 
 event="$(printf '%s' "$input" | jq -r '.hook_event_name // empty' 2>/dev/null)"
 # shellcheck disable=SC1091
@@ -176,7 +180,7 @@ case "$tool" in
     Edit | Write | MultiEdit | mcp__webstorm__create_new_file)
         # The progress and the handover. The rest is work, and the session no longer starts it.
         case "$path" in
-            "$tasks_dir"/* | */"$tasks_dir"/* | "$handoff_dir"/* | */"$handoff_dir"/* | */scratchpad/*) allowed=1 ;;
+            "$tasks_dir"/* | */"$tasks_dir"/* | "$handoff_dir"/* | */"$handoff_dir"/* | "$old_dir"/* | */"$old_dir"/* | */scratchpad/*) allowed=1 ;;
         esac
         ;;
     Bash | mcp__webstorm__execute_terminal_command)

@@ -267,8 +267,9 @@ night_run() {
 }
 night_head() { grep -hE '^(Граница|Автономно до|Разрешено):' "$NIGHT_TREE/$HAND/$1-ночь.md" 2>/dev/null | tr '\n' ' '; }
 night_files() { ls "$NIGHT_TREE/$HAND" 2>/dev/null | grep -c "$1"; }
+night_wipe() { rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/.rt-handoff" "$NIGHT_TREE/elsewhere"; }
 night_fresh() {
-    rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/elsewhere"
+    night_wipe
     mkdir -p "$NIGHT_TREE/$HAND"
 }
 night_far() { TZ=Asia/Vladivostok node -e "const d = new Date(Date.now() + $1 * 60000); const p = (n) => String(n).padStart(2, '0'); console.log(\`\${d.getFullYear()}-\${p(d.getMonth() + 1)}-\${p(d.getDate())}T\${p(d.getHours())}:\${p(d.getMinutes())}\`)"; }
@@ -294,8 +295,8 @@ night_block_cases() {
     local at="menu: SC-AK-1931 [${NIGHT_SHELL##*/}]" today bad
     today="$(date +%Y-%m-%d)"
     local new='Граница: до 9 Автономно до: 2199-03-02T08:00 Разрешено: нет '
-    HAND=.claude/handoff
-    rm -rf "$NIGHT_TREE/.claude"
+    HAND=.rt-handoff
+    night_wipe
     night_run 'до "8 утра" `x` $HOME' 2199-01-02T08:00 "сам сливай, 'всё'
 PR в main не открывай \\n" >/dev/null
     report "$at — список заведён и без каталога, слова владельца целиком и дословно" \
@@ -335,7 +336,7 @@ PR в main не открывай \\n" >/dev/null
     night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
     report "$at — судится первая граница головы, строка после таблицы границей не считается" "$(night_head "$today")" "$new"
     for bad in 'до утра' 2001-01-02T08:00 2199-13-02T08:00 2199-01-02T25:00 2199-01-32T08:00 '2199-01-02T08:00 (по Москве)' "$NIGHT_AT" ''; do
-        rm -rf "$NIGHT_TREE/.claude"
+        night_wipe
         report "$at — граница «${bad}» списка не заводит и названа" \
             "$(night_run 'до 9' "$bad" нет | grep -c 'список не создан') $(night_files .)" "1 0"
     done
@@ -346,18 +347,74 @@ PR в main не открывай \\n" >/dev/null
     HAND=elsewhere
     night_run 'до 9' 2199-03-02T08:00 нет "$NIGHT_TREE/sub" >/dev/null
     report "$at — каталог списка взят из профиля дерева" "$(night_files 'ночь.md')" "1"
-    HAND=.claude/handoff
-    rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/elsewhere"
-    mkdir -p "$NIGHT_TREE/.claude"
-    : > "$NIGHT_TREE/.claude/handoff"
+    report "$at — в своём каталоге дерева, кроме списка, файлов нет" \
+        "$(ls -A "$NIGHT_TREE/elsewhere" | tr '\n' ' ')$([ -e "$NIGHT_TREE/.rt-handoff" ] && echo есть || echo нет)" "$today-ночь.md нет"
+    HAND=.rt-handoff
+    night_wipe
+    : > "$NIGHT_TREE/.rt-handoff"
     report "$at — отказ записи успехом не назван" \
         "$(night_run 'до 9' 2199-03-02T08:00 нет | grep -c '^ночь до') $(night_run 'до 9' 2199-03-02T08:00 нет | grep -c 'список не записан')" "0 1"
     # Граница в минутах по местному времени: зона далеко от UTC отличает местные часы от UTC.
-    rm -rf "$NIGHT_TREE/.claude"
+    night_wipe
     report "$at — граница через пять минут — впереди" "$(TZ=Asia/Vladivostok night_run 'до 9' "$(night_far 5)" нет | grep -c '^ночь до')" "1"
-    rm -rf "$NIGHT_TREE/.claude"
+    night_wipe
     report "$at — граница пять минут назад — прошла" "$(TZ=Asia/Vladivostok night_run 'до 9' "$(night_far -5)" нет | grep -c 'список не создан')" "1"
-    rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/sub"
+    night_new_cases
+    night_carry_cases
+    night_wipe
+    rm -rf "$NIGHT_TREE/sub"
+}
+# Каталог по умолчанию: список лежит в `.rt-handoff`, и история его не видит.
+night_new_cases() {
+    local at="menu: SC-AK-2065 [${NIGHT_SHELL##*/}]"
+    night_wipe
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — список заведён в новом каталоге, история его не видит" \
+        "$(night_files 'ночь.md') $(cat "$NIGHT_TREE/.rt-handoff/.gitignore") $(git -C "$NIGHT_TREE" status --porcelain --untracked-files=all | grep -c 'rt-handoff')" '1 * 0'
+}
+# Список прежнего каталога с границей $1 и именем $2; его снимок лежит рядом для сравнения.
+night_former() {
+    night_wipe
+    mkdir -p "$NIGHT_TREE/.claude/handoff"
+    printf 'Граница: до 7\nАвтономно до: %s\nРазрешено: нет\n\n| RT-1 | строка прежнего |\n' "$1" > "$NIGHT_TREE/.claude/handoff/$2-ночь.md"
+    cp "$NIGHT_TREE/.claude/handoff/$2-ночь.md" "$NIGHT_TREE/former.md"
+}
+night_kept() { cmp -s "$NIGHT_TREE/.claude/handoff/$1-ночь.md" "$NIGHT_TREE/former.md" && echo цел || echo изменён; }
+night_carry_cases() {
+    local at="menu: SC-AK-2068 [${NIGHT_SHELL##*/}]" today said
+    today="$(date +%Y-%m-%d)"
+    night_former 2199-01-02T08:00 2001-01-01
+    said="$(night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID")"
+    report "$at — без новых слов живой список идёт дальше в новом каталоге" \
+        "$(printf '%s\n' "$said" | grep -c 'продолжается до 2199-01-02T08:00.*/\.rt-handoff/2001-01-01') $(cmp -s "$NIGHT_TREE/.rt-handoff/2001-01-01-ночь.md" "$NIGHT_TREE/former.md" && echo копия) $(night_kept 2001-01-01) $(git -C "$NIGHT_TREE" status --porcelain --untracked-files=all | grep -c 'rt-handoff')" '1 копия цел 0'
+    night_former 2199-01-02T08:00 2001-01-01
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — новые слова меняют голову копии, строки остаются, прежний файл цел" \
+        "$(night_head 2001-01-01)$(grep -c 'строка прежнего' "$NIGHT_TREE/.rt-handoff/2001-01-01-ночь.md") $(night_files 'ночь') $(night_kept 2001-01-01)" \
+        'Граница: до 9 Автономно до: 2199-03-02T08:00 Разрешено: нет 1 1 цел'
+    night_former 2001-01-02T08:00 "$today"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — прошедший прежний список не переносится и не переименовывается" \
+        "$(grep -c 'строка прежнего' "$NIGHT_TREE/.rt-handoff/$today-ночь.md") $(ls "$NIGHT_TREE/.claude/handoff" | grep -c .) $(night_kept "$today")" '0 1 цел'
+    night_former 2199-01-02T08:00 2001-01-01
+    mkdir -p "$NIGHT_TREE/.rt-handoff"
+    night_list "$NIGHT_TREE/.rt-handoff" 2001-01-02T08:00 2000-01-01
+    report "$at — пока в новом каталоге есть список, прежний не читается" \
+        "$(night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" | grep -c 'список не создан') $(night_files .)" '1 1'
+    night_former 2199-01-02T08:00 2001-01-01
+    mkdir -p "$NIGHT_TREE/real"
+    ln -s "$NIGHT_TREE/real" "$NIGHT_TREE/.rt-handoff"
+    printf 'Автономно до: 2199-05-05T08:00\n\n| RT-2 | строка нового |\n' > "$NIGHT_TREE/real/2001-01-01-ночь.md"
+    night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" >/dev/null
+    report "$at — список нового каталога по ссылке не затирается прежним" \
+        "$(grep -c 'строка нового' "$NIGHT_TREE/real/2001-01-01-ночь.md") $(night_kept 2001-01-01)" '1 цел'
+    rm -rf "$NIGHT_TREE/real"
+    night_former 2199-01-02T08:00 2001-01-01
+    mkdir -p "$NIGHT_TREE/.claude/rt-kit"
+    printf 'RT_HANDOFF_DIR=elsewhere\n' > "$NIGHT_TREE/.claude/rt-kit/project.sh"
+    night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
+    report "$at — дерево со своим каталогом прежний список не переносит" \
+        "$(grep -c 'строка прежнего' "$NIGHT_TREE/elsewhere/$today-ночь.md") $(night_kept 2001-01-01)" '0 цел'
 }
 # Блок команды `/night`, печатающий правила `permissions.ask` из настроек пользователя, проекта, местных и
 # управляемых, обеими оболочками.

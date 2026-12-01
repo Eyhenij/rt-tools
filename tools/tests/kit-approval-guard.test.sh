@@ -112,4 +112,27 @@ RECORD=''
 rm -rf "$HANDOFF"
 report "no list opens the window" "$(decision)" ask
 
+# The default directory is `.rt-handoff`; the former one is read while the default holds no list.
+FORMER="$HANDOFF"
+FRESH="$TREE/.rt-handoff"
+mkdir -p "$FORMER" "$FRESH"
+printf '%s\n' "$AHEAD" >"$FRESH/RT-1-probe.md"
+list 2199-01-01 "$AHEAD"
+report "the former directory is read while the default one holds no list" "$(decision)" deny
+report "a directory named by the tree keeps the former one unread" "$(RT_HANDOFF_DIR=elsewhere-empty decision)" ask
+HANDOFF="$FRESH"
+list 2198-01-01 "$BEHIND"
+report "a list of the default directory wins over the former one" "$(decision)" ask
+list 2198-02-01 "$AHEAD"
+report "the night of the default directory refuses and names its list" \
+    "$(decision) $(names 'in .rt-handoff/2198-02-01-ночь.md')" "deny 1"
+printf 'process.exit(3);\n' >"$TREE/broken.mjs"
+report "a broken engine keeps the night of the default directory refused" \
+    "$(RT_FLOW_ENGINE="$TREE/broken.mjs" decision)" deny
+rm -rf "$FRESH"
+mkdir -p "$TREE/linked"
+ln -s "$TREE/linked" "$FRESH"
+list 2198-03-01 "$BEHIND"
+report "a default directory given by a link is read, the former one stays unread" "$(decision)" ask
+
 suite_result "the kit approval guard at night"

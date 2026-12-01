@@ -119,7 +119,8 @@ the end of every turn.
   reason. No send is demanded before the boundary of an autonomous session that named no send: one
   whose night runs and whose list has no send in its line «Разрешено:». There the reply or that list
   names the unsent record. A night runs by the newest `*-ночь.md` of the directory of handovers,
-  `.claude/handoff` under `cwd` by default. `Glob` takes that directory as `path` and `*-ночь.md` as
+  `.rt-handoff` under `cwd` by default; while that default holds no list, of `.claude/handoff`.
+  `Glob` takes the directory as `path` and `*-ночь.md` as
   `pattern`: a pattern that names a dot directory finds nothing. With a line «Автономно до:» in its
   head, it runs while that moment lies ahead of now. With no such line and a quote «…» in the paragraph «Граница:»,
   the night runs while the owner's latest words hold the quote;

@@ -42,7 +42,7 @@ skill_for() {
             case "$target" in
                 # The roles, the commands, the settings and the session handover: the rule for
                 # them is the thing itself.
-                */.claude/agents/* | */.claude/commands/* | */.claude/workflows/* | */.claude/settings*.json | */.claude/handoff/* | */.claude/rt-kit/proposals/*)
+                */.claude/agents/* | */.claude/commands/* | */.claude/workflows/* | */.claude/settings*.json | */.claude/handoff/* | */.rt-handoff/* | .rt-handoff/* | */.claude/rt-kit/proposals/*)
                     return 0
                     ;;
 

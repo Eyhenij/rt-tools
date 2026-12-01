@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.4 · commands/night.md · dbe6be3eb627 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · commands/night.md · 973daf7efdc3 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -32,7 +32,9 @@ night goes on, and the line stays untouched.
 
 A night declared by words with no moment named, without this command, asks for no boundary and goes
 by the other steps. Its list is written by hand as `<ГГГГ-ММ-ДД>-ночь.md` in the handover directory.
-A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. The head
+A list already under that name is first renamed to `<ГГГГ-ММ-ДД>-ночь-до-<ЧЧММСС>.md`. A list of a
+night still running in the former `.claude/handoff` is not begun anew: its file is first copied whole
+into `.rt-handoff` under the same name, and the night goes on in the copy. The head
 carries the line `Граница: до слова владельца — «<приказ дословно>»` and no line `Автономно до:`;
 the quote is the owner's last message before they leave, word for word. The guards take it for night
 while the owner's last word holds the quote, a complaint about a stop apart and a ban on questions
@@ -59,7 +61,7 @@ for profile in .claude/rt-kit/defaults/project.sh .claude/rt-kit/project.sh; do
     [ -f "$profile" ] && . "$profile"
 done
 printf 'главная: %s · задачи: %s · передача: %s\n' \
-    "${RT_MAIN_BRANCH:-main}" "${RT_TASKS_DIR:-docs/tasks}" "${RT_HANDOFF_DIR:-.claude/handoff}"
+    "${RT_MAIN_BRANCH:-main}" "${RT_TASKS_DIR:-docs/tasks}" "${RT_HANDOFF_DIR:-.rt-handoff}"
 ```
 
 ## 4. Checks before the first work
@@ -126,8 +128,9 @@ done
 
 Two windows are closed while the owner is still here. A session in the plan mode leaves it now: at
 night the entry is refused, and the exit opens an approval window nobody answers. The rehearsal
-covers the edit of the morning list too, in the form the night will make it: the host protects some
-directories, that one may be among them, and a window on it stops the night.
+covers the edit of the morning list too, in the form the night will make it: the host asks about
+protected directories, `.claude` among them, and in some modes about every edit. A window on the
+list stops the night.
 
 ## 6. The morning list is a file
 
@@ -146,6 +149,15 @@ over, and a new list is created. A night with no moment is resumed by reading it
 is for a night with a boundary. The block reads the profile itself, from the root the guards read:
 the shell keeps nothing between calls.
 
+A tree that names no handover directory keeps the list in `.rt-handoff`, and the file `.gitignore`
+the block puts there hides the directory from history. While that directory holds no list, a running
+list with a boundary in the former `.claude/handoff` is copied there with its rows and goes on in the
+copy; the old file stays as it was. The list of a night with no moment is copied by hand, as section
+1 says: a list begun anew in `.rt-handoff` would hide the old one, and with no quote and no boundary
+in its head the night would turn into day. A search that skips ignored files finds nothing in the
+directory, since the directory hides itself: the list is read by its file. A tree that names its own
+directory gets no file besides the list.
+
 Two lines of the head of a night with a boundary are read by the guards and the morning. `Автономно до:` is the boundary as a
 moment, `ГГГГ-ММ-ДДTЧЧ:ММ`, translated from the owner's words by the session: while it lies ahead,
 the turn-exit guard names a default instead of the owner's menu; once it has passed, the day goes
@@ -160,8 +172,12 @@ root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}
 for profile in "$root/.claude/rt-kit/defaults/project.sh" "$root/.claude/rt-kit/project.sh"; do
     [ -f "$profile" ] && . "$profile"
 done
-dir="${RT_HANDOFF_DIR:-.claude/handoff}"
+named="${RT_HANDOFF_DIR:-.rt-handoff}"
+dir="$named"
 case "$dir" in /*) ;; *) dir="$root/$dir" ;; esac
+home() {
+    mkdir -p "$dir" && { [ "$named" != .rt-handoff ] || [ -f "$dir/.gitignore" ] || printf '*\n' > "$dir/.gitignore"; }
+}
 words='' moment='' allowed=''
 while IFS= read -r line; do words="${words:+$words }$line"; done <<'СЛОВА'
 <the boundary in the owner words>
@@ -173,14 +189,22 @@ while IFS= read -r line; do allowed="${allowed:+$allowed }$line"; done <<'СЛО
 <the owner words, or нет>
 СЛОВА
 now="$(date +%Y-%m-%dT%H:%M)"
-newest() { find "$dir" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1; }
+newest() { find -H "$1" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1; }
+boundary() { sed -n '/^|/q; s/^Автономно до: *//p' "$1" 2>/dev/null | head -1 | sed 's/[[:space:]]*$//'; }
 ahead() {
     printf '%s\n' "$1" | grep -qE '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]$' || return 1
     [ "$(printf '%s\n%s\n' "$now" "$1" | LC_ALL=C sort | tail -1)" != "$now" ]
 }
-list="$(newest)"
+list="$(newest "$dir")"
+if [ -z "$list" ] && [ "$named" = .rt-handoff ]; then
+    former="$(newest "$root/.claude/handoff")"
+    if [ -n "$former" ] && ahead "$(boundary "$former")"; then
+        home && cp "$former" "$dir/${former##*/}"
+        list="$(newest "$dir")"
+    fi
+fi
 past=''
-[ -z "$list" ] || past="$(sed -n '/^|/q; s/^Автономно до: *//p' "$list" 2>/dev/null | head -1 | sed 's/[[:space:]]*$//')"
+[ -z "$list" ] || past="$(boundary "$list")"
 empty=''
 for value in "$words" "$moment" "$allowed"; do
     case "$value" in '' | '<'*'>') empty=1 ;; esac
@@ -188,7 +212,7 @@ done
 [ "$allowed" = нет ] || allowed="«${allowed}»"
 if [ -z "$empty" ] && ahead "$moment"; then
     if ahead "$past"; then
-        W="$words" U="$moment" A="$allowed" awk '/^\|/ { table = 1 }
+        home && W="$words" U="$moment" A="$allowed" awk '/^\|/ { table = 1 }
             !table && /^Граница:/ { print "Граница: " ENVIRON["W"]; next }
             !table && /^Автономно до:/ { print "Автономно до: " ENVIRON["U"]; next }
             !table && /^Разрешено:/ { print "Разрешено: " ENVIRON["A"]; next }
@@ -198,13 +222,13 @@ if [ -z "$empty" ] && ahead "$moment"; then
         today="$dir/$(date +%Y-%m-%d)-ночь.md"
         while [ -n "$list" ] && [ "$(printf '%s\n%s\n' "$today" "$list" | sort | tail -1)" = "$list" ]; do
             mv "$list" "${list%.md}-до-$(date +%H%M%S).md" || break
-            list="$(newest)"
+            list="$(newest "$dir")"
         done
         list="$today"
-        mkdir -p "$dir" && printf '# Список к утру · ночь с %s\n\nГраница: %s\nАвтономно до: %s\nРазрешено: %s\n\n' \
+        home && printf '# Список к утру · ночь с %s\n\nГраница: %s\nАвтономно до: %s\nРазрешено: %s\n\n' \
             "$(date +%d.%m.%Y)" "$words" "$moment" "$allowed" > "$list"
     fi
-    if [ "$(newest)" = "$list" ] && grep -qxF "Автономно до: $moment" "$list" && grep -qxF "Разрешено: $allowed" "$list"; then
+    if [ "$(newest "$dir")" = "$list" ] && grep -qxF "Автономно до: $moment" "$list" && grep -qxF "Разрешено: $allowed" "$list"; then
         echo "ночь до ${moment}: $list"
     else
         echo "список не записан: $list" >&2

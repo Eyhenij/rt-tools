@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · defaults/project.sh · 247f9ceec41a · правится надстройкой, не здесь
+# rt-kit v0.42.4 · defaults/project.sh · 874707138fb0 · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -111,10 +111,9 @@ RT_WINDOW_WARN_PCT="${RT_WINDOW_WARN_PCT:-40}"
 RT_WINDOW_STOP_PCT="${RT_WINDOW_STOP_PCT:-50}"
 RT_WINDOW_MARGIN_PCT="${RT_WINDOW_MARGIN_PCT:-5}"
 
-# Where the session-closing command puts the handover file. Outside the tree: the work state and the
-# handover section live in the progress and are committed, while the file retells them and does not
-# travel into history.
-RT_HANDOFF_DIR="${RT_HANDOFF_DIR:-.claude/handoff}"
+# Where the handover files and the morning lists lie: outside `.claude`, which the host protects with
+# a permission window, and outside history — the default directory hides itself by its own file.
+RT_HANDOFF_DIR="${RT_HANDOFF_DIR:-.rt-handoff}"
 
 # The commands that pass after the stop threshold: the session closes with them. Refusing them would
 # take away its only way to end. A call counts by the start of the line or right after a separator —

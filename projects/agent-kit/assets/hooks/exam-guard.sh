@@ -67,7 +67,7 @@ rt_exam_free_paths() {
     while IFS= read -r target; do
         [ -z "$target" ] && continue
         case "$target" in
-            *.claude/rt-kit.json | *.claude/rt-kit/* | *.claude/handoff/*) ;;
+            *.claude/rt-kit.json | *.claude/rt-kit/* | *.claude/handoff/* | .rt-handoff/* | */.rt-handoff/*) ;;
             *) free=0 ;;
         esac
     done

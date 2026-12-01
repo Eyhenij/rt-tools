@@ -113,4 +113,29 @@ report 'SC-AK-446 — без обеих частей код нулевой' "$CO
 mv "$HANDOFF.off" "$HANDOFF"
 mv "$MAP.off" "$MAP"
 
+# Каталог по умолчанию — `.rt-handoff`; пока записки ветки в нём нет, читается прежнее место.
+printf 'чужая записка нового каталога\n' > "$REPO/.rt-handoff/RT-2-alien.md"
+OLD_OUT="$(out_of)"
+has 'SC-AK-2061 — записка прежнего каталога приходит, хотя в новом лежат другие файлы' "$OLD_OUT" 'Прошлый заход встал на пробе'
+has 'SC-AK-2061 — вход называет путь, который читал' "$OLD_OUT" '`.claude/handoff/RT-1-probe.md`'
+printf '# Передача\n\nНовая записка этой ветки.\n' > "$REPO/.rt-handoff/RT-1-probe.md"
+NEW_OUT="$(out_of)"
+has 'SC-AK-2062 — записка нового каталога приходит' "$NEW_OUT" 'Новая записка этой ветки'
+has 'SC-AK-2062 — прежняя при ней не читается' "$NEW_OUT" 'Прошлый заход встал на пробе' 'нет'
+
+# SC-AK-2071 — запуск заводит скрытый каталог; свой каталог дерева не получает ничего.
+FRESH="$(fixture_repo RT-1-probe)"
+CLAUDE_PROJECT_DIR="$FRESH" "$HOOKS/turn-entry-load.sh" >/dev/null 2>&1
+report 'SC-AK-2071 — запуск кладёт файл, закрывающий каталог' "$(cat "$FRESH/.rt-handoff/.gitignore" 2>/dev/null)" '*'
+printf 'список\n' > "$FRESH/.rt-handoff/2198-01-01-ночь.md"
+report 'SC-AK-2071 — список, записанный рукой после запуска, история не видит' \
+    "$([ -z "$(git -C "$FRESH" status --porcelain 2>/dev/null | grep -F rt-handoff)" ] && echo скрыт || echo виден)" скрыт
+rm -rf "$FRESH/.rt-handoff"
+mkdir -p "$FRESH/.claude/rt-kit"
+printf 'RT_HANDOFF_DIR=elsewhere\n' > "$FRESH/.claude/rt-kit/project.sh"
+CLAUDE_PROJECT_DIR="$FRESH" "$HOOKS/turn-entry-load.sh" >/dev/null 2>&1
+report 'SC-AK-2071 — свой каталог дерева: запуск не заводит ничего' \
+    "$([ ! -e "$FRESH/.rt-handoff" ] && [ ! -e "$FRESH/elsewhere" ] && echo да || echo нет)" да
+rm -rf "$FRESH"
+
 suite_result "хук входа в заход"

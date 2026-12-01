@@ -66,6 +66,10 @@ skill_for_default() {
                 # the file itself.
                 */.claude/skills/* | */.claude/agents/* | */.claude/commands/* | */.claude/workflows/*) return 0 ;;
 
+                # The handovers and the morning lists: housekeeping of the session, not a text of
+                # the tree.
+                */.rt-handoff/* | .rt-handoff/*) return 0 ;;
+
                 # The project's texts. A spec holds the structure of a domain, a law holds the
                 # agreement, and both are edited differently from code.
                 */docs/specs/*) printf '%s\n' 'spec-driven' ;;

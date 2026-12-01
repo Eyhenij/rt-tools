@@ -4,7 +4,7 @@ kind: pattern
 rule: turn-entry
 description: Pattern of rule turn-entry. Load when editing the turn map and the hook that serves it — what goes into the map, how it differs from a rule, how the hook stays silent about what is missing and how that is checked. Not for the shape of the handover itself — that is pattern task-flow-handoff.
 ---
-<!-- rt-kit v0.42.4 · patterns/turn-entry-map.md · 0c2233b3c32f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/turn-entry-map.md · aee79446e61e · правится надстройкой, не здесь -->
 
 # The turn map and its serving — ready-made code
 
@@ -44,7 +44,10 @@ yet.
 # first the section of the progress, the file outside the tree only where there is no section
 branch="$(git branch --show-current)"
 progress="$ROOT/${RT_TASKS_DIR:-docs/tasks}/$branch/progress.md"
-handoff="$ROOT/${RT_HANDOFF_DIR:-.claude/handoff}/$branch.md"
+dir="${RT_HANDOFF_DIR:-.rt-handoff}"
+handoff="$ROOT/$dir/$branch.md"
+# the former directory — only for the default one, while it holds no handover of this branch
+[ "$dir" != .rt-handoff ] || [ -e "$handoff" ] || handoff="$ROOT/.claude/handoff/$branch.md"
 section="$([ -r "$progress" ] && LC_ALL=C awk '$0 == "## Handover of the session" ||
     $0 == "## Передача захода" { on = 1; next }
     on && /^## / { on = 0 } on' "$progress")"

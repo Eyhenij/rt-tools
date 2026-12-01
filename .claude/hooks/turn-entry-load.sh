@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/turn-entry-load.sh · e221e6c046e9 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/turn-entry-load.sh · da53bbaa985c · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # Requires: hooks/handoff-write.sh
 # SessionStart: the handover of the previous session and the turn map travel into the context on
@@ -41,7 +41,12 @@ for profile in "$rt_hooks_dir/../rt-kit/defaults/project.sh" "$rt_hooks_dir/../d
     [ -f "$profile" ] && . "$profile" 2>/dev/null
 done
 
-handoff_dir="${RT_HANDOFF_DIR:-.claude/handoff}"
+handoff_dir="${RT_HANDOFF_DIR:-.rt-handoff}"
+# The default directory is made at every launch with the file that hides it from history: a list or a
+# handover the session writes itself lands in a directory that is hidden already.
+if [ "$handoff_dir" = .rt-handoff ] && [ ! -f "$ROOT/.rt-handoff/.gitignore" ]; then
+    mkdir -p "$ROOT/.rt-handoff" 2>/dev/null && { printf '*\n' > "$ROOT/.rt-handoff/.gitignore"; } 2>/dev/null
+fi
 map="$rt_hooks_dir/../rt-kit/defaults/turn-map.md"
 [ -f "$map" ] || map="$ROOT/.claude/rt-kit/defaults/turn-map.md"
 
@@ -72,6 +77,12 @@ fi
 
 handoff=''
 [ -n "$branch" ] && handoff="$ROOT/$handoff_dir/$branch.md"
+# While the default directory holds no handover of the branch, the one left in the old place is read,
+# and the entry names that path.
+if [ -n "$handoff" ] && [ "$handoff_dir" = .rt-handoff ] && [ ! -e "$handoff" ] && [ -e "$ROOT/.claude/handoff/$branch.md" ]; then
+    handoff_dir=.claude/handoff
+    handoff="$ROOT/$handoff_dir/$branch.md"
+fi
 
 if [ -n "$section" ]; then
     printf 'HANDOVER OF THE PREVIOUS SESSION — the handover section of `%s/%s/progress.md`, in full below.\n\n' "$tasks_dir" "$branch"

@@ -231,7 +231,7 @@ rt_fact_window_params() {
         [ "$_rt_w" -gt 0 ] && _rt_pct=$((_rt_f * 100 / _rt_w))
         jq -cn --arg pct "$_rt_pct" --arg fill_k "$((_rt_f / 1000))" --arg window_k "$((_rt_w / 1000))" \
             --arg stop_pct "${RT_WINDOW_STOP_PCT:-50}" --arg tasks_dir "${RT_TASKS_DIR:-docs/tasks}" \
-            --arg handoff_dir "${RT_HANDOFF_DIR:-.claude/handoff}" \
+            --arg handoff_dir "${RT_HANDOFF_DIR:-.rt-handoff}" \
             '{pct:$pct, fill_k:$fill_k, window_k:$window_k, stop_pct:$stop_pct, tasks_dir:$tasks_dir, handoff_dir:$handoff_dir}'
     )
 }

@@ -230,6 +230,18 @@ expect_decision "SC-AK-758 — правка надстройки профиля 
     "$(free_edit "$(transcript "$(say 'x')")" '.claude/rt-kit/gate-map.sh')" PASS
 expect_decision "SC-AK-758 — передача захода пишется без экзамена" exam-guard.sh \
     "$(free_edit "$(transcript "$(say 'x')")" '.claude/handoff/RT-1-probe.md')" PASS
+expect_decision "SC-AK-2067 — передача в новом каталоге пишется без экзамена" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" '.rt-handoff/RT-1-probe.md')" PASS
+expect_decision "SC-AK-2067 — и по полному пути" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" '/tree/.rt-handoff/2198-01-01-ночь.md')" PASS
+expect_decision "SC-AK-2067 — похожий путь вне каталога судится" exam-guard.sh \
+    "$(free_edit "$(transcript "$(say 'x')")" 'libs/rt-handoff/x.ts')" deny
+# Блок команды закрытия, как он стоит: его запись названа путём в самой команде.
+CLOSE_CALL="$(awk '/^## 6\. / { at = 1; next } at && /^## / { at = 0 } at && /^```bash$/ { code = 1; next } code && /^```$/ { code = 0 } code' "$ASSETS/commands/next-session.md")"
+report "SC-AK-2067 — блок закрытия взят из команды" "$(printf '%s\n' "$CLOSE_CALL" | grep -c '.rt-handoff/.gitignore')" 1
+expect_decision "SC-AK-2067 — блок закрытия сессии проходит без экзамена" exam-guard.sh \
+    "$(jq -n --arg p "$(transcript "$(say 'x')")" --arg c "$CLOSE_CALL" \
+        '{session_id:"tests",tool_name:"Bash",tool_input:{command:$c},transcript_path:$p}')" PASS
 expect_decision "SC-AK-758 — обычный файл судится как прежде" exam-guard.sh \
     "$(free_edit "$(transcript "$(say 'x')")" 'libs/x/src/lib/x.ts')" deny
 
