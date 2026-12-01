@@ -1,4 +1,4 @@
-import { IButton, IRtIcon, IRtInput, IRtTooltip, TRtDataTableLook, TRtLabelCase, TRtRadius } from '../models';
+import { IButton, IRtIcon, IRtInput, TRtDataTableLook, TRtLabelCase, TRtRadius, TRtTooltipPlacement } from '../models';
 import { ITheme } from '../platform/theme.model';
 
 /**
@@ -86,7 +86,7 @@ export namespace IRtKitConfig {
         /** Прячет ли клик открытую подсказку. Умолчание кита — прячет; `false` — как у Material. */
         hideOnClick?: boolean;
         /** Сторона подсказки. Умолчание кита — сверху, под материальным набором снизу. */
-        placement?: IRtTooltip.Placement;
+        placement?: TRtTooltipPlacement;
         /** Задержка показа при наведении, мс. Умолчание кита — 300. */
         showDelay?: number;
     }

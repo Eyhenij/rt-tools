@@ -170,18 +170,17 @@ describe('Общие типы кита', (): void => {
         expect(upwardImports(path, line)).toEqual([]);
     });
 
-    it('SC-UKV-2094 — каждое имя таблицы во входе core помечено устаревшим и называет новое место', (): void => {
-        const block: string =
-            /export \{([^}]*)\} from '@rt-tools\/ui-kit-v2\/data-table-model'/.exec(readFileSync(join(LIB, 'core.ts'), 'utf8'))?.[1] ?? '';
-        const marked: readonly string[] = [
-            ...block.matchAll(/\/\*\* @deprecated [^*]*ui-kit-v2\/data-table`[^*]*\*\/\s*(?:type )?(\w+)/g),
+    it('SC-UKV-2094 — строка с именами таблицы во входе core помечена устаревшей и отдаёт ровно эти имена', (): void => {
+        const text: string = readFileSync(join(LIB, 'core.ts'), 'utf8');
+        const mark: string =
+            /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export \* from '@rt-tools\/ui-kit-v2\/data-table-model';/.exec(text)?.[1] ?? '';
+        const declared: readonly string[] = [
+            ...readFileSync(join(LIB, TABLE_MODEL, 'rt-data-table.model.ts'), 'utf8').matchAll(
+                /^export (?:enum|const|type|namespace) (\w+)/gm
+            ),
         ].map((match: RegExpMatchArray): string => match[1]);
-        const names: readonly string[] = block
-            .replace(/\/\*[\s\S]*?\*\//g, '')
-            .split(',')
-            .filter((name: string): boolean => name.trim() !== '');
 
-        expect(marked).toEqual([...TABLE_NAMES, 'IRtDataTable', 'TRtDataTableFilters']);
-        expect(names).toHaveLength(marked.length);
+        expect(mark).toMatch(/@deprecated .*`@rt-tools\/ui-kit-v2\/data-table`/);
+        expect([...declared].sort()).toEqual([...TABLE_NAMES, 'IRtDataTable', 'TRtDataTableFilters'].sort());
     });
 });

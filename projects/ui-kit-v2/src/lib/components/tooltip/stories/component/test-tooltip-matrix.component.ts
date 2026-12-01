@@ -8,7 +8,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtTooltipComponent } from '../../rt-tooltip.component';
 import { RtTooltipDirective } from '../../rt-tooltip.directive';
-import { IRtTooltip } from '../../../../models';
+import { IRtTooltip } from '../../rt-tooltip.model';
 import { TestRtTooltipPinToggleComponent } from './test-tooltip-pin-toggle.component';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */

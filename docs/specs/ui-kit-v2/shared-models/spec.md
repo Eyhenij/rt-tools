@@ -33,14 +33,14 @@ Nothing: a person at a screen does not see where a type is declared.
   table in a list put on the preset itself.
 - **The settings name the look of a table by a type of their own.** It takes the same values as the look the
   model declares, in both directions.
-- **An old name of the table in `core` is marked as outdated.** The mark stands in the source and
-  names where to take it from; an application reads the same in the README.
+- **The line of the table in `core` is marked as outdated.** The mark stands over the line in the source
+  and names where to take the names from; an application reads the same in the README.
 
 ## What is out of scope
 
 - The taking off of the old names: it goes after a release of the kit with the mark, task RT-3836.
-- A struck-through name in the editor of an application: the build of the package drops the mark of an
-  exported name, so the README and the journal carry it.
+- A struck-through name in the editor of an application: a mark on a line that gives out an entry does
+  not reach its names, so the README and the journal carry it.
 
 ## Contract
 

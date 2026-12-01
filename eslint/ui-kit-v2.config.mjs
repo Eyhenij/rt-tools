@@ -50,21 +50,14 @@ export const uiKitV2Config = [
         },
     },
     {
-        // Прежние имена держат три входа: `core` отдаёт модель таблицы, пока имена не сняты, таблица —
-        // свою модель, подсказка — тип из общих типов. Правило одно на все три: именами можно `core` и
-        // `data-table-model`, целиком — только `data-table-model`. Другой вход кита и соседний пакет
-        // они не переотдают.
-        files: [
-            'projects/ui-kit-v2/src/lib/core.ts',
-            'projects/ui-kit-v2/src/lib/components/data-table/index.ts',
-            'projects/ui-kit-v2/src/lib/components/tooltip/index.ts',
-        ],
+        // Прежние имена держат два входа: `core` отдаёт модель таблицы, пока имена не сняты, таблица —
+        // свою модель. Другой вход кита и соседний пакет они не переотдают.
+        files: ['projects/ui-kit-v2/src/lib/core.ts', 'projects/ui-kit-v2/src/lib/components/data-table/index.ts'],
         rules: {
             'no-restricted-syntax': [
                 'error',
                 {
-                    selector:
-                        'ExportNamedDeclaration[source.value=/^@rt-tools\\//]:not([source.value=/^@rt-tools\\/ui-kit-v2\\/(core|data-table-model)$/])',
+                    selector: 'ExportNamedDeclaration[source.value=/^@rt-tools\\//]',
                     message: neighbourReexportMessage,
                 },
                 {

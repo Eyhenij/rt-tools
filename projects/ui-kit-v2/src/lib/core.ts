@@ -14,17 +14,9 @@ export * from './scroll';
 export * from './tokens';
 export * from './util';
 
-export {
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    ERtDataTableCellColor,
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    ERtDataTableColumnType,
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    ERtDataTableFilterType,
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    RT_DATA_TABLE_PRESET_FROM_HOST,
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    type IRtDataTable,
-    /** @deprecated Бери из `@rt-tools/ui-kit-v2/data-table` или из корня пакета. */
-    type TRtDataTableFilters,
-} from '@rt-tools/ui-kit-v2/data-table-model';
+/**
+ * Прежние имена модели таблицы.
+ *
+ * @deprecated Бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета.
+ */
+export * from '@rt-tools/ui-kit-v2/data-table-model';

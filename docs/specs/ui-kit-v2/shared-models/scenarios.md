@@ -18,8 +18,8 @@ Given the files of the shared module and of the model of the table
 When one of them imports a component by a path or by the name of its entry, or a shared type imports `core`
 Then the check names the file, and the old names of the table in `core` are the only ones let through
 
-### SC-UKV-2094 — every old name of the table in `core` is marked
+### SC-UKV-2094 — the line of the table in `core` is marked as outdated
 
 Given the line by which `core` gives out the model of the table
-When its names are read
-Then each is marked as outdated and says where to take it from
+When the line and the names of the model are read
+Then the line is marked as outdated and says where to take the names from, and gives the old names alone
