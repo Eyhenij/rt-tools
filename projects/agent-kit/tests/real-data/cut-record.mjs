@@ -54,7 +54,7 @@ const NUDGE = new RegExp(buildModel(new URL('../../assets/task-flow/flow.js', im
  * words; the matched beginning is kept, the rest of its line is not.
  */
 const HOOK_START =
-    /^(?:Stop hook feedback:|PreToolUse:|PostToolUse:|<[a-z][\w-]*[\s>]|\[Request interrupted|Background \(from the session|The app was quit|This session is being continued|Caveat:|Another Claude session sent a message:)/;
+    /^(?:Stop hook feedback:|PreToolUse:|PostToolUse:|<[a-z][\w-]*[\s>]|\[Request interrupted|(?:Background|Task) \(from the session|\[Cross-session idle notice\]|The app was quit|This session is being continued|Caveat:|Another Claude session sent a message:)/;
 const HOME = homedir();
 
 const scrub = scrubber();

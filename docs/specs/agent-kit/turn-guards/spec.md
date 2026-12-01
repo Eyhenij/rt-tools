@@ -179,6 +179,26 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   of an agent hook for the question tool; a refusal of another check is never a reason to hold the
   question, and a held one starts with `BLOCKED by ask-judge:`. The approval of a plan leaves after
   the calls of the roles the plan needs: a light plan of a tree that names such plans needs none.
+- **While the night runs, a question window is refused, and the refusal names the default.** The night
+  is read by the measurer of the task flow, after the line of the end of its work too. Under a list of
+  words a record with no word of the owner passes the question. So do a broken engine and a missing one:
+  a false refusal would lock the conversation with an owner who is back. The window of the host that
+  approves a plan is not refused.
+- **While the night runs, a question of a guard is a refusal.** A row of the decision table that
+  answers `ask` before a call refuses at night and carries the text of its window. A broken engine
+  leaves the window, as by day.
+- **While the night runs, the entry into the plan mode is refused.** The mode is left only through an
+  approval window. The exit passes.
+- **While the night runs, the permission window of the host is refused.** The guard of the event
+  `PermissionRequest` only refuses. It passes the exit of the plan mode, the question tool and an edit
+  of the morning list. A window the host opens past that event is seen by nobody.
+- **At night a refusal of the turn exit calls nobody.** The action of a state is the night one, and the
+  closing words ask for no word of the owner. The refusal of the conscience guard closes the same way.
+  The hold of own background after the owner's stop takes no night words.
+- **The line of the end of work is named as an exit only where it releases the turn.**
+- **A turn the host ended after refusals in a row is named at the start of the next one.** Only the
+  host knows it ended a turn: with no record of the host nothing is said.
+- **The guards of the turn exit and of night questions read the morning list in the handover directory of the tree profile.**
 
 ## What is out of scope
 

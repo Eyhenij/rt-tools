@@ -70,8 +70,10 @@ and no dead end over a working day — is read from the same numbers.
   typed in the middle of a turn. Pasted text is the owner's words. A wrapper of the harness is not:
   an entry that opens with `[Request interrupted`, `<command-name>`, `<local-command-stdout>`,
   `<task-notification>`, `Stop hook feedback:`, `PreToolUse:`, `PostToolUse:`, `Caveat:`, `This
-  session is being continued`, any other opening tag of the harness, a meta entry or a summary of a
-  squeeze.
+  session is being continued`, `The app was quit`, any other opening tag of the harness, a meta entry
+  or a summary of a squeeze. A text of another session is no word either: it opens with
+  `[Cross-session idle notice]`, `Task (from the session`, `Background (from the session` or
+  `Another Claude session sent a message`.
 - **An interrupt** — an entry of the session that opens with `[Request interrupted`.
 - **A tree change** — a successful edit or write of a file, or a successful commit.
 - **Idle time** — the time from a refusal to the next tree change in any session of the tree on

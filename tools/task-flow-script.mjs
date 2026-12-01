@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.3 · checks/task-flow-script.mjs · b6273b751c12 · правится надстройкой, не здесь
+// rt-kit v0.42.3 · checks/task-flow-script.mjs · f5b529636e2e · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -37,7 +37,7 @@
  * read from a broken description would measure what nobody wrote.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -54,7 +54,7 @@ import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
-import { currentStep, decide, holdReason, menuCause, nightBoundary, stageStep } from './flow-verdict.mjs';
+import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The history source puts a taken-apart folder back; it lies next to the laid-out engine, one level up in the package.
@@ -155,15 +155,15 @@ export async function openReaders(model, base, given = {}) {
 
 const MARK = { true: 'met', false: 'unmet', unknown: 'unknown' };
 
-/** The lines of `measure`: the measured state, what it waits for and the exits read. */
-export function measureLines(model, result) {
+/** The lines of `measure`: the measured state, what it waits for and the exits read. At night the action is the night one. */
+export function measureLines(model, result, night = null) {
     const total = model.states.length;
     const lines = [];
     if (result.state === null) lines.push(`state: the end of the scenario (${total} of ${total} met)`);
     else {
         const state = model.states[result.index - 1];
         lines.push(`state: ${result.state} (${result.index} of ${total})`);
-        lines.push(`next: ${state.action ?? ''} (${state.pattern ?? ''})`);
+        lines.push(`next: ${nightAction(state, night)} (${state.pattern ?? ''})`);
         if (result.reason) lines.push(`reason: ${result.reason}`);
         lines.push(...(result.gaps ?? []).map((gap) => `not held: ${gap}`));
     }
@@ -175,12 +175,12 @@ export function measureLines(model, result) {
 }
 
 /** The JSON of `measure --json`: the measured state with its action and pattern. */
-export function measureJson(model, result) {
+export function measureJson(model, result, night = null) {
     const state = result.state === null ? null : model.states[result.index - 1];
-    return { ...result, action: state?.action ?? null, pattern: state?.pattern ?? null };
+    return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -189,7 +189,6 @@ const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step
 export const GUARD_SETTINGS = {
     tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks',
     plansDir: process.env.RT_FLOW_PLANS_DIR || 'docs/plans',
-    handoffDir: process.env.RT_HANDOFF_DIR || '.claude/handoff',
     overridePath: '.claude/rt-kit/overrides/task-flow/flow.js',
     protectedPaths: [
         '^projects/agent-kit/assets/task-flow/',
@@ -216,25 +215,8 @@ async function runGuard(model, base) {
 }
 
 /**
- * The autonomous session by the newest morning list of the project: `{ until, list }` while the boundary
- * lies ahead, otherwise null. The lists are named by their day, so the newest one is the last by name.
- * The directory is the project's of the session, as in the guards; a list that cannot be read is none.
- */
-function nightOf(root) {
-    try {
-        const dir = resolve(process.env.CLAUDE_PROJECT_DIR || root || '.', GUARD_SETTINGS.handoffDir);
-        const names = readdirSync(dir).filter((file) => file.endsWith('-ночь.md'));
-        const name = names.sort().at(-1);
-        const until = name ? nightBoundary(readFileSync(join(dir, name), 'utf8'), new Date()) : null;
-        return until ? { until, list: `${GUARD_SETTINGS.handoffDir}/${name}` } : null;
-    } catch {
-        return null;
-    }
-}
-
-/**
  * The verdict at the end of a turn on the Stop input from stdin: `{ release: <log> }` or
- * `{ block: <reason> }` as one JSON line.
+ * `{ block: <reason> }` as one JSON line; a refusal of a night carries `night` with its list and end.
  */
 async function runVerdict(model, base) {
     const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
@@ -247,8 +229,12 @@ async function runVerdict(model, base) {
         return cache.get(name);
     };
     const result = measureStates(model, measured);
+    const night = () => (model.measures?.some(({ entry }) => entry === 'night') ? measured('measure.night.current') : null);
+    // A refusal of a night goes out with the night: the guard gives it to the decider for the closing words.
+    const withNight = (verdict, held = verdict.block ? night() : null) => (held ? { ...verdict, night: { list: held.list, end: held.end } } : verdict);
     const decided = decide(model, measured, result);
-    if (decided) return decided;
+    // The hold of a stop of the owner takes no night words: they send the executor to the next work.
+    if (decided) return stopHold(model, measured).length > 0 ? decided : withNight(decided);
     const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout?.trim();
     const branch = spawnSync('git', ['rev-parse', '--abbrev-ref', 'HEAD'], { encoding: 'utf8' }).stdout?.trim();
     const progress = join(root ?? '.', GUARD_SETTINGS.tasksDir, branch ?? '', 'progress.md');
@@ -265,7 +251,7 @@ async function runVerdict(model, base) {
     // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
     const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
     const cause = menuCause(measured);
-    return { block: holdReason(model, result, step, { cause, task, night: cause ? nightOf(root) : null }) };
+    return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
 }
 
 /**
@@ -307,6 +293,18 @@ async function runMonitorCall(model, base) {
 }
 
 /**
+ * Whether a window asking the owner is refused now, on the hook input from stdin: `{ refuse, list, end }`
+ * with `until` or `order` as one JSON line, exit 0 when it is refused — the night runs, and where it is
+ * declared by words the record holds a word to compare its order with. The guard of night questions asks it.
+ */
+async function runNightCall(model, base) {
+    const input = JSON.parse(readFileSync(0, 'utf8') || '{}');
+    if (input.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
+    const night = (await openReaders(model, base))('measure.night.current');
+    return { refuse: night !== null && night.heard !== false, ...night };
+}
+
+/**
  * Cleans the folder a broken step run put back, at a start of the engine, by `cleanBroken` of the
  * history source: `{ verdict, folder }` or null. A folder kept because it was edited after the run is
  * named on stderr, so nobody reads its older progress for the branch's own.
@@ -319,9 +317,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -375,6 +373,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const verdict = await runMonitorCall(model, dirname(path));
             console.log(JSON.stringify(verdict));
             process.exit(verdict.refuse ? 0 : 1);
+        } else if (command === 'night-call') {
+            const call = await runNightCall(model, dirname(path));
+            console.log(JSON.stringify(call));
+            process.exit(call.refuse ? 0 : 1);
         } else if (command === 'guard') {
             console.log((await runGuard(model, dirname(path))) ?? '');
         } else if (command === 'forecast') {
@@ -387,8 +389,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks') };
             process.exit(runPlanRed(sources, model, readRecord(process.env.RT_FLOW_TRANSCRIPT)));
         } else {
-            const result = measureStates(model, await openReaders(model, dirname(path)));
-            console.log(json ? JSON.stringify(measureJson(model, result)) : [...measureLines(model, result), ...removedLines(model)].join('\n'));
+            const readers = await openReaders(model, dirname(path));
+            const result = measureStates(model, readers);
+            const night = model.measures?.some(({ entry }) => entry === 'night') ? readers('measure.night.current') : null;
+            console.log(json ? JSON.stringify(measureJson(model, result, night)) : [...measureLines(model, result, night), ...removedLines(model)].join('\n'));
         }
     } catch (error) {
         if (error instanceof FlowSyntaxError) {
