@@ -64,7 +64,7 @@ async function settle(fixture: ComponentFixture<ChosenHostComponent>): Promise<v
 
 function rowTitles(fixture: ComponentFixture<ChosenHostComponent>): string[] {
     return qaAll(fixture, 'dynamic-selector-row').map((row: { nativeElement: HTMLElement }): string =>
-        textOf(row.nativeElement.querySelector<HTMLElement>('.rt-dynamic-selector-list__title'))
+        textOf(row.nativeElement.querySelector<HTMLElement>('[qa-dataid="dynamic-selector-title"]'))
     );
 }
 
@@ -138,7 +138,7 @@ describe('RtDynamicSelectorComponent — выбранное входом chosenE
 
 describe('RtDynamicSelectorComponent — название строки одной строкой', (): void => {
     function title(fixture: ComponentFixture<ChosenHostComponent>): HTMLElement {
-        return qa(fixture, 'dynamic-selector-row')?.nativeElement.querySelector('.rt-dynamic-selector-list__title') as HTMLElement;
+        return qa(fixture, 'dynamic-selector-row')?.nativeElement.querySelector('[qa-dataid="dynamic-selector-title"]') as HTMLElement;
     }
 
     function tooltipText(fixture: ComponentFixture<ChosenHostComponent>): string | undefined {

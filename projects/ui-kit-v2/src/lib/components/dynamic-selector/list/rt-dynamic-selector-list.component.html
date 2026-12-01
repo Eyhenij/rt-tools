@@ -37,6 +37,7 @@
                     } @else {
                         <span
                             rtElem="title"
+                            qa-dataid="dynamic-selector-title"
                             rtTooltipWhenTruncated
                             [rtMod]="{ nowrap: !titleWrap() }"
                             [rtTooltip]="titleWrap() ? '' : row.label">
