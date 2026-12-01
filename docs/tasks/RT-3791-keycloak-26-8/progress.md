@@ -162,6 +162,13 @@
 - Проверка запроса красная на SC-MB-233: Keycloak 26.8.2 отклоняет `?state=`. Вход исправлен в
   пакете: тесты пакета 56 из 56, сквозной набор входа 32 из 32, `list-state-filter.spec.ts`
   админки 11 из 11 на стенде 26.8.2.
+- Круг ревью третий, три роли, по исправлению входа. Исправлено после третьего круга ревью:
+  пометки снимались до того, как адаптер прочёл адрес, и он забирал `error` приложения из фрагмента;
+  свои имена в других буквах выбрасывались из фрагмента; возврат с формы закреплял в адаптере адрес
+  запуска; в `docs/PROD.md` не было условия о выкатке приложений и проверки ссылки после подъёма;
+  описания пакета не называли случаи вне правила и версию. Выход с `?state=out` проверен на стенде
+  26.8.2: 400 без пометки, 302 с пометкой. Пакет после правок: тесты, линт, типы и сборка зелёные.
+- Версия 0.1.2 пакета входа не опубликована, в npm последняя 0.1.1: исправление выходит ею же.
 
 ## Handover of the session
 
@@ -182,26 +189,22 @@ The progress in full — `docs/tasks/RT-3791-keycloak-26-8/progress.md`; the pla
 ### Uncommitted
 
 ```
- M .github/workflows/deploy-auth.yml
- M deploy/auth/prod/admin-scope.py
- M deploy/auth/prod/realm-check.py
- M deploy/auth/prod/restore.sh
- M docs/PROD.md
- M docs/specs/auth/implementation.md
- M docs/specs/auth/scenarios.md
- M docs/specs/auth/spec.md
- M docs/tasks/RT-3791-keycloak-26-8/grill.md
- M docs/tasks/RT-3791-keycloak-26-8/progress.md
- M tools/auth-realm-prod.mjs
- M tools/tests/auth-node-scripts.test.sh
- M tools/tests/auth-realm-prod.test.sh
+none
 ```
 
 ### Commits over the main branch
 
 ```
-e387dd7d0 feat(rt:auth): общий узел входа и стенды переведены на Keycloak 26.8.2 (RT-3791)
-5f89b01b1 docs(rt:auth): записан замысел подъёма общего узла входа до Keycloak 26.8.2 (RT-3791)
+8e9e0fd97 fix(rt:auth): вход проходит с адресом, в котором есть имена ответа Keycloak (RT-3791)
+15ffb91da docs: папка задачи RT-3791 возвращена из записи архива (RT-3791)
+ac7c4ed97 docs: папка задачи RT-3791 разобрана в запись архива (RT-3791)
+0b26d1a50 docs(rt:auth): записаны цена и отменённое по задаче (RT-3791)
+345f2adc6 docs(rt:auth): в порядок подъёма добавлена копия прежнего файла темы (RT-3791)
+7e783b208 fix(rt:auth): дополнен порядок прерванного подъёма и отката после второго круга ревью (RT-3791)
+baf1efc77 docs: удалены просроченные записи архива (RT-3791)
+1dcee7426 fix(rt:auth): исправлены откат, выдача области и порядок подъёма после первого круга ревью (RT-3791)
+f28784d02 feat(rt:auth): общий узел входа и стенды переведены на Keycloak 26.8.2 (RT-3791)
+b5da94f4c docs(rt:auth): записан замысел подъёма общего узла входа до Keycloak 26.8.2 (RT-3791)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

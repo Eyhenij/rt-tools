@@ -25,18 +25,19 @@ function hasOAuthCodeFragment(href: string): boolean {
  * limit of its own. Any other address starts with the silent check and its limit.
  *
  * When the browser blocks the silent frame, the adapter itself sends the page to Keycloak; an
- * address Keycloak would refuse is named to it in the shielded form.
+ * address Keycloak would refuse is named to it in the shielded form. The adapter keeps that address
+ * as the default for the whole page, so the return from the form does not name one.
  */
 export function startPlan(config: IRtAuthConfig, baseUri: string, href: string): IRtAuthStartPlan {
     const options: KeycloakInitOptions = keycloakInitOptions(config, baseUri);
-    const shielded: string = shieldReturnAddress(href);
-    if (shielded !== href) {
-        options.redirectUri = shielded;
-    }
     if (hasOAuthCodeFragment(href)) {
         const exchange: KeycloakInitOptions = { ...options };
         delete exchange.silentCheckSsoRedirectUri;
         return { options: exchange, limitMs: config.codeExchangeTimeoutMs ?? CODE_EXCHANGE_TIMEOUT_MS };
+    }
+    const shielded: string = shieldReturnAddress(href);
+    if (shielded !== href) {
+        options.redirectUri = shielded;
     }
     return { options, limitMs: config.silentCheckTimeoutMs ?? SILENT_CHECK_TIMEOUT_MS };
 }

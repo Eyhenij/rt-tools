@@ -156,6 +156,10 @@ default client scope `kc-admin-api`, otherwise the admin API answers 401; a real
 npm install @rt-tools/auth-angular
 ```
 
+Keycloak 26.8 refuses a return address with `state`, `code` or another name of its answer; take the
+package from version 0.1.2, which lets such an address through the entry — its README names the
+cases it does not cover.
+
 The package brings `@rt-tools/auth-contract` and the official adapter `keycloak-js` itself. Peer
 packages: Angular 22 (`@angular/common`, `@angular/core`, `@angular/router`), `rxjs`;
 `@connectrpc/connect` only for Connect.

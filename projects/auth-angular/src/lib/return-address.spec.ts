@@ -48,6 +48,11 @@ describe('the return address of the entry', () => {
         expect(shieldReturnAddress(`${PAGE}#tab=1&error=login_required&state=s-1`)).toBe(`${PAGE}#tab=1`);
     });
 
+    it('SC-AUTH-134 — a name written in other letters is not a part of the answer and is kept', () => {
+        expect(shieldReturnAddress(`${PAGE}#State=1&Code=2`)).toBe(`${PAGE}#rt-kept-State=1&rt-kept-Code=2`);
+        expect(shieldReturnAddress(`${PAGE}#Code=7&state=s-1&code=c-1`)).toBe(`${PAGE}#rt-kept-Code=7`);
+    });
+
     it('SC-AUTH-134 — a mark on another name is left alone', () => {
         expect(restoreReturnAddress(`${PAGE}?rt-kept-page=2`)).toBe(`${PAGE}?rt-kept-page=2`);
         expect(shieldReturnAddress(`${PAGE}?rt-kept-state=new`)).toBe(`${PAGE}?rt-kept-state=new`);

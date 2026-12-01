@@ -23,17 +23,23 @@ const KEPT: string = 'rt-kept-';
 
 type TRewrite = (pairs: string[], inFragment: boolean) => string[];
 
-/** The name of a `name=value` pair, read the way Keycloak reads it. */
+/** The name of a `name=value` pair, decoded and in the case it is written in. */
 function nameOf(pair: string): string {
     const written: string = pair.split('=', 1)[0].replace(/\+/g, ' ');
     try {
-        return decodeURIComponent(written).toLowerCase();
+        return decodeURIComponent(written);
     } catch {
-        return written.toLowerCase();
+        return written;
     }
 }
 
+/** A name Keycloak refuses: it compares without the case of the letters. */
 function isTaken(pair: string): boolean {
+    return ANSWER_NAMES.has(nameOf(pair).toLowerCase());
+}
+
+/** A name of the answer as the adapter reads it: in lower case only. */
+function isOfAnswer(pair: string): boolean {
     return ANSWER_NAMES.has(nameOf(pair));
 }
 
@@ -63,11 +69,12 @@ function rewriteAddress(href: string, rewrite: TRewrite): string {
  * gets a mark. An answer left in the fragment is dropped, as the adapter drops it from the page.
  */
 export function shieldReturnAddress(href: string): string {
-    return rewriteAddress(href, (pairs: string[], inFragment: boolean): string[] =>
-        inFragment && isAnswer(pairs)
-            ? pairs.filter((pair: string): boolean => !isTaken(pair))
-            : pairs.map((pair: string): string => (isTaken(pair) ? `${KEPT}${pair}` : pair))
-    );
+    return rewriteAddress(href, (pairs: string[], inFragment: boolean): string[] => {
+        const answered: boolean = inFragment && isAnswer(pairs);
+        return pairs
+            .filter((pair: string): boolean => !(answered && isOfAnswer(pair)))
+            .map((pair: string): string => (isTaken(pair) ? `${KEPT}${pair}` : pair));
+    });
 }
 
 /** The address the application asked for: the marks of `shieldReturnAddress` taken off. */

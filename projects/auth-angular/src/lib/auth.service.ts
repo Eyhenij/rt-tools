@@ -52,8 +52,10 @@ export class RtAuthService {
         this.#keycloak.onAuthRefreshSuccess = (): void => this.#read();
         this.#keycloak.onAuthLogout = (): void => this.#caller.set(null);
         this.#keycloak.onTokenExpired = (): void => void this.refresh();
-        const plan: IRtAuthStartPlan = startPlan(this.#config, this.#doc.baseURI, this.#restoreAddress());
-        await withinLimit(this.#keycloak.init(plan.options), plan.limitMs);
+        const plan: IRtAuthStartPlan = startPlan(this.#config, this.#doc.baseURI, this.#href());
+        // the marks come off after the adapter has read the page: a name given back before that is
+        // read as a part of the answer
+        await withinLimit(this.#keycloak.init(plan.options), plan.limitMs).finally((): void => this.#restoreAddress());
         this.#read();
     }
 
@@ -105,15 +107,14 @@ export class RtAuthService {
         return this.#doc.location?.href ?? this.#doc.baseURI;
     }
 
-    /** The address of the page as the application asked for it before the entry. */
-    #restoreAddress(): string {
+    /** Gives the page the address the application asked for before the entry. */
+    #restoreAddress(): void {
         const href: string = this.#href();
         const asked: string = restoreReturnAddress(href);
         const history: History | undefined = this.#doc.defaultView?.history;
         if (asked !== href) {
             history?.replaceState(history.state, '', asked);
         }
-        return asked;
     }
 
     async #update(minValidity: number): Promise<string | null> {

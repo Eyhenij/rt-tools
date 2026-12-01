@@ -55,7 +55,10 @@ Not applicable: the package has no screens. The entry form is the theme of the m
   the person comes back to the address they asked for.
 - **An address with a name of the answer of Keycloak passes the entry and comes back as it was.**
   Keycloak 26.8 refuses a return address carrying `state`, `code` or another name of its answer:
-  the package marks such a name for the way and takes the mark off at the start.
+  the package marks such a name for the way and takes the mark off at the start, after the adapter
+  has read the page. Two cases are outside the rule: a fragment holding `state` with `code` or
+  `error` in lower case is read as the answer of Keycloak, and a mark stays on a page that does not
+  start the package.
 - **A route that needs rights names whether all or any are needed.** Without the rights the person
   goes to the address the application named, or stays where they were.
 - **A block shown by a right appears and disappears when the rights change.** The rights change

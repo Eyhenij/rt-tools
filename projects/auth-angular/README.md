@@ -65,9 +65,15 @@ auth.logout(); // ends the session in Keycloak
 ```
 
 Keycloak 26.8 refuses a return address with a name of its answer — `state`, `code`, `error` and
-others. The package marks such a name of the application for the way through the entry and takes the
-mark off at the start, so `?state=new` opens as before. An application that sends a person to
-Keycloak past `RtAuthService` does it itself.
+others. From version 0.1.2 the package marks such a name of the application for the way through the
+entry and takes the mark off at the start, so `?state=new` opens as before.
+
+- The mark stays on a page that does not start the package: a `logoutRedirectUri` or an address
+  given to `login()` that leads elsewhere should carry none of these names.
+- A fragment holding `state` with `code` or `error` is read as the answer of Keycloak; an
+  application does not use that pair for its own.
+- An application that calls the adapter past `RtAuthService` names it an address without these
+  names.
 
 The tokens stay in the adapter, in the memory of the page; nothing goes to the browser storage. A
 token that expires within thirty seconds is refreshed before a request. An answer 401 refreshes
