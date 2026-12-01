@@ -20,3 +20,8 @@ https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-4258
 | Список бесед без меню            | https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-5409 |
 | Колонка бесед                    | https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-5659 |
 | Без крестика и бесед, с подписью | https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-5864 |
+| Узкая панель 328                 | https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8837-4644 |
+
+## Запись
+
+- **Макет:** «Одобряю» — https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8832-4258

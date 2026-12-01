@@ -70,7 +70,7 @@ Not covered: the code is not written yet.
 
 Given a read-only chat that is loading, and then one with a question, a run line with steps and an answer with a link card and a list of sources
 When the spinner is read, the steps are opened, the question is copied and the buttons of the card and of a source are pressed
-Then each works as in a chat without the mode, and the line under the composer stands at the bottom, `disclaimerPosition` being `above` included
+Then each works as in a chat without the mode, and the line under the composer stands above the notice with `disclaimerPosition` `above` and below it otherwise
 
 Not covered: the code is not written yet.
 
@@ -84,8 +84,17 @@ Not covered: the code is not written yet.
 
 ### SC-UKV-2050 — the heads keep the height of a head with a button
 
-Given a read-only chat with the close button off and no list of conversations, and a read-only chat on full screen with the column
+Given a read-only chat without a subtitle with the close button off and no list of conversations, and one on full screen with the column
 When the heads are measured
 Then the header is as high as with a button, and the column head stands level with the header
+
+Not covered: the code is not written yet.
+
+### SC-UKV-2051 — the chat says that it is read-only
+
+Given a read-only chat in the feed and on the page of conversations, a narrow read-only chat, and a chat without the mode
+When they are drawn
+Then in the feed the title carries the tag «Read-only» and the notice stands in the place of the composer
+And the page of conversations carries the tag alone, the narrow panel takes the tag under the title, the chat without the mode draws neither
 
 Not covered: the code is not written yet.

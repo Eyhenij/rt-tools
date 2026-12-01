@@ -19,6 +19,8 @@ application has to refuse.
 ## Terminology
 
 - **The read-only chat** — `rt-ai-chat` with the input `readonly` on.
+- **The sign of the mode** — what tells a reader that the chat is read-only: the tag in the header and
+  the notice in the place of the composer.
 - **A writing control** — a control whose press sends a question or changes a conversation.
 - **The row actions** — what stands over a row of the list of conversations.
 
@@ -28,10 +30,12 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 ### What it is called in the interface
 
-| In the agreement            | On the screen                                                    |
-| --------------------------- | ---------------------------------------------------------------- |
-| The empty screen, read-only | the title «No messages yet.», with no second line                |
-| The row actions, read-only  | «More actions» with «Copy ID» alone, or nothing without the menu |
+| In the agreement            | On the screen                                                                     |
+| --------------------------- | --------------------------------------------------------------------------------- |
+| The empty screen, read-only | the title «No messages yet.», with no second line                                 |
+| The row actions, read-only  | «More actions» with «Copy ID» alone, or nothing without the menu                  |
+| The tag of the sign         | «Read-only» with the eye sign, after the title of the header                      |
+| The notice of the sign      | an info message «Read-only: you cannot send messages or change the conversation.» |
 
 ## Rules
 
@@ -63,11 +67,21 @@ are declared by `docs/specs/ui-kit-v2/ai-chat/`; the interrupted answer and its 
 
 - **The empty screen of a read-only chat reads «No messages yet.» with no second line, unless the application gives its own title or text.** The usual texts invite a question that cannot be asked.
 
+### The sign of the mode
+
+- **The header of a read-only chat carries the tag «Read-only» after its title, in the feed and on the page of conversations.** The reader sees the mode on every screen of the panel.
+
+- **A header too narrow for the title and the tag takes the tag to the next line.** The tag does not push the buttons of the header out of the panel.
+
+- **A read-only chat draws the notice in the place of the composer.** It tells why there is nothing to type into; the page of conversations draws none, as it draws no composer.
+
+- **The notice keeps an inset from the bottom edge of the panel when no line stands under it.**
+
 ### What stays
 
 - **The header, the feed, the run line with its steps, the copy of a question and of an answer, the link cards, the sources, the loading and the line under the composer work in a read-only chat as before.**
 
-- **Without the composer the line under it stands at the bottom of the panel with its inset below, wherever `disclaimerPosition` puts it.** The inset of the line above the composer is zero below, and the line would stick to the edge.
+- **The line under the composer stands to the notice as it stood to the composer: above it with `disclaimerPosition` `above`, below it otherwise.**
 
 - **A run error keeps «Ask again» when the answer can be asked again, and its press emits `retry`.** The owner keeps the retry.
 
@@ -101,26 +115,29 @@ Nothing is stored. The input `readonly` is a `boolean` read through `booleanAttr
 
 ## Screens and states
 
-| state                   | what is drawn                                                   |
-| ----------------------- | --------------------------------------------------------------- |
-| empty                   | the empty screen with «No messages yet.», no cards, no composer |
-| loading                 | the spinner, no composer                                        |
-| conversation            | questions and answers with «Copy», no rating, no composer       |
-| interrupted             | the label under the answer, no «Ask again»                      |
-| running                 | the answer as it is written, no «Stop»                          |
-| error                   | the run error with «Ask again», no composer                     |
-| list of conversations   | the rows with «Copy ID» in the menu or with no actions          |
-| column of conversations | the column head without «New conversation»                      |
+| state                   | what is drawn                                                             |
+| ----------------------- | ------------------------------------------------------------------------- |
+| empty                   | the empty screen with «No messages yet.», no cards, the notice            |
+| loading                 | the spinner, the notice                                                   |
+| conversation            | questions and answers with «Copy», no rating, the notice                  |
+| interrupted             | the label under the answer, no «Ask again», the notice                    |
+| running                 | the answer as it is written, no «Stop», the notice                        |
+| error                   | the run error with «Ask again», the notice                                |
+| list of conversations   | the tag in the header, the rows with «Copy ID» in the menu or no actions  |
+| column of conversations | the column head without «New conversation», the tag in the header, notice |
+| narrow panel            | the tag under the title                                                   |
 
-The drawn values are the ones of the approved mockup.
+The tag stands in the header of every state. The drawn values are the ones of the approved mockup.
 
 ## Cross-cutting requirements
 
 ### Locales
 
-The title is the existing kit label of an empty thread, `chatEmptyThread`: «No messages yet.» in
-the kit set, «Сообщений пока нет.» in the showcase set, any other from the application. No label is
-added.
+The title of the empty screen is the existing kit label of an empty thread, `chatEmptyThread`:
+«No messages yet.» in the kit set, «Сообщений пока нет.» in the showcase set. The sign adds two
+labels, `aiReadOnly` and `aiReadOnlyNotice`: «Read-only» and «Read-only: you cannot send messages or
+change the conversation.» in the kit set, «Только чтение» and «Только чтение: писать и менять беседу
+нельзя.» in the showcase set. Any other language comes from the application.
 
 ### SEO
 
@@ -146,6 +163,8 @@ Each chat on a page reads its own input.
 - **The retry of the run error stays** — the owner's words.
 - **The line under the composer stays** — it warns the reader of the same answers; the owner sees it
   on the mockup.
+- **The mode is shown by a tag and a notice** — the owner's words «указывай явно что дейтсвует режим
+  read only» and the choice «В: метка и плашка» of three drawn ways.
 
 ## Open questions
 
@@ -154,3 +173,4 @@ None.
 ## History of changes
 
 - 2026-12-01 — the agreement written for RT-3800 from the grill.
+- 2026-12-01 — the sign of the mode added by the owner's words on the mockup.
