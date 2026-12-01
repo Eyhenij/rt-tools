@@ -138,8 +138,10 @@ test.describe('отборы списка переписок шторкой на 
     test('SC-UKV-2071 — сброс, затем закрытие — без вопроса, отбор прежний', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
+        const all: number = await talks(page).count();
         await markState(page, 'Живой');
         const narrowed: number = await applyAndCount(page);
+        expect(narrowed).toBeLessThan(all);
         await expect(indicator(page)).toHaveCount(1);
         await expect(talks(page)).toHaveCount(narrowed);
 
