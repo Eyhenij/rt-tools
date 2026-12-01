@@ -18,6 +18,7 @@ export default {
         fullScreenable: { control: { type: 'boolean' } },
         copyable: { control: { type: 'boolean' } },
         threadMenu: { control: { type: 'boolean' } },
+        readonly: { control: { type: 'boolean' } },
         headerIconPreset: { control: { type: 'inline-radio' }, options: ['base', 'material'] },
         send: { action: 'send' },
         stop: { action: 'stop' },
@@ -44,6 +45,7 @@ export const Playground: TStory = {
         fullScreenable: true,
         copyable: true,
         threadMenu: false,
+        readonly: false,
         headerIconPreset: 'base',
     },
 };
