@@ -44,6 +44,17 @@ ELSEWHERE="$(mktemp -d)"
 night_list "$ELSEWHERE" 2199-01-02T08:00 2198-01-01
 RT_HANDOFF_DIR="$ELSEWHERE" expect_reason "menu: SC-AK-1930 — каталог списка из окружения, абсолютный тоже" "$IDLE" 'An autonomous session does not ask the owner'
 rm -rf "$ELSEWHERE"
+# Каталог списка из профиля дерева: профиль присваивает его без `export`, проверка отдаёт его движку сама.
+ELSEWHERE="$(mktemp -d)"
+night_list "$ELSEWHERE" 2199-01-02T08:00 2198-01-01
+mkdir -p "$REPO/.claude/rt-kit"
+printf 'RT_HANDOFF_DIR=%q\n' "$ELSEWHERE" > "$REPO/.claude/rt-kit/project.sh"
+case "$(printf '%s' "$IDLE" | env -u RT_HANDOFF_DIR CLAUDE_PROJECT_DIR="$REPO" "$HOOKS/turn-exit-guard.sh" 2>/dev/null | jq -r '.reason // ""' 2>/dev/null)" in
+    *'An autonomous session does not ask the owner'*) got='без меню' ;;
+    *) got=меню ;;
+esac
+report "menu: SC-AK-2039 — свой каталог из профиля" "$got" 'без меню'
+rm -rf "$ELSEWHERE" "$REPO/.claude/rt-kit/project.sh"
 
 # Ночь по словам над настоящими источниками: список в каталоге передачи и запись разговора. «без меню» —
 # измеритель называет ночь, «меню» — день.
@@ -51,11 +62,13 @@ night_cases="$(cd "$TESTS" && node --input-type=module 2>&1 <<'JS'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { buildModel } from '../assets/checks/flow-model.mjs';
 import { current } from '../assets/task-flow/measure/night.mjs';
 import * as nightSource from '../assets/task-flow/source/night.mjs';
 import * as ownerSource from '../assets/task-flow/source/owner.mjs';
 
 const ORDER = 'работай далее без остановок';
+const { words } = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
 const list = (...head) => `# Список к утру\n\n${head.join('\n')}\n`;
 const quoted = (quote = ORDER) => list(`Граница: до слова владельца — «${quote}».`);
 const typed = (text) => ({ type: 'user', message: { content: [{ type: 'text', text }] } });
@@ -75,7 +88,7 @@ const run = (name, want, lists, record = [said]) => {
     process.env.RT_FLOW_TRANSCRIPT = join(home, 'record.jsonl');
     rmSync(process.env.RT_FLOW_TRANSCRIPT, { force: true });
     if (record) writeFileSync(process.env.RT_FLOW_TRANSCRIPT, record.map((entry) => JSON.stringify(entry)).join('\n'));
-    const got = current({ night: nightSource.open(), owner: ownerSource.open() })() ? 'без меню' : 'меню';
+    const got = current({ night: nightSource.open(), owner: ownerSource.open() })({ words }) ? 'без меню' : 'меню';
     console.log(`menu: SC-AK-2039 — ${name}|${got}|${want}`);
 };
 
@@ -108,6 +121,13 @@ run('команда в очереди', 'меню', quoted(), [said, queued('/co
 run('записи нет', 'меню', quoted(), null);
 run('второе сообщение', 'меню', quoted(), [said, typed('что лежит в ветке?')]);
 run('слово в очереди', 'меню', quoted(), [said, queued('подожди, посмотрю')]);
+run('жалоба после приказа', 'без меню', quoted(), [said, typed('почему ты стоишь?')]);
+run('две жалобы после приказа', 'без меню', quoted(), [said, typed('чего ты ждёшь?'), queued('хватит спрашивать')]);
+run('приказ с жалобой внутри', 'без меню', quoted('не останавливайся до утра'), [typed('не останавливайся до утра')]);
+run('жалоба после чужого сообщения', 'меню', quoted(), [said, typed('что лежит в ветке?'), typed('почему ты стоишь?')]);
+run('не запрещаю после приказа', 'меню', quoted(), [said, typed('я не запрещаю тебе останавливаться')]);
+run('одни жалобы без приказа', 'меню', quoted(), [typed('почему ты стоишь?')]);
+run('жалоба и стоп одним сообщением', 'меню', quoted(), [said, typed('хватит спрашивать, стоп')]);
 run('ответ окном без приказа', 'меню', quoted(), [said, answer('да')]);
 run('слово набрано в отказе', 'меню', quoted(), [said, refused('не так')]);
 run('граница без цитаты', 'меню', list('Граница: до утра'));
@@ -122,7 +142,7 @@ run('списка нет', 'меню', null);
 rmSync(home, { recursive: true, force: true });
 JS
 )"
-report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "38"
+report "menu: SC-AK-2039 — случаи прочитаны" "$(printf '%s\n' "$night_cases" | grep -c '^menu: SC-AK-2039')" "45"
 while IFS='|' read -r label got want; do
     [ -n "$want" ] || continue
     report "$label" "$got" "$want"
@@ -138,7 +158,7 @@ engine_failures() { local count; count="$(grep -c 'движок упал' "$REPO
 night_stop() {
     local got=держит failed
     failed="$(engine_failures)"
-    [ -n "$(printf '%s' "$NIGHT_IDLE" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null)" ] || got=отпущен
+    [ -n "$(printf '%s' "${3:-$NIGHT_IDLE}" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null)" ] || got=отпущен
     [ "$(engine_failures)" = "$failed" ] || got='движок упал'
     report "menu: SC-AK-2040 — $1" "$got" "$2"
 }
@@ -159,6 +179,8 @@ esac
 report "menu: SC-AK-2040 — отказ называет строку" "$named" названа
 night_end "${BY_WORDS}${ENDED}Осталось: ничего\n"
 night_stop 'строка не последняя' держит
+night_end "${BY_WORDS}${ENDED}"
+night_stop 'жалоба после строки конца' держит "$(input_stop "$(transcript "$(say "$ORDER")" "$(say 'почему ты стоишь?')" "$(edited)" "$(engine_refused)")")"
 night_end "Автономно до: 2001-01-02T08:00\n\n${ENDED}"
 night_stop 'днём' держит
 # Дерево убрало измеритель ночи надстройкой: проверка держит ход, а не падает.
