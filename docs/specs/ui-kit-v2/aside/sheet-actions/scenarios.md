@@ -277,3 +277,13 @@ Given a window 375 points wide and a panel whose dismiss slot holds «Закры
 dangerous with `asideSheetPlace="footer"`, and whose primary slot holds «Сохранить»
 When the panel opens
 Then «Закрыть» is hidden, and «Удалить» stands at the full width of the footer above «Сохранить»
+
+### SC-UKV-2060 — an icon the panel puts into its header takes the look of «×» in the sheet
+
+Given a panel whose header slot `[asideActions]` holds a menu icon, an icon marked `danger` of size
+`sm`, a button «Печать» with an icon and a button «Печать» without one, and whose row slot holds a
+filter icon
+When the panel opens as a sheet 375 points wide
+Then the menu icon and the dangerous icon stand round, 40 by 40, in the look of «×»; the button with
+an icon stands as an icon, the button without one keeps its label; the filter icon keeps its own look;
+and when the sheet becomes a panel again, every icon of the slot returns to the look the panel gave it
