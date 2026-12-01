@@ -4,8 +4,8 @@
 
 - **State:** `этапы-кончились`
 - **Stage:** 2 of 2 — оба этапа закрыты
-- **Done:** код, тексты, первый круг ревью
-- **Next step:** второй круг ревью и набор перед отправкой
+- **Done:** код, тексты, оба круга ревью
+- **Next step:** набор перед отправкой и отправка
 - **PR:** not open yet
 
 ## Steps
@@ -27,7 +27,7 @@
 - **Тесты и истории берут модели относительным путём** — исключение линтера для входов кита на них не распространяется. Affected stage of the plan: 1.
 - **Пометка `@deprecated` до собранного пакета не дошла** — в объявлениях `core` её нет, измерено после сборки; предупреждение несут README и журнал. Affected stage of the plan: 2.
 - **Порог веса: набор 206656 → 206660 байт, `core` 26416 → 26420** — четыре байта на именованную строку экспорта, gzip 52277 → 52365. Affected stage of the plan: 2.
-- **Превышение: `projects/ui-kit-v2/src/lib/models/rt-shared-models.spec.ts` вырос до 171 строки вместо 140** — первый круг: проверка импортов разбирает адрес до пути, держит значения перечислений и пометку у каждого имени. Affected stage of the plan: 1.
+- **Превышение: `projects/ui-kit-v2/src/lib/models/rt-shared-models.spec.ts` вырос до 187 строк вместо 140** — оба круга: проверка импортов разбирает адрес до пути, снимает комментарии и расширения, держит значения перечислений и пометку у каждого имени. Affected stage of the plan: 1.
 - **Превышение: `projects/ui-kit-v2/src/lib/components/data-table-model/index.ts` назван в плане каталогом, а не путём** — вход собирается с него, файл из одной строки. Affected stage of the plan: 1.
 - **Превышение: `projects/ui-kit-v2/src/lib/models/index.ts` назван в бюджете, а не в модулях** — он только собирает файлы каталога. Affected stage of the plan: 1.
 - **Добавлен SC-UKV-2094** — пятое правило спеки не держал ни один тест. Affected stage of the plan: 1.
@@ -46,3 +46,57 @@
 - Код и тексты написаны. Имена до и после сверены через TypeScript по пяти входам: 1054 прежних на месте, новых 11. Тесты кита 4923 из 4923, `typecheck` и сборка пакета зелёные.
 - Живая проверка: снимки витрины затронутых историй, 1288 кадров из 1288 совпали, ширина и темы эталонов.
 - Первый круг ревью, три роли: блокирующих нет, серьёзных 2 — карточка снятия и ещё не завершённые прогоны. Независимо сверены 1760 прежних экспортов пакета 0.56.0 и 116 входов: потерянных нет, жетон и перечисления одни, циклов входов нет.
+- Снимки: `node tools/visual-gate.mjs ui-kit-v2 --affected RT-2863-ui-kit-v2-foundations`, код выхода 0; среди кадров таблица, список, подсказка, кнопка и поле.
+- Ключи сохранённых настроек людей правка не трогает; значения перечислений таблицы держит SC-UKV-2091.
+- Правка `tools/push-inputs.mjs` в разнице с веткой эпика на сервере пришла с главной, у задачи её нет.
+- Второй круг ревью, три роли: блокирующих нет, серьёзная одна — план эпика обещал больше сделанного. Взяты она и низкие замечания: тест импортов видит расширения, `index` и комментарии, план эпика называет RT-3836 строкой состава.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/olgakhutornaya/WebstormProjects/rt-tools
+**Branch:** RT-2883-core-without-component-models
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — оба этапа закрыты
+- **Next step:** второй круг ревью и набор перед отправкой
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-2883-core-without-component-models/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+f9b20195a Merge branch 'RT-2863-ui-kit-v2-foundations' into RT-2883-core-without-component-models
+14a923b24 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
+c2fe2d5dc fix(rt:ui-kit-v2): сверка импортов общих типов разбирает путь, исключение линтера сужено после первого круга ревью (RT-2883)
+60044c045 refactor(rt:ui-kit-v2): общие типы кита не лежат в компонентах (RT-2883)
+94fc78905 docs(rt:ui-kit-v2): план задачи об общих типах кита (RT-2883)
+2d85a2fca docs(rt:ui-kit-v2): разбор задачи об общих типах кита (RT-2883)
+8a49703e5 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
+bdb17c10f [RT-2880] флажок, переключатель, счётчик и радиокнопка показывают ошибку поля по входу choiceState (#3833)
+310a68ae1 docs: папка задачи RT-2880 разобрана в запись архива (RT-2880)
+311ce5d10 docs(rt:ui-kit-v2): цена и отменённое записаны в ход задачи (RT-2880)
+47e7965c5 fix(rt:ui-kit-v2): сверка страниц витрины видит входы общей основы полей выбора (RT-2880)
+16155c6a2 docs: из архива убраны записи старше недели (RT-2880)
+64e13ccc3 fix(rt:ui-kit-v2): знак приложения возвращается, пустая строка у счётчика после второго круга ревью (RT-2880)
+7e1f537ba docs(rt:ui-kit-v2): решения первого круга ревью записаны в ход задачи (RT-2880)
+04659f10f Merge branch 'RT-2863-ui-kit-v2-foundations' into RT-2880-field-state-of-toggles
+8ebcd6e0f Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
+a53e5b486 fix(rt:ui-kit-v2): поле выбора не трогает знаки приложения и держит слежение после первого круга ревью (RT-2880)
+4190938ed docs(rt:ui-kit-v2): договорённость об ошибке полей выбора влита в описание кита (RT-2880)
+4142d341a feat(rt:ui-kit-v2): поле по входу choiceState показывает ошибку флажка, переключателя, счётчика и радиокнопки (RT-2880)
+6449922f8 docs(rt:ui-kit-v2): разбор, договорённость и план ошибки полей выбора (RT-2880)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

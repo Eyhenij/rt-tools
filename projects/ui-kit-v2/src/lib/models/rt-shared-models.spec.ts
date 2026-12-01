@@ -44,11 +44,15 @@ const TABLE_NAMES: readonly string[] = [
 const RUNTIME_NAMES: readonly string[] = [...TABLE_NAMES, 'RT_PRESET_MATERIAL_CLASS', 'RT_RADIUS_DEFAULT', 'RT_RADIUS_STEPS', 'iconsName'];
 
 /** Ведёт ли путь от `src/lib` туда, куда файлу общего модуля нельзя. */
-function forbidden(path: string, target: string): boolean {
+function forbidden(path: string, address: string): boolean {
+    const target: string = address
+        .replace(/\/$/, '')
+        .replace(/\.[jt]s$/, '')
+        .replace(/\/index$/, '');
     const home: string | undefined = [TABLE_MODEL, 'models/'].find((folder: string): boolean => path.startsWith(folder));
 
     if (home !== undefined) {
-        return !target.startsWith(home);
+        return `${target}/` !== home && !target.startsWith(home);
     }
 
     return target.startsWith('..') || target === 'core' || target === 'components' || target.startsWith('components/');
@@ -56,10 +60,12 @@ function forbidden(path: string, target: string): boolean {
 
 /** Адреса импортов и переотдач файла, которые ведут в компоненты, обратно во вход `core` или из каталога вон. */
 function upwardImports(path: string, text: string): readonly string[] {
-    return [...text.matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"`]([^'"`]+)['"`]/g)]
+    return [...text.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"`]([^'"`]+)['"`]/g)]
         .map((match: RegExpMatchArray): string => match[1])
         .filter((address: string): boolean =>
-            address.startsWith('.') ? forbidden(path, normalize(join(dirname(path), address))) : address.startsWith(PACKAGE)
+            address.startsWith('.')
+                ? forbidden(path, normalize(join(dirname(path), address)))
+                : address === PACKAGE || address.startsWith(`${PACKAGE}/`)
         );
 }
 
@@ -144,6 +150,9 @@ describe('Общие типы кита', (): void => {
         ['models/a.ts', "export * from '../platform';"],
         ['models/a.ts', "export * from '../core';"],
         ['models/a.ts', "import { x } from '../../public-api';"],
+        ['config/a.ts', "import { x } from '../core.js';"],
+        ['config/a.ts', "import { x } from /* вход */ '../components/index.ts';"],
+        ['config/a.ts', "import { x } from '@rt-tools/ui-kit-v2';"],
         [`${TABLE_MODEL}a.ts`, "import { x } from '../data-table';"],
         [`${TABLE_MODEL}a.ts`, "import { x } from '../../core';"],
     ])('SC-UKV-2093 — в файле %s отвергнута строка «%s»', (path: string, line: string): void => {
@@ -153,6 +162,9 @@ describe('Общие типы кита', (): void => {
     it.each([
         ['config/a.ts', "import { IButton } from '../models';"],
         ['models/a.ts', "import { iconsName } from './rt-icon-names';"],
+        ['models/a.ts', "import { iconsName } from '.';"],
+        ['models/a.ts', "import { iconsName } from '../models/index';"],
+        ['config/a.ts', "import { x } from '@rt-tools/ui-kit-v2-extra';"],
         [`${TABLE_MODEL}a.ts`, "import { ISortModel } from '@rt-tools/utils';"],
     ])('SC-UKV-2093 — в файле %s принята строка «%s»', (path: string, line: string): void => {
         expect(upwardImports(path, line)).toEqual([]);
@@ -161,11 +173,15 @@ describe('Общие типы кита', (): void => {
     it('SC-UKV-2094 — каждое имя таблицы во входе core помечено устаревшим и называет новое место', (): void => {
         const block: string =
             /export \{([^}]*)\} from '@rt-tools\/ui-kit-v2\/data-table-model'/.exec(readFileSync(join(LIB, 'core.ts'), 'utf8'))?.[1] ?? '';
-        const marked: readonly string[] = [...block.matchAll(/@deprecated [^*]*ui-kit-v2\/data-table`[^*]*\*\/\s*(?:type )?(\w+),/g)].map(
-            (match: RegExpMatchArray): string => match[1]
-        );
+        const marked: readonly string[] = [
+            ...block.matchAll(/\/\*\* @deprecated [^*]*ui-kit-v2\/data-table`[^*]*\*\/\s*(?:type )?(\w+)/g),
+        ].map((match: RegExpMatchArray): string => match[1]);
+        const names: readonly string[] = block
+            .replace(/\/\*[\s\S]*?\*\//g, '')
+            .split(',')
+            .filter((name: string): boolean => name.trim() !== '');
 
         expect(marked).toEqual([...TABLE_NAMES, 'IRtDataTable', 'TRtDataTableFilters']);
-        expect(block.match(/,/g)).toHaveLength(marked.length);
+        expect(names).toHaveLength(marked.length);
     });
 });
