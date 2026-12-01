@@ -185,7 +185,7 @@
     role: { when: measure.session.role, order: 6, log: 'a role session' },
     hostSilent: { when: measure.host.silent, order: 7, log: 'the host did not answer twice' },
     menuLost: { when: measure.session.menuLost, order: 8, log: 'the menu did not reach the owner' },
-    nightOver: { when: measure.night.over, order: 9, log: 'the work of the night is over' },
+    nightOver: { when: measure.night.over, order: 9, log: 'the last line of the morning list says the work of the night is over' },
   },
 
   words: {

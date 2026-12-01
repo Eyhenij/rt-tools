@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/flow.js · ee27005b809a · правится надстройкой, не здесь
+// rt-kit v0.42.3 · task-flow/flow.js · dea967cd8809 · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
@@ -186,7 +186,7 @@
     role: { when: measure.session.role, order: 6, log: 'a role session' },
     hostSilent: { when: measure.host.silent, order: 7, log: 'the host did not answer twice' },
     menuLost: { when: measure.session.menuLost, order: 8, log: 'the menu did not reach the owner' },
-    nightOver: { when: measure.night.over, order: 9, log: 'the work of the night is over' },
+    nightOver: { when: measure.night.over, order: 9, log: 'the last line of the morning list says the work of the night is over' },
   },
 
   words: {
