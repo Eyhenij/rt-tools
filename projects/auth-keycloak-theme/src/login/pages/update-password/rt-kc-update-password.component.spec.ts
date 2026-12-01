@@ -150,15 +150,15 @@ describe('the password forms', () => {
         expect(kcNode(update, 'kc-password-rules')).toBeNull();
     });
 
-    it('SC-AUTH-136 — the new password field asks for a new password, and the confirmation asks to repeat it', async () => {
+    it('SC-AUTH-139 —the new password field asks for a new password, and the confirmation asks to repeat it', async () => {
         expect(await placeholdersIn('en')).toEqual(['Enter a new password', 'Repeat the password']);
     });
 
-    it('SC-AUTH-136 — the Russian page asks in Russian', async () => {
+    it('SC-AUTH-139 —the Russian page asks in Russian', async () => {
         expect(await placeholdersIn('ru')).toEqual(['Введите новый пароль', 'Повторите пароль']);
     });
 
-    it('SC-AUTH-136 — every language of the theme has placeholders of its own, not the English ones', async () => {
+    it('SC-AUTH-139 —every language of the theme has placeholders of its own, not the English ones', async () => {
         const english: (string | null | undefined)[] = await placeholdersIn('en');
         const pairs: (string | null | undefined)[][] = [];
         for (const languageTag of ['ru', 'de', 'th', 'zh-CN', 'zh-TW']) {

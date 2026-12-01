@@ -195,7 +195,7 @@ test.describe('the entry', () => {
         await expectEntryScreen(page);
     });
 
-    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
+    test('SC-AUTH-138 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
         page,
     }) => {
         await signIn(page, 'reader');

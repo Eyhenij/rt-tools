@@ -1,4 +1,4 @@
-import { expect, Locator, Page, Request, Route, test } from '@playwright/test';
+import { expect, Locator, Page, Request, Response, Route, test } from '@playwright/test';
 
 import { openSection, qa } from './support/admin';
 
@@ -121,8 +121,14 @@ test.describe('отборы списка переписок шторкой на 
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
         await markState(page, 'Живой');
+        // Точка загорается по «Применить» сразу, а список читается заново: строки считаются после ответа.
+        const narrowedRead: Promise<Response> = page.waitForResponse(
+            (response: Response): boolean => isTalksRead(response.request()) && new URL(response.url()).searchParams.get('state') !== null
+        );
         await filtersSheet(page).locator('[qa-dataid="thread-list-filters-apply"]').click();
         await expect(indicator(page)).toHaveCount(1);
+        expect((await narrowedRead).ok()).toBe(true);
+        await expect(talks(page).first()).toBeVisible();
         const narrowed: number = await talks(page).count();
 
         await filterButton(page).click();

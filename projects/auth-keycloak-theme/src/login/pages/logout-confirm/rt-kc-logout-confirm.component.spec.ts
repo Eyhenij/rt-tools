@@ -24,21 +24,21 @@ function logoutText(fixture: ComponentFixture<unknown>): HTMLElement | null {
 }
 
 describe('the logout page', () => {
-    it('SC-AUTH-135 — the logout text says that leaving signs out of every application and stands on the axis of the card', async () => {
+    it('SC-AUTH-138 —the logout text says that leaving signs out of every application and stands on the axis of the card', async () => {
         const text: HTMLElement | null = logoutText(await logoutPage('en'));
 
         expect(text?.textContent?.trim()).toBe('You will be signed out of every application in this browser.');
         expect(text?.classList).toContain('login__text--centered');
     });
 
-    it('SC-AUTH-135 — the Russian page says it in Russian', async () => {
+    it('SC-AUTH-138 —the Russian page says it in Russian', async () => {
         const text: HTMLElement | null = logoutText(await logoutPage('ru'));
 
         expect(text?.textContent?.trim()).toBe('Вы выйдете из аккаунта во всех приложениях в этом браузере.');
         expect(text?.classList).toContain('login__text--centered');
     });
 
-    it('SC-AUTH-135 — every language of the theme has a logout text of its own, not the English one', async () => {
+    it('SC-AUTH-138 —every language of the theme has a logout text of its own, not the English one', async () => {
         const english: string | undefined = logoutText(await logoutPage('en'))?.textContent?.trim();
         const texts: (string | undefined)[] = [];
         for (const languageTag of OTHER_LOCALES) {

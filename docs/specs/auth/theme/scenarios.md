@@ -295,14 +295,14 @@ Given a registration page waiting for the Google script
 When the script loads and the page still has no `grecaptcha`
 Then the page stops waiting, sets no new wait on the same script and never calls back
 
-### SC-AUTH-135 — the logout page says that leaving signs out of every application
+### SC-AUTH-138 — the logout page says that leaving signs out of every application
 
 Given the logout page in English, in Russian and in every other language of the theme
 When it is drawn
 Then under the title stands the text that the person leaves every application of the browser, on
 the axis of the card, and every language has a text of its own, not the English one
 
-### SC-AUTH-136 — the new password fields ask for a new password and its repetition
+### SC-AUTH-139 — the new password fields ask for a new password and its repetition
 
 Given the new password page in English, in Russian and in every other language of the theme
 When it is drawn with empty fields
