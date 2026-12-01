@@ -1,6 +1,7 @@
 import type { KeycloakInitOptions } from 'keycloak-js';
 
 import { CODE_EXCHANGE_TIMEOUT_MS, IRtAuthConfig, keycloakInitOptions, SILENT_CHECK_TIMEOUT_MS } from './auth.config';
+import { shieldReturnAddress } from './return-address';
 
 /** What the start of the adapter is: its options and how long the admin waits for it. */
 export interface IRtAuthStartPlan {
@@ -22,9 +23,16 @@ function hasOAuthCodeFragment(href: string): boolean {
  * The start for the address of the page. On the return from the entry form the adapter only
  * exchanges the code: neither the silent frame nor its cookie probe is raised, and the wait has a
  * limit of its own. Any other address starts with the silent check and its limit.
+ *
+ * When the browser blocks the silent frame, the adapter itself sends the page to Keycloak; an
+ * address Keycloak would refuse is named to it in the shielded form.
  */
 export function startPlan(config: IRtAuthConfig, baseUri: string, href: string): IRtAuthStartPlan {
     const options: KeycloakInitOptions = keycloakInitOptions(config, baseUri);
+    const shielded: string = shieldReturnAddress(href);
+    if (shielded !== href) {
+        options.redirectUri = shielded;
+    }
     if (hasOAuthCodeFragment(href)) {
         const exchange: KeycloakInitOptions = { ...options };
         delete exchange.silentCheckSsoRedirectUri;

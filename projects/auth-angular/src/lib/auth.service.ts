@@ -4,6 +4,7 @@ import { callerFromClaims, ICaller, IKeycloakClaims } from '@rt-tools/auth-contr
 import { IRtAuthConfig, RT_AUTH_CONFIG, RT_AUTH_ORGANIZATION } from './auth.config';
 import { RT_KEYCLOAK, TRtKeycloak } from './keycloak';
 import { meetsRequirement, TRtPermissionRequirement } from './requirement';
+import { restoreReturnAddress, shieldReturnAddress } from './return-address';
 import { IRtAuthStartPlan, startPlan } from './start-plan';
 import { isTokenRecipient } from './token-recipient';
 
@@ -51,8 +52,7 @@ export class RtAuthService {
         this.#keycloak.onAuthRefreshSuccess = (): void => this.#read();
         this.#keycloak.onAuthLogout = (): void => this.#caller.set(null);
         this.#keycloak.onTokenExpired = (): void => void this.refresh();
-        const href: string = this.#doc.location?.href ?? this.#doc.baseURI;
-        const plan: IRtAuthStartPlan = startPlan(this.#config, this.#doc.baseURI, href);
+        const plan: IRtAuthStartPlan = startPlan(this.#config, this.#doc.baseURI, this.#restoreAddress());
         await withinLimit(this.#keycloak.init(plan.options), plan.limitMs);
         this.#read();
     }
@@ -69,12 +69,13 @@ export class RtAuthService {
 
     /** Sends the person to the Keycloak entry; they come back to the address, by default this page. */
     public login(redirectUri?: string): Promise<void> {
-        return this.#keycloak.login(redirectUri === undefined ? undefined : { redirectUri });
+        return this.#keycloak.login({ redirectUri: shieldReturnAddress(redirectUri ?? this.#href()) });
     }
 
     /** Ends the session in Keycloak, not only on the page. */
     public logout(): Promise<void> {
-        return this.#keycloak.logout({ redirectUri: this.#config.logoutRedirectUri ?? this.#doc.baseURI });
+        const redirectUri: string = shieldReturnAddress(this.#config.logoutRedirectUri ?? this.#doc.baseURI);
+        return this.#keycloak.logout({ redirectUri });
     }
 
     /** The token for a request, refreshed when it expires soon; `null` when nobody is signed in. */
@@ -98,6 +99,21 @@ export class RtAuthService {
             headers[this.#config.organizationHeader] = organization;
         }
         return headers;
+    }
+
+    #href(): string {
+        return this.#doc.location?.href ?? this.#doc.baseURI;
+    }
+
+    /** The address of the page as the application asked for it before the entry. */
+    #restoreAddress(): string {
+        const href: string = this.#href();
+        const asked: string = restoreReturnAddress(href);
+        const history: History | undefined = this.#doc.defaultView?.history;
+        if (asked !== href) {
+            history?.replaceState(history.state, '', asked);
+        }
+        return asked;
     }
 
     async #update(minValidity: number): Promise<string | null> {
