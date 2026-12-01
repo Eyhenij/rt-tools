@@ -32,7 +32,6 @@ const { getI18n } = i18nBuilder
             rtPasswordConfirmPlaceholder: 'Repeat the password',
             rtRegisterProviders: 'Or sign up with',
             rtPasswordNewPlaceholder: 'Enter a new password',
-            rtPasswordNewConfirmPlaceholder: 'Repeat the new password',
             rtLogoutConfirmText: 'You will be signed out of every application in this browser.',
             invalidPasswordNotEmailMessage: 'Invalid password: must not be equal to the email.',
             registerTitle: 'Register',
@@ -51,7 +50,6 @@ const { getI18n } = i18nBuilder
             rtPasswordConfirmPlaceholder: 'Повторите пароль',
             rtRegisterProviders: 'Или зарегистрируйтесь через',
             rtPasswordNewPlaceholder: 'Введите новый пароль',
-            rtPasswordNewConfirmPlaceholder: 'Повторите новый пароль',
             rtLogoutConfirmText: 'Вы выйдете из аккаунта во всех приложениях в этом браузере.',
             invalidPasswordNotEmailMessage: 'Некорректный пароль: пароль не должен совпадать с почтой.',
             registerTitle: 'Регистрация',
@@ -69,8 +67,7 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: 'Passwort eingeben',
             rtPasswordConfirmPlaceholder: 'Passwort wiederholen',
             rtRegisterProviders: 'Oder registrieren mit',
-            rtPasswordNewPlaceholder: 'Neues Passwort eingeben',
-            rtPasswordNewConfirmPlaceholder: 'Neues Passwort wiederholen',
+            rtPasswordNewPlaceholder: 'Neues Passwort',
             rtLogoutConfirmText: 'Sie werden in diesem Browser von allen Anwendungen abgemeldet.',
             invalidPasswordNotEmailMessage: 'Ungültiges Passwort: darf nicht identisch mit der E-Mail-Adresse sein.',
             registerTitle: 'Registrierung',
@@ -92,8 +89,6 @@ const { getI18n } = i18nBuilder
             rtRegisterProviders: 'หรือลงทะเบียนด้วย',
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             rtPasswordNewPlaceholder: 'กรอกรหัสผ่านใหม่',
-            // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
-            rtPasswordNewConfirmPlaceholder: 'กรอกรหัสผ่านใหม่อีกครั้ง',
             rtLogoutConfirmText: 'คุณจะออกจากระบบทุกแอปพลิเคชันในเบราว์เซอร์นี้',
             invalidPasswordNotEmailMessage: 'รหัสผ่านไม่ถูกต้อง: ต้องไม่เหมือนกับอีเมล',
             registerTitle: 'ลงทะเบียน',
@@ -112,7 +107,6 @@ const { getI18n } = i18nBuilder
             rtPasswordConfirmPlaceholder: '再次输入密码',
             rtRegisterProviders: '或通过以下方式注册',
             rtPasswordNewPlaceholder: '输入新密码',
-            rtPasswordNewConfirmPlaceholder: '再次输入新密码',
             rtLogoutConfirmText: '您将在此浏览器中退出所有应用的账号。',
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             invalidPasswordNotEmailMessage: '无效的密码：不能与电子邮箱地址相同。',
@@ -132,7 +126,6 @@ const { getI18n } = i18nBuilder
             rtPasswordConfirmPlaceholder: '再次輸入密碼',
             rtRegisterProviders: '或透過以下方式註冊',
             rtPasswordNewPlaceholder: '輸入新密碼',
-            rtPasswordNewConfirmPlaceholder: '再次輸入新密碼',
             rtLogoutConfirmText: '您將在此瀏覽器中登出所有應用程式的帳號。',
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             invalidPasswordNotEmailMessage: '無效的密碼：不可與電子信箱相同。',

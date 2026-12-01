@@ -151,11 +151,11 @@ describe('the password forms', () => {
     });
 
     it('SC-AUTH-136 — the new password field asks for a new password, and the confirmation asks to repeat it', async () => {
-        expect(await placeholdersIn('en')).toEqual(['Enter a new password', 'Repeat the new password']);
+        expect(await placeholdersIn('en')).toEqual(['Enter a new password', 'Repeat the password']);
     });
 
     it('SC-AUTH-136 — the Russian page asks in Russian', async () => {
-        expect(await placeholdersIn('ru')).toEqual(['Введите новый пароль', 'Повторите новый пароль']);
+        expect(await placeholdersIn('ru')).toEqual(['Введите новый пароль', 'Повторите пароль']);
     });
 
     it('SC-AUTH-136 — every language of the theme has placeholders of its own, not the English ones', async () => {

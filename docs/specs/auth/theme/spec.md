@@ -214,9 +214,11 @@ or the realm display name without one.
 - **The logout text is a theme message of its own, not an override of the Keycloak message.**
   Rejected: a theme value under the Keycloak key — it would change the question on a page the
   theme does not draw.
-- **The new password page has placeholders of its own, with the word «new».** Rejected: the
-  placeholders of the sign-in — the person sets a new password there, and the owner chose the
-  words with «new».
+- **The new password field asks for a «new» password, and its confirmation asks to repeat «the password», as on the registration.**
+  The owner chose the words with «new»; with «new» the confirmation is wider than a phone field of
+  375 points in Russian, English and German, and the owner chose the shorter confirmation on
+  1 December 2026. Rejected: the sign-in placeholder in the first field — the person sets a new
+  password there.
 
 ## Open questions
 
