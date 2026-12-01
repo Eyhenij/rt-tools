@@ -29,6 +29,9 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 - Готов: текст, строка хода работы с шагами, строка действий — копирование и оценка.
 - Ошибка: текст ошибки, номер обращения с копированием, «Ask again».
 - Беседы: на месте ленты в узкой панели, колонкой слева на весь экран.
+- Только чтение (`readonly`): метка «Read-only» в шапке и сообщение на месте поля. Нет поля, «New
+  conversation», карточек подсказок, оценки, «Ask again» прерванного ответа и удаления беседы; повтор
+  после ошибки остаётся. Показ — истории **AiChatReadonly**.
 
 ## Доступность
 
@@ -37,7 +40,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
   `aria-pressed`. После копирования имя и подсказка на две секунды — «Copied», значок — галочка.
 - Ошибка — `role="alert"`.
 - Фокус: на «Back to conversation» при открытии бесед, в поле сообщения после выбора беседы, новой
-  беседы и «Стоп».
+  беседы и «Стоп». С `readonly` поля нет: узкая панель ставит фокус на «Conversations», а без этой
+  кнопки не двигает его.
 
 ## Оформление
 
@@ -122,6 +126,7 @@ actions.
 | `closable`           | `boolean`                    | `true`                                         |
 | `copyable`           | `boolean`                    | `true`                                         |
 | `threadMenu`         | `boolean`                    | `false`                                        |
+| `readonly`           | `boolean`                    | `false`; `true` — только чтение                |
 | `headerIconPreset`   | `'base' \| 'material'`       | `'base'`                                       |
 | `questionAuthor`     | `boolean`                    | `true`; `false` убирает подпись «Вы» в вопросе |
 | `draft`              | `model<string>`              | `''`                                           |
@@ -144,7 +149,7 @@ actions.
 
 ## Методы
 
-- `focusComposer()` — фокус в поле сообщения после отрисовки.
+- `focusComposer()` — фокус в поле сообщения после отрисовки. С `readonly` ничего не делает.
 
 ## Шаблоны
 

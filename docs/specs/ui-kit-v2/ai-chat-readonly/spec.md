@@ -6,8 +6,9 @@ conversations), the interrupted answer of the assistant chat, the thread list of
 **Laws:** `frontend-application`, `reuse-first`, `verifiability`
 **Procedures:** none
 
-The product agreement of task RT-3800: one input of `rt-ai-chat` that takes away everything that
-sends into a conversation or changes it.
+One input of `rt-ai-chat` that takes away everything that sends into a conversation or changes it.
+It is written by task RT-3800 and stands as a subdomain of its own next to `ai-chat`. The mockup and
+the showcase are approved by the owner.
 
 ## Why
 
