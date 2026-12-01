@@ -368,7 +368,7 @@ rt_node_serves() {
 # Whether `node`, `jq` or perl at $1 runs code and prints what that code asks for: a half-removed
 # install, a broken wrapper or a stub answers a version or exits zero with nothing run. Prints the
 # answer: `node` gives its version. Returns 124 when the call outlived the limit. The call goes under
-# the limiter only when the caller has loaded it and set `rt_probe_limit`, which says that perl runs.
+# a limiter only when the caller has loaded `time-limit.sh` and set `rt_probe_limit`.
 rt_command_starts() {
     local said code
     case "${1##*/}" in
@@ -379,7 +379,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi

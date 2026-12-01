@@ -110,16 +110,17 @@ describe('предел записи диспетчера', () => {
             const vars: Record<string, string> = Object.fromEntries(ports.map((name: string): [string, string] => [`${name}Port`, '4900']));
             writeFileSync(join(root, CONFIG_PATH), JSON.stringify({ ...config, vars }));
             expect(sync(env, false).code).toBe(0);
-            expect(read()).toContain('"timeout": 2400');
+            // Проверка отправки 1800 с, проверка доставки 3600 с и 600 с самого приложения.
+            expect(read()).toContain('"timeout": 6000');
 
             const before: IOutcomeOfCommand = sync(env, true);
-            writeFileSync(join(root, SETTINGS_PATH), read().replace('"timeout": 2400', '"timeout": 1800'));
+            writeFileSync(join(root, SETTINGS_PATH), read().replace('"timeout": 6000', '"timeout": 1800'));
             const after: IOutcomeOfCommand = sync(env, true);
 
             expect(before.lines.join('\n')).not.toContain('запись диспетчера');
             expect(after.code).toBe(1);
             expect(after.lines.join('\n')).toContain(
-                `запись диспетчера PreToolUse в \`${SETTINGS_PATH}\`: предел 1800 с, нужно 2400 с — это число ставится рукой в поле timeout этой записи`
+                `запись диспетчера PreToolUse в \`${SETTINGS_PATH}\`: предел 1800 с, нужно 6000 с — это число ставится рукой в поле timeout этой записи`
             );
         } finally {
             rmSync(root, { recursive: true, force: true });
