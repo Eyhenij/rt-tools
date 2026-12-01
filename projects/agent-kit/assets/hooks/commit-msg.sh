@@ -19,8 +19,9 @@
 # A title parsed by type and scope reads as a list, while free text reads only as a whole; that is
 # why the format is checked here, on the spot, and not by eye at review.
 #
-# It judges with the node `.nvmrc` pins, put first in PATH, and with `jq`. Without either of them or
-# without `facts.sh` the commit is refused with the way out, and a refusal holds with no decider.
+# It judges with the node `.nvmrc` pins, put first in PATH, and with `jq`. Without either of them
+# running, without `facts.sh`, or outside of `CI` with no node serving the pin, the commit is refused
+# with the way out, and a refusal holds with no decider.
 #
 # FAIL-OPEN: no checker (a fresh clone without installed dependencies) — pass. The format is not
 # checked then, and that is better than a jammed commit.
@@ -46,6 +47,13 @@ if ! command -v rt_hook_needs >/dev/null 2>&1; then
 fi
 if ! rt_hook_needs "$repo_root"; then
     printf 'commit-msg: refused — %s. The message was not judged.\n' "$rt_hook_missing" >&2
+    exit 1
+fi
+# A node that does not serve the pin judges nothing, as before a push; under `CI` the pin is not asked.
+node_line=""
+[ -n "${CI:-}" ] || node_line="$(rt_node_pin_mismatch "$repo_root")"
+if [ -n "$node_line" ]; then
+    printf 'commit-msg: refused — %s. The message was not judged.\n' "$node_line" >&2
     exit 1
 fi
 

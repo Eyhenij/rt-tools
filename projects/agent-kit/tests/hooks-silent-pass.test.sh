@@ -67,6 +67,9 @@ verdict() { printf '%s' "$1" | "$JQ" -r 'if .decision then .decision else .hookS
 missing_text() {
     printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$1" "$2"
 }
+node_text() {
+    printf 'the hooks judged nothing: node 20 or newer is needed; PATH gives no node, and %s/versions/node holds none that serves it and runs. The owner installs node 20 in their own terminal. Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$NVM_DIR" "$1"
+}
 LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not load or is of another version. The owner restores it in their own terminal: removes the file or takes it back from git, then agent-kit sync. During a merge one of two commands passes here, alone in the call: git checkout --ours -- .claude/hooks, or git merge --abort.'
 # Два хода из отказа дописывает общий хвост — у запрета вызова и конца хода.
 TAIL="$(. "$HOOKS/deny-tail.sh"; rt_deny_tail '')"
@@ -77,7 +80,9 @@ for cmd in node jq perl; do
         out="$(said "no-$cmd" "$event")"
         want="$([ "$event" = PreToolUse ] && echo deny || echo block)"
         report "SC-AK-2040 — без $cmd: $event — код, форма и ветки не званы" "$(code) $(verdict "$out") $(called)" "0 $want не-звана"
-        report "SC-AK-2040 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $(missing_text "$cmd" "$TMP/no-$cmd") $TAIL"
+        said_text="$(missing_text "$cmd" "$TMP/no-$cmd")"
+        [ "$cmd" = node ] && said_text="$(node_text "$TMP/no-$cmd")"
+        report "SC-AK-2040 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $said_text $TAIL"
     done
 done
 for event in PreToolUse Stop UserPromptSubmit; do
@@ -102,7 +107,7 @@ ODD="$TMP/odd \"q\\b"
 mkdir -p "$ODD"
 rm -f "$CALLED"
 out="$(input_of PreToolUse | (cd "$REPO" && PATH="$ODD:$TMP/no-node" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
-report "SC-AK-2040 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(missing_text node "$ODD:$TMP/no-node") $TAIL"
+report "SC-AK-2040 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(node_text "$ODD:$TMP/no-node") $TAIL"
 
 # --- SC-AK-2041 — node, стоящий только в nvm по .nvmrc, служит диспетчеру ---------------------------
 mkdir -p "$TMP/nvm/versions/node/v99.0.0/bin"
@@ -142,6 +147,8 @@ git init -q "$TMP/other"
 printf '11.0.0\n' >"$TMP/other/.nvmrc"
 out="$(said_from "$TMP/other" "$REPO" "$APART")"
 report "SC-AK-2041 — вызов в чужом репозитории со своим пином: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
+# A pin in markers reads as no pin, and a node of nvm would serve the floor: these cases have none.
+export NVM_DIR="$TMP/no-nvm"
 printf '<<<<<<< HEAD\n99.0.0\n' >"$REPO/.nvmrc"
 out="$(said no-node PreToolUse 'git merge --abort')"
 report "SC-AK-2041 — пин в маркерах без слияния: отмена запрещена" "$(verdict "$out")" deny
@@ -320,7 +327,7 @@ report "SC-AK-2044 — старый node в PATH: чужая ветка отби
 
 rm -f "$GIT_TREE/.nvmrc"
 # Строка отказа целиком: что названо, что ставить и чего хук не сделал.
-needs_text() { printf 'not found in PATH: %s — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: %s' "$1" "$TMP/no-$1"; }
+needs_text() { printf 'not found in PATH or running no code: %s — install it (node: nvm install; jq: the package manager of the machine), or add its directory to PATH of the client that runs git; PATH seen: %s' "$1" "$TMP/no-$1"; }
 for cmd in node jq; do
     out="$(push_hook work "$tip" "no-$cmd" git-nvm)"
     report "SC-AK-2044 — без $cmd: пуш отбит строкой целиком" "$? $out" "1 pre-push: refused — $(needs_text "$cmd"). No step of the set ran."

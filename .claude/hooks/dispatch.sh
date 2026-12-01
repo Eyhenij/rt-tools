@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/dispatch.sh · 11afce6f8b57 · правится надстройкой, не здесь
+# rt-kit v0.42.3 · hooks/dispatch.sh · 65a7ad9c700d · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -21,9 +21,11 @@
 # `# rt-hook:` line in its header, and the map is assembled from them — a list written out
 # separately would diverge from the set of files at the very first one added.
 #
-# What it refuses. With a command of the hooks not found — node, jq, perl — or with `time-limit.sh`
-# not usable, a tool call and the end of a turn are refused, and the way out of an unfinished merge
-# passes where `jq` reads the command. A branch that outlives its declared limit is refused too.
+# What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
+# `time-limit.sh` or `facts.sh` not usable, or with no node that serves the pin of `.nvmrc` (with no
+# pin, a node 20 or newer), a tool call and the end of a turn are refused. The way out of an
+# unfinished merge passes where `jq` reads the command, and so does the one command that installs the
+# node. A branch that outlives its declared limit is refused too.
 #
 # FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
 # broken dispatcher has no right to jam the work.
@@ -81,20 +83,77 @@ rt_dispatch_journal() {
 # not found: the merge may have taken `.nvmrc`, the only road to `node` on a machine. With no `jq` the
 # command of the call is not read, and nothing passes.
 rt_dispatch_has() { local found; found="$(command -v "$1" 2>/dev/null)" && [ -x "$found" ]; }
-# A client started with no node in `PATH` is served by the node `.nvmrc` pins. The pin is read at the
-# root of the session, then of the hooks, then of the working copy of the call: a call may stand in a
-# subdirectory, outside of the tree or in another repository with a pin of its own.
-if ! rt_dispatch_has node && . "$here/facts.sh" 2>/dev/null; then
-    for rt_dispatch_pin in "${CLAUDE_PROJECT_DIR:-}" "$here/../.." "$(git -C "${RT_HOOK_CWD:-.}" rev-parse --show-toplevel 2>/dev/null)"; do
-        [ -n "$rt_dispatch_pin" ] || continue
-        rt_dispatch_node="$(rt_node_pinned_dir "$rt_dispatch_pin" 2>/dev/null)"
-        [ -n "$rt_dispatch_node" ] && export PATH="$rt_dispatch_node:$PATH" && break
-    done
-fi
+# The limiter is usable: loaded to its last line and of this version. The probes of the commands, the
+# refusal and the way out of a merge ask the same question.
+rt_dispatch_limiter_ok() {
+    [ "$rt_dispatch_limiter" -eq 0 ] && command -v rt_limited >/dev/null 2>&1 && command -v rt_limit_refused >/dev/null 2>&1
+}
+# The facts of the tree judge the commands: whether each one runs code and which node serves the pin.
+# shellcheck disable=SC1091
+. "$here/facts.sh" 2>/dev/null && command -v rt_command_starts >/dev/null 2>&1 && command -v rt_node_newest_dir >/dev/null 2>&1
+rt_dispatch_facts=$?
+
+# A command not found, and one that is found and runs no code, are listed apart. With no facts only
+# the presence is asked.
 rt_dispatch_absent=""
-for rt_dispatch_command in node jq perl; do
-    rt_dispatch_has "$rt_dispatch_command" || rt_dispatch_absent="${rt_dispatch_absent:+$rt_dispatch_absent, }$rt_dispatch_command"
-done
+rt_dispatch_dead=""
+rt_dispatch_note() {
+    local found code=0
+    if ! rt_dispatch_has "$1"; then
+        rt_dispatch_absent="${rt_dispatch_absent:+$rt_dispatch_absent, }$1"
+        return 1
+    fi
+    [ "$rt_dispatch_facts" -eq 0 ] || return 0
+    found="$(command -v "$1")"
+    rt_command_starts "$found" >/dev/null || code=$?
+    [ "$code" -eq 0 ] && return 0
+    [ "$code" -eq 124 ] && code="did not answer within $rt_probe_limit s" || code="runs no code"
+    rt_dispatch_dead="${rt_dispatch_dead:+$rt_dispatch_dead; }$1 at $found $code"
+    return 1
+}
+
+# The node of the call. The pin of the strict root — the root of the session, with none named the
+# tree of the hooks — judges the node of PATH; with no pin there, the floor does. A node that does not
+# do is replaced by one under nvm; the pins of the other roots only help to find it: a call may stand
+# in a subdirectory, outside of the tree or in another repository with a pin of its own.
+rt_dispatch_floor=20
+rt_dispatch_node() {
+    local strict="${CLAUDE_PROJECT_DIR:-$here/../..}" root dir="" have version
+    rt_dispatch_pin="$(rt_node_pin "$strict")"
+    if have="$(rt_command_starts node)"; then
+        if [ -n "$rt_dispatch_pin" ]; then
+            rt_node_serves "$have" "$rt_dispatch_pin" && return 0
+        else
+            rt_node_at_least "$have" "$rt_dispatch_floor" && return 0
+        fi
+    fi
+    if [ -n "$rt_dispatch_pin" ]; then
+        dir="$(rt_node_pinned_dir "$strict")"
+    else
+        for root in "$here/../.." "$(git -C "${RT_HOOK_CWD:-.}" rev-parse --show-toplevel 2>/dev/null)"; do
+            [ -n "$root" ] || continue
+            dir="$(rt_node_pinned_dir "$root")"
+            version="${dir%/bin}"
+            [ -n "$dir" ] && rt_node_at_least "${version##*/v}" "$rt_dispatch_floor" && break
+            dir=""
+        done
+        [ -n "$dir" ] || dir="$(rt_node_newest_dir "$rt_dispatch_floor")"
+    fi
+    [ -n "$dir" ] || return 1
+    export PATH="$dir:$PATH"
+}
+
+rt_probe_limit=""
+rt_dispatch_note perl && rt_dispatch_limiter_ok && rt_probe_limit=10
+rt_dispatch_note jq
+rt_dispatch_unserved=""
+if [ "$rt_dispatch_facts" -ne 0 ]; then
+    rt_dispatch_note node
+elif ! rt_dispatch_node; then
+    rt_dispatch_unserved=yes
+    # Beside another unusable command the node is listed with it: one install does not open the call.
+    [ -n "$rt_dispatch_absent$rt_dispatch_dead" ] && rt_dispatch_note node
+fi
 rt_dispatch_root="$(cd "${CLAUDE_PROJECT_DIR:-${RT_HOOK_CWD:-.}}" 2>/dev/null && pwd -P)"
 rt_dispatch_rel="$(cd "$here" && pwd -P)"
 case "$rt_dispatch_rel" in
@@ -115,11 +174,6 @@ rt_dispatch_merging() {
     done
     return 1
 }
-# The limiter is usable: loaded to its last line and of this version. The refusal and the way out of a
-# merge ask the same question.
-rt_dispatch_limiter_ok() {
-    [ "$rt_dispatch_limiter" -eq 0 ] && command -v rt_limited >/dev/null 2>&1 && command -v rt_limit_refused >/dev/null 2>&1
-}
 if [ "$event" = PreToolUse ]; then
     rt_dispatch_cmd="$(printf '%s' "${RT_HOOK_CMD:-}" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^git -C [^[:space:];&|$`]+ /git /')"
     # One guard of the directory is restored by its file, and the neighbours keep their edits.
@@ -127,15 +181,15 @@ if [ "$event" = PreToolUse ]; then
     case "$rt_dispatch_cmd" in
         "$rt_dispatch_recovery" | 'git merge --abort' | 'git rebase --abort' | 'git cherry-pick --abort')
             # A limiter file of another version parses and still refuses every call, the way out with it.
-            { [ -n "$rt_dispatch_absent" ] || ! rt_dispatch_limiter_ok || rt_dispatch_broken >/dev/null; } &&
-                rt_dispatch_merging && exit 0
+            { [ -n "$rt_dispatch_absent$rt_dispatch_dead$rt_dispatch_unserved" ] || [ "$rt_dispatch_facts" -ne 0 ] ||
+                ! rt_dispatch_limiter_ok || rt_dispatch_broken >/dev/null; } && rt_dispatch_merging && exit 0
             ;;
     esac
 fi
 
-# Without one of the commands or without the limiter file nothing is judged: a tool call and the end of
-# a turn are refused, any other event is told what is missing. The way out of a merge stands above, so
-# it passes while `node`, perl or the limiter file is gone.
+# Without a command that runs, without the limiter or the facts file and without a node that serves
+# nothing is judged: a tool call and the end of a turn are refused, any other event is told what is
+# missing. The way out of a merge stands above, so it passes while `node`, perl or a file is gone.
 rt_dispatch_refuse() {
     case "$event" in
         PreToolUse | Stop | SubagentStop) ;;
@@ -158,10 +212,45 @@ rt_dispatch_refuse() {
     printf '%s\n' "$reason" >&2
     exit 2
 }
+rt_dispatch_lost() {
+    rt_dispatch_refuse "the hooks judged nothing: the file $1 next to the dispatcher is missing, does not load or is of another version. The owner restores it in their own terminal: removes the file or takes it back from git, then agent-kit sync. During a merge one of two commands passes here, alone in the call: $rt_dispatch_recovery, or git merge --abort."
+}
+# The refusal of a node that does not serve. One install command passes, alone in the call, and the
+# dispatcher finds what it installed under nvm.
+rt_dispatch_unmet() {
+    local home="${NVM_DIR:-$HOME/.nvm}" version="${rt_dispatch_pin:-$rt_dispatch_floor}" want found have code=0 said way install
+    want="node $rt_dispatch_floor or newer is needed"
+    [ -n "$rt_dispatch_pin" ] && want="node v$rt_dispatch_pin is pinned in .nvmrc"
+    if ! rt_dispatch_has node; then
+        said="PATH gives no node"
+    else
+        found="$(command -v node)"
+        have="$(rt_command_starts node)" || code=$?
+        case "$code" in
+            0) said="PATH gives v$have at $found" ;;
+            124) said="node at $found did not answer within $rt_probe_limit s" ;;
+            *) said="node at $found runs no script" ;;
+        esac
+    fi
+    install='source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install '"$version"
+    if [ -x "$home/versions/node/v$version/bin/node" ]; then
+        way="node v$version under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $version, then nvm install $version)."
+    elif [ -s "$home/nvm.sh" ]; then
+        [ "$event" = PreToolUse ] && [ "$rt_dispatch_cmd" = "$install" ] && exit 0
+        way="Run this command alone in one call, then repeat the action: \`$install\`."
+    else
+        way="The owner installs node $version in their own terminal."
+    fi
+    rt_dispatch_refuse "$(printf 'the hooks judged nothing: %s; %s, and %s/versions/node holds none that serves it and runs. %s Or the owner adds the directory of such a node to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$want" "$said" "$home" "$way" "$PATH")"
+}
 rt_dispatch_missing() {
-    [ -n "$rt_dispatch_absent" ] && rt_dispatch_refuse "$(printf 'the hooks judged nothing: not found in PATH — %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$rt_dispatch_absent" "$PATH")"
-    rt_dispatch_limiter_ok ||
-        rt_dispatch_refuse "the hooks judged nothing: the file time-limit.sh next to the dispatcher is missing, does not load or is of another version. The owner restores it in their own terminal: removes the file or takes it back from git, then agent-kit sync. During a merge one of two commands passes here, alone in the call: $rt_dispatch_recovery, or git merge --abort."
+    local listed=""
+    [ -n "$rt_dispatch_absent" ] && listed="not found in PATH — $rt_dispatch_absent"
+    [ -n "$rt_dispatch_dead" ] && listed="${listed:+$listed; }$rt_dispatch_dead"
+    [ -n "$listed" ] && rt_dispatch_refuse "$(printf 'the hooks judged nothing: %s. The owner installs it in their own terminal (node: nvm install; jq and perl: the package manager of the machine). If it is installed already, the owner adds its directory to PATH — the full value under "env" of .claude/settings.local.json — and restarts the session. PATH seen: %s' "$listed" "$PATH")"
+    rt_dispatch_limiter_ok || rt_dispatch_lost time-limit.sh
+    [ "$rt_dispatch_facts" -eq 0 ] || rt_dispatch_lost facts.sh
+    [ -z "$rt_dispatch_unserved" ] || rt_dispatch_unmet
 }
 rt_dispatch_missing
 

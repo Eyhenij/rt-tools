@@ -305,6 +305,49 @@ And with all the commands in place the branch is called
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
+### SC-AK-2046 — a command that runs no code is refused like a missing one
+
+Given node, jq or perl is found, and it runs no code or only answers its version or the code 0
+When a tool call or the end of a turn is dispatched
+Then it is refused, and no branch is called
+And the refusal names the command with its path, and with perl unusable, perl alone
+And a command past 10 s is refused with that limit
+And without the file of facts of this version the refusal names it
+And during a merge the command that undoes it passes
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
+### SC-AK-2047 — a node that does not serve the pin is replaced from nvm or refused
+
+Given `.nvmrc` at the strict root pins a version the node of PATH does not serve
+When a tool call is dispatched
+Then a node under nvm that serves and runs is handed to the branch
+And with none, the call is refused with the pin, what PATH gives, where nvm was searched and two ways out
+And a node of PATH that serves the pin goes to the branch as it is
+And a pinned version installed and not running is refused with a request to reinstall it
+And a pin of another repository refuses nothing
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
+### SC-AK-2049 — with no pin a node of 20 or newer is needed
+
+Given no pin at the strict root
+When a tool call is dispatched with a node older than 20, an unusable one or none in PATH
+Then the highest node of nvm of 20 or newer that runs is handed to the branch
+And with no such node the call is refused with that requirement
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
+### SC-AK-2050 — one command installs the node and passes
+
+Given a call refused for its node, nvm installed, jq and perl running
+When the line of the refusal is run alone in a call
+Then it passes without a branch, and it installs the version on an nvm with no default one
+And the same line with a tail, another version, or with perl unusable is refused
+And the end of a turn stays refused
+
+Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
+
 ### SC-AK-2041 — a node that nvm alone has serves the dispatcher
 
 Given PATH without node, and the node `.nvmrc` pins installed under nvm
@@ -313,7 +356,7 @@ Then the branch is called without a refusal
 And with jq missing too, the refusal names jq alone
 And a call in a subdirectory or outside of the tree finds the pinned node
 And a call in another repository with a pin of its own gets the pin of the session
-And during a merge that left markers in `.nvmrc` the command that undoes it passes, and no other
+And during a merge that left markers in `.nvmrc`, with no node of 20 or newer under nvm, the command that undoes it passes, and no other
 And with perl missing it passes during a merge, and with jq missing it is refused
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.

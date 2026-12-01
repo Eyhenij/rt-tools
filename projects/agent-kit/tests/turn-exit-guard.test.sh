@@ -450,7 +450,7 @@ report "end: SC-AK-1438 — движок не вызван — тот же ис�
 # Следующий ход начинается строкой о сбое: диспетчер на UserPromptSubmit читает журнал один раз.
 # Диспетчер зовётся из своего каталога, без соседних хуков: его ветки здесь не нужны.
 DISPATCH_ONLY="$(mktemp -d)"
-cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$DISPATCH_ONLY/" 2>/dev/null
+cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$DISPATCH_ONLY/" 2>/dev/null
 next_prompt() { jq -n --arg d "$REPO" '{session_id:"tests",prompt:"дальше",cwd:$d}' | CLAUDE_PROJECT_DIR="$REPO" bash "$DISPATCH_ONLY/dispatch.sh" UserPromptSubmit 2>/dev/null; }
 report "end: SC-AK-1464 — после сбоя движка следующий ход начинается строкой о сбое" "$(next_prompt | grep -c 'released by a failure of the exit check')" "1"
 report "end: SC-AK-1464 — строка о сбое приходит один раз" "$(next_prompt | grep -c 'released by a failure of the exit check')" "0"
