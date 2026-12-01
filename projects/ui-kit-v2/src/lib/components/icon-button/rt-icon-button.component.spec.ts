@@ -4,7 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
 import { provideRtKit } from '../../config/rt-kit-config.providers';
-import { classesOf, createRtFixture, el, hostClasses, qa } from '../../../testing/rt-kit-testing';
+import { classesOf, createRtFixture, el, els, hostClasses, qa } from '../../../testing/rt-kit-testing';
 import { RtTooltipDirective } from '../tooltip/rt-tooltip.directive';
 import { RtIconButtonComponent } from './rt-icon-button.component';
 import { IRtIconButton } from './rt-icon-button.model';
@@ -23,6 +23,10 @@ function setup(inputs: Readonly<Record<string, unknown>> = {}): ComponentFixture
 
 function control(fixture: ComponentFixture<RtIconButtonComponent>): DebugElement | null {
     return qa(fixture, 'icon-button-control');
+}
+
+function hrefOf(use: DebugElement): string | null {
+    return use.attributes['href'];
 }
 
 function controlClasses(fixture: ComponentFixture<RtIconButtonComponent>): string[] {
@@ -156,10 +160,11 @@ describe('RtIconButtonComponent', (): void => {
 
     describe('загрузка', (): void => {
         it('подменяет иконку кольцом и блокирует кнопку', (): void => {
+            expect(els(setup(), 'rt-icon use').map(hrefOf)).toEqual(['#rt-icon-ico-trash']);
+
             const fixture: ComponentFixture<RtIconButtonComponent> = setup({ loading: true });
 
-            expect(el(fixture, '.rt-icon-button__spinner use')?.attributes['href']).toBe('#rt-icon-spinner');
-            expect(el(fixture, '.rt-icon-button__icon')).toBeNull();
+            expect(els(fixture, 'rt-icon use').map(hrefOf)).toEqual(['#rt-icon-spinner']);
             expect((control(fixture)?.nativeElement as HTMLButtonElement).disabled).toBe(true);
         });
 
@@ -229,13 +234,13 @@ describe('RtIconButtonComponent', (): void => {
 
     describe('индикатор', (): void => {
         it('без входа точки нет', (): void => {
-            expect(el(setup(), '.rt-icon-button__indicator')).toBeNull();
+            expect(qa(setup(), 'icon-button-indicator')).toBeNull();
         });
 
         it('точка спрятана от скринридера — она дублирует то, что уже сказано словами', (): void => {
             const fixture: ComponentFixture<RtIconButtonComponent> = setup({ indicator: true });
 
-            expect(el(fixture, '.rt-icon-button__indicator')?.attributes['aria-hidden']).toBe('true');
+            expect(qa(fixture, 'icon-button-indicator')?.attributes['aria-hidden']).toBe('true');
         });
     });
 

@@ -2,7 +2,7 @@
 
 ## Where we stand
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 2 — тесты ищут по `qa-dataid` и роли
 - **Done:** разбор, план, одобрение
 - **Next step:** красная проверка плана, затем шаг 1.1
@@ -10,8 +10,8 @@
 
 ## Steps
 
-- [>] 1.1 Запретить линтером поиск по классу в тестах пяти каталогов, проверить правило сценарием, перевести `icon-button` и `inline-edit`
-- [ ] 1.2 Перевести тесты `select`, кроме шторки
+- [x] 1.1 Запретить линтером поиск по классу в тестах пяти каталогов, проверить правило сценарием, перевести `icon-button` и `inline-edit`
+- [>] 1.2 Перевести тесты `select`, кроме шторки
 - [ ] 1.3 Перевести тесты `side-menu`
 - [ ] 1.4 Перевести тесты `dynamic-selector`, кроме шторки
 - [ ] 1.5 Перевести тесты двух шторок
@@ -29,3 +29,62 @@
 
 - RT-2883 влита в ветку эпика, RT-2882 взята: разбор, план.
 - План прочитан `product-strategist` и `goal-critic`: блокирующих 2, серьёзных 5 и 8. Взяты все: сценарий правила линтера с плохими и хорошими строками, тест по тексту CSS остаётся, повтор запретов реэкспорта, запись порядка избранного в хранилище, чужие узлы, предел 500 строк, счёт `it` и `expect` до правки.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/olgakhutornaya/WebstormProjects/rt-tools
+**Branch:** RT-2882-specs-by-qa-dataid
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 1 of 2 — тесты ищут по `qa-dataid` и роли
+- **Next step:** красная проверка плана, затем шаг 1.1
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-2882-specs-by-qa-dataid/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M docs/tasks/RT-2882-specs-by-qa-dataid/progress.md
+ M eslint/ui-kit-v2.config.mjs
+ M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button-content.directive.spec.ts
+ M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.html
+ M projects/ui-kit-v2/src/lib/components/icon-button/rt-icon-button.component.spec.ts
+ M projects/ui-kit-v2/src/lib/components/inline-edit/rt-inline-edit.component.html
+ M projects/ui-kit-v2/src/lib/components/inline-edit/rt-inline-edit.component.spec.ts
+ M projects/ui-kit-v2/src/lib/components/select/rt-select.component.html
+ M projects/ui-kit-v2/src/lib/components/select/rt-select.component.spec.ts
+?? tools/tests/spec-selectors-lint.test.sh
+```
+
+### Commits over the main branch
+
+```
+b377cc7e5 docs(rt:ui-kit-v2): первый шаг задачи о тестах начат (RT-2882)
+5c45b77b1 docs(rt:ui-kit-v2): план задачи о тестах без CSS-классов (RT-2882)
+034987d29 docs(rt:ui-kit-v2): разбор задачи о тестах без CSS-классов (RT-2882)
+17a2c4542 [RT-2883] Общие типы кита не лежат в компонентах (#3838)
+6f4f524aa docs: папка задачи RT-2883 разобрана в запись архива (RT-2883)
+cddf5a8ab docs(rt:ui-kit-v2): связь модели подсказки с общими типами записана в ход задачи (RT-2883)
+4477870fe fix(rt:ui-kit-v2): тест общих типов разбирает импорты и имена компилятором после ревью (RT-2883)
+bd88ab5a5 fix(rt:ui-kit-v2): общие типы не переотдаются именами, модель подсказки остаётся в подсказке (RT-2883)
+39ba6db9b fix(rt:ui-kit-v2): сверка импортов видит расширения и комментарии, план эпика называет снятие имён после второго круга ревью (RT-2883)
+f9b20195a Merge branch 'RT-2863-ui-kit-v2-foundations' into RT-2883-core-without-component-models
+14a923b24 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
+c2fe2d5dc fix(rt:ui-kit-v2): сверка импортов общих типов разбирает путь, исключение линтера сужено после первого круга ревью (RT-2883)
+60044c045 refactor(rt:ui-kit-v2): общие типы кита не лежат в компонентах (RT-2883)
+94fc78905 docs(rt:ui-kit-v2): план задачи об общих типах кита (RT-2883)
+2d85a2fca docs(rt:ui-kit-v2): разбор задачи об общих типах кита (RT-2883)
+8a49703e5 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
+bdb17c10f [RT-2880] флажок, переключатель, счётчик и радиокнопка показывают ошибку поля по входу choiceState (#3833)
+310a68ae1 docs: папка задачи RT-2880 разобрана в запись архива (RT-2880)
+311ce5d10 docs(rt:ui-kit-v2): цена и отменённое записаны в ход задачи (RT-2880)
+47e7965c5 fix(rt:ui-kit-v2): сверка страниц витрины видит входы общей основы полей выбора (RT-2880)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

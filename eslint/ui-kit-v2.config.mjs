@@ -3,6 +3,16 @@ import { allBoundaries } from './boundaries/index.mjs';
 const neighbourReexportMessage =
     'Не реэкспортируй символ соседнего пакета @rt-tools. Импортируй его из того пакета, которому он принадлежит.';
 
+const classSearchMessage =
+    'Тест ищет узел по роли, тегу или qa-dataid. Класс проверяется в expect у найденного узла, искать по нему нельзя.';
+
+// Селектор по классу: класс в начале или после связки, класс кита после тега, атрибут `class`.
+// Имя файла, почта и ключ хранилища с точкой внутри под него не попадают.
+const CLASS_SELECTOR = '/(^|[\\s>,+~()\\]*])\\.-?[_a-zA-Z]|^[a-z-]+\\.(rt|cdk|own)-|\\[class[~|^$*]?=/';
+
+// Отбор узла: класс внутри него — тот же поиск.
+const SEARCH = 'CallExpression[callee.property.name=/^(find|findIndex|findLast|filter)$/]';
+
 // Блоки второго кита. Корневой конфиг подключает их после общего запрета реэкспорта: в плоском
 // конфиге правило берётся из последнего подошедшего блока, и исключение для корня кита должно
 // стоять ниже запрета, который оно уточняет.
@@ -65,6 +75,24 @@ export const uiKitV2Config = [
                         'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([exported=null][exportKind="value"][source.value=/^@rt-tools\\/ui-kit-v2\\/data-table-model$/])',
                     message: neighbourReexportMessage,
                 },
+            ],
+        },
+    },
+    {
+        // Тесты этих компонентов ищут узел по роли, тегу или `qa-dataid`: поиск по классу падал на правке
+        // раскладки при прежнем поведении. Класс остаётся в проверке вида, в `expect` у найденного узла.
+        // Два первых запрета повторены из общего блока: в плоском конфиге правило берётся из последнего.
+        files: ['projects/ui-kit-v2/src/lib/components/{select,dynamic-selector,side-menu,icon-button,inline-edit}/**/*.spec.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                { selector: 'ExportNamedDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
+                { selector: 'ExportAllDeclaration[source.value=/^@rt-tools\\//]', message: neighbourReexportMessage },
+                { selector: `Literal[value=${CLASS_SELECTOR}]`, message: classSearchMessage },
+                { selector: `TemplateElement[value.raw=${CLASS_SELECTOR}]`, message: classSearchMessage },
+                { selector: 'CallExpression[callee.property.name="getElementsByClassName"]', message: classSearchMessage },
+                { selector: `${SEARCH} MemberExpression[property.name=/^(classList|className)$/]`, message: classSearchMessage },
+                { selector: `${SEARCH} Identifier[name=/^(classesOf|hostClasses)$/]`, message: classSearchMessage },
             ],
         },
     },
