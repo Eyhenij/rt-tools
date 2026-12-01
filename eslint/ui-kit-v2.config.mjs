@@ -62,7 +62,7 @@ export const uiKitV2Config = [
                 },
                 {
                     selector:
-                        'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([source.value=/^@rt-tools\\/ui-kit-v2\\/data-table-model$/])',
+                        'ExportAllDeclaration[source.value=/^@rt-tools\\//]:not([exported=null][exportKind="value"][source.value=/^@rt-tools\\/ui-kit-v2\\/data-table-model$/])',
                     message: neighbourReexportMessage,
                 },
             ],

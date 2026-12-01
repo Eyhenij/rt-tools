@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
 
+import * as ts from 'typescript';
+
 import * as root from '../../public-api';
 import type {
     IButton as IRootButton,
@@ -47,7 +49,7 @@ const RUNTIME_NAMES: readonly string[] = [...TABLE_NAMES, 'RT_PRESET_MATERIAL_CL
 function forbidden(path: string, address: string): boolean {
     const target: string = address
         .replace(/\/$/, '')
-        .replace(/\.[jt]s$/, '')
+        .replace(/\.[cm]?[jt]s$/, '')
         .replace(/\/index$/, '');
     const home: string | undefined = [TABLE_MODEL, 'models/'].find((folder: string): boolean => path.startsWith(folder));
 
@@ -60,13 +62,29 @@ function forbidden(path: string, address: string): boolean {
 
 /** Адреса импортов и переотдач файла, которые ведут в компоненты, обратно во вход `core` или из каталога вон. */
 function upwardImports(path: string, text: string): readonly string[] {
-    return [...text.replace(/\/\*[\s\S]*?\*\//g, ' ').matchAll(/(?:\bfrom|\bimport|\brequire)\s*\(?\s*['"`]([^'"`]+)['"`]/g)]
-        .map((match: RegExpMatchArray): string => match[1])
+    const found: ts.PreProcessedFileInfo = ts.preProcessFile(text, true, true);
+
+    return [...found.importedFiles, ...found.referencedFiles]
+        .map((file: ts.FileReference): string => file.fileName)
         .filter((address: string): boolean =>
             address.startsWith('.')
                 ? forbidden(path, normalize(join(dirname(path), address)))
                 : address === PACKAGE || address.startsWith(`${PACKAGE}/`)
         );
+}
+
+/** Что файл отдаёт наружу: имена объявлений, а переотдача — строкой целиком. */
+function exported(text: string): readonly string[] {
+    return ts
+        .createSourceFile('a.ts', text, ts.ScriptTarget.Latest, true)
+        .statements.filter((node: ts.Statement): boolean => /^export\b/.test(node.getText()))
+        .map(
+            (node: ts.Statement): string =>
+                /^export (?:declare |abstract )*(?:enum|const|let|type|namespace|interface|class|function) (\w+)/.exec(
+                    node.getText()
+                )?.[1] ?? node.getText()
+        )
+        .sort();
 }
 
 /** Рабочие файлы общего модуля — всё под `src/lib`, кроме компонентов и историй — и модель таблицы. */
@@ -110,9 +128,23 @@ describe('Общие типы кита', (): void => {
     });
 
     it('SC-UKV-2091 — значения перечислений таблицы прежние: ими записаны колонки в настройках людей', (): void => {
-        expect(Object.values(root.ERtDataTableColumnType)).toEqual(['date', 'percent', 'array', 'boolean', 'text', 'currency', 'custom']);
-        expect(Object.values(root.ERtDataTableFilterType)).toEqual(['text', 'number', 'select', 'date']);
-        expect(Object.values(root.ERtDataTableCellColor)).toEqual(['neutral', 'danger', 'warning', 'success', 'empty']);
+        expect(root.ERtDataTableColumnType).toEqual({
+            DATE: 'date',
+            PERCENT: 'percent',
+            ARRAY: 'array',
+            BOOLEAN: 'boolean',
+            TEXT: 'text',
+            CURRENCY: 'currency',
+            CUSTOM: 'custom',
+        });
+        expect(root.ERtDataTableFilterType).toEqual({ TEXT: 'text', NUMBER: 'number', SELECT: 'select', DATE: 'date' });
+        expect(root.ERtDataTableCellColor).toEqual({
+            NEUTRAL: 'neutral',
+            DANGER: 'danger',
+            WARNING: 'warning',
+            SUCCESS: 'success',
+            EMPTY: 'empty',
+        });
     });
 
     it.each(TABLE_NAMES)('SC-UKV-2092 — %s из каждого входа один и тот же объект', (name: string): void => {
@@ -153,6 +185,9 @@ describe('Общие типы кита', (): void => {
         ['config/a.ts', "import { x } from '../core.js';"],
         ['config/a.ts', "import { x } from /* вход */ '../components/index.ts';"],
         ['config/a.ts', "import { x } from '@rt-tools/ui-kit-v2';"],
+        ['config/a.ts', "import { x } from '../core.mjs';"],
+        ['config/a.ts', "// см. components/*\nimport { x } from '../components/button'; /** y */"],
+        ['config/a.ts', '/// <reference path="../components/a.ts" />'],
         [`${TABLE_MODEL}a.ts`, "import { x } from '../data-table';"],
         [`${TABLE_MODEL}a.ts`, "import { x } from '../../core';"],
     ])('SC-UKV-2093 — в файле %s отвергнута строка «%s»', (path: string, line: string): void => {
@@ -165,6 +200,7 @@ describe('Общие типы кита', (): void => {
         ['models/a.ts', "import { iconsName } from '.';"],
         ['models/a.ts', "import { iconsName } from '../models/index';"],
         ['config/a.ts', "import { x } from '@rt-tools/ui-kit-v2-extra';"],
+        ['config/a.ts', "// import { x } from '../components/button';"],
         [`${TABLE_MODEL}a.ts`, "import { ISortModel } from '@rt-tools/utils';"],
     ])('SC-UKV-2093 — в файле %s принята строка «%s»', (path: string, line: string): void => {
         expect(upwardImports(path, line)).toEqual([]);
@@ -174,13 +210,20 @@ describe('Общие типы кита', (): void => {
         const text: string = readFileSync(join(LIB, 'core.ts'), 'utf8');
         const mark: string =
             /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export \* from '@rt-tools\/ui-kit-v2\/data-table-model';/.exec(text)?.[1] ?? '';
-        const declared: readonly string[] = [
-            ...readFileSync(join(LIB, TABLE_MODEL, 'rt-data-table.model.ts'), 'utf8').matchAll(
-                /^export (?:enum|const|type|namespace) (\w+)/gm
-            ),
-        ].map((match: RegExpMatchArray): string => match[1]);
-
         expect(mark).toMatch(/@deprecated .*`@rt-tools\/ui-kit-v2\/data-table`/);
-        expect([...declared].sort()).toEqual([...TABLE_NAMES, 'IRtDataTable', 'TRtDataTableFilters'].sort());
+        expect(exported(readFileSync(join(LIB, TABLE_MODEL, 'rt-data-table.model.ts'), 'utf8'))).toEqual(
+            [...TABLE_NAMES, 'IRtDataTable', 'TRtDataTableFilters'].sort()
+        );
+        expect(exported(readFileSync(join(LIB, TABLE_MODEL, 'index.ts'), 'utf8'))).toEqual(["export * from './rt-data-table.model';"]);
+    });
+
+    it.each([
+        'export interface IA {}',
+        'export abstract class A {}',
+        'export function a(): void {}',
+        "export * from './b';",
+        'export { a };',
+    ])('SC-UKV-2094 — новое имя модели «%s» замечено', (line: string): void => {
+        expect(exported(`const a = 1;\n${line}`)).toHaveLength(1);
     });
 });
