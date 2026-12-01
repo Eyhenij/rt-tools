@@ -79,4 +79,38 @@ report "SC-AK-1611 — record-turn.sh: вызовы окна эпика 13.11 п
 report "SC-AK-1611 — record-turn.sh: отказы окна по классам — 30 хуков, 1 разрешение, 4 конца хода" \
     "$(in_window record-refusal)" "hook:30 permission:1 stop:4"
 
+# --- the notice of a turn the host ended, on the record of 13.11 ------------------------------------
+# The record holds no cap of the host: its line, in the shape taken from a live call, is put after the
+# refusal of 03:41:42, and the rest of the record is what the notice reads around it.
+CAP="$(jq -cn '{type:"system",subtype:"informational",isSidechain:false,timestamp:"2026-11-13T03:42:00.000Z",content:"A hook blocked the turn from ending 8 consecutive times—overriding and ending turn."}')"
+CAPPED="$WORK/capped.jsonl"
+jq -c 'select((.timestamp // "") < "2026-11-13T03:42:00")' "$CUT" >"$CAPPED"
+notice() {
+    jq -cn --arg p "$1" '{session_id:"t",hook_event_name:"UserPromptSubmit",prompt:"x",transcript_path:$p}' |
+        CLAUDE_PROJECT_DIR="$TREE" bash "$HOOKS/turn-capped-notice.sh" 2>/dev/null |
+        jq -r '.hookSpecificOutput.additionalContext // empty' | grep -oE 'after [0-9]+ refusals|at 2026-[0-9T:.-]+Z' | tr '\n' ' '
+}
+report "SC-AK-2054 — turn-capped-notice: без строки среды запись молчит" "$(notice "$CAPPED")" ""
+printf '%s\n' "$CAP" >>"$CAPPED"
+report "SC-AK-2054 — turn-capped-notice: обрыв назван с временем отзыва из записи" \
+    "$(notice "$CAPPED")" "after 8 refusals at 2026-11-13T03:41:42.795Z "
+jq -c 'select((.timestamp // "") >= "2026-11-13T03:42:00")' "$CUT" >>"$CAPPED"
+report "SC-AK-2054 — turn-capped-notice: после отвеченного запроса записи строка не повторяется" "$(notice "$CAPPED")" ""
+
+# --- the permission window at night, on the record of 05:40 -----------------------------------------
+# A night declared by words is told by the owner's words of the record. The cut puts a placeholder in
+# place of each, so its opening holds the night, and a quote of no message of the record leaves the day.
+night_window() {
+    local tree list
+    tree="$(fixture_tree)"
+    mkdir -p "$tree/.claude/handoff"
+    list="$tree/.claude/handoff/2198-01-01-ночь.md"
+    printf '# Список к утру\n\nГраница: до слова владельца — «%s».\n' "$1" >"$list"
+    jq -cn --arg p "$AT" --arg d "$tree" '{session_id:"t",hook_event_name:"PermissionRequest",tool_name:"Bash",tool_input:{command:"rm -r build"},transcript_path:$p,cwd:$d}' |
+        (cd "$tree" && CLAUDE_PROJECT_DIR="$tree" bash "$HOOKS/night-permission-guard.sh" 2>/dev/null) |
+        jq -r '.hookSpecificOutput.decision.behavior // empty'
+}
+report "SC-AK-2058 — night-permission-guard: ночь по словам из записи — окно отказано" "$(night_window 'text cut')" "deny"
+report "SC-AK-2058 — night-permission-guard: слов приказа в записи нет — день" "$(night_window 'приказа, которого в записи нет')" ""
+
 suite_result "хуки на настоящей записи"

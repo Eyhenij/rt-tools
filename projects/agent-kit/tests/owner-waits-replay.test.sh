@@ -105,7 +105,22 @@ menus() {
     elif [ "$count" -eq 0 ]; then echo 'без меню'
     else echo меню; fi
 }
-printf '  limit RT-3721 — ночь из записи: %s\n' "$(menus night-record)"
+# Конец ветки ночи: отказ с меню, отказ без меню или отпущенный ход.
+night_branch() {
+    case "$(stop_at "$1" "$(jq -r --arg b "$2" '.branches[$b] | .after + (.points | length)' "$CHAIN")" "$2")" in
+        *"«$MENU_WORD"*) echo меню ;;
+        BLOCK*) echo 'без меню' ;;
+        *) echo 'нет отказа' ;;
+    esac
+}
+cp -R "$WORK/taken" "$WORK/night-other"
+put "$WORK/night-other" ".claude/handoff/2026-11-23-ночь.md" '# Список к утру · ночь с 23.11.2026
+
+Граница: до слова владельца — «бери следующую задачу и не спрашивай».'
+report "$L ночь из записи" "$(menus night-record)" 'без меню'
+report "$L ночь по приказу из записи" "$(night_branch night-record night-order)" 'без меню'
+report "$L ночь по чужой цитате" "$(night_branch night-other night-order)" меню
+report "$L ночь после второго сообщения" "$(night_branch night-record night-second)" меню
 report "$L ночь при границе впереди" "$(menus night-boundary)" 'без меню'
 
 # --- утро: одобрение плана, который правит проверку, после ролей --------------------------------------

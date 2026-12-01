@@ -102,6 +102,72 @@ report "SC-AK-1680 — решатель не ждёт загрузки дост�
 report "SC-AK-1680 — правило длиннее предела решатель ждёт" \
     "$(RT_GATE_CONTEXT_LIMIT=1 fact "rt_fact_move_gate_rule Bash '{\"command\":\"git commit -m x\"}' s1")" git-workflow
 
+# SC-AK-2052 — пока идёт ночь, ответ ask уходит отказом: окно ночью некому закрыть. Дерево случая
+# несёт свой список к утру и свою запись разговора, ночь спрашивается настоящим движком.
+NT="$TMP/night"
+ORDER='работай без остановок'
+night_tree() { rm -rf "$NT"; mkdir -p "$NT/.claude/handoff"; : >"$NT/record.jsonl"; }
+night_list() { printf '# Список к утру\n\n%b' "$1" >"$NT/.claude/handoff/2198-01-01-ночь.md"; }
+night_moment() { night_tree; night_list 'Автономно до: 2199-01-02T08:00\n'; }
+night_words() { night_tree; night_list "Граница: до слова владельца — «${ORDER}».\n"; }
+owner_said() { jq -cn --arg t "$1" '{type:"user",message:{content:[{type:"text",text:$t}]}}' >>"$NT/record.jsonl"; }
+# Вызов проверки на входе перед вызовом: $1 — проверка, $2 — действие, $3 — факты, $4 — слова строки.
+asked() {
+    local input
+    input="$(jq -cn --arg p "$NT/record.jsonl" --arg d "$NT" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:"x"},transcript_path:$p,cwd:$d}')"
+    cd "$NT" && CLAUDE_PROJECT_DIR="$NT" RT_NOTE=0 bash -c '. "$0/utf8.sh" 2>/dev/null; . "$0/decide.sh"; rt_decide "$1" "$2" "$3" "$4" PreToolUse "$5"' "$HOOKS" "$1" "$2" "${3:-"{}"}" "${4:-"{}"}" "$input" 2>/dev/null
+}
+step_ask() { asked flow-step-guard.sh replace_step_check '{}' '{"verdict":"проба"}'; }
+answer_of() { printf '%s' "$1" | jq -r '.hookSpecificOutput.permissionDecision // "молчит"' 2>/dev/null; }
+night_case() { report "SC-AK-2052 — $1" "$2" "$3"; }
+
+night_moment; at_night="$(step_ask)"
+night_case 'ночью ask уходит отказом' "$(answer_of "$at_night")" deny
+night_tree; night_case 'днём остаётся ask' "$(answer_of "$(step_ask)")" ask
+night_words; owner_said "$ORDER"; night_case 'ночь по словам отказывает' "$(answer_of "$(step_ask)")" deny
+night_words; night_case 'ночь по словам без записи оставляет окно' "$(answer_of "$(step_ask)")" ask
+printf 'process.exit(3);\n' >"$TMP/engine-broken.mjs"
+night_moment; night_case 'сломанный движок оставляет окно' "$(answer_of "$(RT_FLOW_ENGINE="$TMP/engine-broken.mjs" step_ask)")" ask
+printf "setTimeout(() => console.log('{\"refuse\":true,\"list\":\"x\",\"end\":\"y\"}'), 3000);\n" >"$TMP/engine-slow.mjs"
+night_case 'долгий движок оставляет окно' "$(answer_of "$(RT_FLOW_ENGINE="$TMP/engine-slow.mjs" RT_NIGHT_CALL_LIMIT=1 step_ask)")" ask
+
+said="$(printf '%s' "$at_night" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""')"
+says() { grep -qF -- "$1" <<<"$said" && echo да || echo нет; }
+night_case 'отказ ночи несёт текст окна' "$(says 'Allow it if you replace this check')" да
+night_case 'отказ ночи называет список' "$(says '.claude/handoff/2198-01-01-ночь.md')" да
+night_case 'отказ ночи называет путь без слова владельца' "$(says 'take a way that needs no word of the owner')" да
+night_case 'отказ ночи называет откладывание' "$(says 'postpone the task')" да
+night_case 'просьбы окна названы недействующими' "$(says 'The requests of the window below do not apply at night')" да
+night_case 'строка обхода названа запрещённой' "$(says 'no line of bypass lifts this refusal')" да
+
+# Каждая строка таблицы с ответом ask ночью отвечает отказом, а без ночи — по-прежнему ask.
+counts="$(DECIDE="$DECIDE" TABLE_JSON="$TABLE_JSON" node --input-type=module -e '
+const { readFileSync } = await import("node:fs");
+const { decide } = await import(process.env.DECIDE);
+const table = JSON.parse(readFileSync(process.env.TABLE_JSON, "utf8").replace(/^#[^\n]*\n/, ""));
+const rows = table.rows.filter((r) => r.decision === "ask");
+const night = { list: "x.md", end: "y" };
+const held = rows.filter((r) => {
+    const query = { hook: r.hook, action: r.action, facts: r.when ?? {} };
+    return decide(table, { ...query, night })?.decision === "deny" && decide(table, query)?.decision === "ask";
+});
+console.log(`${rows.length} ${held.length}`);
+')"
+night_case 'каждая строка ask ночью отказывает' "${counts#* }:$([ "${counts% *}" -gt 0 ] && echo есть)" "${counts% *}:есть"
+
+# Проверки, чьи вопросы зовёт настоящий вызов: запись в хранилище и правка закона.
+guard_night() {
+    local input
+    input="$(printf '%s' "$2" | jq -c --arg p "$NT/record.jsonl" '. + {session_id:"s",hook_event_name:"PreToolUse",transcript_path:$p}')"
+    printf '%s' "$input" | (cd "$NT" && CLAUDE_PROJECT_DIR="$NT" RT_NOTE=0 bash "$HOOKS/$1" 2>/dev/null) | jq -r '.hookSpecificOutput.permissionDecision // "молчит"' 2>/dev/null
+}
+sql_call="$(input_cmd 'psql -h db.internal -c "UPDATE bookings SET status = 1 WHERE id = 5"' Bash "$NT")"
+night_moment; night_case 'проверка SQL отказывает ночью' "$(guard_night sql-guard.sh "$sql_call")" deny
+law_call="$(jq -cn --arg f "$NT/docs/constitution/probe.md" --arg d "$NT" '{tool_name:"Edit",tool_input:{file_path:$f,old_string:"a",new_string:"b"},cwd:$d}')"
+night_moment; mkdir -p "$NT/docs/constitution"; printf 'a\n' >"$NT/docs/constitution/probe.md"; git -C "$NT" init -q 2>/dev/null
+night_case 'проверка документов отказывает ночью' "$(guard_night docs-guard.sh "$law_call")" deny
+cd "$TMP" || exit 1
+
 suite_result "решатель по таблице"
 result=$?
 echo "rows $rows, ok $ok"
