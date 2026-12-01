@@ -225,6 +225,20 @@ console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
 JS
 )"
 night_case 'ожидание одобрения не названо' "$approval" 'false true'
+
+# Строка умолчания не называет выходом строку конца там, где она ход не отпускает.
+end_case() { report "menu: SC-AK-2056 — $1" "$2" "$3"; }
+mkdir -p "$HANDOFF"; night_end "$BY_WORDS"
+for after in 'после жалобы|почему ты стоишь?' 'после запрета вопросов|не задавай мне вопросов'; do
+    night_reason="$(reason_of "$(input_stop "$(transcript "$(say "$ORDER")" "$(say "${after#*|}")" "$(edited)" "$(engine_refused)")")")"
+    end_case "${after%|*} строка конца не названа выходом" "$(night_says 'that line releases the turn') $(night_says 'releases nothing now')" 'нет да'
+done
+end_case 'названо, что сделать, чтобы конец отпустил' "$(night_says 'put that message into the quote of «Граница:», ask the queue again')" да
+night_reason="$(reason_of "$NIGHT_IDLE")"
+end_case 'без жалобы строка конца отпускает' "$(night_says 'that line releases the turn')" да
+night_end 'Автономно до: 2199-01-02T08:00\n\n'
+night_reason="$(reason_of "$(input_stop "$(transcript "$(say "$ORDER")" "$(say 'почему ты стоишь?')" "$(edited)" "$(engine_refused)")")")"
+end_case 'в ночи с моментом строка конца отпускает' "$(night_says 'that line releases the turn')" да
 rm -rf "$HANDOFF"
 
 # Блок команды `/night`, как он стоит, обеими оболочками: сессия зовёт его из своей, и она бывает zsh.

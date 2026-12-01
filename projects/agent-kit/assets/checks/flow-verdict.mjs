@@ -140,14 +140,16 @@ export function menuCause(read) {
 }
 
 /** The lines of the default that takes the place of the owner's menu in an autonomous session. */
-function nightLines({ until, order, list, end }) {
+function nightLines({ until, order, list, end, endStays }) {
     const bound = until ? `before its boundary, ${until}` : `while the owner's last word holds its order «${order}»`;
     return [
         `An autonomous session does not ask the owner ${bound}: no menu is offered.`,
         'The one move is the default of the rule `autonomous-work`: do what the refusal named.',
         `Where that takes an outside step the line «Разрешено:» does not name, or a guard's window, the work waits: its line in the morning list \`${list}\` names the step, its card and its branch stay, and the next work of the chain is taken.`,
         `Where that takes the owner's word or a red run cannot be fixed, the work stops: its line in the list names the reason, its card goes back, and the next work is taken from the last green branch.`,
-        `With no next work left, the list is completed and its last line opens with «${end}»: that line releases the turn.`,
+        endStays
+            ? `The line «${end}» releases nothing now: the owner's last word, a complaint about a stop or a ban on questions, does not hold the order. Remove that line if it stands, put that message into the quote of «Граница:», ask the queue again, and write the line only with no work left.`
+            : `With no next work left, the list is completed and its last line opens with «${end}»: that line releases the turn.`,
     ];
 }
 
