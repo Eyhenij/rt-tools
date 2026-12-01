@@ -122,7 +122,9 @@ export class RtCounterComponent extends RtFieldControl<number> {
     }
 
     protected override speaks(): boolean {
-        return this.#written() === null || Number(this.#written()) === this.value();
+        const written: number | null = this.#written();
+        // Пустая строка — то же пустое значение: `Validators.required` отвергает и её.
+        return written === null || String(written) === '' || Number(written) === this.value();
     }
 
     protected decrease(): void {

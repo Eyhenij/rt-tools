@@ -71,6 +71,11 @@ class TickedDirective implements Validator {
     template: `
         <rt-field required label="Флажок" [choiceState]="shown()"><rt-checkbox [formControl]="control" /></rt-field>
         <rt-radio-group class="fixed" aria-invalid="true" ariaLabel="Свой знак"><rt-radio-button value="a" /></rt-radio-group>
+        <rt-field [choiceState]="shown()">
+            <rt-radio-group class="held" aria-invalid="true" ariaLabel="Свой знак">
+                <rt-radio-button value="a" [formControl]="pick" />
+            </rt-radio-group>
+        </rt-field>
         <rt-radio-group class="live" ariaLabel="Свой знак" [attr.aria-invalid]="own()"><rt-radio-button value="a" /></rt-radio-group>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -80,6 +85,7 @@ class PlainHostComponent {
     public readonly shown: WritableSignal<boolean> = signal(false);
     public readonly own: WritableSignal<string | null> = signal<string | null>('true');
     public readonly control: FormControl<unknown> = new FormControl<unknown>(false);
+    public readonly pick: FormControl<unknown> = new FormControl<unknown>(null, Validators.required);
 }
 
 /** Приложение перепроверяет контрол внутри вычисления: запись сигнала в нём запрещена. */
@@ -243,6 +249,20 @@ describe('Границы основы полей выбора', (): void => {
         expect([ariaOf(fixture, 'fixed'), ariaOf(fixture, 'live')]).toEqual(['true', null]);
     });
 
+    it('SC-UKV-2085 — знак приложения возвращается, когда ошибка под входом ушла', (): void => {
+        const fixture: ComponentFixture<PlainHostComponent> = createRtFixture(PlainHostComponent);
+        const { pick, shown }: PlainHostComponent = fixture.componentInstance;
+        shown.set(true);
+        pick.markAsTouched();
+        fixture.detectChanges();
+        expect(els(fixture, 'rt-radio-group.held .rt-radio-button--invalid').length).toBe(1);
+
+        pick.setValue('a');
+        fixture.detectChanges();
+        expect(els(fixture, 'rt-radio-group.held .rt-radio-button--invalid').length).toBe(0);
+        expect(ariaOf(fixture, 'held')).toBe('true');
+    });
+
     it('SC-UKV-2086 — исключение при снятии состояния слежения не обрывает', async (): Promise<void> => {
         const fixture: ComponentFixture<ThrowHostComponent> = createRtFixture(ThrowHostComponent);
         const { control, tick }: ThrowHostComponent = fixture.componentInstance;
@@ -329,6 +349,10 @@ describe('Границы основы полей выбора', (): void => {
         low.set(3);
         fixture.detectChanges();
         control.markAsTouched();
+        fixture.detectChanges();
+        expect(errorCount(fixture)).toBe(1);
+
+        control.setValue('');
         fixture.detectChanges();
         expect(errorCount(fixture)).toBe(1);
 

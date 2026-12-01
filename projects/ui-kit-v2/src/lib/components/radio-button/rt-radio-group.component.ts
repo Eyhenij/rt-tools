@@ -19,6 +19,8 @@ import { IRtRadioGroupHost, IRtRadioGroupMember, RT_RADIO_GROUP } from './rt-rad
 
 const BEM_BLOCK: string = 'rt-radio-group';
 
+const INVALID_SIGN: string = 'aria-invalid';
+
 /** Клавиши, переводящие выбор на соседа: вперёд и назад. */
 const NEXT_KEYS: ReadonlySet<string> = new Set<string>(['ArrowDown', 'ArrowRight']);
 const PREV_KEYS: ReadonlySet<string> = new Set<string>(['ArrowUp', 'ArrowLeft']);
@@ -54,8 +56,11 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
     readonly #host: ElementRef<HTMLElement> = inject<ElementRef<HTMLElement>>(ElementRef);
     readonly #renderer: Renderer2 = inject(Renderer2);
 
-    /** Поставила ли знак негодности сама группа: знак приложения она не снимает. */
+    /** Стоит ли знак негодности группы. */
     #marked: boolean = false;
+
+    /** Знак, который стоял до знака группы: его поставило приложение, и он возвращается на место. */
+    #ownSign: string | null = null;
 
     /**
      * Радиокнопки группы. Их список ведут сами радиокнопки, а не запрос по содержимому: запрос не
@@ -100,9 +105,13 @@ export class RtRadioGroupComponent implements IRtRadioGroupHost {
             }
             this.#marked = unfit;
             if (unfit) {
-                this.#renderer.setAttribute(this.#host.nativeElement, 'aria-invalid', 'true');
+                this.#ownSign = this.#host.nativeElement.getAttribute(INVALID_SIGN);
+            }
+            const sign: string | null = unfit ? 'true' : this.#ownSign;
+            if (sign === null) {
+                this.#renderer.removeAttribute(this.#host.nativeElement, INVALID_SIGN);
             } else {
-                this.#renderer.removeAttribute(this.#host.nativeElement, 'aria-invalid');
+                this.#renderer.setAttribute(this.#host.nativeElement, INVALID_SIGN, sign);
             }
         });
         // Шаг Tab раздаётся после отрисовки: радиокнопки, выведенные `@for`, получают значение по

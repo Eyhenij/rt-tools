@@ -152,9 +152,9 @@ Then the rule of the red look is the one that applies
 
 ### SC-UKV-2085 — the group of radio buttons keeps a sign of unfitness set by the application
 
-Given a group of radio buttons with `aria-invalid` set by the application, as text and as a binding
-When the page is drawn and then the application takes the bound one off
-Then the first stands all along, and the second goes with the binding
+Given groups of radio buttons with `aria-invalid` set by the application, as text, as a binding and in a field with the sign
+When the page is drawn, the application takes the bound one off, and the group of the field becomes unfit and fit again
+Then the one set as text stands all along, the bound one goes with the binding, and the one of the field is back
 
 ### SC-UKV-2086 — an exception does not end the following of a control
 

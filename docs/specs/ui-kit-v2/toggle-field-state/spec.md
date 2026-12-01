@@ -32,13 +32,14 @@ A form rejects an unticked consent, and the person sees nothing under it: the fo
 
 - **The field shows the state of a choice control only under its sign.** Without `choiceState` the text,
   the asterisk, the red look and the signs for the assistive means stay as they were: an application may
-  draw the error itself. A sign of unfitness the application set on a group of radio buttons stays.
+  draw the error itself. The sign of unfitness an application set on a group of radio
+  buttons stays, and under `choiceState` it comes back when the error goes.
 - **Under the sign the field shows the text and the asterisk as for an input.** Of several choice
   controls it shows the first unfit one; the asterisk stands when any of them is obligatory. A field
   without a label has no asterisk, as with an input.
 - **The state is what the form holds when the control appears, and every change after.** A control drawn
-  after the form marked everything touched shows its error at once. An exception met while the state is
-  taken does not end the following, at an input of the kit either. Outside a field nothing is followed.
+  after the form marked everything touched shows its error at once. An exception met at an event of the
+  control does not end the following, at an input of the kit either. Outside a field nothing is followed.
 - **The unfitness is shown after a touch or an edit, not at once.** The touch is what it was: a press,
   and at the counter a press that changed the number. Leaving by focus does not touch the control.
 - **A checkbox and a switch are obligatory by `Validators.requiredTrue`.** `Validators.required` accepts
@@ -46,13 +47,14 @@ A form rejects an unticked consent, and the person sees nothing under it: the fo
   obligatory by `Validators.required`, and all of them by `required` of a signal form. The attribute
   `required` of a template form gives a choice control no asterisk, and it refuses only `null`.
 - **The sign `required` of the field gives a choice control the asterisk only.** It makes no error: an
-  unticked control is a lawful answer, and a counter always has a number.
+  unticked control is a lawful answer, and a counter always shows a number.
 - **An unfit choice control under the sign takes the red look.** The colour of an input goes to the rim
   of the box and of the circle, to the track of the switch, to the number of the counter and to the frame
   of the card look. It stands over the chosen and the mixed state too.
 - **The counter is silent while it shows another number than the form holds.** It raises a number to its
   bound without telling the form, and the person cannot mend an error of a number they do not see.
-  An empty value is not a number: the counter speaks of it, and any press mends it.
+  An empty value, be it `null` or an empty string, is not a number: the counter speaks of it, and a press
+  that changes the number mends the emptiness.
 - **The assistive means hear the unfitness where the role allows it.** The checkbox, the switch and the
   group of radio buttons say it; a radio button alone and the counter do not.
 - **The error of an input of the kit in the same field goes first.** Without it the field shows the error
@@ -72,6 +74,8 @@ A form rejects an unticked consent, and the person sees nothing under it: the fo
 - The touch by leaving the control.
 - A choice control moved on the page without being made anew: the first unfit one is found anew with the
   next change of a state, not with the move.
+- The page drawn by the server: a validator set by a directive is heard after the first drawing in the
+  browser.
 - A radio button bound by the signal binding: it is refused by Angular, see the signal forms.
 - The text of the error tied to the control for the assistive means: an input does not have it either.
 
@@ -123,7 +127,8 @@ Radio buttons of one control are red all together.
 ## Open questions
 
 - `Q-TFS-1` — the touch by leaving the control, as an input has.
-- `Q-TFS-2` — the counter shows a number raised to its bound and does not tell the form.
+- `Q-TFS-2` — the counter shows a number raised to its bound and does not tell the form. Empty and with
+  equal bounds it has no press that mends it.
 - `Q-TFS-3` — the text of the error tied to the control for the assistive means.
 
 ## History of changes
