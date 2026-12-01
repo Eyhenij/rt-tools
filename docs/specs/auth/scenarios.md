@@ -105,7 +105,7 @@ Then the link lives 86400 seconds, and the admin opens to the person
 
 Given the stand is raised, and the three lifetimes and the address of the bus admin are changed by
 hand
-When the realm job runs again
+When the realm loader runs again
 Then the realm and the client hold the values of the file
 
 Not covered: the command `check:auth-stand` asks a raised stand. It runs in the gate before sending and in the pipeline, and the audit of specs reads only `.spec.ts` files
