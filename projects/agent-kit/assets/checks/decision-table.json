@@ -988,6 +988,12 @@
             "kind": "guard"
         },
         {
+            "file": "turn-capped-notice.sh",
+            "kind": "helper",
+            "reason": "adds a line to the start of a turn and refuses nothing",
+            "event": "UserPromptSubmit"
+        },
+        {
             "file": "turn-exit-role.sh",
             "kind": "helper",
             "reason": "hooks into no agent event; guards source it"
