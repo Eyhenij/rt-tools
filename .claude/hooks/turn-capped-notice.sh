@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/turn-capped-notice.sh · 99ecbc3387e1 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/turn-capped-notice.sh · 7a09b6d9de63 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # Requires: hooks/hook-input.sh
 #
@@ -15,7 +15,8 @@
 # another session is no request, and its answer is no answer to the command before it. The state, the step and the time come from the last refusal of the
 # turn exit guard in the turn the host ended, never from an earlier one.
 #
-# FAIL-OPEN: no input, no jq, no record or no such line — nothing is said.
+# FAIL-OPEN: no input, no record or no such line — nothing is said.
+# A missing command: the dispatcher says it first; called past it, this hook says nothing.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/utf8.sh" 2>/dev/null || true

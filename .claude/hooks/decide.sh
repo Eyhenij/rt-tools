@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/decide.sh · c9b4e70e214c · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/decide.sh · 4ece0657827e · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -103,9 +103,18 @@ rt_decide() {
     if [ "$_event" = PreToolUse ] && [ "$(printf '%s' "$_answer" | jq -r '.decision // empty' 2>/dev/null)" = ask ]; then
         # shellcheck disable=SC1091
         command -v rt_night_call >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/night-call.sh" 2>/dev/null
-        if command -v rt_night_call >/dev/null 2>&1 && _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"; then
-            _atnight="$(node "$_cmd" "$(printf '%s' "$_query" | jq -c --argjson n "$_night" '. + {night:$n}' 2>/dev/null)" 2>/dev/null)"
-            [ -n "$_atnight" ] && _answer="$_atnight"
+        if command -v rt_night_call >/dev/null 2>&1; then
+            _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"
+            case $? in
+                0)
+                    _atnight="$(node "$_cmd" "$(printf '%s' "$_query" | jq -c --argjson n "$_night" '. + {night:$n}' 2>/dev/null)" 2>/dev/null)"
+                    [ -n "$_atnight" ] && _answer="$_atnight"
+                    ;;
+                124)
+                    rt_night_refused PreToolUse "$_hook"
+                    return 1
+                    ;;
+            esac
         fi
     fi
 

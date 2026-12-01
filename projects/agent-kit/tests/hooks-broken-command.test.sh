@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2046–2051: команда, которая стоит и не исполняет код, `node`, не подходящий пину
+# Сценарии SC-AK-2063, SC-AK-2064 и SC-AK-2049–2051: команда, которая стоит и не исполняет код, `node`, не подходящий пину
 # дерева или старее 20 без пина, и пин старее 18 запрещают действие. Из отказа по `node` проходит
 # одна команда установки. Набор сверяет ответ, названное в отказе и то, какой `node` получает ветка.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -90,18 +90,18 @@ got_node() { cat "$CALLED" 2>/dev/null || echo не-звана; }
 passed='0 звана []'
 
 said all
-report "SC-AK-2046 — исправные команды: вызов проходит" "$(outcome)" "$passed"
+report "SC-AK-2063 — исправные команды: вызов проходит" "$(outcome)" "$passed"
 
-# --- SC-AK-2046 — команда стоит и не исполняет код -------------------------------------------------
+# --- SC-AK-2063 — команда стоит и не исполняет код -------------------------------------------------
 # $1 — название случая, $2 — команда, $3 — тело подмены, $4 — слова отказа о ней.
 dead() {
     local bin="dead-$((dead_count = ${dead_count:-0} + 1))"
     kind "$bin" "$2" "$3"
     said "$bin"
-    report "SC-AK-2046 — $1: запрет" "$(outcome)" 'запрет не-звана'
-    report "SC-AK-2046 — $1: отказ называет команду и путь" "$(names "$TMP/$bin/$2 $4")" '1/1'
+    report "SC-AK-2063 — $1: запрет" "$(outcome)" 'запрет не-звана'
+    report "SC-AK-2063 — $1: отказ называет команду и путь" "$(names "$TMP/$bin/$2 $4")" '1/1'
     said "$bin" ls Stop
-    report "SC-AK-2046 — $1: конец хода запрещён" "$(outcome)" 'конец-хода не-звана'
+    report "SC-AK-2063 — $1: конец хода запрещён" "$(outcome)" 'конец-хода не-звана'
 }
 dead 'негодный node' node 'exit 1' 'runs no script'
 dead 'node печатает версию и не исполняет сценарий' node 'echo v22.22.3' 'runs no script'
@@ -109,15 +109,15 @@ dead 'node с кодом 0 без вывода' node 'exit 0' 'runs no script'
 dead 'негодный jq' jq 'exit 1' 'runs no code'
 dead 'jq с кодом 0 без вывода' jq 'exit 0' 'runs no code'
 dead 'негодный perl' perl 'exit 1' 'runs no code'
-report "SC-AK-2046 — негодный perl: названа только perl" "$(names ' jq at ' 'node at ')" '0/2'
+report "SC-AK-2063 — негодный perl: названа только perl" "$(names ' jq at ' 'node at ')" '0/2'
 dead 'perl с кодом 0 без вывода' perl 'exit 0' 'runs no code'
 kind hung-node node 'exec sleep 30'
 said hung-node
-report "SC-AK-2046 — зависший node: запрет с пределом" "$(outcome) $(names 'did not answer within 10 s')" 'запрет не-звана 1/1'
+report "SC-AK-2063 — зависший node: запрет с пределом" "$(outcome) $(names 'did not answer within 10 s')" 'запрет не-звана 1/1'
 git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
 for bin in dead-1:node dead-6:perl; do
     said "${bin%:*}" 'git merge --abort'
-    report "SC-AK-2046 — негодный ${bin#*:} при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
+    report "SC-AK-2063 — негодный ${bin#*:} при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
 done
 rm -f "$REPO/.git/MERGE_HEAD"
 # Без perl предела нет: зависший `node` держал бы диспетчер до снятия приложением.
@@ -127,7 +127,7 @@ printf '#!/bin/sh\nexec sleep 30\n' >"$TMP/perl-hung/node"
 chmod +x "$TMP/perl-hung/node"
 started=$SECONDS
 said perl-hung
-report "SC-AK-2046 — негодный perl и зависший node: названа одна perl, node не запускался" \
+report "SC-AK-2063 — негодный perl и зависший node: названа одна perl, node не запускался" \
     "$(outcome) $(names 'perl at ' 'node at ') $((SECONDS - started < 20))" 'запрет не-звана 1/2 1'
 
 for state in missing unparsed old; do
@@ -137,37 +137,37 @@ for state in missing unparsed old; do
         old) printf 'rt_node_pinned_dir() { return 0; }\n' >"$DISP/facts.sh" ;;
     esac
     said all
-    report "SC-AK-2046 — facts.sh $state: запрет с названием файла" "$(outcome) $(names 'the file facts.sh next to the dispatcher')" 'запрет не-звана 1/1'
+    report "SC-AK-2063 — facts.sh $state: запрет с названием файла" "$(outcome) $(names 'the file facts.sh next to the dispatcher')" 'запрет не-звана 1/1'
     git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
     said all 'git merge --abort'
-    report "SC-AK-2046 — facts.sh $state при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
+    report "SC-AK-2063 — facts.sh $state при слиянии: отмена слияния проходит" "$(outcome)" '0 не-звана []'
     rm -f "$REPO/.git/MERGE_HEAD"
     dispatcher_files
 done
 
-# --- SC-AK-2047 — node не подходит пину ------------------------------------------------------------
+# --- SC-AK-2064 — node не подходит пину ------------------------------------------------------------
 printf '99.0.0\n' >"$REPO/.nvmrc"
 said node22
-report "SC-AK-2047 — узел не по пину: запрет" "$(outcome)" 'запрет не-звана'
-report "SC-AK-2047 — отказ называет пин, найденное, каталог поиска и два хода" \
+report "SC-AK-2064 — узел не по пину: запрет" "$(outcome)" 'запрет не-звана'
+report "SC-AK-2064 — отказ называет пин, найденное, каталог поиска и два хода" \
     "$(names 'node v99.0.0 is pinned in .nvmrc' "PATH gives v22.1.0 at $TMP/node22/node" "$NVM_DIR/versions/node holds none" 'The owner installs node 99.0.0' 'nvm install 99.0.0.' 'under "env"')" '6/6'
 printf '22.1.0\n' >"$REPO/.nvmrc"
 said node22
-report "SC-AK-2047 — узел по пину из PATH: вызов проходит на нём" "$(outcome) $(got_node)" "$passed $TMP/node22/node"
+report "SC-AK-2064 — узел по пину из PATH: вызов проходит на нём" "$(outcome) $(got_node)" "$passed $TMP/node22/node"
 printf '99.0.0\n' >"$REPO/.nvmrc"
 export NVM_DIR="$TMP/nvm-pin"
 nvm_node "$NVM_DIR" 99.2.0 'exit 1'
 nvm_node "$NVM_DIR" 99.1.0
 said node22
-report "SC-AK-2047 — узел под nvm не запускается, а соседний годен: берётся соседний" "$(got_node)" "$NVM_DIR/versions/node/v99.1.0/bin/node"
+report "SC-AK-2064 — узел под nvm не запускается, а соседний годен: берётся соседний" "$(got_node)" "$NVM_DIR/versions/node/v99.1.0/bin/node"
 export NVM_DIR="$TMP/nvm-broken"
 nvm_node "$NVM_DIR" 99.0.0 'exit 1'
 nvm_sh "$NVM_DIR"
 said node22
-report "SC-AK-2047 — стоящая версия пина не запускается: переустановка, а не команда" \
+report "SC-AK-2064 — стоящая версия пина не запускается: переустановка, а не команда" \
     "$(outcome) $(names 'does not run: the owner reinstalls it' 'Run this command')" 'запрет не-звана 1/2'
 said node22 "$INSTALL 99.0.0"
-report "SC-AK-2047 — стоящая версия пина не запускается: строка установки запрещена" "$(outcome)" 'запрет не-звана'
+report "SC-AK-2064 — стоящая версия пина не запускается: строка установки запрещена" "$(outcome)" 'запрет не-звана'
 # $1 — название, $2 — пин (пусто — без пина), $3 — стоящая нерабочая версия, $4 — каталог PATH,
 # $5 — версия, которую ставит команда.
 beside() {
@@ -182,12 +182,12 @@ beside() {
     said "$4" "$INSTALL $5"
     report "$1: строка установки проходит" "$(outcome)" '0 не-звана []'
 }
-beside 'SC-AK-2047 — частичный пин, нерабочая под ним' 99 99.0.0 node22 99
-beside 'SC-AK-2047 — полный пин, нерабочая старшая того же мажора' 22.1.0 22.5.0 node14 22.1.0
+beside 'SC-AK-2064 — частичный пин, нерабочая под ним' 99 99.0.0 node22 99
+beside 'SC-AK-2064 — полный пин, нерабочая старшая того же мажора' 22.1.0 22.5.0 node14 22.1.0
 beside 'SC-AK-2049 — без пина стоящая 20 не запускается' '' 20.19.0 node14 20
 beside 'SC-AK-2049 — без пина стоящая 24 не запускается' '' 24.0.0 node14 20
 printf '99.0.0\n' >"$REPO/.nvmrc"
-report "SC-AK-2047 — без HOME и NVM_DIR отказ остаётся отказом" "$(unset HOME NVM_DIR; said node22; outcome)" 'запрет не-звана'
+report "SC-AK-2064 — без HOME и NVM_DIR отказ остаётся отказом" "$(unset HOME NVM_DIR; said node22; outcome)" 'запрет не-звана'
 
 # --- SC-AK-2051 — пин старее 18 запрещён -----------------------------------------------------------
 export NVM_DIR="$TMP/nvm-old"
@@ -214,7 +214,7 @@ rm -f "$REPO/.nvmrc"
 git init -q "$TMP/other"
 printf '11.0.0\n' >"$TMP/other/.nvmrc"
 said node22 ls PreToolUse "$TMP/other"
-report "SC-AK-2047 — пин только в копии вызова при годном узле: вызов проходит" "$(outcome)" "$passed"
+report "SC-AK-2064 — пин только в копии вызова при годном узле: вызов проходит" "$(outcome)" "$passed"
 
 # --- SC-AK-2049 — без пина нужен node 20 или новее -------------------------------------------------
 said node14
@@ -299,7 +299,7 @@ report "SC-AK-2051 — коммит при пине 18 проходит" "$(git_
 rm -f "$HOOKED/.nvmrc"
 for bin in dead-1:node dead-4:jq dead-5:jq; do
     for hook in commit-msg pre-push; do
-        report "SC-AK-2046 — $hook при негодном ${bin#*:} (${bin%:*}): отказ называет команду" \
+        report "SC-AK-2063 — $hook при негодном ${bin#*:} (${bin%:*}): отказ называет команду" \
             "$(git_hook "${bin%:*}" '' "$hook.sh" | grep -c "^1 $hook: refused — not found in PATH or running no code: ${bin#*:} —")" 1
     done
 done

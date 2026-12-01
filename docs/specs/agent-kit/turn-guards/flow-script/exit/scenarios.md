@@ -159,8 +159,7 @@ Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`.
 
 Given a path to an engine that does not exist, and a Stop branch the dispatcher stops at its limit
 When the hook and the dispatcher are called
-Then the hook releases the turn and writes «движок упал»
-And the dispatcher refuses the first end of the turn and releases the repeated one with that line
+Then the hook writes «движок упал», and the dispatcher refuses the first end and releases the repeat
 
 Covered: `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
 

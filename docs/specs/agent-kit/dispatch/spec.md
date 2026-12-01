@@ -321,16 +321,16 @@ Not applicable.
   that said so, and past a limit or with a broken neighbour it opened. Scenario SC-AK-2070.
 - 2026-12-01 — task RT-3797: a branch without a declared limit, a hung probe of perl and a hung parse
   of the input ran until the app ended the dispatcher, and the action passed. Every one has a limit
-  inside the record of the event now. Scenarios SC-AK-2052, SC-AK-2053 and SC-AK-2054.
+  inside the record of the event now. Scenarios SC-AK-2065, SC-AK-2066 and SC-AK-2067.
 - 2026-12-01 — task RT-3797: under the default limit the delivery guard refused the opening of a PR
-  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2055.
+  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2068.
 - 2026-12-01 — task RT-3796: a command that is found and runs no code, and a node that did not serve
   the pin, passed in silence. They are refused now, and one command installs the node. A pin older
-  than 18 is refused by the owner's word. Scenarios SC-AK-2046, SC-AK-2047, SC-AK-2049, SC-AK-2050
+  than 18 is refused by the owner's word. Scenarios SC-AK-2063, SC-AK-2064, SC-AK-2049, SC-AK-2050
   and SC-AK-2051.
 - 2026-11-30 — task RT-3780: a missing command, a missing limiter and an expired limit of a branch
   passed in silence. They are refused now, and the record of an event has room for the refusal.
-  Scenarios SC-AK-2040, SC-AK-2041, SC-AK-2042 and SC-AK-2039.
+  Scenarios SC-AK-2061, SC-AK-2062, SC-AK-2042 and SC-AK-2060.
 - 2026-11-22 — task RT-3423: a model check with no file of its own or with a refused read lets the call through.
 - 2026-11-20 — the layout writes the records of the model checks from the declaration in the file of each check: the rules and the scenarios SC-AK-1766 to SC-AK-1774.
 - 2026-11-15 — the scenario of the line about a failure at the start of the next turn left for the
