@@ -57,6 +57,12 @@ and the refusal of a send — "Реплика не ушла".
 - **The list is narrowed by the site and by the state of a talk.** Both narrowings go into the
   request, not into the drawn list: a narrowing done after the reading leaves a foreign talk in the
   count of the rows.
+- **On a phone the state narrows the list only by «Применить» of the filters sheet.** A state picked
+  in the sheet is a mark; the list and the dot on the filter button follow the applied state. Wider
+  than 480 points the state writes at once. The site stands in the search place and writes at once
+  everywhere.
+- **A refused reading of the list shows the refusal with a retry, and the retry reads with the same
+  narrowing.** The applied state stays applied: the sheet shows it when it opens again.
 - **The feed of one conversation is read by pages, oldest first, and both sides stand in one
   thread.** Two threads would make the operator read the talk twice to see its order.
 - **The screen is assembled from the ready-made of the kit.** The list, the field and the messages
@@ -197,3 +203,7 @@ site is named in every row, and the narrowing by site is a narrowing, not the on
   RT-2335: the three columns, the details with the properties and the action, the mark of the state
   in the row. The rules of the layout live in the subdomain about the workspace, one text for both
   screens.
+- 2026-11-30 — on a phone the state narrows by «Применить» of the filters sheet, and a refused
+  reading of the list shows a retry, by the task RT-3766 of the epic RT-3746; the scenarios are
+  those of the kit's subdomain `thread-list/sheet-actions`, `SC-UKV-2043`, `SC-UKV-2054`,
+  `SC-UKV-2055`, `SC-UKV-2059`.

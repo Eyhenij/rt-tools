@@ -387,4 +387,17 @@
         /* Шаг входа `radius` переназначает скругление карточки беседы. */
         @include kv.radius-steps('--rt-thread-list-card-radius');
     }
+
+    /* В шторке поля отборов стоят по её отступу 20, как на кадре 8816:2823: шторка снимает с панели
+       рамку и тень, а свой отступ карточки 16 сдвинул бы поле вправо и сузил его на 32. Сверху
+       остаётся 12 под чертой шапки — форма отборов в шторке выглядит как отборы панели
+       инструментов. Класс шторки впереди даёт специфичность выше её общего сброса. */
+    .rt-popover-sheet .rt-popover-sheet__panel > .rt-thread-list__filters-panel {
+        padding: calc(var(--rt-space-2) + var(--rt-space-1)) 0 0;
+    }
+
+    /* Черта под шапкой шторки отборов — как у шторки асайда: под ней начинается форма, а не список. */
+    .rt-popover-sheet:has(.rt-thread-list__filters-panel) .rt-bottom-sheet__header {
+        border-bottom: var(--rt-bottom-sheet-footer-border-width) solid var(--rt-color-border-default);
+    }
 }

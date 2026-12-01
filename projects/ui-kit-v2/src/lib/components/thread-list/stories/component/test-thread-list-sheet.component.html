@@ -1,14 +1,30 @@
 <div
     style="box-sizing: border-box; display: flex; flex-direction: column; inline-size: 375px; height: 640px"
     [attr.data-story-trigger]="triggerAttribute">
-    <rt-thread-list searchPlaceholder="Поиск" [rows]="rows" [activeId]="2" [sheet]="sheet">
+    <!--
+        Хозяин — потребитель, как приложение: применённое состояние и состояние в поле живут отдельно.
+        Касание в выборе отмечает, «Применить» пишет, сброс очищает поле, закрытие без «Применить»
+        возвращает полю применённое; точка на кнопке отборов горит по применённому состоянию.
+    -->
+    <rt-thread-list
+        searchPlaceholder="Поиск"
+        [rows]="rows"
+        [activeId]="2"
+        [sheet]="sheet"
+        [filtersActive]="applied() !== ''"
+        (filtersApply)="applied.set(draft())"
+        (filtersReset)="draft.set('')"
+        (filtersDiscard)="draft.set(applied())">
         <ng-template rtThreadListFilters>
-            <div style="display: grid; gap: 0.5rem">
-                <strong>Канал</strong>
-                <span>Сайт</span>
-                <span>Телефон</span>
-                <span>Почта</span>
-            </div>
+            <rt-field label="Состояние">
+                <rt-select
+                    sheetTapApplies
+                    [clearable]="false"
+                    [ngModel]="draft()"
+                    [ngModelOptions]="{ standalone: true }"
+                    [options]="states"
+                    (selectionChange)="draft.set($event ?? '')" />
+            </rt-field>
         </ng-template>
         <ng-template rtThreadListRow let-row>
             <div style="display: grid; gap: 0.125rem; min-inline-size: 0">
