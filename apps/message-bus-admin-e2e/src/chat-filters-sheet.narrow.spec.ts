@@ -52,6 +52,23 @@ function isTalksRead(request: Request): boolean {
     return request.method() === 'GET' && new URL(request.url()).pathname.endsWith('/api/chat/conversations');
 }
 
+/**
+ * Нажать «Применить» и вернуть число строк, которое прислало чтение списка с отбором состояния.
+ * Пока ответ не отрисован, на экране стоят прежние строки, поэтому тест ждёт этого числа, а не
+ * считает строки сам.
+ */
+async function applyAndCount(page: Page): Promise<number> {
+    const read: Promise<Response> = page.waitForResponse(
+        (response: Response): boolean => isTalksRead(response.request()) && new URL(response.url()).searchParams.get('state') !== null
+    );
+    await filtersSheet(page).locator('[qa-dataid="thread-list-filters-apply"]').click();
+    const response: Response = await read;
+    expect(response.ok()).toBe(true);
+    const body: { rows: unknown[] } = await response.json();
+
+    return body.rows.length;
+}
+
 test.describe('отборы списка переписок шторкой на телефоне', () => {
     test('SC-UKV-2074 — состояние сужает список только по «Применить»', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
@@ -66,13 +83,14 @@ test.describe('отборы списка переписок шторкой на 
         await expect(filtersSheet(page).locator('[qa-dataid="thread-list-filters-apply"]')).toHaveText('Применить');
         await expect(sheetButton(page, 'thread-list-filters-reset')).toHaveAttribute('aria-label', 'Сбросить');
 
-        await filtersSheet(page).locator('[qa-dataid="thread-list-filters-apply"]').click();
+        const closed: number = await applyAndCount(page);
+        expect(closed).toBeGreaterThan(0);
+        expect(closed).toBeLessThan(all);
 
         await expect(filtersSheet(page)).toHaveCount(0);
-        await expect(talks(page).first()).toBeVisible();
+        await expect(talks(page)).toHaveCount(closed);
         const marks: string[] = (await qa(page, 'chat-talk-state-mark').allTextContents()).map((text: string): string => text.trim());
-        expect(marks.length).toBeGreaterThan(0);
-        expect(marks.length).toBeLessThan(all);
+        expect(marks).toHaveLength(closed);
         expect(new Set(marks).size).toBe(1);
     });
 
@@ -121,15 +139,9 @@ test.describe('отборы списка переписок шторкой на 
         await openSection(page, 'chat');
         await expect(talks(page).first()).toBeVisible();
         await markState(page, 'Живой');
-        // Точка загорается по «Применить» сразу, а список читается заново: строки считаются после ответа.
-        const narrowedRead: Promise<Response> = page.waitForResponse(
-            (response: Response): boolean => isTalksRead(response.request()) && new URL(response.url()).searchParams.get('state') !== null
-        );
-        await filtersSheet(page).locator('[qa-dataid="thread-list-filters-apply"]').click();
+        const narrowed: number = await applyAndCount(page);
         await expect(indicator(page)).toHaveCount(1);
-        expect((await narrowedRead).ok()).toBe(true);
-        await expect(talks(page).first()).toBeVisible();
-        const narrowed: number = await talks(page).count();
+        await expect(talks(page)).toHaveCount(narrowed);
 
         await filterButton(page).click();
         await sheetButton(page, 'thread-list-filters-reset').click();
