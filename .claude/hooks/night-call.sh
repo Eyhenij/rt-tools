@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/night-call.sh · 67ba8b0fc089 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/night-call.sh · 67ba8b0fc089 · правится надстройкой, не здесь
 # Whether the night runs, asked of the engine. NOT a guard: it has no `rt-hook:` declaration and
 # hooks into no agent event. A caller sources it and asks `rt_night_call`.
 #

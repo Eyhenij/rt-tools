@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/window-fill-guard.sh · bb8f2dfee35a · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/window-fill-guard.sh · bb8f2dfee35a · правится надстройкой, не здесь
 # rt-hook: PostToolUse .*
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/profile-check.sh, hooks/deny-tail.sh
 # rt-hook: PreToolUse .*

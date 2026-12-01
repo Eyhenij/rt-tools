@@ -1,4 +1,4 @@
-// rt-kit v0.42.3 · task-flow/source/owner.mjs · 538fe637ed09 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · task-flow/source/owner.mjs · 538fe637ed09 · правится надстройкой, не здесь
 /**
  * The source «source.owner» of the task flow description: the words of the owner in this session,
  * read from the record of the conversation the hook names in `RT_FLOW_TRANSCRIPT`.

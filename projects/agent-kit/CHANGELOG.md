@@ -1,4 +1,30 @@
-## [Unreleased]
+## [0.42.4](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.3...rt-agent-kit%400.42.4) (2026-12-01)
+
+**Метрика выпуска:** минут впустую, вниз
+
+### Bug Fixes
+
+- **rt:agent-kit:** большое действие ночью отказано, строка об обрыве и тексты ночи исправлены после первого круга ревью (RT-3572) ([4e9b8e3](https://github.com/Eyhenij/rt-tools/commit/4e9b8e33840b711dc7d66666738bba2031124c38))
+- **rt:agent-kit:** большой вызов ночью отказан и через диспетчер, а строка об обрыве не теряется после второго круга ревью (RT-3572) ([9099a04](https://github.com/Eyhenij/rt-tools/commit/9099a04de03f23243b963fe491ff06c13094006c))
+- **rt:agent-kit:** запрет вопросов не читается остановкой, а ночь по часам он не кончает, после второго круга ревью (RT-3571) ([0c94790](https://github.com/Eyhenij/rt-tools/commit/0c9479057821748a1ec4567d38dfdfe444c09898))
+- **rt:agent-kit:** команда ночи и тексты о ночи по словам и о конце её работы (RT-3721) ([9f4e2c6](https://github.com/Eyhenij/rt-tools/commit/9f4e2c660fbde0c8bd7629a97757eb121ccde02f))
+- **rt:agent-kit:** новые проверки ночи читают сохранённую запись, а строка об обрыве разбирается без имён в образце (RT-3572) ([a414969](https://github.com/Eyhenij/rt-tools/commit/a4149699d94a8e0633234c82afa454e526a51900))
+- **rt:agent-kit:** ночь переживает запрет вопросов, а отказ и судья исправлены после первого круга ревью (RT-3571) ([615e8dd](https://github.com/Eyhenij/rt-tools/commit/615e8dd117965e217047f0acf7678e5253fa1484))
+- **rt:agent-kit:** ночь по словам идёт без меню, строка конца ночи отпускает ход (RT-3721) ([c9d85d5](https://github.com/Eyhenij/rt-tools/commit/c9d85d5ff351628c1840ebf799627f24e5748b50))
+- **rt:agent-kit:** ночь по словам переживает жалобу на остановку, а запрет останавливаться снимает остановку (RT-3571) ([fea1c39](https://github.com/Eyhenij/rt-tools/commit/fea1c398c7584e9e52402862958fdd34a9542a7a))
+- **rt:agent-kit:** ночь по словам читает приказ целиком после первого круга ревью (RT-3721) ([46186e9](https://github.com/Eyhenij/rt-tools/commit/46186e99acdb15f1460b0cd115855a8de9b28167))
+- **rt:agent-kit:** ночью вопрос проверки уходит отказом (RT-3572) ([b648e64](https://github.com/Eyhenij/rt-tools/commit/b648e64f3b45b96c52da7534b6e42b5d72d7f444))
+- **rt:agent-kit:** ночью вход в режим плана отказан (RT-3572) ([ec394a6](https://github.com/Eyhenij/rt-tools/commit/ec394a6b2ac59645e4cfb3276466a06aaf7c35e7))
+- **rt:agent-kit:** ночью окно разрешения среды отклоняется (RT-3572) ([5da432d](https://github.com/Eyhenij/rt-tools/commit/5da432dae1c14736048c33eceb47adb360b1e5d4))
+- **rt:agent-kit:** отказ конца хода ночью не зовёт владельца (RT-3572) ([fa26e2b](https://github.com/Eyhenij/rt-tools/commit/fa26e2b43c56d1853627217504a35c2abdf9aacc))
+- **rt:agent-kit:** следующий ход называет обрыв по отказам подряд (RT-3572) ([ffd1f11](https://github.com/Eyhenij/rt-tools/commit/ffd1f11172db7c5276dff4cd776e2309648cf72e))
+- **rt:agent-kit:** строка умолчания не называет выход, который не отпускает (RT-3572) ([7bb7503](https://github.com/Eyhenij/rt-tools/commit/7bb750342a2031ba6c91259624a46830d5fdccb6))
+- **rt:agent-kit:** судья конца хода читает ночь по словам и конец работы ночи (RT-3571) ([20b7a14](https://github.com/Eyhenij/rt-tools/commit/20b7a144a02610c274630da315c2822417300c6d))
+- **rt:agent-kit:** тексты ночи по словам и сверка приказа после второго круга ревью (RT-3721) ([0c2a58a](https://github.com/Eyhenij/rt-tools/commit/0c2a58ab4bf8f34ea36b527523e577109c7e3e45))
+
+### Features
+
+- **rt:agent-kit:** ночью вопрос владельцу отказан проверкой, а отказ называет умолчание (RT-3571) ([b816092](https://github.com/Eyhenij/rt-tools/commit/b8160920bd8075d185bd4c4d46e9454fae3370f2))
 
 ### После обновления
 
