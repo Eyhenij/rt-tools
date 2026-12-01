@@ -317,6 +317,48 @@ await scenario('SC-AUTH-129', 'a service client reaches the admin API only with 
     }
 });
 
+// The values are spoiled first: the volume of the stand keeps what a former raising applied, and a
+// plain read would stay green after the file had lost them. The scenario stands last and takes admin
+// tokens of its own: it runs the realm job, and the shared token lives a minute.
+await scenario('SC-AUTH-136', 'the lifetimes and the admin address of the file return to a running realm', async () => {
+    const spoiler = await adminToken();
+    const { body: current } = await admin(spoiler, '');
+    const { body: clients } = await admin(spoiler, '/clients?clientId=rt-message-bus-admin');
+    // The whole map goes back: a realm edit drops the attributes it does not carry.
+    const spoiled = {
+        actionTokenGeneratedByUserLifespan: 90,
+        accessCodeLifespanUserAction: 90,
+        attributes: { ...current.attributes, 'actionTokenGeneratedByUserLifespan.verify-email': '90' },
+    };
+    const realm = await admin(spoiler, '', { method: 'PUT', body: JSON.stringify(spoiled) });
+    expect(realm.status === 204, `the realm edit was refused with ${realm.status}`);
+    const client = await admin(spoiler, `/clients/${clients[0].id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ ...clients[0], baseUrl: 'http://localhost:1/' }),
+    });
+    expect(client.status === 204, `the client edit was refused with ${client.status}`);
+    const { body: before } = await admin(spoiler, '');
+    const { body: edited } = await admin(spoiler, '/clients?clientId=rt-message-bus-admin');
+    const landed = [
+        before.actionTokenGeneratedByUserLifespan,
+        before.accessCodeLifespanUserAction,
+        before.attributes?.['actionTokenGeneratedByUserLifespan.verify-email'],
+        edited[0].baseUrl,
+    ].join(' ');
+    expect(landed === '90 90 90 http://localhost:1/', `the edit did not land: ${landed}`);
+    docker(['run', '--rm', 'keycloak-config']);
+    const fresh = await adminToken();
+    const { body: after } = await admin(fresh, '');
+    const { body: back } = await admin(fresh, '/clients?clientId=rt-message-bus-admin');
+    const held = [
+        after.actionTokenGeneratedByUserLifespan,
+        after.accessCodeLifespanUserAction,
+        after.attributes?.['actionTokenGeneratedByUserLifespan.verify-email'],
+        back[0].baseUrl,
+    ].join(' ');
+    expect(held === '86400 1800 15552000 http://localhost:4200/', `after the second raising the realm holds ${held}`);
+});
+
 for (const result of results) {
     console.log(result.line);
 }

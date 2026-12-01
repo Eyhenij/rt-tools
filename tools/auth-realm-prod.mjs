@@ -78,6 +78,7 @@ export function prodRealm(stand, { busOrigin, composition }) {
             if (client.clientId === 'rt-message-bus-admin') {
                 return {
                     ...client,
+                    baseUrl: `${busOrigin}/`,
                     redirectUris: [`${busOrigin}/*`],
                     webOrigins: [busOrigin],
                     attributes: { ...client.attributes, 'post.logout.redirect.uris': `${busOrigin}/*` },

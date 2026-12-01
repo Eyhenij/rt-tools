@@ -35,6 +35,12 @@ report "the mail of the realm comes from the node" \
     "$(field "realm.smtpServer.host + ' ' + realm.verifyEmail")" '$(env:RT_SMTP_HOST) $(env:RT_VERIFY_EMAIL)'
 report "the service accounts and their roles are kept" \
     "$(field "realm.users.map((u) => u.serviceAccountClientId).sort().join(',')")" 'rt-cargo-tools,rt-catalog-sync,rt-user-import'
+report "SC-AUTH-135: a day for the letter, half an hour on the page, six months to verify" \
+    "$(field "[realm.actionTokenGeneratedByUserLifespan, realm.accessCodeLifespanUserAction, realm.attributes?.['actionTokenGeneratedByUserLifespan.verify-email']].join(' ')")" '86400 1800 15552000'
+report "SC-AUTH-135: the bus admin names the production origin as its address" \
+    "$(field "realm.clients.find((c) => c.clientId === 'rt-message-bus-admin').baseUrl")" 'https://bus.example/'
+report "SC-AUTH-135: neither the whole sign-in nor the letter of an administrator is named" \
+    "$(field "'accessCodeLifespanLogin' in realm || 'actionTokenGeneratedByAdminLifespan' in realm")" false
 # Since Keycloak 26.8.2 the admin API answers 401 to a token without the scope `kc-admin-api`. The
 # compositions are made here, so the way back, which returns a former one to the tree, stays green.
 WORK="$(mktemp -d)"

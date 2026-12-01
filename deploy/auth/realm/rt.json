@@ -23,6 +23,11 @@
   "accessTokenLifespan": 300,
   "ssoSessionIdleTimeout": 1800,
   "ssoSessionMaxLifespan": 36000,
+  "actionTokenGeneratedByUserLifespan": 86400,
+  "accessCodeLifespanUserAction": 1800,
+  "attributes": {
+    "actionTokenGeneratedByUserLifespan.verify-email": "15552000"
+  },
   "passwordPolicy": "length(8) and upperCase(1) and lowerCase(1) and digits(1) and specialChars(1) and notUsername and notEmail",
   "internationalizationEnabled": true,
   "supportedLocales": ["en", "ru"],
@@ -74,6 +79,7 @@
     {
       "clientId": "rt-message-bus-admin",
       "name": "Message bus admin",
+      "baseUrl": "http://localhost:4200/",
       "enabled": true,
       "protocol": "openid-connect",
       "publicClient": true,
