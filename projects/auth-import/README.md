@@ -62,6 +62,10 @@ The realm needs a confidential client with a service account and the roles `mana
 `view-clients` of `realm-management`. The secret goes in the environment, not in the arguments: an
 argument stays in the history of the terminal.
 
+Since Keycloak 26.8.2 the client also needs the client scope `kc-admin-api`, otherwise the admin API
+answers 401. It is named among the default client scopes of the client. A realm file that lists
+`defaultClientScopes` gives the whole list, so the scopes the client already had are named in it too.
+
 ```bash
 export RT_AUTH_IMPORT_CLIENT_SECRET=…
 npx rt-auth-import --url https://auth.example.com --realm rt --client-id rt-user-import --file users.json --send-actions-email

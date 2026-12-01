@@ -11,6 +11,10 @@
 
 TOOLS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
+# The parsed input of a live call is not the input of a case. A set runs from under the dispatcher when
+# the delivery guard measures a step again, and a hook under test would then judge that live call.
+unset RT_HOOK_PARSED RT_HOOK_INPUT RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
+
 PASSED=0
 FAILED=0
 

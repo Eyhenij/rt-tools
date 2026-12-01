@@ -104,8 +104,29 @@ guard demands that form.
 
 There they also hear which tasks the night will not take: the ones that need their word. Read
 from the source of the work, not guessed on the spot. A guard that asks the owner by its own window
-is named as well: its call waits for the morning even where the allowance names the kind of call. A
+is named as well: at night its call is refused even where the allowance names the kind of call. A
 PR behind such a window holds back every PR that stands on it, and that is said too.
+
+At night the permission window of the host and the question of a guard are refused, an edit of the
+morning list aside, and the work takes another way or waits. A call the automatic mode of the host refused is not repeated in another
+form. The rules by which the settings make the host ask
+are printed now, and the owner hears which of the night's calls they name:
+
+```bash
+root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+for file in "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json" "$root/.claude/settings.json" \
+    "$root/.claude/settings.local.json" /etc/claude-code/managed-settings.json \
+    "${RT_MANAGED_SETTINGS:-/Library/Application Support/ClaudeCode/managed-settings.json}"; do
+    [ -f "$file" ] || continue
+    jq -r --arg f "$file" '.permissions.ask // [] | .[] | "permissions.ask · \($f): \(.)"' "$file" ||
+        echo "не прочитан: $file" >&2
+done
+```
+
+Two windows are closed while the owner is still here. A session in the plan mode leaves it now: at
+night the entry is refused, and the exit opens an approval window nobody answers. The rehearsal
+covers the edit of the morning list too, in the form the night will make it: the host protects some
+directories, that one may be among them, and a window on it stops the night.
 
 ## 6. The morning list is a file
 

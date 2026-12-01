@@ -26,6 +26,15 @@ describe('route checks', () => {
         expect(double.loginCalls).toEqual([{ redirectUri: new URL('/orders?page=2', document.baseURI).href }]);
     });
 
+    it('SC-AUTH-134 — a route asked with a name of the answer is named to Keycloak with a mark', async () => {
+        const double: KeycloakDouble = new KeycloakDouble();
+        await startAuth(double, TEST_CONFIG, [ROUTES]);
+
+        await TestBed.inject(Router).navigateByUrl('/orders?state=new');
+
+        expect(double.loginCalls).toEqual([{ redirectUri: new URL('/orders?rt-kept-state=new', document.baseURI).href }]);
+    });
+
     it('SC-AUTH-33 — a signed-in person opens the route', async () => {
         const double: KeycloakDouble = new KeycloakDouble();
         double.signIn(claimsWith([]));

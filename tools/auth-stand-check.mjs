@@ -294,6 +294,29 @@ await scenario('SC-AUTH-46', 'the import moves argon2 and pbkdf2 with their pass
     }
 });
 
+// Two service clients of the stand: one holds roles of the admin API and its scope, the other
+// neither. The secrets are test values of the realm file, the stand is local.
+const ADMIN_API_CLIENTS = [
+    { client: IMPORT_CLIENT, secret: IMPORT_SECRET, answer: 200 },
+    { client: 'rt-cargo-tools', secret: 'rt-cargo-tools-stand', answer: 401 },
+];
+
+await scenario('SC-AUTH-129', 'a service client reaches the admin API only with the scope of that API', async () => {
+    for (const { client, secret, answer } of ADMIN_API_CLIENTS) {
+        const issued = await json(`${BASE}/realms/${REALM}/protocol/openid-connect/token`, {
+            method: 'POST',
+            headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            body: new URLSearchParams({ grant_type: 'client_credentials', client_id: client, client_secret: secret }),
+        });
+        expect(issued.status === 200, `${client} got no token: ${issued.status}`);
+        // The status alone is read: a refusal of the admin API carries no body to parse.
+        const response = await fetch(`${BASE}/admin/realms/${REALM}/users?max=1`, {
+            headers: { authorization: `Bearer ${issued.body.access_token}` },
+        });
+        expect(response.status === answer, `the admin API answered ${client} ${response.status}, not ${answer}`);
+    }
+});
+
 for (const result of results) {
     console.log(result.line);
 }

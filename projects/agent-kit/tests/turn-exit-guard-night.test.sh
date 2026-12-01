@@ -198,6 +198,58 @@ printf "({ release: { nightOver: null, reason: 'без ночи' }, measure: { n
 night_end "${BY_WORDS}${ENDED}"
 night_stop 'измеритель убран надстройкой' держит
 rm -rf "$REPO/.claude/rt-kit/overrides"
+
+# Отказ конца хода ночью не велит задавать вопросы и не зовёт владельца; днём он прежний.
+reason_of() { printf '%s' "$1" | "$HOOKS/turn-exit-guard.sh" 2>/dev/null | jq -r '.reason // ""' 2>/dev/null; }
+night_says() { grep -qF -- "$1" <<<"$night_reason" && echo да || echo нет; }
+night_case() { report "menu: SC-AK-2055 — $1" "$2" "$3"; }
+FIRST="$(input_stop "$(transcript "$(say "$ORDER")" "$(edited)")")"
+night_end "$BY_WORDS"
+night_reason="$(reason_of "$FIRST")"
+night_case 'первый отказ ночью без вопроса' "$(night_says 'then ask the questions') $(night_says 'each question goes as a line into the morning list')" 'нет да'
+night_case 'хвост отказа не зовёт владельца' "$(night_says 'wait for their word') $(night_says 'bring the owner') $(night_says 'nothing is asked of the owner before morning')" 'нет нет да'
+night_case 'названо, куда идёт ждущее владельца' "$(night_says 'goes as a line into the morning list `.claude/handoff/2198-01-01-ночь.md`')" да
+night_case 'внешний шаг ждёт в списке' "$(night_says 'an outside step the line «Разрешено:» does not name waits there too')" да
+night_reason="$(reason_of "$(input_stop "$(transcript "$(edited)")")")"
+night_case 'в ночи по словам без слов хвост ночной' "$(night_says 'wait for their word') $(night_says 'nothing is asked of the owner before morning')" 'нет да'
+# Замер задачи, к которому отсылает отказ, ночью называет ночное действие.
+night_end 'Автономно до: 2199-01-02T08:00\n'
+night_reason="$(cd "$REPO" && CLAUDE_PROJECT_DIR="$REPO" RT_HANDOFF_DIR="$HANDOFF" node "$TESTS/../assets/checks/task-flow-script.mjs" measure 2>/dev/null | grep '^next:')"
+night_case 'замер задачи ночью называет ночное действие' "$(night_says 'then ask the questions') $(night_says 'each question goes as a line into the morning list')" 'нет да'
+# Удержание на «стоп» владельца ночных слов не берёт: они увели бы к следующей работе.
+ago() { node -e "console.log(new Date(Date.now() - $1 * 60000).toISOString())"; }
+night_bg_run="$(jq -c -n '{type:"assistant",message:{content:[{type:"tool_use",id:"bg1",name:"Bash",input:{command:"pnpm test",run_in_background:true}}]}}')"
+night_bg_on="$(jq -c -n --arg t "$(ago 10)" '{type:"user",timestamp:$t,toolUseResult:{backgroundTaskId:"b1"},message:{content:[{type:"tool_result",tool_use_id:"bg1",content:"Command running in background with ID: b1."}]}}')"
+night_stopped="$(jq -c -n --arg t "$(ago 5)" '{type:"user",timestamp:$t,message:{content:[{type:"text",text:"стоп"}]}}')"
+night_reason="$(reason_of "$(input_stop "$(transcript "$(say 'делай')" "$(edited)" "$night_bg_run" "$night_bg_on" "$night_stopped")")")"
+night_case 'удержание после «стоп» без ночных слов' "$(night_says 'TaskStop b1') $(night_says 'nothing is asked of the owner before morning')" 'да нет'
+rm -rf "$HANDOFF"; mkdir -p "$HANDOFF"
+night_reason="$(reason_of "$FIRST")"
+night_case 'первый отказ днём как прежде' "$(night_says 'then ask the questions') $(night_says 'wait for their word')" 'да да'
+approval="$(cd "$TESTS" && node --input-type=module 2>&1 <<'JS'
+import { buildModel } from '../assets/checks/flow-model.mjs';
+import { holdReason } from '../assets/checks/flow-verdict.mjs';
+const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
+const index = model.states.findIndex((state) => state.key === 'taken') + 1;
+const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('once the owner approves it');
+console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
+JS
+)"
+night_case 'ожидание одобрения не названо' "$approval" 'false true'
+
+# Строка умолчания не называет выходом строку конца там, где она ход не отпускает.
+end_case() { report "menu: SC-AK-2056 — $1" "$2" "$3"; }
+mkdir -p "$HANDOFF"; night_end "$BY_WORDS"
+for after in 'после жалобы|почему ты стоишь?' 'после запрета вопросов|не задавай мне вопросов'; do
+    night_reason="$(reason_of "$(input_stop "$(transcript "$(say "$ORDER")" "$(say "${after#*|}")" "$(edited)" "$(engine_refused)")")")"
+    end_case "${after%|*} строка конца не названа выходом" "$(night_says 'that line releases the turn') $(night_says 'releases nothing now')" 'нет да'
+done
+end_case 'названо, что сделать, чтобы конец отпустил' "$(night_says 'put that message into the quote of «Граница:», ask the queue again')" да
+night_reason="$(reason_of "$NIGHT_IDLE")"
+end_case 'без жалобы строка конца отпускает' "$(night_says 'that line releases the turn')" да
+night_end 'Автономно до: 2199-01-02T08:00\n\n'
+night_reason="$(reason_of "$(input_stop "$(transcript "$(say "$ORDER")" "$(say 'почему ты стоишь?')" "$(edited)" "$(engine_refused)")")")"
+end_case 'в ночи с моментом строка конца отпускает' "$(night_says 'that line releases the turn')" да
 rm -rf "$HANDOFF"
 
 # Блок команды `/night`, как он стоит, обеими оболочками: сессия зовёт его из своей, и она бывает zsh.
@@ -307,6 +359,30 @@ PR в main не открывай \\n" >/dev/null
     report "$at — граница пять минут назад — прошла" "$(TZ=Asia/Vladivostok night_run 'до 9' "$(night_far -5)" нет | grep -c 'список не создан')" "1"
     rm -rf "$NIGHT_TREE/.claude" "$NIGHT_TREE/sub"
 }
+# Блок команды `/night`, печатающий правила `permissions.ask` из настроек пользователя, проекта, местных и
+# управляемых, обеими оболочками.
+night_ask_cases() {
+    local sh="$1" home tree got
+    home="$(mktemp -d)"; tree="$(mktemp -d)"
+    ask_run() { (cd "$tree" && env HOME="$home" CLAUDE_PROJECT_DIR="$tree" RT_MANAGED_SETTINGS="$home/managed.json" CLAUDE_CONFIG_DIR= "$sh" "$ASK_BLOCK" 2>&1); }
+    report "menu: SC-AK-2057 — ${sh##*/}: без файлов настроек тихо" "$(ask_run)" ''
+    mkdir -p "$home/.claude" "$tree/.claude"
+    printf '{"permissions":{"ask":["Bash(rm:*)"]}}\n' >"$home/.claude/settings.json"
+    printf '{"permissions":{"ask":["Bash(git push:*)"]}}\n' >"$tree/.claude/settings.json"
+    printf '{"permissions":{"ask":["Bash(docker:*)"]}}\n' >"$tree/.claude/settings.local.json"
+    printf '{"permissions":{"ask":["WebFetch"]}}\n' >"$home/managed.json"
+    got="$(ask_run | sed 's/.*: //' | tr '\n' ' ')"
+    report "menu: SC-AK-2057 — ${sh##*/}: правила ask всех файлов напечатаны" "$got" 'Bash(rm:*) Bash(git push:*) Bash(docker:*) WebFetch '
+    rm -rf "$home" "$tree"
+}
+ASK_BLOCK="$(mktemp)"
+awk '/^```bash$/ { inside = 1; text = ""; next } /^```$/ { if (inside && text ~ /permissions\.ask/) printf "%s", text; inside = 0; next } inside { text = text $0 "\n" }' \
+    "$TESTS/../assets/commands/night.md" > "$ASK_BLOCK"
+for night_shell in bash zsh; do
+    command -v "$night_shell" >/dev/null && night_ask_cases "$(command -v "$night_shell")"
+done
+rm -f "$ASK_BLOCK"
+
 NIGHT_TREE="$(mktemp -d)"
 git init -q "$NIGHT_TREE" >/dev/null 2>&1
 NIGHT_BLOCK="$NIGHT_TREE/block.sh"

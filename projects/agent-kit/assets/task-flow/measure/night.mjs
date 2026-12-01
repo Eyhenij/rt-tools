@@ -2,7 +2,8 @@
  * The measurer «measure.night» — whether the work runs unattended, by the newest morning list.
  *
  *   current()  `{ list, end, until }` or `{ list, end, order, heard }` while the night runs, otherwise
- *              null; `heard` — the record holds a word of the owner
+ *              null; `heard` — the record holds a word of the owner; `endStays` — the end line would
+ *              release nothing now
  *   over()     the night runs, and the last line of the list says its work ended
  *
  * The head of a list ends at the first row of the table. A line «Автономно до:» there decides alone:
@@ -88,7 +89,12 @@ function running(found, owner, words) {
 }
 
 export function current({ night, owner }) {
-    return (data) => running(night.list(), owner, data?.words);
+    return (data) => {
+        const found = night.list();
+        const held = running(found, owner, data?.words);
+        // The end line releases only where the night stands without the complaints passed over.
+        return held && running(found, owner) === null ? { ...held, endStays: true } : held;
+    };
 }
 
 export function over({ night, owner }) {

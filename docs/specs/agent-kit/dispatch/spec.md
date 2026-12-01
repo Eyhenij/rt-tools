@@ -33,6 +33,9 @@ edit guards and the turn-closing guards.
   reads and parses the input once, puts the fields into the environment and calls the branches of the
   event. The measurement of the tree where this was counted: 826 milliseconds per call before and 441
   after.
+- **A large input travels to the branches by the input stream only.** In the environment it passes
+  the limit of the system: every command after it fails, no branch is found, and the call goes on
+  unjudged.
 - **The call sample is carried by the header of the guard itself, and the dispatcher checks it.** A
   list written out separately would diverge from the set of files at the very first guard added, and
   there would be nothing to notice that by: the guard simply would not be called.
@@ -54,7 +57,8 @@ edit guards and the turn-closing guards.
 - **The refusal of a branch arrives as a decision in the output on a par with the exit code.** The
   turn-closing guards refuse by a decision and leave with zero: the dispatcher, looking only at the
   code, went on and glued their object together with the output of the next branch — and what is glued
-  does not parse, and the refusal vanished whole.
+  does not parse, and the refusal vanished whole. Three forms are refusals: the block decision, the
+  denied call and the denied permission window of `PermissionRequest`.
 - **A refusal said into the error stream reaches the executor.** The error stream of a branch on a
   successful move is noise, and it does not go outward; on a refusal it is the reason itself. A guard
   printing its refusal there arrived as a line about a broken file — at a whole file and an

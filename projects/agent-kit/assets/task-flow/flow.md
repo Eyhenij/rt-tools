@@ -36,7 +36,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | 6 | `role` | `measure.session.role` | a role session |
 | 7 | `hostSilent` | `measure.host.silent` | the host did not answer twice |
 | 8 | `menuLost` | `measure.session.menuLost` | the menu did not reach the owner |
-| 9 | `nightOver` | `measure.night.over` | the work of the night is over |
+| 9 | `nightOver` | `measure.night.over` | the last line of the morning list says the work of the night is over |
 
 ## Measurers
 

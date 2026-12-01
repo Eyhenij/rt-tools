@@ -12,6 +12,7 @@ The first column is the rule verbatim, as it is written in the "Rules" section o
 - **A token that expires within thirty seconds is refreshed before the request.** — `projects/auth-angular/src/lib/auth.service.ts:MIN_VALIDITY_SECONDS`
 - **An answer 401 refreshes the token and repeats the request once.** — `projects/auth-angular/src/lib/auth.interceptor.ts:rtAuthInterceptor`
 - **A route that needs an entry sends a person who is not signed in to Keycloak.** — `projects/auth-angular/src/lib/auth.guards.ts:rtAuthGuard`
+- **An address with a name of the answer of Keycloak passes the entry and comes back as it was.** — `projects/auth-angular/src/lib/return-address.ts:shieldReturnAddress`, taken off at `projects/auth-angular/src/lib/return-address.ts:restoreReturnAddress`
 - **A route that needs rights names whether all or any are needed.** — `projects/auth-angular/src/lib/auth.guards.ts:rtPermissionGuard`
 - **A block shown by a right appears and disappears when the rights change.** — `projects/auth-angular/src/lib/if-permission.directive.ts:RtIfPermissionDirective`
 - **The current organization goes in a header the application named, and no value means no header.** — `projects/auth-angular/src/lib/auth.service.ts:requestHeaders`

@@ -118,7 +118,9 @@ case "$reason" in *"The one move is the owner's menu:"*) menu_due=yes ;; esac
 facts="$(jq -cn --arg m "$menu_due" \
     '{flow_scenario_over:"no", menu_due:$m, read_only_role:"no", window_over_stop:"no"}')"
 params="$(jq -cn --arg r "$reason" '{reason:$r}')"
+# The night of the verdict goes to the decider: at night the closing words of a refusal call nobody.
+night_of_verdict() { printf '%s' "$1" | jq -c '.night // empty' 2>/dev/null; }
 # shellcheck disable=SC1091
 . "$rt_hooks_dir/decide.sh" 2>/dev/null
-command -v rt_decide >/dev/null 2>&1 && rt_decide turn-exit-guard.sh end_turn "$facts" "$params" Stop
+command -v rt_decide >/dev/null 2>&1 && RT_DECIDE_NIGHT="$(night_of_verdict "$verdict")" rt_decide turn-exit-guard.sh end_turn "$facts" "$params" Stop
 exit 0

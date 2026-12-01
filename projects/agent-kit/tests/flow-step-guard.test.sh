@@ -251,6 +251,14 @@ progress_text 'этап-идёт' '>' ' ' > "$P"
 d "window: SC-AK-1745 — строка замены добавляется — окно" "$(edit_input Edit "$P" '- [ ] 1.2' '- [ ] 1.2
 
 - **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" ask
+# Тот же вызов при списке ночи с моментом впереди: окна нет, ответ — отказ.
+mkdir -p "$R/night" && printf '# Список к утру\n\nАвтономно до: 2199-01-02T08:00\n' > "$R/night/2198-01-01-ночь.md"
+export RT_HANDOFF_DIR="$R/night"
+d "window: SC-AK-2052 — строка замены добавляется ночью — отказ" "$(edit_input Edit "$P" '- [ ] 1.2' '- [ ] 1.2
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" deny
+expect_reason "window: SC-AK-2052 — отказ ночью называет список" "$GUARD" "$(edit_input Edit "$P" '- [ ] 1.2' '- [ ] 1.2
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" '2198-01-01-ночь\.md'
+no_night
 
 # --- protect: описание task flow и его надстройка ---------------------------------------------
 # Надстройка фикстуры не собирается: `nudge` в описании — образец строкой, а здесь список. Движок
