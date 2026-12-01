@@ -111,11 +111,19 @@ Dead refs to remote branches were removed by `git fetch --prune` in step 3.
 What stands in it and in which form — pattern `task-flow-handoff`; here only the place and the
 order. One file per branch, and it lies outside the tree history:
 
-The call creates the directory of the profile; the default one also gets the file that hides it from
-history. The file of the handover is `<that directory>/<branch>.md`.
+The call creates the directory of the profile under the root of the project, from a subdirectory too;
+the default one also gets the file that hides it from history. The file of the handover is
+`<that directory>/<branch>.md`.
 
 ```bash
-mkdir -p "$(for p in .claude/rt-kit/defaults/project.sh .claude/rt-kit/project.sh; do [ -f "$p" ] && . "$p" >/dev/null; done; printf '%s' "${RT_HANDOFF_DIR:-.rt-handoff}")" && { [ ! -d .rt-handoff ] || [ -f .rt-handoff/.gitignore ] || printf '*\n' > .rt-handoff/.gitignore; }
+root="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
+for profile in "$root/.claude/rt-kit/defaults/project.sh" "$root/.claude/rt-kit/project.sh"; do
+    [ -f "$profile" ] && . "$profile"
+done
+named="${RT_HANDOFF_DIR:-.rt-handoff}"
+dir="$named"
+case "$dir" in /*) ;; *) dir="$root/$dir" ;; esac
+mkdir -p "$dir" && { [ "$named" != .rt-handoff ] || [ -f "$dir/.gitignore" ] || printf '*\n' > "$dir/.gitignore"; } && echo "$dir"
 ```
 
 The name is taken from the branch the work went on — not from the one the command switched to in

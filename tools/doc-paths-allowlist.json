@@ -39,8 +39,8 @@
       "task": "RT-3037"
     },
     ".claude/handoff/": {
-      "reason": "a directory of the working copy, deliberately outside version control: the session-closing hook creates it on the first handover, so a fresh copy has none and the address reads as dead there",
-      "task": "RT-3037"
+      "reason": "the former directory of handovers, outside version control: the package reads it only while `.rt-handoff` holds no file of a kind, and nothing creates it, so a fresh copy has none and the address reads as dead there",
+      "task": "RT-3807"
     },
     ".claude/rt-kit/observations/": {
       "reason": "the line is named in order to say that the tree has none: the text warns about exactly what was taken away or not yet created",

@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.42.4 · commands/night.md · 1d9ae0db8da5 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · commands/night.md · f5e5fe0cd83a · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -149,8 +149,11 @@ the shell keeps nothing between calls.
 
 A tree that names no handover directory keeps the list in `.rt-handoff`, and the file `.gitignore`
 the block puts there hides the directory from history. While that directory holds no list, a running
-list of the former `.claude/handoff` is copied there with its rows and goes on in the copy; the old
-file stays as it was. A tree that names its own directory gets no file besides the list.
+list with a boundary in the former `.claude/handoff` is copied there with its rows and goes on in the
+copy; the old file stays as it was. The list of a night with no moment is moved by copying the whole
+file there under the same name; a list begun anew in `.rt-handoff` would hide the old one, and the
+night with it. A text search over the directory finds nothing, since the directory hides itself: the
+list is read by its file. A tree that names its own directory gets no file besides the list.
 
 Two lines of the head of a night with a boundary are read by the guards and the morning. `Автономно до:` is the boundary as a
 moment, `ГГГГ-ММ-ДДTЧЧ:ММ`, translated from the owner's words by the session: while it lies ahead,
@@ -183,7 +186,7 @@ while IFS= read -r line; do allowed="${allowed:+$allowed }$line"; done <<'СЛО
 <the owner words, or нет>
 СЛОВА
 now="$(date +%Y-%m-%dT%H:%M)"
-newest() { find "$1" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1; }
+newest() { find -H "$1" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1; }
 boundary() { sed -n '/^|/q; s/^Автономно до: *//p' "$1" 2>/dev/null | head -1 | sed 's/[[:space:]]*$//'; }
 ahead() {
     printf '%s\n' "$1" | grep -qE '^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]$' || return 1

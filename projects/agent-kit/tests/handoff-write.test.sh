@@ -187,14 +187,20 @@ CLOSE_BLOCK="$(awk '/^## 6\. / { at = 1; next } at && /^## / { at = 0 } at && /^
 for shell in bash zsh; do
     command -v "$shell" >/dev/null 2>&1 || continue
     CREPO="$(fixture_repo RT-1-probe)"
-    (cd "$CREPO" && printf '%s\n' "$CLOSE_BLOCK" | "$shell" >/dev/null 2>&1)
+    close_run() { (cd "$1" && printf '%s\n' "$CLOSE_BLOCK" | env -u CLAUDE_PROJECT_DIR -u RT_HANDOFF_DIR "$shell" >/dev/null 2>&1); }
+    close_run "$CREPO"
     report "SC-AK-2069 — $shell: каталог по умолчанию закрыт своим файлом" "$(cat "$CREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
     rm -rf "$CREPO/.rt-handoff"
-    mkdir -p "$CREPO/.claude/rt-kit"
+    mkdir -p "$CREPO/sub"
+    close_run "$CREPO/sub"
+    report "SC-AK-2069 — $shell: из подкаталога каталог заводится под корнем" \
+        "$(cat "$CREPO/.rt-handoff/.gitignore" 2>/dev/null) $([ -e "$CREPO/sub/.rt-handoff" ] && echo есть || echo нет)" '* нет'
+    rm -rf "$CREPO/.rt-handoff"
+    mkdir -p "$CREPO/.claude/rt-kit" "$CREPO/.rt-handoff"
     printf 'RT_HANDOFF_DIR=elsewhere\n' > "$CREPO/.claude/rt-kit/project.sh"
-    (cd "$CREPO" && printf '%s\n' "$CLOSE_BLOCK" | "$shell" >/dev/null 2>&1)
-    report "SC-AK-2069 — $shell: свой каталог дерева заведён без файла исключения" \
-        "$([ -d "$CREPO/elsewhere" ] && [ ! -e "$CREPO/elsewhere/.gitignore" ] && [ ! -d "$CREPO/.rt-handoff" ] && echo да || echo нет)" да
+    close_run "$CREPO/sub"
+    report "SC-AK-2069 — $shell: свой каталог дерева заведён без файла исключения, посторонний не тронут" \
+        "$([ -d "$CREPO/elsewhere" ] && [ ! -e "$CREPO/elsewhere/.gitignore" ] && [ ! -e "$CREPO/.rt-handoff/.gitignore" ] && echo да || echo нет)" да
     rm -rf "$CREPO"
 done
 

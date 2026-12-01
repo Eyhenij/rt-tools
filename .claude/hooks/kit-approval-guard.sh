@@ -61,9 +61,9 @@ if [ "$code" -eq 0 ]; then
     # refusal. The line «Разрешено:» does not open the PR: the owner's own hand confirms the quotes.
     # The former directory is read while the default one holds no list, the order of the engine.
     handoff="${RT_HANDOFF_DIR:-.rt-handoff}"
-    [ "$handoff" != .rt-handoff ] || [ -n "$(find "$root/$handoff" -maxdepth 1 -name '*-ночь.md' 2>/dev/null)" ] || handoff=.claude/handoff
+    [ "$handoff" != .rt-handoff ] || [ -n "$(find -H "$root/$handoff" -maxdepth 1 -name '*-ночь.md' 2>/dev/null)" ] || handoff=.claude/handoff
     case "$handoff" in /*) ;; *) handoff="$root/$handoff" ;; esac
-    list="$(find "$handoff" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1)"
+    list="$(find -H "$handoff" -maxdepth 1 -name '*-ночь.md' 2>/dev/null | sort | tail -1)"
     until="$([ -n "$list" ] && sed -n -E '/^\|/q; s/^Автономно до: *([0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9])[[:space:]]*$/\1/p' "$list" 2>/dev/null | head -1)"
     night=''
     if [ -n "$until" ] && [ "$(date +%Y-%m-%dT%H:%M)" \< "$until" ]; then

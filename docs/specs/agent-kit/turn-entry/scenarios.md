@@ -306,9 +306,9 @@ Covered: `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
 ### SC-AK-2069 — the closing of a session hides the directory it creates
 
 Given a repository with no directory of handovers
-When the block of the closing that creates the directory runs
-Then the default directory holds the file that hides it, and a directory named by the profile is
-created without such a file
+When the block of the closing that creates the directory runs, from the root or from a subdirectory
+Then the default directory under the root holds the file that hides it, and a directory named by the
+profile is created without such a file
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 

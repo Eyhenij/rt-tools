@@ -75,9 +75,10 @@ session.
   session itself lands in a directory that is hidden already.
 - **While the new directory holds no file of a kind, that kind is read in `.claude/handoff`.** The kinds
   are the morning list and the handover of the branch. A night or a handover left from before the
-  upgrade is not lost, and the entry names the path it read. The next write goes to the new directory.
+  upgrade is not lost, and the entry names the path it read. The next handover goes to the new directory.
 - **The call of the night carries a running list of the old directory into the new one.** The rows stay,
-  and the night goes on where a write opens no window.
+  and the night goes on where a write opens no window. Carried is a list whose boundary lies ahead. A
+  night with no moment gives the call nothing to judge by: its list is moved by copying the whole file.
 - **A directory named by the profile of the tree is read and written as named, with no second place.** A
   tree that chose its place keeps it, and no file is added to it.
 - **The new directory is housekeeping of the agent, not a text of the tree.** The rules gate asks no

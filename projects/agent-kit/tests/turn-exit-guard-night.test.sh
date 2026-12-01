@@ -402,6 +402,14 @@ night_carry_cases() {
     report "$at — пока в новом каталоге есть список, прежний не читается" \
         "$(night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" | grep -c 'список не создан') $(night_files .)" '1 1'
     night_former 2199-01-02T08:00 2001-01-01
+    mkdir -p "$NIGHT_TREE/real"
+    ln -s "$NIGHT_TREE/real" "$NIGHT_TREE/.rt-handoff"
+    printf 'Автономно до: 2199-05-05T08:00\n\n| RT-2 | строка нового |\n' > "$NIGHT_TREE/real/2001-01-01-ночь.md"
+    night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID" >/dev/null
+    report "$at — список нового каталога по ссылке не затирается прежним" \
+        "$(grep -c 'строка нового' "$NIGHT_TREE/real/2001-01-01-ночь.md") $(night_kept 2001-01-01)" '1 цел'
+    rm -rf "$NIGHT_TREE/real"
+    night_former 2199-01-02T08:00 2001-01-01
     mkdir -p "$NIGHT_TREE/.claude/rt-kit"
     printf 'RT_HANDOFF_DIR=elsewhere\n' > "$NIGHT_TREE/.claude/rt-kit/project.sh"
     night_run 'до 9' 2199-03-02T08:00 нет >/dev/null

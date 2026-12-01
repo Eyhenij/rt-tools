@@ -219,10 +219,10 @@ Not applicable: the guard judges one turn of one session.
 - **The owner source still reads the record as one string.** Its file is outside the plan of the
   task that brought the reader by pieces, so a record past the string limit of the runtime, about
   536 MB, still fails the engine there; a failed engine releases the turn and writes the journal.
-- **The handover directory of the tree profile is not read by the engine.** It takes
-  `RT_HANDOFF_DIR` from the environment, otherwise `.rt-handoff`, and while that default holds no
-  morning list, `.claude/handoff`. It takes it the same way as the
-  tasks directory; a tree that keeps the list elsewhere gets the menu at night too.
+- **The handover directory of the tree profile is not read by the engine.** The engine takes it from
+  `RT_HANDOFF_DIR` of the environment, the same way as the tasks directory. Without the variable it
+  reads `.rt-handoff`, and `.claude/handoff` while the former holds no morning list. A tree that keeps
+  the list elsewhere gets the menu at night too.
 - **The end of the work of a night is the executor's word.** The night of 23 November 2026 had no
   lawful end of a turn once its work was gone. The line «Работа ночи кончилась» releases the turn,
   and nothing asks the queue: a false line releases a turn with work left, and the morning list shows
