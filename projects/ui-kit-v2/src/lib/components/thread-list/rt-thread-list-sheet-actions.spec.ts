@@ -303,7 +303,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(filtersSheet()).toBeNull();
     });
 
-    it('SC-UKV-2050 — Escape над шторкой выбора закрывает только её', (): void => {
+    it('SC-UKV-2061 — Escape над шторкой выбора закрывает только её', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         kitSelect(fixture);
         openFilters(fixture);
@@ -318,7 +318,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(question()).toBeNull();
     });
 
-    it('SC-UKV-2051 — выключенная входом точка не рисуется, сброс включён', (): void => {
+    it('SC-UKV-2062 — выключенная входом точка не рисуется, сброс включён', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         fixture.componentInstance.indicator.set(false);
         applied(fixture, 'live');
@@ -328,7 +328,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(buttonOf('thread-list-filters-reset')?.disabled).toBe(false);
     });
 
-    it('SC-UKV-2052 — настройка приложения оставляет панель у кнопки', (): void => {
+    it('SC-UKV-2063 — настройка приложения оставляет панель у кнопки', (): void => {
         const fixture: TRtThreadListSheetFixture = setup(false);
         openFilters(fixture);
 
@@ -337,7 +337,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('live');
     });
 
-    it('SC-UKV-2053 — потребитель, пишущий сразу, видит вопрос, и «Не применять» оставляет запись', (): void => {
+    it('SC-UKV-2064 — потребитель, пишущий сразу, видит вопрос, и «Не применять» оставляет запись', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         fixture.componentInstance.writeAtOnce.set(true);
         openFilters(fixture);
@@ -351,7 +351,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('live');
     });
 
-    it('SC-UKV-2056 — закрытие по слову приложения сообщает об отказе', (): void => {
+    it('SC-UKV-2067 — закрытие по слову приложения сообщает об отказе', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         openFilters(fixture);
         pickNative(fixture, 'live');
@@ -364,7 +364,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('');
     });
 
-    it('SC-UKV-2057 — место шторки берётся при открытии', (): void => {
+    it('SC-UKV-2068 — место шторки берётся при открытии', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         openFilters(fixture);
         pickNative(fixture, 'live');
@@ -378,7 +378,7 @@ describe('Шторка отборов списка переписок — «Пр
         expect(fixture.componentInstance.applied()).toBe('live');
     });
 
-    it('SC-UKV-2058 — у двух списков свои отметки', (): void => {
+    it('SC-UKV-2069 — у двух списков свои отметки', (): void => {
         const fixture: TRtThreadListSheetFixture = setup();
         fixture.componentInstance.second.set(true);
         settle(fixture);

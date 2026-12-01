@@ -202,7 +202,7 @@ test.describe('раздел чата', () => {
         await expect(qa(page, 'chat-message-status').last()).toHaveAttribute('data-status', 'sending');
     });
 
-    test('SC-UKV-2059 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
+    test('SC-UKV-2070 — отказ первого чтения списка показан с повтором, повтор читает список', async ({ page }: { page: Page }) => {
         let refuse: boolean = true;
         await page.route(
             (url: URL): boolean => url.pathname.endsWith('/api/chat/conversations'),

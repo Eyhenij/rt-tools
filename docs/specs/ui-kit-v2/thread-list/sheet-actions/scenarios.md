@@ -85,7 +85,7 @@ is pressed
 Then the select shows the state applied from outside, and the sheet closes at once, without the
 question
 
-### SC-UKV-2050 — Escape on the select's own sheet closes that sheet only
+### SC-UKV-2061 — Escape on the select's own sheet closes that sheet only
 
 Given the filters sheet with a state marked, and the state select's own sheet open above it
 When Escape is pressed
@@ -122,7 +122,7 @@ When the reset is pressed, and then the close button is pressed
 Then the sheet closes at once, without the question; the list and the indicator stay narrowed by
 that state, and the sheet opens again with that state
 
-### SC-UKV-2056 — a close the consumer asks for reports the drop
+### SC-UKV-2067 — a close the consumer asks for reports the drop
 
 Given the filters sheet with a state marked and not applied
 When the consumer closes the sheet from outside
@@ -131,7 +131,7 @@ applied filters
 
 ## The indicator
 
-### SC-UKV-2051 — the indicator switched off by the input is never drawn
+### SC-UKV-2062 — the indicator switched off by the input is never drawn
 
 Given a thread list narrowed by a state, with the indicator switched off by its input
 When the list is shown, and then its filters sheet is opened
@@ -153,7 +153,7 @@ When the filter button is pressed and a state is picked
 Then the panel opens next to the button, no bottom sheet is open, and the list is read by that
 state at once
 
-### SC-UKV-2052 — the setting of the application keeps the panel next to the button
+### SC-UKV-2063 — the setting of the application keeps the panel next to the button
 
 Given an application that provides `RT_POPOVER_SHEET` as false, a thread list with filters, on a
 phone
@@ -161,7 +161,7 @@ When the filter button is pressed and a state is picked
 Then the panel opens next to the button, no bottom sheet is open, and the list is read by that
 state at once
 
-### SC-UKV-2057 — the place is taken at the opening
+### SC-UKV-2068 — the place is taken at the opening
 
 Given the filters sheet open on a phone with a state marked
 When the screen grows wider than 480 while the sheet is open, and «Применить» is pressed
@@ -170,7 +170,7 @@ Then the sheet stays a bottom sheet until it closes, the mark is not written bef
 
 ## Several objects
 
-### SC-UKV-2058 — two lists on a page keep their own marks
+### SC-UKV-2069 — two lists on a page keep their own marks
 
 Given two thread lists with filters on one page, on a phone
 When a state is marked in the filters sheet of the first list, the sheet is applied, and the filters
@@ -180,7 +180,7 @@ at once, without the question
 
 ## Every consumer
 
-### SC-UKV-2053 — a consumer whose fields write at once sees the question after the write
+### SC-UKV-2064 — a consumer whose fields write at once sees the question after the write
 
 Given a thread list whose consumer writes a filter field into the list at once, on a phone
 When the filter button is pressed, a value is changed in the sheet, and the close button is pressed
@@ -198,14 +198,14 @@ Then before «Применить» the list of talks and the indicator are uncha
 «Применить», the reset reads «Сбросить»; after it the sheet closes and the list holds only the
 talks of that state
 
-### SC-UKV-2054 — the admin's indicator lights by the state, not by the site
+### SC-UKV-2065 — the admin's indicator lights by the state, not by the site
 
 Given the chat section of the admin on a phone, with all talks shown
 When a site is chosen in the search place of the list; then a state is picked in the filters sheet
 and «Применить» is pressed
 Then after the site the filter button shows no dot; after «Применить» it shows the dot
 
-### SC-UKV-2055 — a refused read after «Применить» keeps the filter applied
+### SC-UKV-2066 — a refused read after «Применить» keeps the filter applied
 
 Given the chat section of the admin on a phone, the filters sheet with a state marked, and a read
 of the talks that is refused
@@ -213,7 +213,7 @@ When «Применить» is pressed, then the retry of the list is pressed, a
 Then the list shows the refusal with its retry, the retry reads with the same state, the indicator
 stays shown, and the sheet opens with that state
 
-### SC-UKV-2059 — a refused first read shows its retry on a wide screen
+### SC-UKV-2070 — a refused first read shows its retry on a wide screen
 
 Given the chat section of the admin wider than 480, and the first read of the talks refused
 When the section opens, and then the retry of the list is pressed with the service answering
