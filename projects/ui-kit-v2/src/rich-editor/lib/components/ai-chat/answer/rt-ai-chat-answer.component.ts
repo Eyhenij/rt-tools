@@ -50,7 +50,8 @@ function nextInterruptedId(): string {
  * Ответ ассистента в ленте `rt-ai-chat`: ход работы, блоки, вложения приложения и строка действий —
  * копирование и оценка. Строка появляется, когда у ответа есть блок и поток кончился; копирование —
  * когда у блоков есть текст. Прерванный ответ добавляет тихую строку «прерван» и «спросить снова»
- * в строку действий; у пустого прерванного ответа в строке только оно.
+ * в строку действий; у пустого прерванного ответа в строке только оно. В режиме чтения оценки и
+ * «спросить снова» нет, и строка без кнопок не рисуется.
  */
 @Component({
     selector: 'rt-ai-chat-answer',
@@ -111,6 +112,17 @@ export class RtAiChatAnswerComponent {
     /** Кнопка копирования видна, когда её не выключили и у блоков есть текст: пустая копия обманула бы. */
     protected readonly canCopy: Signal<boolean> = computed((): boolean => this.copyable() && this.plainText().length > 0);
 
+    /** «Спросить снова» есть у прерванного ответа вне режима чтения. */
+    protected readonly asksAgain: Signal<boolean> = computed((): boolean => this.isInterrupted() && !this.readonly());
+
+    /** Оценка есть у дописанного ответа вне режима чтения. */
+    protected readonly isRated: Signal<boolean> = computed((): boolean => this.isWritten() && !this.readonly());
+
+    /** В строке действий есть кнопка: пустую строку ответ не рисует. */
+    protected readonly hasActions: Signal<boolean> = computed(
+        (): boolean => (this.isWritten() && this.canCopy()) || this.asksAgain() || this.isRated()
+    );
+
     public readonly message: InputSignal<IRtAiChat.AssistantMessage> = input.required<IRtAiChat.AssistantMessage>();
 
     /** Шаблон вложений ответа; `null` — вложений нет. */
@@ -125,6 +137,11 @@ export class RtAiChatAnswerComponent {
 
     /** Идёт отправка: «спросить снова» отключено и выпадает из обхода Tab. */
     public readonly sending: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /** Только чтение: без оценки и «спросить снова»; копирование остаётся. */
+    public readonly readonly: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 
