@@ -16,9 +16,47 @@ export function kitNameOf(glyph: string | null | undefined): IRtIcon.Name | null
     return glyph && isKitIconName(glyph) ? glyph : null;
 }
 
-/** Имя кита, которое шрифт нарисовать не может: дефис или заглавная буква. Лигатура — `null`. */
+/**
+ * Строчные имена кита без пары Material, знака которых нет в шрифте Material Symbols Outlined:
+ * шрифт вывел бы вместо значка буквы имени. Сверено со списком codepoints шрифта.
+ */
+export const RT_ICON_NO_FONT_SIGN: ReadonlySet<string> = new Set<string>([
+    'at',
+    'bell',
+    'bot',
+    'briefcase',
+    'building',
+    'burger',
+    'calendar',
+    'clock',
+    'clone',
+    'comments',
+    'desktop',
+    'file',
+    'groupen',
+    'hashtag',
+    'heart',
+    'images',
+    'microsoft',
+    'paperclip',
+    'percentage',
+    'qrcode',
+    'reset',
+    'server',
+    'sitemap',
+    'spinner',
+    'stock',
+    'tags',
+    'telegram',
+    'ticket',
+    'unlock',
+    'users',
+    'video',
+]);
+
+/** Имя кита, которое шрифт нарисовать не может: дефис, заглавная буква или нет знака. Лигатура — `null`. */
 function unlettered(glyph: string): IRtIcon.Name | null {
-    return isKitIconName(glyph) && !LIGATURE_NAME.test(glyph) ? glyph : null;
+    return isKitIconName(glyph) && (!LIGATURE_NAME.test(glyph) || RT_ICON_NO_FONT_SIGN.has(glyph)) ? glyph : null;
 }
 
 /**
@@ -27,7 +65,7 @@ function unlettered(glyph: string): IRtIcon.Name | null {
  * Имя кита выигрывает у `glyph`, если названы оба. По способу `map-first` значение `glyph`, равное
  * имени кита, рисуется рисунком кита, а любое другое — шрифтом Material: перевода имён Material в
  * имена кита кит не делает. По способу `font` — шрифт сразу, но имя кита, которое шрифт нарисовать
- * не может (`ico-plus`, `docBox`), рисуется рисунком кита: иначе в значке стоит текст имени. Имя
+ * не может (`ico-plus`, `docBox`, `users`), рисуется рисунком кита: иначе в значке стоит текст имени. Имя
  * кита, совпавшее с лигатурой (`search`), по `font` — шрифт.
  *
  * `null` — значку нечего рисовать.

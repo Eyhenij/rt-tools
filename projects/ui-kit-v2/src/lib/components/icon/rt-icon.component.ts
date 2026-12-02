@@ -129,6 +129,7 @@ export class RtIconComponent {
 
     /** Чем рисуется значок: именем кита или лигатурой шрифта. Ни имени, ни глифа — пустое место. */
     protected readonly resolved: Signal<IRtIcon.Resolved | null> = computed((): IRtIcon.Resolved | null =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
         resolveIconGlyph(this.name(), this.glyph(), this.glyphStrategy() ?? this.#strategy)
     );
 
@@ -192,7 +193,11 @@ export class RtIconComponent {
         return r !== null && r !== 0 ? `rotate(${r}deg)` : null;
     });
 
-    /** Имя кита. Стоит рядом с глифом и побеждает его, когда переданы оба. */
+    /**
+     * Имя кита. Стоит рядом с глифом и побеждает его, когда переданы оба.
+     *
+     * @deprecated Задайте `glyph`; вход `name` снимается задачей RT-3836.
+     */
     public readonly name: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /**

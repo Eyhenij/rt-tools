@@ -2,17 +2,17 @@
 
 ## Where we stand
 
-- **State:** `замысел-записан`
-- **Stage:** 1 of 3 — логика места иконки и `rt-icon`
-- **Done:** разбор, договорённость, план, одобрение, красная проверка плана
-- **Next step:** шаг 1.1
+- **State:** `этап-идёт`
+- **Stage:** 2 of 3 — новые входы компонентов
+- **Done:** этап 1 — логика места иконки, 31 имя без знака в шрифте, пометка `name` у `rt-icon`
+- **Next step:** шаг 2.1 — история четырёх полей с иконкой начала и её эталоны
 - **PR:** not open yet
 
 ## Steps
 
-- [>] 1.1 Написать `rtIconPlace`: новый вход побеждает, пустая строка по месту; SC-UKV-2116, SC-UKV-2118
-- [ ] 1.2 Рисовать рисунком кита 31 имя без знака в шрифте, пометить `name` у `rt-icon` устаревшим и написать тест мест иконки SC-UKV-2105, SC-UKV-2115, SC-UKV-2119, SC-UKV-2120
-- [ ] 2.1 Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
+- [x] 1.1 Написать `rtIconPlace`: новый вход побеждает, пустая строка по месту; SC-UKV-2116, SC-UKV-2118
+- [x] 1.2 Рисовать рисунком кита 31 имя без знака в шрифте, пометить `name` у `rt-icon` устаревшим и написать тест мест иконки SC-UKV-2105, SC-UKV-2115, SC-UKV-2119, SC-UKV-2120
+- [>] 2.1 Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
 - [ ] 2.2 Добавить входы `glyph` у `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rtButton`, `rt-speed-menu`; `endGlyph` у `rt-tag`, `loadingGlyph` у `rtButton`, `chooseGlyph` у `rt-image-upload`; пометить старые входы и `icon` у `rt-icon-button`, `rt-empty-state`, `rt-tab`, `rt-menu-item`; написать SC-UKV-2117
 - [ ] 2.3 Добавить `prevGlyph`, `nextGlyph`, `onGlyph`, `offGlyph`, `fieldGlyph`, `emptyGlyph` у шести списков и чата, `closeGlyph` у панели действий, `emptyPreviewGlyphs` у ленты и чата с ассистентом
 - [ ] 2.4 Вынести входы иконок выбора из списка и динамического поля в базовый класс, добавить `invitationButtonGlyph` и `clearGlyph`; SC-UKV-2110
@@ -25,6 +25,8 @@
 
 - **Рабочее дерево — эта копия, ветка от ветки эпика `RT-2863-ui-kit-v2-foundations`.** Affected stage of the plan: 1.
 - **Начато до слияния RT-3746 по слову владельца «чего ждеш?»; кто вливается вторым, переносит правки общих компонентов.** Affected stage of the plan: 2.
+- **`projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph.logic.ts` превышение: 86 строк вместо 70 — форматтер ставит каждое из 31 имени без знака в шрифте на свою строку, список держится рядом с правилом, которое его читает.** Affected stage of the plan: 1.
+- **Чтение своего устаревшего входа внутри компонента — точечное отключение `sonarjs/deprecation` с причиной: старый вход рисует до RT-3836, правило TypeScript дерева разрешает такое отключение.** Affected stage of the plan: 1.
 
 ## Sessions
 
