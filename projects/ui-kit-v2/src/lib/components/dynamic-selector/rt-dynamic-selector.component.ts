@@ -28,13 +28,14 @@ import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
-import { IButton, IRtIcon, IRtInput } from '@rt-tools/ui-kit-v2/core';
+import { IButton, IRtInput } from '@rt-tools/ui-kit-v2/core';
 import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
 import { RtDynamicSelectorListComponent } from './list/rt-dynamic-selector-list.component';
 import { RtDynamicSelectorPopupComponent } from './popup/rt-dynamic-selector-popup.component';
 import { RtDynamicSelectorRowControlsDirective, RtDynamicSelectorRowTitleDirective } from './rt-dynamic-selector.directives';
 import { IRtDynamicSelectorDefaults, rtDynamicSelectorDefaults } from './rt-dynamic-selector-defaults';
+import { RtDynamicSelectorIconsBase } from './rt-dynamic-selector-icons.base';
 import { RtDynamicSelectorLoadStateDirective } from './rt-dynamic-selector-load-state.directive';
 import {
     clearDynamicKeys,
@@ -88,7 +89,7 @@ const BEM_BLOCK: string = 'rt-dynamic-selector';
     ],
     host: { class: BEM_BLOCK },
 })
-export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormControlBase<unknown[]> {
+export class RtDynamicSelectorComponent<TEntity extends object> extends RtDynamicSelectorIconsBase<unknown[]> {
     /** Последнее значение, записанное формой: к нему возвращает сброс. */
     readonly #initial: WritableSignal<unknown[]> = signal<unknown[]>([]);
     readonly #parts: RtDynamicSelectorPartsService<TEntity> = inject<RtDynamicSelectorPartsService<TEntity>>(RtDynamicSelectorPartsService);
@@ -217,20 +218,11 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
     public readonly invitation: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
         transform: booleanAttribute,
     });
-    public readonly invitationIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
-    /** Имя Material вместо `invitationIcon` — уходит во вход `glyph` заглушки приглашения. */
-    public readonly invitationGlyph: InputSignal<string | null> = input<string | null>(null);
     public readonly invitationDescription: InputSignal<string> = input<string>('');
-    /** Значок кнопки приглашения; null — кнопка без значка. */
-    public readonly invitationButtonIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(
-        this.#defaults.invitationButtonIcon
-    );
     /** Вид кнопки приглашения — тот же набор, что у кнопки кита. */
     public readonly invitationButtonAppearance: InputSignal<IButton.Appearance> = input<IButton.Appearance>(
         this.#defaults.invitationButtonAppearance
     );
-    /** Значок кнопки «Очистить список». */
-    public readonly clearIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>(this.#defaults.clearIcon);
     /** Название строки переносится; `false` ведёт его одной строкой с многоточием и подсказкой при обрезке. */
     public readonly titleWrap: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(this.#defaults.titleWrap, {
         transform: booleanAttribute,
@@ -410,7 +402,7 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
             resetDisabled: this.isResetDisabled,
             clearDisabled: this.isClearDisabled,
             buttonRadius: this.buttonRadius,
-            clearIcon: this.clearIcon,
+            clearPlace: this.clearPlace,
             titleWrap: this.titleWrap,
             titleTpl: this.titleTpl,
             controlsTpl: this.controlsTpl,

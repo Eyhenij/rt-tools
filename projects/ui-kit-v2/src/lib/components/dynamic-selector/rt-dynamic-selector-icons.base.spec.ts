@@ -1,0 +1,87 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+
+import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
+import { IRtKitConfig } from '../../config/rt-kit-config.model';
+import { provideRtKit } from '../../config/rt-kit-config.providers';
+import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
+import { RtDynamicInputComponent } from './dynamic-input/rt-dynamic-input.component';
+import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
+
+interface IPerson {
+    readonly id: number;
+    readonly name: string;
+}
+
+/** Настройки кита дают очистке своё имя кита. */
+const SETTINGS: IRtKitConfig.Config = { components: { dynamicSelector: { clearIcon: 'trash-x' } } };
+
+/** Выбор из списка с записью: кнопка «Очистить» стоит только у непустого списка. */
+@Component({
+    selector: 'rt-dynamic-selector-icons-host',
+    template: `
+        <rt-dynamic-selector keyExp="id" displayExp="name" [clearGlyph]="glyph" [entities]="people" [chosenEntities]="people" />
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtDynamicSelectorComponent],
+})
+class SelectorHostComponent {
+    public glyph: string | null = 'pets';
+    public readonly people: IPerson[] = [{ id: 1, name: 'Anna' }];
+}
+
+/** Динамическое поле с адресом: очистка рядом со списком. */
+@Component({
+    selector: 'rt-dynamic-input-icons-host',
+    template: `
+        <rt-dynamic-input clearGlyph="pets" invitationButtonGlyph="" invitation />
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtDynamicInputComponent],
+})
+class InputHostComponent {}
+
+function clearButton<T>(fixture: ComponentFixture<T>): RtIconButtonComponent | undefined {
+    return qa(fixture, 'dynamic-selector-clear')?.componentInstance as RtIconButtonComponent | undefined;
+}
+
+describe('RtDynamicSelectorIconsBase — новые входы значков', (): void => {
+    it('SC-UKV-2110 — глиф на входе побеждает имя кита из настроек', (): void => {
+        const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
+            SelectorHostComponent,
+            {},
+            {
+                providers: [provideRouter([]), provideRtKit(SETTINGS)],
+            }
+        );
+
+        expect(clearButton(fixture)?.glyph()).toBe('pets');
+        expect(clearButton(fixture)?.icon()).toBeNull();
+    });
+
+    it('SC-UKV-2108 — без нового входа очистка рисует имя кита из настроек', (): void => {
+        const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
+            SelectorHostComponent,
+            {},
+            {
+                providers: [provideRouter([]), provideRtKit(SETTINGS)],
+                skipInitialDetect: true,
+            }
+        );
+        fixture.componentInstance.glyph = null;
+        fixture.detectChanges();
+
+        expect(clearButton(fixture)?.icon()).toBe('trash-x');
+        expect(clearButton(fixture)?.glyph()).toBeNull();
+    });
+
+    it('SC-UKV-2110 — входы значков остаются членами класса динамического поля', (): void => {
+        const fixture: ComponentFixture<InputHostComponent> = createRtFixture(InputHostComponent, {}, { providers: [provideRouter([])] });
+        const input: RtDynamicInputComponent = fixture.debugElement.children[0].componentInstance as RtDynamicInputComponent;
+
+        expect(input.clearGlyph()).toBe('pets');
+        expect(input.clearIcon()).toBe('close');
+        expect(input.invitationButtonGlyph()).toBe('');
+    });
+});

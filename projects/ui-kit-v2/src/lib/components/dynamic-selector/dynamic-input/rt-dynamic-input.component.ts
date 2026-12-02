@@ -29,7 +29,7 @@ import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
-import { IButton, IRtIcon, IRtInput, IRtKitConfig, rtKitDefault } from '@rt-tools/ui-kit-v2/core';
+import { IButton, IRtInput, IRtKitConfig, rtKitDefault } from '@rt-tools/ui-kit-v2/core';
 import { RtFieldComponent } from '@rt-tools/ui-kit-v2/field';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
@@ -37,6 +37,7 @@ import { RtDynamicSelectorListComponent } from '../list/rt-dynamic-selector-list
 import { RtDynamicSelectorRowControlsDirective } from '../rt-dynamic-selector.directives';
 import { addDynamicText, clearDynamicKeys, moveDynamicKey, renameDynamicText, sameDynamicKeys } from '../rt-dynamic-selector.logic';
 import { IRtDynamicSelector } from '../rt-dynamic-selector.model';
+import { RtDynamicSelectorIconsBase } from '../rt-dynamic-selector-icons.base';
 import { RtDynamicSelectorPartsService } from '../rt-dynamic-selector-parts.service';
 
 const BEM_BLOCK: string = 'rt-dynamic-input';
@@ -77,26 +78,16 @@ const BEM_BLOCK: string = 'rt-dynamic-input';
     ],
     host: { class: BEM_BLOCK },
 })
-export class RtDynamicInputComponent extends RtFormControlBase<string[]> {
+export class RtDynamicInputComponent extends RtDynamicSelectorIconsBase<string[]> {
     readonly #injector: Injector = inject(Injector);
     readonly #parts: RtDynamicSelectorPartsService<string> = inject<RtDynamicSelectorPartsService<string>>(RtDynamicSelectorPartsService);
     /** Последнее значение, записанное формой: к нему возвращает сброс. */
     readonly #initial: WritableSignal<string[]> = signal<string[]>([]);
     /* Умолчания входов считаются из настроек кита при объявлении: вход в разметке перебивает их. */
-    readonly #invitationButtonIconDefault: IRtIcon.Name | null = rtKitDefault(
-        'dynamicSelector',
-        (it: IRtKitConfig.DynamicSelector): IRtIcon.Name | null | undefined => it.invitationButtonIcon,
-        null
-    );
     readonly #invitationButtonAppearanceDefault: IButton.Appearance = rtKitDefault(
         'dynamicSelector',
         (it: IRtKitConfig.DynamicSelector): IButton.Appearance | undefined => it.invitationButtonAppearance,
         'outlined'
-    );
-    readonly #clearIconDefault: IRtIcon.Name = rtKitDefault(
-        'dynamicSelector',
-        (it: IRtKitConfig.DynamicSelector): IRtIcon.Name | undefined => it.clearIcon,
-        'close'
     );
     readonly #titleWrapDefault: boolean = rtKitDefault(
         'dynamicSelector',
@@ -160,18 +151,11 @@ export class RtDynamicInputComponent extends RtFormControlBase<string[]> {
     public readonly invitation: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
         transform: booleanAttribute,
     });
-    public readonly invitationIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
-    /** Имя Material вместо `invitationIcon` — уходит во вход `glyph` заглушки приглашения. */
-    public readonly invitationGlyph: InputSignal<string | null> = input<string | null>(null);
     public readonly invitationDescription: InputSignal<string> = input<string>('');
-    /** Значок кнопки приглашения; null — кнопка без значка. */
-    public readonly invitationButtonIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(this.#invitationButtonIconDefault);
     /** Вид кнопки приглашения — тот же набор, что у кнопки кита. */
     public readonly invitationButtonAppearance: InputSignal<IButton.Appearance> = input<IButton.Appearance>(
         this.#invitationButtonAppearanceDefault
     );
-    /** Значок кнопки «Очистить список». */
-    public readonly clearIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>(this.#clearIconDefault);
     /** Название строки переносится; `false` ведёт его одной строкой с многоточием и подсказкой при обрезке. */
     public readonly titleWrap: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(this.#titleWrapDefault, {
         transform: booleanAttribute,
@@ -215,7 +199,7 @@ export class RtDynamicInputComponent extends RtFormControlBase<string[]> {
             resetDisabled: this.isResetDisabled,
             clearDisabled: this.isClearDisabled,
             buttonRadius: this.buttonRadius,
-            clearIcon: this.clearIcon,
+            clearPlace: this.clearPlace,
             titleWrap: this.titleWrap,
             titleTpl: signal<null>(null),
             controlsTpl: this.controlsTpl,
