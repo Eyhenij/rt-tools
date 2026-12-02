@@ -67,11 +67,12 @@ export class TestRtDateRangePanelMatrixComponent {
 
     /**
      * Ящик телефона для открытой шторки: шторка прибита к окну, и `contain: paint` делает ящик её
-     * блоком-контейнером — так она стоит в своей ячейке, а не на всю страницу.
+     * блоком-контейнером — так она стоит в своей ячейке, а не на всю страницу. Ширина — 375, как
+     * кадр макета; пунктир — контур, а не рамка: рамка отняла бы у шторки две точки ширины.
      */
     public readonly sheetBox: string =
         'box-sizing: border-box; position: relative; contain: paint; inline-size: 23.4375rem; block-size: 44rem; ' +
-        'border: 1px dashed var(--rt-color-border-subtle)';
+        'outline: 1px dashed var(--rt-color-border-subtle)';
 
     public readonly selectedCases: readonly IDateRangePanelCase[] = [
         { name: 'выбран диапазон', value: SAMPLE_RANGE, min: null, max: null },

@@ -70,9 +70,9 @@ export class TestRtDatePanelOpeningComponent {
         'border: 1px solid var(--rt-color-border-subtle); border-radius: var(--rt-overlay-select-radius); ' +
         'background-color: var(--rt-color-bg-surface); box-shadow: var(--rt-overlay-select-shadow)';
 
-    /** Экран телефона: шторка считает своё место от него, а не от окна. */
+    /** Экран телефона шириной 375, как кадр макета: шторка считает своё место от него, а не от окна. */
     public readonly phone: string =
-        'box-sizing: border-box; position: relative; contain: paint; inline-size: 22.5rem; block-size: 45rem; padding: 1rem';
+        'box-sizing: border-box; position: relative; contain: paint; inline-size: 23.4375rem; block-size: 45rem; padding: 1rem';
 
     public closePopover(): void {
         this.popover()?.close();
