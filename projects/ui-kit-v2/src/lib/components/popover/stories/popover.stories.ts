@@ -52,8 +52,8 @@ export const Playground: TStory = {
  * директива слушает `mouseenter` на своём хосте.
  */
 export const HoverTrigger: TStory = {
-    // The panel opened by hover is named: without it the harness lets the pointer leave, and under
-    // the load of the full run the panel closed before the frame
+    // Панель, открытая наведением, названа: без этого обвязка отпускает уход указателя, и под
+    // нагрузкой полного прогона панель гасла до кадра
     parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-panel' } },
     args: {
         ...Playground.args,

@@ -14,6 +14,17 @@
 
 ## Decisions along the way
 
+- **Первый круг, исправлено** — `qa-engineer` и `goal-critic`: довод разбора «другие панели
+  открываются щелчком» неверен — `PageHeader › More` и `› Panel` открывают поповер наведением без
+  `overlay`. `projects/ui-kit-v2/src/lib/components/page-header/stories/page-header-more.stories.ts`,
+  `projects/ui-kit-v2/src/lib/components/page-header/stories/page-header-matrix.stories.ts` —
+  превышение следа плана: тот же механизм гашения. Комментарии переведены на язык файлов.
+  Affected stage of the plan: 1.
+- **Первый круг, списано** — истории подсказок `tooltip-matrix` открывают по несколько подсказок
+  разом, и один селектор `overlay` проверит только одну: это отдельная работа. Полный прогон
+  снимков под нагрузкой на этой ветке не гонялся: его прогоняет набор RT-3835, вставшей сверху
+  каскадом.
+
 - **Цена:** нет
 - **Отменено:** нет
 
@@ -26,3 +37,5 @@
 - **Живая проверка** — `node tools/visual-gate.mjs ui-kit-v2 'popover.stories'` после правки:
   `Tests: 12 passed`, `Snapshots: 10 passed`, эталон `atoms-popover--hover-trigger.png` не тронут.
   Под нагрузкой полного прогона правку проверит набор перед отправкой RT-3835, вставшей на эту ветку.
+- После первого круга: `node tools/visual-gate.mjs ui-kit-v2 'page-header'` — `Tests: 51 passed`,
+  `Snapshots: 103 passed`.
