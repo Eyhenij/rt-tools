@@ -9,6 +9,7 @@ export default {
     argTypes: {
         min: { control: { type: 'text' } },
         max: { control: { type: 'text' } },
+        fieldsToTheRight: { control: { type: 'boolean' } },
     },
 } as Meta<TestRtDateRangeComponent>;
 

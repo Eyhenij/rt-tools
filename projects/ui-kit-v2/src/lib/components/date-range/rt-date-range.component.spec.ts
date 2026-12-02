@@ -2,6 +2,7 @@ import { signal, ChangeDetectionStrategy, Component, Provider } from '@angular/c
 import { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ConnectedPosition } from '@angular/cdk/overlay';
+import { BehaviorSubject } from 'rxjs';
 
 import { RT_KIT_LOCALE } from '../../i18n';
 import { By } from '@angular/platform-browser';
@@ -318,6 +319,71 @@ describe('RtDateRangeComponent', (): void => {
             fixture.detectChanges();
 
             expect(document.activeElement).toBe(openButton(fixture));
+            fixture.destroy();
+        });
+
+        it('SC-UKV-2106 — фокус встаёт на начало выбранного периода, а не на сегодня', async (): Promise<void> => {
+            const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                {},
+                { providers: [RU_LOCALE, rtViewportOf(1024)] }
+            );
+            fixture.componentInstance.writeValue({ start: '2026-03-10', end: '2026-03-12' });
+            fixture.detectChanges();
+
+            openButton(fixture).click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(document.activeElement?.getAttribute('data-iso')).toBe('2026-03-10');
+            fixture.destroy();
+        });
+
+        it('SC-UKV-2106 — сегодня за нижней границей: фокус встаёт на первый доступный день', async (): Promise<void> => {
+            const now: Date = new Date();
+            const tomorrow: Date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+            const min: string = [
+                tomorrow.getFullYear(),
+                String(tomorrow.getMonth() + 1).padStart(2, '0'),
+                String(tomorrow.getDate()).padStart(2, '0'),
+            ].join('-');
+            const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                { min },
+                { providers: [RU_LOCALE, rtViewportOf(1024)] }
+            );
+
+            openButton(fixture).click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(document.activeElement?.getAttribute('data-iso')).toBe(min);
+            fixture.destroy();
+        });
+
+        it('SC-UKV-2107 — окно сузилось до шторки при открытой панели: кнопка закрывает панель и открывает шторку', async (): Promise<void> => {
+            const width$: BehaviorSubject<number> = new BehaviorSubject<number>(1024);
+            const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                {},
+                { providers: [RU_LOCALE, rtViewportOf(width$)] }
+            );
+            const popover: RtPopoverDirective = fixture.debugElement
+                .query(By.directive(RtPopoverDirective))
+                .injector.get(RtPopoverDirective);
+            openButton(fixture).click();
+            fixture.detectChanges();
+            expect(popover.isOpen()).toBe(true);
+
+            width$.next(375);
+            fixture.detectChanges();
+            await fixture.whenStable();
+            openButton(fixture).click();
+            fixture.detectChanges();
+
+            expect(popover.isOpen()).toBe(false);
+            expect(popup()).toBeNull();
+            expect(qa(fixture, 'date-range-sheet')?.nativeElement.classList).toContain('rt-bottom-sheet--open');
             fixture.destroy();
         });
 

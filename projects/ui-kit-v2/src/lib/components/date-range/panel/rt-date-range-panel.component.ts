@@ -126,8 +126,8 @@ export class RtDateRangePanelComponent {
     readonly #firstDay: Signal<number> = computed((): number => rtDateFirstDay(this.#locale()));
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
-    /** Первый показанный месяц: с него панель начинает ходьбу клавишами. */
-    protected readonly firstCalendar: Signal<RtCalendarComponent | undefined> = viewChild(RtCalendarComponent);
+    /** Календарь панели: он рисует все показанные месяцы и знает день, с которого ходят стрелки. */
+    protected readonly calendar: Signal<RtCalendarComponent | undefined> = viewChild(RtCalendarComponent);
     protected readonly weekdays: Signal<readonly string[]> = computed((): readonly string[] => rtDateWeekdays(this.#locale()));
     protected readonly today: Signal<string> = computed((): string => rtDateNow(this.now() ?? this.#openedAt, 1).day);
 
@@ -293,7 +293,7 @@ export class RtDateRangePanelComponent {
 
     /** Ставит фокус на день календаря, с которого ходят стрелки; в сетке месяцев или лет фокус не трогает. */
     public focusDay(): void {
-        this.firstCalendar()?.focusRovingDay();
+        this.calendar()?.focusRovingDay();
     }
 
     /** «Сбросить»: снимает оба края, значение поля пишет только «Применить». */
