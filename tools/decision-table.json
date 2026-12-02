@@ -1,4 +1,4 @@
-# rt-kit v0.43.0 · checks/decision-table.json · 4d662af96405 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · checks/decision-table.json · e133e922e34d · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: close the choice by the fork decider `fork.mjs`, which picks by the written rules and writes the line into the progress, or take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -838,6 +838,12 @@
         {
             "file": "night-ask-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "owner-words.sh",
+            "kind": "helper",
+            "reason": "hooks into UserPromptSubmit and PostToolUse and writes the owner's word into the knowledge base; it refuses nothing",
+            "event": "UserPromptSubmit"
         },
         {
             "file": "owner-corrections.sh",

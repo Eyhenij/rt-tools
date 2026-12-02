@@ -41,6 +41,10 @@ RT_STANDS='the receiver http://localhost:3000, the admin panel http://localhost:
 RT_COMMIT_EMAIL='317887029+rt-tools-dev@users.noreply.github.com'
 RT_MAIN_MERGE_BY_OWNER=1 # the merge into main is the owner's button; an epic's tasks into its branch — the executor's
 
+# The knowledge base of the decider: every word of the owner goes verbatim into docs/product/owner-words/.
+# The owner's word of 2 December 2026: keep it in the repository, pasted blocks too.
+RT_OWNER_WORDS=1
+
 # What the machine account's token is substituted into a call by, and how that substitution looks
 # whole. The hosting client is signed in as the owner, so a call without the substitution goes from
 # them: the request comes out from the owner, they cannot be assigned as its reviewer then — the

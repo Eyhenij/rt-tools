@@ -4,7 +4,7 @@ kind: pattern
 rule: task-flow
 description: Pattern of rule task-flow. Load at the start of work from the owner — exploration before the first question, the six mandatory questions, the product agreement, creating the task, the branch and the folder. Returning to work — pattern task-flow-resume.
 ---
-<!-- rt-kit v0.43.0 · patterns/task-flow-start.md · c841fe908ee9 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/task-flow-start.md · 360d8660898f · правится надстройкой, не здесь -->
 
 # Starting the work
 
@@ -42,6 +42,11 @@ The grill says how many tasks it gave, by the line `**Tasks of the grill:** <num
 The body comes as a file and is never empty: an empty task tells nothing to the executor or the owner, and it can be filled in later only on the owner's word.
 
 ### State `задача-взята`: the plan header
+
+Where the tree keeps the knowledge base of the owner's words, the direction of the product in
+`docs/product/direction.md` is rebuilt before the plan from the words written since the last rebuild:
+a line per direction, each carrying a verbatim quotation «…» of the owner, which the fork decider
+checks among the owner's words. A line nobody's quotation backs is removed.
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
