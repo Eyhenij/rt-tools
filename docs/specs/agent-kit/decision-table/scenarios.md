@@ -488,4 +488,6 @@ Its scenarios stand in the subdomain, `docs/specs/agent-kit/decision-table/fork/
 - `SC-AK-2111` — irreversible, outward or payment without the owner's word is postponed;
 - `SC-AK-2112` — a law or the mission picks its option;
 - `SC-AK-2113` — without a ground the cheaper option to redo wins, then the recommended one;
-- `SC-AK-2114` — the fork decider refuses instead of guessing.
+- `SC-AK-2114` — the fork decider refuses instead of guessing;
+- `SC-AK-2115` — after the approved plan a question window is refused and handed to the decider;
+- `SC-AK-2116` — before the approval, at night and without a task the window passes this check.

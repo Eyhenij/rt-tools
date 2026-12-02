@@ -36,8 +36,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **A finding is checked against the code before it is fixed.** A failing one is written off with
   its reason; a confirmed one, fixed in the branch.
 - **A finding about the diff is never parked in a file.** Fixed or written off. One outside the
-  plan's exit conditions goes to «not done here» and its own task; a product choice goes to
-  the owner by menu first.
+  plan's exit conditions goes to «not done here» and its own task; a product choice after the
+  plan is closed by the fork decider `fork.mjs`.
 - **The fixes of a round go as one commit named by the round.** «… после первого/второго круга
   ревью (RT-N)»: the one place a later commit fixes an earlier one. A round without findings closes
   by a record in the progress under that name.

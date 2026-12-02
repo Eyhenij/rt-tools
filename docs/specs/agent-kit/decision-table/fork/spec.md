@@ -44,10 +44,19 @@ the mark `(fork.mjs)`.
   its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
   fork: it shares a word with the question, and on an irreversible, outward or payment fork the owner's
   word shares a word with the picked option too.
+- **After the plan of the branch is approved, a question window to the owner is refused by day, and
+  the refusal hands it to the fork decider.** The refusal carries a ready call of the decider for
+  every question of the window, with the question and the options filled in and the sign and the cost
+  left to the executor; a fork the decider postpones or refuses is written as a line and the work goes
+  on without it, and the question is not asked as text in the chat. Before the approval the window
+  passes: planning is the place for questions. At night the night check judges the window, and a
+  broken engine lets it pass.
 
 ## What is out of scope
 
-- A question window is not sent to the decider by a hook here; that is the next task of the epic.
+- A question asked as text in the chat is not caught by this check: the end of the turn holds it.
+- The windows the rules of a tree call for after the plan are refused like any other; their texts are
+  rewritten by a later task of the epic.
 - The decider executes nothing: it picks and writes the line.
 - A copy of the tree forged outside it, with its own grill, is not caught: a review reads the path of
   the quotation the line names.
@@ -100,3 +109,5 @@ None.
 ## History of changes
 
 - 2026-12-02 — the subdomain is written by RT-3864; scenarios `SC-AK-2110` to `SC-AK-2114`.
+- 2026-12-02 — a question window after the approved plan goes to the decider (RT-3865); scenarios
+  `SC-AK-2115`, `SC-AK-2116`.

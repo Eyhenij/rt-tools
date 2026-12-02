@@ -52,3 +52,23 @@ When the fork decider is called
 Then it refuses, names what is missing and writes no line.
 
 Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2115 — after the approved plan a question window is refused and handed to the decider
+
+Given a task branch whose plan carries the approval mark, by day
+When the executor opens a question window to the owner
+Then the window is refused; the refusal names `fork.mjs` with a ready call for every question of the
+window — its question and options filled in — and says to write a postponed fork as a line and go on
+without asking in the chat.
+
+Covered: `projects/agent-kit/tests/after-plan-ask-guard.test.sh`.
+
+### SC-AK-2116 — before the approval, at night and without a task the window passes this check
+
+Given a task branch without the approval mark, or the night, or a branch without a task number, or an
+engine that fails
+When the executor opens a question window to the owner
+Then this check lets the window pass: planning asks, the night check judges the night, and a broken
+engine never locks the conversation.
+
+Covered: `projects/agent-kit/tests/after-plan-ask-guard.test.sh`.
