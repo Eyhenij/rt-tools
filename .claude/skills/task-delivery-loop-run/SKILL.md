@@ -302,12 +302,12 @@ npm run -s task:move -- N in-review
 ```
 
 A draft into `main` is lifted on the green run of its tip, in the turn that hands it over. The run of `ci.yml`
-on the PR's head is watched in the background, not by `gh run watch`: under the machine token it ended with
-code 1 at once while the run was queued. No token or a refused request ends it with code 1, not a wait:
+on the PR's head, read anew each round, is watched in the background, not by `gh run watch`: under the machine
+token it ended with code 1 while queued. No token, a refused request, an hour with no run or red: code 1.
 
 ```bash
-test -s ~/.config/rt-tools-bot-token || exit 1; T="$(cat ~/.config/rt-tools-bot-token)"; G=/opt/homebrew/bin/gh; H="$(GH_TOKEN=$T $G pr view <pr> --json headRefOid --jq .headRefOid)" || exit 1
-until R="$(GH_TOKEN=$T $G api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$H" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0] | "\(.status) \(.conclusion)"')" || exit 1; [ "${R%% *}" = completed ]; do sleep 30; done; echo "$R"
+test -s ~/.config/rt-tools-bot-token || exit 1; T="$(cat ~/.config/rt-tools-bot-token)"; G=/opt/homebrew/bin/gh; n=0
+until { H="$(GH_TOKEN=$T $G pr view <pr> --json headRefOid --jq .headRefOid)" && R="$(GH_TOKEN=$T $G api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$H" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0] | "\(.status) \(.conclusion)"')"; } || exit 1; [ "${R%% *}" = completed ]; do n=$((n + 1)); [ "$n" -lt 120 ] || exit 1; sleep 30; done; echo "$R"; [ "$R" = 'completed success' ]
 ```
 
 On «completed success» alone the draft is lifted, by the call typed in full: the delivery guards read
