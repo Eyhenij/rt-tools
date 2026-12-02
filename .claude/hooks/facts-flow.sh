@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/facts-flow.sh · e4420039b380 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/facts-flow.sh · 7541c3aff7c0 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -23,12 +23,16 @@
 command -v rt_needs >/dev/null 2>&1 || rt_needs() { command -v "$1" >/dev/null 2>&1; }
 
 # The branch of an epic: an epic plan committed at HEAD names it by its line. The rule forbids a task
-# folder on it, so a refusal there names a task branch from its tip, not a folder. The engine guard of
-# the merge reads the same line. No directory of plans, no git — no branch is an epic one.
+# folder on it, so a refusal there names a task branch from its tip, not a folder. The directory of
+# plans is the one the checks settings name, as the engine and the task command read it, and the
+# spellings of the line are theirs too. No directory of plans, no git — no branch is an epic one.
 rt_flow_epic_branch() {
-    local dir="${RT_PLANS_DIR-docs/plans}"
+    local dir name settings="${CLAUDE_PROJECT_DIR:-$RT_TF_ROOT}/.claude/rt-kit/checks.json"
+    dir="$(jq -r 'if has("plansDir") then "set:" + .plansDir else "" end' "$settings" 2>/dev/null)"
+    case "$dir" in set:*) dir="${dir#set:}" ;; *) dir="${RT_PLANS_DIR-docs/plans}" ;; esac
     [ -n "$dir" ] && [ -n "$RT_TF_BRANCH" ] || return 1
-    git -C "$RT_TF_ROOT" grep -q -F -e "**Ветка эпика:** \`$RT_TF_BRANCH\`" -e "**Epic branch:** \`$RT_TF_BRANCH\`" \
+    name="$(printf '%s' "$RT_TF_BRANCH" | sed 's/[][\.*^$+?(){}|/]/\\&/g')"
+    git -C "$RT_TF_ROOT" grep -q -E "\*\*(Ветка эпика|Epic branch|Ветка|Branch):\*\*[[:space:]]*\`?${name}\`?([^[:alnum:]_-]|$)" \
         HEAD -- "$dir" 2>/dev/null
 }
 
@@ -96,7 +100,9 @@ rt_fact_flow() {
         return 0
     fi
     if rt_flow_epic_branch; then
-        printf '%s' '{"facts":{"branch":"epic"},"params":{}}'
+        # The number of the epic stands in the name of its branch, as the task command reads it.
+        jq -cn --arg e "$(printf '%s' "$RT_TF_BRANCH" | sed -nE 's/^[A-Z]+-([0-9]+)-.*/\1/p')" \
+            '{facts:{branch:"epic"}, params:{epic:(if $e == "" then "<epic number>" else $e end)}}'
         return 0
     fi
     rt_flow_folder_archived && return 0

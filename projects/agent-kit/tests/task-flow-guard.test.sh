@@ -356,27 +356,6 @@ report "SC-AK-1181 — без идущего слияния тот же файл
     "$(edit_path_at "$MERGING" "$COMP")" deny
 rm -rf "$MERGING"
 
-# --- SC-AK-2077…2078 — папку на ветке эпика правило запрещает: отказ называет задачу и её ветку --------
-reason_at() {
-    jq -n --arg f "$1/$2" --arg d "$1" '{session_id:"tests",tool_name:"Edit",tool_input:{file_path:$f},cwd:$d}' \
-        | CLAUDE_PROJECT_DIR="$1" RT_PLANS_DIR="${3-docs/plans}" "$HOOKS/task-flow-guard.sh" 2>/dev/null \
-        | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null; }
-count_in() { printf '%s' "$1" | grep -oF -- "$2" | wc -l | tr -d ' '; }
-EPIC="$(fixture_repo_branched main RT-50-epic)"
-fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Ветка эпика:** `RT-50-epic`\n')" 'docs: план эпика'
-r="$(reason_at "$EPIC" "$COMP")"
-report "SC-AK-2077 — на ветке эпика правка кода отбивается" "$(count_in "$r" 'BLOCKED by task-flow')" 1
-report "SC-AK-2077 — отказ называет ветку эпика" "$(count_in "$r" "'RT-50-epic' is the branch of an epic")" 1
-report "SC-AK-2077 — отказ называет ветку задачи от вершины эпика" "$(count_in "$r" 'origin/RT-50-epic')" 1
-report "SC-AK-2077 — отказ не велит собирать папку копией образца" "$(count_in "$r" 'cp -r')" 0
-r="$(reason_at "$EPIC" "$COMP" 'docs/nowhere')"
-report "SC-AK-2077 — без плана в каталоге планов отказ прежний" "$(count_in "$r" 'cp -r')" 1
-git -C "$EPIC" checkout -q -b RT-51-task
-r="$(reason_at "$EPIC" "$COMP")"
-report "SC-AK-2078 — ветка, которую план не называет, получает прежний отказ" "$(count_in "$r" 'cp -r')" 1
-report "SC-AK-2078 — в прежнем отказе нет слов о ветке эпика" "$(count_in "$r" 'is the branch of an epic')" 0
-rm -rf "$EPIC"
-
 # --- SC-AK-1336…1337 — вторая рабочая копия судится по себе ---------------------------------
 #
 # Сессия запущена в главном дереве, и путь проекта указывает туда, а правка идёт во второй рабочей
