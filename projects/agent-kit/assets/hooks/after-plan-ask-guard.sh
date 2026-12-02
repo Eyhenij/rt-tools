@@ -29,9 +29,11 @@ command -v jq >/dev/null 2>&1 && command -v node >/dev/null 2>&1 || exit 0
 [ "$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)" = AskUserQuestion ] || exit 0
 
 root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
-# The branch is judged where the session works: a second working copy has a branch of its own.
+# The branch is judged where the session works: a second working copy of the same repository has a
+# branch of its own. Any other directory — outside the repository, another one, unreadable — is not it.
 copy="$(printf '%s' "$input" | jq -r '.cwd // ""' 2>/dev/null)"
-[ -d "$copy" ] || copy="$root"
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+[ -n "$copy" ] && [ "$(common "$copy")" = "$(common "$root")" ] || copy="$root"
 engine="${RT_FLOW_ENGINE:-}"
 [ -n "$engine" ] || for candidate in "$here/../checks/task-flow-script.mjs" "$here/../../tools/task-flow-script.mjs" "$root/tools/task-flow-script.mjs"; do
     [ -f "$candidate" ] && engine="$candidate" && break
