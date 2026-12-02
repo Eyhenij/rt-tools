@@ -21,6 +21,21 @@
     && . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/profile-check.sh"
 command -v rt_needs >/dev/null 2>&1 || rt_needs() { command -v "$1" >/dev/null 2>&1; }
 
+# The branch of an epic: an epic plan committed at HEAD names it by its line. The rule forbids a task
+# folder on it, so a refusal there names a task branch from its tip, not a folder. The directory of
+# plans is `plansDir` of the checks settings of the judged copy, or `RT_PLANS_DIR` where they have no
+# such key. The spellings of the line are those the task command reads: it prints the branch of the
+# task from the same line. No directory of plans, no git — no branch is an epic one.
+rt_flow_epic_branch() {
+    local dir name
+    dir="$(jq -r 'if has("plansDir") then "set:" + (.plansDir // "") else "" end' "$RT_TF_ROOT/.claude/rt-kit/checks.json" 2>/dev/null)"
+    case "$dir" in set:*) dir="${dir#set:}" ;; *) dir="${RT_PLANS_DIR-docs/plans}" ;; esac
+    [ -n "$dir" ] && [ -n "$RT_TF_BRANCH" ] || return 1
+    name="$(printf '%s' "$RT_TF_BRANCH" | sed 's/[][\.*^$+?(){}|/]/\\&/g')"
+    git -C "$RT_TF_ROOT" grep -q -E "\*\*(Ветка эпика|Ветка|Branch):\*\*[[:space:]]*\`?${name}(\`|[[:space:],;)]|$)" \
+        HEAD -- "$dir" 2>/dev/null
+}
+
 # Resolving a merge conflict is the merge itself, not an edit of the product. Main is merged into
 # the epic branch while the work runs, and that branch carries no task folder by the rule. So a call
 # passes while a merge stands and every code path it writes is still unmerged.
@@ -82,6 +97,12 @@ rt_fact_flow() {
     rt_flow_merge_conflict_only && return 0
     if rt_needs rt_task_branch_ok task-flow-guard && ! rt_task_branch_ok "$RT_TF_BRANCH"; then
         printf '%s' '{"facts":{"branch":"other"},"params":{}}'
+        return 0
+    fi
+    if rt_flow_epic_branch; then
+        # The number of the epic stands in the name of its branch: the profile reads it, as for the base.
+        jq -cn --arg e "$(rt_task_branch_number "$RT_TF_BRANCH" 2>/dev/null)" \
+            '{facts:{branch:"epic"}, params:{epic:(if $e == "" then "N" else $e end)}}'
         return 0
     fi
     rt_flow_folder_archived && return 0
