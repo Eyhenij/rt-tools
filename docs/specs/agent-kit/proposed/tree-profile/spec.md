@@ -8,22 +8,22 @@
 ## Why
 
 The engine of the task flow and the guards around it assume one kind of tree: the main branch is
-`main`, the hosting is GitHub, a task branch is `<KEY>-<n>-<slug>`, and the task folder is committed.
-A tree that differs in any of these gets a red engine on the first task. Its session then writes its
-own sources and measurers as overrides. Those overrides drift from the package with every edition,
-and the layout check refuses the push because of them.
+`main`, the hosting is GitHub, a task branch is `<KEY>-<n>-<slug>`, the task folder is committed and
+work goes by epics. A tree that differs in any of these gets a red engine on the first task. Its
+session then writes its own sources and measurers as overrides. Those overrides drift from the
+package with every edition, and the layout check refuses the push because of them.
 
-The tree states its kind in its config, and the package reads it from there. No code of the tree is
-needed for any of the four differences.
+The tree states its kind in its config, and the package reads it from there. This agreement covers
+the base, the branch form, work without epics and the reads of Azure DevOps. The task folder kept in
+the working copy is the agreement of RT-3870; delivery on Azure DevOps is that of RT-3871.
 
 ## Terminology
 
 | Term | What it is |
 | --- | --- |
 | tree profile | the block `flow` of `.claude/rt-kit.json` together with `variants.host`: what kind of tree the task flow runs in |
-| base branch | the branch tasks and epics are taken from and that a finished epic merges into; `flow.base`, `main` by default |
+| base branch | the branch tasks are taken from and handed into; `flow.base`, `main` by default |
 | branch form | how the name of a task branch carries the task number; `flow.branch` |
-| task folder in the working copy | `flow.taskFolder: "workcopy"`: the task folder is never committed and never pushed, and the engine reads it from the disk |
 | work without epics | `flow.epics: false`: a task is taken from the base branch and handed by its own PR; no epic plan, branch or card |
 
 ### What it is called in the interface
@@ -34,66 +34,73 @@ needed for any of the four differences.
 | branch form `<KEY>-<n>-<slug>` | `flow.branch: "key-number-slug"` (default) |
 | branch form `<type>/<KEY>-<n>` | `flow.branch: "type/key-number"` |
 | task folder in history | `flow.taskFolder: "history"` (default) |
-| task folder in the working copy | `flow.taskFolder: "workcopy"` |
+| task folder in the working copy | `flow.taskFolder: "workcopy"` (behaviour: RT-3870) |
 | work with epics | `flow.epics: true` (default) |
-| work by tasks without epics | `flow.epics: false` |
+| work without epics | `flow.epics: false` |
 | hosting | `variants.host`: `github` or `azure` |
 
 ## Rules
 
-- **A tree without the block `flow` gets the behaviour of today, byte for byte.** A tree that already
-  works must not change because a neighbour needed a field. SC-AK-2071.
-- **The engine, the guards and the checks take the base branch from `flow.base`.** Every place that
+- **A tree without the block `flow` gets the behaviour of today.** The suites of the engine, the
+  defaults and the hooks pass without a change of their expectations. A tree that already works must
+  not change because a neighbour needed a field. SC-AK-2071.
+- **The engine, the guards and the checks take the base branch from the profile.** Every place that
   compared with `main` or `origin/main` reads one value. A tree whose tasks branch from another base
   otherwise measures every task against the wrong history. SC-AK-2072.
-- **The variable `RT_MAIN_BRANCH` of the tree profile still wins over `flow.base`.** The defaults no
-  longer set it ahead of the profile, so `${RT_MAIN_BRANCH:-<base>}` in the profile works as written.
-  SC-AK-2073.
+- **`RT_MAIN_BRANCH` in the environment wins over `flow.base`.** The hooks pass the base to the
+  engine that way, and a rollout from another branch sets it for one call. The defaults take
+  `flow.base`, then `main`, as they took `main` before: a tree without the field sees no change. A tree
+  names its base by the field, and a line of its profile that replaced `main` by hand is no longer
+  needed. SC-AK-2073.
 - **A branch of the form `<type>/<KEY>-<n>` is a task branch where `flow.branch` names that form.**
-  The engine reads the number from it, and the branch guards take it as a task branch. Its task
-  folder is `<tasks dir>/<type>/<KEY>-<n>`. The other form is then not a task branch. SC-AK-2074.
-- **With `flow.taskFolder: "workcopy"` the engine reads the task folder from the disk.** The plan and
-  the progress count as written by the branch from the moment they stand in the working copy. The
-  stage is started by the progress on disk. The folder counts as taken apart when every step is done
-  and the folder never entered the history. The guard that asks to commit the folder before code does
-  not ask. A folder that did enter the history is a refusal: the tree said it never does. SC-AK-2075.
+  `<type>` is one of `feat`, `fix`, `refactor`, `docs`, `chore`, `style`, `perf`, `test`, `build`,
+  `ci`, `hotfix`. The task key and number are read from it everywhere a branch is read: the engine,
+  the approval of the plan, the plan check, the record count, the role calls, the forecast and the
+  branch guards. Its task folder is `<tasks dir>/<type>/<KEY>-<n>`: the guard of the course of work
+  lets the folder be made from the template there, and the move it names makes the parent directory
+  first. The other form is then not a task branch. SC-AK-2074.
 - **With `variants.host: "azure"` the engine reads work items and PRs through `az`.** The card state,
   the PRs of a branch, the merged and the open PRs of the repository. The remote `origin` must point at
-  `dev.azure.com`; otherwise the read refuses aloud and names the remote. Pipeline runs are not read on
-  this host: the measurer of runs gets an empty list, as on a tree without a PR pipeline. SC-AK-2076.
+  `dev.azure.com` or `<org>.visualstudio.com`; otherwise the read refuses aloud and names the remote.
+  A work item state maps to a column of the engine by the category the hosting gives the state, not
+  by its name: a process of the tree may name its states as it likes (`For review`, `Review
+  approved`). `Proposed` — backlog; `InProgress` — in progress; `Resolved` — review; `Completed`,
+  `Removed` — closed. The categories of a work item type are read once per run. A category outside
+  the table refuses the read aloud and names the state and the category: a guessed column would move
+  the engine on a card nobody moved. SC-AK-2076.
+- **An unknown value of `flow.branch`, `flow.taskFolder` or `flow.epics` refuses the layout.**
+  `agent-kit sync` names the field and the allowed values. A typo must not silently fall back to the
+  default. SC-AK-2077.
+- **A tree of the other kind passes the engine without a single override.** The package suite runs
+  the engine on a sample tree with another base, `<type>/<KEY>-<n>`, no epics and Azure DevOps through
+  a stand-in `az`. A task with a plan of one stage is measured from `задача-взята` to the end of the
+  scenario. SC-AK-2079.
 - **With `flow.epics: false` every task is work outside an epic.** The state `эпик-заведён` is met at
   once, the scenario ends when the PR is handed, and the epic plans of the plans directory are not
   read. The hooks of the epic (the end of an epic, the epic conditions of delivery, the assignment of
   the copy to an epic) stay silent. A tree that leads no epics otherwise has every task held at the
   epic state or sent to a stale epic plan. SC-AK-2080.
-- **An unknown value of `flow.branch`, `flow.taskFolder` or `flow.epics` refuses the layout.**
-  `agent-kit sync` names the field and the allowed values. A typo must not silently fall back to the
-  default. SC-AK-2077.
-- **The expected result of a check line is read without its backticks.** `→ \`1\`` and `→ 1` expect the
-  same `1`. The writer of a plan uses backticks for code by habit, and the step was refused for it.
-  SC-AK-2078.
-- **A tree of each supported kind passes the engine without a single override.** The package suite
-  runs the engine on two sample trees: the default kind, and the kind with another base,
-  `<type>/<KEY>-<n>`, the folder in the working copy, no epics and Azure DevOps. A task with a plan of
-  one stage is measured from `задача-взята` to the end of the scenario. SC-AK-2079.
 
 ## What is out of scope
 
+- The task folder in the working copy: approval by fingerprint, the texts of the rules and of the law
+  for such a tree — RT-3870.
+- Delivery on Azure DevOps: the delivery guards on `az repos pr`, the command that moves a work item,
+  pipeline runs — RT-3871. Until then the measurer of runs gets an empty list on this host.
 - Approval of the plan, the roles before it and the key words for an edit of the engine stay as they
-  are: the owner decided so.
-- A light path without critics is not added.
-- The epic flow on Azure DevOps (the epic label, the board columns) keeps what the board module
-  of that host gives; the columns of a tree's board are named by the tree.
+  are: the owner decided so. A light path without critics is not added.
 - Hosts other than GitHub and Azure DevOps.
 
 ## Contract
 
 | Name | Takes | Returns |
 | --- | --- | --- |
-| `profileOf(config)` | the parsed `.claude/rt-kit.json` | `{ base, branch, taskFolder, epics, host }` with defaults filled |
+| `profileOf(config, env)` | the parsed `.claude/rt-kit.json` and the environment | `{ base, branch, taskFolder, epics, host }` with defaults filled |
 | `readProfile(root)` | the tree root | the same, read once from disk |
-| `taskOfBranch(branch, profile)` | a branch name | the task number or null |
-| `folderOfBranch(branch, profile)` | a branch name | the task folder path or null |
+| `rt_flow_field <name> <default>` | a field of the block `flow` | its value in the shell of a hook, or the default |
+| `taskOfBranch(branch, form)` | a branch name and the branch form | the task number or null |
+| `taskFolderOf(tasksDir, branch, form)` | the tasks directory, a branch name and the form | the task folder path or null |
+| `taskKeyOfBranch(branch, form)` | a branch name and the branch form | `KEY-n` or null |
 
 ### Refusal codes
 
@@ -103,6 +110,7 @@ needed for any of the four differences.
 | `flow.taskFolder` | the value is not `history` or `workcopy` |
 | `flow.epics` | the value is not `true` or `false` |
 | `source.host: origin` | `variants.host` is `azure` and `origin` is not an Azure DevOps repository |
+| `source.host: state` | the category of a work item state is outside the table |
 
 ## Data
 
@@ -135,14 +143,21 @@ Not applicable.
 - **The profile is explicit fields of the config, not guessed from the remote.** The owner chose so.
   Rejected: reading the host from the address of `origin` and the base from `origin/HEAD`; a mirror
   remote and a stale `origin/HEAD` make the guess wrong.
-- **The host is a variant of the engine source, laid out by `variants.host`.** The same mechanism
-  already lays out the rules `*.azure.md`. Rejected: a `switch` by host inside one source.
+- **The source of the hosting takes the reads of Azure DevOps from a module of their own, chosen by
+  `variants.host`.** The cache, the repeat and the reads of `git` stay one. Rejected: a variant file
+  of the whole source, which would split the shared part in two.
 - **Without the block, nothing changes.** Rejected: migrating every tree to an explicit block.
+- **The expected result of a check line keeps its backticks.** A report asked to strip them; in the
+  package a result in backticks is the form `line`, an exact match of the last line, and stripping it
+  would break every plan that uses that form. SC-AK-2078 is issued and stays empty.
+- **SC-AK-2075, the task folder in the working copy, moves to the agreement of RT-3870.** The number
+  is issued here and is not reused.
 
 ## Open questions
 
-- `Q-1` — the board columns of an Azure DevOps tree: the work item states `New`, `Closed`, `Removed`,
-  `Done` are taken as backlog and closed. The work goes with these.
+- `Q-1` — a base named in `flow.base` that the remote does not hold is not checked by the layout: the
+  layout runs without the network. The engine then measures against an empty history; the work goes
+  with that.
 
 ## History of changes
 
