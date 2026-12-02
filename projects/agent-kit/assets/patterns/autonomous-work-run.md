@@ -87,8 +87,16 @@ is removed, that message goes into the quote, and the queue is asked again:
 
 ## A default instead of a question
 
-Written into the grill, into the decisions section — where the owner's answer would have been
-written:
+Taken by the fork decider, which picks by the written rules and writes the line into the decisions of
+the progress; an irreversible, outward or money fork without the owner's word it postpones:
+
+```bash
+node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б> (Recommended)' \
+    --reversible --undo '<а>=<минуты>' --undo '<б> (Recommended)=<минуты>'
+```
+
+A fork the decider refuses is written by hand into the grill, into the decisions section — where
+the owner's answer would have been written:
 
 ```markdown
 - **<что принято>** — <довод>. Спросить было некого: заход автономный. Цена ошибки:
