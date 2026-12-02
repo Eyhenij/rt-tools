@@ -1,15 +1,15 @@
 # One icon input — a glyph
 
-**Status:** proposed · **Revision:** 2 December 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2 December 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the names and the sets of icons — the strategy and the resolver of a glyph; the kit
 settings — the defaults of the dynamic selector
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
 **Procedures:** none
 
-The product agreement of task RT-3084, written before the code from the grill
-`docs/tasks/RT-3084-icon-single-input/grill.md`. It merges into
-`docs/specs/ui-kit-v2/icon-material-names/` by one of the last commits of the branch, with the
-scenario numbers unchanged.
+A subdomain of the second kit's spec, next to the names and the sets of icons in
+`docs/specs/ui-kit-v2/icon-material-names/`, written before the code by task RT-3084 of the epic
+RT-2863. It stands apart from that subdomain because the two scenario lists together pass the
+length limit of a document.
 
 ## Why
 
@@ -232,3 +232,5 @@ None.
   `SC-UKV-540` and `SC-UKV-545` keep their promise. The rule of `SC-UKV-774` "a kit name the font
   cannot draw draws the kit drawing" widens to the 31 lowercase names without a sign; the scenario
   keeps its promise.
+- 2 December 2026 — the agreement came into force as a subdomain of its own rather than inside the
+  icon subdomain: the scenario lists of both together pass the length limit of a document.

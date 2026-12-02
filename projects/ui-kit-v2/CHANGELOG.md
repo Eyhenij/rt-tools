@@ -4,6 +4,9 @@
 
 - **rt:ui-kit-v2:** `rt-field` с входом `choiceState` показывает ошибку и звёздочку флажка, переключателя, счётчика и радиокнопки, а они краснеют; без входа поля не меняются (RT-2880)
 - **rt:ui-kit-v2:** `RtFieldControl` — общая основа флажка, переключателя, счётчика и радиокнопки; отключение, касание и запись значения прежние. Наследник этих полей в приложении проверяет у себя занятые имена: `element`, `invalid`, `errors`, `required`, `control$`, `emitChange`, `markTouched`, `speaks`, `requiredValidator`, у радиокнопки ещё `unfit` (RT-2880)
+- **rt:ui-kit-v2:** у каждого места значка есть вход-строка от `glyph`: главный значок — `glyph`, другое место — `<место>Glyph`, список — `<место>Glyphs`. Новый вход рисует по стратегии значка и побеждает старый вход своего места; без него компонент рисует прежнее, своё умолчание тоже. Таблица входов — в разделе устаревшего ниже (RT-3084)
+- **rt:ui-kit-v2:** размер и цвет значка начала у `rt-select`, `rt-multiselect`, `rt-autocomplete` и `rt-input-number` задают свойства `--rt-field-icon-size` и `--rt-field-icon-color`; по умолчанию они равны ступени `sm` и приглушённому тону, вид прежний (RT-3084)
+- **rt:ui-kit-v2:** у 31 строчного имени кита нет знака в шрифте Material, и по стратегии `font` такое имя теперь рисуется рисунком кита, а не буквами. Это `at`, `bell`, `bot`, `briefcase`, `building`, `burger`, `calendar`, `clock`, `clone`, `comments`, `desktop`, `file`, `groupen`, `hashtag`, `heart`, `images`, `microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`, `stock`, `tags`, `telegram`, `ticket`, `unlock`, `users`, `video`. Другие 31 строчное имя знак имеют и по `font` рисуются лигатурой, как прежде. Это `bolt`, `book`, `box`, `camera`, `cloud`, `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`, `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`, `stop`, `tablet`, `wallet`, `warning`, `wifi` (RT-3084)
 
 ### Code Refactoring
 
@@ -13,6 +16,28 @@
 ### Deprecations
 
 - **rt:ui-kit-v2:** `IRtDataTable`, `TRtDataTableFilters`, `ERtDataTableColumnType`, `ERtDataTableFilterType`, `ERtDataTableCellColor` и `RT_DATA_TABLE_PRESET_FROM_HOST` из `@rt-tools/ui-kit-v2/core` устарели: бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета (RT-2883)
+- **rt:ui-kit-v2:** старые входы значка устарели и снимаются задачей RT-3836, не раньше следующей минорной версии кита. Пустая строка на новом входе снимает значок там, где старый вход принимает `null`; у кнопок управления она считается незаданной. Скрипт `migrations/rename-icon-names.mjs` входы не переписывает (RT-3084)
+
+| Компонент                                                              | Старый вход            | Новый вход               |
+| ---------------------------------------------------------------------- | ---------------------- | ------------------------ |
+| `rt-icon`                                                              | `name`                 | `glyph`                  |
+| `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item`          | `icon`                 | `glyph`                  |
+| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`             | `icon`                 | `glyph`                  |
+| `[rtButton]`, `rt-speed-menu`                                          | `icon`                 | `glyph`                  |
+| `[rtButton]`                                                           | `loadingIcon`          | `loadingGlyph`           |
+| `rt-image-upload`                                                      | `chooseIcon`           | `chooseGlyph`            |
+| `rt-tag`                                                               | `iconEnd`              | `endGlyph`               |
+| `rt-input`, `rt-select`, `rt-multiselect`, `rt-autocomplete`, `rt-input-number` | `iconLeft`    | `startGlyph`             |
+| `rt-input`                                                             | `iconRight`            | `endGlyph`               |
+| `rt-pagination`                                                        | `prevIcon`, `nextIcon` | `prevGlyph`, `nextGlyph` |
+| `rt-toggle-switch`                                                     | `iconOn`, `iconOff`    | `onGlyph`, `offGlyph`    |
+| `rt-inline-edit`                                                       | `fieldIcon`            | `fieldGlyph`             |
+| `[rtTab]`, `rt-table`, `rt-tree`, `rt-draggable-tree`, `rt-tree-selector`, `rt-aside`, `rt-chat` | `emptyIcon` | `emptyGlyph` |
+| `rt-action-bar`, `rt-action-bar-holder`                                | `closeIcon`            | `closeGlyph`             |
+| `rt-dynamic-selector`, `rt-dynamic-input`                              | `invitationIcon`       | `invitationGlyph`        |
+| `rt-dynamic-selector`, `rt-dynamic-input`                              | `invitationButtonIcon` | `invitationButtonGlyph`  |
+| `rt-dynamic-selector`, `rt-dynamic-input`                              | `clearIcon`            | `clearGlyph`             |
+| `rt-thread-list`, `rt-ai-chat`                                         | `emptyPreviewIcons`    | `emptyPreviewGlyphs`     |
 
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 

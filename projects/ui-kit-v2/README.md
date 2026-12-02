@@ -285,6 +285,18 @@ export const appConfig: ApplicationConfig = {
 убрана, и приложение, пришедшее с него, заменяет имена скриптом `migrations/rename-icon-names.mjs`.
 Настройки наборов, `glyphStrategy`, переход и список ломающих изменений — в [ICONS.md](./ICONS.md).
 
+### Один вход значка — глиф
+
+Каждое место значка принимает строку входом от `glyph`: `glyph` у главного значка, `startGlyph` и
+`endGlyph` у поля, `emptyGlyph` у пустого состояния, `emptyPreviewGlyphs` у строк-превью. Строка
+рисуется по стратегии значка: по `map-first` имя кита — рисунком кита, другое имя — шрифтом
+Material. По `font` шрифт рисует всё, кроме имён, которых в нём нет: имён с дефисом или заглавной
+буквой и 31 строчного имени без знака (`at`, `bell`, `bot`, `briefcase`, `building`, `burger`,
+`calendar`, `clock`, `clone`, `comments`, `desktop`, `file`, `groupen`, `hashtag`, `heart`, `images`,
+`microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`, `stock`,
+`tags`, `telegram`, `ticket`, `unlock`, `users`, `video`). Старые входы `icon`, `iconLeft`,
+`emptyIcon` и другие устарели и снимаются задачей RT-3836; таблица перехода — в журнале изменений.
+
 Шрифт кит везёт сам. Начертания Montserrat лежат в
 `node_modules/@rt-tools/ui-kit-v2/src/assets/fonts`, объявления `@font-face` — в слое оформления,
 и адрес в них относительный: сборка приложения разрешает его от места файла стилей и уносит
