@@ -26,7 +26,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 import { RtCheckboxComponent } from '@rt-tools/ui-kit-v2/checkbox';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -167,6 +167,12 @@ export class RtTreeComponent<TValue> {
         this.nodes().length > 0 ? this.t().uiNothingFound : this.t().uiNoOptions
     );
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     public readonly nodes: InputSignal<ReadonlyArray<IRtTree.Node<TValue>>> = input.required<ReadonlyArray<IRtTree.Node<TValue>>>();
     public readonly value: ModelSignal<ReadonlyArray<TValue>> = model<ReadonlyArray<TValue>>([]);
     public readonly mode: InputSignal<IRtTree.Mode> = input<IRtTree.Mode>('multiple');
@@ -197,7 +203,11 @@ export class RtTreeComponent<TValue> {
     });
 
     /** Выключенное дерево не меняет выбор ни кликом, ни клавишей, ни «выбрать всё»; ветки раскрываются стрелкой. */
-    /** Значок кита над подписью пустого дерева. Без него пустое дерево — одна подпись. */
+    /**
+     * Значок кита над подписью пустого дерева. Без него пустое дерево — одна подпись.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /**
@@ -207,6 +217,9 @@ export class RtTreeComponent<TValue> {
     public readonly nodeEndTemplate: InputSignal<TemplateRef<IRtTree.NodeContext<TValue>> | null> = input<TemplateRef<
         IRtTree.NodeContext<TValue>
     > | null>(null);
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Разметка под подписью каждой строки, отданная входом; вход сильнее директивы `rtTreeNodeMeta`. */
     public readonly nodeMetaTemplate: InputSignal<TemplateRef<IRtTree.NodeContext<TValue>> | null> = input<TemplateRef<

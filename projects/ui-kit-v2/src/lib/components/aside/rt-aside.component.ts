@@ -26,6 +26,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, RT_KIT_LABELS, rtKitLabel, RtSlotOutletDirective, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import {
     IRtSheetConfirmLabels,
@@ -232,6 +233,12 @@ export class RtAsideComponent {
         (): boolean => this.requestError() !== null && this.requestError() !== undefined
     );
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     public readonly size: InputSignal<TRtAsideSize> = input<TRtAsideSize>('md');
     public readonly contentLayout: InputSignal<TRtAsideContentLayout> = input<TRtAsideContentLayout>('default');
     public readonly width: InputSignal<string | null> = input<string | null>(null);
@@ -270,11 +277,18 @@ export class RtAsideComponent {
         transform: booleanAttribute,
     });
 
-    /** Значок заглушки; `null` убирает его. */
+    /**
+     * Значок заглушки; `null` убирает его.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>('inbox');
 
     /** Заголовок заглушки; `null` и пустая строка оставляют подпись кита `uiEmptyTitle`. */
     public readonly emptyTitle: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Пояснение под заголовком заглушки; `null` — без него. */
     public readonly emptyDescription: InputSignal<string | null> = input<string | null>(null);

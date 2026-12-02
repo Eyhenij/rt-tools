@@ -3,7 +3,7 @@
         <!-- Плашка-поле: значок и поле внутри одной плашки. Ширину задаёт невидимая копия текста под
              полем — плашка растёт с текстом до своего предела, дальше поле прокручивается. -->
         <label rtElem="chip-field" qa-dataid="inline-edit-chip" [rtMod]="{ disabled: disabled() }">
-            <rt-icon rtElem="chip-icon" size="sm" [name]="fieldIcon()" />
+            <rt-icon rtElem="chip-icon" size="sm" [name]="fieldPlace()?.name ?? null" [glyph]="fieldPlace()?.glyph ?? null" />
             <span rtElem="sizer" rtTooltipWhenTruncated [rtTooltip]="chipText()">
                 <span rtElem="mirror" aria-hidden="true">{{ chipText() }}</span>
                 <!-- Обрезка посередине: копия выше по-прежнему задаёт ширину и будит подсказку, а этот

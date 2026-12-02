@@ -13,11 +13,11 @@
         [disabled]="isDisabled()"
         (click)="toggle()">
         <span rtElem="track">
-            @if (iconOff(); as iconOffName) {
-                <rt-icon rtElem="icon-off" size="sm" [name]="iconOffName" />
+            @if (offPlace(); as off) {
+                <rt-icon rtElem="icon-off" size="sm" [name]="off.name" [glyph]="off.glyph" />
             }
-            @if (iconOn(); as iconOnName) {
-                <rt-icon rtElem="icon-on" size="sm" [name]="iconOnName" />
+            @if (onPlace(); as on) {
+                <rt-icon rtElem="icon-on" size="sm" [name]="on.name" [glyph]="on.glyph" />
             }
             <span rtElem="thumb"></span>
         </span>

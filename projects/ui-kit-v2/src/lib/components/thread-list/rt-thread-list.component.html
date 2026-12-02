@@ -119,7 +119,7 @@
                     @for (row of emptyPreviewRows(); track row.id) {
                         <div rtElem="empty-card" [rtMod]="{ offset: row.offset }">
                             <span rtElem="empty-avatar">
-                                <rt-icon size="sm" [name]="row.icon" />
+                                <rt-icon size="sm" [name]="row.icon" [glyph]="row.glyph" />
                             </span>
                             <span rtElem="empty-lines">
                                 <span rtElem="empty-line" [rtMod]="{ short: true }"></span>

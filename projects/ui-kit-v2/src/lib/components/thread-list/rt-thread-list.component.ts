@@ -150,14 +150,23 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
 
     protected readonly skeletonRows: number[] = Array.from({ length: SKELETON_ROWS_COUNT }, (_: unknown, i: number): number => i);
 
-    /** Декоративные строки-превью пустого состояния: значок строки из `emptyPreviewIcons`, каждая вторая сдвинута. */
-    protected readonly emptyPreviewRows: Signal<readonly IRtThreadList.PreviewRow[]> = computed((): readonly IRtThreadList.PreviewRow[] =>
-        this.emptyPreviewIcons().map((icon: IRtIcon.Name, index: number): IRtThreadList.PreviewRow => ({
-            icon,
+    /**
+     * Декоративные строки-превью пустого состояния, каждая вторая сдвинута. Список `emptyPreviewGlyphs`
+     * побеждает `emptyPreviewIcons`: пустой список — строк нет, пустой глиф — строка без значка.
+     */
+    protected readonly emptyPreviewRows: Signal<readonly IRtThreadList.PreviewRow[]> = computed((): readonly IRtThreadList.PreviewRow[] => {
+        const glyphs: readonly string[] | null = this.emptyPreviewGlyphs();
+        const places: ReadonlyArray<{ icon: IRtIcon.Name | null; glyph: string | null }> =
+            glyphs !== null
+                ? glyphs.map((glyph: string) => ({ icon: null, glyph: glyph || null }))
+                : // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+                  this.emptyPreviewIcons().map((icon: IRtIcon.Name) => ({ icon, glyph: null }));
+        return places.map((place: { icon: IRtIcon.Name | null; glyph: string | null }, index: number): IRtThreadList.PreviewRow => ({
+            ...place,
             id: index,
             offset: index % 2 === 1,
-        }))
-    );
+        }));
+    });
 
     protected readonly searchControl: FormControl<string> = new FormControl<string>('', {
         nonNullable: true,
@@ -209,8 +218,15 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     /** Пояснение под заголовком ошибки; пусто — подпись кита */
     public readonly errorDescription: InputSignal<string> = input<string>('');
 
-    /** Значки декоративных строк-превью пустого состояния, по строке на значок */
+    /**
+     * Значки декоративных строк-превью пустого состояния, по строке на значок
+     *
+     * @deprecated Задайте `emptyPreviewGlyphs`; вход `emptyPreviewIcons` снимается задачей RT-3836.
+     */
     public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(PREVIEW_ICONS);
+
+    /** Глифы строк-превью пустого состояния, по строке на глиф; побеждают `emptyPreviewIcons`. */
+    public readonly emptyPreviewGlyphs: InputSignal<readonly string[] | null> = input<readonly string[] | null>(null);
 
     public readonly loading: InputSignalWithTransform<boolean, boolean | string> = input<boolean, boolean | string>(false, {
         transform: booleanAttribute,

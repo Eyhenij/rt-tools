@@ -19,7 +19,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon, TRtKitLabelParams } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtMenuItemComponent } from '@rt-tools/ui-kit-v2/menu';
 import { RtPopoverDirective } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -97,16 +97,29 @@ export class RtActionBarComponent {
         }))
     );
 
+    /** Значок места `closeIcon`: новый вход `closeGlyph` побеждает старый. */
+    protected readonly closePlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.closeIcon(), this.closeGlyph(), false)
+    );
+
     /** На телефоне панель открывается в нижней шторке кита; `false` оставляет её у кнопки. */
     public readonly sheet: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
         transform: booleanAttribute,
     });
 
     public readonly config: InputSignal<IRtActionBar.Config> = input.required<IRtActionBar.Config>();
-    /** Значок кнопки, закрывающей полосу. */
+    /**
+     * Значок кнопки, закрывающей полосу.
+     *
+     * @deprecated Задайте `closeGlyph`; вход `closeIcon` снимается задачей RT-3836.
+     */
     public readonly closeIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('close');
 
     public readonly actionRun: OutputEmitterRef<IRtActionBar.Action> = output<IRtActionBar.Action>();
+
+    /** Значок кнопки закрытия строкой: рисуется по стратегии глифов и побеждает `closeIcon`. */
+    public readonly closeGlyph: InputSignal<string | null> = input<string | null>(null);
 
     public readonly closed: OutputEmitterRef<void> = output<void>();
 

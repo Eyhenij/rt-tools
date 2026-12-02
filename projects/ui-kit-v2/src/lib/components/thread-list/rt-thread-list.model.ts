@@ -45,7 +45,10 @@ export namespace IRtThreadList {
     /** Декоративная строка-превью пустого состояния. */
     export interface PreviewRow {
         id: number;
-        icon: IRtIcon.Name;
+        /** Имя кита из `emptyPreviewIcons`; `null`, когда строку задал `emptyPreviewGlyphs`. */
+        icon: IRtIcon.Name | null;
+        /** Глиф из `emptyPreviewGlyphs`; `null` — значок задан именем кита или строки без значка. */
+        glyph: string | null;
         offset: boolean;
     }
 }

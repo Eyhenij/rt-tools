@@ -386,7 +386,8 @@
             <rt-empty-state
                 rtElem="placeholder"
                 qa-dataid="chat-empty-hint"
-                [icon]="emptyIcon()"
+                [icon]="emptyPlace()?.name ?? null"
+                [glyph]="emptyPlace()?.glyph ?? null"
                 [title]="emptyTitle()"
                 [description]="emptyHintText()" />
         </ng-template>

@@ -75,8 +75,15 @@ export class RtActionBarHolderComponent {
 
     protected readonly leaving: Signal<boolean> = this.#leaving.asReadonly();
 
-    /** Значок кнопки, закрывающей полосу, — уходит в саму полосу. */
+    /**
+     * Значок кнопки, закрывающей полосу, — уходит в саму полосу.
+     *
+     * @deprecated Задайте `closeGlyph`; вход `closeIcon` снимается задачей RT-3836.
+     */
     public readonly closeIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('close');
+
+    /** Значок кнопки закрытия строкой: передаётся панели и побеждает `closeIcon`. */
+    public readonly closeGlyph: InputSignal<string | null> = input<string | null>(null);
 
     constructor() {
         effect((): void => {
