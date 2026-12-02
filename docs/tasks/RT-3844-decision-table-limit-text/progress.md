@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 2 — Текст отказа
 - **Done:** план одобрен владельцем 02.12, отметка plan-red записана
 - **Next step:** заменить фразу в таблице решений
@@ -16,11 +16,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Заменить фразу о пропуске в тексте ветки `push_ahead` на фразу о запрете диспетчера; начало отказа «BLOCKED: the heavy steps of this tree run ahead» не менять — по нему `record-count.mjs:119` узнаёт отказ
-- [ ] 1.2 Разложить пакет в дерево: `pnpm run agent-kit:sync`, затем сверка
-- [ ] 2.1 Прогнать набор таблицы решений
-- [ ] 2.2 Прогнать набор решателя
-- [ ] 2.3 Прогнать набор подсчёта отказов
+- [x] 1.1 Заменить фразу о пропуске в тексте ветки `push_ahead` на фразу о запрете диспетчера; начало отказа «BLOCKED: the heavy steps of this tree run ahead» не менять — по нему `record-count.mjs:119` узнаёт отказ
+- [x] 1.2 Разложить пакет в дерево: `pnpm run agent-kit:sync`, затем сверка
+- [x] 2.1 Прогнать набор таблицы решений
+- [x] 2.2 Прогнать набор решателя
+- [x] 2.3 Прогнать набор подсчёта отказов
 
 ## Decisions along the way
 
