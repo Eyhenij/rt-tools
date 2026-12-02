@@ -128,7 +128,7 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
   forms was passed by usual spellings in both review rounds; a short list of the parts known to write
   nothing errs towards a refusal instead.
 - **A guard that reads a flag from a command line scans it with quotes, and is tested on every form
-  the texts that order the call prescribe, the tree's own included.** A regular expression over the
+  the texts that order the call prescribe, the tree's own included.** A regular expression of the docs guard over the
   line read `-F` inside a `-m` body, inside `-am`, inside `-m"…"` and after an escaped quote, and
   fell in both review rounds of one task. Such a scan blanks quoted spans keeping their offsets and
   reads the first `commit` call. The forms are taken from every text that orders the call, the
@@ -145,9 +145,9 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
   task creation after the end of an epic went out so and was narrowed by the next commit. A line in
   a message: a flag written inside the message body lifted the docs guard, the item above. A path
   in the decisions: a footprint directory row with a trailing slash was lifted by any decisions
-  line. A file: a stale fallback, 49 of them in the main copy, outranked a newer section. The scenarios of a release carry the releasing form, a
-  refusal or an unrelated value, the same token where it does not count, and a leftover of an
-  earlier run.
+  line. A file: a stale fallback left by earlier runs outranked a newer section. The scenarios of a
+  release carry the releasing form, a refusal or an unrelated value, the same token where it does
+  not count, and a leftover of an earlier run.
 - **A change of what a text orders is searched across the package by meaning, not by its old
   words.** One rule speaks from several resources: host variants and numbered parts, cold parts,
   the refusal text of a guard, the samples in the scenarios. The samples of «Оставшийся шаг» were
