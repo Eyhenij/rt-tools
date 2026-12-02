@@ -67,8 +67,9 @@ export class RtCalendarComponent {
         viewChildren<ElementRef<HTMLButtonElement>>('dayButton');
 
     /**
-     * День, что стоит в порядке обхода Tab в режиме сетки: `activeKey`, иначе выбранный, иначе
-     * сегодняшний, иначе первый доступный. Вне режима сетки — `null`, и каждый день обходится Tab.
+     * День, что стоит в порядке обхода Tab в режиме сетки: `activeKey`, иначе выбранный, иначе начало
+     * диапазона, иначе сегодняшний, если он доступен, иначе первый доступный. Вне режима сетки —
+     * `null`, и каждый день обходится Tab.
      */
     protected readonly rovingKey: Signal<string | null> = computed((): string | null => {
         if (!this.grid()) {
@@ -76,12 +77,21 @@ export class RtCalendarComponent {
         }
         const days: IRtCalendar.Day[] = this.months().flatMap((month: IRtCalendar.Month): IRtCalendar.Day[] => [...month.days]);
         const active: string | null = this.activeKey();
-        const pick: IRtCalendar.Day | undefined =
-            days.find((day: IRtCalendar.Day): boolean => day.key === active) ??
-            days.find((day: IRtCalendar.Day): boolean => day.state === ERtCalendarDayState.Chosen) ??
-            days.find((day: IRtCalendar.Day): boolean => day.today === true) ??
-            days.find((day: IRtCalendar.Day): boolean => !day.disabled);
-        return pick?.key ?? null;
+        // Порядок признаков. Сегодня за границей выключено, а на выключенную кнопку фокус не встаёт.
+        const signs: ReadonlyArray<(day: IRtCalendar.Day) => boolean> = [
+            (day: IRtCalendar.Day): boolean => day.key === active,
+            (day: IRtCalendar.Day): boolean => day.state === ERtCalendarDayState.Chosen,
+            (day: IRtCalendar.Day): boolean => day.state === ERtCalendarDayState.Start,
+            (day: IRtCalendar.Day): boolean => day.today === true && !day.disabled,
+            (day: IRtCalendar.Day): boolean => !day.disabled,
+        ];
+        for (const sign of signs) {
+            const pick: IRtCalendar.Day | undefined = days.find(sign);
+            if (pick !== undefined) {
+                return pick.key;
+            }
+        }
+        return null;
     });
 
     /**
@@ -141,14 +151,22 @@ export class RtCalendarComponent {
 
     constructor() {
         afterRenderEffect((): void => {
-            const key: string | null = this.rovingKey();
-            if (!this.#keyed() || key === null) {
-                return;
+            this.rovingKey();
+            if (this.#keyed()) {
+                this.focusRovingDay();
             }
-            this.dayButtons()
-                .find((button: ElementRef<HTMLButtonElement>): boolean => button.nativeElement.dataset['iso'] === key)
-                ?.nativeElement.focus();
         });
+    }
+
+    /** Ставит фокус на день, с которого ходят стрелки, — например, когда открылась панель с календарём. */
+    public focusRovingDay(): void {
+        const key: string | null = this.rovingKey();
+        if (key === null) {
+            return;
+        }
+        this.dayButtons()
+            .find((button: ElementRef<HTMLButtonElement>): boolean => button.nativeElement.dataset['iso'] === key)
+            ?.nativeElement.focus();
     }
 
     protected onDayKey(event: KeyboardEvent, day: IRtCalendar.Day): void {

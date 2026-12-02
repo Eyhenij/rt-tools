@@ -36,6 +36,7 @@
         </div>
 
         @if (view() === 'days') {
+            <!-- Месяцев два, в шторке и при `single` — один: их число решает `months()`, шаблон рисует, что дали. -->
             <rt-calendar
                 rtElem="calendar"
                 qa-dataid="date-range-calendar"

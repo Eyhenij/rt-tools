@@ -7,6 +7,7 @@ import {
     linkedSignal,
     output,
     signal,
+    viewChild,
     ChangeDetectionStrategy,
     Component,
     InputSignal,
@@ -113,6 +114,7 @@ interface IPresetView {
     host: {
         class: BEM_BLOCK,
         '[class.rt-date-range-panel--sheet]': 'sheet()',
+        '[class.rt-date-range-panel--single]': 'single() && !sheet()',
         '(keydown.escape)': 'onEscape($event)',
     },
 })
@@ -124,6 +126,8 @@ export class RtDateRangePanelComponent {
     readonly #firstDay: Signal<number> = computed((): number => rtDateFirstDay(this.#locale()));
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
+    /** Календарь панели: он рисует все показанные месяцы и знает день, с которого ходят стрелки. */
+    protected readonly calendar: Signal<RtCalendarComponent | undefined> = viewChild(RtCalendarComponent);
     protected readonly weekdays: Signal<readonly string[]> = computed((): readonly string[] => rtDateWeekdays(this.#locale()));
     protected readonly today: Signal<string> = computed((): string => rtDateNow(this.now() ?? this.#openedAt, 1).day);
 
@@ -241,6 +245,10 @@ export class RtDateRangePanelComponent {
     public readonly sheet: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
+    /** Один месяц во всплывающей панели: окно не вмещает два рядом. Варианты остаются колонкой слева. */
+    public readonly single: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
     /**
      * Момент, от которого считаются «сегодня» и быстрые варианты. Поле его не задаёт — панель
      * читает часы сама; задаёт витрина, чтобы кадр не менялся день ото дня.
@@ -281,6 +289,11 @@ export class RtDateRangePanelComponent {
             this.picked.emit(draft);
             this.closed.emit();
         }
+    }
+
+    /** Ставит фокус на день календаря, с которого ходят стрелки; в сетке месяцев или лет фокус не трогает. */
+    public focusDay(): void {
+        this.calendar()?.focusRovingDay();
     }
 
     /** «Сбросить»: снимает оба края, значение поля пишет только «Применить». */
@@ -386,10 +399,10 @@ export class RtDateRangePanelComponent {
         }
     }
 
-    /** Показанные месяцы `YYYY-MM`: два рядом, в шторке — один. */
+    /** Показанные месяцы `YYYY-MM`: два рядом, в шторке и в узком окне — один. */
     #shown(): string[] {
         const first: string = this.shownMonth();
-        return this.sheet() ? [first] : [first, rtDateAddMonths(first, 1)];
+        return this.sheet() || this.single() ? [first] : [first, rtDateAddMonths(first, 1)];
     }
 
     #lastShown(): string {

@@ -32,23 +32,34 @@
                 (clicked)="clear($event)" />
         }
         <rt-icon-button
+            #openButton
             rtElem="open"
             qa-dataid="date-range-open"
             icon="calendar-2"
             size="sm"
             variant="ghost"
             iconColor="muted"
-            rtPopoverAlign="end"
+            rtPopoverFitViewport
+            [rtPopoverPositions]="positions"
             [rtPopoverOrigin]="host"
             [ariaLabel]="t().uiOpenCalendar"
             [disabled]="isDisabled()"
             [rtPopover]="panelTpl"
             [rtPopoverDisabled]="useSheet() || isDisabled()"
-            (clicked)="openPanel()" />
+            (clicked)="openPanel()"
+            (rtPopoverOpened)="onPopoverOpened()"
+            (rtPopoverClosed)="onPopoverClosed()" />
 
         <ng-template #panelTpl>
             <div rtElem="popup" qa-dataid="date-range-popup">
-                <rt-date-range-panel [value]="range()" [min]="min()" [max]="max()" (picked)="onPicked($event)" (closed)="closePanel()" />
+                <rt-date-range-panel
+                    #popupPanel
+                    [value]="range()"
+                    [min]="min()"
+                    [max]="max()"
+                    [single]="single()"
+                    (picked)="onPicked($event)"
+                    (closed)="closePanel()" />
             </div>
         </ng-template>
 

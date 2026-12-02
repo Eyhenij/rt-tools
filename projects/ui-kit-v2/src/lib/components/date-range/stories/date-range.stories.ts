@@ -9,6 +9,7 @@ export default {
     argTypes: {
         min: { control: { type: 'text' } },
         max: { control: { type: 'text' } },
+        fieldsToTheRight: { control: { type: 'boolean' } },
     },
 } as Meta<TestRtDateRangeComponent>;
 
@@ -19,5 +20,19 @@ export const Playground: TStory = {
     args: {
         min: null,
         max: null,
+    },
+};
+
+/**
+ * Поле периода и два поля правее — как в строке отборов: кнопка панели стоит не у правого края окна.
+ * На этой истории меряют, что панель не выходит за окно на любой ширине: до 600 px — шторка, уже
+ * 860 px — один месяц, шире — два.
+ */
+export const FieldsToTheRight: TStory = {
+    parameters: storySnapshotSkip('закрытое поле уже стоит в матрицах; история нужна для замера открытой панели на разных окнах'),
+    args: {
+        min: null,
+        max: null,
+        fieldsToTheRight: true,
     },
 };
