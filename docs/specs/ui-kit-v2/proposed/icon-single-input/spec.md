@@ -52,7 +52,8 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   scheme would bring back the question this work closes: which input names an icon here.
 - **A glyph from the new input draws by the strategy of the icon.** By `map-first` a glyph that is
   a kit name draws its drawing; by `font` it draws the ligature, unless the font cannot draw it — a
-  kit name with a hyphen or a capital letter, like `calendar-2` or `docBox`, draws its drawing.
+  kit name with a hyphen or a capital letter, like `calendar-2` or `docBox`, or one of the 31 names
+  without a sign named below, draws its drawing.
   This is the rule of `glyph` on the icon, applied to every place but the menu item: a select prefix
   and an icon button given the same glyph draw the same thing under either strategy.
 - **An old input draws exactly as before until task RT-3836 removes it.** A kit name from an input
@@ -89,24 +90,27 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   hides the icon, as today.
 - **The size and the colour of the start icon of the select, the multiselect, the autocomplete and
   the number input are set by the properties `--rt-field-icon-size` and `--rt-field-icon-color`.**
-  The first takes a length, the second a colour; their defaults are the length of the step `sm` and
-  the colour `muted`, what the template writes today, so a field without the properties looks as
-  before. The label inside these fields takes its offset from the same size property. The input
-  keeps its own `--rt-input-icon-size` and `--rt-input-icon-color` for its start and end icons:
-  under the material preset they already give it another size.
-- **A kit name without a Material pair draws as any glyph of its letters.** By `map-first` it draws
-  its drawing. By `font` a name with a hyphen or a capital letter draws its drawing; a name of
-  lowercase letters only draws the ligature, as a glyph does today. The decision is one for each of
-  the 62 such names: `at`, `bell`, `bolt`, `book`, `bot`, `box`, `briefcase`, `building`, `burger`,
-  `calendar`, `camera`, `clock`, `clone`, `cloud`, `code`, `comments`, `database`, `desktop`,
-  `directions`, `file`, `filter`, `globe`, `groupen`, `hashtag`, `heart`, `help`, `image`, `images`,
-  `inbox`, `info`, `link`, `list`, `lock`, `map`, `microsoft`, `mobile`, `paperclip`, `pause`,
-  `percentage`, `phone`, `print`, `qrcode`, `replay`, `reply`, `reset`, `send`, `server`, `shield`,
-  `sitemap`, `spinner`, `stock`, `stop`, `tablet`, `tags`, `telegram`, `ticket`, `unlock`, `users`,
-  `video`, `wallet`, `warning`, `wifi`. Drawing the kit drawing for them would change `glyph="info"`
-  on the icon, which draws the Material `info` under `font` today. The journal names the list: an
-  application that moves such a name from an old input under `font` gets the font's word, and keeps
-  the old input or sets `glyphStrategy` on the icon where it wants the kit drawing.
+  The first takes a length, the second a colour. They are kit tokens: their defaults stand in the
+  semantic layer as the step `sm` of the icon and the colour `muted`, what the template writes today,
+  so a field without them looks as before under every preset. The label of these fields keeps its
+  offset as today. The input keeps its own `--rt-input-icon-size` and `--rt-input-icon-color` for
+  its start and end icons: under the material preset they already give it another size.
+- **A field with a start icon from the new input lays out as a field with the old one.** The marks
+  of a field with a start icon follow the icon the field draws, whichever input named it, so the
+  label does not run over the icon.
+- **A kit name without a Material pair draws its drawing where the font has no sign for it.** 302 of
+  the 364 kit names have no pair. 240 of them hold a hyphen or a capital letter, and the font draws
+  none of them: they draw the kit drawing under both strategies, as today. Of the 62 names of
+  lowercase letters only, the font has a sign for 31: `bolt`, `book`, `box`, `camera`, `cloud`,
+  `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`,
+  `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`,
+  `stop`, `tablet`, `wallet`, `warning`, `wifi`. Under `font` these draw the ligature, as today.
+  The other 31 have no sign: `at`, `bell`, `bot`, `briefcase`, `building`, `burger`, `calendar`,
+  `clock`, `clone`, `comments`, `desktop`, `file`, `groupen`, `hashtag`, `heart`, `images`,
+  `microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`,
+  `stock`, `tags`, `telegram`, `ticket`, `unlock`, `users`, `video`. Under `font` these draw the kit
+  drawing. Today a glyph of such a name under `font` draws its letters as text in place of an icon.
+  The signs were read from the codepoints list of the font Material Symbols Outlined.
 - **The place look of a button hides the new input too.** A place that removes the icon of the
   button removes it whichever input named it.
 - **The speed menu draws `close` while open, whatever input names its icon.**
@@ -117,12 +121,14 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
 ## What is out of scope
 
 - Removing the old inputs and moving the defaults of the places to the new inputs — task RT-3836.
-  After it a default of lowercase letters only, like `inbox` or `close`, draws the ligature under
-  `font`; that change belongs to RT-3836.
-- Icon fields of data passed to a component — a segment of the toggle button group, an action of
-  the action bar, a page header action, a filter control, a section nav item, a thread list record,
-  a service logo, a notification — a task of its own: the card's sign speaks of component inputs;
-  the icon of a toast — task RT-2478.
+  Its card carries the card sign "no component has an input of type `IRtIcon.Name`". After it a
+  default of lowercase letters only, like `inbox` or `close`, draws the ligature under `font`; that
+  change belongs to RT-3836.
+- Icon fields of data passed to a component, a task of its own: the card's sign speaks of component
+  inputs. These are a segment of the toggle button group, an action of the action bar, a page
+  header action, a badge of the aside header, an item of the split button, of the side menu and of
+  the speed menu, a filter control, a section nav item, a thread list record, the workspace
+  details, a service logo and a notification. The icon of a toast is task RT-2478.
 - The other inputs around an icon name no icon and keep their names. These are `iconColor`,
   `iconFill`, `iconSize`, `iconSpin`, `iconPos` and the `iconLeft…` and `iconRight…` inputs of an
   action, a tooltip and a disabled state. The same holds for `hideIcon` of the message,
@@ -223,4 +229,6 @@ None.
   and "the icon button, the toggle button group, the split button and the empty state take a glyph
   next to their kit name" of the icon subdomain stay for the inputs that existed before this work.
   The new inputs get the rule "a new input wins over the old input of its place". Scenarios
-  `SC-UKV-540` and `SC-UKV-545` keep their promise.
+  `SC-UKV-540` and `SC-UKV-545` keep their promise. The rule of `SC-UKV-774` "a kit name the font
+  cannot draw draws the kit drawing" widens to the 31 lowercase names without a sign; the scenario
+  keeps its promise.

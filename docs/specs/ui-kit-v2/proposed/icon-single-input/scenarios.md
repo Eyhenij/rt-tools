@@ -139,3 +139,19 @@ When a menu item gets `glyph="search"`
 Then its icon refers to the kit symbol `search`, as before this work
 
 Not covered: the test is written by the code stage of task RT-3084.
+
+### SC-UKV-2120 — a kit name without a sign in the font draws the kit drawing under `font`
+
+Given the application draws glyphs by the strategy `font`
+When an icon button gets `glyph="users"`
+Then its icon refers to the kit symbol `users`, and no text stands in it
+
+Not covered: the test is written by the code stage of task RT-3084.
+
+### SC-UKV-2121 — a select with only a start glyph lays out its label as with the old input
+
+Given a select with a label
+When it gets `startGlyph="history"` and no `iconLeft`
+Then its host carries the mark of a field with a start icon, as with `iconLeft="history"`
+
+Not covered: the test is written by the code stage of task RT-3084.
