@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.4 · pitfalls/turn-conduct.md · 35a9fe43bc7d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/turn-conduct.md · 35a9fe43bc7d · правится надстройкой, не здесь -->
 # Session turn — cold part
 
 Pitfalls: cases and numbers that used to stand next to the rule's articles. Loaded not with the

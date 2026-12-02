@@ -16,7 +16,8 @@
 # went past the wording convention whole. The path is taken by the shared parse of write targets,
 # and the new text is the body of the command — the written text stands inside it.
 #
-# FAIL-OPEN: no node, no check, a foreign tool, not `.md` → pass.
+# FAIL-OPEN: no check, a foreign tool, not `.md` → pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is recorded by the shared deny tail, not by the
 # guard itself.

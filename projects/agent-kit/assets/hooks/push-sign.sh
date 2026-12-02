@@ -35,7 +35,8 @@
 # `--ours`, `-p` — and a new branch from the current tip are no switch. `opaque` — commands the parse cannot read: a shell reading them from
 # its input, `source` of a substitution, or a text whose function calls grow without bound.
 #
-# FAIL-OPEN: no perl — no output, and the guard passes, like any other breakage of it.
+# FAIL-OPEN: a perl that fails — no output, and the guard passes, like any other breakage of it.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 rt_push_calls() {
     command -v perl >/dev/null 2>&1 || return 0

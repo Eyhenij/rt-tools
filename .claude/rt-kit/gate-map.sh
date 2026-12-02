@@ -40,6 +40,12 @@ skill_for() {
     case "$kind" in
         edit)
             case "$target" in
+                # The table of assignments and the name of the copy hold the data of a copy, not a
+                # text of the layer: no layer rule says anything about them.
+                */.claude/rt-kit/assignments.md | */.claude/rt-kit/tree-name)
+                    return 0
+                    ;;
+
                 # The roles, the commands, the settings and the session handover: the rule for
                 # them is the thing itself.
                 */.claude/agents/* | */.claude/commands/* | */.claude/workflows/* | */.claude/settings*.json | */.claude/handoff/* | */.claude/rt-kit/proposals/*)
@@ -165,7 +171,10 @@ skill_for() {
                     return 0
                     ;;
 
-                */apps/message-bus-admin-e2e/*)
+                # The two end-to-end suites and the question put to the entry stand: they are judged by
+                # the verifiability rules, not by the rule of the showcase frames. The texts of the
+                # entry suite stay with the wording rule, so its code and settings are named one by one.
+                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json | */tools/auth-stand-check.mjs)
                     printf '%s\n' 'testing'
                     printf '%s\n' 'browser-verification'
                     return 0
@@ -387,6 +396,45 @@ skill_for() {
                 -e 'tools/cargo-(pull|mark|close|fixed)\.mjs'; then
                 printf '%s\n' 'cargo-triage'
                 printf '%s\n' 'cargo-triage-validate'
+            fi
+            # The entry stand is one for every working copy and the pipeline runner, and a call that
+            # changes it recreates the server under a neighbour's run: the stand pattern is demanded
+            # before such a call. A command is read where it stands: at the start of the text, after a
+            # separator or an opening bracket. The text is not parsed as a shell would parse it, so a
+            # mention behind a separator inside a message or a here-document demands the pattern too:
+            # that costs one read, a call passed by costs a neighbour's run. A continued line is
+            # joined, the others are joined by «;».
+            called="$(printf '%s' "${target//\\$'\n'/ }" | tr '\n' ';')"
+            e2es='(auth-example|message-bus-admin)-e2e'
+            # What may stand before the command in its place: wrappers and variables, in any order.
+            before='((timeout[[:space:]]+(-[a-z][[:space:]]+[0-9]+[[:space:]]+)?[0-9]+[smh]?|gtimeout[[:space:]]+[0-9]+|caffeinate([[:space:]]+-[a-z]+)*|command|nohup|time|env|then|do|if|else|while|until|!|node[[:space:]]+[^[:space:]]*shot-browser\.mjs|[A-Za-z_][A-Za-z0-9_]*=("[^"]*"|'"'[^']*'"'|[^[:space:]]*))[[:space:]]+)*'
+            head='(^|[;&|({])[[:space:]]*'"$before"
+            pm='(pnpm|npm|yarn|npx)([[:space:]]+(-s|--silent|-w|run|exec|(-C|--dir|--prefix|--filter)([[:space:]]+|=)[^[:space:]]+))*[[:space:]]+'
+            bin='([^[:space:];&|]*/)?'
+            flags='([[:space:]]+-[^[:space:];&|]+)*[[:space:]]+'
+            quote="[\"']?"
+            end='([[:space:];&|)<>]|$)'
+            verbs='[[:space:]](up|run|create|start|restart|pause|down|stop|kill|rm)'"$end"
+            composed='docker([[:space:]]+|-)compose[^;&|]*'
+            # A command named by itself, wherever it stands in the call.
+            if printf '%s' "$called" | grep -qE \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)'"$end" \
+                -e "$head($pm)?$bin"'nx[[:space:]]+run'"$flags$quote$e2es"':e2e' \
+                -e "$head($pm)?$bin"'nx[[:space:]]+e2e'"$flags$e2es" \
+                -e "$head($pm)?$bin"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]](-t|--targets?)([[:space:]]+|=)'"$quote"'([a-z0-9:-]+(,|[[:space:]]+))*e2e([[:space:],;&|)<>"'"'"']|$)' \
+                -e "$head"'node[[:space:]]+((--[a-z-]+=[^[:space:]]+|--(enable|inspect|require|env|no|max|stack|trace)[a-z-]*)[[:space:]]+)*[^-[:space:];&|]*[^[:space:];&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
+                -e "$head"'node[[:space:]]+tools/auth-stand-check\.mjs' \
+                -e "$head($pm)?$bin"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
+                -e "$head$composed"'(deploy/auth/compose\.yml|(-p|--project-name)([[:space:]]+|=)rt-auth)[^;&|]*'"$verbs" \
+                -e "$head"'docker[[:space:]]+(container[[:space:]]+)?(rm|restart|stop|kill|start)[^;&|]*[[:space:]]rt-auth-' ||
+                # A command that is of the stand only from its directory: the change of directory and
+                # the command are looked for apart, so other commands may stand between them.
+                { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+[^;&|]*'"$e2es" &&
+                    printf '%s' "$called" | grep -qE -e "$head($pm)?$bin"'playwright[[:space:]]+test' \
+                        -e "$head"'node[[:space:]]+stand/(up|drop-stale)\.mjs'; } ||
+                { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+([^;&|]*[/"'"'"'])?deploy/auth/?(["'"'"'[:space:];&|]|$)' &&
+                    printf '%s' "$called" | grep -qE "$head$composed$verbs"; }; then
+                printf '%s\n' 'browser-verification-stand'
             fi
             ;;
     esac
