@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.4 · pitfalls/testing.md · 4a6b92fd934a · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/testing.md · 4a6b92fd934a · правится надстройкой, не здесь -->
 # Verification — cold part
 
 Pitfalls: traps already stepped on. Loaded not with the rule but on demand — an ordinary

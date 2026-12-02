@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/dispatch.sh · 5a23319b946f · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/dispatch.sh · 5a23319b946f · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event

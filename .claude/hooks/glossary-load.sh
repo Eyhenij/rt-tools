@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/glossary-load.sh · ae2ff658bfac · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/glossary-load.sh · ae2ff658bfac · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # SessionStart: the project glossary goes into the context in full, on every session start.
 #

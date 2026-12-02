@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/night-call.sh · 3da7cec58aba · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/night-call.sh · 3da7cec58aba · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh
 # Whether the night runs, asked of the engine. NOT a guard: it has no `rt-hook:` declaration and
 # hooks into no agent event. A caller sources it, asks `rt_night_call` and reads its code.

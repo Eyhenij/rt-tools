@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — about one turn. Load when a turn is being ended — what it ends with, what the owner is told about a step that is theirs, what backs a statement about the tree, what the guards watch. Pattern task-flow-handoff. The whole course of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.4 · rules/turn-conduct.md · 2bea4adb007d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · rules/turn-conduct.md · 2bea4adb007d · правится надстройкой, не здесь -->
 
 # Turn conduct — how it works here
 

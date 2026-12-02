@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/time-limit.sh · 976e4c688e39 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/time-limit.sh · 976e4c688e39 · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: perl, then `timeout`, then `gtimeout`; with
 # none of them the call runs without a limit — judged late beats not judged.
 #

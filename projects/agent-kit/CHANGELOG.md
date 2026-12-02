@@ -1,4 +1,31 @@
-## [Unreleased]
+# [0.43.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.4...rt-agent-kit%400.43.0) (2026-12-02)
+
+**Метрика выпуска:** нет. Ремонт — проверки без node, jq, perl и за пределом пропускали действие молча, теперь запрещают и называют выход
+
+### Bug Fixes
+
+- **rt:agent-kit:** git-хуки запрещают пин node старее 18 по ответу владельца (RT-3796) ([c948b20](https://github.com/Eyhenij/rt-tools/commit/c948b201d5699b159784786237a5b98265a31415))
+- **rt:agent-kit:** perl идёт первым ограничителем, и вызов не переживает снятие хука после первого круга ревью (RT-3779) ([16c7023](https://github.com/Eyhenij/rt-tools/commit/16c7023488b2bd1cb19408ee003e7f339e264828))
+- **rt:agent-kit:** вложенный ограничитель ждёт после сигнала вдвое меньше внешнего после второго круга ревью (RT-3779) ([c812a35](https://github.com/Eyhenij/rt-tools/commit/c812a35eade3fcc30ecac73b253e896de14d8fa8))
+- **rt:agent-kit:** диспетчер не запирает сессию и тексты говорят об отказе после первого круга ревью (RT-3780) ([550d120](https://github.com/Eyhenij/rt-tools/commit/550d12085ad629525995d6bfd66f78d38692f556))
+- **rt:agent-kit:** зависшая проверка ночи запрещает действие, а окно разрешения запрещается там же, где вызов (RT-3832) ([4d67a1a](https://github.com/Eyhenij/rt-tools/commit/4d67a1afb1e5182e673afd291db926c11fa14390))
+- **rt:agent-kit:** команда установки node проходит там, где помогает, после второго круга ревью (RT-3796) ([d1a6d01](https://github.com/Eyhenij/rt-tools/commit/d1a6d013c448ff511e717b32b34f7ded0ae94a08))
+- **rt:agent-kit:** набор хода работы держит живой запуск 30 секунд и не краснеет под нагрузкой (RT-3822) ([a48f2e0](https://github.com/Eyhenij/rt-tools/commit/a48f2e0f8d3a0ca402f74132ed3931d110625f2e))
+- **rt:agent-kit:** набор хода работы ждёт метку команды шага после первого круга ревью (RT-3822) ([c5230f2](https://github.com/Eyhenij/rt-tools/commit/c5230f2e14eac0d88cb28e5e0d46078b5d8dbfcb))
+- **rt:agent-kit:** набор хода работы проверяет, что оборванный запуск вернул папку, после второго круга ревью (RT-3822) ([208ffbc](https://github.com/Eyhenij/rt-tools/commit/208ffbc96a52e9138423d0993de947abcb83b8fe))
+- **rt:agent-kit:** негодная команда и node не по пину запрещают действие (RT-3796) ([4a4ab09](https://github.com/Eyhenij/rt-tools/commit/4a4ab0944ba9586da0b7bb1060653d93c53363ac))
+- **rt:agent-kit:** негодный байт не стирает слова запрета окна, тексты называют окно после второго круга ревью (RT-3832) ([e89b3f7](https://github.com/Eyhenij/rt-tools/commit/e89b3f793c14e424b9066815257d19db0ff69c58))
+- **rt:agent-kit:** отказ о негодном ограничителе называет рабочий выход и пин берётся у сессии после второго круга ревью (RT-3780) ([dbc1cba](https://github.com/Eyhenij/rt-tools/commit/dbc1cba6ba8df76c16067f578976e461113a32c5))
+- **rt:agent-kit:** отказ окна разбирается при управляющем знаке, повторный конец хода отпущен после первого круга ревью (RT-3832) ([efb28eb](https://github.com/Eyhenij/rt-tools/commit/efb28ebdb093ae93ba30f1e6da358b738052c5ed))
+- **rt:agent-kit:** отказ отправки о node называет выход из своей строки (RT-3796) ([c33accd](https://github.com/Eyhenij/rt-tools/commit/c33accdbbea0fe881723f97a4fb9eb14e875d0b8))
+- **rt:agent-kit:** отказ при отправке не обещает пропуск по пределу, а называет запрет диспетчера (RT-3844) ([ca0c845](https://github.com/Eyhenij/rt-tools/commit/ca0c845fc416480a4b2ca459045ac5f3637d483f))
+- **rt:agent-kit:** правки пределов проверок после второго круга ревью (RT-3797) ([3924df6](https://github.com/Eyhenij/rt-tools/commit/3924df66294dfc8d45bc4034e85db8ddf011a608))
+- **rt:agent-kit:** правки пределов проверок после первого круга ревью (RT-3797) ([50dc6d5](https://github.com/Eyhenij/rt-tools/commit/50dc6d53f5d0e488fc5372e1efa4dc4a30ac7fc0))
+- **rt:agent-kit:** предел получает каждая проверка диспетчера, зависшая запрещает действие (RT-3797) ([3ec8b04](https://github.com/Eyhenij/rt-tools/commit/3ec8b043cacb2ecaba877f0341660a7638642e1a))
+- **rt:agent-kit:** проверка открытия PR объявляет предел на повтор шагов плана (RT-3797) ([03b1ba6](https://github.com/Eyhenij/rt-tools/commit/03b1ba677653024988bdfb8ce1790045df8568e6))
+- **rt:agent-kit:** пять хуков ограничивают время через rt_limited и снимают по пределу вызов вместе с потомками (RT-3779) ([e3bc3ed](https://github.com/Eyhenij/rt-tools/commit/e3bc3ed833e4d8ff83ce6a877c5a4070f2bdd439))
+- **rt:agent-kit:** старый пин запрещён и выход по node не зацикливается после первого круга ревью (RT-3796) ([b30e36f](https://github.com/Eyhenij/rt-tools/commit/b30e36fc1e4f632af30cef59ba9da65ec146bf10))
+- **rt:agent-kit:** хуки отказывают без команды и по пределу вместо молчаливого пропуска (RT-3780) ([36fd85f](https://github.com/Eyhenij/rt-tools/commit/36fd85faf96e154002bd47fdf9f49b0164933f6c))
 
 ### После обновления
 

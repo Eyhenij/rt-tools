@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.4 · pitfalls/testing.2.md · ca6b66bc98c8 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/testing.2.md · ca6b66bc98c8 · правится надстройкой, не здесь -->
 # Verifiability — cold part, second file
 
 What the rule `testing` handed over when cut to its statements, every article whole.
