@@ -72,5 +72,7 @@ the next cycle starts from the report again.
   repair that widened what a guard reads: a guard that starts seeing a new place refuses more and is
   right. A share is read against its denominator, and a repair names no metric at all.
 - **A baseline recalled, not measured.** The base written into the plan from memory read 2 where the
-  records of the task's own branch gave 1. The base is the output of a command named in the task next
-  to the metric, counted over the records of that branch alone.
+  records of the task's own branch gave 1. The base is counted over the same records the verdict will
+  read, and the place it was counted from stands next to it: a metric over weeks — the command and
+  its period, as in the sample line; a metric judged by tasks — the records of the branch of each
+  task, never the words of a session.

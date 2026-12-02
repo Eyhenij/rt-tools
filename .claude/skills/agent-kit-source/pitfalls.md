@@ -128,11 +128,12 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
   forms was passed by usual spellings in both review rounds; a short list of the parts known to write
   nothing errs towards a refusal instead.
 - **A guard that reads a flag from a command line scans it with quotes, and is tested on every form
-  the package's own texts prescribe.** A regular expression over the line read `-F` inside `-am`,
-  inside `-m"…"` and after an escaped quote, and fell in both review rounds. The scan blanks quoted
-  spans keeping their offsets and reads the first `commit` call. The forms are taken from the texts
-  that order the call: the delivery loop orders `git -c … commit -F`, and the guard did not judge it
-  at all; `-C <dir>` moves the judged copy, and `-- <paths>` narrows what is judged.
+  the texts that order the call prescribe, the tree's own included.** A regular expression over the
+  line read `-F` inside a `-m` body, inside `-am`, inside `-m"…"` and after an escaped quote, and
+  fell in both review rounds of one task. Such a scan blanks quoted spans keeping their offsets and
+  reads the first `commit` call. The forms are taken from every text that orders the call, the
+  package's and the tree's: the tree's delivery loop orders `git -c … commit -F`, and the guard did
+  not judge it at all; `-C <dir>` moves the judged copy, and `-- <paths>` narrows what is judged.
 - **Nothing builds the package while the push set runs.** The set calls `pnpm run agent-kit:check`,
   and its build begins by removing `dist/agent-kit`. A role or a second session that builds the
   package in the same minute — the metrics report of the pattern `task-flow-cycle` builds it too —
@@ -141,10 +142,10 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
 - **A guard's release is tested on the forms that must not release it, not only on the one that
   must.** A release checked on its happy form passes whatever resembles it. The owner's word:
   «Позже», «Пока ничего» and an answer about something else passed as consent, and the release of
-  task creation after the end of an epic went out so. A line in a message: `-F <file>` written
-  inside a `-m` body lifted the docs guard. A path in the decisions: a footprint directory row with
-  a trailing slash was lifted by any decisions line. A file: a stale fallback, 49 of them on one
-  machine, outranked a newer section. The scenarios of a release carry the releasing form, a
+  task creation after the end of an epic went out so and was narrowed by the next commit. A line in
+  a message: a flag written inside the message body lifted the docs guard, the item above. A path
+  in the decisions: a footprint directory row with a trailing slash was lifted by any decisions
+  line. A file: a stale fallback, 49 of them in the main copy, outranked a newer section. The scenarios of a release carry the releasing form, a
   refusal or an unrelated value, the same token where it does not count, and a leftover of an
   earlier run.
 - **A change of what a text orders is searched across the package by meaning, not by its old

@@ -24,7 +24,7 @@ Cold part: `pitfalls.md` — the whole text, every section and article with its 
 - **A replay whose judge did not run leaves the hook text unmeasured.**
 - **A guard over shell commands names the harmless parts, not the writing ones.**
 - **A guard that reads a flag from a command line scans it with quotes, and is tested on every form
-  the package's own texts prescribe.**
+  the texts that order the call prescribe, the tree's own included.**
 - **Nothing builds the package while the push set runs.**
 - **A guard's release is tested on the forms that must not release it, not only on the one that
   must.**
