@@ -10,10 +10,10 @@
 
 ## Steps
 
-- [>] 1.1 Карта правил печатает `kit-approval` для плана задачи, чей текст называет исходник кита
-- [ ] 1.2 Правило `kit-approval` говорит, что карта вызывает его на плане с файлом кита
-- [ ] 1.3 Прежний абзац правила о том, что карта его не вызывает, снят
-- [ ] 2.1 Разбор снятий переезжает в `text.mjs`, проверка следа снимает путь строкой решений, сценарии SC-AK-2093 и SC-AK-2094
+- [x] 1.1 Карта правил печатает `kit-approval` для плана задачи, чей текст называет исходник кита
+- [x] 1.2 Правило `kit-approval` говорит, что карта вызывает его на плане с файлом кита
+- [x] 1.3 Прежний абзац правила о том, что карта его не вызывает, снят
+- [>] 2.1 Разбор снятий переезжает в `text.mjs`, проверка следа снимает путь строкой решений, сценарии SC-AK-2093 и SC-AK-2094
 - [ ] 2.2 Набор перед отправкой держит файл номера процесса и снимает его на выходе, сценарий SC-AK-2098
 - [ ] 2.3 Хук передачи под живым набором пишет запасной файл, сценарии SC-AK-2095 и SC-AK-2096
 - [ ] 2.4 Вход в заход берёт более свежую передачу, сценарий SC-AK-2097
@@ -29,6 +29,24 @@
 ## Decisions along the way
 
 - **План прочитан ролями трижды до одобрения** — первое чтение дало девять и пять замечаний (читатель передачи после сжатия, общая грамматика снятия, номер чужого процесса, метрика, сторож `Docs-skip` вместо оговорки, образец плана пакета, узкая ветка карты, п. 7 в образцах пакета), второе — свежесть запасного файла, общее сопоставление пути, источник метрики, ещё три образца «Можно вливать», третье — удаление файла при чтении снято: оно теряло свежую передачу. Affected stage of the plan: 1, 2, 3.
+
+- **Ожидания проверок плана записаны в обратных кавычках** — движок читает такую запись формой «строка» и сравнивает вывод с текстом `/…/` или `= 1` целиком, так что ни один шаг не совпал бы (шаг 1.1: вывод `gate-map-loop: 134 ok, 0 failures`, «не совпало»). Команды прежние, ожидания — те же, без кавычек. Affected stage of the plan: 1, 2, 3.
+- `.claude/rt-kit/gate-map.sh` превышение: plus 9 против plus 6 — ветка читает и записываемый текст, и файл плана на диске, с комментарием о том, зачем второе. Affected stage of the plan: 1.
+- **Проверка шага 1.1 заменена:** `set -o pipefail; bash tools/tests/gate-map-loop.test.sh 2>&1 | tail -1` → /^gate-map-loop: 13\d ok, 0 failures$/
+- **Проверка шага 1.2 заменена:** `grep -c "on the plan of a task that names a kit source file" .claude/skills/kit-approval/SKILL.md` → = 1
+- **Проверка шага 1.3 заменена:** `awk '/the map gives one rule per edit/ { n++ } END { print n + 0 }' .claude/skills/kit-approval/SKILL.md` → = 0
+- **Проверка шага 2.1 заменена:** `set -o pipefail; bash projects/agent-kit/tests/task-flow-script.test.sh 2>&1 | tail -1` → /^сценарий task flow: 37[2-9] ok, 0 провалов$/
+- **Проверка шага 2.2 заменена:** `set -o pipefail; bash projects/agent-kit/tests/push-ahead-copy.test.sh 2>&1 | tail -1` → /: (5[6-9]|6\d) ok, 0 провалов$/
+- **Проверка шага 2.3 заменена:** `set -o pipefail; bash projects/agent-kit/tests/handoff-write.test.sh 2>&1 | tail -1` → /^хук передачи: 2[5-9] ok, 0 провалов$/
+- **Проверка шага 2.4 заменена:** `set -o pipefail; bash projects/agent-kit/tests/turn-entry-load.test.sh 2>&1 | tail -1` → /^хук входа в заход: 2[5-9] ok, 0 провалов$/
+- **Проверка шага 2.5 заменена:** `set -o pipefail; bash projects/agent-kit/tests/docs-guard.test.sh 2>&1 | tail -1` → /^гард документов: 3\d ok, 0 провалов$/
+- **Проверка шага 3.1 заменена:** `grep -c "A panel placed against its anchor is measured across anchor places and heights" projects/agent-kit/assets/patterns/browser-verification-measure.md` → = 1
+- **Проверка шага 3.2 заменена:** `grep -c "A size written to a node nested in a kit copy" projects/agent-kit/assets/pitfalls/mockups.needs-mockups.md` → = 1
+- **Проверка шага 3.3 заменена:** `grep -c "a path the code turned out not to need" projects/agent-kit/assets/samples/tasks/_template/plan.md` → = 1
+- **Проверка шага 3.4 заменена:** `awk '/Можно вливать|Осталось дождаться прогона/ { n++ } END { print n + 0 }' projects/agent-kit/assets/pitfalls/git-workflow-pr-body.github.md projects/agent-kit/assets/pitfalls/task-flow-close.2.md projects/agent-kit/assets/pitfalls/git-workflow-pr.2.gitlab.md projects/agent-kit/assets/pitfalls/git-workflow-pr.2.azure.md projects/agent-kit/assets/pitfalls/git-workflow-pr.azure.md` → = 0
+- **Проверка шага 3.5 заменена:** `node tools/check-specs.mjs` → exit 0
+- **Проверка шага 3.6 заменена:** `node tools/check-dupes.mjs && node tools/check-file-size.mjs` → exit 0
+- **Проверка шага 3.7 заменена:** `pnpm run -s agent-kit:check` → exit 0
 
 ## Sessions
 
