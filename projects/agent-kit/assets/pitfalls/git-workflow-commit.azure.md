@@ -186,6 +186,7 @@ as in `git commit -F -` with the text after it.
 - Two commits chained in one call: a commit refused by the message check leaves its files in the
   index, and the next `git commit` takes them under its own subject. One commit is one call, and
   its outcome is read before the next; a swallowed one is split by `git reset --soft HEAD~1` and two
-  commits anew. A push chained after a commit is refused whole the same way: the push guard judges
-  the copy at the launch of the line, finds it dirty, and the commit never runs.
+  commits anew. A push chained after a commit is refused whole where the heavy steps run ahead
+  (`RT_PUSH_HEAVY_AHEAD=1`): the guard reads the copy dirty at the launch of the line, trusts no
+  mark, and the commit never runs.
 - The owner's edit takes neither the token nor the variables — they are only for machine work.

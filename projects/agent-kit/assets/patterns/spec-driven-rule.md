@@ -267,7 +267,7 @@ reference — it changes how a story is written.
   written without reading that rule, and the two say different things. The rule of the subject is
   looked up first, and the new article quotes the nearest one of its articles. A miss added to a
   pattern is read against that pattern's own sample the same way:
-  a miss the sample breaks teaches both, and the reader follows the code.
+  a miss the sample breaks teaches both, and the reader follows the sample.
 - A split left a pointer under the old state heading and cut its next-move line together with the
   moved text. A heading of the form «State `name`» keeps every duty of a state section wherever it
   stands, and the check of the next move reads it so: the pointer names its own next move, or the
