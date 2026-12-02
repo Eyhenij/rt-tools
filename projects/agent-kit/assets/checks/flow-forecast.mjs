@@ -56,7 +56,7 @@ const FROM_RECORD = new Set([
 const GUARDED = new Set(['Edit', 'Write', 'MultiEdit', 'Bash']);
 
 /** A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`. */
-const TASK_BRANCH = { test: (branch) => /^[A-Z]+-\d+-/.test(branch) || taskKeyOfBranch(branch, 'type/key-number') !== null };
+export const isTaskBranch = (branch) => /^[A-Z]+-\d+-/.test(branch ?? '') || taskKeyOfBranch(branch, 'type/key-number') !== null;
 
 const STEP_RUN = /task-flow-script\.mjs\s+step\s+(\d+\.\d+)/;
 
@@ -165,9 +165,9 @@ export async function forecastCopies({ copies, window, model, base, openReaders,
     const seen = new Set();
     const counts = { stops: 0, held: 0, judged: 0, refused: 0, laidStops: 0, ended: 0, missed: 0, longest: 0 };
 
-    const inScenario = (branch, cwd) => TASK_BRANCH.test(branch ?? '') || cwd === tree;
+    const inScenario = (branch, cwd) => isTaskBranch(branch) || cwd === tree;
     const handed = (branch, at) => {
-        const removedAt = TASK_BRANCH.test(branch ?? '') ? history.removedAt(branch) : null;
+        const removedAt = isTaskBranch(branch) ? history.removedAt(branch) : null;
         return removedAt !== null && removedAt <= at;
     };
 

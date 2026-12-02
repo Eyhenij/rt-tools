@@ -193,6 +193,20 @@ JS
     }
     report 'SC-AK-2074 — вызовы ролей: ключ ветки fix/RT-7' "$(verdict_task fix fix/RT-7)" 'task=RT-7'
     report 'SC-AK-2074 — вызовы ролей: release/RT-7 не задача' "$(verdict_task release release/RT-7)" 'task=none'
+
+    # Прогноз и разбор действий узнают ветку fix/RT-7
+    report 'SC-AK-2074 — прогноз: fix/RT-7 и RT-7-x — ветки задачи, release/RT-7 и main — нет' \
+        "$(node --input-type=module -e "import { isTaskBranch } from '$CHECKS/flow-forecast.mjs'; console.log(['fix/RT-7', 'RT-7-x', 'release/RT-7', 'main'].map(isTaskBranch).join(' '));")" \
+        'true true false false'
+    report 'SC-AK-2074 — разбор действий: ветка fix/RT-7 от origin — ветка задачи' \
+        "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b fix/RT-7 origin/develop"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_local') ? 'местная' : 'задачи');" 2>&1)" 'задачи'
+
+    # Три копии списка типов ветки: модуль профиля, умолчания оболочки и вызовы ролей
+    TYPES_JS="$(sed -nE "s/^const BRANCH_TYPES = \[(.*)\];$/\1/p" "$CHECKS/flow-profile.mjs" | tr -d "' " | tr ',' '|')"
+    TYPES_SH="$(sed -nE "s/^RT_BRANCH_TYPES='(.*)'$/\1/p" "$DEFAULTS/project.sh")"
+    TYPES_ROLES="$(sed -nE 's/.*s#\^\(([a-z|]+)\)\/.*/\1/p' "$HOOKS/role-calls.sh")"
+    report 'SC-AK-2074 — список типов ветки один во всех трёх копиях' \
+        "$([ -n "$TYPES_JS" ] && [ "$TYPES_JS" = "$TYPES_SH" ] && [ "$TYPES_JS" = "$TYPES_ROLES" ] && echo совпадают || echo "js=$TYPES_JS sh=$TYPES_SH roles=$TYPES_ROLES")" 'совпадают'
 fi
 
 if want azure; then
@@ -256,6 +270,15 @@ SH
         "$(remote_of https://acme.visualstudio.com/DefaultCollection/_git/web)" 'https://dev.azure.com/acme web web'
     report 'SC-AK-2076 — битая кодировка в имени не роняет разбор' "$(remote_of https://dev.azure.com/acme/Shop/_git/we%ZZb)" 'https://dev.azure.com/acme Shop we%ZZb'
     report 'SC-AK-2076 — GitHub — не Azure' "$(remote_of https://github.com/acme/shop.git)" 'null'
+    report 'SC-AK-2076 — старый адрес dev.azure.com без проекта' "$(remote_of https://acme@dev.azure.com/acme/_git/web)" 'https://dev.azure.com/acme web web'
+    report 'SC-AK-2076 — ssh в виде URL' "$(remote_of ssh://git@ssh.dev.azure.com/v3/acme/Shop/web)" 'https://dev.azure.com/acme Shop web'
+    report 'SC-AK-2076 — адрес _git/_optimized называет тот же репозиторий' \
+        "$(remote_of https://dev.azure.com/acme/Shop/_git/_optimized/web)" 'https://dev.azure.com/acme Shop web'
+
+    # Отказ настроек не повторяется: карточку в состоянии без колонки спрашивают один раз
+    : > "$AZ_LOG"
+    on_host "$REPO" '(host.reset(), host.issue(12))' > /dev/null
+    report 'SC-AK-2076 — отказ настроек хоста не повторяется' "$(grep -c 'work-item show --id 12' "$AZ_LOG")" '1'
 
     # Отказ настроек хоста движок называет строкой hosting, а не одним «unknown»
     mkdir -p "$REPO/docs/tasks/fix/AB-1"

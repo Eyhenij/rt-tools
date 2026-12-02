@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/task-flow-script.mjs · abe3c52e2431 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/task-flow-script.mjs · 20f14e8f394d · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -111,7 +111,7 @@ export function measureStates(model, read) {
             if (error?.name !== SILENT) throw error;
             exits[state.key] = 'unknown';
             firstUnknown ??= index;
-            hosting ??= error.message || null;
+            hosting ??= String(error.message ?? '').split('\n')[0].trim() || null;
             continue;
         }
         exits[state.key] = met;

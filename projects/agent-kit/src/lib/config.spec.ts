@@ -1,4 +1,4 @@
-import { ConfigError, EBranchForm, ETaskFolder, IConfig, parseConfig } from './config.js';
+import { ConfigError, EBranchForm, ETaskFolder, flowFault, IConfig, parseConfig } from './config.js';
 
 describe('parseConfig — профиль дерева flow', () => {
     it('SC-AK-2071 — без блока flow профиль по умолчанию', () => {
@@ -21,11 +21,25 @@ describe('parseConfig — профиль дерева flow', () => {
         ['{"flow":{"taskFolder":"disk"}}', 'flow.taskFolder'],
         ['{"flow":{"epics":"no"}}', 'flow.epics'],
         ['{"flow":"develop"}', 'flow'],
-        ['{"variants":{"host":"azure"}}', 'flow.epics'],
-        ['{"variants":{"host":"azure"},"flow":{"epics":true}}', 'flow.epics'],
     ])('SC-AK-2077 — неизвестное значение %s отказывает с именем поля', (text: string, field: string) => {
         expect(() => parseConfig(text)).toThrow(ConfigError);
         expect(() => parseConfig(text)).toThrow(field);
+    });
+});
+
+describe('flowFault — сочетание профиля, на котором раскладка не начинается', () => {
+    it.each([
+        ['{"variants":{"host":"azure"}}', 'flow.epics'],
+        ['{"variants":{"host":"azure"},"flow":{"epics":true}}', 'flow.epics'],
+    ])('SC-AK-2077 — %s: раскладка отказывает и называет поле, конфиг при этом читается', (text: string, field: string) => {
+        const config: IConfig = parseConfig(text);
+
+        expect(flowFault(config)).toContain(field);
+    });
+
+    it('SC-AK-2077 — azure без эпиков и github с эпиками раскладку не держат', () => {
+        expect(flowFault(parseConfig('{"variants":{"host":"azure"},"flow":{"epics":false}}'))).toBeNull();
+        expect(flowFault(parseConfig('{"variants":{"host":"github"}}'))).toBeNull();
     });
 });
 

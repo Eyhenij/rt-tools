@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-delivery-conflict.sh · e20f9731fd59 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-delivery-conflict.sh · 7e2ce698f9cd · правится надстройкой, не здесь
 # A conflicting PR of one's own, for the delivery guard: while at least one handed-over piece of
 # work is marked conflicting, a new one is not taken.
 #
@@ -94,7 +94,7 @@ rt_delivery_conflict() {
         esac
     fi
     if [ -z "$taking" ] \
-        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+[A-Za-z]+-[0-9]+'; then
+        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+([A-Za-z]+-[0-9]+|('"${RT_BRANCH_TYPES}"')/[A-Z]+-[0-9]+)'; then
         taking='creating a branch for a task'
     fi
     if [ -z "$taking" ] \

@@ -110,7 +110,7 @@ export function measureStates(model, read) {
             if (error?.name !== SILENT) throw error;
             exits[state.key] = 'unknown';
             firstUnknown ??= index;
-            hosting ??= error.message || null;
+            hosting ??= String(error.message ?? '').split('\n')[0].trim() || null;
             continue;
         }
         exits[state.key] = met;

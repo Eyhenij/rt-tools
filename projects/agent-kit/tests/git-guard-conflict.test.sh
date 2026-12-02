@@ -70,6 +70,10 @@ dlv_reason "SC-AK-786 — отказ называет конфликтующую
     'git checkout -b RT-1531-next origin/main' '#1529 RT-1527-probe'
 dlv "SC-AK-872 — заведение ветки с флагом перед -b отбито так же" "$STUCK" \
     'git checkout -q -b RT-1531-next origin/main' deny
+dlv "SC-AK-2074 — заведение ветки формы fix/RT-7 отбито так же" "$STUCK" \
+    'git checkout -b fix/RT-1531 origin/main' deny
+dlv "SC-AK-2074 — ветка release/RT-1531 под задачу не считается" "$STUCK" \
+    'git checkout -b release/RT-1531 origin/main' PASS
 
 # SC-AK-787 — заведение задачи
 dlv "SC-AK-787 — заведение задачи отбито" "$STUCK" 'npm run task:new -- --title x' deny

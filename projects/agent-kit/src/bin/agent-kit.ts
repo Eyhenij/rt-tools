@@ -457,7 +457,7 @@ export async function main(argv: readonly string[]): Promise<IOutcomeOfCommand> 
 // Отказ настройки дерева — одна строка с полем и допустимыми значениями, а не стек вызовов.
 const outcome: IOutcomeOfCommand = await main(process.argv.slice(2)).catch((error: unknown): IOutcomeOfCommand => {
     if (error instanceof ConfigError) {
-        return { code: 1, lines: [`${CONFIG_PATH}: ${error.message}`] };
+        return { code: 1, lines: [error.message.startsWith(CONFIG_PATH) ? error.message : `${CONFIG_PATH}: ${error.message}`] };
     }
     throw error;
 });

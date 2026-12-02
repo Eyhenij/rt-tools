@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/host-azure.mjs · c72675d12ba6 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/host-azure.mjs · d0574dcf4cb7 · правится надстройкой, не здесь
 /**
  * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
  * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
@@ -41,17 +41,19 @@ const decoded = (part) => {
 };
 
 const REMOTES = [
-    /ssh\.dev\.azure\.com:v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
-    /vs-ssh\.visualstudio\.com:v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
+    /ssh\.dev\.azure\.com[:/]v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
+    /vs-ssh\.visualstudio\.com[:/]v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
     /dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/\s]+)/,
     /([^/.@]+)\.visualstudio\.com\/(?:DefaultCollection\/)?([^/]+)\/_git\/([^/\s]+)/,
 ];
 
 /** The organisation, the project and the repository of an Azure DevOps remote, or null. */
 export function remoteOf(url) {
-    const text = String(url ?? '').replace(/\/+$/, '').replace(/\.git$/, '');
+    // The limited-refs forms `_git/_optimized/<repo>` and `_git/_full/<repo>` name the same repository.
+    const text = String(url ?? '').replace(/\/+$/, '').replace(/\.git$/, '').replace(/\/_git\/_(?:optimized|full)\//, '/_git/');
     // The old form without a project: the project is named as the repository.
-    const old = text.match(/([^/.@]+)\.visualstudio\.com\/(?:DefaultCollection\/)?_git\/([^/\s]+)/);
+    const old =
+        text.match(/([^/.@]+)\.visualstudio\.com\/(?:DefaultCollection\/)?_git\/([^/\s]+)/) ?? text.match(/dev\.azure\.com\/([^/]+)\/_git\/([^/\s]+)/);
     if (old) return { org: `https://dev.azure.com/${decoded(old[1])}`, project: decoded(old[2]), repo: decoded(old[2]) };
     for (const form of REMOTES) {
         const found = text.match(form);

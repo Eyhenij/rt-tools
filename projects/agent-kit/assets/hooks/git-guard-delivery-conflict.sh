@@ -93,7 +93,7 @@ rt_delivery_conflict() {
         esac
     fi
     if [ -z "$taking" ] \
-        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+[A-Za-z]+-[0-9]+'; then
+        && printf '%s' "$cmd" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+(checkout([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-b|switch([[:space:]]+-[A-Za-z-]+)*[[:space:]]+-c)[[:space:]]+([A-Za-z]+-[0-9]+|('"${RT_BRANCH_TYPES}"')/[A-Z]+-[0-9]+)'; then
         taking='creating a branch for a task'
     fi
     if [ -z "$taking" ] \

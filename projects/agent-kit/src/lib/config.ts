@@ -359,10 +359,6 @@ export function parseConfig(text: string): IConfig {
 
     const variants: Readonly<Record<string, string>> = stringMap(raw['variants'], 'variants');
     const flow: IFlow = flowOf(raw['flow']);
-    // Чтения Azure DevOps не знают связи карточки с эпиком: дерево на нём работает без эпиков.
-    if (variants['host'] === 'azure' && flow.epics) {
-        throw new ConfigError('flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false');
-    }
 
     return {
         only,
@@ -381,6 +377,16 @@ export function parseConfig(text: string): IConfig {
         tree: textOf(raw['tree'], 'tree'),
         postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
     };
+}
+
+/**
+ * Сочетание профиля, которое раскладка не начинает: чтения Azure DevOps не знают связи карточки с
+ * эпиком, и движок ждал бы её вечно. Прочие команды такой конфиг читают — `doctor` должен работать.
+ */
+export function flowFault(config: IConfig): string | null {
+    return config.variants['host'] === 'azure' && config.flow.epics
+        ? 'flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false'
+        : null;
 }
 
 /** Конфиг проекта; его отсутствие — не отказ, а повод сказать про `agent-kit init`. */

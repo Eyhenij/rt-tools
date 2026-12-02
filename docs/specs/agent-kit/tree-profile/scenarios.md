@@ -31,8 +31,8 @@ Covered: `projects/agent-kit/tests/tree-profile.test.sh`.
 ### SC-AK-2074 — the branch form `<type>/<KEY>-<n>`
 
 Given a tree with `flow.branch: "type/key-number"` and the branch `fix/RT-7`
-When the engine, the approval of the plan, the guard of the course of work, the record count, the forecast
-and the role calls read the branch
+When the engine, the approval of the plan, the guard of the course of work, the record count, the forecast,
+the role calls, the parse of actions and the guard of a branch over a delivered task read the branch
 Then each reads the task `RT-7` and the folder `docs/tasks/fix/RT-7`; «Одобряю план RT-7» counts for it,
 «Переделай» does not; `feature/RT-7` and `RT-7-x` are not task branches
 
@@ -53,7 +53,8 @@ the project as the repository; a GitHub remote gives none
 
 Given `origin` on GitHub in a tree with `variants.host: "azure"`
 When the engine measures the work
-Then the measure names the refusal on a line `hosting:`
+Then the measure names the first line of the refusal on a line `hosting:`, and `az` is not asked a second
+time in the same read
 
 Given a tree without `variants.host: "azure"`
 When the engine reads a card
@@ -68,8 +69,9 @@ When the config is parsed for the layout
 Then the layout refuses and names the field
 
 Given `variants.host: "azure"` with `flow.epics` absent or `true`
-When the config is parsed for the layout
-Then the layout refuses and names `flow.epics`
+When the layout starts
+Then the layout refuses before the first file and names `flow.epics`; the config itself is still read, so
+the audit of the tree still runs
 
 Covered: `projects/agent-kit/src/lib/config.spec.ts`.
 

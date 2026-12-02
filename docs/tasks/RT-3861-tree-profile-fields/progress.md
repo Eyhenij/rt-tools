@@ -96,11 +96,15 @@
 - **Имя ресурса `az devops invoke --resource workItemTypeStates` с настоящим `az` не сверено.** В наборе
   стоит подставной клиент. Настоящий вызов проверит потребитель после выпуска, и это строка письма.
   Affected stage of the plan: 2.
-- **Превышение `projects/agent-kit/assets/task-flow/source/host-azure.mjs`: 141 строка при бюджете до 120.**
+- **Превышение `projects/agent-kit/assets/task-flow/source/host-azure.mjs`: 143 строки при бюджете до 120.**
   Первый круг ревью добавил адреса ssh и старую форму, preview-версию API, отказы с пометкой и разбор
   без падения. Affected stage of the plan: 2.
-- **Превышение `projects/agent-kit/src/lib/config.ts`: плюс 62 при бюджете 45.** Отказ раскладки для
-  `azure` без `"epics": false`. Affected stage of the plan: 1.
+- **Превышение `projects/agent-kit/src/lib/config.ts`: плюс 68 при бюджете 45.** Отказ раскладки для
+  `azure` без `"epics": false`; второй круг вынес его в `flowFault`, чтобы аудит дерева читал такой
+  конфиг. Affected stage of the plan: 1.
+- **Превышение: `projects/agent-kit/assets/checks/action-of.mjs` исходящие 1 → 2.** Второй круг ревью:
+  разбор действий берёт форму ветки `type/key-number` из `flow-profile.mjs`, а не держит свою копию
+  списка типов. Affected stage of the plan: 3.
 - **Превышение `projects/agent-kit/assets/checks/task-flow-script.mjs`: строка `hosting:` в замере.**
   Отказ настроек хоста раньше читался одним «unknown» без причины. Affected stage of the plan: 2.
 - **Превышение `projects/agent-kit/assets/defaults/project.sh`: список типов ветки `RT_BRANCH_TYPES` и
@@ -137,6 +141,29 @@
 `real-record` 46/0, `metric-events` 64/0, прочие затронутые — 0 провалов; спеки пакета 617/617, линтер
 чистый.
 
+## Второй круг ревью
+
+Второй круг по риску: правки первого круга задели разбор адресов, отказ раскладки и списки типов
+ветки в трёх местах. Роли читали весь diff ветки. Находки сверены с кодом.
+
+| Находка | Решение |
+| --- | --- |
+| спек обещал ветку `fix/RT-7` всем проверкам, а разбор действий и проверка конфликта её не узнавали | исправлено: `action-of.mjs` и `git-guard-delivery-conflict.sh` берут тот же список типов; случаи в наборах профиля и конфликта |
+| три копии списка типов ничем не сверены | исправлено: набор профиля сравнивает модуль, умолчания оболочки и вызовы ролей |
+| старая форма `dev.azure.com/org/_git/repo`, ssh-адрес вида URL, путь `_optimized` не разбирались | исправлено, случаи в наборе |
+| отказ с пометкой без случая в наборе, прогноз без случая | исправлено: счёт вызовов `az` и случай `isTaskBranch` |
+| путь конфига дважды в тексте отказа | исправлено |
+| отказ `azure` с эпиками ломал аудит дерева | исправлено: отказ перенесён из разбора конфига в начало раскладки, `flowFault` |
+| строка `hosting:` в несколько строк | исправлено: только первая строка отказа |
+| «не ответил дважды» на пути, где все ответы неизвестны | списано: текст верен для обоих путей, ответ хостинга не получен |
+| строка `hosting:` появляется и в дереве на GitHub | списано: строка добавочная и печатается только при отказе |
+| признак готовности RT-3871 не записан, ответы потребителя ждут выпуска | исправлено в плане эпика: признак назван, два ответа спрашиваются до выпуска |
+
+Наборы после правок: `tree-profile` 91/0 по семи группам, `git-guard-conflict` 27/0, `task-flow-script` 291/0,
+`task-flow-script-steps` 69/0, прогноз 23/0, `record-count` 37/0, `push-ready` 69/0, `guard-epic-base`
+59/0, `defaults` 133/0, `real-record` 46/0, `metric-events` 64/0; спеки пакета 618/618, линтер чистый,
+`agent-kit:check` сходится.
+
 ## Sessions
 
 ### 2026-12-02
@@ -156,9 +183,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 4 — Движок и одобрение плана
-- **Next step:** шаг 2.1 — `source/git.mjs` берёт базу из профиля через `import()` по двум путям
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — Тексты и раскладка
+- **Next step:** путь ревью по `tools/review-path.mjs`, круг ревью, набор перед отправкой, разбор папки, PR в ветку эпика
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3861-tree-profile-fields/progress.md`; the plan lies next to it.
@@ -166,14 +193,31 @@ The progress in full — `docs/tasks/RT-3861-tree-profile-fields/progress.md`; t
 ### Uncommitted
 
 ```
-?? docs/tasks/RT-3870-task-folder-workcopy/
-?? docs/tasks/RT-3871-azure-delivery/
-?? projects/agent-kit/assets/task-flow/source/host-azure.mjs
+ M ../assets/checks/action-of.mjs
+ M ../assets/checks/flow-forecast.mjs
+ M ../assets/checks/task-flow-script.mjs
+ M ../assets/hooks/git-guard-delivery-conflict.sh
+ M ../assets/task-flow/source/host-azure.mjs
+ M ../src/bin/agent-kit.ts
+ M ../src/lib/commands.ts
+ M ../src/lib/config.spec.ts
+ M ../src/lib/config.ts
+ M tree-profile.test.sh
 ```
 
 ### Commits over the main branch
 
 ```
+3d86efb5f chore(rt:agent-kit): истёкшие записи архива сняты (RT-3861)
+060596095 fix(rt:agent-kit): профиль дерева после первого круга ревью (RT-3861)
+e589610d6 docs(rt:agent-kit): спека движка зависит от профиля дерева, имена веток формы type/key-number в исключениях путей (RT-3861)
+8a1baf294 docs(rt:agent-kit): прогресс называет превышения бюджета строк и место вердикта (RT-3861)
+579aaced3 docs(rt:agent-kit): прогресс называет места плана, которые в коде звучат иначе (RT-3861)
+84f878b8c feat(rt:agent-kit): профиль дерева в силе — спека, раскладка и прогон сценария на дереве другого вида (RT-3861)
+a4d0ae861 docs(rt:agent-kit): описание пакета называет профиль дерева flow и чтения Azure DevOps (RT-3861)
+00e48712f feat(rt:agent-kit): хуки эпика молчат при epics: false, передача и готовность берут базу профиля (RT-3861)
+542a5de18 docs(rt:agent-kit): этап движка закрыт — образец дерева другого вида и прежние наборы зелёные (RT-3861)
+b0efd392b feat(rt:agent-kit): движок читает задачи и PR из Azure DevOps по профилю дерева (RT-3861)
 c9db1b774 feat(rt:agent-kit): одобрение плана, plan-red и счёт записей узнают ветку fix/KEY-n (RT-3861)
 87e324cb6 feat(rt:agent-kit): движок берёт базу, номер задачи и работу без эпиков из профиля дерева (RT-3861)
 07e04e495 feat(rt:agent-kit): хуки берут базу и форму ветки из профиля, папка fix/KEY-n собирается из шаблона (RT-3861)
