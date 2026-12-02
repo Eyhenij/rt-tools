@@ -105,45 +105,75 @@ docker_double none
 drop_stale
 report "drop-stale: without a container the digest of the next one is written down" "$(cat "$STALE_BIN/record")" "$DIGEST"
 
-# The second subject of the set: the question of the stand pattern — who uses the identity server. It
-# is read from the laid-out text and put to doubles that carry the command lines of the real callers.
-# The last two must stay unnamed: a stranger, and the shell of an agent's call that only waits. A
-# question of a neighbouring copy sees the doubles for the second they live.
+# The second subject of the set: who holds the identity server against this copy. The decision is put
+# to rows of processes that carry the command lines of the real callers; this call is pid 100 of the
+# copy /tree, started by the push set 90 of some other place. Rows of /other hang under a living
+# shell 50, the runner step under its Runner.Worker 300.
+ROWS="$(node -e '
+    const row = (pid, ppid, copy, command) => ({ pid, ppid, copy, command });
+    process.stdout.write(JSON.stringify([
+        row(50, 1, "/other", "-zsh"),
+        row(201, 50, "/other", "bash .claude/hooks/git-guard-push-ahead.sh"),
+        row(202, 50, "/other", "bash .claude/hooks/pre-push.sh origin"),
+        row(203, 50, "/other", "node ./node_modules/.bin/../nx/dist/bin/nx.js run auth-example-e2e:e2e"),
+        row(204, 203, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
+        row(205, 50, "/other", "node apps/auth-example-e2e/stand/drop-stale.mjs"),
+        row(206, 50, "/other", "node tools/auth-stand-check.mjs"),
+        row(207, 50, "/other", "docker compose -f deploy/auth/compose.yml up -d --wait"),
+        row(300, 1, "/x/actions-runner", "/x/actions-runner/bin/Runner.Worker spawnclient"),
+        row(208, 300, "/x/actions-runner/_work/rt-tools/rt-tools", "sh -c pnpm run build:auth-keycloak-theme && node apps/auth-example-e2e/stand/drop-stale.mjs && docker compose -f deploy/auth/compose.yml up -d --wait"),
+        row(210, 50, "/other", "nvim docs/notes.md"),
+        row(211, 50, "/other", "/bin/zsh -c source /x/.claude/shell-snapshots/snapshot-zsh-1.sh; sleep 30; pnpm exec nx run auth-example-e2e:e2e"),
+        row(90, 1, "/x", "bash .claude/hooks/git-guard-push-ahead.sh"),
+        row(100, 90, "/tree", "node tools/auth-stand-busy.mjs"),
+        row(213, 50, "/tree", "node apps/auth-example-e2e/stand/up.mjs"),
+        row(214, 50, "/tree/.claude/worktrees/a", "node apps/auth-example-e2e/stand/up.mjs"),
+        row(215, 1, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
+    ]));
+')"
+# Prints the pids that hold the stand, a bar, and the pids of the orphans.
+users_of() {
+    node --input-type=module -e "
+        import { standUsers } from '$ROOT/tools/auth-stand-busy.mjs';
+        const { users, orphans } = standUsers(JSON.parse(process.argv[1]), { pid: 100, copy: '/tree' });
+        process.stdout.write(users.map((r) => r.pid).join(' ') + '|' + orphans.map((r) => r.pid).join(' '));
+    " "$1"
+}
+USERS="$(users_of "$ROWS")"
+holds() { grep -qw "$1" <<<"${USERS%%|*}" && echo 1 || echo 0; }
+report "busy: the push set of another copy holds" "$(holds 201)" "1"
+report "busy: a push from a terminal holds" "$(holds 202)" "1"
+report "busy: an end-to-end suite by its target holds" "$(holds 203)" "1"
+report "busy: a stand script of a living suite holds" "$(holds 204)" "1"
+report "busy: the removal of a stale server holds" "$(holds 205)" "1"
+report "busy: the realm check holds" "$(holds 206)" "1"
+report "busy: the composition holds" "$(holds 207)" "1"
+report "busy: a pipeline step raising the server holds" "$(holds 208)" "1"
+report "busy: a runner without a step of the stand does not hold" "$(holds 300)" "0"
+report "busy: a stranger does not hold" "$(holds 210)" "0"
+report "busy: the waiting shell of an agent's call does not hold" "$(holds 211)" "0"
+report "busy: an ancestor of the call does not hold" "$(holds 90)" "0"
+report "busy: a process of this copy does not hold" "$(holds 213)" "0"
+report "busy: a copy nested inside this one is another copy" "$(holds 214)" "1"
+report "busy: a stand script whose suite died does not hold" "$(holds 215)" "0"
+report "busy: a stand script whose suite died is named an orphan" "${USERS#*|}" "215"
+report "busy: no processes — the stand is free" "$(users_of '[]')" "|"
+
+# The reading of the machine: a double of a stand script lives in a directory of another copy, and
+# the command started from this one refuses with code 1 and names that copy.
 WHO="$(mktemp -d)"
 WHO_REAL="$(cd "$WHO" && pwd -P)"
-CALLERS=()
-trap 'kill "${CALLERS[@]}" 2>/dev/null; rm -rf "$STALE_BIN" "$WHO"' EXIT
-while IFS= read -r line; do
-    (cd "$WHO" && exec -a "$line" sleep 30) &
-    CALLERS+=("$!")
-done <<'LINES'
-bash .claude/hooks/git-guard-push-ahead.sh
-bash .claude/hooks/pre-push.sh origin
-/x/actions-runner/bin/Runner.Worker spawnclient
-node ./node_modules/.bin/../nx/dist/bin/nx.js run auth-example-e2e:e2e
-node apps/auth-example-e2e/stand/up.mjs
-node apps/auth-example-e2e/stand/drop-stale.mjs
-node tools/auth-stand-check.mjs
-docker compose -f deploy/auth/compose.yml up -d --wait
-nvim docs/notes.md
-/bin/zsh -c source /x/.claude/shell-snapshots/snapshot-zsh-1.sh; sleep 30; pnpm exec nx run auth-example-e2e:e2e
-LINES
-NAMED=('the push set' 'a push from a terminal' 'the pipeline runner' 'an end-to-end suite by its target'
-    'a stand script' 'the removal of a stale server' 'the question to the stand' 'the composition'
-    'a stranger stays unnamed' 'a waiting shell of a call stays unnamed')
-QUESTION="$(awk '/^pgrep -f /{on=1} on && /^```/{exit} on' "$ROOT/.claude/skills/browser-verification-stand/SKILL.md")"
+mkdir "$WHO/.git"
+trap 'kill "$CALLER" 2>/dev/null; rm -rf "$STALE_BIN" "$WHO"' EXIT
+(cd "$WHO" && exec -a "node apps/auth-example-e2e/stand/up.mjs" sleep 30) &
+CALLER="$!"
 # A double is named only after its exec.
 sleep 1
-ANSWER="$(cd "$ROOT" && bash -c "$QUESTION")"
-for i in "${!CALLERS[@]}"; do
-    report "who uses the stand: ${NAMED[$i]}" "$(grep -cxF "${CALLERS[$i]} $WHO_REAL" <<<"$ANSWER")" \
-        "$([ "$i" -lt 8 ] && echo 1 || echo 0)"
-done
-kill "${CALLERS[@]}" 2>/dev/null
-wait "${CALLERS[@]}" 2>/dev/null
-# The report of session times counts `pgrep` followed by the name of the push set, with no separator
-# between, as a wait for one's own set: the question names another process first.
-report "who uses the stand: the question is no wait for the set" \
-    "$(grep -cE 'pgrep[^;|&]*push-ahead' <<<"$QUESTION")" "0"
+REFUSAL="$(cd "$ROOT" && node tools/auth-stand-busy.mjs 2>&1)"
+CODE="$?"
+kill "$CALLER" 2>/dev/null
+wait "$CALLER" 2>/dev/null
+report "busy: the command refuses and names the copy of a living double" \
+    "$CODE $(grep -cF "$CALLER $WHO_REAL" <<<"$REFUSAL")" "1 1"
 
 suite_result "auth-stand-fresh"

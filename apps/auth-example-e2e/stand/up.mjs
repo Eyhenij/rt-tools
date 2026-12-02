@@ -64,6 +64,10 @@ for (const signal of ['SIGTERM', 'SIGINT']) {
     });
 }
 
+// A current stand is not raised again, but its people are seeded anew: under a neighbour's suite that
+// breaks its sign-in, so the refusal of a busy stand goes first, before the build and the seeding
+await run('node', ['tools/auth-stand-busy.mjs']);
+
 // The realm file is applied by the raising of Keycloak: a stand raised before the last edit of the
 // file would answer with yesterday's clients. The archive is built first, so the stand is compared
 // with the theme of the current code, and a stand that is current is not raised a second time

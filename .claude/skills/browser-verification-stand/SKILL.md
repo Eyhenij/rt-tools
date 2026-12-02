@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a stand from the production build is needed — the build of the site, the admin stand, a stand behind real nginx, signing in to the admin, finding out what sits on a port. Not for layout measurements — that is pattern browser-verification-measure.
 ---
-<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · 97d071598295 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · 2850e9da75d0 · правится надстройкой, не здесь -->
 
 # A stand from the production build
 
@@ -264,19 +264,20 @@ raises the server with its own theme archive: a call from this copy recreates th
 neighbour's run, and its end-to-end suite falls at sign-in. Touching it are `serve:auth`,
 `serve:stand`, `check:auth-stand` (it runs the realm loader, so it is no read), both end-to-end
 suites, the push set, and a plan step whose check calls one of these — `step <N.M>` and
-`step --done` included. The gate sees a direct command only, and once a session, so before each such
-call it is asked who runs:
+`step --done` included. `serve:auth`, `check:auth-stand` and the stand script of the entry suite
+first ask who runs, and while another copy or a pipeline step uses the server they end with code 1
+before the build, the seeding and Docker, naming each process and the directory of its copy. The same
+question is asked without touching anything:
 
 ```bash
-pgrep -f 'pre-push[.]sh|git-guard-push-ahead[.]sh|Runner[.]Worker|[-]e2e:e2e|[-]e2e/stand/(up|drop-stale)[.]mjs|auth-stand[-]check|deploy/auth/compose[.]yml' |
-    while read -r p; do ps -o command= -p "$p" | grep -q 'shell-snapshots/' ||
-        echo "$p $(lsof -a -p "$p" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')"; done
+node tools/auth-stand-busy.mjs
 ```
 
-A line naming another copy or the runner means the call waits in the background on this same query.
-An empty list of pipeline runs says nothing about the other copies. The shell of an agent's call is
-left out: its text holds the whole call, a wait with the command after it included, and the command
-that really runs has a line of its own.
+A refusal means the call waits in the background on this same question and is repeated after code 0.
+An empty list of pipeline runs says nothing about the other copies. A copy is the nearest directory
+with `.git`, so a working copy nested in the main one is another copy. This copy's processes, the
+ancestors of the call and the shell of an agent's call hold nothing; neither does a stand script
+whose suite died — it is named an orphan with its `kill` and is taken down by whoever reads it.
 
 The ports of the end-to-end stand are overridden by the variables `E2E_API_PORT` and
 `E2E_ADMIN_PORT` — they are declared in `apps/message-bus-admin-e2e/stand/stand.mjs`. The stand
