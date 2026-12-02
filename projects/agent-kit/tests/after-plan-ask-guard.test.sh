@@ -45,7 +45,9 @@ day; approve
 report "SC-AK-2115 — план одобрен, день: окно отказано" "$(decision "$(call)")" deny
 named 'команду решателя с вопросом' "node tools/fork.mjs --question 'Какой цвет взять?'"
 named 'варианты окна' "--option 'синий' --option 'белый'"
-named 'признак и цену исполнителю' '(--reversible | --kind irreversible|outward|payment) --undo <option>=<minutes>'
+named 'признак исполнителю' '(--reversible | --kind irreversible|outward|payment)'
+named 'цену каждого варианта' "--undo 'синий=<minutes>' --undo 'белый=<minutes>'"
+named 'ход для разбора другой задачи' 'switch to the branch of its epic, or to the main branch, and ask there'
 named 'отсрочку строкой и дальше' 'is written as a line of the decisions along the way, and the work goes on without it'
 named 'запрет вопроса текстом' 'Do not ask the question as text in the chat either'
 decision "$(call "Взять 'синий'?")" >/dev/null
@@ -59,6 +61,8 @@ day
 git -C "$T" checkout -q main
 report "SC-AK-2116 — ветка без номера задачи: окно проходит" "$(decision "$(call)")" PASS
 git -C "$T" checkout -q RT-1-x
+git -C "$T" worktree add -q "$TMP/second" main 2>/dev/null
+report "SC-AK-2116 — судится ветка рабочей копии сессии, а не корня" "$(decision "$(call | jq -c --arg d "$TMP/second" '.cwd=$d')")" PASS
 printf 'process.exit(3)' >"$TMP/broken.mjs"
 report "SC-AK-2116 — сломанный движок пропускает окно" "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call)")" PASS
 report "SC-AK-2116 — другой инструмент не судится" "$(decision "$(call | jq -c '.tool_name="Bash"')")" PASS

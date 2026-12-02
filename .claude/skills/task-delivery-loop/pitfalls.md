@@ -62,7 +62,7 @@ The table in `implementation.md` next to it.
 - **A finding about the diff is never parked in a file.** It is fixed in the branch or written off
   with its reason. A finding beside the subject, named by no exit condition of the plan, follows
   the rule `task-flow`: the section on what the work does not do, and a task of its own. A finding
-  that is a product choice goes to the owner by menu before the fix.
+  that is a product choice is closed by the fork decider `fork.mjs` before the fix.
 - **The fixes of a round go as one commit named by the round.** «… после первого круга ревью
   (RT-N)», then «второго круга». The owner reads the rounds in history: this is the one place
   where a later commit of a branch corrects an earlier one by design. A round without findings closes
@@ -169,7 +169,7 @@ The table in `implementation.md` next to it.
 - **No answer yet.** The next task is taken by the rule `task-flow` (state `работа-отдана`): in an
   epic its branch stands on the branch of this PR.
 - **Merged before the rounds ended** — possible only after a miss of this loop. Where the remaining
-  fixes go is asked by menu: a task of its own rolls back alone.
+  fixes go is closed by the fork decider `fork.mjs`: a task of its own rolls back alone.
 
 ## What never happens in this loop
 

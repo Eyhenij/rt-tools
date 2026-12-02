@@ -29,23 +29,27 @@ command -v jq >/dev/null 2>&1 && command -v node >/dev/null 2>&1 || exit 0
 [ "$(printf '%s' "$input" | jq -r '.tool_name // ""' 2>/dev/null)" = AskUserQuestion ] || exit 0
 
 root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+# The branch is judged where the session works: a second working copy has a branch of its own.
+copy="$(printf '%s' "$input" | jq -r '.cwd // ""' 2>/dev/null)"
+[ -d "$copy" ] || copy="$root"
 engine="${RT_FLOW_ENGINE:-}"
-[ -n "$engine" ] || for candidate in "$here/../checks/task-flow-script.mjs" "$root/tools/task-flow-script.mjs"; do
+[ -n "$engine" ] || for candidate in "$here/../checks/task-flow-script.mjs" "$here/../../tools/task-flow-script.mjs" "$root/tools/task-flow-script.mjs"; do
     [ -f "$candidate" ] && engine="$candidate" && break
 done
 [ -f "$engine" ] || exit 0
 # shellcheck disable=SC1091
 command -v rt_limited >/dev/null 2>&1 || . "$here/time-limit.sh" 2>/dev/null
 command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
-answer="$(printf '%s' "$input" | (cd "$root" && rt_limited 10 node "$engine" ask-call 2>/dev/null))" || exit 0
+answer="$(printf '%s' "$input" | (cd "$copy" && rt_limited 10 node "$engine" ask-call 2>/dev/null))" || exit 0
 printf '%s' "$answer" | jq -e '.refuse == true' >/dev/null 2>&1 || exit 0
 
 # One ready call of the decider per question of the window, quoted for the shell.
 forks="$(printf '%s' "$input" | jq -r '[.tool_input.questions // [] | .[]
     | "node tools/fork.mjs --question " + (.question // "" | @sh)
       + ([.options // [] | .[] | " --option " + (.label // "" | @sh)] | join(""))
-      + " (--reversible | --kind irreversible|outward|payment) --undo <option>=<minutes>"] | join("; ")' 2>/dev/null)"
-[ -n "$forks" ] || forks='node tools/fork.mjs --question <question> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo <option>=<minutes>'
+      + " (--reversible | --kind irreversible|outward|payment)"
+      + ([.options // [] | .[] | " --undo " + ((.label // "") + "=<minutes>" | @sh)] | join(""))] | join("; ")' 2>/dev/null)"
+[ -n "$forks" ] || forks="node tools/fork.mjs --question <question> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment) --undo '<a>=<minutes>' --undo '<b>=<minutes>'"
 
 # shellcheck disable=SC1091
 . "$here/decide.sh" 2>/dev/null
