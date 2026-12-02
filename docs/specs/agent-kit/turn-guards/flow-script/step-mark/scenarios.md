@@ -262,7 +262,7 @@ And the line written with the mark in one commit, or not committed yet, or the s
 the mark and committed with it
 When `step --done` runs on the folder standing on disk, and the final rerun after the folder is taken apart
 Then the step matches on both: each shows the check the progress kept in its mark
-And `step <N.M>` run again on the standing folder, and `step <N>` on a stage all green, match the same way and leave the progress as it was
+And `step <N.M>` run again on the standing folder, and `step <N>` on a done step of any stage, all green or not, match the same way and leave the progress as it was
 And a mark without the kept progress is measured as before, and a mismatch keeps the text in the mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.

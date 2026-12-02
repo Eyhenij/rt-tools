@@ -73,9 +73,9 @@ prints a line per fixture.
 
 ### The stage
 
-- **`step <N>` measures the steps of stage N that lack a done mark with a green one, side by side; with none lacking it measures them all.**
+- **`step <N>` measures the steps of stage N that lack a done mark with a green one; with none lacking it measures them all. The open steps run side by side, a done step alone on the progress its mark keeps.**
   A mark on disk is green for the step when it was written by this plan, and by a check replaced or not
-  as it stands now.
+  as it stands now. A done step goes as `step <N.M>` does: a mismatch keeps the progress in its mark.
 - **After the measurement `step <N>` marks the matched steps done in the order of the whole plan, up to the first step that stays open.**
   A step that matched behind an open one, of its stage or of an earlier, writes its mark and stays open
   in the progress, and its line names the open step. A done mark behind an open step is refused by the

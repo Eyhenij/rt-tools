@@ -1,8 +1,8 @@
 /**
  * A stage of the plan measured by one call — the engine command `step <N>`, the number of a stage.
  *
- * The steps of the stage with no green mark of their own are measured side by side; with every step
- * green the whole stage is measured again. Each matched step writes its mark, as `step <N.M>` does.
+ * The steps of the stage with no green mark of their own are measured, the open ones side by side and a
+ * done one alone on the progress its mark keeps; with every step green the whole stage is measured again. Each matched step writes its mark, as `step <N.M>` does.
  *
  * The progress is marked after all of them, in the order of the whole plan: from the first step not
  * done while the next one matched here. A step that matched behind an open one, of this stage or of an
