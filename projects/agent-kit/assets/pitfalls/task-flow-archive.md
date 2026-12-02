@@ -196,7 +196,7 @@ closed by other work, the fourth did not reproduce — and finding this out took
 themselves. A combined task therefore costs exactly as much as the exploration of its parts, and
 this is said to the owner before it is taken.
 
-**A finding taken into work before its branch merges is checked against the base of the new branch.**
+**A finding taken into work before its branch merges is checked against the base of the new branch, and in a chain against the main one.**
 The review runs right after the PR opens, and its proposals name the code and the samples of a branch
 main does not hold yet. Inserted as they came, they describe a guard the tree does not have: of four
 texts of one task, the review of that task found one describing unmerged code as the tree's own. The
