@@ -79,10 +79,6 @@ RT_DOCS_DIR="${RT_DOCS_DIR:-docs}"
 
 RT_TASKS_DIR="${RT_TASKS_DIR:-docs/tasks}"
 
-# The directory of epic plans. A plan names the branch of its epic by the line `**Ветка эпика:**`, and
-# the plan guard names a task branch there instead of a task folder. Empty — no branch is an epic one.
-RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
-
 # The directory of records about finished work. What explains the decisions of a closed task is
 # moved there. The delivery guard demands that a branch which removed a task folder add something
 # here: removing is easier than taking apart, and the owner's words are written nowhere else.
@@ -136,7 +132,8 @@ RT_LAWS_DIR="${RT_LAWS_DIR:-docs/constitution}"
 RT_RULES_DIR="${RT_RULES_DIR:-.claude/skills}"
 
 # The directory of plans that outlive one task: the order of an epic's tasks lies there, not in the
-# rules.
+# rules. A plan names the branch of its epic by the line `**Ветка эпика:**`, and the plan guard names a
+# task branch there instead of a task folder.
 RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
