@@ -233,6 +233,20 @@ Then it is refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
+### SC-AK-2079 — a merge of a reviewed base removes an engine file the base deleted
+
+Given a branch with no plan whose merge of `origin/main` left unmerged a guarded file the base deleted and
+this side changed, and another one this side deleted and the base changed
+When `git rm` or `git rm -q --` names the first file
+Then it passes
+
+Given the same merge
+When `git rm` names the file this side deleted or a merged path, `git rm -r` or `git rm --cached` names the
+first file, or `git rm` names it with no merge in progress
+Then they are refused
+
+Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
+
 ### SC-AK-1940 — a check whose form hides its result is refused when the plan is written
 
 Given a plan of the branch with no approval mark
