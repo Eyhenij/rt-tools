@@ -93,4 +93,51 @@ if want defaults; then
         "$(grep -c 'mkdir -p \${tasks_dir}/\${branch%/\*}' "$HOOKS/task-flow-guard.sh")" '1'
 fi
 
+TF_G=(git -c user.name=t -c user.email=t@example.test -c commit.gpgsign=false)
+SOURCE="$ASSETS/task-flow/source"
+MEASURE="$ASSETS/task-flow/measure"
+
+# Дерево другого вида: база develop, ветка fix/RT-7, без эпиков. На базе один коммит, на ветке — свой.
+other_repo() {
+    local repo="$WORK/repo-$1"
+    git -c init.defaultBranch=develop init -q "$repo"
+    (
+        cd "$repo" || exit 1
+        mkdir -p .claude docs/plans
+        printf '%s\n' "$2" > .claude/rt-kit.json
+        printf '%s\n' '# План эпика' '' '**Эпик:** RT-7 · **Ветка эпика:** `RT-7-epic`' > docs/plans/stale.md
+        "${TF_G[@]}" add -A && "${TF_G[@]}" commit -q -m base
+        git update-ref refs/remotes/origin/develop HEAD
+        git checkout -q -b fix/RT-7
+        printf 'x\n' > work.txt && "${TF_G[@]}" add -A && "${TF_G[@]}" commit -q -m work
+    )
+    printf '%s' "$repo"
+}
+
+# Значение выражения над открытым источником `git` и мерами в каталоге дерева.
+in_repo() {
+    (cd "$1" && node --input-type=module -e "
+        import * as gitSource from '$SOURCE/git.mjs';
+        import * as epic from '$MEASURE/epic.mjs';
+        import * as epicOf from '$MEASURE/epic-of.mjs';
+        const git = gitSource.open();
+        const host = { issue: () => ({ open: true, status: 'in-progress', epic: 7 }), pulls: () => [], recalled: () => false, remember: () => {}, remoteBranch: () => false };
+        const tree = { list: () => ['stale.md'], read: () => '**Эпик:** RT-7 · **Ветка эпика:** \`RT-7-epic\`', copyEpic: () => 7 };
+        console.log(JSON.stringify(await (async () => $2)()));")
+}
+
+if want base; then
+    REPO="$(other_repo other '{"flow":{"base":"develop","branch":"type/key-number","epics":false}}')"
+    report 'SC-AK-2072 — коммиты ветки считаются от origin/develop' "$(in_repo "$REPO" 'git.commits().length')" '1'
+    report 'SC-AK-2074 — номер задачи ветки fix/RT-7' "$(in_repo "$REPO" 'git.taskOf(git.branch())')" '7'
+    report 'SC-AK-2074 — ключ задачи ветки fix/RT-7' "$(in_repo "$REPO" 'git.taskKeyOf(git.branch())')" '"RT-7"'
+    report 'SC-AK-2080 — без эпиков состояние эпика выполнено' "$(in_repo "$REPO" 'epic.declared({ git, host, tree })()')" 'true'
+    report 'SC-AK-2080 — без эпиков эпика работы нет, хоть карточка его и называет' "$(in_repo "$REPO" 'epicOf.epicOfWork({ git, host, tree })')" 'null'
+
+    PLAIN="$(other_repo plain '{}')"
+    report 'SC-AK-2071 — без блока база main: origin/main нет, коммитов не видно' "$(in_repo "$PLAIN" 'git.profile().base')" '"main"'
+    report 'SC-AK-2071 — без блока fix/RT-7 не задача' "$(in_repo "$PLAIN" 'git.taskOf(git.branch())')" 'null'
+    report 'SC-AK-2071 — без блока эпик работы читается из плана' "$(in_repo "$PLAIN" 'epicOf.epicOfWork({ git, host, tree }) !== null')" 'true'
+fi
+
 suite_result "профиль дерева${1:+: $1}"

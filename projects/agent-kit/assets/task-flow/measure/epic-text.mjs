@@ -29,8 +29,4 @@ export function findEpicPlan(texts, epic) {
     return texts.map(epicPlan).find((p) => p.epic === epic) ?? null;
 }
 
-/** The task number a branch name carries, by the key of the plan, or null. */
-export function taskOfBranch(branch) {
-    const m = String(branch).match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
-    return m ? Number(m[1]) : null;
-}
+// The task number of a branch is read by the source `git` as `taskOf`, in the form of the tree profile.
