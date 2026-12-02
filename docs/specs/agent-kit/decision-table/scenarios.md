@@ -490,4 +490,7 @@ Its scenarios stand in the subdomain, `docs/specs/agent-kit/decision-table/fork/
 - `SC-AK-2113` — without a ground the cheaper option to redo wins, then the recommended one;
 - `SC-AK-2114` — the fork decider refuses instead of guessing;
 - `SC-AK-2115` — after the approved plan a question window is refused and handed to the decider;
-- `SC-AK-2116` — before the approval, at night and without a task the window passes this check.
+- `SC-AK-2116` — before the approval, at night and without a task the window passes this check;
+- `SC-AK-2117` — every word of the owner lands verbatim in the knowledge base;
+- `SC-AK-2118` — the decider finds the owner's word in the knowledge base;
+- `SC-AK-2119` — a line of the direction is a ground when its quotation is the owner's.

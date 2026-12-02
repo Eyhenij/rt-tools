@@ -72,3 +72,33 @@ Then this check lets the window pass: planning asks, the night check judges the 
 engine never locks the conversation.
 
 Covered: `projects/agent-kit/tests/after-plan-ask-guard.test.sh`.
+
+### SC-AK-2117 — every word of the owner lands verbatim in the knowledge base
+
+Given a tree that enabled the base
+When the owner types a message or answers a window
+Then the word lies verbatim under its date in the file of the branch, a pasted block too, a key cut.
+The question of the window stands apart. On a task branch the file is committed by its path alone,
+the copy is clean and a passed push set stays in force. Off a task branch the word goes into a file of
+its date and session. A message of the application, a detached head and a tree without the setting
+write nothing.
+
+Covered: `projects/agent-kit/tests/owner-words.test.sh`.
+
+### SC-AK-2118 — the decider finds the owner's word in the knowledge base
+
+Given a quotation of the owner in the base
+When the fork decider is called with `--by owner`
+Then a word of the same branch closes any fork; a word of another branch closes a reversible fork and
+is refused on an outward one; a sentence of a window question is refused.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2119 — a line of the direction is a ground when its quotation is the owner's
+
+Given a line of the direction of the product
+When the fork decider is called with `--by direction`
+Then the line picks its option when its quotation stands among the owner's words, of any epic too; a
+line without such a quotation is refused; an irreversible fork is postponed.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.

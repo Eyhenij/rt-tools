@@ -17,7 +17,9 @@ is asked only the minimum, at planning.
 - **fork** — a choice the executor would otherwise bring to the owner.
 - **fork decider** — the command that closes a fork by written rules and writes the line of the
   decision.
-- **ground** — what the choice rests on: the owner's word, a law or the mission.
+- **ground** — what the choice rests on: the owner's word, a law, the mission or the direction.
+- **knowledge base** — the files of the owner's words, one per branch, each word verbatim under its date.
+- **direction** — the lines of the direction of the product, each carrying a verbatim quotation of the owner.
 
 ### What it is called in the interface
 
@@ -51,6 +53,18 @@ the mark `(fork.mjs)`.
   on without it, and the question is not asked as text in the chat. Before the approval the window
   passes: planning is the place for questions. At night the night check judges the window, and a
   broken engine lets it pass.
+- **Every word of the owner lies verbatim in the knowledge base of the repository, and the decider
+  reads it there.** A typed message and an answer in a window are written under their date into the
+  file of the branch, a word off a task branch into a file of its date and session; a question of a
+  window, written by the executor, stands apart and is never the owner's quotation; what looks like a
+  key or a token is cut. On a task branch the base is committed at once, by its path alone and past
+  the commit hooks; a commit of the base keeps a passed push set in force. A tree that has not
+  enabled the base writes nothing. The owner's word from the base of the same branch closes any fork,
+  from another branch only a reversible one.
+- **The direction of the product is rebuilt from the knowledge base at the planning of every task,
+  and the decider takes its line as a ground.** A line counts when its quotation stands verbatim among
+  the owner's words — the base, the request of the grill, the owner's word of any epic plan. Like a
+  law and the mission, the direction never closes an irreversible, outward or payment fork.
 
 ## What is out of scope
 
@@ -111,3 +125,5 @@ None.
 - 2026-12-02 — the subdomain is written by RT-3864; scenarios `SC-AK-2110` to `SC-AK-2114`.
 - 2026-12-02 — a question window after the approved plan goes to the decider (RT-3865); scenarios
   `SC-AK-2115`, `SC-AK-2116`.
+- 2026-12-02 — the knowledge base and the direction of the product (RT-3876); scenarios `SC-AK-2117`
+  to `SC-AK-2119`.
