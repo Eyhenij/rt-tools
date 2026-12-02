@@ -9,7 +9,7 @@ statement: a removed statement is removed together with its line.
 - **What the hook wrote is the lower bound of the handover.** — `projects/agent-kit/assets/hooks/handoff-write.sh:handoff_dir`
 - **The hook of the handover does not refuse the squeeze.** — `projects/agent-kit/assets/hooks/handoff-write.sh:trigger`
 - **While a push set of this copy runs, the handover goes to the file outside the tree.** — `projects/agent-kit/assets/hooks/handoff-write.sh:push_running` — scenarios SC-AK-2095, SC-AK-2096
-- **The file of the branch beside the section is the fresher handover, and the entry reads it.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:fresher_handoff` — scenario SC-AK-2097
+- **The file written under a set is the fresher handover beside the section, and the entry reads it.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:fresher_handoff` — scenario SC-AK-2097
 - **The handover of the past session arrives in the context at the launch, it is not put into the chat by hand.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:handoff`
 - **The handover is taken by the name of the current branch.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:branch`
 - **There is no handover — the entry stays silent about it.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:handoff_dir`

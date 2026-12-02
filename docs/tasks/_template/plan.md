@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · samples/tasks/_template/plan.md · afdad87c9633 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · samples/tasks/_template/plan.md · 71a59ec90bd8 · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>
@@ -55,7 +55,9 @@ is named here is read twice — before the work and after it.>
 | Code (правится)   | `projects/<package>/`         |
 
 A row the work edits carries the mark «(правится)» after its name; a row read only for context
-carries none. The engine measures the end of the stages by the marked rows. The step guard refuses
+carries none. The engine measures the end of the stages by the marked rows, and a path the code
+turned out not to need is lifted by a line of the decisions that names it, says «отказ от» or
+«превышение» and gives the reason; the file is never edited only to pass. The step guard refuses
 an edit of the description of the task flow or of its engine outside a path in backticks of a
 marked row. The plan is approved with its marks: a mark added later is a new approval.
 

@@ -8,7 +8,7 @@
  * decisions of the progress, or of an own commit once the folder is taken apart, names the path with the
  * word of a lift and a reason. An edit made only for this check is not the way.
  */
-import { agreementLines, footprintRows, liftLines, liftsPath, taskFolder, touches } from './text.mjs';
+import { agreementLines, footprintRows, LINKS, liftLines, liftsPath, taskFolder, touches } from './text.mjs';
 
 export function touched({ git, design }) {
     return () => {
@@ -24,7 +24,7 @@ export function touched({ git, design }) {
         const progress = git.lastVersion(`${folder}/progress.md`);
         const decisions = design?.decisions(progress ?? '') ?? '';
         const own = git.existsAtHead(`${folder}/progress.md`) ? [] : after.map((c) => c.text ?? '');
-        const lifted = liftLines([decisions, ...own]);
+        const lifted = liftLines([decisions, ...own]).filter((item) => !LINKS.test(item));
         const rowsMet = footprintRows(plan)
             .filter((row) => row.edited)
             .every((row) => row.paths.every((path) => changed.some((file) => touches(file, path)) || lifted.some((item) => liftsPath(item, path))));

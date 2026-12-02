@@ -59,12 +59,13 @@ session.
 - **While a push set of this copy runs, the handover goes to the file outside the tree.** A section
   written into the progress under the set makes the copy dirty, and the set ends not judged. The set
   is known by the number of its process in the git directory and by the command of that process: a
-  number left by a killed set may belong to another process by now. A section written into the
-  progress removes the file of the branch.
-- **The file of the branch beside the section is the fresher handover, and the entry reads it.** The
-  hook writes the file only while a set runs and removes it when it writes the section again. The
-  entry does not remove it: removed on the read, it would be lost to a session that ends with no
-  squeeze, and the stale section would come back.
+  number left by a killed set may belong to another process by now. The file opens with a line that
+  says it was written under a set, and a section written into the progress removes only such a file:
+  a file of the session-closing command keeps the owner's words.
+- **The file written under a set is the fresher handover beside the section, and the entry reads
+  it.** A file without that line — of the session-closing command, or written before the line
+  existed — loses to the section. The entry does not remove the file: removed on the read, it would
+  be lost to a session that ends with no squeeze, and the stale section would come back.
 - **The handover of the past session arrives in the context at the launch, it is not put into the
   chat by hand.** Written by the hook and read by nobody, it equals one not written: the next session
   knows nothing of it and starts from an empty place.

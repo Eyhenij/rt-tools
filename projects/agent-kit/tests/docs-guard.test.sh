@@ -93,6 +93,8 @@ g "SC-AK-2099 — обход в файле тела в кавычках" 'git co
 g "SC-AK-2100 — файл тела без строки обхода" 'git commit -F msg-plain.txt' deny
 g "SC-AK-2100 — тело со стандартного ввода" 'git commit -F -' deny
 g "SC-AK-2100 — файла тела нет" 'git commit -F msg-none.txt' deny
+g "SC-AK-2100 — -F внутри тела -m — текст, а не флаг" 'git commit -m "feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2099 — читается -F самого коммита, а не следующей команды" 'git commit -F msg-skip.txt && grep -F x msg-plain.txt' PASS
 rm -f "$REPO/msg-skip.txt" "$REPO/msg-plain.txt"
 
 # --- спутник правила ---------------------------------------------------------------------------

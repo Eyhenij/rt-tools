@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/footprint.mjs · e73659e412d1 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/footprint.mjs · be69f90c2da0 · правится надстройкой, не здесь
 /**
  * The measurer «measure.footprint» — exit 8: after the commit of the plan the branch changed at least
  * one file under every path of every footprint row marked «(правится)», and the directory of the
@@ -9,7 +9,7 @@
  * decisions of the progress, or of an own commit once the folder is taken apart, names the path with the
  * word of a lift and a reason. An edit made only for this check is not the way.
  */
-import { agreementLines, footprintRows, liftLines, liftsPath, taskFolder, touches } from './text.mjs';
+import { agreementLines, footprintRows, LINKS, liftLines, liftsPath, taskFolder, touches } from './text.mjs';
 
 export function touched({ git, design }) {
     return () => {
@@ -25,7 +25,7 @@ export function touched({ git, design }) {
         const progress = git.lastVersion(`${folder}/progress.md`);
         const decisions = design?.decisions(progress ?? '') ?? '';
         const own = git.existsAtHead(`${folder}/progress.md`) ? [] : after.map((c) => c.text ?? '');
-        const lifted = liftLines([decisions, ...own]);
+        const lifted = liftLines([decisions, ...own]).filter((item) => !LINKS.test(item));
         const rowsMet = footprintRows(plan)
             .filter((row) => row.edited)
             .every((row) => row.paths.every((path) => changed.some((file) => touches(file, path)) || lifted.some((item) => liftsPath(item, path))));

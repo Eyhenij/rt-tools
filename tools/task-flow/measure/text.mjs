@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/text.mjs · dd4cde10e217 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/text.mjs · 244d01ecd621 · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
@@ -116,9 +116,16 @@ export function liftLines(texts) {
     });
 }
 
-/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. */
-export const liftsPath = (item, key) =>
-    new RegExp(`(?:^|[\\s\`(«])(?:${key.split('/').map((_, at, parts) => escaped(parts.slice(at).join('/'))).join('|')})(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
+/** A line of links lifts a mismatch of links alone: a line with outgoing numbers lifts no other key. */
+export const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
+
+/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. A
+ * directory key is named with or without its closing slash; an empty tail names nothing. */
+export const liftsPath = (item, key) => {
+    const parts = key.replace(/\/+$/, '').split('/');
+    const tails = parts.map((_, at) => escaped(parts.slice(at).join('/'))).filter(Boolean);
+    return tails.length > 0 && new RegExp(`(?:^|[\\s\`(«])(?:${tails.join('|')})/?(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
+};
 
 /** Two lists of steps name the same steps in the same order. */
 export function sameSteps(planned, got) {

@@ -11,7 +11,7 @@
  *
  * The reading of the decision, the history and the answer of the coupling command come through ports.
  */
-import { escaped, footprintRows, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
+import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 const COPY = /^(?:#!.*\n)?(?:\/\/|#|<!--|\/\*\*?) rt-kit v\d/;
@@ -19,8 +19,6 @@ const PLACES = /^(?:модул|modul|паттерн|pattern)/iu;
 const MODULES = /^(?:модул|modul)/iu;
 const INPUT = /^(?:данны|input)/iu;
 const COUPLING = /^(?:зацеплен|coupling)/iu;
-/** A line of links lifts a mismatch of links, any other line — the rest: a budget line does not drop a decrease. */
-const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
 
 // --- The names a text of code declares ---------------------------------------------------------------
 

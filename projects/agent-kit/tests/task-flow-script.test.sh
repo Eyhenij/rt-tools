@@ -105,13 +105,13 @@ out('local: SC-AK-1557 — голое имя в строке следа нахо
 out('local: SC-AK-1557 — путь без корня находится отрезком', run(footprint.touched, after(['| Tests (правится) | `fixtures/turn-replay/` |'], { 'projects/kit/tests/fixtures/turn-replay/a.json': 'a' })), 'true');
 out('local: SC-AK-1557 — голое имя без правки — не выход', run(footprint.touched, after(BARE, { 'projects/kit/flow.js': 'a' })), 'false');
 // SC-AK-2093, SC-AK-2094 — путь, не понадобившийся коду, снимается строкой решений или своего коммита
-const waived = (line, own = null) => ({ commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS), [`${F}/progress.md`]: `# Ход\n\n- ${line}\n` } },
+const waived = (line, own = null, rows = ROWS) => ({ commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, rows), [`${F}/progress.md`]: `# Ход\n\n- ${line}\n` } },
     { sha: 'c', files: { 'docs/laws/b.md': 'новое', ...(own === null ? {} : { [`${F}/progress.md`]: null }) }, text: own ?? '' }] });
 out('local: SC-AK-2093 — строка «отказ от» с путём и причиной снимает строку следа', run(footprint.touched, waived('`docs/rules/a.md` отказ от — коду правило не понадобилось')), 'true');
 out('local: SC-AK-2093 — waived и путь хвостом снимают так же', run(footprint.touched, waived('`a.md` waived — the code never needed the rule')), 'true');
 out('local: SC-AK-2093 — после разбора папки снимает текст своего коммита', run(footprint.touched, waived('нет', '`docs/rules/a.md` отказ от — коду правило не понадобилось')), 'true');
 out('local: SC-AK-2094 — слово снятия без причины не снимает', run(footprint.touched, waived('`docs/rules/a.md` отказ от')), 'false');
-out('local: SC-AK-2094 — строка о другом пути не снимает', run(footprint.touched, waived('`docs/rules/c.md` отказ от — коду правило не понадобилось')), 'false');
+out('local: SC-AK-2094 — не снимают строка о другом пути, строка о файле — каталог, строка связей — путь', `${run(footprint.touched, waived('`docs/rules/c.md` отказ от — коду правило не понадобилось'))}:${run(footprint.touched, waived('`docs/rules/a.md` отказ от — коду правило не понадобилось', null, ['| Code (правится) | `projects/kit/` |']))}:${run(footprint.touched, waived('`docs/rules/a.md` превышение: исходящих 3 → 4, связь нужна коду'))}`, 'false:false:false');
 out('local: SC-AK-1377 — план без пометок, Rules без правок — выход', run(footprint.touched, after(['| Rules | `docs/rules/a.md` |'], { 'x.md': 'y' })), 'true');
 const mask = (path, file) => run(footprint.touched, after([`| Code (правится) | \`${path}\` |`], { [file]: 'a' }));
 out('SC-AK-1977 — «*» в следе: файл в каталоге тронул путь', mask('tools/*.mjs', 'tools/a.mjs'), 'true');

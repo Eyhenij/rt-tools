@@ -182,6 +182,7 @@ section_and_file() {
 printf '%s\n' "$SET_PID" > "$MARK"
 run_hook "$(compact_in)"
 report 'SC-AK-2095 — под живым набором ход задачи не трогается, передача в запасном файле' "$(section_and_file)" '0:file'
+report 'SC-AK-2095 — запасной файл под набором несёт метку набора' "$(head -1 "$HANDOFF" 2>/dev/null)" '<!-- rt-handoff: written while a push set ran -->'
 printf '%s\n' "$OTHER_PID" > "$MARK"
 run_hook "$(compact_in)"
 report 'SC-AK-2096 — номер чужого процесса не уводит передачу из хода' "$(section_and_file)" '1:none'
@@ -192,9 +193,14 @@ report 'SC-AK-2096 — номер мёртвого набора не уводи�
 rm -f "$MARK"
 printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
 mkdir -p "$(dirname "$HANDOFF")"
-printf 'старая передача\n' > "$HANDOFF"
+printf '<!-- rt-handoff: written while a push set ran -->\n\nпередача под набором\n' > "$HANDOFF"
 printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
-report 'SC-AK-2096 — запись раздела в ход удаляет запасной файл ветки' "$(section_and_file)" '1:none'
+report 'SC-AK-2096 — запись раздела в ход удаляет запасной файл набора' "$(section_and_file)" '1:none'
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+printf 'передача, записанная закрытием сеанса\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — файл без метки набора запись раздела не удаляет' "$(section_and_file)" '1:file'
+rm -f "$HANDOFF"
 kill "$OTHER_PID" 2>/dev/null; wait "$OTHER_PID" 2>/dev/null
 rm -rf "$FAKE"
 

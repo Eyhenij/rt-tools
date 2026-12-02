@@ -41,8 +41,12 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
 
 # A body taken from a file — `-F <file>`, `--file <file>`, `--file=<file>` — is the commit body too:
 # the same line, at the start of a line of the file, is the bypass. The path is read from the directory
-# of the command. `-F -` reads the standard input, which the guard does not see.
-message_file="$(printf '%s' "$cmd" | sed -nE "s/.*[[:space:]](-F[[:space:]]*|--file[=[:space:]]+)(\"[^\"]+\"|'[^']+'|[^[:space:];&|]+).*/\2/p" | head -1)"
+# of the command. `-F -` reads the standard input, which the guard does not see. Only the `commit` call
+# is read, and a body given by `-m` is cut away first: a `-F <file>` quoted inside it is text, not a flag.
+message_file="$(printf '%s' "$cmd" | tr '\n' '\001' \
+    | sed -E "s/(-m|--message)(=|[[:space:]]+)\"[^\"]*\"//g; s/(-m|--message)(=|[[:space:]]+)'[^']*'//g" \
+    | sed -nE 's/.*git[[:space:]]+commit([^;&|]*).*/\1/p' | tr '\001' '\n' \
+    | sed -nE "s/^(.*[[:space:]])?(-F[[:space:]]*|--file[=[:space:]]+)(\"[^\"]+\"|'[^']+'|[^[:space:];&|]+).*/\3/p" | head -1)"
 message_file="${message_file#[\"\']}"
 message_file="${message_file%[\"\']}"
 if [ -n "$message_file" ] && [ "$message_file" != '-' ] && [ -r "$message_file" ] \

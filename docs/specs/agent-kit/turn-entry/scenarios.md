@@ -76,7 +76,8 @@ Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
 Given the git directory of the copy holds the number of a live process whose command is the push set
 When the context is squeezed
-Then the progress of the work is not touched, and the handover lies in the file of the branch
+Then the progress of the work is not touched, and the handover lies in the file of the branch under
+the line that says it was written under a set
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
@@ -84,16 +85,17 @@ Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
 Given the git directory holds the number of another process, or of a set already ended
 When the context is squeezed
-Then the handover lies as a section of the progress, and the file of the branch, if it stood, is
-removed
+Then the handover lies as a section of the progress; a file of the branch written under a set is
+removed, and a file without that line stays
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
-### SC-AK-2097 — the file of the branch beside the section is read as the fresher handover
+### SC-AK-2097 — the file written under a set beside the section is read as the fresher handover
 
 Given the progress holds the handover section and the file of the branch stands beside it
 When the session is launched
-Then the file arrives in the context, the section does not, and the file stays on the disk
+Then a file that opens with the line of the set arrives in the context, the section does not, and
+the file stays on the disk; a file without that line loses to the section
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 

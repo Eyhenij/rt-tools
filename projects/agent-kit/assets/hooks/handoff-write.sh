@@ -161,10 +161,13 @@ push_running() {
     ps -p "$pid" -o command= 2>/dev/null | grep -q 'git-guard-push-ahead'
 }
 
+# The first line of a file written in place of the section while a set runs. The entry prefers only
+# such a file to the section, and only such a file is removed when the section is written: a file of
+# the session-closing command, or one older than this mark, keeps the owner's words and its place.
+under_set='<!-- rt-handoff: written while a push set ran -->'
+
 # There is a progress — the handover lies as its section, and a previous section of that kind is
 # replaced entirely: appended as a second one, it would leave two truths about one work in one file.
-# The fallback file of the branch is removed then: it is older than the section, and the entry reads
-# the file whenever it stands.
 if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
     kept="$scratch.kept"
     # The comparison goes by bytes. Under a locale with national settings the `awk` of this system
@@ -189,9 +192,15 @@ if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
         cat "$scratch"
     } > "$progress.rt-handoff" 2>/dev/null \
         && mv "$progress.rt-handoff" "$progress" 2>/dev/null \
-        && rm -f "$target"
+        && { [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ] && rm -f "$target"; }
 
     rm -f "$scratch" "$kept"
+    exit 0
+fi
+
+if [ -n "$progress" ] && [ -f "$progress" ]; then
+    { printf '%s\n\n' "$under_set"; cat "$scratch"; } > "$target" 2>/dev/null || rm -f "$target"
+    rm -f "$scratch"
     exit 0
 fi
 

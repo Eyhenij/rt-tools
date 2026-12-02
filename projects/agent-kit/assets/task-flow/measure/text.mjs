@@ -115,9 +115,16 @@ export function liftLines(texts) {
     });
 }
 
-/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. */
-export const liftsPath = (item, key) =>
-    new RegExp(`(?:^|[\\s\`(«])(?:${key.split('/').map((_, at, parts) => escaped(parts.slice(at).join('/'))).join('|')})(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
+/** A line of links lifts a mismatch of links alone: a line with outgoing numbers lifts no other key. */
+export const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
+
+/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. A
+ * directory key is named with or without its closing slash; an empty tail names nothing. */
+export const liftsPath = (item, key) => {
+    const parts = key.replace(/\/+$/, '').split('/');
+    const tails = parts.map((_, at) => escaped(parts.slice(at).join('/'))).filter(Boolean);
+    return tails.length > 0 && new RegExp(`(?:^|[\\s\`(«])(?:${tails.join('|')})/?(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
+};
 
 /** Two lists of steps name the same steps in the same order. */
 export function sameSteps(planned, got) {

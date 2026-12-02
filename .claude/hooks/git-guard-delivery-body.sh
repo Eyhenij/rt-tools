@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-delivery-body.sh · c247cc401860 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-delivery-body.sh · dccd006a03c8 · правится надстройкой, не здесь
 # The body of a PR being opened, for the delivery guard: the section about the remaining step, the
 # table of points and the line that closes the task.
 #
@@ -38,7 +38,7 @@ rt_delivery_pull_body() {
     # The section about the remaining step: without it the owner merges the PR by the button while
     # the run is still going.
     if [ -n "$pull_body_section" ] && ! printf '%s' "$body" | grep -qE "$pull_body_section"; then
-        unmet_class pr_create_thin_body "the body of the request carries no section about the remaining step. The merge button is pressed by a person on the hosting, where there are no guards, and they merge as soon as they see green: all that holds the requirement there is what the owner read on the page. The section stands last and says exactly one thing — whether anything is left before the merge; it is rewritten by the same call that edits the body."
+        unmet_class pr_create_thin_body "the body of the request carries no section about the remaining step. The merge button is pressed by a person on the hosting, where there are no guards, and they merge as soon as they see green: all that holds the requirement there is what the owner read on the page. The section stands last and says exactly one thing — what the work leaves outside the tree for a person's hand, otherwise «Ничего»; the run, the draft and the merge are not its matter."
     fi
 
     # The table of points: without it the owner learns whether the work reached its point only after

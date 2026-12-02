@@ -101,8 +101,8 @@ scenarios are taken by the push gate — below is what it does not know.
    locales** — the search visibility rule of the tree that has one.
 10. **The PR is bound to the work item**, the reviewer is set, and the body is
     assembled by the sample — the sections "What was done", "Points", "Goal", "What confirms it" and "Remaining
-    step". By this moment the remaining step section names what is left: the run, where a build
-    validation stands on the target, or nothing. The folder is taken apart before the PR opens.
+    step". The remaining step section names only what the work leaves to a person's hand, otherwise
+    «Ничего». The folder is taken apart before the PR opens.
 11. **The PR title carries the work item number and names the work done:** `[<номер>] <Что
 сделано>`, with the same number as the work item and the branch name.
 12. **The work queue matches** — `npm run check:board`.

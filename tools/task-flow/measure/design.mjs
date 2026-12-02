@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/design.mjs · 83b6cf444634 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/design.mjs · 650b18a12568 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
@@ -12,7 +12,7 @@
  *
  * The reading of the decision, the history and the answer of the coupling command come through ports.
  */
-import { escaped, footprintRows, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
+import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 const COPY = /^(?:#!.*\n)?(?:\/\/|#|<!--|\/\*\*?) rt-kit v\d/;
@@ -20,8 +20,6 @@ const PLACES = /^(?:модул|modul|паттерн|pattern)/iu;
 const MODULES = /^(?:модул|modul)/iu;
 const INPUT = /^(?:данны|input)/iu;
 const COUPLING = /^(?:зацеплен|coupling)/iu;
-/** A line of links lifts a mismatch of links, any other line — the rest: a budget line does not drop a decrease. */
-const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
 
 // --- The names a text of code declares ---------------------------------------------------------------
 
