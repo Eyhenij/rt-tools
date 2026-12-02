@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts-docs.sh · 362a7324ed94 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts-docs.sh · 3888b7ef040b · правится надстройкой, не здесь
 # The fact of the document pair: what a commit edits without the document that describes it. NOT a
 # guard: it has no `rt-hook:` declaration and hooks into no agent event. The document guard decides
 # by it, and the hooks of delivery name it first when their refusal names a commit.
@@ -59,7 +59,7 @@ message_file="$(printf '%s' "$cmd" | perl -0777 -ne '
         $q = $c if $c eq "\x27" || $c eq "\"";
         $b .= $c;
     }
-    $b =~ /git(?:\s+-[cC]\s+\S+)*\s+commit\b([^;&|]*)/ or exit;
+    $b =~ /git(?:\s+-c\s+\S+)*\s+commit\b([^;&|]*)/ or exit;
     my ($from, $to) = ($-[1], $+[1]);
     pos($b) = $from;
     $b =~ /\G.*?(?:^|\s)(?:-F\s*|--file(?:=|\s+))(?=\S)/gs or exit;
@@ -92,7 +92,7 @@ changes="$(printf '%s\n' "$changes" | grep -v '^[[:space:]]*$')"
 # `git commit -- <paths>` commits those paths alone, whatever else the index holds: the guard counts
 # the set that travels, and a staged file left out of this commit is judged by the commit that takes
 # it. The paths are given from the directory of the call, the list of edits from the root.
-spec_paths="$(printf '%s\n' "$cmd" | sed -nE 's/.*git[[:space:]]+commit[^;&|]*[[:space:]]--[[:space:]]+([^;&|]+).*/\1/p' | head -1)"
+spec_paths="$(printf '%s\n' "$cmd" | sed -nE 's/.*git([[:space:]]+-c[[:space:]]+[^[:space:]]+)*[[:space:]]+commit[^;&|]*[[:space:]]--[[:space:]]+([^;&|]+).*/\2/p' | head -1)"
 if [ -n "$spec_paths" ]; then
     spec_prefix="$(git rev-parse --show-prefix 2>/dev/null)"
     kept=''

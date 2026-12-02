@@ -100,7 +100,10 @@ g "SC-AK-2100 — -F внутри тела -m без пробела — текс
 g "SC-AK-2100 — -F после экранированной кавычки тела — текст" 'git commit -m "feat(proto): \"x\" -F msg-skip.txt"' deny
 g "SC-AK-2099 — обход берётся у первого коммита цепочки" 'git commit -F msg-skip.txt && git commit -m y' PASS
 g "SC-AK-2099 — коммит с настройкой git -c читается так же" 'git -c commit.gpgsign=false commit -q -F msg-skip.txt' PASS
+g "SC-AK-2099 — коммит в другой каталог через git -C гард не судит" 'git -C /nonexistent commit -m y' PASS
 g "SC-AK-2100 — коммит с настройкой git -c без обхода держится" 'git -c commit.gpgsign=false commit -q -F msg-plain.txt' deny
+stage libs/common/proto/proto/x/v1/x.proto docs/b.md
+g "SC-AK-2099 — git -c commit -- <пути> судит только свои пути" 'git -c commit.gpgsign=false commit -m "docs: b" -- docs/b.md' PASS
 rm -f "$REPO/msg-skip.txt" "$REPO/msg-plain.txt"
 
 # --- спутник правила ---------------------------------------------------------------------------

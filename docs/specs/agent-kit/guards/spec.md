@@ -147,7 +147,8 @@ the work.
   `-F <file>` or `--file <file>` carries the body the file holds, and the guard reads it from the
   directory of the command; the line counts at the start of a line of the file, with a reason, as in
   the command. Only a flag of the first `commit` call outside quotes counts — `-F <file>` written in a
-  body is text — and options of git before the subcommand keep the call a commit. `-F -` reads the
+  body is text — and a setting `git -c` before the subcommand keeps the call a commit, its `-- <paths>`
+  too; `git -C <dir>` commits elsewhere and is not judged here. `-F -` reads the
   standard input, which the guard does not see, and is judged as before.
 
 - **A linter command that did not name the edited file is named by a word, not by a refusal.** Such a
