@@ -1,4 +1,5 @@
 import {
+    afterNextRender,
     booleanAttribute,
     computed,
     forwardRef,
@@ -10,6 +11,7 @@ import {
     ChangeDetectionStrategy,
     Component,
     ElementRef,
+    Injector,
     InputSignal,
     InputSignalWithTransform,
     OutputEmitterRef,
@@ -17,8 +19,10 @@ import {
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
+import { DOCUMENT } from '@angular/common';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { ConnectedPosition } from '@angular/cdk/overlay';
 import { map } from 'rxjs';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
@@ -44,6 +48,17 @@ const BEM_BLOCK: string = 'rt-date-range';
 const RT_DATE_RANGE_SHEET_QUERY: string = '(max-width: 600px)';
 /** Окно, где всплывающая панель периода показывает один месяц. */
 const RT_DATE_RANGE_SINGLE_QUERY: string = '(max-width: 859.98px)';
+/**
+ * Места поповера: под полем по его правому краю, иначе по левому, затем то же над полем. Запасное
+ * место по левому краю нужно не только ширине: подгонку по высоте CDK делает лишь для места, которое
+ * влезает по ширине, — без него в низком окне панель сдвигалась целиком и низ её уходил за окно.
+ */
+const RT_DATE_RANGE_POSITIONS: readonly ConnectedPosition[] = [
+    { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top', offsetY: 4 },
+    { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top', offsetY: 4 },
+    { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom', offsetY: -4 },
+    { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom', offsetY: -4 },
+];
 
 /**
  * Поле диапазона дат со своей панелью кита, визуально и по токенам идентичное rt-input (host — box
@@ -99,10 +114,13 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     protected readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     /** Ширина окна — один источник для обоих порогов поля, тот же, на котором стоит `BreakpointsService`. */
     readonly #viewport: BreakpointObserver = inject(BreakpointObserver);
+    readonly #doc: Document = inject(DOCUMENT);
+    readonly #injector: Injector = inject(Injector);
     /** Окно до 600 px: панель и с одним месяцем (510) у поля не помещается — она открывается в нижней шторке. */
     protected readonly sheetWidth: Signal<boolean> = this.#matches(RT_DATE_RANGE_SHEET_QUERY);
     /** Окно уже 860 px: два месяца рядом (814) не помещаются — всплывающая панель показывает один. */
     protected readonly single: Signal<boolean> = this.#matches(RT_DATE_RANGE_SINGLE_QUERY);
+    protected readonly positions: readonly ConnectedPosition[] = RT_DATE_RANGE_POSITIONS;
     /** Приложение разрешает шторку токеном `RT_POPOVER_SHEET` (по умолчанию да); `false` оставляет поповер у поля везде под ним. */
     readonly #sheetAllowed: boolean = inject(RT_POPOVER_SHEET);
     /** Шторка включена входом `sheet`, токеном и окном до 600 px; иначе панель открывается поповером у поля и встаёт в окно. */
@@ -111,6 +129,8 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     protected readonly fieldEl: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild<ElementRef<HTMLInputElement>>('fieldEl');
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
     /** Панель в шторке: «Применить» в подвале и «Сбросить» в шапке шторки зовут её и читают, есть ли что делать. */
+    /** Поверхность панели в поповере: шаблон объявлен здесь, и запрос видит её и в оверлее. */
+    protected readonly popupEl: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('popupEl');
     protected readonly sheetPanel: Signal<RtDateRangePanelComponent | undefined> = viewChild<RtDateRangePanelComponent>('sheetPanel');
 
     /** Набранный текст не читается как диапазон в границах: поле помечено ошибкой. */
@@ -211,6 +231,29 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     protected openPanel(): void {
         if (this.useSheet() && !this.isDisabled()) {
             this.sheetOpen.set(true);
+        }
+    }
+
+    /**
+     * Поповер открылся: фокус встаёт на день, с которого ходят стрелки календаря. Панель лежит в конце
+     * страницы, и без этого клавиатура до неё не доходит.
+     */
+    protected onPopoverOpened(): void {
+        afterNextRender(
+            (): void => {
+                const popup: HTMLElement | undefined = this.popupEl()?.nativeElement;
+                const day: HTMLElement | null | undefined = popup?.querySelector<HTMLElement>('[qa-dataid="calendar-day"][tabindex="0"]');
+                (day ?? popup?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
+            },
+            { injector: this.#injector }
+        );
+    }
+
+    /** Поповер закрылся: фокус, ушедший вместе с панелью, возвращается на кнопку календаря. */
+    protected onPopoverClosed(): void {
+        const active: Element | null = this.#doc.activeElement;
+        if (active === null || active === this.#doc.body || !active.isConnected) {
+            this.host.querySelector<HTMLElement>('[qa-dataid="date-range-open"] button')?.focus();
         }
     }
 

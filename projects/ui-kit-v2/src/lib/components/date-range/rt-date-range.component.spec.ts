@@ -2,6 +2,7 @@ import { signal, ChangeDetectionStrategy, Component, Provider } from '@angular/c
 import { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { ConnectedPosition } from '@angular/cdk/overlay';
 import { of, Observable } from 'rxjs';
 
 import { RT_KIT_LOCALE } from '../../i18n';
@@ -296,10 +297,41 @@ describe('RtDateRangeComponent', (): void => {
                 fixture.detectChanges();
 
                 expect(popover.fitViewport()).toBe(true);
+                // Запасное место по левому краю поля: без него низкое окно не ужимает панель по высоте.
+                expect(popover.positions()?.map((place: ConnectedPosition): string => `${place.originY}-${place.overlayX}`)).toEqual([
+                    'bottom-end',
+                    'bottom-start',
+                    'top-end',
+                    'top-start',
+                ]);
                 expect(qa(fixture, 'date-range-sheet')).toBeNull();
                 expect(popup()?.querySelectorAll('[qa-dataid="calendar-month"]').length).toBe(months);
                 fixture.destroy();
             }
+        });
+
+        it('SC-UKV-2106 — всплывающая панель берёт фокус на день календаря и при закрытии отдаёт его кнопке', async (): Promise<void> => {
+            const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                {},
+                { providers: [RU_LOCALE, viewportOf(1024)] }
+            );
+            const popover: RtPopoverDirective = fixture.debugElement
+                .query(By.directive(RtPopoverDirective))
+                .injector.get(RtPopoverDirective);
+
+            openButton(fixture).click();
+            fixture.detectChanges();
+            await fixture.whenStable();
+
+            expect(document.activeElement?.getAttribute('qa-dataid')).toBe('calendar-day');
+            expect(document.activeElement?.getAttribute('tabindex')).toBe('0');
+
+            popover.close();
+            fixture.detectChanges();
+
+            expect(document.activeElement).toBe(openButton(fixture));
+            fixture.destroy();
         });
 
         it('SC-UKV-2107 — поле периода открывает шторку на окне до 600, с 601 — всплывающую панель', (): void => {

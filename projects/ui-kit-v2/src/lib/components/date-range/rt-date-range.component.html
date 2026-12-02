@@ -40,15 +40,18 @@
             iconColor="muted"
             rtPopoverAlign="end"
             rtPopoverFitViewport
+            [rtPopoverPositions]="positions"
             [rtPopoverOrigin]="host"
             [ariaLabel]="t().uiOpenCalendar"
             [disabled]="isDisabled()"
             [rtPopover]="panelTpl"
             [rtPopoverDisabled]="useSheet() || isDisabled()"
-            (clicked)="openPanel()" />
+            (clicked)="openPanel()"
+            (rtPopoverOpened)="onPopoverOpened()"
+            (rtPopoverClosed)="onPopoverClosed()" />
 
         <ng-template #panelTpl>
-            <div rtElem="popup" qa-dataid="date-range-popup">
+            <div #popupEl rtElem="popup" qa-dataid="date-range-popup">
                 <rt-date-range-panel
                     [value]="range()"
                     [min]="min()"
