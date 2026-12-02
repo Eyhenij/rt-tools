@@ -31,7 +31,8 @@
 # reads their marks. The hook limit is 30 minutes, and the heavy steps of one tree outgrew it.
 #
 # FAIL-OPEN: not a repository, broken input, no profile, no parse file `push-sign.sh`, no set file
-# `push-set.sh`, no perl — pass.
+# `push-set.sh` — pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the guard.
 RT_GUARD_NAME=git-guard-push-tests
@@ -63,7 +64,7 @@ case "$cmd" in
 esac
 
 # The push calls and the branch switches are found by the parse in `push-sign.sh`: one line per
-# call, read below. No parse file or no perl — no lines, and the guard passes.
+# call, read below. No parse file — no lines, and the guard passes.
 # shellcheck disable=SC1090
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-sign.sh" 2>/dev/null || true
 command -v rt_push_calls >/dev/null 2>&1 || exit 0
@@ -256,7 +257,7 @@ if [ -n "${rt_push_set_node:-}" ]; then
         # shellcheck disable=SC1091
         command -v rt_deny_tail >/dev/null 2>&1 || . "$rt_hooks_dir/deny-tail.sh" 2>/dev/null
         command -v rt_deny_tail >/dev/null 2>&1 || rt_deny_tail() { :; }
-        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Install the pinned node by that command and push again. $(rt_deny_tail)" \
+        said="$(jq -cn --arg r "BLOCKED: ${rt_push_set_node}. No step of the push set ran. Do what the line names and push again. $(rt_deny_tail)" \
             '{hookSpecificOutput:{hookEventName:"PreToolUse", permissionDecision:"deny", permissionDecisionReason:$r}}')"
     fi
     printf '%s\n' "$said"
