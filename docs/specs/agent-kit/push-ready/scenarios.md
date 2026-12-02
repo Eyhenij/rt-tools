@@ -51,10 +51,14 @@ Given a plan that names an agreement still lying under `proposed/`
 When the set runs ahead
 Then the agreement holds nothing
 
-Given a description of the flow that does not build, an engine that breaks, another main branch or another
-directory of tasks, or a plan that lies in the main branch already
+Given a description of the flow that does not build, an engine that breaks, another directory of tasks, or
+a plan that lies in the main branch already
 When the set runs ahead
 Then the run says the folder is not judged and starts the first step
+
+Given a tree whose main branch is another one, named by the profile
+When the set runs ahead
+Then the folder is judged against that branch, and an open step ends the run with 3
 
 Given a folder taken apart, and a main branch that moved
 When the set runs ahead

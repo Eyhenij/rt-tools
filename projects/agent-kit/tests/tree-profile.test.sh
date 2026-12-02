@@ -231,4 +231,67 @@ SH
     report 'SC-AK-2076 — без host: azure клиент az не зовётся' "$(wc -l < "$AZ_LOG" | tr -d ' ')" '0'
 fi
 
+if want hooks; then
+    # Дерево для хуков: проверки назначения и таблица эпика в `tools/`, копии назначен эпик 1870
+    hook_tree() {
+        local tree="$WORK/hooks-$1"
+        mkdir -p "$tree/tools" "$tree/.claude/rt-kit"
+        git -C "$tree" init -q
+        cp "$CHECKS/rt-kit-checks.config.mjs" "$CHECKS/tree-assignment.mjs" "$tree/tools/"
+        printf 'process.stdout.write("")\n' > "$tree/tools/epic-table.mjs"
+        printf '%s\n' "$2" > "$tree/.claude/rt-kit.json"
+        printf '{"board":{"taskKey":"RT"},"assignmentsFile":".claude/rt-kit/assignments.md"}\n' > "$tree/.claude/rt-kit/checks.json"
+        printf 'rt-tools\n' > "$tree/.claude/rt-kit/tree-name"
+        printf '%s\n' '| Рабочая копия | Эпик | План работ | Назначено |' '| --- | --- | --- | --- |' \
+            '| rt-tools | 1870 | docs/plans/one-kit.md | 2026-09-17 |' > "$tree/.claude/rt-kit/assignments.md"
+        printf '%s' "$tree"
+    }
+    WITH="$(hook_tree epics '{"layout":{"checks":"tools"}}')"
+    WITHOUT="$(hook_tree no-epics '{"layout":{"checks":"tools"},"flow":{"base":"develop","branch":"type/key-number","epics":false}}')"
+
+    # Код ответа «эпик кончился»: 0 — кончился, 1 — эпика нет или прочесть нельзя
+    over_in() { (cd "$1" && . "$HOOKS/epic-over.sh" && rt_epic_unfinished > /dev/null; printf '%s' "$?"); }
+    report 'SC-AK-2080 — с эпиками пустая таблица значит «эпик кончился»' "$(over_in "$WITH")" '0'
+    report 'SC-AK-2080 — без эпиков эпику нечем кончиться' "$(over_in "$WITHOUT")" '1'
+
+    # Решение гарда назначения на взятие работы под чужим эпиком
+    assignment_in() {
+        local out
+        out="$(cd "$1" && printf '{"tool_name":"Bash","tool_input":{"command":"npm run task:new -- --epic-of 2208 --title t --slug s"}}' \
+            | "$HOOKS/tree-assignment-guard.sh" 2>/dev/null)"
+        [ -z "$out" ] && printf 'PASS' || printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "deny"'
+    }
+    report 'SC-AK-2080 — с эпиками задача под чужим эпиком отбита' "$(assignment_in "$WITH")" 'deny'
+    report 'SC-AK-2080 — без эпиков гард назначения молчит' "$(assignment_in "$WITHOUT")" 'PASS'
+
+    # Условия эпика в гарде поставки: та же строка подключения, что в самом гарде
+    epic_conditions_in() {
+        (
+            export CLAUDE_PROJECT_DIR="$1"
+            rt_hooks_dir="$HOOKS"
+            . "$ASSETS/defaults/project.sh" 2> /dev/null
+            eval "$(grep -A1 '^\[ "$(rt_flow_field epics true 2>/dev/null)" = false \]' "$HOOKS/git-guard-delivery.sh")"
+            for fn in rt_epic_base rt_epic_pull_base rt_epic_own_pull rt_assignment_unmet; do
+                command -v "$fn" > /dev/null 2>&1 && printf '%s ' "$fn"
+            done
+        )
+    }
+    report 'SC-AK-2080 — с эпиками гард поставки судит базу и PR эпика' \
+        "$(epic_conditions_in "$WITH")" 'rt_epic_base rt_epic_pull_base rt_epic_own_pull rt_assignment_unmet '
+    report 'SC-AK-2080 — без эпиков условий эпика в гарде поставки нет' "$(epic_conditions_in "$WITHOUT")" ''
+
+    # Запись передачи и проверка готовности считают от базы профиля
+    REPO="$(other_repo hooks '{"flow":{"base":"develop","branch":"type/key-number","epics":false}}')"
+    mkdir -p "$REPO/docs/tasks/fix/RT-7"
+    printf '# Прогресс\n' > "$REPO/docs/tasks/fix/RT-7/progress.md"
+    (cd "$REPO" && printf '{"session_id":"s","cwd":"%s","trigger":"auto"}' "$REPO" \
+        | CLAUDE_PROJECT_DIR="$REPO" bash "$HOOKS/handoff-write.sh" > /dev/null 2>&1)
+    report 'SC-AK-2072 — передача считает коммиты от origin/develop' \
+        "$(sed -n '/^### Commits over the main branch/,/^Written by a hook/p' "$REPO/docs/tasks/fix/RT-7/progress.md" | grep -c ' work$')" '1'
+    # Готовность судить не по чему, когда базы профиля в копии нет: причина называет её
+    git -C "$REPO" update-ref -d refs/remotes/origin/develop
+    report 'SC-AK-2072 — проверка готовности ищет базу профиля origin/develop' \
+        "$(cd "$REPO" && node "$CHECKS/flow-ready.mjs" 2>&1 | grep -c 'the copy has no origin/develop')" '1'
+fi
+
 suite_result "профиль дерева${1:+: $1}"

@@ -107,7 +107,7 @@ pull="$(line_of 'PR')"
 uncommitted="$(git status --short 2>/dev/null | head -20)"
 [ -z "$uncommitted" ] && uncommitted='none'
 
-ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | head -20)"
+ahead="$(git log --oneline "origin/${RT_MAIN_BRANCH:-main}..HEAD" 2>/dev/null | head -20)"
 [ -z "$ahead" ] && ahead='no commits over the main branch'
 
 target="$root/$handoff_dir/$handoff_name.md"

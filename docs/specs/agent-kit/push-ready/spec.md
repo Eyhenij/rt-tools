@@ -58,9 +58,9 @@ There is no interface: the run answers with lines of output and an exit code.
   start. A branch that goes into a PR takes it in one case: the only line left is a path of the footprint the
   work turned out not to need, and a tree names the place of that decision.
 - **What cannot be judged does not hold the run.** A branch with no task number, a silent host, no engine or
-  one that breaks, a description of the flow that does not build, a tree whose main branch or directory of
-  tasks is not the one the engine reads, a plan that lies in the main branch already: the opening of the PR
-  judges it. An engine that answers nothing, and a question that ends with a code, are said in the log.
+  one that breaks, a description of the flow that does not build, a tree whose directory of tasks is not the
+  one the engine reads, a copy with no base of the tree profile, a plan that lies in that base already: the
+  opening of the PR judges it. Another main branch is no reason: the engine reads the base the profile names. An engine that answers nothing, and a question that ends with a code, are said in the log.
 - **The question is a step of the run.** It comes after the line with the process number, reads no input of the
   caller and no terminal, runs in a group of its own, and a stop ends it with everything it holds.
 
