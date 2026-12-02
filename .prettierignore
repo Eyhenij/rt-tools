@@ -74,6 +74,7 @@ tools/signals.mjs
 tools/push-*.mjs
 tools/action-of.mjs
 tools/decide.mjs
+tools/fork.mjs
 # Наборы признаков разложены пакетом, и первой строкой у них шапка раскладки: в JSON
 # комментария нет, и форматтер на ней спотыкается. Правятся они в пакете, а не здесь.
 tools/signals/

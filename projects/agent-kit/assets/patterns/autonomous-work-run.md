@@ -95,8 +95,10 @@ node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б
     --reversible --undo '<а>=<минуты>' --undo '<б> (Recommended)=<минуты>'
 ```
 
-A fork the decider refuses is written by hand into the grill, into the decisions section — where
-the owner's answer would have been written:
+A fork the decider refuses for want of a cost or a ground gets them and is asked again. An
+irreversible, outward or money fork is never decided by hand: without the owner's word it is
+postponed. Only a reversible fork the decider cannot express is written by hand into the grill, into
+the decisions section — where the owner's answer would have been written:
 
 ```markdown
 - **<что принято>** — <довод>. Спросить было некого: заход автономный. Цена ошибки:

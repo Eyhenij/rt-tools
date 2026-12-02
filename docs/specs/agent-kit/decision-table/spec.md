@@ -76,17 +76,17 @@ the permission window of the host.
   owner's written word picks its option, for irreversible, outward and money too; irreversible,
   outward or money without that word is postponed — the line says it waits for the owner's word at
   planning, and no window is opened; a law or the mission picks its option, with the cost to redo of
-  that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one. A
-  question window given whole takes the one sign of the call for all its questions and no ground: a
-  question naming an outward act is postponed, any other reversible one takes the option its author
-  recommended. The owner's word picks only a fork it speaks of: the quotation and the question share
-  a word.
-- **The fork decider never guesses.** No sign, no ground of the choice and no cost of every option,
-  an option picked outside the list, a cost that is not given in minutes, «reversible» on a question
-  or an option that names an outward act, or a quotation shorter than four words or found nowhere its
-  author writes it — each is a refusal of the command. The owner's word is looked up only in the
-  owner's request of the grill of the branch and in the paragraph of the owner's word of the plan of
-  its epic: text the executor wrote elsewhere does not count as that word.
+  that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one. The
+  sign is the executor's own judgement: the line repeats it next to the question, and a review
+  reads it there.
+- **The fork decider never guesses.** No sign or two signs, no ground of the choice and no cost of
+  every option, an option picked outside the list, a cost that is not given in whole minutes, or a
+  quotation that is not a whole sentence of four words at least found where its author writes it —
+  each is a refusal of the command. The owner's word is looked up only in the owner's request of the
+  grill of the branch, above any subheading, and in the paragraph of the owner's word of the plan of
+  its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
+  fork: it shares a word with the question, and on an irreversible, outward or money fork the owner's
+  word shares a word with the picked option too.
 
 ## What is out of scope
 

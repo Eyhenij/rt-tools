@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/fork.mjs · 9e839e15608d · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/fork.mjs · 90e80ba69b78 · правится надстройкой, не здесь
 /**
  * The fork decider: a choice the executor would otherwise bring to the owner is closed by written
  * rules, and the line of the decision goes into the decisions of the progress.
@@ -8,77 +8,63 @@
  *       (--reversible | --kind irreversible|outward|money)
  *       [--by owner|law|mission '<quotation>' --pick '<option>'] [--undo '<option>=<minutes>']...
  *       [--progress <file>] [--dry]
- *   node fork.mjs --window '<tool_input of a question window>' (--reversible | --kind ...) [--progress <file>] [--dry]
  *
  * The rules go in order, as rows: the owner's word picks its option for any sign; an irreversible,
  * outward or money fork without it is postponed; a law or the mission picks its option; otherwise the
- * option cheaper to redo; at equal cost the recommended one. A window takes the one sign of the call for
- * all its questions and no ground: a question naming an outward act is postponed, any other reversible
- * one takes its recommended option. The owner's word must share a word with the question. Anything else
- * is a refusal — the decider never guesses. A quotation of at least four words is looked up word for
- * word only where its author wrote it: the owner's in «The owner request» of the grill of the branch
- * and in the «Слово владельца» paragraph of the plan of its epic, a law in the laws, the mission in
- * the missions. Consumers call the command: the check of a quotation lives only here.
+ * option cheaper to redo; at equal cost the recommended one. Anything else is a refusal — the decider
+ * never guesses. The sign is the executor's own judgement: the line repeats it next to the question,
+ * and a review reads it there.
+ *
+ * A quotation is a whole sentence of four words at least, looked up only where its author writes it:
+ * the owner's in «The owner request» of the grill of the branch and in the «Слово владельца» paragraph
+ * of the plan of its epic, a law in the laws, the mission in the missions. It speaks of the fork: it
+ * shares a word with the question, and the owner's word on an irreversible, outward or money fork
+ * shares a word with the picked option too. Consumers call the command: the check lives only here.
  *
  * Prints the answer as JSON; exit 0 for a pick or a postponement, 2 for a refusal.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { basename, join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SIGNS = ['reversible', 'irreversible', 'outward', 'money'];
-const OUTWARD = new RegExp(
-    [
-        '\\b(push(es|ed|ing)?|publish\\w*|releas(e|es|ed|ing)|deploy\\w*|pay(s|ing|ment)?|delet\\w*|send(s|ing)?|merg(e|es|ed|ing)',
-        'drop|reset|force|upload\\w*|buy\\w*|rebase\\w*|migrat\\w*|npm (publish|i|install)|tag|issue|slack|jira|pr)\\b',
-        '(?<!\\p{L})(запуш|отправ|публик|опубл|выпус|выложи|оплат|куп[ия]|удал|слия|влит|влей|залит|залей|сброс|перезапис|миграц|закры|напис\\p{L}* в)',
-    ].join('|'),
-    'iu',
-);
 const RECOMMENDED = /\(Recommended\)/i;
 const MIN_WORDS = 4;
-const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 5)));
-const shares = (a, b) => [...stems(a)].some((s) => stems(b).has(s));
+const COMMON = new Set(['чтобы', 'котор', 'после', 'перед', 'тольк', 'всего', 'which', 'there', 'their', 'about', 'after', 'befor', 'would', 'shoul']);
+const GROUND = { owner: 'слово владельца', law: 'закон', mission: 'миссия' };
 
+const flat = (text) => text.replace(/\s+/g, ' ').trim();
+const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 5)).filter((s) => !COMMON.has(s)));
+const shares = (a, b) => [...stems(a)].some((s) => stems(b).has(s));
 const refuse = (missing) => ({ decision: 'refuse', missing });
 const picked = (option, reason, cost) => ({ decision: 'pick', option, reason, cost });
 const postponed = (reason) => ({ decision: 'postpone', reason });
-const outward = (f) => OUTWARD.test([f.question, ...f.options].join(' '));
 const costOf = (f, option) => (Number.isFinite(f.undo[option]) ? `${f.undo[option]} мин переделки` : 'неизвестна');
 
 /** The rows of the choice, in order; the first that answers wins. */
 const ROWS = [
-    (f) => (SIGNS.includes(f.sign) && !f.signs ? null : refuse('один признак развилки: --reversible или --kind irreversible|outward|money')),
-    (f) => (flat(f.question) ? null : refuse('вопрос')),
-    (f) => (f.options.length < 2 || f.options.some((o) => /\n/.test(o)) ? refuse('хотя бы два варианта, каждый в одну строку') : null),
-    (f) => (f.multi ? refuse('окно с одним выбором: несколько ответов решатель не выбирает') : null),
-    (f) => (f.pick && !f.ground ? refuse('основание выбора --by для --pick') : null),
-    (f) => (Object.values(f.undo).some((m) => !Number.isFinite(m)) ? refuse('цена переделки целым числом минут') : null),
-    (f) => (f.pick && !f.options.includes(f.pick) ? refuse(`вариант «${f.pick}» есть среди вариантов`) : null),
-    (f) => (f.ground && !f.ground.found ? refuse(`цитата (${f.ground.kind}) не короче ${MIN_WORDS} слов, найденная там, где её пишет автор`) : null),
-    (f) => (f.ground?.kind === 'owner' && !shares(f.ground.quote, `${f.question} ${f.pick}`) ? refuse('слово владельца о том же, о чём вопрос: общее слово цитаты и вопроса') : null),
-    (f) => (f.ground && !f.pick ? refuse('вариант, который выбирает основание: --pick') : null),
-    (f) => {
-        if (f.sign !== 'reversible' || !outward(f)) return null;
-        return f.window ? postponed('вопрос окна называет внешнее действие, слова владельца нет: ждёт его при планировании') : refuse('«обратимо» у вопроса или варианта с внешним действием');
-    },
+    (f) => (SIGNS.includes(f.sign) && !f.signs ? null : refuse('one sign of the fork: --reversible or --kind irreversible|outward|money')),
+    (f) => (flat(f.question) ? null : refuse('a question')),
+    (f) => (f.options.length < 2 || f.options.some((o) => /\n/.test(o) || !flat(o)) ? refuse('two options at least, each on one line') : null),
+    (f) => (f.pick && !f.ground ? refuse('a ground --by for --pick') : null),
+    (f) => (f.ground && !f.pick ? refuse('the option the ground picks: --pick') : null),
+    (f) => (f.pick && !f.options.includes(f.pick) ? refuse(`the option «${f.pick}» among the options`) : null),
+    (f) => (Object.values(f.undo).some((m) => !Number.isFinite(m)) ? refuse('the cost to redo as a whole number of minutes') : null),
+    (f) => (f.ground && !f.ground.found ? refuse(`a quotation (${f.ground.kind}): a whole sentence of ${MIN_WORDS} words at least, found where its author writes it`) : null),
+    (f) => (f.ground && !shares(f.ground.quote, f.question) ? refuse('a quotation that speaks of this question: a word shared with it') : null),
+    (f) => (f.ground?.kind === 'owner' && f.sign !== 'reversible' && !shares(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
     (f) => (f.ground?.kind === 'owner' ? picked(f.pick, `слово владельца: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
     (f) => (f.sign !== 'reversible' ? postponed(`${f.sign}, слова владельца нет: ждёт его при планировании`) : null),
-    (f) => (f.ground && !Number.isFinite(f.undo[f.pick]) ? refuse('цена переделки выбранного варианта: --undo') : null),
-    (f) => (f.ground ? picked(f.pick, `${f.ground.kind === 'law' ? 'закон' : 'миссия'}: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
+    (f) => (f.ground && !Number.isFinite(f.undo[f.pick]) ? refuse('the cost to redo of the picked option: --undo') : null),
+    (f) => (f.ground ? picked(f.pick, `${GROUND[f.ground.kind]}: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
     (f) => {
-        if (!f.options.every((o) => Number.isFinite(f.undo[o]))) return null;
+        if (!f.options.every((o) => Number.isFinite(f.undo[o]))) return refuse('a ground (--by) or the cost to redo of every option (--undo)');
         const least = Math.min(...f.options.map((o) => f.undo[o]));
         const cheapest = f.options.filter((o) => f.undo[o] === least);
         const one = cheapest.length === 1 ? cheapest[0] : cheapest.find((o) => RECOMMENDED.test(o));
-        if (!one) return refuse('при равной цене переделки — рекомендуемый вариант');
+        if (!one) return refuse('a recommended option among those of equal cost');
         return picked(one, cheapest.length === 1 ? 'дешевле переделать' : 'цена переделки равна, рекомендуемый вариант', costOf(f, one));
-    },
-    (f) => {
-        const one = f.window ? f.options.find((o) => RECOMMENDED.test(o)) : null;
-        if (one) return picked(one, 'окно без цены переделки: рекомендуемый вариант его автора', 'неизвестна');
-        return refuse('основание (--by) или цена переделки каждого варианта (--undo)');
     },
 ];
 
@@ -88,13 +74,21 @@ function decideFork(fork) {
         const answer = row(fork);
         if (answer) return answer;
     }
-    return refuse('ответ');
+    return refuse('an answer');
 }
 
-const flat = (text) => text.replace(/\s+/g, ' ').trim();
 const mds = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => join(dir, f)) : []);
 const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
-const section = (text, head) => text.split(/^## /m).find((part) => part.startsWith(head)) ?? '';
+// A section ends at the next heading of any depth: what the executor writes under its own subheading is not the request.
+const section = (text, head) => (text.split(/^#{2,} /m).find((part) => part.startsWith(head)) ?? '').replace(/^.*\n/, '');
+// The sentences of a text, without quotation marks and list marks: a quotation is one of them whole.
+const sentences = (text) =>
+    text
+        .replace(/^#+ .*$/gm, '')
+        .replace(/^\s*(>|[-*]|\d+\.)\s*/gm, '\n')
+        .split(/\n\s*\n|(?<=[.!?…])\s+|[«»"„“]/)
+        .map((s) => flat(s).replace(/[.!?…]+$/, ''))
+        .filter(Boolean);
 
 /** The texts where the author of the ground writes it: [{ file, text }]. */
 function sourcesOf(kind, branch, root) {
@@ -108,17 +102,17 @@ function sourcesOf(kind, branch, root) {
 }
 
 function lookUp(ground, branch, root) {
-    const want = flat(ground.quote);
-    if (want.split(' ').length < MIN_WORDS || !['owner', 'law', 'mission'].includes(ground.kind)) return { ...ground, found: false };
-    const hit = sourcesOf(ground.kind, branch, root).find(({ text }) => flat(text).includes(want));
-    return { ...ground, found: Boolean(hit), file: hit ? basename(hit.file) : null };
+    const want = flat(ground.quote).replace(/[.!?…]+$/, '');
+    if (want.split(' ').length < MIN_WORDS || !GROUND[ground.kind]) return { ...ground, found: false };
+    const hit = sourcesOf(ground.kind, branch, root).find(({ text }) => sentences(text).some((s) => s === want));
+    return { ...ground, quote: want, found: Boolean(hit), file: hit ? relative(root, hit.file) : null };
 }
 
-/** The line of the decision for the progress. */
+/** The line of the decision for the progress, on one line. */
 export function lineOf(fork, answer, day) {
     const head = answer.decision === 'pick' ? `${answer.option} (fork.mjs)` : 'отложено (fork.mjs)';
     const cost = answer.decision === 'pick' ? ` Цена ошибки: ${answer.cost}.` : '';
-    return flat(`- **${day}: ${head}** — ${answer.reason}. Вопрос: «${fork.question}». Признак: ${fork.sign}${fork.window ? ', окно' : ''}.${cost}`);
+    return flat(`- **${day}: ${head}** — ${answer.reason}. Вопрос: «${fork.question}». Признак: ${fork.sign}.${cost}`);
 }
 
 function insert(text, line) {
@@ -133,12 +127,12 @@ function insert(text, line) {
 }
 
 function parse(argv) {
-    const fork = { question: '', options: [], sign: null, signs: false, ground: null, pick: null, undo: {}, window: false, multi: false };
+    const fork = { question: '', options: [], sign: null, signs: false, ground: null, pick: null, undo: {} };
+    const opts = { progress: null, dry: false };
     const sign = (value) => {
         if (fork.sign !== null) fork.signs = true;
         fork.sign = value;
     };
-    const opts = { progress: null, dry: false, window: null };
     for (let i = 0; i < argv.length; i++) {
         const a = argv[i];
         if (a === '--question') fork.question = argv[++i] ?? '';
@@ -152,25 +146,12 @@ function parse(argv) {
             fork.undo[option] = /^\s*\d+\s*$/.test(minutes ?? '') ? Number(minutes) : NaN;
         } else if (a === '--progress') opts.progress = argv[++i];
         else if (a === '--dry') opts.dry = true;
-        else if (a === '--window') {
-            const input = JSON.parse(argv[++i] ?? '{}');
-            opts.window = (input.questions ?? []).map((q) => ({ question: q.question ?? '', options: (q.options ?? []).map((o) => o.label ?? ''), multi: q.multiSelect === true }));
-        }
     }
-    // A window takes the sign of the call and nothing else: a ground or a pick would close every question at once.
-    const forks = opts.window?.map((q) => ({ ...fork, ...q, ground: null, pick: null, undo: {}, window: true })) ?? [fork];
-    return { forks, opts };
+    return { fork, opts };
 }
 
 function main(argv) {
-    let parsed;
-    try {
-        parsed = parse(argv);
-    } catch {
-        console.error('fork: the window is not JSON; no line is written');
-        return 2;
-    }
-    const { forks, opts } = parsed;
+    const { fork, opts } = parse(argv);
     const git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout?.trim() ?? '';
     // The tree and the branch are taken from git; a stand-in is read only under the test harness.
     const test = process.env.RT_KIT_TEST === '1';
@@ -181,19 +162,18 @@ function main(argv) {
         console.error(`fork: no progress at ${progress}; no decision is taken`);
         return 2;
     }
-    const answers = forks.map((f) => (f.ground ? { ...f, ground: lookUp(f.ground, branch, root) } : f)).map((f) => ({ fork: f, answer: decideFork(f) }));
-    const refused = answers.find(({ answer }) => answer.decision === 'refuse');
-    if (refused || answers.length === 0) {
-        console.log(JSON.stringify(refused?.answer ?? refuse('вопрос')));
-        console.error(`fork: no decision — needed: ${refused?.answer.missing ?? 'вопрос'}; no line is written`);
+    if (fork.ground) fork.ground = lookUp(fork.ground, branch, root);
+    const answer = decideFork(fork);
+    if (answer.decision === 'refuse') {
+        console.log(JSON.stringify(answer));
+        console.error(`fork: no decision — needed: ${answer.missing}; no line is written`);
         return 2;
     }
     const now = new Date();
     const day = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const lines = answers.map(({ fork, answer }) => lineOf(fork, answer, day));
-    if (!opts.dry) writeFileSync(progress, lines.reduce(insert, readFileSync(progress, 'utf8')));
-    const out = answers.map(({ answer }, i) => ({ ...answer, line: lines[i] }));
-    console.log(JSON.stringify(out.length === 1 ? out[0] : out));
+    const line = lineOf(fork, answer, day);
+    if (!opts.dry) writeFileSync(progress, insert(readFileSync(progress, 'utf8'), line));
+    console.log(JSON.stringify({ ...answer, line }));
     return 0;
 }
 

@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.43.0 · patterns/autonomous-work-run.md · 4c5aad88b05b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/autonomous-work-run.md · f4eaf8d6f7ec · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -96,8 +96,10 @@ node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б
     --reversible --undo '<а>=<минуты>' --undo '<б> (Recommended)=<минуты>'
 ```
 
-A fork the decider refuses is written by hand into the grill, into the decisions section — where
-the owner's answer would have been written:
+A fork the decider refuses for want of a cost or a ground gets them and is asked again. An
+irreversible, outward or money fork is never decided by hand: without the owner's word it is
+postponed. Only a reversible fork the decider cannot express is written by hand into the grill, into
+the decisions section — where the owner's answer would have been written:
 
 ```markdown
 - **<что принято>** — <довод>. Спросить было некого: заход автономный. Цена ошибки:
