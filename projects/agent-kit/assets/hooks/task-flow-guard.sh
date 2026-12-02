@@ -57,7 +57,8 @@ said="$(printf '%s' "$flow" | jq -c '.params')"
 # folder. The decision, the move and the text come from the decision table; the facts of the
 # neighbours are those they judge that move by, and the decider puts first what they want.
 case "$(printf '%s' "$own" | jq -r '[.branch, .plan, .progress, .state, .folder_committed] | map(. // "") | join(" ")')" in
-    "other "*) move="$(jq -cn --arg c "${RT_TASK_NEW_CMD:-npm run task:new} -- --title probe --slug probe" '{command:$c}')" ;;
+    # The branch of an epic takes no task folder: the task comes first, its branch from the epic tip.
+    "other "* | "epic "*) move="$(jq -cn --arg c "${RT_TASK_NEW_CMD:-npm run task:new} -- --title probe --slug probe" '{command:$c}')" ;;
     "task no "* | "task yes no "*) move="$(jq -cn --arg c "cp -r ${tasks_dir}/_template ${tasks_dir}/${branch}" '{command:$c}')" ;;
     "task yes yes code no") move="$(jq -cn --arg c "git add ${tasks_dir}/${branch} && git commit -m 'docs: task folder' -- ${tasks_dir}/${branch}" '{command:$c}')" ;;
     "task yes yes code "*) exit 0 ;;

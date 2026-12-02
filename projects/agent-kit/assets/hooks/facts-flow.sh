@@ -42,6 +42,16 @@ EOF
     [ "$seen" = 1 ]
 }
 
+# The branch of an epic: an epic plan committed at HEAD names it by its line. The rule forbids a task
+# folder on it, so a refusal there names a task branch from its tip, not a folder. The engine guard of
+# the merge reads the same line. No directory of plans, no git — no branch is an epic one.
+rt_flow_epic_branch() {
+    local dir="${RT_PLANS_DIR-docs/plans}"
+    [ -n "$dir" ] && [ -n "$RT_TF_BRANCH" ] || return 1
+    git -C "$RT_TF_ROOT" grep -q -F -e "**Ветка эпика:** \`$RT_TF_BRANCH\`" -e "**Epic branch:** \`$RT_TF_BRANCH\`" \
+        HEAD -- "$dir" 2>/dev/null
+}
+
 # The folder is gone from HEAD but stood at the base or was added by a commit of the branch: the
 # work is handed in, and the plan is taken from the history.
 rt_flow_folder_archived() {
@@ -82,6 +92,10 @@ rt_fact_flow() {
     rt_flow_merge_conflict_only && return 0
     if rt_needs rt_task_branch_ok task-flow-guard && ! rt_task_branch_ok "$RT_TF_BRANCH"; then
         printf '%s' '{"facts":{"branch":"other"},"params":{}}'
+        return 0
+    fi
+    if rt_flow_epic_branch; then
+        printf '%s' '{"facts":{"branch":"epic"},"params":{}}'
         return 0
     fi
     rt_flow_folder_archived && return 0

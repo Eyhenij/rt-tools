@@ -79,6 +79,10 @@ RT_DOCS_DIR="${RT_DOCS_DIR:-docs}"
 
 RT_TASKS_DIR="${RT_TASKS_DIR:-docs/tasks}"
 
+# The directory of epic plans. A plan names the branch of its epic by the line `**Ветка эпика:**`, and
+# the plan guard names a task branch there instead of a task folder. Empty — no branch is an epic one.
+RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
+
 # The directory of records about finished work. What explains the decisions of a closed task is
 # moved there. The delivery guard demands that a branch which removed a task folder add something
 # here: removing is easier than taking apart, and the owner's words are written nowhere else.
