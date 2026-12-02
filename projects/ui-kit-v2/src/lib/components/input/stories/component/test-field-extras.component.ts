@@ -146,7 +146,7 @@ function labelCases(appearance: IRtInput.Appearance): readonly ILabelCase[] {
                                         floatingLabel="Бюджет"
                                         placeholder="0 ₽"
                                         [appearance]="labelCase.appearance"
-                                        [iconLeft]="labelCase.icon ? 'ico-search' : null"
+                                        [startGlyph]="labelCase.icon ? 'ico-search' : null"
                                         [formControl]="labelCase.text"
                                         [attr.data-story-state]="labelCase.state" />
                                 </ng-template>
@@ -157,7 +157,7 @@ function labelCases(appearance: IRtInput.Appearance): readonly ILabelCase[] {
                                         floatingLabel="Цвет темы"
                                         placeholder="Выберите цвет"
                                         [appearance]="labelCase.appearance"
-                                        [iconLeft]="labelCase.icon ? 'ico-search' : null"
+                                        [startGlyph]="labelCase.icon ? 'ico-search' : null"
                                         [options]="colors"
                                         [formControl]="labelCase.color" />
                                 </ng-template>
@@ -219,8 +219,8 @@ function labelCases(appearance: IRtInput.Appearance): readonly ILabelCase[] {
                                 <rt-input
                                     ariaLabel="Поиск"
                                     placeholder="Минимум 3 символа"
-                                    iconLeft="ico-search"
-                                    iconRight="ico-search"
+                                    startGlyph="ico-search"
+                                    endGlyph="ico-search"
                                     [iconLeftTooltip]="actionCase.tooltip"
                                     [iconLeftAction]="true"
                                     [iconLeftDisabled]="actionCase.disabled"

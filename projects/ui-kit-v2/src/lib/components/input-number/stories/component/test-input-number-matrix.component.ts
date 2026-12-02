@@ -108,7 +108,7 @@ function invalid(): FormControl<number | null> {
                         <app-story-row [items]="prefixCases" [itemLabel]="caseLabel" [slotWidth]="fieldWidth">
                             <ng-template let-prefixCase>
                                 <rt-input-number
-                                    [iconLeft]="prefixCase.iconLeft"
+                                    [startGlyph]="prefixCase.iconLeft"
                                     [prefix]="prefixCase.prefix"
                                     [ariaLabel]="prefixCase.name"
                                     [formControl]="prefixCase.control" />

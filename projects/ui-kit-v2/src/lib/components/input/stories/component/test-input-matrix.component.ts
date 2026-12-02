@@ -132,8 +132,8 @@ function invalid(): FormControl<string> {
                             <ng-template let-iconCase>
                                 <rt-input
                                     [type]="iconCase.type"
-                                    [iconLeft]="iconCase.iconLeft"
-                                    [iconRight]="iconCase.iconRight"
+                                    [startGlyph]="iconCase.iconLeft"
+                                    [endGlyph]="iconCase.iconRight"
                                     [passwordToggle]="iconCase.passwordToggle"
                                     [ariaLabel]="iconCase.name"
                                     [formControl]="iconCase.control" />
@@ -227,7 +227,7 @@ function invalid(): FormControl<string> {
                         @for (themeCase of themeCases; track themeCase.name) {
                             <rt-input
                                 placeholder="Введите значение"
-                                iconLeft="ico-search"
+                                startGlyph="ico-search"
                                 [disabled]="themeCase.disabled"
                                 [ariaLabel]="themeCase.name"
                                 [formControl]="themeCase.control" />
@@ -244,7 +244,7 @@ function invalid(): FormControl<string> {
                                 @for (themeCase of themeCases; track themeCase.name) {
                                     <rt-input
                                         placeholder="Введите значение"
-                                        iconLeft="ico-search"
+                                        startGlyph="ico-search"
                                         [disabled]="themeCase.disabled"
                                         [ariaLabel]="themeCase.name"
                                         [formControl]="themeCase.control" />

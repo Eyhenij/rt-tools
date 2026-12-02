@@ -13,7 +13,7 @@ import { IRtMenu } from '../../rt-menu.model';
     selector: 'app-menu-item',
     template: `
         <rt-menu-item
-            [icon]="icon"
+            [glyph]="icon"
             [label]="label"
             [danger]="danger"
             [disabled]="disabled"

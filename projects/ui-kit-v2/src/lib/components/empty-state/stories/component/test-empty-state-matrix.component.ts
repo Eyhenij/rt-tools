@@ -42,7 +42,7 @@ interface IEmptyStatePartsCase {
                         <app-story-row [items]="partsCases" [itemLabel]="partsCaseLabel">
                             <ng-template let-partsCase>
                                 <rt-empty-state
-                                    [icon]="partsCase.icon"
+                                    [glyph]="partsCase.icon"
                                     [title]="partsCase.title"
                                     [description]="partsCase.description"
                                     [style]="partsCase.style ?? {}" />
@@ -59,10 +59,10 @@ interface IEmptyStatePartsCase {
                             <ng-template let-slotCase>
                                 @switch (slotCase) {
                                     @case ('без проекции') {
-                                        <rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ" />
+                                        <rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ" />
                                     }
                                     @case ('действие') {
-                                        <rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ">
+                                        <rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ">
                                             <button type="button" rtButton label="Прикрепить" aria-label="Прикрепить"></button>
                                         </rt-empty-state>
                                     }
@@ -84,7 +84,7 @@ interface IEmptyStatePartsCase {
                     <ng-template>
                         <app-story-row [items]="frameCases">
                             <ng-template let-frameCase>
-                                <rt-empty-state icon="cloud-upload" title="Перетащите файл сюда или" [framed]="frameCase === 'framed'">
+                                <rt-empty-state glyph="cloud-upload" title="Перетащите файл сюда или" [framed]="frameCase === 'framed'">
                                     <button
                                         type="button"
                                         rtButton
@@ -101,7 +101,7 @@ interface IEmptyStatePartsCase {
             @case ('presets') {
                 <app-story-presets caption="Заглушка в обоих наборах">
                     <ng-template>
-                        <rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ" />
+                        <rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ" />
                     </ng-template>
                 </app-story-presets>
             }
@@ -111,7 +111,7 @@ interface IEmptyStatePartsCase {
                     <ng-template>
                         <app-story-themes>
                             <ng-template>
-                                <rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ" />
+                                <rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ" />
                             </ng-template>
                         </app-story-themes>
                     </ng-template>

@@ -1,7 +1,7 @@
 # `rt-icon-button`
 
 ```html
-<rt-icon-button icon="ico-trash" ariaLabel="Удалить" variant="danger" size="md" (clicked)="remove()" />
+<rt-icon-button glyph="ico-trash" ariaLabel="Удалить" variant="danger" size="md" (clicked)="remove()" />
 ```
 
 | вход                                            | тип                                                                                     | умолчание                          |

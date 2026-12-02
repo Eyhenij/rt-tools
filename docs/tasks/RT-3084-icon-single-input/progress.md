@@ -4,8 +4,8 @@
 
 - **State:** `этап-идёт`
 - **Stage:** 2 of 3 — новые входы компонентов
-- **Done:** этап 1 — логика места иконки, 31 имя без знака в шрифте, пометка `name` у `rt-icon`
-- **Next step:** шаг 2.1 — история четырёх полей с иконкой начала и её эталоны
+- **Done:** этап 1 — логика места иконки, 31 имя без знака в шрифте, пометка `name` у `rt-icon`; этап 2 — новые входы всех мест, токены значка поля, тесты мест и пометок
+- **Next step:** шаг 3.1 — история «один глиф в разных местах», перевод витрины и приложений, замер в браузере
 - **PR:** not open yet
 
 ## Steps
@@ -18,8 +18,8 @@
 - [x] 2.4 Вынести входы иконок выбора из списка и динамического поля в базовый класс, добавить `invitationButtonGlyph` и `clearGlyph`; SC-UKV-2110
 - [x] 2.5 Добавить `startGlyph` у пяти полей и `endGlyph` у `rt-input`, классы хоста от результата `rtIconPlace`; размер и цвет иконки четырёх полей — токены `--rt-field-icon-size` и `--rt-field-icon-color`; SC-UKV-2103, SC-UKV-2104, SC-UKV-2114, SC-UKV-2121
 - [x] 2.6 Проверить пометку у каждого старого входа таблицы договорённости и действие нового входа у каждого места, `rtButton` включительно: SC-UKV-2106…2109
-- [>] 3.1 Добавить историю «один глиф в разных местах» при двух стратегиях со своим эталоном, перевести истории витрины, описания компонентов и девять файлов приложений на новые входы, замерить в браузере SC-UKV-2112 и SC-UKV-2113 под base и material и записать числа в ход
-- [ ] 3.2 Влить договорённость в спеку значка, записать таблицу «старый вход → новый» и списки имён в журнал кита и README, вписать снятие 38 входов в карточку RT-3836 и план эпика, пересчитать пороги
+- [x] 3.1 Добавить историю «один глиф в разных местах» при двух стратегиях со своим эталоном, перевести истории витрины, описания компонентов и девять файлов приложений на новые входы, замерить в браузере SC-UKV-2112 и SC-UKV-2113 под base и material и записать числа в ход
+- [>] 3.2 Влить договорённость в спеку значка, записать таблицу «старый вход → новый» и списки имён в журнал кита и README, вписать снятие 38 входов в карточку RT-3836 и план эпика, пересчитать пороги
 
 ## Decisions along the way
 
@@ -30,6 +30,9 @@
 - **Проверка шага 2.1 заменена:** `ls projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-select--start-icon.png && node tools/visual-gate.mjs ui-kit-v2 'select-start-icon'` → exit 0 · слово владельца: «Сузить две проверки (Recommended)»
 - **Проверка шага 3.1 заменена:** `grep -q "Замер SC-UKV-2112:" docs/tasks/RT-3084-icon-single-input/progress.md && ! grep -rqE '\b(icon|iconLeft|iconRight|emptyIcon|closeIcon|prevIcon|nextIcon|iconOn|iconOff|fieldIcon|iconEnd|chooseIcon|loadingIcon)=|\[(icon|iconLeft|emptyIcon|closeIcon|iconEnd)\]=' apps libs --include='*.html' && node tools/visual-gate.mjs ui-kit-v2 'icon-one-glyph'` → exit 0 · слово владельца: «Сузить две проверки (Recommended)»
 - **Чтение своего устаревшего входа внутри компонента — точечное отключение `sonarjs/deprecation` с причиной: старый вход рисует до RT-3836, правило TypeScript дерева разрешает такое отключение.** Affected stage of the plan: 1.
+- **Связи компонентов с входом значка выросли на один у каждого, превышение: место значка решает общая функция `rtIconPlace`, а не своя проверка в каждом компоненте.** `projects/ui-kit-v2/src/lib/components/aside/rt-aside.component.ts` outgoing 15 → 16; `projects/ui-kit-v2/src/lib/components/dynamic-selector/list/rt-dynamic-selector-list.component.ts` outgoing 8 → 9; `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.ts` outgoing 0 → 4; `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-parts.model.ts` outgoing 3 → 4; `projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.ts` outgoing 11 → 12; `projects/ui-kit-v2/src/lib/components/menu/rt-menu.component.ts` outgoing 7 → 8; `projects/ui-kit-v2/src/lib/components/pagination/rt-pagination.component.ts` outgoing 8 → 9; `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.component.ts` outgoing 7 → 8; `projects/ui-kit-v2/src/lib/components/table/rt-table.component.ts` outgoing 23 → 24; `projects/ui-kit-v2/src/lib/components/tabs/rt-tab.directive.ts` outgoing 3 → 4. Новых циклов нет, импортов в обход входа нет. Affected stage of the plan: 2.
+- **`projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-icon-places.spec.ts` превышение: восьмой новый файл кода вместо семи.** Чат и чат с ассистентом лежат во входе редактора, и тест мест иконки кита их не подключает; тест в 494 строки `rt-ai-chat.component.spec.ts` их не вместил. Affected stage of the plan: 2.
+- **Договорённость влита отдельным подразделом `docs/specs/ui-kit-v2/icon-single-input/`, а не в спеку значка `icon-material-names`.** Сценарии обеих вместе дают 584 строки при пределе 500. Префикс сценариев тот же, номера не менялись. Affected stage of the plan: 3.
 
 ## Sessions
 
@@ -40,6 +43,10 @@
 - План одобрен владельцем: «Одобряю план».
 - План прочитан `goal-critic` и `product-strategist`: блокирующих 1, серьёзных 10, мелких 9. Взяты все: порядок сценариев поля после входа `startGlyph`, 31 имя без знака в шрифте (список знаков Material Symbols Outlined), токены поля в семантическом слое без сдвига подписи, классы хоста от нового входа, эталоны полей до правки, базовый класс вместо `hostDirectives`, предел `rt-ai-chat`, девять файлов приложений, истории витрины, перенос признака карточки в RT-3836.
 - План после правок одобрен владельцем выбором: «Одобряю план RT-3084 (Recommended)».
+- Этап 2 сверен: 5102 теста кита из 5102 зелёные, сверка витрины по ветке — 1289 снимков из 1289 совпали.
+- Замер SC-UKV-2113: история «один глиф» витрины, стратегия `map-first`, без свойств поля значок начала у `rt-select`, `rt-multiselect`, `rt-autocomplete` и `rt-input-number` — 16×16 px, цвет rgb(103, 103, 103) (ступень `sm` = `--rt-size-4` 16px, `muted` = `--rt-neutral-600` #676767) под base и под material.
+- Замер SC-UKV-2112: те же 4 поля с `--rt-field-icon-size: 24px` и `--rt-field-icon-color: rgb(200, 0, 100)` над полями — 24×24 px, цвет rgb(200, 0, 100) под base и под material; у `rt-select` со `startGlyph` метка `rt-select--with-icon-left` стоит в обеих половинах.
+- Свойства, поставленные на корень страницы, до полей не доходят: каждая половина витрины объявляет набор токенов у себя. Приложение ставит их на корне, где набор объявлен один раз, или над полями.
 
 ## Handover of the session
 

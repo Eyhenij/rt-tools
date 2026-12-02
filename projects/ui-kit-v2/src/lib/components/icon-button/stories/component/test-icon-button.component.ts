@@ -13,7 +13,7 @@ import { IRtIconButton } from '../../rt-icon-button.model';
     selector: 'app-icon-button',
     template: `
         <rt-icon-button
-            [icon]="icon"
+            [glyph]="icon"
             [ariaLabel]="ariaLabel"
             [variant]="variant"
             [iconColor]="iconColor"

@@ -70,7 +70,7 @@
                     <rt-tabs overflow="more" headerOnly activeId="a">
                         <ng-template rtTab="a" label="Главная" />
                         <ng-template rtTab="b" label="Обычная" />
-                        <ng-template rtTab="c" label="Со значком" icon="file" />
+                        <ng-template rtTab="c" label="Со значком" glyph="file" />
                         <ng-template rtTab="d" label="С меткой" [badge]="3" />
                         <ng-template rtTab="e" label="С ошибкой" invalid />
                         <ng-template rtTab="f" label="Отключённая" disabled />
@@ -96,8 +96,8 @@
                         }
                     </rt-tabs>
                     <ng-template #tabMenu let-id>
-                        <rt-menu-item label="Закрепить" icon="pin" />
-                        <rt-menu-item label="Закрыть" icon="close" (selected)="closeTab(id)" />
+                        <rt-menu-item label="Закрепить" glyph="pin" />
+                        <rt-menu-item label="Закрыть" glyph="close" (selected)="closeTab(id)" />
                     </ng-template>
                 </div>
             </ng-template>

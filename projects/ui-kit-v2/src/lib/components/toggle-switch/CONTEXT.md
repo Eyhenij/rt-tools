@@ -1,7 +1,7 @@
 # `rt-toggle-switch`
 
 ```html
-<rt-toggle-switch ariaLabel="Тёмная тема" size="md" iconOff="ico-sun" iconOn="ico-moon" [formControl]="darkTheme" />
+<rt-toggle-switch ariaLabel="Тёмная тема" size="md" offGlyph="ico-sun" onGlyph="ico-moon" [formControl]="darkTheme" />
 ```
 
 | вход                 | тип                    | умолчание |

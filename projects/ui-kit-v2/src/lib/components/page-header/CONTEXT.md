@@ -32,7 +32,7 @@
 **Кнопки шаблонов `rtHeaderBell` и профиль стоят одной группой у правого края** (`header-end`),
 через 8 и в порядке разметки, профиль последним. Кнопку помощника ставят тем же
 `rt-notifications-bell` со своим значком перед колокольчиком:
-`<ng-template rtHeaderBell><rt-notifications-bell icon="sparkle" ariaLabel="Помощник" (clicked)="…" /></ng-template>`.
+`<ng-template rtHeaderBell><rt-notifications-bell glyph="sparkle" ariaLabel="Помощник" (clicked)="…" /></ng-template>`.
 
 **До 768 включительно профиль — один значок `user`** в той же кнопке: кружок с буквой, имя и
 каретка скрыты. Кнопку называет `aria-label` с именем пользователя.

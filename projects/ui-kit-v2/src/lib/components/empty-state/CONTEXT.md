@@ -1,7 +1,7 @@
 # `rt-empty-state`
 
 ```html
-<rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ">
+<rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ">
     <img rtEmptyIllustration src="/img/empty.svg" alt="" />
     <button rtButton (click)="attach()">Прикрепить</button>
 </rt-empty-state>

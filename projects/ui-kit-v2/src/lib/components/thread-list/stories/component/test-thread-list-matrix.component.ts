@@ -188,7 +188,7 @@ const SIGNED_ROWS: readonly IThreadRow[] = [
                                         searchPlaceholder="Поиск"
                                         [rows]="none"
                                         [emptyText]="item.text"
-                                        [emptyPreviewIcons]="item.icons"
+                                        [emptyPreviewGlyphs]="item.icons"
                                         [filtersActive]="item.filters">
                                         <ng-template rtThreadListRow let-row>
                                             <strong>{{ row.title }}</strong>

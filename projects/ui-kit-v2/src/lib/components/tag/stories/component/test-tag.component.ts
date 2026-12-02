@@ -17,8 +17,8 @@ import { IRtIcon, TRtRadius } from '../../../../models';
             [severity]="severity"
             [appearance]="appearance"
             [radius]="radius"
-            [icon]="icon"
-            [iconEnd]="iconEnd"
+            [glyph]="icon"
+            [endGlyph]="iconEnd"
             [closable]="closable" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

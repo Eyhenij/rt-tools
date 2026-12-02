@@ -14,8 +14,8 @@ import { IRtIcon, IRtInput } from '../../../../models';
         <rt-input
             [type]="type"
             [placeholder]="placeholder"
-            [iconLeft]="iconLeft"
-            [iconRight]="iconRight"
+            [startGlyph]="iconLeft"
+            [endGlyph]="iconRight"
             [passwordToggle]="passwordToggle"
             [autocomplete]="autocomplete"
             [maxlength]="maxlength"

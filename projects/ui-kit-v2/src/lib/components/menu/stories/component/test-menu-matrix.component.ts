@@ -43,9 +43,9 @@ interface IMenuTriggerCase {
                     <ng-template>
                         <app-story-row [items]="triggerCases" [itemLabel]="caseLabel">
                             <ng-template let-triggerCase>
-                                <rt-menu [icon]="triggerCase.icon" [disabled]="triggerCase.disabled" [ariaLabel]="triggerCase.name">
+                                <rt-menu [glyph]="triggerCase.icon" [disabled]="triggerCase.disabled" [ariaLabel]="triggerCase.name">
                                     <ng-template rtMenuContent>
-                                        <rt-menu-item label="Открыть" icon="ico-eye" />
+                                        <rt-menu-item label="Открыть" glyph="ico-eye" />
                                     </ng-template>
                                 </rt-menu>
                             </ng-template>
@@ -61,7 +61,7 @@ interface IMenuTriggerCase {
                             <ng-template let-state>
                                 <rt-menu ariaLabel="Действия" [attr.data-story-state]="state.state">
                                     <ng-template rtMenuContent>
-                                        <rt-menu-item label="Открыть" icon="ico-eye" />
+                                        <rt-menu-item label="Открыть" glyph="ico-eye" />
                                     </ng-template>
                                 </rt-menu>
                             </ng-template>
@@ -77,17 +77,17 @@ interface IMenuTriggerCase {
                             <ng-template>
                                 <rt-menu ariaLabel="Действия">
                                     <ng-template rtMenuContent>
-                                        <rt-menu-item label="Открыть" icon="ico-eye" />
+                                        <rt-menu-item label="Открыть" glyph="ico-eye" />
                                     </ng-template>
                                 </rt-menu>
-                                <rt-menu icon="ico-edit" ariaLabel="Правка">
+                                <rt-menu glyph="ico-edit" ariaLabel="Правка">
                                     <ng-template rtMenuContent>
-                                        <rt-menu-item label="Изменить" icon="ico-edit" />
+                                        <rt-menu-item label="Изменить" glyph="ico-edit" />
                                     </ng-template>
                                 </rt-menu>
                                 <rt-menu ariaLabel="Недоступно" [disabled]="true">
                                     <ng-template rtMenuContent>
-                                        <rt-menu-item label="Открыть" icon="ico-eye" />
+                                        <rt-menu-item label="Открыть" glyph="ico-eye" />
                                     </ng-template>
                                 </rt-menu>
                             </ng-template>
@@ -103,12 +103,12 @@ interface IMenuTriggerCase {
                     [class.rt-preset-material]="material">
                     <rt-menu ariaLabel="Действия со строкой" [align]="align" [size]="size" [attr.data-story-trigger]="triggerAttribute">
                         <ng-template rtMenuContent>
-                            <rt-menu-item label="Открыть" icon="ico-eye" />
-                            <rt-menu-item label="Изменить" icon="ico-edit" />
-                            <rt-menu-item label="Скопировать" icon="ico-copy" [disabled]="true" />
+                            <rt-menu-item label="Открыть" glyph="ico-eye" />
+                            <rt-menu-item label="Изменить" glyph="ico-edit" />
+                            <rt-menu-item label="Скопировать" glyph="ico-copy" [disabled]="true" />
                             <rt-menu-item
                                 label="Удалить"
-                                icon="ico-trash"
+                                glyph="ico-trash"
                                 confirmMessage="Удалить запись? Действие необратимо."
                                 confirmTitle="Удаление"
                                 [danger]="true" />

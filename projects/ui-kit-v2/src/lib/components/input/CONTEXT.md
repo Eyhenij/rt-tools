@@ -2,7 +2,7 @@
 
 ```html
 <rt-field label="Имя">
-    <rt-input placeholder="Как в паспорте" iconLeft="search" [formControl]="name" />
+    <rt-input placeholder="Как в паспорте" startGlyph="search" [formControl]="name" />
 </rt-field>
 
 <rt-input type="password" [formControl]="password" [passwordToggle]="true" />

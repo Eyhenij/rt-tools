@@ -44,7 +44,7 @@
         </ng-container>
 
         <ng-template rtTableRowActions let-row [rtTableRowActionsRowType]="rows()">
-            <rt-menu-item icon="ico-eye" [label]="'Открыть ' + row.guest" />
+            <rt-menu-item glyph="ico-eye" [label]="'Открыть ' + row.guest" />
         </ng-template>
 
         <tr *cdkHeaderRowDef="table.displayedColumns()" cdk-header-row></tr>

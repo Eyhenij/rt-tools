@@ -48,7 +48,7 @@ const GROUP_ITEMS: readonly IGroupItem[] = [
                                 </rt-checkbox>
                                 <rt-icon-button
                                     qa-dataid="expansion-live-add"
-                                    icon="plus-circle"
+                                    glyph="plus-circle"
                                     size="sm"
                                     ariaLabel="Добавить номер"
                                     tooltip="Добавить номер"

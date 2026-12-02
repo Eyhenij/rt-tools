@@ -5,10 +5,10 @@
 ```html
 <rt-menu ariaLabel="Действия со строкой" align="end">
     <ng-template rtMenuContent>
-        <rt-menu-item label="Открыть" icon="ico-eye" (selected)="open()" />
+        <rt-menu-item label="Открыть" glyph="ico-eye" (selected)="open()" />
         <rt-menu-item
             label="Удалить"
-            icon="ico-trash"
+            glyph="ico-trash"
             confirmMessage="Удалить запись? Действие необратимо."
             confirmTitle="Удаление"
             [danger]="true"

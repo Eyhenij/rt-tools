@@ -12,7 +12,7 @@ import { IRtIcon } from '../../../../models';
     selector: 'app-input-number',
     template: `
         <rt-input-number
-            [iconLeft]="iconLeft"
+            [startGlyph]="iconLeft"
             [prefix]="prefix"
             [placeholder]="placeholder"
             [min]="min"

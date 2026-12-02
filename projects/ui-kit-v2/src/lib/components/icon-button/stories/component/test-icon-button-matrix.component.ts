@@ -41,7 +41,7 @@ interface IIconButtonFlagCase {
                     <ng-template>
                         <app-story-grid [rows]="variants" [columns]="gridRadii" [columnLabel]="radiusLabel">
                             <ng-template let-variant let-radius="col">
-                                <rt-icon-button icon="pencil" [ariaLabel]="variant" [variant]="variant" [radius]="radius" />
+                                <rt-icon-button glyph="pencil" [ariaLabel]="variant" [variant]="variant" [radius]="radius" />
                             </ng-template>
                         </app-story-grid>
                     </ng-template>
@@ -53,7 +53,7 @@ interface IIconButtonFlagCase {
                     <ng-template>
                         <app-story-row [items]="sizes">
                             <ng-template let-size>
-                                <rt-icon-button icon="pencil" ariaLabel="Править" variant="secondary" [size]="size" />
+                                <rt-icon-button glyph="pencil" ariaLabel="Править" variant="secondary" [size]="size" />
                             </ng-template>
                         </app-story-row>
                     </ng-template>
@@ -71,7 +71,12 @@ interface IIconButtonFlagCase {
                     <ng-template>
                         <app-story-grid [rows]="sizes" [columns]="iconSizes" [columnLabel]="iconSizeLabel">
                             <ng-template let-size let-iconSize="col">
-                                <rt-icon-button icon="pencil" ariaLabel="Править" variant="secondary" [size]="size" [iconSize]="iconSize" />
+                                <rt-icon-button
+                                    glyph="pencil"
+                                    ariaLabel="Править"
+                                    variant="secondary"
+                                    [size]="size"
+                                    [iconSize]="iconSize" />
                             </ng-template>
                         </app-story-grid>
                     </ng-template>
@@ -84,7 +89,7 @@ interface IIconButtonFlagCase {
             @case ('hostRule') {
                 <app-story-row [items]="variants">
                     <ng-template let-variant>
-                        <rt-icon-button icon="pencil" ariaLabel="Править" size="md" [variant]="variant" [style]="hostRuleStyle" />
+                        <rt-icon-button glyph="pencil" ariaLabel="Править" size="md" [variant]="variant" [style]="hostRuleStyle" />
                     </ng-template>
                 </app-story-row>
             }
@@ -94,7 +99,7 @@ interface IIconButtonFlagCase {
                     <ng-template>
                         <app-story-row [items]="radii" [itemLabel]="radiusLabel">
                             <ng-template let-radius>
-                                <rt-icon-button icon="pencil" ariaLabel="Править" variant="primary" [radius]="radius" />
+                                <rt-icon-button glyph="pencil" ariaLabel="Править" variant="primary" [radius]="radius" />
                             </ng-template>
                         </app-story-row>
                     </ng-template>
@@ -107,7 +112,7 @@ interface IIconButtonFlagCase {
                         <app-story-grid [rows]="flagCases" [columns]="variants" [rowLabel]="flagCaseLabel">
                             <ng-template let-flagCase let-variant="col">
                                 <rt-icon-button
-                                    icon="pencil"
+                                    glyph="pencil"
                                     [ariaLabel]="flagCase.name"
                                     [variant]="variant"
                                     [loading]="flagCase.loading"
@@ -128,7 +133,7 @@ interface IIconButtonFlagCase {
                         <app-story-grid [rows]="variants" [columns]="contentCases" [columnLabel]="contentCaseLabel">
                             <ng-template let-variant let-own="col">
                                 @if (own) {
-                                    <rt-icon-button [icon]="null" [ariaLabel]="variant" [variant]="variant">
+                                    <rt-icon-button [glyph]="null" [ariaLabel]="variant" [variant]="variant">
                                         <ng-template rtIconButtonContent>
                                             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
                                                 <path
@@ -138,7 +143,7 @@ interface IIconButtonFlagCase {
                                         </ng-template>
                                     </rt-icon-button>
                                 } @else {
-                                    <rt-icon-button icon="pencil" [ariaLabel]="variant" [variant]="variant" />
+                                    <rt-icon-button glyph="pencil" [ariaLabel]="variant" [variant]="variant" />
                                 }
                             </ng-template>
                         </app-story-grid>
@@ -154,7 +159,7 @@ interface IIconButtonFlagCase {
                         <app-story-grid [rows]="variants" [columns]="linkCases" [columnLabel]="linkCaseLabel">
                             <ng-template let-variant let-asLink="col">
                                 <rt-icon-button
-                                    icon="ico-user"
+                                    glyph="ico-user"
                                     [ariaLabel]="variant"
                                     [variant]="variant"
                                     [link]="asLink ? linkRoute : null"
@@ -164,7 +169,7 @@ interface IIconButtonFlagCase {
                         <app-story-row caption="Ссылка: отключена, загрузка" [items]="linkFlagCases" [itemLabel]="flagCaseLabel">
                             <ng-template let-flagCase>
                                 <rt-icon-button
-                                    icon="ico-user"
+                                    glyph="ico-user"
                                     variant="secondary"
                                     [ariaLabel]="flagCase.name"
                                     [link]="linkRoute"
@@ -182,7 +187,7 @@ interface IIconButtonFlagCase {
                         <app-story-row [items]="states" [itemLabel]="stateLabel">
                             <ng-template let-state>
                                 <rt-icon-button
-                                    icon="pencil"
+                                    glyph="pencil"
                                     ariaLabel="Править"
                                     variant="secondary"
                                     [attr.data-story-state]="state.state" />
@@ -205,7 +210,7 @@ interface IIconButtonFlagCase {
                             <app-story-row [caption]="variant" [items]="states" [itemLabel]="stateLabel">
                                 <ng-template let-state>
                                     <rt-icon-button
-                                        icon="pencil"
+                                        glyph="pencil"
                                         [ariaLabel]="variant"
                                         [variant]="variant"
                                         [attr.data-story-state]="state.state" />
@@ -222,7 +227,7 @@ interface IIconButtonFlagCase {
                         <app-story-themes>
                             <ng-template>
                                 @for (variant of variants; track variant) {
-                                    <rt-icon-button icon="pencil" [ariaLabel]="variant" [variant]="variant" />
+                                    <rt-icon-button glyph="pencil" [ariaLabel]="variant" [variant]="variant" />
                                 }
                             </ng-template>
                         </app-story-themes>

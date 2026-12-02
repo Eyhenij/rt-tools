@@ -4,8 +4,8 @@
 
 ```html
 <button rtButton label="Войти" theme="primary"></button>
-<button rtButton label="Скачать" icon="ico-download" iconPos="left" theme="success"></button>
-<button rtButton icon="ico-pencil" appearance="text"></button>
+<button rtButton label="Скачать" glyph="ico-download" iconPos="left" theme="success"></button>
+<button rtButton glyph="ico-pencil" appearance="text"></button>
 <button rtButton label="Сохранение…" [loading]="saving()" [disabled]="saving()"></button>
 <a rtButton label="На главную" [routerLink]="'/'"></a>
 ```

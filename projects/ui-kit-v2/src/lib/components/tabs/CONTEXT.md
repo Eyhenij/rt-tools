@@ -7,7 +7,7 @@
 <rt-tabs stretch [activeId]="tab()" (activeIdChange)="tab.set($event)">
     <ng-template rtTab="main" label="Основное">…</ng-template>
     <ng-template rtTab="extra" label="Дополнительно" [badge]="3">…</ng-template>
-    <ng-template rtTab="docs" label="Документы" icon="file" [invalid]="hasErrors()">…</ng-template>
+    <ng-template rtTab="docs" label="Документы" glyph="file" [invalid]="hasErrors()">…</ng-template>
 </rt-tabs>
 ```
 

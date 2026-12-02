@@ -17,8 +17,8 @@ import { IRtIcon } from '../../../../models';
             [ariaLabel]="ariaLabel"
             [label]="label"
             [size]="size"
-            [iconOff]="iconOff"
-            [iconOn]="iconOn"
+            [offGlyph]="iconOff"
+            [onGlyph]="iconOn"
             [disabled]="disabled" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

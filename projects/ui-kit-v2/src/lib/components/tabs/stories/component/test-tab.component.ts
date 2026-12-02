@@ -26,7 +26,7 @@ import { IRtIcon } from '../../../../models';
                         [rtTab]="id"
                         [label]="label"
                         [titleTemplate]="titleTemplate"
-                        [icon]="icon"
+                        [glyph]="icon"
                         [iconColor]="iconColor"
                         [iconFill]="iconFill"
                         [badge]="badge"

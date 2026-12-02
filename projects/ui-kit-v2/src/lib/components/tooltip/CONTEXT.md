@@ -2,7 +2,7 @@
 
 ```html
 <button rtButton rtTooltipPlacement="top" [rtTooltip]="'Удалить строку'">…</button>
-<rt-icon-button icon="ico-trash" ariaLabel="Удалить" tooltip="Удалить" />
+<rt-icon-button glyph="ico-trash" ariaLabel="Удалить" tooltip="Удалить" />
 ```
 
 | вход                     | тип                                              | умолчание                                       |

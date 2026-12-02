@@ -1,7 +1,7 @@
 # `rt-speed-menu`
 
 ```html
-<rt-speed-menu label="Масштаб" icon="search-plus" [actions]="zoomActions" (actionSelect)="zoom($event)" />
+<rt-speed-menu label="Масштаб" glyph="search-plus" [actions]="zoomActions" (actionSelect)="zoom($event)" />
 ```
 
 Входы — `actions`, `icon`, `label`, `direction`, `size`, `variant`, `closeOnSelect` и `disabled`.

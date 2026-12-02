@@ -55,7 +55,7 @@
                                 · #{{ person.id }}
                             </ng-template>
                             <ng-template rtDynamicSelectorRowControls>
-                                <rt-icon-button icon="info" size="sm" ariaLabel="О сотруднике" />
+                                <rt-icon-button glyph="info" size="sm" ariaLabel="О сотруднике" />
                             </ng-template>
                         </rt-dynamic-selector>
                     </ng-template>
@@ -97,9 +97,9 @@
                             [ariaLabel]="lookCase.name"
                             [entities]="people"
                             [invitation]="lookCase.invitation"
-                            [invitationButtonIcon]="lookCase.invitationButtonIcon"
+                            [invitationButtonGlyph]="lookCase.invitationButtonIcon"
                             [invitationButtonAppearance]="lookCase.invitationButtonAppearance"
-                            [clearIcon]="lookCase.clearIcon"
+                            [clearGlyph]="lookCase.clearIcon"
                             [displayWith]="lookCase.displayWith ?? null"
                             [style]="lookCase.listStyle ?? {}"
                             [formControl]="lookCase.control" />

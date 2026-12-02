@@ -62,7 +62,7 @@ const ROWS: readonly ITestTableRow[] = [
             [sort]="sort"
             [skeletonRows]="skeletonRows"
             [emptyMessage]="emptyMessage"
-            [emptyIcon]="emptyIcon"
+            [emptyGlyph]="emptyIcon"
             [emptyDescription]="emptyDescription">
             <ng-container cdkColumnDef="title">
                 <th *cdkHeaderCellDef cdk-header-cell>Договор</th>
@@ -78,8 +78,8 @@ const ROWS: readonly ITestTableRow[] = [
             </ng-container>
 
             <ng-template rtTableRowActions let-row [rtTableRowActionsRowType]="rows">
-                <rt-menu-item icon="ico-eye" [label]="'Открыть ' + row.title" />
-                <rt-menu-item icon="ico-trash" label="Удалить" [danger]="true" />
+                <rt-menu-item glyph="ico-eye" [label]="'Открыть ' + row.title" />
+                <rt-menu-item glyph="ico-trash" label="Удалить" [danger]="true" />
             </ng-template>
 
             <tr *cdkHeaderRowDef="table.displayedColumns()" cdk-header-row></tr>

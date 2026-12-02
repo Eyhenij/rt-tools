@@ -22,7 +22,7 @@
     (filterChange)="onFilter($event)"
     (refresh)="reload()">
     <ng-template rtDataListRowActions let-row>
-        <rt-menu-item label="Открыть" icon="ico-eye" (selected)="open(row)" />
+        <rt-menu-item label="Открыть" glyph="ico-eye" (selected)="open(row)" />
     </ng-template>
 </rt-data-list>
 ```

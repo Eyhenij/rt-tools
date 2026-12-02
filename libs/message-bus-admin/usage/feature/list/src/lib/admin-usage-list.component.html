@@ -7,7 +7,7 @@
 
     <ng-template adminListAboveTable>
         @if (digestFailed()) {
-            <rt-empty-state qa-dataid="usage-digest-failed" icon="ico-warning" [title]="digestFailedText()" />
+            <rt-empty-state qa-dataid="usage-digest-failed" glyph="ico-warning" [title]="digestFailedText()" />
         } @else {
             <admin-usage-digest [digest]="digest()" [reading]="digestReading()" />
         }

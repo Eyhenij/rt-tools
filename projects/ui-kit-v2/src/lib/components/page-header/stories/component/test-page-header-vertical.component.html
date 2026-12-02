@@ -71,8 +71,8 @@
 </div>
 
 <ng-template #tabMenu>
-    <rt-menu-item label="Закрепить" icon="pin" />
-    <rt-menu-item label="Закрыть" icon="close" />
+    <rt-menu-item label="Закрепить" glyph="pin" />
+    <rt-menu-item label="Закрыть" glyph="close" />
 </ng-template>
 
 <ng-template #profileMenu>
@@ -89,7 +89,7 @@
     @if (bar()) {
         <rt-page-bar [pageTitle]="pageTitle()" [actions]="barActions" [filtersActive]="filtersActive()">
             <ng-template rtPageBarSearch>
-                <rt-input iconLeft="search" [placeholder]="searchPlaceholder()" [size]="phone() ? 'md' : 'sm'" />
+                <rt-input startGlyph="search" [placeholder]="searchPlaceholder()" [size]="phone() ? 'md' : 'sm'" />
             </ng-template>
             @for (name of shownFilters(); track name; let first = $first) {
                 <ng-template rtPageBarFilter>

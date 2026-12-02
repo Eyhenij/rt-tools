@@ -25,7 +25,7 @@ import { RtAutocompleteComponent } from '../../rt-autocomplete.component';
             [displayWith]="displayWith"
             [placeholder]="placeholder"
             [minLength]="minLength"
-            [iconLeft]="iconLeft"
+            [startGlyph]="iconLeft"
             [openOnFocus]="openOnFocus"
             [sheet]="sheet"
             [attr.data-story-trigger]="triggerAttribute" />

@@ -34,8 +34,8 @@ export type TNotificationsBellMatrixPart = 'unread' | 'icon' | 'states' | 'prese
                 <app-story-themes caption="Значок: колокольчик и помощник, с точкой и без">
                     <ng-template>
                         @for (icon of icons; track icon) {
-                            <rt-notifications-bell ariaLabel="Кнопка шапки" [icon]="icon" />
-                            <rt-notifications-bell unread ariaLabel="Кнопка шапки" unreadLabel="Есть непрочитанные" [icon]="icon" />
+                            <rt-notifications-bell ariaLabel="Кнопка шапки" [glyph]="icon" />
+                            <rt-notifications-bell unread ariaLabel="Кнопка шапки" unreadLabel="Есть непрочитанные" [glyph]="icon" />
                         }
                     </ng-template>
                 </app-story-themes>

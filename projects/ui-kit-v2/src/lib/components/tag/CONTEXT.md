@@ -1,7 +1,7 @@
 # `rt-tag`
 
 ```html
-<rt-tag value="Активен" severity="success" appearance="solid" icon="check" [closable]="true" (closed)="onClosed($event)" />
+<rt-tag value="Активен" severity="success" appearance="solid" glyph="check" [closable]="true" (closed)="onClosed($event)" />
 ```
 
 | вход               | тип                                                                        | умолчание       |

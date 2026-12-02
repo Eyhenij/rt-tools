@@ -157,7 +157,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         [messageHasActions]="item.predicate">
                                         @if (item.declared) {
                                             <ng-template rtChatMessageActions let-message>
-                                                <rt-menu-item icon="link" [label]="'Ссылка на ' + message.text" />
+                                                <rt-menu-item glyph="link" [label]="'Ссылка на ' + message.text" />
                                             </ng-template>
                                         }
                                     </rt-chat>
@@ -283,7 +283,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         [sign]="signCases[1].sign">
                                         <ng-template rtChatComposerTools>
                                             <rt-icon-button
-                                                icon="bolt"
+                                                glyph="bolt"
                                                 variant="ghost"
                                                 size="sm"
                                                 iconColor="muted"
@@ -291,7 +291,7 @@ function dayAt(daysAgo: number, hours: number, minutes: number): string {
                                         </ng-template>
                                         <ng-template rtChatComposerTools>
                                             <rt-icon-button
-                                                icon="clock"
+                                                glyph="clock"
                                                 variant="ghost"
                                                 size="sm"
                                                 iconColor="muted"
