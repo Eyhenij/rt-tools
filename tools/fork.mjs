@@ -1,0 +1,180 @@
+#!/usr/bin/env node
+// rt-kit v0.43.0 · checks/fork.mjs · 7f5f96f2c839 · правится надстройкой, не здесь
+/**
+ * The fork decider: a choice the executor would otherwise bring to the owner is closed by written
+ * rules, and the line of the decision goes into the decisions of the progress.
+ *
+ *   node fork.mjs --question '<q>' --option '<a>' --option '<b>'
+ *       (--reversible | --kind irreversible|outward|payment)
+ *       [--by owner|law|mission '<quotation>' --pick '<option>'] [--undo '<option>=<minutes>']...
+ *       [--progress <file>] [--dry]
+ *
+ * The rules go in order, as rows: the owner's word picks its option for any sign; an irreversible,
+ * outward or payment fork without it is postponed; a law or the mission picks its option; otherwise the
+ * option cheaper to redo; at equal cost the recommended one. Anything else is a refusal — the decider
+ * never guesses. The sign is the executor's own judgement: the line repeats it next to the question,
+ * and a review reads it there.
+ *
+ * A quotation is a whole sentence of four words at least, looked up only where its author writes it:
+ * the owner's in «The owner request» of the grill of the branch and in the «Слово владельца» paragraph
+ * of the plan of its epic, a law in the laws, the mission in the missions. It speaks of the fork: it
+ * shares a word with the question, and the owner's word on an irreversible, outward or payment fork
+ * shares a word with the picked option too. Consumers call the command: the check lives only here.
+ *
+ * Prints the answer as JSON; exit 0 for a pick or a postponement, 2 for a refusal.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const SIGNS = ['reversible', 'irreversible', 'outward', 'payment'];
+const RECOMMENDED = /\(Recommended\)/i;
+const MIN_WORDS = 4;
+const COMMON = new Set(['чтобы', 'котор', 'после', 'перед', 'тольк', 'всего', 'which', 'there', 'their', 'about', 'after', 'befor', 'would', 'shoul']);
+const GROUND = { owner: 'слово владельца', law: 'закон', mission: 'миссия' };
+
+const flat = (text) => text.replace(/\s+/g, ' ').trim();
+const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 5)).filter((s) => !COMMON.has(s)));
+const shares = (a, b) => [...stems(a)].some((s) => stems(b).has(s));
+const refuse = (missing) => ({ decision: 'refuse', missing });
+const picked = (option, reason, cost) => ({ decision: 'pick', option, reason, cost });
+const postponed = (reason) => ({ decision: 'postpone', reason });
+const costOf = (f, option) => (Number.isFinite(f.undo[option]) ? `${f.undo[option]} мин переделки` : 'неизвестна');
+
+/** The rows of the choice, in order; the first that answers wins. */
+const ROWS = [
+    (f) => (SIGNS.includes(f.sign) && !f.signs ? null : refuse('one sign of the fork: --reversible or --kind irreversible|outward|payment')),
+    (f) => (flat(f.question) ? null : refuse('a question')),
+    (f) => (f.options.length < 2 || f.options.some((o) => /\n/.test(o) || !flat(o)) ? refuse('two options at least, each on one line') : null),
+    (f) => (f.pick && !f.ground ? refuse('a ground --by for --pick') : null),
+    (f) => (f.ground && !f.pick ? refuse('the option the ground picks: --pick') : null),
+    (f) => (f.pick && !f.options.includes(f.pick) ? refuse(`the option «${f.pick}» among the options`) : null),
+    (f) => (Object.values(f.undo).some((m) => !Number.isFinite(m)) ? refuse('the cost to redo as a whole number of minutes') : null),
+    (f) => (f.ground && !f.ground.found ? refuse(`a quotation (${f.ground.kind}): a whole sentence of ${MIN_WORDS} words at least, found where its author writes it`) : null),
+    (f) => (f.ground && !shares(f.ground.quote, f.question) ? refuse('a quotation that speaks of this question: a word shared with it') : null),
+    (f) => (f.ground?.kind === 'owner' && f.sign !== 'reversible' && !shares(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
+    (f) => (f.ground?.kind === 'owner' ? picked(f.pick, `слово владельца: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
+    (f) => (f.sign !== 'reversible' ? postponed(`${f.sign}, слова владельца нет: ждёт его при планировании`) : null),
+    (f) => (f.ground && !Number.isFinite(f.undo[f.pick]) ? refuse('the cost to redo of the picked option: --undo') : null),
+    (f) => (f.ground ? picked(f.pick, `${GROUND[f.ground.kind]}: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
+    (f) => {
+        if (!f.options.every((o) => Number.isFinite(f.undo[o]))) return refuse('a ground (--by) or the cost to redo of every option (--undo)');
+        const least = Math.min(...f.options.map((o) => f.undo[o]));
+        const cheapest = f.options.filter((o) => f.undo[o] === least);
+        const one = cheapest.length === 1 ? cheapest[0] : cheapest.find((o) => RECOMMENDED.test(o));
+        if (!one) return refuse('a recommended option among those of equal cost');
+        return picked(one, cheapest.length === 1 ? 'дешевле переделать' : 'цена переделки равна, рекомендуемый вариант', costOf(f, one));
+    },
+];
+
+/** The answer for a fork whose quotation is already looked up; reads no disk. */
+function decideFork(fork) {
+    for (const row of ROWS) {
+        const answer = row(fork);
+        if (answer) return answer;
+    }
+    return refuse('an answer');
+}
+
+const mds = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.md')).map((f) => join(dir, f)) : []);
+const read = (file) => (existsSync(file) ? readFileSync(file, 'utf8') : '');
+// A section ends at the next heading of any depth: what the executor writes under its own subheading is not the request.
+const section = (text, head) => (text.split(/^#{2,} /m).find((part) => part.startsWith(head)) ?? '').replace(/^.*\n/, '');
+// The sentences of a text, without quotation marks and list marks: a quotation is one of them whole.
+const sentences = (text) =>
+    text
+        .replace(/^#+ .*$/gm, '')
+        .replace(/^\s*(>|[-*]|\d+\.)\s*/gm, '\n')
+        .split(/\n\s*\n|(?<=[.!?…])\s+|[«»"„“]/)
+        .map((s) => flat(s).replace(/[.!?…]+$/, ''))
+        .filter(Boolean);
+
+/** The texts where the author of the ground writes it: [{ file, text }]. */
+function sourcesOf(kind, branch, root) {
+    if (kind === 'law') return mds(join(root, 'docs/constitution')).map((file) => ({ file, text: read(file) }));
+    if (kind === 'mission') return [{ file: join(root, 'docs/product/missions.md'), text: read(join(root, 'docs/product/missions.md')) }];
+    const grill = join(root, 'docs/tasks', branch, 'grill.md');
+    const task = branch.match(/^[A-Z]+-\d+/)?.[0];
+    const epics = mds(join(root, 'docs/plans')).filter((file) => task && new RegExp(`^\\|[^|]*\\|\\s*${task}\\b`, 'm').test(read(file)));
+    const words = epics.map((file) => ({ file, text: read(file).split(/\n\s*\n/).filter((p) => /^Слово владельца/.test(p)).join('\n') }));
+    return [{ file: grill, text: section(read(grill), 'The owner request') }, ...words];
+}
+
+function lookUp(ground, branch, root) {
+    const want = flat(ground.quote).replace(/[.!?…]+$/, '');
+    if (want.split(' ').length < MIN_WORDS || !GROUND[ground.kind]) return { ...ground, found: false };
+    const hit = sourcesOf(ground.kind, branch, root).find(({ text }) => sentences(text).some((s) => s === want));
+    return { ...ground, quote: want, found: Boolean(hit), file: hit ? relative(root, hit.file) : null };
+}
+
+/** The line of the decision for the progress, on one line. */
+export function lineOf(fork, answer, day) {
+    const head = answer.decision === 'pick' ? `${answer.option} (fork.mjs)` : 'отложено (fork.mjs)';
+    const cost = answer.decision === 'pick' ? ` Цена ошибки: ${answer.cost}.` : '';
+    return flat(`- **${day}: ${head}** — ${answer.reason}. Вопрос: «${fork.question}». Признак: ${fork.sign}.${cost}`);
+}
+
+function insert(text, line) {
+    const lines = text.split('\n');
+    const start = lines.findIndex((l) => /^## Decisions along the way\b/.test(l));
+    if (start < 0) return `${text.replace(/\n*$/, '')}\n\n## Decisions along the way\n\n${line}\n`;
+    let end = lines.findIndex((l, i) => i > start && /^## /.test(l));
+    if (end < 0) end = lines.length;
+    while (end > start + 1 && lines[end - 1].trim() === '') end--;
+    lines.splice(end, 0, line);
+    return lines.join('\n');
+}
+
+function parse(argv) {
+    const fork = { question: '', options: [], sign: null, signs: false, ground: null, pick: null, undo: {} };
+    const opts = { progress: null, dry: false };
+    const sign = (value) => {
+        if (fork.sign !== null) fork.signs = true;
+        fork.sign = value;
+    };
+    for (let i = 0; i < argv.length; i++) {
+        const a = argv[i];
+        if (a === '--question') fork.question = argv[++i] ?? '';
+        else if (a === '--option') fork.options.push(argv[++i] ?? '');
+        else if (a === '--reversible') sign('reversible');
+        else if (a === '--kind') sign(argv[++i] ?? null);
+        else if (a === '--by') fork.ground = { kind: argv[++i], quote: argv[++i] ?? '' };
+        else if (a === '--pick') fork.pick = argv[++i] ?? null;
+        else if (a === '--undo') {
+            const [option, minutes] = (argv[++i] ?? '').split(/=(?=[^=]*$)/);
+            fork.undo[option] = /^\s*\d+\s*$/.test(minutes ?? '') ? Number(minutes) : NaN;
+        } else if (a === '--progress') opts.progress = argv[++i];
+        else if (a === '--dry') opts.dry = true;
+    }
+    return { fork, opts };
+}
+
+function main(argv) {
+    const { fork, opts } = parse(argv);
+    const git = (args) => spawnSync('git', args, { encoding: 'utf8' }).stdout?.trim() ?? '';
+    // The tree and the branch are taken from git; a stand-in is read only under the test harness.
+    const test = process.env.RT_KIT_TEST === '1';
+    const root = (test && process.env.RT_FORK_ROOT) || git(['rev-parse', '--show-toplevel']) || process.cwd();
+    const branch = (test && process.env.RT_FORK_BRANCH) || git(['branch', '--show-current']);
+    const progress = opts.progress ?? join(root, 'docs/tasks', branch, 'progress.md');
+    if (!opts.dry && !existsSync(progress)) {
+        console.error(`fork: no progress at ${progress}; no decision is taken`);
+        return 2;
+    }
+    if (fork.ground) fork.ground = lookUp(fork.ground, branch, root);
+    const answer = decideFork(fork);
+    if (answer.decision === 'refuse') {
+        console.log(JSON.stringify(answer));
+        console.error(`fork: no decision — needed: ${answer.missing}; no line is written`);
+        return 2;
+    }
+    const now = new Date();
+    const day = `${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+    const line = lineOf(fork, answer, day);
+    if (!opts.dry) writeFileSync(progress, insert(readFileSync(progress, 'utf8'), line));
+    console.log(JSON.stringify({ ...answer, line }));
+    return 0;
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) process.exit(main(process.argv.slice(2)));

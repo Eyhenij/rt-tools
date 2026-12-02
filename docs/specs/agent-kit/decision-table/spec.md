@@ -68,6 +68,8 @@ the permission window of the host.
   when no class fits.
 - **A fact has one place that computes it.** The branch, the fresh base, the window, the loaded
   rules and the conversation record are computed by shared functions, not by each hook anew.
+- **A fork of the executor is closed by the fork decider, not by a question.** The subdomain
+  `fork/` describes the decider: its rules of choice, its refusals and its scenarios.
 
 ## What is out of scope
 
