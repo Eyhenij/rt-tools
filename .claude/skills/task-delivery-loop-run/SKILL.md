@@ -283,7 +283,7 @@ not wake for it, and the delivery guard refuses a draft there.
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft   # --draft into main only
 ```
 
 The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
