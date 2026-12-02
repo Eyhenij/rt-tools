@@ -72,7 +72,14 @@ fi
 handoff=''
 [ -n "$branch" ] && handoff="$ROOT/$handoff_dir/$branch.md"
 
-if [ -n "$section" ]; then
+# The fallback file of the branch is the fresher handover whenever it stands: the hook writes it in
+# place of the section only while a push set of this copy runs, and removes it when it writes the
+# section again. It stays after the read: removed here, it would be lost to a session that ends
+# with no compaction, and the stale section would come back.
+fresher_handoff=''
+[ -n "$handoff" ] && [ -r "$handoff" ] && fresher_handoff="$handoff"
+
+if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then
     printf 'HANDOVER OF THE PREVIOUS SESSION — the handover section of `%s/%s/progress.md`, in full below.\n\n' "$tasks_dir" "$branch"
     printf 'It was written by the previous session and describes the minute it was put together. Everything\n'
     printf 'it says about the tree is checked against the tree: a command of this turn outranks what was written yesterday.\n\n'

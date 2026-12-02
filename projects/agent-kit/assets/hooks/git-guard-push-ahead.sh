@@ -130,7 +130,11 @@ step_pid=""
 starting=""
 # The seconds a stopped step gets after INT, and twice as many after TERM.
 stop_wait="${RT_PUSH_STOP_WAIT:-10}"
-trap 'rm -f "$step_out"' EXIT
+# The number of the run lies in the git directory of this copy while the set runs: a compaction under it
+# writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it.
+run_mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
+printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""
+trap 'rm -f "$step_out"; [ -n "$run_mark" ] && rm -f "$run_mark"' EXIT
 
 # The processes of `$*` and all that hang on them: by the parent and by the group. A step puts its
 # servers and its scenarios into groups of their own, and a child whose parent is gone is told by the

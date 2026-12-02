@@ -39,6 +39,17 @@ workdir="$(rt_hook_cwd)"
 cd "$workdir" 2>/dev/null || return 1
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
 
+# A body taken from a file — `-F <file>`, `--file <file>`, `--file=<file>` — is the commit body too:
+# the same line, at the start of a line of the file, is the bypass. The path is read from the directory
+# of the command. `-F -` reads the standard input, which the guard does not see.
+message_file="$(printf '%s' "$cmd" | sed -nE "s/.*[[:space:]](-F[[:space:]]*|--file[=[:space:]]+)(\"[^\"]+\"|'[^']+'|[^[:space:];&|]+).*/\2/p" | head -1)"
+message_file="${message_file#[\"\']}"
+message_file="${message_file%[\"\']}"
+if [ -n "$message_file" ] && [ "$message_file" != '-' ] && [ -r "$message_file" ] \
+    && grep -qiE '^[[:space:]]*Docs-skip:[[:space:]]*[^[:space:]<"'"'"'][^[:space:]"'"'"']{2,}' "$message_file"; then
+    return 1
+fi
+
 # `-a` takes all tracked edits, `--amend` takes the files of the rewritten commit as well. Always
 # counting by the index would mean checking a set other than the one that travels into the history.
 changes=''

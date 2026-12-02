@@ -167,4 +167,35 @@ else
 fi
 rm -rf "$BARE"
 
+# SC-AK-2095, SC-AK-2096 — набор перед отправкой этой копии жив: передача уходит в запасной файл.
+MARK="$(git -C "$REPO" rev-parse --absolute-git-dir)/rt-push-ahead.pid"
+FAKE="$(mktemp -d)"
+printf 'sleep 30\n' > "$FAKE/git-guard-push-ahead.sh"
+bash "$FAKE/git-guard-push-ahead.sh" &
+SET_PID=$!
+sleep 30 &
+OTHER_PID=$!
+section_and_file() {
+    printf '%s' "$(grep -c '^## Handover of the session' "$PROGRESS" 2>/dev/null)"
+    [ -f "$HANDOFF" ] && printf ':file' || printf ':none'
+}
+printf '%s\n' "$SET_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2095 — под живым набором ход задачи не трогается, передача в запасном файле' "$(section_and_file)" '0:file'
+printf '%s\n' "$OTHER_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер чужого процесса не уводит передачу из хода' "$(section_and_file)" '1:none'
+kill "$SET_PID" 2>/dev/null; wait "$SET_PID" 2>/dev/null
+printf '%s\n' "$SET_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер мёртвого набора не уводит передачу из хода' "$(section_and_file)" '1:none'
+rm -f "$MARK"
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+mkdir -p "$(dirname "$HANDOFF")"
+printf 'старая передача\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — запись раздела в ход удаляет запасной файл ветки' "$(section_and_file)" '1:none'
+kill "$OTHER_PID" 2>/dev/null; wait "$OTHER_PID" 2>/dev/null
+rm -rf "$FAKE"
+
 suite_result "хук передачи"
