@@ -1,7 +1,7 @@
 # The task flow as an executable scenario
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
-**Depends on:** none
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
+**Depends on:** `tree-profile`
 **Laws:** `work-conduct`
 **Procedures:** none
 
@@ -36,6 +36,8 @@ There is no interface: the description is read by the engine and by the executor
 - **The engine reads the description that lies next to it and names the states of the scenario in their order.**
 - **A factory of a source or a measurer that is not written yet throws, so an unmeasured exit is never read as met.**
 - **The history of the branch is the commits the main branch on the server does not hold, and a fact read from it stays true in later states.**
+  The main branch is the base of the tree profile, and the task number is read from the branch name
+  in the form the profile names (`tree-profile`).
 - **The last version of a file the head lacks is read at the parent of the commit of the branch that removed it.**
   A merged base, a fast-forward onto the base and a removal of an old copy in the base do not answer
   for it, alone or one after another, nor an edit the base made to its copy. The branch's own
@@ -71,6 +73,8 @@ There is no interface: the description is read by the engine and by the executor
 - **A branch planned before the engine reads its plan from the newest commit that changed it.**
 - **The epic of the work is the one the task card names, and its plan lies in the plans directory.**
 - **Exit 2 is met by the epic branch on the server or merged into the main branch, with the epic card out of the first column or closed.**
+  A tree that works without epics meets it at once, and its work has no epic: it ends as work outside
+  an epic, by the handed PR.
 - **Exit 4 is met by the task card out of the first column or closed, and by the commit that added the task folder.**
 - **Exit 10 is met by the folder commit on the server, a PR of the branch with a reviewer, and the task out of the work column.**
 - **A branch without a task number, the epic branch among them, takes the epic of the working copy from the assignment table.**
@@ -178,3 +182,5 @@ None.
   released.
 - 2026-11-25 — exit 8 also holds while the code differs from the decision of the plan: the subdomain
   `decision/`.
+- 2026-12-02 — the base, the branch form, work without epics and the host come from the tree
+  profile: the spec `tree-profile`.
