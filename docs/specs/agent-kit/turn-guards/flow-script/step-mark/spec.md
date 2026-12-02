@@ -1,6 +1,6 @@
 # A mark is measured again, not believed
 
-**Status:** in force · **Revision:** 2026-11-25 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
 **Depends on:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/replay/spec.md`
@@ -95,8 +95,16 @@ prints a line per fixture.
 - **The final rerun reads the plan and the progress from the history when the task folder is already taken apart.**
 - **The final rerun runs on the node the tree pins in `.nvmrc` when that version is installed.**
   The session may carry another default, and a tree with an engines field refuses it.
-- **On the final rerun a check sees the progress as it stood before the first commit that marks its step done.**
-  The last progress has every step done; a check that reads it would see a state it never measured.
+- **A matched step keeps in its mark the progress its check saw, and every later measurement of the step shows the check that progress.**
+  `step --done` on a folder standing on disk and the final rerun alike; the last progress has every step
+  done, and a version guessed by the commit of the mark misses a line written in that commit or not yet
+  committed. A mark written before the field had no such text: its step sees the working copy on a folder
+  standing on disk and, on a taken-apart one, the progress as it stood before the first commit that marks
+  its step done. A mismatch keeps the text in the mark.
+- **The progress of a folder standing on disk is the same after a measurement as before it, after a killed one too.**
+  The text is kept in the record of the run before the progress is swapped, and comes back before the
+  tracked files are compared and at the next start of the engine. A progress edited while the run held it
+  stays as edited; the kept text is saved beside the marks and named in the refusal.
 - **The replacement lines of a step come to that progress from the last one.** A replacement
   written in the commit that marks its step done would otherwise be lost: the progress before that
   commit lacks it. The replacement lines of the chosen version are swapped for those of the last
@@ -307,3 +315,5 @@ None.
   past the plan commit: a plan commit rebuilt after the approval is approved again by one command.
 - 2026-11-25 — the tree may name the plans that need no roles by `planRolesCommand`.
 - 2026-11-25 — `step <N>` measures and marks a whole stage.
+- 2026-12-02 — task RT-3828: a mark keeps the progress its check saw, and every later measurement shows it;
+  the progress of a standing folder comes back after a measurement; scenarios SC-AK-2080 and SC-AK-2081.

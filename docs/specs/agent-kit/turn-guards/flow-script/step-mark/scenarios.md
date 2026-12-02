@@ -255,6 +255,27 @@ Then the step matches: its check reads the progress before the commit that marke
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 
+### SC-AK-2080 — a step is measured again on the progress its check saw
+
+Given a step whose check looks for a line of the progress, marked by `step <N.M>` or by `step <N>`
+And the line written with the mark in one commit, or not committed yet, or the section of decisions edited after
+the mark and committed with it
+When `step --done` runs on the folder standing on disk, and the final rerun after the folder is taken apart
+Then the step matches on both: each shows the check the progress kept in its mark
+And a mark without the kept progress is measured as before, and a mismatch keeps the text in the mark
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2081 — the progress of a standing folder is the same after a measurement
+
+Given a task folder standing on disk with a clean progress and steps marked on other texts of it
+When `step --done` ends, or is killed while a group holds another text, the folder standing or taken apart
+Then the progress is the same as before, at the end of the run or at the next start of the engine, and the tracked files are clean
+And a progress edited while the run held it stays as edited, and the refusal names the kept text and does not tell to remove the folder
+And `step <N>` is refused while the run holds the progress
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
 ### SC-AK-1794 — the final rerun reads the replacement lines of the last progress
 
 Given a step whose check in the plan does not match
