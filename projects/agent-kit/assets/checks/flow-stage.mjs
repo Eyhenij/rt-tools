@@ -72,7 +72,7 @@ export async function runStage(sources, model, stage, more = []) {
         if (!existsSync(plan.folder) || !git.existsAtHead(`${plan.folder}/plan.md`)) throw new StepRefused('the task folder is taken apart, or the call is not from the root of the tree: a stage is measured while the folder stands, the done steps by `step --done`');
         const holder = liveRun(plan.folder);
         if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the stage after it ends`);
-        refuseLeft(plan.folder);
+        refuseLeft();
         const planned = steps.ofPlan(plan.text);
         const own = planned.filter((s) => s.number.split('.')[0] === stage).map((s) => s.number);
         if (own.length === 0) throw new StepRefused(`the plan names no stage ${stage}`);

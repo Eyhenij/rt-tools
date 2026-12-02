@@ -106,8 +106,8 @@ prints a line per fixture.
   tracked files are compared and at the next start of the engine. A progress edited while the run held it,
   or after a killed one, gets its text back, and the edit, made on the text the check saw, is saved beside
   the marks; an uncommitted text of a folder removed after a killed run is saved the same way. The copy is
-  named in the refusal and at every start of the engine, and the step commands wait until it is taken away.
-  Only a check whose command names the progress is shown the kept text; the others run side by side.
+  named in the refusal and at every start of the engine, and the step commands of every folder wait until it is
+  taken away.
 - **The replacement lines of a step come to that progress from the last one.** A replacement
   written in the commit that marks its step done would otherwise be lost: the progress before that
   commit lacks it. The replacement lines of the chosen version are swapped for those of the last

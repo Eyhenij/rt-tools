@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-rerun.mjs · e4ad5c75fe27 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-rerun.mjs · 75508d82603a · правится надстройкой, не здесь
 /**
  * The commands of the engine that measure the done steps again: `step <N.M>`, `step --done` and the
  * rerun before a PR. Each step is shown the progress its mark kept, the one its check saw; a mark without
@@ -22,7 +22,6 @@ import {
     planOfBranch,
     progressOfStep,
     readFile,
-    replacedCheck,
     refuseLeft,
     release,
     restoreFolder,
@@ -103,7 +102,7 @@ export async function runBeforePull(sources, model) {
     let restored = null;
     try {
         // A taken-apart folder: its last version comes back for the run and leaves after it.
-        refuseLeft(plan.folder);
+        refuseLeft();
         restored = restoreFolder(sources.git, plan.folder);
         const holder = restored === null ? liveRun(plan.folder) : null;
         if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the steps after it ends`);
@@ -117,12 +116,9 @@ export async function runBeforePull(sources, model) {
         const standing = restored === null && existsSync(progressPath);
         const latest = readFile(progressPath);
         let versions = null;
-        // Only a check that names the progress is shown its own text: the others run side by side on one.
-        const planned = sources.steps.ofPlan(plan.text);
-        const reads = (number) => (replacedCheck(latest ?? '', number, planned.find((s) => s.number === number)).command ?? '').includes(PROGRESS);
         const groups = new Map();
         for (const number of numbers) {
-            const kept = (restored || standing) && reads(number) ? seenOf(sources, plan.branch, number, latest) : null;
+            const kept = restored || standing ? seenOf(sources, plan.branch, number, latest) : null;
             const text = kept ?? (restored ? progressOfStep((versions ??= versionsOf(sources.git, progressPath)), latest, number) : null);
             groups.set(text, [...(groups.get(text) ?? []), number]);
         }

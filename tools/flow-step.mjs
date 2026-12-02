@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-step.mjs · 54fca6cb8e50 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-step.mjs · d2bba928b461 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -290,7 +290,7 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     const planned = sources.steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     // A copy a broken run left waits for the person before anything is put back over its record.
-    refuseLeft(plan.folder);
+    refuseLeft();
     const restored = restoreFolder(sources.git, plan.folder);
     // A standing folder: another live run may hold its progress swapped; a taken-apart one refuses above.
     const holder = restored === null ? liveRun(plan.folder) : null;
@@ -301,9 +301,7 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     try {
         // A done step of a standing folder whose mark keeps a progress is measured on it, as the rerun does.
         const standing = restored === null ? readFile(progressPath) : null;
-        // As the rerun does: only a check that names the progress is shown the kept text.
-        const reads = standing !== null && (replacedCheck(standing, number, planned).command ?? '').includes(PROGRESS);
-        const kept = reads && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
+        const kept = standing !== null && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
         if (kept !== null) {
             if (!keepStanding(plan.folder, progressPath)) throw new StepRefused(LEFT_RECORD());
             swapped = true;
@@ -332,9 +330,10 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
 /** The refusal while a record of another run stands: it names a copy of any folder when one lies. */
 export const LEFT_RECORD = () => `a broken step run left a record${leftCopy() ? ` and the copy ${leftCopy()}` : ''}: run the engine once and do what its error line says`;
 
-/** A progress edited after a broken run: the step waits until the person compares it with the copy. */
-export function refuseLeft(folder) {
-    const copy = leftCopy(folder);
+/** A copy a broken or edited run left, of any folder: the step waits until the person compares it. */
+export function refuseLeft() {
+    // A copy of any folder: a run put back over its record would lose it.
+    const copy = leftCopy();
     if (copy) throw new StepRefused(`a step run left a copy of the progress, ${copy}: compare the two, carry over by hand what the progress lacks, take the copy away, then measure`);
 }
 
