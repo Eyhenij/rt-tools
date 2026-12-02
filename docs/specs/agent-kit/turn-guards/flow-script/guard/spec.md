@@ -1,6 +1,6 @@
 # The guard of the course of work
 
-**Status:** in force · **Revision:** 2026-11-25 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `work-conduct`
 **Procedures:** none
@@ -39,6 +39,12 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **The tree override is edited only by the owner's last word naming the key it changes, and the reason of a removed key quotes that word.**
 - **The description, its measurers and sources and the engine are edited only in a task whose approved plan names their path in a footprint row marked «(правится)».**
 - **While a merge of a reviewed base runs, a side of a conflict block is taken in a guarded file without a plan.**
+- **While a merge of a reviewed base runs, an unmerged guarded file deleted by the base is removed by `git rm` without a plan.**
+  Git leaves such a file with no conflict block and no side of the base to take, so the removal is the only
+  way to resolve it as the base did. Only `git rm` with neither recursion nor `--cached` passes, on this tree's
+  own git with no `-c`, other work tree or `GIT_*` variable and with no paths from xargs, and only for paths
+  that had a common ancestor and that the merged head deleted; a file deleted or added by this side, a merged
+  path and a removal outside a merge are refused.
 - **The owner's last word is a message the owner typed or the options the owner chose in a menu.**
 - **A plan with no approval mark is refused a check whose form hides its result, when it is written.**
 - **A plan with no approval mark is refused a decision that is not complete, and all it lacks is named at once.**
@@ -163,3 +169,5 @@ None.
   outlived the limit; the limiter now ends the whole process group of the call; scenario SC-AK-2032.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.
+- 2026-12-02 — task RT-3827: while a merge of a reviewed base runs, an unmerged guarded file deleted by
+  the base is removed by `git rm` without a plan; scenario SC-AK-2079.

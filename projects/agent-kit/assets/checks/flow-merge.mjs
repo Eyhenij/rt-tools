@@ -1,9 +1,10 @@
 /**
  * The resolution of a merge conflict in a guarded file of the description or the engine. While a merge
  * of a reviewed base runs, the guard of the course of work lets two moves through in a file git left
- * unmerged: an edit that replaces one whole conflict block by a side of it, and `git checkout` or
- * `git restore` with `--ours` or `--theirs`. Everything else is judged by the rule of the guarded files.
- * The decisions are pure: the merge — its root and unmerged paths — and the text of the file come from
+ * unmerged: an edit that replaces one whole conflict block by a side of it, `git checkout` or `git restore`
+ * with `--ours` or `--theirs`, and `git rm` of a path the base deleted. Everything else is judged by the rule
+ * of the guarded files.
+ * The decisions are pure: the merge — its root, unmerged and deleted paths — and the text of the file come from
  * the context of the guard.
  */
 import { isAbsolute, relative } from 'node:path';
@@ -53,8 +54,11 @@ export function resolvesBlock(call, merge, text) {
     return edits.length > 0;
 }
 
-/** The paths a side is taken for are all unmerged in the merge of a reviewed base; an absolute one counts from the root. */
-export function choosesSide(paths, merge) {
-    const own = (path) => (path !== null && isAbsolute(path) ? merge.roots.map((root) => relative(root, path)).find((rel) => merge.unmerged.has(rel)) ?? path : path);
-    return Boolean(merge) && paths.length > 0 && paths.every((path) => path !== null && merge.unmerged.has(own(path)));
-}
+/** Every path is one of `held`, paths of the merge of a reviewed base; an absolute one counts from the root. */
+const allIn = (paths, merge, held) => Boolean(held) && paths.length > 0 && paths.every((path) => path !== null && held.has(isAbsolute(path) ? merge.roots.map((root) => relative(root, path)).find((rel) => held.has(rel)) ?? path : path));
+
+/** The paths a side is taken for are all unmerged in the merge of a reviewed base. */
+export function choosesSide(paths, merge) { return allIn(paths, merge, merge?.unmerged); }
+
+/** The paths `git rm` removes are all unmerged paths the merged head of a reviewed base deleted. */
+export function removesDeleted(paths, merge) { return allIn(paths, merge, merge?.deleted); }

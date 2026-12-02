@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-guard-run.mjs · c668a6d90b2b · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-guard-run.mjs · 7cdd361a9ab8 · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of
@@ -45,8 +45,8 @@ const EPIC_BRANCH = /\*\*(?:Ветка эпика|Epic branch):\*\*\s*`([^`]+)`/
 /**
  * The merge in progress of a reviewed base: every head it merges lies in the remote-tracking main branch
  * or in the remote-tracking branch of an epic a plan of `plansDir` committed at HEAD names — the merged
- * head brings its own plans into the tree, not into HEAD. Its unmerged paths, relative to the root, and
- * the root; null with no merge, with a head nobody pushed, or when the merge cannot be read: then the
+ * head brings its own plans into the tree, not into HEAD. Its unmerged paths, relative to the root, those of
+ * them the merged head deleted, and the root; null with no merge, with a head nobody pushed, or when the merge cannot be read: then the
  * rule of the guarded files judges, never a failed engine that lets every call through.
  */
 export function reviewedMerge(root, plansDir) {
@@ -60,8 +60,12 @@ export function reviewedMerge(root, plansDir) {
         const named = () => git(root, 'grep', '-h', '-E', '\\*\\*(Ветка эпика|Epic branch):\\*\\*', 'HEAD', '--', `${plansDir}/*.md`) ?? '';
         const epics = () => [...named().matchAll(new RegExp(EPIC_BRANCH, 'gu'))].map((match) => `refs/remotes/origin/${match[1]}`);
         if (!mains.some(holds) && !epics().some(holds)) return null;
-        const unmerged = new Set((git(root, 'diff', '--name-only', '--diff-filter=U') ?? '').split('\n').filter(Boolean));
-        return { unmerged, roots: [...new Set([root, realPath(root)])] };
+        const unmerged = new Set((git(root, 'diff', '--name-only', '-z', '--diff-filter=U') ?? '').split('\0').filter(Boolean));
+        // An unmerged path the merged head deleted has the common ancestor (stage 1) and none of the head (3).
+        const stages = new Map();
+        for (const [, stage, path] of (git(root, 'ls-files', '-u', '-z') ?? '').matchAll(/\S+ \S+ (\d)\t([^\0]+)/g)) stages.set(path, `${stages.get(path) ?? ''}${stage}`);
+        const deleted = new Set([...stages].filter(([path, held]) => unmerged.has(path) && held.includes('1') && !held.includes('3')).map(([path]) => path));
+        return { unmerged, deleted, roots: [...new Set([root, realPath(root)])] };
     } catch {
         return null;
     }
