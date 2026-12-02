@@ -138,6 +138,8 @@ tf_seen_repo seen-b 0
 tf_seen seen-b step 1 >/dev/null
 (cd "$TF_DIR/seen-b" && git add -A && "${TF_G[@]}" commit -q -m progress)
 report "pr: SC-AK-2080 — отмечено командой этапа — step --done совпал" "$(tf_seen seen-b step --done | grep -cE 'matched 1 +code=0')" 1
+report "pr: SC-AK-2080 — повторный step N.M на стоящей папке совпал" "$(tf_seen seen-b step 1.1 | grep -cE '· совпало +code=0')" 1
+report "pr: SC-AK-2080 — после повторного step N.M перемер совпал, ход работы чист" "$(tf_seen seen-b step --done | grep -cE 'matched 1 +code=0')|$(tf_seen_status seen-b)" '1|0'
 
 tf_seen_repo seen-c 0
 (
@@ -173,6 +175,40 @@ wait "$pid" 2>/dev/null
 tf_seen seen-e states >/dev/null
 report "pr: SC-AK-2081 — убит на второй группе разобранной папки — папка убрана" "$(test -e "$TF_DIR/seen-e/docs/tasks/RT-7-seen" && echo есть || echo нет)|$(tf_seen_status seen-e)" 'нет|0'
 
+# Замер стоящей папки убит, папку разобрали до следующего старта: движок стартует, запись снята
+tf_seen_repo seen-d 2
+tf_seen seen-d step 1.1 >/dev/null
+tf_seen seen-d step 1.2 >/dev/null
+(cd "$TF_DIR/seen-d" && exec node "$TF_ENGINE" step --done >/dev/null 2>&1) &
+pid=$!
+tf_seen_wait seen-d '^- \[>\] 1.2'
+kill -9 "$pid" 2>/dev/null
+wait "$pid" 2>/dev/null
+rm -rf "$TF_DIR/seen-d/docs/tasks/RT-7-seen"
+report "pr: SC-AK-2081 — убит, папку разобрали — движок стартует, запись снята" \
+    "$(tf_seen seen-d states | grep -c ' code=0$')|$(test -e "$TF_DIR/seen-d/.git/rt-kit-restored.json" && echo есть || echo нет)" '1|нет'
+
+# Замер убит, ход работы поправили до следующего старта: правка остаётся, копия названа, шаги отказаны до сверки
+tf_seen_repo seen-i 2
+tf_seen seen-i step 1.1 >/dev/null
+tf_seen seen-i step 1.2 >/dev/null
+before="$(tf_seen_text seen-i)"
+(cd "$TF_DIR/seen-i" && exec node "$TF_ENGINE" step --done >/dev/null 2>&1) &
+pid=$!
+tf_seen_wait seen-i '^- \[>\] 1.2'
+kill -9 "$pid" 2>/dev/null
+wait "$pid" 2>/dev/null
+printf 'правка после обрыва\n' > "$TF_DIR/seen-i/docs/tasks/RT-7-seen/progress.md"
+(cd "$TF_DIR/seen-i" && node "$TF_ENGINE" states >/dev/null 2>&1)
+report "pr: SC-AK-2081 — правка после обрыва — каждый старт называет копию" "$(tf_seen seen-i states | grep -c 'take the copy away once read')" 1
+report "pr: SC-AK-2081 — правка после обрыва осталась, копия — текст до замера" \
+    "$(tf_seen_text seen-i)|$([ "$before" = "$(cat "$TF_DIR"/seen-i/.git/rt-kit-saved-progress-*.md)" ] && echo тот же || echo другой)" 'правка после обрыва|тот же'
+report "pr: SC-AK-2081 — правка после обрыва — step --done и step N.M отказаны с копией" \
+    "$(tf_seen seen-i step --done | grep -c 'compare the two.* code=1$')|$(tf_seen seen-i step 1.1 | grep -c 'compare the two.* code=1$')" '1|1'
+rm -f "$TF_DIR"/seen-i/.git/rt-kit-saved-progress-*.md
+tf_seen seen-i states >/dev/null
+report "pr: SC-AK-2081 — копия убрана — запись снята" "$(test -e "$TF_DIR/seen-i/.git/rt-kit-restored.json" && echo есть || echo нет)" 'нет'
+
 # Запись прогона мёртвого процесса, а файл равен сохранённому тексту: запись снята, файл тот же
 tf_seen_repo seen-f 0
 (
@@ -192,21 +228,23 @@ out="$TF_DIR/seen-g.out"
 (cd "$TF_DIR/seen-g" && node "$TF_ENGINE" step --done > "$out" 2>&1; echo "code=$?" >> "$out") &
 pid=$!
 tf_seen_wait seen-g '^- \[>\] 1.2'
+held="$(cat "$TF_DIR/seen-g/.git/rt-kit-restored.json")"
 report "pr: SC-AK-2081 — step <N> при живом прогоне отказан" "$(tf_seen seen-g step 1 | grep -c 'held by the live run')" 1
+report "pr: SC-AK-2081 — второй step --done отказан, запись живого прогона цела" \
+    "$(tf_seen seen-g step --done | grep -c 'by the live run')|$([ "$held" = "$(cat "$TF_DIR/seen-g/.git/rt-kit-restored.json")" ] && echo цела || echo другая)" '1|цела'
 printf 'правка во время прогона\n' > "$TF_DIR/seen-g/docs/tasks/RT-7-seen/progress.md"
 wait "$pid" 2>/dev/null
 report "pr: SC-AK-2081 — правка во время прогона осталась" "$(tf_seen_text seen-g)" 'правка во время прогона'
-report "pr: SC-AK-2081 — отказ называет сохранённый текст и код 1" "$(grep -cE 'the text before the run is .*rt-kit-saved-progress.md|^code=1' "$out")" 2
-report "pr: SC-AK-2081 — сохранённый текст тот, что был до прогона" "$([ "$before" = "$(cat "$TF_DIR/seen-g/.git/rt-kit-saved-progress.md")" ] && echo тот же || echo другой)" 'тот же'
+report "pr: SC-AK-2081 — отказ называет сохранённый текст и код 1" "$(grep -cE 'the text before the run is .*rt-kit-saved-progress-[0-9]+\.md|^code=1' "$out")" 2
+report "pr: SC-AK-2081 — сохранённый текст тот, что был до прогона" "$([ "$before" = "$(cat "$TF_DIR"/seen-g/.git/rt-kit-saved-progress-*.md)" ] && echo тот же || echo другой)" 'тот же'
 report "pr: SC-AK-2081 — отказ не велит удалить папку" "$(grep -ciE 'remove|rm -' "$out")" 0
 
-# Бюджет перемера вышел до первого прохода: шаг не измерен, назван, ход работы цел
-tf_seen_repo seen-h 0
+# Группы по очереди дольше бюджета: первый проход меряет все, перемер совпал
+tf_seen_repo seen-h 2
 tf_seen seen-h step 1.1 >/dev/null
-before="$(tf_seen_text seen-h)"
-got="$(cd "$TF_DIR/seen-h" && RT_FLOW_RERUN_BUDGET_MS=1 node "$TF_ENGINE" step --done 2>&1; printf ' code=%s' "$?")"
-report "pr: SC-AK-2081 — бюджет вышел до первого прохода — шаг назван и не измерен" "$(printf '%s' "$got" | grep -cE 'budget of the rerun is spent| code=1$')" 2
-report "pr: SC-AK-2081 — бюджет вышел — ход работы прежний" "$([ "$before" = "$(tf_seen_text seen-h)" ] && echo тот же || echo другой)" 'тот же'
+tf_seen seen-h step 1.2 >/dev/null
+got="$(cd "$TF_DIR/seen-h" && RT_FLOW_RERUN_BUDGET_MS=1500 node "$TF_ENGINE" step --done 2>&1; printf ' code=%s' "$?")"
+report "pr: SC-AK-2081 — группы дольше бюджета — первый проход меряет все" "$(printf '%s' "$got" | tr '\n' ' ' | grep -cE 'matched 2 +code=0')" 1
 
 if [ -n "${TF_ALONE:-}" ]; then
     rm -rf "$TF_DIR"

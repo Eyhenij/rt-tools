@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-rerun.mjs · af85a44de1b0 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-rerun.mjs · 0a567cdbc0b4 · правится надстройкой, не здесь
 /**
  * The commands of the engine that measure the done steps again: `step <N.M>`, `step --done` and the
  * rerun before a PR. Each step is shown the progress its mark kept, the one its check saw; a mark without
@@ -15,11 +15,13 @@ import {
     StepRefused,
     doneSteps,
     keepStanding,
+    liveRun,
     measureStep,
     measureSteps,
     planOfBranch,
     progressOfStep,
     readFile,
+    refuseLeft,
     release,
     restoreFolder,
     returnSaved,
@@ -42,13 +44,17 @@ export async function runStepCommand(sources, model, target, mode = '') {
         const result = measureStep(sources, model, target);
         console.log(stepLine(result));
         if (!result.matched && result.removedBy) console.log([...detailLines(result), `step: ${revertMove(result.removedBy)}`].join('\n'));
-        return result.matched ? 0 : 1;
+        if (result.copy) console.log(`step: ${EDITED} ${result.copy}`);
+        return result.matched && !result.copy ? 0 : 1;
     } catch (error) {
         if (!(error instanceof StepRefused)) throw error;
         console.log(`step: ${error.message}`);
         return 1;
     }
 }
+
+/** The line of a progress edited while a run held it: the edit stays, the text before the run is a copy. */
+const EDITED = 'the progress was edited while the run held it — the edit stays; take the copy away once read, the text before the run is';
 
 /** The tracked files the working copy changed, as `git status` names them. */
 const trackedChanges = () =>
@@ -96,6 +102,9 @@ export async function runBeforePull(sources, model) {
     try {
         // A taken-apart folder: its last version comes back for the run and leaves after it.
         restored = restoreFolder(sources.git, plan.folder);
+        const holder = restored === null ? liveRun(plan.folder) : null;
+        if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the steps after it ends`);
+        if (restored === null) refuseLeft(plan.folder);
         const numbers = doneSteps(sources, model);
         // The suites shorten the limit and the budget; the work always runs with its own.
         const limit = Number(process.env.RT_FLOW_STEP_LIMIT_MS) || STEP_LIMIT_MS;
@@ -116,9 +125,12 @@ export async function runBeforePull(sources, model) {
         const settle = { keepMark: true, restored: true, keepSeen: true, removedBy: restored?.removedBy, tap: true };
         let copy = null;
         // The working copy of a standing folder comes back from the record of the run.
-        const back = () => (standing ? (copy = returnSaved() ?? copy) : null);
-        // A group runs only within the budget, the first run too; a second run starts only when its
-        // longest first run still fits, and runs no longer than the budget left.
+        const back = () => {
+            if (standing) copy = returnSaved() ?? copy;
+            return copy;
+        };
+        // The first run measures every group; a second run starts only when its longest first run still
+        // fits the budget, and runs no longer than the budget left.
         const spent = new Map();
         const runGroups = async (wanted, settled, again) => {
             const out = [];
@@ -126,13 +138,9 @@ export async function runBeforePull(sources, model) {
                 const todo = group.filter((number) => wanted.includes(number));
                 const left = budget - (Date.now() - started);
                 if (todo.length === 0 || (again && (spent.get(text) ?? 0) > left)) continue;
-                if (!again && left <= 0) {
-                    out.push(...todo.map((number) => ({ number, refused: `not measured: the budget of the rerun is spent — measure it by \`step ${number}\`` })));
-                    continue;
-                }
-                // An edit made while an earlier group held the progress is kept before the next swap.
-                if (standing) back();
-                if (text !== null && standing) keepStanding(plan.folder, progressPath);
+                // An edit made while an earlier group held the progress stays, and the run stops on it.
+                if (standing && back()) throw new StepRefused(`${EDITED} ${copy}`);
+                if (text !== null && standing && !keepStanding(plan.folder, progressPath)) throw new StepRefused('a broken step run left a record: run the engine once and do what its error line says');
                 if (text !== null) rewritePutBack(progressPath, text);
                 const done = await measureSteps(sources, model, todo, again ? Math.min(limit, left) : limit, undefined, readFile, settled);
                 spent.set(text, Math.max(0, ...done.map((r) => r.ms ?? 0)));
@@ -156,7 +164,7 @@ export async function runBeforePull(sources, model) {
             else sources.marks.dropStep(plan.branch, r.number);
         }
         back();
-        if (copy) console.log(`step: the progress was edited while the run held it — the edit stays; the text before the run is ${copy}`);
+        if (copy) console.log(`step: ${EDITED} ${copy}`);
         // The edit of the progress is named by the line above, not taken for a check that edits.
         const changed = trackedChanges().filter((line) => !before.includes(line) && !(copy && line.endsWith(progressPath)));
         for (const result of results) {

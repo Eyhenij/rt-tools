@@ -310,7 +310,7 @@ async function runNightCall(model, base) {
  */
 export function cleanBrokenRun() {
     const broken = history.cleanBroken();
-    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} was edited while a step run held it — the edit stays; the text before the run is ${broken.copy}`);
+    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} was edited while a step run held it — the edit stays; take the copy away once read, the text before the run is ${broken.copy}`);
     else if (broken?.verdict === 'kept' && broken.folder) {
         console.error(`task-flow-script: ${broken.folder} is left by a broken step run and was edited after it — not removed; take it away by hand once read`);
     }

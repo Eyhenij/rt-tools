@@ -262,6 +262,7 @@ And the line written with the mark in one commit, or not committed yet, or the s
 the mark and committed with it
 When `step --done` runs on the folder standing on disk, and the final rerun after the folder is taken apart
 Then the step matches on both: each shows the check the progress kept in its mark
+And `step <N.M>` run again on the standing folder matches the same way and leaves the progress as it was
 And a mark without the kept progress is measured as before, and a mismatch keeps the text in the mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
@@ -272,7 +273,9 @@ Given a task folder standing on disk with a clean progress and steps marked on o
 When `step --done` ends, or is killed while a group holds another text, the folder standing or taken apart
 Then the progress is the same as before, at the end of the run or at the next start of the engine, and the tracked files are clean
 And a progress edited while the run held it stays as edited, and the refusal names the kept text and does not tell to remove the folder
-And `step <N>` is refused while the run holds the progress
+And a progress edited after a killed run stays, every start names the kept text, and the step commands are refused until it is taken away
+And a folder taken apart after a killed run lets the engine start, and the record of the run is gone
+And `step <N>` and a second `step --done` are refused while the run holds the progress
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 

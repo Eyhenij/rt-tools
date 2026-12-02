@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-step.mjs · ae7eef55552c · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-step.mjs · 8ba3b36a7703 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -31,8 +31,8 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = (name) => [join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path));
 const records = await import(pathToFileURL(source('records.mjs')).href);
-const { liveRun, putBack, release, rewritePutBack, keepStanding, returnSaved } = await import(pathToFileURL(source('git.mjs')).href);
-export { liveRun, release, rewritePutBack, keepStanding, returnSaved };
+const { leftCopy, liveRun, putBack, release, rewritePutBack, keepStanding, returnSaved } = await import(pathToFileURL(source('git.mjs')).href);
+export { leftCopy, liveRun, release, rewritePutBack, keepStanding, returnSaved };
 
 /** The record directories of this repository and the test of an approval mark, shared by the checks. */
 export const openRecords = (root = process.cwd()) => records.openAt(root);
@@ -289,9 +289,22 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
     const restored = restoreFolder(sources.git, plan.folder);
+    const progressPath = `${plan.folder}/${PROGRESS}`;
+    let swapped = false;
+    let out = null;
     try {
+        // A done step of a standing folder whose mark keeps a progress is measured on it, as the rerun does.
+        if (restored === null) refuseLeft(plan.folder);
+        const standing = restored === null ? readFile(progressPath) : null;
+        const kept = standing !== null && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
+        if (kept !== null) {
+            const holder = liveRun(plan.folder);
+            if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the step after it ends`);
+            if (!keepStanding(plan.folder, progressPath)) throw new StepRefused('a broken step run left a record: run the engine once and do what its error line says');
+            swapped = true;
+            rewritePutBack(progressPath, kept);
+        }
         if (restored) {
-            const progressPath = `${plan.folder}/${PROGRESS}`;
             const latest = readFile(progressPath);
             if (latest === null || !doneLine(number).test(latest)) {
                 const back = `\`git revert --no-edit ${restored.removedBy}\``;
@@ -300,11 +313,21 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
             rewritePutBack(progressPath, seenOf(sources, plan.branch, number, latest) ?? progressOfStep(versionsOf(sources.git, progressPath), latest, number));
         }
         const ready = preparedOn(sources, model, number, read, restored?.removedBy);
-        const result = settleStep(sources, model, ready, runCheck(ready.step.command, limitMs), limitMs, { restored: restored !== null, keepSeen: restored !== null });
-        return { ...result, removedBy: restored?.removedBy ?? null };
+        const held = restored !== null || swapped;
+        const result = settleStep(sources, model, ready, runCheck(ready.step.command, limitMs), limitMs, { restored: held, keepSeen: held });
+        out = { ...result, removedBy: restored?.removedBy ?? null, copy: null };
+        return out;
     } finally {
         release(restored);
+        const copy = swapped ? returnSaved() : null;
+        if (out && copy) out.copy = copy;
     }
+}
+
+/** A progress edited after a broken run: the step waits until the person compares it with the copy. */
+export function refuseLeft(folder) {
+    const copy = leftCopy(folder);
+    if (copy) throw new StepRefused(`the progress was edited while a step run held it; the text before the run is ${copy}: compare the two, take the copy away, then measure`);
 }
 
 /** `prepareStep` on a folder put back: a folder file edited after the plan gets the move of the revert. */
