@@ -108,9 +108,11 @@ Not applicable: there are no screens.
 
 ## Cross-cutting requirements
 
-The guard lets the action through when it is itself broken: no input parser, an unrecognised
-command, a tree that named no stands — the call is allowed. A broken check has no right to jam the
-work. Where the session raises the stands, the absence of the port listing tool reads the same way:
+The guard lets the action through when it is itself broken: an unrecognised command, a tree that
+named no stands — the call is allowed. A broken check has no right to jam the work. With no input
+parser the dispatcher refuses the call before the guard is called
+(`docs/specs/agent-kit/dispatch/spec.md`); past the dispatcher the guard passes. Where the session
+raises the stands, the absence of the port listing tool reads the same way:
 there is nothing to learn a taken port by, and the call passes.
 
 ### Locales

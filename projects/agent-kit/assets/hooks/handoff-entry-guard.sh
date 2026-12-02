@@ -12,7 +12,8 @@
 # The session is recognised by the owner's first message: it names the handover path or carries its
 # text. The rule load is recognised by a call of the rules tool in the same session.
 #
-# FAIL-OPEN: no `jq`, no transcript, no handover in the message → pass.
+# FAIL-OPEN: no transcript, no handover in the message → pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is recorded by the shared deny tail, not by the
 # guard itself.

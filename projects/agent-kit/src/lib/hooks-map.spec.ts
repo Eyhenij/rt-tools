@@ -252,7 +252,7 @@ describe('bindDispatch', () => {
             bindDispatch(bindingsOf(`${ONE_EVENT}\n# rt-hook-timeout: 1800`, GUARD), root);
             const settings: { hooks: Record<string, { hooks: { timeout?: number }[] }[]> } = JSON.parse(settingsOf(root));
 
-            expect(settings.hooks['PreToolUse'][0].hooks[0].timeout).toBe(1800);
+            expect(settings.hooks['PreToolUse'][0].hooks[0].timeout).toBe(2400);
         } finally {
             rmSync(root, { recursive: true, force: true });
         }
@@ -270,7 +270,7 @@ describe('bindDispatch', () => {
             const before: string = settingsOf(root);
             const bound: IBindResult = bindDispatch(bindingsOf(`${ONE_EVENT}\n# rt-hook-timeout: 1800`, GUARD), root);
 
-            expect(bound.short).toEqual([{ event: 'PreToolUse', need: 1800, have: null }]);
+            expect(bound.short).toEqual([{ event: 'PreToolUse', need: 2400, have: null }]);
             expect(settingsOf(root)).toBe(before);
         } finally {
             rmSync(root, { recursive: true, force: true });
@@ -283,7 +283,7 @@ describe('bindDispatch', () => {
                 {
                     hooks: {
                         PreToolUse: [
-                            { hooks: [{ type: 'command', command: `$CLAUDE_PROJECT_DIR/${DISPATCH_PATH} PreToolUse`, timeout: 1800 }] },
+                            { hooks: [{ type: 'command', command: `$CLAUDE_PROJECT_DIR/${DISPATCH_PATH} PreToolUse`, timeout: 2400 }] },
                         ],
                     },
                 },

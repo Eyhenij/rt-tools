@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/glossary-load.sh · 6b9014a7042e · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/glossary-load.sh · ae2ff658bfac · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # SessionStart: the project glossary goes into the context in full, on every session start.
 #
@@ -8,7 +8,8 @@
 # surfaces in a reply, though the files no longer have it. Here the glossary arrives before the
 # first message and applies to texts and replies alike.
 #
-# FAIL-OPEN: no file or no `jq` — leave silently. The session matters more than the glossary.
+# FAIL-OPEN: no file — leave silently. The session matters more than the glossary.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 

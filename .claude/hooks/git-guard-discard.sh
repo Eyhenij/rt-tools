@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/git-guard-discard.sh · ee34b6f8ed27 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-discard.sh · 02e667fb9080 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Guard of the working tree. PreToolUse on a git command that throws uncommitted edits away.
@@ -16,8 +16,9 @@
 # The lawful bypass is the comment `# discard: <reason>` in the same command — the edits are named
 # by whoever throws them away.
 #
-# FAIL-OPEN: not a repository, no git, no parser, broken input — pass. A broken guard must not get
-# in the way of work.
+# FAIL-OPEN: not a repository, no git, broken input — pass. A broken guard must not get in the way
+# of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=git-guard-discard
 RT_GUARD_RULE=git-workflow

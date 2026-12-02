@@ -90,10 +90,10 @@ own turn.
   script file that pushes, a variable run as a command. The parse reads the command text, and these
   are visible only when the command runs: the git hook before a push holds them, the subdomain
   `pre-push-hook`.
-- **A shell without perl.** The parse goes by perl, and without it the guard passes, as it does on
-  any breakage of its own. The case stands in the `FAIL-OPEN` line of the guard header and has a
-  test of its own; it is not in `Requires`, because that line names package resources, and perl
-  is none.
+- **A shell without perl.** The parse goes by perl. Under the dispatcher a call on a machine without
+  it is refused before the guard is called (`docs/specs/agent-kit/dispatch/spec.md`). Called past
+  the dispatcher, the guard passes, and the case has a test of its own. Perl is not in `Requires`,
+  because that line names package resources.
 - **A wrapper the list does not name.** The list holds the wrappers this tree calls; a command
   under another one is not judged until the wrapper is added.
 - **What the parse counts too strictly.** `shift` inside a function body is not followed, and a ref
