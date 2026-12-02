@@ -5,18 +5,20 @@
  *
  *   node fork.mjs --question '<q>' --option '<a>' --option '<b>'
  *       (--reversible | --kind irreversible|outward|payment)
- *       [--by owner|law|mission '<quotation>' --pick '<option>'] [--undo '<option>=<minutes>']...
+ *       [--by owner|law|mission|direction '<quotation>' --pick '<option>'] [--undo '<option>=<minutes>']...
  *       [--progress <file>] [--dry]
  *
  * The rules go in order, as rows: the owner's word picks its option for any sign; an irreversible,
- * outward or payment fork without it is postponed; a law or the mission picks its option; otherwise the
+ * outward or payment fork without it is postponed; a law, the mission or the direction picks its option; otherwise the
  * option cheaper to redo; at equal cost the recommended one. Anything else is a refusal — the decider
  * never guesses. The sign is the executor's own judgement: the line repeats it next to the question,
  * and a review reads it there.
  *
  * A quotation is a whole sentence of four words at least, looked up only where its author writes it:
  * the owner's in «The owner request» of the grill of the branch and in the «Слово владельца» paragraph
- * of the plan of its epic, a law in the laws, the mission in the missions. It speaks of the fork: it
+ * of the plan of its epic and in the knowledge base of the branch — of any branch for a reversible fork —
+ * a law in the laws, the mission in the missions, a line of the direction of the product when its
+ * quotation «…» stands among the owner's words. It speaks of the fork: it
  * shares a word with the question, and the owner's word on an irreversible, outward or payment fork
  * shares a word with the picked option too. Consumers call the command: the check lives only here.
  *
@@ -31,7 +33,7 @@ const SIGNS = ['reversible', 'irreversible', 'outward', 'payment'];
 const RECOMMENDED = /\(Recommended\)/i;
 const MIN_WORDS = 4;
 const COMMON = new Set(['чтобы', 'котор', 'после', 'перед', 'тольк', 'всего', 'which', 'there', 'their', 'about', 'after', 'befor', 'would', 'shoul']);
-const GROUND = { owner: 'слово владельца', law: 'закон', mission: 'миссия' };
+const GROUND = { owner: 'слово владельца', law: 'закон', mission: 'миссия', direction: 'направление продукта' };
 
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
 const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 5)).filter((s) => !COMMON.has(s)));
@@ -89,22 +91,37 @@ const sentences = (text) =>
         .map((s) => flat(s).replace(/[.!?…]+$/, ''))
         .filter(Boolean);
 
-/** The texts where the author of the ground writes it: [{ file, text }]. */
-function sourcesOf(kind, branch, root) {
+const BASE = 'docs/product/owner-words';
+// A file of the knowledge base: the question of a window is the executor's text, never the owner's quotation.
+const words = (file) => ({ file, text: read(file).replace(/^Вопрос окна:.*$/gm, '') });
+const epicWords = (files) => files.map((file) => ({ file, text: read(file).split(/\n\s*\n/).filter((p) => /^Слово владельца/.test(p)).join('\n') }));
+const grillOf = (branch, root) => ({ file: join(root, 'docs/tasks', branch, 'grill.md'), text: section(read(join(root, 'docs/tasks', branch, 'grill.md')), 'The owner request') });
+
+/** The texts where the author of the ground writes it: [{ file, text }]. The base of another branch speaks only to a reversible fork. */
+function sourcesOf(kind, branch, root, sign) {
     if (kind === 'law') return mds(join(root, 'docs/constitution')).map((file) => ({ file, text: read(file) }));
     if (kind === 'mission') return [{ file: join(root, 'docs/product/missions.md'), text: read(join(root, 'docs/product/missions.md')) }];
-    const grill = join(root, 'docs/tasks', branch, 'grill.md');
+    if (kind === 'direction') return [{ file: join(root, 'docs/product/direction.md'), text: read(join(root, 'docs/product/direction.md')) }];
     const task = branch.match(/^[A-Z]+-\d+/)?.[0];
     const epics = mds(join(root, 'docs/plans')).filter((file) => task && new RegExp(`^\\|[^|]*\\|\\s*${task}\\b`, 'm').test(read(file)));
-    const words = epics.map((file) => ({ file, text: read(file).split(/\n\s*\n/).filter((p) => /^Слово владельца/.test(p)).join('\n') }));
-    return [{ file: grill, text: section(read(grill), 'The owner request') }, ...words];
+    const base = sign === 'reversible' ? mds(join(root, BASE)) : [join(root, BASE, `${branch}.md`)];
+    return [grillOf(branch, root), ...epicWords(epics), ...base.map(words)];
 }
 
-function lookUp(ground, branch, root) {
+/** A line of the direction counts when a quotation «…» on it stands among the owner's words: the base, the grill, any epic plan. */
+function directionHolds(text, want, branch, root) {
+    const line = text.split('\n').find((l) => sentences(l).includes(want)) ?? '';
+    const quotes = [...line.matchAll(/«([^»]+)»/g)].map((m) => flat(m[1]).replace(/[.!?…]+$/, ''));
+    const owner = [grillOf(branch, root), ...epicWords(mds(join(root, 'docs/plans'))), ...mds(join(root, BASE)).map(words)];
+    return quotes.some((q) => owner.some(({ text: t }) => sentences(t).includes(q)));
+}
+
+function lookUp(ground, branch, root, sign) {
     const want = flat(ground.quote).replace(/[.!?…]+$/, '');
     if (want.split(' ').length < MIN_WORDS || !GROUND[ground.kind]) return { ...ground, found: false };
-    const hit = sourcesOf(ground.kind, branch, root).find(({ text }) => sentences(text).some((s) => s === want));
-    return { ...ground, quote: want, found: Boolean(hit), file: hit ? relative(root, hit.file) : null };
+    const hit = sourcesOf(ground.kind, branch, root, sign).find(({ text }) => sentences(text).some((s) => s === want));
+    const found = Boolean(hit) && (ground.kind !== 'direction' || directionHolds(hit.text, want, branch, root));
+    return { ...ground, quote: want, found, file: hit ? relative(root, hit.file) : null };
 }
 
 /** The line of the decision for the progress, on one line. */
@@ -161,7 +178,7 @@ function main(argv) {
         console.error(`fork: no progress at ${progress}; no decision is taken`);
         return 2;
     }
-    if (fork.ground) fork.ground = lookUp(fork.ground, branch, root);
+    if (fork.ground) fork.ground = lookUp(fork.ground, branch, root, fork.sign);
     const answer = decideFork(fork);
     if (answer.decision === 'refuse') {
         console.log(JSON.stringify(answer));

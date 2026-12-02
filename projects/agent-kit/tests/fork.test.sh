@@ -80,4 +80,30 @@ fresh
 env -u RT_KIT_TEST RT_FORK_ROOT="$TMP" RT_FORK_BRANCH=RT-1-x node "$FORK" --question 'Звать сервис?' --option да --option нет --kind outward --by owner 'Внешний запрос к сервису погоды разрешаю' --pick да >/dev/null 2>&1
 report "SC-AK-2114 — подставной корень вне набора не читается" "$(lines)" "0"
 
+# База знаний: слова владельца по веткам; вопрос окна пишет исполнитель.
+mkdir -p "$TMP/docs/product/owner-words"
+printf '### 2026-12-02 10:00\n\n> Отчёт о выпуске отправляй заказчику сразу.\n\n### 2026-12-02 10:05\n\nВопрос окна: Удалять старые стенды без вопроса владельцу?\n\n> Да\n' >"$TMP/docs/product/owner-words/RT-1-x.md"
+printf '### 2026-12-01 09:00\n\n> Старые ветки стенда удаляй без вопроса.\n\n> Короткие описания задач лучше длинных.\n' >"$TMP/docs/product/owner-words/RT-9-y.md"
+code() { fresh; RT_KIT_TEST=1 RT_FORK_ROOT="$TMP" RT_FORK_BRANCH=RT-1-x node "$FORK" "$@" >/dev/null 2>&1; echo $?; }
+out="$(run --question 'Отправить отчёт о выпуске заказчику?' --option 'отправить отчёт' --option ждать --kind outward --by owner 'Отчёт о выпуске отправляй заказчику сразу' --pick 'отправить отчёт')"
+report "SC-AK-2118 — слово базы своей ветки закрывает внешнее" "$(printf '%s' "$out" | field option)" "отправить отчёт"
+report "SC-AK-2118 — слово базы чужой ветки у необратимого отказано" "$(code --question 'Удалить старые ветки стенда?' --option 'старые ветки удалить' --option оставить --kind irreversible --by owner 'Старые ветки стенда удаляй без вопроса' --pick 'старые ветки удалить')" "2"
+cat "$TMP/docs/product/owner-words/RT-9-y.md" >>"$TMP/docs/product/owner-words/RT-1-x.md"
+report "SC-AK-2118 — то же слово в базе своей ветки закрывает необратимое" "$(code --question 'Удалить старые ветки стенда?' --option 'старые ветки удалить' --option оставить --kind irreversible --by owner 'Старые ветки стенда удаляй без вопроса' --pick 'старые ветки удалить')" "0"
+out="$(run --question 'Описания задач писать короткие?' --option короткие --option длинные --reversible --by owner 'Короткие описания задач лучше длинных' --pick короткие --undo короткие=5)"
+report "SC-AK-2118 — слово базы чужой ветки у обратимого выбирает" "$(printf '%s' "$out" | field option)" "короткие"
+report "SC-AK-2118 — фраза вопроса окна не слово владельца" "$(code --question 'Удалять старые стенды?' --option да --option нет --reversible --by owner 'Удалять старые стенды без вопроса владельцу' --pick да --undo да=5)" "2"
+
+# Направление продукта: строка в счёт, когда её цитата — слово владельца.
+mkdir -p "$TMP/docs/plans"
+printf '# Другой эпик\n\nСлово владельца 01.12: «Тесты пишем до кода всегда».\n' >"$TMP/docs/plans/other.md"
+printf '# Направление продукта\n\n- Выпуск пакета идёт сразу после ревью. Цитата: «выпуск пакета после ревью разрешаю».\n- Тесты пишутся раньше кода в любой задаче. Цитата: «Тесты пишем до кода всегда».\n- Отчёты заказчику идут каждый день без пропусков. Цитата: «отчёты шлём каждый день».\n' >"$TMP/docs/product/direction.md"
+out="$(run --question 'Когда делать выпуск пакета?' --option 'после ревью' --option позже --reversible --by direction 'Выпуск пакета идёт сразу после ревью' --pick 'после ревью' --undo 'после ревью=10')"
+report "SC-AK-2119 — строка с цитатой владельца выбирает" "$(printf '%s' "$out" | field option)" "после ревью"
+out="$(run --question 'Тесты писать раньше кода?' --option раньше --option позже --reversible --by direction 'Тесты пишутся раньше кода в любой задаче' --pick раньше --undo раньше=10)"
+report "SC-AK-2119 — цитата из плана другого эпика" "$(printf '%s' "$out" | field option)" "раньше"
+report "SC-AK-2119 — строка без цитаты владельца отказана" "$(code --question 'Слать отчёты заказчику каждый день?' --option каждый --option реже --reversible --by direction 'Отчёты заказчику идут каждый день без пропусков' --pick каждый --undo каждый=5)" "2"
+out="$(run --question 'Делать выпуск пакета после ревью?' --option выпустить --option ждать --kind irreversible --by direction 'Выпуск пакета идёт сразу после ревью' --pick выпустить --undo выпустить=10)"
+report "SC-AK-2119 — необратимое направлением не закрывается" "$(printf '%s' "$out" | field decision)" "postpone"
+
 suite_result fork
