@@ -172,6 +172,8 @@ export type TRtDesignTokenName =
     | '--rt-field-gap'
     | '--rt-field-hint-color'
     | '--rt-field-hint-font-size'
+    | '--rt-field-icon-color'
+    | '--rt-field-icon-size'
     | '--rt-field-label-color'
     | '--rt-field-label-font-size'
     | '--rt-field-label-font-weight'
@@ -1027,6 +1029,8 @@ export const RT_DESIGN_TOKEN_NAMES: readonly TRtDesignTokenName[] = [
     '--rt-field-gap',
     '--rt-field-hint-color',
     '--rt-field-hint-font-size',
+    '--rt-field-icon-color',
+    '--rt-field-icon-size',
     '--rt-field-label-color',
     '--rt-field-label-font-size',
     '--rt-field-label-font-weight',

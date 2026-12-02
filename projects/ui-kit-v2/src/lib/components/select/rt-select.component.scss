@@ -214,6 +214,13 @@
             }
         }
 
+        /* Значок начала поля: размер и приглушённый тон приходят из свойств поля, которые читает
+           встроенный стиль значка. По умолчанию они равны ступени sm и приглушённому тону. */
+        &__icon-left {
+            --rt-icon-color-muted: var(--rt-field-icon-color);
+            --rt-icon-step-sm: var(--rt-field-icon-size);
+        }
+
         &__icon-left,
         &__clear {
             flex-shrink: 0;

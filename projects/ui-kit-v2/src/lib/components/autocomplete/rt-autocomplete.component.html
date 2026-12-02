@@ -11,8 +11,8 @@
         [rtPopoverSheetTitle]="sheetTitle()"
         (rtPopoverSheetOpened)="onSheetOpened()"
         (rtPopoverClosed)="onClosed()">
-        @if (iconLeft(); as left) {
-            <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
+        @if (startPlace(); as left) {
+            <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left.name" [glyph]="left.glyph" />
         }
         <input
             #fieldEl

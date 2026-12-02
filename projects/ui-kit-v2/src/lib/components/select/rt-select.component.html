@@ -33,8 +33,8 @@
         @if (triggerTpl(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: triggerState() }" />
         } @else {
-            @if (iconLeft(); as left) {
-                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
+            @if (startPlace(); as left) {
+                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left.name" [glyph]="left.glyph" />
             }
             <span rtElem="label" qa-dataid="select-label" [id]="valueTextId" [rtMod]="{ placeholder: !selectedLabel() }">
                 <!-- Шаблон строки рисует и выбранное значение: цветная метка из списка не пропадает в поле. -->

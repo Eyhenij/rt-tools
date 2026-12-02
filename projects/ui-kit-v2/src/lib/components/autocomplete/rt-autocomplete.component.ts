@@ -31,7 +31,7 @@ import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { IRtLoadError, RtEmptyStateComponent, rtLoadErrorView } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';
@@ -172,6 +172,12 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
         (): void => this.retry.emit()
     );
 
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
+    );
+
     public readonly displayText: Signal<string> = computed((): string => this.displayWith()(this.value()));
 
     public readonly suggestions: InputSignal<ReadonlyArray<TItem>> = input<ReadonlyArray<TItem>>([]);
@@ -200,8 +206,15 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
         { transform: (value: number | undefined): number => value ?? RT_AUTOCOMPLETE_MIN_LENGTH }
     );
 
-    /** Префикс-иконка слева в поле (например, `map` для поиска). */
+    /**
+     * Префикс-иконка слева в поле (например, `map` для поиска).
+     *
+     * @deprecated Задайте `startGlyph`; вход `iconLeft` снимается задачей RT-3836.
+     */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
 
     public readonly openOnFocus: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,

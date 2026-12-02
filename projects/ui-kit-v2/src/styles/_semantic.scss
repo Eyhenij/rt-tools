@@ -437,6 +437,8 @@
     --rt-field-value-font-size: var(--rt-text-sm);
     --rt-field-value-color: var(--rt-color-text-primary);
     --rt-field-value-empty-color: var(--rt-color-text-muted);
+    --rt-field-icon-size: var(--rt-size-4);
+    --rt-field-icon-color: var(--rt-neutral-600);
 
     @include lists.rt-theme-light-list-tokens;
     @include navigation.rt-theme-light-navigation-tokens;
