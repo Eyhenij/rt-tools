@@ -122,7 +122,8 @@ flowchart TD
   owner that has no default.
 - **An incident analysis is written at night at once.** It goes to the intake only if the owner
   named the send; otherwise the list names it.
-- **A task that needs the owner's word is not taken at all.** Its state on the board does not move:
+- **A task that needs the owner's word is not taken at all.** The approval of a plan is no such word:
+  see the article on the order to work alone. Its state on the board does not move:
   a task taken and postponed halfway looks done, and the next session does not come back to it. A
   task that runs into the owner's word halfway stops the way unfixable red does. A missing approval of
   a plan is no such word: only the code waits, and the rest of the task goes on.
