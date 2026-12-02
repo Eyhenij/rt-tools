@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/facts-flow.sh · 656f0f72b820 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/facts-flow.sh · e4420039b380 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -22,6 +22,16 @@
     && . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/profile-check.sh"
 command -v rt_needs >/dev/null 2>&1 || rt_needs() { command -v "$1" >/dev/null 2>&1; }
 
+# The branch of an epic: an epic plan committed at HEAD names it by its line. The rule forbids a task
+# folder on it, so a refusal there names a task branch from its tip, not a folder. The engine guard of
+# the merge reads the same line. No directory of plans, no git — no branch is an epic one.
+rt_flow_epic_branch() {
+    local dir="${RT_PLANS_DIR-docs/plans}"
+    [ -n "$dir" ] && [ -n "$RT_TF_BRANCH" ] || return 1
+    git -C "$RT_TF_ROOT" grep -q -F -e "**Ветка эпика:** \`$RT_TF_BRANCH\`" -e "**Epic branch:** \`$RT_TF_BRANCH\`" \
+        HEAD -- "$dir" 2>/dev/null
+}
+
 # Resolving a merge conflict is the merge itself, not an edit of the product. Main is merged into
 # the epic branch while the work runs, and that branch carries no task folder by the rule. So a call
 # passes while a merge stands and every code path it writes is still unmerged.
@@ -41,16 +51,6 @@ rt_flow_merge_conflict_only() {
 ${RT_TF_CANDIDATES:-$RT_TF_PATH}
 EOF
     [ "$seen" = 1 ]
-}
-
-# The branch of an epic: an epic plan committed at HEAD names it by its line. The rule forbids a task
-# folder on it, so a refusal there names a task branch from its tip, not a folder. The engine guard of
-# the merge reads the same line. No directory of plans, no git — no branch is an epic one.
-rt_flow_epic_branch() {
-    local dir="${RT_PLANS_DIR-docs/plans}"
-    [ -n "$dir" ] && [ -n "$RT_TF_BRANCH" ] || return 1
-    git -C "$RT_TF_ROOT" grep -q -F -e "**Ветка эпика:** \`$RT_TF_BRANCH\`" -e "**Epic branch:** \`$RT_TF_BRANCH\`" \
-        HEAD -- "$dir" 2>/dev/null
 }
 
 # The folder is gone from HEAD but stood at the base or was added by a commit of the branch: the
