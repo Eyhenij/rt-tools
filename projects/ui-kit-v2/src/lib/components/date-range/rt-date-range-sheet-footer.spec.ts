@@ -1,26 +1,12 @@
 import { signal, Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { of, Observable } from 'rxjs';
 
 import { RT_KIT_LOCALE } from '../../i18n';
-import { createRtFixture, el, qa, textOf } from '../../../testing/rt-kit-testing';
+import { createRtFixture, el, qa, rtViewportOf, textOf } from '../../../testing/rt-kit-testing';
 import { RtDateRangeComponent } from './rt-date-range.component';
 import { IRtDateRange } from './rt-date-range.model';
 
 const RU_LOCALE: Provider = { provide: RT_KIT_LOCALE, useValue: signal('ru') };
-
-/** Окно телефона 375: наблюдатель ширины в тестовой среде ничего не измеряет, запросы `max-width` отвечают по ней. */
-function phoneViewport(): Provider {
-    const matches: (query: string) => boolean = (query: string): boolean => 375 <= Number(/max-width:\s*([\d.]+)px/.exec(query)?.[1] ?? 0);
-    return {
-        provide: BreakpointObserver,
-        useValue: {
-            isMatched: matches,
-            observe: (query: string): Observable<BreakpointState> => of({ matches: matches(query), breakpoints: {} }),
-        },
-    };
-}
 
 type TFixture = ComponentFixture<RtDateRangeComponent>;
 
@@ -30,7 +16,7 @@ interface ISheet {
 }
 
 function openWith(value: IRtDateRange.Value | null): ISheet {
-    const fixture: TFixture = createRtFixture(RtDateRangeComponent, {}, { providers: [RU_LOCALE, phoneViewport()] });
+    const fixture: TFixture = createRtFixture(RtDateRangeComponent, {}, { providers: [RU_LOCALE, rtViewportOf(375)] });
     const changes: Array<IRtDateRange.Value | null> = [];
     fixture.componentInstance.writeValue(value);
     fixture.componentInstance.registerOnChange((next: IRtDateRange.Value | null): void => {

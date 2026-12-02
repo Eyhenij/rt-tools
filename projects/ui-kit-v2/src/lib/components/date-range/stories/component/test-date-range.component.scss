@@ -1,0 +1,13 @@
+.test-date-range__row {
+    display: flex;
+    align-items: center;
+    gap: var(--rt-space-sm);
+}
+
+.test-date-range__period {
+    flex: 0 1 22rem;
+}
+
+.test-date-range__side {
+    flex: 0 0 150px;
+}

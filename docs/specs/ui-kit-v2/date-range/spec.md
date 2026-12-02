@@ -79,8 +79,10 @@ months, presets and a summary of the chosen days.
 - **In a window up to 600px the panel opens in the kit's bottom sheet with one month.** The presets
   stand on top in one row that scrolls round, the days are 44px under a finger, and the summary
   shows the number of days. The threshold is the field's own, not the 480px of the other kit
-  fields: the panel with one month (510px) does not fit beside the field below 600px. The input
-  `sheet` switches the sheet off.
+  fields, by the owner's choice: below 600px the popup with one month (510px) would cover almost
+  the whole window. The input
+  `sheet` switches the sheet off; so does the token `RT_POPOVER_SHEET` set to `false`, and then in a
+  window narrower than 520px the popup with one month does not fit the window.
 
 - **In the period panel the month title of each calendar is a button that opens the month grid.**
   The month grid shows four months in a row with the year and paging by year in the header.

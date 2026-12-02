@@ -32,13 +32,13 @@
                 (clicked)="clear($event)" />
         }
         <rt-icon-button
+            #openButton
             rtElem="open"
             qa-dataid="date-range-open"
             icon="calendar-2"
             size="sm"
             variant="ghost"
             iconColor="muted"
-            rtPopoverAlign="end"
             rtPopoverFitViewport
             [rtPopoverPositions]="positions"
             [rtPopoverOrigin]="host"
@@ -51,8 +51,9 @@
             (rtPopoverClosed)="onPopoverClosed()" />
 
         <ng-template #panelTpl>
-            <div #popupEl rtElem="popup" qa-dataid="date-range-popup">
+            <div rtElem="popup" qa-dataid="date-range-popup">
                 <rt-date-range-panel
+                    #popupPanel
                     [value]="range()"
                     [min]="min()"
                     [max]="max()"

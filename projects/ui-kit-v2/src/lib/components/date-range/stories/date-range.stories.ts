@@ -1,8 +1,6 @@
-import { Args, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
+import { Meta, StoryObj } from '@storybook/angular';
 
 import { storySnapshotSkip } from '../../../../showcase';
-import { RtInputComponent } from '../../input/rt-input.component';
-import { RtDateRangeComponent } from '../rt-date-range.component';
 import { TestRtDateRangeComponent } from './component/test-date-range.component';
 
 export default {
@@ -31,15 +29,9 @@ export const Playground: TStory = {
  */
 export const FieldsToTheRight: TStory = {
     parameters: storySnapshotSkip('закрытое поле уже стоит в матрицах; история нужна для замера открытой панели на разных окнах'),
-    decorators: [moduleMetadata({ imports: [RtDateRangeComponent, RtInputComponent] })],
-    render: (args: Args): { props: Args; template: string } => ({
-        props: args,
-        template: `
-            <div style="display: flex; gap: 12px; align-items: center">
-                <rt-date-range ariaLabel="Период" style="flex: 0 1 22rem" />
-                <rt-input ariaLabel="Статус" placeholder="Статус" style="flex: 0 0 150px" />
-                <rt-input ariaLabel="Ответственный" placeholder="Ответственный" style="flex: 0 0 150px" />
-            </div>
-        `,
-    }),
+    args: {
+        min: null,
+        max: null,
+        fieldsToTheRight: true,
+    },
 };

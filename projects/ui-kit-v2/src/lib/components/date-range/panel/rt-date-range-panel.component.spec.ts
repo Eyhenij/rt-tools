@@ -205,6 +205,7 @@ describe('RtDateRangePanelComponent', (): void => {
 
         expect(titles(fixture)).toEqual(['Ноябрь 2026']);
         expect(day(fixture, '2026-11-01')?.nativeElement.getAttribute('tabindex')).toBe('0');
+        expect(document.activeElement).toBe(day(fixture, '2026-11-01')?.nativeElement);
         expect(nav(fixture, 'calendar-next-month').disabled).toBe(true);
     });
 

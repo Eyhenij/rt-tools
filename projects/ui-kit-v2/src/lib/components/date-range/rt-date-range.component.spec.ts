@@ -1,16 +1,14 @@
 import { signal, ChangeDetectionStrategy, Component, Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
-import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { ConnectedPosition } from '@angular/cdk/overlay';
-import { of, Observable } from 'rxjs';
 
 import { RT_KIT_LOCALE } from '../../i18n';
 import { By } from '@angular/platform-browser';
 
 import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
 import { RT_POPOVER_SHEET, RtPopoverDirective } from '../popover';
-import { createRtFixture, el, hostClasses, qa, textOf } from '../../../testing/rt-kit-testing';
+import { createRtFixture, el, hostClasses, qa, rtViewportOf, textOf } from '../../../testing/rt-kit-testing';
 import { RtDateRangeComponent } from './rt-date-range.component';
 import { IRtDateRange } from './rt-date-range.model';
 
@@ -25,19 +23,6 @@ const RU_LOCALE: Provider = { provide: RT_KIT_LOCALE, useValue: signal('ru') };
 })
 class DateRangeHostComponent {
     public readonly control: FormControl<IRtDateRange.Value | null> = new FormControl<IRtDateRange.Value | null>(null);
-}
-
-/** Окно заданной ширины: наблюдатель ширины в тестовой среде ничего не измеряет, запросы `max-width` отвечают по ней. */
-function viewportOf(width: number): Provider {
-    const matches: (query: string) => boolean = (query: string): boolean =>
-        width <= Number(/max-width:\s*([\d.]+)px/.exec(query)?.[1] ?? 0);
-    return {
-        provide: BreakpointObserver,
-        useValue: {
-            isMatched: matches,
-            observe: (query: string): Observable<BreakpointState> => of({ matches: matches(query), breakpoints: {} }),
-        },
-    };
 }
 
 function setup(inputs: Readonly<Record<string, unknown>> = {}): ComponentFixture<RtDateRangeComponent> {
@@ -200,7 +185,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, viewportOf(375)] }
+                { providers: [RU_LOCALE, rtViewportOf(375)] }
             );
             const sheet: HTMLElement = qa(fixture, 'date-range-sheet')?.nativeElement as HTMLElement;
             expect(sheet.querySelector('rt-date-range-panel')).toBeNull();
@@ -218,7 +203,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, viewportOf(375)] }
+                { providers: [RU_LOCALE, rtViewportOf(375)] }
             );
             const sheet: HTMLElement = qa(fixture, 'date-range-sheet')?.nativeElement as HTMLElement;
             openButton(fixture).click();
@@ -253,7 +238,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 { sheet: false },
-                { providers: [RU_LOCALE, viewportOf(375)] }
+                { providers: [RU_LOCALE, rtViewportOf(375)] }
             );
 
             openButton(fixture).click();
@@ -268,7 +253,7 @@ describe('RtDateRangeComponent', (): void => {
                 RtDateRangeComponent,
                 {},
                 {
-                    providers: [RU_LOCALE, viewportOf(375), { provide: RT_POPOVER_SHEET, useValue: false }],
+                    providers: [RU_LOCALE, rtViewportOf(375), { provide: RT_POPOVER_SHEET, useValue: false }],
                 }
             );
 
@@ -282,12 +267,14 @@ describe('RtDateRangeComponent', (): void => {
         it('SC-UKV-2106 — всплывающая панель встаёт в окно; окно уже 860 показывает один месяц, шире — два', (): void => {
             for (const [width, months] of [
                 [818, 1],
+                [859, 1],
+                [860, 2],
                 [1024, 2],
             ]) {
                 const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                     RtDateRangeComponent,
                     {},
-                    { providers: [RU_LOCALE, viewportOf(width)] }
+                    { providers: [RU_LOCALE, rtViewportOf(width)] }
                 );
                 const popover: RtPopoverDirective = fixture.debugElement
                     .query(By.directive(RtPopoverDirective))
@@ -314,7 +301,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, viewportOf(1024)] }
+                { providers: [RU_LOCALE, rtViewportOf(1024)] }
             );
             const popover: RtPopoverDirective = fixture.debugElement
                 .query(By.directive(RtPopoverDirective))
@@ -338,7 +325,7 @@ describe('RtDateRangeComponent', (): void => {
             const narrow: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, viewportOf(600)] }
+                { providers: [RU_LOCALE, rtViewportOf(600)] }
             );
             openButton(narrow).click();
             narrow.detectChanges();
@@ -349,7 +336,7 @@ describe('RtDateRangeComponent', (): void => {
             const wide: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, viewportOf(601)] }
+                { providers: [RU_LOCALE, rtViewportOf(601)] }
             );
             openButton(wide).click();
             wide.detectChanges();

@@ -116,7 +116,7 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     readonly #viewport: BreakpointObserver = inject(BreakpointObserver);
     readonly #doc: Document = inject(DOCUMENT);
     readonly #injector: Injector = inject(Injector);
-    /** Окно до 600 px: панель и с одним месяцем (510) у поля не помещается — она открывается в нижней шторке. */
+    /** Окно до 600 px — порог владельца: поповер с одним месяцем (510) занял бы почти всё окно, панель открывается в нижней шторке. */
     protected readonly sheetWidth: Signal<boolean> = this.#matches(RT_DATE_RANGE_SHEET_QUERY);
     /** Окно уже 860 px: два месяца рядом (814) не помещаются — всплывающая панель показывает один. */
     protected readonly single: Signal<boolean> = this.#matches(RT_DATE_RANGE_SINGLE_QUERY);
@@ -128,9 +128,11 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
 
     protected readonly fieldEl: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild<ElementRef<HTMLInputElement>>('fieldEl');
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
+    /** Панель в поповере: шаблон объявлен здесь, и запрос видит её и в оверлее. */
+    protected readonly popupPanel: Signal<RtDateRangePanelComponent | undefined> = viewChild<RtDateRangePanelComponent>('popupPanel');
+    /** Кнопка календаря: на неё возвращается фокус закрытой панели. */
+    protected readonly openButton: Signal<RtIconButtonComponent | undefined> = viewChild<RtIconButtonComponent>('openButton');
     /** Панель в шторке: «Применить» в подвале и «Сбросить» в шапке шторки зовут её и читают, есть ли что делать. */
-    /** Поверхность панели в поповере: шаблон объявлен здесь, и запрос видит её и в оверлее. */
-    protected readonly popupEl: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('popupEl');
     protected readonly sheetPanel: Signal<RtDateRangePanelComponent | undefined> = viewChild<RtDateRangePanelComponent>('sheetPanel');
 
     /** Набранный текст не читается как диапазон в границах: поле помечено ошибкой. */
@@ -230,6 +232,8 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     /** Кнопка в конце поля: на узком экране открывает шторку, на широком поповер открывает сам. */
     protected openPanel(): void {
         if (this.useSheet() && !this.isDisabled()) {
+            // Окно сузилось до шторки при открытом поповере: он сам не закрывается, и шторка встала бы поверх.
+            this.popover()?.close();
             this.sheetOpen.set(true);
         }
     }
@@ -239,21 +243,14 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
      * страницы, и без этого клавиатура до неё не доходит.
      */
     protected onPopoverOpened(): void {
-        afterNextRender(
-            (): void => {
-                const popup: HTMLElement | undefined = this.popupEl()?.nativeElement;
-                const day: HTMLElement | null | undefined = popup?.querySelector<HTMLElement>('[qa-dataid="calendar-day"][tabindex="0"]');
-                (day ?? popup?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus();
-            },
-            { injector: this.#injector }
-        );
+        afterNextRender((): void => this.popupPanel()?.focusDay(), { injector: this.#injector });
     }
 
     /** Поповер закрылся: фокус, ушедший вместе с панелью, возвращается на кнопку календаря. */
     protected onPopoverClosed(): void {
         const active: Element | null = this.#doc.activeElement;
         if (active === null || active === this.#doc.body || !active.isConnected) {
-            this.host.querySelector<HTMLElement>('[qa-dataid="date-range-open"] button')?.focus();
+            this.openButton()?.focus();
         }
     }
 

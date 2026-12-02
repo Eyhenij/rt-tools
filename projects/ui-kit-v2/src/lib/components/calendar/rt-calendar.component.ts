@@ -151,6 +151,17 @@ export class RtCalendarComponent {
         });
     }
 
+    /** Ставит фокус на день, с которого ходят стрелки, — например, когда открылась панель с календарём. */
+    public focusRovingDay(): void {
+        const key: string | null = this.rovingKey();
+        if (key === null) {
+            return;
+        }
+        this.dayButtons()
+            .find((button: ElementRef<HTMLButtonElement>): boolean => button.nativeElement.dataset['iso'] === key)
+            ?.nativeElement.focus();
+    }
+
     protected onDayKey(event: KeyboardEvent, day: IRtCalendar.Day): void {
         if (!this.grid() || !GRID_KEYS.has(event.key)) {
             return;
