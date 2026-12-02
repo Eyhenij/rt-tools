@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-stage.mjs · 5049edc057cf · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-stage.mjs · fd1cbbd7040e · правится надстройкой, не здесь
 /**
  * A stage of the plan measured by one call — the engine command `step <N>`, the number of a stage.
  *
@@ -10,7 +10,8 @@
  * earlier, keeps its mark on disk and stays open in the progress: the step guard refuses a done mark
  * behind an open step on every edit of the progress, and the call must not lead there. A progress whose
  * lines do not follow the plan is marked up to the first line that cannot be marked in order. A done
- * step that did not match loses its mark on disk and keeps its `[x]`, as `step <N.M>` leaves it.
+ * step that did not match loses its green mark and keeps its `[x]`, as `step <N.M>` leaves it; a mark that keeps
+ * the progress its check saw stays on disk unmatched.
  *
  * Exits with 0 when every measured step matched and none of them was left open, with 1 otherwise.
  */

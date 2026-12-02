@@ -100,7 +100,8 @@ prints a line per fixture.
   done, and a version guessed by the commit of the mark misses a line written in that commit or not yet
   committed. A mark written before the field had no such text: its step sees the working copy on a folder
   standing on disk and, on a taken-apart one, the progress as it stood before the first commit that marks
-  its step done. A mismatch keeps the text in the mark.
+  its step done. A mismatch keeps the text in the mark, marked unmatched: where a step «loses its mark» in this
+  description, its mark stops being green and keeps that text; a mark without it is removed.
 - **The progress of a folder standing on disk is the same after a measurement as before it, after a killed one too.**
   The text is kept in the record of the run before the progress is swapped, and comes back before the
   tracked files are compared and at the next start of the engine. A progress edited while the run held it,
