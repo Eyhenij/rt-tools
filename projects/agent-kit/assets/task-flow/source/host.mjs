@@ -36,6 +36,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { reads as azureReads } from './host-azure.mjs';
 import { marksDir } from './marks.mjs';
 
 /** How long an answer for exits 10–13 lives. */
@@ -58,6 +59,10 @@ try {
     // A board module that does not load is the same as none: a read of the hosting then refuses aloud.
     board = null;
 }
+
+// The tree profile names the hosting: on `azure` the work items and the PRs are read by `az`.
+const PROFILE_FILE = [join(HERE, '..', '..', 'flow-profile.mjs'), join(HERE, '..', '..', 'checks', 'flow-profile.mjs')].find((p) => existsSync(p));
+const profiles = PROFILE_FILE ? await import(pathToFileURL(PROFILE_FILE).href) : null;
 
 const CONFIG_FILE = [join(HERE, '..', '..', 'rt-kit-checks.config.mjs'), join(process.cwd(), 'tools', 'rt-kit-checks.config.mjs')].find((p) => existsSync(p));
 let config = null;
@@ -209,54 +214,51 @@ export function open() {
         if (!board) throw new Error('source.host: the board module lies neither next to the engine nor in the package');
         return board;
     };
+    const root = (git(['rev-parse', '--show-toplevel']).stdout ?? '').trim() || process.cwd();
+    const azure = profiles?.readProfile(root).host === 'azure' ? azureReads(() => git(['remote', 'get-url', 'origin']).stdout.trim()) : null;
+    const reads = {
+        issue: (number) => {
+            const state = need().taskState(number);
+            return state?.exists ? { open: state.open, status: columnKey(state.status), epic: state.epic, outside: state.outside ?? null, isEpic: isEpicCard(state.labels) } : null;
+        },
+        pulls: (head) =>
+            (need().ghJson(['pr', 'list', '--head', head, '--state', 'all', '--json', 'number,state,baseRefName,headRefOid,reviewRequests,latestReviews']) ?? []).map((p) => ({
+                number: p.number,
+                state: p.state,
+                base: p.baseRefName,
+                headRefOid: p.headRefOid,
+                reviewers: [...(p.reviewRequests ?? []).map((r) => r.login ?? r.name), ...(p.latestReviews ?? []).map((r) => r.author?.login)].filter(Boolean),
+            })),
+        mergedPulls: () =>
+            (need().ghJson(['pr', 'list', '--state', 'merged', '--limit', '300', '--json', 'number,headRefName,headRefOid,baseRefName,mergedAt']) ?? []).map((p) => ({
+                number: p.number,
+                head: p.headRefName,
+                headRefOid: p.headRefOid,
+                base: p.baseRefName,
+                mergedAt: p.mergedAt ?? null,
+            })),
+        openPulls: () =>
+            (need().ghJson(['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefName,headRefOid,baseRefName,createdAt']) ?? []).map((p) => ({
+                number: p.number,
+                head: p.headRefName,
+                headRefOid: p.headRefOid,
+                base: p.baseRefName,
+                createdAt: Date.parse(p.createdAt ?? ''),
+            })),
+        runs: (sha) => pipelineRuns(need().ghJson(['api', `repos/${need().OWNER}/${need().REPO}/actions/runs?head_sha=${sha}&per_page=30`]), pipelineFile()),
+        ...azure,
+    };
 
     return {
-        issue: (number) =>
-            read(`issue:${number}`, () => {
-                const state = need().taskState(number);
-                return state?.exists ? { open: state.open, status: columnKey(state.status), epic: state.epic, outside: state.outside ?? null, isEpic: isEpicCard(state.labels) } : null;
-            }),
+        issue: (number) => read(`issue:${number}`, () => reads.issue(number)),
         remoteBranch: (name) => read(`remote:${name}`, () => git(['ls-remote', '--heads', 'origin', name]).stdout.trim() !== ''),
         remoteBranches: (prefix) => read(`remotes:${prefix}`, () => heads(git(['ls-remote', '--heads', 'origin', `${prefix}*`]).stdout)),
         remoteContains: (sha) => read(`contains:${sha}`, () => git(['branch', '-r', '--contains', sha]).stdout.trim() !== ''),
-        pulls: (head) =>
-            read(`pulls:${head}`, () =>
-                (need().ghJson(['pr', 'list', '--head', head, '--state', 'all', '--json', 'number,state,baseRefName,headRefOid,reviewRequests,latestReviews']) ?? []).map((p) => ({
-                    number: p.number,
-                    state: p.state,
-                    base: p.baseRefName,
-                    headRefOid: p.headRefOid,
-                    reviewers: [...(p.reviewRequests ?? []).map((r) => r.login ?? r.name), ...(p.latestReviews ?? []).map((r) => r.author?.login)].filter(Boolean),
-                })),
-            ),
-        mergedPulls: () =>
-            read('merged', () =>
-                (need().ghJson(['pr', 'list', '--state', 'merged', '--limit', '300', '--json', 'number,headRefName,headRefOid,baseRefName,mergedAt']) ?? []).map((p) => ({
-                    number: p.number,
-                    head: p.headRefName,
-                    headRefOid: p.headRefOid,
-                    base: p.baseRefName,
-                    mergedAt: p.mergedAt ?? null,
-                })),
-            ),
+        pulls: (head) => read(`pulls:${head}`, () => reads.pulls(head)),
+        mergedPulls: () => read('merged', () => reads.mergedPulls()),
         inRemote: (sha, branch) => git(['merge-base', '--is-ancestor', sha, `origin/${branch}`]).status === 0,
-        openPulls: () =>
-            attempt(
-                () =>
-                    (need().ghJson(['pr', 'list', '--state', 'open', '--limit', '200', '--json', 'number,headRefName,headRefOid,baseRefName,createdAt']) ?? []).map((p) => ({
-                        number: p.number,
-                        head: p.headRefName,
-                        headRefOid: p.headRefOid,
-                        base: p.baseRefName,
-                        createdAt: Date.parse(p.createdAt ?? ''),
-                    })),
-                () => (silent = true),
-            ),
-        runs: (sha) =>
-            attempt(
-                () => pipelineRuns(need().ghJson(['api', `repos/${need().OWNER}/${need().REPO}/actions/runs?head_sha=${sha}&per_page=30`]), pipelineFile()),
-                () => (silent = true),
-            ),
+        openPulls: () => attempt(() => reads.openPulls(), () => (silent = true)),
+        runs: (sha) => attempt(() => reads.runs(sha), () => (silent = true)),
         pipeline: () => {
             const file = pipelineFile();
             const root = config?.ROOT ?? process.cwd();

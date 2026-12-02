@@ -19,8 +19,8 @@
 - [x] 1.2 Умолчания хуков берут базу и форму ветки из профиля, папка задачи по форме ветки собирается из шаблона
 - [x] 2.1 Источник истории и меры берут базу, номер задачи и отсутствие эпиков из профиля
 - [x] 2.2 Одобрение плана, plan-red, гард, счёт записей, прогноз и вызовы ролей читают ключ задачи по форме профиля
-- [>] 2.3 Чтения Azure DevOps через подставной `az`
-- [ ] 2.4 Образец дерева другого вида проходит сценарий целиком, прежние наборы движка зелёные
+- [x] 2.3 Чтения Azure DevOps через подставной `az`
+- [>] 2.4 Образец дерева другого вида проходит сценарий целиком, прежние наборы движка зелёные
 - [ ] 3.1 Хуки эпика молчат без эпиков, запись передачи и проверка готовности берут базу профиля
 - [ ] 3.2 Наборы затронутых хуков зелёные
 - [ ] 4.1 README пакета описывает блок `flow` и каждое его поле
@@ -55,3 +55,42 @@
 - Владелец ответил на шесть вопросов и уточнил три особенности потребителя.
 - Заведены эпик RT-3869 и задачи RT-3870, RT-3871. Ветка эпика на сервере. Команда заведения эпика
   упала на уборке временного клона, ветка заведена руками по шаблону.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/RT-3861
+**Branch:** RT-3861-tree-profile-fields
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 2 of 4 — Движок и одобрение плана
+- **Next step:** шаг 2.1 — `source/git.mjs` берёт базу из профиля через `import()` по двум путям
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3861-tree-profile-fields/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+?? docs/tasks/RT-3870-task-folder-workcopy/
+?? docs/tasks/RT-3871-azure-delivery/
+?? projects/agent-kit/assets/task-flow/source/host-azure.mjs
+```
+
+### Commits over the main branch
+
+```
+c9db1b774 feat(rt:agent-kit): одобрение плана, plan-red и счёт записей узнают ветку fix/KEY-n (RT-3861)
+87e324cb6 feat(rt:agent-kit): движок берёт базу, номер задачи и работу без эпиков из профиля дерева (RT-3861)
+07e04e495 feat(rt:agent-kit): хуки берут базу и форму ветки из профиля, папка fix/KEY-n собирается из шаблона (RT-3861)
+0f9d37eda feat(rt:agent-kit): профиль дерева читается из блока flow, раскладка отказывает на неизвестном поле (RT-3861)
+182cac197 docs(rt:agent-kit): план RT-3861 — профиль дерева для движка, одобрения и хуков (RT-3861)
+71c3b2309 docs(rt:agent-kit): разбор и соглашение о профиле дерева для task flow (RT-3861)
+9894d00a5 docs(rt:agent-kit): план эпика RT-3869 и строка назначения копии rt-tree-profile
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

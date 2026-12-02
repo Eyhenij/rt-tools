@@ -174,4 +174,61 @@ JS
         "$(printf '%s' fix/RT-7 | sed -nE "$(sed -nE "s/.*key=\"\\\$\\(printf '%s' \"\\\$branch\" \\| sed -nE '([^']+)'\\)\"/\\1/p" "$HOOKS/role-calls.sh")")" 'RT-7'
 fi
 
+if want azure; then
+    # Подставной клиент `az`: пишет свои аргументы в журнал и отвечает по ним, как Azure DevOps
+    mkdir -p "$WORK/bin"
+    cat > "$WORK/bin/az" <<'SH'
+#!/usr/bin/env bash
+printf '%s\n' "$*" >> "$AZ_LOG"
+case "$*" in
+    *'work-item show --id 404'*) echo 'TF401232: Work item 404 does not exist' >&2; exit 1 ;;
+    *'work-item show --id 11'*) echo '{"id":11,"fields":{"System.State":"Review approved","System.WorkItemType":"Bug"}}' ;;
+    *'work-item show --id 12'*) echo '{"id":12,"fields":{"System.State":"Parked","System.WorkItemType":"Bug"}}' ;;
+    *'work-item show --id 13'*) echo '{"id":13,"fields":{"System.State":"Closed","System.WorkItemType":"Bug"}}' ;;
+    *'devops invoke'*'type=Bug'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"},{"name":"Closed","category":"Completed"},{"name":"Parked","category":"Custom"}]}' ;;
+    *'pr list'*'--source-branch fix/AB-1'*) echo '[{"pullRequestId":5,"status":"active","sourceRefName":"refs/heads/fix/AB-1","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"},"reviewers":[{"uniqueName":"r@example.test"}],"creationDate":"2026-12-01T00:00:00Z"}]' ;;
+    *'pr list'*'--status completed'*) echo '[{"pullRequestId":4,"status":"completed","sourceRefName":"refs/heads/fix/AB-0","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"def"},"closedDate":"2026-11-30T00:00:00Z"}]' ;;
+    *'pr list'*'--status active'*) echo '[]' ;;
+    *) echo "az: unexpected $*" >&2; exit 2 ;;
+esac
+SH
+    chmod +x "$WORK/bin/az"
+    export AZ_LOG="$WORK/az.log"
+
+    REPO="$(other_repo azure '{"variants":{"host":"azure"},"flow":{"base":"develop","branch":"type/key-number","epics":false}}')"
+    git -C "$REPO" remote add origin https://acme@dev.azure.com/acme/Shop%20Web/_git/shop-web
+    # Значение выражения над открытым источником хоста в каталоге дерева
+    on_host() {
+        (cd "$1" && PATH="$WORK/bin:$PATH" node --input-type=module -e "
+            import * as hostSource from '$SOURCE/host.mjs';
+            const host = hostSource.open();
+            try { console.log(JSON.stringify(await (async () => $2)())); } catch (error) { console.log('отказ: ' + error.message); }")
+    }
+    report 'SC-AK-2076 — карточка в состоянии категории Resolved стоит в колонке review' \
+        "$(on_host "$REPO" '[host.issue(11).open, host.issue(11).status, host.issue(11).epic].join(" ")')" '"true review "'
+    report 'SC-AK-2076 — категория Completed закрывает карточку' "$(on_host "$REPO" 'host.issue(13).status')" '"closed"'
+    report 'SC-AK-2076 — состояние без колонки отказывает вслух' \
+        "$(on_host "$REPO" 'host.issue(12)' | grep -c 'source.host: state: the work item state «Parked» has the category «Custom»')" '1'
+    report 'SC-AK-2076 — нет такой карточки — null' "$(on_host "$REPO" 'host.issue(404)')" 'null'
+    report 'SC-AK-2076 — PR ветки: номер, статус, база, голова, ревьюер' \
+        "$(on_host "$REPO" 'host.pulls("fix/AB-1").map((p) => [p.number, p.state, p.base, p.head, p.headRefOid, p.reviewers[0]].join(" "))')" '["5 OPEN develop fix/AB-1 abc r@example.test"]'
+    report 'SC-AK-2076 — влитые PR со временем слияния' \
+        "$(on_host "$REPO" 'host.mergedPulls().map((p) => [p.number, p.state, p.head, p.mergedAt].join(" "))')" '["4 MERGED fix/AB-0 2026-11-30T00:00:00Z"]'
+    report 'SC-AK-2076 — открытых нет, прогонов не читают' "$(on_host "$REPO" '[host.openPulls().length, host.runs("abc").length]')" '[0,0]'
+    report 'SC-AK-2076 — запрос называет организацию, проект и репозиторий из origin' \
+        "$(grep -c -- "--org https://dev.azure.com/acme --project Shop Web --repository shop-web" "$AZ_LOG")" '3'
+    : > "$AZ_LOG"
+    on_host "$REPO" '(host.reset(), [host.issue(11).status, host.issue(13).status])' > /dev/null
+    report 'SC-AK-2076 — категории типа читаются один раз за открытие' "$(grep -c 'devops invoke' "$AZ_LOG")" '1'
+    report 'SC-AK-2076 — адрес visualstudio.com тоже Azure' \
+        "$(node --input-type=module -e "import { remoteOf } from '$SOURCE/host-azure.mjs'; console.log(JSON.stringify(remoteOf('https://acme.visualstudio.com/DefaultCollection/Shop/_git/web')));")" \
+        '{"org":"https://dev.azure.com/acme","project":"Shop","repo":"web"}'
+
+    GITHUB="$(other_repo github '{"flow":{"base":"develop"}}')"
+    git -C "$GITHUB" remote add origin https://dev.azure.com/acme/Shop/_git/shop-web
+    : > "$AZ_LOG"
+    on_host "$GITHUB" 'host.issue(11)' > /dev/null
+    report 'SC-AK-2076 — без host: azure клиент az не зовётся' "$(wc -l < "$AZ_LOG" | tr -d ' ')" '0'
+fi
+
 suite_result "профиль дерева${1:+: $1}"
