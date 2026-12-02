@@ -73,6 +73,16 @@
 - **Отказ от места `projects/agent-kit/assets/checks/flow-plan.mjs:planRed`: ключ берёт `runPlanRed`.**
   Функции `planRed` в файле нет, команду `plan-red` ведёт `runPlanRed`, правка стоит в ней. Affected
   stage of the plan: 2.
+- **Отказ от места `projects/agent-kit/assets/checks/task-flow-script.mjs:verdictOf`: ключ берёт `runVerdict`.**
+  Функции `verdictOf` нет, ключ задачи для вердикта хода режется в `runVerdict`. Affected stage of the
+  plan: 2.
+- **Превышение `projects/agent-kit/assets/task-flow/source/git.mjs`: плюс 22 при бюджете 20.** Поиск
+  модуля профиля по двум путям и запасной разбор ветки без него заняли две строки сверх счёта. Affected
+  stage of the plan: 2.
+- **Превышение `projects/agent-kit/assets/hooks/task-flow-guard.sh`: плюс 7 при бюджете 3.** Ход для
+  вложенной папки описан комментарием, почему родителя делают первым. Affected stage of the plan: 1.
+- **Превышение `projects/agent-kit/src/lib/config.ts`: плюс 55 при бюджете 45.** Два перечисления и
+  описание каждого поля профиля в комментариях к интерфейсу. Affected stage of the plan: 1.
 - **Соглашение слито в спеку до закрытия.** Проверка шага 4.2 требует зелёного `check-specs`, а он не
   видит сценариев под `proposed/`. Соглашение переехало в `docs/specs/agent-kit/tree-profile/` со своими
   сценариями и привязкой, строка добавлена в индекс `docs/specs/agent-kit/spec.md`. Affected stage of the
