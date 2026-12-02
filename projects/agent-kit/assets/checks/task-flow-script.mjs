@@ -51,7 +51,7 @@ import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runStage } from './flow-stage.mjs';
-import { runStepCommand } from './flow-step.mjs';
+import { runStepCommand } from './flow-rerun.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
 import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
 
@@ -310,7 +310,8 @@ async function runNightCall(model, base) {
  */
 export function cleanBrokenRun() {
     const broken = history.cleanBroken();
-    if (broken?.verdict === 'kept' && broken.folder) {
+    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} was edited while a step run held it — the edit stays; the text before the run is ${broken.copy}`);
+    else if (broken?.verdict === 'kept' && broken.folder) {
         console.error(`task-flow-script: ${broken.folder} is left by a broken step run and was edited after it — not removed; take it away by hand once read`);
     }
     return broken;

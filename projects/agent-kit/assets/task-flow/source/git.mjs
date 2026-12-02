@@ -218,6 +218,28 @@ export function rewritePutBack(path, text) {
     writeFileSync(path, text);
 }
 
+/** Before a progress of a folder standing on disk is swapped: its text goes into the record first, as `saved`. */
+export function keepStanding(folder, path) {
+    if (readEntry()?.saved) return;
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
+    writeEntry({ pid: process.pid, root, folder, saved: { path, text: readFileSync(path, 'utf8') }, files: {} });
+}
+
+/**
+ * The text of `saved` back into its file and the record off: null, or the path of a copy of the text when
+ * the file was edited while the run held it; the edit stays, the folder is never removed.
+ */
+export function returnSaved(entry = readEntry(), root = (run(['rev-parse', '--show-toplevel']) ?? '').trim()) {
+    if (!entry?.saved) return null;
+    const file = join(root, entry.saved.path);
+    const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const ours = now === null || now === entry.saved.text || [entry.files?.[entry.saved.path] ?? []].flat().includes(digest(now));
+    const copy = ours ? null : join(dirname(recordPath()), 'rt-kit-saved-progress.md');
+    writeFileSync(copy ?? file, entry.saved.text);
+    rmSync(recordPath(), { force: true });
+    return copy;
+}
+
 /** Removes the folder of this run with all it holds, and the record when it is this run's. */
 export function release(restored) {
     if (!restored?.folder) return;
@@ -239,6 +261,10 @@ export function cleanBroken() {
     if (Number.isInteger(entry.pid) && alive(entry.pid) && entry.pid !== process.pid) return { verdict: 'live', folder: entry.folder };
     const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
     const dir = entry.folder && entry.root === root ? join(root, entry.folder) : null;
+    if (entry.saved) {
+        const copy = returnSaved(entry, root);
+        return { verdict: copy ? 'kept' : 'cleaned', folder: entry.folder, copy };
+    }
     const atHead = dir !== null && spawnSync('git', ['cat-file', '-e', `HEAD:${entry.folder}`], { cwd: root }).status === 0;
     const drop = (verdict) => {
         rmSync(recordPath(), { force: true });

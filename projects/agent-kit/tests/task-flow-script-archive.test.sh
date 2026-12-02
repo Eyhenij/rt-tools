@@ -210,7 +210,7 @@ report "archive: SC-AK-1826 — последние строки ошибок" "$
 report "archive: SC-AK-1825 — шаг за пределом шёл один раз" "$(printf '%s' "$got" | grep -A1 '^1.3 .*ran out' | grep -c '^    runs: once')" 1
 rm -f "$TA_FLIP"
 printf '{"matched":true}\n' > "$TC/.git/rt-kit/steps/RT-6-arc/1.1.json"
-got="$(cd "$TC" && RT_FLOW_RERUN_BUDGET_MS=1 RT_FLOW_STEP_LIMIT_MS=5000 node "$TA_ENGINE" step --done --pr 2>&1; printf ' code=%s' "$?")"
+got="$(cd "$TC" && RT_FLOW_RERUN_BUDGET_MS=3000 RT_FLOW_STEP_LIMIT_MS=5000 node "$TA_ENGINE" step --done --pr 2>&1; printf ' code=%s' "$?")"
 report "archive: SC-AK-1825 — бюджет вышел — второго прогона нет, метка снята" \
     "$(printf '%s' "$got" | grep -c '^    runs: once')|$(ta_mark "$TC" 1.1)" '3|нет'
 rm -f "$TA_FLIP"

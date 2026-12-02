@@ -79,6 +79,135 @@ report "pr: SC-AK-1794 — замена ранней версии, снятая 
 got="$(tf_wr_run wr-early-later "$(printf '%s- **Check of step 1.1 replaced:** `echo 7` → = 1\n' "$WR_OPEN")" "$(printf "$WR_HEAD$WR_ONE")")"
 report "pr: SC-AK-1794 — замена ранней версии заменена поздней другого коммита" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c 'matched 1 code=0')" 1
 
+# SC-AK-2080, SC-AK-2081 — шаг меряется на записи хода, которую видела его проверка; стоящая папка цела.
+# Проверка каждого шага ищет свою строку текущей: на отмеченном ходе работы она не совпадает.
+TF_ENGINE="$TESTS/../assets/checks/task-flow-script.mjs"
+TF_SEEN_PROGRESS='# Ход работы\n\n## Шаги\n\n- [>] 1.1 Первый видит себя\n- [ ] 1.2 Второй видит себя\n\n## Decisions along the way\n\n- начало\n'
+tf_seen_repo() { # $1 — каталог; $2 — пауза проверок в секундах
+    (
+        git -c init.defaultBranch=main init -q "$TF_DIR/$1" && cd "$TF_DIR/$1" || exit 1
+        printf 'start\n' > start.txt
+        git add start.txt && "${TF_G[@]}" commit -q -m start
+        git update-ref refs/remotes/origin/main HEAD
+        git checkout -q -b RT-7-seen
+        mkdir -p docs/tasks/RT-7-seen
+        cat > docs/tasks/RT-7-seen/plan.md <<PLAN
+# Plan
+
+## Stages
+
+### 1. Первый
+
+- **Steps:**
+    1. Первый видит себя
+       Check: \`sleep $2; grep -c '^- \[>\] 1.1' docs/tasks/RT-7-seen/progress.md\` → = 1
+    2. Второй видит себя
+       Check: \`sleep $2; grep -c '^- \[>\] 1.2' docs/tasks/RT-7-seen/progress.md\` → = 1
+- **Readiness sign:** шаги измерены
+PLAN
+        printf "$TF_SEEN_PROGRESS" > docs/tasks/RT-7-seen/progress.md
+        git add -A && "${TF_G[@]}" commit -q -m plan
+    )
+}
+tf_seen() { (cd "$TF_DIR/$1" && RT_FLOW_STEP_LIMIT_MS=9000 node "$TF_ENGINE" "${@:2}" 2>&1; printf ' code=%s' "$?") | tr '\n' ' '; }
+tf_seen_text() { cat "$TF_DIR/$1/docs/tasks/RT-7-seen/progress.md" 2>/dev/null; }
+tf_seen_mark() { cat "$TF_DIR/$1/.git/rt-kit/steps/RT-7-seen/$2.json" 2>/dev/null; }
+tf_seen_status() { (cd "$TF_DIR/$1" && git status --porcelain --untracked-files=no | wc -l | tr -d ' '); }
+tf_seen_wait() { # $1 — каталог; $2 — образец текста хода работы, который держит прогон
+    local i
+    for i in $(seq 1 80); do
+        grep -q "$2" "$TF_DIR/$1/docs/tasks/RT-7-seen/progress.md" 2>/dev/null && test -e "$TF_DIR/$1/.git/rt-kit-restored.json" && return 0
+        sleep 0.1
+    done
+}
+
+tf_seen_repo seen-a 0
+tf_seen seen-a step 1.1 >/dev/null
+tf_seen seen-a step 1.2 >/dev/null
+before="$(tf_seen_text seen-a)"
+report "pr: SC-AK-2080 — отметка хранит запись хода, которую видела проверка" "$(tf_seen_mark seen-a 1.1 | grep -c '"seen"')" 1
+report "pr: SC-AK-2080 — строки не закоммичены — step --done совпал" "$(tf_seen seen-a step --done | grep -cE 'matched 2 +code=0')" 1
+report "pr: SC-AK-2081 — step --done оставил ход работы прежним" "$([ "$before" = "$(tf_seen_text seen-a)" ] && echo тот же || echo другой)" 'тот же'
+(cd "$TF_DIR/seen-a" && printf -- '- правка после отметки\n' >> docs/tasks/RT-7-seen/progress.md && git add -A && "${TF_G[@]}" commit -q -m progress)
+report "pr: SC-AK-2080 — правка решений после отметки одним коммитом — совпал" "$(tf_seen seen-a step --done | grep -cE 'matched 2 +code=0')" 1
+report "pr: SC-AK-2081 — чистый ход работы — отслеживаемые файлы чисты" "$(tf_seen_status seen-a)" 0
+(cd "$TF_DIR/seen-a" && git rm -q -r docs/tasks/RT-7-seen && "${TF_G[@]}" commit -q -m "folder taken apart")
+report "pr: SC-AK-2080 — после разбора папки перемер совпал" "$(tf_seen seen-a step --done --pr | grep -cE 'matched 2 +code=0')" 1
+
+tf_seen_repo seen-b 0
+tf_seen seen-b step 1 >/dev/null
+(cd "$TF_DIR/seen-b" && git add -A && "${TF_G[@]}" commit -q -m progress)
+report "pr: SC-AK-2080 — отмечено командой этапа — step --done совпал" "$(tf_seen seen-b step --done | grep -cE 'matched 1 +code=0')" 1
+
+tf_seen_repo seen-c 0
+(
+    cd "$TF_DIR/seen-c" && mkdir -p .git/rt-kit/steps/RT-7-seen
+    printf "$TF_SEEN_PROGRESS" | sed 's/\[>\] 1.1/[x] 1.1/' > docs/tasks/RT-7-seen/progress.md
+    printf '{"matched":true}\n' > .git/rt-kit/steps/RT-7-seen/1.1.json
+)
+report "pr: SC-AK-2080 — отметка без записи хода меряется как прежде" "$(tf_seen seen-c step --done | grep -cE 'matched 0 +code=1')" 1
+report "pr: SC-AK-2080 — несовпавший шаг без записи хода потерял отметку" "$(tf_seen_mark seen-c 1.1 | grep -c .)" 0
+node -e 'process.stdout.write(JSON.stringify({ matched: true, seen: "# Ход работы\n\n## Шаги\n\n- [x] 1.1 Первый видит себя\n" }))' > "$TF_DIR/seen-c/.git/rt-kit/steps/RT-7-seen/1.1.json"
+tf_seen seen-c step --done >/dev/null
+report "pr: SC-AK-2080 — несовпадение хранит запись хода в отметке" "$(tf_seen_mark seen-c 1.1 | tr -d ' \n' | grep -cE '"matched":false.*"seen"|"seen".*"matched":false')" 1
+
+# Прогон убит на второй группе: следующий старт движка возвращает ход работы стоящей папки и убирает разобранную
+tf_seen_repo seen-e 2
+tf_seen seen-e step 1.1 >/dev/null
+tf_seen seen-e step 1.2 >/dev/null
+before="$(tf_seen_text seen-e)"
+(cd "$TF_DIR/seen-e" && exec node "$TF_ENGINE" step --done >/dev/null 2>&1) &
+pid=$!
+tf_seen_wait seen-e '^- \[>\] 1.2'
+kill -9 "$pid" 2>/dev/null
+wait "$pid" 2>/dev/null
+tf_seen seen-e states >/dev/null
+report "pr: SC-AK-2081 — убитый замер стоящей папки — ход работы вернулся" "$([ "$before" = "$(tf_seen_text seen-e)" ] && echo тот же || echo другой)" 'тот же'
+report "pr: SC-AK-2081 — запись прогона снята" "$(test -e "$TF_DIR/seen-e/.git/rt-kit-restored.json" && echo есть || echo нет)" 'нет'
+(cd "$TF_DIR/seen-e" && git add -A && "${TF_G[@]}" commit -q -m progress && git rm -q -r docs/tasks/RT-7-seen && "${TF_G[@]}" commit -q -m "folder taken apart")
+(cd "$TF_DIR/seen-e" && exec node "$TF_ENGINE" step --done --pr >/dev/null 2>&1) &
+pid=$!
+tf_seen_wait seen-e '^- \[>\] 1.2'
+kill -9 "$pid" 2>/dev/null
+wait "$pid" 2>/dev/null
+tf_seen seen-e states >/dev/null
+report "pr: SC-AK-2081 — убит на второй группе разобранной папки — папка убрана" "$(test -e "$TF_DIR/seen-e/docs/tasks/RT-7-seen" && echo есть || echo нет)|$(tf_seen_status seen-e)" 'нет|0'
+
+# Запись прогона мёртвого процесса, а файл равен сохранённому тексту: запись снята, файл тот же
+tf_seen_repo seen-f 0
+(
+    cd "$TF_DIR/seen-f" || exit 1
+    node -e 'const fs = require("fs"); const [root, path] = process.argv.slice(1); fs.writeFileSync(".git/rt-kit-restored.json", JSON.stringify({ pid: 999999, root, folder: "docs/tasks/RT-7-seen", saved: { path, text: fs.readFileSync(path, "utf8") }, files: {} }))' "$(git rev-parse --show-toplevel)" docs/tasks/RT-7-seen/progress.md
+)
+tf_seen seen-f states >/dev/null
+report "pr: SC-AK-2081 — файл равен сохранённому — запись снята, файл тот же" \
+    "$(test -e "$TF_DIR/seen-f/.git/rt-kit-restored.json" && echo есть || echo нет)|$(tf_seen_status seen-f)" 'нет|0'
+
+# Ход работы правят, пока его держит прогон: правка остаётся, отказ называет сохранённый текст; step <N> отказан
+tf_seen_repo seen-g 2
+tf_seen seen-g step 1.1 >/dev/null
+tf_seen seen-g step 1.2 >/dev/null
+before="$(tf_seen_text seen-g)"
+out="$TF_DIR/seen-g.out"
+(cd "$TF_DIR/seen-g" && node "$TF_ENGINE" step --done > "$out" 2>&1; echo "code=$?" >> "$out") &
+pid=$!
+tf_seen_wait seen-g '^- \[>\] 1.2'
+report "pr: SC-AK-2081 — step <N> при живом прогоне отказан" "$(tf_seen seen-g step 1 | grep -c 'held by the live run')" 1
+printf 'правка во время прогона\n' > "$TF_DIR/seen-g/docs/tasks/RT-7-seen/progress.md"
+wait "$pid" 2>/dev/null
+report "pr: SC-AK-2081 — правка во время прогона осталась" "$(tf_seen_text seen-g)" 'правка во время прогона'
+report "pr: SC-AK-2081 — отказ называет сохранённый текст и код 1" "$(grep -cE 'the text before the run is .*rt-kit-saved-progress.md|^code=1' "$out")" 2
+report "pr: SC-AK-2081 — сохранённый текст тот, что был до прогона" "$([ "$before" = "$(cat "$TF_DIR/seen-g/.git/rt-kit-saved-progress.md")" ] && echo тот же || echo другой)" 'тот же'
+report "pr: SC-AK-2081 — отказ не велит удалить папку" "$(grep -ciE 'remove|rm -' "$out")" 0
+
+# Бюджет перемера вышел до первого прохода: шаг не измерен, назван, ход работы цел
+tf_seen_repo seen-h 0
+tf_seen seen-h step 1.1 >/dev/null
+before="$(tf_seen_text seen-h)"
+got="$(cd "$TF_DIR/seen-h" && RT_FLOW_RERUN_BUDGET_MS=1 node "$TF_ENGINE" step --done 2>&1; printf ' code=%s' "$?")"
+report "pr: SC-AK-2081 — бюджет вышел до первого прохода — шаг назван и не измерен" "$(printf '%s' "$got" | grep -cE 'budget of the rerun is spent| code=1$')" 2
+report "pr: SC-AK-2081 — бюджет вышел — ход работы прежний" "$([ "$before" = "$(tf_seen_text seen-h)" ] && echo тот же || echo другой)" 'тот же'
+
 if [ -n "${TF_ALONE:-}" ]; then
     rm -rf "$TF_DIR"
     suite_result "сценарий task flow: перемер по истории папки"
