@@ -327,10 +327,12 @@ d "merge: SC-AK-2016 — без слияния выбор стороны отк�
 R9="$(fixture_repo_branched main RT-13-gone)" G9=projects/agent-kit/assets/task-flow/gone.js
 TMPS+=("$R9") K9=projects/agent-kit/assets/task-flow/kept.js O9=projects/agent-kit/assets/task-flow/other.js
 c9() { git -C "$R9" -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false "$@" >/dev/null 2>&1; }
-git -C "$R9" checkout -q main && for f in "$G9" "$K9" "$O9"; do fixture_commit "$R9" "$f" one "feat: $f"; done
+# A9 обе стороны переименовали по-разному: A9 стоит DD, свой новый путь — AU.
+A9=projects/agent-kit/assets/task-flow/a.js U9=projects/agent-kit/assets/task-flow/ours.js
+git -C "$R9" checkout -q main && for f in "$G9" "$K9" "$O9" "$A9"; do fixture_commit "$R9" "$f" "one $f" "feat: $f"; done
 git -C "$R9" update-ref refs/remotes/origin/old main && git -C "$R9" checkout -q -B RT-13-gone
-fixture_commit "$R9" "$G9" branch 'feat: ветка' && git -C "$R9" rm -q "$K9" && c9 commit -q -m 'feat: ветка удалила'
-git -C "$R9" checkout -q main && git -C "$R9" rm -q "$G9" && c9 commit -q -m 'feat: главная удалила'
+fixture_commit "$R9" "$G9" branch 'feat: ветка' && git -C "$R9" rm -q "$K9" && git -C "$R9" mv "$A9" "$U9" && c9 commit -q -m 'feat: ветка удалила'
+git -C "$R9" checkout -q main && git -C "$R9" rm -q "$G9" && git -C "$R9" mv "$A9" "${A9%a.js}theirs.js" && c9 commit -q -m 'feat: главная удалила'
 fixture_commit "$R9" "$K9" main 'feat: главная' && fixture_commit "$R9" "$O9" two 'feat: главная'
 git -C "$R9" update-ref refs/remotes/origin/main main && git -C "$R9" checkout -q RT-13-gone && c9 merge -q --no-edit origin/main
 d "merge: SC-AK-2079 — git rm файла, удалённого базой, проходит" "$(shell_input "git rm $G9" "$R9")" PASS
@@ -338,7 +340,13 @@ d "merge: SC-AK-2079 — git rm -q -- файла, удалённого базо�
 d "merge: SC-AK-2079 — git rm файла, удалённого своей стороной, отказан" "$(shell_input "git rm $K9" "$R9")" deny
 d "merge: SC-AK-2079 — git rm слитого пути отказан" "$(shell_input "git rm $O9" "$R9")" deny
 d "merge: SC-AK-2079 — git rm -r отказан" "$(shell_input "git rm -r $G9" "$R9")" deny
-d "merge: SC-AK-2079 — git rm --cached отказан" "$(shell_input "git rm --cached $G9" "$R9")" deny
+d "merge: SC-AK-2079 — git rm --cached и его сокращение отказаны" "$(shell_input "git rm --cached $G9; git rm --ca $G9" "$R9")" deny
+d "merge: SC-AK-2079 — git rm файла, удалённого обеими сторонами, проходит" "$(shell_input "git rm $A9" "$R9")" PASS
+d "merge: SC-AK-2079 — git rm файла, добавленного своей стороной, отказан" "$(shell_input "git rm $U9" "$R9")" deny
+d "merge: SC-AK-2079 — git rm с простым именем рядом отказан" "$(shell_input "git rm $G9 package.json" "$R9")" deny
+d "merge: SC-AK-2079 — git rm с путями из xargs отказан" "$(shell_input "echo $O9 | xargs git rm $G9" "$R9")" deny
+d "merge: SC-AK-2079 — git rm с чужим деревом отказан" "$(shell_input "git --work-tree=/tmp rm $G9" "$R9")" deny
+d "merge: SC-AK-2079 — git rm с GIT_* в окружении отказан" "$(shell_input "GIT_INDEX_FILE=/tmp/i git rm $G9" "$R9")" deny
 # Та же голова, которой нет в удалённой главной: база не проверена.
 git -C "$R9" update-ref refs/remotes/origin/main refs/remotes/origin/old
 d "merge: SC-AK-2079 — git rm при непроверенной базе отказан" "$(shell_input "git rm $G9" "$R9")" deny

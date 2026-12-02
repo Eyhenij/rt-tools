@@ -4,7 +4,7 @@ kind: pattern
 rule: git-workflow
 description: Pattern of rule git-workflow. Load when the base of a branch is merged into it and a conflict is resolved — the merge order, handling by file kind, checking what was appended against the work queue, re-reading the body of the open request. Branch and commit — pattern git-workflow-commit.
 ---
-<!-- rt-kit v0.42.4 · patterns/git-workflow-merge.md · beb4345c2668 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/git-workflow-merge.md · a734befbe8c0 · правится надстройкой, не здесь -->
 
 # Merging the base of a branch into it
 
@@ -49,7 +49,8 @@ commit. A guard already broken names the same way out, and it passes.
 The files of the engine and its description are resolved without a plan only while the base is reviewed: a
 conflict block takes a side by an edit, a whole file takes `--ours` or `--theirs`. A file this side changed and
 the base deleted holds no block and no side of the base: `git rm -- <path>` removes it, the one removal the guard
-passes there. A file this side deleted takes the side of the base by `git checkout --theirs -- <path>`.
+passes there. A file this side deleted takes the side of the base by `git checkout --theirs -- <path>`, then
+`git add -- <path>` marks it merged.
 
 ## A commit is carried over by a cherry-pick
 

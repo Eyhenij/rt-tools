@@ -241,8 +241,9 @@ When `git rm` or `git rm -q --` names the first file
 Then it passes
 
 Given the same merge
-When `git rm` names the file this side deleted or a merged path, `git rm -r` or `git rm --cached` names the
-first file, or `git rm` names it with no merge in progress
+When `git rm` names the file this side deleted, a file this side added, a merged path or a plain name beside the
+first file; `git rm -r`, `git rm --cached` or its abbreviation names the first file; `git rm` of it runs with
+another work tree, config or `GIT_*` variable, takes more paths from xargs, or runs with no merge in progress
 Then they are refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.

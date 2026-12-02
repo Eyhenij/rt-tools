@@ -48,7 +48,8 @@ commit. A guard already broken names the same way out, and it passes.
 The files of the engine and its description are resolved without a plan only while the base is reviewed: a
 conflict block takes a side by an edit, a whole file takes `--ours` or `--theirs`. A file this side changed and
 the base deleted holds no block and no side of the base: `git rm -- <path>` removes it, the one removal the guard
-passes there. A file this side deleted takes the side of the base by `git checkout --theirs -- <path>`.
+passes there. A file this side deleted takes the side of the base by `git checkout --theirs -- <path>`, then
+`git add -- <path>` marks it merged.
 
 ## A commit is carried over by a cherry-pick
 

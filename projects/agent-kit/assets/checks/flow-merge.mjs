@@ -4,7 +4,7 @@
  * unmerged: an edit that replaces one whole conflict block by a side of it, `git checkout` or `git restore`
  * with `--ours` or `--theirs`, and `git rm` of a path the base deleted. Everything else is judged by the rule
  * of the guarded files.
- * The decisions are pure: the merge — its root and unmerged paths — and the text of the file come from
+ * The decisions are pure: the merge — its root, unmerged and deleted paths — and the text of the file come from
  * the context of the guard.
  */
 import { isAbsolute, relative } from 'node:path';

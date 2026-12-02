@@ -1,11 +1,11 @@
-// rt-kit v0.42.4 · checks/flow-merge.mjs · 23f3e5ddf2b5 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-merge.mjs · 4c1984899f2c · правится надстройкой, не здесь
 /**
  * The resolution of a merge conflict in a guarded file of the description or the engine. While a merge
  * of a reviewed base runs, the guard of the course of work lets two moves through in a file git left
  * unmerged: an edit that replaces one whole conflict block by a side of it, `git checkout` or `git restore`
  * with `--ours` or `--theirs`, and `git rm` of a path the base deleted. Everything else is judged by the rule
  * of the guarded files.
- * The decisions are pure: the merge — its root and unmerged paths — and the text of the file come from
+ * The decisions are pure: the merge — its root, unmerged and deleted paths — and the text of the file come from
  * the context of the guard.
  */
 import { isAbsolute, relative } from 'node:path';
