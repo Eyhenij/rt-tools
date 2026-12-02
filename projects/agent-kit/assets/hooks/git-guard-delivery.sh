@@ -210,12 +210,9 @@ refuse() {
 # shellcheck disable=SC1090
 [ -f "$rt_hooks_dir/git-guard-delivery-folder.sh" ] && . "$rt_hooks_dir/git-guard-delivery-folder.sh" 2>/dev/null
 
-# The epic of a task: a new branch's base is judged against the epic branch, without it — main.
-# A tree that works without epics (`flow.epics: false`) gets none of these conditions, nor the
-# assignment of an epic to the copy: there is no epic to judge against.
+# The epic of a task: a new branch's base is judged against the epic branch, without it — main; a tree without epics (`flow.epics: false`) gets none.
 # shellcheck disable=SC1090
-[ "$(rt_flow_field epics true 2>/dev/null)" = false ] \
-    || { [ -f "$rt_hooks_dir/git-guard-delivery-epic.sh" ] && . "$rt_hooks_dir/git-guard-delivery-epic.sh" 2>/dev/null; }
+[ "$(rt_flow_field epics true 2>/dev/null)" = false ] || { [ -f "$rt_hooks_dir/git-guard-delivery-epic.sh" ] && . "$rt_hooks_dir/git-guard-delivery-epic.sh" 2>/dev/null; }
 
 # Another repository the command runs in answers for the name form, the task and the branch.
 # shellcheck disable=SC1090

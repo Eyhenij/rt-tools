@@ -25,7 +25,7 @@
  * exists in any state. The tip is the local branch, the branch on the server, or the head of its
  * merged PR when the server removed the branch.
  */
-import { epicOfWork, workTask } from './epic-of.mjs';
+import { epicOfWork, profileOf, workTask } from './epic-of.mjs';
 import { tasksOfGrill } from './text.mjs';
 
 /** The card of the task is of work outside an epic; a silent hosting leaves the answer kept before. */
@@ -56,7 +56,7 @@ function outsideByDraft({ host, tree }) {
 export function declared({ git, host, tree }) {
     return () => {
         // A tree that leads no epics has every task outside one: there is no epic to declare.
-        if (!git.profile().epics) return true;
+        if (!profileOf(git).epics) return true;
         const task = workTask({ git, tree });
         if (task !== null && outsideByCard({ git, host }, task)) return true;
         const plan = epicOfWork({ git, host, tree });
@@ -64,7 +64,7 @@ export function declared({ git, host, tree }) {
         if (!plan?.branch) return false;
         const key = `exit2:${plan.epic}`;
         if (host.recalled(key)) return true;
-        const onServer = host.remoteBranch(plan.branch) || host.pulls(plan.branch).some((p) => p.base === git.profile().base && p.state === 'MERGED');
+        const onServer = host.remoteBranch(plan.branch) || host.pulls(plan.branch).some((p) => p.base === profileOf(git).base && p.state === 'MERGED');
         const card = host.issue(plan.epic);
         const met = onServer && card !== null && (!card.open || (card.status !== null && card.status !== 'backlog'));
         if (met) host.remember(key);
@@ -140,8 +140,8 @@ export function finished({ git, host, tree }) {
             .filter((row) => !row.deferred)
             .every((row) => {
                 const tip = tipOf({ git, host }, row);
-                return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, git.profile().base));
+                return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, profileOf(git).base));
             });
-        return landed && host.pulls(plan.branch).some((p) => p.base === git.profile().base);
+        return landed && host.pulls(plan.branch).some((p) => p.base === profileOf(git).base);
     };
 }

@@ -9,6 +9,9 @@ import { findEpicPlan } from './epic-text.mjs';
 /** The plans directory of the tree. */
 export const PLANS = 'docs/plans';
 
+/** The tree profile the source reads; a source without one leads epics into `main`, as before the profile. */
+export const profileOf = (git) => git.profile?.() ?? { base: 'main', epics: true };
+
 const planOf = (tree, number) =>
     findEpicPlan(
         tree
@@ -22,7 +25,7 @@ const planOf = (tree, number) =>
 const alive = (git, host, plan) => {
     const card = host.issue(plan.epic);
     if (card && !card.open) return false;
-    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === git.profile().base && p.state === 'MERGED'));
+    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === profileOf(git).base && p.state === 'MERGED'));
 };
 
 /**
@@ -40,7 +43,7 @@ export function workTask({ git, tree }) {
 /** The plan of the epic of the work: { epic, branch, rows }, or null where there is none. */
 export function epicOfWork({ git, host, tree }) {
     // A tree that leads no epics: no task has one, and no epic plan of the copy is read.
-    if (!git.profile().epics) return null;
+    if (!profileOf(git).epics) return null;
     const task = workTask({ git, tree });
     if (task === null) {
         const number = tree.copyEpic();

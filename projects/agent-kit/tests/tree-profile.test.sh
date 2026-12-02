@@ -200,10 +200,14 @@ JS
         'true true false false'
     report 'SC-AK-2074 — разбор действий: ветка fix/RT-7 от origin — ветка задачи' \
         "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b fix/RT-7 origin/develop"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_local') ? 'местная' : 'задачи');" 2>&1)" 'задачи'
+    report 'SC-AK-2074 — разбор действий: ветка fix/AB-1 не помечена неверным именем' \
+        "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b fix/AB-1 origin/develop"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_bad_name') ? 'неверное' : 'верное');" 2>&1)" 'верное'
+    report 'SC-AK-2074 — разбор действий: RT-7-Fix по-прежнему неверное имя' \
+        "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b RT-7-Fix origin/main"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_bad_name') ? 'неверное' : 'верное');" 2>&1)" 'неверное'
 
     # Три копии списка типов ветки: модуль профиля, умолчания оболочки и вызовы ролей
     TYPES_JS="$(sed -nE "s/^const BRANCH_TYPES = \[(.*)\];$/\1/p" "$CHECKS/flow-profile.mjs" | tr -d "' " | tr ',' '|')"
-    TYPES_SH="$(sed -nE "s/^RT_BRANCH_TYPES='(.*)'$/\1/p" "$DEFAULTS/project.sh")"
+    TYPES_SH="$(sed -nE "s/^RT_BRANCH_TYPES='(.*)'$/\1/p" "$DEFAULTS/branch.sh")"
     TYPES_ROLES="$(sed -nE 's/.*s#\^\(([a-z|]+)\)\/.*/\1/p' "$HOOKS/role-calls.sh")"
     report 'SC-AK-2074 — список типов ветки один во всех трёх копиях' \
         "$([ -n "$TYPES_JS" ] && [ "$TYPES_JS" = "$TYPES_SH" ] && [ "$TYPES_JS" = "$TYPES_ROLES" ] && echo совпадают || echo "js=$TYPES_JS sh=$TYPES_SH roles=$TYPES_ROLES")" 'совпадают'

@@ -63,8 +63,10 @@ function shellClasses(c) {
     if (created) {
         const [, name, base] = created;
         // A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`.
-        const task = /^[A-Z]+-\d+-/.test(name) || taskKeyOfBranch(name, 'type/key-number') !== null;
-        if (task && /[A-Z]/.test(name.replace(/^[A-Z]+-\d+-/, ''))) out.push('branch_create_bad_name');
+        // The form `fix/RT-7` has no tail, and its key is upper case by the form itself.
+        const typed = taskKeyOfBranch(name, 'type/key-number') !== null;
+        const task = /^[A-Z]+-\d+-/.test(name) || typed;
+        if (task && !typed && /[A-Z]/.test(name.replace(/^[A-Z]+-\d+-/, ''))) out.push('branch_create_bad_name');
         if (task && !(base ?? '').startsWith('origin/')) out.push('branch_create_stale_base');
         if (!task) out.push('branch_create_local');
     }

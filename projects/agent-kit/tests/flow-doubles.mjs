@@ -77,6 +77,13 @@ export function gitDouble({ branch = '', commits = [], main = [], local = [] }) 
         branches: (prefix) => local.filter((b) => b.name.startsWith(prefix)),
         head: () => commits.at(-1)?.sha ?? '',
         filesAt: (dir, sha) => Object.keys(at(sha) ?? {}).filter((k) => dir === '.' || inside(dir, k)),
+        // The tree profile of a tree without the block `flow`: epics into `main`, branches `RT-7-slug`.
+        profile: () => ({ base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' }),
+        taskOf: (name) => {
+            const m = String(name ?? '').match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
+            return m ? Number(m[1]) : null;
+        },
+        taskKeyOf: (name) => String(name ?? '').match(/^([A-Z]+-\d+)-/)?.[1] ?? null,
     };
 }
 

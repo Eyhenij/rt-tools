@@ -36,6 +36,11 @@
             "input": "projects/agent-kit",
             "glob": "README.md",
             "output": "."
+          },
+          {
+            "input": "projects/agent-kit",
+            "glob": "CONFIG.md",
+            "output": "."
           }
         ]
       }

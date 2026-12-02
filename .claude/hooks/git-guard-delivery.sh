@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-delivery.sh · abf18d12d1e2 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-delivery.sh · 969195bea413 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # rt-hook-timeout: 3600
 # Requires: hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
@@ -211,12 +211,9 @@ refuse() {
 # shellcheck disable=SC1090
 [ -f "$rt_hooks_dir/git-guard-delivery-folder.sh" ] && . "$rt_hooks_dir/git-guard-delivery-folder.sh" 2>/dev/null
 
-# The epic of a task: a new branch's base is judged against the epic branch, without it — main.
-# A tree that works without epics (`flow.epics: false`) gets none of these conditions, nor the
-# assignment of an epic to the copy: there is no epic to judge against.
+# The epic of a task: a new branch's base is judged against the epic branch, without it — main; a tree without epics (`flow.epics: false`) gets none.
 # shellcheck disable=SC1090
-[ "$(rt_flow_field epics true 2>/dev/null)" = false ] \
-    || { [ -f "$rt_hooks_dir/git-guard-delivery-epic.sh" ] && . "$rt_hooks_dir/git-guard-delivery-epic.sh" 2>/dev/null; }
+[ "$(rt_flow_field epics true 2>/dev/null)" = false ] || { [ -f "$rt_hooks_dir/git-guard-delivery-epic.sh" ] && . "$rt_hooks_dir/git-guard-delivery-epic.sh" 2>/dev/null; }
 
 # Another repository the command runs in answers for the name form, the task and the branch.
 # shellcheck disable=SC1090

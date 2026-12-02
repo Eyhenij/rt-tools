@@ -105,12 +105,28 @@
 - **Превышение: `projects/agent-kit/assets/checks/action-of.mjs` исходящие 1 → 2.** Второй круг ревью:
   разбор действий берёт форму ветки `type/key-number` из `flow-profile.mjs`, а не держит свою копию
   списка типов. Affected stage of the plan: 3.
+- **Отказ от места `projects/agent-kit/assets/checks/flow-forecast.mjs:TASK_BRANCH`: выражение снято.** Второй круг ревью
+  заменил выражение функцией `isTaskBranch`: она узнаёт обе формы ветки и проверяется набором
+  профиля. Affected stage of the plan: 2.
+- **Превышение: `projects/agent-kit/assets/defaults/project.sh` исходящие 3 → 4.** Набор перед
+  отправкой отказал по длине: форма ветки (`RT_BRANCH_TYPES` и две функции) вынесена в соседний
+  `projects/agent-kit/assets/defaults/branch.sh`, который `project.sh` подключает тем же приёмом, что
+  `shell.sh`. Раздел «Конфиг» описания пакета по той же причине вынесен в
+  `projects/agent-kit/CONFIG.md`. Affected stage of the plan: 3.
+- **Отказ от места `projects/agent-kit/assets/defaults/project.sh:rt_task_branch_ok_default`: функция
+  переехала.** Она стоит в соседнем файле умолчаний той же папки целиком, вместе с разбором номера;
+  причина — предел длины. Affected stage of the plan: 3.
+- **Превышение бюджета новых файлов кода: 4 при бюджете 3, четвёртый — `projects/agent-kit/assets/defaults/branch.sh`.** Новый файл
+  умолчаний сверх плана: форма ветки вынесена из `project.sh`, иначе тот выходит за предел длины.
+  Affected stage of the plan: 3.
 - **Превышение `projects/agent-kit/assets/checks/task-flow-script.mjs`: строка `hosting:` в замере.**
   Отказ настроек хоста раньше читался одним «unknown» без причины. Affected stage of the plan: 2.
 - **Превышение `projects/agent-kit/assets/defaults/project.sh`: список типов ветки `RT_BRANCH_TYPES` и
   разбор `null` в `rt_flow_field`.** Оболочка читала поле иначе, чем движок. Affected stage of the plan: 1.
 
-- **Цена:** —
+- **Цена:** до RT-3871 дерево на Azure DevOps называет 24 ресурса только под GitHub в ручном `skip`, а
+  поле `taskFolder: workcopy` до RT-3870 только принимается; два круга ревью и три повтора набора
+  перед отправкой.
 - **Отменено:** нет
 
 ## Первый круг ревью
@@ -163,6 +179,20 @@
 `task-flow-script-steps` 69/0, прогноз 23/0, `record-count` 37/0, `push-ready` 69/0, `guard-epic-base`
 59/0, `defaults` 133/0, `real-record` 46/0, `metric-events` 64/0; спеки пакета 618/618, линтер чистый,
 `agent-kit:check` сходится.
+
+После второго круга набор перед отправкой отказал по длине семи файлов, а `goal-critic`, читая тело
+PR, нашёл пометку `branch_create_bad_name` на каждой ветке `fix/AB-1`. Исправлено: форма ветки
+вынесена в `defaults/branch.sh`, раздел «Конфиг» — в `CONFIG.md`, разбор действий не судит регистр
+ключа формы `type/key-number`. Наборы: `tree-profile` 93/0, `defaults` 133/0, `flow-step-guard`
+138/0, `task-flow-guard` 85/0, `pre-push` 49/0, `tree-push-checks` 47/0; `check-file-size` без
+превышений. План эпика получил третий вопрос потребителю и строку о `gitlab` под RT-3871.
+
+Повторный набор перед отправкой отказал на наборах хуков: подставной `git` в `flow-doubles.mjs` и в
+двух наборах выхода из хода не знал `taskOf` и `profile`, а случаи меню искали в исходнике движка
+выражение, которого там больше нет. Исправлено: замеры эпика берут профиль через `profileOf` с
+умолчанием дерева без блока `flow`, подставной `git` получил оба метода, случаи меню берут ключ
+функцией профиля. Наборы: `task-key` 15/0, `turn-exit-guard` 477/0, `turn-exit-guard-stop` 184/0,
+`cargo-mark-guard` 15/0, `conscience-guard` 24/0, `hooks-silent-pass` 107/0.
 
 ## Sessions
 

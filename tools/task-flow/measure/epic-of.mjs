@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/epic-of.mjs · 9e04786ce707 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/epic-of.mjs · c692c166a96d · правится надстройкой, не здесь
 /**
  * The epic of the work, for the measurers that read it. The task the branch carries names its epic
  * on the card. A branch without a task number takes the epic of the working copy from the assignment
@@ -9,6 +9,9 @@ import { findEpicPlan } from './epic-text.mjs';
 
 /** The plans directory of the tree. */
 export const PLANS = 'docs/plans';
+
+/** The tree profile the source reads; a source without one leads epics into `main`, as before the profile. */
+export const profileOf = (git) => git.profile?.() ?? { base: 'main', epics: true };
 
 const planOf = (tree, number) =>
     findEpicPlan(
@@ -23,7 +26,7 @@ const planOf = (tree, number) =>
 const alive = (git, host, plan) => {
     const card = host.issue(plan.epic);
     if (card && !card.open) return false;
-    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === git.profile().base && p.state === 'MERGED'));
+    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === profileOf(git).base && p.state === 'MERGED'));
 };
 
 /**
@@ -41,7 +44,7 @@ export function workTask({ git, tree }) {
 /** The plan of the epic of the work: { epic, branch, rows }, or null where there is none. */
 export function epicOfWork({ git, host, tree }) {
     // A tree that leads no epics: no task has one, and no epic plan of the copy is read.
-    if (!git.profile().epics) return null;
+    if (!profileOf(git).epics) return null;
     const task = workTask({ git, tree });
     if (task === null) {
         const number = tree.copyEpic();
