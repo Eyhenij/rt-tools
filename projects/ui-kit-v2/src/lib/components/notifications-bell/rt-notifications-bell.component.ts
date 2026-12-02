@@ -2,18 +2,20 @@ import {
     booleanAttribute,
     ChangeDetectionStrategy,
     Component,
+    computed,
     input,
     InputSignal,
     InputSignalWithTransform,
     output,
     OutputEmitterRef,
+    Signal,
     ViewEncapsulation,
 } from '@angular/core';
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 
 const BEM_BLOCK: string = 'rt-notifications-bell';
@@ -50,6 +52,12 @@ type TRtBellIconInput = IRtIcon.Name | '';
     },
 })
 export class RtNotificationsBellComponent {
+    /** Значок кнопки: новый вход `glyph`, а без него — `icon`. */
+    protected readonly place: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.icon(), this.glyph(), false)
+    );
+
     public readonly unread: InputSignalWithTransform<boolean, boolean | string> = input<boolean, boolean | string>(false, {
         transform: booleanAttribute,
     });
@@ -58,10 +66,15 @@ export class RtNotificationsBellComponent {
      * Имя значка кита. Та же кнопка шапки с другим значком ставится в слот `rtHeaderBell` рядом
      * с колокольчиком (элементом в `rt-header`, шаблоном в `rt-page-header`) — например кнопка помощника со значком `sparkle`. Пустое имя (атрибут без
      * значения) возвращает колокольчик: пустой значок рисовал бы пустую рамку.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
      */
     public readonly icon: InputSignalWithTransform<IRtIcon.Name, TRtBellIconInput> = input<IRtIcon.Name, TRtBellIconInput>(DEFAULT_ICON, {
         transform: (name: TRtBellIconInput): IRtIcon.Name => name || DEFAULT_ICON,
     });
+
+    /** Значок строкой: рисуется по стратегии глифов и побеждает `icon`; пустой — колокольчик, как у `icon`. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     public readonly ariaLabel: InputSignal<string> = input<string>('');
 

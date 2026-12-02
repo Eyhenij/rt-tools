@@ -154,6 +154,7 @@ export class RtMenuItemComponent {
 
     /** Значок пункта: свой `icon`, а без него — `glyph`, если это имя кита. */
     protected readonly iconName: Signal<IRtIcon.Name | null> = computed((): IRtIcon.Name | null =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
         menuItemIconName(this.icon(), this.glyph())
     );
 
@@ -165,7 +166,11 @@ export class RtMenuItemComponent {
         this.disabled() ? null : this.link()
     );
 
-    /** Иконка слева от лейбла. `null` — без иконки. */
+    /**
+     * Иконка слева от лейбла. `null` — без иконки.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /** Текст пункта. */
@@ -239,6 +244,7 @@ export class RtMenuItemComponent {
         // `glyph` вне набора кита рисует пункт без значка, и пропуск без предупреждения не заметен.
         if (isDevMode()) {
             effect((): void => {
+                // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
                 const glyph: string | null = unpairedGlyph(this.icon(), this.glyph(), this.ownIcon() !== undefined);
                 if (glyph !== null) {
                     // eslint-disable-next-line no-console -- предупреждение разработчику приложения: другого канала у кита нет

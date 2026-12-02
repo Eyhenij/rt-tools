@@ -131,6 +131,8 @@ export class RtIconButtonComponent {
      * Имя иконки в наборе кита. Нужно оно или `glyph`; когда переданы оба, побеждает имя. Нет ни
      * того ни другого — значок кит не рисует, и кнопка показывает вложенное содержимое: свой
      * рисунок приложения встаёт в кнопку с её размером, формой и состояниями.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
      */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 

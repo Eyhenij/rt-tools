@@ -17,8 +17,8 @@
         closable: closable() && !isDot(),
     }">
     @if (!isDot()) {
-        @if (icon(); as iconName) {
-            <rt-icon rtElem="icon" [size]="iconSize()" [name]="iconName" [spin]="iconSpin()" />
+        @if (startIcon(); as start) {
+            <rt-icon rtElem="icon" [size]="iconSize()" [name]="start.name" [glyph]="start.glyph" [spin]="iconSpin()" />
         }
         <!--
             Целое значение показывает подсказка, и только когда подписи не хватило места:
@@ -30,8 +30,8 @@
                 <span rtElem="part" [rtMod]="{ match: part.matched }">{{ part.text }}</span>
             }
         </span>
-        @if (iconEnd(); as iconEndName) {
-            <rt-icon rtElem="icon-end" [size]="iconSize()" [name]="iconEndName" />
+        @if (endIcon(); as end) {
+            <rt-icon rtElem="icon-end" [size]="iconSize()" [name]="end.name" [glyph]="end.glyph" />
         }
         @if (closable()) {
             <rt-icon-button

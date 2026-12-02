@@ -46,6 +46,7 @@ const BEM_BLOCK: string = 'rt-empty-state';
     },
 })
 export class RtEmptyStateComponent {
+    /** @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836. */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /** Имя Material вместо `icon` — рисуется так же, как вход `glyph` у `rt-icon`. */

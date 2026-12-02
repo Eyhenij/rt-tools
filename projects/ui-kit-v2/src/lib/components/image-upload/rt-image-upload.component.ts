@@ -30,6 +30,7 @@ import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFileDropComponent } from '@rt-tools/ui-kit-v2/file-drop';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+import { rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { IRtImageCropper, RT_IMAGE_CROPPER_QUALITY, RtImageCropperComponent } from '@rt-tools/ui-kit-v2/image-cropper';
 import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
@@ -87,6 +88,12 @@ export class RtImageUploadComponent {
     protected readonly picker: Signal<ElementRef<HTMLInputElement>> = viewChild.required<ElementRef<HTMLInputElement>>('picker');
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
+
+    /** Значок кнопки выбора файла: новый вход побеждает старый. */
+    protected readonly chooseShown: Signal<string | null> = computed((): string | null =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        rtGlyphPlace(this.chooseIcon(), this.chooseGlyph())
+    );
 
     /** Выбранный файл, который сейчас режет обрезка */
     protected readonly source: WritableSignal<File | null> = signal(null);
@@ -165,8 +172,15 @@ export class RtImageUploadComponent {
     /** Вид кнопки выбора файла в пустом загрузчике */
     public readonly chooseAppearance: InputSignal<IButton.Appearance> = input<IButton.Appearance>('outlined');
 
-    /** Значок кнопки выбора файла; пусто — кнопка без значка */
+    /**
+     * Значок кнопки выбора файла; пусто — кнопка без значка
+     *
+     * @deprecated Задайте `chooseGlyph`; вход `chooseIcon` снимается задачей RT-3836.
+     */
     public readonly chooseIcon: InputSignal<string | null> = input<string | null>('ico-upload');
+
+    /** Значок кнопки выбора файла строкой, побеждает `chooseIcon`; пустая строка — кнопка без значка */
+    public readonly chooseGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Без кнопок «Отмена» и «Применить»: каждый результат обрезки применяется сразу */
     public readonly autoApply: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {

@@ -18,7 +18,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtTag } from '@rt-tools/ui-kit-v2/tag';
@@ -87,22 +87,27 @@ export class RtMessageComponent {
      */
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
-    protected readonly effectiveIcon: Signal<IRtIcon.Name | null> = computed((): IRtIcon.Name | null => {
+    protected readonly effectiveIcon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         if (this.hideIcon()) {
             return null;
         }
-        const override: IRtIcon.Name | null = this.icon();
-        if (override) {
-            return override;
-        }
-        return this.#severityIconDefaults[this.severity()];
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        const override: IRtIcon.Name | null = this.icon() || this.#severityIconDefaults[this.severity()];
+        return rtIconPlace(override, this.glyph());
     });
 
     /** Семантическая палитра. По умолчанию `info` (синий info-banner). */
     public readonly severity: InputSignal<IRtTag.Severity> = input<IRtTag.Severity>('info');
 
-    /** Override default-icon. `null` — использовать default по severity. */
+    /**
+     * Override default-icon. `null` — использовать default по severity.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок строкой: рисуется по стратегии глифов и побеждает `icon` и default; пустая строка снимает значок. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Полностью скрыть иконку (даже если у severity есть default) — только текст. */
     public readonly hideIcon: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {

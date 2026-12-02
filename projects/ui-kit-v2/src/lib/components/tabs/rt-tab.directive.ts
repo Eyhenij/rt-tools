@@ -46,7 +46,11 @@ export class RtTabDirective {
     /** Кастомный шаблон заголовка — замещает `label`. */
     public readonly titleTemplate: InputSignal<TemplateRef<unknown> | null> = input<TemplateRef<unknown> | null>(null);
 
-    /** Иконка слева от заголовка. */
+    /**
+     * Иконка слева от заголовка.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     /**
@@ -189,6 +193,7 @@ export class RtTabDirective {
 
     /** Какая иконка рисуется: своя, а у закреплённой без своей — кнопка закрепления. */
     public readonly shownIcon: Signal<IRtIcon.Name | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
         (): IRtIcon.Name | null => this.icon() ?? (this.pinned() && !this.glyph() ? 'pin' : null)
     );
 

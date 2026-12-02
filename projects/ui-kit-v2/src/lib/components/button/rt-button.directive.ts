@@ -34,6 +34,7 @@ import {
     RtIconFontService,
     RtIconRegistry,
     resolveIconGlyph,
+    rtGlyphPlace,
 } from '@rt-tools/ui-kit-v2/icon';
 import { RtRippleDirective } from '@rt-tools/ui-kit-v2/ripple';
 import { IButton } from '@rt-tools/ui-kit-v2/core';
@@ -120,7 +121,15 @@ export class RtButtonDirective {
 
     readonly #theme: Signal<IButton.Theme> = computed(() => this.placeLook()?.theme ?? this.theme());
     readonly #appearanceShown: Signal<IButton.Appearance> = computed(() => this.placeLook()?.appearance ?? this.appearance());
-    readonly #icon: Signal<string | null> = computed(() => (this.placeLook()?.icon === null ? null : this.icon()));
+
+    readonly #icon: Signal<string | null> = computed(() =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        this.placeLook()?.icon === null ? null : rtGlyphPlace(this.icon(), this.glyph())
+    );
+    readonly #loadingIconShown: Signal<string | null> = computed(() =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        rtGlyphPlace(this.loadingIcon(), this.loadingGlyph())
+    );
     readonly #label: Signal<string | null> = computed(() => this.placeLook()?.label ?? this.label());
     readonly #sizeShown: Signal<IButton.Size> = computed(() => this.placeLook()?.size ?? this.size());
 
@@ -138,8 +147,12 @@ export class RtButtonDirective {
      * Значок кнопки: имя кита (`check`) или имя шрифта Material (`pets`). Рисуется так же, как
      * вход `glyph` у `rt-icon`: имя кита — рисунком, другое — лигатурой шрифта; способ задаёт
      * `glyphStrategy` у `provideRtIcons()`. Если null — без иконки.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
      */
     public readonly icon: InputSignal<string | null> = input<string | null>(null);
+    /** Значок кнопки строкой, как `icon`, и побеждает его; пустая строка снимает значок. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
     /** Сторона размещения иконки относительно лейбла. */
     public readonly iconPos: InputSignal<IButton.IconPos> = input<IButton.IconPos>('left');
     /** Семантическая палитра. */
@@ -152,8 +165,14 @@ export class RtButtonDirective {
     public readonly loading: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
-    /** Кастомный CSS-класс иконки в loading. Если null — встроенный CSS-спиннер. */
+    /**
+     * Значок вместо спиннера в loading, глиф как у `icon`. Если null — встроенный CSS-спиннер.
+     *
+     * @deprecated Задайте `loadingGlyph`; вход `loadingIcon` снимается задачей RT-3836.
+     */
     public readonly loadingIcon: InputSignal<string | null> = input<string | null>(null);
+    /** Значок вместо спиннера в loading строкой, побеждает `loadingIcon`; пустая строка — спиннер. */
+    public readonly loadingGlyph: InputSignal<string | null> = input<string | null>(null);
     /**
      * Подпись во время загрузки. `hide` оставляет подпись и иконку в кнопке невидимыми — ширина
      * не скачет, — а спиннер ставит по центру; имя кнопки для скринридера остаётся.
@@ -191,7 +210,7 @@ export class RtButtonDirective {
             this.#icon();
             this.iconPos();
             this.loading();
-            this.loadingIcon();
+            this.#loadingIconShown();
             this.loadingLabel();
             // Лигатура до готовности шрифтов скрыта: готовность перерисовывает содержимое.
             this.#fontReady();
@@ -309,7 +328,7 @@ export class RtButtonDirective {
     }
 
     #renderLoading(button: HTMLElement): void {
-        const loadingIcon: string | null = this.loadingIcon();
+        const loadingIcon: string | null = this.#loadingIconShown();
         const loader: HTMLElement = loadingIcon ? this.#createIcon(loadingIcon) : this.#createSpinner();
 
         if (this.loadingLabel() === 'hide') {
