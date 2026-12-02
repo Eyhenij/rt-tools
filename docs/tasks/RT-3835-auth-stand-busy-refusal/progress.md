@@ -73,6 +73,9 @@
   составом стенда и перенос строк форматтером. Affected stage of the plan: 1.
 - **`tools/tests/auth-stand-fresh.test.sh` плюс 50 → плюс 51, превышение:** случаи второго круга —
   чужой продукт, поиск по тексту, отказ без `lsof`. Affected stage of the plan: 1.
+- Превышение бюджета: new code files 1 → 2. Второй файл — `apps/auth-example-e2e/src/stand-busy.spec.ts`,
+  тест сценария SC-AUTH-140, без которого проверка покрытия набора не пускает отправку. Affected
+  stage of the plan: 1.
 - **Проверка шага 1.1 заменена:** `grep -c '^report "busy:' tools/tests/auth-stand-fresh.test.sh` → `25`
 - **Проверка шага 1.2 заменена:** `set -o pipefail; bash tools/tests/auth-stand-fresh.test.sh | tail -1` → `auth-stand-fresh: 52 ok, 0 failures`
 - **Проверка шага 2.1 заменена:** `set -o pipefail; P="$(sed -n '/a busy one is waited for/,/^The ports of the end-to-end stand/p' .claude/skills/browser-verification-stand/SKILL.md)"; echo "$(grep -c 'pgrep -f' <<<"$P") $(grep -c 'auth-stand-busy.mjs' <<<"$P")"` → `0 2`
