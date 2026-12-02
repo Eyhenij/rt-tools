@@ -56,7 +56,9 @@ what is named here is read twice — before the work and after it.>
 A row the work edits carries the mark «(правится)» after its name; a row read only for context
 carries none. Where the engine of the task flow is laid out, it measures the end of the stages by
 the marked rows: after the commit of the plan the branch changes at least one file under every
-path of every marked row. A plan with no marked row is judged only by its agreement directory under
+path of every marked row, and a path the code turned out not to need is lifted by a line of the
+decisions that names it, says «отказ от» or «превышение» and gives the reason — the same line that
+lifts a mismatch of the decision; the file is never edited only to pass. A plan with no marked row is judged only by its agreement directory under
 `proposed/`.
 
 ## What counts as done

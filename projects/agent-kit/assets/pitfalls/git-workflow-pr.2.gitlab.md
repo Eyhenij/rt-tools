@@ -4,8 +4,7 @@ The second half of the pattern `git-workflow-pr`; the first is `pitfalls.md`.
 
 ## Оставшийся шаг
 
-Папка задачи разобрана коммитом `<sha>` — за работой убрано. Осталось дождаться прогона и снять
-черновик; до этого кнопка слияния заблокирована хостингом.
+Ничего.
 ```
 
 With a target other than the default branch the link line carries the way the task closes —
@@ -19,13 +18,14 @@ Closes #86 — задача закрывается конвейером дере
 Closes #86 — закрывается рукой после слияния череды: хостинг читает строку только при слиянии в ветку по умолчанию.
 ```
 
-The "Remaining step" section stands last and is rewritten by the same call as the rest of the
-description — in the turn that lifts the draft:
+The "Remaining step" section stands last and names only what the work leaves outside the tree — a
+step a person takes by hand after the merge; with no such step it says «Ничего». The run, the draft
+and the merge are not its matter: the host shows them by the button.
 
 ```markdown
 ## Оставшийся шаг
 
-Не осталось: прогон зелёный, черновик снят. Можно вливать.
+Задачу #86 закрыть рукой после слияния череды: строка `Closes` на эту ветку не действует.
 ```
 
 It stands there because the merge decision is made on that page, not in the conversation. No

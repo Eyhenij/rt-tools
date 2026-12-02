@@ -130,6 +130,16 @@ The frame width is smaller than the ordered one by a scrollbar, so the compariso
 not against the number from the list. A threshold named by the ordered width turns out on the other
 side of itself in the frame.
 
+## A panel at its anchor
+
+A panel placed against its anchor is measured across anchor places and heights. Its place depends
+on where the anchor stands in the row and how much room the window leaves under it, and one frame
+of one width shows one case of many. The anchor is put at the start, the middle and the end of its
+row, and the window is taken at two heights: one with room below the anchor, one without. For each
+pair the panel's box is read and compared with the window's: a panel past the bottom or a side edge
+is the defect. A review found such a panel past the bottom of a low window after the widths had
+passed.
+
 ## Narrow screen
 
 `resize_window` does not work when Chrome is in full-screen mode: the tool reports success,

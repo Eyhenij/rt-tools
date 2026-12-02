@@ -143,6 +143,10 @@ the work.
   consumer tree — the package. Otherwise the very first layout demands a bypass over its whole volume,
   and a bypass declared over a hundred files lifts the demand from the future edits of those files by
   hand too.
+- **A body taken from a file is the commit body, and a bypass line in it counts.** A commit made with
+  `-F <file>` or `--file <file>` carries the body the file holds, and the guard reads it from the
+  directory of the command; the line counts at the start of a line of the file, with a reason, as in
+  the command. `-F -` reads the standard input, which the guard does not see, and is judged as before.
 
 - **A linter command that did not name the edited file is named by a word, not by a refusal.** Such a
   command does one of two things: it walks the whole tree or checks nothing — and in both cases it

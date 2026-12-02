@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/text.mjs · a4db02ec2143 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/text.mjs · dd4cde10e217 · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
@@ -100,6 +100,25 @@ const maskOf = (path) => {
     const parts = path.split(/(\*\*\/|\*\*|\*)/).map((part) => ({ '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' })[part] ?? part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
     return new RegExp(`(?:^|/)${parts.join('')}(?:/|$)`);
 };
+
+/** The word that lifts a mismatch in a line of the decisions or of an own commit. */
+export const LIFT = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu;
+
+/** A text set into a regular expression as itself. */
+export const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The items of the texts that may lift: the word of a lift and a reason of two words beside it. */
+export function liftLines(texts) {
+    const items = (text) => text.split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((item) => item.replace(/\s+/g, ' '));
+    return texts.flatMap(items).filter((item) => {
+        const reason = item.replace(/`[^`]*`/g, '').replace(new RegExp(LIFT, 'giu'), '').replace(/\d+/g, '');
+        return LIFT.test(item) && (reason.match(/\p{L}{2,}/gu) ?? []).length >= 2;
+    });
+}
+
+/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. */
+export const liftsPath = (item, key) =>
+    new RegExp(`(?:^|[\\s\`(«])(?:${key.split('/').map((_, at, parts) => escaped(parts.slice(at).join('/'))).join('|')})(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
 
 /** Two lists of steps name the same steps in the same order. */
 export function sameSteps(planned, got) {

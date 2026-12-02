@@ -4,12 +4,12 @@ The second half of the pattern `git-workflow-pr`; the first is `pitfalls.md`.
 
 ## Оставшийся шаг
 
-Не осталось: прогон зелёный. Можно вливать, отметка «Complete associated work items after
-merging» в окне Complete остаётся.
+В окне Complete оставить отметку «Complete associated work items after merging»: рабочий элемент
+86 закрывается этим запросом.
 ```
 
-Where no build validation stands on the target, the section says from the opening that nothing is
-left and names the push gate as the only check, not a green run.
+The section is not rewritten when the run is read green or when no build validation stands on the
+target: the run and the merge are not its matter, only what the work leaves to a person's hand.
 
 It stands there because the merge decision is made on that page, not in the conversation: what
 was said to the owner aloud lives until the next reply, and the body lies right by the button.

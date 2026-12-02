@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/handoff-write.sh · 78d08ac5cb1f · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/handoff-write.sh · 26004677bb1f · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -150,9 +150,23 @@ scratch="$(mktemp 2>/dev/null)" || exit 0
 
 [ -s "$scratch" ] || exit 0
 
+# A push set run ahead of this copy is alive: its number is in the git directory and its process is the
+# set. A section written into the progress under it makes the copy dirty, and the set ends «not
+# judged» — the handover goes to the file outside the tree. A number left by a killed set may belong to
+# another process by now, so the command of the process is asked too.
+push_running() {
+    local mark pid
+    mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
+    pid="$(head -1 "$mark" 2>/dev/null)"
+    case "$pid" in '' | *[!0-9]*) return 1 ;; esac
+    ps -p "$pid" -o command= 2>/dev/null | grep -q 'git-guard-push-ahead'
+}
+
 # There is a progress — the handover lies as its section, and a previous section of that kind is
 # replaced entirely: appended as a second one, it would leave two truths about one work in one file.
-if [ -n "$progress" ] && [ -f "$progress" ]; then
+# The fallback file of the branch is removed then: it is older than the section, and the entry reads
+# the file whenever it stands.
+if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
     kept="$scratch.kept"
     # The comparison goes by bytes. Under a locale with national settings the `awk` of this system
     # counts different Cyrillic strings equal — the heading of "Where we stand" matched the heading
@@ -175,7 +189,8 @@ if [ -n "$progress" ] && [ -f "$progress" ]; then
         printf '\n%s\n\n' "$section"
         cat "$scratch"
     } > "$progress.rt-handoff" 2>/dev/null \
-        && mv "$progress.rt-handoff" "$progress" 2>/dev/null
+        && mv "$progress.rt-handoff" "$progress" 2>/dev/null \
+        && rm -f "$target"
 
     rm -f "$scratch" "$kept"
     exit 0

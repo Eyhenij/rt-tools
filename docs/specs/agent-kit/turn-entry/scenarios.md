@@ -68,8 +68,32 @@ Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 Given the branch has a task folder, and the section "The handover of the session" stands in its
 progress of the work
 When the session is launched
-Then the section arrives in the context whole, the entry names its place, and the file outside the
-tree is not read at all
+Then the section arrives in the context whole and the entry names its place
+
+Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
+
+### SC-AK-2095 — under a running push set the handover goes to the file outside the tree
+
+Given the git directory of the copy holds the number of a live process whose command is the push set
+When the context is squeezed
+Then the progress of the work is not touched, and the handover lies in the file of the branch
+
+Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
+
+### SC-AK-2096 — a foreign or dead number does not take the handover out of the progress
+
+Given the git directory holds the number of another process, or of a set already ended
+When the context is squeezed
+Then the handover lies as a section of the progress, and the file of the branch, if it stood, is
+removed
+
+Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
+
+### SC-AK-2097 — the file of the branch beside the section is read as the fresher handover
+
+Given the progress holds the handover section and the file of the branch stands beside it
+When the session is launched
+Then the file arrives in the context, the section does not, and the file stays on the disk
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
