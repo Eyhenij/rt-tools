@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/owner-words.sh · 410b4243398a · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/owner-words.sh · c1d06e568640 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PostToolUse AskUserQuestion
 # Requires: hooks/hook-input.sh
@@ -10,7 +10,8 @@
 # stands on a line of its own, «Вопрос окна: …», which the decider never takes as a quotation. What
 # looks like a key or a token is cut. On a task branch the base is committed at once, by its path
 # alone, under the machine account and past the commit hooks: a formatter must not change a verbatim
-# word, and the copy stays clean. During a merge or a rebase the word is only written.
+# word, and the copy stays clean. During a merge, a rebase, a cherry-pick,
+# a revert or a locked index the word is only written; a file of a date is never committed.
 #
 # Why. On 2 December 2026 the owner asked for a knowledge base of the decider holding everything he
 # says, in the repository.
@@ -37,7 +38,8 @@ entry() {
         UserPromptSubmit)
             local text
             text="$(printf '%s' "$input" | jq -r '.prompt // ""')"
-            case "$text" in '' | '<'*) return 1 ;; esac
+            # A message of the application opens with its own tag; a pasted block of markup is the owner's.
+            [ -n "$text" ] && ! printf '%s' "$text" | head -1 | grep -qE '^<(task-notification|system-reminder|command-|local-command|bash-|user-prompt|ide_)' || return 1
             printf '%s\n' "$text" | sed 's/^/> /'
             ;;
         PostToolUse)
@@ -48,25 +50,36 @@ entry() {
     esac
 }
 word="$(entry)" && [ -n "$word" ] || exit 0
-word="$(printf '%s\n' "$word" | sed -E 's/(ghp_|gho_|ghs_|github_pat_|sk-|xox[bpas]-|AKIA)[A-Za-z0-9_-]{10,}/[ключ вырезан]/g; s/[A-Za-z0-9+_-]{40,}/[ключ вырезан]/g')"
+word="$(printf '%s\n' "$word" | sed -E 's/(ghp_|gho_|ghs_|github_pat_|glpat-|npm_|sk-|xox[bpas]-|AKIA)[A-Za-z0-9_-]{10,}/[ключ вырезан]/g
+    s/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_.-]+/[ключ вырезан]/g; s#://[^/:@ ]+:[^@ ]+@#://[ключ вырезан]@#g
+    s/([Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|пароль|Пароль)([[:space:]]*[:=][[:space:]]*)[^[:space:]]+/\1\2[ключ вырезан]/g')"
 
+# The copy the session stands in: a second working tree of the same repository writes into its own branch.
+cwd="$(printf '%s' "$input" | jq -r '.cwd // ""')"
+common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
+[ -n "$cwd" ] && [ -n "$(common "$cwd")" ] && [ "$(common "$cwd")" = "$(common "$root")" ] && root="$(git -C "$cwd" rev-parse --show-toplevel)"
 cd "$root" 2>/dev/null || exit 0
-branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" || exit 0
+# On a rebase HEAD is detached: the branch is the one being rebased.
+branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" ||
+    branch="$(cat "$(git rev-parse --git-path rebase-merge/head-name)" "$(git rev-parse --git-path rebase-apply/head-name)" 2>/dev/null | sed 's#^refs/heads/##' | head -1)"
+[ -n "$branch" ] || exit 0
 task=no
-command -v rt_task_branch_ok >/dev/null 2>&1 && rt_task_branch_ok "$branch" >/dev/null 2>&1 && task=yes
+# A branch whose task folder is taken apart is done: a word said there belongs to the next work.
+command -v rt_task_branch_ok >/dev/null 2>&1 && rt_task_branch_ok "$branch" >/dev/null 2>&1 && [ -d "docs/tasks/$branch" ] && task=yes
 dir=docs/product/owner-words
 name="$branch"
 [ "$task" = yes ] || name="$(date +%Y-%m-%d)-$(printf '%s' "$input" | jq -r '.session_id // "s"' | cut -c1-8)"
 mkdir -p "$dir" && printf '### %s\n\n%s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$word" >>"$dir/$name.md" || exit 0
 
 [ "$task" = yes ] || exit 0
-for busy in MERGE_HEAD rebase-merge rebase-apply; do
+for busy in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply index.lock; do
     [ -e "$(git rev-parse --git-path "$busy" 2>/dev/null)" ] && exit 0
 done
 key="$(printf '%s' "$branch" | grep -oE '^[A-Z]+-[0-9]+')"
 mail="${RT_COMMIT_EMAIL:-}"
 [ -n "$mail" ] || mail="$(git config user.email)"
-git add -- "$dir" 2>/dev/null &&
+# Only the file of this branch: a file of a date stays on this machine, or it breaks a checkout and a merge.
+git add -- "$dir/$name.md" 2>/dev/null &&
     git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name="${RT_TASK_BOT:-$(git config user.name)}" -c user.email="$mail" \
-        commit -q -m "docs: слова владельца (${key:-$branch})" -- "$dir" >/dev/null 2>&1
+        commit -q -m "docs: слова владельца (${key:-$branch})" -- "$dir/$name.md" >/dev/null 2>&1
 exit 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-push-marks.sh · 4cbb0f664437 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-push-marks.sh · 7bbaf34e2de0 · правится надстройкой, не здесь
 # The base of the push set and the marks of a green run, shared by the push guard and by the
 # command that runs the set ahead (`git-guard-push-ahead.sh`).
 #
@@ -180,10 +180,7 @@ rt_push_adds_nothing() {
 # index is read rather than the head: a mark is trusted on a clean copy alone, where the two match.
 rt_push_mark_key() {
     local tree base_sha='' unread=''
-    command -v rt_push_check_unread >/dev/null 2>&1 && unread="$(rt_push_check_unread "$1" 2>/dev/null)"
-    # The knowledge base of the owner's words is committed by its hook on every word: no check reads it.
-    unread="${unread:+$unread
-}:(top,exclude)docs/product/owner-words"
+    unread="$({ command -v rt_push_check_unread >/dev/null 2>&1 && rt_push_check_unread "$1" 2>/dev/null; printf '\n:(top,exclude)docs/product/owner-words\n'; } | sed '/^$/d')" # no check reads the owner's words
     if [ -n "$unread" ]; then
         # shellcheck disable=SC2086
         # A listing that failed gives no key: its empty output would hash to one constant, and a

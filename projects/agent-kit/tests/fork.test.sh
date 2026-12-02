@@ -92,7 +92,11 @@ cat "$TMP/docs/product/owner-words/RT-9-y.md" >>"$TMP/docs/product/owner-words/R
 report "SC-AK-2118 — то же слово в базе своей ветки закрывает необратимое" "$(code --question 'Удалить старые ветки стенда?' --option 'старые ветки удалить' --option оставить --kind irreversible --by owner 'Старые ветки стенда удаляй без вопроса' --pick 'старые ветки удалить')" "0"
 out="$(run --question 'Описания задач писать короткие?' --option короткие --option длинные --reversible --by owner 'Короткие описания задач лучше длинных' --pick короткие --undo короткие=5)"
 report "SC-AK-2118 — слово базы чужой ветки у обратимого выбирает" "$(printf '%s' "$out" | field option)" "короткие"
+report "SC-AK-2118 — слово, не называющее вариант, у обратимого отказано" "$(code --question 'Описания задач писать короткие?' --option короткие --option подробные --reversible --by owner 'Короткие описания задач лучше длинных' --pick подробные --undo подробные=600 --undo короткие=1)" "2"
 report "SC-AK-2118 — фраза вопроса окна не слово владельца" "$(code --question 'Удалять старые стенды?' --option да --option нет --reversible --by owner 'Удалять старые стенды без вопроса владельцу' --pick да --undo да=5)" "2"
+printf '\n## Questions and answers\n\n**Снести базу стенда перед выпуском?**\n\nБазу стенда сноси перед каждым выпуском\n' >>"$TMP/docs/tasks/RT-1-x/grill.md"
+report "SC-AK-2118 — ответ окна разбора закрывает необратимое" "$(code --question 'Снести базу стенда?' --option 'базу стенда снести' --option оставить --kind irreversible --by owner 'Базу стенда сноси перед каждым выпуском' --pick 'базу стенда снести')" "0"
+report "SC-AK-2118 — вопрос разбора не слово владельца" "$(code --question 'Снести базу стенда?' --option 'базу стенда снести' --option оставить --kind irreversible --by owner 'Снести базу стенда перед выпуском' --pick 'базу стенда снести')" "2"
 
 # Направление продукта: строка в счёт, когда её цитата — слово владельца.
 mkdir -p "$TMP/docs/plans"
@@ -102,6 +106,10 @@ out="$(run --question 'Когда делать выпуск пакета?' --opt
 report "SC-AK-2119 — строка с цитатой владельца выбирает" "$(printf '%s' "$out" | field option)" "после ревью"
 out="$(run --question 'Тесты писать раньше кода?' --option раньше --option позже --reversible --by direction 'Тесты пишутся раньше кода в любой задаче' --pick раньше --undo раньше=10)"
 report "SC-AK-2119 — цитата из плана другого эпика" "$(printf '%s' "$out" | field option)" "раньше"
+printf -- '- Ветки после слияния удаляются агентом без проверки. Цитата: «выпуск пакета после ревью разрешаю».\n' >>"$TMP/docs/product/direction.md"
+report "SC-AK-2119 — строка с чужой цитатой отказана" "$(code --question 'Удалять ветки после слияния?' --option удалить --option оставить --reversible --by direction 'Ветки после слияния удаляются агентом без проверки' --pick удалить --undo удалить=5)" "2"
+printf -- '- Старые стенды удаляем без проверки владельцем. Цитата: «Да».\n' >>"$TMP/docs/product/direction.md"
+report "SC-AK-2119 — цитата «Да» строку не подпирает" "$(code --question 'Удалять старые стенды?' --option удалить --option оставить --reversible --by direction 'Старые стенды удаляем без проверки владельцем' --pick удалить --undo удалить=5)" "2"
 report "SC-AK-2119 — строка без цитаты владельца отказана" "$(code --question 'Слать отчёты заказчику каждый день?' --option каждый --option реже --reversible --by direction 'Отчёты заказчику идут каждый день без пропусков' --pick каждый --undo каждый=5)" "2"
 out="$(run --question 'Делать выпуск пакета после ревью?' --option выпустить --option ждать --kind irreversible --by direction 'Выпуск пакета идёт сразу после ревью' --pick выпустить --undo выпустить=10)"
 report "SC-AK-2119 — необратимое направлением не закрывается" "$(printf '%s' "$out" | field decision)" "postpone"

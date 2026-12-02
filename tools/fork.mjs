@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/fork.mjs · b0ddfc99f88e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/fork.mjs · 5680b63ca52e · правится надстройкой, не здесь
 /**
  * The fork decider: a choice the executor would otherwise bring to the owner is closed by written
  * rules, and the line of the decision goes into the decisions of the progress.
@@ -55,7 +55,7 @@ const ROWS = [
     (f) => (Object.values(f.undo).some((m) => !Number.isFinite(m)) ? refuse('the cost to redo as a whole number of minutes') : null),
     (f) => (f.ground && !f.ground.found ? refuse(`a quotation (${f.ground.kind}): a whole sentence of ${MIN_WORDS} words at least, found where its author writes it`) : null),
     (f) => (f.ground && !shares(f.ground.quote, f.question) ? refuse('a quotation that speaks of this question: a word shared with it') : null),
-    (f) => (f.ground?.kind === 'owner' && f.sign !== 'reversible' && !shares(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
+    (f) => (f.ground?.kind === 'owner' && !shares(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
     (f) => (f.ground?.kind === 'owner' ? picked(f.pick, `слово владельца: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
     (f) => (f.sign !== 'reversible' ? postponed(`${f.sign}, слова владельца нет: ждёт его при планировании`) : null),
     (f) => (f.ground && !Number.isFinite(f.undo[f.pick]) ? refuse('the cost to redo of the picked option: --undo') : null),
@@ -96,7 +96,11 @@ const BASE = 'docs/product/owner-words';
 // A file of the knowledge base: the question of a window is the executor's text, never the owner's quotation.
 const words = (file) => ({ file, text: read(file).replace(/^Вопрос окна:.*$/gm, '') });
 const epicWords = (files) => files.map((file) => ({ file, text: read(file).split(/\n\s*\n/).filter((p) => /^Слово владельца/.test(p)).join('\n') }));
-const grillOf = (branch, root) => ({ file: join(root, 'docs/tasks', branch, 'grill.md'), text: section(read(join(root, 'docs/tasks', branch, 'grill.md')), 'The owner request') });
+// The grill speaks for the owner in its request and in the answers of its windows; a bold line there is the executor's question.
+const grillOf = (branch, root) => {
+    const text = read(join(root, 'docs/tasks', branch, 'grill.md'));
+    return { file: join(root, 'docs/tasks', branch, 'grill.md'), text: `${section(text, 'The owner request')}\n\n${section(text, 'Questions and answers').replace(/^\*\*.*$/gm, '')}` };
+};
 
 /** The texts where the author of the ground writes it: [{ file, text }]. The base of another branch speaks only to a reversible fork. */
 function sourcesOf(kind, branch, root, sign) {
@@ -109,12 +113,15 @@ function sourcesOf(kind, branch, root, sign) {
     return [grillOf(branch, root), ...epicWords(epics), ...base.map(words)];
 }
 
-/** A line of the direction counts when a quotation «…» on it stands among the owner's words: the base, the grill, any epic plan. */
+/**
+ * A line of the direction counts when a quotation «…» on it stands among the owner's words — the base,
+ * the grill, any epic plan — and speaks of what the line says: a quotation sharing no word with it is borrowed.
+ */
 function directionHolds(text, want, branch, root) {
     const line = text.split('\n').find((l) => sentences(l).includes(want)) ?? '';
     const quotes = [...line.matchAll(/«([^»]+)»/g)].map((m) => flat(m[1]).replace(/[.!?…]+$/, ''));
     const owner = [grillOf(branch, root), ...epicWords(mds(join(root, 'docs/plans'))), ...mds(join(root, BASE)).map(words)];
-    return quotes.some((q) => owner.some(({ text: t }) => sentences(t).includes(q)));
+    return quotes.some((q) => shares(q, want) && owner.some(({ text: t }) => sentences(t).includes(q)));
 }
 
 function lookUp(ground, branch, root, sign) {

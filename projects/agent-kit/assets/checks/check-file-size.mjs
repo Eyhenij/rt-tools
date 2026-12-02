@@ -58,8 +58,8 @@ function limitOf(path) {
 /** The kinds of files the linter does not read. Code stays with it. */
 const JUDGED = ['.md', '.scss', '.html', '.js', '.mjs', '.sh'];
 
-/** The archive, the task folder and what the generator rewrites. */
-const SKIPPED_PREFIXES = [CONFIG.archiveDir, `${CONFIG.tasksDir}/`, ...CONFIG.generatedDirs];
+/** The archive, the task folder, the verbatim base of the owner's words and what the generator rewrites. */
+const SKIPPED_PREFIXES = [CONFIG.archiveDir, `${CONFIG.tasksDir}/`, 'docs/product/owner-words/', ...CONFIG.generatedDirs];
 
 /**
  * The tree is asked of the version control system: otherwise directories with a dot are not seen,
