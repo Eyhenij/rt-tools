@@ -99,7 +99,7 @@
 
 - **Steps:**
     1. Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
-       Check: `ls projects/ui-kit-v2/src/lib/components/select/stories/select-start-icon.stories.ts && node tools/visual-gate.mjs ui-kit-v2 --affected origin/RT-2863-ui-kit-v2-foundations` → exit 0
+       Check: `ls projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-select--start-icon.png && node tools/visual-gate.mjs ui-kit-v2 'select-start-icon'` → exit 0
     2. Добавить входы `glyph` у `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rtButton`, `rt-speed-menu`; `endGlyph` у `rt-tag`, `loadingGlyph` у `rtButton`, `chooseGlyph` у `rt-image-upload`; пометить старые входы и `icon` у `rt-icon-button`, `rt-empty-state`, `rt-tab`, `rt-menu-item`; написать SC-UKV-2117
        Check: `grep -q "SC-UKV-2117" projects/ui-kit-v2/src/lib/components/menu/rt-menu-item.component.spec.ts && grep -q "loadingGlyph" projects/ui-kit-v2/src/lib/components/button/rt-button.directive.ts && grep -q "chooseGlyph" projects/ui-kit-v2/src/lib/components/image-upload/rt-image-upload.component.ts && pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 'menu|tag|message|notifications-bell|button|speed-menu|image-upload|icon-button|empty-state|tabs'` → exit 0
     3. Добавить `prevGlyph`, `nextGlyph`, `onGlyph`, `offGlyph`, `fieldGlyph`, `emptyGlyph` у шести списков и чата, `closeGlyph` у панели действий, `emptyPreviewGlyphs` у ленты и чата с ассистентом
@@ -111,17 +111,17 @@
     6. Проверить пометку у каждого старого входа таблицы договорённости и действие нового входа у каждого места, `rtButton` включительно: SC-UKV-2106…2109
        Check: `grep -q "SC-UKV-2109" projects/ui-kit-v2/src/lib/components/icon/rt-icon-places.spec.ts && grep -q "SC-UKV-2106" projects/ui-kit-v2/src/lib/components/icon/rt-icon-places.spec.ts && pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 rt-icon-places` → exit 0
 - **Readiness sign:** тесты кита зелёные, снимки четырёх полей совпали с эталонами шага 2.1, файлы не длиннее 500 строк
-- **Verified by:** `pnpm exec nx test @rt-tools/ui-kit-v2 --maxWorkers=2` — «Tests: … passed» без «failed»
+- **Verified by:** `pnpm exec nx test @rt-tools/ui-kit-v2 --maxWorkers=2` — «Tests: … passed» без «failed»; `node tools/visual-gate.mjs ui-kit-v2 --affected origin/RT-2863-ui-kit-v2-foundations` — код 0
 
 ### 3. Витрина, дерево и тексты
 
 - **Steps:**
     1. Добавить историю «один глиф в разных местах» при двух стратегиях со своим эталоном, перевести истории витрины, описания компонентов и девять файлов приложений на новые входы, замерить в браузере SC-UKV-2112 и SC-UKV-2113 под base и material и записать числа в ход
-       Check: `grep -q "Замер SC-UKV-2112:" docs/tasks/RT-3084-icon-single-input/progress.md && ! grep -rqE '\b(icon|iconLeft|iconRight|emptyIcon|closeIcon|prevIcon|nextIcon|iconOn|iconOff|fieldIcon|iconEnd|chooseIcon|loadingIcon)=|\[(icon|iconLeft|emptyIcon|closeIcon|iconEnd)\]=' apps libs --include='*.html' && node tools/visual-gate.mjs ui-kit-v2 --affected origin/RT-2863-ui-kit-v2-foundations` → exit 0
+       Check: `grep -q "Замер SC-UKV-2112:" docs/tasks/RT-3084-icon-single-input/progress.md && ! grep -rqE '\b(icon|iconLeft|iconRight|emptyIcon|closeIcon|prevIcon|nextIcon|iconOn|iconOff|fieldIcon|iconEnd|chooseIcon|loadingIcon)=|\[(icon|iconLeft|emptyIcon|closeIcon|iconEnd)\]=' apps libs --include='*.html' && node tools/visual-gate.mjs ui-kit-v2 'icon-one-glyph'` → exit 0
     2. Влить договорённость в спеку значка, записать таблицу «старый вход → новый» и списки имён в журнал кита и README, вписать снятие 38 входов в карточку RT-3836 и план эпика, пересчитать пороги
        Check: `grep -q "startGlyph" projects/ui-kit-v2/CHANGELOG.md && grep -q "emptyPreviewGlyphs" projects/ui-kit-v2/CHANGELOG.md && grep -q "invitationButtonGlyph" projects/ui-kit-v2/CHANGELOG.md && grep -q "groupen" projects/ui-kit-v2/CHANGELOG.md && grep -q "RT-3836" docs/plans/ui-kit-v2-foundations.md && node tools/check-specs.mjs && pnpm run check:kit-weight && pnpm run check:ngdoctor` → exit 0
 - **Readiness sign:** спека связана с тестами, снимки совпали, пороги записаны, карточка RT-3836 названа в ходе с новым признаком
-- **Verified by:** `node tools/check-specs.mjs` — код 0
+- **Verified by:** `node tools/check-specs.mjs` и `node tools/visual-gate.mjs ui-kit-v2 --affected origin/RT-2863-ui-kit-v2-foundations` — код 0 у обеих
 
 ## Порядок с соседями
 
