@@ -59,7 +59,14 @@ said="$(printf '%s' "$flow" | jq -c '.params')"
 # neighbours are those they judge that move by, and the decider puts first what they want.
 case "$(printf '%s' "$own" | jq -r '[.branch, .plan, .progress, .state, .folder_committed] | map(. // "") | join(" ")')" in
     "other "*) move="$(jq -cn --arg c "${RT_TASK_NEW_CMD:-npm run task:new} -- --title probe --slug probe" '{command:$c}')" ;;
-    "task no "* | "task yes no "*) move="$(jq -cn --arg c "cp -r ${tasks_dir}/_template ${tasks_dir}/${branch}" '{command:$c}')" ;;
+    # A branch `fix/RT-7` keeps its folder one level deeper: the parent is made first, or `cp` fails.
+    "task no "* | "task yes no "*)
+        case "$branch" in
+            */*) make="mkdir -p ${tasks_dir}/${branch%/*} && " ;;
+            *) make='' ;;
+        esac
+        move="$(jq -cn --arg c "${make}cp -r ${tasks_dir}/_template ${tasks_dir}/${branch}" '{command:$c}')"
+        ;;
     "task yes yes code no") move="$(jq -cn --arg c "git add ${tasks_dir}/${branch} && git commit -m 'docs: task folder' -- ${tasks_dir}/${branch}" '{command:$c}')" ;;
     "task yes yes code "*) exit 0 ;;
     *) move='{"command":"node tools/task-flow-script.mjs measure"}' ;;

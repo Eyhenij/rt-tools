@@ -56,4 +56,41 @@ if want profile; then
     report 'SC-AK-2071 — readProfile без файла даёт умолчания' "$(profile_eval "p.readProfile('$WORK/none', {}).branch")" '"key-number-slug"'
 fi
 
+if want defaults; then
+    # Два дерева: без блока и с блоком другого вида. Умолчания читаются в своей оболочке.
+    mkdir -p "$WORK/plain/.claude" "$WORK/other/.claude"
+    printf '%s\n' '{}' > "$WORK/plain/.claude/rt-kit.json"
+    printf '%s\n' '{"flow":{"base":"develop","branch":"type/key-number","epics":false}}' > "$WORK/other/.claude/rt-kit.json"
+    in_tree() { (unset RT_MAIN_BRANCH; export CLAUDE_PROJECT_DIR="$WORK/$1"; . "$DEFAULTS/project.sh"; eval "$2"); }
+
+    report 'SC-AK-2071 — без блока RT_MAIN_BRANCH = main' "$(in_tree plain 'printf %s "$RT_MAIN_BRANCH"')" 'main'
+    report 'SC-AK-2072 — с блоком RT_MAIN_BRANCH = flow.base' "$(in_tree other 'printf %s "$RT_MAIN_BRANCH"')" 'develop'
+    report 'SC-AK-2073 — переменная среды сильнее flow.base' \
+        "$( (export RT_MAIN_BRANCH=main-2 CLAUDE_PROJECT_DIR="$WORK/other"; . "$DEFAULTS/project.sh"; printf %s "$RT_MAIN_BRANCH") )" 'main-2'
+    report 'SC-AK-2080 — rt_flow_field читает false как значение' "$(in_tree other 'rt_flow_field epics true')" 'false'
+    report 'SC-AK-2071 — без блока RT-7-fix-menu — ветка задачи' "$(in_tree plain 'rt_task_branch_ok RT-7-fix-menu && echo да || echo нет')" 'да'
+    report 'SC-AK-2071 — без блока номер RT-7-fix-menu' "$(in_tree plain 'rt_task_branch_number RT-7-fix-menu')" '7'
+    report 'SC-AK-2074 — fix/RT-7 — ветка задачи формы type/key-number' "$(in_tree other 'rt_task_branch_ok fix/RT-7 && echo да || echo нет')" 'да'
+    report 'SC-AK-2074 — номер fix/RT-7' "$(in_tree other 'rt_task_branch_number fix/RT-7')" '7'
+    report 'SC-AK-2074 — RT-7-fix-menu в форме type/key-number не задача' "$(in_tree other 'rt_task_branch_ok RT-7-fix-menu && echo да || echo нет')" 'нет'
+    report 'SC-AK-2074 — feature/RT-7 не задача' "$(in_tree other 'rt_task_branch_ok feature/RT-7 && echo да || echo нет')" 'нет'
+
+    # Гард хода работы: вложенная папка собирается из шаблона, каталог типа целиком не снимается.
+    guard_says() {
+        node --input-type=module -e "
+            import { judgeCall } from '$CHECKS/flow-guard.mjs';
+            const ctx = { tasksDir: 'docs/tasks', branch: 'fix/RT-7', branchForm: 'type/key-number', taskFolder: 'docs/tasks/fix/RT-7',
+                marksDir: '.git/rt-kit', plansDir: 'docs/plans', overridePath: 'o', protectedPaths: [], key: 'RT', read: () => null };
+            console.log(judgeCall({ tool: 'Bash', command: process.argv[1] }, ctx) === null ? 'пропущен' : 'отказан');" "$1"
+    }
+    report 'SC-AK-2074 — mkdir родителя и cp шаблона в fix/RT-7 пропущены' \
+        "$(guard_says 'mkdir -p docs/tasks/fix && cp -r docs/tasks/_template docs/tasks/fix/RT-7')" 'пропущен'
+    report 'SC-AK-2074 — rm -r docs/tasks/fix отказан' "$(guard_says 'rm -r docs/tasks/fix')" 'отказан'
+    report 'SC-AK-2074 — rm -r папки своей ветки пропущен' "$(guard_says 'rm -r docs/tasks/fix/RT-7')" 'пропущен'
+
+    # Ход, который называет task-flow-guard.sh, сначала делает родителя
+    report 'SC-AK-2074 — ход гарда для fix/RT-7 делает родителя' \
+        "$(grep -c 'mkdir -p \${tasks_dir}/\${branch%/\*}' "$HOOKS/task-flow-guard.sh")" '1'
+fi
+
 suite_result "профиль дерева${1:+: $1}"
