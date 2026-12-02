@@ -12,7 +12,7 @@
  */
 import { posix } from 'node:path';
 
-import { choosesSide, resolvesBlock } from './flow-merge.mjs';
+import { choosesSide, removesDeleted, resolvesBlock } from './flow-merge.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
@@ -328,6 +328,7 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         const archive = args[args.findIndex((arg) => /^-?[a-zA-Z]*f$/.test(arg)) + 1] ?? '';
         const reads = READERS.has(name) ? !scripted && !(name === 'sort' && flag(/^-o|^--output/)) && !(name === 'find' && flag(/^-(?:delete|fprint)/))
             : name === 'git' ? GIT_READERS.has(sub) || (sub === 'restore' && staged) || (sub === 'reset' && !flag(/^--(?:hard|merge|keep)$/)) || (['checkout', 'restore'].includes(sub) && flag(/^--(?:ours|theirs)$/) && !flag(/^-c$|^--(?:config-env|git-dir|work-tree|namespace)/) && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && choosesSide(gitPaths.map(at), ctx.merge))
+                || (sub === 'rm' && !recursive && !flag(/^--cached$/) && removesDeleted(gitPaths.map(at), ctx.merge))
             : ['cp', 'install', 'ln', 'rsync'].includes(name) ? into !== null && spared(into)
             : name === 'tar' || name === 'unzip' ? listing || (/c/.test(mode) && spared(archive))
             : ['prettier', 'eslint', 'markdownlint', 'markdownlint-cli2', 'iconv'].includes(name) ? !flag(/^(?:-w|--write|--fix\b.*|-o|--output\b.*)$/)
