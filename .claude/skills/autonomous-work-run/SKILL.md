@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.42.4 · patterns/autonomous-work-run.md · d2ab838e408e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/autonomous-work-run.md · c0e711441452 · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -176,6 +176,7 @@ night ends with work, not with an argument with the guard.
 - **A default was taken and not written down.** In the morning it cannot be told from knowledge,
   and the owner learns of it only when the work was done wrong.
 - **A task was taken and postponed halfway.** On the board it is in progress, in the branch — half
-  an edit; the next session reads it as begun and does not start over.
+  an edit; the next session reads it as begun and does not start over. A task whose plan waits for
+  approval is no such case: its line says that only the code waits.
 - **The morning list was assembled from memory at the last minute.** By that hour the window was
   already shrinking, and half of the night did not get into it.

@@ -65,6 +65,10 @@ printf 'not json' >"$TMP/table.json"
 r="$(RT_DECISION_TABLE="$TMP/table.json" refusal '')"
 case_of 'сломанная таблица оставляет дневной хвост без пустой строки' "$(count "$r" 'wait for their word')" 1
 
+by_moment; { printf '# rt-kit v0 · checks/decision-table.json · 000 · правится надстройкой, не здесь\n'; cat "$HOOKS/../checks/decision-table.json"; } >"$TMP/headed.json"
+r="$(RT_DECISION_TABLE="$TMP/headed.json" refusal '')"
+case_of 'таблица с шапкой пакета, как в разложенном дереве, даёт ночной хвост' "$(count "$r" 'This is the night')" 1
+
 by_moment; mkdir -p "$TMP/other"
 r="$(cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP" HOOKS="$HOOKS" RT_HOOK_INPUT= bash "$TMP/guard.sh" '' 2>/dev/null)"
 case_of 'без входа вызова ночь по границе всё равно ночь' "$(count "$r" 'This is the night')" 1

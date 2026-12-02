@@ -120,8 +120,8 @@ rt_night_tail() {
     command -v rt_night_call >/dev/null 2>&1 || return 1
     dir="$(rt_night_handoff_dir)"
     # The default directory is read together with the former one, as the engine reads them.
-    case "${dir:-.rt-handoff}" in .rt-handoff) dir='.rt-handoff .claude/handoff' ;; esac
-    for dir in $dir; do
+    case "${dir:-.rt-handoff}" in .rt-handoff) set -- .rt-handoff .claude/handoff ;; *) set -- "$dir" ;; esac
+    for dir in "$@"; do
         case "$dir" in /*) ;; *) dir="$root/$dir" ;; esac
         [ -z "$(find -H "$dir" -maxdepth 1 -name '*-ночь.md' 2>/dev/null)" ] || found=1
     done
@@ -130,7 +130,7 @@ rt_night_tail() {
     [ -f "$table" ] || return 1
     night="$(rt_night_call "$([ "${RT_HOOK_INPUT:-null}" = null ] || printf '%s' "$RT_HOOK_INPUT")")" || return 1
     jq -er --argjson n "$night" --arg f "$form" '.night as $w | $w.tail | split("{list}") | join($n.list // "")
-        | split("{bypass}") | join(if $f != "" and $w.bypass then ($w.bypass | split("{form}") | join($f)) else ($w.noBypass // "") end)' "$table" 2>/dev/null
+        | split("{bypass}") | join(if $f != "" and $w.bypass then ($w.bypass | split("{form}") | join($f)) else ($w.noBypass // "") end)' <(sed '1{/^#/d;}' "$table") 2>/dev/null
 }
 
 rt_deny_tail() {

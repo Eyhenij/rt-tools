@@ -173,7 +173,7 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   the record unsent.
 
 - **The refusal of the model names itself by a fixed mark.** It starts with `BLOCKED by
-turn-judge:`, and refusals are counted by that mark in the transcripts.
+  turn-judge:`, and refusals are counted by that mark in the transcripts.
 
 - **Whether a question to the owner may leave is judged by a model.** The package lays out the text
   of an agent hook for the question tool; a refusal of another check is never a reason to hold the

@@ -175,6 +175,7 @@ night ends with work, not with an argument with the guard.
 - **A default was taken and not written down.** In the morning it cannot be told from knowledge,
   and the owner learns of it only when the work was done wrong.
 - **A task was taken and postponed halfway.** On the board it is in progress, in the branch — half
-  an edit; the next session reads it as begun and does not start over.
+  an edit; the next session reads it as begun and does not start over. A task whose plan waits for
+  approval is no such case: its line says that only the code waits.
 - **The morning list was assembled from memory at the last minute.** By that hour the window was
   already shrinking, and half of the night did not get into it.

@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.4 · rules/autonomous-work.md · 4c4a9b64393d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · rules/autonomous-work.md · 78f1e2c9ceb9 · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -84,9 +84,9 @@ flowchart TD
   an edit tool. A call refused so, or by the automatic mode of the host, is not repeated in another
   form: another way is taken, or the task is postponed.
 - **Every address to a person is one banned call at night.** A question in text or in a window, a menu,
-  a button of the wrap-up, a request for an approval and a call that opens a permission window stop
-  the work alike, until a person decides. A default, a line of the morning list or a postponement
-  stands in their place, and the turn does not wait for an answer.
+  a button of the wrap-up, a request for an approval and a call that opens a permission window are
+  not made: each would hold the work until a person decides. A default, a line of the morning list
+  or a postponement stands in their place, and the work does not wait for an answer.
 - **The plan mode is not entered at night.** It is left only through an approval window. A session in
   it leaves it before the owner goes.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and
@@ -125,7 +125,8 @@ flowchart TD
   named the send; otherwise the list names it.
 - **A task that needs the owner's word is not taken at all.** Its state on the board does not move:
   a task taken and postponed halfway looks done, and the next session does not come back to it. A
-  task that runs into the owner's word halfway stops the way unfixable red does.
+  task that runs into the owner's word halfway stops the way unfixable red does. A missing approval of
+  a plan is no such word: only the code waits, and the rest of the task goes on.
 - **A default is written where the owner's answer would have been written.** As a line in the grill:
   what was taken, why and what a mistake will cost. A silent default cannot be told from knowledge.
 - **The readiness sign is named as a command before the stage begins.** The executor's look confirms
