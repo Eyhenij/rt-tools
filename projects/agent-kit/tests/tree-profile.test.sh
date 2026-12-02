@@ -50,7 +50,7 @@ if want profile; then
     # Профиль читается с диска дерева
     mkdir -p "$WORK/disk/.claude"
     printf '%s\n' '{"flow":{"base":"develop","branch":"type/key-number","epics":false},"variants":{"host":"azure"}}' > "$WORK/disk/.claude/rt-kit.json"
-    report 'SC-AK-2079 — readProfile читает блок с диска' \
+    report 'SC-AK-2072 — readProfile читает блок с диска' \
         "$(profile_eval "p.readProfile('$WORK/disk', {})")" \
         '{"base":"develop","branch":"type/key-number","taskFolder":"history","epics":false,"host":"azure"}'
     report 'SC-AK-2071 — readProfile без файла даёт умолчания' "$(profile_eval "p.readProfile('$WORK/none', {}).branch")" '"key-number-slug"'
@@ -292,6 +292,86 @@ if want hooks; then
     git -C "$REPO" update-ref -d refs/remotes/origin/develop
     report 'SC-AK-2072 — проверка готовности ищет базу профиля origin/develop' \
         "$(cd "$REPO" && node "$CHECKS/flow-ready.mjs" 2>&1 | grep -c 'the copy has no origin/develop')" '1'
+fi
+
+if want scenario; then
+    # Движок пакета на дереве другого вида от разбора до сдачи: база develop, ветка fix/AB-1, без эпиков,
+    # Azure DevOps через подставной `az`. Ни одного переопределения: дерево несёт только свой конфиг.
+    T="$WORK/scenario"
+    git init -q --bare "$WORK/scenario-origin.git"
+    git -c init.defaultBranch=develop init -q "$T"
+    mkdir -p "$T/.claude" "$WORK/sbin" "$WORK/records"
+    printf '%s\n' '{"variants":{"host":"azure"},"flow":{"base":"develop","branch":"type/key-number","epics":false}}' > "$T/.claude/rt-kit.json"
+    printf '# Sample\n' > "$T/README.md"
+    (cd "$T" && "${TF_G[@]}" add -A && "${TF_G[@]}" commit -qm base \
+        && git remote add origin "$WORK/scenario-origin.git" && git push -q origin develop && git fetch -q origin \
+        && git checkout -qb fix/AB-1)
+    cat > "$WORK/sbin/az" <<'SH'
+#!/usr/bin/env bash
+case "$*" in
+    *'work-item show --id 1 '*) printf '{"id":1,"fields":{"System.State":"%s","System.WorkItemType":"Bug"}}\n' "${AZ_STATE:-Active}" ;;
+    *'devops invoke'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"}]}' ;;
+    *'pr list'*) echo "${AZ_PRS:-[]}" ;;
+    *) exit 2 ;;
+esac
+SH
+    chmod +x "$WORK/sbin/az"
+    REC="$WORK/records/$(cd "$T" && pwd -P | sed 's#[/.]#-#g')"
+    mkdir -p "$REC"
+    # Движок в дереве: origin на время замера смотрит на Azure DevOps, ответы хоста не кэшируются
+    engine() {
+        (cd "$T" && rm -f .git/rt-kit/cache/answers.json && git remote set-url origin https://dev.azure.com/acme/Shop/_git/shop \
+            && PATH="$WORK/sbin:$PATH" RT_FLOW_RECORDS_HOME="$WORK/records" RT_FLOW_TRANSCRIPT="$REC/session.jsonl" \
+                node "$CHECKS/task-flow-script.mjs" "$@" 2>&1
+            git remote set-url origin "$WORK/scenario-origin.git")
+    }
+    state() { engine measure | sed -n 's/^state: \([^ ]*\).*/\1/p'; }
+    commit() { (cd "$T" && "${TF_G[@]}" add -A && "${TF_G[@]}" commit -qm "$1"); }
+    F="$T/docs/tasks/fix/AB-1"
+
+    report 'SC-AK-2079 — без разбора: просьба не разобрана' "$(state)" 'просьба-не-разобрана'
+    mkdir -p "$F"
+    printf '%s\n' '# Grill' '' '## The owner request' '' '> Форма профиля не сохраняется' '' '## Questions and answers' '' \
+        '**Что считать готовым?**' 'Форма сохраняется.' > "$F/grill.md"
+    report 'SC-AK-2079 — разбор записан, эпик не нужен: ждёт соглашения' "$(state)" 'разбор-закрыт'
+    printf '\n%s\n' '**Behaviour:** unchanged — образец набора, кода приложения нет' >> "$F/grill.md"
+    commit 'AB-1: разбор'
+    report 'SC-AK-2079 — карточка Azure в New не берёт задачу' "$(AZ_STATE=New state)" 'договорённость-записана'
+    report 'SC-AK-2079 — карточка Azure в Active берёт задачу' "$(state)" 'задача-взята'
+
+    printf '%s\n' '# Plan' '' '**Task:** AB-1 · **Branch:** fix/AB-1' '**Behaviour:** unchanged — образец набора, кода приложения нет' '' \
+        '## Decision' '' 'No decision: одна строка текста, символов не добавляется.' '' '## Task footprint' '' \
+        '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Форма' '' '- **Steps:**' \
+        '    1. Форма сохраняется' '       Check: `grep -c saved README.md` → `1`' > "$F/plan.md"
+    commit 'AB-1: план'
+    printf '%s\n' \
+        '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}' \
+        '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}' \
+        '{"type":"user","uuid":"u-1","toolUseResult":{"answers":{"Одобряешь план AB-1?":"Одобряю план AB-1"}},"message":{"content":[]}}' \
+        > "$REC/session.jsonl"
+    report 'SC-AK-2079 — plan-red ставит метку одобрения ветке fix/AB-1' "$(engine plan-red | grep -c 'the approval mark is written')" '1'
+    report 'SC-AK-2079 — план одобрен' "$(state)" 'замысел-записан'
+
+    printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Форма сохраняется' > "$F/progress.md"
+    commit 'AB-1: прогресс'
+    printf 'Form is saved.\n' >> "$T/README.md"
+    commit 'AB-1: форма'
+    report 'SC-AK-2079 — шаг 1.1 отмечен движком' "$(engine step 1.1 | grep -c 'совпало\|matched')" '1'
+    commit 'AB-1: шаг 1.1'
+    report 'SC-AK-2079 — этапы кончились, след плана тронут' "$(state)" 'разбор-кончился'
+
+    mkdir -p "$T/docs/archive"
+    printf '# AB-1\n' > "$T/docs/archive/2026-12-02-AB-1.md"
+    (cd "$T" && git rm -rq docs/tasks/fix/AB-1)
+    commit 'AB-1: папка разобрана'
+    (cd "$T" && git push -q origin fix/AB-1 && git fetch -q origin)
+    report 'SC-AK-2079 — папка разобрана, PR ещё нет' "$(state)" 'папка-разобрана'
+    report 'SC-AK-2079 — без PR ход не отпущен' "$(engine verdict | grep -c '"block"')" '1'
+    SHA="$(git -C "$T" rev-parse HEAD)"
+    export AZ_PRS="[{\"pullRequestId\":31,\"status\":\"active\",\"sourceRefName\":\"refs/heads/fix/AB-1\",\"targetRefName\":\"refs/heads/develop\",\"lastMergeSourceCommit\":{\"commitId\":\"$SHA\"},\"reviewers\":[{\"uniqueName\":\"lead@example.test\"}],\"creationDate\":\"2026-12-02T10:00:00Z\"}]"
+    report 'SC-AK-2079 — PR на Azure в develop с ревьюером: работа отдана' "$(AZ_STATE='Review approved' state)" 'работа-отдана'
+    report 'SC-AK-2079 — сценарий кончился без эпика' "$(AZ_STATE='Review approved' engine verdict | head -1)" '{"release":"the end of the scenario"}'
+    unset AZ_PRS
 fi
 
 suite_result "профиль дерева${1:+: $1}"

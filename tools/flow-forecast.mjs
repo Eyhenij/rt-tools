@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-forecast.mjs · e1b77004cc78 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-forecast.mjs · 1bbcad3b2fe1 · правится надстройкой, не здесь
 /**
  * The forecast of refusals — the engine command `forecast`, run before the hooks are laid out.
  *
@@ -55,7 +55,8 @@ const FROM_RECORD = new Set([
 /** The calls the guard of the course of work judges. */
 const GUARDED = new Set(['Edit', 'Write', 'MultiEdit', 'Bash']);
 
-const TASK_BRANCH = /^[A-Z]+-\d+-/;
+/** A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`. */
+const TASK_BRANCH = /^[A-Z]+-\d+-|^[a-z]+\/[A-Z]+-\d+$/;
 
 const STEP_RUN = /task-flow-script\.mjs\s+step\s+(\d+\.\d+)/;
 

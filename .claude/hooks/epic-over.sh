@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/epic-over.sh · 2b2106ee760a · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/epic-over.sh · 662084caa1f1 · правится надстройкой, не здесь
 # The reading "the epic is over". NOT a guard: it has no `rt-hook:` declaration and hooks into no
 # agent event. The guards that judge the end of an epic source it themselves.
 #
@@ -35,6 +35,8 @@ rt_epic_unfinished() {
 
     root="$(cd "$here" 2>/dev/null && git rev-parse --show-toplevel 2>/dev/null)"
     [ -z "$root" ] && return 1
+    # A tree without epics (`flow.epics: false`) has no epic to be over.
+    jq -e '.flow.epics == false' "$root/.claude/rt-kit.json" >/dev/null 2>&1 && return 1
 
     # Where the checks of the package lie is named by the tree: the directory differs from tree to
     # tree, and a name written here would be right in the first one and wrong in the second.

@@ -1,9 +1,12 @@
 # The tree profile of the task flow
 
-**Status:** proposed · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
-**Depends on:** `docs/specs/agent-kit/turn-guards/flow-script/`, `docs/specs/agent-kit/layout/`
+**Status:** in force · **Revision:** 2 December 2026 · **Scenario prefix:** `SC-AK`
+**Depends on:** `turn-guards/flow-script`, `layout`, `push-ready`
 **Laws:** `work-conduct`, `delivery`
 **Procedures:** none
+
+What kind of tree the task flow runs in, named by fields of its config, and how the engine, the hooks
+and the checks read them.
 
 ## Why
 
@@ -43,7 +46,9 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
 
 - **A tree without the block `flow` gets the behaviour of today.** The suites of the engine, the
   defaults and the hooks pass without a change of their expectations. A tree that already works must
-  not change because a neighbour needed a field. SC-AK-2071.
+  not change because a neighbour needed a field. One expectation changed on purpose: a tree whose
+  `RT_MAIN_BRANCH` names another branch is now judged against it before a PR, where it used to be
+  left unjudged (`push-ready`, SC-AK-1994). SC-AK-2071.
 - **The engine, the guards and the checks take the base branch from the profile.** Every place that
   compared with `main` or `origin/main` reads one value. A tree whose tasks branch from another base
   otherwise measures every task against the wrong history. SC-AK-2072.
@@ -73,8 +78,9 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
   default. SC-AK-2077.
 - **A tree of the other kind passes the engine without a single override.** The package suite runs
   the engine on a sample tree with another base, `<type>/<KEY>-<n>`, no epics and Azure DevOps through
-  a stand-in `az`. A task with a plan of one stage is measured from `задача-взята` to the end of the
-  scenario. SC-AK-2079.
+  a stand-in `az`. A task with a plan of one stage is measured from the first state to the end of the
+  scenario: the card in a `Proposed` state holds the task, the PR into the base with a reviewer hands
+  it, and the turn is released. SC-AK-2079.
 - **With `flow.epics: false` every task is work outside an epic.** The state `эпик-заведён` is met at
   once, the scenario ends when the PR is handed, and the epic plans of the plans directory are not
   read. The hooks of the epic (the end of an epic, the epic conditions of delivery, the assignment of
@@ -93,24 +99,18 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
 
 ## Contract
 
-| Name | Takes | Returns |
-| --- | --- | --- |
-| `profileOf(config, env)` | the parsed `.claude/rt-kit.json` and the environment | `{ base, branch, taskFolder, epics, host }` with defaults filled |
-| `readProfile(root)` | the tree root | the same, read once from disk |
-| `rt_flow_field <name> <default>` | a field of the block `flow` | its value in the shell of a hook, or the default |
-| `taskOfBranch(branch, form)` | a branch name and the branch form | the task number or null |
-| `taskFolderOf(tasksDir, branch, form)` | the tasks directory, a branch name and the form | the task folder path or null |
-| `taskKeyOfBranch(branch, form)` | a branch name and the branch form | `KEY-n` or null |
+The surface is the block `flow` and the field `variants.host` of `.claude/rt-kit.json`, and the
+environment variable `RT_MAIN_BRANCH`. The engine and the checks read the profile as one object of five
+fields — base, branch form, task folder, epics, host — with the defaults filled; a hook reads one field
+of the block in its shell, or its default. The task key, its number and its folder are cut from a
+branch name in one place, by the form of the profile.
 
 ### Refusal codes
 
-| Code | When |
-| --- | --- |
-| `flow.branch` | the value is not one of the known forms |
-| `flow.taskFolder` | the value is not `history` or `workcopy` |
-| `flow.epics` | the value is not `true` or `false` |
-| `source.host: origin` | `variants.host` is `azure` and `origin` is not an Azure DevOps repository |
-| `source.host: state` | the category of a work item state is outside the table |
+Not applicable: the profile answers no agent call. The layout refuses an unknown value and names the
+field — `flow.branch`, `flow.taskFolder`, `flow.epics`. A read of Azure DevOps refuses aloud with the
+prefix `source.host: origin` when `origin` is not an Azure DevOps repository, and `source.host: state`
+when the category of a work item state is outside the table.
 
 ## Data
 
@@ -162,3 +162,4 @@ Not applicable.
 ## History of changes
 
 - 2026-12-02 — proposed.
+- 2026-12-02 — in force: the agreement of RT-3861 merged; the scenarios and the binding lie next to it.

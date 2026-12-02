@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-guard.mjs · 460c983330c6 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-guard.mjs · 4e5a2ec0d58f · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -296,7 +296,12 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         // A copy of named files is judged by the names it lands; a tree, or a source the shell expands, by its target.
         // A whole task folder is removed or moved away as the taking-apart does, and made from the template
         // when it does not stand yet; a write into a standing folder from anything else is judged below.
-        const [taskFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test((DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? ''));
+        const pathOf = (word) => (DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? '';
+        const [oneFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test(pathOf(word)));
+        // A branch of the form `type/key-number` keeps its folder one level deeper, `fix/RT-7`: there
+        // only the folder of the branch itself is a task folder, and `docs/tasks/fix` is not.
+        const ownFolder = (word) => Boolean(ctx.taskFolder) && new RegExp(`(?:^|/)${escape(ctx.taskFolder)}/?$`).test(pathOf(word));
+        const taskFolder = (word) => (ctx.branchForm === 'type/key-number' ? ownFolder(word) : oneFolder(word));
         const sources = operands.filter((word) => word !== into);
         if (name === 'cp' && into && taskFolder(into) && sources.every(template) && !ctx.read?.(`${at(into)}/progress.md`)) continue;
         const sub = name === 'git' ? args.find((arg, k) => !arg.startsWith('-') && !['-C', '-c'].includes(args[k - 1])) : null;

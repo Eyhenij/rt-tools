@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/git.mjs · 27308a0a674a · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/git.mjs · 15c87464bd06 · правится надстройкой, не здесь
 /**
  * The source «source.git» of the task flow description: the history of the branch, read by `git`.
  *
@@ -29,8 +29,16 @@ import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const BASE = 'origin/main';
+/**
+ * The tree profile module: next to the laid-out checks one level above the engine, or among the
+ * checks of the package. Absent — the tree is read as before: base `main`, branches `KEY-n-slug`.
+ */
+const HERE = dirname(fileURLToPath(import.meta.url));
+const PROFILE_FILE = [join(HERE, '..', '..', 'flow-profile.mjs'), join(HERE, '..', '..', 'checks', 'flow-profile.mjs')].find((p) => existsSync(p));
+const profiles = PROFILE_FILE ? await import(pathToFileURL(PROFILE_FILE).href) : null;
+const DEFAULT_PROFILE = { base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' };
 
 const run = (args) => {
     // A path is read as it is written: by default git prints a non-ASCII one in octal codes.
@@ -53,6 +61,14 @@ const parseStatus = (text) => {
 };
 
 export function open() {
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim() || process.cwd();
+    const profile = profiles ? profiles.readProfile(root) : { ...DEFAULT_PROFILE, base: process.env.RT_MAIN_BRANCH || 'main' };
+    const BASE = `origin/${profile.base}`;
+    const taskOf = (name) => {
+        if (profiles) return profiles.taskOfBranch(name, profile.branch);
+        const m = String(name ?? '').match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
+        return m ? Number(m[1]) : null;
+    };
     let cached = null;
     const commits = () => {
         if (cached) return cached;
@@ -137,6 +153,12 @@ export function open() {
                 });
         },
         head: () => (run(['rev-parse', 'HEAD']) ?? '').trim(),
+        /** The tree profile: base, branch form, task folder, epics, host. */
+        profile: () => profile,
+        /** The task number a branch name carries in the form of the profile, or null. */
+        taskOf,
+        /** The task key with its number, `RT-7`, a branch name carries in the form of the profile, or null. */
+        taskKeyOf: (name) => (profiles ? profiles.taskKeyOfBranch(name, profile.branch) : (String(name ?? '').match(/^([A-Z]+-\d+)-/)?.[1] ?? null)),
         filesAt: (dir, sha) =>
             (run(['ls-tree', '-r', '--name-only', sha, '--', dir.replace(/\/$/, '')]) ?? '').split('\n').filter(Boolean),
     };

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/role-calls.sh · 2bdf6759d366 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/role-calls.sh · 42c0b1e34e44 · правится надстройкой, не здесь
 # rt-hook: PostToolUse Agent|Task
 # rt-hook: UserPromptSubmit
 # rt-hook: SubagentStop
@@ -55,7 +55,8 @@ rt_called_name() {
 rt_verdict_task() {
     local branch key checks epic
     branch="$(git -C "$root" branch --show-current 2>/dev/null)"
-    key="$(printf '%s' "$branch" | sed -nE 's/^([A-Z]+-[0-9]+)(-.*)?$/\1/p')"
+    # Both forms of a task branch: `RT-7-x` and `fix/RT-7`.
+    key="$(printf '%s' "$branch" | sed -nE 's#^([a-z]+/)?([A-Z]+-[0-9]+)(-.*)?$#\2#p')"
     if [ -n "$key" ]; then
         printf 'task=%s' "$key"
         return 0

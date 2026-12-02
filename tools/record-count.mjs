@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/record-count.mjs · dfbd90480e43 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/record-count.mjs · 5df04e76f5d8 · правится надстройкой, не здесь
 /**
  * The counter of a session record: what the owner said and what the agent was refused, read from the
  * conversation record Claude Code keeps per session.
@@ -257,7 +257,7 @@ const INTERRUPT = /^\[Request interrupted/;
 const ANSWERED = /^(?:The user answered|Your questions have been answered)/;
 
 /** The task of a branch: its key, or the branch itself when it names no task. */
-export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? branch) : null);
+export const taskOf = (branch) => (branch ? ((branch.match(/^([A-Z]+-\d+)(?:-|$)/) ?? branch.match(/^[a-z]+\/([A-Z]+-\d+)$/))?.[1] ?? branch) : null);
 
 /**
  * The events of the entries, oldest first — what every count below is made of, and what the hook at

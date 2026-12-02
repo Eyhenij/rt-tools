@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/task-flow-script.mjs · f5b529636e2e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/task-flow-script.mjs · 18ae5e965aa5 · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -248,8 +248,9 @@ async function runVerdict(model, base) {
         const source = await openSources(model, base);
         step = stageStep(source('git'), source('marks'), folder, branch, text);
     }
-    // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
-    const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
+    // The key and number of the task as the branch carries them in the form of the tree profile:
+    // `VM-4171-x` or `fix/VM-4171` gives `VM-4171`.
+    const task = branch ? history.open().taskKeyOf(branch) : null;
     const cause = menuCause(measured);
     return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
 }

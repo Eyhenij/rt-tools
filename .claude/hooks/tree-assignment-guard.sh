@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/tree-assignment-guard.sh · 0ec51f4a412b · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/tree-assignment-guard.sh · ac5fd443c050 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: hooks/deny-tail.sh, checks/tree-assignment.mjs
 # Guard of the assignment of an epic to a working copy. PreToolUse on a call that takes new work
@@ -57,6 +57,8 @@ fi
 root="$(git rev-parse --show-toplevel 2>/dev/null)"
 [ -n "$root" ] || exit 0
 cd "$root" 2>/dev/null || exit 0
+# A tree without epics (`flow.epics: false`) assigns no epic to a copy: there is nothing to judge.
+jq -e '.flow.epics == false' .claude/rt-kit.json >/dev/null 2>&1 && exit 0
 
 checks="$(jq -r '.layout.checks // "tools"' ".claude/rt-kit.json" 2>/dev/null)"
 [ -n "$checks" ] && [ "$checks" != null ] || checks=tools
