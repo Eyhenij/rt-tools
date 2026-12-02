@@ -129,12 +129,15 @@
             overflow-wrap: anywhere;
         }
 
-        /* Поверхность панели в поповере: она рисуется в CDK Overlay, вне поддерева блока. */
+        /* Поверхность панели в поповере: она рисуется в CDK Overlay, вне поддерева блока. Поповер
+           ужимает панель до высоты окна: низкое окно прокручивает её, а не режет снизу. */
         &__popup {
             border: var(--rt-overlay-select-panel-border-width) solid var(--rt-color-border-subtle);
             border-radius: var(--rt-overlay-select-radius);
             background-color: var(--rt-color-bg-surface);
             box-shadow: var(--rt-overlay-select-shadow);
+            max-block-size: 100%;
+            overflow-y: auto;
         }
 
         /* Шаг входа `radius` переназначает скругление поля; панель в оверлее держит своё. */

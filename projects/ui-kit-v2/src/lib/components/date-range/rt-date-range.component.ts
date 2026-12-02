@@ -17,11 +17,13 @@ import {
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { map } from 'rxjs';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RT_KIT_LABELS, RT_KIT_LOCALE, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
-import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
 import { RtBottomSheetComponent } from '@rt-tools/ui-kit-v2/bottom-sheet';
 import { IRtDatePicker } from '@rt-tools/ui-kit-v2/date-picker';
 import { RT_DATE_SHAPE_MASK, rtDateLayout } from '@rt-tools/ui-kit-v2/date-picker';
@@ -38,6 +40,10 @@ import { IRtDateRange } from './rt-date-range.model';
 type TBooleanInput = boolean | string;
 
 const BEM_BLOCK: string = 'rt-date-range';
+/** Окно, где поле периода открывает шторку: у других полей кита шторка — до 480 px. */
+const RT_DATE_RANGE_SHEET_QUERY: string = '(max-width: 600px)';
+/** Окно, где всплывающая панель периода показывает один месяц. */
+const RT_DATE_RANGE_SINGLE_QUERY: string = '(max-width: 859.98px)';
 
 /**
  * Поле диапазона дат со своей панелью кита, визуально и по токенам идентичное rt-input (host — box
@@ -91,12 +97,16 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
     /** Корень поля: поповер встаёт по его краю, а не по кнопке календаря внутри него. */
     protected readonly host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-    /** Узкий экран: панель открывается в нижней шторке, а не в поповере. */
-    protected readonly phone: Signal<boolean> = inject(BreakpointsService).phone;
+    /** Ширина окна — один источник для обоих порогов поля, тот же, на котором стоит `BreakpointsService`. */
+    readonly #viewport: BreakpointObserver = inject(BreakpointObserver);
+    /** Окно до 600 px: панель и с одним месяцем (510) у поля не помещается — она открывается в нижней шторке. */
+    protected readonly sheetWidth: Signal<boolean> = this.#matches(RT_DATE_RANGE_SHEET_QUERY);
+    /** Окно уже 860 px: два месяца рядом (814) не помещаются — всплывающая панель показывает один. */
+    protected readonly single: Signal<boolean> = this.#matches(RT_DATE_RANGE_SINGLE_QUERY);
     /** Приложение разрешает шторку токеном `RT_POPOVER_SHEET` (по умолчанию да); `false` оставляет поповер у поля везде под ним. */
     readonly #sheetAllowed: boolean = inject(RT_POPOVER_SHEET);
-    /** Шторка включена входом `sheet`, токеном и экраном телефона (`BreakpointsService.phone`, до 480 px); иначе панель открывается поповером у поля. */
-    protected readonly useSheet: Signal<boolean> = computed((): boolean => this.#sheetAllowed && this.phone() && this.sheet());
+    /** Шторка включена входом `sheet`, токеном и окном до 600 px; иначе панель открывается поповером у поля и встаёт в окно. */
+    protected readonly useSheet: Signal<boolean> = computed((): boolean => this.#sheetAllowed && this.sheetWidth() && this.sheet());
 
     protected readonly fieldEl: Signal<ElementRef<HTMLInputElement> | undefined> = viewChild<ElementRef<HTMLInputElement>>('fieldEl');
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
@@ -245,5 +255,12 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
             Date.parse(range.start),
             Date.parse(range.end)
         );
+    }
+
+    /** Совпадает ли окно с запросом ширины сейчас и после каждого изменения размера. */
+    #matches(query: string): Signal<boolean> {
+        return toSignal(this.#viewport.observe(query).pipe(map((state: BreakpointState): boolean => state.matches)), {
+            initialValue: this.#viewport.isMatched(query),
+        });
     }
 }

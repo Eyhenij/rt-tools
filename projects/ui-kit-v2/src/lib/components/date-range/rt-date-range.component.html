@@ -39,6 +39,7 @@
             variant="ghost"
             iconColor="muted"
             rtPopoverAlign="end"
+            rtPopoverFitViewport
             [rtPopoverOrigin]="host"
             [ariaLabel]="t().uiOpenCalendar"
             [disabled]="isDisabled()"
@@ -48,7 +49,13 @@
 
         <ng-template #panelTpl>
             <div rtElem="popup" qa-dataid="date-range-popup">
-                <rt-date-range-panel [value]="range()" [min]="min()" [max]="max()" (picked)="onPicked($event)" (closed)="closePanel()" />
+                <rt-date-range-panel
+                    [value]="range()"
+                    [min]="min()"
+                    [max]="max()"
+                    [single]="single()"
+                    (picked)="onPicked($event)"
+                    (closed)="closePanel()" />
             </div>
         </ng-template>
 

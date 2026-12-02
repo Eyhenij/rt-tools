@@ -1,13 +1,14 @@
 import { signal, ChangeDetectionStrategy, Component, Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { of, Observable } from 'rxjs';
 
 import { RT_KIT_LOCALE } from '../../i18n';
 import { By } from '@angular/platform-browser';
 
 import { rtPreloadSheetConfirm } from '../bottom-sheet/rt-bottom-sheet-confirm.loader';
 import { RT_POPOVER_SHEET, RtPopoverDirective } from '../popover';
-import { BreakpointsService } from '../../platform';
 import { createRtFixture, el, hostClasses, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtDateRangeComponent } from './rt-date-range.component';
 import { IRtDateRange } from './rt-date-range.model';
@@ -25,10 +26,17 @@ class DateRangeHostComponent {
     public readonly control: FormControl<IRtDateRange.Value | null> = new FormControl<IRtDateRange.Value | null>(null);
 }
 
-/** Подмена наблюдателя ширины: сам он в тестовой среде ничего не измеряет. */
-class NarrowBreakpointsService {
-    public readonly viewportNarrow: () => boolean = (): boolean => true;
-    public readonly phone: () => boolean = (): boolean => true;
+/** Окно заданной ширины: наблюдатель ширины в тестовой среде ничего не измеряет, запросы `max-width` отвечают по ней. */
+function viewportOf(width: number): Provider {
+    const matches: (query: string) => boolean = (query: string): boolean =>
+        width <= Number(/max-width:\s*([\d.]+)px/.exec(query)?.[1] ?? 0);
+    return {
+        provide: BreakpointObserver,
+        useValue: {
+            isMatched: matches,
+            observe: (query: string): Observable<BreakpointState> => of({ matches: matches(query), breakpoints: {} }),
+        },
+    };
 }
 
 function setup(inputs: Readonly<Record<string, unknown>> = {}): ComponentFixture<RtDateRangeComponent> {
@@ -191,7 +199,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, { provide: BreakpointsService, useClass: NarrowBreakpointsService }] }
+                { providers: [RU_LOCALE, viewportOf(375)] }
             );
             const sheet: HTMLElement = qa(fixture, 'date-range-sheet')?.nativeElement as HTMLElement;
             expect(sheet.querySelector('rt-date-range-panel')).toBeNull();
@@ -209,7 +217,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 {},
-                { providers: [RU_LOCALE, { provide: BreakpointsService, useClass: NarrowBreakpointsService }] }
+                { providers: [RU_LOCALE, viewportOf(375)] }
             );
             const sheet: HTMLElement = qa(fixture, 'date-range-sheet')?.nativeElement as HTMLElement;
             openButton(fixture).click();
@@ -244,7 +252,7 @@ describe('RtDateRangeComponent', (): void => {
             const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
                 RtDateRangeComponent,
                 { sheet: false },
-                { providers: [RU_LOCALE, { provide: BreakpointsService, useClass: NarrowBreakpointsService }] }
+                { providers: [RU_LOCALE, viewportOf(375)] }
             );
 
             openButton(fixture).click();
@@ -259,11 +267,7 @@ describe('RtDateRangeComponent', (): void => {
                 RtDateRangeComponent,
                 {},
                 {
-                    providers: [
-                        RU_LOCALE,
-                        { provide: BreakpointsService, useClass: NarrowBreakpointsService },
-                        { provide: RT_POPOVER_SHEET, useValue: false },
-                    ],
+                    providers: [RU_LOCALE, viewportOf(375), { provide: RT_POPOVER_SHEET, useValue: false }],
                 }
             );
 
@@ -272,6 +276,53 @@ describe('RtDateRangeComponent', (): void => {
 
             expect(qa(fixture, 'date-range-sheet')).toBeNull();
             expect(popup()).not.toBeNull();
+        });
+
+        it('SC-UKV-2106 — всплывающая панель встаёт в окно; окно уже 860 показывает один месяц, шире — два', (): void => {
+            for (const [width, months] of [
+                [818, 1],
+                [1024, 2],
+            ]) {
+                const fixture: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                    RtDateRangeComponent,
+                    {},
+                    { providers: [RU_LOCALE, viewportOf(width)] }
+                );
+                const popover: RtPopoverDirective = fixture.debugElement
+                    .query(By.directive(RtPopoverDirective))
+                    .injector.get(RtPopoverDirective);
+
+                openButton(fixture).click();
+                fixture.detectChanges();
+
+                expect(popover.fitViewport()).toBe(true);
+                expect(qa(fixture, 'date-range-sheet')).toBeNull();
+                expect(popup()?.querySelectorAll('[qa-dataid="calendar-month"]').length).toBe(months);
+                fixture.destroy();
+            }
+        });
+
+        it('SC-UKV-2107 — поле периода открывает шторку на окне до 600, с 601 — всплывающую панель', (): void => {
+            const narrow: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                {},
+                { providers: [RU_LOCALE, viewportOf(600)] }
+            );
+            openButton(narrow).click();
+            narrow.detectChanges();
+            expect(qa(narrow, 'date-range-sheet')?.nativeElement.classList).toContain('rt-bottom-sheet--open');
+            expect(popup()).toBeNull();
+            narrow.destroy();
+
+            const wide: ComponentFixture<RtDateRangeComponent> = createRtFixture(
+                RtDateRangeComponent,
+                {},
+                { providers: [RU_LOCALE, viewportOf(601)] }
+            );
+            openButton(wide).click();
+            wide.detectChanges();
+            expect(qa(wide, 'date-range-sheet')).toBeNull();
+            expect(popup()?.querySelectorAll('[qa-dataid="calendar-month"]').length).toBe(1);
         });
     });
 });
