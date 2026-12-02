@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-guard-run.mjs · c668a6d90b2b · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-guard-run.mjs · 9251049f4aea · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of
@@ -61,7 +61,11 @@ export function reviewedMerge(root, plansDir) {
         const epics = () => [...named().matchAll(new RegExp(EPIC_BRANCH, 'gu'))].map((match) => `refs/remotes/origin/${match[1]}`);
         if (!mains.some(holds) && !epics().some(holds)) return null;
         const unmerged = new Set((git(root, 'diff', '--name-only', '--diff-filter=U') ?? '').split('\n').filter(Boolean));
-        return { unmerged, roots: [...new Set([root, realPath(root)])] };
+        // An unmerged path the merged head deleted keeps the stage of this side and has none of the head (3).
+        const stages = new Map();
+        for (const [, stage, path] of (git(root, 'ls-files', '-u') ?? '').matchAll(/^\S+ \S+ (\d)\t(.+)$/gm)) stages.set(path, `${stages.get(path) ?? ''}${stage}`);
+        const deleted = new Set([...stages].filter(([path, held]) => unmerged.has(path) && held.includes('2') && !held.includes('3')).map(([path]) => path));
+        return { unmerged, deleted, roots: [...new Set([root, realPath(root)])] };
     } catch {
         return null;
     }
