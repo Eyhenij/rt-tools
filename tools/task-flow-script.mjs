@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.4 · checks/task-flow-script.mjs · f5b529636e2e · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/task-flow-script.mjs · 037cf486b46b · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -52,7 +52,7 @@ import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runStage } from './flow-stage.mjs';
-import { runStepCommand } from './flow-step.mjs';
+import { runStepCommand } from './flow-rerun.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
 import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
 
@@ -311,7 +311,8 @@ async function runNightCall(model, base) {
  */
 export function cleanBrokenRun() {
     const broken = history.cleanBroken();
-    if (broken?.verdict === 'kept' && broken.folder) {
+    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} could not be put back as a step run found it — compare it with the copy, carry over by hand what it lacks, then take the copy away: ${broken.copy}`);
+    else if (broken?.verdict === 'kept' && broken.folder) {
         console.error(`task-flow-script: ${broken.folder} is left by a broken step run and was edited after it — not removed; take it away by hand once read`);
     }
     return broken;

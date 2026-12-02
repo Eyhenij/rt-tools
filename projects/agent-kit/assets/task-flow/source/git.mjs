@@ -193,7 +193,7 @@ export function putBack(source, folder) {
     if (existsSync(folder)) {
         const pid = liveRun(folder);
         if (pid) return { busy: pid };
-        if (readEntry()?.kept && readEntry().folder === folder) return { left: true };
+        if (readEntry()?.kept && !readEntry().copy && readEntry().folder === folder) return { left: true };
         return removedBy ? { stray: readdirSync(folder, { recursive: true }).map(String), removedBy } : null;
     }
     if (!removedBy) return null;
@@ -218,6 +218,59 @@ export function rewritePutBack(path, text) {
     writeFileSync(path, text);
 }
 
+/**
+ * Before a progress of a folder standing on disk is swapped: its text goes into the record first, as
+ * `saved`. False when the record holds something else — a folder or a copy a broken run left.
+ */
+export function keepStanding(folder, path) {
+    if (readEntry() !== null) return false;
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
+    writeEntry({ pid: process.pid, root, folder, saved: { path, text: readFileSync(path, 'utf8') }, files: {} });
+    return true;
+}
+
+/**
+ * The text of `saved` back into its file: null, or the path of a copy. A file edited while the run held
+ * it gets its own text back, and the edit, made on the text the check saw, goes into the copy; the folder
+ * is never removed. The record of a copy stays, marked `kept`, until the copy is gone: every later start
+ * names it. A record of another live run is not touched.
+ */
+export function returnSaved(entry = readEntry(), root = (run(['rev-parse', '--show-toplevel']) ?? '').trim()) {
+    if (!entry?.saved || (Number.isInteger(entry.pid) && entry.pid !== process.pid && alive(entry.pid))) return null;
+    const file = join(root, entry.saved.path);
+    // A folder taken apart since: its text lives in the history, and there is nowhere to put it back.
+    if (!existsSync(dirname(file))) {
+        // An uncommitted text the history lacks becomes a copy, as an edit would.
+        const last = (run(['rev-list', '-1', 'HEAD', '--', entry.saved.path]) ?? '').trim();
+        const committed = run(['show', `HEAD:${entry.saved.path}`]) ?? (last ? run(['show', `${last}^:${entry.saved.path}`]) : null);
+        if (committed === entry.saved.text) {
+            rmSync(recordPath(), { force: true });
+            return null;
+        }
+        return keepCopy(entry, entry.saved.text);
+    }
+    const now = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const ours = now === null || now === entry.saved.text || [entry.files?.[entry.saved.path] ?? []].flat().includes(digest(now));
+    writeFileSync(file, entry.saved.text);
+    if (!ours) return keepCopy(entry, now);
+    rmSync(recordPath(), { force: true });
+    return null;
+}
+
+/** A text into a copy of its own name beside the record, and the record marked `kept` with it. */
+function keepCopy(entry, text) {
+    const copy = join(dirname(recordPath()), `rt-kit-saved-progress-${Date.now()}.md`);
+    writeFileSync(copy, text);
+    writeEntry({ root: entry.root, folder: entry.folder, pid: null, kept: true, copy });
+    return copy;
+}
+
+/** The copy a broken or edited run left of the progress of `folder`, of any folder without one, or null. */
+export function leftCopy(folder) {
+    const entry = readEntry();
+    return entry?.copy && (folder === undefined || entry.folder === folder) ? entry.copy : null;
+}
+
 /** Removes the folder of this run with all it holds, and the record when it is this run's. */
 export function release(restored) {
     if (!restored?.folder) return;
@@ -239,6 +292,19 @@ export function cleanBroken() {
     if (Number.isInteger(entry.pid) && alive(entry.pid) && entry.pid !== process.pid) return { verdict: 'live', folder: entry.folder };
     const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
     const dir = entry.folder && entry.root === root ? join(root, entry.folder) : null;
+    if (entry.copy) {
+        if (entry.root === root && existsSync(entry.copy)) return { verdict: 'kept', folder: entry.folder, copy: entry.copy };
+        rmSync(recordPath(), { force: true });
+        return null;
+    }
+    if (entry.saved) {
+        if (entry.root !== root) {
+            rmSync(recordPath(), { force: true });
+            return null;
+        }
+        const copy = returnSaved(entry, root);
+        return { verdict: copy ? 'kept' : 'cleaned', folder: entry.folder, copy };
+    }
     const atHead = dir !== null && spawnSync('git', ['cat-file', '-e', `HEAD:${entry.folder}`], { cwd: root }).status === 0;
     const drop = (verdict) => {
         rmSync(recordPath(), { force: true });

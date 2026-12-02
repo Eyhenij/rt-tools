@@ -6,7 +6,8 @@
 # Only the engine marks a step done, and the work-conduct guard refuses a hand mark. A script that
 # writes the done mark and a step mark past both is caught here: every step the progress marks done
 # is measured once more, whatever mark lies on disk, and a step that does not match keeps the PR
-# closed. The engine puts a taken-apart task folder back from the history for the run.
+# closed. From a mark the rerun takes only the progress its check saw, shown to the check again; the
+# check itself always runs. The engine puts a taken-apart task folder back from the history for the run.
 #
 # FAIL-OPEN: no node, no engine, a branch with no plan or a plan with no checks — nothing is judged.
 #

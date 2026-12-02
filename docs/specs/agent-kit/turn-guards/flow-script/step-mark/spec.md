@@ -1,6 +1,6 @@
 # A mark is measured again, not believed
 
-**Status:** in force · **Revision:** 2026-11-25 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
 **Depends on:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/replay/spec.md`
@@ -73,9 +73,9 @@ prints a line per fixture.
 
 ### The stage
 
-- **`step <N>` measures the steps of stage N that lack a done mark with a green one, side by side; with none lacking it measures them all.**
+- **`step <N>` measures the steps of stage N that lack a done mark with a green one; with none lacking it measures them all. The open steps run side by side, a done step alone on the progress its mark keeps.**
   A mark on disk is green for the step when it was written by this plan, and by a check replaced or not
-  as it stands now.
+  as it stands now. A done step goes as `step <N.M>` does: a mismatch keeps the progress in its mark.
 - **After the measurement `step <N>` marks the matched steps done in the order of the whole plan, up to the first step that stays open.**
   A step that matched behind an open one, of its stage or of an earlier, writes its mark and stays open
   in the progress, and its line names the open step. A done mark behind an open step is refused by the
@@ -95,8 +95,20 @@ prints a line per fixture.
 - **The final rerun reads the plan and the progress from the history when the task folder is already taken apart.**
 - **The final rerun runs on the node the tree pins in `.nvmrc` when that version is installed.**
   The session may carry another default, and a tree with an engines field refuses it.
-- **On the final rerun a check sees the progress as it stood before the first commit that marks its step done.**
-  The last progress has every step done; a check that reads it would see a state it never measured.
+- **A matched step keeps in its mark the progress its check saw, and every later measurement of the step shows the check that progress.**
+  `step <N.M>` on a done step, `step --done` and the final rerun alike; the last progress has every step
+  done, and a version guessed by the commit of the mark misses a line written in that commit or not yet
+  committed. A mark written before the field had no such text: its step sees the working copy on a folder
+  standing on disk and, on a taken-apart one, the progress as it stood before the first commit that marks
+  its step done. A mismatch keeps the text in the mark, marked unmatched: where a step «loses its mark» in this
+  description, its mark stops being green and keeps that text; a mark without it is removed.
+- **The progress of a folder standing on disk is the same after a measurement as before it, after a killed one too.**
+  The text is kept in the record of the run before the progress is swapped, and comes back before the
+  tracked files are compared and at the next start of the engine. A progress edited while the run held it,
+  or after a killed one, gets its text back, and the edit, made on the text the check saw, is saved beside
+  the marks; an uncommitted text of a folder removed after a killed run is saved the same way. The copy is
+  named in the refusal and at every start of the engine, and the step commands of every folder wait until it is
+  taken away.
 - **The replacement lines of a step come to that progress from the last one.** A replacement
   written in the commit that marks its step done would otherwise be lost: the progress before that
   commit lacks it. The replacement lines of the chosen version are swapped for those of the last
@@ -307,3 +319,5 @@ None.
   past the plan commit: a plan commit rebuilt after the approval is approved again by one command.
 - 2026-11-25 — the tree may name the plans that need no roles by `planRolesCommand`.
 - 2026-11-25 — `step <N>` measures and marks a whole stage.
+- 2026-12-02 — task RT-3828: a mark keeps the progress its check saw, and every later measurement shows it;
+  the progress of a standing folder comes back after a measurement; scenarios SC-AK-2080 and SC-AK-2081.

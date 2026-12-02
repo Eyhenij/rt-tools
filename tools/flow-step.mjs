@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-step.mjs · df9f7354b5af · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-step.mjs · d2bba928b461 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -31,7 +31,8 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = (name) => [join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path));
 const records = await import(pathToFileURL(source('records.mjs')).href);
-const { liveRun, putBack, release, rewritePutBack } = await import(pathToFileURL(source('git.mjs')).href);
+const { leftCopy, liveRun, putBack, release, rewritePutBack, keepStanding, returnSaved } = await import(pathToFileURL(source('git.mjs')).href);
+export { liveRun, release, rewritePutBack, keepStanding, returnSaved };
 
 /** The record directories of this repository and the test of an approval mark, shared by the checks. */
 export const openRecords = (root = process.cwd()) => records.openAt(root);
@@ -57,7 +58,7 @@ export function restoreFolder(git, folder) {
 }
 
 /** The versions of a file in its history up to the head, or up to `removedFrom` when the head lacks it, oldest first. */
-const versionsOf = (source, path) =>
+export const versionsOf = (source, path) =>
     (spawnSync('git', ['log', '--reverse', '--format=%H', (!source.existsAtHead(path) && source.removedFrom?.(path)) || 'HEAD', '--', path], { encoding: 'utf8' }).stdout ?? '').split('\n').filter(Boolean).map((sha) => source.versionAt(path, sha));
 
 const doneLine = (number) => new RegExp(`^\\s*-\\s+\\[x\\]\\s+${number.replace('.', '\\.')}\\s`, 'm');
@@ -71,6 +72,12 @@ export function progressOfStep(versions, latest, number) {
     const chosen = (first > 0 && versions[first - 1]) || latest;
     return chosen === latest ? chosen : withReplacements(chosen, latest);
 }
+
+/** The progress a check of a done step is shown: the one its mark kept, with the replacements of `latest`; null without it. */
+export const seenOf = ({ marks }, branch, number, latest) => {
+    const seen = marks.step(branch, number)?.seen;
+    return typeof seen === 'string' ? withReplacements(seen, latest ?? seen) : null;
+};
 
 /** The move of a step on a taken-apart folder whose fix lies in the folder: the revert of its taking-apart. */
 export const revertMove = (removedBy) =>
@@ -88,7 +95,7 @@ export class StepRefused extends Error {
 }
 
 /** The last `count` lines of a text that are not empty. */
-const tail = (text, count) =>
+export const tail = (text, count) =>
     (text ?? '')
         .split('\n')
         .map((line) => line.trimEnd())
@@ -97,7 +104,7 @@ const tail = (text, count) =>
 
 const lastLine = (output) => tail(output, 1)[0] ?? '';
 
-const readFile = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
+export const readFile = (path) => (existsSync(path) ? readFileSync(path, 'utf8') : null);
 
 /** Runs a check: its exit code and output, or the mark that the limit ran out; `cwd` is where it runs. */
 export function runCheck(command, limitMs = STEP_LIMIT_MS, cwd = undefined) {
@@ -205,11 +212,12 @@ function prepareStep({ git, steps }, model, number, read) {
     const planned = steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     const progress = `${plan.folder}/${PROGRESS}`;
-    const step = { number, ...replacedCheck(read(progress) ?? git.lastVersion(progress), number, planned) };
+    const seen = read(progress) ?? git.lastVersion(progress);
+    const step = { number, ...replacedCheck(seen, number, planned) };
     if (step.command === null) throw new StepRefused(`step ${number} has no check line`);
     if (isWriteCommand(step.command, model.words)) throw new StepRefused(`the check of step ${number} is a command of the work: ${step.command}`);
     if (compareExpected(model.expect, step.expected, 0, '') === null) throw new StepRefused(`the expected result of step ${number} is in no form: ${step.expected}`);
-    return { plan, step };
+    return { plan, step, seen };
 }
 
 /**
@@ -235,10 +243,12 @@ export function markedProgress(text, number) {
  * result is returned with the command, its output and errors. `keepMark` leaves the mark of a step
  * that did not match, for a run that is repeated; `restored` leaves a folder put back unmarked.
  */
-function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepMark = false, restored = false } = {}) {
+function settleStep({ git, marks }, model, { plan, step, seen }, run, limitMs, { keepMark = false, restored = false, keepSeen = false } = {}) {
     const verdict = run.timedOut ? { form: null, matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
+    // A rerun and a folder put back keep the progress the mark holds; a fresh run keeps the one its check read.
+    const kept = keepSeen ? marks.step(plan.branch, step.number)?.seen : seen;
     if (verdict.matched) {
-        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head: git.head(), line: lastLine(run.output), replaced: step.replaced, matched: true });
+        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head: git.head(), line: lastLine(run.output), replaced: step.replaced, matched: true, seen: kept });
         // Only the engine marks a step done: the guard refuses a hand mark.
         const progress = `${plan.folder}/${PROGRESS}`;
         const text = restored ? null : readFile(progress);
@@ -246,7 +256,8 @@ function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepM
             const marked = markedProgress(text, step.number);
             if (marked !== text) writeFileSync(progress, marked);
         }
-    } else if (!keepMark) marks.dropStep(plan.branch, step.number);
+    } else if (!keepMark && keepSeen && typeof kept === 'string') marks.writeStep(plan.branch, step.number, { ...marks.step(plan.branch, step.number), matched: false, seen: kept });
+    else if (!keepMark) marks.dropStep(plan.branch, step.number);
     const got = gotOf(run, verdict.form, limitMs, verdict.matched);
     return { number: step.number, expected: step.expected, got, matched: verdict.matched, timedOut: run.timedOut, command: step.command, output: run.output, errors: run.errors ?? '', tap: run.tap ?? '' };
 }
@@ -276,24 +287,54 @@ export function tapped(command, file) {
  */
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
-    if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    const planned = sources.steps.ofPlan(plan.text).find((s) => s.number === number);
+    if (!planned) throw new StepRefused(`the plan names no step ${number}`);
+    // A copy a broken run left waits for the person before anything is put back over its record.
+    refuseLeft();
     const restored = restoreFolder(sources.git, plan.folder);
+    // A standing folder: another live run may hold its progress swapped; a taken-apart one refuses above.
+    const holder = restored === null ? liveRun(plan.folder) : null;
+    if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the step after it ends`);
+    const progressPath = `${plan.folder}/${PROGRESS}`;
+    let swapped = false;
+    let out = null;
     try {
+        // A done step of a standing folder whose mark keeps a progress is measured on it, as the rerun does.
+        const standing = restored === null ? readFile(progressPath) : null;
+        const kept = standing !== null && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
+        if (kept !== null) {
+            if (!keepStanding(plan.folder, progressPath)) throw new StepRefused(LEFT_RECORD());
+            swapped = true;
+            rewritePutBack(progressPath, kept);
+        }
         if (restored) {
-            const progressPath = `${plan.folder}/${PROGRESS}`;
             const latest = readFile(progressPath);
             if (latest === null || !doneLine(number).test(latest)) {
                 const back = `\`git revert --no-edit ${restored.removedBy}\``;
                 throw new StepRefused(`${number} is not marked done in the history, and the task folder is taken apart by ${restored.removedBy.slice(0, 9)}: bring the folder back — ${back} — then do the step, measure it and take the folder apart again`);
             }
-            rewritePutBack(progressPath, progressOfStep(versionsOf(sources.git, progressPath), latest, number));
+            rewritePutBack(progressPath, seenOf(sources, plan.branch, number, latest) ?? progressOfStep(versionsOf(sources.git, progressPath), latest, number));
         }
         const ready = preparedOn(sources, model, number, read, restored?.removedBy);
-        const result = settleStep(sources, model, ready, runCheck(ready.step.command, limitMs), limitMs, { restored: restored !== null });
-        return { ...result, removedBy: restored?.removedBy ?? null };
+        const held = restored !== null || swapped;
+        const result = settleStep(sources, model, ready, runCheck(ready.step.command, limitMs), limitMs, { restored: held, keepSeen: held });
+        out = { ...result, removedBy: restored?.removedBy ?? null, copy: null };
+        return out;
     } finally {
         release(restored);
+        const copy = swapped ? returnSaved() : null;
+        if (out && copy) out.copy = copy;
     }
+}
+
+/** The refusal while a record of another run stands: it names a copy of any folder when one lies. */
+export const LEFT_RECORD = () => `a broken step run left a record${leftCopy() ? ` and the copy ${leftCopy()}` : ''}: run the engine once and do what its error line says`;
+
+/** A copy a broken or edited run left, of any folder: the step waits until the person compares it. */
+export function refuseLeft() {
+    // A copy of any folder: a run put back over its record would lose it.
+    const copy = leftCopy();
+    if (copy) throw new StepRefused(`a step run left a copy of the progress, ${copy}: compare the two, carry over by hand what the progress lacks, take the copy away, then measure`);
 }
 
 /** `prepareStep` on a folder put back: a folder file edited after the plan gets the move of the revert. */
@@ -346,153 +387,3 @@ export function doneSteps({ git, steps }, model, read = readFile) {
 
 /** The line of one measured step; it always ends with the verdict. */
 export const stepLine = (result) => `ожидалось ${result.expected} · получено ${result.got} · ${result.matched ? 'совпало' : 'не совпало'}`;
-
-/**
- * The command `step <N.M>` or `step --done`: prints a line per step and returns the exit code — 0
- * when every measured step matched, 1 when one did not or was refused. `--done` runs the checks side
- * by side, prefixes each line with the number of its step and ends with the line
- * `steps re-measured N, matched M`.
- */
-export async function runStepCommand(sources, model, target, mode = '') {
-    if (mode === '--pr') return runBeforePull(sources, model);
-    if (target !== '--done') {
-        try {
-            const result = measureStep(sources, model, target);
-            console.log(stepLine(result));
-            if (!result.matched && result.removedBy) console.log([...detailLines(result), `step: ${revertMove(result.removedBy)}`].join('\n'));
-            return result.matched ? 0 : 1;
-        } catch (error) {
-            if (!(error instanceof StepRefused)) throw error;
-            console.log(`step: ${error.message}`);
-            return 1;
-        }
-    }
-    let numbers;
-    try {
-        // A taken-apart folder: the done steps are measured the way the rerun before a PR measures them.
-        const folder = planOfBranch(sources.git, model.words).folder;
-        if (!existsSync(folder) || liveRun(folder)) return runBeforePull(sources, model);
-        numbers = doneSteps(sources, model);
-    } catch (error) {
-        if (!(error instanceof StepRefused)) throw error;
-        console.log(`step: ${error.message}`);
-        return 1;
-    }
-    const results = await measureSteps(sources, model, numbers);
-    for (const result of results) console.log(`${result.number} ${result.refused ? `step: ${result.refused}` : stepLine(result)}`);
-    const matched = results.filter((result) => result.matched).length;
-    console.log(`steps re-measured ${results.length}, matched ${matched}`);
-    return matched === results.length ? 0 : 1;
-}
-
-/** The tracked files the working copy changed, as `git status` names them. */
-const trackedChanges = () =>
-    (spawnSync('git', ['status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).stdout ?? '').split('\n').filter(Boolean).sort();
-
-/** A line of a suite that names a failure. */
-const FAILURE = /\bFAIL\b|\bnot ok\b|\b[Ee]rror\b|провал/;
-
-/**
- * The lines under an unmatched step: its command, the last lines of its output and of its errors, and
- * of what a pipe fed its last command — the lines naming a failure, or the last ones; each cut at 300.
- */
-export const detailLines = (result) => {
-    const fed = (result.tap ?? '').split('\n').filter((line) => FAILURE.test(line) && !/\b0 провалов/.test(line));
-    const lines = (name, list) => list.map((line) => `    ${name}: ${line.slice(0, 300)}`);
-    return [
-        ...lines('command', [result.command]),
-        ...lines('output', tail(result.output, 3)),
-        ...lines('errors', tail(result.errors, 3)),
-        ...lines('before the last pipe', fed.length > 0 ? tail(fed.join('\n'), 3) : tail(result.tap, 3)),
-    ];
-};
-
-/**
- * The rerun before a PR: every step the progress marks done is measured once more on the folder put
- * back, whatever mark lies on disk; a check that changes a tracked file does not match. A mismatch
- * runs again in its group within the budget and loses its mark only then. 0 when every step matched.
- */
-export async function runBeforePull(sources, model) {
-    let plan;
-    try {
-        plan = planOfBranch(sources.git, model.words);
-    } catch (error) {
-        if (!(error instanceof StepRefused)) throw error;
-        console.log(`step: ${error.message} — nothing to measure before the PR`);
-        return 0;
-    }
-    if (sources.steps.ofPlan(plan.text).every((s) => s.command === null)) {
-        console.log('step: the plan names no checks — nothing to measure before the PR');
-        return 0;
-    }
-    const started = Date.now();
-    const before = trackedChanges();
-    let restored = null;
-    try {
-        // A taken-apart folder: its last version comes back for the run and leaves after it.
-        restored = restoreFolder(sources.git, plan.folder);
-        const numbers = doneSteps(sources, model);
-        // The suites shorten the limit and the budget; the work always runs with its own.
-        const limit = Number(process.env.RT_FLOW_STEP_LIMIT_MS) || STEP_LIMIT_MS;
-        const budget = Number(process.env.RT_FLOW_RERUN_BUDGET_MS) || RERUN_BUDGET_MS;
-        // A restored folder brings the progress back as it stood when each step was measured.
-        const progressPath = `${plan.folder}/${PROGRESS}`;
-        const latest = restored ? readFile(progressPath) : null;
-        const versions = latest === null ? [] : versionsOf(sources.git, progressPath);
-        const groups = new Map();
-        for (const number of numbers) {
-            const text = latest === null ? null : progressOfStep(versions, latest, number);
-            groups.set(text, [...(groups.get(text) ?? []), number]);
-        }
-        const settle = { keepMark: true, restored: restored !== null, removedBy: restored?.removedBy, tap: true };
-        // A second run of a group starts only when its longest first run still fits the budget, and
-        // runs no longer than the budget left.
-        const spent = new Map();
-        const runGroups = async (wanted, settled, again) => {
-            const out = [];
-            for (const [text, group] of groups) {
-                const todo = group.filter((number) => wanted.includes(number));
-                const left = budget - (Date.now() - started);
-                if (todo.length === 0 || (again && (spent.get(text) ?? 0) > left)) continue;
-                if (text !== null) rewritePutBack(progressPath, text);
-                const done = await measureSteps(sources, model, todo, again ? Math.min(limit, left) : limit, undefined, readFile, settled);
-                spent.set(text, Math.max(0, ...done.map((r) => r.ms ?? 0)));
-                out.push(...done);
-            }
-            return out;
-        };
-        const first = await runGroups(numbers, settle, false);
-        const again = first.filter((r) => !r.refused && !r.matched && !r.timedOut).map((r) => r.number);
-        const second = await runGroups(again, { ...settle, keepMark: false }, true);
-        // A second run refused keeps the first mismatch: the step did not match, and its lines stay.
-        const results = first.map((r) => {
-            const s = second.find((x) => x.number === r.number);
-            return s && !s.refused ? s : { ...r, refusedAgain: s?.refused };
-        });
-        results.sort((a, b) => numbers.indexOf(a.number) - numbers.indexOf(b.number));
-        // A step that did not match and did not run again loses its mark here.
-        for (const r of results) if (!r.refused && !r.matched) sources.marks.dropStep(plan.branch, r.number);
-        const changed = trackedChanges().filter((line) => !before.includes(line));
-        for (const result of results) {
-            console.log(`${result.number} ${result.refused ? `step: ${result.refused}` : stepLine(result)}`);
-            const runs = second.some((s) => s.number === result.number && !s.refused) ? 'twice' : 'once';
-            const again = result.refusedAgain ? [`    second run: step: ${result.refusedAgain}`] : [];
-            if (!result.refused && !result.matched) console.log([`    runs: ${runs}`, ...again, ...detailLines(result)].join('\n'));
-            else if (result.matched && runs === 'twice') console.log('    matched on the second run');
-        }
-        if (changed.length > 0) console.log(`step: the checks changed tracked files — ${changed.join(', ')}: a check measures, it does not edit`);
-        const failed = results.filter((r) => !r.refused && !r.matched).map((r) => r.number);
-        if (restored && failed.length > 0) {
-            console.log(`step: ${failed.join(', ')} did not match, and the task folder is taken apart by ${restored.removedBy.slice(0, 9)}: ${revertMove(restored.removedBy)}`);
-        }
-        const matched = changed.length > 0 ? 0 : results.filter((result) => result.matched).length;
-        console.log(`steps re-measured ${results.length}, matched ${matched}`);
-        return matched === results.length && changed.length === 0 ? 0 : 1;
-    } catch (error) {
-        if (!(error instanceof StepRefused)) throw error;
-        console.log(`step: ${error.message}`);
-        return 1;
-    } finally {
-        release(restored);
-    }
-}
