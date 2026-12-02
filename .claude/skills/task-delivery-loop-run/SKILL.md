@@ -275,15 +275,15 @@ path and its rounds, «Оставшийся шаг» with all the work leaves ou
 The PR opens after the push has answered: two calls of one message run at once, and a refused push left a
 PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path,
 never through a variable such as `$GH`: the delivery guards and the rules gate read the command text, and a
-variable hides the call from them. Reviewer, assignee and labels go in the same call. A PR into `main` adds
-`--draft`: the pipeline wakes for it. One into any other base — the epic branch or
-the previous branch of a chain — opens ready: the pipeline does not wake for it, and the delivery guard refuses a draft there.
+variable hides the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
+labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into any other
+base, the epic branch or the previous branch of a chain, opens ready, without `--draft`: the pipeline does
+not wake for it, and the delivery guard refuses a draft there.
 
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> \
-    --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft
 ```
 
 The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
@@ -301,17 +301,17 @@ bot api -X POST repos/Eyhenij/rt-tools/pulls/<pr>/requested_reviewers -f 'review
 npm run -s task:move -- N in-review
 ```
 
-A draft into `main` is lifted on the green run of its tip, in the turn that hands it over. The run is
-watched in the background by the runs of the head commit, not by `gh run watch`: under the machine token
-it ends with code 1 at once while the run is queued. The hash is full, a short one finds no run; a
-skipped run does not count. The draft is lifted only after «completed success»:
+A draft into `main` is lifted on the green run of its tip, in the turn that hands it over. The run of `ci.yml`
+on the PR's head is watched in the background, not by `gh run watch`: under the machine token it ended with
+code 1 at once while the run was queued. No token or a refused request ends it with code 1, not a wait:
 
 ```bash
-bot() { test -s ~/.config/rt-tools-bot-token || { echo 'no machine token' >&2; return 1; }; GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh "$@"; }
-runs() { bot api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$1" --jq '.workflow_runs[] | select(.conclusion != "skipped") | "\(.status) \(.conclusion)"'; }
-until R="$(runs "$(git rev-parse HEAD)")" && [ -n "$R" ] && ! grep -qv '^completed' <<<"$R"; do sleep 30; done; echo "$R"
-bot pr ready <pr>
+test -s ~/.config/rt-tools-bot-token || exit 1; T="$(cat ~/.config/rt-tools-bot-token)"; G=/opt/homebrew/bin/gh; H="$(GH_TOKEN=$T $G pr view <pr> --json headRefOid --jq .headRefOid)" || exit 1
+until R="$(GH_TOKEN=$T $G api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$H" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0] | "\(.status) \(.conclusion)"')" || exit 1; [ "${R%% *}" = completed ]; do sleep 30; done; echo "$R"
 ```
+
+On «completed success» alone the draft is lifted, by the call typed in full: the delivery guards read
+`gh pr ready` in the command text. `test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh pr ready <pr>`
 
 ## After the merge
 

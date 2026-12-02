@@ -138,8 +138,8 @@ alongside `src/testing/**`, and it is linted like any other source — unlike
   A CDK Overlay panel is drawn in a container on `body`, that is, outside `[data-story-root]`: a
   frame by the showing root does not hold it at all, so a story that opens a panel is given
   `snapshot: { fullPage: true }`. A panel opened by hover — `openStoryOverlay` with
-  `event: 'mouseenter'` — also names its node in `parameters.snapshot.overlay`: `.rt-popover-panel`
-  for a popover, the `qa-dataid` of the panel otherwise. Without it the harness does not mute the
+  `event: 'mouseenter'` — also names its node in `parameters.snapshot.overlay`, a CSS selector:
+  `.rt-popover-panel` for a popover, otherwise the `qa-dataid` of the panel as `[qa-dataid="…"]`. Without it the harness does not mute the
   pointer leaving, and under the load of a full run the panel closes before the frame (rule
   `ui-component-tests`).
 - **A component an application keeps a host for — a stack, an overlay, a panel — does not work by
