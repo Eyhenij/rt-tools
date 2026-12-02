@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-stage.mjs · fd1cbbd7040e · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-stage.mjs · dc25fe7b3453 · правится надстройкой, не здесь
 /**
  * A stage of the plan measured by one call — the engine command `step <N>`, the number of a stage.
  *
@@ -89,9 +89,11 @@ export async function runStage(sources, model, stage, more = []) {
         };
         const green = own.filter((number) => doneNow.has(number) && holds(number, marks.step(plan.branch, number)));
         const todo = green.length === own.length ? own : own.filter((number) => !green.includes(number));
-        // `restored` leaves the progress alone: it is marked below, in the order of the plan. A stage all green
-        // is measured step by step, each done step on the progress its mark keeps, as `step <N.M>` does.
-        const results = todo === own ? own.map((number) => again(sources, model, number)) : await measureSteps(sources, model, todo, undefined, undefined, undefined, { restored: true });
+        // `restored` leaves the progress alone: it is marked below, in the order of the plan. A done step is
+        // measured alone, on the progress its mark keeps, as `step <N.M>` does; the open ones side by side.
+        const open = todo.filter((number) => !doneNow.has(number));
+        const fresh = open.length > 0 ? await measureSteps(sources, model, open, undefined, undefined, undefined, { restored: true }) : [];
+        const results = todo.map((number) => (doneNow.has(number) ? again(sources, model, number) : fresh.find((r) => r.number === number))).filter(Boolean);
         const before = read();
         const matched = new Set(results.filter((r) => r.matched).map((r) => r.number));
         const after = markedStage(before, planned, stepsOf, matched);

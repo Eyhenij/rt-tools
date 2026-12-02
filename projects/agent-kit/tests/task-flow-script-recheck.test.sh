@@ -267,6 +267,15 @@ before="$(tf_seen_text seen-h)"
 report "pr: SC-AK-2080 — зелёный этап повторно — step N совпал на записи хода, ход работы тот же" \
     "$(tf_seen seen-h step 1 | grep -cE 'matched 2, left open 0 +code=0')|$([ "$before" = "$(tf_seen_text seen-h)" ] && echo тот же || echo другой)" '1|тот же'
 
+# Этап не весь зелёный: сделанный шаг с несовпавшей отметкой меряется на записи хода, которую она хранит
+tf_seen_repo seen-j 0
+tf_seen seen-j step 1.1 >/dev/null
+tf_seen seen-j step 1.2 >/dev/null
+node -e 'const fs = require("fs"); const p = process.argv[1]; fs.writeFileSync(p, JSON.stringify({ ...JSON.parse(fs.readFileSync(p, "utf8")), matched: false }))' "$TF_DIR/seen-j/.git/rt-kit/steps/RT-7-seen/1.2.json"
+report "pr: SC-AK-2080 — этап не весь зелёный — step N совпал на записи хода отметки" "$(tf_seen seen-j step 1 | grep -cE 'measured 1, matched 1, left open 0 +code=0')" 1
+report "pr: SC-AK-2080 — этап не весь зелёный — отметка хранит запись хода, перемер совпал" \
+    "$(tf_seen_mark seen-j 1.2 | tr -d ' \n' | grep -cE '"matched":true.*"seen"|"seen".*"matched":true')|$(tf_seen seen-j step --done | grep -cE 'matched 2 +code=0')" '1|1'
+
 if [ -n "${TF_ALONE:-}" ]; then
     rm -rf "$TF_DIR"
     suite_result "сценарий task flow: перемер по истории папки"
