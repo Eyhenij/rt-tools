@@ -52,7 +52,7 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## Duties of the steps
 
-- A PR into `main` is a draft, into an epic branch ready.
+- A PR into `main` is a draft, into an epic branch or the previous branch of a chain ready.
 - `goal-critic` never gets the plan.
 - On the light path the executor fills «Точки» with the output of the signs: the demand of
   `task-flow-close` and `git-workflow-pr-body` for `product-strategist` is lifted there. Beside the set
