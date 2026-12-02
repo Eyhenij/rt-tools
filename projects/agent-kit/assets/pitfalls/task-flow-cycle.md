@@ -76,3 +76,8 @@ the next cycle starts from the report again.
   read, and the place it was counted from stands next to it: a metric over weeks — the report it came
   from and its period; a metric judged by tasks — the records of the branch of each
   task, never the words of a session.
+- **A metric judged by tasks written without its rule of counting.** A report counts by its own code;
+  a metric judged by tasks has only the words of its line. Written bare, it got its rule from the
+  review: what one occurrence is, what does not count and which tasks are read went into the progress
+  after the plan — a metric defined after the edit. The three stand next to the line before the first
+  commit.

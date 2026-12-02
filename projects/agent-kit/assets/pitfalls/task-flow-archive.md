@@ -196,6 +196,13 @@ closed by other work, the fourth did not reproduce — and finding this out took
 themselves. A combined task therefore costs exactly as much as the exploration of its parts, and
 this is said to the owner before it is taken.
 
+**A finding taken into work before its branch merges is checked against the base of the new branch.**
+The review runs right after the PR opens, and its proposals name the code and the samples of a branch
+main does not hold yet. Inserted as they came, they describe a guard the tree does not have: of four
+texts of one task, the review of that task found one describing unmerged code as the tree's own. Every
+symbol and sample a proposal names is opened in the base of the new branch; what lies only in the
+reviewed branch is written as a technique, and the PR says it merges after that branch.
+
 **Without the owner's word only the digest of observations leaves outward.** It says what was used
 and what was never used once — that is a fact, and it does not turn into an opinion. A proposal is
 another matter: it is a draft of an edit to someone else's tree, and some drafts fall away at the

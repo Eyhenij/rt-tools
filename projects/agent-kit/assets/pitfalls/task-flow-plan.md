@@ -15,6 +15,13 @@ The traps of the course of work, this part included, stand in the cold part of `
 - **A phrase a check looks for stands on one line of the file.** `grep` reads by lines, and a formatted
   text breaks a sentence anywhere. The check asks for two or three words the writer keeps together, or
   reads lines joined by `tr -s '[:space:]' ' '`.
+- **A check of a whole suite is green before the work and measures nothing alone.** `plan-red` runs
+  every check on the tree of the plan commit and refuses one that already matches; the layout audit
+  and the spec, size and duplicate checks are green there, because they were green before the task.
+  Such a check is joined by `&&` to a count of the step's own text or symbol, and the count is what
+  is red. The fix comes after the owner's word: a plan commit amended for it is a plan the owner did
+  not read, and the owner is asked again, as for a check replaced in the item below — on the full
+  path `plan-red` takes an answer given before the amend and does not ask.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
   expectation and the owner's word, in the form of the pattern `task-flow-resume`. Nobody reshapes the work to fit a check that measures something else, and
