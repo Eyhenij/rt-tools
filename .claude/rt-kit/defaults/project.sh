@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · defaults/project.sh · 874707138fb0 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · defaults/project.sh · 6f40910d3453 · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -133,7 +133,8 @@ RT_LAWS_DIR="${RT_LAWS_DIR:-docs/constitution}"
 RT_RULES_DIR="${RT_RULES_DIR:-.claude/skills}"
 
 # The directory of plans that outlive one task: the order of an epic's tasks lies there, not in the
-# rules.
+# rules. A plan names the branch of its epic by the line `**Ветка эпика:**`, and the plan guard names a
+# task branch there instead of a task folder.
 RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did

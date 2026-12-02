@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/task-flow-guard.sh · 783acdec7b64 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/task-flow-guard.sh · 6cb8f8663c15 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-flow.sh, hooks/task-flow-context.sh, hooks/profile-check.sh
 # PreToolUse guard for Edit|Write|MultiEdit: code is not written before the plan.
@@ -58,7 +58,8 @@ said="$(printf '%s' "$flow" | jq -c '.params')"
 # folder. The decision, the move and the text come from the decision table; the facts of the
 # neighbours are those they judge that move by, and the decider puts first what they want.
 case "$(printf '%s' "$own" | jq -r '[.branch, .plan, .progress, .state, .folder_committed] | map(. // "") | join(" ")')" in
-    "other "*) move="$(jq -cn --arg c "${RT_TASK_NEW_CMD:-npm run task:new} -- --title probe --slug probe" '{command:$c}')" ;;
+    # The branch of an epic takes no task folder: the task comes first, its branch from the epic tip.
+    "other "* | "epic "*) move="$(jq -cn --arg c "${RT_TASK_NEW_CMD:-npm run task:new} -- --title probe --slug probe" '{command:$c}')" ;;
     "task no "* | "task yes no "*) move="$(jq -cn --arg c "cp -r ${tasks_dir}/_template ${tasks_dir}/${branch}" '{command:$c}')" ;;
     "task yes yes code no") move="$(jq -cn --arg c "git add ${tasks_dir}/${branch} && git commit -m 'docs: task folder' -- ${tasks_dir}/${branch}" '{command:$c}')" ;;
     "task yes yes code "*) exit 0 ;;

@@ -356,15 +356,11 @@ report "SC-AK-1181 — без идущего слияния тот же файл
     "$(edit_path_at "$MERGING" "$COMP")" deny
 rm -rf "$MERGING"
 
-# --- SC-AK-2077…2078 — на ветке эпика отказ называет задачу и её ветку от вершины эпика -------------
-#
-# Правило запрещает папку задачи на ветке эпика, и отказ, который велит её собрать, не оставляет
-# законного хода. Ветку эпика называет строка плана эпика; ветка, которую план не называет, судится как прежде.
+# --- SC-AK-2077…2078 — папку на ветке эпика правило запрещает: отказ называет задачу и её ветку --------
 reason_at() {
-    printf '%s' "$(jq -n --arg f "$1/$2" --arg d "$1" '{session_id:"tests",tool_name:"Edit",tool_input:{file_path:$f},cwd:$d}' \
-        | CLAUDE_PROJECT_DIR="$1" RT_PLANS_DIR="${3-docs/plans}" "$HOOKS/task-flow-guard.sh" 2>/dev/null)" \
-        | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null
-}
+    jq -n --arg f "$1/$2" --arg d "$1" '{session_id:"tests",tool_name:"Edit",tool_input:{file_path:$f},cwd:$d}' \
+        | CLAUDE_PROJECT_DIR="$1" RT_PLANS_DIR="${3-docs/plans}" "$HOOKS/task-flow-guard.sh" 2>/dev/null \
+        | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null; }
 count_in() { printf '%s' "$1" | grep -oF -- "$2" | wc -l | tr -d ' '; }
 EPIC="$(fixture_repo_branched main RT-50-epic)"
 fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Ветка эпика:** `RT-50-epic`\n')" 'docs: план эпика'
