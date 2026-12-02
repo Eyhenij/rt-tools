@@ -50,12 +50,13 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 показывает оба места: `Popover`, `PopoverFromIconButton` с кнопкой-иконкой, `BottomSheet`,
 `BottomSheetDateTime` с заголовком шторки от потребителя, `BottomSheetTime` на вкладке «Время» и
 `BottomSheetWithoutToday` без кнопки «Сегодня». В шторке панель стоит так же, как у поля: с
-`applyOutside`, справка панели (`sheetInfo()`) и «Применить» или «Готово» на всю ширину идут в подвал шторки,
-кнопка и просьба шторки `applyRequest` зовут `apply()`, `dirty()` даёт шторке `unsaved`. Входы: `type`, `value`, `min`, `max`, `minuteStep`, `sheet`,
+`applyOutside`, справка панели (`sheetInfo()`) и «Применить» или «Готово» на всю ширину
+идут в подвал шторки, кнопка и просьба шторки `applyRequest` зовут `apply()`, `dirty()` даёт шторке
+`unsaved`. Входы: `type`, `value`, `min`, `max`, `minuteStep`, `sheet`,
 `isTodayButtonShown`, `applyOutside` (кнопку «Готово» или «Применить» рисует тот, кто держит
 панель). Выходы: `picked` со значением и `closed` с просьбой закрыть панель. Раздел
 `Molecules/Forms/DateSheet` показывает шторку самого поля: `Time` и `DateTime` с барабаном времени
-и действием в шапке, `TimeFromMidnight` — пустое поле, барабан с 00:00, `Range` — период.
+и «Готово» или «Применить» на всю ширину подвала, `TimeFromMidnight` — пустое поле, барабан с 00:00, `Range` — период.
 Панель создают заново на каждое открытие, а фон и рамку поповера даёт потребитель.
 
 **Границы в покое не видны на самом поле.** `min` и `max` проявляются в панели — её показывает
