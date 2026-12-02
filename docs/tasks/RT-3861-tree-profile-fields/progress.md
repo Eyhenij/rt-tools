@@ -67,6 +67,12 @@
   движок читает базу профиля, и такое дерево судится от своей базы. Правка в
   `projects/agent-kit/tests/push-ready.test.sh`, `docs/specs/agent-kit/push-ready/scenarios.md` и
   `docs/specs/agent-kit/push-ready/spec.md`. Affected stage of the plan: 3.
+- **Отказ от места `projects/agent-kit/assets/task-flow/measure/epic-text.mjs:taskOfBranch`: функция снята.**
+  План так и назвал её — «снят»: номер задачи режет `checks/flow-profile.mjs`, меры берут его через
+  `git.taskOf`. Affected stage of the plan: 2.
+- **Отказ от места `projects/agent-kit/assets/checks/flow-plan.mjs:planRed`: ключ берёт `runPlanRed`.**
+  Функции `planRed` в файле нет, команду `plan-red` ведёт `runPlanRed`, правка стоит в ней. Affected
+  stage of the plan: 2.
 - **Соглашение слито в спеку до закрытия.** Проверка шага 4.2 требует зелёного `check-specs`, а он не
   видит сценариев под `proposed/`. Соглашение переехало в `docs/specs/agent-kit/tree-profile/` со своими
   сценариями и привязкой, строка добавлена в индекс `docs/specs/agent-kit/spec.md`. Affected stage of the
