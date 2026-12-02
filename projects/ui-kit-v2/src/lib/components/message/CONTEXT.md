@@ -6,13 +6,14 @@
 <rt-message severity="danger" [closable]="true" (closed)="dismiss()">Не удалось сохранить</rt-message>
 ```
 
-| вход       | тип                                                                        | умолчание           |
-| ---------- | -------------------------------------------------------------------------- | ------------------- |
-| `severity` | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'` | `'info'`            |
-| `icon`     | `IRtIcon.Name \| null`                                                     | `null` → по палитре |
-| `hideIcon` | `boolean`                                                                  | `false`             |
-| `closable` | `boolean`                                                                  | `false`             |
-| `live`     | `'alert' \| 'status'`                                                      | `'alert'`           |
+| вход       | тип                                                                          | умолчание           |
+| ---------- | ---------------------------------------------------------------------------- | ------------------- |
+| `severity` | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'`   | `'info'`            |
+| `glyph`    | `string \| null` — имя кита или Material; `''` убирает иконку                | `null` → по палитре |
+| `icon`     | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null` → по палитре |
+| `hideIcon` | `boolean`                                                                    | `false`             |
+| `closable` | `boolean`                                                                    | `false`             |
+| `live`     | `'alert' \| 'status'`                                                        | `'alert'`           |
 
 Выход: `closed`. Текст приходит проекцией.
 

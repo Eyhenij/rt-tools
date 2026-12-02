@@ -1,12 +1,12 @@
 # `rt-icon`
 
 ```html
-<rt-icon name="check" size="md" color="current" [rotate]="null" />
+<rt-icon glyph="check" size="md" color="current" [rotate]="null" />
 ```
 
 | вход            | тип                                                                                                                                                            | умолчание   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `name`          | `IRtIcon.Name \| null` — литеральный union из `rt-icon-names.ts`; побеждает `glyph`                                                                            | `null`      |
+| `name`          | `IRtIcon.Name \| null` — побеждает `glyph`; устарел: задайте `glyph`, снимается задачей RT-3836                                                                | `null`      |
 | `glyph`         | `string \| null` — имя кита рисуется рисунком, любое другое — лигатурой шрифта Material                                                                        | `null`      |
 | `glyphStrategy` | `'map-first' \| 'font' \| null` — способ рисовать `glyph` у этого значка; `null` — настройка `provideRtIcons`                                                  | `null`      |
 | `size`          | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| '4xl' \| number` — ступень берёт свойство `--rt-icon-step-*`, число — пиксели                       | `'md'`      |

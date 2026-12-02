@@ -438,7 +438,9 @@
     --rt-field-value-color: var(--rt-color-text-primary);
     --rt-field-value-empty-color: var(--rt-color-text-muted);
     --rt-field-icon-size: var(--rt-size-4);
-    --rt-field-icon-color: var(--rt-neutral-600);
+    --rt-field-icon-color: var(
+        --rt-neutral-600
+    ); /* rt-theme-shared: приглушённый значок кита один в обеих темах, как цвет muted у rt-icon */
 
     @include lists.rt-theme-light-list-tokens;
     @include navigation.rt-theme-light-navigation-tokens;

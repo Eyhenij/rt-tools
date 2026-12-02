@@ -61,8 +61,8 @@ let-filtered>` и `<ng-template rtThreadListError let-message let-retry="retry">
 
 ## Края
 
-- Пустой список рисует строки-превью по одной на значок из `emptyPreviewGlyphs` (по умолчанию
-  `user`, `users`, `user`); каждая вторая строка сдвинута модификатором `offset`. Пустой список
+- Пустой список рисует строки-превью по одной на значок из `emptyPreviewGlyphs`, а без него —
+  из устаревшего `emptyPreviewIcons` (по умолчанию `user`, `users`, `user`); каждая вторая строка сдвинута модификатором `offset`. Пустой список
   `emptyPreviewGlyphs` не рисует строк-превью.
 - Якорь догрузки (`rtInfiniteScroll`) появляется только при `hasMore`.
 - Кнопка фильтров рисуется, только если объявлен шаблон `[rtThreadListFilters]`;

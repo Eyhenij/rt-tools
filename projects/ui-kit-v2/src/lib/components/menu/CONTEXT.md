@@ -19,13 +19,14 @@
 
 ## `rt-menu`
 
-| вход          | тип                  | умолчание          |
-| ------------- | -------------------- | ------------------ |
-| `icon`        | `IRtIcon.Name`       | `'ellipsis-h'`     |
-| `ariaLabel`   | `string`             | `''` → `uiActions` |
-| `align`       | `'start' \| 'end'`   | `'end'`            |
-| `triggerSize` | `IRtIconButton.Size` | `'md'`             |
-| `disabled`    | `boolean`            | `false`            |
+| вход          | тип                                                                  | умолчание               |
+| ------------- | -------------------------------------------------------------------- | ----------------------- |
+| `glyph`       | `string \| null` — `''` считается незаданным                         | `null` → `'ellipsis-h'` |
+| `icon`        | `IRtIcon.Name` — устарел: задайте `glyph`; снимается задачей RT-3836 | `'ellipsis-h'`          |
+| `ariaLabel`   | `string`                                                             | `''` → `uiActions`      |
+| `align`       | `'start' \| 'end'`                                                   | `'end'`                 |
+| `triggerSize` | `IRtIconButton.Size`                                                 | `'md'`                  |
+| `disabled`    | `boolean`                                                            | `false`                 |
 
 | выход          | тип       |
 | -------------- | --------- |
@@ -36,19 +37,19 @@
 
 ## `rt-menu-item`
 
-| вход                                  | тип                                  | умолчание                         |
-| ------------------------------------- | ------------------------------------ | --------------------------------- |
-| `label`                               | `string`                             | `''`                              |
-| `icon`                                | `IRtIcon.Name \| null`               | `null`                            |
-| `danger` / `disabled`                 | `boolean`                            | `false`                           |
-| `current`                             | `boolean`                            | `false`                           |
-| `tooltip`                             | `string`                             | — (через `[rtTooltip]` на host-е) |
-| `confirmMessage`                      | `string`                             | `''`                              |
-| `confirmTitle`                        | `string \| null`                     | `null`                            |
-| `confirmLabel` / `confirmCancelLabel` | `string`                             | `''` → словарь кита               |
-| `confirmTone`                         | `'danger' \| 'warning' \| 'primary'` | `'danger'`                        |
-| `link`                                | `RouterLink['routerLink']`           | `null`                            |
-| `fill`                                | `boolean`                            | `false`                           |
+| вход                                  | тип                                                                          | умолчание                         |
+| ------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------- |
+| `label`                               | `string`                                                                     | `''`                              |
+| `icon`                                | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null`                            |
+| `danger` / `disabled`                 | `boolean`                                                                    | `false`                           |
+| `current`                             | `boolean`                                                                    | `false`                           |
+| `tooltip`                             | `string`                                                                     | — (через `[rtTooltip]` на host-е) |
+| `confirmMessage`                      | `string`                                                                     | `''`                              |
+| `confirmTitle`                        | `string \| null`                                                             | `null`                            |
+| `confirmLabel` / `confirmCancelLabel` | `string`                                                                     | `''` → словарь кита               |
+| `confirmTone`                         | `'danger' \| 'warning' \| 'primary'`                                         | `'danger'`                        |
+| `link`                                | `RouterLink['routerLink']`                                                   | `null`                            |
+| `fill`                                | `boolean`                                                                    | `false`                           |
 
 | выход      | тип    |
 | ---------- | ------ |

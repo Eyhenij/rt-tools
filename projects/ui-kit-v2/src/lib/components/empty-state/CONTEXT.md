@@ -7,12 +7,13 @@
 </rt-empty-state>
 ```
 
-| вход          | тип                    | умолчание |
-| ------------- | ---------------------- | --------- |
-| `icon`        | `IRtIcon.Name \| null` | `null`    |
-| `title`       | `string`               | `''`      |
-| `description` | `string \| null`       | `null`    |
-| `framed`      | `boolean`              | `false`   |
+| вход          | тип                                                                          | умолчание |
+| ------------- | ---------------------------------------------------------------------------- | --------- |
+| `glyph`       | `string \| null` — имя кита или Material                                     | `null`    |
+| `icon`        | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null`    |
+| `title`       | `string`                                                                     | `''`      |
+| `description` | `string \| null`                                                             | `null`    |
+| `framed`      | `boolean`                                                                    | `false`   |
 
 Выходов нет. Два слота проекции:
 

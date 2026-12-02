@@ -110,21 +110,22 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход             | тип                                                                           | умолчание                     |
-| ---------------- | ----------------------------------------------------------------------------- | ----------------------------- |
-| `label`          | `string \| null`                                                              | `null`                        |
-| `icon`           | `string \| null` — имя кита или имя Material, как `glyph` у `rt-icon`         | `null`                        |
-| `iconPos`        | `'left' \| 'right'`                                                           | `'left'`                      |
-| `theme`          | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`    | `'primary'`                   |
-| `appearance`     | `'filled' \| 'outlined' \| 'text'`                                            | настройки кита или `'filled'` |
-| `size`           | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                       | настройки кита или `'md'`     |
-| `radius`         | `TRtRadius \| null` — шаг общей шкалы                                         | настройки кита или `null`     |
-| `loading`        | `boolean`                                                                     | `false`                       |
-| `loadingGlyph`   | `string \| null` — `''` оставляет встроенное кольцо                           | `null`                        |
-| `loadingIcon`    | `string \| null` — устарел: задайте `loadingGlyph`; снимается задачей RT-3836 | `null` → встроенное кольцо    |
-| `loadingLabel`   | `'keep' \| 'hide'`                                                            | `'keep'`                      |
-| `pressed`        | `boolean \| null`                                                             | `null` → положения нет        |
-| `rippleDisabled` | `boolean`                                                                     | `false`                       |
+| вход             | тип                                                                                        | умолчание                     |
+| ---------------- | ------------------------------------------------------------------------------------------ | ----------------------------- |
+| `label`          | `string \| null`                                                                           | `null`                        |
+| `glyph`          | `string \| null` — имя кита или имя Material, как `glyph` у `rt-icon`; `''` убирает значок | `null`                        |
+| `icon`           | `string \| null` — устарел: задайте `glyph`; снимается задачей RT-3836                     | `null`                        |
+| `iconPos`        | `'left' \| 'right'`                                                                        | `'left'`                      |
+| `theme`          | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`                 | `'primary'`                   |
+| `appearance`     | `'filled' \| 'outlined' \| 'text'`                                                         | настройки кита или `'filled'` |
+| `size`           | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                                    | настройки кита или `'md'`     |
+| `radius`         | `TRtRadius \| null` — шаг общей шкалы                                                      | настройки кита или `null`     |
+| `loading`        | `boolean`                                                                                  | `false`                       |
+| `loadingGlyph`   | `string \| null` — `''` оставляет встроенное кольцо                                        | `null`                        |
+| `loadingIcon`    | `string \| null` — устарел: задайте `loadingGlyph`; снимается задачей RT-3836              | `null` → встроенное кольцо    |
+| `loadingLabel`   | `'keep' \| 'hide'`                                                                         | `'keep'`                      |
+| `pressed`        | `boolean \| null`                                                                          | `null` → положения нет        |
+| `rippleDisabled` | `boolean`                                                                                  | `false`                       |
 
 `loadingLabel="hide"` прячет подпись и иконку на время загрузки, а ширина кнопки остаётся прежней:
 содержимое стоит на месте с нулевой прозрачностью, кольцо — поверх по центру. Подпись при этом

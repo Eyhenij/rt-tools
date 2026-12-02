@@ -23,7 +23,6 @@ import {
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
-import { rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtPopoverDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtTooltip, RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -67,9 +66,12 @@ export class RtSpeedMenuComponent {
 
     protected readonly isOpen: Signal<boolean> = computed((): boolean => this.popover()?.isOpen() ?? false);
 
-    /** Значок закрытой кнопки: новый вход `glyph`, а без него — `icon`; пустой `glyph` значок не снимает. */
+    /**
+     * Значок закрытой кнопки: новый вход `glyph`, а без него — `icon` как есть. Пустой `glyph` значок
+     * не снимает; пустой `icon`, как и до нового входа, даёт кнопку без значка.
+     */
     // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
-    protected readonly triggerGlyph: Signal<string | null> = computed((): string | null => rtGlyphPlace(this.icon(), this.glyph(), false));
+    protected readonly triggerGlyph: Signal<string | null> = computed((): string | null => this.glyph() || this.icon());
 
     /** Своё имя кнопки важнее умолчания: приложение знает, что за действия в меню. */
     protected readonly triggerLabel: Signal<string> = computed((): string => this.label() || this.#t_uiActions());

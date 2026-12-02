@@ -35,7 +35,7 @@ class SelectorHostComponent {
 @Component({
     selector: 'rt-dynamic-input-icons-host',
     template: `
-        <rt-dynamic-input clearGlyph="pets" invitationButtonGlyph="" invitation />
+        <rt-dynamic-input clearGlyph="pets" invitationButtonIcon="ico-plus" invitationButtonGlyph="" invitation />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RtDynamicInputComponent],

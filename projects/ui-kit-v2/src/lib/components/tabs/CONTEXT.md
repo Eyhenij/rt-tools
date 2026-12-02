@@ -40,7 +40,8 @@
 | `rtTab`                           | `IRtTabs.Id` — идентификатор вкладки                                              | `''`                             |
 | `label`                           | `string`                                                                          | `''`                             |
 | `titleTemplate`                   | `TemplateRef \| null`                                                             | `null`                           |
-| `icon` / `iconColor`              | `IRtIcon.Name \| null` / `IRtTabs.TitleColor`                                     | `null` / `'current'`             |
+| `glyph` / `iconColor`             | `string \| null` / `IRtTabs.TitleColor`                                           | `null` / `'current'`             |
+| `icon`                            | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836      | `null`                           |
 | `badge`                           | `string \| number \| null`                                                        | `null`                           |
 | `badgeTitle`                      | `string` — подсказка при наведении на метку                                       | `''`                             |
 | `badgeAriaLabel`                  | `string` — подпись метки для чтения с экрана                                      | `''`                             |

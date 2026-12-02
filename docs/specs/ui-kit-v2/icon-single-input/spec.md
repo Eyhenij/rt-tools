@@ -32,13 +32,13 @@ marked deprecated, so an application that updates the kit sees no change until i
 The terms of the icon subdomain — a kit name, a glyph, the ligature, the strategy, a set — are
 declared in `docs/specs/ui-kit-v2/icon-material-names/spec.md` and are not redeclared here.
 
-| Term                    | What it is                                                                                                             |
-| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| an icon place           | one icon a component draws: the main icon, a field's start or end icon, the icon of an empty state, a close button     |
-| the new input           | the input of an icon place typed `string` and named from `glyph`                                                       |
-| the old input           | the input of an icon place before this work: typed `IRtIcon.Name`, or an untyped `string` named as a kit name          |
-| a start or end icon     | the icon a field draws before or after its value; the input names them by writing direction, not by left and right    |
-| an unpaired kit name    | a kit name no Material name leads to in the rename table `projects/ui-kit-v2/migrations/icon-names.json`                |
+| Term                 | What it is                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| an icon place        | one icon a component draws: the main icon, a field's start or end icon, the icon of an empty state, a close button |
+| the new input        | the input of an icon place typed `string` and named from `glyph`                                                   |
+| the old input        | the input of an icon place before this work: typed `IRtIcon.Name`, or an untyped `string` named as a kit name      |
+| a start or end icon  | the icon a field draws before or after its value; the input names them by writing direction, not by left and right |
+| an unpaired kit name | a kit name no Material name leads to in the rename table `projects/ui-kit-v2/migrations/icon-names.json`           |
 
 ### What it is called in the interface
 
@@ -76,9 +76,10 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   are the empty states but the chat's, the tag, the message, the field icons, the toggle switch, the
   image upload button, the main and the loading icon of the button, the invitation and its button of
   the dynamic selector and input. Where the old input takes no `null`, an empty string counts as not
-  given and the old input draws: a control without an icon cannot be seen. These places are the
-  pagination arrows, the close button of the action bar, the clear button, the menu trigger, the
-  inline edit, the bell, the speed menu and the empty state of the chat. An empty list on
+  given and the old input draws. These places are the pagination arrows, the close button of the
+  action bar, the clear button, the menu trigger, the inline edit, the bell and the empty state of
+  the chat. The speed menu counts it as not given too, though its old input takes `null`: a control
+  without an icon cannot be seen. An empty list on
   `emptyPreviewGlyphs` draws no preview rows; an empty item of the list draws a row without an icon.
 - **The menu item keeps its glyph drawing until RT-3836.** Its `glyph` draws kit names only and a
   kit name draws the kit drawing under `font` too; menus of applications pass glyphs as data, and
@@ -148,28 +149,28 @@ The surface is inputs of kit components and two style properties of fields. No i
 type and no input is removed: every row adds the new input next to the old one, and the old one
 gets the deprecation mark.
 
-| Component (selector)                                                   | Old input                       | New input                |
-| ---------------------------------------------------------------------- | ------------------------------- | ------------------------ |
-| rt-icon                                                                | `name`                          | `glyph` (exists)         |
-| rt-icon-button, rt-empty-state, rt-tab, rt-menu-item                   | `icon`                          | `glyph` (exists)         |
-| rt-menu, rt-tag, rt-message, rt-notifications-bell                     | `icon`                          | `glyph`                  |
-| rtButton                                                               | `icon` (untyped)                | `glyph`                  |
-| rtButton                                                               | `loadingIcon` (untyped)         | `loadingGlyph`           |
-| rt-speed-menu                                                          | `icon` (untyped)                | `glyph`                  |
-| rt-image-upload                                                        | `chooseIcon` (untyped)          | `chooseGlyph`            |
-| rt-tag                                                                 | `iconEnd`                       | `endGlyph`               |
-| rt-input, rt-select, rt-multiselect, rt-autocomplete, rt-input-number  | `iconLeft`                      | `startGlyph`             |
-| rt-input                                                               | `iconRight`                     | `endGlyph`               |
-| rt-pagination                                                          | `prevIcon`, `nextIcon`          | `prevGlyph`, `nextGlyph` |
-| rt-toggle-switch                                                       | `iconOn`, `iconOff`             | `onGlyph`, `offGlyph`    |
-| rt-inline-edit                                                         | `fieldIcon`                     | `fieldGlyph`             |
-| rt-tab, rt-table, rt-tree, rt-draggable-tree, rt-tree-selector, rt-aside | `emptyIcon`                   | `emptyGlyph`             |
-| rt-action-bar, rt-action-bar-holder                                    | `closeIcon`                     | `closeGlyph`             |
-| rt-dynamic-selector, rt-dynamic-input                                  | `invitationIcon`                | `invitationGlyph` (exists) |
-| rt-dynamic-selector, rt-dynamic-input                                  | `invitationButtonIcon`          | `invitationButtonGlyph`  |
-| rt-dynamic-selector, rt-dynamic-input                                  | `clearIcon`                     | `clearGlyph`             |
-| rt-thread-list, rt-ai-chat                                             | `emptyPreviewIcons`             | `emptyPreviewGlyphs`     |
-| rt-chat                                                                | `emptyIcon`                     | `emptyGlyph`             |
+| Component (selector)                                                     | Old input               | New input                  |
+| ------------------------------------------------------------------------ | ----------------------- | -------------------------- |
+| rt-icon                                                                  | `name`                  | `glyph` (exists)           |
+| rt-icon-button, rt-empty-state, rt-tab, rt-menu-item                     | `icon`                  | `glyph` (exists)           |
+| rt-menu, rt-tag, rt-message, rt-notifications-bell                       | `icon`                  | `glyph`                    |
+| rtButton                                                                 | `icon` (untyped)        | `glyph`                    |
+| rtButton                                                                 | `loadingIcon` (untyped) | `loadingGlyph`             |
+| rt-speed-menu                                                            | `icon` (untyped)        | `glyph`                    |
+| rt-image-upload                                                          | `chooseIcon` (untyped)  | `chooseGlyph`              |
+| rt-tag                                                                   | `iconEnd`               | `endGlyph`                 |
+| rt-input, rt-select, rt-multiselect, rt-autocomplete, rt-input-number    | `iconLeft`              | `startGlyph`               |
+| rt-input                                                                 | `iconRight`             | `endGlyph`                 |
+| rt-pagination                                                            | `prevIcon`, `nextIcon`  | `prevGlyph`, `nextGlyph`   |
+| rt-toggle-switch                                                         | `iconOn`, `iconOff`     | `onGlyph`, `offGlyph`      |
+| rt-inline-edit                                                           | `fieldIcon`             | `fieldGlyph`               |
+| rt-tab, rt-table, rt-tree, rt-draggable-tree, rt-tree-selector, rt-aside | `emptyIcon`             | `emptyGlyph`               |
+| rt-action-bar, rt-action-bar-holder                                      | `closeIcon`             | `closeGlyph`               |
+| rt-dynamic-selector, rt-dynamic-input                                    | `invitationIcon`        | `invitationGlyph` (exists) |
+| rt-dynamic-selector, rt-dynamic-input                                    | `invitationButtonIcon`  | `invitationButtonGlyph`    |
+| rt-dynamic-selector, rt-dynamic-input                                    | `clearIcon`             | `clearGlyph`               |
+| rt-thread-list, rt-ai-chat                                               | `emptyPreviewIcons`     | `emptyPreviewGlyphs`       |
+| rt-chat                                                                  | `emptyIcon`             | `emptyGlyph`               |
 
 The properties `--rt-field-icon-size` (a length) and `--rt-field-icon-color` (a colour) are read by
 the select, the multiselect, the autocomplete and the number input. `rt-icon` keeps `glyphStrategy`. The field `glyph` of a toggle button group segment and of an action
@@ -186,13 +187,13 @@ and no storage key changes, so what people saved in an application reads the sam
 
 ## Screens and states
 
-| State of an icon place                 | What is visible                                                 |
-| -------------------------------------- | --------------------------------------------------------------- |
-| the new input given                    | the glyph by the strategy of the icon                           |
-| the old input given                    | what the place drew before this work                            |
-| both inputs given                      | the glyph of the new input by the strategy                      |
-| neither given                          | the place's own default, or no icon where it had none           |
-| a field with the size or colour set    | the start and end icon at the application's size and colour     |
+| State of an icon place              | What is visible                                             |
+| ----------------------------------- | ----------------------------------------------------------- |
+| the new input given                 | the glyph by the strategy of the icon                       |
+| the old input given                 | what the place drew before this work                        |
+| both inputs given                   | the glyph of the new input by the strategy                  |
+| neither given                       | the place's own default, or no icon where it had none       |
+| a field with the size or colour set | the start and end icon at the application's size and colour |
 
 ## Cross-cutting requirements
 

@@ -8,13 +8,13 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 208335,
-  "gzip": 52875,
+  "total": 208558,
+  "gzip": 52922,
   "parts": {
     "select": 39938,
     "input": 30406,
     "popover": 12359,
-    "menu": 20900,
+    "menu": 21123,
     "bottom-sheet": 21176,
     "icon": 15487,
     "ripple": 1587,
@@ -26,9 +26,9 @@
     "dialog": 11344
   },
   "styles": {
-    "tokens.base.css": 164373,
+    "tokens.base.css": 164521,
     "tokens.coexist.css": 1514,
-    "tokens.css": 416163,
-    "tokens.scope.css": 259925
+    "tokens.css": 416903,
+    "tokens.scope.css": 260517
   }
 }

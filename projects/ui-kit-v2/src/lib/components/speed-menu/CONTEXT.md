@@ -4,8 +4,10 @@
 <rt-speed-menu label="Масштаб" glyph="search-plus" [actions]="zoomActions" (actionSelect)="zoom($event)" />
 ```
 
-Входы — `actions`, `icon`, `label`, `direction`, `size`, `variant`, `closeOnSelect` и `disabled`.
-`icon` по умолчанию пуст: тогда кнопка рисует `bars` рисунком кита и под `glyphStrategy: 'font'`.
+Входы — `actions`, `glyph`, `label`, `direction`, `size`, `variant`, `closeOnSelect` и `disabled`.
+`glyph` по умолчанию пуст, и пустая строка в нём считается незаданной: тогда кнопка рисует `bars`
+рисунком кита и под `glyphStrategy: 'font'`. Вход `icon` устарел: задайте `glyph`; его снимает
+задача RT-3836.
 Выходы — `actionSelect` и `openChange`.
 
 Описание — `docs/specs/ui-kit-v2/speed-menu/`; здесь только устройство папки.

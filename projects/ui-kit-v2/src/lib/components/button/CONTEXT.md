@@ -13,7 +13,8 @@
 | вход           | тип                                                                           | умолчание                          |
 | -------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
 | `label`        | `string \| null`                                                              | `null`                             |
-| `icon`         | `string \| null` (имя из набора `rt-icon`)                                    | `null`                             |
+| `glyph`        | `string \| null` — имя кита или Material; `''` убирает значок                 | `null`                             |
+| `icon`         | `string \| null` — устарел: задайте `glyph`; снимается задачей RT-3836        | `null`                             |
 | `iconPos`      | `'left' \| 'right'`                                                           | `'left'`                           |
 | `theme`        | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`    | `'primary'`                        |
 | `appearance`   | `'filled' \| 'outlined' \| 'text'`                                            | настройки кита или `'filled'`      |

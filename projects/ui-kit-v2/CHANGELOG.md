@@ -18,30 +18,30 @@
 ### Deprecations
 
 - **rt:ui-kit-v2:** `IRtDataTable`, `TRtDataTableFilters`, `ERtDataTableColumnType`, `ERtDataTableFilterType`, `ERtDataTableCellColor` и `RT_DATA_TABLE_PRESET_FROM_HOST` из `@rt-tools/ui-kit-v2/core` устарели: бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета (RT-2883)
-- **rt:ui-kit-v2:** старые входы значка устарели и снимаются задачей RT-3836, не раньше следующей минорной версии кита. Пустая строка на новом входе снимает значок там, где старый вход принимает `null`; у кнопок управления она считается незаданной. Скрипт `migrations/rename-icon-names.mjs` входы не переписывает (RT-3084)
+- **rt:ui-kit-v2:** старые входы значка устарели и снимаются задачей RT-3836, не раньше следующей минорной версии кита. Пустая строка на новом входе снимает значок там, где старый вход принимает `null`; у стрелок страниц, кнопки закрытия панели действий, кнопки очистки, кнопки меню, правки на месте, колокольчика, быстрого меню и заглушки чата она считается незаданной. Скрипт `migrations/rename-icon-names.mjs` входы не переписывает (RT-3084)
 - **rt:ui-kit-v2:** по стратегии `map-first` переход со старого входа на новый вид не меняет: глиф, равный имени кита, рисуется рисунком кита. По `font` имя кита, совпавшее с лигатурой (`check`, `close`, `search`, `history`, `home` и другие), после перехода рисуется шрифтом Material. Умолчания мест остаются рисунками кита до RT-3836 (RT-3084)
 - **rt:ui-kit-v2:** значок начала поля берёт размер и тон из `--rt-field-icon-size` и `--rt-field-icon-color`. Свойства `--rt-icon-step-sm` и `--rt-icon-color-muted`, заданные на предке поля, до этого значка больше не доходят (RT-3084)
 
-| Компонент                                                              | Старый вход            | Новый вход               |
-| ---------------------------------------------------------------------- | ---------------------- | ------------------------ |
-| `rt-icon`                                                              | `name`                 | `glyph`                  |
-| `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item`          | `icon`                 | `glyph`                  |
-| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`             | `icon`                 | `glyph`                  |
-| `[rtButton]`, `rt-speed-menu`                                          | `icon`                 | `glyph`                  |
-| `[rtButton]`                                                           | `loadingIcon`          | `loadingGlyph`           |
-| `rt-image-upload`                                                      | `chooseIcon`           | `chooseGlyph`            |
-| `rt-tag`                                                               | `iconEnd`              | `endGlyph`               |
-| `rt-input`, `rt-select`, `rt-multiselect`, `rt-autocomplete`, `rt-input-number` | `iconLeft`    | `startGlyph`             |
-| `rt-input`                                                             | `iconRight`            | `endGlyph`               |
-| `rt-pagination`                                                        | `prevIcon`, `nextIcon` | `prevGlyph`, `nextGlyph` |
-| `rt-toggle-switch`                                                     | `iconOn`, `iconOff`    | `onGlyph`, `offGlyph`    |
-| `rt-inline-edit`                                                       | `fieldIcon`            | `fieldGlyph`             |
-| `[rtTab]`, `rt-table`, `rt-tree`, `rt-draggable-tree`, `rt-tree-selector`, `rt-aside`, `rt-chat` | `emptyIcon` | `emptyGlyph` |
-| `rt-action-bar`, `rt-action-bar-holder`                                | `closeIcon`            | `closeGlyph`             |
-| `rt-dynamic-selector`, `rt-dynamic-input`                              | `invitationIcon`       | `invitationGlyph`        |
-| `rt-dynamic-selector`, `rt-dynamic-input`                              | `invitationButtonIcon` | `invitationButtonGlyph`  |
-| `rt-dynamic-selector`, `rt-dynamic-input`                              | `clearIcon`            | `clearGlyph`             |
-| `rt-thread-list`, `rt-ai-chat`                                         | `emptyPreviewIcons`    | `emptyPreviewGlyphs`     |
+| Компонент                                                                                        | Старый вход            | Новый вход               |
+| ------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------ |
+| `rt-icon`                                                                                        | `name`                 | `glyph`                  |
+| `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item`                                    | `icon`                 | `glyph`                  |
+| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`                                       | `icon`                 | `glyph`                  |
+| `[rtButton]`, `rt-speed-menu`                                                                    | `icon`                 | `glyph`                  |
+| `[rtButton]`                                                                                     | `loadingIcon`          | `loadingGlyph`           |
+| `rt-image-upload`                                                                                | `chooseIcon`           | `chooseGlyph`            |
+| `rt-tag`                                                                                         | `iconEnd`              | `endGlyph`               |
+| `rt-input`, `rt-select`, `rt-multiselect`, `rt-autocomplete`, `rt-input-number`                  | `iconLeft`             | `startGlyph`             |
+| `rt-input`                                                                                       | `iconRight`            | `endGlyph`               |
+| `rt-pagination`                                                                                  | `prevIcon`, `nextIcon` | `prevGlyph`, `nextGlyph` |
+| `rt-toggle-switch`                                                                               | `iconOn`, `iconOff`    | `onGlyph`, `offGlyph`    |
+| `rt-inline-edit`                                                                                 | `fieldIcon`            | `fieldGlyph`             |
+| `[rtTab]`, `rt-table`, `rt-tree`, `rt-draggable-tree`, `rt-tree-selector`, `rt-aside`, `rt-chat` | `emptyIcon`            | `emptyGlyph`             |
+| `rt-action-bar`, `rt-action-bar-holder`                                                          | `closeIcon`            | `closeGlyph`             |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `invitationIcon`       | `invitationGlyph`        |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `invitationButtonIcon` | `invitationButtonGlyph`  |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `clearIcon`            | `clearGlyph`             |
+| `rt-thread-list`, `rt-ai-chat`                                                                   | `emptyPreviewIcons`    | `emptyPreviewGlyphs`     |
 
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 
