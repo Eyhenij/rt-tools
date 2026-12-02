@@ -68,6 +68,18 @@ the permission window of the host.
   when no class fits.
 - **A fact has one place that computes it.** The branch, the fresh base, the window, the loaded
   rules and the conversation record are computed by shared functions, not by each hook anew.
+- **A fork of the executor is closed by the fork decider, not by a question.** A fork is a choice the
+  executor would otherwise bring to the owner. The decider takes the question, the options and the
+  sign of the fork — reversible, or irreversible, outward or money — and the ground of the choice; it
+  answers with the chosen option, the reason and the cost of a mistake, and writes the line of the
+  decision, marked `(fork.mjs)`, into the decisions of the progress. The rules go in order: the
+  owner's written word picks its option, for irreversible, outward and money too; irreversible,
+  outward or money without that word is postponed — the line says it waits for the owner's word at
+  planning, and no window is opened; a law or the mission picks its option; otherwise the option
+  cheaper to redo, by minutes; at equal cost the recommended one.
+- **The fork decider never guesses.** No sign, no ground of the choice, an option picked outside the
+  list, a quotation of the owner, a law or the mission found nowhere in its source, or «reversible»
+  on a question that names an outward act — each is a refusal of the command.
 
 ## What is out of scope
 

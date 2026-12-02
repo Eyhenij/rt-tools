@@ -479,3 +479,48 @@ them:
   `docs-guard.sh:commit:deny`;
 
 Covered: `projects/agent-kit/tests/decision-table.test.sh`.
+
+### SC-AK-2110 — the owner's written word picks its option, an outward one too
+
+Given a fork marked outward, the ground `--by owner` with a quotation that stands in the grill of the
+branch and `--pick` naming one of the options
+When the fork decider is called
+Then it picks that option, gives the reason «the owner's word» and writes the line marked
+`(fork.mjs)` into the decisions of the progress.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2111 — irreversible, outward or money without the owner's word is postponed
+
+Given a fork marked irreversible, outward or money and no owner's word
+When the fork decider is called
+Then it picks nothing, writes the line «postponed — waits for the owner's word at planning» and
+exits without a question; the work goes on without that fork.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2112 — a law or the mission picks its option
+
+Given a reversible fork, the ground `--by law` with a quotation from a law or `--by mission` with a
+quotation from the missions, and `--pick` naming an option
+When the fork decider is called
+Then it picks that option with the reason naming the ground.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2113 — without a ground the cheaper option to redo wins, then the recommended one
+
+Given a reversible fork with no ground and the cost to redo of each option in minutes
+When the fork decider is called
+Then the option with the fewest minutes is picked; at equal minutes the one marked «(Recommended)».
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
+
+### SC-AK-2114 — the fork decider refuses instead of guessing
+
+Given a fork with no sign, or no ground and no cost and no recommended option, or `--pick` outside the
+options, or a quotation not found in its source, or «reversible» on a question naming an outward act
+When the fork decider is called
+Then it refuses, names what is missing and writes no line.
+
+Covered: `projects/agent-kit/tests/fork.test.sh`.
