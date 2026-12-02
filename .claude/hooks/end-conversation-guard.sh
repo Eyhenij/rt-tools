@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/end-conversation-guard.sh · 72d49de52d8f · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/end-conversation-guard.sh · 2d1626ba8127 · правится надстройкой, не здесь
 # rt-hook: PreToolUse .*EndConversation.*
 # Requires: hooks/decide.sh
 # The guard of the end of the conversation: the executor does not end the session. PreToolUse on
@@ -15,8 +15,9 @@
 # vendor prefix is matched by its tail.
 #
 # FAIL-OPEN: an empty input or a name that is not the closing tool passes. The refusal itself comes
-# from the decision table, so without jq or node the call passes, like the call of every guard that
-# asks the decider: a broken decider has no right to jam the work.
+# from the decision table, so with a decider that gives no answer the call passes, like the call of
+# every guard that asks it: a broken decider has no right to jam the work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is recorded by the decider call.
 RT_GUARD_NAME=end-conversation-guard

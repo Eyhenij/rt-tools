@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/docs-guard.sh · 28089b3aff0d · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/docs-guard.sh · 225ed260c302 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-docs.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Guard of the pair "an edit and its document". PreToolUse.
@@ -26,7 +26,8 @@
 # The bypass is the line `Docs-skip: <reason>` in the commit body. The reason stays in the history
 # and is visible when the branch is reviewed; an empty one is not accepted.
 #
-# FAIL-OPEN: not a repository, no parser, broken input, an empty list of files — let through.
+# FAIL-OPEN: not a repository, broken input, an empty list of files — let through.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

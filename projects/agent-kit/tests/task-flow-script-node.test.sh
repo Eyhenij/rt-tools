@@ -13,7 +13,8 @@ fi
 # SC-AK-1740 — перемер идёт на node, закреплённом в .nvmrc дерева
 TF_NVM="$TF_DIR/nvm"
 mkdir -p "$TF_NVM/versions/node/v99.1.0/bin" "$TF_DIR/pinned-tree"
-printf '#!/usr/bin/env bash\necho "pinned node"\nexit 1\n' > "$TF_NVM/versions/node/v99.1.0/bin/node"
+# The probe of `rt_command_starts` gets the version; any other call names the node and fails.
+printf '#!/usr/bin/env bash\ncase "${2:-}" in *process.versions*) echo "rt 99.1.0"; exit 0 ;; esac\necho "pinned node"\nexit 1\n' > "$TF_NVM/versions/node/v99.1.0/bin/node"
 chmod +x "$TF_NVM/versions/node/v99.1.0/bin/node"
 tf_pinned() {
     (

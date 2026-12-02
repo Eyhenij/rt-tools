@@ -26,9 +26,9 @@
 # `bash -c '…'` or `eval` is judged by its inner text. Loops and groups are read through: `done`,
 # `fi` and `}` after the set pass its code on.
 #
-# FAIL-OPEN: no `jq`, no `node`, a broken input, a call that is not a command, a command that does
-# not name the script — pass. The price: in such an environment a hidden code goes through as
-# before. A script named only through a variable (`bash $S`) is not recognised.
+# FAIL-OPEN: a broken input, a call that is not a command, a command that does not name the script
+# — pass. A script named only through a variable (`bash $S`) is not recognised.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=push-ahead-call-guard
 RT_GUARD_RULE=git-workflow

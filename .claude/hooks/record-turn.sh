@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/record-turn.sh · 5c0ec01f3b86 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/record-turn.sh · 15b5a4283b62 · правится надстройкой, не здесь
 # rt-hook: Stop
 # rt-hook: SessionEnd
 # Requires: hooks/observe.sh, hooks/hook-input.sh, hooks/metric-marks.sh, hooks/owner-corrections.sh, checks/record-turn.mjs, checks/record-count.mjs
@@ -16,8 +16,9 @@
 # The session end counts once more: the refusal of the last stop hook is written into the record after
 # the stop hooks of that turn have run.
 #
-# FAIL-OPEN: no input, no parser, no record, no node, no counter — exit with zero and no output. This
-# hook never refuses and never adds to the context.
+# FAIL-OPEN: no input, no record, no counter — exit with zero and no output. This hook never
+# refuses and never adds to the context.
+# A missing command: the dispatcher says so and calls no hook.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/hook-input.sh" 2>/dev/null || exit 0

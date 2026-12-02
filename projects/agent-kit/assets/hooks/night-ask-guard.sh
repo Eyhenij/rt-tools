@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreToolUse AskUserQuestion|EnterPlanMode
-# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh
+# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh, hooks/time-limit.sh
 #
 # The guard of questions at night. While the night runs by the newest morning list, a window asking the
 # owner is refused: nobody answers it until morning. The refusal names the default instead. The entry
@@ -12,10 +12,12 @@
 #
 # How. The engine answers by `night-call` whether the call is refused: the night of the measurer,
 # whatever the list says about the end of its work, and for a night declared by words a record that
-# holds a word of the owner. The helper `night-call.sh` asks it.
+# holds a word of the owner. The helper `night-call.sh` asks it. An engine that outlives its limit is
+# refused: it judged nothing.
 #
-# FAIL-OPEN: no input, no jq, node or perl, a broken engine or one past 10 seconds — the call passes.
-# A false refusal would lock the conversation with an owner who is back.
+# FAIL-OPEN: no input, no engine or a broken one — the call passes. A false refusal would lock the
+# conversation with an owner who is back.
+# With node or jq missing this hook passes. The dispatcher refuses a missing command first.
 
 RT_GUARD_NAME=night-ask-guard
 RT_GUARD_RULE=autonomous-work
@@ -40,7 +42,15 @@ action="$(night_action "$input")" || exit 0
 
 # shellcheck disable=SC1091
 . "$here/night-call.sh" 2>/dev/null || exit 0
-answer="$(rt_night_call "$input")" || exit 0
+answer="$(rt_night_call "$input")"
+case $? in
+    0) ;;
+    124)
+        rt_night_refused PreToolUse night-ask-guard.sh
+        exit 0
+        ;;
+    *) exit 0 ;;
+esac
 
 # shellcheck disable=SC1091
 . "$here/decide.sh" 2>/dev/null

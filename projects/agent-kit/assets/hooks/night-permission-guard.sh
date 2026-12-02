@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PermissionRequest
-# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh
+# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh, hooks/time-limit.sh
 #
 # The guard of permission windows at night. While the night runs by the newest morning list, a window
 # of the host asking the owner for permission is refused: nobody answers it until morning. The refusal
@@ -11,11 +11,13 @@
 #
 # How. The host calls the event `PermissionRequest` before it asks. The helper `night-call.sh` asks the
 # engine whether the night runs. Passed untouched: the window that leaves the plan mode, the question
-# tool, and an edit of the morning list of this night.
+# tool, and an edit of the morning list of this night. An engine that outlives its limit is refused:
+# it judged nothing, and the list of the night is not known then.
 #
 # The guard only refuses or says nothing: it never allows a call.
 #
-# FAIL-OPEN: no input, no jq, node or perl, a broken engine or one past 10 seconds — the window opens.
+# FAIL-OPEN: no input, no engine or a broken one — the window opens.
+# With node or jq missing this hook passes. The dispatcher refuses a missing command first.
 
 RT_GUARD_NAME=night-permission-guard
 RT_GUARD_RULE=autonomous-work
@@ -51,7 +53,15 @@ permission_refusal() {
     local answer list file
     # shellcheck disable=SC1091
     . "$here/night-call.sh" 2>/dev/null || return 0
-    answer="$(rt_night_call "$asked")" || return 0
+    answer="$(rt_night_call "$asked")"
+    case $? in
+        0) ;;
+        124)
+            rt_night_refused PermissionRequest night-permission-guard.sh
+            return 0
+            ;;
+        *) return 0 ;;
+    esac
     list="$(printf '%s' "$answer" | jq -r '.list // empty' 2>/dev/null)"
     case "$tool" in
         Edit | Write | MultiEdit)

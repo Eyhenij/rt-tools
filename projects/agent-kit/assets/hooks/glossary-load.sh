@@ -7,7 +7,8 @@
 # surfaces in a reply, though the files no longer have it. Here the glossary arrives before the
 # first message and applies to texts and replies alike.
 #
-# FAIL-OPEN: no file or no `jq` — leave silently. The session matters more than the glossary.
+# FAIL-OPEN: no file — leave silently. The session matters more than the glossary.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 

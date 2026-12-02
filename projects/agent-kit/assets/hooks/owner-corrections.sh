@@ -13,8 +13,9 @@
 # the package lands in foreign trees. A message that opens with a tag comes from the application, not
 # from a person.
 #
-# FAIL-OPEN: no input, no parser, no mark file — exit with zero and no output. This hook never refuses
-# and never adds to the context.
+# FAIL-OPEN: no input, no mark file — exit with zero and no output. This hook never refuses and
+# never adds to the context.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || exit 0

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/git-guard-delivery.sh · bea6a9d59b57 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/git-guard-delivery.sh · 8f7b0090a3cc · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
+# rt-hook-timeout: 3600
 # Requires: hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Delivery guard. PreToolUse on creating a branch, on the push and on opening a PR.
 #
@@ -37,7 +38,8 @@
 #   RT_COMMIT_EMAIL      — the address of a machine commit; its left part recognises the commit too.
 # A refusal names what is wrong and what fixes it: one without an action is bypassed, not obeyed.
 #
-# FAIL-OPEN: not a repository, no parser, broken input, no profile — let through.
+# FAIL-OPEN: not a repository, broken input, no profile — let through.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not here.
 RT_GUARD_NAME=git-guard-delivery

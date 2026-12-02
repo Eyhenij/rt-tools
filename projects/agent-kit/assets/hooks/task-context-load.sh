@@ -11,8 +11,9 @@
 # The grill (`grill.md`) is given as a path, not as text: it does not change, it is bulky and it is
 # needed less often than the rest.
 #
-# FAIL-OPEN: no `jq`, not a git repository, no task folder — we exit silently. The session matters
-# more than the context.
+# FAIL-OPEN: not a git repository, no task folder — we exit silently. The session matters more
+# than the context.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 

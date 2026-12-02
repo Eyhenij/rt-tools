@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/handoff-entry-guard.sh · 1be19b9e44ca · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/handoff-entry-guard.sh · 9f474a48b8c0 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, rules/task-flow.md, hooks/deny-tail.sh, hooks/write-targets.sh
 # Handover entry guard: a session started from a handover edits no file until the work-conduct rule
@@ -13,7 +13,8 @@
 # The session is recognised by the owner's first message: it names the handover path or carries its
 # text. The rule load is recognised by a call of the rules tool in the same session.
 #
-# FAIL-OPEN: no `jq`, no transcript, no handover in the message → pass.
+# FAIL-OPEN: no transcript, no handover in the message → pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is recorded by the shared deny tail, not by the
 # guard itself.

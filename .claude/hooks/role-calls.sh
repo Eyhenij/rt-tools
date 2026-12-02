@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/role-calls.sh · 67e783b4ef41 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/role-calls.sh · 2bdf6759d366 · правится надстройкой, не здесь
 # rt-hook: PostToolUse Agent|Task
 # rt-hook: UserPromptSubmit
 # rt-hook: SubagentStop
@@ -20,7 +20,8 @@
 # of the branch, and on the main branch the epic number of the copy's assignment, read by
 # `checks/tree-assignment.mjs` where it is laid out.
 #
-# FAIL-OPEN: no input, no parser, no record — exit with zero and no output. This hook never refuses.
+# FAIL-OPEN: no input, no record — exit with zero and no output. This hook never refuses.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || exit 0

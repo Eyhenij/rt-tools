@@ -131,8 +131,10 @@ Not applicable: a guard judges one edit of one branch.
 
 ## Decisions
 
-- **Refusing in favour of the work.** There is no parser of the input, it is not a git repository, a
-  foreign tool — the guard lets it through: a broken guard has no right to jam the work.
+- **Refusing in favour of the work.** It is not a git repository, a foreign tool — the guard lets it
+  through: a broken guard has no right to jam the work. With no parser of the input the dispatcher
+  refuses before the guard is called (`docs/specs/agent-kit/dispatch/spec.md`); past the dispatcher
+  the guard passes.
 - **Two requirements — two guards.** By one file a refusal of the requirement of the agreement lifted
   the requirement of the task folder along with it, and the tree never asked to hold them together.
 

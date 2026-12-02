@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/metric-send-start.sh · 8230e33bf0c7 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/metric-send-start.sh · 571f725bc263 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-hook: Stop
 # rt-hook: SessionEnd
@@ -13,8 +13,9 @@
 # A second copy has no command of its own more often than not, so the main copy is asked as well,
 # and a tree with an address and nothing to send with is named at the start too.
 #
-# FAIL-OPEN: no `jq`, no mark, no address, no package command — the session goes on. A side job has no
-# right to stop it, so this hook prints no refusal at all and always exits with zero.
+# FAIL-OPEN: no mark, no address, no package command — the session goes on. A side job has no right
+# to stop it, so this hook prints no refusal at all and always exits with zero.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/observe.sh" 2>/dev/null || true
