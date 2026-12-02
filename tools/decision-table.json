@@ -1,4 +1,4 @@
-# rt-kit v0.43.0 · checks/decision-table.json · 78a63e661cde · правится надстройкой, не здесь
+# rt-kit v0.43.0 · checks/decision-table.json · 16361d9f7a3a · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: close the choice by the fork decider `fork.mjs`, which picks by the written rules and writes the line into the progress, or take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -377,6 +377,7 @@
                 "monitor_stream",
                 "night_ask",
                 "night_plan_mode",
+                "ask_after_plan",
                 "night_permission",
                 "rerun_run",
                 "read_run_log"
@@ -828,6 +829,10 @@
         },
         {
             "file": "night-permission-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "after-plan-ask-guard.sh",
             "kind": "guard"
         },
         {
@@ -9171,6 +9176,20 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"EnterPlanMode\",tool_input:{},cwd:env.T}'"
             },
             "text": "BLOCKED by night-ask-guard: the night runs by the morning list {list}, and the plan mode is left only through its approval window, which waits for an owner who is away. The lawful move: write the plan into the files of the task folder without entering the mode; a plan that waits for approval is postponed, its line in {list} names what it waits for, and the next work is taken. There is no lawful form of bypass for this refusal."
+        },
+        {
+            "area": "turn",
+            "hook": "after-plan-ask-guard.sh",
+            "when": {},
+            "action": "ask_after_plan",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "close each question by the fork decider",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'console.log(JSON.stringify({refuse:true}))' > \"$T/engine.mjs\"; export RT_FLOW_ENGINE=\"$T/engine.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"AskUserQuestion\",tool_input:{questions:[{question:\"Which?\",options:[{label:\"A\"},{label:\"B\"}]}]},cwd:env.T}'"
+            },
+            "text": "BLOCKED by after-plan-ask-guard: the plan of this branch is approved, and after the plan the owner is not asked — every question was due at planning. The lawful move: close each question by the fork decider, which picks by the written rules and writes the line into the progress: {forks}. Give the sign of the fork and the cost to redo of every option yourself; a ground — the owner's word, a law or the mission — goes with `--by` and `--pick`. A fork the decider postpones or refuses is written as a line of the decisions along the way, and the work goes on without it. Do not ask the question as text in the chat either. There is no lawful form of bypass for this refusal."
         },
         {
             "area": "turn",
