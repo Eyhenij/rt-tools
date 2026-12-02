@@ -179,6 +179,45 @@ describe('RtDateRangePanelComponent', (): void => {
         expect(textOf(qa(fixture, 'date-range-summary'))).toBe('7 days');
     });
 
+    it('SC-UKV-2103 — в узком окне всплывающая панель показывает один месяц и листает по одному, варианты колонкой', (): void => {
+        const { fixture }: IPanel = setup({ single: true, value: { start: '2026-10-12', end: '2026-10-15' } });
+        const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+        expect(titles(fixture)).toEqual(['Октябрь 2026']);
+        expect(host.classList).toContain('rt-date-range-panel--single');
+        expect(host.classList).not.toContain('rt-date-range-panel--sheet');
+        expect(preset(fixture, 'last-7')).not.toBeNull();
+
+        nav(fixture, 'calendar-next-month').click();
+        fixture.detectChanges();
+
+        expect(titles(fixture)).toEqual(['Ноябрь 2026']);
+    });
+
+    it('SC-UKV-2104 — в одном месяце стрелка с последнего дня листает месяц, «вперёд» гаснет по показанному месяцу', (): void => {
+        const { fixture }: IPanel = setup({ single: true, max: '2026-11-20', value: { start: '2026-10-31', end: '2026-10-31' } });
+        expect(nav(fixture, 'calendar-next-month').disabled).toBe(false);
+
+        (day(fixture, '2026-10-31')?.nativeElement as HTMLElement).dispatchEvent(
+            new KeyboardEvent('keydown', { key: 'ArrowRight', cancelable: true })
+        );
+        fixture.detectChanges();
+
+        expect(titles(fixture)).toEqual(['Ноябрь 2026']);
+        expect(day(fixture, '2026-11-01')?.nativeElement.getAttribute('tabindex')).toBe('0');
+        expect(nav(fixture, 'calendar-next-month').disabled).toBe(true);
+    });
+
+    it('SC-UKV-2105 — в одном месяце выбранный в сетке месяц возвращается к своим дням одним месяцем', (): void => {
+        const { fixture }: IPanel = setup({ single: true, value: { start: '2026-10-12', end: '2026-10-15' } });
+        press(fixture, qaAll(fixture, 'calendar-month-title')[0]);
+        expect(qaAll(fixture, 'date-range-month').length).toBe(12);
+
+        press(fixture, el(fixture, '[qa-dataid="date-range-month"][data-key="2026-03"]'));
+
+        expect(titles(fixture)).toEqual(['Март 2026']);
+    });
+
     function cellKeys(fixture: ComponentFixture<RtDateRangePanelComponent>, id: string): string[] {
         return qaAll(fixture, id).map((node: DebugElement): string => (node.nativeElement as HTMLElement).getAttribute('data-key') ?? '');
     }

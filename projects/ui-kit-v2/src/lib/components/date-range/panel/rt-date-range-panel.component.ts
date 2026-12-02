@@ -113,6 +113,7 @@ interface IPresetView {
     host: {
         class: BEM_BLOCK,
         '[class.rt-date-range-panel--sheet]': 'sheet()',
+        '[class.rt-date-range-panel--single]': 'single() && !sheet()',
         '(keydown.escape)': 'onEscape($event)',
     },
 })
@@ -239,6 +240,10 @@ export class RtDateRangePanelComponent {
     public readonly max: InputSignal<string | null> = input<string | null>(null);
     /** Раскладка нижней шторки: один месяц, варианты строкой сверху, дни под палец. */
     public readonly sheet: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+    /** Один месяц во всплывающей панели: окно не вмещает два рядом. Варианты остаются колонкой слева. */
+    public readonly single: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
     /**
@@ -386,10 +391,10 @@ export class RtDateRangePanelComponent {
         }
     }
 
-    /** Показанные месяцы `YYYY-MM`: два рядом, в шторке — один. */
+    /** Показанные месяцы `YYYY-MM`: два рядом, в шторке и в узком окне — один. */
     #shown(): string[] {
         const first: string = this.shownMonth();
-        return this.sheet() ? [first] : [first, rtDateAddMonths(first, 1)];
+        return this.sheet() || this.single() ? [first] : [first, rtDateAddMonths(first, 1)];
     }
 
     #lastShown(): string {
