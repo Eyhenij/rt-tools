@@ -63,55 +63,71 @@ typed 'слово при отказывающем git-хуке'
 case_of 'git-хуки дерева коммиту базы не мешают' "$(git -C "$T" show HEAD:$B/RT-1-x.md | grep -c 'отказывающем')" 1
 git -C "$T" config --unset core.hooksPath
 
+G="$T/.git/rt-owner-words"
+D="$(date +%Y-%m-%d)-abcdef12"
 : >"$T/.git/MERGE_HEAD"
 typed 'слово во время слияния'
-case_of 'во время слияния записано, не закоммичено' "$(holds "$T/$B/RT-1-x.md" 'во время слияния'):$(git -C "$T" status --porcelain | tr -d '\n')" "да: M $B/RT-1-x.md"
+case_of 'во время слияния слово ждёт вне дерева, копия чистая' "$(holds "$G/RT-1-x.md" '> слово во время слияния'):$(git -C "$T" status --porcelain)" 'да:'
 rm -f "$T/.git/MERGE_HEAD"
-git -C "$T" add -A && git -C "$T" commit -q -m merge
+typed 'слово после слияния'
+case_of 'ждавшее слово ушло в коммит ветки' "$(git -C "$T" show HEAD:$B/RT-1-x.md | grep -cE 'во время слияния|после слияния'):$([ -f "$G/RT-1-x.md" ] && echo ждёт)" '2:'
 
 git -C "$T" checkout -q -b RT-2-y
 typed 'слово на ветке без папки задачи'
-case_of 'папка задачи разобрана — файл даты и сессии' "$(holds "$T/$B/$(date +%Y-%m-%d)-abcdef12.md" '> слово на ветке без папки задачи')" да
-case_of 'ветка без папки задачи не коммитится' "$(git -C "$T" log -1 --format=%s)" merge
-rm -f "$T/$B/$(date +%Y-%m-%d)-abcdef12.md"
-
+case_of 'папка задачи разобрана — слово ждёт в каталоге git' "$(holds "$G/$D.md" '> слово на ветке без папки задачи')" да
+case_of 'без папки задачи коммита нет, копия чистая' "$(git -C "$T" log -1 --format=%s):$(git -C "$T" status --porcelain)" 'docs: слова владельца (RT-1):'
 git -C "$T" checkout -q main
 case_of 'переход на main проходит' "$(git -C "$T" branch --show-current)" main
 typed 'слово на главной ветке'
-case_of 'вне ветки задачи — файл даты и сессии' "$(holds "$T/$B/$(date +%Y-%m-%d)-abcdef12.md" '> слово на главной ветке')" да
-case_of 'на main не коммитится' "$(git -C "$T" log -1 --format=%s)" base
-rm -rf "$T/$B"
-
+case_of 'на main слово ждёт, коммита нет, копия чистая' "$(holds "$G/$D.md" '> слово на главной ветке'):$(git -C "$T" log -1 --format=%s):$(git -C "$T" status --porcelain)" 'да:base:'
 git -C "$T" checkout -q --detach
 typed 'слово на отсоединённой HEAD'
-case_of 'отсоединённая HEAD не пишет' "$([ -d "$T/$B" ] && echo есть || echo нет)" нет
+case_of 'отсоединённая HEAD — слово ждёт' "$(holds "$G/$D.md" '> слово на отсоединённой HEAD')" да
 git -C "$T" checkout -q RT-1-x
+typed 'слово рядом с ждущими'
+case_of 'ждущие слова ушли в базу ветки' "$(git -C "$T" show HEAD:$B/RT-1-x.md | grep -cE 'без папки задачи|главной ветке|отсоединённой HEAD|рядом с ждущими'):$(ls "$G" 2>/dev/null | wc -l | tr -d ' ')" '4:0'
+case_of 'в коммите только файл ветки' "$(git -C "$T" show --name-only --format= HEAD)" "$B/RT-1-x.md"
 
-typed 'ключи glpat-abcdefghij0123456789 и postgres://admin:S3cretPass@db.local/x, пароль: hunter2super'
-case_of 'ключи, пароль ссылки и пароль вырезаны' "$(holds "$T/$B/RT-1-x.md" '> ключи [ключ вырезан] и postgres://[ключ вырезан]@db.local/x, пароль: [ключ вырезан]')" да
-
-git -C "$T" checkout -q main && typed 'слово на main до ветки' && git -C "$T" checkout -q RT-1-x
-typed 'слово рядом с файлом даты'
-case_of 'файл даты не уходит в коммит ветки' "$(git -C "$T" show --name-only --format= HEAD)" "$B/RT-1-x.md"
-rm -f "$T/$B/$(date +%Y-%m-%d)-abcdef12.md"
+typed 'ключи glpat-abcdefghij0123456789 sk_live_51Habcdefghij0123 и postgres://admin:S3cretPass@db.local/x, пароль: hunter2super'
+case_of 'ключи, пароль ссылки и пароль вырезаны' "$(holds "$T/$B/RT-1-x.md" '> ключи [ключ вырезан] [ключ вырезан] и postgres://[ключ вырезан]@db.local/x, пароль: [ключ вырезан]')" да
+typed 'aws_secret_access_key = wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY12, PASSWORD=Qwerty123'
+case_of 'секрет и пароль по имени вырезаны' "$(holds "$T/$B/RT-1-x.md" '> aws_secret_access_key = [ключ вырезан], PASSWORD=[ключ вырезан]')" да
+typed 'task-delivery-loop-run, Пароль: обязателен, token: string, https://host.example:8080/path?a=1@b'
+case_of 'слова похожие на ключ не режутся' "$(holds "$T/$B/RT-1-x.md" '> task-delivery-loop-run, Пароль: обязателен, token: string, https://host.example:8080/path?a=1@b')" да
 
 : >"$T/.git/index.lock"
 typed 'слово при занятом индексе'
-case_of 'занятый индекс — записано, не закоммичено' "$(git -C "$T" log -1 --format=%s | grep -c 'слова'):$(holds "$T/$B/RT-1-x.md" 'при занятом индексе')" "1:да"
-rm -f "$T/.git/index.lock" && git -C "$T" commit -q -m lock -- "$B"
+case_of 'занятый индекс — слово ждёт, копия чистая' "$(holds "$G/RT-1-x.md" 'при занятом индексе'):$(git -C "$T" status --porcelain)" 'да:'
+rm -f "$T/.git/index.lock"
+typed 'слово после замка'
+case_of 'после замка ждавшее слово в коммите' "$(git -C "$T" show HEAD:$B/RT-1-x.md | grep -cE 'при занятом индексе|после замка')" 2
 
 W="$T.second"
 git -C "$T" worktree add -q -b RT-8-mine "$W" && mkdir -p "$W/docs/tasks/RT-8-mine"
-jq -cn --arg c "$W" '{session_id:"abcdef123456",hook_event_name:"UserPromptSubmit",prompt:"слово во второй копии",cwd:$c}' | (cd "$T" && CLAUDE_PROJECT_DIR="$T" bash "$H")
-case_of 'вторая копия коммитит в свою ветку' "$(git -C "$W" log -1 --format=%s):$(git -C "$T" log -1 --format=%s)" 'docs: слова владельца (RT-8):lock'
+in_copy() { jq -cn --arg c "$1" --arg p "$2" '{session_id:"abcdef123456",hook_event_name:"UserPromptSubmit",prompt:$p,cwd:$c}' | (cd "$T" && CLAUDE_PROJECT_DIR="$T" bash "$H"); }
+in_copy "$W" 'слово во второй копии'
+case_of 'вторая копия коммитит в свою ветку' "$(git -C "$W" log -1 --format=%s):$(git -C "$T" show HEAD:$B/RT-1-x.md | grep -c 'во второй копии')" 'docs: слова владельца (RT-8):0'
 git -C "$T" worktree remove --force "$W"
+git -C "$T" worktree add -q --detach "$W"
+in_copy "$W" 'слово во второй копии без ветки'
+case_of 'вторая копия без ветки — слово ждёт' "$(holds "$G/$D.md" 'во второй копии без ветки')" да
+git -C "$T" worktree remove --force "$W" && rm -f "$G/$D.md"
 
 printf 'a\n' >"$T/a.txt" && git -C "$T" add a.txt && git -C "$T" commit -q -m a
-git -C "$T" checkout -q -b RT-3-z main && mkdir -p "$T/docs/tasks/RT-3-z" && printf 'b\n' >"$T/a.txt" && git -C "$T" add a.txt && git -C "$T" commit -q -m b
+git -C "$T" checkout -q -b RT-3-z main && mkdir -p "$T/docs/tasks/RT-3-z" && printf 'p\n' >"$T/docs/tasks/RT-3-z/progress.md"
+printf 'b\n' >"$T/a.txt" && git -C "$T" add -A && git -C "$T" commit -q -m b
+typed 'слово до перебазирования'
 git -C "$T" rebase -q RT-1-x >/dev/null 2>&1
 typed 'слово на конфликте перебазирования'
-case_of 'на перебазировании записано в файл ветки' "$(holds "$T/$B/RT-3-z.md" 'конфликте перебазирования')" да
-git -C "$T" rebase --abort && git -C "$T" checkout -q RT-1-x
+case_of 'на перебазировании слово ждёт, копия без новых правок' "$(holds "$G/RT-3-z.md" 'конфликте перебазирования'):$(git -C "$T" status --porcelain | grep -c owner-words)" 'да:0'
+printf 'c\n' >"$T/a.txt" && git -C "$T" add a.txt
+case_of 'перебазирование продолжается' "$(GIT_EDITOR=true git -C "$T" rebase --continue >/dev/null 2>&1; echo $?)" 0
+typed 'слово после перебазирования'
+case_of 'ждавшее на перебазировании слово в коммите ветки' "$(git -C "$T" show HEAD:$B/RT-3-z.md | grep -cE 'конфликте перебазирования|после перебазирования')" 2
+git -C "$T" checkout -q RT-1-x
+
+typed "$(printf 'план переделай\n<system-reminder>\nсреда сказала своё\n</system-reminder>')"
+case_of 'блок среды в сообщении не слово владельца' "$(holds "$T/$B/RT-1-x.md" '> план переделай'):$(holds "$T/$B/RT-1-x.md" 'среда сказала')" 'да:нет'
 
 printf '' >"$T/.claude/rt-kit/project.sh"
 typed 'слово без настройки дерева'

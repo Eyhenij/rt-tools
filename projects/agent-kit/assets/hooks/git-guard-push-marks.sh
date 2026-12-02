@@ -179,7 +179,7 @@ rt_push_adds_nothing() {
 # index is read rather than the head: a mark is trusted on a clean copy alone, where the two match.
 rt_push_mark_key() {
     local tree base_sha='' unread=''
-    unread="$({ command -v rt_push_check_unread >/dev/null 2>&1 && rt_push_check_unread "$1" 2>/dev/null; printf '\n:(top,exclude)docs/product/owner-words\n'; } | sed '/^$/d')" # no check reads the owner's words
+    unread="$({ command -v rt_push_check_unread >/dev/null 2>&1 && rt_push_check_unread "$1" 2>/dev/null; printf '\n:(top,exclude)docs/product/owner-words\n'; } | sed '/^$/d')" # the owner's words are outside every check
     if [ -n "$unread" ]; then
         # shellcheck disable=SC2086
         # A listing that failed gives no key: its empty output would hash to one constant, and a

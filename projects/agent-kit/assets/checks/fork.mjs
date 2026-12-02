@@ -15,12 +15,14 @@
  * and a review reads it there.
  *
  * A quotation is a whole sentence of four words at least, looked up only where its author writes it:
- * the owner's in «The owner request» of the grill of the branch and in the «Слово владельца» paragraph
- * of the plan of its epic and in the knowledge base of the branch — of any branch for a reversible fork —
- * a law in the laws, the mission in the missions, a line of the direction of the product when its
- * quotation «…» stands among the owner's words. It speaks of the fork: it
- * shares a word with the question, and the owner's word on an irreversible, outward or payment fork
- * shares a word with the picked option too. Consumers call the command: the check lives only here.
+ * the owner's in «The owner request» and the answers of «Questions and answers» of the grill of the
+ * branch, in the «Слово владельца» paragraph of the plan of its epic and in the knowledge base of the
+ * branch — of any branch for a reversible fork; an answer in a window counts at any length, with its
+ * question. A law in the laws, the mission in the missions, a line of the direction of the product when
+ * its quotation «…» stands among the owner's words and holds most stems of the line. It speaks of the
+ * fork: it shares a word with the question, and the owner's word names the picked option; a forbidding
+ * word of the owner postpones an irreversible, outward or payment fork. Consumers call the command: the
+ * check lives only here.
  *
  * Prints the answer as JSON; exit 0 for a pick or a postponement, 2 for a refusal.
  */
@@ -36,8 +38,15 @@ const COMMON = new Set(['чтобы', 'котор', 'после', 'перед', 
 const GROUND = { owner: 'слово владельца', law: 'закон', mission: 'миссия', direction: 'направление продукта' };
 
 const flat = (text) => text.replace(/\s+/g, ' ').trim();
+const stems4 = (text) => new Set((text.toLowerCase().match(/\p{L}{4,}/gu) ?? []).map((w) => w.slice(0, 4)));
 const stems = (text) => new Set((text.toLowerCase().match(/\p{L}{5,}/gu) ?? []).map((w) => w.slice(0, 5)).filter((s) => !COMMON.has(s)));
 const shares = (a, b) => [...stems(a)].some((s) => stems(b).has(s));
+// An option is named by a word of four letters shared with it: «удаляй» names «удалить».
+const names = (quote, option) => [...stems4(option)].some((s) => stems4(quote).has(s));
+// Most stems of a line stand in the quotation: the line retells it, not one word of it.
+const covers = (quote, line) => [...stems(line)].filter((s) => stems(quote).has(s)).length * 2 >= Math.max(1, stems(line).size);
+// A forbidding word: it never picks the act it names.
+const FORBIDS = /(^|[^\p{L}])(не|нет|никогда|нельзя|запрещ\p{L}*|never|not|don't|no)(?![\p{L}])/iu;
 const refuse = (missing) => ({ decision: 'refuse', missing });
 const picked = (option, reason, cost) => ({ decision: 'pick', option, reason, cost });
 const postponed = (reason) => ({ decision: 'postpone', reason });
@@ -53,8 +62,9 @@ const ROWS = [
     (f) => (f.pick && !f.options.includes(f.pick) ? refuse(`the option «${f.pick}» among the options`) : null),
     (f) => (Object.values(f.undo).some((m) => !Number.isFinite(m)) ? refuse('the cost to redo as a whole number of minutes') : null),
     (f) => (f.ground && !f.ground.found ? refuse(`a quotation (${f.ground.kind}): a whole sentence of ${MIN_WORDS} words at least, found where its author writes it`) : null),
-    (f) => (f.ground && !shares(f.ground.quote, f.question) ? refuse('a quotation that speaks of this question: a word shared with it') : null),
-    (f) => (f.ground?.kind === 'owner' && !shares(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
+    (f) => (f.ground && !shares(f.ground.asked ?? f.ground.quote, f.question) ? refuse('a quotation that speaks of this question: a word shared with it') : null),
+    (f) => (f.ground?.kind === 'owner' && f.sign !== 'reversible' && FORBIDS.test(f.ground.quote) ? postponed(`${f.sign}, слово владельца запрещает: ждёт его при планировании`) : null),
+    (f) => (f.ground?.kind === 'owner' && !names(f.ground.quote, f.pick) ? refuse("the owner's word naming the act of the picked option") : null),
     (f) => (f.ground?.kind === 'owner' ? picked(f.pick, `слово владельца: «${f.ground.quote}» (${f.ground.file})`, costOf(f, f.pick)) : null),
     (f) => (f.sign !== 'reversible' ? postponed(`${f.sign}, слова владельца нет: ждёт его при планировании`) : null),
     (f) => (f.ground && !Number.isFinite(f.undo[f.pick]) ? refuse('the cost to redo of the picked option: --undo') : null),
@@ -92,13 +102,18 @@ const sentences = (text) =>
         .filter(Boolean);
 
 const BASE = 'docs/product/owner-words';
-// A file of the knowledge base: the question of a window is the executor's text, never the owner's quotation.
-const words = (file) => ({ file, text: read(file).replace(/^Вопрос окна:.*$/gm, '') });
+// A file of the knowledge base: the question of a window is the executor's text, never the owner's quotation; the lines of
+// one word are joined, and a window keeps its answer with its question.
+const words = (file) => {
+    const raw = read(file);
+    const windows = [...raw.matchAll(/^Вопрос окна: (.*)\n\n((?:> .*\n?)+)/gm)].map((m) => ({ asked: m[1], answer: flat(m[2].replace(/^> ?/gm, '')).replace(/[.!?…]+$/, '') }));
+    return { file, text: raw.replace(/^Вопрос окна:.*$/gm, '').replace(/^> ?/gm, ''), windows };
+};
 const epicWords = (files) => files.map((file) => ({ file, text: read(file).split(/\n\s*\n/).filter((p) => /^Слово владельца/.test(p)).join('\n') }));
-// The grill speaks for the owner in its request and in the answers of its windows; a bold line there is the executor's question.
+// The grill speaks for the owner in its request and in the answers of its windows; a bold paragraph there is the executor's question.
 const grillOf = (branch, root) => {
     const text = read(join(root, 'docs/tasks', branch, 'grill.md'));
-    return { file: join(root, 'docs/tasks', branch, 'grill.md'), text: `${section(text, 'The owner request')}\n\n${section(text, 'Questions and answers').replace(/^\*\*.*$/gm, '')}` };
+    return { file: join(root, 'docs/tasks', branch, 'grill.md'), text: `${section(text, 'The owner request')}\n\n${section(text, 'Questions and answers').replace(/^\*\*(?:(?!\n\s*\n)[\s\S])*?\*\*[ \t]*$/gm, '')}` };
 };
 
 /** The texts where the author of the ground writes it: [{ file, text }]. The base of another branch speaks only to a reversible fork. */
@@ -114,19 +129,23 @@ function sourcesOf(kind, branch, root, sign) {
 
 /**
  * A line of the direction counts when a quotation «…» on it stands among the owner's words — the base,
- * the grill, any epic plan — and speaks of what the line says: a quotation sharing no word with it is borrowed.
+ * the grill, any epic plan — and most stems of the line stand in it: a line that retells no quotation is invented.
  */
 function directionHolds(text, want, branch, root) {
     const line = text.split('\n').find((l) => sentences(l).includes(want)) ?? '';
     const quotes = [...line.matchAll(/«([^»]+)»/g)].map((m) => flat(m[1]).replace(/[.!?…]+$/, ''));
     const owner = [grillOf(branch, root), ...epicWords(mds(join(root, 'docs/plans'))), ...mds(join(root, BASE)).map(words)];
-    return quotes.some((q) => shares(q, want) && owner.some(({ text: t }) => sentences(t).includes(q)));
+    return quotes.some((q) => covers(q, want) && owner.some(({ text: t }) => sentences(t).includes(q)));
 }
 
 function lookUp(ground, branch, root, sign) {
     const want = flat(ground.quote).replace(/[.!?…]+$/, '');
+    const sources = GROUND[ground.kind] ? sourcesOf(ground.kind, branch, root, sign) : [];
+    // An answer in a window is short; it counts together with its question, whatever its length.
+    const window = ground.kind === 'owner' && sources.flatMap((s) => (s.windows ?? []).map((w) => ({ ...w, file: s.file }))).findLast((w) => w.answer === want);
+    if (window) return { ...ground, quote: want, asked: window.asked, found: true, file: relative(root, window.file) };
     if (want.split(' ').length < MIN_WORDS || !GROUND[ground.kind]) return { ...ground, found: false };
-    const hit = sourcesOf(ground.kind, branch, root, sign).find(({ text }) => sentences(text).some((s) => s === want));
+    const hit = sources.find(({ text }) => sentences(text).some((s) => s === want));
     const found = Boolean(hit) && (ground.kind !== 'direction' || directionHolds(hit.text, want, branch, root));
     return { ...ground, quote: want, found, file: hit ? relative(root, hit.file) : null };
 }

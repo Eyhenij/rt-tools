@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/owner-words.sh · c1d06e568640 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/owner-words.sh · c5da0a538bdf · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PostToolUse AskUserQuestion
 # Requires: hooks/hook-input.sh
 #
 # The knowledge base of the decider. Every word of the owner — a typed message and an answer in a
-# window — is written verbatim under its date into `docs/product/owner-words/<branch>.md`; off a task
-# branch into `<date>-<session>.md`. The question of a window is written by the executor, so it
+# window — is written verbatim under its date into `docs/product/owner-words/<branch>.md` of a task
+# branch. Off it, and while git is busy, the word waits in the git directory, and the next word on a
+# task branch takes it into the base. The question of a window is written by the executor, so it
 # stands on a line of its own, «Вопрос окна: …», which the decider never takes as a quotation. What
 # looks like a key or a token is cut. On a task branch the base is committed at once, by its path
 # alone, under the machine account and past the commit hooks: a formatter must not change a verbatim
-# word, and the copy stays clean. During a merge, a rebase, a cherry-pick,
-# a revert or a locked index the word is only written; a file of a date is never committed.
+# word, and the copy stays clean.
 #
 # Why. On 2 December 2026 the owner asked for a knowledge base of the decider holding everything he
 # says, in the repository.
@@ -37,7 +37,8 @@ entry() {
     case "$(printf '%s' "$input" | jq -r '.hook_event_name // ""')" in
         UserPromptSubmit)
             local text
-            text="$(printf '%s' "$input" | jq -r '.prompt // ""')"
+            # A block the application appends to the message is not the owner's.
+            text="$(printf '%s' "$input" | jq -r '.prompt // ""' | sed '/^<system-reminder>/,/^<\/system-reminder>/d')"
             # A message of the application opens with its own tag; a pasted block of markup is the owner's.
             [ -n "$text" ] && ! printf '%s' "$text" | head -1 | grep -qE '^<(task-notification|system-reminder|command-|local-command|bash-|user-prompt|ide_)' || return 1
             printf '%s\n' "$text" | sed 's/^/> /'
@@ -50,36 +51,43 @@ entry() {
     esac
 }
 word="$(entry)" && [ -n "$word" ] || exit 0
-word="$(printf '%s\n' "$word" | sed -E 's/(ghp_|gho_|ghs_|github_pat_|glpat-|npm_|sk-|xox[bpas]-|AKIA)[A-Za-z0-9_-]{10,}/[ключ вырезан]/g
-    s/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_.-]+/[ключ вырезан]/g; s#://[^/:@ ]+:[^@ ]+@#://[ключ вырезан]@#g
-    s/([Pp]assword|[Pp]asswd|[Ss]ecret|[Tt]oken|пароль|Пароль)([[:space:]]*[:=][[:space:]]*)[^[:space:]]+/\1\2[ключ вырезан]/g')"
+word="$(printf '%s\n' "$word" | sed -E 's/(^|[^A-Za-z0-9_-])(ghp_|gho_|ghs_|github_pat_|glpat-|npm_|sk-|sk_live_|sk_test_|rk_live_|xox[bpas]-|AKIA|AIza)[A-Za-z0-9_-]{10,}/\1[ключ вырезан]/g
+    s/eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_.-]+/[ключ вырезан]/g; s#://[^/:@ ]+:[^@ /]+@#://[ключ вырезан]@#g; s/[0-9]{8,10}:[A-Za-z0-9_-]{35}/[ключ вырезан]/g
+    s/([A-Za-z_]*([Pp]ass(word|wd)|PASSWORD|[Ss]ecret|SECRET|[Tt]oken|TOKEN)[A-Za-z_]*|[Пп]ароль)([[:space:]]*[:=][[:space:]]*|[[:space:]]+)[A-Za-z!@#$%^&*_+=.\/-]*[0-9][A-Za-z0-9!@#$%^&*_+=.\/-]*/\1\4[ключ вырезан]/g')"
 
 # The copy the session stands in: a second working tree of the same repository writes into its own branch.
 cwd="$(printf '%s' "$input" | jq -r '.cwd // ""')"
 common() { git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null; }
 [ -n "$cwd" ] && [ -n "$(common "$cwd")" ] && [ "$(common "$cwd")" = "$(common "$root")" ] && root="$(git -C "$cwd" rev-parse --show-toplevel)"
-cd "$root" 2>/dev/null || exit 0
-# On a rebase HEAD is detached: the branch is the one being rebased.
+cd "$root" 2>/dev/null && held="$(common .)/rt-owner-words" && [ "$held" != /rt-owner-words ] || exit 0
+# On a rebase HEAD is detached: the branch is the one being rebased. A detached HEAD else has no branch.
 branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null)" ||
     branch="$(cat "$(git rev-parse --git-path rebase-merge/head-name)" "$(git rev-parse --git-path rebase-apply/head-name)" 2>/dev/null | sed 's#^refs/heads/##' | head -1)"
-[ -n "$branch" ] || exit 0
 task=no
 # A branch whose task folder is taken apart is done: a word said there belongs to the next work.
-command -v rt_task_branch_ok >/dev/null 2>&1 && rt_task_branch_ok "$branch" >/dev/null 2>&1 && [ -d "docs/tasks/$branch" ] && task=yes
-dir=docs/product/owner-words
-name="$branch"
-[ "$task" = yes ] || name="$(date +%Y-%m-%d)-$(printf '%s' "$input" | jq -r '.session_id // "s"' | cut -c1-8)"
-mkdir -p "$dir" && printf '### %s\n\n%s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$word" >>"$dir/$name.md" || exit 0
-
-[ "$task" = yes ] || exit 0
-for busy in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply index.lock; do
-    [ -e "$(git rev-parse --git-path "$busy" 2>/dev/null)" ] && exit 0
+[ -n "$branch" ] && command -v rt_task_branch_ok >/dev/null 2>&1 && rt_task_branch_ok "$branch" >/dev/null 2>&1 && [ -d "docs/tasks/$branch" ] && task=yes
+for state in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply index.lock; do
+    [ -e "$(git rev-parse --git-path "$state" 2>/dev/null)" ] && [ "$task" = yes ] && task=busy
 done
+stamp() { printf '### %s\n\n%s\n\n' "$(date '+%Y-%m-%d %H:%M')" "$word"; }
+# Off a task branch, or while git is busy, the word waits outside the working tree: a file there stops a push, a
+# rebase and a checkout. The next word on a task branch takes every waiting file into the base of that branch.
+if [ "$task" != yes ]; then
+    name="$branch"
+    [ "$task" = busy ] || name="$(date +%Y-%m-%d)-$(printf '%s' "$input" | jq -r '.session_id // "s"' | cut -c1-8)"
+    mkdir -p "$held" && stamp >>"$held/$name.md"
+    exit 0
+fi
+dir=docs/product/owner-words
+mkdir -p "$dir" || exit 0
+for waiting in "$held"/[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*.md "$held/$branch.md"; do
+    [ -f "$waiting" ] && cat "$waiting" >>"$dir/$branch.md" && rm -f "$waiting"
+done
+stamp >>"$dir/$branch.md" || exit 0
 key="$(printf '%s' "$branch" | grep -oE '^[A-Z]+-[0-9]+')"
 mail="${RT_COMMIT_EMAIL:-}"
 [ -n "$mail" ] || mail="$(git config user.email)"
-# Only the file of this branch: a file of a date stays on this machine, or it breaks a checkout and a merge.
-git add -- "$dir/$name.md" 2>/dev/null &&
+git add -- "$dir/$branch.md" 2>/dev/null &&
     git -c core.hooksPath=/dev/null -c commit.gpgsign=false -c user.name="${RT_TASK_BOT:-$(git config user.name)}" -c user.email="$mail" \
-        commit -q -m "docs: слова владельца (${key:-$branch})" -- "$dir/$name.md" >/dev/null 2>&1
+        commit -q -m "docs: слова владельца (${key:-$branch})" -- "$dir/$branch.md" >/dev/null 2>&1
 exit 0
