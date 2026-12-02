@@ -13,8 +13,9 @@
 #                      both of the above for a move another guard names, merged; empty when the
 #                      work-conduct guards do not judge that move
 #
-# Both read the variables `rt_task_flow_context` sets. FAIL-OPEN: no jq, no git → empty answer, and
+# Both read the variables `rt_task_flow_context` sets. FAIL-OPEN: a failed read → empty answer, and
 # the caller judges nothing.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # shellcheck disable=SC1091
 [ -f "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/profile-check.sh" ] \

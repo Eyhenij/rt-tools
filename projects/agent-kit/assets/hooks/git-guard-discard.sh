@@ -15,8 +15,9 @@
 # The lawful bypass is the comment `# discard: <reason>` in the same command — the edits are named
 # by whoever throws them away.
 #
-# FAIL-OPEN: not a repository, no git, no parser, broken input — pass. A broken guard must not get
-# in the way of work.
+# FAIL-OPEN: not a repository, no git, broken input — pass. A broken guard must not get in the way
+# of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=git-guard-discard
 RT_GUARD_RULE=git-workflow

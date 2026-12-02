@@ -44,8 +44,12 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **A plan with no approval mark is refused a decision that is not complete, and all it lacks is named at once.**
 - **The decision is a table of nine rows, or one line with the reason there is none.**
 - **The guard lets a call through when the engine is absent, fails or prints nothing.**
-- **The engine runs under the first time limiter the machine has — `timeout`, `gtimeout`, perl — and without a limit when it has none.**
+- **Every hook that limits its engine refuses a call that outlived the limit.** An engine that ran
+  out of time judged nothing. The refusal names the variable that raises the limit. A value the limit
+  of the event has no room for is cut.
+- **The engine runs under the first time limiter the machine has — perl, `timeout`, `gtimeout` — and without a limit when it has none.**
 - **The perl limiter ends the whole process group of a call and gives the code 124, as `timeout` does.**
+- **Every hook that calls the engine under a limit calls it through the same limiter.**
 - **A tree override that does not build does not lift the hooks: they judge by the package description.**
 
 ## What is out of scope
@@ -161,5 +165,13 @@ None.
   scenario SC-AK-2021.
 - 2026-11-30 — task RT-3773: the perl limiter ended node alone, and what the engine had started
   outlived the limit; the limiter now ends the whole process group of the call; scenario SC-AK-2032.
+- 2026-11-30 — task RT-3779: the exit check, the conscience guard, the monitor guard, the guard of
+  calls after the owner's stop and the dispatcher limited a call by a plain `alarm`; all of them now
+  call it through the same limiter; scenario SC-AK-2045.
+- 2026-11-30 — task RT-3779: `timeout` moves itself into a process group of its own, so a hook ended
+  from outside, a nested limit and a child deaf to TERM left the call running; perl now goes first;
+  scenarios SC-AK-2021 and SC-AK-2045.
+- 2026-11-30 — task RT-3780: a call whose engine outlived the limit passed unjudged. The hooks and
+  the dispatcher refuse it now; scenario SC-AK-2043.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.

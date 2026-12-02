@@ -76,7 +76,7 @@ A night declared by words, with no moment named, has another list: `<ГГГГ-М
 handover directory; a list already under that name is renamed first. Its head quotes the owner's last
 message before leaving word for word and has no line `Автономно до:`. A new order that continues the
 night becomes the quote. Without the command the list of a night declared by words
-is written before any other step: with no list every window opens. While the night runs a window is
+is written before any other step: with no list no window is a night one. While the night runs a window is
 refused; a complaint about a stop or a ban on questions keeps the night. After it the line of the end
 is removed, that message goes into the quote, and the queue is asked again:
 

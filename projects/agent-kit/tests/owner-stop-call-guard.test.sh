@@ -105,7 +105,7 @@ fresh; printf 'not json\n{broken\n' >"$P"; ups "$NOTE" >/dev/null
 case_of 'неразборная запись — вызов проходит' "$(pre)" PASS
 fresh; typed 'делай задачу'; typed 'стоп'; notice
 printf '#!/usr/bin/env node\nsetTimeout(() => console.log(JSON.stringify({ refuseCalls: true, background: [] })), 3000);\n' >"$TMP/slow.mjs"
-case_of 'движок дольше предела — вызов проходит' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_STOP_CALL_LIMIT=1 pre)" PASS
+case_of 'движок дольше предела — вызов отказан' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_STOP_CALL_LIMIT=1 pre)" deny
 fresh; typed 'делай задачу'; typed 'стоп'
 big="$(jq -cn '{type:"assistant",timestamp:"2026-11-24T04:00:30.000Z",message:{content:[{type:"tool_use",id:"c",name:"Read",input:{file_path:"a"}}]}}')"
 for _ in $(seq 1 200); do printf '%s\n' "$big"; done >"$TMP/chunk"

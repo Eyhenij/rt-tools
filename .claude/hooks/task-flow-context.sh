@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/task-flow-context.sh · 0be468b35732 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/task-flow-context.sh · 1bc4b529a2d3 · правится надстройкой, не здесь
 # Shared parsing for the work-conduct guards. NOT a guard: it has no `rt-hook:` declaration and
 # is not attached to any agent event. The guards themselves source it — the same way they source
 # the shared refusal tail.
@@ -18,8 +18,9 @@
 # the folder, the work state and the agreement are facts the guards themselves hand to the decision
 # table, and the decision comes from there.
 #
-# FAIL-OPEN: no jq, not a git repository, broken input, a foreign tool, no profile function →
-# the answer is "nothing to judge". Broken parsing must not get in the way of work.
+# FAIL-OPEN: not a git repository, broken input, a foreign tool, no profile function → the answer
+# is "nothing to judge". A command that does not parse must not get in the way of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Parsing the call. Returns 0 and sets the variables if the edit touches application code in a
 # branch with history; otherwise a non-zero code, and the guard exits silently.

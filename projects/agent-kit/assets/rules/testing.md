@@ -27,6 +27,7 @@ Rule under the law `docs/constitution/verifiability.md`. Cold part: `pitfalls.md
 - **A linter rule against an accepted technique is off in the config, not bypassed per test.**
 - **A broken guard lets the action through; one that did not recognise the call is silent too.**
   `FAIL-OPEN` in its header names them; the call sign errs toward firing.
+- **A check that lacks a command it needs, or ran past its limit, refuses and names the way out.**
 - **A test file is edited by the edit tool.**
 - **A known list is named and explains itself.** Entry: reason, task; debt has opened work;
   leaves with its caller; a dead-entry check comes along; no later line or inline disable, even by
