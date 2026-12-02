@@ -159,6 +159,8 @@ at_night="$(night_said "$NIGHT_DIR")"
 report "SC-AK-2055 — отказ совести ночью несёт ночной хвост" "$(words_of "$at_night" 'This is the night') $(words_of "$at_night" 'wait for their word')" 'есть нет'
 by_day="$(night_said "$TURNS/no-night")"
 report "SC-AK-2055 — отказ совести днём прежний" "$(words_of "$by_day" 'This is the night') $(words_of "$by_day" 'wait for their word')" 'нет есть'
+report "SC-AK-2076 — отказ совести называет и владельца днём, и список к утру ночью" \
+    "$(words_of "$by_day" 'name the repeat to the owner in words') $(words_of "$at_night" 'put it as a line into the morning list') $(words_of "$at_night" 'say so to the owner, at night in the morning list')" 'есть есть есть'
 
 exit_code_of() {
     printf '%s' "$2" | "$HOOKS/conscience-guard.sh" >/dev/null 2>&1

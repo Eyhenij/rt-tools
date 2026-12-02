@@ -362,3 +362,41 @@ The exit of the plan mode, the question tool and an edit of the morning list pas
 By day, and with an engine broken or past its limit, the window opens; the guard never allows a call.
 
 Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
+
+### SC-AK-2073 — at night a task whose plan is not approved loses only the code
+
+Given a newest morning list and a task whose plan waits for approval
+When a night refusal or the night action of the state names what waits
+Then the words say the code waits for the approval, and that the branch, the plan and its reading go on.
+The line of the morning list names the approval it lacks; the order to work alone is no approval.
+By day the words are as before.
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`, `projects/agent-kit/tests/turn-exit-guard-night.test.sh`.
+
+### SC-AK-2074 — at night the decider closes a refusal before a call with the night words once
+
+Given a newest morning list and a row of the decision table that refuses a call and carries the common closing words
+When the decider answers a call before it is made
+Then the closing words are the night ones, once, and the refusal does not ask to wait for a word of the owner.
+A form of bypass the row names stands with the proviso that it needs no word of the owner; a row with none says there is no lawful form.
+By day, with no list and with an engine broken or past its limit the closing words are the day ones.
+
+Covered: `projects/agent-kit/tests/decide.test.sh`.
+
+### SC-AK-2075 — at night a guard that builds its closing words itself gets the night ones
+
+Given a newest morning list, the input of a call and a guard that asks for the shared closing words
+When the guard refuses the call
+Then the closing words name the morning list and ask for no word of the owner.
+It holds in a night with a boundary and in a night declared by words, with and without a named form of bypass, and the night words stand once.
+With no list no engine is run, and with no table the closing words stay the day ones with no empty line.
+
+Covered: `projects/agent-kit/tests/deny-tail-night.test.sh`.
+
+### SC-AK-2076 — the refusal of the conscience guard says where the repeat is named
+
+Given a held turn with a repeat of an analysed miss, by day and at night
+When the conscience guard refuses the end of the turn
+Then by day the refusal says to name the repeat to the owner, and at night to put it as a line into the morning list.
+
+Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.

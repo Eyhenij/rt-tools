@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — about one turn. Load when a turn is being ended — what it ends with, what the owner is told about a step that is theirs, what backs a statement about the tree, what the guards watch. Pattern task-flow-handoff. The whole course of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.4 · rules/turn-conduct.md · 4f9b0a1d1d0b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · rules/turn-conduct.md · e8c4a9899b6d · правится надстройкой, не здесь -->
 
 # Turn conduct — how it works here
 
@@ -53,6 +53,8 @@ question waits for its answer inside the turn, a refusal is answered by the next
 work is followed by the next task. A step that another guard refuses twice
 goes to the owner as one menu with the options of the description: «отложить RT-N», «подскажу
 путь»; the owner writes the way in its free field, and the agent goes on with the same step by it.
+At night the menu is not offered: the move is the default of the rule `autonomous-work` with its price,
+a line of the morning list or the postponement of the task.
 
 The queue is asked by a command in the same turn: "there are no tasks" is a statement about the
 tree, and the executor's memory does not confirm it.
@@ -108,7 +110,7 @@ flowchart TD
 - **Someone else's step is of two kinds, and the second never ends by itself.** A run and a review
   end without the executor; a refused permission never ends — it is waited for. Work that hit a
   permission is finished without the part it opens; what was not passed is named in the PR body,
-  where the reviewer reads it: a message lives until the next one, the PR body until the merge.
+  where the reviewer reads it.
 - **One's own unclosed step is not handed to the owner.** A neat list of leftovers reads as an
   account of work, and the owner sorts out what the executor could have finished. A question is
   lawful only where neither the rules nor the tree answer it; the list is written after all the
@@ -122,15 +124,14 @@ flowchart TD
   PR» is lost at the first refusal; a decision along the way carries it, quoted.
 - **Done work is shown on the running application built from it.** Host pages show delivery, not
   «what did you do».
-- **A declaration of intent.** "Taking the next task" is not taking it: the phrase lives to the end
-  of the turn, and the work does not move. Only the done is named: the created task's number, the
+- **A declaration of intent.** "Taking the next task" is not taking it. Only the done is named: the created task's number, the
   branch's name, the moved column.
 - **Work named as a command is run in the turn that names it.** The line "running it now" does not
   end a turn: either the run happened, or the turn is not over. The reply is written after the
   call, not instead of it: a message mid-turn is answered along with the begun action.
 - **A word about one's own work is judged by what the same turn did.** "Not stopping — going on" is
   confirmed by the turn's end with work, not intent: otherwise the owner reads "promised — did not"
-  as a lie. It is the requirement on a word about the tree, turned on oneself.
+  as a lie.
 - **An option offered to the owner is named with its cost to a person.** How many steps, where the
   person ends up and what they need — without that the options look equal, and the choice goes by
   arguments from the code. What makes an option unfit is written into it.

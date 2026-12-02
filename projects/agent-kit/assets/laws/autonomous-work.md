@@ -13,7 +13,8 @@ happened.
   and moves on. A standing session answers no question and costs exactly as much as one answered
   wrong.
 - **A task that runs into the owner's word is postponed whole.** A half-done one looks done: the
-  next session reads it as closed and does not come back to it.
+  next session reads it as closed and does not come back to it. An approval of a plan holds only the code:
+  the rest of the task goes on, and the morning list names the approval it lacks.
 - **An action visible from outside is not done in an autonomous session unless the owner named it
   when leaving.** Sending to another party, publishing, merging, mail: their consequences are undone
   by a person, and there is none. Undoing costs more than waiting. The owner's word said before they

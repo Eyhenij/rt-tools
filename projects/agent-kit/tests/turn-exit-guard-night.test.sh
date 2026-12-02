@@ -236,6 +236,17 @@ console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
 JS
 )"
 night_case 'ожидание одобрения не названо' "$approval" 'false true'
+code_waits="$(cd "$TESTS" && node --input-type=module 2>&1 <<'JS'
+import { buildModel } from '../assets/checks/flow-model.mjs';
+import { holdReason } from '../assets/checks/flow-verdict.mjs';
+const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
+const index = model.states.findIndex((state) => state.key === 'taken') + 1;
+const said = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night });
+const night = said({ list: 'x.md', end: 'y' });
+console.log(`${night.includes('its code waits')} ${night.includes('the task is postponed')} ${said(null).includes('its code waits')}`);
+JS
+)"
+report 'SC-AK-2073 — ночное действие задачи без одобрения откладывает только код' "$code_waits" 'true false false'
 
 # Строка умолчания не называет выходом строку конца там, где она ход не отпускает.
 end_case() { report "menu: SC-AK-2056 — $1" "$2" "$3"; }

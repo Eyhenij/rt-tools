@@ -106,7 +106,36 @@ rt_judged_part() {
     printf 'The call is refused whole: none of the %d parts of the command ran, send the others as calls of their own.' "$_jp_count"
 }
 
+# The closing words of a refusal at night, or nothing. The same words as the decider gives, read from the
+# `night` words of the decision table, so a guard that builds its tail itself does not call for a word of
+# the owner either. The engine is asked only where a morning list lies, so by day a refusal costs no run
+# of node; and not at all where the caller named the night already (`RT_DECIDE_NIGHT`) — the decider
+# answered for it. The input of the call comes from `RT_HOOK_INPUT`. Parameter: the lawful form of bypass.
+rt_night_tail() {
+    local form="$1" here root dir table night found=''
+    [ -z "${RT_DECIDE_NIGHT+x}" ] && command -v jq >/dev/null 2>&1 || return 1
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
+    command -v rt_night_call >/dev/null 2>&1 || . "$here/night-call.sh" 2>/dev/null
+    command -v rt_night_call >/dev/null 2>&1 || return 1
+    dir="$(rt_night_handoff_dir)"
+    # The default directory is read together with the former one, as the engine reads them.
+    case "${dir:-.rt-handoff}" in .rt-handoff) set -- .rt-handoff .claude/handoff ;; *) set -- "$dir" ;; esac
+    for dir in "$@"; do
+        case "$dir" in /*) ;; *) dir="$root/$dir" ;; esac
+        [ -z "$(find -H "$dir" -maxdepth 1 -name '*-ночь.md' 2>/dev/null)" ] || found=1
+    done
+    [ -n "$found" ] || return 1
+    for table in "${RT_DECISION_TABLE:-}" "$here/../checks/decision-table.json" "$root/tools/decision-table.json"; do [ -f "$table" ] && break; done
+    [ -f "$table" ] || return 1
+    night="$(rt_night_call "$([ "${RT_HOOK_INPUT:-null}" = null ] || printf '%s' "$RT_HOOK_INPUT")")" || return 1
+    jq -er --argjson n "$night" --arg f "$form" '.night as $w | $w.tail | split("{list}") | join($n.list // "")
+        | split("{bypass}") | join(if $f != "" and $w.bypass then ($w.bypass | split("{form}") | join($f)) else ($w.noBypass // "") end)' <(sed '1{/^#/d;}' "$table") 2>/dev/null
+}
+
 rt_deny_tail() {
+    local night_text
+    night_text="$(rt_night_tail "$1")" && [ -n "$night_text" ] && { printf '%s' "$night_text"; return 0; }
     if [ -n "$1" ]; then
         printf 'Two moves from here: fix what is named and repeat the call, or bring the owner the price of a bypass and wait for their word. The lawful form of bypass: %s. An edit is not laid past the guard in silence: it refuses one call, and a bypassed one lifts the requirement from the whole tree and says nothing about it.' "$1"
         return 0

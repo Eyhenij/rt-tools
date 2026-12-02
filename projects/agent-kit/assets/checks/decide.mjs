@@ -226,10 +226,14 @@ export const fill = (text, params = {}) => text.replace(/\{([a-z_]+)\}/g, (slot,
  * with the text of the window after them; the common closing words of a refusal give way to the night
  * ones. No night, or a table with no night words: the answer stays as it was.
  */
-function atNight(words, answer, night) {
+function atNight(words, answer, night, params = {}) {
     if (!night || !words) return answer;
     if (answer.decision === 'ask' && words.ask) return { ...answer, decision: 'deny', text: `${fill(words.ask, night)}\n\n${answer.text}`, tail: false };
-    if (answer.decision === 'deny' && answer.tail && words.tail) return { ...answer, text: `${answer.text}\n\n${fill(words.tail, night)}`, tail: false };
+    if (answer.decision === 'deny' && answer.tail && words.tail) {
+        // The form of bypass a row names stands with the proviso; a row with none says there is no lawful one.
+        const bypass = params.bypass && words.bypass ? fill(words.bypass, { form: params.bypass }) : (words.noBypass ?? '');
+        return { ...answer, text: `${answer.text}\n\n${fill(words.tail, { ...night, bypass })}`, tail: false };
+    }
     return answer;
 }
 
@@ -274,7 +278,7 @@ export function decide(table, { hook, action, facts = {}, params = {}, input, fa
     const answer = plain ? run(ctx, hook, base, facts, 0, opts) : own;
     if (!answer) return null;
     const { first, ...rest } = answer;
-    return atNight(table.night, { ...rest, text: placeFirst(fill(answer.text, params), first ? fill(first, params) : '') }, night);
+    return atNight(table.night, { ...rest, text: placeFirst(fill(answer.text, params), first ? fill(first, params) : '') }, night, params);
 }
 
 export function loadTable(path = process.env.RT_DECISION_TABLE ?? join(dirname(fileURLToPath(import.meta.url)), 'decision-table.json')) {
