@@ -122,7 +122,7 @@ rt_decide() {
     if [ "$(printf '%s' "$_answer" | jq -r '.tail // false' 2>/dev/null)" = true ]; then
         command -v rt_deny_tail >/dev/null 2>&1 && _text="$_text
 
-$(rt_deny_tail "$_bypass")"
+$(RT_HOOK_INPUT="${RT_HOOK_INPUT:-$_input}" rt_deny_tail "$_bypass")"
     fi
 
     # The record of the decision: every refusal and every question of a guard passes through here,

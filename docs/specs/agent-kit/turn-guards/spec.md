@@ -1,6 +1,6 @@
 # The guards of the end of a turn
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -173,7 +173,7 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   the record unsent.
 
 - **The refusal of the model names itself by a fixed mark.** It starts with `BLOCKED by
-  turn-judge:`, and refusals are counted by that mark in the transcripts.
+turn-judge:`, and refusals are counted by that mark in the transcripts.
 
 - **Whether a question to the owner may leave is judged by a model.** The package lays out the text
   of an agent hook for the question tool; a refusal of another check is never a reason to hold the
@@ -195,6 +195,14 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **At night a refusal of the turn exit calls nobody.** The action of a state is the night one, and the
   closing words ask for no word of the owner. The refusal of the conscience guard closes the same way.
   The hold of own background after the owner's stop takes no night words.
+- **At night a task whose plan is not approved loses only the code.** The guards hold the code until the
+  approval, so only the code waits: the branch, the grill, the plan and the reading of the plan by the roles
+  go on. The morning list names the approval it lacks. A whole task is postponed only for an answer of the
+  owner that has no default. The order to work alone approves nothing.
+- **At night a refusal before a call asks for no word of the owner.** A refusal that carries the common closing
+  words gets the night ones: the list, the next work and the lawful form of bypass only where it needs no word
+  of the owner. A guard that builds the closing words itself gets the same. The night is asked of the engine
+  only where a morning list lies, and the night words stand once.
 - **The line of the end of work is named as an exit only where it releases the turn.**
 - **A turn the host ended after refusals in a row is named at the start of the next one.** Only the
   host knows it ended a turn: with no record of the host nothing is said.
@@ -290,3 +298,5 @@ None.
   and the reply names the task and the step that goes on by its notice.
 - 2026-11-24 — the agent hook of the Stop event lets a turn end on the owner's word to stop or to
   wait again, next to Esc.
+- 2026-12-02 — at night only the code of a task with an unapproved plan waits, and a refusal before a
+  call closes with the night words: scenarios `SC-AK-2073` to `SC-AK-2076`.

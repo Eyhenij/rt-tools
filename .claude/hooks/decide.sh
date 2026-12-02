@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/decide.sh · da23a6ce4a83 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/decide.sh · d82cdc4005e8 · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -123,7 +123,7 @@ rt_decide() {
     if [ "$(printf '%s' "$_answer" | jq -r '.tail // false' 2>/dev/null)" = true ]; then
         command -v rt_deny_tail >/dev/null 2>&1 && _text="$_text
 
-$(rt_deny_tail "$_bypass")"
+$(RT_HOOK_INPUT="${RT_HOOK_INPUT:-$_input}" rt_deny_tail "$_bypass")"
     fi
 
     # The record of the decision: every refusal and every question of a guard passes through here,

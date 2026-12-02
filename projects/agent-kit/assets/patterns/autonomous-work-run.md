@@ -108,6 +108,13 @@ line goes into the morning list.
 - **<КЛЮЧ>-<номер> — <заголовок>.** Отложена: <какой вопрос и почему умолчания у него нет>.
 ```
 
+A task whose plan waits for approval is not postponed whole: only its code waits. The branch, the grill
+and the plan are made and read by the roles, and the line names the approval it lacks:
+
+```markdown
+- **<КЛЮЧ>-<номер> — <заголовок>.** Код ждёт одобрения плана: план записан и прочитан ролями, ветка `<ветка>`.
+```
+
 A task stopped halfway — by red that cannot be fixed or by a question — goes back to its former
 column, and its line says the branch is not merged:
 

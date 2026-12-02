@@ -99,7 +99,7 @@
     taken: {
       title: 'задача-взята',
       action: 'write the plan; once the owner approves it, run plan-red',
-      night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
+      night: 'write the plan and have the roles read it; its code waits for the approval of the owner, so a line in the morning list names it, and the next work is taken',
       pattern: 'task-flow-start',
       exit: measure.plan.approved,
     },

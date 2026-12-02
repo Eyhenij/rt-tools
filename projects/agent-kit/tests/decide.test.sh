@@ -166,6 +166,29 @@ night_moment; night_case 'проверка SQL отказывает ночью' 
 law_call="$(jq -cn --arg f "$NT/docs/constitution/probe.md" --arg d "$NT" '{tool_name:"Edit",tool_input:{file_path:$f,old_string:"a",new_string:"b"},cwd:$d}')"
 night_moment; mkdir -p "$NT/docs/constitution"; printf 'a\n' >"$NT/docs/constitution/probe.md"; git -C "$NT" init -q 2>/dev/null
 night_case 'проверка документов отказывает ночью' "$(guard_night docs-guard.sh "$law_call")" deny
+# SC-AK-2074 — пока идёт ночь, общий хвост отказа перед вызовом заменён ночным и стоит один раз.
+tail_case() { report "SC-AK-2074 — $1" "$2" "$3"; }
+tail_reason() { printf '%s' "$1" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null; }
+tail_count() { printf '%s' "$1" | grep -o "$2" | wc -l | tr -d ' '; }
+tail_ask() { asked flow-step-guard.sh write_marks "{}" "${1:-"{}"}"; }
+night_moment; r="$(tail_reason "$(tail_ask '{"verdict":"x"}')")"
+tail_case 'ночью хвост ночной' "$(tail_count "$r" 'This is the night: nothing is asked of the owner')" 1
+tail_case 'ночью нет слов о цене обхода и ожидании слова' "$(tail_count "$r" 'wait for their word\|bring the owner the price')" 0
+tail_case 'ночью хвост называет список' "$(tail_count "$r" '2198-01-01-ночь.md')" 1
+tail_case 'ночью без формы обхода сказано, что её нет' "$(tail_count "$r" 'There is no lawful form of bypass')" 1
+r="$(tail_reason "$(tail_ask '{"verdict":"x","bypass":"the line Docs-skip in the commit body"}')")"
+tail_case 'ночью форма обхода названа с оговоркой' "$(tail_count "$r" 'where it needs no word of the owner: the line Docs-skip in the commit body')" 1
+tail_case 'ночью при названной форме нет слов об её отсутствии' "$(tail_count "$r" 'There is no lawful form of bypass')" 0
+night_words; owner_said "$ORDER"; r="$(tail_reason "$(tail_ask '{"verdict":"x"}')")"
+tail_case 'ночь по словам даёт ночной хвост' "$(tail_count "$r" 'This is the night: nothing is asked of the owner')" 1
+night_tree; r="$(tail_reason "$(tail_ask '{"verdict":"x"}')")"
+tail_case 'днём хвост прежний' "$(tail_count "$r" 'bring the owner the price of a bypass and wait for their word')" 1
+tail_case 'днём нет ночных слов' "$(tail_count "$r" 'This is the night')" 0
+night_moment; r="$(tail_reason "$(RT_FLOW_ENGINE="$TMP/engine-broken.mjs" tail_ask '{"verdict":"x"}')")"
+tail_case 'сломанный движок оставляет дневной хвост' "$(tail_count "$r" 'wait for their word')" 1
+night_moment; r="$(tail_reason "$(RT_DECIDE_NIGHT=null tail_ask '{"verdict":"x"}')")"
+tail_case 'названная вызывающим ночь не спрашивается второй раз' "$(tail_count "$r" 'wait for their word')" 1
+
 cd "$TMP" || exit 1
 
 suite_result "решатель по таблице"

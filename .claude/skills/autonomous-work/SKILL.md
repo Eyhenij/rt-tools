@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.4 · rules/autonomous-work.md · c7d1d9a58461 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · rules/autonomous-work.md · 4c4a9b64393d · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -77,12 +77,16 @@ flowchart TD
   without the quote. A complaint about a stop or a ban on questions ends no night, timed or not.
 - **A question window is not opened while the night runs.** `night-ask-guard` refuses it, after the
   line of the end of work too, and names the default: the grill, the morning list, the next work. A
-  plan approval has no default: its task is postponed.
+  plan approval has no default: its code waits for it, and the rest of the task goes on.
 - **No other window is opened at night either.** A guard's question turns into a refusal that carries
   the text of its window. The permission window of the host is refused by `night-permission-guard`.
   That guard only refuses. It passes the exit from the plan mode and an edit of the morning list by
   an edit tool. A call refused so, or by the automatic mode of the host, is not repeated in another
   form: another way is taken, or the task is postponed.
+- **Every address to a person is one banned call at night.** A question in text or in a window, a menu,
+  a button of the wrap-up, a request for an approval and a call that opens a permission window stop
+  the work alike, until a person decides. A default, a line of the morning list or a postponement
+  stands in their place, and the turn does not wait for an answer.
 - **The plan mode is not entered at night.** It is left only through an approval window. A session in
   it leaves it before the owner goes.
 - **A night with no work left ends by a line of the list.** The queue is asked by a command and
@@ -113,9 +117,10 @@ flowchart TD
 - **An interrupted call cancels that call, not the session.** The work goes on with the next step,
   and a turn of the night ends with neither a promise nor a question in text.
 - **The order to work alone is not an approval.** No plan, mockup or look is approved by it, and it
-  is never quoted in an approval record. On plan approval at night: a task whose code a guard holds
-  until the plan is approved is postponed whole; one the guards let through goes, and the list names
-  the approval it lacks.
+  is never quoted in an approval record. On plan approval at night: only the code a guard holds
+  until the plan is approved waits. The branch, the grill, the plan and its reading by the roles go
+  on, and the list names the approval it lacks. A whole task is postponed only for an answer of the
+  owner that has no default.
 - **An incident analysis is written at night at once.** It goes to the intake only if the owner
   named the send; otherwise the list names it.
 - **A task that needs the owner's word is not taken at all.** Its state on the board does not move:
