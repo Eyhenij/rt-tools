@@ -72,7 +72,7 @@ export const BottomSheetDateTime: TStory = {
     play: open,
 };
 
-/** Узкий экран: дата со временем на вкладке «Время» — колонки делят ширину, выбранная ячейка во всю колонку. */
+/** Узкий экран: дата со временем на вкладке «Время» — барабан часов и минут, выбранное значение на полосе по центру. */
 export const BottomSheetTime: TStory = {
     args: { place: 'sheet', min: STORY_MIN, sheetTitle: 'Когда отправить' },
     parameters: SHEET_SNAPSHOT,
