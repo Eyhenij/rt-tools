@@ -495,7 +495,8 @@ Covered: `projects/agent-kit/tests/fork.test.sh`.
 Given a fork marked irreversible, outward or money and no owner's word
 When the fork decider is called
 Then it picks nothing, writes the line «postponed — waits for the owner's word at planning» and
-exits without a question; the work goes on without that fork.
+exits without a question; the work goes on without that fork. A question window given whole is
+decided per question: one naming an outward act is postponed, any other takes its recommended option.
 
 Covered: `projects/agent-kit/tests/fork.test.sh`.
 
@@ -504,7 +505,8 @@ Covered: `projects/agent-kit/tests/fork.test.sh`.
 Given a reversible fork, the ground `--by law` with a quotation from a law or `--by mission` with a
 quotation from the missions, and `--pick` naming an option
 When the fork decider is called
-Then it picks that option with the reason naming the ground.
+Then it picks that option with the reason naming the ground and its file; without the cost to redo
+of that option it refuses.
 
 Covered: `projects/agent-kit/tests/fork.test.sh`.
 
@@ -518,8 +520,10 @@ Covered: `projects/agent-kit/tests/fork.test.sh`.
 
 ### SC-AK-2114 — the fork decider refuses instead of guessing
 
-Given a fork with no sign, or no ground and no cost and no recommended option, or `--pick` outside the
-options, or a quotation not found in its source, or «reversible» on a question naming an outward act
+Given a fork with no sign, or no ground and no cost of every option, or `--pick` outside the options,
+or a cost that is not a number, or a quotation shorter than four words or found outside the owner's
+request of the grill and the owner's word of the epic plan, or «reversible» on a question or an
+option naming an outward act, or no progress of the branch
 When the fork decider is called
 Then it refuses, names what is missing and writes no line.
 

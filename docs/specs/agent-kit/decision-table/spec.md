@@ -75,11 +75,18 @@ the permission window of the host.
   decision, marked `(fork.mjs)`, into the decisions of the progress. The rules go in order: the
   owner's written word picks its option, for irreversible, outward and money too; irreversible,
   outward or money without that word is postponed — the line says it waits for the owner's word at
-  planning, and no window is opened; a law or the mission picks its option; otherwise the option
-  cheaper to redo, by minutes; at equal cost the recommended one.
-- **The fork decider never guesses.** No sign, no ground of the choice, an option picked outside the
-  list, a quotation of the owner, a law or the mission found nowhere in its source, or «reversible»
-  on a question that names an outward act — each is a refusal of the command.
+  planning, and no window is opened; a law or the mission picks its option, with the cost to redo of
+  that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one. A
+  question window given whole takes the one sign of the call for all its questions and no ground: a
+  question naming an outward act is postponed, any other reversible one takes the option its author
+  recommended. The owner's word picks only a fork it speaks of: the quotation and the question share
+  a word.
+- **The fork decider never guesses.** No sign, no ground of the choice and no cost of every option,
+  an option picked outside the list, a cost that is not given in minutes, «reversible» on a question
+  or an option that names an outward act, or a quotation shorter than four words or found nowhere its
+  author writes it — each is a refusal of the command. The owner's word is looked up only in the
+  owner's request of the grill of the branch and in the paragraph of the owner's word of the plan of
+  its epic: text the executor wrote elsewhere does not count as that word.
 
 ## What is out of scope
 
