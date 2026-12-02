@@ -136,7 +136,12 @@ export function pipelineRuns(answer, file) {
 export function attempt(fn, onSilent = () => {}) {
     try {
         return fn();
-    } catch {
+    } catch (first) {
+        // A refusal of the settings (`refused`) answers the same the second time: it is not repeated.
+        if (first?.refused) {
+            onSilent();
+            throw new HostSilent(first.message);
+        }
         try {
             return fn();
         } catch (error) {

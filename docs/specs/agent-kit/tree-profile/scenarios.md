@@ -46,9 +46,14 @@ Then a state of the category `Resolved` stands in the column review and `Complet
 state of another category refuses aloud with its name and category; a missing item is null; the PRs carry
 number, state, base, head, head commit and reviewers; the categories of a type are read once per run
 
-Given a remote on `<org>.visualstudio.com`
+Given a remote on `<org>.visualstudio.com`, an ssh remote on either host, or the old form without a project
 When the remote is parsed
-Then the organisation, the project and the repository are read as on `dev.azure.com`
+Then the organisation, the project and the repository are read as on `dev.azure.com`; the old form names
+the project as the repository; a GitHub remote gives none
+
+Given `origin` on GitHub in a tree with `variants.host: "azure"`
+When the engine measures the work
+Then the measure names the refusal on a line `hosting:`
 
 Given a tree without `variants.host: "azure"`
 When the engine reads a card
@@ -61,6 +66,10 @@ Covered: `projects/agent-kit/tests/tree-profile.test.sh`.
 Given `flow.branch`, `flow.taskFolder` or `flow.epics` with a value outside the allowed ones
 When the config is parsed for the layout
 Then the layout refuses and names the field
+
+Given `variants.host: "azure"` with `flow.epics` absent or `true`
+When the config is parsed for the layout
+Then the layout refuses and names `flow.epics`
 
 Covered: `projects/agent-kit/src/lib/config.spec.ts`.
 

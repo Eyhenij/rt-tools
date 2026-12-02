@@ -58,15 +58,18 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
   names its base by the field, and a line of its profile that replaced `main` by hand is no longer
   needed. SC-AK-2073.
 - **A branch of the form `<type>/<KEY>-<n>` is a task branch where `flow.branch` names that form.**
-  `<type>` is one of `feat`, `fix`, `refactor`, `docs`, `chore`, `style`, `perf`, `test`, `build`,
-  `ci`, `hotfix`. The task key and number are read from it everywhere a branch is read: the engine,
+  `<type>` is one of `feat`, `feature`, `fix`, `bugfix`, `refactor`, `docs`, `chore`, `style`,
+  `perf`, `test`, `build`, `ci`, `hotfix`; another type is no task branch. The task key and number are read from it everywhere a branch is read: the engine,
   the approval of the plan, the plan check, the record count, the role calls, the forecast and the
   branch guards. Its task folder is `<tasks dir>/<type>/<KEY>-<n>`: the guard of the course of work
   lets the folder be made from the template there, and the move it names makes the parent directory
   first. The other form is then not a task branch. SC-AK-2074.
 - **With `variants.host: "azure"` the engine reads work items and PRs through `az`.** The card state,
   the PRs of a branch, the merged and the open PRs of the repository. The remote `origin` must point at
-  `dev.azure.com` or `<org>.visualstudio.com`; otherwise the read refuses aloud and names the remote.
+  `dev.azure.com` or `<org>.visualstudio.com`, by https or by ssh; otherwise the read refuses aloud
+  and names the remote. A refusal of the settings is not repeated, and the measure of the engine names
+  it on a line `hosting:`. The states of a type are a preview resource of the REST API, and the read
+  names its version.
   A work item state maps to a column of the engine by the category the hosting gives the state, not
   by its name: a process of the tree may name its states as it likes (`For review`, `Review
   approved`). `Proposed` — backlog; `InProgress` — in progress; `Resolved` — review; `Completed`,
@@ -74,8 +77,9 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
   the table refuses the read aloud and names the state and the category: a guessed column would move
   the engine on a card nobody moved. SC-AK-2076.
 - **An unknown value of `flow.branch`, `flow.taskFolder` or `flow.epics` refuses the layout.**
-  `agent-kit sync` names the field and the allowed values. A typo must not silently fall back to the
-  default. SC-AK-2077.
+  `agent-kit sync` names the field and the allowed values on one line. A typo must not silently fall
+  back to the default. `variants.host: "azure"` without `"epics": false` is refused the same way: the
+  reads of Azure DevOps know no link of a card to an epic, and the engine would wait for one. SC-AK-2077.
 - **A tree of the other kind passes the engine without a single override.** The package suite runs
   the engine on a sample tree with another base, `<type>/<KEY>-<n>`, no epics and Azure DevOps through
   a stand-in `az`. A task with a plan of one stage is measured from the first state to the end of the

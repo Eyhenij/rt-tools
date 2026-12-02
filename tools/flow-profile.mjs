@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-profile.mjs · a07f5ba25dd0 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-profile.mjs · 23a5019e62fd · правится надстройкой, не здесь
 /**
  * The tree profile of the task flow: what kind of tree the engine, the guards and the checks measure.
  *
@@ -18,24 +18,27 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-/** The kinds of edit a branch of the form `type/key-number` opens with. */
-export const BRANCH_TYPES = ['feat', 'fix', 'refactor', 'docs', 'chore', 'style', 'perf', 'test', 'build', 'ci', 'hotfix'];
+/**
+ * The kinds of edit a branch of the form `type/key-number` opens with. The shell defaults of the hooks
+ * and `hooks/role-calls.sh` carry the same list.
+ */
+const BRANCH_TYPES = ['feat', 'feature', 'fix', 'bugfix', 'refactor', 'docs', 'chore', 'style', 'perf', 'test', 'build', 'ci', 'hotfix'];
 
 /** The task branch forms, each by the pattern whose first group is the task key with its number. */
-export const BRANCH_FORMS = {
+const BRANCH_FORMS = {
     'key-number-slug': /^([A-Z]+-\d+)-[a-z0-9][a-z0-9-]*$/,
     'type/key-number': new RegExp(`^(?:${BRANCH_TYPES.join('|')})/([A-Z]+-\\d+)$`),
 };
 
-export const TASK_FOLDERS = ['history', 'workcopy'];
+const TASK_FOLDERS = ['history', 'workcopy'];
 
-export const HOSTS = ['github', 'azure'];
+const HOSTS = ['github', 'azure'];
 
 /** The profile of a parsed config and of the environment, the defaults filled in. */
 export function profileOf(config, env = {}) {
     const flow = config?.flow ?? {};
     return {
-        base: env.RT_MAIN_BRANCH || (typeof flow.base === 'string' && flow.base) || 'main',
+        base: env.RT_MAIN_BRANCH || (typeof flow.base === 'string' && flow.base.trim()) || 'main',
         branch: Object.hasOwn(BRANCH_FORMS, flow.branch ?? '') ? flow.branch : 'key-number-slug',
         taskFolder: TASK_FOLDERS.includes(flow.taskFolder) ? flow.taskFolder : 'history',
         epics: flow.epics !== false,

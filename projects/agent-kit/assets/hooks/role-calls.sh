@@ -54,8 +54,9 @@ rt_called_name() {
 rt_verdict_task() {
     local branch key checks epic
     branch="$(git -C "$root" branch --show-current 2>/dev/null)"
-    # Both forms of a task branch: `RT-7-x` and `fix/RT-7`.
-    key="$(printf '%s' "$branch" | sed -nE 's#^([a-z]+/)?([A-Z]+-[0-9]+)(-.*)?$#\2#p')"
+    # Both forms of a task branch: `RT-7-x` and `fix/RT-7`, the kinds of edit as `checks/flow-profile.mjs`
+    # lists them.
+    key="$(printf '%s' "$branch" | sed -nE 's#^([A-Z]+-[0-9]+)(-.*)?$#\1#p; s#^(feat|feature|fix|bugfix|refactor|docs|chore|style|perf|test|build|ci|hotfix)/([A-Z]+-[0-9]+)$#\2#p')"
     if [ -n "$key" ]; then
         printf 'task=%s' "$key"
         return 0

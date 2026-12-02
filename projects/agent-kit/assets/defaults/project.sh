@@ -140,10 +140,16 @@ RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 # The block is the tree profile the engine reads too; `false` is a value, not an absent field.
 rt_flow_field() {
     local value
-    value="$(jq -r --arg k "$1" 'if (.flow | type) == "object" and (.flow | has($k)) then .flow[$k] | tostring else empty end' \
+    # `null` is an absent field and spaces around a value are no part of it, as the engine reads them.
+    value="$(jq -r --arg k "$1" 'if (.flow | type) == "object" and (.flow | has($k)) and .flow[$k] != null
+        then .flow[$k] | tostring | gsub("^\\s+|\\s+$"; "") else empty end' \
         "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
     printf '%s' "${value:-$2}"
 }
+
+# The kinds of edit a branch of the form `type/key-number` opens with; `checks/flow-profile.mjs` carries
+# the same list.
+RT_BRANCH_TYPES='feat|feature|fix|bugfix|refactor|docs|chore|style|perf|test|build|ci|hotfix'
 
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
 # with the task folder and with the archive. If there is no common ancestor, there is nothing to
@@ -231,7 +237,7 @@ rt_copy_relative() {
 # edit, a slash, the task key and the number, with no tail.
 rt_task_branch_ok_default() {
     if [ "$(rt_flow_field branch key-number-slug)" = type/key-number ]; then
-        printf '%s' "$1" | grep -qE '^(feat|fix|refactor|docs|chore|style|perf|test|build|ci|hotfix)/[A-Z]+-[0-9]+$'
+        printf '%s' "$1" | grep -qE "^(${RT_BRANCH_TYPES})/[A-Z]+-[0-9]+\$"
         return
     fi
     printf '%s' "$1" \
@@ -253,7 +259,7 @@ rt_task_branch_ok_default() {
 # number, and the guard let it through as a trial branch.
 rt_task_branch_number_default() {
     if [ "$(rt_flow_field branch key-number-slug)" = type/key-number ]; then
-        printf '%s' "$1" | sed -nE 's#^[a-z]+/[A-Z]+-([0-9]+)$#\1#p'
+        printf '%s' "$1" | sed -nE "s#^(${RT_BRANCH_TYPES})/[A-Z]+-([0-9]+)\$#\\2#p"
         return
     fi
     printf '%s' "$1" | sed -nE 's#^([A-Za-z]+[-/])?([0-9]+).*#\2#p'

@@ -357,12 +357,20 @@ export function parseConfig(text: string): IConfig {
         derived[`${word.replace(/s$/, '')}sDir`] = layout[kind];
     }
 
+    const variants: Readonly<Record<string, string>> = stringMap(raw['variants'], 'variants');
+    const flow: IFlow = flowOf(raw['flow']);
+    // Чтения Azure DevOps не знают связи карточки с эпиком: дерево на нём работает без эпиков.
+    if (variants['host'] === 'azure' && flow.epics) {
+        throw new ConfigError('flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false');
+    }
+
     return {
         only,
         skip,
+        variants,
+        flow,
         vars: { ...derived, ...stringMap(raw['vars'], 'vars') },
         layout: layout as Record<TKind, string>,
-        variants: stringMap(raw['variants'], 'variants'),
         has: idList(raw['has'], 'has'),
         // Выключателем считается только явное «нет»: ключа нет — запись идёт, как и у гарда.
         observe: raw['observe'] !== false,
@@ -372,7 +380,6 @@ export function parseConfig(text: string): IConfig {
         token: textOf(raw['token'], 'token'),
         tree: textOf(raw['tree'], 'tree'),
         postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
-        flow: flowOf(raw['flow']),
     };
 }
 

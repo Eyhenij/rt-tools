@@ -37,7 +37,11 @@ if want profile; then
     report 'SC-AK-2074 — fix/RT-7 по умолчанию не задача' "$(profile_eval 'p.taskKeyOfBranch("fix/RT-7")')" 'null'
     report 'SC-AK-2074 — fix/RT-7 в форме type/key-number даёт 7' "$(profile_eval 'p.taskOfBranch("fix/RT-7", "type/key-number")')" '7'
     report 'SC-AK-2074 — hotfix/RT-12 в форме type/key-number' "$(profile_eval 'p.taskKeyOfBranch("hotfix/RT-12", "type/key-number")')" '"RT-12"'
-    report 'SC-AK-2074 — тип вне списка не задача' "$(profile_eval 'p.taskKeyOfBranch("feature/RT-7", "type/key-number")')" 'null'
+    report 'SC-AK-2074 — тип вне списка не задача' "$(profile_eval 'p.taskKeyOfBranch("release/RT-7", "type/key-number")')" 'null'
+    report 'SC-AK-2074 — feature/RT-7 и bugfix/RT-7 — ветки задачи' \
+        "$(profile_eval '[p.taskKeyOfBranch("feature/RT-7", "type/key-number"), p.taskKeyOfBranch("bugfix/RT-8", "type/key-number")]')" '["RT-7","RT-8"]'
+    report 'SC-AK-2072 — база null и база с пробелами' \
+        "$(profile_eval '[p.profileOf({ flow: { base: null } }, {}).base, p.profileOf({ flow: { base: " develop " } }, {}).base]')" '["main","develop"]'
     report 'SC-AK-2074 — RT-7-x в форме type/key-number не задача' "$(profile_eval 'p.taskKeyOfBranch("RT-7-x", "type/key-number")')" 'null'
     report 'SC-AK-2074 — release/1.2 не задача' "$(profile_eval 'p.taskKeyOfBranch("release/1.2", "type/key-number")')" 'null'
     report 'SC-AK-2074 — папка задачи fix/RT-7 вложенная' \
@@ -73,7 +77,14 @@ if want defaults; then
     report 'SC-AK-2074 — fix/RT-7 — ветка задачи формы type/key-number' "$(in_tree other 'rt_task_branch_ok fix/RT-7 && echo да || echo нет')" 'да'
     report 'SC-AK-2074 — номер fix/RT-7' "$(in_tree other 'rt_task_branch_number fix/RT-7')" '7'
     report 'SC-AK-2074 — RT-7-fix-menu в форме type/key-number не задача' "$(in_tree other 'rt_task_branch_ok RT-7-fix-menu && echo да || echo нет')" 'нет'
-    report 'SC-AK-2074 — feature/RT-7 не задача' "$(in_tree other 'rt_task_branch_ok feature/RT-7 && echo да || echo нет')" 'нет'
+    report 'SC-AK-2074 — release/RT-7 не задача и номера не даёт' \
+        "$(in_tree other 'rt_task_branch_ok release/RT-7 && echo да || echo нет; rt_task_branch_number release/RT-7')" 'нет'
+    report 'SC-AK-2074 — feature/RT-7 — ветка задачи с номером' \
+        "$(in_tree other 'rt_task_branch_ok feature/RT-7 && rt_task_branch_number feature/RT-7')" '7'
+    mkdir -p "$WORK/nulls/.claude"
+    printf '%s\n' '{"flow":{"base":null,"branch":" type/key-number "}}' > "$WORK/nulls/.claude/rt-kit.json"
+    report 'SC-AK-2072 — в оболочке null — нет поля, пробелы не часть значения' \
+        "$(in_tree nulls 'printf "%s|%s" "$RT_MAIN_BRANCH" "$(rt_flow_field branch x)"')" 'main|type/key-number'
 
     # Гард хода работы: вложенная папка собирается из шаблона, каталог типа целиком не снимается.
     guard_says() {
@@ -167,11 +178,21 @@ JS
 
     # Счёт записей, прогноз и вызовы ролей узнают обе формы
     report 'SC-AK-2074 — счёт записей: задача fix/RT-7' \
-        "$(node --input-type=module -e "import { taskOf } from '$CHECKS/record-count.mjs'; console.log([taskOf('fix/RT-7'), taskOf('RT-7-x'), taskOf('main')].join(' '));")" 'RT-7 RT-7 main'
-    report 'SC-AK-2074 — прогноз считает fix/RT-7 веткой задачи' \
-        "$(grep -c 'const TASK_BRANCH = /^\[A-Z\]+-\\d+-|^\[a-z\]+\\/\[A-Z\]+-\\d+\$/;' "$CHECKS/flow-forecast.mjs")" '1'
-    report 'SC-AK-2074 — вызовы ролей: ключ ветки fix/RT-7' \
-        "$(printf '%s' fix/RT-7 | sed -nE "$(sed -nE "s/.*key=\"\\\$\\(printf '%s' \"\\\$branch\" \\| sed -nE '([^']+)'\\)\"/\\1/p" "$HOOKS/role-calls.sh")")" 'RT-7'
+        "$(node --input-type=module -e "import { taskOf } from '$CHECKS/record-count.mjs'; console.log([taskOf('fix/RT-7'), taskOf('RT-7-x'), taskOf('main'), taskOf('release/RT-7')].join(' '));")" 'RT-7 RT-7 main release/RT-7'
+
+    # Вызовы ролей: вердикт роли пишет ключ задачи ветки в наблюдения дерева
+    verdict_task() {
+        local tree="$WORK/roles-$1"
+        git -c init.defaultBranch=main init -q "$tree"
+        git -C "$tree" checkout -q -b "$2"
+        mkdir -p "$tree/.claude/rt-kit" "$tree/.claude/agents"
+        printf -- '---\nname: goal-critic\n---\n\n<!-- rt-kit v0.43.0 · agents/goal-critic.md · abc -->\n' > "$tree/.claude/agents/goal-critic.md"
+        (cd "$tree" && printf '{"hook_event_name":"SubagentStop","session_id":"s","agent_type":"goal-critic","last_assistant_message":"Цель достигнута."}' \
+            | CLAUDE_PROJECT_DIR="$tree" bash "$HOOKS/role-calls.sh" > /dev/null 2>&1)
+        cat "$tree"/.claude/rt-kit/observations/*.jsonl 2>/dev/null | jq -r 'select(.ev == "role-verdict") | "task=" + .task' | head -1
+    }
+    report 'SC-AK-2074 — вызовы ролей: ключ ветки fix/RT-7' "$(verdict_task fix fix/RT-7)" 'task=RT-7'
+    report 'SC-AK-2074 — вызовы ролей: release/RT-7 не задача' "$(verdict_task release release/RT-7)" 'task=none'
 fi
 
 if want azure; then
@@ -185,7 +206,9 @@ case "$*" in
     *'work-item show --id 11'*) echo '{"id":11,"fields":{"System.State":"Review approved","System.WorkItemType":"Bug"}}' ;;
     *'work-item show --id 12'*) echo '{"id":12,"fields":{"System.State":"Parked","System.WorkItemType":"Bug"}}' ;;
     *'work-item show --id 13'*) echo '{"id":13,"fields":{"System.State":"Closed","System.WorkItemType":"Bug"}}' ;;
-    *'devops invoke'*'type=Bug'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"},{"name":"Closed","category":"Completed"},{"name":"Parked","category":"Custom"}]}' ;;
+    # Ресурс состояний типа есть только в preview-версии API: без неё настоящий клиент отказывает
+    *'devops invoke'*'--api-version '*'-preview'*'type=Bug'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"},{"name":"Closed","category":"Completed"},{"name":"Parked","category":"Custom"}]}' ;;
+    *'devops invoke'*) echo 'The requested REST API version of 5.0 is out of range for this server' >&2; exit 1 ;;
     *'pr list'*'--source-branch fix/AB-1'*) echo '[{"pullRequestId":5,"status":"active","sourceRefName":"refs/heads/fix/AB-1","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"},"reviewers":[{"uniqueName":"r@example.test"}],"creationDate":"2026-12-01T00:00:00Z"}]' ;;
     *'pr list'*'--status completed'*) echo '[{"pullRequestId":4,"status":"completed","sourceRefName":"refs/heads/fix/AB-0","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"def"},"closedDate":"2026-11-30T00:00:00Z"}]' ;;
     *'pr list'*'--status active'*) echo '[]' ;;
@@ -220,9 +243,32 @@ SH
     : > "$AZ_LOG"
     on_host "$REPO" '(host.reset(), [host.issue(11).status, host.issue(13).status])' > /dev/null
     report 'SC-AK-2076 — категории типа читаются один раз за открытие' "$(grep -c 'devops invoke' "$AZ_LOG")" '1'
+    # Адреса origin: каждый даёт организацию, проект и репозиторий одной строкой, чужой — null
+    remote_of() {
+        node --input-type=module -e "import { remoteOf } from '$SOURCE/host-azure.mjs';
+            const r = remoteOf(process.argv[1]); console.log(r ? [r.org, r.project, r.repo].join(' ') : 'null');" "$1"
+    }
     report 'SC-AK-2076 — адрес visualstudio.com тоже Azure' \
-        "$(node --input-type=module -e "import { remoteOf } from '$SOURCE/host-azure.mjs'; console.log(JSON.stringify(remoteOf('https://acme.visualstudio.com/DefaultCollection/Shop/_git/web')));")" \
-        '{"org":"https://dev.azure.com/acme","project":"Shop","repo":"web"}'
+        "$(remote_of https://acme.visualstudio.com/DefaultCollection/Shop/_git/web)" 'https://dev.azure.com/acme Shop web'
+    report 'SC-AK-2076 — ssh-адрес dev.azure.com' "$(remote_of git@ssh.dev.azure.com:v3/acme/Shop/shop)" 'https://dev.azure.com/acme Shop shop'
+    report 'SC-AK-2076 — ssh-адрес visualstudio.com' "$(remote_of acme@vs-ssh.visualstudio.com:v3/acme/Shop/web)" 'https://dev.azure.com/acme Shop web'
+    report 'SC-AK-2076 — старый адрес без проекта: проект по имени репозитория' \
+        "$(remote_of https://acme.visualstudio.com/DefaultCollection/_git/web)" 'https://dev.azure.com/acme web web'
+    report 'SC-AK-2076 — битая кодировка в имени не роняет разбор' "$(remote_of https://dev.azure.com/acme/Shop/_git/we%ZZb)" 'https://dev.azure.com/acme Shop we%ZZb'
+    report 'SC-AK-2076 — GitHub — не Azure' "$(remote_of https://github.com/acme/shop.git)" 'null'
+
+    # Отказ настроек хоста движок называет строкой hosting, а не одним «unknown»
+    mkdir -p "$REPO/docs/tasks/fix/AB-1"
+    printf '# Grill\n\n## The owner request\n\n> Форма\n\n## Questions and answers\n\n**Что?**\nФорма.\n\n**Behaviour:** unchanged — образец\n' \
+        > "$REPO/docs/tasks/fix/AB-1/grill.md"
+    (cd "$REPO" && git checkout -q -b fix/AB-1 && "${TF_G[@]}" add -A && "${TF_G[@]}" commit -qm grill)
+    measure_says() {
+        (cd "$REPO" && rm -f .git/rt-kit/cache/answers.json && git remote set-url origin "$1" \
+            && PATH="$WORK/bin:$PATH" node "$CHECKS/task-flow-script.mjs" measure 2>&1 | grep '^hosting:')
+    }
+    report 'SC-AK-2076 — origin не на Azure: замер называет причину' \
+        "$(measure_says https://github.com/acme/shop.git)" 'hosting: source.host: origin: the profile names azure, and origin is not an Azure DevOps repository'
+    git -C "$REPO" remote set-url origin https://acme@dev.azure.com/acme/Shop%20Web/_git/shop-web
 
     GITHUB="$(other_repo github '{"flow":{"base":"develop"}}')"
     git -C "$GITHUB" remote add origin https://dev.azure.com/acme/Shop/_git/shop-web

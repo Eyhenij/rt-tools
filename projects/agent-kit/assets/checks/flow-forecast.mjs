@@ -33,6 +33,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { judgeCall } from './flow-guard.mjs';
+import { taskKeyOfBranch } from './flow-profile.mjs';
 import { menuCause, releaseCase } from './flow-verdict.mjs';
 import { callsOf, readCopies, windowOf } from './owner-nudges.mjs';
 
@@ -55,7 +56,7 @@ const FROM_RECORD = new Set([
 const GUARDED = new Set(['Edit', 'Write', 'MultiEdit', 'Bash']);
 
 /** A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`. */
-const TASK_BRANCH = /^[A-Z]+-\d+-|^[a-z]+\/[A-Z]+-\d+$/;
+const TASK_BRANCH = { test: (branch) => /^[A-Z]+-\d+-/.test(branch) || taskKeyOfBranch(branch, 'type/key-number') !== null };
 
 const STEP_RUN = /task-flow-script\.mjs\s+step\s+(\d+\.\d+)/;
 

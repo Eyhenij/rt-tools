@@ -21,6 +21,8 @@ describe('parseConfig — профиль дерева flow', () => {
         ['{"flow":{"taskFolder":"disk"}}', 'flow.taskFolder'],
         ['{"flow":{"epics":"no"}}', 'flow.epics'],
         ['{"flow":"develop"}', 'flow'],
+        ['{"variants":{"host":"azure"}}', 'flow.epics'],
+        ['{"variants":{"host":"azure"},"flow":{"epics":true}}', 'flow.epics'],
     ])('SC-AK-2077 — неизвестное значение %s отказывает с именем поля', (text: string, field: string) => {
         expect(() => parseConfig(text)).toThrow(ConfigError);
         expect(() => parseConfig(text)).toThrow(field);
