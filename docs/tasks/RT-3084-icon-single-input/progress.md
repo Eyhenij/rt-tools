@@ -12,8 +12,8 @@
 
 - [x] 1.1 Написать `rtIconPlace`: новый вход побеждает, пустая строка по месту; SC-UKV-2116, SC-UKV-2118
 - [x] 1.2 Рисовать рисунком кита 31 имя без знака в шрифте, пометить `name` у `rt-icon` устаревшим и написать тест мест иконки SC-UKV-2105, SC-UKV-2115, SC-UKV-2119, SC-UKV-2120
-- [>] 2.1 Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
-- [ ] 2.2 Добавить входы `glyph` у `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rtButton`, `rt-speed-menu`; `endGlyph` у `rt-tag`, `loadingGlyph` у `rtButton`, `chooseGlyph` у `rt-image-upload`; пометить старые входы и `icon` у `rt-icon-button`, `rt-empty-state`, `rt-tab`, `rt-menu-item`; написать SC-UKV-2117
+- [x] 2.1 Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
+- [>] 2.2 Добавить входы `glyph` у `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rtButton`, `rt-speed-menu`; `endGlyph` у `rt-tag`, `loadingGlyph` у `rtButton`, `chooseGlyph` у `rt-image-upload`; пометить старые входы и `icon` у `rt-icon-button`, `rt-empty-state`, `rt-tab`, `rt-menu-item`; написать SC-UKV-2117
 - [ ] 2.3 Добавить `prevGlyph`, `nextGlyph`, `onGlyph`, `offGlyph`, `fieldGlyph`, `emptyGlyph` у шести списков и чата, `closeGlyph` у панели действий, `emptyPreviewGlyphs` у ленты и чата с ассистентом
 - [ ] 2.4 Вынести входы иконок выбора из списка и динамического поля в базовый класс, добавить `invitationButtonGlyph` и `clearGlyph`; SC-UKV-2110
 - [ ] 2.5 Добавить `startGlyph` у пяти полей и `endGlyph` у `rt-input`, классы хоста от результата `rtIconPlace`; размер и цвет иконки четырёх полей — токены `--rt-field-icon-size` и `--rt-field-icon-color`; SC-UKV-2103, SC-UKV-2104, SC-UKV-2114, SC-UKV-2121
@@ -26,7 +26,9 @@
 - **Рабочее дерево — эта копия, ветка от ветки эпика `RT-2863-ui-kit-v2-foundations`.** Affected stage of the plan: 1.
 - **Начато до слияния RT-3746 по слову владельца «чего ждеш?»; кто вливается вторым, переносит правки общих компонентов.** Affected stage of the plan: 2.
 - **`projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph.logic.ts` превышение: 86 строк вместо 70 — форматтер ставит каждое из 31 имени без знака в шрифте на свою строку, список держится рядом с правилом, которое его читает.** Affected stage of the plan: 1.
-- **2026-12-02. Проверки шагов 2.1 и 3.1 сужены до своих историй витрины; сверка всей витрины перенесена в проверку этапов 2 и 3.** После правки `rt-icon` она снимает 1289 кадров за 13,5 минуты, а движок меряет шаг с пределом 540 с. Прогон 2.1 до сужения: 1289 из 1289 снимков совпали. Владелец выбрал: «Сузить две проверки (Recommended)». Affected stage of the plan: 2, 3.
+- **2026-12-02. Проверки шагов 2.1 и 3.1 заменены сверкой своих историй витрины; сверка всей витрины идёт отдельно, перед ревью и в наборе перед отправкой.** После правки `rt-icon` она снимает 1289 кадров за 13,5 минуты, а движок меряет шаг с пределом 540 с. Прогон до замены: 1289 из 1289 снимков совпали. Владелец выбрал: «Сузить две проверки (Recommended)»; правка плана после коммита движком отказана, замена записана строками ниже. Affected stage of the plan: 2, 3.
+- **Проверка шага 2.1 заменена:** `ls projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-select--start-icon.png && node tools/visual-gate.mjs ui-kit-v2 'select-start-icon'` → exit 0 · слово владельца: «Сузить две проверки (Recommended)»
+- **Проверка шага 3.1 заменена:** `grep -q "Замер SC-UKV-2112:" docs/tasks/RT-3084-icon-single-input/progress.md && ! grep -rqE '\b(icon|iconLeft|iconRight|emptyIcon|closeIcon|prevIcon|nextIcon|iconOn|iconOff|fieldIcon|iconEnd|chooseIcon|loadingIcon)=|\[(icon|iconLeft|emptyIcon|closeIcon|iconEnd)\]=' apps libs --include='*.html' && node tools/visual-gate.mjs ui-kit-v2 'icon-one-glyph'` → exit 0 · слово владельца: «Сузить две проверки (Recommended)»
 - **Чтение своего устаревшего входа внутри компонента — точечное отключение `sonarjs/deprecation` с причиной: старый вход рисует до RT-3836, правило TypeScript дерева разрешает такое отключение.** Affected stage of the plan: 1.
 
 ## Sessions
