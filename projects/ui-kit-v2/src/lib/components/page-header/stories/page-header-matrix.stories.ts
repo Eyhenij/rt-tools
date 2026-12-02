@@ -97,7 +97,8 @@ export const Themes: TStory = { args: { part: 'themes' } };
  * кнопка полосы, поэтому аддону передан спуск до неё.
  */
 export const Panel: TStory = {
-    parameters: { snapshot: { fullPage: true } },
+    // Панель, открытая наведением, названа: обвязка держит её открытой до кадра
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-panel' } },
     args: { part: 'panel' },
     play: async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
         await openStoryOverlay(canvasElement, {

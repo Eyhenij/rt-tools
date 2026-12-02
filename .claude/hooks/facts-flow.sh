@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/facts-flow.sh · ff7f725204b3 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts-flow.sh · feb030b7fc8c · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -14,8 +14,9 @@
 #                      both of the above for a move another guard names, merged; empty when the
 #                      work-conduct guards do not judge that move
 #
-# Both read the variables `rt_task_flow_context` sets. FAIL-OPEN: no jq, no git → empty answer, and
+# Both read the variables `rt_task_flow_context` sets. FAIL-OPEN: a failed read → empty answer, and
 # the caller judges nothing.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # shellcheck disable=SC1091
 [ -f "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/profile-check.sh" ] \

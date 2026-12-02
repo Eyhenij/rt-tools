@@ -9,7 +9,8 @@
 # closed. From a mark the rerun takes only the progress its check saw, shown to the check again; the
 # check itself always runs. The engine puts a taken-apart task folder back from the history for the run.
 #
-# FAIL-OPEN: no node, no engine, a branch with no plan or a plan with no checks — nothing is judged.
+# FAIL-OPEN: no engine, a branch with no plan or a plan with no checks — nothing is judged.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 #
 # Requires: hooks/facts.sh
 

@@ -228,7 +228,7 @@ from the root of the current tree, `.rt-handoff` there as much as one the profil
 
 - 2026-12-01 — task RT-3807: the directory of handovers and morning lists moves out of `.claude` into
   `.rt-handoff`, which hides itself; the old directory is read while the new one holds no file of a
-  kind: scenarios `SC-AK-2060` to `SC-AK-2072`.
+  kind: scenarios `SC-AK-2082` to `SC-AK-2072`.
 - 2026-11-24 — the map names the owner's stop word as an end of a turn again, next to Esc.
 - 2026-11-22 — the second end of a turn in the map is the owner's interrupt by Esc, «the owner
   interrupted the turn», in place of the stop word: no typed word stops the work.

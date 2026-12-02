@@ -122,19 +122,19 @@ else
 fi
 detached_line 'передача называет голову вместо имени ветки' 'a detached head'
 detached_line 'передача говорит, как её искать' 'by the last record of the directory'
-report 'SC-AK-2060 — записка легла в новый каталог, и история его не видит' \
+report 'SC-AK-2082 — записка легла в новый каталог, и история его не видит' \
     "$([ -f "$DETACHED" ] && [ -z "$(git -C "$DREPO" status --porcelain 2>/dev/null | grep -F rt-handoff)" ] && echo скрыт || echo виден)" скрыт
-report 'SC-AK-2060 — файл исключения закрывает каталог целиком' "$(cat "$DREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
+report 'SC-AK-2082 — файл исключения закрывает каталог целиком' "$(cat "$DREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
 rm -f "$DREPO/.rt-handoff/.gitignore"
 printf '%s' "$(jq -n --arg d "$DREPO" '{session_id:"tests",hook_event_name:"PreCompact",trigger:"auto",cwd:$d}')" \
     | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
-report 'SC-AK-2060 — пропавший файл исключения кладётся заново' "$(cat "$DREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
+report 'SC-AK-2082 — пропавший файл исключения кладётся заново' "$(cat "$DREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
 rm -rf "$DREPO/.rt-handoff"
 mkdir -p "$DREPO/.claude/rt-kit"
 printf 'RT_HANDOFF_DIR=elsewhere\n' > "$DREPO/.claude/rt-kit/project.sh"
 printf '%s' "$(jq -n --arg d "$DREPO" '{session_id:"tests",hook_event_name:"PreCompact",trigger:"auto",cwd:$d}')" \
     | CLAUDE_PROJECT_DIR="$DREPO" "$HOOKS/handoff-write.sh" >/dev/null 2>&1
-report 'SC-AK-2060 — свой каталог дерева получает записку без файла исключения' \
+report 'SC-AK-2082 — свой каталог дерева получает записку без файла исключения' \
     "$([ -f "$DREPO/elsewhere/detached-$short.md" ] && [ ! -e "$DREPO/elsewhere/.gitignore" ] && [ ! -d "$DREPO/.rt-handoff" ] && echo да || echo нет)" да
 rm -rf "$DREPO"
 
@@ -181,7 +181,7 @@ else
 fi
 rm -rf "$BARE"
 
-# SC-AK-2069 — блок закрытия захода из команды, в bash и в zsh: каталог по умолчанию получает файл
+# SC-AK-2091 — блок закрытия захода из команды, в bash и в zsh: каталог по умолчанию получает файл
 # исключения, свой каталог дерева — нет.
 CLOSE_BLOCK="$(awk '/^## 6\. / { at = 1; next } at && /^## / { at = 0 } at && /^```bash$/ { code = 1; next } code && /^```$/ { code = 0 } code' "$ASSETS/commands/next-session.md")"
 for shell in bash zsh; do
@@ -189,22 +189,22 @@ for shell in bash zsh; do
     CREPO="$(fixture_repo RT-1-probe)"
     close_run() { (cd "$1" && printf '%s\n' "$CLOSE_BLOCK" | env -u CLAUDE_PROJECT_DIR -u RT_HANDOFF_DIR "$shell" >/dev/null 2>&1); }
     close_run "$CREPO"
-    report "SC-AK-2069 — $shell: каталог по умолчанию закрыт своим файлом" "$(cat "$CREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
+    report "SC-AK-2091 — $shell: каталог по умолчанию закрыт своим файлом" "$(cat "$CREPO/.rt-handoff/.gitignore" 2>/dev/null)" '*'
     rm -rf "$CREPO/.rt-handoff"
     mkdir -p "$CREPO/sub"
     close_run "$CREPO/sub"
-    report "SC-AK-2069 — $shell: из подкаталога каталог заводится под корнем" \
+    report "SC-AK-2091 — $shell: из подкаталога каталог заводится под корнем" \
         "$(cat "$CREPO/.rt-handoff/.gitignore" 2>/dev/null) $([ -e "$CREPO/sub/.rt-handoff" ] && echo есть || echo нет)" '* нет'
     rm -rf "$CREPO/.rt-handoff"
     mkdir -p "$CREPO/.claude/rt-kit" "$CREPO/.rt-handoff"
     printf 'RT_HANDOFF_DIR=elsewhere\n' > "$CREPO/.claude/rt-kit/project.sh"
     close_run "$CREPO/sub"
-    report "SC-AK-2069 — $shell: свой каталог дерева заведён без файла исключения, посторонний не тронут" \
+    report "SC-AK-2091 — $shell: свой каталог дерева заведён без файла исключения, посторонний не тронут" \
         "$([ -d "$CREPO/elsewhere" ] && [ ! -e "$CREPO/elsewhere/.gitignore" ] && [ ! -e "$CREPO/.rt-handoff/.gitignore" ] && echo да || echo нет)" да
     rm -rf "$CREPO"
 done
 
-# SC-AK-2070 — запись в любой из двух каталогов читается как запись передачи.
+# SC-AK-2092 — запись в любой из двух каталогов читается как запись передачи.
 handover_action() {
     node --input-type=module -e "
         import { actionsOf } from '$ASSETS/checks/action-of.mjs';
@@ -212,8 +212,8 @@ handover_action() {
         console.log(out.includes('write_handover') ? 'передача' : 'нет');
     " "$1" 2>/dev/null
 }
-report 'SC-AK-2070 — запись в новый каталог читается передачей' "$(handover_action '.rt-handoff/RT-1-probe.md')" передача
-report 'SC-AK-2070 — запись в прежний каталог читается передачей' "$(handover_action '.claude/handoff/RT-1-probe.md')" передача
-report 'SC-AK-2070 — запись в соседний файл передачей не читается' "$(handover_action 'docs/rt-handoff/RT-1-probe.md')" нет
+report 'SC-AK-2092 — запись в новый каталог читается передачей' "$(handover_action '.rt-handoff/RT-1-probe.md')" передача
+report 'SC-AK-2092 — запись в прежний каталог читается передачей' "$(handover_action '.claude/handoff/RT-1-probe.md')" передача
+report 'SC-AK-2092 — запись в соседний файл передачей не читается' "$(handover_action 'docs/rt-handoff/RT-1-probe.md')" нет
 
 suite_result "хук передачи"

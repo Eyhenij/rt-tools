@@ -11,10 +11,9 @@ A pattern of the rule `task-delivery-loop`; the steps are numbered as there. `N`
 card, `<base>` the base of the branch: the previous branch of the chain, the epic branch or `main`, `<plan>` the
 file `docs/tasks/RT-N-<slug>/plan.md`. Shell variables do not live from one call to the next, so every block sets the client and the token itself.
 
-Every call with the token starts with `test -s`: an empty or missing file would leave the variable
-empty, and the client answers from the owner's account. A block of several calls makes them through
-`bot`, where the check stands in each: one check on the first line would let the next lines run. Its «no
-machine token» is no empty answer.
+Every call with the token starts with `test -s`: an empty or missing file would leave the variable empty,
+and the client answers from the owner's account. A block of several calls makes them through `bot`, where
+the check stands in each: one check on the first line would let the next lines run. Its «no machine token» is no empty answer.
 
 ## 2–3. The task and its branch
 
@@ -177,10 +176,9 @@ The plan: <plan>; the coupling against the base: <scratchpad>/coupling-N.txt.
 
 `qa-engineer` gets the agreement, the lens `review` of `.claude/workflows/feature.js`, the plan and the
 coupling for the section «Structure of the code» of its role: the green set does not show the coupling. The
-lens `structure` is the pipeline's, where no diff is given.
-`product-strategist` gets the plan's points and their signs. `goal-critic` gets the owner's words
-from the grill and the result, never the plan. The replies of the roles are saved to a file of the
-scratchpad as they come: the PR body takes their tables word for word.
+lens `structure` is the pipeline's, where no diff is given. `product-strategist` gets the plan's points and
+their signs. `goal-critic` gets the owner's words from the grill and the result, never the plan. The replies
+of the roles are saved to a file of the scratchpad as they come: the PR body takes their tables word for word.
 
 ## 8, 9. Commit as the machine account
 
@@ -221,11 +219,10 @@ A merged base is seen by the list of merged PRs, not by `git ls-remote`; a re-si
 its own; the own showcase and stand stop before the run ahead. Why: the same section of
 `task-delivery-loop/pitfalls.md`.
 
-The heavy steps run ahead by a call of their own, in the background, on a clean copy. The output
-goes to a log outside the working copy, named by the copy, and nothing stands after the set: the
-notice carries the code of the last command of the call, and a tail after the set — even
-`echo "exit=$?"` — turns red into «exit code 0». A log in the tree makes the copy dirty, and the
-set does not start:
+The heavy steps run ahead by a call of their own, in the background, on a clean copy. The output goes to a
+log outside the working copy, named by the copy, and nothing stands after the set: the notice carries the
+code of the last command of the call, and a tail after the set — even `echo "exit=$?"` — turns red into
+«exit code 0». A log in the tree makes the copy dirty, and the set does not start:
 
 ```bash
 bash .claude/hooks/git-guard-push-ahead.sh > "${TMPDIR:-/tmp}/push-ahead-$(basename "$PWD").log" 2>&1
@@ -271,46 +268,50 @@ git push -u origin RT-N-<slug>
 
 ## 13. The PR
 
-The PR opens by the body the record was built from, a file in the six sections of the pattern `git-workflow-pr-body`: the
-`Closes #N` line, «Что сделано», «Точки», «Цель», «Чем подтверждено» with the path and
-its rounds, «Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
+The PR opens by the body the record was built from, a file in the six sections of the pattern
+`git-workflow-pr-body`: the `Closes #N` line, «Что сделано», «Точки», «Цель», «Чем подтверждено» with the
+path and its rounds, «Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
 
-The PR opens after the push has answered: two calls of one message run at once, and a refused push
-left a PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path, never through a variable
-such as `$GH`: the delivery guards and the rules gate read the command text, and a variable hides
-the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
-labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into an
-epic branch opens ready, without `--draft`: the delivery guard refuses a draft there.
+The PR opens after the push has answered: two calls of one message run at once, and a refused push left a
+PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path,
+never through a variable such as `$GH`: the delivery guards and the rules gate read the command text, and a
+variable hides the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
+labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into any other
+base, the epic branch or the previous branch of a chain, opens ready, without `--draft`: the pipeline does
+not wake for it, and the delivery guard refuses a draft there.
 
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> \
-    --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft   # --draft into main only
 ```
 
-The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the owner leaves for the night the
-form is checked by the pattern `autonomous-work-run`; a form that asks needs the owner's permission
-rule, and without it the PR waits for the morning.
+The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
+owner leaves for the night the form is checked by the pattern `autonomous-work-run`; a form that asks needs
+the owner's permission rule, and without it the PR waits for the morning.
 
 The state is reread from the host right after: the author must be `rt-tools-dev`, and a reviewer,
 an assignee or a label the call did not set is added by REST:
 
 ```bash
 bot() { test -s ~/.config/rt-tools-bot-token || { echo 'no machine token' >&2; return 1; }; GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh "$@"; }
-bot api repos/Eyhenij/rt-tools/pulls/<pr> \
-    --jq '{author: .user.login, reviewers: [.requested_reviewers[].login], assignees: [.assignees[].login], labels: [.labels[].name]}'
-bot api repos/Eyhenij/rt-tools/issues/N --jq '.labels[].name' | while IFS= read -r L; do
-    bot api -X POST repos/Eyhenij/rt-tools/issues/<pr>/labels -f "labels[]=$L" >/dev/null; done
+bot api repos/Eyhenij/rt-tools/pulls/<pr> --jq '{author: .user.login, reviewers: [.requested_reviewers[].login], assignees: [.assignees[].login], labels: [.labels[].name]}'
+bot api repos/Eyhenij/rt-tools/issues/N --jq '.labels[].name' | while IFS= read -r L; do bot api -X POST repos/Eyhenij/rt-tools/issues/<pr>/labels -f "labels[]=$L" >/dev/null; done
 bot api -X POST repos/Eyhenij/rt-tools/pulls/<pr>/requested_reviewers -f 'reviewers[]=Eyhenij'
 npm run -s task:move -- N in-review
 ```
 
-A draft into `main` is lifted on the green run of its tip, in the turn that hands it over:
+A draft into `main` is lifted on the green run of its tip, in the turn that hands it over. The run of `ci.yml`
+on the PR's head, read anew each round, is watched in the background, not by `gh run watch`: under the machine
+token it ended with code 1 while queued. No token, a refused request, an hour with no run or red: code 1.
 
 ```bash
-test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh pr ready <pr>
+test -s ~/.config/rt-tools-bot-token || exit 1; T="$(cat ~/.config/rt-tools-bot-token)"; G=/opt/homebrew/bin/gh; n=0
+until { H="$(GH_TOKEN=$T $G pr view <pr> --json headRefOid --jq .headRefOid)" && R="$(GH_TOKEN=$T $G api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$H" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0] | "\(.status) \(.conclusion)"')"; } || exit 1; [ "${R%% *}" = completed ]; do n=$((n + 1)); [ "$n" -lt 120 ] || exit 1; sleep 30; done; echo "$R"; [ "$R" = 'completed success' ]
 ```
+
+On «completed success» alone the draft is lifted, by the call typed in full: the delivery guards read
+`gh pr ready` in the command text. `test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh pr ready <pr>`
 
 ## After the merge
 

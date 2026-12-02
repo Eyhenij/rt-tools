@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-rerun.mjs · 75508d82603a · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-rerun.mjs · 75508d82603a · правится надстройкой, не здесь
 /**
  * The commands of the engine that measure the done steps again: `step <N.M>`, `step --done` and the
  * rerun before a PR. Each step is shown the progress its mark kept, the one its check saw; a mark without

@@ -27,7 +27,8 @@ type TStory = StoryObj<TestRtPageHeaderMatrixComponent>;
  * в документе её нет — открывает её `play`.
  */
 export const More: TStory = {
-    parameters: { snapshot: { fullPage: true } },
+    // Панель, открытая наведением, названа: обвязка держит её открытой до кадра
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-panel' } },
     args: { part: 'more' },
     play: async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
         await openStoryOverlay(canvasElement, {

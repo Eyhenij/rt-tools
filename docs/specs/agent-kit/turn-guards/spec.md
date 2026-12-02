@@ -136,8 +136,9 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   of stopping: the session will pass the threshold itself. The refusal is not lifted at that — the
   client may not come at all, and a session without the guard will live to the limit of the window and
   drop the work. Having fired, the refusal names the squeeze that did not fire by a number.
-- **The guard of the window lets the work through at any breakage.** There is no size of the window,
-  there is no record of the session, there is no parser — the work goes on.
+- **The guard of the window lets the work through at its own breakage.** There is no size of the
+  window, there is no record of the session — the work goes on. A missing command is refused by the
+  dispatcher before the guard is called.
 - **One file of a guard has the right to declare several events.** The reminder and the refusal are
   different events of the agent, and the guard is one: taking them apart into two files would mean
   keeping two parses of one record.
@@ -187,14 +188,21 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **While the night runs, a question of a guard is a refusal.** A row of the decision table that
   answers `ask` before a call refuses at night and carries the text of its window. A broken engine
   leaves the window, as by day.
+- **A night engine past its limit refuses the action.** It judged nothing, so the question, the entry
+  into the plan mode, the question of a guard and the permission window are refused. The refusal names
+  `RT_NIGHT_CALL_LIMIT` and the move of a night: retry once, then take a way that opens no window and
+  write the question into the morning list. The processes of the engine end with it. By day the
+  refusal stands too: whether the night runs is not known then.
 - **While the night runs, the entry into the plan mode is refused.** The mode is left only through an
   approval window. The exit passes.
 - **While the night runs, the permission window of the host is refused.** The guard of the event
-  `PermissionRequest` only refuses. It passes the exit of the plan mode, the question tool and an edit
-  of the morning list. A window the host opens past that event is seen by nobody.
+  `PermissionRequest` only refuses. It passes the exit of the plan mode and the question tool, and an
+  edit of the morning list while the engine answers in time. A window the host opens past that event is
+  seen by nobody.
 - **At night a refusal of the turn exit calls nobody.** The action of a state is the night one, and the
-  closing words ask for no word of the owner. The refusal of the conscience guard closes the same way.
-  The hold of own background after the owner's stop takes no night words.
+  closing words ask for no word of the owner. The refusal of the conscience guard closes the same way
+  while the engine answers in time. The hold of own background after the owner's stop takes no night
+  words.
 - **At night a task whose plan is not approved loses only the code.** The guards hold the code until the
   approval, so only the code waits: the branch, the grill, the plan and the reading of the plan by the roles
   go on. The morning list names the approval it lacks. A whole task is postponed only for an answer of the
@@ -255,8 +263,9 @@ Not applicable: a guard judges one turn of one session.
 
 ## Decisions
 
-- **Refusing in favour of the work.** At any breakage the guard lets the turn through: a broken guard
-  has no right to jam the conversation.
+- **Refusing in favour of the work.** At its own breakage the guard lets the turn through: a broken
+  guard has no right to jam the conversation. A missing command and an expired limit are refused, as
+  the subdomain of the dispatcher states.
 - **The signs are taken from the record of the turn, not from the network.** A network call at the end
   of a turn falls together with the connection and would refuse the work instead of a miss.
 
@@ -298,5 +307,7 @@ None.
   and the reply names the task and the step that goes on by its notice.
 - 2026-11-24 — the agent hook of the Stop event lets a turn end on the owner's word to stop or to
   wait again, next to Esc.
+- 2026-12-01 — task RT-3832: a hung engine of the night passed the question and the permission window.
+  It refuses them now. Scenario SC-AK-2069.
 - 2026-12-02 — at night only the code of a task with an unapproved plan waits, and a refusal before a
   call closes with the night words: scenarios `SC-AK-2073` to `SC-AK-2076`.

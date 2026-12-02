@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/handoff-write.sh · f948b2e80879 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/handoff-write.sh · 766f7d277b17 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -30,9 +30,10 @@
 # An executor who closes the session by the rule writes over it — his handover is fuller, because he
 # knows what is not on disk.
 #
-# FAIL-OPEN: no parser, empty input, not a repository, no handover directory — the hook exits with
-# zero and stays silent. It never refuses the compaction: a stopped compaction leaves the session
-# without room.
+# FAIL-OPEN: empty input, not a repository, no handover directory — the hook exits with zero and
+# stays silent. It never refuses the compaction: a stopped compaction leaves the session without
+# room.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true

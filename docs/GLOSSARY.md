@@ -1,4 +1,4 @@
-<!-- rt-kit v0.42.4 · docs/GLOSSARY.md · 6268f40dd3d1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · docs/GLOSSARY.md · d539d7e18ca1 · правится надстройкой, не здесь -->
 # Project glossary
 
 Words that mean something definite in this tree. Read before writing a spec, a rule, a comment,
@@ -70,7 +70,7 @@ sections through the override; they merge here by heading, and a package edit do
 
 - **Guard** — an agent hook that refuses an action before it is done and says what lifts the refusal
 - **Gate** — a requirement that lets an action through once per session after it has been met: the rule is loaded, the checks have passed
-- **Fail-open** — the design of a guard under which any breakage of the guard lets the action through. A broken guard has no right to stop work altogether
+- **Fail-open** — the design of a guard under which a breakage of the guard lets the action through. A broken guard has no right to stop work altogether. The exception: a guard that lacks a command it needs, or ran past its limit, refuses and names the way out
 - **Run** — a launch of a set of scenarios. "Tests are run", not "put into work"
 - **Audit** — a check that edits nothing and names discrepancies: of the layout against the package, of specs against the code, of the work queue against the branches
 - **Measurement** — a number taken from the running application. A look at the screen is not a measurement

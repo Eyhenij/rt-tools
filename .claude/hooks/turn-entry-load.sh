@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/turn-entry-load.sh · da53bbaa985c · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/turn-entry-load.sh · da53bbaa985c · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # Requires: hooks/handoff-write.sh
 # SessionStart: the handover of the previous session and the turn map travel into the context on

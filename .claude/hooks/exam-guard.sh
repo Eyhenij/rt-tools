@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/exam-guard.sh · 384850332aa6 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/exam-guard.sh · f8c14fed3f64 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
 # Exam guard: no edit goes through until the exam on the loaded rules has been passed this session.
@@ -33,8 +33,9 @@
 # out of the refusal at all. Sending cargo to the intake was locked by the same hole: the intake
 # address lives in the same settings.
 #
-# FAIL-OPEN: no jq, no turn record, a foreign tool → pass. A broken guard must not get in the
-# way of work.
+# FAIL-OPEN: no turn record, a foreign tool → pass. A broken guard must not get in the way of
+# work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in observations: the refusal is written by the shared deny tail, not by the guard.
 RT_GUARD_NAME=exam-guard

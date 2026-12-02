@@ -47,7 +47,8 @@ command that called it.
   guard, it is looked for in the settings and counted as a lost call.
 - **A guard fails in favour of the work.** Any error and any unrecognised path let the call through:
   a guard that jams the work when something next to it broke is switched off on the first day, and
-  with it goes everything it held.
+  with it goes everything it held. A missing command and an expired limit are not such errors: the
+  action is refused with the way out, as the subdomain of the dispatcher states.
 - **A guard's refusal names the two lawful moves, and the lawful form of the bypass where there is
   one.** Told only "refused", the executor looks for a way round by trial and usually finds the
   wrong one.
@@ -107,6 +108,7 @@ Not applicable: both answer with an exit code and a text.
 | the guard lets the call through               | `0`  | nothing                                 |
 | the guard refuses                             | deny | what is wrong, the moves and the bypass |
 | the guard broke or did not recognise the path | `0`  | nothing: the work is not jammed         |
+| a command is missing or a limit passed        | deny | what is missing and who restores it     |
 | the check found divergences                   | `1`  | every divergence, a line each           |
 | the check has nothing to read                 | `0`  | that there was nothing to read          |
 

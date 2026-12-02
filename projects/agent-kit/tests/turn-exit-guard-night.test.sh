@@ -377,7 +377,7 @@ PR в main не открывай \\n" >/dev/null
 }
 # Каталог по умолчанию: список лежит в `.rt-handoff`, и история его не видит.
 night_new_cases() {
-    local at="menu: SC-AK-2065 [${NIGHT_SHELL##*/}]"
+    local at="menu: SC-AK-2087 [${NIGHT_SHELL##*/}]"
     night_wipe
     night_run 'до 9' 2199-03-02T08:00 нет >/dev/null
     report "$at — список заведён в новом каталоге, история его не видит" \
@@ -392,7 +392,7 @@ night_former() {
 }
 night_kept() { cmp -s "$NIGHT_TREE/.claude/handoff/$1-ночь.md" "$NIGHT_TREE/former.md" && echo цел || echo изменён; }
 night_carry_cases() {
-    local at="menu: SC-AK-2068 [${NIGHT_SHELL##*/}]" today said
+    local at="menu: SC-AK-2090 [${NIGHT_SHELL##*/}]" today said
     today="$(date +%Y-%m-%d)"
     night_former 2199-01-02T08:00 2001-01-01
     said="$(night_run "$NIGHT_WORDS" "$NIGHT_AT" "$NIGHT_SAID")"

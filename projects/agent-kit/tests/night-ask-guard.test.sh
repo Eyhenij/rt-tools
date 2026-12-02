@@ -8,7 +8,7 @@
 
 echo "вопрос владельцу ночью"
 
-H="$ASSETS/hooks/night-ask-guard.sh"
+H="$HOOKS/night-ask-guard.sh"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$TMP"' EXIT
 export TMPDIR="$TMP/"
@@ -59,11 +59,10 @@ printf 'process.exit(3);\n' >"$TMP/broken.mjs"
 case_of 'сломанный движок' "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call)")" PASS
 printf "setTimeout(() => console.log('{\"refuse\":true,\"list\":\"x\",\"end\":\"y\"}'), 2000);\n" >"$TMP/slow.mjs"
 case_of 'движок в пределе' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" decision "$(call)")" deny
-case_of 'движок дольше предела' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_NIGHT_CALL_LIMIT=1 decision "$(call)")" PASS
 mkdir -p "$TMP/.claude/rt-kit/overrides/task-flow"; printf '({ release: \n' >"$TMP/.claude/rt-kit/overrides/task-flow/flow.js"
 case_of 'надстройка дерева не собирается' "$(decision "$(call)")" deny
 rm -rf "$TMP/.claude/rt-kit"
-got="$(decision "$(call)" "$ASSETS/hooks/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
+got="$(decision "$(call)" "$HOOKS/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
 case_of 'через диспетчер' "$got" deny
 by_moment; printf 'Работа ночи кончилась: очередь пуста.\n' >>"$HOME_DIR/2198-01-01-ночь.md"
 case_of 'работа ночи кончилась' "$(decision "$(call)")" deny
@@ -89,9 +88,38 @@ fresh; by_moment; said 'делай'
 plan_case 'вход в режим плана ночью' "$(decision "$(call "$P" EnterPlanMode)")" deny
 got='не назван'; grep -qF '.claude/handoff/2198-01-01-ночь.md' "$TMP/reason" && got=назван; plan_case 'отказ входа называет список' "$got" назван
 plan_case 'выход из режима плана ночью' "$(decision "$(call "$P" ExitPlanMode)")" PASS
-got="$(decision "$(call "$P" EnterPlanMode)" "$ASSETS/hooks/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
+got="$(decision "$(call "$P" EnterPlanMode)" "$HOOKS/dispatch.sh" PreToolUse)"; grep -q 'night-ask-guard' "$TMP/reason" || got="$got чужой"
 plan_case 'вход через диспетчер' "$got" deny
 fresh; said 'делай'; plan_case 'вход в режим плана днём' "$(decision "$(call "$P" EnterPlanMode)")" PASS
+
+# SC-AK-2069 — движок ночи за пределом запрещает действие. Заглушки сами отвечают «день», поэтому запрет
+# даёт только предел.
+limit_case() { report "SC-AK-2069 — $1" "$2" "$3"; }
+day_after() { printf "setTimeout(() => console.log('{\"refuse\":false}'), %s);\n" "$1" >"$TMP/day-$1.mjs"; printf '%s' "$TMP/day-$1.mjs"; }
+# Решение при движке $1 с пределом $2; $3 — инструмент вызова.
+limited() { RT_FLOW_ENGINE="$1" RT_NIGHT_CALL_LIMIT="$2" decision "$(call "$P" "${3:-AskUserQuestion}")"; }
+says() { grep -qF -- "$1" "$TMP/reason" && echo да || echo нет; }
+fresh; said 'делай'; slow="$(day_after 2500)"
+limit_case 'вопрос за пределом движка запрещён' "$(limited "$slow" 1)" deny
+limit_case 'отказ вопроса называет переменную предела' "$(says 'ran past its limit of 1 s') $(says 'RT_NIGHT_CALL_LIMIT')" 'да да'
+limit_case 'отказ называет ход ночи без повтора' "$(says 'do not repeat it again') $(says 'add the question to the morning list')" 'да да'
+limit_case 'вход в режим плана за пределом запрещён' "$(limited "$slow" 1 EnterPlanMode)" deny
+limit_case 'поднятая переменная меняет исход' "$(limited "$slow" 1) $(limited "$slow" 8)" 'deny PASS'
+limit_case 'нечисло в переменной не снимает предел' "$(limited "$(day_after 12500)" abc)" deny
+limit_case 'движок в пределе днём пропускает' "$(RT_FLOW_ENGINE="$slow" decision "$(call)")" PASS
+limit_case 'отсутствующий движок пропускает' "$(limited "$TMP/absent.mjs" 1)" PASS
+# Потомок движка через 3 с пишет файл: снятый вместе с движком файла не оставляет.
+cat >"$TMP/child.mjs" <<'EOF'
+import { spawn } from 'node:child_process';
+spawn('sh', ['-c', `sleep 3; touch "${process.env.CHILD}"`], { stdio: 'ignore' });
+setTimeout(() => {}, 20000);
+EOF
+CHILD="$TMP/child-left" limited "$TMP/child.mjs" 1 >/dev/null; sleep 4
+limit_case 'потомок движка снят по пределу' "$([ -e "$TMP/child-left" ] && echo жив || echo снят)" снят
+# Повторный конец хода отказ ночи отпускает: иначе зависший движок держит сессию в петле.
+stop_refused() { (export RT_HOOK_CWD="$TMP"; . "$HOOKS/night-call.sh"; rt_night_refused Stop zz-stop.sh "$1" | jq -r '.decision // empty'); }
+limit_case 'первый конец хода запрещён, повторный отпущен' \
+    "$(stop_refused '{}') [$(stop_refused '{"stop_hook_active":true}')]" 'block []'
 
 # Каталог списка из профиля дерева: профиль присваивает его без `export`.
 fresh; said 'делай'; mkdir -p "$TMP/elsewhere" "$TMP/.claude/rt-kit"
@@ -103,19 +131,19 @@ case_of 'свой каталог списка' "$(decision "$(call)")" deny
 new_list() { printf '# Список к утру\n\nАвтономно до: %s\n' "$1" >"$TMP/.rt-handoff/2198-01-02-ночь.md"; }
 fresh; rm -rf "$TMP/.rt-handoff"; mkdir -p "$TMP/.rt-handoff"; by_moment; said 'делай'
 printf '*\n' >"$TMP/.rt-handoff/.gitignore"; printf '# Передача\n' >"$TMP/.rt-handoff/RT-1-probe.md"
-report 'SC-AK-2063 — список прежнего каталога держит ночь, пока в новом нет списка' "$(decision "$(call)")" deny
+report 'SC-AK-2085 — список прежнего каталога держит ночь, пока в новом нет списка' "$(decision "$(call)")" deny
 got='не назван'; grep -qF '.claude/handoff/2198-01-01-ночь.md' "$TMP/reason" && got=назван
-report 'SC-AK-2063 — отказ называет прочитанный путь' "$got" назван
+report 'SC-AK-2085 — отказ называет прочитанный путь' "$got" назван
 new_list 2001-01-02T08:00
-report 'SC-AK-2063 — список нового каталога главнее прежнего' "$(decision "$(call)")" PASS
+report 'SC-AK-2085 — список нового каталога главнее прежнего' "$(decision "$(call)")" PASS
 new_list 2199-01-02T08:00; by_moment 2001-01-02T08:00
-report 'SC-AK-2063 — ночь по новому списку' "$(decision "$(call)")" deny
+report 'SC-AK-2085 — ночь по новому списку' "$(decision "$(call)")" deny
 got='не назван'; grep -qF '.rt-handoff/2198-01-02-ночь.md' "$TMP/reason" && got=назван
-report 'SC-AK-2063 — отказ называет новый путь' "$got" назван
+report 'SC-AK-2085 — отказ называет новый путь' "$got" назван
 rm -rf "$TMP/.rt-handoff"
 
 fresh; by_moment; said 'делай'; mkdir -p "$TMP/elsewhere" "$TMP/.claude/rt-kit"
 printf 'RT_HANDOFF_DIR=elsewhere\n' >"$TMP/.claude/rt-kit/project.sh"
-report 'SC-AK-2064 — свой каталог дерева: прежний не читается' "$(decision "$(call)")" PASS
+report 'SC-AK-2086 — свой каталог дерева: прежний не читается' "$(decision "$(call)")" PASS
 
 suite_result "вопрос владельцу ночью"

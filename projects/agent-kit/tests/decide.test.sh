@@ -128,8 +128,13 @@ night_words; owner_said "$ORDER"; night_case 'ночь по словам отк�
 night_words; night_case 'ночь по словам без записи оставляет окно' "$(answer_of "$(step_ask)")" ask
 printf 'process.exit(3);\n' >"$TMP/engine-broken.mjs"
 night_moment; night_case 'сломанный движок оставляет окно' "$(answer_of "$(RT_FLOW_ENGINE="$TMP/engine-broken.mjs" step_ask)")" ask
-printf "setTimeout(() => console.log('{\"refuse\":true,\"list\":\"x\",\"end\":\"y\"}'), 3000);\n" >"$TMP/engine-slow.mjs"
-night_case 'долгий движок оставляет окно' "$(answer_of "$(RT_FLOW_ENGINE="$TMP/engine-slow.mjs" RT_NIGHT_CALL_LIMIT=1 step_ask)")" ask
+# SC-AK-2069 — движок ночи за пределом: вопрос проверки уходит отказом. Заглушка сама отвечает «день».
+printf "setTimeout(() => console.log('{\"refuse\":false}'), 3000);\n" >"$TMP/engine-slow.mjs"
+night_moment; past_limit="$(RT_FLOW_ENGINE="$TMP/engine-slow.mjs" RT_NIGHT_CALL_LIMIT=1 step_ask)"
+report "SC-AK-2069 — вопрос проверки за пределом движка запрещён" "$(answer_of "$past_limit")" deny
+past_words="$(printf '%s' "$past_limit" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null)"
+report "SC-AK-2069 — отказ вопроса проверки называет переменную предела" \
+    "$(grep -qF 'ran past its limit of 1 s' <<<"$past_words" && grep -qF 'RT_NIGHT_CALL_LIMIT' <<<"$past_words" && echo да || echo нет)" да
 
 said="$(printf '%s' "$at_night" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""')"
 says() { grep -qF -- "$1" <<<"$said" && echo да || echo нет; }

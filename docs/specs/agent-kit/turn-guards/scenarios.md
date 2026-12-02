@@ -55,7 +55,8 @@ Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 Given the executor calls the tool that ends the conversation, under any name that carries it.
 When the guard of the end of the conversation judges the call.
 Then the call is refused with a reason naming the owner; other tools pass. Without jq the name is
-still read, and the call passes like the call of every guard that asks the decider.
+still read. Called past the dispatcher, the guard then lets the call pass like every guard that asks
+the decider; the dispatcher refuses such a call before the guard.
 
 Covered: `projects/agent-kit/tests/end-conversation-guard.test.sh`.
 
@@ -116,7 +117,8 @@ And a complaint about standing after «стоп» lifts the stop, «почему
 And every stop word of the description reaches the engine, while «исправь», «захватить» and «await» do not
 And «стоп» queued in the middle of a turn opened by an order refuses the next call of that turn
 And «стоп» still waiting in the queue behind notices refuses the calls of the turns those notices open
-And with no stop, with no record, with a broken record or with an engine past its limit the call passes
+And with no stop, with no record or with a broken record the call passes
+And with an engine past its limit the call is refused
 And after «стоп» and 20 MB of calls a notice still opens a turn with its calls refused, and a clean scan moves the place of the mark to the end of the record
 And the laid-out hook run outside the tree finds the engine, and on the saved record of 13.11 it answers as the engine
 And the entry of the turn names `TaskStop` of own background once per task and stop, and not a task whose end is in the queue
@@ -142,7 +144,8 @@ And of 26 `Monitor` commands from the records of the project 18 that print a lin
 And a wait by `until grep -q` with one print after it passes; so does a print followed by `break` in one branch
 And a pipeline followed by `break`, `tail -f | grep -m 1`, `echo` inside `$(…)`, a timer and a file no task writes pass
 And a task that ended, a task taken down by `TaskStop` and the output of an agent pass
-And with no record, with a broken record, with an engine that fails or runs past its limit the call passes
+And with no record, with a broken record or with an engine that fails the call passes
+And with an engine past its limit the call is refused
 And a command with no follow flag and no loop next to a print word passes without the engine
 And on the saved record of 13.11 the hook answers as the engine
 
@@ -282,8 +285,8 @@ Then it refuses it in a night with a boundary ahead and in a night declared by w
 It refuses after a complaint about a stop, a ban on questions and the line of the end of work too.
 It refuses with the handover directory of the tree profile and with a tree override that does not build.
 The refusal names the list, the default, the next work, the postponed approval, the line of the end and how an owner back ends the night.
-And it lets the call pass by day, with no list, past the boundary, after a new word without the quote or a ban with a stop.
-It passes with no record or no word of the owner under a list of words, and with an engine broken or past its time limit.
+And with the engine in time it passes by day, with no list, past the boundary, after a new word without the quote or a ban with a stop.
+It passes with no record or no word of the owner under a list of words, and with an engine broken.
 
 Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
 
@@ -294,7 +297,7 @@ When the guard decides a call before it is made
 Then in a night with a boundary ahead and in a night declared by words the answer is a refusal.
 The refusal names the list, a way that needs no word of the owner and the postponed task.
 It says the requests of the window do not apply and no bypass line lifts it, and carries the window text.
-And the answer stays `ask` by day, under a list of words with no record, and with an engine broken or past its limit.
+And the answer stays `ask` by day with the engine in time, under a list of words with no record, and with an engine broken.
 
 Covered: `projects/agent-kit/tests/decide.test.sh`, `projects/agent-kit/tests/decision-table.test.sh`,
 `projects/agent-kit/tests/flow-step-guard.test.sh`, `tools/tests/kit-approval-guard.test.sh`.
@@ -304,7 +307,7 @@ Covered: `projects/agent-kit/tests/decide.test.sh`, `projects/agent-kit/tests/de
 Given a newest morning list and a call that enters or leaves the plan mode of the host
 When the guard of night questions reads the call
 Then at night the entry is refused, through the dispatcher too, and the refusal names the list.
-The exit passes, and by day the entry passes.
+The exit passes, and by day with the engine in time the entry passes.
 
 Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`.
 
@@ -358,8 +361,8 @@ When the guard of permission windows reads it
 Then at night the call is refused, through the dispatcher and beside a second branch of the event too.
 A large call is refused as well, past the limit of the environment of the system too.
 The refusal names another way, the list, the postponed task, no repeat in another form and how an owner back ends the night.
-The exit of the plan mode, the question tool and an edit of the morning list pass untouched.
-By day, and with an engine broken or past its limit, the window opens; the guard never allows a call.
+The exit of the plan mode and the question tool pass untouched, an edit of the morning list while the engine is in time.
+By day with the engine in time, and with an engine broken, the window opens; the guard never allows a call.
 
 Covered: `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`.
 
@@ -400,3 +403,18 @@ When the conscience guard refuses the end of the turn
 Then by day the refusal says to name the repeat to the owner, and at night to put it as a line into the morning list.
 
 Covered: `projects/agent-kit/tests/conscience-guard.test.sh`.
+
+### SC-AK-2069 — a night engine past its limit refuses the action
+
+Given an engine of the night that answers later than `RT_NIGHT_CALL_LIMIT` allows
+When a check asks it before a question, an entry into the plan mode, a question of a guard or a permission window
+Then the call is refused, and the refusal names the variable and the move of a night with no repeat.
+The processes the engine started end with it.
+A raised variable changes the outcome, and a word instead of a number does not lift the limit.
+By day an engine within the limit passes the call, and so does a missing one.
+`rt_night_refused` given the input of the hook releases a repeated end of a turn.
+No hook of the package starts a command under a bare `alarm`.
+
+Covered: `projects/agent-kit/tests/night-ask-guard.test.sh`,
+`projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/decide.test.sh`,
+`projects/agent-kit/tests/hooks-time-limit.test.sh`.

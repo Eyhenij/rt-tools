@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/task-flow-guard.sh · e031fe9029b0 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/task-flow-guard.sh · 8ce43f302273 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-flow.sh, hooks/task-flow-context.sh, hooks/profile-check.sh
 # PreToolUse guard for Edit|Write|MultiEdit: code is not written before the plan.
@@ -21,8 +21,9 @@
 #
 # The whole rule — rule `task-flow`.
 #
-# FAIL-OPEN: no jq, not a git repository, broken input, someone else's tool → pass. A broken guard
-# must not get in the way of work.
+# FAIL-OPEN: not a git repository, broken input, someone else's tool → pass. A broken guard must
+# not get in the way of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.
