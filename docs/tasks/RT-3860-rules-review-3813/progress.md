@@ -38,6 +38,8 @@
 - `projects/agent-kit/assets/hooks/turn-entry-load.sh` превышение: plus 9 против plus 8 — вход сверяет первую строку файла с меткой набора. Affected stage of the plan: 2.
 - `design.mjs:lifts` отказ от: функция переехала в `text.mjs:liftsPath`, как план и говорит словом «переезжает»; `design.mjs` берёт её импортом под тем же именем. Affected stage of the plan: 2.
 - **Спека сценария задач** — правило о снятии строки следа и сценарии SC-AK-2093, SC-AK-2094 легли в подраздел `decision/`, а не в сам `flow-script/`: его сценарии перешли бы предел в 500 строк, а правило о пути следа с маской уже стоит там. Affected stage of the plan: 3.
+- **Цена:** сторожа стали сложнее, чем обещал план: разбор `-F` переписан на perl с учётом кавычек (без perl файл тела не читается), у передачи появилась метка набора в `facts.sh`; бюджеты четырёх файлов превышены и записаны выше; набор перед отправкой дважды останавливался ради правок кругов ревью.
+- **Отменено:** решение плана «вход удаляет запасной файл только записью раздела, а читает его всегда, когда он есть» — вход читает только файл с меткой набора; старые и рукописные файлы проигрывают разделу.
 - **Проверка шага 1.1 заменена:** `set -o pipefail; bash tools/tests/gate-map-loop.test.sh 2>&1 | tail -1` → /^gate-map-loop: 13\d ok, 0 failures$/
 - **Проверка шага 1.2 заменена:** `grep -c "on the plan of a task that names a kit source file" .claude/skills/kit-approval/SKILL.md` → = 1
 - **Проверка шага 1.3 заменена:** `awk '/the map gives one rule per edit/ { n++ } END { print n + 0 }' .claude/skills/kit-approval/SKILL.md` → = 0
