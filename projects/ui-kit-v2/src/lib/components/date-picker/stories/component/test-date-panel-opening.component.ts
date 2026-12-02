@@ -46,6 +46,9 @@ export type TDatePanelOpeningPlace = 'popover' | 'icon' | 'sheet';
 export class TestRtDatePanelOpeningComponent {
     protected readonly popover: Signal<RtPopoverDirective | undefined> = viewChild(RtPopoverDirective);
 
+    /** Панель в шторке: её справку, готовность и `apply()` берут подвал и просьба шторки, как у поля даты. */
+    protected readonly sheetPanel: Signal<RtDatePanelComponent | undefined> = viewChild<RtDatePanelComponent>('sheetPanel');
+
     public place: TDatePanelOpeningPlace = 'popover';
     public type: IRtDatePicker.Type = 'datetime-local';
     public value: string = '2026-03-15T09:30';

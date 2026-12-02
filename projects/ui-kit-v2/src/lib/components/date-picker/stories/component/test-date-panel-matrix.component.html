@@ -77,16 +77,35 @@
 
     @case ('sheet') {
         <!--
-            Раскладка нижней шторки: панель на ширине телефона. Шторку саму по себе показывает
-            её история; здесь — что в неё кладёт поле: дни под палец и переключатель
-            «Дата | Время» у даты со временем.
+            Раскладка нижней шторки: открытая шторка в ящике ширины телефона, и в ней панель так, как
+            её кладёт поле даты: дни под палец, переключатель «Дата | Время» у даты со временем,
+            отмеченное по центру подвала и «Применить» под ним на всю ширину.
         -->
         <app-story-presets caption="Раскладка шторки в обоих наборах">
             <ng-template>
                 <app-story-row [items]="sheetCases" [itemLabel]="caseLabel">
                     <ng-template let-sheetCase>
-                        <div [style]="sheetBox">
-                            <rt-date-panel sheet [type]="sheetCase.type" [value]="sheetCase.value" [now]="now" />
+                        <div rtStoryOwnSheetStack [style]="sheetBox">
+                            <rt-bottom-sheet [open]="true">
+                                @if (sheetPanel.sheetInfo(); as info) {
+                                    <span sheetInfo aria-live="polite">{{ info }}</span>
+                                }
+                                <button
+                                    sheetPrimary
+                                    rtButton
+                                    type="button"
+                                    label="Применить"
+                                    aria-label="Применить"
+                                    [disabled]="!sheetPanel.canApply()"
+                                    (click)="sheetPanel.apply()"></button>
+                                <rt-date-panel
+                                    #sheetPanel
+                                    sheet
+                                    applyOutside
+                                    [type]="sheetCase.type"
+                                    [value]="sheetCase.value"
+                                    [now]="now" />
+                            </rt-bottom-sheet>
                         </div>
                     </ng-template>
                 </app-story-row>

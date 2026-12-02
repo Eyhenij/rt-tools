@@ -43,13 +43,37 @@
             [attr.data-story-trigger]="triggerAttribute"
             (click)="sheetOpen.set(true)"></button>
 
-        <rt-bottom-sheet [open]="sheetOpen()" (openChange)="sheetOpen.set($event)">
+        <rt-bottom-sheet
+            [open]="sheetOpen()"
+            [ariaLabel]="sheetTitle || null"
+            [unsaved]="sheetPanel()?.dirty() ?? false"
+            (applyRequest)="sheetPanel()?.apply()"
+            (openChange)="sheetOpen.set($event)">
             @if (sheetTitle) {
                 <span sheetHeader qa-dataid="date-panel-opening-title">{{ sheetTitle }}</span>
             }
+            <!--
+                Так шторку держит поле даты: касание дня значение только отмечает, уходит оно по кнопке
+                на всю ширину подвала, над кнопкой — отмеченное. Выбранное и не применённое шторка
+                перед закрытием спрашивает.
+            -->
+            @if (sheetPanel()?.sheetInfo(); as info) {
+                <span sheetInfo qa-dataid="date-panel-opening-info" aria-live="polite">{{ info }}</span>
+            }
+            <button
+                sheetPrimary
+                rtButton
+                type="button"
+                qa-dataid="date-panel-opening-apply"
+                [label]="type === 'time' ? 'Готово' : 'Применить'"
+                [attr.aria-label]="type === 'time' ? 'Готово' : 'Применить'"
+                [disabled]="!(sheetPanel()?.canApply() ?? false)"
+                (click)="sheetPanel()?.apply()"></button>
             @if (sheetOpen()) {
                 <rt-date-panel
+                    #sheetPanel
                     sheet
+                    applyOutside
                     [isTodayButtonShown]="isTodayButtonShown"
                     [type]="type"
                     [value]="value"
