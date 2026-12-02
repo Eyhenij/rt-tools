@@ -36,6 +36,9 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
   realm edited by hand in the console lives on one machine and is lost with its volume.
 - **The stand takes no port another stand on the machine already holds.** Keycloak, its database and
   the mail catcher listen on ports outside those of the other applications of the tree.
+- **The stand is not raised while another working copy uses it.** The stand is one for the machine:
+  raised from a second copy, it is recreated under the first one's suite, and that suite falls at
+  sign-in. The refusal names the process and the directory of its copy.
 - **The stand sends mail to a local catcher, not out.** Otherwise invitations and password recovery
   reach real addresses.
 - **The example client uses the code flow with PKCE and does not accept a password grant.** The
