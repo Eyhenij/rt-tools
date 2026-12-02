@@ -1,10 +1,16 @@
 import { expect, Locator, Response, test } from '@playwright/test';
 
-import { KEYCLOAK_ORIGIN, lateCookieProbe, PEOPLE, REALM, STAND_PASSWORD } from '../stand/stand.mjs';
+import { CLIENT, KEYCLOAK_ORIGIN, lateCookieProbe, PEOPLE, REALM, seedRealmPeople, STAND_PASSWORD } from '../stand/stand.mjs';
 import { enterOnRealmScreen, expectEntryScreen, signIn } from './support/example';
 
 /** The address typed into the entry form by the counters scenario; no person of the stand has it. */
 const TYPED_ADDRESS: string = 'nobody-typed@rt.localhost';
+/** The window of the mail catcher of the stand. */
+const MAIL_ORIGIN: string = 'http://localhost:58025';
+/** The lifetime of the link of a letter, as the realm file names it. */
+const LETTER_LIVES_S: number = 86_400;
+/** A password that meets the policy of the realm and differs from the seeded one. */
+const FRESH_PASSWORD: string = 'Example-fresh-2026';
 
 test.describe('the entry in Russian', () => {
     // Keycloak takes the locale of the page from the languages of the browser
@@ -189,7 +195,7 @@ test.describe('the entry', () => {
         await expectEntryScreen(page);
     });
 
-    test('SC-AUTH-135 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
+    test('SC-AUTH-138 — the logout page of Keycloak says that leaving signs out of every application, on the axis of the card', async ({
         page,
     }) => {
         await signIn(page, 'reader');
@@ -209,5 +215,48 @@ test.describe('the entry', () => {
         expect((await loggedOut).ok()).toBe(true);
         await page.goto('/');
         await expectEntryScreen(page);
+    });
+
+    test('SC-AUTH-137 — a person sets a new password by the letter of a reset, and its link lives a day', async ({ page, request }) => {
+        // A person of this run alone: the passwords of the people of the stand are shared by every spec
+        const email: string = `reset-${Date.now()}@rt.localhost`;
+        await seedRealmPeople({
+            origin: KEYCLOAK_ORIGIN,
+            realm: REALM,
+            clientId: CLIENT,
+            password: STAND_PASSWORD,
+            people: [{ email, firstName: 'Reset', lastName: 'Person', rights: ['example:read'] }],
+        });
+        await page.goto('/');
+        await expectEntryScreen(page);
+        await page.getByTestId('kc-forgot-password').click();
+        await page.getByTestId('kc-username').locator('input').fill(email);
+        await page.getByTestId('kc-reset-submit').click();
+
+        let letter: string = '';
+        await expect
+            .poll(async (): Promise<string> => {
+                const found: { messages: { ID: string }[] } = await (
+                    await request.get(`${MAIL_ORIGIN}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)
+                ).json();
+                letter = found.messages[0]?.ID ?? '';
+
+                return letter;
+            })
+            .not.toBe('');
+        const text: string = (await (await request.get(`${MAIL_ORIGIN}/api/v1/message/${letter}`)).json()).Text;
+        const link: string = /http\S+action-token\?key=[^\s"<>)]+/.exec(text)?.[0] ?? '';
+        const claims: { exp: number; iat: number } = JSON.parse(
+            Buffer.from(new URL(link).searchParams.get('key')?.split('.')[1] ?? '', 'base64url').toString()
+        );
+
+        expect(claims.exp - claims.iat).toBe(LETTER_LIVES_S);
+
+        await page.goto(link);
+        await page.getByTestId('kc-password-new').locator('input').fill(FRESH_PASSWORD);
+        await page.getByTestId('kc-password-confirm').locator('input').fill(FRESH_PASSWORD);
+        await page.getByTestId('kc-update-submit').click();
+
+        await expect(page.getByTestId('records-person')).toHaveText('Reset Person');
     });
 });
