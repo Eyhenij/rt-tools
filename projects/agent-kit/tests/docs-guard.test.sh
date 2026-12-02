@@ -95,6 +95,12 @@ g "SC-AK-2100 — тело со стандартного ввода" 'git commit
 g "SC-AK-2100 — файла тела нет" 'git commit -F msg-none.txt' deny
 g "SC-AK-2100 — -F внутри тела -m — текст, а не флаг" 'git commit -m "feat(proto): x, см. -F msg-skip.txt"' deny
 g "SC-AK-2099 — читается -F самого коммита, а не следующей команды" 'git commit -F msg-skip.txt && grep -F x msg-plain.txt' PASS
+g "SC-AK-2100 — -F внутри тела -am — текст" 'git commit -am "feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2100 — -F внутри тела -m без пробела — текст" 'git commit -m"feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2100 — -F после экранированной кавычки тела — текст" 'git commit -m "feat(proto): \"x\" -F msg-skip.txt"' deny
+g "SC-AK-2099 — обход берётся у первого коммита цепочки" 'git commit -F msg-skip.txt && git commit -m y' PASS
+g "SC-AK-2099 — коммит с настройкой git -c читается так же" 'git -c commit.gpgsign=false commit -q -F msg-skip.txt' PASS
+g "SC-AK-2100 — коммит с настройкой git -c без обхода держится" 'git -c commit.gpgsign=false commit -q -F msg-plain.txt' deny
 rm -f "$REPO/msg-skip.txt" "$REPO/msg-plain.txt"
 
 # --- спутник правила ---------------------------------------------------------------------------

@@ -136,10 +136,8 @@ if [ "$tool" = "mcp__webstorm__execute_tool" ] && command -v perl >/dev/null 2>&
     [ -n "$inner" ] && cmd="$inner"
 fi
 
-case "$cmd" in
-    *git\ commit*) ;;
-    *) exit 0 ;;
-esac
+# Options of git before the subcommand — `git -c commit.gpgsign=false commit -F <file>` — keep it a commit.
+printf '%s' "$cmd" | grep -qE 'git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit' || exit 0
 
 # The analysis of the pair lives in `facts-docs.sh`: the delivery hooks ask the same fact.
 # shellcheck disable=SC1091

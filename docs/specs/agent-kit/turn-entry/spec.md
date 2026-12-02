@@ -60,8 +60,9 @@ session.
   written into the progress under the set makes the copy dirty, and the set ends not judged. The set
   is known by the number of its process in the git directory and by the command of that process: a
   number left by a killed set may belong to another process by now. The file opens with a line that
-  says it was written under a set, and a section written into the progress removes only such a file:
-  a file of the session-closing command keeps the owner's words.
+  says it was written under a set, and a section written into the progress removes only such a file.
+  A file of the session-closing command found under a set is not overwritten: its text goes below the
+  new handover and is carried over by a second compaction under the same set.
 - **The file written under a set is the fresher handover beside the section, and the entry reads
   it.** A file without that line — of the session-closing command, or written before the line
   existed — loses to the section. The entry does not remove the file: removed on the read, it would

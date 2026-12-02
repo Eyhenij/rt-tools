@@ -77,7 +77,8 @@ Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 Given the git directory of the copy holds the number of a live process whose command is the push set
 When the context is squeezed
 Then the progress of the work is not touched, and the handover lies in the file of the branch under
-the line that says it was written under a set
+the line that says it was written under a set; a hand-written file that stood there keeps its text
+below the new handover, through a second compaction too
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 

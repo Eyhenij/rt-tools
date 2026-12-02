@@ -90,6 +90,14 @@ if command -v rt_node_pinned_dir >/dev/null 2>&1; then
     [ -n "$node_dir" ] && PATH="$node_dir:$PATH"
 fi
 
+# The number of the run lies in the git directory of this copy while the set runs: a compaction under it
+# writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it. It is
+# put before the copy is first read, and a run removes only its own number.
+run_mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
+printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""
+rt_ahead_unmark() { [ -n "$run_mark" ] && [ "$(head -1 "$run_mark" 2>/dev/null)" = "$$" ] && rm -f "$run_mark"; }
+trap 'rt_ahead_unmark' EXIT
+
 # A mark vouches for the tree of the head, and the checks run over the working copy: with edits
 # outside the index the run would write marks for content that does not leave.
 rt_push_mark_clean || {
@@ -110,14 +118,6 @@ if command -v rt_push_adds_nothing >/dev/null 2>&1 && rt_push_adds_nothing "$bas
     printf 'push ahead: the head adds no commit to %s — there is nothing to run, the push passes\n' "$(rt_push_base_label "$base")"
     exit 0
 fi
-
-# The number of the run lies in the git directory of this copy while the set runs: a compaction under it
-# writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it. It is
-# put before the copy is read, and a run removes only its own number: a second run of the copy keeps it.
-run_mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
-printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""
-rt_ahead_unmark() { [ -n "$run_mark" ] && [ "$(head -1 "$run_mark" 2>/dev/null)" = "$$" ] && rm -f "$run_mark"; }
-trap 'rt_ahead_unmark' EXIT
 
 head_tree="$(git rev-parse --verify --quiet 'HEAD^{tree}')"
 sign="$(rt_tree_sign .)"

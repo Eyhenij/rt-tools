@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts.sh · dd94bfa4a4fa · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts.sh · d9b436e5e8ff · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -26,6 +26,7 @@
 #   rt_fact_move_gate_rule <tool> <tool input> <sid>
 #                                    the first rule the gate waits for before that move, or nothing
 #   rt_fact_from_handoff <record>    yes when the session began from a handover
+#   RT_HANDOFF_UNDER_SET             the first line of a handover file written while a push set ran
 #   rt_move_rules <tool> <input>     the rules the rules gate wants for a move, one per line
 #   rt_fact_rule_loaded <rule> <sid> yes when the rule is loaded or absent from the tree
 #   rt_fact_move <tool> <tool input> <hook input>
@@ -145,6 +146,9 @@ rt_fact_exam() {
           end
 ' "$1" 2>/dev/null
 }
+
+# The hook of the handover writes it, the entry reads it: a file that opens with it beats the section.
+RT_HANDOFF_UNDER_SET='<!-- rt-handoff: written while a push set ran -->'
 
 # Whether the session began from a handover: a word of the owner names it. yes or no.
 rt_fact_from_handoff() {

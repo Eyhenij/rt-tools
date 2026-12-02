@@ -59,7 +59,8 @@ There is no interface: the run answers with lines of output and an exit code.
 - **A running set leaves the number of its process in the git directory of the copy and removes it on
   any exit.** A hook that writes into the copy reads it and keeps its hands off while the set runs:
   a handover written into the progress under the set ended two runs not judged. A number left after
-  the exit would hold the hook back with no set running.
+  the exit would hold the hook back with no set running. The number is put before the copy is first
+  read, and a run removes only its own number.
 
 ## What is out of scope
 

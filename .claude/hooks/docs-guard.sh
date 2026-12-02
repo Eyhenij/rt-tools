@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/docs-guard.sh · 225ed260c302 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/docs-guard.sh · e6198591b900 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|NotebookEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-docs.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Guard of the pair "an edit and its document". PreToolUse.
@@ -137,10 +137,8 @@ if [ "$tool" = "mcp__webstorm__execute_tool" ] && command -v perl >/dev/null 2>&
     [ -n "$inner" ] && cmd="$inner"
 fi
 
-case "$cmd" in
-    *git\ commit*) ;;
-    *) exit 0 ;;
-esac
+# Options of git before the subcommand — `git -c commit.gpgsign=false commit -F <file>` — keep it a commit.
+printf '%s' "$cmd" | grep -qE 'git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit' || exit 0
 
 # The analysis of the pair lives in `facts-docs.sh`: the delivery hooks ask the same fact.
 # shellcheck disable=SC1091

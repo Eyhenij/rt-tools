@@ -164,7 +164,8 @@ push_running() {
 # The first line of a file written in place of the section while a set runs. The entry prefers only
 # such a file to the section, and only such a file is removed when the section is written: a file of
 # the session-closing command, or one older than this mark, keeps the owner's words and its place.
-under_set='<!-- rt-handoff: written while a push set ran -->'
+under_set="${RT_HANDOFF_UNDER_SET:-<!-- rt-handoff: written while a push set ran -->}"
+by_hand='### The handover written earlier by hand'
 
 # There is a progress — the handover lies as its section, and a previous section of that kind is
 # replaced entirely: appended as a second one, it would leave two truths about one work in one file.
@@ -198,8 +199,18 @@ if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
     exit 0
 fi
 
+# Under a set a file of the session-closing command is not overwritten: its text goes below the new one,
+# and a second compaction under the same set carries it over from the file of the first.
 if [ -n "$progress" ] && [ -f "$progress" ]; then
-    { printf '%s\n\n' "$under_set"; cat "$scratch"; } > "$target" 2>/dev/null || rm -f "$target"
+    earlier=''
+    if [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ]; then
+        earlier="$(LC_ALL=C awk -v h="$by_hand" 'found { print } $0 == h { found = 1 }' "$target" 2>/dev/null | sed '1{/^$/d;}')"
+    elif [ -f "$target" ]; then
+        earlier="$(cat "$target" 2>/dev/null)"
+    fi
+    { printf '%s\n\n' "$under_set"; cat "$scratch"
+      if [ -n "$earlier" ]; then printf '\n%s\n\n%s\n' "$by_hand" "$earlier"; fi; } > "$target.rt-handoff" 2>/dev/null \
+        && mv "$target.rt-handoff" "$target" 2>/dev/null || rm -f "$target.rt-handoff"
     rm -f "$scratch"
     exit 0
 fi

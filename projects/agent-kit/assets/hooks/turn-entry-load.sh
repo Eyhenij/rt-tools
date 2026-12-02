@@ -78,7 +78,7 @@ handoff=''
 # It stays after the read: removed here, it would be lost to a session that ends with no compaction,
 # and the stale section would come back.
 fresher_handoff=''
-[ -n "$handoff" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = '<!-- rt-handoff: written while a push set ran -->' ] \
+[ -n "$handoff" ] && [ -n "$RT_HANDOFF_UNDER_SET" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = "$RT_HANDOFF_UNDER_SET" ] \
     && fresher_handoff="$handoff"
 
 if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then

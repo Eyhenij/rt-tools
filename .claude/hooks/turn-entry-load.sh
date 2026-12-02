@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/turn-entry-load.sh · 46f5a5c7e1ee · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/turn-entry-load.sh · c7fa7de15202 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # Requires: hooks/handoff-write.sh
 # SessionStart: the handover of the previous session and the turn map travel into the context on
@@ -79,7 +79,7 @@ handoff=''
 # It stays after the read: removed here, it would be lost to a session that ends with no compaction,
 # and the stale section would come back.
 fresher_handoff=''
-[ -n "$handoff" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = '<!-- rt-handoff: written while a push set ran -->' ] \
+[ -n "$handoff" ] && [ -n "$RT_HANDOFF_UNDER_SET" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = "$RT_HANDOFF_UNDER_SET" ] \
     && fresher_handoff="$handoff"
 
 if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then

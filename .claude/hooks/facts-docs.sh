@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts-docs.sh · a1506e452cbf · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts-docs.sh · 362a7324ed94 · правится надстройкой, не здесь
 # The fact of the document pair: what a commit edits without the document that describes it. NOT a
 # guard: it has no `rt-hook:` declaration and hooks into no agent event. The document guard decides
 # by it, and the hooks of delivery name it first when their refusal names a commit.
@@ -42,14 +42,31 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
 
 # A body taken from a file — `-F <file>`, `--file <file>`, `--file=<file>` — is the commit body too:
 # the same line, at the start of a line of the file, is the bypass. The path is read from the directory
-# of the command. `-F -` reads the standard input, which the guard does not see. Only the `commit` call
-# is read, and a body given by `-m` is cut away first: a `-F <file>` quoted inside it is text, not a flag.
-message_file="$(printf '%s' "$cmd" | tr '\n' '\001' \
-    | sed -E "s/(-m|--message)(=|[[:space:]]+)\"[^\"]*\"//g; s/(-m|--message)(=|[[:space:]]+)'[^']*'//g" \
-    | sed -nE 's/.*git[[:space:]]+commit([^;&|]*).*/\1/p' | tr '\001' '\n' \
-    | sed -nE "s/^(.*[[:space:]])?(-F[[:space:]]*|--file[=[:space:]]+)(\"[^\"]+\"|'[^']+'|[^[:space:];&|]+).*/\3/p" | head -1)"
-message_file="${message_file#[\"\']}"
-message_file="${message_file%[\"\']}"
+# of the command. `-F -` reads the standard input, which the guard does not see. Only the first `commit`
+# call is read, and only a flag outside quotes: a `-F <file>` written inside a body is text. Quoted text
+# is blanked to spaces of the same length, so the place of the flag is found in the blanked command and
+# its path is read from the command itself. Without perl no file is read, and the guard judges as before.
+message_file="$(printf '%s' "$cmd" | perl -0777 -ne '
+    my $s = $_; my $b = ""; my $q = "";
+    for (my $i = 0; $i < length $s; $i++) {
+        my $c = substr($s, $i, 1);
+        if ($q eq "\x27") { $q = "" if $c eq "\x27"; $b .= $c eq "\x27" ? $c : " "; next }
+        if ($q eq "\"") {
+            if ($c eq "\\") { $b .= "  "; $i++; next }
+            $q = "" if $c eq "\""; $b .= $c eq "\"" ? $c : " "; next;
+        }
+        if ($c eq "\\") { $b .= "  "; $i++; next }
+        $q = $c if $c eq "\x27" || $c eq "\"";
+        $b .= $c;
+    }
+    $b =~ /git(?:\s+-[cC]\s+\S+)*\s+commit\b([^;&|]*)/ or exit;
+    my ($from, $to) = ($-[1], $+[1]);
+    pos($b) = $from;
+    $b =~ /\G.*?(?:^|\s)(?:-F\s*|--file(?:=|\s+))(?=\S)/gs or exit;
+    my $at = pos($b); exit if $at >= $to;
+    my $rest = substr($s, $at);
+    if ($rest =~ /^"((?:[^"\\]|\\.)*)"/s || $rest =~ /^\x27([^\x27]*)\x27/ || $rest =~ /^([^\s;&|]+)/) { print $1 }
+' 2>/dev/null)"
 if [ -n "$message_file" ] && [ "$message_file" != '-' ] && [ -r "$message_file" ] \
     && grep -qiE '^[[:space:]]*Docs-skip:[[:space:]]*[^[:space:]<"'"'"'][^[:space:]"'"'"']{2,}' "$message_file"; then
     return 1

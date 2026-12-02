@@ -34,8 +34,8 @@ rt_delivery_pull_body() {
     [ -z "$body" ] && [ -n "$body_file" ] && [ -f "$body_file" ] && body="$(cat "$body_file" 2>/dev/null)"
     [ -z "$body" ] && return 0
 
-    # The section about the remaining step: without it the owner merges the PR by the button while
-    # the run is still going.
+    # The section about the remaining step: without it the person at the button does not see what the
+    # work leaves for their hand.
     if [ -n "$pull_body_section" ] && ! printf '%s' "$body" | grep -qE "$pull_body_section"; then
         unmet_class pr_create_thin_body "the body of the request carries no section about the remaining step. The merge button is pressed by a person on the hosting, where there are no guards, and they merge as soon as they see green: all that holds the requirement there is what the owner read on the page. The section stands last and says exactly one thing — what the work leaves outside the tree for a person's hand, otherwise «Ничего»; the run, the draft and the merge are not its matter."
     fi

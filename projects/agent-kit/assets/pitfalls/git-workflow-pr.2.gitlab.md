@@ -120,8 +120,8 @@ know.
    locales** — the search visibility rule of the tree that has one.
 10. **The MR description is assembled by the sample** — starts with the line `Closes #<номер>`,
     carries the sections "What was done", "Points", "Goal", "What confirms it" and "Remaining step", and labels,
-    reviewer and assignee are set. By this moment the remaining step section says no steps are
-    left: the folder is taken apart before the MR opens.
+    reviewer and assignee are set. The remaining step section names only what the work leaves to a
+    person's hand, otherwise «Ничего»; the folder is taken apart before the MR opens.
 11. **The MR title carries the task number and names it done:** `[<КЛЮЧ>-<номер>] <Что
 сделано>`, with the same number as the task and the branch name.
 12. **The work queue matches** — `npm run check:board`.
