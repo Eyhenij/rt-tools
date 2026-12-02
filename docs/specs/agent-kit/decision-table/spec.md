@@ -68,25 +68,8 @@ the permission window of the host.
   when no class fits.
 - **A fact has one place that computes it.** The branch, the fresh base, the window, the loaded
   rules and the conversation record are computed by shared functions, not by each hook anew.
-- **A fork of the executor is closed by the fork decider, not by a question.** A fork is a choice the
-  executor would otherwise bring to the owner. The decider takes the question, the options and the
-  sign of the fork — reversible, or irreversible, outward or money — and the ground of the choice; it
-  answers with the chosen option, the reason and the cost of a mistake, and writes the line of the
-  decision, marked `(fork.mjs)`, into the decisions of the progress. The rules go in order: the
-  owner's written word picks its option, for irreversible, outward and money too; irreversible,
-  outward or money without that word is postponed — the line says it waits for the owner's word at
-  planning, and no window is opened; a law or the mission picks its option, with the cost to redo of
-  that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one. The
-  sign is the executor's own judgement: the line repeats it next to the question, and a review
-  reads it there.
-- **The fork decider never guesses.** No sign or two signs, no ground of the choice and no cost of
-  every option, an option picked outside the list, a cost that is not given in whole minutes, or a
-  quotation that is not a whole sentence of four words at least found where its author writes it —
-  each is a refusal of the command. The owner's word is looked up only in the owner's request of the
-  grill of the branch, above any subheading, and in the paragraph of the owner's word of the plan of
-  its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
-  fork: it shares a word with the question, and on an irreversible, outward or money fork the owner's
-  word shares a word with the picked option too.
+- **A fork of the executor is closed by the fork decider, not by a question.** The subdomain
+  `fork/` describes the decider: its rules of choice, its refusals and its scenarios.
 
 ## What is out of scope
 

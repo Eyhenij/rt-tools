@@ -15,9 +15,7 @@ statement: a removed statement is removed together with its line.
 - **The decider answers as the table says.** — `projects/agent-kit/assets/checks/decide.mjs:decide` — the hooks call it through `projects/agent-kit/assets/hooks/decide.sh:rt_decide`; the test is `projects/agent-kit/tests/decide.test.sh`
 - **The action of a call is computed in one place.** — `projects/agent-kit/assets/checks/action-of.mjs:actionsOf` — the decider calls `actionOf` and `knownActionsOf`
 - **A fact has one place that computes it.** — `projects/agent-kit/assets/hooks/facts.sh:rt_fact_branch` — the other `rt_fact_*` functions stand in the same file; the document pair of a commit is `projects/agent-kit/assets/hooks/facts-docs.sh:rt_fact_doc_problems`, the course of work for one edit is `projects/agent-kit/assets/hooks/facts-flow.sh:rt_fact_flow`
-
-- **A fork of the executor is closed by the fork decider, not by a question.** — `projects/agent-kit/assets/checks/fork.mjs:decideFork` — the line is written by `projects/agent-kit/assets/checks/fork.mjs:main`; scenarios `SC-AK-2110`, `SC-AK-2111`, `SC-AK-2112`, `SC-AK-2113`; the test is `projects/agent-kit/tests/fork.test.sh`
-- **The fork decider never guesses.** — `projects/agent-kit/assets/checks/fork.mjs:decideFork` — the quotation is looked up by `projects/agent-kit/assets/checks/fork.mjs:main`; scenario `SC-AK-2114`
+- **A fork of the executor is closed by the fork decider, not by a question.** — `projects/agent-kit/assets/checks/fork.mjs:decideFork` — described in the subdomain `docs/specs/agent-kit/decision-table/fork/`
 
 The names of this tree: the table is `projects/agent-kit/assets/checks/decision-table.json`, its
 test is `projects/agent-kit/tests/decision-table.test.sh`. A refusal asks whether the rules gate

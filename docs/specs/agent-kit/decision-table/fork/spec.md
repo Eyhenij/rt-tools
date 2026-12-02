@@ -1,0 +1,102 @@
+# A fork is closed by a written decision, not by a question
+
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
+**Depends on:** `docs/specs/agent-kit/decision-table/spec.md`
+**Laws:** `work-conduct`, `autonomous-work`
+**Procedures:** none
+
+## Why
+
+After the plan the executor met a choice it could not settle from the plan and brought it to the
+owner, or settled it by the mood of the session. At night a default was written by hand, by day there
+was none. The owner asked for a decision support system: the executor decides alone, and the owner
+is asked only the minimum, at planning.
+
+## Terminology
+
+- **fork** — a choice the executor would otherwise bring to the owner.
+- **fork decider** — the command that closes a fork by written rules and writes the line of the
+  decision.
+- **ground** — what the choice rests on: the owner's word, a law or the mission.
+
+### What it is called in the interface
+
+The decider prints JSON and writes one line into the decisions of the progress; the line carries
+the mark `(fork.mjs)`.
+
+## Rules
+
+- **A fork of the executor is closed by the fork decider, not by a question.** The decider takes the
+  question, the options and the sign of the fork — reversible, or irreversible, outward or money — and
+  the ground of the choice; it answers with the chosen option, the reason and the cost of a mistake,
+  and writes the line of the decision into the decisions of the progress. The rules go in order: the
+  owner's written word picks its option, for irreversible, outward and money too; irreversible,
+  outward or money without that word is postponed — the line says it waits for the owner's word at
+  planning, and no window is opened; a law or the mission picks its option, with the cost to redo of
+  that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one.
+  The sign is the executor's own judgement: the line repeats it next to the question, and a review
+  reads it there.
+- **The fork decider never guesses.** No sign or two signs, no ground of the choice and no cost of
+  every option, an option picked outside the list, a cost that is not given in whole minutes, or a
+  quotation that is not a whole sentence of four words at least found where its author writes it —
+  each is a refusal of the command. The owner's word is looked up only in the owner's request of the
+  grill of the branch, above any subheading, and in the paragraph of the owner's word of the plan of
+  its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
+  fork: it shares a word with the question, and on an irreversible, outward or money fork the owner's
+  word shares a word with the picked option too.
+
+## What is out of scope
+
+- A question window is not sent to the decider by a hook here; that is the next task of the epic.
+- The decider executes nothing: it picks and writes the line.
+- A copy of the tree forged outside it, with its own grill, is not caught: a review reads the path of
+  the quotation the line names.
+
+## Contract
+
+`node fork.mjs --question <q> --option <a> --option <b> (--reversible | --kind irreversible|outward|money)
+[--by owner|law|mission <quotation> --pick <option>] [--undo <option>=<minutes>]... [--progress <file>] [--dry]`
+
+### Refusal codes
+
+Not applicable: a refusal comes as exit 2 and a text naming what is missing; nothing is written. A
+pick or a postponement exits 0 and writes the line.
+
+## Data
+
+The line goes into the section «Decisions along the way» of `docs/tasks/<branch>/progress.md`.
+
+## Screens and states
+
+None: a command.
+
+## Cross-cutting requirements
+
+### Locales
+
+The line of the progress is in the owner's language; the refusals are in English.
+
+### SEO
+
+None.
+
+### Mobile layout
+
+None.
+
+### Several objects
+
+One fork per call.
+
+## Decisions
+
+- The sign is given by the executor, not read from words of the question: a list of outward words
+  missed «deploy to prod» and refused «a closed method» (RT-3864, second review round).
+
+## Open questions
+
+None.
+
+## History of changes
+
+- 2026-12-02 — the subdomain is written by RT-3864; scenarios `SC-AK-2110` to `SC-AK-2114`.
