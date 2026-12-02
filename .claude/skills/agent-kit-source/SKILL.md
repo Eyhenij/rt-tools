@@ -23,9 +23,13 @@ Cold part: `pitfalls.md` — the whole text, every section and article with its 
 - **A shell block of a command or a pattern is run by its scenario in bash and in zsh.**
 - **A replay whose judge did not run leaves the hook text unmeasured.**
 - **A guard over shell commands names the harmless parts, not the writing ones.**
+- **A guard that reads a flag from a command line scans it with quotes, and is tested on every form
+  the package's own texts prescribe.**
 - **Nothing builds the package while the push set runs.**
-- **A guard released by the owner's word is tested on a refusal and on an unrelated answer, not only
-  on consent.**
+- **A guard's release is tested on the forms that must not release it, not only on the one that
+  must.**
+- **A change of what a text orders is searched across the package by meaning, not by its old
+  words.**
 
 ## Names and techniques
 

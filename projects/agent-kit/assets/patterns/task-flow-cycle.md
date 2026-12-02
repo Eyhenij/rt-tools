@@ -45,3 +45,4 @@ The report says «не сдвинулось», with the two numbers. It is not r
 - **A metric picked after the edit.**
 - **Reading one's own tree as the package.**
 - **A rising count taken for a worse rule.**
+- **A baseline recalled, not measured.**

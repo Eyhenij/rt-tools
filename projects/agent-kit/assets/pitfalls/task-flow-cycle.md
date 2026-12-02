@@ -71,3 +71,6 @@ the next cycle starts from the report again.
 - **A rising count taken for a worse rule.** More refusals also come from more work, and from a
   repair that widened what a guard reads: a guard that starts seeing a new place refuses more and is
   right. A share is read against its denominator, and a repair names no metric at all.
+- **A baseline recalled, not measured.** The base written into the plan from memory read 2 where the
+  records of the task's own branch gave 1. The base is the output of a command named in the task next
+  to the metric, counted over the records of that branch alone.
