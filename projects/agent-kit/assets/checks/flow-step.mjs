@@ -31,7 +31,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const source = (name) => [join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path));
 const records = await import(pathToFileURL(source('records.mjs')).href);
 const { leftCopy, liveRun, putBack, release, rewritePutBack, keepStanding, returnSaved } = await import(pathToFileURL(source('git.mjs')).href);
-export { leftCopy, liveRun, release, rewritePutBack, keepStanding, returnSaved };
+export { liveRun, release, rewritePutBack, keepStanding, returnSaved };
 
 /** The record directories of this repository and the test of an approval mark, shared by the checks. */
 export const openRecords = (root = process.cwd()) => records.openAt(root);
@@ -287,19 +287,21 @@ export function tapped(command, file) {
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    // A copy a broken run left waits for the person before anything is put back over its record.
+    refuseLeft(plan.folder);
     const restored = restoreFolder(sources.git, plan.folder);
+    // A standing folder: another live run may hold its progress swapped; a taken-apart one refuses above.
+    const holder = restored === null ? liveRun(plan.folder) : null;
+    if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the step after it ends`);
     const progressPath = `${plan.folder}/${PROGRESS}`;
     let swapped = false;
     let out = null;
     try {
         // A done step of a standing folder whose mark keeps a progress is measured on it, as the rerun does.
-        if (restored === null) refuseLeft(plan.folder);
         const standing = restored === null ? readFile(progressPath) : null;
         const kept = standing !== null && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
         if (kept !== null) {
-            const holder = liveRun(plan.folder);
-            if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the step after it ends`);
-            if (!keepStanding(plan.folder, progressPath)) throw new StepRefused('a broken step run left a record: run the engine once and do what its error line says');
+            if (!keepStanding(plan.folder, progressPath)) throw new StepRefused(LEFT_RECORD());
             swapped = true;
             rewritePutBack(progressPath, kept);
         }
@@ -323,10 +325,13 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     }
 }
 
+/** The refusal while a record of another run stands: it names a copy of any folder when one lies. */
+export const LEFT_RECORD = () => `a broken step run left a record${leftCopy() ? ` and the copy ${leftCopy()}` : ''}: run the engine once and do what its error line says`;
+
 /** A progress edited after a broken run: the step waits until the person compares it with the copy. */
 export function refuseLeft(folder) {
     const copy = leftCopy(folder);
-    if (copy) throw new StepRefused(`the progress was edited while a step run held it; the text before the run is ${copy}: compare the two, take the copy away, then measure`);
+    if (copy) throw new StepRefused(`a step run left a copy of the progress, ${copy}: compare the two, carry over by hand what the progress lacks, take the copy away, then measure`);
 }
 
 /** `prepareStep` on a folder put back: a folder file edited after the plan gets the move of the revert. */

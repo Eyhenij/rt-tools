@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · checks/flow-rerun.mjs · 0a567cdbc0b4 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/flow-rerun.mjs · e4ad5c75fe27 · правится надстройкой, не здесь
 /**
  * The commands of the engine that measure the done steps again: `step <N.M>`, `step --done` and the
  * rerun before a PR. Each step is shown the progress its mark kept, the one its check saw; a mark without
@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
 import {
+    LEFT_RECORD,
     PROGRESS,
     RERUN_BUDGET_MS,
     STEP_LIMIT_MS,
@@ -21,6 +22,7 @@ import {
     planOfBranch,
     progressOfStep,
     readFile,
+    replacedCheck,
     refuseLeft,
     release,
     restoreFolder,
@@ -54,7 +56,7 @@ export async function runStepCommand(sources, model, target, mode = '') {
 }
 
 /** The line of a progress edited while a run held it: the edit stays, the text before the run is a copy. */
-const EDITED = 'the progress was edited while the run held it — the edit stays; take the copy away once read, the text before the run is';
+const EDITED = 'the progress was edited while the run held it — the progress is back, and the edit, made on the text the check saw, is in the copy: carry it over by hand, then take the copy away —';
 
 /** The tracked files the working copy changed, as `git status` names them. */
 const trackedChanges = () =>
@@ -101,10 +103,10 @@ export async function runBeforePull(sources, model) {
     let restored = null;
     try {
         // A taken-apart folder: its last version comes back for the run and leaves after it.
+        refuseLeft(plan.folder);
         restored = restoreFolder(sources.git, plan.folder);
         const holder = restored === null ? liveRun(plan.folder) : null;
         if (holder) throw new StepRefused(`the progress is held by the live run ${holder}: measure the steps after it ends`);
-        if (restored === null) refuseLeft(plan.folder);
         const numbers = doneSteps(sources, model);
         // The suites shorten the limit and the budget; the work always runs with its own.
         const limit = Number(process.env.RT_FLOW_STEP_LIMIT_MS) || STEP_LIMIT_MS;
@@ -115,9 +117,12 @@ export async function runBeforePull(sources, model) {
         const standing = restored === null && existsSync(progressPath);
         const latest = readFile(progressPath);
         let versions = null;
+        // Only a check that names the progress is shown its own text: the others run side by side on one.
+        const planned = sources.steps.ofPlan(plan.text);
+        const reads = (number) => (replacedCheck(latest ?? '', number, planned.find((s) => s.number === number)).command ?? '').includes(PROGRESS);
         const groups = new Map();
         for (const number of numbers) {
-            const kept = restored || standing ? seenOf(sources, plan.branch, number, latest) : null;
+            const kept = (restored || standing) && reads(number) ? seenOf(sources, plan.branch, number, latest) : null;
             const text = kept ?? (restored ? progressOfStep((versions ??= versionsOf(sources.git, progressPath)), latest, number) : null);
             groups.set(text, [...(groups.get(text) ?? []), number]);
         }
@@ -140,7 +145,7 @@ export async function runBeforePull(sources, model) {
                 if (todo.length === 0 || (again && (spent.get(text) ?? 0) > left)) continue;
                 // An edit made while an earlier group held the progress stays, and the run stops on it.
                 if (standing && back()) throw new StepRefused(`${EDITED} ${copy}`);
-                if (text !== null && standing && !keepStanding(plan.folder, progressPath)) throw new StepRefused('a broken step run left a record: run the engine once and do what its error line says');
+                if (text !== null && standing && !keepStanding(plan.folder, progressPath)) throw new StepRefused(LEFT_RECORD());
                 if (text !== null) rewritePutBack(progressPath, text);
                 const done = await measureSteps(sources, model, todo, again ? Math.min(limit, left) : limit, undefined, readFile, settled);
                 spent.set(text, Math.max(0, ...done.map((r) => r.ms ?? 0)));

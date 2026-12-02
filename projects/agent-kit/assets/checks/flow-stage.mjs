@@ -16,7 +16,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { marksOutOfOrder } from './flow-guard.mjs';
-import { PROGRESS, StepRefused, liveRun, markedProgress, measureSteps, planOfBranch, refuseLeft, replacedCheck, stepLine } from './flow-step.mjs';
+import { PROGRESS, StepRefused, liveRun, markedProgress, measureStep, measureSteps, planOfBranch, refuseLeft, replacedCheck, stepLine } from './flow-step.mjs';
 
 /** The text split around its section of the steps, so that a note elsewhere is never taken for a step. */
 function aroundSteps(text) {
@@ -50,6 +50,16 @@ export function markedStage(text, planned, stepsOf, matched) {
     return { text: best, done: has, open: planned.find(({ number }) => !has.has(number))?.number ?? null };
 }
 
+/** One done step measured again, or its refusal. */
+const again = (sources, model, number) => {
+    try {
+        return measureStep(sources, model, number);
+    } catch (error) {
+        if (!(error instanceof StepRefused)) throw error;
+        return { number, refused: error.message };
+    }
+};
+
 const whyOpen = (number, open) => (open === number ? ' · not marked: its line in the progress cannot be marked in order' : ` · not marked: ${open} stands open before it`);
 
 /** Measures stage `stage` of the plan of the branch; 0 when every step of it matched and was marked. */
@@ -77,8 +87,9 @@ export async function runStage(sources, model, stage, more = []) {
         };
         const green = own.filter((number) => doneNow.has(number) && holds(number, marks.step(plan.branch, number)));
         const todo = green.length === own.length ? own : own.filter((number) => !green.includes(number));
-        // `restored` leaves the progress alone: it is marked below, in the order of the plan.
-        const results = await measureSteps(sources, model, todo, undefined, undefined, undefined, { restored: true });
+        // `restored` leaves the progress alone: it is marked below, in the order of the plan. A stage all green
+        // is measured step by step, each done step on the progress its mark keeps, as `step <N.M>` does.
+        const results = todo === own ? own.map((number) => again(sources, model, number)) : await measureSteps(sources, model, todo, undefined, undefined, undefined, { restored: true });
         const before = read();
         const matched = new Set(results.filter((r) => r.matched).map((r) => r.number));
         const after = markedStage(before, planned, stepsOf, matched);

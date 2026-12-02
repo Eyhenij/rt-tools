@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.42.4 · checks/task-flow-script.mjs · 947c8eed40f4 · правится надстройкой, не здесь
+// rt-kit v0.42.4 · checks/task-flow-script.mjs · 037cf486b46b · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -311,7 +311,7 @@ async function runNightCall(model, base) {
  */
 export function cleanBrokenRun() {
     const broken = history.cleanBroken();
-    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} was edited while a step run held it — the edit stays; take the copy away once read, the text before the run is ${broken.copy}`);
+    if (broken?.copy) console.error(`task-flow-script: the progress of ${broken.folder} could not be put back as a step run found it — compare it with the copy, carry over by hand what it lacks, then take the copy away: ${broken.copy}`);
     else if (broken?.verdict === 'kept' && broken.folder) {
         console.error(`task-flow-script: ${broken.folder} is left by a broken step run and was edited after it — not removed; take it away by hand once read`);
     }

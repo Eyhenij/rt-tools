@@ -262,7 +262,7 @@ And the line written with the mark in one commit, or not committed yet, or the s
 the mark and committed with it
 When `step --done` runs on the folder standing on disk, and the final rerun after the folder is taken apart
 Then the step matches on both: each shows the check the progress kept in its mark
-And `step <N.M>` run again on the standing folder matches the same way and leaves the progress as it was
+And `step <N.M>` run again on the standing folder, and `step <N>` on a stage all green, match the same way and leave the progress as it was
 And a mark without the kept progress is measured as before, and a mismatch keeps the text in the mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
@@ -272,10 +272,11 @@ Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 Given a task folder standing on disk with a clean progress and steps marked on other texts of it
 When `step --done` ends, or is killed while a group holds another text, the folder standing or taken apart
 Then the progress is the same as before, at the end of the run or at the next start of the engine, and the tracked files are clean
-And a progress edited while the run held it stays as edited, and the refusal names the kept text and does not tell to remove the folder
-And a progress edited after a killed run stays, every start names the kept text, and the step commands are refused until it is taken away
-And a folder taken apart after a killed run lets the engine start, and the record of the run is gone
-And `step <N>` and a second `step --done` are refused while the run holds the progress
+And a progress edited while the run held it gets its text back, and the refusal names the copy holding the edit and does not tell to remove the folder
+And a progress edited after a killed run gets its text back, every start names the copy, and the step commands are refused until it is taken away, the rerun of a folder taken apart since too
+And a folder taken apart after a killed run lets the engine start: a committed progress leaves no record, an uncommitted one leaves a copy
+And `step <N>`, `step <N.M>` and a second `step --done` are refused while the run holds the progress
+And groups that together run longer than the budget are all measured on the first pass
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 

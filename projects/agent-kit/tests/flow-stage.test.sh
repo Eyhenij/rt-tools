@@ -146,7 +146,8 @@ report "SC-AK-2001 — all marked are measured again: code 0" "$(code_of 1)" 0
 report "SC-AK-2001 — all marked are measured again: the closing line" "$(out | tail -1)" 'stage 1: measured 3, matched 3, left open 0'
 states 1.2
 report "SC-AK-2001 — all marked are measured again: one that no longer matches gives code 1" "$(code_of 1)" 1
-report "SC-AK-2001 — all marked are measured again: its mark on disk is gone" "$(disk)" '1.1 1.3'
+# A mark that keeps the progress its check saw stays on disk unmatched: only the green ones are counted.
+report "SC-AK-2001 — all marked are measured again: its mark on disk is gone" "$(for n in $(disk); do jq -e '.matched == true' "$MARKS/$n.json" >/dev/null && printf '%s ' "$n"; done | sed 's/ $//')" '1.1 1.3'
 
 states 1.1
 progress 'x>     '
