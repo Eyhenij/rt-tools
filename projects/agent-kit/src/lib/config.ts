@@ -169,6 +169,32 @@ export interface IConfig {
     readonly tree: string;
     /** Где дерево держит разборы происшествий. Путь от корня дерева. */
     readonly postmortems: string;
+    /** Профиль дерева для движка task flow, гардов и проверок: блок `flow`. */
+    readonly flow: IFlow;
+}
+
+/** The form of a task branch name. */
+export enum EBranchForm {
+    KeyNumberSlug = 'key-number-slug',
+    TypeKeyNumber = 'type/key-number',
+}
+
+/** Where the task folder lives. */
+export enum ETaskFolder {
+    History = 'history',
+    Workcopy = 'workcopy',
+}
+
+/**
+ * The tree profile of the task flow. The engine and the hooks read the same block from the file
+ * themselves; here it is only checked, so a typo refuses the layout instead of falling back silently.
+ */
+export interface IFlow {
+    /** The base branch; empty — `main`. */
+    readonly base: string;
+    readonly branch: EBranchForm;
+    readonly taskFolder: ETaskFolder;
+    readonly epics: boolean;
 }
 
 export const CONFIG_PATH: string = '.claude/rt-kit.json';
@@ -273,6 +299,34 @@ function idList(value: unknown, where: string): readonly string[] {
     return list as string[];
 }
 
+function choiceOf<T extends string>(value: unknown, allowed: readonly T[], fallback: T, where: string): T {
+    if (value === undefined) {
+        return fallback;
+    }
+    if (!allowed.includes(value as T)) {
+        throw new ConfigError(`${where}: «${String(value)}» — допустимо ${allowed.join(', ')}`);
+    }
+
+    return value as T;
+}
+
+function flowOf(value: unknown): IFlow {
+    if (value !== undefined && !isRecord(value)) {
+        throw new ConfigError('flow: ожидается объект');
+    }
+    const flow: Record<string, unknown> = isRecord(value) ? value : {};
+    if (flow['epics'] !== undefined && typeof flow['epics'] !== 'boolean') {
+        throw new ConfigError(`flow.epics: «${String(flow['epics'])}» — допустимо true, false`);
+    }
+
+    return {
+        base: textOf(flow['base'], 'flow.base'),
+        branch: choiceOf(flow['branch'], Object.values(EBranchForm), EBranchForm.KeyNumberSlug, 'flow.branch'),
+        taskFolder: choiceOf(flow['taskFolder'], Object.values(ETaskFolder), ETaskFolder.History, 'flow.taskFolder'),
+        epics: flow['epics'] !== false,
+    };
+}
+
 export function parseConfig(text: string): IConfig {
     let raw: unknown;
     try {
@@ -318,6 +372,7 @@ export function parseConfig(text: string): IConfig {
         token: textOf(raw['token'], 'token'),
         tree: textOf(raw['tree'], 'tree'),
         postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        flow: flowOf(raw['flow']),
     };
 }
 
