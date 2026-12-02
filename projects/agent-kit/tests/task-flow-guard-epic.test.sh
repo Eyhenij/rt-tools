@@ -47,6 +47,12 @@ case_of '2077 — без плана в каталоге планов отказ 
 fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Branch:** RT-50-epic\n')" 'docs: план эпика другим написанием'
 r="$(reason_at "$EPIC" "$COMP")"
 case_of '2077 — написание строки, которое читает команда задачи, тоже узнаётся' "$(count_in "$r" 'is the branch of an epic')" 1
+fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Epic branch:** `RT-50-epic`\n')" 'docs: план эпика чужим написанием'
+r="$(reason_at "$EPIC" "$COMP")"
+case_of '2077 — написание, которого команда задачи не читает, не узнаётся' "$(count_in "$r" 'is the branch of an epic')" 0
+fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Ветка эпика:** `RT-50-epic.2`\n')" 'docs: план ветки с точкой'
+r="$(reason_at "$EPIC" "$COMP")"
+case_of '2077 — имя с точкой после имени ветки — другая ветка' "$(count_in "$r" 'is the branch of an epic')" 0
 fixture_commit "$EPIC" docs/plans/epic.md "$(printf '# Эпик\n\n**Ветка эпика:** `RT-50-epic-old`\n')" 'docs: план другой ветки'
 r="$(reason_at "$EPIC" "$COMP")"
 case_of '2077 — имя, которое лишь начинает имя другой ветки, не узнаётся' "$(count_in "$r" 'is the branch of an epic')" 0
