@@ -42,14 +42,16 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 **Панель — в своих историях.** Поле кладёт её в поповер, за пределы блока истории, поэтому её
 показывают истории раздела `Molecules/Forms/DatePanel`: `Types`, `Bounds`, `Months`, `Sheet` и `Themes` — три типа,
-границы, выбор месяца и года, вид в нижней шторке и пара тем. «Сегодня» витрины — 10 марта 2026
+границы, выбор месяца и года, открытая нижняя шторка так, как её держит поле, и пара тем. «Сегодня» витрины — 10 марта 2026
 года.
 
 **Панель без поля.** `RtDatePanelComponent` выдаётся из этой же точки входа: кнопка открывает выбор
 даты и времени в поповере или в `rt-bottom-sheet`. Раздел `Molecules/Forms/DatePanelOpening`
 показывает оба места: `Popover`, `PopoverFromIconButton` с кнопкой-иконкой, `BottomSheet`,
 `BottomSheetDateTime` с заголовком шторки от потребителя, `BottomSheetTime` на вкладке «Время» и
-`BottomSheetWithoutToday` без кнопки «Сегодня». Входы: `type`, `value`, `min`, `max`, `minuteStep`, `sheet`,
+`BottomSheetWithoutToday` без кнопки «Сегодня». В шторке панель стоит так же, как у поля: с
+`applyOutside`, справка панели (`sheetInfo()`) и «Применить» или «Готово» на всю ширину идут в подвал шторки,
+кнопка и просьба шторки `applyRequest` зовут `apply()`, `dirty()` даёт шторке `unsaved`. Входы: `type`, `value`, `min`, `max`, `minuteStep`, `sheet`,
 `isTodayButtonShown`, `applyOutside` (кнопку «Готово» или «Применить» рисует тот, кто держит
 панель). Выходы: `picked` со значением и `closed` с просьбой закрыть панель. Раздел
 `Molecules/Forms/DateSheet` показывает шторку самого поля: `Time` и `DateTime` с барабаном времени
