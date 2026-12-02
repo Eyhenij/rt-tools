@@ -1,6 +1,6 @@
 # The guards of the progress of the work
 
-**Status:** in force · **Revision:** 2026-08-27 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-02 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `work-conduct`, `verifiability`
 **Procedures:** none
@@ -72,6 +72,11 @@ turn.
   carries no folder by the rule. Main is merged into it while the work runs, and a refused conflict
   has no lawful way out. A resolved file and any other code file of the same merge are judged as
   before.
+- **On the branch of the epic the refusal names a task branch from its tip, not a task folder.** The
+  branch of the epic is the one an epic plan names in its line `**Ветка эпика:**`. The rule forbids
+  a task folder there, so a refusal that asks for one leaves no lawful move. An edit of code there is
+  still refused: it goes into a task branch taken from the tip of the epic branch, and the folder is
+  created in that branch. A branch no plan names is judged as before.
 - **In a second working copy the guard judges that copy, not the tree the session started in.** A
   path named by a command is taken from the copy the command runs in, and a path in a second working
   copy of the same repository is application code of that copy. The branch, the plan and the history
@@ -147,3 +152,5 @@ None.
   guard judging the progress of the work.
 - 2026-10-01 — a file in conflict of a standing merge is let through without a task folder. The
   merge of main into an epic branch stopped on the guard's refusal (RT-2458).
+- 2026-12-02 — on the branch of the epic the refusal names a task branch from its tip instead of a
+  task folder (RT-3826).

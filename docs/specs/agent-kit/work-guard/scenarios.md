@@ -187,3 +187,19 @@ When application code of the copy is edited outside the conflict, or the file in
 Then the first edit is refused by the plan requirement of that copy, and the resolution passes
 
 Covered: `projects/agent-kit/tests/task-flow-guard.test.sh`.
+
+### SC-AK-2077 — on the branch of the epic the refusal names a task branch from its tip
+
+Given the current branch is the one an epic plan names as the branch of the epic, and it has no task
+folder
+When application code is edited there
+Then the guard refuses and names a task branch taken from the tip of the epic branch, and it does not
+ask to assemble a task folder
+
+### SC-AK-2078 — a branch no epic plan names keeps the old refusal
+
+Given a task branch with no task folder, and an epic plan that names another branch
+When application code is edited there
+Then the guard refuses as before and asks for the task folder
+
+Covered: `projects/agent-kit/tests/task-flow-guard.test.sh`.

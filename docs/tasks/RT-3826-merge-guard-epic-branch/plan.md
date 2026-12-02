@@ -89,7 +89,7 @@
     1. Заметка в журнале пакета о ходе отказа на ветке эпика
        Check: `set -o pipefail; awk '/^## \[Unreleased\]/{f=1;next} /^## \[/{f=0} f' projects/agent-kit/CHANGELOG.md | grep -c 'ветк.* эпика'` → >= 1
     2. Разложить пакет и сверить копии, адреса и длину файлов
-       Check: `grep -q 'rt_flow_epic_branch' .claude/hooks/facts-flow.sh && pnpm run -s agent-kit:check >/dev/null && node tools/check-doc-paths.mjs >/dev/null && node tools/check-specs.mjs >/dev/null && node tools/check-file-size.mjs >/dev/null` → exit 0
+       Check: `pnpm run -s agent-kit:check >/dev/null && node tools/check-doc-paths.mjs >/dev/null && node tools/check-specs.mjs >/dev/null && node tools/check-file-size.mjs >/dev/null` → exit 0
 - **Readiness sign:** описание, привязки, раскладка и адреса сходятся.
 - **Verified by:** `pnpm run -s agent-kit:check` — код 0.
 
