@@ -129,6 +129,10 @@ ROWS="$(node -e '
         row(213, 50, "/tree", "node apps/auth-example-e2e/stand/up.mjs"),
         row(214, 50, "/tree/.claude/worktrees/a", "node apps/auth-example-e2e/stand/up.mjs"),
         row(215, 1, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
+        row(216, 50, "/other", "node /opt/homebrew/bin/pnpm run serve:auth"),
+        row(217, 50, "/other", "vim apps/auth-example-e2e/stand/up.mjs"),
+        row(218, 50, "/other", "node ./node_modules/.bin/../nx/dist/bin/nx.js e2e auth-example-e2e"),
+        row(219, 50, null, "node apps/auth-example-e2e/stand/up.mjs"),
     ]));
 ')"
 # Prints the pids that hold the stand, a bar, and the pids of the orphans.
@@ -141,8 +145,12 @@ users_of() {
 }
 USERS="$(users_of "$ROWS")"
 holds() { grep -qw "$1" <<<"${USERS%%|*}" && echo 1 || echo 0; }
-report "busy: the push set of another copy holds" "$(holds 201)" "1"
-report "busy: a push from a terminal holds" "$(holds 202)" "1"
+report "busy: the push set of another copy holds only by its step of the stand" "$(holds 201)" "0"
+report "busy: a push from a terminal holds only by its step of the stand" "$(holds 202)" "0"
+report "busy: a direct call of serve:auth holds" "$(holds 216)" "1"
+report "busy: a file of the stand opened in an editor does not hold" "$(holds 217)" "0"
+report "busy: a suite by nx e2e holds" "$(holds 218)" "1"
+report "busy: a process whose directory was not read does not hold" "$(holds 219)" "0"
 report "busy: an end-to-end suite by its target holds" "$(holds 203)" "1"
 report "busy: a stand script of a living suite holds" "$(holds 204)" "1"
 report "busy: the removal of a stale server holds" "$(holds 205)" "1"

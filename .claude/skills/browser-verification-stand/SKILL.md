@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a stand from the production build is needed — the build of the site, the admin stand, a stand behind real nginx, signing in to the admin, finding out what sits on a port. Not for layout measurements — that is pattern browser-verification-measure.
 ---
-<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · 2850e9da75d0 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/browser-verification-stand.md · a4242850eaf9 · правится надстройкой, не здесь -->
 
 # A stand from the production build
 
@@ -274,7 +274,10 @@ node tools/auth-stand-busy.mjs
 ```
 
 A refusal means the call waits in the background on this same question and is repeated after code 0.
-An empty list of pipeline runs says nothing about the other copies. A copy is the nearest directory
+A push set holds the server only while its step of the stand runs, and a pipeline job the same way.
+An empty list of pipeline runs says nothing about the other copies. Use by hand — the dev receiver
+or a sign-in in the browser against the server — is not seen, and a raising breaks it: a copy that
+signs in by hand says so to its neighbours itself. A copy is the nearest directory
 with `.git`, so a working copy nested in the main one is another copy. This copy's processes, the
 ancestors of the call and the shell of an agent's call hold nothing; neither does a stand script
 whose suite died — it is named an orphan with its `kill` and is taken down by whoever reads it.

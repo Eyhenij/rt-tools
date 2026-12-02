@@ -37,7 +37,10 @@ node tools/auth-stand-busy.mjs
 ```
 
 A refusal means the call waits in the background on this same question and is repeated after code 0.
-An empty list of pipeline runs says nothing about the other copies. A copy is the nearest directory
+A push set holds the server only while its step of the stand runs, and a pipeline job the same way.
+An empty list of pipeline runs says nothing about the other copies. Use by hand — the dev receiver
+or a sign-in in the browser against the server — is not seen, and a raising breaks it: a copy that
+signs in by hand says so to its neighbours itself. A copy is the nearest directory
 with `.git`, so a working copy nested in the main one is another copy. This copy's processes, the
 ancestors of the call and the shell of an agent's call hold nothing; neither does a stand script
 whose suite died — it is named an orphan with its `kill` and is taken down by whoever reads it.
