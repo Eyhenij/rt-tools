@@ -286,7 +286,8 @@ export function tapped(command, file) {
  */
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
-    if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    const planned = sources.steps.ofPlan(plan.text).find((s) => s.number === number);
+    if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     // A copy a broken run left waits for the person before anything is put back over its record.
     refuseLeft(plan.folder);
     const restored = restoreFolder(sources.git, plan.folder);
@@ -299,7 +300,9 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     try {
         // A done step of a standing folder whose mark keeps a progress is measured on it, as the rerun does.
         const standing = restored === null ? readFile(progressPath) : null;
-        const kept = standing !== null && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
+        // As the rerun does: only a check that names the progress is shown the kept text.
+        const reads = standing !== null && (replacedCheck(standing, number, planned).command ?? '').includes(PROGRESS);
+        const kept = reads && doneLine(number).test(standing) ? seenOf(sources, plan.branch, number, standing) : null;
         if (kept !== null) {
             if (!keepStanding(plan.folder, progressPath)) throw new StepRefused(LEFT_RECORD());
             swapped = true;

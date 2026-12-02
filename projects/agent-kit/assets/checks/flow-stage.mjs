@@ -101,8 +101,10 @@ export async function runStage(sources, model, stage, more = []) {
             else if (result.refused) console.log(`${number} step: ${result.refused}`);
             else console.log(`${number} ${stepLine(result)}${left.includes(number) ? whyOpen(number, after.open) : ''}`);
         }
+        const copies = results.filter((r) => r.copy).map((r) => r.copy);
+        for (const copy of copies) console.log(`step: the progress was edited while the stage held it — the progress is back, the edit is in the copy ${copy}`);
         console.log(`stage ${stage}: measured ${results.length}, matched ${matched.size}, left open ${left.length}`);
-        return matched.size === results.length && left.length === 0 ? 0 : 1;
+        return matched.size === results.length && left.length === 0 && copies.length === 0 ? 0 : 1;
     } catch (error) {
         if (!(error instanceof StepRefused)) throw error;
         console.log(`step: ${error.message}`);
