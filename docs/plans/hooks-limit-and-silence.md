@@ -67,8 +67,10 @@
   `RT_FLOW_ENGINE` вопрос и окно разрешения получают отказ с этой переменной, окно — решением с
   кодом 0; без зависания отказа нет. `dispatch.sh PermissionRequest` без `jq` запрещает окно, а с
   `jq` — нет.
-  Восьмая строка — текст отказа при отправке: `grep -rc "lets the call through"` по установленному
-  пакету даёт 0 в каждом файле.
+  Восьмая строка — текст отказа при отправке: в той же чистой папке
+  `grep -rqF "a guard cut by the limit lets the call through" node_modules/@rt-tools/agent-kit`
+  выходит с кодом 1, а `grep -rqF "the dispatcher refuses the call cut by the limit"` по тому же
+  каталогу — с кодом 0.
   Признак: семь пар выводов и восьмая строка записаны в архивную запись эпика.
 
 ## Как стоят ветки
