@@ -13,9 +13,9 @@ Then it picks that option, gives the reason «the owner's word» and writes the 
 
 Covered: `projects/agent-kit/tests/fork.test.sh`.
 
-### SC-AK-2111 — irreversible, outward or money without the owner's word is postponed
+### SC-AK-2111 — irreversible, outward or payment without the owner's word is postponed
 
-Given a fork marked irreversible, outward or money and no owner's word
+Given a fork marked irreversible, outward or payment and no owner's word
 When the fork decider is called
 Then it picks nothing, writes the line «postponed — waits for the owner's word at planning» and
 exits without a question; the work goes on without that fork.

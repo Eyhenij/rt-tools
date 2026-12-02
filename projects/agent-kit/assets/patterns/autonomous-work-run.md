@@ -88,7 +88,7 @@ is removed, that message goes into the quote, and the queue is asked again:
 ## A default instead of a question
 
 Taken by the fork decider, which picks by the written rules and writes the line into the decisions of
-the progress; an irreversible, outward or money fork without the owner's word it postpones:
+the progress; an irreversible, outward or payment fork without the owner's word it postpones:
 
 ```bash
 node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б> (Recommended)' \
@@ -96,7 +96,7 @@ node <checks>/fork.mjs --question '<вопрос>' --option '<а>' --option '<б
 ```
 
 A fork the decider refuses for want of a cost or a ground gets them and is asked again. An
-irreversible, outward or money fork is never decided by hand: without the owner's word it is
+irreversible, outward or payment fork is never decided by hand: without the owner's word it is
 postponed. Only a reversible fork the decider cannot express is written by hand into the grill, into
 the decisions section — where the owner's answer would have been written:
 

@@ -27,11 +27,11 @@ the mark `(fork.mjs)`.
 ## Rules
 
 - **A fork of the executor is closed by the fork decider, not by a question.** The decider takes the
-  question, the options and the sign of the fork — reversible, or irreversible, outward or money — and
+  question, the options and the sign of the fork — reversible, or irreversible, outward or payment — and
   the ground of the choice; it answers with the chosen option, the reason and the cost of a mistake,
   and writes the line of the decision into the decisions of the progress. The rules go in order: the
-  owner's written word picks its option, for irreversible, outward and money too; irreversible,
-  outward or money without that word is postponed — the line says it waits for the owner's word at
+  owner's written word picks its option, for irreversible, outward and payment too; irreversible,
+  outward or payment without that word is postponed — the line says it waits for the owner's word at
   planning, and no window is opened; a law or the mission picks its option, with the cost to redo of
   that option; otherwise the option cheaper to redo, by minutes; at equal cost the recommended one.
   The sign is the executor's own judgement: the line repeats it next to the question, and a review
@@ -42,7 +42,7 @@ the mark `(fork.mjs)`.
   each is a refusal of the command. The owner's word is looked up only in the owner's request of the
   grill of the branch, above any subheading, and in the paragraph of the owner's word of the plan of
   its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
-  fork: it shares a word with the question, and on an irreversible, outward or money fork the owner's
+  fork: it shares a word with the question, and on an irreversible, outward or payment fork the owner's
   word shares a word with the picked option too.
 
 ## What is out of scope
@@ -54,7 +54,7 @@ the mark `(fork.mjs)`.
 
 ## Contract
 
-`node fork.mjs --question <q> --option <a> --option <b> (--reversible | --kind irreversible|outward|money)
+`node fork.mjs --question <q> --option <a> --option <b> (--reversible | --kind irreversible|outward|payment)
 [--by owner|law|mission <quotation> --pick <option>] [--undo <option>=<minutes>]... [--progress <file>] [--dry]`
 
 ### Refusal codes

@@ -24,7 +24,7 @@ report "SC-AK-2110 — строка решения с меткой в ходе �
 out="$(run --question 'Выпустить пакет?' --option 'выпустить пакет' --option нет --kind outward --by owner 'выпуск пакета после ревью разрешаю' --pick 'выпустить пакет')"
 report "SC-AK-2110 — слово владельца из плана эпика" "$(printf '%s' "$out" | field option)" "выпустить пакет"
 
-for kind in irreversible outward money; do
+for kind in irreversible outward payment; do
     out="$(run --question 'Сделать?' --option да --option нет --kind "$kind")"
     report "SC-AK-2111 — $kind без слова владельца откладывается" "$(printf '%s' "$out" | field decision)" "postpone"
 done
@@ -58,7 +58,7 @@ refused "цитата из текста эпика, не из слова вла�
 refused "цитаты закона нет в законах" --question 'Как?' --option a --option b --reversible --by law 'нет такого закона вовсе' --pick a --undo a=1
 refused "цитата закона короче четырёх слов" --question 'Как?' --option a --option b --reversible --by law 'the owner' --pick a --undo a=1
 refused "закон без цены переделки" --question 'Как?' --option a --option b --reversible --by law 'An irreversible act waits for the owner.' --pick a
-refused "слово владельца не о том, о чём вопрос" --question 'Оплатить подписку?' --option да --option нет --kind money --by owner 'Внешний запрос к сервису погоды разрешаю' --pick да
+refused "слово владельца не о том, о чём вопрос" --question 'Оплатить подписку?' --option да --option нет --kind payment --by owner 'Внешний запрос к сервису погоды разрешаю' --pick да
 refused "--pick без основания" --question 'Как?' --option a --option b --reversible --undo a=5 --undo b=1 --pick a
 refused "два признака сразу" --question 'Как?' --option a --option b --kind outward --reversible --undo a=1 --undo b=2
 refused "пустой вопрос" --question '' --option a --option b --reversible --undo a=1 --undo b=2

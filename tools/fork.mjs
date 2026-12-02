@@ -1,16 +1,16 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/fork.mjs · 90e80ba69b78 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/fork.mjs · 7f5f96f2c839 · правится надстройкой, не здесь
 /**
  * The fork decider: a choice the executor would otherwise bring to the owner is closed by written
  * rules, and the line of the decision goes into the decisions of the progress.
  *
  *   node fork.mjs --question '<q>' --option '<a>' --option '<b>'
- *       (--reversible | --kind irreversible|outward|money)
+ *       (--reversible | --kind irreversible|outward|payment)
  *       [--by owner|law|mission '<quotation>' --pick '<option>'] [--undo '<option>=<minutes>']...
  *       [--progress <file>] [--dry]
  *
  * The rules go in order, as rows: the owner's word picks its option for any sign; an irreversible,
- * outward or money fork without it is postponed; a law or the mission picks its option; otherwise the
+ * outward or payment fork without it is postponed; a law or the mission picks its option; otherwise the
  * option cheaper to redo; at equal cost the recommended one. Anything else is a refusal — the decider
  * never guesses. The sign is the executor's own judgement: the line repeats it next to the question,
  * and a review reads it there.
@@ -18,7 +18,7 @@
  * A quotation is a whole sentence of four words at least, looked up only where its author writes it:
  * the owner's in «The owner request» of the grill of the branch and in the «Слово владельца» paragraph
  * of the plan of its epic, a law in the laws, the mission in the missions. It speaks of the fork: it
- * shares a word with the question, and the owner's word on an irreversible, outward or money fork
+ * shares a word with the question, and the owner's word on an irreversible, outward or payment fork
  * shares a word with the picked option too. Consumers call the command: the check lives only here.
  *
  * Prints the answer as JSON; exit 0 for a pick or a postponement, 2 for a refusal.
@@ -28,7 +28,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const SIGNS = ['reversible', 'irreversible', 'outward', 'money'];
+const SIGNS = ['reversible', 'irreversible', 'outward', 'payment'];
 const RECOMMENDED = /\(Recommended\)/i;
 const MIN_WORDS = 4;
 const COMMON = new Set(['чтобы', 'котор', 'после', 'перед', 'тольк', 'всего', 'which', 'there', 'their', 'about', 'after', 'befor', 'would', 'shoul']);
@@ -44,7 +44,7 @@ const costOf = (f, option) => (Number.isFinite(f.undo[option]) ? `${f.undo[optio
 
 /** The rows of the choice, in order; the first that answers wins. */
 const ROWS = [
-    (f) => (SIGNS.includes(f.sign) && !f.signs ? null : refuse('one sign of the fork: --reversible or --kind irreversible|outward|money')),
+    (f) => (SIGNS.includes(f.sign) && !f.signs ? null : refuse('one sign of the fork: --reversible or --kind irreversible|outward|payment')),
     (f) => (flat(f.question) ? null : refuse('a question')),
     (f) => (f.options.length < 2 || f.options.some((o) => /\n/.test(o) || !flat(o)) ? refuse('two options at least, each on one line') : null),
     (f) => (f.pick && !f.ground ? refuse('a ground --by for --pick') : null),
