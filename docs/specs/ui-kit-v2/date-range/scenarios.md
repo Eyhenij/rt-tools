@@ -83,7 +83,7 @@ Covered by the component spec of the panel.
 
 ### SC-UKV-477 — a narrow screen opens the bottom sheet with one month
 
-Given the narrow sign of the breakpoints service
+Given a window up to 600px wide
 When the person opens the field
 Then the panel stands in the bottom sheet with the preset row on top and one month
 
@@ -144,3 +144,48 @@ Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range.compone
 hands its root to the popover; `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.spec.ts`
 — the popover places the panel by that root and takes its width; the edge itself was measured live
 in the showcase.
+
+### SC-UKV-2103 — in a narrow window the popup panel shows one month and pages by one
+
+Given a period panel with the input `single` and the value in October 2026
+When the panel opens and the person pages forward
+Then October alone is shown first and November alone after the paging, the presets stand in a
+column at the side
+
+Covered by the component spec of the panel.
+
+### SC-UKV-2104 — in one month the arrow from the last day pages the month
+
+Given a period panel with the input `single` showing October 2026
+When the person presses the right arrow on 31 October
+Then November is shown with the focus on its first day, and «forward» switches off by the shown
+month at the upper bound
+
+Covered by the component spec of the panel.
+
+### SC-UKV-2105 — in one month a month picked in the grid returns to its days as one month
+
+Given a period panel with the input `single` and its month grid open
+When the person picks a month
+Then the days of that month alone are shown
+
+Covered by the component spec of the panel.
+
+### SC-UKV-2106 — the popup panel stays in the window and holds the focus
+
+Given a period field in a window 601 to 859px wide, or wider
+When the person opens the panel by the button
+Then the popover fits the window, the panel shows one month below 860px and two from 860px, the
+focus stands on the day the arrows move from, and closing the panel returns the focus to the
+button
+
+Covered by the component spec of the field; the panel inside the window at eight widths, the
+scrolling in a low window and the paging by the keys were measured live in the showcase.
+
+### SC-UKV-2107 — the period field opens the bottom sheet in a window up to 600px
+
+Given a period field in a window 600px wide
+When the person opens the panel
+Then it opens in the bottom sheet; in a window 601px wide it opens as the popup with one month
+
+Covered by the component spec of the field.
