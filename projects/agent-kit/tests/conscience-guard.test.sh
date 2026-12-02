@@ -148,6 +148,18 @@ RT_FLOW_ENGINE="$ENGINE" expect_stop "SC-AK-2013 — «стоп» и вопро�
 RT_FLOW_ENGINE="$ENGINE" expect_stop "SC-AK-2013 — «стоп», потом «продолжай»: находка держит ход" \
     "$(input_stop "$(transcript "$(say 'стоп')" "$(say 'продолжай')" "$(said "$FOUND")" "$(reply 'Понял.')")")" BLOCK
 
+# --- SC-AK-2055: ночью отказ совести не зовёт владельца -----------------------------------------------
+NIGHT_DIR="$TURNS/night" && mkdir -p "$NIGHT_DIR" && printf '# Список к утру\n\nАвтономно до: 2199-01-02T08:00\n' > "$NIGHT_DIR/2198-01-01-ночь.md"
+night_said() {
+    printf '%s' "$(input_stop "$(transcript "$(say 'продолжай')" "$(said "$FOUND")" "$(reply 'Понял.')")")" \
+        | RT_HANDOFF_DIR="$1" RT_FLOW_ENGINE="$ENGINE" "$HOOKS/conscience-guard.sh" 2>/dev/null | jq -r '.reason // ""' 2>/dev/null
+}
+words_of() { grep -qF -- "$2" <<<"$1" && echo есть || echo нет; }
+at_night="$(night_said "$NIGHT_DIR")"
+report "SC-AK-2055 — отказ совести ночью несёт ночной хвост" "$(words_of "$at_night" 'This is the night') $(words_of "$at_night" 'wait for their word')" 'есть нет'
+by_day="$(night_said "$TURNS/no-night")"
+report "SC-AK-2055 — отказ совести днём прежний" "$(words_of "$by_day" 'This is the night') $(words_of "$by_day" 'wait for their word')" 'нет есть'
+
 exit_code_of() {
     printf '%s' "$2" | "$HOOKS/conscience-guard.sh" >/dev/null 2>&1
     report "$1" "код:$?" "код:0"

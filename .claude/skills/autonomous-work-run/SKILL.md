@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.42.3 · patterns/autonomous-work-run.md · 8d3b99a10427 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · patterns/autonomous-work-run.md · 0d8d38f045ea · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -73,6 +73,19 @@ them it used:
 What the allowance does not name stays local, and in the morning the owner decides what to hand
 out of it. The calls are checked before the owner leaves, as the rule `autonomous-work` says.
 
+A night declared by words, with no moment named, has another list: `<ГГГГ-ММ-ДД>-ночь.md` in the
+handover directory; a list already under that name is renamed first. Its head quotes the owner's last
+message before leaving word for word and has no line `Автономно до:`. A new order that continues the
+night becomes the quote. Without the command the list of a night declared by words
+is written before any other step: with no list no window is a night one. While the night runs a window is
+refused; a complaint about a stop or a ban on questions keeps the night. After it the line of the end
+is removed, that message goes into the quote, and the queue is asked again:
+
+```markdown
+Граница: до слова владельца — «<приказ дословно>»
+Разрешено: нет
+```
+
 ## A default instead of a question
 
 Written into the grill, into the decisions section — where the owner's answer would have been
@@ -120,6 +133,17 @@ Appended along the way, after each closed piece of work, not assembled at the en
 
 The order of rows is the merge order. Below the list — the postponed tasks with their questions.
 
+## The end of the work
+
+The queue is asked by a command and holds nothing to take: the list is completed, and its last line
+says so. The turn-exit guard releases the turn by that line, written from the start of the line:
+
+```markdown
+Работа ночи кончилась: <что осталось и чего оно ждёт>.
+```
+
+A new order of a night removes the line first.
+
 ## A guard's refusal
 
 The refusal names the skipped step: the step is done, the call is repeated, the work goes on. The
@@ -129,8 +153,11 @@ night ends with work, not with an argument with the guard.
   where the demand can be met in the morning, and its list line names the step it waits for.
 - The turn-exit guard names a default instead of the owner's menu: it is done, and the work goes on.
   Work that waits or stops gets its line in the list.
-- A guard asks the owner by its own window: the call is not made, the list names it, and the next
-  work is taken. What is ready keeps its card and its branch.
+- A guard's question and the permission window of the host arrive as refusals; an edit of the
+  morning list by an edit tool passes. A refused call, one the automatic mode of the host refused
+  too, is not repeated in another form: another way is taken, or the list names the call and the
+  next work is taken. What is ready keeps its card and its branch. A command the `permissions.ask` rules name is
+  refused at night; `/night` prints them.
 - The refusal repeats at the same place twice — then the skipped step was understood wrongly: the
   rule named in the refusal is read, not the wording rewritten.
 

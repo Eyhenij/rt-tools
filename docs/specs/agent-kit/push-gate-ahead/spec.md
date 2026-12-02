@@ -9,7 +9,7 @@
 
 The push guard runs the whole set synchronously inside a hook, and a hook has a limit of 30
 minutes. A branch of a kit with a showcase took longer: the snapshots alone ran 23 minutes, and the
-end-to-end suites and a stand came on top. A guard cut by the limit lets the call through with no
+end-to-end suites and a stand came on top. A guard cut by the limit let the call through with no
 verdict, so the push stood half an hour and then left unchecked — or did not leave and broke the
 session. Three things made it longer than it had to be. A stacked branch paid for the whole stack
 under it. A second push of the same tree ran the snapshots again. The heaviest steps had nowhere to

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/end-conversation-guard.sh · 2d1626ba8127 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/end-conversation-guard.sh · 2d1626ba8127 · правится надстройкой, не здесь
 # rt-hook: PreToolUse .*EndConversation.*
 # Requires: hooks/decide.sh
 # The guard of the end of the conversation: the executor does not end the session. PreToolUse on

@@ -11,22 +11,20 @@
 # text.
 #
 # What it does. It reads the input once, parses it once, puts the fields into the environment and
-# calls the branches of the event in order. The first non-zero return code is given to the agent
-# together with the output of the guard — the remaining branches are not called: a refusal ended the
-# call at the very first guard before as well.
+# calls the branches of the event in order. The first non-zero return code goes to the agent with the
+# output of the guard, and the remaining branches are not called.
 #
-# What it does not do. It judges nothing itself and replaces no guard: the files stay as they were,
-# the entry point changes. The event and the call pattern are carried by the guard itself, by the
-# `# rt-hook:` line in its header, and the map is assembled from them — a list written out
-# separately would diverge from the set of files at the very first one added.
+# What it does not do. It judges nothing itself and replaces no guard. The event and the call pattern
+# are carried by the guard itself, by the `# rt-hook:` line in its header, and the map is assembled
+# from them — a list written out separately would diverge from the set of files.
 #
 # What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
 # `time-limit.sh`, `facts.sh` or `answers.sh` not usable, with a pin of `.nvmrc` older than 18 or with
-# no node that serves the pin (with no pin, a node 20 or newer), a tool call and the end of a turn are
-# refused. The way out of an unfinished merge passes where `jq` reads the command, and so does the one
-# command that installs the node. Every branch has a limit — its declared one, else 300 s, on the
-# prompt 8 — and never more than the record of the event leaves; past it the branch is refused, and so
-# is a call whose temporary files cannot be written whole.
+# no node that serves the pin (with no pin, a node 20 or newer), a tool call, the permission window
+# and the end of a turn are refused. The way out of an unfinished merge passes where `jq` reads the
+# command, and so does the one command that installs the node. Every branch has a limit — its
+# declared one, else 300 s, on the prompt 8 — and never more than the record of the event leaves; past
+# it the branch is refused, and so is a call whose temporary files cannot be written whole.
 #
 # FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
 # broken dispatcher has no right to jam the work.
@@ -40,9 +38,12 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
 . "$here/time-limit.sh" 2>/dev/null
 rt_dispatch_limiter=$?
-# The answers of the branches, gathered and given as one — `answers.sh`.
+# The answers of the branches, gathered and given as one, and the words of the dispatcher —
+# `answers.sh`. A file of another version lacks one of the three and is not usable.
 # shellcheck disable=SC1091
-. "$here/answers.sh" 2>/dev/null && command -v rt_answer_merge >/dev/null 2>&1
+# `command -v` with several names answers zero when any one is found, so each is asked apart.
+. "$here/answers.sh" 2>/dev/null && command -v rt_answer_merge >/dev/null 2>&1 &&
+    command -v rt_answer_journal >/dev/null 2>&1 && command -v rt_answer_unparsed >/dev/null 2>&1
 rt_dispatch_answers=$?
 
 event="${1:-}"
@@ -50,8 +51,6 @@ event="${1:-}"
 
 input="$(cat 2>/dev/null)"
 [ -z "$input" ] && exit 0
-
-export RT_HOOK_INPUT="$input"
 
 # One parse for all the branches: four fields by one call of the parser instead of six per guard.
 # The values arrive already quoted for the shell — that is what `@sh` in the parser is made for: the
@@ -70,7 +69,7 @@ rt_dispatch_parse() {
     fi
     [ -n "$assignments" ] || return 0
     eval "$assignments" 2>/dev/null || true
-    export RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
+    export RT_HOOK_TOOL RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_SOURCE
     # The sign of parsing: by it the branches tell a ready field from an empty variable that ended
     # up in the run environment by chance. Without it an empty value reads as "there is no field".
     export RT_HOOK_PARSED=1
@@ -98,7 +97,7 @@ rt_dispatch_limiter_ok() {
     local one
     [ "$rt_dispatch_limiter" -eq 0 ] || return 1
     for one in rt_limited rt_limit_refused rt_probe_run rt_probe_limit_of rt_record_limit rt_record_room \
-        rt_branch_variable rt_branch_limit rt_branch_run; do
+        rt_branch_variable rt_branch_limit rt_branch_run rt_window_deny; do
         command -v "$one" >/dev/null 2>&1 || return 1
     done
 }
@@ -173,6 +172,13 @@ rt_dispatch_limiter_ok && rt_probe_limit="$(rt_probe_limit_of "$event")"
 # With no facts perl is not probed, and the probes go under the watcher.
 rt_dispatch_note perl && [ -n "$rt_probe_limit" ] && [ "$rt_dispatch_facts" -eq 0 ] && rt_perl_ok=1
 rt_dispatch_note jq && rt_dispatch_parse
+# A large input in the environment exceeds the limit of the system, and every command after it fails:
+# no branch was found, and the call passed unjudged. Such a call travels by the input stream only.
+# The limit of one variable on Linux is 128 KB, and a character takes up to four bytes.
+if [ "${#input}" -le 30000 ]; then
+    RT_HOOK_INPUT="$input"
+    export RT_HOOK_INPUT RT_HOOK_CMD
+fi
 # The limit of the record of the event bounds the probes after it and every branch.
 rt_dispatch_strict="${CLAUDE_PROJECT_DIR:-$here/../..}"
 rt_dispatch_record=""
@@ -220,7 +226,8 @@ rt_dispatch_merging() {
     done
     return 1
 }
-if [ "$event" = PreToolUse ]; then
+# The way out passes the call and its permission window alike.
+if [ "$event" = PreToolUse ] || [ "$event" = PermissionRequest ]; then
     rt_dispatch_cmd="$(printf '%s' "${RT_HOOK_CMD:-}" | sed -E 's/^[[:space:]]+//; s/[[:space:]]+$//; s/^git -C [^[:space:];&|$`]+ /git /')"
     # One guard of the directory is restored by its file, and the neighbours keep their edits.
     case "$rt_dispatch_cmd" in "$rt_dispatch_recovery/"*[!A-Za-z0-9_./-]* | *..*) ;; "$rt_dispatch_recovery/"*.sh) rt_dispatch_cmd="$rt_dispatch_recovery" ;; esac
@@ -233,18 +240,27 @@ if [ "$event" = PreToolUse ]; then
     esac
 fi
 
+# The events the dispatcher refuses. Any other event is told what went unjudged.
+rt_dispatch_refusing() {
+    case "$event" in PreToolUse | PermissionRequest | Stop | SubagentStop) return 0 ;; esac
+    return 1
+}
+# Written here, so it stands with any neighbour lost or old: there a text or the code 2 decides nothing.
+rt_dispatch_window_deny() {
+    local json
+    json="$(printf '%s' "$1" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
+    printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$json"
+}
 # Without a command that runs, without a file the dispatcher sources and without a node that serves
-# nothing is judged: a tool call and the end of a turn are refused, any other event is told what is
-# missing. The way out of a merge stands above, so it passes while `node`, perl or a file is gone.
+# nothing is judged: the events above are refused, any other event is told what is missing. The way
+# out of a merge stands above, so it passes while `node`, perl or a file is gone.
 rt_dispatch_refuse() {
-    case "$event" in
-        PreToolUse | Stop | SubagentStop) ;;
-        *) printf 'NOT JUDGED: %s\n' "$1"; exit 0 ;;
-    esac
+    rt_dispatch_refusing || { printf 'NOT JUDGED: %s\n' "$1"; exit 0; }
     # The two moves of every refusal come from the shared tail; with no such file they are left out.
     local reason="BLOCKED: $1"
     # shellcheck disable=SC1091
     . "$here/deny-tail.sh" 2>/dev/null && reason="$reason $(rt_deny_tail '')"
+    [ "$event" = PermissionRequest ] && { rt_dispatch_window_deny "$reason"; exit 0; }
     # The writer of a file that did not load whole is not trusted.
     if [ "$rt_dispatch_limiter" -eq 0 ] && command -v rt_refusal_answer >/dev/null 2>&1; then
         rt_refusal_answer "$event" "$reason" "$input"
@@ -286,7 +302,7 @@ rt_dispatch_unmet() {
         way="node v$version under $home does not run: the owner reinstalls it in their own terminal (nvm uninstall $version, then nvm install $version)."
     else
         if [ -s "$home/nvm.sh" ]; then
-            [ "$event" = PreToolUse ] && [ "$rt_dispatch_cmd" = "$install" ] && exit 0
+            case "$event" in PreToolUse | PermissionRequest) [ "$rt_dispatch_cmd" = "$install" ] && exit 0 ;; esac
             way="Run this command alone in one call, then repeat the action: \`$install\`."
         else
             way="The owner installs node $version in their own terminal: nvm install $version."
@@ -314,19 +330,17 @@ rt_dispatch_missing() {
 rt_dispatch_missing
 
 # Read after the check of the commands: a prompt answered by a refusal leaves the failure unread.
-if [ "$event" = UserPromptSubmit ] && [ -s "$journal_file" ]; then
-    read_mark="${journal_file%.log}.read"
-    seen="$(cat "$read_mark" 2>/dev/null || echo 0)"
-    total="$(wc -l < "$journal_file" | tr -d ' ')"
-    if [ "$total" -gt "$seen" ] 2>/dev/null; then
-        fresh="$(tail -n "$((total - seen))" "$journal_file" | grep 'движок упал' | cut -f2- | tail -3)"
-        printf '%s\n' "$total" > "$read_mark" 2>/dev/null
-        if [ -n "$fresh" ]; then
-            notice="The previous turn was released by a failure of the exit check, not by the scenario: ${fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."
-            rt_answer_say "$event" "$notice"
-        fi
-    fi
-fi
+rt_answer_journal "$event" "$journal_file"
+# A refusal under a zero code comes in three forms: the block decision of the end of a turn, the
+# call-denied decision of an edit and the refusal of the permission window of the host. An unnamed form
+# is glued to the output of a neighbouring branch and lost. A hung `jq` is cut by the limit of a probe.
+rt_dispatch_refused() {
+    [ -n "$1" ] || return 1
+    printf '%s' "$1" | rt_limited "$rt_probe_limit" jq -e '
+        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
+            or .hookSpecificOutput.decision.behavior == "deny"
+    ' >/dev/null 2>&1
+}
 
 branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 [ -z "$branches" ] && [ "$rt_answer_count" -eq 0 ] && exit 0
@@ -335,7 +349,7 @@ branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
 # written in part, nothing is judged: the loop below reads its own lines through a temporary file too.
 rt_dispatch_unwritten() {
     local said="the hooks judged nothing: no temporary file could be written whole under ${TMPDIR:-/tmp}. The owner frees the disk or fixes TMPDIR in their own terminal, then the action is repeated."
-    case "$event" in PreToolUse | Stop | SubagentStop) rt_dispatch_refuse "$said" ;; esac
+    rt_dispatch_refusing && rt_dispatch_refuse "$said"
     rt_answer_say "$event" "NOT JUDGED: $said"
     rt_answer_print "$event"
     exit 0
@@ -416,17 +430,18 @@ EOF
     else
         limit=0
     fi
-    # A branch past its limit judged nothing: the call or the end of the turn is refused. A repeated
-    # stop is released, and the writer of the refusal puts it into the journal. An event that is not
-    # refused is told, and the branches after this one run.
+    # A branch past its limit judged nothing: a refused event is refused. A repeated stop is
+    # released, and the writer of the refusal puts it into the journal. Any other event is told, and
+    # the branches after this one run.
     if [ "$code" -eq 124 ]; then
         [ -n "$limit_name" ] || limit_name="$(rt_branch_variable "$branch")"
         refusal="$(rt_limit_refused "$event" "${branch##*/}" "$limit" "$limit_name" "$input" "$cut")"
         code=$?
-        case "$event" in
-            PreToolUse | Stop | SubagentStop) [ "$code" -eq 0 ] && { printf '%s\n' "$refusal"; exit 0; } ;;
-            *) rt_answer_say "$event" "$refusal" ;;
-        esac
+        if rt_dispatch_refusing; then
+            [ "$code" -eq 0 ] && { printf '%s\n' "$refusal"; exit 0; }
+        else
+            rt_answer_say "$event" "$refusal"
+        fi
         continue
     fi
     # On Stop a branch that failed releases the turn and says so in the journal: a stop the engine
@@ -437,14 +452,8 @@ EOF
     fi
     if [ "$code" -ne 0 ]; then
         if ! bash -n "$branch" 2>/dev/null; then
-            # The guard did not judge: its file does not parse. The way out is named, for the call that
-            # fixes the file is refused by the same file.
-            if rt_dispatch_merging; then
-                refusal="$(printf 'The guard %s does not parse, so it judged nothing: the merge left conflict markers in it. Take them off by one of two commands, alone in the call — %s/%s (the edit of the other side to a laid-out guard comes back with the layout, to one of the tree by hand), or git merge --abort. Both pass while a guard does not parse. A guard one side deleted has no version of this side, and the first command stops on it: the merge is undone.' \
-                    "$(basename "$branch")" "$rt_dispatch_recovery" "$(basename "$branch")")"
-            else
-                refusal="$(printf 'The guard %s does not parse, so it judged nothing, and no merge goes on. A laid-out guard is put back by the layout, one of the tree is fixed by the owner in the terminal: every call of the session is refused by the same file.' "$(basename "$branch")")"
-            fi
+            rt_dispatch_merging
+            refusal="$(rt_answer_unparsed "${branch##*/}" "$rt_dispatch_recovery" "$?")"
         elif [ -n "$branch_out" ]; then
             refusal="$branch_out"
         elif [ -n "$said_err" ]; then
@@ -457,6 +466,8 @@ EOF
             refusal="$(printf 'The guard %s exited with code %s and printed nothing: the file looks broken.' \
                 "$(basename "$branch")" "$code")"
         fi
+        # On the permission window the code of a branch decides nothing: the refusal is written whole.
+        [ "$event" = PermissionRequest ] && { rt_dispatch_window_deny "$refusal"; exit 0; }
         printf '%s\n' "$refusal"
         # At code 2 the agent is given only the error stream, and the output stream is dropped:
         # a refusal printed only above reached the executor empty. The text goes to both.
@@ -464,21 +475,10 @@ EOF
         exit "$code"
     fi
 
-    # A refusal from a branch comes not as a return code but as a decision in the output: the guards
-    # of the end of a turn print it and exit with zero. Without stopping here, the dispatcher would
-    # glue this object to the output of the next branch — and what is glued together is not parsed,
-    # so the refusal is lost entirely. There are two forms of a refusal under a zero code: the block
-    # decision of the guards of the end of a turn and the call-denied decision of the guards of an
-    # edit. The second was not recognised at all — the refusal went into the shared collected output
-    # and was glued to the output of a neighbouring branch, and what is glued together is not
-    # parsed: a guard called on its own answered with a denial, while through the dispatcher the
-    # refusal was lost entirely.
+    # A refusal under a zero code ends the call at once: glued to the output of a neighbouring branch it
+    # is not parsed, and the refusal is lost entirely.
     [ -n "$branch_out" ] || continue
-    # The reading of an answer runs under the limit of a probe: a `jq` that hangs here would hold a
-    # ready refusal until the app ended the dispatcher.
-    printf '%s' "$branch_out" | rt_limited "$rt_probe_limit" jq -e '
-        .decision == "block" or .hookSpecificOutput.permissionDecision == "deny"
-    ' >/dev/null 2>&1
+    rt_dispatch_refused "$branch_out"
     code=$?
     if [ "$code" -eq 0 ]; then
         printf '%s\n' "$branch_out"
@@ -486,7 +486,7 @@ EOF
     fi
     if [ "$code" -eq 124 ]; then
         said_err="the hooks judged nothing: jq did not answer within $rt_probe_limit s on the answer of ${branch##*/}. Retry the action. If it repeats, the owner reinstalls jq in their own terminal."
-        case "$event" in PreToolUse | Stop | SubagentStop) rt_dispatch_refuse "$said_err" ;; esac
+        rt_dispatch_refusing && rt_dispatch_refuse "$said_err"
         rt_answer_say "$event" "NOT JUDGED: $said_err"
         continue
     fi

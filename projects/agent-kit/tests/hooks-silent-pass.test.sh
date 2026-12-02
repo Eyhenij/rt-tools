@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2040–2044: без команды, без ограничителя и по истёкшему пределу хук агента и
+# Сценарии SC-AK-2061, SC-AK-2062 и SC-AK-2042–2044: без команды, без ограничителя и по истёкшему пределу хук агента и
 # git запрещает действие и называет выход, а не пропускает его молча. Набор сверяет код выхода,
 # форму ответа и текст отказа.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -74,42 +74,42 @@ LIMITER_TEXT='the hooks judged nothing: the file time-limit.sh next to the dispa
 # Два хода из отказа дописывает общий хвост — у запрета вызова и конца хода.
 TAIL="$(. "$HOOKS/deny-tail.sh"; rt_deny_tail '')"
 
-# --- SC-AK-2040 — без node, jq или perl вызов инструмента и конец хода запрещены -------------------
+# --- SC-AK-2061 — без node, jq или perl вызов инструмента и конец хода запрещены -------------------
 for cmd in node jq perl; do
     for event in PreToolUse Stop SubagentStop; do
         out="$(said "no-$cmd" "$event")"
         want="$([ "$event" = PreToolUse ] && echo deny || echo block)"
-        report "SC-AK-2040 — без $cmd: $event — код, форма и ветки не званы" "$(code) $(verdict "$out") $(called)" "0 $want не-звана"
+        report "SC-AK-2061 — без $cmd: $event — код, форма и ветки не званы" "$(code) $(verdict "$out") $(called)" "0 $want не-звана"
         said_text="$(missing_text "$cmd" "$TMP/no-$cmd")"
         [ "$cmd" = node ] && said_text="$(node_text "$TMP/no-$cmd")"
-        report "SC-AK-2040 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $said_text $TAIL"
+        report "SC-AK-2061 — без $cmd: $event — текст отказа" "$(reason "$out")" "BLOCKED: $said_text $TAIL"
     done
 done
 for event in PreToolUse Stop UserPromptSubmit; do
     out="$(said all "$event")"
-    report "SC-AK-2040 — все команды на месте: $event зовёт ветку без отказа" "$(code) $(called) $(printf '%s' "$out" | grep -c 'judged nothing')" '0 звана 0'
+    report "SC-AK-2061 — все команды на месте: $event зовёт ветку без отказа" "$(code) $(called) $(printf '%s' "$out" | grep -c 'judged nothing')" '0 звана 0'
 done
 for event in UserPromptSubmit SessionStart PostToolUse; do
     out="$(said no-jq "$event")"
-    report "SC-AK-2040 — без jq: $event получает сообщение, а не отказ" "$(code) $out" "0 NOT JUDGED: $(missing_text jq "$TMP/no-jq")"
+    report "SC-AK-2061 — без jq: $event получает сообщение, а не отказ" "$(code) $out" "0 NOT JUDGED: $(missing_text jq "$TMP/no-jq")"
 done
 rm -f "$REPO/.git/rt-kit/turn-exit.log"
 out="$(said no-jq Stop true)"
-report "SC-AK-2040 — повторная остановка отпускается" "$(code) [$out]" '0 []'
-report "SC-AK-2040 — отпущенная остановка записана в журнал" "$(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
+report "SC-AK-2061 — повторная остановка отпускается" "$(code) [$out]" '0 []'
+report "SC-AK-2061 — отпущенная остановка записана в журнал" "$(grep -c 'движок упал: the repeated stop is released' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
 rm -f "$REPO/.git/rt-kit/turn-exit.read"
 printf '2026-01-01T00:00:00Z\tдвижок упал: probe\n' >"$REPO/.git/rt-kit/turn-exit.log"
 said no-jq UserPromptSubmit >/dev/null
 out="$(said all UserPromptSubmit)"
-report "SC-AK-2040 — ввод без команды не съедает строку о сбое движка" "$(printf '%s' "$out" | grep -c 'движок упал: probe')" 1
+report "SC-AK-2061 — ввод без команды не съедает строку о сбое движка" "$(printf '%s' "$out" | grep -c 'движок упал: probe')" 1
 rm -f "$REPO/.git/rt-kit/turn-exit.log" "$REPO/.git/rt-kit/turn-exit.read"
 ODD="$TMP/odd \"q\\b"
 mkdir -p "$ODD"
 rm -f "$CALLED"
 out="$(input_of PreToolUse | (cd "$REPO" && PATH="$ODD:$TMP/no-node" CLAUDE_PROJECT_DIR="$REPO" bash "$DISP/dispatch.sh" PreToolUse 2>/dev/null))"
-report "SC-AK-2040 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(node_text "$ODD:$TMP/no-node") $TAIL"
+report "SC-AK-2061 — кавычка и обратная черта в PATH: ответ разбирается и несёт PATH" "$(reason "$out")" "BLOCKED: $(node_text "$ODD:$TMP/no-node") $TAIL"
 
-# --- SC-AK-2041 — node, стоящий только в nvm по .nvmrc, служит диспетчеру ---------------------------
+# --- SC-AK-2062 — node, стоящий только в nvm по .nvmrc, служит диспетчеру ---------------------------
 mkdir -p "$TMP/nvm/versions/node/v99.0.0/bin"
 ln -s "$NODE" "$TMP/nvm/versions/node/v99.0.0/bin/node"
 printf '99.0.0\n' >"$REPO/.nvmrc"
@@ -117,9 +117,9 @@ export NVM_DIR="$TMP/nvm"
 for bin in no-node no-jq; do
     out="$(said "$bin" PreToolUse)"
     if [ "$bin" = no-node ]; then
-        report "SC-AK-2041 — node только в nvm: ветка звана без отказа" "$(code) $(called) [$out]" '0 звана []'
+        report "SC-AK-2062 — node только в nvm: ветка звана без отказа" "$(code) $(called) [$out]" '0 звана []'
     else
-        report "SC-AK-2041 — без jq корень берётся из CLAUDE_PROJECT_DIR: названа только jq" "$(reason "$out" | grep -c 'not found in PATH — jq\.')" 1
+        report "SC-AK-2062 — без jq корень берётся из CLAUDE_PROJECT_DIR: названа только jq" "$(reason "$out" | grep -c 'not found in PATH — jq\.')" 1
     fi
 done
 # Вызов может стоять в подкаталоге, вне дерева или в чужом репозитории: пин читается у корня сессии,
@@ -138,29 +138,29 @@ said_from() {
 seen_node() { cat "$CALLED" 2>/dev/null || echo не-звана; }
 PINNED="$TMP/nvm/versions/node/v99.0.0/bin/node"
 out="$(said_from "$REPO/sub" '' "$APART")"
-report "SC-AK-2041 — вызов из подкаталога без корня сессии: пин берётся у копии вызова" "$(seen_node) [$out]" "$PINNED []"
+report "SC-AK-2062 — вызов из подкаталога без корня сессии: пин берётся у копии вызова" "$(seen_node) [$out]" "$PINNED []"
 out="$(said_from "$TMP/outside" "$REPO" "$APART")"
-report "SC-AK-2041 — вызов вне дерева, корень сессии назван: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
+report "SC-AK-2062 — вызов вне дерева, корень сессии назван: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
 out="$(said_from "$TMP/outside" '' "$DISP")"
-report "SC-AK-2041 — вызов вне дерева без корня сессии: пин берётся у дерева хуков" "$(called) [$out]" 'звана []'
+report "SC-AK-2062 — вызов вне дерева без корня сессии: пин берётся у дерева хуков" "$(called) [$out]" 'звана []'
 git init -q "$TMP/other"
 printf '11.0.0\n' >"$TMP/other/.nvmrc"
 out="$(said_from "$TMP/other" "$REPO" "$APART")"
-report "SC-AK-2041 — вызов в чужом репозитории со своим пином: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
+report "SC-AK-2062 — вызов в чужом репозитории со своим пином: пин берётся у сессии" "$(seen_node) [$out]" "$PINNED []"
 # A pin in markers reads as no pin, and a node of nvm would serve the floor: these cases have none.
 export NVM_DIR="$TMP/no-nvm"
 printf '<<<<<<< HEAD\n99.0.0\n' >"$REPO/.nvmrc"
 out="$(said no-node PreToolUse 'git merge --abort')"
-report "SC-AK-2041 — пин в маркерах без слияния: отмена запрещена" "$(verdict "$out")" deny
+report "SC-AK-2062 — пин в маркерах без слияния: отмена запрещена" "$(verdict "$out")" deny
 git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
 out="$(said no-node PreToolUse 'git merge --abort')"
-report "SC-AK-2041 — пин в маркерах при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
+report "SC-AK-2062 — пин в маркерах при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
 out="$(said no-node PreToolUse ls)"
-report "SC-AK-2041 — пин в маркерах при слиянии: прочий вызов запрещён" "$(verdict "$out") $(called)" 'deny не-звана'
+report "SC-AK-2062 — пин в маркерах при слиянии: прочий вызов запрещён" "$(verdict "$out") $(called)" 'deny не-звана'
 out="$(said no-perl PreToolUse 'git merge --abort')"
-report "SC-AK-2041 — без perl при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
+report "SC-AK-2062 — без perl при слиянии: отмена слияния проходит" "$(code) [$out]" '0 []'
 out="$(said no-jq PreToolUse 'git merge --abort')"
-report "SC-AK-2041 — без jq при слиянии: команда не читается, отмена запрещена" "$(verdict "$out") $(called)" 'deny не-звана'
+report "SC-AK-2062 — без jq при слиянии: команда не читается, отмена запрещена" "$(verdict "$out") $(called)" 'deny не-звана'
 rm -f "$REPO/.git/MERGE_HEAD"
 export NVM_DIR="$TMP/no-nvm"
 rm -f "$REPO/.nvmrc"

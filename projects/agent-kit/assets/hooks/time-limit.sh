@@ -184,15 +184,23 @@ rt_refusal_journal() {
         printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >>"$common/rt-kit/turn-exit.log" 2>/dev/null
 }
 
-# The answer of a refusal in the form the app reads for the event: a deny of a tool call, a block of
-# the end of a turn, plain text elsewhere. The text is escaped here, with no `jq`. The end of a turn
-# is refused once: a repeated stop is released, written to the journal, and the code is 1.
+# The refusal of the permission window of the host: the one form the app reads on `PermissionRequest`,
+# where a plain text and the code 2 decide nothing. The text comes escaped for JSON.
+rt_window_deny() {
+    printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$1"
+}
+
+# The answer of a refusal in the form the app reads for the event: a deny of a tool call or of the
+# permission window, a block of the end of a turn, plain text elsewhere. The text is escaped here,
+# with no `jq`. The end of a turn is refused once: a repeated stop is released, written to the
+# journal, and the code is 1.
 #   rt_refusal_answer <event> <text> [the input of the hook]
 rt_refusal_answer() {
     local json
-    json="$(printf '%s' "$2" | tr '\n\t' '  ' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+    json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
     case "$1" in
         PreToolUse) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$json" ;;
+        PermissionRequest) rt_window_deny "$json" ;;
         Stop | SubagentStop)
             if printf '%s' "${3:-}" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
                 rt_refusal_journal "движок упал: the repeated stop is released — $2"
@@ -222,7 +230,7 @@ rt_limit_of() {
 #   rt_limit_refused <event> <hook> <seconds> <the variables of the limit> [the input] [the record]
 rt_limit_refused() {
     local word='NOT JUDGED' why
-    case "$1" in PreToolUse | Stop | SubagentStop) word=BLOCKED ;; esac
+    case "$1" in PreToolUse | PermissionRequest | Stop | SubagentStop) word=BLOCKED ;; esac
     why="$2 ran past its limit of $3 s, so it judged nothing. Retry the action. If it runs past the limit again, the owner raises $4 under \"env\" of .claude/settings.local.json in their own editor and restarts the session. A value far above the default is cut. The limits of the checks of one event add up: past the timeout of its entry in .claude/settings.json the app ends the hooks with no answer, so that number is raised too."
     [ -n "${6:-}" ] && why="$2 got $3 s, all that was left of the timeout of the entry of this event ($6 s), so it judged nothing. Retry the action. If it runs out again, the owner raises \"timeout\" of the dispatcher entry of $1 in .claude/settings.json or .claude/settings.local.json in their own editor and restarts the session."
     rt_refusal_answer "$1" "$word: $why" "${5:-}"

@@ -86,3 +86,26 @@ and the entry page, and its answer carries no realm name and no file name
 Given a production composition of a Keycloak older than the scope
 When the production realm file is built
 Then it names neither the scope nor a list of client scopes
+
+### SC-AUTH-135 — the production realm gives a person time for the letter and the page
+
+Given the stand realm file
+When the production realm file is built
+Then the link of a letter lives 86400 seconds, a step of the sign-in 1800 and the link of an address
+check 15552000. The address of the bus admin is the production origin. Neither the whole sign-in nor
+the letter of an administrator is named
+
+### SC-AUTH-137 — a person sets a new password by the letter of a reset
+
+Given a person of the stand who asks for a reset letter on the entry screen
+When the person follows its link and sets a new password
+Then the link lives 86400 seconds, and the admin opens to the person
+
+### SC-AUTH-136 — the lifetimes of the file return to a running realm
+
+Given the stand is raised, and the three lifetimes and the address of the bus admin are changed by
+hand
+When the realm loader runs again
+Then the realm and the client hold the values of the file
+
+Not covered: the command `check:auth-stand` asks a raised stand. It runs in the gate before sending and in the pipeline, and the audit of specs reads only `.spec.ts` files

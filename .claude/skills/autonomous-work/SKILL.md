@@ -4,7 +4,7 @@ kind: rule
 law: autonomous-work
 description: Rule under the autonomous-work law. Load when the owner has left and asked for unattended work — a chain of branches, a default instead of a question, nothing outside but what the owner named, a list by morning. Pattern autonomous-work-run. One piece of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/autonomous-work.md · 578a160246ae · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · rules/autonomous-work.md · 092e8c806050 · правится надстройкой, не здесь -->
 
 # Autonomous work — how it works here
 
@@ -20,12 +20,12 @@ with the rule.
 
 | In the law | Here |
 | --- | --- |
-| an autonomous session | the owner's request to work without them, stated in words and with a time boundary; started by the command `/night` |
+| an autonomous session | the owner's request to work without them, stated in words; started by the command `/night` with a time boundary, or by words with no moment named |
 | a default instead of a question | a "Decisions" line in the grill: what was taken, the reason and the cost of a mistake |
 | work visible from outside | pushing a branch — `task:new --epic` pushes one too — opening a PR, merging, publishing the package, sending cargo; moving a card on the work queue is not among them: the session moves it back itself, and nobody acts on it before morning |
 | a chain | the branch of each next piece of work is created from the branch of the previous one |
-| the morning list | a file the command `/night` creates and every closed work appends to: the work, the branch, what backs it, what it waits for; the last message gives it whole |
-| the boundary and the allowance | two lines in the head of the list: `Автономно до: ГГГГ-ММ-ДДTЧЧ:ММ`, which the guards read, and `Разрешено:` with the owner's words |
+| the morning list | a file the command `/night` creates; for a night with no moment the session writes it. Every closed work appends: the work, the branch, what backs it, what it waits for. The last message gives it whole |
+| the boundary and the allowance | lines in the head of the list. `Автономно до: ГГГГ-ММ-ДДTЧЧ:ММ` stands for a night with a moment, and the guards read it. With no moment `Граница:` quotes the order. `Разрешено:` carries the owner's words |
 | postponed work | a task that needs the owner's word: its state on the board does not move |
 
 ## Where it lives
@@ -61,14 +61,35 @@ flowchart TD
 - **The session is started by the command `/night`, and the time boundary goes to it as an
   argument.** Assembled from memory, the night shows what was forgotten only in the morning. The
   command takes the boundary, raises this rule and the pattern, makes the checks that cost a whole
-  night if met at three o'clock, and creates the file of the morning list. A night declared by words
-  starts with the same steps, and a boundary that is an event is written as the latest moment the
-  owner expects it: without that moment the guards take the night for day.
+  night if met at three o'clock, and creates the file of the morning list. A boundary that is an
+  event is written there as the latest moment the owner expects it.
+- **A night declared by words, with no moment named, starts with the same steps, and its list quotes
+  the order.** The head carries the line `Граница: до слова владельца — «<приказ дословно>»` and no
+  line `Автономно до:`; the quote is the owner's last message before leaving, word for word. The
+  guards take it for night while the owner's last word holds the quote, a complaint about a stop apart
+  and a ban on questions too, and for day without the list or the quote. A new order that continues the night becomes the quote.
+  Without the command the list is written before any other step: with no list no guard sees the night.
 - **The command called without a boundary asks the owner for one and starts nothing.** They are
   still here at that minute; a session without a boundary is work without an end.
 - **The owner's word or return before the boundary ends the night at once.** The line
   `Автономно до:` gets the current moment before any other step: until then the guards answer the
-  owner at the desk as if they were away.
+  owner at the desk as if they were away. A night with no moment ends by the owner's next word
+  without the quote. A complaint about a stop or a ban on questions ends no night, timed or not.
+- **A question window is not opened while the night runs.** `night-ask-guard` refuses it, after the
+  line of the end of work too, and names the default: the grill, the morning list, the next work. A
+  plan approval has no default: its task is postponed.
+- **No other window is opened at night either.** A guard's question turns into a refusal that carries
+  the text of its window. The permission window of the host is refused by `night-permission-guard`.
+  That guard only refuses. It passes the exit from the plan mode and an edit of the morning list by
+  an edit tool. A call refused so, or by the automatic mode of the host, is not repeated in another
+  form: another way is taken, or the task is postponed.
+- **The plan mode is not entered at night.** It is left only through an approval window. A session in
+  it leaves it before the owner goes.
+- **A night with no work left ends by a line of the list.** The queue is asked by a command and
+  holds nothing to take: the list is completed, and its last line opens with
+  «Работа ночи кончилась». The turn-exit guard releases the turn by it. A new order of a night
+  removes that line before any other step: left in place, it releases the first turn of the new night.
+  After a complaint or a ban it releases nothing: removed, the message quoted, the queue re-asked.
 - **The command does not repeat the order of the night.** It raises the rule and the pattern:
   rewritten into the command, the order would become a second source and diverge from the first
   silently.
@@ -88,6 +109,7 @@ flowchart TD
   publication or a send is never rehearsed by doing it: the owner's own allow rule covers it. A call
   that prompts with no such rule leaves the allowance. The calls of the cycle — the column move, the
   queue audit — are rehearsed too, one call each, no substitution and no chain unless a guard demands it.
+  `/night` prints the `permissions.ask` rules of the settings. A command they name is refused at night.
 - **An interrupted call cancels that call, not the session.** The work goes on with the next step,
   and a turn of the night ends with neither a promise nor a question in text.
 - **The order to work alone is not an approval.** No plan, mockup or look is approved by it, and it
@@ -110,23 +132,33 @@ flowchart TD
 - **A guard's refusal is a work step, not the end of the session.** It names what was skipped; the
   skipped is done, and the work goes on. A refusal that demands an action visible from outside the
   owner did not name stops the work before that step, and the list names what it waits for. The
-  turn-exit guard names a default instead of the owner's menu before the boundary. A call whose guard
-  would open the owner's window is not made before it: the work waits, and the list names the call.
+  turn-exit guard names a default instead of the owner's menu while the night runs. Its refusals call
+  nobody. A call a guard would ask about is refused: the work waits, and the list names the call.
   Bypassing a guard stays forbidden in an autonomous session too.
+- **A turn the host ended is named at the start of the next one.** After refusals of its end in a row
+  the host ends the turn itself. The next request begins with a line naming it.
 - **The morning list is written along the way, not recalled at the end.** Each closed piece of work
   appends its line: the night is longer than the window. A broken night is resumed from the list
   file, which the command does not write over.
 
 ## What of the law is not here
 
-Nothing checks that the session ended at its boundary or by the owner's word, and a queue emptied
-earlier is not told from unfinished work: the list is completed, and the turn is held until the
-scenario is over, the owner stops it by a stop word or Esc, or the harness ends it. The turn-exit guard reads the boundary line only to name a
-default instead of the owner's menu while it lies ahead, and the model hook on the turn's end only for
-the send of an incident record; the guards that ask by their own window do
-not read it, and a tree that has taught one of them names it in the companion. The ban on what is visible from outside past the
-allowance, the chain's base, a written default and a readiness command named before the stage are
-held by the rule, not by a guard: the push command is no different from the one made by day.
+Nothing checks that the session ended at its boundary or by the owner's word, and nothing asks the
+queue: the line of the end of work is the executor's word, and the guard releases the turn by it. The
+turn-exit guard reads the newest list to name a default instead of the owner's menu and to release a
+night whose work ended; the model hook on the turn's end reads both lines of the night with its own
+tools, for the send of an incident record and a night whose work ended.
+
+Where there is no list, the night guards open every window, a hung engine aside, and the dispatcher
+refuses as by day. That an order given by words starts the list is held by the rule. A window the host opens past its permission event is seen by nobody. Such are a network
+request of the sandbox and a dialog of a tool server. A turn the host ended is continued by nobody
+until the next request. A tree guard that opens a window of its own reads the night itself, and the
+companion names it. A commit with a line `Docs-skip:` is not asked about a law anchor, at night
+too.
+
+The ban on what is visible from outside past the allowance is held by the rule, not by a guard. So
+are the chain's base, a written default and a readiness command named before the stage. The push
+command is no different from the one made by day.
 
 ## Patterns
 

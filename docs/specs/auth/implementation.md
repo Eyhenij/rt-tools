@@ -16,3 +16,4 @@ without a line and a line without a rule is a divergence.
 - **On the node the scope is given by one command that asks the API by the token of each caller.** — `deploy/auth/prod/admin-scope.py:serve`
 - **The production realm file names the scope only for a Keycloak that has it.** — `tools/auth-realm-prod.mjs:hasAdminScope`
 - **The database of the node is returned from a copy by one command that reads the copy first.** — `deploy/auth/prod/restore.sh:compose`
+- **A person has a day to follow the letter of a reset and half an hour for a step of the sign-in.** — `deploy/auth/realm/rt.json:actionTokenGeneratedByUserLifespan`. The page limit at `deploy/auth/realm/rt.json:accessCodeLifespanUserAction`, the production address of the admin at `tools/auth-realm-prod.mjs:baseUrl`, asked on a running realm by `tools/auth-stand-check.mjs:scenario`

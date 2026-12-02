@@ -52,6 +52,14 @@ Then the first refusal reaches the agent as a whole object, and the branches aft
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 
+### SC-AK-2059 — a large input travels to the branches by the stream
+
+Given a call whose command is longer than the limit of the environment of the system
+When the dispatcher walks the branches of the event
+Then each branch is found and called, and it reads the whole command from the stream
+
+Covered: `projects/agent-kit/tests/dispatch.test.sh`.
+
 ### SC-AK-05 — a laid-out guard reaches the setting of the agent
 
 Given a clean tree after `init` and `sync`
@@ -292,7 +300,7 @@ And with no merge the refusal of a guard that does not parse names no restore, a
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 
-### SC-AK-2040 — without node, jq or perl a tool call and the end of a turn are refused
+### SC-AK-2061 — without node, jq or perl a tool call and the end of a turn are refused
 
 Given a machine without one of the three commands
 When a tool call or the end of a turn is dispatched
@@ -305,7 +313,7 @@ And with all the commands in place the branch is called
 
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.
 
-### SC-AK-2046 — a command that runs no code is refused like a missing one
+### SC-AK-2063 — a command that runs no code is refused like a missing one
 
 Given node, jq or perl is found, and it runs no code or only answers its version or the code 0
 And for node, nvm holds none that serves and runs
@@ -319,7 +327,7 @@ And during a merge the command that undoes it passes
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 
-### SC-AK-2047 — a node that does not serve the pin is replaced from nvm or refused
+### SC-AK-2064 — a node that does not serve the pin is replaced from nvm or refused
 
 Given `.nvmrc` at the strict root pins a version the node of PATH does not serve
 When a tool call is dispatched
@@ -367,7 +375,7 @@ And the end of a turn stays refused
 
 Covered: `projects/agent-kit/tests/hooks-broken-command.test.sh`.
 
-### SC-AK-2041 — a node that nvm alone has serves the dispatcher
+### SC-AK-2062 — a node that nvm alone has serves the dispatcher
 
 Given PATH without node, and the node `.nvmrc` pins installed under nvm
 When a tool call is dispatched
@@ -392,7 +400,7 @@ refused by a decision that names the file
 Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`,
 `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
-### SC-AK-2052 — every branch runs under a limit inside the record of the event
+### SC-AK-2065 — every branch runs under a limit inside the record of the event
 
 Given a branch of the package or of the tree that hangs on any event it declares
 When the event is dispatched
@@ -407,7 +415,7 @@ And an answer of a branch cut short by a full disk is refused the same way
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
-### SC-AK-2053 — a branch past its limit does not silence its neighbours on an event not refused
+### SC-AK-2066 — a branch past its limit does not silence its neighbours on an event not refused
 
 Given a hung branch and another after it on a session start, a completed call or a prompt
 When the hung one reaches its limit
@@ -416,7 +424,7 @@ And with every branch of the prompt hung, all are named inside the record of the
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
-### SC-AK-2054 — a command that does not answer is refused, probe and parse alike
+### SC-AK-2067 — a command that does not answer is refused, probe and parse alike
 
 Given a perl, a jq, both of them or a node that does not answer, or a jq that hangs only on the input
 When a tool call is dispatched
@@ -429,7 +437,7 @@ And a jq that hangs on the answer of a branch refuses the call, naming jq and th
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
-### SC-AK-2055 — the opening of a PR gets the time its rerun of the steps takes
+### SC-AK-2068 — the opening of a PR gets the time its rerun of the steps takes
 
 Given a record of the event with room above the limit of the delivery guard
 When a tool call is dispatched to it
@@ -437,7 +445,7 @@ Then it runs under the 3600 s its header declares, not under the default
 
 Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`.
 
-### SC-AK-2039 — the record of an event has room for the declared limits, and a short one is refused
+### SC-AK-2060 — the record of an event has room for the declared limits, and a short one is refused
 
 Given guards of an event declare time limits in their headers
 When the record of the dispatcher is built
@@ -446,3 +454,15 @@ And an event with no declared limit gets no field
 And the check of the layout refuses a record with a shorter limit, naming the number and the place
 
 Covered: `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts`.
+
+### SC-AK-2070 — the permission window is refused where a call is
+
+Given the dispatcher on the event of the permission window
+When a branch runs past its limit, fails with a code or does not parse, a command or node is unusable,
+a file next to the dispatcher is lost or of another version, no temporary file can be written, or jq
+hangs on an answer
+Then the window is refused by the decision of the host with the code 0
+And the way out of a merge and the install of node pass, while another command during a merge is refused
+
+Covered: `projects/agent-kit/tests/hooks-branch-limit.test.sh`,
+`projects/agent-kit/tests/hooks-broken-command.test.sh`.

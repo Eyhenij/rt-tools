@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — about one turn. Load when a turn is being ended — what it ends with, what the owner is told about a step that is theirs, what backs a statement about the tree, what the guards watch. Pattern task-flow-handoff. The whole course of work — rule task-flow.
 ---
-<!-- rt-kit v0.42.3 · rules/turn-conduct.md · 25fd87463f62 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.42.4 · rules/turn-conduct.md · 2bea4adb007d · правится надстройкой, не здесь -->
 
 # Turn conduct — how it works here
 
@@ -45,6 +45,7 @@ The engine lets a turn end before the scenario does when a case is met, asked in
 - **6** · a role session — `measure.session.role`
 - **7** · the host did not answer twice — `measure.host.silent`
 - **8** · the menu did not reach the owner — `measure.session.menuLost`
+- **9** · the last line of the morning list says the work of the night is over — `measure.night.over`
 <!-- /flow:turn-end -->
 
 A question to the owner, a guard's refusal, a handover and handed-in work do not end a turn. A
@@ -306,12 +307,11 @@ nothing to compare with.
 
 What a turn said is judged by a model, and a model can let a case pass. The hook is told to let a
 doubtful turn end: a false refusal costs the owner a repeated answer, a missed one is visible in the
-reply. A broken or timed-out hook of a model is ended by the app and has nothing to refuse with: it
-lets every turn end, and that shows only as the absence of its mark in the transcripts.
+reply. A broken or timed-out hook of a model lets every turn end; only its missing mark in the
+transcripts shows it.
 
 The exit guard measures, it does not judge meaning. An engine that fails or cannot be called
-releases the turn and writes the failure to the journal; the next turn begins with that line. One
-that runs past its limit refuses the end of the turn.
+releases the turn and journals the failure for the next turn; past its limit, it refuses the end.
 
 ## Patterns
 

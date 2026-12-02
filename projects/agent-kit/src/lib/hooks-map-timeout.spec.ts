@@ -38,7 +38,7 @@ const timeoutIn: (bindings: readonly IHookBinding[], event: string) => unknown =
 ): unknown => (hooksSection(bindings)[event] as { hooks: { timeout?: number }[] }[])[0].hooks[0].timeout;
 
 describe('предел записи диспетчера', () => {
-    it('SC-AK-2039 — объявленные пределы события складываются с умолчанием приложения', (): void => {
+    it('SC-AK-2060 — объявленные пределы события складываются с умолчанием приложения', (): void => {
         const bindings: readonly IHookBinding[] = [...guard('a.sh', 'PreToolUse', 1800), ...guard('b.sh', 'PreToolUse', 90)];
 
         expect(timeoutIn(bindings, 'PreToolUse')).toBe(2490);
@@ -46,7 +46,7 @@ describe('предел записи диспетчера', () => {
         expect(timeoutIn(guard('a.sh', 'UserPromptSubmit', 90), 'UserPromptSubmit')).toBe(120);
     });
 
-    it('SC-AK-2039 — гард с двумя объявлениями на одном событии считается один раз', (): void => {
+    it('SC-AK-2060 — гард с двумя объявлениями на одном событии считается один раз', (): void => {
         const twice: readonly IHookBinding[] = bindingsOf(
             '#!/usr/bin/env bash\n# rt-hook: PreToolUse Bash\n# rt-hook: PreToolUse Edit\n# rt-hook-timeout: 1800\n',
             'a.sh'
@@ -55,11 +55,11 @@ describe('предел записи диспетчера', () => {
         expect(timeoutIn(twice, 'PreToolUse')).toBe(2400);
     });
 
-    it('SC-AK-2039 — без объявленных пределов поля нет', (): void => {
+    it('SC-AK-2060 — без объявленных пределов поля нет', (): void => {
         expect(timeoutIn(guard('a.sh', 'PreToolUse'), 'PreToolUse')).toBeUndefined();
     });
 
-    it('SC-AK-2039 — запись без поля и запись с прежним пределом называются, достаточная — нет', (): void => {
+    it('SC-AK-2060 — запись без поля и запись с прежним пределом называются, достаточная — нет', (): void => {
         const root: string = mkdtempSync(join(tmpdir(), 'rt-timeout-'));
         const bindings: readonly IHookBinding[] = guard('a.sh', 'PreToolUse', 1800);
         const withRecord: (timeout?: number) => unknown = (timeout?: number): unknown => {
@@ -80,7 +80,7 @@ describe('предел записи диспетчера', () => {
         }
     });
 
-    it('SC-AK-2039 — запись с другим началом пути называется так же, а запись другого события — нет', (): void => {
+    it('SC-AK-2060 — запись с другим началом пути называется так же, а запись другого события — нет', (): void => {
         const root: string = mkdtempSync(join(tmpdir(), 'rt-timeout-'));
         const bindings: readonly IHookBinding[] = guard('a.sh', 'Stop', 90);
         const command: string = `"$CLAUDE_PROJECT_DIR"/${DISPATCH_PATH} Stop`;
@@ -99,7 +99,7 @@ describe('предел записи диспетчера', () => {
         }
     });
 
-    it('SC-AK-2039 — проверка разложенного краснеет на коротком пределе и называет число и место', (): void => {
+    it('SC-AK-2060 — проверка разложенного краснеет на коротком пределе и называет число и место', (): void => {
         const root: string = mkdtempSync(join(tmpdir(), 'rt-timeout-'));
         const env: IEnvironment = { root, version: '0.1.0', assetsDir: ASSETS };
         const ports: readonly string[] = ['site', 'admin', 'api', 'prodSite', 'prodApi', 'ssr', 'dockerSite', 'dockerAdmin'];

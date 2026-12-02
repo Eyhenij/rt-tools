@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.3 · hooks/answers.sh · bf98741c6d16 · правится надстройкой, не здесь
+# rt-kit v0.42.4 · hooks/answers.sh · ce4518b97e84 · правится надстройкой, не здесь
 # The answers of the branches of one event, gathered and given as one.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `dispatch.sh` sources it,
 # keeps here what each branch printed and its own words on an event it does not refuse, and prints
 # them at the end. It reads `rt_answer_count`, and asks that the file ends in `rt_answer_merge`.
+#
+# The words of the dispatcher about a branch that does not parse and about a turn released by a
+# failure are written here too.
 #
 # Each answer is kept apart, as a JSON string per line: glued together, two objects are no longer one
 # answer, and the merge at the end needs to know where one ends.
@@ -36,6 +39,33 @@ rt_answer_say() {
         SessionStart | UserPromptSubmit | PostToolUse) rt_answer_keep "$(jq -cn --arg e "$1" --arg c "$2" '{hookSpecificOutput:{hookEventName:$e,additionalContext:$c}}')" ;;
         *) rt_answer_keep "$(jq -cn --arg c "$2" '{systemMessage:$c}')" ;;
     esac
+}
+
+# The lines of the journal of the turn exit written since the last prompt are said at the next one: a
+# turn released by a failure is never released in silence.
+#   rt_answer_journal <event> <the journal file, may be empty>
+rt_answer_journal() {
+    local read_mark seen total fresh
+    [ "$1" = UserPromptSubmit ] && [ -s "$2" ] || return 0
+    read_mark="${2%.log}.read"
+    seen="$(cat "$read_mark" 2>/dev/null || echo 0)"
+    total="$(wc -l <"$2" | tr -d ' ')"
+    [ "$total" -gt "$seen" ] 2>/dev/null || return 0
+    fresh="$(tail -n "$((total - seen))" "$2" | grep 'движок упал' | cut -f2- | tail -3)"
+    printf '%s\n' "$total" >"$read_mark" 2>/dev/null
+    [ -n "$fresh" ] || return 0
+    rt_answer_say "$1" "The previous turn was released by a failure of the exit check, not by the scenario: ${fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."
+}
+
+# The words about a branch that does not parse. The guard did not judge, and the way out is named, for
+# the call that fixes the file is refused by the same file.
+#   rt_answer_unparsed <file of the branch> <command of the way out> <0 while a merge goes on>
+rt_answer_unparsed() {
+    if [ "$3" -eq 0 ]; then
+        printf 'The guard %s does not parse, so it judged nothing: the merge left conflict markers in it. Take them off by one of two commands, alone in the call — %s/%s (the edit of the other side to a laid-out guard comes back with the layout, to one of the tree by hand), or git merge --abort. Both pass while a guard does not parse. A guard one side deleted has no version of this side, and the first command stops on it: the merge is undone.' "$1" "$2" "$1"
+    else
+        printf 'The guard %s does not parse, so it judged nothing, and no merge goes on. A laid-out guard is put back by the layout, one of the tree is fixed by the owner in the terminal: every call of the session is refused by the same file.' "$1"
+    fi
 }
 
 # Prints what is kept: one answer as it is, several merged into one. Where the merge has no parser, the

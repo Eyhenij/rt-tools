@@ -33,6 +33,9 @@ edit guards and the turn-closing guards.
   reads and parses the input once, puts the fields into the environment and calls the branches of the
   event. The measurement of the tree where this was counted: 826 milliseconds per call before and 441
   after.
+- **A large input travels to the branches by the input stream only.** In the environment it passes
+  the limit of the system: every command after it fails, no branch is found, and the call goes on
+  unjudged.
 - **The call sample is carried by the header of the guard itself, and the dispatcher checks it.** A
   list written out separately would diverge from the set of files at the very first guard added, and
   there would be nothing to notice that by: the guard simply would not be called.
@@ -54,7 +57,8 @@ edit guards and the turn-closing guards.
 - **The refusal of a branch arrives as a decision in the output on a par with the exit code.** The
   turn-closing guards refuse by a decision and leave with zero: the dispatcher, looking only at the
   code, went on and glued their object together with the output of the next branch — and what is glued
-  does not parse, and the refusal vanished whole.
+  does not parse, and the refusal vanished whole. Three forms are refusals: the block decision, the
+  denied call and the denied permission window of `PermissionRequest`.
 - **A refusal said into the error stream reaches the executor.** The error stream of a branch on a
   successful move is noise, and it does not go outward; on a refusal it is the reason itself. A guard
   printing its refusal there arrived as a line about a broken file — at a whole file and an
@@ -95,8 +99,8 @@ edit guards and the turn-closing guards.
   dispatcher, and one slow branch would spend it for all the branches after it. The limit is the one
   the branch declares; with none or zero it is 300 s, on the prompt of the owner 8. The variable
   `RT_HOOK_LIMIT_<NAME>`, named after the file, raises it. Past the limit the branch ends with
-  everything it started, with the code 124. A tool call, the end of a turn and the end of a helper's
-  turn are refused, naming the branch and the variable. Every other event is told in one answer, and
+  everything it started, with the code 124. A tool call, its permission window, the end of a turn and
+  the end of a helper's turn are refused, naming the branch and the variable. Every other event is told in one answer, and
   the branches after it run; on a session start, a prompt and a completed call the words go into the
   context. The delivery guard declares 3600 s: on the opening of a PR it measures every done step of
   the plan again, and those checks take tens of minutes. Under the default no such PR opens.
@@ -112,12 +116,20 @@ edit guards and the turn-closing guards.
   command, since a probe never started says nothing about its command.
 - **The input and the streams of a branch are files.** A process the branch left behind does not hold
   the dispatcher, and it lives on after an ordinary exit. With no temporary file, or with the input
-  written in part, no branch runs: the three refused events are refused, the others are told. After
+  written in part, no branch runs: the refused events are refused, the others are told. After
   each branch the directory must still take four bytes for a character of its answer and 4 KB more:
   an answer cut by a full disk is refused the same way. The refusal names the directory of temporary
   files, which the owner frees or fixes in their terminal.
-- **Without a working command of the hooks, the limiter or the facts, a tool call and the end of a
-  turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
+- **The refused events are a tool call, its permission window and the end of a turn.** The window of
+  `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
+  failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
+  temporary file and with a hung jq. There any non-zero code of a branch refuses the window, while a
+  call is refused by the code 2 alone. The host reads only its decision with the code 0 there, so the
+  dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
+  limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
+  a merge and the install of node pass the window as they pass the call.
+- **Without a working command of the hooks, the limiter or the facts, a tool call, its permission
+  window and the end of a turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Every probe
   has a limit: 10 s, on the prompt 8; `RT_HOOK_LIMIT_PROBE` raises it to 30, there to 8, and the
   record bounds the probes after it is read. Perl is probed under a limiter of the shell itself, the
@@ -125,7 +137,7 @@ edit guards and the turn-closing guards.
   facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
   no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
   the limit of a probe: a jq that hangs there is refused. The answer of a branch is read under the
-  same limit: a jq that hangs on it refuses the three refused events, naming jq and the branch, and on
+  same limit: a jq that hangs on it refuses the refused events, naming jq and the branch, and on
   the others it is told. The node of PATH is probed once, and the refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
   their own: present, loading to their last line and of this version — every function the dispatcher
   calls from the limiter is there. The refusal names the
@@ -306,18 +318,20 @@ Not applicable.
 
 ## History of changes
 
+- 2026-12-01 — task RT-3832: the dispatcher refused the permission window of nothing but a branch
+  that said so, and past a limit or with a broken neighbour it opened. Scenario SC-AK-2070.
 - 2026-12-01 — task RT-3797: a branch without a declared limit, a hung probe of perl and a hung parse
   of the input ran until the app ended the dispatcher, and the action passed. Every one has a limit
-  inside the record of the event now. Scenarios SC-AK-2052, SC-AK-2053 and SC-AK-2054.
+  inside the record of the event now. Scenarios SC-AK-2065, SC-AK-2066 and SC-AK-2067.
 - 2026-12-01 — task RT-3797: under the default limit the delivery guard refused the opening of a PR
-  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2055.
+  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2068.
 - 2026-12-01 — task RT-3796: a command that is found and runs no code, and a node that did not serve
   the pin, passed in silence. They are refused now, and one command installs the node. A pin older
-  than 18 is refused by the owner's word. Scenarios SC-AK-2046, SC-AK-2047, SC-AK-2049, SC-AK-2050
+  than 18 is refused by the owner's word. Scenarios SC-AK-2063, SC-AK-2064, SC-AK-2049, SC-AK-2050
   and SC-AK-2051.
 - 2026-11-30 — task RT-3780: a missing command, a missing limiter and an expired limit of a branch
   passed in silence. They are refused now, and the record of an event has room for the refusal.
-  Scenarios SC-AK-2040, SC-AK-2041, SC-AK-2042 and SC-AK-2039.
+  Scenarios SC-AK-2061, SC-AK-2062, SC-AK-2042 and SC-AK-2060.
 - 2026-11-22 — task RT-3423: a model check with no file of its own or with a refused read lets the call through.
 - 2026-11-20 — the layout writes the records of the model checks from the declaration in the file of each check: the rules and the scenarios SC-AK-1766 to SC-AK-1774.
 - 2026-11-15 — the scenario of the line about a failure at the start of the next turn left for the
