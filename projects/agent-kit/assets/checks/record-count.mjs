@@ -256,7 +256,7 @@ const INTERRUPT = /^\[Request interrupted/;
 const ANSWERED = /^(?:The user answered|Your questions have been answered)/;
 
 /** The task of a branch: its key, or the branch itself when it names no task. */
-export const taskOf = (branch) => (branch ? (branch.match(/^([A-Z]+-\d+)(?:-|$)/)?.[1] ?? branch) : null);
+export const taskOf = (branch) => (branch ? ((branch.match(/^([A-Z]+-\d+)(?:-|$)/) ?? branch.match(/^[a-z]+\/([A-Z]+-\d+)$/))?.[1] ?? branch) : null);
 
 /**
  * The events of the entries, oldest first — what every count below is made of, and what the hook at

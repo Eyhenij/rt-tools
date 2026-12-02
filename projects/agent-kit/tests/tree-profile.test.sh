@@ -140,4 +140,38 @@ if want base; then
     report 'SC-AK-2071 — без блока эпик работы читается из плана' "$(in_repo "$PLAIN" 'epicOf.epicOfWork({ git, host, tree }) !== null')" 'true'
 fi
 
+if want approval; then
+    REPO="$(other_repo approval '{"flow":{"base":"develop","branch":"type/key-number","epics":false}}')"
+    # Ключ, который получают одобрение, plan-red и вердикт хода, и то, засчитано ли по нему одобрение
+    approve() {
+        (cd "$REPO" && node --input-type=module -e "
+            import { approvalOf } from '$SOURCE/owner.mjs';
+            import * as gitSource from '$SOURCE/git.mjs';
+            const key = gitSource.open().taskKeyOf('fix/RT-7') ?? 'fix/RT-7';
+            const e = { type: 'user', toolUseResult: { answers: { 'Одобряешь план RT-7?': process.argv[1] } }, message: { content: [] } };
+            console.log(approvalOf(e, key) ? 'засчитано' : 'нет');" "$1")
+    }
+    report 'SC-AK-2074 — «Одобряю план RT-7» засчитан ветке fix/RT-7' "$(approve 'Одобряю план RT-7')" 'засчитано'
+    report 'SC-AK-2074 — «Переделай» не засчитан ветке fix/RT-7' "$(approve 'Переделай')" 'нет'
+
+    # Контекст гарда хода работы: ключ, форма и папка ветки
+    cat > "$WORK/guard-context.mjs" <<'JS'
+const { guardContext } = await import(process.argv[2]);
+const settings = { tasksDir: 'docs/tasks', plansDir: 'docs/plans', key: 'XX', overridePath: 'o', protectedPaths: [] };
+const c = guardContext({ root: process.cwd(), model: { states: [], words: {} }, marks: {}, owner: {}, measure: () => 0, settings });
+console.log([c.key, c.branchForm, c.taskFolder].join(' '));
+JS
+    report 'SC-AK-2074 — гард знает папку и ключ ветки fix/RT-7' \
+        "$(cd "$REPO" && node "$WORK/guard-context.mjs" "$CHECKS/flow-guard-run.mjs")" \
+        'RT type/key-number docs/tasks/fix/RT-7'
+
+    # Счёт записей, прогноз и вызовы ролей узнают обе формы
+    report 'SC-AK-2074 — счёт записей: задача fix/RT-7' \
+        "$(node --input-type=module -e "import { taskOf } from '$CHECKS/record-count.mjs'; console.log([taskOf('fix/RT-7'), taskOf('RT-7-x'), taskOf('main')].join(' '));")" 'RT-7 RT-7 main'
+    report 'SC-AK-2074 — прогноз считает fix/RT-7 веткой задачи' \
+        "$(grep -c 'const TASK_BRANCH = /^\[A-Z\]+-\\d+-|^\[a-z\]+\\/\[A-Z\]+-\\d+\$/;' "$CHECKS/flow-forecast.mjs")" '1'
+    report 'SC-AK-2074 — вызовы ролей: ключ ветки fix/RT-7' \
+        "$(printf '%s' fix/RT-7 | sed -nE "$(sed -nE "s/.*key=\"\\\$\\(printf '%s' \"\\\$branch\" \\| sed -nE '([^']+)'\\)\"/\\1/p" "$HOOKS/role-calls.sh")")" 'RT-7'
+fi
+
 suite_result "профиль дерева${1:+: $1}"

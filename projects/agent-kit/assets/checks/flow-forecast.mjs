@@ -54,7 +54,8 @@ const FROM_RECORD = new Set([
 /** The calls the guard of the course of work judges. */
 const GUARDED = new Set(['Edit', 'Write', 'MultiEdit', 'Bash']);
 
-const TASK_BRANCH = /^[A-Z]+-\d+-/;
+/** A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`. */
+const TASK_BRANCH = /^[A-Z]+-\d+-|^[a-z]+\/[A-Z]+-\d+$/;
 
 const STEP_RUN = /task-flow-script\.mjs\s+step\s+(\d+\.\d+)/;
 
