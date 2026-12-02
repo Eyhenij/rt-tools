@@ -2,15 +2,15 @@
 
 ## Where we stand
 
-- **State:** `задача-взята`
+- **State:** `замысел-записан`
 - **Stage:** 1 of 3 — логика места иконки и `rt-icon`
-- **Done:** разбор, договорённость, план, одобрение
-- **Next step:** красная проверка плана, затем шаг 1.1
+- **Done:** разбор, договорённость, план, одобрение, красная проверка плана
+- **Next step:** шаг 1.1
 - **PR:** not open yet
 
 ## Steps
 
-- [ ] 1.1 Написать `rtIconPlace`: новый вход побеждает, пустая строка по месту; SC-UKV-2116, SC-UKV-2118
+- [>] 1.1 Написать `rtIconPlace`: новый вход побеждает, пустая строка по месту; SC-UKV-2116, SC-UKV-2118
 - [ ] 1.2 Рисовать рисунком кита 31 имя без знака в шрифте, пометить `name` у `rt-icon` устаревшим и написать тест мест иконки SC-UKV-2105, SC-UKV-2115, SC-UKV-2119, SC-UKV-2120
 - [ ] 2.1 Добавить в витрину историю четырёх полей с `iconLeft` под пресетами base и material и снять её эталоны до правки полей
 - [ ] 2.2 Добавить входы `glyph` у `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rtButton`, `rt-speed-menu`; `endGlyph` у `rt-tag`, `loadingGlyph` у `rtButton`, `chooseGlyph` у `rt-image-upload`; пометить старые входы и `icon` у `rt-icon-button`, `rt-empty-state`, `rt-tab`, `rt-menu-item`; написать SC-UKV-2117
