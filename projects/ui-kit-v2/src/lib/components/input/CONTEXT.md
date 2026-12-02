@@ -11,18 +11,19 @@
 Свои входы поверх общих из [`RtFormControlBase`](../form-control/CONTEXT.md)
 (`size`, `disabled`, `controlId`, `ariaLabel`, `clearable`, `clearTabbable`, `bordered`):
 
-| вход                                   | тип                                                  | умолчание |
-| -------------------------------------- | ---------------------------------------------------- | --------- |
-| `type`                                 | `'text' \| 'password' \| 'email' \| 'time' \| 'url'` | `'text'`  |
-| `placeholder`                          | `string`                                             | `''`      |
-| `iconLeft` / `iconRight`               | `IRtIcon.Name \| null`                               | `null`    |
-| `iconLeftAction` / `iconRightAction`   | `boolean`                                            | `false`   |
-| `iconLeftTooltip` / `iconRightTooltip` | `string \| null`                                     | `null`    |
-| `floatingLabel`                        | `string \| null`                                     | `null`    |
-| `passwordToggle`                       | `boolean`                                            | `false`   |
-| `autocomplete`                         | `string \| null`                                     | `null`    |
-| `maxlength`                            | `number \| null`                                     | `null`    |
-| `prefix` / `suffix`                    | `string \| null`                                     | `null`    |
+| вход                                   | тип                                                                                             | умолчание |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------- | --------- |
+| `type`                                 | `'text' \| 'password' \| 'email' \| 'time' \| 'url'`                                            | `'text'`  |
+| `placeholder`                          | `string`                                                                                        | `''`      |
+| `startGlyph` / `endGlyph`              | `string \| null`                                                                                | `null`    |
+| `iconLeft` / `iconRight`               | `IRtIcon.Name \| null` — устарели: задайте `startGlyph` / `endGlyph`; снимаются задачей RT-3836 | `null`    |
+| `iconLeftAction` / `iconRightAction`   | `boolean`                                                                                       | `false`   |
+| `iconLeftTooltip` / `iconRightTooltip` | `string \| null`                                                                                | `null`    |
+| `floatingLabel`                        | `string \| null`                                                                                | `null`    |
+| `passwordToggle`                       | `boolean`                                                                                       | `false`   |
+| `autocomplete`                         | `string \| null`                                                                                | `null`    |
+| `maxlength`                            | `number \| null`                                                                                | `null`    |
+| `prefix` / `suffix`                    | `string \| null`                                                                                | `null`    |
 
 | выход                              | тип          |
 | ---------------------------------- | ------------ |

@@ -235,7 +235,7 @@ const COLUMNS_CONFIG_FILTERED: readonly IRtTable.ColumnConfig[] = [
                                     [dataSource]="noRows"
                                     [columns]="columns"
                                     [emptyMessage]="item.message"
-                                    [emptyGlyph]="item.icon"
+                                    [emptyGlyph]="item.icon ?? ''"
                                     [emptyDescription]="item.description">
                                     <ng-container cdkColumnDef="title">
                                         <th *cdkHeaderCellDef cdk-header-cell>Договор</th>

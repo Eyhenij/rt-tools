@@ -5,7 +5,7 @@
 - **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — витрина, приложения и тексты
 - **Done:** все три этапа: логика места значка, новые входы всех мест, токены значка поля, тесты мест и пометок, история одного глифа, перевод витрины и приложений, замеры, договорённость в силе, журнал и пороги
-- **Next step:** первый круг ревью: `qa-engineer`, `goal-critic`, `product-strategist`
+- **Next step:** второй круг ревью рядом с набором перед отправкой
 - **PR:** not open yet
 
 ## Steps
@@ -59,6 +59,12 @@
 - Замер SC-UKV-2113: история «один глиф» витрины, стратегия `map-first`, без свойств поля значок начала у `rt-select`, `rt-multiselect`, `rt-autocomplete` и `rt-input-number` — 16×16 px, цвет rgb(103, 103, 103) (ступень `sm` = `--rt-size-4` 16px, `muted` = `--rt-neutral-600` #676767) под base и под material.
 - Замер SC-UKV-2112: те же 4 поля с `--rt-field-icon-size: 24px` и `--rt-field-icon-color: rgb(200, 0, 100)` над полями — 24×24 px, цвет rgb(200, 0, 100) под base и под material; у `rt-select` со `startGlyph` метка `rt-select--with-icon-left` стоит в обеих половинах.
 - Свойства, поставленные на корень страницы, до полей не доходят: каждая половина витрины объявляет набор токенов у себя. Приложение ставит их на корне, где набор объявлен один раз, или над полями.
+- Первый круг ревью: `goal-critic` — «частично», `product-strategist` — «точка F достигнута», `qa-engineer`. Серьёзных 7, мелких 12.
+- Взяты серьёзные: предупреждение пункта меню, описания компонентов на новых входах, исключения и смена вида под `font` в журнале и README, истории таблицы и загрузки картинки снова без значка, тесты мест смотрят в свой элемент и проверяют, что старого значка нет.
+- Взяты мелкие: смена типа строки превью ленты в журнале, счёт 39 старых входов, тесты пустой строки у таблицы, пагинации и кнопки приглашения, два правила спеки уточнены, комментарий сообщения.
+- Списаны: версия снятия в пометках вместо номера задачи — пишется при выпуске; скрипт перевода приложений — необязателен, перевод ручной описан в журнале; свойства значка поля, поставленные выше по дереву, — записаны в журнал.
+- Сверка витрины после правок круга: 1290 снимков из 1290 совпали; тесты затронутых компонентов: 645 из 645.
+- Второй круг: `review-path.mjs --round-two --serious 7` — нужен.
 
 ## Handover of the session
 
@@ -69,9 +75,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 3 — новые входы компонентов
-- **Next step:** шаг 2.1 — история четырёх полей с иконкой начала и её эталоны
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — витрина, приложения и тексты
+- **Next step:** первый круг ревью: `qa-engineer`, `goal-critic`, `product-strategist`
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3084-icon-single-input/progress.md`; the plan lies next to it.
@@ -79,12 +85,38 @@ The progress in full — `docs/tasks/RT-3084-icon-single-input/progress.md`; the
 ### Uncommitted
 
 ```
-none
+ M ../../../../../../../../docs/plans/ui-kit-v2-foundations.md
+ M ../../../../../../CHANGELOG.md
+ M ../../../../../../README.md
+ M ../../../badge/Overview.mdx
+ M ../../../button/Overview.mdx
+ M ../../../data-table/Overview.mdx
+ M test-dynamic-selector-matrix.component.html
+ M test-dynamic-selector.component.html
+ M ../../../empty-state/Overview.mdx
+ M ../../../expansion-panel/Overview.mdx
+ M ../../../icon-button/Overview.mdx
+ M ../../../icon/Overview.mdx
+ M ../../../input/Overview.mdx
+ M ../../../menu/Overview.mdx
+ M ../../../menu/rt-menu-item.component.ts
+ M ../../../speed-menu/Overview.mdx
+ M ../../../tabs/Overview.mdx
+ M ../../../thread-list/rt-thread-list.component.html
+ M ../../../thread-list/rt-thread-list.model.ts
+ M ../../../toggle-button-group/Overview.mdx
 ```
 
 ### Commits over the main branch
 
 ```
+0302ae214 docs(rt:ui-kit-v2): задача RT-3872 о значках в данных в плане эпика (RT-3084)
+af0f78e3c docs(rt:ui-kit-v2): этапы задачи об одном входе значка закончены (RT-3084)
+70bdd7f69 docs(rt:ui-kit-v2): решения о связях и новых файлах в ходе задачи (RT-3084)
+191d8fbeb docs(rt:ui-kit-v2): договорённость об одном входе значка в силе, журнал, README и пороги (RT-3084)
+17074a0b8 feat(rt:ui-kit-v2): витрина, описания и приложения на новых входах значка, история одного глифа (RT-3084)
+018934802 test(rt:ui-kit-v2): новый вход каждого места иконки и пометки старых входов (RT-3084)
+f133c4edb feat(rt:ui-kit-v2): вход startGlyph у пяти полей, endGlyph у поля ввода и токены значка поля (RT-3084)
 987143db3 feat(rt:ui-kit-v2): значки выбора из списка и динамического поля в общем базовом классе с новыми входами (RT-3084)
 ee14958d4 feat(rt:ui-kit-v2): новые входы значков у страниц, переключателя, правки на месте, пустых состояний и ленты (RT-3084)
 bef997158 feat(rt:ui-kit-v2): вход glyph у меню, тега, сообщения, колокольчика, кнопки, быстрого меню и загрузки (RT-3084)
@@ -98,13 +130,6 @@ bef997158 feat(rt:ui-kit-v2): вход glyph у меню, тега, сообще
 7b3d80519 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
 0960d829c [RT-2882] Тесты полей выбора и бокового меню ищут элементы по qa-dataid и роли (#3841)
 baa8f7e90 docs: папка задачи RT-2882 разобрана в запись архива (RT-2882)
-33a97d571 docs(rt:ui-kit-v2): ход задачи о тестах после второго круга (RT-2882)
-791895b12 test(rt:ui-kit-v2): правило линтера и тесты после второго круга ревью (RT-2882)
-aa1499f04 chore: убраны записи архива старше недели (RT-2882)
-2ba300743 test(rt:ui-kit-v2): тесты и правило линтера после первого круга ревью (RT-2882)
-22338ee0a docs(rt:ui-kit-v2): замеры витрины и веса (RT-2882)
-7b0be5c16 chore(rt:ui-kit-v2): порог Angular Doctor после новых тестов (RT-2882)
-7ae448507 docs(rt:ui-kit-v2): сценарии меню, журнал и вес кита (RT-2882)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

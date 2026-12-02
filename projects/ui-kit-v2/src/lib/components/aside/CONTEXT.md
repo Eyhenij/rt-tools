@@ -21,20 +21,21 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 </rt-aside>
 ```
 
-| вход `rt-aside`    | тип                    | умолчание               |
-| ------------------ | ---------------------- | ----------------------- |
-| `size`             | `'sm' \| 'md' \| 'lg'` | `'md'`                  |
-| `contentLayout`    | `'default' \| 'tabs'`  | `'default'`             |
-| `width`            | `string \| null`       | `null`                  |
-| `ariaLabel`        | `string \| null`       | `null`                  |
-| `requestError`     | `unknown`              | `null`                  |
-| `trapFocus`        | `boolean`              | `false`                 |
-| `modal`            | `boolean`              | `false`                 |
-| `pending`          | `boolean`              | `false`                 |
-| `empty`            | `boolean`              | `false`                 |
-| `emptyIcon`        | `IRtIcon.Name \| null` | `'inbox'`               |
-| `emptyTitle`       | `string \| null`       | `null` → `uiEmptyTitle` |
-| `emptyDescription` | `string \| null`       | `null`                  |
+| вход `rt-aside`    | тип                                                                               | умолчание               |
+| ------------------ | --------------------------------------------------------------------------------- | ----------------------- |
+| `size`             | `'sm' \| 'md' \| 'lg'`                                                            | `'md'`                  |
+| `contentLayout`    | `'default' \| 'tabs'`                                                             | `'default'`             |
+| `width`            | `string \| null`                                                                  | `null`                  |
+| `ariaLabel`        | `string \| null`                                                                  | `null`                  |
+| `requestError`     | `unknown`                                                                         | `null`                  |
+| `trapFocus`        | `boolean`                                                                         | `false`                 |
+| `modal`            | `boolean`                                                                         | `false`                 |
+| `pending`          | `boolean`                                                                         | `false`                 |
+| `empty`            | `boolean`                                                                         | `false`                 |
+| `emptyGlyph`       | `string \| null`                                                                  | `null`                  |
+| `emptyIcon`        | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `'inbox'`               |
+| `emptyTitle`       | `string \| null`                                                                  | `null` → `uiEmptyTitle` |
+| `emptyDescription` | `string \| null`                                                                  | `null`                  |
 
 | настройка `open()`                       | умолчание                                  |
 | ---------------------------------------- | ------------------------------------------ |
@@ -91,7 +92,7 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 разметка ошибки в содержимом панели не пишется.
 
 **Пустую панель показывает сама панель.** Вход `empty` ставит в тело `rt-empty-state` со значком
-`inbox` и подписью `uiEmptyTitle`; `emptyIcon`, `emptyTitle`, `emptyDescription` её меняют,
+`inbox` и подписью `uiEmptyTitle`; `emptyGlyph`, `emptyTitle`, `emptyDescription` её меняют,
 `<ng-template rtAsideEmpty>` заменяет целиком. Шапка и подвал на месте. Панель с вкладками
 пуста по вкладке: вход `empty` ставится на `rtTab`. Заголовок по умолчанию — подпись кита
 `uiEmptyTitle` («No data»); приложение на другом языке добавляет `rtKit.uiEmptyTitle` в свой

@@ -10,8 +10,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ```html
 <button rtButton label="Войти" theme="primary"></button>
-<button rtButton label="Скачать" icon="ico-download" iconPos="left" theme="success"></button>
-<button rtButton icon="ico-pencil" appearance="text" aria-label="Править"></button>
+<button rtButton label="Скачать" glyph="ico-download" iconPos="left" theme="success"></button>
+<button rtButton glyph="ico-pencil" appearance="text" aria-label="Править"></button>
 <button rtButton label="Сохранение…" [loading]="saving()" [disabled]="saving()"></button>
 <a rtButton label="На главную" [routerLink]="'/'"></a>
 ```
@@ -110,20 +110,21 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход             | тип                                                                        | умолчание                     |
-| ---------------- | -------------------------------------------------------------------------- | ----------------------------- |
-| `label`          | `string \| null`                                                           | `null`                        |
-| `icon`           | `string \| null` — имя кита или имя Material, как `glyph` у `rt-icon`      | `null`                        |
-| `iconPos`        | `'left' \| 'right'`                                                        | `'left'`                      |
-| `theme`          | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'` | `'primary'`                   |
-| `appearance`     | `'filled' \| 'outlined' \| 'text'`                                         | настройки кита или `'filled'` |
-| `size`           | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                    | настройки кита или `'md'`     |
-| `radius`         | `TRtRadius \| null` — шаг общей шкалы                                      | настройки кита или `null`     |
-| `loading`        | `boolean`                                                                  | `false`                       |
-| `loadingIcon`    | `string \| null`                                                           | `null` → встроенное кольцо    |
-| `loadingLabel`   | `'keep' \| 'hide'`                                                         | `'keep'`                      |
-| `pressed`        | `boolean \| null`                                                          | `null` → положения нет        |
-| `rippleDisabled` | `boolean`                                                                  | `false`                       |
+| вход             | тип                                                                           | умолчание                     |
+| ---------------- | ----------------------------------------------------------------------------- | ----------------------------- |
+| `label`          | `string \| null`                                                              | `null`                        |
+| `icon`           | `string \| null` — имя кита или имя Material, как `glyph` у `rt-icon`         | `null`                        |
+| `iconPos`        | `'left' \| 'right'`                                                           | `'left'`                      |
+| `theme`          | `'primary' \| 'secondary' \| 'success' \| 'warning' \| 'danger' \| 'info'`    | `'primary'`                   |
+| `appearance`     | `'filled' \| 'outlined' \| 'text'`                                            | настройки кита или `'filled'` |
+| `size`           | `'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl'`                                       | настройки кита или `'md'`     |
+| `radius`         | `TRtRadius \| null` — шаг общей шкалы                                         | настройки кита или `null`     |
+| `loading`        | `boolean`                                                                     | `false`                       |
+| `loadingGlyph`   | `string \| null` — `''` оставляет встроенное кольцо                           | `null`                        |
+| `loadingIcon`    | `string \| null` — устарел: задайте `loadingGlyph`; снимается задачей RT-3836 | `null` → встроенное кольцо    |
+| `loadingLabel`   | `'keep' \| 'hide'`                                                            | `'keep'`                      |
+| `pressed`        | `boolean \| null`                                                             | `null` → положения нет        |
+| `rippleDisabled` | `boolean`                                                                     | `false`                       |
 
 `loadingLabel="hide"` прячет подпись и иконку на время загрузки, а ширина кнопки остаётся прежней:
 содержимое стоит на месте с нулевой прозрачностью, кольцо — поверх по центру. Подпись при этом

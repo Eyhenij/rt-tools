@@ -101,41 +101,42 @@ actions.
 
 ## Входы
 
-| вход                 | тип                          | умолчание                                      |
-| -------------------- | ---------------------------- | ---------------------------------------------- |
-| `title`              | `string`                     | `''` — подпись кита                            |
-| `subtitle`           | `string`                     | `''`                                           |
-| `messages`           | `IRtAiChat.Message[]`        | `[]`                                           |
-| `suggestions`        | `string[]`                   | `[]`                                           |
-| `emptyTitle`         | `string`                     | `''` — подпись кита                            |
-| `emptyDescription`   | `string`                     | `''` — подпись кита                            |
-| `placeholder`        | `string`                     | `''` — подпись поля                            |
-| `disclaimer`         | `string \| null`             | `null` — подпись кита; `''` прячет             |
-| `disclaimerPosition` | `'below' \| 'above'`         | `'below'`                                      |
-| `model`              | `string`                     | `''`, кнопки модели нет                        |
-| `effort`             | `string`                     | `''`, кнопки усилия нет                        |
-| `mode`               | `string`                     | `''`, кнопки режима нет                        |
-| `usage`              | `number \| null`             | `null`, кольца расхода нет                     |
-| `usageHint`          | `string`                     | `''`                                           |
-| `sending`            | `boolean`                    | `false`                                        |
-| `loading`            | `boolean`                    | `false`                                        |
-| `error`              | `IRtAiChat.RunError \| null` | `null`                                         |
-| `threads`            | `IRtAiChat.Thread[] \| null` | `null` — кнопки бесед нет                      |
-| `activeThreadId`     | `string \| null`             | `null`                                         |
-| `threadsLoading`     | `boolean`                    | `false`                                        |
-| `threadsFetching`    | `boolean`                    | `false`                                        |
-| `threadsHasMore`     | `boolean`                    | `false`                                        |
-| `emptyPreviewIcons`  | `IRtIcon.Name[]`             | `['sparkle', 'bot', 'sparkle']`                |
-| `fullScreenable`     | `boolean`                    | `false`                                        |
-| `closable`           | `boolean`                    | `true`                                         |
-| `copyable`           | `boolean`                    | `true`                                         |
-| `threadMenu`         | `boolean`                    | `false`                                        |
-| `readonly`           | `boolean`                    | `false`; `true` — только чтение                |
-| `headerIconPreset`   | `'base' \| 'material'`       | `'base'`                                       |
-| `questionAuthor`     | `boolean`                    | `true`; `false` убирает подпись «Вы» в вопросе |
-| `draft`              | `model<string>`              | `''`                                           |
-| `threadsOpen`        | `model<boolean>`             | `false`                                        |
-| `fullScreen`         | `model<boolean>`             | `false`                                        |
+| вход                 | тип                                                                                 | умолчание                                      |
+| -------------------- | ----------------------------------------------------------------------------------- | ---------------------------------------------- |
+| `title`              | `string`                                                                            | `''` — подпись кита                            |
+| `subtitle`           | `string`                                                                            | `''`                                           |
+| `messages`           | `IRtAiChat.Message[]`                                                               | `[]`                                           |
+| `suggestions`        | `string[]`                                                                          | `[]`                                           |
+| `emptyTitle`         | `string`                                                                            | `''` — подпись кита                            |
+| `emptyDescription`   | `string`                                                                            | `''` — подпись кита                            |
+| `placeholder`        | `string`                                                                            | `''` — подпись поля                            |
+| `disclaimer`         | `string \| null`                                                                    | `null` — подпись кита; `''` прячет             |
+| `disclaimerPosition` | `'below' \| 'above'`                                                                | `'below'`                                      |
+| `model`              | `string`                                                                            | `''`, кнопки модели нет                        |
+| `effort`             | `string`                                                                            | `''`, кнопки усилия нет                        |
+| `mode`               | `string`                                                                            | `''`, кнопки режима нет                        |
+| `usage`              | `number \| null`                                                                    | `null`, кольца расхода нет                     |
+| `usageHint`          | `string`                                                                            | `''`                                           |
+| `sending`            | `boolean`                                                                           | `false`                                        |
+| `loading`            | `boolean`                                                                           | `false`                                        |
+| `error`              | `IRtAiChat.RunError \| null`                                                        | `null`                                         |
+| `threads`            | `IRtAiChat.Thread[] \| null`                                                        | `null` — кнопки бесед нет                      |
+| `activeThreadId`     | `string \| null`                                                                    | `null`                                         |
+| `threadsLoading`     | `boolean`                                                                           | `false`                                        |
+| `threadsFetching`    | `boolean`                                                                           | `false`                                        |
+| `threadsHasMore`     | `boolean`                                                                           | `false`                                        |
+| `emptyPreviewGlyphs` | `readonly string[] \| null`                                                         | `null`                                         |
+| `emptyPreviewIcons`  | `IRtIcon.Name[]` — устарел: задайте `emptyPreviewGlyphs`; снимается задачей RT-3836 | `['sparkle', 'bot', 'sparkle']`                |
+| `fullScreenable`     | `boolean`                                                                           | `false`                                        |
+| `closable`           | `boolean`                                                                           | `true`                                         |
+| `copyable`           | `boolean`                                                                           | `true`                                         |
+| `threadMenu`         | `boolean`                                                                           | `false`                                        |
+| `readonly`           | `boolean`                                                                           | `false`; `true` — только чтение                |
+| `headerIconPreset`   | `'base' \| 'material'`                                                              | `'base'`                                       |
+| `questionAuthor`     | `boolean`                                                                           | `true`; `false` убирает подпись «Вы» в вопросе |
+| `draft`              | `model<string>`                                                                     | `''`                                           |
+| `threadsOpen`        | `model<boolean>`                                                                    | `false`                                        |
+| `fullScreen`         | `model<boolean>`                                                                    | `false`                                        |
 
 ## Выходы
 

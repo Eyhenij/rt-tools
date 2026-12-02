@@ -18,6 +18,13 @@ function ligatures(fixture: ComponentFixture<unknown>): string[] {
     );
 }
 
+/** Рисунки кита, которые нарисовал узел, по ссылке на символ. */
+function kitDrawings(fixture: ComponentFixture<unknown>): string[] {
+    return [...(fixture.nativeElement as HTMLElement).querySelectorAll('use')].map(
+        (node: Element): string => node.getAttribute('href') ?? ''
+    );
+}
+
 describe('Места иконки чатов — один вход', (): void => {
     it('SC-UKV-2106 — новый вход заглушки чата рисует по стратегии', (): void => {
         const fixture: ComponentFixture<RtChatComponent> = createRtFixture(
@@ -32,11 +39,12 @@ describe('Места иконки чатов — один вход', (): void =>
     it('SC-UKV-2107 — у заглушки чата новый вход побеждает старый', (): void => {
         const fixture: ComponentFixture<RtChatComponent> = createRtFixture(
             RtChatComponent,
-            { hasThread: false, emptyIcon: 'close', emptyGlyph: 'pets' },
+            { hasThread: false, emptyIcon: 'star', emptyGlyph: 'pets' },
             { providers: MAP_FIRST }
         );
 
         expect(ligatures(fixture)).toContain('pets');
+        expect(kitDrawings(fixture)).not.toContain('#rt-icon-star');
     });
 
     it('SC-UKV-2106 — новый вход строк-превью чата с ассистентом рисует по стратегии', (): void => {
@@ -52,11 +60,11 @@ describe('Места иконки чатов — один вход', (): void =>
     it('SC-UKV-2107 — у строк-превью чата с ассистентом новый вход побеждает старый', (): void => {
         const fixture: ComponentFixture<RtAiChatComponent> = createRtFixture(
             RtAiChatComponent,
-            { threads: [], fullScreen: true, emptyPreviewIcons: ['close'], emptyPreviewGlyphs: ['pets'] },
+            { threads: [], fullScreen: true, emptyPreviewIcons: ['star'], emptyPreviewGlyphs: ['pets'] },
             { providers: MAP_FIRST }
         );
 
         expect(ligatures(fixture)).toContain('pets');
-        expect(ligatures(fixture)).not.toContain('close');
+        expect(kitDrawings(fixture)).not.toContain('#rt-icon-star');
     });
 });

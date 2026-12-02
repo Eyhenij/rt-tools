@@ -130,13 +130,14 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход        | тип                                   | умолчание  |
-| ----------- | ------------------------------------- | ---------- |
-| `nodes`     | `ReadonlyArray<IRtTree.Node<T>>`      | обязателен |
-| `open`      | `ReadonlyArray<T> \| null`            | `null`     |
-| `canDrop`   | `IRtDraggableTree.CanDrop<T> \| null` | `null`     |
-| `ariaLabel` | `string \| null`                      | `null`     |
-| `emptyIcon` | `IRtIcon.Name \| null`                | `null`     |
+| вход         | тип                                                                               | умолчание  |
+| ------------ | --------------------------------------------------------------------------------- | ---------- |
+| `nodes`      | `ReadonlyArray<IRtTree.Node<T>>`                                                  | обязателен |
+| `open`       | `ReadonlyArray<T> \| null`                                                        | `null`     |
+| `canDrop`    | `IRtDraggableTree.CanDrop<T> \| null`                                             | `null`     |
+| `ariaLabel`  | `string \| null`                                                                  | `null`     |
+| `emptyGlyph` | `string \| null`                                                                  | `null`     |
+| `emptyIcon`  | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `null`     |
 
 ## Выходы
 

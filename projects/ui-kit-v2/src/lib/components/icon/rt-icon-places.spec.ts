@@ -60,6 +60,8 @@ interface IPlaceCase {
     readonly imports: Type<unknown>[];
     readonly template: string;
     readonly glyph: string;
+    /** Элемент места у компонента с парой значков: проверка смотрит только в него. */
+    readonly within?: string;
     /** Старый вход того же места, если новый вход добавлен этой работой. */
     readonly old: string | null;
 }
@@ -90,8 +92,22 @@ const PLACES: readonly IPlaceCase[] = [
         old: null,
     },
     { place: 'rt-menu', imports: [RtMenuComponent], template: '<rt-menu ariaLabel="a" % />', glyph: 'glyph', old: 'icon' },
-    { place: 'rt-tag', imports: [RtTagComponent], template: '<rt-tag value="a" % />', glyph: 'glyph', old: 'icon' },
-    { place: 'rt-tag конец', imports: [RtTagComponent], template: '<rt-tag value="a" % />', glyph: 'endGlyph', old: 'iconEnd' },
+    {
+        place: 'rt-tag',
+        imports: [RtTagComponent],
+        template: '<rt-tag value="a" % />',
+        glyph: 'glyph',
+        within: '.rt-tag__icon',
+        old: 'icon',
+    },
+    {
+        place: 'rt-tag конец',
+        imports: [RtTagComponent],
+        template: '<rt-tag value="a" % />',
+        glyph: 'endGlyph',
+        within: '.rt-tag__icon-end',
+        old: 'iconEnd',
+    },
     { place: 'rt-message', imports: [RtMessageComponent], template: '<rt-message %>a</rt-message>', glyph: 'glyph', old: 'icon' },
     {
         place: 'rt-notifications-bell',
@@ -122,8 +138,22 @@ const PLACES: readonly IPlaceCase[] = [
         glyph: 'chooseGlyph',
         old: 'chooseIcon',
     },
-    { place: 'rt-input', imports: [RtInputComponent], template: '<rt-input % />', glyph: 'startGlyph', old: 'iconLeft' },
-    { place: 'rt-input конец', imports: [RtInputComponent], template: '<rt-input % />', glyph: 'endGlyph', old: 'iconRight' },
+    {
+        place: 'rt-input',
+        imports: [RtInputComponent],
+        template: '<rt-input % />',
+        glyph: 'startGlyph',
+        within: '.rt-input__icon-left',
+        old: 'iconLeft',
+    },
+    {
+        place: 'rt-input конец',
+        imports: [RtInputComponent],
+        template: '<rt-input % />',
+        glyph: 'endGlyph',
+        within: '.rt-input__icon-right',
+        old: 'iconRight',
+    },
     { place: 'rt-select', imports: [RtSelectComponent], template: '<rt-select [options]="[]" % />', glyph: 'startGlyph', old: 'iconLeft' },
     {
         place: 'rt-multiselect',
@@ -151,6 +181,7 @@ const PLACES: readonly IPlaceCase[] = [
         imports: [RtPaginationComponent],
         template: `<rt-pagination ${PAGE} % />`,
         glyph: 'prevGlyph',
+        within: '[qa-dataid="pagination-compact-prev"]',
         old: 'prevIcon',
     },
     {
@@ -158,6 +189,7 @@ const PLACES: readonly IPlaceCase[] = [
         imports: [RtPaginationComponent],
         template: `<rt-pagination ${PAGE} % />`,
         glyph: 'nextGlyph',
+        within: '[qa-dataid="pagination-compact-next"]',
         old: 'nextIcon',
     },
     {
@@ -165,6 +197,7 @@ const PLACES: readonly IPlaceCase[] = [
         imports: [RtToggleSwitchComponent],
         template: '<rt-toggle-switch % />',
         glyph: 'onGlyph',
+        within: '.rt-toggle-switch__icon-on',
         old: 'iconOn',
     },
     {
@@ -172,6 +205,7 @@ const PLACES: readonly IPlaceCase[] = [
         imports: [RtToggleSwitchComponent],
         template: '<rt-toggle-switch % />',
         glyph: 'offGlyph',
+        within: '.rt-toggle-switch__icon-off',
         old: 'iconOff',
     },
     {
@@ -318,11 +352,23 @@ function hostOf(entry: IPlaceCase, inputs: string): Type<unknown> {
     return PlaceHostComponent;
 }
 
-/** Лигатуры, которые нарисовал узел и оверлей страницы: значок и глиф кнопки `rtButton`. */
-function ligatures(fixture: ComponentFixture<unknown>): string[] {
-    const roots: Element[] = [fixture.nativeElement as HTMLElement, document.body];
-    return roots.flatMap((root: Element): string[] =>
+/** Где искать значок места: элемент места у пары значков, иначе узел и оверлей страницы. */
+function rootsOf(fixture: ComponentFixture<unknown>, within?: string): Element[] {
+    const host: HTMLElement = fixture.nativeElement as HTMLElement;
+    return within ? [...host.querySelectorAll(within)] : [host, document.body];
+}
+
+/** Лигатуры, которые нарисовало место: значок и глиф кнопки `rtButton`. */
+function ligatures(fixture: ComponentFixture<unknown>, within?: string): string[] {
+    return rootsOf(fixture, within).flatMap((root: Element): string[] =>
         [...root.querySelectorAll('.rt-icon__glyph, .rt-button__glyph')].map((node: Element): string => node.textContent?.trim() ?? '')
+    );
+}
+
+/** Рисунки кита, которые нарисовало место, по ссылке на символ. */
+function kitDrawings(fixture: ComponentFixture<unknown>, within?: string): string[] {
+    return rootsOf(fixture, within).flatMap((root: Element): string[] =>
+        [...root.querySelectorAll('use')].map((node: Element): string => node.getAttribute('href') ?? '')
     );
 }
 
@@ -418,15 +464,17 @@ describe('Места иконки — один вход', (): void => {
     });
 
     it.each(PLACES)('SC-UKV-2106 — новый вход места $place рисует по стратегии', (entry: IPlaceCase): void => {
-        expect(ligatures(mountPlace(entry, bind(entry.glyph, 'pets')))).toContain('pets');
+        expect(ligatures(mountPlace(entry, bind(entry.glyph, 'pets')), entry.within)).toContain('pets');
     });
 
     it.each(PLACES.filter((entry: IPlaceCase): boolean => entry.old !== null))(
         'SC-UKV-2107 — у места $place новый вход побеждает старый',
         (entry: IPlaceCase): void => {
-            const inputs: string = `${bind(entry.old ?? '', 'close')} ${bind(entry.glyph, 'pets')}`;
+            const inputs: string = `${bind(entry.old ?? '', 'star')} ${bind(entry.glyph, 'pets')}`;
+            const fixture: ComponentFixture<unknown> = mountPlace(entry, inputs);
 
-            expect(ligatures(mountPlace(entry, inputs))).toContain('pets');
+            expect(ligatures(fixture, entry.within)).toContain('pets');
+            expect(kitDrawings(fixture, entry.within)).not.toContain('#rt-icon-star');
         }
     );
 

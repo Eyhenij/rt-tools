@@ -19,7 +19,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 </rt-tree>
 <rt-tree ariaLabel="Отели" exclusive [branchMarks]="false" [filter]="false" [searchTerm]="term" [nodes]="hotels" [(value)]="picked">
     <ng-template rtTreeNodeMeta let-node>
-        <rt-icon-button icon="info" size="sm" />
+        <rt-icon-button glyph="info" size="sm" />
     </ng-template>
 </rt-tree>
 ```
@@ -180,25 +180,26 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход               | тип                                           | умолчание    |
-| ------------------ | --------------------------------------------- | ------------ |
-| `nodes`            | `ReadonlyArray<IRtTree.Node<T>>`              | обязателен   |
-| `value`            | `ReadonlyArray<T>`                            | `[]`         |
-| `mode`             | `'multiple' \| 'single' \| 'none'`            | `'multiple'` |
-| `cascade`          | `boolean`                                     | `true`       |
-| `searchTerm`       | `string`                                      | `''`         |
-| `showSelectAll`    | `boolean`                                     | `false`      |
-| `ariaLabel`        | `string \| null`                              | `null`       |
-| `branchMarks`      | `boolean`                                     | `true`       |
-| `exclusive`        | `boolean`                                     | `false`      |
-| `filter`           | `boolean`                                     | `true`       |
-| `disabled`         | `boolean`                                     | `false`      |
-| `emptyIcon`        | `IRtIcon.Name \| null`                        | `null`       |
-| `emptyTemplate`    | `TemplateRef<{ $implicit: string }> \| null`  | `null`       |
-| `nodeEndTemplate`  | `TemplateRef<IRtTree.NodeContext<T>> \| null` | `null`       |
-| `nodeMetaTemplate` | `TemplateRef<IRtTree.NodeContext<T>> \| null` | `null`       |
+| вход               | тип                                                                               | умолчание    |
+| ------------------ | --------------------------------------------------------------------------------- | ------------ |
+| `nodes`            | `ReadonlyArray<IRtTree.Node<T>>`                                                  | обязателен   |
+| `value`            | `ReadonlyArray<T>`                                                                | `[]`         |
+| `mode`             | `'multiple' \| 'single' \| 'none'`                                                | `'multiple'` |
+| `cascade`          | `boolean`                                                                         | `true`       |
+| `searchTerm`       | `string`                                                                          | `''`         |
+| `showSelectAll`    | `boolean`                                                                         | `false`      |
+| `ariaLabel`        | `string \| null`                                                                  | `null`       |
+| `branchMarks`      | `boolean`                                                                         | `true`       |
+| `exclusive`        | `boolean`                                                                         | `false`      |
+| `filter`           | `boolean`                                                                         | `true`       |
+| `disabled`         | `boolean`                                                                         | `false`      |
+| `emptyGlyph`       | `string \| null`                                                                  | `null`       |
+| `emptyIcon`        | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `null`       |
+| `emptyTemplate`    | `TemplateRef<{ $implicit: string }> \| null`                                      | `null`       |
+| `nodeEndTemplate`  | `TemplateRef<IRtTree.NodeContext<T>> \| null`                                     | `null`       |
+| `nodeMetaTemplate` | `TemplateRef<IRtTree.NodeContext<T>> \| null`                                     | `null`       |
 
-`emptyIcon` ставит значок кита над подписью пустого дерева. `nodeEndTemplate` и `nodeMetaTemplate`
+`emptyGlyph` ставит значок над подписью пустого дерева. `nodeEndTemplate` и `nodeMetaTemplate`
 отдают разметку строки входом — так её передаёт обёртка, которая не может положить в дерево
 директиву; вход сильнее директивы `rtTreeNodeEnd` или `rtTreeNodeMeta`. `emptyTemplate` так же
 отдаёт свой вид пустого, но здесь сильнее директива `rtTreeEmpty`.

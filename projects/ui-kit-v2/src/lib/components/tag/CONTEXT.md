@@ -4,16 +4,17 @@
 <rt-tag value="Активен" severity="success" appearance="solid" glyph="check" [closable]="true" (closed)="onClosed($event)" />
 ```
 
-| вход               | тип                                                                        | умолчание       |
-| ------------------ | -------------------------------------------------------------------------- | --------------- |
-| `value`            | `string`                                                                   | **обязателен**  |
-| `severity`         | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'` | `'neutral'`     |
-| `size`             | `'sm' \| 'md' \| 'lg'`                                                     | `'md'`          |
-| `appearance`       | `'solid' \| 'outlined' \| 'dot'`                                           | `'solid'`       |
-| `radius`           | `TRtRadius \| null` — шаг общей шкалы                                      | `null` → `full` |
-| `icon` / `iconEnd` | `IRtIcon.Name \| null`                                                     | `null`          |
-| `iconSpin`         | `boolean` — крутит значок `icon`                                           | `false`         |
-| `closable`         | `boolean`                                                                  | `false`         |
+| вход                 | тип                                                                                        | умолчание       |
+| -------------------- | ------------------------------------------------------------------------------------------ | --------------- |
+| `value`              | `string`                                                                                   | **обязателен**  |
+| `severity`           | `'info' \| 'success' \| 'warning' \| 'danger' \| 'secondary' \| 'neutral'`                 | `'neutral'`     |
+| `size`               | `'sm' \| 'md' \| 'lg'`                                                                     | `'md'`          |
+| `appearance`         | `'solid' \| 'outlined' \| 'dot'`                                                           | `'solid'`       |
+| `radius`             | `TRtRadius \| null` — шаг общей шкалы                                                      | `null` → `full` |
+| `glyph` / `endGlyph` | `string \| null` — `''` убирает значок                                                     | `null`          |
+| `icon` / `iconEnd`   | `IRtIcon.Name \| null` — устарели: задайте `glyph` / `endGlyph`; снимаются задачей RT-3836 | `null`          |
+| `iconSpin`           | `boolean` — крутит начальный значок                                                        | `false`         |
+| `closable`           | `boolean`                                                                                  | `false`         |
 
 | выход    | тип          |
 | -------- | ------------ |

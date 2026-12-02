@@ -12,27 +12,28 @@
     (imageChanged)="upload($event)" />
 ```
 
-| вход                | тип                                                            | умолчание                    |
-| ------------------- | -------------------------------------------------------------- | ---------------------------- |
-| `imageUrl`          | `string \| null`                                               | `null`                       |
-| `fileName`          | `string`                                                       | `'image'`                    |
-| `tooltip`           | `string`                                                       | `''` → `uiImageUploadChange` |
-| `downloadable`      | `boolean`                                                      | `false`                      |
-| `downloadShape`     | `'circle' \| 'square'`                                         | `'circle'`                   |
-| `downloadIconSize`  | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| null`        | `null` → по размеру кнопки   |
-| `removable`         | `boolean`                                                      | `false`                      |
-| `buttonsCorner`     | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'` | `'top-right'`                |
-| `buttonsPlacement`  | `'overhang' \| 'inside'`                                       | `'overhang'`                 |
-| `buttonsVisibility` | `'auto' \| 'hover' \| 'always'`                                | `'auto'`                     |
-| `chooseAppearance`  | `'filled' \| 'outlined' \| 'text'`                             | `'outlined'`                 |
-| `chooseIcon`        | `string \| null`                                               | `'ico-upload'`               |
-| `autoApply`         | `boolean`                                                      | `false`                      |
-| `loading`           | `boolean`                                                      | `false`                      |
-| `disabled`          | `boolean`                                                      | `false`                      |
-| `ratio`             | `number \| null`                                               | `null`                       |
-| `round`             | `boolean`                                                      | `false`                      |
-| `format`            | `'png' \| 'jpeg' \| 'webp' \| null`                            | `null`                       |
-| `quality`           | `number`                                                       | `92`                         |
+| вход                | тип                                                                          | умолчание                    |
+| ------------------- | ---------------------------------------------------------------------------- | ---------------------------- |
+| `imageUrl`          | `string \| null`                                                             | `null`                       |
+| `fileName`          | `string`                                                                     | `'image'`                    |
+| `tooltip`           | `string`                                                                     | `''` → `uiImageUploadChange` |
+| `downloadable`      | `boolean`                                                                    | `false`                      |
+| `downloadShape`     | `'circle' \| 'square'`                                                       | `'circle'`                   |
+| `downloadIconSize`  | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| null`                      | `null` → по размеру кнопки   |
+| `removable`         | `boolean`                                                                    | `false`                      |
+| `buttonsCorner`     | `'top-right' \| 'top-left' \| 'bottom-right' \| 'bottom-left'`               | `'top-right'`                |
+| `buttonsPlacement`  | `'overhang' \| 'inside'`                                                     | `'overhang'`                 |
+| `buttonsVisibility` | `'auto' \| 'hover' \| 'always'`                                              | `'auto'`                     |
+| `chooseAppearance`  | `'filled' \| 'outlined' \| 'text'`                                           | `'outlined'`                 |
+| `chooseGlyph`       | `string \| null` — `''` убирает значок                                       | `null`                       |
+| `chooseIcon`        | `string \| null` — устарел: задайте `chooseGlyph`; снимается задачей RT-3836 | `'ico-upload'`               |
+| `autoApply`         | `boolean`                                                                    | `false`                      |
+| `loading`           | `boolean`                                                                    | `false`                      |
+| `disabled`          | `boolean`                                                                    | `false`                      |
+| `ratio`             | `number \| null`                                                             | `null`                       |
+| `round`             | `boolean`                                                                    | `false`                      |
+| `format`            | `'png' \| 'jpeg' \| 'webp' \| null`                                          | `null`                       |
+| `quality`           | `number`                                                                     | `92`                         |
 
 Выходы: `imageChanged` (`File`), `downloaded`, `removed`.
 

@@ -8,8 +8,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 элементом.
 
 ```html
-<rt-icon-button icon="ico-trash" ariaLabel="Удалить" variant="danger" (clicked)="remove()" />
-<rt-icon-button icon="ico-bell" ariaLabel="Уведомления" [indicator]="hasUnread()" />
+<rt-icon-button glyph="ico-trash" ariaLabel="Удалить" variant="danger" (clicked)="remove()" />
+<rt-icon-button glyph="ico-bell" ariaLabel="Уведомления" [indicator]="hasUnread()" />
 ```
 
 ## Когда применять
@@ -17,7 +17,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 - Действие, для которого нет места под подпись: панель инструментов, строка таблицы, угол
   карточки.
 - Кнопка-переключатель — тогда `active` превращается в `aria-pressed`.
-- Рисунок не из набора кита — `[icon]="null"` и рисунок внутри кнопки, история `Content`.
+- Рисунок не из набора кита — кнопка без `glyph` и рисунок внутри неё, история `Content`.
 - Переход на страницу приложения — вход `link`: кнопка рисуется ссылкой `<a href>` того же вида,
   её можно открыть в новой вкладке, история `Link`.
 

@@ -128,7 +128,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
   дереву внутри, гибридный — гибридному дереву.
 
 ```html
-<rt-tree-selector emptyIcon="search" [nodes]="hotels" [matchHighlight]="false" [(value)]="hotelIds">
+<rt-tree-selector emptyGlyph="search" [nodes]="hotels" [matchHighlight]="false" [(value)]="hotelIds">
     <ng-template rtTreeSelectorUnderSearch>
         <rt-toggle-button-group [items]="scopes" [(value)]="scope" />
     </ng-template>
@@ -143,32 +143,33 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход             | тип                                | умолчание    |
-| ---------------- | ---------------------------------- | ------------ |
-| `nodes`          | `ReadonlyArray<IRtTree.Node<T>>`   | обязателен   |
-| `value`          | `ReadonlyArray<T>`                 | `[]`         |
-| `mode`           | `'multiple' \| 'single' \| 'none'` | `'multiple'` |
-| `cascade`        | `boolean`                          | `true`       |
-| `branchMarks`    | `boolean`                          | `true`       |
-| `selectAll`      | `boolean`                          | `false`      |
-| `confirm`        | `boolean`                          | `false`      |
-| `footer`         | `boolean`                          | `true`       |
-| `emptyAllowed`   | `boolean`                          | `true`       |
-| `expandControls` | `boolean`                          | `false`      |
-| `clearable`      | `boolean`                          | `false`      |
-| `revertable`     | `boolean`                          | `false`      |
-| `multiToggle`    | `boolean`                          | `false`      |
-| `multiDefault`   | `boolean`                          | `false`      |
-| `expandOnStart`  | `'chosen' \| 'all' \| 'none'`      | `'chosen'`   |
-| `label`          | `string`                           | `''`         |
-| `searchTerm`     | `string`                           | `''`         |
-| `ariaLabel`      | `string \| null`                   | `null`       |
-| `matchHighlight` | `boolean`                          | `true`       |
-| `emptyIcon`      | `IRtIcon.Name \| null`             | `null`       |
-| `disabled`       | `boolean`                          | `false`      |
+| вход             | тип                                                                               | умолчание    |
+| ---------------- | --------------------------------------------------------------------------------- | ------------ |
+| `nodes`          | `ReadonlyArray<IRtTree.Node<T>>`                                                  | обязателен   |
+| `value`          | `ReadonlyArray<T>`                                                                | `[]`         |
+| `mode`           | `'multiple' \| 'single' \| 'none'`                                                | `'multiple'` |
+| `cascade`        | `boolean`                                                                         | `true`       |
+| `branchMarks`    | `boolean`                                                                         | `true`       |
+| `selectAll`      | `boolean`                                                                         | `false`      |
+| `confirm`        | `boolean`                                                                         | `false`      |
+| `footer`         | `boolean`                                                                         | `true`       |
+| `emptyAllowed`   | `boolean`                                                                         | `true`       |
+| `expandControls` | `boolean`                                                                         | `false`      |
+| `clearable`      | `boolean`                                                                         | `false`      |
+| `revertable`     | `boolean`                                                                         | `false`      |
+| `multiToggle`    | `boolean`                                                                         | `false`      |
+| `multiDefault`   | `boolean`                                                                         | `false`      |
+| `expandOnStart`  | `'chosen' \| 'all' \| 'none'`                                                     | `'chosen'`   |
+| `label`          | `string`                                                                          | `''`         |
+| `searchTerm`     | `string`                                                                          | `''`         |
+| `ariaLabel`      | `string \| null`                                                                  | `null`       |
+| `matchHighlight` | `boolean`                                                                         | `true`       |
+| `emptyGlyph`     | `string \| null`                                                                  | `null`       |
+| `emptyIcon`      | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `null`       |
+| `disabled`       | `boolean`                                                                         | `false`      |
 
-`matchHighlight` выключает отметку найденных слов в строках: узлы отбираются так же. `emptyIcon`
-ставит значок кита над «ничего не найдено» и над пустым деревом внутри.
+`matchHighlight` выключает отметку найденных слов в строках: узлы отбираются так же. `emptyGlyph`
+ставит значок над «ничего не найдено» и над пустым деревом внутри.
 
 ## Выходы
 

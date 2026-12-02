@@ -9,7 +9,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ```html
 <rt-tabs [activeId]="tab()" (activeIdChange)="tab.set($event)">
-    <ng-template rtTab id="overview" label="Обзор" icon="ico-listing">Сводка</ng-template>
+    <ng-template rtTab id="overview" label="Обзор" glyph="ico-listing">Сводка</ng-template>
     <ng-template rtTab id="members" label="Участники" [badge]="3">Список</ng-template>
     <ng-template rtTab disabled id="billing" label="Оплата">Недоступно</ng-template>
 </rt-tabs>
@@ -229,7 +229,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `closeTooltipPlacement` | `IRtTooltip.Placement \| null` | `null`                      | сторона подсказки крестика                                                                                                                                                |
 | `sheet`                 | `boolean`                      | `true` → шторка на телефоне | на телефоне панель открывается в нижней шторке кита; `false` оставляет её у триггера                                                                                      |
 | `empty`                 | `boolean`                      | `false`                     | тело вкладки показывает заглушку `rt-empty-state`; полоса вкладок на месте                                                                                                |
-| `emptyIcon`             | `IRtIcon.Name \| null`         | `'inbox'`                   | значок заглушки; `null` убирает его                                                                                                                                       |
+| `emptyGlyph`            | `string \| null`               | `null`                      | значок заглушки; `''` убирает его                                                                                                                                         |
+| `emptyIcon`             | `IRtIcon.Name \| null`         | `'inbox'`                   | устарел: задайте `emptyGlyph`; снимается задачей RT-3836                                                                                                                  |
 | `emptyTitle`            | `string \| null`               | `null`                      | заголовок заглушки; `null` — подпись кита `uiEmptyTitle`                                                                                                                  |
 | `emptyDescription`      | `string \| null`               | `null`                      | пояснение под заголовком заглушки                                                                                                                                         |
 | `emptyTemplate`         | `TemplateRef \| null`          | `null`                      | своя заглушка целиком вместо `rt-empty-state`; значок, заголовок и пояснение тогда не читаются                                                                            |

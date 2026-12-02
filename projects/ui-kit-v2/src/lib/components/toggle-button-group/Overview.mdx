@@ -148,7 +148,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 ```html
 <rt-toggle-button-group ariaLabel="Формат" layout="wrap" formControlName="format" [options]="formats">
     <ng-template rtToggleButtonOption let-option let-active="active">
-        <rt-icon size="xl" [name]="option.icon" />
+        <rt-icon size="xl" [glyph]="option.icon" />
         <span>{{ option.label }}</span>
     </ng-template>
 </rt-toggle-button-group>

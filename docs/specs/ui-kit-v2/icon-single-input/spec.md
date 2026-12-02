@@ -58,7 +58,9 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   and an icon button given the same glyph draw the same thing under either strategy.
 - **An old input draws exactly as before until task RT-3836 removes it.** A kit name from an input
   typed `IRtIcon.Name` draws its drawing under any strategy; the untyped inputs of the button, the
-  image upload and the speed menu keep drawing by the strategy, as they do now. Changing the old
+  image upload and the speed menu keep drawing by the strategy, as they do now. So does
+  `invitationButtonIcon` of the dynamic selector and input: it hands its name to the button's
+  `icon`, and the button draws that by the strategy. Changing the old
   input's drawing would change the look of an application under `font` without its edit.
 - **A new input added by this work wins over the old input of its place.** The application that set
   it chose to move; with the old one winning, its effect would show only at RT-3836. The glyph
@@ -71,11 +73,12 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   empty table, `chevron-left` of the pagination, the value of the kit settings on the dynamic
   selector — stays on the old input until RT-3836.
 - **An empty string on a new input means no icon where the old input takes `null`.** These places
-  are the empty states, the tag, the message, the field icons, the toggle switch, the image upload
-  button, the loading icon of the button, the invitation and its button of the dynamic selector and
-  input. Where the old input takes no `null` — the pagination arrows, the close button of the action
-  bar, the clear button, the menu trigger, the inline edit, the bell — an empty string counts as not
-  given and the old input draws: a control without an icon cannot be seen. An empty list on
+  are the empty states but the chat's, the tag, the message, the field icons, the toggle switch, the
+  image upload button, the main and the loading icon of the button, the invitation and its button of
+  the dynamic selector and input. Where the old input takes no `null`, an empty string counts as not
+  given and the old input draws: a control without an icon cannot be seen. These places are the
+  pagination arrows, the close button of the action bar, the clear button, the menu trigger, the
+  inline edit, the bell, the speed menu and the empty state of the chat. An empty list on
   `emptyPreviewGlyphs` draws no preview rows; an empty item of the list draws a row without an icon.
 - **The menu item keeps its glyph drawing until RT-3836.** Its `glyph` draws kit names only and a
   kit name draws the kit drawing under `font` too; menus of applications pass glyphs as data, and

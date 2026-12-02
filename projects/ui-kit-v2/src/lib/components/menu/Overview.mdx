@@ -14,8 +14,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 ```html
 <rt-menu ariaLabel="Действия со строкой" align="end">
     <ng-template rtMenuContent>
-        <rt-menu-item label="Открыть" icon="ico-eye" (selected)="open()" />
-        <rt-menu-item label="Удалить" icon="ico-trash" confirmMessage="Удалить запись?" [danger]="true" (selected)="remove()" />
+        <rt-menu-item label="Открыть" glyph="ico-eye" (selected)="open()" />
+        <rt-menu-item label="Удалить" glyph="ico-trash" confirmMessage="Удалить запись?" [danger]="true" (selected)="remove()" />
     </ng-template>
 </rt-menu>
 ```

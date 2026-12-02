@@ -4,14 +4,15 @@
 <rt-toggle-switch ariaLabel="Тёмная тема" size="md" offGlyph="ico-sun" onGlyph="ico-moon" [formControl]="darkTheme" />
 ```
 
-| вход                 | тип                    | умолчание |
-| -------------------- | ---------------------- | --------- |
-| `inputId`            | `string \| null`       | `null`    |
-| `ariaLabel`          | `string \| null`       | `null`    |
-| `label`              | `string \| null`       | `null`    |
-| `size`               | `'sm' \| 'md' \| 'lg'` | `'sm'`    |
-| `iconOff` / `iconOn` | `IRtIcon.Name \| null` | `null`    |
-| `disabled`           | `boolean`              | `false`   |
+| вход                   | тип                                                                                          | умолчание |
+| ---------------------- | -------------------------------------------------------------------------------------------- | --------- |
+| `inputId`              | `string \| null`                                                                             | `null`    |
+| `ariaLabel`            | `string \| null`                                                                             | `null`    |
+| `label`                | `string \| null`                                                                             | `null`    |
+| `size`                 | `'sm' \| 'md' \| 'lg'`                                                                       | `'sm'`    |
+| `offGlyph` / `onGlyph` | `string \| null`                                                                             | `null`    |
+| `iconOff` / `iconOn`   | `IRtIcon.Name \| null` — устарели: задайте `offGlyph` / `onGlyph`; снимаются задачей RT-3836 | `null`    |
+| `disabled`             | `boolean`                                                                                    | `false`   |
 
 Значение — `boolean` через `ControlValueAccessor`. Подпись на экране рисует только вход `label`.
 

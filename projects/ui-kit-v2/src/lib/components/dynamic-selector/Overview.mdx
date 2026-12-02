@@ -104,7 +104,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 «Добавить» — серая текстовая кнопка, как «Add» у первого кита. Очистка всего списка по умолчанию
 нарисована крестиком, а не корзиной: корзина стоит у каждой строки, и два разных действия не должны
-выглядеть одинаково. Корзину с крестом, как у первого кита, ставит вход `clearIcon="trash-x"`.
+выглядеть одинаково. Корзину с крестом, как у первого кита, ставит вход `clearGlyph="trash-x"`.
 
 Свойства, которые приложение переставляет у окна и списка. Окно рисуется в оверлее, вне поля, и
 его свойства доходят с любого предка — с панели оверлея, со своего контейнера, с корня страницы:
@@ -181,56 +181,59 @@ provideRtKit({
 
 Оба поля берут из них `invitationButtonIcon`, `invitationButtonAppearance`, `clearIcon` и
 `titleWrap`; поиск с подсветкой и фокусом, пустой результат и кнопка применения есть только у селектора. Вход, написанный в разметке, сильнее
-настроек, а без настроек остаются умолчания из таблицы ниже.
+настроек, а без настроек остаются умолчания из таблицы ниже. Входы `invitationButtonGlyph` и
+`clearGlyph` сильнее и настроек, и старых входов своего места.
 
-| вход                         | чей      | тип                            | умолчание                           |
-| ---------------------------- | -------- | ------------------------------ | ----------------------------------- |
-| `entities`                   | селектор | `ReadonlyArray<TEntity>`       | `[]`                                |
-| `chosenEntities`             | селектор | `TEntity[]`, двусторонний      | `[]`                                |
-| `keyExp`                     | селектор | `keyof TEntity`                | обязателен                          |
-| `displayExp`                 | селектор | `keyof TEntity`                | обязателен                          |
-| `displayWith`                | селектор | `((entity) => string) \| null` | `null` → поле `displayExp`          |
-| `mode`                       | селектор | `'multi' \| 'single'`          | `'multi'`                           |
-| `buttonTitle`                | оба      | `string`                       | `''` → «Add»                        |
-| `addShown`                   | селектор | `boolean`                      | `true`                              |
-| `readonlyKeys`               | оба      | `ReadonlyArray`                | `[]`                                |
-| `pinnedKeys`                 | селектор | `ReadonlyArray<unknown>`       | `[]`                                |
-| `draggable`                  | оба      | `boolean`                      | `false`                             |
-| `buttonRadius`               | оба      | `TRtRadius \| null`            | `'full'`                            |
-| `invitation`                 | оба      | `boolean`                      | `false`                             |
-| `invitationIcon`             | оба      | `IRtIcon.Name \| null`         | `null`                              |
-| `invitationGlyph`            | оба      | `string \| null`               | `null`                              |
-| `invitationDescription`      | оба      | `string`                       | `''`                                |
-| `multiToggleShown`           | селектор | `boolean`                      | `false`                             |
-| `selectAllShown`             | селектор | `boolean`                      | `true`                              |
-| `localSearch`                | селектор | `boolean`                      | `true`                              |
-| `lazyLoad`                   | селектор | `boolean`                      | `false`                             |
-| `loading`                    | селектор | `boolean`                      | `false`                             |
-| `fetching`                   | селектор | `boolean`                      | `false`                             |
-| `navigateTitle`              | селектор | `string`                       | `''`                                |
-| `navigateLink`               | селектор | `string`                       | `''`                                |
-| `sortFn`                     | селектор | `((a, b) => number) \| null`   | `null`                              |
-| `removeShown`                | оба      | `boolean`                      | `true`                              |
-| `listActionsShown`           | оба      | `boolean`                      | `true`                              |
-| `extraChanged`               | оба      | `boolean`                      | `false`                             |
-| `searchTerm`                 | селектор | `string`                       | `''`                                |
-| `invitationButtonIcon`       | оба      | `IRtIcon.Name \| null`         | `null`                              |
-| `invitationButtonAppearance` | оба      | `IButton.Appearance`           | `'outlined'`                        |
-| `clearIcon`                  | оба      | `IRtIcon.Name`                 | `'close'`                           |
-| `titleWrap`                  | оба      | `boolean`                      | `true`                              |
-| `searchAppearance`           | селектор | `IRtInput.Appearance`          | `'outline'`                         |
-| `searchRadius`               | селектор | `TRtRadius \| null`            | `null` — скругление поля            |
-| `highlightSearch`            | селектор | `boolean`                      | `false`                             |
-| `applyLabel`                 | селектор | `string`                       | `''` → «Apply» из словаря кита      |
-| `applyLabelCase`             | селектор | `'none' \| 'title' \| 'upper'` | `'none'` — подпись как есть         |
-| `autofocusSearch`            | селектор | `boolean`                      | `false`                             |
-| `emptyResultsText`           | селектор | `string`                       | `''` → «No results» из словаря кита |
-| `sheet`                      | селектор | `boolean`                      | `true` → шторка на телефоне         |
-| `sheetCards`                 | селектор | `boolean`                      | `true` → карточки в шторке          |
-| `sheetHeaderTemplate`        | селектор | `TemplateRef \| null`          | `null` → шапку рисует шторка        |
-| `sheetFooterTemplate`        | селектор | `TemplateRef \| null`          | `null` → подвала нет                |
-| `error`                      | селектор | `string \| null`               | `null`                              |
-| `errorDescription`           | селектор | `string`                       | `''` → подпись кита                 |
+| вход                         | чей      | тип                                                                                          | умолчание                           |
+| ---------------------------- | -------- | -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `entities`                   | селектор | `ReadonlyArray<TEntity>`                                                                     | `[]`                                |
+| `chosenEntities`             | селектор | `TEntity[]`, двусторонний                                                                    | `[]`                                |
+| `keyExp`                     | селектор | `keyof TEntity`                                                                              | обязателен                          |
+| `displayExp`                 | селектор | `keyof TEntity`                                                                              | обязателен                          |
+| `displayWith`                | селектор | `((entity) => string) \| null`                                                               | `null` → поле `displayExp`          |
+| `mode`                       | селектор | `'multi' \| 'single'`                                                                        | `'multi'`                           |
+| `buttonTitle`                | оба      | `string`                                                                                     | `''` → «Add»                        |
+| `addShown`                   | селектор | `boolean`                                                                                    | `true`                              |
+| `readonlyKeys`               | оба      | `ReadonlyArray`                                                                              | `[]`                                |
+| `pinnedKeys`                 | селектор | `ReadonlyArray<unknown>`                                                                     | `[]`                                |
+| `draggable`                  | оба      | `boolean`                                                                                    | `false`                             |
+| `buttonRadius`               | оба      | `TRtRadius \| null`                                                                          | `'full'`                            |
+| `invitation`                 | оба      | `boolean`                                                                                    | `false`                             |
+| `invitationIcon`             | оба      | `IRtIcon.Name \| null` — устарел: задайте `invitationGlyph`; снимается задачей RT-3836       | `null`                              |
+| `invitationGlyph`            | оба      | `string \| null`                                                                             | `null`                              |
+| `invitationDescription`      | оба      | `string`                                                                                     | `''`                                |
+| `multiToggleShown`           | селектор | `boolean`                                                                                    | `false`                             |
+| `selectAllShown`             | селектор | `boolean`                                                                                    | `true`                              |
+| `localSearch`                | селектор | `boolean`                                                                                    | `true`                              |
+| `lazyLoad`                   | селектор | `boolean`                                                                                    | `false`                             |
+| `loading`                    | селектор | `boolean`                                                                                    | `false`                             |
+| `fetching`                   | селектор | `boolean`                                                                                    | `false`                             |
+| `navigateTitle`              | селектор | `string`                                                                                     | `''`                                |
+| `navigateLink`               | селектор | `string`                                                                                     | `''`                                |
+| `sortFn`                     | селектор | `((a, b) => number) \| null`                                                                 | `null`                              |
+| `removeShown`                | оба      | `boolean`                                                                                    | `true`                              |
+| `listActionsShown`           | оба      | `boolean`                                                                                    | `true`                              |
+| `extraChanged`               | оба      | `boolean`                                                                                    | `false`                             |
+| `searchTerm`                 | селектор | `string`                                                                                     | `''`                                |
+| `invitationButtonGlyph`      | оба      | `string \| null`                                                                             | `null`                              |
+| `invitationButtonIcon`       | оба      | `IRtIcon.Name \| null` — устарел: задайте `invitationButtonGlyph`; снимается задачей RT-3836 | `null`                              |
+| `invitationButtonAppearance` | оба      | `IButton.Appearance`                                                                         | `'outlined'`                        |
+| `clearGlyph`                 | оба      | `string \| null`                                                                             | `null`                              |
+| `clearIcon`                  | оба      | `IRtIcon.Name` — устарел: задайте `clearGlyph`; снимается задачей RT-3836                    | `'close'`                           |
+| `titleWrap`                  | оба      | `boolean`                                                                                    | `true`                              |
+| `searchAppearance`           | селектор | `IRtInput.Appearance`                                                                        | `'outline'`                         |
+| `searchRadius`               | селектор | `TRtRadius \| null`                                                                          | `null` — скругление поля            |
+| `highlightSearch`            | селектор | `boolean`                                                                                    | `false`                             |
+| `applyLabel`                 | селектор | `string`                                                                                     | `''` → «Apply» из словаря кита      |
+| `applyLabelCase`             | селектор | `'none' \| 'title' \| 'upper'`                                                               | `'none'` — подпись как есть         |
+| `autofocusSearch`            | селектор | `boolean`                                                                                    | `false`                             |
+| `emptyResultsText`           | селектор | `string`                                                                                     | `''` → «No results» из словаря кита |
+| `sheet`                      | селектор | `boolean`                                                                                    | `true` → шторка на телефоне         |
+| `sheetCards`                 | селектор | `boolean`                                                                                    | `true` → карточки в шторке          |
+| `sheetHeaderTemplate`        | селектор | `TemplateRef \| null`                                                                        | `null` → шапку рисует шторка        |
+| `sheetFooterTemplate`        | селектор | `TemplateRef \| null`                                                                        | `null` → подвала нет                |
+| `error`                      | селектор | `string \| null`                                                                             | `null`                              |
+| `errorDescription`           | селектор | `string`                                                                                     | `''` → подпись кита                 |
 
 ### Только у поля строк
 
@@ -299,8 +302,9 @@ provideRtKit({
 | `clearTabbable` | `boolean`              | `false`   |
 | `bordered`      | `boolean`              | `true`    |
 
-`invitationGlyph` — имя Material вместо значка кита: уходит во вход `glyph` заглушки, как у
-`rt-empty-state`, и рисуется только при пустом `invitationIcon`.
+`invitationGlyph` — значок приглашения: имя кита или имя Material. Он уходит во вход `glyph`
+заглушки, как у `rt-empty-state`. Устаревший `invitationIcon` рядом с ним побеждает: при переходе
+его снимают.
 
 `size`, `clearable` и `bordered` семье не нужны: крестика очистки и рамки поля у неё нет.
 

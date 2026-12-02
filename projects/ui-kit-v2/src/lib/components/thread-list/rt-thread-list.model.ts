@@ -47,8 +47,8 @@ export namespace IRtThreadList {
         id: number;
         /** Имя кита из `emptyPreviewIcons`; `null`, когда строку задал `emptyPreviewGlyphs`. */
         icon: IRtIcon.Name | null;
-        /** Глиф из `emptyPreviewGlyphs`; `null` — значок задан именем кита или строки без значка. */
-        glyph: string | null;
+        /** Глиф из `emptyPreviewGlyphs`; без него или `null` — значок задан именем кита или строки без значка. */
+        glyph?: string | null;
         offset: boolean;
     }
 }

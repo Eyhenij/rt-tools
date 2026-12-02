@@ -17,7 +17,7 @@
 
 Основные входы: `messages`, `hasThread`, `canReply`, `replyBlockReason`, `loading`, `fetching`,
 `sending`, `attachments`, `accept`, `formatting`, `title`, `sign`, `showRefresh`, `showExpand`,
-`fill`, `typingText`, `emptyTitle`, `emptyHint`, `emptyIcon`, `error`, `errorDescription`. Выходы:
+`fill`, `typingText`, `emptyTitle`, `emptyHint`, `emptyGlyph`, `error`, `errorDescription`. Выходы:
 `send`, `refresh`, `retry`, `typing` и события по сообщениям (повтор, удаление).
 
 ## Главное, что нужно знать
@@ -29,7 +29,7 @@ rtChatMessageActions let-message>` рисуется в меню «…» у ре�
 
 **Без `hasThread` чат рисует только заглушку выбора.** Ни ленты, ни поля ответа не будет —
 это состояние «переписка не выбрана», а не «переписка пустая». Заглушка — `rt-empty-state` с
-`emptyTitle`, `emptyHint` (пустой — подпись кита) и `emptyIcon`; свой вид — `<ng-template
+`emptyTitle`, `emptyHint` (пустой — подпись кита) и `emptyGlyph`; свой вид — `<ng-template
 rtChatEmpty>`. Ширину 400 задаёт переменная `--rt-empty-state-max-width`, ею же потребитель
 растягивает заглушку на свою колонку.
 

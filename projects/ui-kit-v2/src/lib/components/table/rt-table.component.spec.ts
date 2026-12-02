@@ -50,7 +50,8 @@ const COLUMNS: ReadonlyArray<string> = ['title', 'city'];
             [radius]="radius()"
             [loading]="loading()"
             [fetching]="fetching()"
-            [emptyMessage]="emptyMessage()">
+            [emptyMessage]="emptyMessage()"
+            [emptyGlyph]="emptyGlyph()">
             <ng-container cdkColumnDef="title">
                 <th *cdkHeaderCellDef cdk-header-cell>Название</th>
                 <td *cdkCellDef="let row" cdk-cell qa-dataid="cell-title">{{ row.title }}</td>
@@ -86,6 +87,7 @@ class TableHostComponent {
     public readonly loading: WritableSignal<boolean> = signal<boolean>(false);
     public readonly fetching: WritableSignal<boolean> = signal<boolean>(false);
     public readonly emptyMessage: WritableSignal<string> = signal<string>('');
+    public readonly emptyGlyph: WritableSignal<string | null> = signal<string | null>(null);
 }
 
 /**
@@ -280,6 +282,16 @@ describe('RtTableComponent', (): void => {
             render(fixture);
 
             expect(textOf(qa(fixture, 'empty-state-title'))).toBe('Туров пока нет');
+        });
+
+        it('SC-UKV-2116 — пустая таблица с emptyGlyph="" не рисует значка', (): void => {
+            const fixture: ComponentFixture<TableHostComponent> = setup();
+            fixture.componentInstance.rows.set([]);
+            fixture.componentInstance.emptyGlyph.set('');
+            render(fixture);
+
+            expect(qa(fixture, 'table-empty-row')).not.toBeNull();
+            expect(table(fixture).querySelector('rt-empty-state rt-icon')).toBeNull();
         });
 
         it('догрузка поверх готовых строк заглушками их не подменяет', (): void => {

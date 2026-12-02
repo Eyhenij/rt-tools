@@ -84,4 +84,12 @@ describe('RtDynamicSelectorIconsBase — новые входы значков', 
         expect(input.clearIcon()).toBe('close');
         expect(input.invitationButtonGlyph()).toBe('');
     });
+
+    it('SC-UKV-2116 — кнопка приглашения с invitationButtonGlyph="" не рисует значка', (): void => {
+        const fixture: ComponentFixture<InputHostComponent> = createRtFixture(InputHostComponent, {}, { providers: [provideRouter([])] });
+        const button: HTMLElement | undefined = qa(fixture, 'dynamic-input-invitation-add')?.nativeElement as HTMLElement | undefined;
+
+        expect(button).toBeDefined();
+        expect(button?.querySelector('rt-icon, use')).toBeNull();
+    });
 });

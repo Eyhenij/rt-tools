@@ -169,7 +169,7 @@ export class RtMenuItemComponent {
     /**
      * Иконка слева от лейбла. `null` — без иконки.
      *
-     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     * @deprecated Задайте `glyph`: до RT-3836 он принимает только имя кита; вход `icon` снимается задачей RT-3836.
      */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
@@ -250,7 +250,7 @@ export class RtMenuItemComponent {
                     // eslint-disable-next-line no-console -- предупреждение разработчику приложения: другого канала у кита нет
                     console.warn(
                         `rt-menu-item «${this.label()}»: значка «${glyph}» нет в наборе кита. ` +
-                            'Задайте icon или свой значок через <ng-template rtMenuItemIcon>.'
+                            'До RT-3836 пункт меню рисует в glyph только имя кита: задайте его или свой значок через <ng-template rtMenuItemIcon>.'
                     );
                 }
             });

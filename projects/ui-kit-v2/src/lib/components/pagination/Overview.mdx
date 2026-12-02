@@ -96,6 +96,8 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `perPageOptions` | `ReadonlyArray<number>`   | `[]`                     | варианты размера страницы                                |
 | `numbering`      | `'neighbours' \| 'seven'` | `'neighbours'`           | счёт номеров: соседи открытой или семь мест первого кита |
 | `loading`        | `boolean`                 | `false`                  | блокирует номера и стрелки на время запроса              |
-| `prevIcon`       | `IRtIcon.Name`            | `'chevron-left'`         | значок стрелки назад                                     |
-| `nextIcon`       | `IRtIcon.Name`            | `'chevron-right'`        | значок стрелки вперёд                                    |
+| `prevGlyph`      | `string \| null`          | `null`                   | значок стрелки назад; `''` считается незаданным          |
+| `nextGlyph`      | `string \| null`          | `null`                   | значок стрелки вперёд; `''` считается незаданным         |
+| `prevIcon`       | `IRtIcon.Name`            | `'chevron-left'`         | устарел: задайте `prevGlyph`; снимается задачей RT-3836  |
+| `nextIcon`       | `IRtIcon.Name`            | `'chevron-right'`        | устарел: задайте `nextGlyph`; снимается задачей RT-3836  |
 | `radius`         | `TRtRadius \| null`       | `null` → `md` у страницы | шаг общей шкалы для главной поверхности                  |

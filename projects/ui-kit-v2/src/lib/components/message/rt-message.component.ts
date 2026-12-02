@@ -79,14 +79,13 @@ export class RtMessageComponent {
         neutral: null,
     };
 
-    /**
-     * Финальное имя иконки: явный override через `[icon]` имеет приоритет; иначе —
-     * default по severity. Чтобы скрыть иконку у severity, у которой есть default,
-     * передайте пустую строку как `[icon]` — она будет falsy и не «победит» default.
-     * Полное отключение делается через severity `secondary` / `neutral`.
-     */
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
+    /**
+     * Значок сообщения: новый вход `glyph` побеждает; иначе старый `icon`, а без него — значок
+     * по severity. Пустая строка в `glyph` скрывает значок; пустой `icon` значок по severity
+     * не перебивает. `hideIcon` скрывает значок всегда.
+     */
     protected readonly effectiveIcon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         if (this.hideIcon()) {
             return null;

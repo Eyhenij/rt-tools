@@ -62,7 +62,7 @@ const ROWS: readonly ITestTableRow[] = [
             [sort]="sort"
             [skeletonRows]="skeletonRows"
             [emptyMessage]="emptyMessage"
-            [emptyGlyph]="emptyIcon"
+            [emptyGlyph]="emptyIcon ?? ''"
             [emptyDescription]="emptyDescription">
             <ng-container cdkColumnDef="title">
                 <th *cdkHeaderCellDef cdk-header-cell>Договор</th>
