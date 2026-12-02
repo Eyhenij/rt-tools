@@ -133,6 +133,7 @@ ROWS="$(node -e '
         row(217, 50, "/other", "vim apps/auth-example-e2e/stand/up.mjs"),
         row(218, 50, "/other", "node ./node_modules/.bin/../nx/dist/bin/nx.js e2e auth-example-e2e"),
         row(219, 50, null, "node apps/auth-example-e2e/stand/up.mjs"),
+        row(220, 50, "/other", "grep -rn run serve:auth docs"),
     ]));
 ')"
 # Prints the pids that hold the stand, a bar, and the pids of the orphans.
@@ -151,6 +152,7 @@ report "busy: a direct call of serve:auth holds" "$(holds 216)" "1"
 report "busy: a file of the stand opened in an editor does not hold" "$(holds 217)" "0"
 report "busy: a suite by nx e2e holds" "$(holds 218)" "1"
 report "busy: a process whose directory was not read does not hold" "$(holds 219)" "0"
+report "busy: a search for the command by its text does not hold" "$(holds 220)" "0"
 report "busy: an end-to-end suite by its target holds" "$(holds 203)" "1"
 report "busy: a stand script of a living suite holds" "$(holds 204)" "1"
 report "busy: the removal of a stale server holds" "$(holds 205)" "1"
@@ -167,21 +169,32 @@ report "busy: a stand script whose suite died does not hold" "$(holds 215)" "0"
 report "busy: a stand script whose suite died is named an orphan" "${USERS#*|}" "215"
 report "busy: no processes — the stand is free" "$(users_of '[]')" "|"
 
-# The reading of the machine: a double of a stand script lives in a directory of another copy, and
-# the command started from this one refuses with code 1 and names that copy.
+# The reading of the machine: a double of a stand script lives in another copy of this tree, and a
+# second one in a copy of another product, which has no composition of the stand. The command started
+# from this copy refuses with code 1 and names the first only. Without lsof it refuses too.
 WHO="$(mktemp -d)"
 WHO_REAL="$(cd "$WHO" && pwd -P)"
-mkdir "$WHO/.git"
-trap 'kill "$CALLER" 2>/dev/null; rm -rf "$STALE_BIN" "$WHO"' EXIT
-(cd "$WHO" && exec -a "node apps/auth-example-e2e/stand/up.mjs" sleep 30) &
+mkdir -p "$WHO/tree/.git" "$WHO/tree/deploy/auth" "$WHO/product/.git" "$WHO/bin"
+touch "$WHO/tree/deploy/auth/compose.yml"
+ln -s "$(command -v node)" "$WHO/bin/node"
+ln -s "$(command -v ps)" "$WHO/bin/ps"
+trap 'kill "$CALLER" "$STRANGER" 2>/dev/null; rm -rf "$STALE_BIN" "$WHO"' EXIT
+(cd "$WHO/tree" && exec -a "node apps/auth-example-e2e/stand/up.mjs" sleep 10) &
 CALLER="$!"
+(cd "$WHO/product" && exec -a "node apps/admin-e2e/stand/up.mjs" sleep 10) &
+STRANGER="$!"
 # A double is named only after its exec.
 sleep 1
 REFUSAL="$(cd "$ROOT" && node tools/auth-stand-busy.mjs 2>&1)"
 CODE="$?"
-kill "$CALLER" 2>/dev/null
-wait "$CALLER" 2>/dev/null
+BLIND="$(cd "$ROOT" && PATH="$WHO/bin" node tools/auth-stand-busy.mjs 2>&1)"
+BLIND_CODE="$?"
+kill "$CALLER" "$STRANGER" 2>/dev/null
+wait "$CALLER" "$STRANGER" 2>/dev/null
 report "busy: the command refuses and names the copy of a living double" \
-    "$CODE $(grep -cF "$CALLER $WHO_REAL" <<<"$REFUSAL")" "1 1"
+    "$CODE $(grep -cF "$CALLER $WHO_REAL/tree" <<<"$REFUSAL")" "1 1"
+report "busy: a suite of another product does not hold" "$(grep -c "^  $STRANGER " <<<"$REFUSAL")" "0"
+report "busy: without lsof the command refuses and names the way out" \
+    "$BLIND_CODE $(grep -c 'put ps and lsof on the PATH' <<<"$BLIND")" "1 1"
 
 suite_result "auth-stand-fresh"

@@ -30,14 +30,24 @@ suites, the push set, and a plan step whose check calls one of these — `step <
 `step --done` included. `serve:auth`, `check:auth-stand` and the stand script of the entry suite
 first ask who runs, and while another copy or a pipeline step uses the server they end with code 1
 before the build, the seeding and Docker, naming each process and the directory of its copy. The same
-question is asked without touching anything:
+question is asked without touching anything, and before a hand call of `docker compose` over the
+stand or of a seeding script, which do not ask it themselves:
 
 ```bash
 node tools/auth-stand-busy.mjs
 ```
 
-A refusal means the call waits in the background on this same question and is repeated after code 0.
-A push set holds the server only while its step of the stand runs, and a pipeline job the same way.
+A refusal means the call waits in the background and is repeated after code 0. The wait is a call
+of its own, with a pause of random length, and the command goes in the next call: a loop that holds
+the command in its own text holds the stand, and two such loops in two copies wait for each other.
+
+```bash
+until node tools/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
+```
+
+A push set holds the server only while its step of the stand runs, and a pipeline run the same way.
+Another product's suite on the machine holds nothing: a copy of this tree holds the composition of
+the stand. Without `ps` or `lsof` the question is not answered, and the command refuses.
 An empty list of pipeline runs says nothing about the other copies. Use by hand — the dev receiver
 or a sign-in in the browser against the server — is not seen, and a raising breaks it: a copy that
 signs in by hand says so to its neighbours itself. A copy is the nearest directory

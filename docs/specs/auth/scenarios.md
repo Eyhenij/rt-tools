@@ -11,6 +11,12 @@ Then it returns only when Keycloak, its database and the mail catcher are health
 
 Not covered: the command `check:auth-stand` asks a raised stand. It runs in the gate before sending and in the pipeline, and the audit of specs reads only `.spec.ts` files
 
+### SC-AUTH-140 — the stand is not raised while another working copy uses it
+
+Given a step of the stand runs from another working copy
+When the busy question of the stand is asked from this copy
+Then it ends with code 1 and names the process and the directory of that copy
+
 ### SC-AUTH-2 — the discovery document names the realm issuer on the stand port
 
 Given the stand is raised
