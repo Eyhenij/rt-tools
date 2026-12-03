@@ -134,13 +134,13 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 | `radius`              | `TRtRadius \| null`                                     | `null` → скругление полей    |
 | `sheetCards`          | `boolean`                                               | `true` → карточки в шторке   |
 | `sheetHeaderTemplate` | `TemplateRef \| null`                                   | `null` → шапку рисует шторка |
-| `sheetFooterTemplate` | `TemplateRef \| null`                                   | `null` → подвала нет         |
+| `sheetFooterTemplate` | `TemplateRef \| null`                                   | `null` → подвал кита         |
 | `sheetMoreTemplate`   | `TemplateRef \| null`                                   | `null` → без «⋮» в шапке     |
 
 В шторке опция — карточка с флажком кита справа, в виде `toggles` — с переключателем.
-Необязательное поле опции `description` стоит второй строкой карточки. «Готово» стоит справа в
-шапке шторки, в подвале остались счётчик и сброс. `[sheetCards]="false"` возвращает прежние
-строки.
+Необязательное поле опции `description` стоит второй строкой карточки. «Готово» стоит в
+подвале на всю ширину, в виде списка над ней счётчик, а «Сбросить» — значок справа в шапке.
+`[sheetCards]="false"` возвращает прежние строки.
 
 ## Входы от основы полей
 

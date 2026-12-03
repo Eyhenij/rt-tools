@@ -1,34 +1,9 @@
-import { signal } from '@angular/core';
 import { applicationConfig, Decorator, Meta, StoryObj } from '@storybook/angular';
 
 import { openStoryOverlay } from '../../../../showcase/story-overlay';
+import { storyWindowOf } from '../../../../showcase/story-window';
 import { BreakpointsService } from '../../../platform';
 import { TestRtAsideSheetComponent } from './component/test-rt-aside-sheet.component';
-
-/**
- * Служба брейкпоинтов с ответами окна заданной ширины. Вид шторки выбирается в миг открытия панели,
- * а окно историей не задать: узел, который служба перерисовала бы после смены окна, не получил бы
- * состояния витрины. Поэтому подменяется источник ответа — с первой отрисовки.
- */
-function windowOf(width: number): BreakpointsService {
-    const phone: boolean = width <= 480;
-    const answers: Pick<
-        BreakpointsService,
-        'mobile' | 'tablet' | 'desktop' | 'narrow' | 'viewportNarrow' | 'belowNarrow' | 'phone' | 'placeWidth' | 'registerPlace'
-    > = {
-        mobile: signal(phone),
-        tablet: signal(!phone),
-        desktop: signal(false),
-        narrow: signal(true),
-        viewportNarrow: signal(true),
-        belowNarrow: signal(true),
-        phone: signal(phone),
-        placeWidth: signal(width),
-        registerPlace: (): (() => void) => (): void => undefined,
-    };
-
-    return answers as BreakpointsService;
-}
 
 /** Окно телефона из макета асайда-шторки. */
 const PHONE_WINDOW: { readonly width: number; readonly height: number } = { width: 375, height: 812 };
@@ -42,8 +17,8 @@ const LIST_OPEN_MS: number = 300;
 /** Поднятая шторка панели: по ней кадр ждёт, что шторка встала на место. */
 const OPEN_SHEET: string = '.rt-aside-overlay .rt-bottom-sheet--open';
 
-const PHONE: Decorator = applicationConfig({ providers: [{ provide: BreakpointsService, useValue: windowOf(PHONE_WINDOW.width) }] });
-const SIDE: Decorator = applicationConfig({ providers: [{ provide: BreakpointsService, useValue: windowOf(SIDE_WINDOW.width) }] });
+const PHONE: Decorator = applicationConfig({ providers: [{ provide: BreakpointsService, useValue: storyWindowOf(PHONE_WINDOW.width) }] });
+const SIDE: Decorator = applicationConfig({ providers: [{ provide: BreakpointsService, useValue: storyWindowOf(SIDE_WINDOW.width) }] });
 
 /** Кадр шторки телефона: вся страница, оверлей шторки, окно 375×812. */
 const PHONE_SHOT: { snapshot: { fullPage: boolean; overlay: string; viewport: typeof PHONE_WINDOW } } = {
@@ -54,8 +29,8 @@ const PHONE_SHOT: { snapshot: { fullPage: boolean; overlay: string; viewport: ty
  * Асайд на телефоне — шторка во всю высоту. Каждая история — кадр одобренного макета: панель
  * записи, вопрос о правках внизу, отборы полосы, сведения рабочего стола, настройки колонок, вид
  * списка, панель приложения, вкладки каруселью, длинный ряд вкладок, значки из подвала в шапке,
- * «⋮» и второй экран, переполненная шапка, своё «Ещё», кнопка приложения в подвале; последняя —
- * окно 600 точек, где панель сбоку.
+ * «⋮» и второй экран, переполненная шапка, своё «Ещё», кнопка приложения в подвале, меню и «Удалить»
+ * панели в шапке; последняя — окно 600 точек, где панель сбоку.
  * Панели стоят в оверлее, поэтому кадр снимает всю страницу.
  */
 export default {
@@ -243,6 +218,17 @@ export const OwnMoreTemplate: TStory = {
 /** Кнопка приложения в подвале (кадр 8811:460): `asideSheetPlace="footer"` — в рамке над «Сохранить». */
 export const FooterPlace: TStory = {
     args: { frame: 'footer-place' },
+    decorators: [PHONE],
+    parameters: PHONE_SHOT,
+    play: open,
+};
+
+/**
+ * Меню и «Удалить» панели в шапке (кадр 8893:3533): меню кита серым кругом, за ним «Дублировать» из
+ * подвала, «Удалить» крайняя справа.
+ */
+export const HeaderActions: TStory = {
+    args: { frame: 'header-actions' },
     decorators: [PHONE],
     parameters: PHONE_SHOT,
     play: open,

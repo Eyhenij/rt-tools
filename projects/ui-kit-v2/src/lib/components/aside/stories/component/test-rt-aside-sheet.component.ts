@@ -36,6 +36,7 @@ const PANEL_FRAMES: ReadonlySet<TAsideSheetFrame> = new Set<TAsideSheetFrame>([
     'overfull',
     'own-more',
     'footer-place',
+    'header-actions',
 ]);
 
 /** Колонки таблицы броней: их показывает панель настроек колонок. */

@@ -10,6 +10,9 @@ import { RtDetailRowComponent } from '../../../detail-list/rt-detail-row.compone
 import { RtFieldComponent } from '../../../field/rt-field.component';
 import { RtIconButtonComponent } from '../../../icon-button/rt-icon-button.component';
 import { RtInputComponent } from '../../../input/rt-input.component';
+import { RtMenuContentDirective } from '../../../menu/rt-menu-content.directive';
+import { RtMenuItemComponent } from '../../../menu/rt-menu-item.component';
+import { RtMenuComponent } from '../../../menu/rt-menu.component';
 import { RtTabDirective } from '../../../tabs/rt-tab.directive';
 import { RtTabsComponent } from '../../../tabs/rt-tabs.component';
 import { RtAsideFooterComponent } from '../../footer/rt-aside-footer.component';
@@ -23,7 +26,8 @@ import { RT_ASIDE_DATA } from '../../rt-aside.tokens';
  * Панель кадра макета, которую открывает служба кита: запись брони, панель приложения, запись во
  * вкладках, длинный ряд вкладок и подвал с двумя кнопками.
  */
-export type TAsideSheetPanel = 'record' | 'app' | 'tabs' | 'long-tabs' | 'footer' | 'more' | 'overfull' | 'own-more' | 'footer-place';
+export type TAsideSheetPanel =
+    'record' | 'app' | 'tabs' | 'long-tabs' | 'footer' | 'more' | 'overfull' | 'own-more' | 'footer-place' | 'header-actions';
 
 /** Бэйджи брони из макета панели записи. */
 const BOOKING_BADGES: readonly IRtAsideHeader.Badge[] = [
@@ -50,6 +54,9 @@ const BOOKING_BADGES: readonly IRtAsideHeader.Badge[] = [
         RtFieldComponent,
         RtInputComponent,
         RtIconButtonComponent,
+        RtMenuComponent,
+        RtMenuContentDirective,
+        RtMenuItemComponent,
         RtTabsComponent,
         RtTabDirective,
         RtButtonDirective,

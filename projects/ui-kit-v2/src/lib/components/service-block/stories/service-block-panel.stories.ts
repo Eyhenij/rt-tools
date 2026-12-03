@@ -1,6 +1,9 @@
-import { Meta, StoryObj } from '@storybook/angular';
+import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/angular';
 
-import { IStorySnapshotHost } from '../../../../showcase';
+import { IStorySnapshotHost, openStoryOverlay } from '../../../../showcase';
+import { storyWindowOf } from '../../../../showcase/story-window';
+import { BreakpointsService } from '../../../platform';
+import { TestRtServiceBlockPanelSheetComponent } from './component/test-service-block-panel-sheet.component';
 import { TestRtServiceBlockPanelComponent } from './component/test-service-block-panel.component';
 
 /**
@@ -31,7 +34,22 @@ const IN_FORM_SNAPSHOT: IStorySnapshotHost = { snapshot: { viewport: { width: 76
 
 export const InForm: TStory = { parameters: IN_FORM_SNAPSHOT };
 
-/** Окно телефона 375 × 902, как кадр эталона «Stripe · 375»: панель во весь экран, кнопки в одну строку. */
-const PHONE_SNAPSHOT: IStorySnapshotHost = { snapshot: { viewport: { width: 375, height: 902 }, fullPage: true } };
+/**
+ * Окно телефона 375 × 902, как кадр эталона «Stripe · 375»: панель открыта службой кита и стоит
+ * шторкой — «×» и заголовок в шапке, «Сохранить» в подвале на всю ширину.
+ */
+const PHONE_SNAPSHOT: IStorySnapshotHost = {
+    snapshot: { viewport: { width: 375, height: 902 }, fullPage: true, overlay: '.rt-aside-overlay .rt-bottom-sheet--open' },
+};
 
-export const Phone: TStory = { parameters: PHONE_SNAPSHOT };
+export const Phone: TStory = {
+    decorators: [
+        applicationConfig({ providers: [{ provide: BreakpointsService, useValue: storyWindowOf(375) }] }),
+        moduleMetadata({ imports: [TestRtServiceBlockPanelSheetComponent] }),
+    ],
+    parameters: PHONE_SNAPSHOT,
+    render: (): { template: string } => ({ template: '<app-service-block-panel-sheet />' }),
+    play: async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+        await openStoryOverlay(canvasElement);
+    },
+};
