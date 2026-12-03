@@ -372,6 +372,25 @@ about it lies there too. The same file without the header still demands a pair
 
 Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
 
+### SC-AK-2099 — a bypass line in the file of the body lets the commit through
+
+Given a commit that lacks its document, and a file of the body with `Docs-skip: <reason>` at the
+start of a line
+When the commit is made with `-F` and a relative path, with `--file=` and a full path, with the
+path in quotes, with `git -c <setting>` before `commit`, or as the first of two chained commits
+Then the documents guard lets it through
+
+Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
+
+### SC-AK-2100 — a file without the line, the standard input and a missing file are refused as before
+
+Given the same commit
+When the file of the body names the line only in the middle of a line, the body comes by `-F -`, the
+file does not exist, or `-F <file>` stands only inside a body of `-m`, `-am` or `-m"…"`
+Then the documents guard refuses it
+
+Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
+
 ### SC-AK-857 — an interpreter is checked by its body, not by its name
 
 Given a command calls an interpreter and gives it the path of a file as the first argument

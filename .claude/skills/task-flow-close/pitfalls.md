@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-close.md · 99acd720a50f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow-close.md · 6f91cf39ac20 · правится надстройкой, не здесь -->
 # Closing the work — cold part
 
 The pattern `task-flow-close` whole, in two files: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -163,6 +163,6 @@ not hold on that alone. A message lives until the next message, and the merge de
 the PR page — there is no conversation there at all. The owner merges as soon as they see green, and
 a PR opened without the section goes into main before the section is appended. That is how a task
 folder once went unsorted while the run was going. The section stands last and says exactly one
-thing: is anything left before the merge.
+thing: what the work leaves outside the tree for a person's hand, or «Ничего».
 
 ```markdown

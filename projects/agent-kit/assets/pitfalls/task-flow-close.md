@@ -162,6 +162,6 @@ not hold on that alone. A message lives until the next message, and the merge de
 the PR page — there is no conversation there at all. The owner merges as soon as they see green, and
 a PR opened without the section goes into main before the section is appended. That is how a task
 folder once went unsorted while the run was going. The section stands last and says exactly one
-thing: is anything left before the merge.
+thing: what the work leaves outside the tree for a person's hand, or «Ничего».
 
 ```markdown

@@ -51,7 +51,7 @@ map="$rt_hooks_dir/../rt-kit/defaults/turn-map.md"
 # There are two places, and one order between them. The handover of a branch with a task folder lies
 # as a section of its progress: it is committed and travels with the branch, so it survives a move
 # to another machine. A file outside the tree is the fallback: for work without a task folder the
-# section has nowhere to lie. Once the section is found, the file is not read: it is the same
+# section has nowhere to lie. Once the section is found, any other file is not read: it is the same
 # handover, and the second copy is older than the first.
 tasks_dir="${RT_TASKS_DIR:-docs/tasks}"
 progress=''
@@ -72,7 +72,16 @@ fi
 handoff=''
 [ -n "$branch" ] && handoff="$ROOT/$handoff_dir/$branch.md"
 
-if [ -n "$section" ]; then
+# A file the hook wrote in place of the section while a push set of this copy ran is the fresher
+# handover: its first line says so, and the hook removes it when it writes the section again. A file
+# without that line — of the session-closing command, or older than the line — loses to the section.
+# It stays after the read: removed here, it would be lost to a session that ends with no compaction,
+# and the stale section would come back.
+fresher_handoff=''
+[ -n "$handoff" ] && [ -n "$RT_HANDOFF_UNDER_SET" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = "$RT_HANDOFF_UNDER_SET" ] \
+    && fresher_handoff="$handoff"
+
+if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then
     printf 'HANDOVER OF THE PREVIOUS SESSION — the handover section of `%s/%s/progress.md`, in full below.\n\n' "$tasks_dir" "$branch"
     printf 'It was written by the previous session and describes the minute it was put together. Everything\n'
     printf 'it says about the tree is checked against the tree: a command of this turn outranks what was written yesterday.\n\n'

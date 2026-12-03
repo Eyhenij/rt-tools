@@ -56,6 +56,17 @@ session.
   English, and in the folders of the tree before the translation in Russian. The handover is gathered
   from both the same, and a progress of the work that outgrew the threshold is cut by the section
   under either of the two names.
+- **While a push set of this copy runs, the handover goes to the file outside the tree.** A section
+  written into the progress under the set makes the copy dirty, and the set ends not judged. The set
+  is known by the number of its process in the git directory and by the command of that process: a
+  number left by a killed set may belong to another process by now. The file opens with a line that
+  says it was written under a set, and a section written into the progress removes only such a file.
+  A file of the session-closing command found under a set is not overwritten: its text goes below the
+  new handover and is carried over by a second compaction under the same set.
+- **The file written under a set is the fresher handover beside the section, and the entry reads
+  it.** A file without that line — of the session-closing command, or written before the line
+  existed — loses to the section. The entry does not remove the file: removed on the read, it would
+  be lost to a session that ends with no squeeze, and the stale section would come back.
 - **The handover of the past session arrives in the context at the launch, it is not put into the
   chat by hand.** Written by the hook and read by nobody, it equals one not written: the next session
   knows nothing of it and starts from an empty place.

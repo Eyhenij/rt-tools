@@ -228,7 +228,7 @@ Closes #7
 
 ## Оставшийся шаг
 
-Слить PR; вне задачи осталось одно.
+Секрет завести на хостинге; вне задачи осталось одно.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)'
 
@@ -349,7 +349,7 @@ report "the owner word of the progress: not a code block, not the rules, not wha
 report "the answer of the approval" "$(part 'Одобрение плана')" '«Одобряю план RT-7 (Recommended)»'
 report "the sections of the body: what confirms it" "$(part 'Чем подтверждено' | head -1)" '- Сценарии 12, провалов 0.'
 report "the sections of the body: a heading in a code block ends none" "$(has '## не заголовок')" 1
-report "the sections of the body: the step left" "$(part 'Оставшийся шаг')" 'Слить PR; вне задачи осталось одно.'
+report "the sections of the body: the step left" "$(part 'Оставшийся шаг')" 'Секрет завести на хостинге; вне задачи осталось одно.'
 report "the sections of the body: the others are not taken" "$(has 'Это в запись не идёт') $(has 'То, что в запись не идёт')" '0 0'
 report "the footer is dropped, and the lines of the checks with it" "$(has '🤖') $(has 'E2E-skip') $(has 'Docs-skip') $(has 'Closes #7')" '0 0 0 0'
 report "the footer is dropped, a sentence of the same word is not" "$(has 'Closes the hole of the guard.')" 1

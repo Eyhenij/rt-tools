@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a conclusion about layout needs a number behind it — ready-made measurements, a computed value broken down over all nodes, a narrow screen through an iframe, pitfalls of the computer tool. Not for raising a stand — pattern browser-verification-stand.
 ---
-<!-- rt-kit v0.43.0 · patterns/browser-verification-measure.md · 57ec02f4ffd4 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/browser-verification-measure.md · b02eb472ad1f · правится надстройкой, не здесь -->
 
 # Measurement instead of a look
 
@@ -130,6 +130,16 @@ The answer is read by three signs, and the first is not about looks:
 The frame width is smaller than the ordered one by a scrollbar, so the comparison is against `got`,
 not against the number from the list. A threshold named by the ordered width turns out on the other
 side of itself in the frame.
+
+## A panel at its anchor
+
+A panel placed against its anchor is measured across anchor places and heights. Its place depends
+on where the anchor stands in the row and how much room the window leaves under it, and one frame
+of one width shows one case of many. The anchor is put at the start, the middle and the end of its
+row, and the window is taken at two heights: one with room below the anchor, one without. For each
+pair the panel's box is read and compared with the window's: a panel past the bottom or a side edge
+is the defect. A review found such a panel past the bottom of a low window after the widths had
+passed.
 
 ## Narrow screen
 
