@@ -32,7 +32,7 @@
       mirrors: { git: source.git, steps: source.steps },
       done: { git: source.git, tree: source.tree, marks: source.marks, steps: source.steps },
     },
-    footprint: { touched: { git: source.git } },
+    footprint: { touched: { git: source.git, design: source.design } },
     design: {
       held: { git: source.git, design: source.design, coupling: source.coupling },
       gaps: { git: source.git, design: source.design, coupling: source.coupling },

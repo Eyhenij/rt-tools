@@ -12,7 +12,7 @@ refused "no section in the body: what confirms it" '«Чем подтвержд�
 BODY="$(without "$FULL" '## Оставшийся шаг')"
 repo
 refused "no section in the body: the step left" '«Оставшийся шаг»'
-BODY="$(printf '%s\n' "$FULL" | grep -v '^Слить PR')"
+BODY="$(printf '%s\n' "$FULL" | grep -v '^Секрет завести')"
 repo
 refused "no section in the body: only the footer in it" '«Оставшийся шаг»'
 BODY="$(printf '%s\n' "$FULL" | sed 's/^Closes #7/Closes #99/')"

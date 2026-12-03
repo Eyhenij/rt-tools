@@ -4,7 +4,7 @@ kind: pattern
 rule: spec-driven
 description: Pattern of rule spec-driven. Load when creating or editing a law in docs/constitution, a rule or a pattern in .claude/skills — ready-made headers, the section set of each layer, the binding table, the sign that a rule is due for splitting. Not for a domain spec — that is pattern spec-driven-domain.
 ---
-<!-- rt-kit v0.43.0 · patterns/spec-driven-rule.md · 853b03c5b9ba · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/spec-driven-rule.md · a8f3cd04004d · правится надстройкой, не здесь -->
 
 # Law, rule and pattern
 
@@ -266,7 +266,9 @@ reference — it changes how a story is written.
   from a subdirectory, with a quote and a second line in its values.
 - An article that orders something over another rule's subject — the plan, the progress, the PR — was
   written without reading that rule, and the two say different things. The rule of the subject is
-  looked up first, and the new article quotes the nearest one of its articles.
+  looked up first, and the new article quotes the nearest one of its articles. A miss added to a
+  pattern is read against that pattern's own sample the same way:
+  a miss the sample breaks teaches both, and the reader follows the sample.
 - A split left a pointer under the old state heading and cut its next-move line together with the
   moved text. A heading of the form «State `name`» keeps every duty of a state section wherever it
   stands, and the check of the next move reads it so: the pointer names its own next move, or the

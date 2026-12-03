@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/flow.js · dea967cd8809 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/flow.js · 306988c679c1 · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
@@ -33,7 +33,7 @@
       mirrors: { git: source.git, steps: source.steps },
       done: { git: source.git, tree: source.tree, marks: source.marks, steps: source.steps },
     },
-    footprint: { touched: { git: source.git } },
+    footprint: { touched: { git: source.git, design: source.design } },
     design: {
       held: { git: source.git, design: source.design, coupling: source.coupling },
       gaps: { git: source.git, design: source.design, coupling: source.coupling },
