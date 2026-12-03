@@ -49,7 +49,7 @@ import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
-import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runPlanCommand } from './plan-commands.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
@@ -317,9 +317,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -348,10 +348,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
         }
-        if (['plan-read', 'plan-run', 'plan-window'].includes(command)) {
+        if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call'].includes(command)) {
             const source = await openSources(model, dirname(path));
             const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
             const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };
+            // The hook of the window and of the exit: its input, the role records of its session, the roles and the mark.
+            if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
             const result = runPlanCommand(command, process.argv.slice(3), ctx);
             console.log(result.lines.join('\n'));
             process.exit(result.code);

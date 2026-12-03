@@ -10,9 +10,13 @@
  *                                   and of the own commit bodies after the plan commit
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder read by `git`,
  *                                   null where the branch added no plan
+ *   currentOf(folder)               { plan, grillHash } — the same read by the history of this copy, and the
+ *                                   fingerprint of the grill as it stands
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+
+import { open as openGit } from './git.mjs';
 
 /** The text a fingerprint is taken of: line ends without `\r`, lines without trailing spaces. */
 const normalized = (text) =>
@@ -63,4 +67,10 @@ export function planOf(git, folder) {
     const bodies = own.slice(own.findIndex((commit) => commit.sha === sha) + 1).map((commit) => commit.text ?? '');
     const text = effectivePlan(plan, progress, bodies);
     return { sha, text, hash: planHash(text) };
+}
+
+export function currentOf(folder) {
+    const git = openGit();
+    const grill = existsSync(`${folder}/grill.md`) ? readFileSync(`${folder}/grill.md`, 'utf8') : git.lastVersion(`${folder}/grill.md`);
+    return { plan: planOf(git, folder), grillHash: grill === null ? null : planHash(effectivePlan(grill, '', [])) };
 }

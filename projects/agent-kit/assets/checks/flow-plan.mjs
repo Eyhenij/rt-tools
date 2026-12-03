@@ -35,7 +35,7 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
-import { STEP_LIMIT_MS, StepRefused, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
+import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
@@ -93,6 +93,53 @@ export function rolesOfPlan(root, text) {
     } finally {
         if (holder) rmSync(holder, { recursive: true, force: true });
     }
+}
+
+/** The roles of the full path that prove their reading of a plan; a light plan needs the last alone. */
+export const PATH_ROLES = ['product-strategist', 'goal-critic', 'qa-engineer'];
+
+/** The text of a file on the main branch of the tree at `root`, or null: `origin/HEAD`, then `origin/main`, then `main`. */
+const mainText = (root, path) => {
+    for (const ref of ['origin/HEAD', 'origin/main', 'main']) {
+        const shown = gitOut(['show', `${ref}:${path}`], root);
+        if (shown.status === 0) return shown.stdout;
+    }
+    return null;
+};
+
+/**
+ * The roles that prove the reading of a plan before any window about it: the three of the full path, or
+ * `qa-engineer` alone where the tree's command names the plan light, minus `rolesOff` and the roles
+ * without a file. Both are read from the main branch: a branch does not switch off the roles judging it.
+ */
+export function pathRoles(root, text) {
+    let settings = {};
+    try {
+        settings = JSON.parse(mainText(root, '.claude/rt-kit.json') ?? '{}');
+    } catch {
+        settings = {};
+    }
+    const off = new Set(Array.isArray(settings.rolesOff) ? settings.rolesOff : []);
+    const agents = settings.layout?.agents ?? '.claude/agents';
+    const roles = rolesOfPlan(root, text).length === 0 ? ['qa-engineer'] : PATH_ROLES;
+    return roles.filter((role) => !off.has(role) && mainText(root, `${agents}/${role}.md`) !== null);
+}
+
+/**
+ * What `plan-ask-call` judges by, besides the tree: the hook input from stdin, the role records of its
+ * session, the roles of the path and whether the approval mark of the branch holds.
+ */
+export function planAskInput(root, source) {
+    const text = readFileSync(0, 'utf8');
+    const input = text.trim() ? JSON.parse(text) : null;
+    if (input?.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
+    const task = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
+    return {
+        input,
+        records: () => source('session').roleRecords(),
+        roles: (plan) => pathRoles(root, plan),
+        holds: (branch, sha) => approvalFault(source('marks').approval(branch), sha, task(branch), openRecords(root)) === null,
+    };
 }
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
