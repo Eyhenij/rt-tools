@@ -221,6 +221,8 @@ test.describe('раздел чата', () => {
         const retry: Locator = qa(page, 'chat-talks').locator('[qa-dataid="thread-list-retry"]');
         await expect(retry).toBeVisible();
         await expect(qa(page, 'chat-talks')).toContainText('Прочитать не удалось');
+        await expect(qa(page, 'chat-talks')).toContainText('Проверьте соединение');
+        await expect(retry).toHaveText('Повторить');
         await expect(talks(page)).toHaveCount(0);
 
         await retry.click();

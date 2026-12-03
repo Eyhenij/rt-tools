@@ -26,10 +26,6 @@
     }
   },
   "paths": {
-    "docs/plans/intake-merge-engine.md": {
-      "reason": "the plan of the epic RT-3756 lives in its epic branch until that epic merges; the plan of RT-3755 already names it as the place its two handed-over tasks are led",
-      "task": "RT-3756"
-    },
     ".claude/rt-kit/browser-device-id": {
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"

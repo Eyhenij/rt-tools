@@ -1,6 +1,8 @@
 import { signal, Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 
+import { BehaviorSubject } from 'rxjs';
+
 import { RT_KIT_LOCALE } from '../../i18n';
 import { createRtFixture, el, qa, rtViewportOf, textOf } from '../../../testing/rt-kit-testing';
 import { RtDateRangeComponent } from './rt-date-range.component';
@@ -15,8 +17,8 @@ interface ISheet {
     readonly changes: Array<IRtDateRange.Value | null>;
 }
 
-function openWith(value: IRtDateRange.Value | null): ISheet {
-    const fixture: TFixture = createRtFixture(RtDateRangeComponent, {}, { providers: [RU_LOCALE, rtViewportOf(375)] });
+function openWith(value: IRtDateRange.Value | null, width: number | BehaviorSubject<number> = 375): ISheet {
+    const fixture: TFixture = createRtFixture(RtDateRangeComponent, {}, { providers: [RU_LOCALE, rtViewportOf(width)] });
     const changes: Array<IRtDateRange.Value | null> = [];
     fixture.componentInstance.writeValue(value);
     fixture.componentInstance.registerOnChange((next: IRtDateRange.Value | null): void => {
@@ -38,6 +40,15 @@ function press(fixture: TFixture, id: string): void {
     (found.querySelector('button') ?? found).click();
     fixture.detectChanges();
     fixture.detectChanges();
+}
+
+function tapDay(fixture: TFixture, iso: string): void {
+    (el(fixture, `[qa-dataid="calendar-day"][data-iso="${iso}"]`)?.nativeElement as HTMLElement).click();
+    fixture.detectChanges();
+}
+
+function sheetShown(fixture: TFixture): boolean {
+    return (node(fixture, 'date-range-sheet') as HTMLElement).classList.contains('rt-bottom-sheet--open');
 }
 
 function markedDays(fixture: TFixture): number {
@@ -90,5 +101,44 @@ describe('RtDateRangeComponent — подвал шторки: «Применит
 
         expect((node(fixture, 'date-range-sheet-apply') as HTMLButtonElement).disabled).toBe(true);
         expect((node(fixture, 'date-range-sheet-reset')?.querySelector('button') as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('SC-UKV-2115 — «Применить» с теми же днями закрывает шторку и об изменении не сообщает', (): void => {
+        const { fixture, changes }: ISheet = openWith({ start: '2026-09-10', end: '2026-09-14' });
+        const events: unknown[] = [];
+        fixture.componentInstance.selectionChange.subscribe((value: unknown): number => events.push(value));
+
+        tapDay(fixture, '2026-09-10');
+        tapDay(fixture, '2026-09-14');
+        press(fixture, 'date-range-sheet-apply');
+
+        expect(sheetShown(fixture)).toBe(false);
+        expect(changes).toEqual([]);
+        expect(events).toEqual([]);
+    });
+
+    it('SC-UKV-2116 — окно стало шире и снова уже: шторка сама не открывается', (): void => {
+        const width: BehaviorSubject<number> = new BehaviorSubject<number>(375);
+        const { fixture }: ISheet = openWith(null, width);
+        expect(sheetShown(fixture)).toBe(true);
+
+        width.next(1200);
+        fixture.detectChanges();
+        width.next(375);
+        fixture.detectChanges();
+
+        expect(sheetShown(fixture)).toBe(false);
+    });
+
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+        const { fixture, changes }: ISheet = openWith({ start: '2026-09-10', end: '2026-09-14' });
+        tapDay(fixture, '2026-09-11');
+        tapDay(fixture, '2026-09-12');
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+
+        press(fixture, 'date-range-sheet-apply');
+
+        expect(changes).toEqual([]);
     });
 });

@@ -35,7 +35,7 @@ import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';
-import { RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { RtOptionList, TRtOptionListAction } from '@rt-tools/ui-kit-v2/core';
@@ -96,6 +96,7 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtAutocompleteComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
         { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
@@ -381,7 +382,7 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
     /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
     protected applyPick(): void {
         // Кнопка выключена, пока подсказки грузятся; «применить» вопроса пишет отмеченное и тогда.
-        const taken: { value: TItem | null } | null = this.shownMark() === null ? null : this.pick.take();
+        const taken: { value: TItem | null } | null = this.shownMark() === null || this.isDisabled() ? null : this.pick.take();
         if (taken !== null && taken.value !== null) {
             this.onSelect(taken.value, true);
             return;

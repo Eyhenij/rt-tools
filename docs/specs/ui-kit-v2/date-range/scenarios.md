@@ -189,3 +189,19 @@ When the person opens the panel
 Then it opens in the bottom sheet; in a window 601px wide it opens as the popup with one month
 
 Covered by the component spec of the field.
+
+### SC-UKV-2115 — «Применить» on the period the field holds reports no change
+
+Given a period field with a value, open in its sheet, the same days picked again
+When «Применить» is pressed
+Then the sheet closes and neither the form nor `selectionChange` gets anything
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`.
+
+### SC-UKV-2116 — the sheet of the period does not open by itself
+
+Given the sheet of a period field open in a narrow window
+When the window becomes wide and then narrow again
+Then the sheet stays closed; the sheet of the date field does the same
+
+Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`.

@@ -5,6 +5,7 @@ import {
     forwardRef,
     inject,
     input,
+    linkedSignal,
     output,
     signal,
     viewChild,
@@ -140,7 +141,11 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
 
     /** Набранный текст не читается как диапазон в границах: поле помечено ошибкой. */
     protected readonly textInvalid: WritableSignal<boolean> = signal(false);
-    protected readonly sheetOpen: WritableSignal<boolean> = signal(false);
+    /** Шторка открыта; окно, ставшее шире порога, закрывает её: сама она потом не открывается. */
+    protected readonly sheetOpen: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
+        source: this.useSheet,
+        computation: (): boolean => false,
+    });
     /** Подсказка формы текста маской из чёрточек: `--.--.---- — --.--.----` в порядке языка интерфейса. */
     protected readonly shape: Signal<string> = computed((): string => rtRangeShape(this.#layout(), RT_DATE_SHAPE_MASK));
     /** Значение, прочитанное из формы: не пара дней по порядку поле показывает пустой. */
@@ -262,8 +267,15 @@ export class RtDateRangeComponent extends RtFormControlBase<IRtDateRange.Value |
         this.popover()?.close();
     }
 
+    /** Период, равный прежнему, только возвращает полю его текст; выключенное поле не пишет ничего. */
     protected onPicked(value: IRtDateRange.Value | null): void {
-        this.#commit(value);
+        const held: IRtDateRange.Value | null = this.range();
+        const same: boolean = value === null ? this.value() === null : value.start === held?.start && value.end === held.end;
+        if (this.isDisabled() || same) {
+            this.#accept(held);
+        } else {
+            this.#commit(value);
+        }
         this.markTouched();
     }
 

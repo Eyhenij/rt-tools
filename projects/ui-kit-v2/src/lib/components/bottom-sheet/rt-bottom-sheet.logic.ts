@@ -81,6 +81,35 @@ export function innerFocus(doc: Document, host: HTMLElement): HTMLElement | null
     return active !== null && host.contains(active) ? active : null;
 }
 
+/**
+ * Фокус закрытой шторке вернёт другой: мост панели выбора знает, какой узел триггера его берёт. Второй
+ * экран «⋮» стоит внутри самой шторки и возвращает фокус сам.
+ */
+export function focusReturnedByBridge(host: HTMLElement): boolean {
+    return host.closest('rt-popover-sheet') !== null && !host.parentElement?.closest('rt-bottom-sheet');
+}
+
+/**
+ * Значок шапки, выключившийся под фокусом, — «Сбросить» после сброса — отдаёт фокус панели шторки:
+ * браузер снял бы его на страницу, и Tab пошёл бы с её начала.
+ */
+export function holdActionFocus(host: HTMLElement): void {
+    if (typeof MutationObserver === 'undefined') {
+        return;
+    }
+    const observer: MutationObserver = new MutationObserver((records: MutationRecord[]): void => {
+        for (const { target } of records) {
+            const button: HTMLElement = target as HTMLElement;
+            const panel: HTMLElement | null = button.closest<HTMLElement>('.rt-bottom-sheet__panel');
+            const left: boolean = button === button.ownerDocument.activeElement && button.hasAttribute('disabled');
+            if (left && button.closest('.rt-bottom-sheet__action') !== null) {
+                panel?.focus({ preventScroll: true });
+            }
+        }
+    });
+    observer.observe(host, { attributes: true, attributeFilter: ['disabled'], subtree: true });
+}
+
 /** Фокус остался в шторке или упал с неё на страницу. Фокус, который уже увели в другое место, не трогают. */
 export function focusLeftBehind(doc: Document, host: HTMLElement): boolean {
     const active: Element | null = doc.activeElement;

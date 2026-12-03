@@ -221,6 +221,31 @@ describe('Выбор нескольких в шторке по новой рас
         expect(changes).toEqual([['kzn']]);
     });
 
+    it('SC-UKV-2111 — Escape на кнопке поля спрашивает о неприменённых отметках', (): void => {
+        const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk']);
+        rowsOf()[1].click();
+        settle(fixture);
+
+        const trigger: HTMLElement = qa(fixture, 'multiselect-trigger')?.nativeElement as HTMLElement;
+        trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        settle(fixture);
+
+        expect(document.querySelector('[qa-dataid="bottom-sheet-confirm"]')).not.toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Готово» не пишет', (): void => {
+        const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk']);
+        rowsOf()[1].click();
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        press(fixture, '.rt-popover-sheet [qa-dataid="multiselect-sheet-done"]');
+
+        expect(changes).toEqual([]);
+    });
+
     it('SC-UKV-1985 — «Выбрано: 0» стоит с открытия, смена объявляется вежливо, высота не меняется', (): void => {
         const { fixture }: IMarksFixture = openWithMarks('list', []);
         const info: HTMLElement | null = inSheet('popover-sheet-info');

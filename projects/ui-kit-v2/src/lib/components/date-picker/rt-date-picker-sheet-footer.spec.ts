@@ -202,6 +202,18 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(el(time, '[qa-dataid="bottom-sheet-header"] [qa-dataid="date-panel-now"]')).toBeNull();
     });
 
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+        const fixture: TFixture = field('date', '2026-09-10');
+        openSheet(fixture);
+        tapDay(fixture, '2026-09-14');
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        press(fixture, 'date-picker-sheet-apply');
+
+        expect(written(fixture)).toBe('10.09.2026');
+    });
+
     it('SC-UKV-1984 — «Сегодня» отмечает сегодняшний день, «Применить» его пишет', (): void => {
         const fixture: TFixture = field('date', '');
         openSheet(fixture);

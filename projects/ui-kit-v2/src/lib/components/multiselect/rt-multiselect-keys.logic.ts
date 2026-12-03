@@ -6,8 +6,15 @@ export interface IRtMultiselectKeyHandlers {
     readonly choose: () => void;
     /** Escape: закрыть панель. */
     readonly close: () => void;
+    /** Список открыт в шторке: Escape берёт она сама — неприменённые отметки она спрашивает. */
+    readonly inSheet: () => boolean;
     /** Боковые стрелки: раскрыть или свернуть ветку дерева. */
     readonly side: (key: string) => void;
+}
+
+/** Escape списка, открытого в шторке, — не клавиша списка. */
+function ownAction(action: TRtOptionListAction, handlers: IRtMultiselectKeyHandlers): TRtOptionListAction {
+    return action === 'close' && handlers.inSheet() ? 'none' : action;
 }
 
 /**
@@ -15,7 +22,7 @@ export interface IRtMultiselectKeyHandlers {
  * закрытие и боковые стрелки уходят полю. Клавиша, которую список не знает, остаётся браузеру.
  */
 export function rtMultiselectOpenKey(event: KeyboardEvent, list: RtOptionList, handlers: IRtMultiselectKeyHandlers): void {
-    const action: TRtOptionListAction = list.actionOf(event.key);
+    const action: TRtOptionListAction = ownAction(list.actionOf(event.key), handlers);
     if (action === 'none') {
         return;
     }

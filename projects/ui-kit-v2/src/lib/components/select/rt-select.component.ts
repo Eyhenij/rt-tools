@@ -31,7 +31,7 @@ import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
-import { RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtPopover } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -99,6 +99,7 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtSelectComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
         { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
@@ -380,7 +381,7 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
 
     /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
     protected applyPick(): void {
-        const taken: { value: TValue | null } | null = this.unsaved() ? this.pick.take() : null;
+        const taken: { value: TValue | null } | null = this.unsaved() && !this.isDisabled() ? this.pick.take() : null;
         if (taken !== null) {
             this.value.set(taken.value);
             this.emitChange(taken.value);
@@ -413,7 +414,7 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
 
     #handleOpenKeydown(event: KeyboardEvent): void {
         const action: TRtOptionListAction = this.optionList.actionOf(event.key);
-        if (action === 'none') {
+        if (!this.#ownsKey(action)) {
             return;
         }
         event.preventDefault();
@@ -443,6 +444,11 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
                 this.#sideKey(event.key);
                 break;
         }
+    }
+
+    /** Клавиша списка; Escape при открытой шторке берёт она сама: неприменённый выбор она спрашивает. */
+    #ownsKey(action: TRtOptionListAction): boolean {
+        return action !== 'none' && (action !== 'close' || !this.popover().shownInSheet());
     }
 
     #sideKey(key: string): void {

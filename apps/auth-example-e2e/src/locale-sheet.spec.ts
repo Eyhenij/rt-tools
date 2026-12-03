@@ -48,6 +48,20 @@ test.describe('the language choice of the entry page', () => {
         await expect(sheetOf(page)).toHaveCount(0);
     });
 
+    test('SC-UKV-2111 — on a phone Escape with nothing to apply closes the sheet and keeps the language', async ({ page }) => {
+        await page.setViewportSize({ width: 375, height: 812 });
+        await openLocales(page);
+        const trigger: Locator = page.getByTestId('kc-locales').getByTestId('select-trigger');
+        const label: string = ((await trigger.textContent()) ?? '').trim();
+        await expect(sheetOf(page)).toBeVisible();
+
+        await page.keyboard.press('Escape');
+
+        await expect(sheetOf(page)).toHaveCount(0);
+        await expect(page.getByTestId('bottom-sheet-confirm')).toHaveCount(0);
+        await expect(trigger).toContainText(label);
+    });
+
     test('SC-UKV-1610 — wider than a phone the panel opens next to the trigger', async ({ page }) => {
         await openLocales(page);
 
