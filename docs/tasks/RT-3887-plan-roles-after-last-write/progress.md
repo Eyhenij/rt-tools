@@ -57,6 +57,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   роли. Affected stage of the plan: все.
 - **Сверка кода с одобренным планом вынесена в RT-3898** того же выпуска по ревью 03.12.2026. Affected stage
   of the plan: все.
+- **Превышение бюджета `projects/agent-kit/assets/checks/flow-plan.mjs`:** 375 → 442 строки, плюс 67 вместо
+  плюс 60. `plan-red` проверяет доказательства ролей и окно точной формы на месте, а `planAskInput` собирает
+  вход хука рядом с `pathRoles`. Affected stage of the plan: 2.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
