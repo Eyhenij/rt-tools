@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-step.mjs · df9f7354b5af · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-step.mjs · fade7808744e · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -76,8 +76,9 @@ export function progressOfStep(versions, latest, number) {
 export const revertMove = (removedBy) =>
     `fix what the step measures and measure it again; a fix that lies in the folder — a check replaced in the progress, a folder file edited after the plan — needs the folder back: \`git revert --no-edit ${removedBy}\` takes back the whole commit, the archive record too; then take the folder apart again`;
 
-/** A replacement of a step check in the progress. */
-const REPLACEMENT = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner's word):\s+«.+»)?\s*$/u;
+/** A replacement of a step check in the progress: the template lives with the effective plan. */
+const { LIFT } = await import(pathToFileURL(source('plan-text.mjs')).href);
+const REPLACEMENT = LIFT.replacement;
 
 /** A step the engine does not measure, with the reason. */
 export class StepRefused extends Error {

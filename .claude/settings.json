@@ -26,7 +26,7 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/dispatch.sh PreToolUse",
-            "timeout": 6000
+            "timeout": 6120
           }
         ]
       },

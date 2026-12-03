@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/task-flow-script.mjs · f5b529636e2e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/task-flow-script.mjs · 0dd2d6b78ff3 · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -50,7 +50,8 @@ import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
-import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { runPlanCommand } from './plan-commands.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
@@ -196,6 +197,10 @@ export const GUARD_SETTINGS = {
         '(?:^|/)task-flow-script\\.mjs$',
         '^projects/agent-kit/assets/checks/flow-[\\w-]+\\.mjs$',
         '^tools/flow-[\\w-]+\\.mjs$',
+        // The plan gate: its engine files, the legacy marks it lists once, and the role records it reads.
+        '(?:^projects/agent-kit/assets/checks/|^tools/)plan-[\\w-]+\\.mjs$',
+        '(?:^|/)rt-kit/approval-legacy\\.json$',
+        '/subagents/agent-[\\w-]+\\.(?:jsonl|meta\\.json)$',
     ],
 };
 
@@ -317,9 +322,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -348,7 +353,16 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
         }
-        if (command === 'states') console.log(stateLines(model).join('\n'));
+        if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call'].includes(command)) {
+            const source = await openSources(model, dirname(path));
+            const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
+            const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };
+            // The hook of the window and of the exit: its input, the role records of its session, the roles and the mark.
+            if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
+            const result = runPlanCommand(command, process.argv.slice(3), ctx);
+            console.log(result.lines.join('\n'));
+            process.exit(result.code);
+        } else if (command === 'states') console.log(stateLines(model).join('\n'));
         else if (command === 'step') {
             const source = await openSources(model, dirname(path));
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks'), owner: source('owner') };

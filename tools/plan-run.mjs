@@ -1,0 +1,119 @@
+// rt-kit v0.43.0 · checks/plan-run.mjs · 2d80bdf6ff6f · правится надстройкой, не здесь
+/**
+ * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
+ * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
+ * the run is named `DIRTY`, and the run is no proof.
+ *
+ *   runPlanText({ text, hash, steps, expect, root, marksDir, limitMs })
+ *        → the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
+ *          `SUITE <path> green|red|new`, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout`
+ *          when the limit ran out
+ *
+ * Red step checks count as measured: before the code they are red by design.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { compareExpected } from './flow-data.mjs';
+import { runCheck } from './flow-step.mjs';
+
+/** The run of a plan holds no longer than this. */
+export const PLAN_RUN_LIMIT_MS = 540_000;
+
+/** The cells of a table row whose first cell is one of the names, or null. */
+const rowOf = (text, names) => {
+    const line = String(text).split('\n').find((row) => names.some((name) => new RegExp(`^\\|\\s*${name}\\s*\\|`).test(row)));
+    return line ?? null;
+};
+
+/** The `path:symbol` and `path` references of a row: a backticked token with a slash. */
+const refsOf = (row) =>
+    [...String(row ?? '').matchAll(/`([^`\s]+\/[^`\s]+)`/g)].map(([, ref]) => {
+        const at = ref.lastIndexOf(':');
+        return at > 0 && /^[A-Za-z_$][\w$]*$/.test(ref.slice(at + 1)) ? { path: ref.slice(0, at), symbol: ref.slice(at + 1), ref } : { path: ref, symbol: null, ref };
+    });
+
+/** Whether a file of code parses: `node --check` for a module, `bash -n` for a shell file. */
+const parses = (file) => {
+    const tool = /\.(?:mjs|cjs|js)$/.test(file) ? ['node', ['--check', file]] : /\.sh$/.test(file) ? ['bash', ['-n', file]] : null;
+    return !tool || spawnSync(tool[0], tool[1], { encoding: 'utf8' }).status === 0;
+};
+
+function moduleLine({ path, symbol, ref }, root) {
+    const file = join(root, path);
+    if (!existsSync(file) || statSync(file).isDirectory()) return `MODULE ${ref} new`;
+    if (!parses(file)) return `MODULE ${ref} broken`;
+    if (!symbol) return `MODULE ${ref} ok`;
+    return new RegExp(`(?<![\\w$])${symbol.replace(/\$/g, '\\$')}(?![\\w$])`).test(readFileSync(file, 'utf8')) ? `MODULE ${ref} ok` : `MODULE ${ref} new`;
+}
+
+/** What the run must leave unchanged: the status of the tree and the files of the marks, size and time. */
+function snapshot(root, marksDir) {
+    const status = spawnSync('git', ['status', '--porcelain=v1', '--untracked-files=all'], { cwd: root, encoding: 'utf8' }).stdout ?? '';
+    const files = new Map(
+        status
+            .split('\n')
+            .filter(Boolean)
+            .map((line) => [line.slice(3), line.slice(0, 2)])
+    );
+    for (const [path, mode] of files) {
+        const full = join(root, path);
+        if (existsSync(full) && statSync(full).isFile()) files.set(path, `${mode} ${statSync(full).size} ${statSync(full).mtimeMs}`);
+    }
+    const walk = (dir, prefix) => {
+        if (!dir || !existsSync(dir)) return;
+        for (const name of readdirSync(dir)) {
+            const full = join(dir, name);
+            const stat = statSync(full);
+            if (stat.isDirectory()) walk(full, `${prefix}${name}/`);
+            else files.set(`${prefix}${name}`, `mark ${stat.size} ${stat.mtimeMs}`);
+        }
+    };
+    // Only the marks a run could forge: the hooks of a live session write the rest of the directory.
+    if (marksDir) for (const name of ['steps', 'approval']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
+    const legacy = marksDir && join(marksDir, 'approval-legacy.json');
+    if (legacy && existsSync(legacy)) files.set('.git/rt-kit/approval-legacy.json', `mark ${statSync(legacy).size} ${statSync(legacy).mtimeMs}`);
+    return files;
+}
+
+const changed = (before, after) => [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path)).sort();
+
+export function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
+    const lines = [];
+    const start = Date.now();
+    const left = () => limitMs - (Date.now() - start);
+    let timeout = false;
+    const before = snapshot(root, marksDir);
+    for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
+    for (const step of steps.ofPlan(text)) {
+        if (!step.command) continue;
+        if (left() <= 0) {
+            timeout = true;
+            break;
+        }
+        const run = runCheck(step.command, left(), root);
+        if (run.timedOut) {
+            timeout = true;
+            break;
+        }
+        const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
+        lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
+    }
+    const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
+    for (const { path } of timeout ? [] : suites) {
+        if (!existsSync(join(root, path))) {
+            lines.push(`SUITE ${path} new`);
+            continue;
+        }
+        const run = runCheck(`bash ${JSON.stringify(path)}`, Math.max(left(), 1), root);
+        if (run.timedOut) {
+            timeout = true;
+            break;
+        }
+        lines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
+    }
+    for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
+    lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);
+    return lines;
+}

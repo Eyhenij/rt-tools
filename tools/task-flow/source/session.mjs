@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/session.mjs · 21623b282cea · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/session.mjs · 003e9e20bc0e · правится надстройкой, не здесь
 /**
  * The source «source.session» of the task flow description: what this session did, read from the
  * record of the conversation the hook names in `RT_FLOW_TRANSCRIPT`, and the role it runs as, named
@@ -19,11 +19,12 @@
  *   now()            the time the session is judged at, in milliseconds
  *   agent()          the role the session runs as, or null
  *   roleTools(role)  the `tools:` line of the role's header, or null
+ *   roleRecords()    the turns of the roles this session started, see `roleRecords`
  *
  * Without a record the session did nothing: no write, no refusal, no menu.
  */
-import { closeSync, existsSync, openSync, readFileSync, readSync } from 'node:fs';
-import { join } from 'node:path';
+import { closeSync, existsSync, openSync, readdirSync, readFileSync, readSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 
 /** The text a refusal at the end of a turn arrives with. */
 const STOP_FEEDBACK = /^Stop hook feedback:/;
@@ -248,6 +249,44 @@ export function eventsOf(entries) {
     return events;
 }
 
+/**
+ * The turns of the roles a session started, from `<session>/subagents/agent-<id>.jsonl` next to its record:
+ * [{ id, agentType, finished, calls: [{ command, output }], answer }]. A turn ends with the role's hand-back,
+ * and the hand-back message is its answer; a turn without one is not finished. Only the host writes these
+ * files, so a call and its output are the ones the role saw.
+ */
+export function roleRecords(transcript) {
+    if (!transcript) return [];
+    const dir = join(dirname(transcript), basename(transcript, '.jsonl'), 'subagents');
+    if (!existsSync(dir)) return [];
+    const turns = [];
+    for (const name of readdirSync(dir).filter((file) => /^agent-[\w-]+\.jsonl$/.test(file))) {
+        const id = name.slice('agent-'.length, -'.jsonl'.length);
+        let agentType = null;
+        try {
+            agentType = JSON.parse(readFileSync(join(dir, `agent-${id}.meta.json`), 'utf8')).agentType ?? null;
+        } catch {
+            continue;
+        }
+        let turn = { id, agentType, finished: false, calls: [], answer: '' };
+        const commands = new Map();
+        for (const entry of parse(join(dir, name))) {
+            for (const part of parts(entry)) {
+                if (part?.type === 'tool_use' && part.name === 'Bash') commands.set(part.id, String(part.input?.command ?? ''));
+                if (part?.type === 'tool_result' && typeof commands.get(part.tool_use_id) === 'string') turn.calls.push({ command: commands.get(part.tool_use_id), output: resultText(part) });
+                // The host writes one call in more than one entry: a hand-back is counted once by its id.
+                if (part?.type === 'tool_use' && part.name === 'SubagentHandback' && !commands.has(part.id)) {
+                    commands.set(part.id, null);
+                    turns.push({ ...turn, finished: true, answer: String(part.input?.message ?? '') });
+                    turn = { id, agentType, finished: false, calls: [], answer: '' };
+                }
+            }
+        }
+        if (turn.calls.length > 0) turns.push(turn);
+    }
+    return turns;
+}
+
 export function open() {
     let cached = null;
     const entries = () => (cached ??= parse(process.env.RT_FLOW_TRANSCRIPT));
@@ -258,6 +297,7 @@ export function open() {
                 .flatMap((entry) => parts(entry).filter((part) => part?.type === 'tool_use'))
                 .map((part) => ({ name: part.name, input: part.input ?? {} })),
         events: () => eventsOf(entries()),
+        roleRecords: () => roleRecords(process.env.RT_FLOW_TRANSCRIPT),
         now: () => Date.now(),
         agent: () => process.env.RT_FLOW_AGENT || null,
         roleTools: (role) => {

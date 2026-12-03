@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/records.mjs · 946ea005fd6f · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/records.mjs · 5d4d8f44dbd5 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -11,15 +11,17 @@
  *   said(quote)        a message the owner typed in any of the records holds the quote
  *   entry(path, uuid)  the entry with that uuid in a record of the record directories, or null
  *   approvalFault(mark, planSha, task)  why the approval mark does not hold here, or null
+ *   legacyPath(root)   the list of the marks without fingerprints that still hold
  *
  * A record outside these directories is no record of this repository: a path a caller names in
  * `RT_FLOW_TRANSCRIPT` counts only when it lies in one of them.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { approvalOf, wordOf } from './owner.mjs';
+import { currentOf } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
 
 /**
@@ -38,7 +40,39 @@ export function approvalFault(mark, planSha, task, records) {
     const entry = records.entry(mark.place.record, mark.place.uuid);
     if (!entry) return 'the session record no longer holds the entry of the answer';
     if (!approvalOf(entry, task)) return 'the entry at the place is no approving answer of the owner';
-    return null;
+    return fingerprintFault(mark, task);
+}
+
+/** The list of the marks without fingerprints that still hold: written once, by the first call of the plan hook. */
+export const legacyPath = (root = process.cwd()) => {
+    const common = spawnSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
+    return join(common, 'rt-kit', 'approval-legacy.json');
+};
+
+/**
+ * Why the fingerprints of a mark do not hold: both must equal the effective plan and the grill as they
+ * stand. A mark without them holds while the plan hook has not listed the marks yet, or from that list
+ * until the first revision of its plan.
+ */
+function fingerprintFault(mark, task) {
+    const again = 'the roles read it again, then a window of the exact form';
+    if (mark.planSha256) {
+        if (!mark.planPath) return 'the approval mark names no path of the plan';
+        const { plan, grillHash } = currentOf(dirname(mark.planPath));
+        if (!plan || plan.hash !== mark.planSha256) return `the effective plan changed after the approval: ${again}`;
+        return mark.grillSha256 === grillHash ? null : `the grill changed after the approval: ${again}`;
+    }
+    if (!existsSync(legacyPath())) return null;
+    let legacy = [];
+    try {
+        legacy = JSON.parse(readFileSync(legacyPath(), 'utf8'));
+    } catch {
+        legacy = [];
+    }
+    const held = (Array.isArray(legacy) ? legacy : []).find((one) => one?.plan === mark.plan && String(one?.branch ?? '').startsWith(`${task}-`));
+    if (!held) return `the approval mark has no fingerprint and is not in the legacy list: ${again}`;
+    const revised = /\n## Revisions\n/.test(currentOf(dirname(held.planPath ?? `docs/tasks/${held.branch}/plan.md`)).plan?.text ?? '');
+    return revised ? `the plan of a legacy mark was revised: ${again}` : null;
 }
 
 /** The name of the record directory of a working copy. */
