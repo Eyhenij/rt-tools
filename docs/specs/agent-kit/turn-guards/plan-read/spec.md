@@ -1,0 +1,132 @@
+# A plan reaches the owner only after the roles read its last text
+
+**Status:** in force · **Revision:** 2026-12-03 · **Scenario prefix:** `SC-AK`
+**Depends on:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md`,
+`docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md`
+**Laws:** `work-conduct`, `verifiability`
+**Procedures:** none
+
+## Why
+
+The approval of a plan was held by one model, the judge of questions. A plan rewritten after the roles
+read it still reached the owner in an approval window: the judge saw role calls in the record and did not
+see that they read an older text. On 2026-12-03 the plan of RT-3866 went to the owner this way with five
+blockers, each found by one command. A rule a model holds is a rule the model may miss.
+
+This subdomain makes the reading a fact the engine checks: the plan has a fingerprint, a role proves it
+read that fingerprint by a canonical command, `qa-engineer` proves it ran the plan, and the window, the
+exit from the host's plan mode and the approval mark open only with these proofs for the current
+fingerprint.
+
+## Terminology
+
+- **The fingerprint (`H`)** — SHA-256 of a text with `\r` and trailing spaces removed.
+- **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress that
+  the engine executes, taken from the working file.
+- **The canonical reading** — the call `node <…>/task-flow-script.mjs plan-read <file> [--part N]` made by
+  a role: it prints `PLAN-SHA256 <H> <path> N/K`, the part of the text and `PLAN-END <H> N/K`.
+- **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
+  the step checks and the suites of the Input row and ends with `PLAN-RUN-END <H>`.
+- **The verdict line** — the last line of a role's answer: `PLAN-REVIEW <H> ok|blockers <N>`.
+- **The roles of the path** — `product-strategist`, `goal-critic` and `qa-engineer`, minus `rolesOff` and
+  the roles without a file, both read from the main branch; a light plan has `qa-engineer` alone.
+- **The exact-form window** — one question `Одобряете план <key>?`, header `План`, options
+  `Одобряю план <key>` and `Не одобряю план <key>`, the approving option's `preview` being the effective
+  plan.
+
+### What it is called in the interface
+
+There is no interface: the hook refuses a window or the exit from plan mode with the roles and commands
+missing, or stays silent.
+
+## Rules
+
+### The proofs
+
+- **A role proves the reading only by the canonical command over every part, in a finished record of a role of the path.**
+  `cat`, the read tool, a part of the output, a pipe or a redirection prove nothing.
+- **Role records cannot be written by a tool or by a shell command naming their path.**
+- **`qa-engineer` proves the run only by `plan-run` ending with `PLAN-RUN-END <H>`, without `dirty` and `timeout`.**
+  Red step checks count: before the code they are red by design.
+- **`plan-run` writes nothing.** A changed file of the tree, of the step marks or of the approval marks is `dirty`.
+- **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.**
+- **The answer of a background role is read from the hand-back record of the same agent id.**
+
+### The window and the exit
+
+- **While the plan of the branch has no holding mark, any window is refused when the plan is not committed, the working plan differs from the plan commit, or the proofs for `H` are missing.**
+- **On a branch with a plan, a window about the plan stands only in the exact form.**
+- **The exit from the host's plan mode passes with the proofs for `H` of its plan, or when the plan is a one-line pointer to the task plan.**
+- **A broken engine, an empty input or the time limit refuses the windows about a plan and the exit.**
+
+### The mark
+
+- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
+- **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
+  A typed «Одобряю» and the «Other» field give none.
+- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.**
+- **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
+  A mark whose window the measure counts unread does not enter the list.
+
+### The measure
+
+- **`plan-ask-live.sh --count` reports the windows and exits that passed without proofs for `H`.**
+
+## What is out of scope
+
+- Whether the findings of a role and its verdict are right: the roles and the owner judge that.
+- Whether the code of the branch follows the approved plan: the subdomain of RT-3898.
+- A plan retold in the text of a turn without a window, a forged main branch, a record written by a script
+  with a computed path and roles started by a host program.
+
+## Contract
+
+The commands of the engine, all through `task-flow-script.mjs`: `plan-read`, `plan-run`, `plan-window`
+(prints the exact-form window of the current plan), `plan-ask-call` (the verdict of the hook).
+
+### Refusal codes
+
+None: a refusal is the text of the hook.
+
+## Data
+
+- `.git/rt-kit/approval/<branch>.json` — the mark: `planSha256`, `grillSha256`, `planPath` next to the old
+  fields.
+- `.git/rt-kit/approval-legacy.json` — the marks without `H` that still hold, written once by the first
+  call of the hook.
+
+## Screens and states
+
+Not applicable.
+
+## Cross-cutting requirements
+
+### Locales
+
+Not applicable: the refusals are in the language of the rules.
+
+### SEO
+
+Not applicable.
+
+### Mobile layout
+
+Not applicable.
+
+### Several objects
+
+An output longer than 24 000 bytes is cut in parts, and the proof needs all of them.
+
+## Decisions
+
+- **The proof is a canonical command, not an inference from free text.** Rejected: recognising `Read`,
+  `cat -n` and partial reads — every variant is a new hole and a new scenario.
+- **The fingerprint replaces «the last write».** Clock times in the record mix zones; a hash does not.
+
+## Open questions
+
+None.
+
+## History of changes
+
+- 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.

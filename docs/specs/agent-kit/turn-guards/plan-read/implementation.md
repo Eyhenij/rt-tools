@@ -1,0 +1,31 @@
+# Binding — a plan reaches the owner only after the roles read its last text
+
+A statement of the spec and the place where it is carried out. The link goes by the text of the
+statement: a removed statement is removed together with its line.
+
+## The proofs
+
+- **A role proves the reading only by the canonical command over every part, in a finished record of a role of the path.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault` — the proof; `projects/agent-kit/assets/task-flow/source/session.mjs:roleRecords` — the records of the roles; scenarios `SC-AK-2124`, `SC-AK-2125`
+- **Role records cannot be written by a tool or by a shell command naming their path.** — `projects/agent-kit/assets/task-flow/source/records.mjs:holdsRole`; `projects/agent-kit/assets/checks/flow-guard-run.mjs:guardContext`; scenario `SC-AK-2126`
+- **`qa-engineer` proves the run only by `plan-run` ending with `PLAN-RUN-END <H>`, without `dirty` and `timeout`.** — `projects/agent-kit/assets/checks/plan-run.mjs:runPlanText`; `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; scenario `SC-AK-2127`
+- **`plan-run` writes nothing.** — `projects/agent-kit/assets/checks/plan-run.mjs:runPlanText` — the fingerprints of the files before and after; scenario `SC-AK-2127`
+- **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; scenario `SC-AK-2135`
+- **The answer of a background role is read from the hand-back record of the same agent id.** — `projects/agent-kit/assets/task-flow/source/session.mjs:roleRecords`; scenario `SC-AK-2134`
+
+## The window and the exit
+
+- **While the plan of the branch has no holding mark, any window is refused when the plan is not committed, the working plan differs from the plan commit, or the proofs for `H` are missing.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planWindow`; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-ask-call`; `projects/agent-kit/assets/hooks/plan-ask-guard.sh`; scenarios `SC-AK-2131`, `SC-AK-2132`, `SC-AK-2133`
+- **On a branch with a plan, a window about the plan stands only in the exact form.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planWindow`; scenario `SC-AK-2130`
+- **The exit from the host's plan mode passes with the proofs for `H` of its plan, or when the plan is a one-line pointer to the task plan.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; `projects/agent-kit/assets/hooks/plan-ask-guard.sh`; scenario `SC-AK-2140`
+- **A broken engine, an empty input or the time limit refuses the windows about a plan and the exit.** — `projects/agent-kit/assets/hooks/plan-ask-guard.sh`; scenario `SC-AK-2141`
+
+## The mark
+
+- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; scenario `SC-AK-2137`
+- **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2139`
+- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
+- **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — the legacy list; scenario `SC-AK-2138`
+
+## The measure
+
+- **`plan-ask-live.sh --count` reports the windows and exits that passed without proofs for `H`.** — `projects/agent-kit/tests/real-data/plan-ask-live.sh`; scenarios `SC-AK-2142`, `SC-AK-2143`

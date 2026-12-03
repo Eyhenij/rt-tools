@@ -144,6 +144,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `metric-marks.sh` | — | helper | — | — | — |
 | `metric-send-start.sh` | SessionStart / Stop / SessionEnd | helper (no decision) | — | — | — |
 | `monitor-stream-guard.sh` | PreToolUse Monitor | guard | monitor_stream (engine `task-flow-script.mjs monitor-call`) | Monitor:line on every step of own background | deny |
+| `plan-ask-guard.sh` | PreToolUse AskUserQuestion, ExitPlanMode | guard | plan_unread (engine `task-flow-script.mjs plan-ask-call`) | the roles of the path run `plan-read`/`plan-run` on the current fingerprint | deny |
 | `night-ask-guard.sh` | PreToolUse AskUserQuestion\|EnterPlanMode | guard | night_ask, night_plan_mode (engine `task-flow-script.mjs night-call`) | AskUserQuestion:night runs, EnterPlanMode:night runs | deny |
 | `night-call.sh` | — | helper | night runs (engine `task-flow-script.mjs night-call`) | — | — |
 | `night-permission-guard.sh` | PermissionRequest | guard | night_permission (engine `task-flow-script.mjs night-call`) | PermissionRequest:night runs, but the plan exit, the question and the morning list | deny |
