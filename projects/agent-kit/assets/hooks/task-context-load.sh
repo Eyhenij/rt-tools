@@ -64,6 +64,19 @@ if [ ! -d "$DIR" ]; then
     # The branch history tells them apart: the folder removed by a commit of the branch after the
     # common ancestor with the main one. The progress by that minute has gone with the folder, and
     # the state is held by the PR and the session handover.
+    # A folder of the working copy leaves no commit: its frozen copy tells a removed folder from one
+    # never made, and the green marks of every step of the frozen plan tell taken apart from lost.
+    frozen="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$branch"
+    if command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history)" = workcopy ] && [ -f "$frozen/plan.md" ]; then
+        planned="$(grep -cE '^[[:space:]]+(Check|Проверка):' "$frozen/plan.md")"
+        green="$(grep -l '"matched": true' "${frozen%/approval/*}/steps/$branch/"*.json 2>/dev/null | wc -l | tr -d ' ')"
+        if [ "$planned" -gt 0 ] && [ "$green" -ge "$planned" ]; then
+            printf 'WORK IS CLOSING — the task folder of the working copy is removed from disk, every step is green.\n\nThe state is held by the marks and the PR; the folder is not rebuilt. The order — skill `task-flow`, pattern `task-flow-close`.\n' | emit
+        else
+            printf 'THE TASK FOLDER IS LOST — %s/ is not on disk, and %s of %s steps are green.\n\nPut it back from the frozen copy of the approval, the progress written from the green marks:\n\n    node tools/task-flow-script.mjs restore\n\nA copy by a shell command is refused by guard `flow-step-guard`.\n' "$DIR" "$green" "$planned" | emit
+        fi
+        exit 0
+    fi
     main_branch="${RT_MAIN_BRANCH:-main}"
     base="$(git merge-base "origin/${main_branch}" HEAD 2>/dev/null || git merge-base "$main_branch" HEAD 2>/dev/null)"
     dropped=''

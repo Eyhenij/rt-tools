@@ -10,7 +10,8 @@
 GROUP="${1:-all}"
 want() { [ "$GROUP" = all ] || [ "$GROUP" = "$1" ]; }
 
-echo "папка задачи в рабочей копии${1:+: $1}"
+# Группа `helpers` только определяет образцы дерева: её подключает набор хуков.
+[ "$GROUP" = helpers ] || echo "папка задачи в рабочей копии${1:+: $1}"
 
 WORK="$(mktemp -d)"
 cleanup() { rm -rf "$WORK"; }
@@ -421,4 +422,5 @@ if want coupling; then
     report 'SC-AK-2143 — прогноз отвечает и его вывод не пуст' "$(tail -1 <<< "$OUT")|$(($(wc -l <<< "$OUT") > 1))" 'exit 0|1'
 fi
 
+[ "$GROUP" = helpers ] && return 0
 suite_result "папка задачи в рабочей копии${1:+: $1}"

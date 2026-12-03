@@ -43,10 +43,20 @@ EOF
     [ "$seen" = 1 ]
 }
 
+# The task folder lives in the working copy only, `flow.taskFolder: "workcopy"`.
+rt_flow_workcopy() {
+    command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history)" = workcopy ]
+}
+
 # The folder is gone from HEAD but stood at the base or was added by a commit of the branch: the
 # work is handed in, and the plan is taken from the history.
 rt_flow_folder_archived() {
     local base had
+    # A folder of the working copy is taken apart by its removal from disk, its frozen copy staying.
+    if rt_flow_workcopy; then
+        [ ! -d "$RT_TF_DIR" ] && [ -d "$(git -C "$RT_TF_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$RT_TF_BRANCH" ]
+        return
+    fi
     [ -n "$(git -C "$RT_TF_ROOT" ls-tree -d --name-only HEAD -- "$RT_TF_TASKS_DIR/$RT_TF_BRANCH" 2>/dev/null | head -1)" ] && return 1
     base="$(git -C "$RT_TF_ROOT" merge-base "$RT_TF_MAIN_BRANCH" HEAD 2>/dev/null)"
     [ -z "$base" ] && return 1
@@ -60,6 +70,8 @@ rt_flow_folder_archived() {
 # history. No git history — the folder counts as committed: there is nothing to ask it with.
 rt_flow_in_tree() {
     [ -n "$(git -C "$RT_TF_ROOT" rev-parse --verify HEAD 2>/dev/null)" ] || return 0
+    # A tree whose task folder lives in the working copy never commits it: the folder on disk is the branch's.
+    rt_flow_workcopy && return 0
     [ -n "$(git -C "$RT_TF_ROOT" ls-tree -d --name-only HEAD -- "$RT_TF_TASKS_DIR/$RT_TF_BRANCH" 2>/dev/null | head -1)" ]
 }
 

@@ -88,8 +88,6 @@ declared state of code
 When a code file is edited
 Then the edit passes, and no refusal names `git add` of the folder
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2129 — the PR waits for the removal, not for an archive record
 
 Given a tree with the folder in the working copy and the folder of the named branch on disk of the copy
@@ -109,8 +107,6 @@ Not covered: the behaviour is not written yet.
 Given a tree with the folder in the working copy and a task branch without the folder on disk
 When the session starts with every step green, and again without an approval mark
 Then the first start reads the work as closing, and the second as work that went past the rule
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2131 — the rerun before a PR reads the frozen copy
 
@@ -134,8 +130,6 @@ Not covered: the behaviour is not written yet.
 Given a tree with the folder in the working copy, every step green and the folder removed from disk
 When a code file is edited
 Then the guard of the course of work lets the edit through
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2134 — a folder lost in the middle of the stages
 
