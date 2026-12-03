@@ -36,6 +36,7 @@ import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
+import { planProofFault, planWindow } from './plan-proof.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
@@ -47,6 +48,10 @@ const { approvalOf, wordOf } = await import(pathToFileURL(OWNER).href);
 const TEXT = [join(HERE, 'task-flow/measure/text.mjs'), join(HERE, '../task-flow/measure/text.mjs')].find((path) => existsSync(path));
 if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/text.mjs is not laid out next to ${HERE}`);
 const { agreementLines } = await import(pathToFileURL(TEXT).href);
+// The effective plan and the role records lie with the sources of the engine, laid out the same way.
+const sourceOf = async (name) => import(pathToFileURL([join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path))).href);
+const { effectivePlan, planHash, planOf } = await sourceOf('plan-text.mjs');
+const { roleRecords } = await sourceOf('session.mjs');
 
 const AGREEMENT_FORMS =
     '«**Spec:** `<path>`», «**Draft:** `<path>`», «**Описание фичи:** `<path>`» and their Russian forms, «**Behaviour:** unchanged — <reason>», «**Поведение:** не меняется — <reason>», «**Описание фичи:** не нужно — <reason>»';
@@ -410,9 +415,24 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         );
         return 1;
     }
-    const { answer } = found;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: found.uuid } });
-    console.log(`plan-red: the approval mark is written — «${answer}»`);
+    // The roles proved their reading of the effective plan, and the owner chose the approving option of
+    // the exact-form window showing it: the mark holds both fingerprints.
+    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
+    const current = planOf(git, folder);
+    const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
+    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    if (fault) {
+        console.log(`plan-red: ${fault.text}\nplan-red: no mark`);
+        return 1;
+    }
+    const exact = [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(entry.toolUseResult, { key: task, hash: current.hash, text: current.text }).exact);
+    if (!exact) {
+        console.log(`plan-red: no chosen «Одобряю план ${task}» in a window of the exact form with the fingerprint ${current.hash.slice(0, 12)}: ask by node tools/task-flow-script.mjs plan-window; no mark`);
+        return 1;
+    }
+    const answer = `Одобряю план ${task}`;
+    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: current.hash, grillSha256: grill, planPath: `${folder}/plan.md` });
+    console.log(`plan-red: the approval mark is written — «${answer}», fingerprint ${current.hash.slice(0, 12)}`);
     return 0;
 }
 

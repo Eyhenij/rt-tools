@@ -200,12 +200,21 @@ TF_RED="$TF_DIR/red-repo"
 TF_RED_HOME="$TF_DIR/red-records"
 TF_REC="$TF_RED_HOME/$(printf '%s' "$(cd "$TF_RED" && pwd -P)" | sed 's#[/.]#-#g')/record.jsonl"
 mkdir -p "$(dirname "$TF_REC")"
-# Запись разговора: две роли, затем ответ меню с uuid a1; $1 — ответ.
+# Выбранное «Одобряю план RT-2» окна точной формы по плану копии $1: uuid $2, время $3.
+tf_exact() {
+    local win
+    win="$(cd "$1" && node "$TESTS/../assets/checks/task-flow-script.mjs" plan-window)"
+    node -e 'const [w,uuid,at]=[JSON.parse(process.argv[1]),process.argv[2],process.argv[3]],q=w.questions[0];console.log(JSON.stringify({type:"user",uuid,...(at?{timestamp:at}:{}),message:{content:[{type:"tool_result",content:"answered"}]},toolUseResult:{questions:w.questions,answers:{[q.question]:q.options[0].label}}}))' "$win" "$2" "$3"
+}
+TF_ROLES='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}
+{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
+# Запись разговора: две роли, затем ответ меню с uuid a1; $1 — ответ, `exact` — окно точной формы.
 tf_record() {
     {
-        printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}'
-        printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
-        printf '{"type":"user","uuid":"a1","message":{"content":[{"type":"tool_result","content":"answered"}]},"toolUseResult":{"answers":{"Одобряешь план?":"%s"}}}\n' "$1"
+        printf '%s\n' "$TF_ROLES"
+        if [ "$1" = exact ]; then tf_exact "$TF_RED" a1; else
+            printf '{"type":"user","uuid":"a1","message":{"content":[{"type":"tool_result","content":"answered"}]},"toolUseResult":{"answers":{"Одобряешь план?":"%s"}}}\n' "$1"
+        fi
     } > "$TF_REC"
 }
 tf_red() {
@@ -224,19 +233,19 @@ got="$(cd "$TF_RED" && node "$TESTS/../assets/checks/task-flow-script.mjs" plan-
 report "plan: SC-AK-1410 — план известных форм проходит" "$got" 'code=0'
 
 # SC-AK-1411 — plan-red пишет красный вывод и метку одобрения
-tf_record 'Одобряю план RT-2 (Recommended)'
+tf_record exact
 got="$(tf_red)"
 report "plan: SC-AK-1411 — обе проверки красные, метка записана" "$(printf '%s' "$got" | grep -cE '^1\.[12] red|approval mark is written.* code=0$')" 3
 # SC-AK-1751 — на коммите плана с чистым деревом проверки идут на месте
 report "plan: SC-AK-1751 — HEAD на коммите плана, отслеживаемое не тронуто — проверки на месте" \
     "$(printf '%s' "$got" | grep -c '^plan-red: the checks run in place, at the plan commit$')" 1
 report "plan: SC-AK-1411 — метка несёт ответ, место ответа и красный вывод каждого шага" \
-    "$(node -e "const m=require('$TF_APPROVAL');console.log([m.answer, Object.keys(m.red).join(','), m.fingerprint.length, m.place.uuid, m.place.record === '$TF_REC'].join(' '))" 2>&1)" 'Одобряю план RT-2 (Recommended) 1.1,1.2 16 a1 true'
+    "$(node -e "const m=require('$TF_APPROVAL');console.log([m.answer, Object.keys(m.red).join(','), m.fingerprint.length, m.place.uuid, m.place.record === '$TF_REC'].join(' '))" 2>&1)" 'Одобряю план RT-2 1.1,1.2 16 a1 true'
 
 # SC-AK-1738 — план в работе одобряется заново по красному выводу своей метки
 printf 'готово\n' > "$TF_RED/out.txt"
 node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));delete m.place;fs.writeFileSync(f,JSON.stringify(m))"
-tf_record 'Одобряю plan.md RT-2 (Recommended)'
+tf_record exact
 got="$(tf_red)"
 report "plan: SC-AK-1738 — проверки не гоняются, метка с местом записана" \
     "$(printf '%s' "$got" | grep -cE 'no check runs|approval mark is written.* code=0$|green before the work')" 2
@@ -273,7 +282,7 @@ tf_light() {
     mkdir -p "$(dirname "$record")" "$light/.claude/rt-kit"
     printf '{"planRolesCommand":"echo none #"}' > "$light/.claude/rt-kit/checks.json"
     (cd "$light" && GIT_COMMITTER_DATE=2026-11-25T10:00:00Z "${TF_G[@]}" commit -q --amend --date=2026-11-25T08:00:00Z -m plan)
-    printf '{"type":"user","uuid":"a1","timestamp":"2026-11-25T%s:00Z","toolUseResult":{"answers":{"Одобряешь план?":"Одобряю план RT-2"}}}\n' "$1" > "$record"
+    tf_exact "$light" a1 "2026-11-25T$1:00Z" > "$record"
     (cd "$light" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1)
 }
 report "plan: SC-AK-1950 — ответ до переписанного плана не засчитан" "$(tf_light 09:00 | grep -c 'no approving answer of the owner after the plan commit')" 1
@@ -283,8 +292,8 @@ report "plan: SC-AK-1411 — другой ответ меню метки не д
 report "plan: SC-AK-1411 — после отказа метки нет" "$(test -e "$TF_APPROVAL" && echo есть || echo нет)" 'нет'
 report "plan: SC-AK-1873 — отказ называет меню и набранное сообщение" "$(tf_red | grep -c 'a menu option or a typed message.* code=1')" 1
 tf_record x && head -2 "$TF_REC" > "$TF_REC.r" && printf '%s\n' '{"type":"user","uuid":"t1","message":{"role":"user","content":"одобряю план RT-2"}}' >> "$TF_REC.r" && mv "$TF_REC.r" "$TF_REC"
-report "plan: SC-AK-1873 — набранное строчными «одобряю план RT-2» даёт метку с местом ответа" \
-    "$(tf_red | grep -c 'approval mark is written — «одобряю план RT-2».* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/t1'
+report "plan: SC-AK-1873 — набранное строчными «одобряю план RT-2» метки не даёт: нужен выбор в окне точной формы" \
+    "$(tf_red | grep -c 'no chosen «Одобряю план RT-2» in a window of the exact form.* code=1')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 rm -f "$TF_APPROVAL"
 printf '%s\n' '{"type":"user","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
 report "plan: SC-AK-1411 — без вызовов ролей метки нет" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
@@ -294,7 +303,7 @@ mkdir -p "$TF_RED/.claude/rt-kit"
 printf '{"planRolesCommand":"grep -q Steps \\"$1\\" && echo none #"}' > "$TF_RED/.claude/rt-kit/checks.json"
 printf '%s\n' '{"type":"user","uuid":"o1","timestamp":"2020-01-01T00:00:00Z","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
 report "plan: SC-AK-1950 — ответ до коммита плана метки не даёт, отказ называет коммит" "$(tf_red | grep -c 'no approving answer of the owner after the plan commit .* code=1')" 1
-printf '%s\n' '{"type":"user","uuid":"l1","timestamp":"2099-01-01T00:00:00Z","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
+tf_exact "$TF_RED" l1 2099-01-01T00:00:00Z > "$TF_REC"
 report "plan: SC-AK-1950 — ответ после коммита плана даёт метку без ролей" \
     "$(tf_red | grep -c 'approval mark is written.* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/l1'
 rm -rf "$TF_APPROVAL" "$TF_RED/.claude"
@@ -314,7 +323,7 @@ tf_agree() {
     (cd "$copy" && git add -A && "${TF_G[@]}" commit -q --amend -m plan)
     [ -n "$4" ] && node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(process.argv[2],process.argv[3]))" \
         "$copy/docs/tasks/RT-2-red/plan.md" "$2" "$4"
-    tf_record 'Одобряю план RT-2' && cp "$TF_REC" "$record"
+    { printf '%s\n' "$TF_ROLES"; tf_exact "$copy" a1; } > "$record"
     (cd "$copy" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1; printf 'code=%s' "$?")
 }
 report "plan: SC-AK-2038 — русская строка черновика без пробела с путём на диске даёт метку" \
