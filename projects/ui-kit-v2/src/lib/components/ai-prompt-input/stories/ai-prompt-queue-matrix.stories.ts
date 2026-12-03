@@ -1,5 +1,6 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
+import { storySnapshotSkip } from '../../../../showcase';
 import { TestRtAiPromptQueueMatrixComponent } from './component/test-ai-prompt-queue-matrix.component';
 
 /**
@@ -24,13 +25,13 @@ function row(index: number): string {
 /** Пример 1: один вопрос, курсор над строкой — подсветка, карандаш и корзина. */
 export const One: TStory = {
     args: { part: 'one' },
-    parameters: { pseudo: { hover: row(1) } },
+    parameters: { pseudo: { hover: row(1) }, snapshot: { hover: row(1) } },
 };
 
 /** Пример 2: три вопроса, курсор над второй строкой. */
 export const Three: TStory = {
     args: { part: 'three' },
-    parameters: { pseudo: { hover: row(2) } },
+    parameters: { pseudo: { hover: row(2) }, snapshot: { hover: row(2) } },
 };
 
 /**
@@ -40,7 +41,12 @@ export const Three: TStory = {
  */
 export const Phone: TStory = {
     args: { part: 'phone' },
-    parameters: { pseudo: { focusWithin: row(1) } },
+    parameters: {
+        pseudo: { focusWithin: row(1) },
+        ...storySnapshotSkip(
+            'касание образ снимков не воспроизводит: медиазапрос наведения в нём не подменить, а аддон состояний в прогоне не грузится'
+        ),
+    },
 };
 
 /** Пример 4: правка вопроса на месте — поле, подсказка, «Отмена» и «Сохранить». */
@@ -52,7 +58,7 @@ export const Edit: TStory = {
 /** Три вопроса в светлой и тёмной теме, курсор над первой строкой. */
 export const Themes: TStory = {
     args: { part: 'themes' },
-    parameters: { pseudo: { hover: row(1) } },
+    parameters: { pseudo: { hover: row(1) }, snapshot: { hover: `[data-theme='dark'] ${row(1)}` } },
 };
 
 /** Правка вопроса в светлой и тёмной теме. */

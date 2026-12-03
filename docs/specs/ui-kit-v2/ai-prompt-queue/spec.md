@@ -85,7 +85,7 @@ nothing: the application gives the list and handles the events.
 ### Layout
 
 - **The drawn values are the ones of the approved mockup, and in the dark theme only the colours change.**
-- **The strip has a padding of 6, the fill `bg/surface-subtle` and a bottom line `border/subtle`.** Its header has the clock 14 and the label 12, both in `text/muted`.
+- **The strip has a padding of 6, the fill `bg/surface-subtle` and a bottom line `border/subtle`.** Its header has the clock 14 in `text/primary` and the label 12 in `text/muted`.
 - **A queue row is 32 high with a radius of 8 and a left padding of 10.** So its text of 14 in `text/primary` stands in line with the text of the field.
 - **The hover fill of a row is `bg/hover`.** The pencil and the bin are ghost icon buttons of size `xs` with the muted icons `pencil` and `trash`.
 - **The hint of the row edit is 12 in `text/muted`.**
