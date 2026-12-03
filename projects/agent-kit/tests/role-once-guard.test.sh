@@ -5,14 +5,14 @@
 # проходят.
 #
 # Случаи собирают запись сессии так, как её пишет хост, и зовут хук на вызове Agent. Вторая половина —
-# строки настоящей записи хоста, файл fixtures/role-once-record.jsonl: запуски двух ролей, их
+# строки настоящей записи хоста, файл fixtures/real-record/roles-once.jsonl: запуски двух ролей, их
 # результаты с agentId и сообщения им через SendMessage.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "один экземпляр роли"
 
 H="$ASSETS/hooks/role-once-guard.sh"
-FIXTURE="$(dirname "${BASH_SOURCE[0]}")/fixtures/role-once-record.jsonl"
+FIXTURE="$(dirname "${BASH_SOURCE[0]}")/fixtures/real-record/roles-once.jsonl"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/.claude/agents"

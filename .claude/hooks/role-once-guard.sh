@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/role-once-guard.sh · 23ebfcd834d3 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/role-once-guard.sh · bc638e762e67 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Agent|Task
 # Requires: hooks/hook-input.sh, hooks/decide.sh, hooks/utf8.sh
 #
@@ -70,7 +70,7 @@ rt_role_instance() {
 
 # shellcheck disable=SC2016
 RT_ROLE_PROGRAM='
-def task($b): (($b // "") | (capture("^(?<k>[A-Z][A-Z0-9]*-[0-9]+)") | .k) // .);
+def task($b): (($b // "") | (match("^[A-Z][A-Z0-9]*-[0-9]+") | .string) // .);
 def uses: [to_entries[] | .key as $at | .value.gitBranch as $g
     | .value.message.content? | arrays | to_entries[] | .key as $pos | .value
     | select(.type? == "tool_use") | . + {branch: $g, at: ($at * 1000 + $pos)}];

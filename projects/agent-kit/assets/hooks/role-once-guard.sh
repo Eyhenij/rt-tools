@@ -69,7 +69,7 @@ rt_role_instance() {
 
 # shellcheck disable=SC2016
 RT_ROLE_PROGRAM='
-def task($b): (($b // "") | (capture("^(?<k>[A-Z][A-Z0-9]*-[0-9]+)") | .k) // .);
+def task($b): (($b // "") | (match("^[A-Z][A-Z0-9]*-[0-9]+") | .string) // .);
 def uses: [to_entries[] | .key as $at | .value.gitBranch as $g
     | .value.message.content? | arrays | to_entries[] | .key as $pos | .value
     | select(.type? == "tool_use") | . + {branch: $g, at: ($at * 1000 + $pos)}];
