@@ -132,7 +132,6 @@ When `Agent` is called with the same role on the same branch
 Then the call is refused, and the refusal names the instance and says to write to it by `SendMessage`
 And an instance already written to holds the role, a branch of the same task key holds it, a branch with no key is compared whole
 And on real lines of the host the second launch of `product-strategist` and of `goal-critic` is refused with their ids
-And an earlier call of the same role in the same message with no result yet holds the role, and the refusal says its id comes
 And an instance whose last `SendMessage` succeeded after a failed one holds the role
 
 Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
@@ -142,7 +141,7 @@ Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 Given a session record holding a launch of `qa-engineer`
 When `Agent` is called with `Explore`, `general-purpose` or another role with a file never launched in the session
 Then the call passes
-And the first of two calls in one message passes, and so do a call with no `tool_use_id` and an unanswered call of another message
+And a call with no result in the record holds nothing: it has no id to name
 
 Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/role-once-guard.sh · 1247eddd305d · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/role-once-guard.sh · 23ebfcd834d3 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Agent|Task
 # Requires: hooks/hook-input.sh, hooks/decide.sh, hooks/utf8.sh
 #
@@ -60,22 +60,20 @@ case "$branch" in '' | HEAD) exit 0 ;; esac
 # fixed strings first: it grows to tens of megabytes, and only the lines of launches, their results
 # and the messages to instances matter. The task of a launch is the branch the host wrote into its
 # line, cut to the task key where the branch carries one: the description is the executor's word,
-# and a word is no boundary. An earlier call of the same role in the same message of the model holds
-# the role as well while its result has not come: the call itself is found by its `tool_use_id`, its
-# neighbours by the id of the message. A host that gives no `tool_use_id` is not judged on that.
+# and a word is no boundary. A second call of the same role in the same message is not seen: the host
+# writes the line of a call into the record after its hooks have run, so the record holds neither.
 rt_role_instance() {
     grep -F -e '"name":"Agent"' -e '"name":"Task"' -e '"agentId"' -e '"name":"SendMessage"' \
         -e '"is_error":true' -e '"success":false' "$record" 2>/dev/null |
-        jq -rs --arg role "$role" --arg branch "$branch" --arg self "$(printf '%s' "$input" | jq -r '.tool_use_id // empty')" \
-            "$RT_ROLE_PROGRAM" 2>/dev/null
+        jq -rs --arg role "$role" --arg branch "$branch" "$RT_ROLE_PROGRAM" 2>/dev/null
 }
 
 # shellcheck disable=SC2016
 RT_ROLE_PROGRAM='
 def task($b): (($b // "") | (capture("^(?<k>[A-Z][A-Z0-9]*-[0-9]+)") | .k) // .);
-def uses: [to_entries[] | .key as $at | .value.gitBranch as $g | .value.message.id as $m
+def uses: [to_entries[] | .key as $at | .value.gitBranch as $g
     | .value.message.content? | arrays | to_entries[] | .key as $pos | .value
-    | select(.type? == "tool_use") | . + {branch: $g, mid: $m, at: ($at * 1000 + $pos)}];
+    | select(.type? == "tool_use") | . + {branch: $g, at: ($at * 1000 + $pos)}];
 def results: [.[] | select(.message.content? | arrays) as $l | $l.message.content[]
     | select(.type? == "tool_result") | {id: .tool_use_id, error: (.is_error == true), tu: $l.toolUseResult}];
 (uses | group_by(.id) | map(.[0]) | sort_by(.at)) as $u
@@ -87,11 +85,7 @@ def results: [.[] | select(.message.content? | arrays) as $l | $l.message.conten
 | [$same[] | ($answer[.id].tu // null) as $res | select($res.agentId? != null)
     | select($res.canContinueAgent != false and (($dead | index($res.agentId)) | not))
     | $res.agentId] as $held
-| ([$u[] | select(.id == $self)] | first // null) as $me
-| [$same[] | select($me != null and $me.mid != null and .mid == $me.mid and .at < $me.at and $answer[.id] == null)] as $pending
-| if ($held | length) > 0 then $held | last
-  elif ($pending | length) > 0 then "the instance the earlier call of this message starts, once its id comes"
-  else empty end'
+| $held | last // empty'
 
 instance="$(rt_role_instance)"
 [ -n "$instance" ] || exit 0
