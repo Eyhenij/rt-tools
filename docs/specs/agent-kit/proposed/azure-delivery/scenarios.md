@@ -1,0 +1,295 @@
+# Scenarios — delivery on Azure DevOps
+
+The numbers continue the numbering of the package: SC-AK-2149 was the first free one by
+`pnpm run spec:next-id AK`, and the rest follow it across this agreement and the sibling `azure-pr-call`.
+The command reads branches, not these unsaved folders, and is asked again before the first commit.
+SC-AK-2074 and SC-AK-2076 of the tree profile change their promise with this agreement and are edited
+in that spec by the commit that changes the code.
+
+### SC-AK-2149 — the work queue helper answers on Azure
+
+Given an Azure tree, a stand-in `az` with work item 7 in a state of the category `InProgress` and an open
+PR of the branch `fix/RT-7`
+When `tools/board.mjs` is called with `task 7`, `pr <n>` and `merged fix/RT-7`
+Then each prints one line of JSON with the fields of the GitHub helper: the task is open in the column
+in progress, the PR carries its number, state, base and reviewers, `merged` is empty; with the stand-in
+`az` failing for no network each prints `{"offline":true}`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2150 — a card is moved by its move word
+
+Given an Azure tree whose process has the states `New`, `Active`, `For review` and `Closed`, and work
+item 7 in `Active`
+When `npm run task:move -- 7 in-review` runs
+Then the stand-in `az` receives `For review`, and the helper prints the move from in progress to review
+
+Given the same tree
+When `npm run task:move -- 7 review` runs, `in-review` runs on a process without a `Resolved` state, and
+`in-review` runs for a missing item 8
+Then each refuses: the first lists the four move words, the second names `in-review` and `Resolved`,
+the third names item 8; `az` receives no update
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2160 — the body sample closes the work item
+
+Given an Azure tree with the task key `RT` after `agent-kit sync`
+When the laid-out pattern `git-workflow-pr-body` is read
+Then its body sample carries the line `Closes AB#<id>` and names `<id>` as the number of the branch
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2161 — a running head run holds the turn
+
+Given an Azure tree, a PR with a reviewer, and a stand-in `az pipelines runs list` that answers a run
+`inProgress` on the head commit, a run `postponed` on it in a second tree, and a failed run on an older
+commit of the branch
+When the engine measures the turn and no background task watches the run
+Then the turn is held for the head run, the move names a loop that polls `az pipelines runs show --id
+<run>` and no `gh`, and the failed run of the older commit holds nothing
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2162 — a red head run holds until it is read
+
+Given an Azure tree and a head run that ended `failed`, a second tree with `partiallySucceeded`, and a
+third with `canceled`
+When the engine measures the turn, then after `az pipelines runs show --id <run>` is called
+Then in each tree first the turn is held and the move names the read by `az`, then the hold is lifted;
+a `succeeded` head run holds nothing
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2163 — the states of a type are read with `6.0`
+
+Given an Azure tree and a stand-in `az` that fails on `--api-version 6.0-preview.1`
+When the engine reads a work item and maps its state
+Then the read names `--api-version 6.0` and the state maps to its column
+
+Given a stand-in `az` that fails on every read of the states
+When the engine measures the work
+Then the measure names the refusal of the client on its line `hosting:`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2164 — `release` is a branch type
+
+Given a tree with `flow.branch: "type/key-number"` and the branch of the type `release`, the key `RT`
+and the number 7
+When the profile, the hooks and the engine read the branch
+Then each reads the task `RT-7` and the folder `docs/tasks/<type>/<KEY>-<n>` with the type `release`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2165 — the layout of an Azure tree needs no skip
+
+Given a tree with `variants.host: "azure"`, `flow.epics: false` and an empty `skip`
+When `agent-kit sync` runs
+Then the layout ends without a refusal, no resource marked silent for Azure is laid out, every resource
+with an Azure form is laid out under its common name, and the task folders module is laid out once
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2166 — a caller of a silent resource stays silent
+
+Given an Azure tree laid out without the run of the main branch and the queue audit
+When the session starts and the guards that call them run
+Then no line names a missing file, and no call is refused for it
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2167 — a task is created on Azure Boards
+
+Given an Azure tree with `board.taskKey: "RT"`, `flow.area`, `flow.iteration`, `flow.assignee`, and a
+stand-in `az` that issues the id 7
+When `npm run task:new -- --kind fix --title 'x' --slug x` runs
+Then `az` creates a `Task` in the state a move to `backlog` writes, with the area, the iteration, the
+assignee and a body with no line of an epic, the helper confirms it, and the command prints only
+`fix/RT-7`
+
+Given the stand-in `az` creates item 7 and the helper does not find it
+When the command ends
+Then it fails, names 7 and says not to create the task again
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2169 — GitLab is refused by the profile check
+
+Given a tree with `variants.host: "gitlab"`
+When `agent-kit sync` runs
+Then `flowFault` refuses before the first file and names `variants.host` with `github` and `azure`;
+`agent-kit init` still offers GitLab, and the GitLab variant files are unchanged
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2170 — a nested task folder is seen
+
+Given a tree with `flow.branch: "type/key-number"`, the folder `docs/tasks/fix/RT-7` with a plan whose
+step is marked done without its check, and the type directory `docs/tasks/<type>/` itself
+When `check-work-steps.mjs` and `board-folders.mjs` run
+Then the step of `RT-7` is named as a fault, the queue audit reads the folder of `RT-7`, and `fix` is
+not read as a task folder
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2171 — a sample Azure tree passes delivery
+
+Given a tree with the base `develop`, the branch `fix/AB-1`, no epics, the task folder in the working
+copy, Azure DevOps through a stand-in `az`, and no file of its own besides the config
+When the work goes from an approved plan to a handed PR
+Then the stand-in `az` receives the opening with `--work-items 1` and a reviewer, the move of item 1 to
+a `Resolved` state, and the read of the head runs; the turn is released as the end of the scenario
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2172 — no call of `gh` in an Azure tree
+
+Given the run of SC-AK-2171 with a stand-in `gh` that records every call
+When the scenario ends, a session starts, the push sign is taken, and the outcomes of PRs and the
+merges are read for the metrics
+Then the record of `gh` is empty, and the two metric reads answer "nobody to ask"
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2173 — the state a move word writes
+
+Given an Azure tree whose process has the `Resolved` states `Resolved`, `For review` and `Review
+approved` in that order, and `flow.states: {"in-review": "For review"}`
+When work item 7 is moved to `in-review`
+Then the stand-in `az` receives `For review`; without `flow.states` it receives `Resolved`
+
+Given `flow.states: {"in-review": "Closed"}` and `Closed` of the category `Completed`
+When work item 7 is moved to `in-review`
+Then the move refuses, names `Closed`, `Completed` and `in-review`, and `az` receives no update
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2176 — a work item state update is a card move
+
+Given an Azure tree
+When the parse of actions reads `az boards work-item update --id 7 --state Active`
+Then it gives the class `task_move` and no other class of delivery
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2184 — the pipelines whose runs count
+
+Given an Azure tree without `flow.pipeline`, a failed head run of pipeline 5 and a succeeded one of
+pipeline 2
+When the engine measures the turn
+Then the failed run holds the turn; with `flow.pipeline: 2` it holds nothing
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2185 — a wrong Azure field refuses the layout
+
+Given an Azure tree with, in turn, `flow.states: {"review": "For review"}`, `flow.states: {"in-review":
+3}`, `flow.pipeline: "ci"`, `flow.pipeline: 0`, and `flow.area: 5`
+When `agent-kit sync` runs
+Then the layout refuses each time and names the field
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2186 — the task answer on Azure
+
+Given an Azure tree, work item 7 of the project of `origin` without an area, with a title that does not
+carry 7
+When `tools/board.mjs task 7` runs
+Then the answer has `numbered: true` and `onBoard: true`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2192 — the Azure PR pattern names the category title and the work item
+
+Given an Azure tree after `agent-kit sync`
+When the laid-out pattern `git-workflow-pr` is read
+Then it names the title `[<Category>] <text>` and `--work-items`, and no `[<номер>]` title
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2193 — the Azure hosting rule names the base of the tree
+
+Given an Azure tree after `agent-kit sync`
+When the laid-out rule `git-workflow-hosting` is read
+Then the base of a PR it names is `flow.base`, and the epic branch is named only for a tree with epics
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2194 — the Azure queue rule names no epic and no queue audit
+
+Given an Azure tree after `agent-kit sync`
+When the laid-out rule `git-workflow-queue` is read
+Then its epic lines say an Azure tree has no epics, and its line about a lagging state names
+`az boards work-item show`, not the queue audit
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2203 — an unassigned item and the hint of a refusal
+
+Given an Azure tree, work item 7 without `System.AssignedTo`, and work item 9 assigned to the owner
+When the delivery guard judges an opening on the branch of 7, then of 9
+Then the first is refused, and its move names `az boards work-item update --id 7 --assigned-to` and not
+`npm run check:board`; the second is not refused for its assignee
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2204 — `--kind` is required on Azure
+
+Given an Azure tree
+When `npm run task:new -- --title 'x'` runs, and with `--kind feature-x`
+Then each refuses before `az` is called and lists the branch types
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2205 — a refusal of `az` at the creation
+
+Given an Azure tree and a stand-in `az` that refuses the creation with a two-line message
+When `npm run task:new -- --kind fix --title 'x'` runs
+Then the command fails, prints both lines, prints no branch line, and no item is created
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2206 — the Azure fields on a GitHub tree
+
+Given a tree on GitHub with `flow.states`, then `flow.pipeline`, `flow.workItemType`, `flow.area`,
+`flow.iteration` and `flow.assignee`
+When `agent-kit sync` runs
+Then the layout refuses each time and names the field as one of Azure only
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2207 — a PR reviewed by its own author
+
+Given an Azure tree and PR 12 whose only named reviewer is its author, and PR 13 with no reviewer
+When `tools/board.mjs pr 12` and `pr 13` run
+Then PR 12 is reviewed and PR 13 is not
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2208 — the own conflicting PRs
+
+Given an Azure tree with the form `<type>/<KEY>-<n>`, an active conflicting PR of `fix/RT-7`, an active
+conflicting PR of `spike-x`, and a completed conflicting PR of `fix/AB-1`
+When `tools/board.mjs conflicts` runs
+Then it names only the PR of `fix/RT-7` with its number and branch
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2213 — the rerun guard knows `az`
+
+Given an Azure tree that does not set `RT_HOST_CLI`
+When the rerun guard reads the hosting client
+Then it is `az`; on a GitHub tree it stays `gh`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2218 — the watch and the read of a run on Azure
+
+Given an Azure tree, a running head run 41 and a failed head run 42
+When a background call runs `until az pipelines runs show --id 41 …; do sleep 30; done`, and after the
+end of 42 `az devops invoke --area build --resource logs` names 42
+Then the hold of 41 is lifted as watched and the hold of 42 as read; `az pipelines runs list` that names
+neither does not lift them
+
+Not covered: the agreement is written before the code.
