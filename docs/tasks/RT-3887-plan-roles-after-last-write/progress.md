@@ -4,17 +4,11 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план до одобрения
-- **Done:** разбор и план редакции 23 после двадцать второго круга: метка своей задачи — шаг 2.8 до первой
-  раскладки; любое окно неодобренной ветки требует доказательств для `H`, конец хода — роли после записи плана;
-  `PLAN-DIFF` только от `qa-engineer` и только на ветке задачи; задачи, влитые в ветку эпика до хуков, — история;
-  проверка 4.5 по первой линии; после двадцать третьего круга — любое окно неодобренной ветки без чтения
-  отказано без слов, порядок шага 2.8 через отказ `plan-red`, разбор после разбора папки — из коммита
-  после проверки правок — окна при плане вне коммита отказаны, шаг 2.8 начинается с отказа `plan-red` за
-  отсутствие вызовов ролей, проверка 4.5 красная до кода
-  после ревью владельца 03.12 — разделено: сверка кода с планом ушла в RT-3898, здесь окно, выход и метка
-- **Next step:** те же три роли (продолжение их разговора) читают урезанный план, затем окно одобрения
+- **State:** `замысел-записан`
+- **Stage:** 1 of 5 — измерения до кода и договорённость в спеке
+- **Done:** план одобрен владельцем окном 03.12.2026 («Одобряю план RT-3887», коммит плана 9b2350557),
+  `plan-red` записал метку: все 26 проверок красные
+- **Next step:** 1.1 — измерение команд роли в режиме плана
 - **PR:** not open yet
 
 ## Steps
@@ -23,16 +17,46 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [x] 1.1 Ответ владельца о показе плана и измерение команд роли в режиме плана записаны
+- [>] 1.2 Инварианты в подпапке спеки
+- [ ] 1.3 Привязки, правка спеки `flow-script` и строка хука
+- [ ] 1.4 Ветка эпика с коммитом плана эпика отправлена из этой рабочей копии, а ветка задачи несёт его текст
+- [ ] 2.1 Отпечаток действующего плана
+- [ ] 2.2 Гейт
+- [ ] 2.3 Каноническое чтение
+- [ ] 2.4 Канонический запуск без записей
+- [ ] 2.5 Роли пути
+- [ ] 2.6 Команда для хука окна
+- [ ] 2.7 Метка с отпечатком у плана RT-3887: `plan-red` исходника отказал первому одобрению за отсутствие вызовов ролей, роли запустили `plan-read`/`plan-run` исходника пакета, окно точной формы, `plan-red` исходника
+- [ ] 3.1 Хук окна и выхода
+- [ ] 3.2 Строка таблицы решений
+- [ ] 3.3 Набор гейта
+- [ ] 3.4 Мера событий знает хук
+- [ ] 3.5 Повтор дня с записями ролей
+- [ ] 3.6 Новые пути защищены
+- [ ] 3.7 Судья окна: точная форма и три роли
+- [ ] 4.1 `qa-engineer` запускает `plan-run`
+- [ ] 4.2 `goal-critic` читает разбор каноническим чтением
+- [ ] 4.3 `product-strategist` читает план каноническим чтением
+- [ ] 4.4 Образец петли: окно и три роли
+- [ ] 5.1 Хук разложен
+- [ ] 5.2 Журнал изменений
+- [ ] 5.3 Живая пара (локальная): перед шагом роли пути запускают `plan-read` и `plan-run` на плане задачи
+- [ ] 5.4 База меры (локальная)
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
+- **Измерение до кода:** preview — «Вижу план целиком» (ответ владельца в окне одобрения 03.12.2026; план
+  был показан целиком в превью прошлых окон и в чате). Affected stage of the plan: 1.
+- **Измерение до кода:** режим плана — роли, запущенные в режиме плана этой сессии (строки 1007–1009 записи
+  `5dbaa221…`: `qa-engineer`, `product-strategist`, `goal-critic`), выполнили 4 вызова Bash, отказов 0: роли
+  в режиме плана команды запускают, выход из режима плана держится доказательствами ролей, а не указателем.
+  Affected stage of the plan: 1.
+- **Роли ревью этой задачи — три экземпляра, запущенные один раз** (`product-strategist`, `qa-engineer`,
+  `goal-critic`); дальше ревью идёт им через продолжение разговора — запрет владельца 03.12.2026 на свежие
+  роли. Affected stage of the plan: все.
+- **Сверка кода с одобренным планом вынесена в RT-3898** того же выпуска по ревью 03.12.2026. Affected stage
+  of the plan: все.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
@@ -41,43 +65,7 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Sessions
 
-### <date>
+### 03.12.2026
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-3887-plan-roles-after-last-write
-
-### Where we stand at the minute of the compaction
-
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план до одобрения
-- **Next step:** двадцать второй круг ролей, затем окно одобрения с планом в `preview` и вопросом о показе
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-3887-plan-roles-after-last-write/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
-?? docs/plans/agent-decides-alone-findings.md
-?? docs/plans/agent-decides-alone.md
-?? docs/tasks/RT-3891-plan-edit-outside-file/
-```
-
-### Commits over the main branch
-
-```
-8ab28222a docs(rt:agent-kit): разбор и план RT-3887 — отпечаток плана, чтение ролями, сверка файлов ветки (RT-3887)
-9d12d1554 docs: план эпика RT-3886 — код только по одобренному плану, сверка итога ролью, RT-3891 снята (RT-3886)
-c0576f235 docs: план эпика RT-3886 заполнен — точки, состав из RT-3887 и выпуска (RT-3886)
-a1ee5e8bc docs: эпик RT-3886 — одобрение плана только после чтения ролями его последней записи (RT-3886)
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- план прошёл 23 круга ролей (169 свежих запусков) и разделение на RT-3887 и RT-3898; одобрен владельцем
+- цена кругов остановила владельца; запрет на свежие роли записан, задача хука — RT-3897 в отдельном эпике
