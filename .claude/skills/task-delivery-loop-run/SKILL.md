@@ -153,7 +153,7 @@ copy is made ready by the first block of steps 9, 11–12, and the set starts be
 holds the calls of the roles and the call of `git-guard-push-ahead.sh` from that section. The set waits
 for the round on a change of look and on a light plan whose diff is full.
 
-Each of the agents gets this frame and its own inputs, never your conclusions:
+Launched once, later rounds by `SendMessage`, each role gets this frame and its inputs, never your conclusions:
 
 ```text
 Review <scratchpad>/review-N.diff (branch RT-N-<slug>). Do not run git, do not edit files.
@@ -179,17 +179,6 @@ coupling for the section «Structure of the code» of its role: the green set do
 lens `structure` is the pipeline's, where no diff is given. `product-strategist` gets the plan's points and
 their signs. `goal-critic` gets the owner's words from the grill and the result, never the plan. The replies
 of the roles are saved to a file of the scratchpad as they come: the PR body takes their tables word for word.
-
-Each role is launched once per task: the ids from the launch results go into the scratchpad. Round two,
-a revised plan and a question about a finding go to the same instance, never a new launch — a second one on
-the same branch is refused by `role-once-guard.sh`. The message carries only what changed:
-
-```text
-Round two of RT-N: only the fixes since your report. Read <scratchpad>/review-N-2.diff. Your findings and
-what was done with each: <one line per finding>. Blockers only, file:line, short.
-```
-
-The call is `SendMessage` with `to` set to the id of the instance.
 
 ## 8, 9. Commit as the machine account
 
