@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/turn-entry-load.sh · e221e6c046e9 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/turn-entry-load.sh · 97e520cea0dc · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # Requires: hooks/handoff-write.sh
 # SessionStart: the handover of the previous session and the turn map travel into the context on
@@ -53,7 +53,8 @@ map="$rt_hooks_dir/../rt-kit/defaults/turn-map.md"
 # as a section of its progress: it is committed and travels with the branch, so it survives a move
 # to another machine. A file outside the tree is the fallback: for work without a task folder the
 # section has nowhere to lie. Once the section is found, the file is not read: it is the same
-# handover, and the second copy is older than the first.
+# handover, and the second copy is older than the first. A `workcopy` tree (`flow.taskFolder`) commits
+# no progress: the section lies on disk of this copy only.
 tasks_dir="${RT_TASKS_DIR:-docs/tasks}"
 progress=''
 [ -n "$branch" ] && progress="$ROOT/$tasks_dir/$branch/progress.md"

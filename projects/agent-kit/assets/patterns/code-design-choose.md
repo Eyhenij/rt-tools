@@ -73,14 +73,14 @@ folder is named by one number, the path with a slash at the end: what it imports
 folder that stood before every module is named by itself. Growth named nowhere refuses the push; an
 overrun is the same line with the word «overrun» or «превышение» and its reason after the numbers —
 among the decisions of the progress or, once the folder of the task is taken apart, in the text of a
-commit.
+commit. A `workcopy` tree (`flow.taskFolder`) reads the progress on disk and the plan of its frozen copy.
 
 At the end of the stages the engine compares the code of the head with the decision as the commit of
 the plan wrote it: every place, suite, new file, budget and promised decrease of links. Each mismatch
 holds the state and is named. A line of the decisions with the path or the place, «превышение» or
 «отказ от» and the reason lifts it; a mismatch of links takes the line with its numbers. A refusal of
 the coupling command is lifted only as the command lifts it, a new cycle and an import past an entry
-never.
+never. In a `workcopy` tree the decision is the one the frozen copy of the plan holds.
 
 | Row | Example |
 | --- | --- |

@@ -16,7 +16,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 import { marksOutOfOrder } from './flow-guard.mjs';
-import { PROGRESS, StepRefused, markedProgress, measureSteps, planOfBranch, replacedCheck, stepLine } from './flow-step.mjs';
+import { StepRefused, planOfBranch } from './flow-plan-of.mjs';
+import { PROGRESS, markedProgress, measureSteps, replacedCheck, stepLine } from './flow-step.mjs';
 
 /** The text split around its section of the steps, so that a note elsewhere is never taken for a step. */
 function aroundSteps(text) {
@@ -59,7 +60,8 @@ export async function runStage(sources, model, stage, more = []) {
         const { git, steps, marks } = sources;
         const plan = planOfBranch(git, model.words);
         // A folder another run put back stands on disk and not in the head: its marks would go with it.
-        if (!existsSync(plan.folder) || !git.existsAtHead(`${plan.folder}/plan.md`)) throw new StepRefused('the task folder is taken apart, or the call is not from the root of the tree: a stage is measured while the folder stands, the done steps by `step --done`');
+        // A folder in the working copy is never in the head: it is measured while it stands on disk.
+        if (!existsSync(plan.folder) || (!plan.frozen && !git.existsAtHead(`${plan.folder}/plan.md`))) throw new StepRefused('the task folder is taken apart, or the call is not from the root of the tree: a stage is measured while the folder stands, the done steps by `step --done`');
         const planned = steps.ofPlan(plan.text);
         const own = planned.filter((s) => s.number.split('.')[0] === stage).map((s) => s.number);
         if (own.length === 0) throw new StepRefused(`the plan names no stage ${stage}`);

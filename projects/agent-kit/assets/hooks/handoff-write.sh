@@ -19,7 +19,8 @@
 # in the progress, while the particulars of the session, the next step and what must not be done
 # stay on the previous machine. No second record about one and the same thing appears: the section
 # lives in the same file as "Where we stand" and travels into the branch with the same commit. The
-# executor commits it — the hook does not know what else lies in the index.
+# executor commits it — the hook does not know what else lies in the index. A `workcopy` tree
+# (`flow.taskFolder`) commits no progress: there the section stays on this machine only.
 #
 # A file outside the tree stays the fallback path: for work without a task folder — on a detached
 # head, on a branch without a created task — there is nowhere for the section to lie, while silence

@@ -25,7 +25,7 @@
 # FAIL-OPEN: no branch, no number in its name, no profile functions, a silent hosting, no engine — the
 # condition is not judged, and the opening of the PR judges it.
 #
-# Requires: hooks/facts.sh, hooks/git-guard-delivery-epic.sh, checks/flow-ready.mjs
+# Requires: hooks/facts.sh, hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-folder.sh, checks/flow-ready.mjs
 
 # The base of the future PR by the base of the set: a task of an epic goes into the branch below it in
 # a chain, and into the branch of the epic otherwise. The base of the set answers with the main branch
@@ -92,7 +92,23 @@ rt_push_ready_unmet() (
     case "$epic_branch" in *' '*) epic_branch='' ;; esac
     base="$(rt_push_ready_base "${1#origin/}" "$epic_branch")"
 
-    if [ -n "$(git ls-tree -d --name-only HEAD -- "$tasks_dir/$branch" 2>/dev/null)" ]; then
+    # A tree whose folder lives in the working copy: a commit of the branch that added the folder is
+    # named before the set, by the words of the opening of a PR.
+    # shellcheck disable=SC1091
+    . "$rt_hooks_dir/git-guard-delivery-folder.sh" 2>/dev/null
+    judged=''
+    if command -v rt_folder_workcopy >/dev/null 2>&1 && rt_folder_workcopy; then
+        main_ref="$main_branch"
+        git rev-parse --verify --quiet "$main_ref" >/dev/null 2>&1 || main_ref="origin/$main_branch"
+        rt_folder_added_unmet "$branch" "$main_ref"
+        # The folder is judged while it lies on disk and after it is taken apart: the frozen copy stays.
+        common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+        { [ -d "$root/$tasks_dir/$branch" ] || [ -d "$common/rt-kit/approval/$branch" ]; } && judged=yes
+    elif [ -n "$(git ls-tree -d --name-only HEAD -- "$tasks_dir/$branch" 2>/dev/null)" ]; then
+        judged=yes
+    fi
+
+    if [ -n "$judged" ]; then
         for engine in "$rt_hooks_dir/../checks/flow-ready.mjs" "$root/tools/flow-ready.mjs"; do
             [ -f "$engine" ] || continue
             said="$(cd "$root" && RT_MAIN_BRANCH="$main_branch" RT_TASKS_DIR="$tasks_dir" node "$engine" 2>/dev/null)"

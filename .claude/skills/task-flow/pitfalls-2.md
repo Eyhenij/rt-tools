@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow.2.md · 7c103846d91d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow.2.md · 9c9008a5c963 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -92,7 +92,7 @@ flowchart TD
     I -->|Yes| J[A mark in the progress — the only place where done work is marked]
     J --> I
     I -->|Stages are over| T[The agreement merges into the domain spec, texts are brought up to what was done, then the suite runs]
-    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away]
+    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away; a workcopy tree removes it from disk]
     N --> S[Work queue audit]
     S --> K[The PR opens; the executor names the number, what it waits for and what comes next]
     K --> W[The rules review of the closed work goes to the background, findings land on disk]
@@ -164,7 +164,8 @@ flowchart TD
   is executed as permission. It goes in before the first edit.
 - **The task folder goes into the branch by a commit, not lives in one working tree.** Uncommitted,
   it passes edits without refusal until the plan is already gone. Outside history one draft without
-  a number is lawful.
+  a number is lawful. A `workcopy` tree never commits it: the plan is frozen at approval, the
+  folder leaves the disk before the PR.
 - **The task folder is taken apart by the last commit before the PR opens, not after approval.** A
   person merges as soon as they see green, and no room is left for a closing commit.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes

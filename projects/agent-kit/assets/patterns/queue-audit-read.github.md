@@ -36,11 +36,11 @@ and what was filtered out.
 | a run pushed out of the queue                        | read that run's output, then rerun it — both commands are in the line |
 | a draft with a green run                             | `gh pr ready <номер>`                                         |
 | the PR has no reviewer                               | request the reviewer by a REST call — the call is in the line |
-| the branch carries the task folder                   | take the folder apart by a commit of the same branch, or put the bypass line into the PR body |
+| the branch carries the task folder                   | take the folder apart by a commit of the same branch, or put the bypass line into the PR body; a `workcopy` tree drops the commit that added it |
 | the rollout failed                                   | read the output of that rollout by the link in the line, fix the main branch, roll out again |
 | the last run of the main branch is red               | fix the main branch before new work                           |
 | a task and its epic name each other one way only     | link the task as a sub-issue, or name it in the epic plan     |
-| a task folder with no open task                      | take it apart into the archive by a commit, rule `task-flow`  |
+| a task folder with no open task                      | take it apart into the archive by a commit, rule `task-flow`; a `workcopy` tree never prints the line |
 | production lags behind the main branch               | roll out, or name to the owner why the rollout waits          |
 | a PR card stands on the board                        | remove the card: the board holds tasks, not PRs               |
 | an open task stands in a closing column              | move it back to review or work: the merge closes it, not the column |

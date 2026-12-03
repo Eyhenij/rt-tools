@@ -49,10 +49,10 @@ flowchart TD
     Z -->|No| Y[The epic is created together with its tasks, and its branch is taken from main]
     Z -->|Yes| B[A command creates the task and it enters the work queue]
     Y --> B
-    B --> C[The branch is named by the task number and taken from the epic branch; the column moves in the same motion — the epic card too, on its first task]
+    B --> C[The branch is named by the task number and taken from the epic branch; the column moves too — the epic card too, on its first task]
     C --> D{The edit is ready}
     D -->|No| C
-    D -->|Yes| E[The base is merged in, the last commit takes the task folder apart, the gate set is run whole]
+    D -->|Yes| E[The base is merged in, the last commit takes the folder apart (workcopy: off disk), the gate set runs whole]
     E --> F{The branch carries a task number}
     F -->|No| G[The delivery guard refuses the opening: nothing in the queue stands behind the edit]
     F -->|Yes| H[The PR opens: a draft where a run is waited for, ready where the pipeline does not wake]

@@ -16,7 +16,7 @@ the description is edited, and the generator is run.
 | `замысел-записан` | `measure.progress.mirrors` | do the first stage | `task-flow-start` |
 | `этап-идёт` | `measure.progress.done` | finish the stage: `step N.M` measures each step and marks it done | `task-flow-resume` |
 | `этапы-кончились` | `all(measure.footprint.touched, measure.design.held)` | merge the agreement, bring the texts up to date, run the suite | `task-flow-close` |
-| `разбор-кончился` | `measure.folder.archived` | take the folder apart by the last commit | `task-flow-archive` |
+| `разбор-кончился` | `measure.folder.archived` | take the folder apart by the last commit; a `workcopy` tree: remove the folder from disk: its frozen copy keeps the plan | `task-flow-archive` |
 | `папка-разобрана` | `measure.pr.handed` | the work queue audit, then open the PR | `task-flow-close` |
 | `работа-отдана` | `measure.epic.nextTaken` | send the rules review to the background, then take the next task of the epic | `task-flow-archive` |
 | `влито` | `measure.epic.mergedMarked` | merge the PRs of the chain bottom-up, mark the merged tasks by the branch of the next one | `task-flow-resume` |
@@ -42,21 +42,21 @@ The engine asks the cases in this order, and a met case lets the turn end before
 
 | Measurer | Ports |
 | --- | --- |
-| `measure.grill.written` | `source.git`, `source.tree` |
+| `measure.grill.written` | `source.git`, `source.folder` |
 | `measure.epic.declared` | `source.git`, `source.host`, `source.tree` |
 | `measure.epic.nextTaken` | `source.git`, `source.host`, `source.tree` |
 | `measure.epic.mergedMarked` | `source.git`, `source.host`, `source.tree` |
 | `measure.epic.finished` | `source.git`, `source.host`, `source.tree` |
-| `measure.agreement.named` | `source.git`, `source.tree` |
-| `measure.task.taken` | `source.git`, `source.host` |
-| `measure.plan.approved` | `source.git`, `source.marks`, `source.steps`, `source.records` |
-| `measure.progress.mirrors` | `source.git`, `source.steps` |
-| `measure.progress.done` | `source.git`, `source.tree`, `source.marks`, `source.steps` |
-| `measure.footprint.touched` | `source.git` |
-| `measure.design.held` | `source.git`, `source.design`, `source.coupling` |
-| `measure.design.gaps` | `source.git`, `source.design`, `source.coupling` |
-| `measure.folder.archived` | `source.git` |
-| `measure.pr.handed` | `source.git`, `source.host` |
+| `measure.agreement.named` | `source.git`, `source.tree`, `source.folder` |
+| `measure.task.taken` | `source.git`, `source.host`, `source.folder` |
+| `measure.plan.approved` | `source.git`, `source.marks`, `source.steps`, `source.records`, `source.folder` |
+| `measure.progress.mirrors` | `source.git`, `source.steps`, `source.folder` |
+| `measure.progress.done` | `source.git`, `source.marks`, `source.steps`, `source.folder` |
+| `measure.footprint.touched` | `source.git`, `source.folder` |
+| `measure.design.held` | `source.git`, `source.design`, `source.coupling`, `source.folder` |
+| `measure.design.gaps` | `source.git`, `source.design`, `source.coupling`, `source.folder` |
+| `measure.folder.archived` | `source.git`, `source.folder` |
+| `measure.pr.handed` | `source.git`, `source.host`, `source.folder` |
 | `measure.copy.outsideEpic` | `source.git`, `source.host`, `source.tree` |
 | `measure.copy.outOfScenario` | `source.git`, `source.host`, `source.tree` |
 | `measure.owner.saidStop` | `source.owner` |
@@ -92,6 +92,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | `source.design.open` | none |
 | `source.coupling.open` | none |
 | `source.night.open` | none |
+| `source.folder.open` | none |
 
 ## Words
 

@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/marks.mjs · 2a1b6c82565c · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/marks.mjs · 4c3bf83de281 · правится надстройкой, не здесь
 /**
  * The source «source.marks» of the task flow description: the marks the engine writes into the
  * common directory of git, `rt-kit/` under `git rev-parse --git-common-dir`. Every working copy of
@@ -7,6 +7,7 @@
  *   approval(branch)              the approval mark of the plan of the branch: { answer, plan }, or null
  *   step(branch, number)          the mark of a step of the plan: { matched, … }, or null
  *   writeApproval(branch, mark)   writes the approval mark
+ *   gone(branch), writeGone(branch, mark)  the moment a folder of the working copy was taken apart
  *   writeStep(branch, number, mark)  writes the mark of a step
  *   dropStep(branch, number)      removes the mark of a step, if one lies
  *
@@ -48,6 +49,9 @@ export function open() {
         approval: (branch) => readMark(approvalFile(branch)),
         step: (branch, number) => readMark(stepFile(branch, number)),
         writeApproval: (branch, mark) => writeMark(approvalFile(branch), mark),
+        // A folder of the working copy taken apart: `{ at, head }`, written once when the folder measure is first met.
+        gone: (branch) => readMark(dir && join(dir, 'gone', `${branch}.json`)),
+        writeGone: (branch, mark) => writeMark(dir && join(dir, 'gone', `${branch}.json`), mark),
         writeStep: (branch, number, mark) => writeMark(stepFile(branch, number), mark),
         dropStep: (branch, number) => {
             const file = stepFile(branch, number);

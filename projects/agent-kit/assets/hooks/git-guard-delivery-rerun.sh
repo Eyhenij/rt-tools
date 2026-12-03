@@ -39,6 +39,9 @@ rt_delivery_rerun() {
     [ -n "$steps" ] || move="The lines above name the cause: do what they say, then open the PR again."
     printf '%s' "$out" | grep -q 'git revert --no-edit' &&
         move="$move The task folder is taken apart: the command puts it back for the run, and a fix that lies in the folder takes the move the engine named above."
+    # A folder of the working copy comes back from its frozen copy, never from the history.
+    printf '%s' "$out" | grep -q 'engine command `restore`' &&
+        move="$move The task folder is not on disk: the command puts its frozen copy back for the run, and a fix that lies in the folder needs \`node tools/task-flow-script.mjs restore\` first."
     unmet steps_remeasured no "the done steps of the plan were measured once more before the PR, and not every one matched:
 $(printf '%s\n' "$out" | sed 's/^/    /')
 $move"

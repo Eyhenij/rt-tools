@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-verdict.mjs · ce0e9c2f3085 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-verdict.mjs · 45a0167c8213 · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *
@@ -18,6 +18,7 @@
  * case the hosting could not answer is not met.
  */
 import { evaluateCondition } from './flow-condition.mjs';
+import { planOfBranch } from './flow-plan-of.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The measurer whose answer depends on where the measurement stopped. */
@@ -192,15 +193,34 @@ export function pendingStep(progress, matched, plan = '') {
  * no progress is found.
  */
 export function stageStep(git, marks, folder, branch, text = null) {
+    if (text === null && git.profile?.().taskFolder === 'workcopy') return lostStep(git, marks, branch);
     const progress = text ?? git.lastVersion(`${folder}/progress.md`);
     const plan = git.lastVersion(`${folder}/plan.md`) ?? '';
     const pending = progress === null ? null : pendingStep(progress, (number) => marks.step(branch, number)?.matched === true, plan);
     return pending ? { ...pending, removedBy: text === null ? git.removedAt(folder) : null } : null;
 }
 
+/** A folder of the working copy lost from disk: the first step of the frozen plan with no green mark, `lost`. */
+function lostStep(git, marks, branch) {
+    let plan;
+    try {
+        plan = planOfBranch(git);
+    } catch {
+        return null;
+    }
+    const green = (number) => marks.step(branch, number)?.matched === true;
+    const progress = ['## Steps', '', ...stepsOfPlan(plan.text).map((s) => `- [${green(s.number) ? 'x' : ' '}] ${s.number} ${s.name}`)].join('\n');
+    const pending = pendingStep(progress, green, plan.text);
+    return pending ? { ...pending, lost: true } : null;
+}
+
 /** The lines of the step the stages wait for; `removedBy` names the commit that took the folder apart. */
 function stepLines(step) {
     const measure = `\`node tools/task-flow-script.mjs step ${step.number}\``;
+    if (step.lost) {
+        const back = '`node tools/task-flow-script.mjs restore`';
+        return [`${step.left} steps of the plan have no matched mark, and the task folder is not on disk.`, `The next move is step ${step.number} «${step.name}»: put the folder back from its frozen copy — ${back} — then do the step and measure it — ${measure}.`];
+    }
     const back = step.removedBy ? `\`git revert --no-edit ${step.removedBy}\`` : null;
     if (!back) {
         // A step read with the marks: its count is not the one of `check-work-steps`, which reads the progress alone.

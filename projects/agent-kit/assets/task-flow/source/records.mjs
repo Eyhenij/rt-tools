@@ -18,12 +18,13 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
+import * as frozen from './frozen.mjs';
 import { approvalOf, wordOf } from './owner.mjs';
 import { linesOf } from './session.mjs';
 
 /**
- * Why an approval mark does not hold, or null when it does: the mark names the commit of the plan
- * and the place of the answer — a session record of this repository and the uuid of its entry — and
+ * Why an approval mark does not hold, or null when it does: the mark names the commit of the plan, or
+ * the approval head of a folder in the working copy, and the place of the answer — a session record of this repository and the uuid of its entry — and
  * the entry there approves the plan of the task by `approvalOf`, the rule `plan-red` uses too. The
  * move of every reason is the same: run `plan-red`, which finds the answer in the record; the owner
  * is asked only when it finds none.
@@ -31,7 +32,11 @@ import { linesOf } from './session.mjs';
 export function approvalFault(mark, planSha, task, records) {
     if (!mark || typeof mark.answer !== 'string') return 'there is no approval mark';
     if (!mark.place?.record || !mark.place?.uuid) return 'the approval mark names no place of the answer';
-    if (mark.plan !== planSha) return 'the approval mark names another commit of the plan';
+    if ((mark.head ?? mark.plan) !== planSha) return 'the approval mark names another commit of the plan';
+    // A folder in the working copy: the approval holds while its head stays in HEAD and its copy keeps its fingerprints.
+    if (mark.head && spawnSync('git', ['merge-base', '--is-ancestor', mark.head, 'HEAD']).status !== 0)
+        return 'the approval head is no ancestor of HEAD: a rebase dropped it';
+    if (mark.head && !frozen.held(mark.branch, mark.files)) return 'the frozen copy differs from the fingerprints of the approval mark';
     if (!records.holds(mark.place.record)) return 'the place of the answer is not a session record of this repository';
     if (!existsSync(mark.place.record)) return 'the session record of the answer is gone';
     const entry = records.entry(mark.place.record, mark.place.uuid);

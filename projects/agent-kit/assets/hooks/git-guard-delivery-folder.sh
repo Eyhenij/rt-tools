@@ -83,6 +83,7 @@ rt_folder_commit_where() {
 rt_delivery_open_folder() {
     [ -n "$tasks_dir" ] || return 0
     printf '%s' "$cmd" | grep -qiE "$folder_skip_re" && return 0
+    rt_folder_workcopy && { rt_delivery_open_workcopy; return 0; }
 
     _folder="$tasks_dir/$branch"
     _lying="$(rt_folder_in_branch "$_folder")"
@@ -116,6 +117,43 @@ EOF
     _gained="$(git diff --name-only --diff-filter=A "$_base" HEAD -- "$archive_dir" 2>/dev/null | head -1)"
     [ -z "$_gained" ] \
         && rt_folder_commit_where "$branch" && unmet archive_gained no "the task folder was deleted, but the branch added nothing to «${archive_dir}». Deleting is cheaper than taking apart — and together with the folder the analysis of the request is gone, the only record of the words of the owner. Move what explains the decisions taken as one file with a telling name, commit it and repeat.${_where}"
+}
+
+# The tree keeps its task folders in the working copy only, `flow.taskFolder: "workcopy"`: the folder
+# never enters the history, and it leaves the disk before the PR, its frozen copy keeping the plan.
+rt_folder_workcopy() {
+    command -v rt_flow_field >/dev/null 2>&1 && [ "$(CLAUDE_PROJECT_DIR="${root:-.}" rt_flow_field taskFolder history 2>/dev/null)" = workcopy ]
+}
+
+# The words about a folder on disk: the same for the opening, the draft and the merge.
+rt_folder_on_disk_words() {
+    printf 'the task folder «%s» lies on disk of this copy. In this tree the folder lives in the working copy only and leaves the disk before the PR: its frozen copy keeps the plan for the measures. Remove it — rm -rf %s — and repeat.' "$1" "$1"
+}
+
+# A commit of the branch past its base that added a file under the task folder: the folder would
+# reach the main branch with the history of the branch, though it never lies in its head.
+#   rt_folder_added_unmet <branch> <ref of the main branch>
+rt_folder_added_unmet() {
+    _base="$(git merge-base "$2" HEAD 2>/dev/null)"
+    [ -n "$_base" ] || return 0
+    _added="$(git log --diff-filter=A --format=%h "$_base..HEAD" -- "$tasks_dir/$1" 2>/dev/null | tail -1)"
+    [ -n "$_added" ] || return 0
+    unmet task_folder_added yes "the commit ${_added} of the branch added the task folder «${tasks_dir}/$1», and in this tree the folder never enters the history: it would reach «${main_branch}» with the history of the branch. Drop that commit from the branch — git rebase --onto ${_added}^ ${_added} — and repeat."
+}
+
+# The opening of a PR in a tree whose folder lives in the working copy: the folder is off the disk, no
+# commit of the branch added it, and the draft the frozen plan named is merged. No archive record is
+# asked: the frozen copy and the marks keep what the measures read.
+rt_delivery_open_workcopy() {
+    [ -d "$root/$tasks_dir/$branch" ] && unmet task_folder_on_disk yes "$(rt_folder_on_disk_words "$tasks_dir/$branch")"
+    rt_folder_added_unmet "$branch" "$main_branch"
+    _into="$(rt_delivery_open_base)"
+    [ "${_into:-$main_branch}" = "$main_branch" ] || return 0
+    _plan="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$branch/plan.md"
+    _draft="$(sed -nE 's/^\*\*Draft:\*\*[[:space:]]*`([^`]+)`.*/\1/p' "$_plan" 2>/dev/null | head -1)"
+    [ -n "$_draft" ] && [ -n "$(git ls-tree -d --name-only HEAD -- "${_draft%/}" 2>/dev/null)" ] \
+        && unmet draft_spec_merged no "the branch carries the unmerged agreement «${_draft}» its plan named — merge its rules and scenarios into the domain spec, remove the directory by a commit and repeat. If the work is merged in parts, put the comment «# Task-folder-skip: <reason>» into the command."
+    return 0
 }
 
 # The base the opening command names. Absent — the host takes the default branch: an empty answer.
@@ -153,6 +191,10 @@ rt_delivery_ready_folder() {
     rt_delivery_folder_target "$1"
     [ -z "$_branch" ] && return 0
     rt_task_branch_ok "$_branch" || return 0   # no folder stands behind a branch without a task
+    if rt_folder_workcopy; then
+        [ -d "$root/$tasks_dir/$_branch" ] && unmet task_folder_on_disk yes "$(rt_folder_on_disk_words "$tasks_dir/$_branch")"
+        return 0
+    fi
 
     _lying="$(rt_folder_in_branch "$tasks_dir/$_branch" "$_tree")"
     [ -n "$_lying" ] \
@@ -184,6 +226,12 @@ rt_delivery_merge_folder() {
     if [ -n "$_number" ] && rt_needs rt_report_body git-guard-delivery; then
         _body="$(cd "$root" && rt_report_body "$_number" 2>/dev/null)"
         [ -n "$_body" ] && printf '%s' "$_body" | grep -qiE "$folder_skip_re" && exit 0
+    fi
+
+    if rt_folder_workcopy; then
+        [ -d "$root/$_folder" ] && fact task_folder_on_disk yes \
+            && refuse pr_merge "$(jq -cn --arg f "$_folder" '{folder:$f}')"
+        exit 0
     fi
 
     _lying="$(rt_folder_in_branch "$_folder" "$_tree")"

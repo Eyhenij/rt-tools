@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/handoff-write.sh · e7ff374d5844 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/handoff-write.sh · d1a4cc3b6422 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -20,7 +20,8 @@
 # in the progress, while the particulars of the session, the next step and what must not be done
 # stay on the previous machine. No second record about one and the same thing appears: the section
 # lives in the same file as "Where we stand" and travels into the branch with the same commit. The
-# executor commits it — the hook does not know what else lies in the index.
+# executor commits it — the hook does not know what else lies in the index. A `workcopy` tree
+# (`flow.taskFolder`) commits no progress: there the section stays on this machine only.
 #
 # A file outside the tree stays the fallback path: for work without a task folder — on a detached
 # head, on a branch without a created task — there is nowhere for the section to lie, while silence

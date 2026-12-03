@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/git.mjs · 15c87464bd06 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/git.mjs · e675ddf52441 · правится надстройкой, не здесь
 /**
  * The source «source.git» of the task flow description: the history of the branch, read by `git`.
  *
@@ -27,7 +27,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -38,7 +38,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PROFILE_FILE = [join(HERE, '..', '..', 'flow-profile.mjs'), join(HERE, '..', '..', 'checks', 'flow-profile.mjs')].find((p) => existsSync(p));
 const profiles = PROFILE_FILE ? await import(pathToFileURL(PROFILE_FILE).href) : null;
-const DEFAULT_PROFILE = { base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' };
+// The frozen copy of a folder in the working copy, next door: a run puts its files back.
+const frozenCopy = await import(new URL('./frozen.mjs', import.meta.url).href);
+const DEFAULT_PROFILE ={ base: 'main', branch: 'key-number-slug', taskFolder: 'history', epics: true, host: 'github' };
 
 const run = (args) => {
     // A path is read as it is written: by default git prints a non-ASCII one in octal codes.
@@ -212,6 +214,7 @@ export function liveRun(folder) {
  * with the files that lie in it otherwise.
  */
 export function putBack(source, folder) {
+    if (source.profile?.().taskFolder === 'workcopy') return putBackFrozen(source, folder);
     const removedBy = source.existsAtHead(folder) ? null : source.removedAt(folder);
     if (existsSync(folder)) {
         const pid = liveRun(folder);
@@ -231,6 +234,36 @@ export function putBack(source, folder) {
     return { folder, removedBy, files: texts.map(([path]) => path) };
 }
 
+/**
+ * A folder in the working copy put back for one run from its frozen copy, the progress aside: the
+ * progress grows on disk only. `{ folder, removedBy: null, files, frozen: true }`; null when the folder
+ * stands or no copy lies; `{ busy: pid }` when another live run holds it.
+ */
+function putBackFrozen(source, folder) {
+    if (existsSync(folder)) return liveRun(folder) ? { busy: liveRun(folder) } : null;
+    const common = run(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    const [dir, branch] = [common === null ? null : join(common.trim(), 'rt-kit'), source.branch()];
+    const texts = frozenCopy.files(dir, branch).filter((name) => name !== 'progress.md').map((name) => [`${folder}/${name}`, frozenCopy.read(dir, branch, name)]);
+    if (texts.length === 0) return null;
+    const root = (run(['rev-parse', '--show-toplevel']) ?? '').trim();
+    writeEntry({ pid: process.pid, root, folder, frozen: true, files: Object.fromEntries(texts.map(([path, text]) => [path, [digest(text)]])) });
+    for (const [path, text] of texts) {
+        mkdirSync(dirname(path), { recursive: true });
+        writeFileSync(path, text);
+    }
+    return { folder, removedBy: null, files: texts.map(([path]) => path), frozen: true };
+}
+
+/** Removes the files of a run that still hold a text it wrote, and the folder once nothing but directories is left. */
+const dropOwn = (root, folder, files) => {
+    for (const [path, digests] of Object.entries(files)) {
+        const file = join(root, path);
+        if (existsSync(file) && [digests].flat().includes(digest(readFileSync(file, 'utf8')))) rmSync(file);
+    }
+    const dir = join(root, folder);
+    if (existsSync(dir) && readdirSync(dir, { recursive: true }).every((name) => statSync(join(dir, String(name))).isDirectory())) rmSync(dir, { recursive: true, force: true });
+};
+
 /** Writes a new text into a file put back; its digest reaches the record first. */
 export function rewritePutBack(path, text) {
     const entry = readEntry();
@@ -244,7 +277,9 @@ export function rewritePutBack(path, text) {
 /** Removes the folder of this run with all it holds, and the record when it is this run's. */
 export function release(restored) {
     if (!restored?.folder) return;
-    rmSync(restored.folder, { recursive: true, force: true });
+    // A folder of the working copy loses only the files of this run: a file a person wrote meanwhile stays.
+    if (restored.frozen) dropOwn((run(['rev-parse', '--show-toplevel']) ?? '').trim(), restored.folder, readEntry()?.files ?? {});
+    else rmSync(restored.folder, { recursive: true, force: true });
     if (readEntry()?.pid === process.pid) rmSync(recordPath(), { force: true });
 }
 
@@ -268,6 +303,11 @@ export function cleanBroken() {
         return verdict && { verdict, folder: entry.folder };
     };
     if (dir === null || atHead || !existsSync(dir)) return drop(null);
+    if (entry.frozen) {
+        // A run of a folder in the working copy: its own files go, a file a person wrote after it stays.
+        dropOwn(root, entry.folder, entry.files ?? {});
+        return drop('cleaned');
+    }
     if (entry.kept) return { verdict: 'kept', folder: entry.folder };
     const own = Object.entries(entry.files ?? {}).every(([path, digests]) => {
         const file = join(root, path);

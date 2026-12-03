@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-close.md · 99acd720a50f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow-close.md · cb113bb6f6fd · правится надстройкой, не здесь -->
 # Closing the work — cold part
 
 The pattern `task-flow-close` whole, in two files: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -134,7 +134,8 @@ words verbatim and the result, without the plan or an account of the work. A ses
 saying the work is done. Its reply is not reworded: a disagreement goes under it as a session line.
 
 **Next move:** the updated texts are committed, and in the same turn the task folder is taken apart
-— by the last commit of the branch, pattern `task-flow-archive`.
+— by the last commit of the branch, pattern `task-flow-archive`; a `workcopy` tree
+(`flow.taskFolder`) removes it from disk.
 
 ## State `папка-разобрана`: the work is handed in by a PR
 

@@ -31,7 +31,8 @@ history, not by questioning the owner.
 `РАБОТА ЗАКРЫВАЕТСЯ` came — the branch itself took the folder apart before the PR, and it is not
 assembled again: the work state is read at the PR and in the session handover. A code edit after
 review remarks became needed — the folder is restored for the time of the edit, and the taking-apart
-is repeated by the same commit.
+is repeated by the same commit. A `workcopy` tree (`flow.taskFolder`) brings the folder back by the
+engine command `restore` and takes it apart again by removal from disk.
 
 ## A stage sign is checked by a run, not by a list made by reading
 
@@ -70,7 +71,7 @@ The order is short, four steps:
    --show-current` and the state line in the progress. Diverged from the handover — the tree is
    right.
 3. **The numbers from the handover are recounted** on the current commit. The estimate "twice as
-   much work" was never confirmed by a recount.
+   much work" was never confirmed by a recount. A `workcopy` tree reads the handover from disk only.
 4. **The next step is taken from the progress**, not from the handover's section about it: the
    handover retells the progress as it stood at its minute, and the two diverge within one session.
 
@@ -216,7 +217,7 @@ turn ends after it, not after words about it.
 A person merged the PR, and the epic plan still names the task as in work. The row moves to merged
 in the branch of the next task, by its first commit: the epic branch carries no edits of its own. A
 lesson the task left for the following ones goes into the section of the plan about what was learned
-along the way, in the same commit. The last task of the epic has no next branch, and the epic branch
+along the way, in the same commit — in a `workcopy` tree too: the epic plan is not a task folder. The last task of the epic has no next branch, and the epic branch
 takes no edit of its own: its row stays "handed over", and the body of the epic PR into the main
 branch names its merge.
 

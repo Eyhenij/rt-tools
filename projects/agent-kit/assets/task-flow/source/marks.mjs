@@ -6,6 +6,7 @@
  *   approval(branch)              the approval mark of the plan of the branch: { answer, plan }, or null
  *   step(branch, number)          the mark of a step of the plan: { matched, … }, or null
  *   writeApproval(branch, mark)   writes the approval mark
+ *   gone(branch), writeGone(branch, mark)  the moment a folder of the working copy was taken apart
  *   writeStep(branch, number, mark)  writes the mark of a step
  *   dropStep(branch, number)      removes the mark of a step, if one lies
  *
@@ -47,6 +48,9 @@ export function open() {
         approval: (branch) => readMark(approvalFile(branch)),
         step: (branch, number) => readMark(stepFile(branch, number)),
         writeApproval: (branch, mark) => writeMark(approvalFile(branch), mark),
+        // A folder of the working copy taken apart: `{ at, head }`, written once when the folder measure is first met.
+        gone: (branch) => readMark(dir && join(dir, 'gone', `${branch}.json`)),
+        writeGone: (branch, mark) => writeMark(dir && join(dir, 'gone', `${branch}.json`), mark),
         writeStep: (branch, number, mark) => writeMark(stepFile(branch, number), mark),
         dropStep: (branch, number) => {
             const file = stepFile(branch, number);

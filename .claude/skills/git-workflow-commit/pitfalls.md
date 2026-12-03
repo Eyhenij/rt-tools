@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/git-workflow-commit.github.md · 677e4c8ad838 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/git-workflow-commit.github.md · 650d0a574959 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -233,6 +233,7 @@ a draft left behind, an edit of a neighbouring session. A directory added whole 
 and what this work never asked for leaves for the main branch.
 
 ```bash
+# a workcopy tree (flow.taskFolder) never adds its task folder: it names the files of the code
 git add docs/tasks/<КЛЮЧ>-<номер>-<slug>/plan.md docs/tasks/<КЛЮЧ>-<номер>-<slug>/progress.md
 git diff --cached --name-only     # what actually got into the index
 ```

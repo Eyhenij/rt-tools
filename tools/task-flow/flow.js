@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/flow.js · dea967cd8809 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/flow.js · fdc6db5f4cdc · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
@@ -16,30 +16,31 @@
     design: { open: {} },
     coupling: { open: {} },
     night: { open: {} },
+    folder: { open: {} },
   },
 
   measure: {
-    grill: { written: { git: source.git, tree: source.tree } },
+    grill: { written: { git: source.git, folder: source.folder } },
     epic: {
       declared: { git: source.git, host: source.host, tree: source.tree },
       nextTaken: { git: source.git, host: source.host, tree: source.tree },
       mergedMarked: { git: source.git, host: source.host, tree: source.tree },
       finished: { git: source.git, host: source.host, tree: source.tree },
     },
-    agreement: { named: { git: source.git, tree: source.tree } },
-    task: { taken: { git: source.git, host: source.host } },
-    plan: { approved: { git: source.git, marks: source.marks, steps: source.steps, records: source.records } },
+    agreement: { named: { git: source.git, tree: source.tree, folder: source.folder } },
+    task: { taken: { git: source.git, host: source.host, folder: source.folder } },
+    plan: { approved: { git: source.git, marks: source.marks, steps: source.steps, records: source.records, folder: source.folder } },
     progress: {
-      mirrors: { git: source.git, steps: source.steps },
-      done: { git: source.git, tree: source.tree, marks: source.marks, steps: source.steps },
+      mirrors: { git: source.git, steps: source.steps, folder: source.folder },
+      done: { git: source.git, marks: source.marks, steps: source.steps, folder: source.folder },
     },
-    footprint: { touched: { git: source.git } },
+    footprint: { touched: { git: source.git, folder: source.folder } },
     design: {
-      held: { git: source.git, design: source.design, coupling: source.coupling },
-      gaps: { git: source.git, design: source.design, coupling: source.coupling },
+      held: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
+      gaps: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
     },
-    folder: { archived: { git: source.git } },
-    pr: { handed: { git: source.git, host: source.host } },
+    folder: { archived: { git: source.git, folder: source.folder } },
+    pr: { handed: { git: source.git, host: source.host, folder: source.folder } },
     copy: {
       outsideEpic: { git: source.git, host: source.host, tree: source.tree },
       outOfScenario: { git: source.git, host: source.host, tree: source.tree },
@@ -125,6 +126,7 @@
     reviewOver: {
       title: 'разбор-кончился',
       action: 'take the folder apart by the last commit',
+      workcopy: 'remove the folder from disk: its frozen copy keeps the plan',
       pattern: 'task-flow-archive',
       exit: measure.folder.archived,
     },

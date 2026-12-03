@@ -19,7 +19,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **A merged agreement does not lock the branch.**
 - **The agreement is required by the edit paths, not by an appraisal of the task.** `apps/**`, `libs/**`; bypass: `**Behaviour:** unchanged — <the owner's reason>`.
 - **A task folder is created for any work, no exceptions.**
-- **The task folder goes into the branch by a commit, not lives in one working tree.**
+- **The task folder goes into the branch by a commit, not lives in one working tree.** A `workcopy` tree (`flow.taskFolder`) keeps it in the working copy only: frozen at approval, never committed.
 - **The plan guard is the lower bound of the requirement, not its limit.**
 - **A taken task does not end a turn.**
 - **The stages of a plan cover its done-sign whole.**

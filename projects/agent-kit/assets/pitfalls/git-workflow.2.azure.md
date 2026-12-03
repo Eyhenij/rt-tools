@@ -51,7 +51,7 @@ flowchart TD
     B --> C[The branch is named by the work item number and taken from the epic branch; the state moves in the same motion — the epic card too, on its first work item]
     C --> D{The edit is ready}
     D -->|No| C
-    D -->|Yes| E[The base is merged in, the last commit takes the task folder apart, the gate set is run whole]
+    D -->|Yes| E[The base is merged in, the last commit takes the task folder apart — a workcopy tree removes it from disk — the gate set is run whole]
     E --> F{The branch carries a work item number}
     F -->|No| G[The delivery guard refuses the opening: nothing in the queue stands behind the edit]
     F -->|Yes| H[The PR opens ready where only the run is waited for; a draft for a rework is lifted before the run]

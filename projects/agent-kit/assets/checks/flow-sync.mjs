@@ -64,11 +64,14 @@ const portsText = (ports) => {
     return refs.length > 0 ? refs.join(', ') : 'none';
 };
 
+/** The action of a state in both forms: a tree whose task folder lives in the working copy gets its own. */
+const bothForms = (s) => (s.workcopy ? `${s.action}; a \`workcopy\` tree: ${s.workcopy}` : (s.action ?? ''));
+
 function statesTable(model) {
     return [
         '| State | Exit | Mandatory action | Pattern |',
         '| --- | --- | --- | --- |',
-        ...model.states.map((s) => `| ${code(s.title)} | ${cell(code(conditionText(s.exit)))} | ${cell(s.action)} | ${s.pattern ? code(s.pattern) : ''} |`),
+        ...model.states.map((s) => `| ${code(s.title)} | ${cell(code(conditionText(s.exit)))} | ${cell(bothForms(s))} | ${s.pattern ? code(s.pattern) : ''} |`),
     ].join('\n');
 }
 
@@ -129,7 +132,7 @@ export function packageViews(model) {
             expectTable(model),
         ].join('\n'),
         states: statesTable(model),
-        map: model.states.map((s) => `- ${code(s.title)} — ${s.action ?? ''}; leads ${code(s.pattern ?? '')}`).join('\n'),
+        map: model.states.map((s) => `- ${code(s.title)} — ${bothForms(s)}; leads ${code(s.pattern ?? '')}`).join('\n'),
         'turn-end': [
             'The engine lets a turn end before the scenario does when a case is met, asked in this order:',
             '',

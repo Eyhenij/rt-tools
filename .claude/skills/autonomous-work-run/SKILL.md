@@ -4,7 +4,7 @@ kind: pattern
 rule: autonomous-work
 description: Pattern of rule autonomous-work. Load when the owner has left and the work runs through the night — the cycle of one piece of work, chained branching, a written default instead of a question, the list by morning, handling a guard refusal. Not for ordinary work — patterns task-flow-start and -resume.
 ---
-<!-- rt-kit v0.43.0 · patterns/autonomous-work-run.md · 0d8d38f045ea · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/autonomous-work-run.md · e64c3d5625b9 · правится надстройкой, не здесь -->
 
 # A night without the owner
 
@@ -59,6 +59,7 @@ mkdir -p "$dir" && cp "${RT_TASKS_DIR:-docs/tasks}"/_template/*.md "$dir"/
 git add "$dir" && git commit                              # the folder goes into history at once
 # work by stages: each ends with a commit and a run of the readiness sign
 # the folder is taken apart into the archive by the last commit
+# a `workcopy` tree (flow.taskFolder): no `git add` of the folder; it leaves the disk before the PR
 ```
 
 A push, a PR, a merge, a publication or a cargo send is not done at night unless the owner named it

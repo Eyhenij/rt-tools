@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-forecast.mjs · 16812716ee6e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-forecast.mjs · 641676dece8a · правится надстройкой, не здесь
 /**
  * The forecast of refusals — the engine command `forecast`, run before the hooks are laid out.
  *
@@ -30,13 +30,19 @@
  * as missed too: the record shows the end, and the replay shows the open work.
  */
 import { spawnSync } from 'node:child_process';
-import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { judgeCall } from './flow-guard.mjs';
 import { taskKeyOfBranch } from './flow-profile.mjs';
 import { menuCause, releaseCase } from './flow-verdict.mjs';
 import { callsOf, readCopies, windowOf } from './owner-nudges.mjs';
+
+// The frozen copy of a folder in the working copy lies with the engine sources, next to the checks or one level up.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const FROZEN_AT = [join(HERE, 'task-flow/source/frozen.mjs'), join(HERE, '../task-flow/source/frozen.mjs')].find((path) => existsSync(path));
+const frozen = FROZEN_AT ? await import(pathToFileURL(FROZEN_AT).href) : null;
 
 /** The measurers a record answers. */
 const FROM_RECORD = new Set([
@@ -124,23 +130,35 @@ const git = (root, ...args) => {
     return out.status === 0 ? out.stdout.trim() : '';
 };
 
-/** The tree facts of a branch from history: its plan and the moment its task folder was removed. */
+/**
+ * The tree facts of a branch from history: its plan and the moment its task folder was removed. A folder
+ * that never entered the history lives in the working copy: its plan is the frozen copy, the moment is the
+ * mark the engine wrote when it found the folder taken apart.
+ */
 export function historyOf(tree, tasksDir) {
     const plans = new Map();
     const removed = new Map();
+    const dir = join(git(tree, 'rev-parse', '--path-format=absolute', '--git-common-dir'), 'rt-kit');
+    const goneAt = (branch) => {
+        try {
+            return JSON.parse(readFileSync(join(dir, 'gone', `${branch}.json`), 'utf8')).at ?? null;
+        } catch {
+            return null;
+        }
+    };
     return {
         plan(branch) {
             if (!plans.has(branch)) {
                 const path = `${tasksDir}/${branch}/plan.md`;
                 const commit = git(tree, 'log', '--all', '--diff-filter=AM', '--format=%H', '-1', '--', path);
-                plans.set(branch, commit ? git(tree, 'show', `${commit}:${path}`) || null : null);
+                plans.set(branch, (commit ? git(tree, 'show', `${commit}:${path}`) || null : null) ?? frozen?.read(dir, branch, 'plan.md') ?? null);
             }
             return plans.get(branch);
         },
         removedAt(branch) {
             if (!removed.has(branch)) {
                 const at = git(tree, 'log', '--all', '--diff-filter=D', '--format=%ct', '-1', '--', `${tasksDir}/${branch}/plan.md`);
-                removed.set(branch, at ? Number(at) * 1000 : null);
+                removed.set(branch, at ? Number(at) * 1000 : goneAt(branch));
             }
             return removed.get(branch);
         },

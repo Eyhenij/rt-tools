@@ -1,16 +1,11 @@
 /**
- * The measurer «measure.folder» — exit 9: one commit of the branch removed the task folder and added
- * a record to the description of the past.
+ * The measurer «measure.folder» — exit 9: the task folder is taken apart, as the source of the folder
+ * says: one commit of the branch removed it and added a record to the description of the past.
  */
-import { taskFolder, under } from './text.mjs';
-
-export function archived({ git }) {
+export function archived({ git, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
-        const folder = taskFolder(branch);
-        return git
-            .commits()
-            .some((c) => c.deleted.some((p) => under(p, folder)) && c.added.some((p) => under(p, 'docs/archive')));
+        return folder.archived(branch) !== null;
     };
 }

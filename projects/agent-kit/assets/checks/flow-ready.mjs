@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildModel } from './flow-model.mjs';
 import { overridePath } from './flow-override.mjs';
 import { readProfile } from './flow-profile.mjs';
-import { StepRefused, changedSincePlan, planOfBranch } from './flow-step.mjs';
+import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
 import { flowPath, openReaders, openSources } from './task-flow-script.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -73,6 +73,11 @@ function folderReasons(sources, model, read) {
         return [`the task folder holds no plan of a commit: ${error.message}`];
     }
     const reasons = [];
+    // A folder of the working copy off the disk: taken apart once every step is green, lost before that.
+    const gone = plan.frozen !== null && !sources.tree.exists(plan.folder);
+    if (gone && read('measure.progress.done') !== true) {
+        return [`the task folder is off the disk before every step of the plan is green: put it back by \`node tools/task-flow-script.mjs restore\` and finish the steps`];
+    }
     if (read('measure.progress.done') !== true) {
         const open = openSteps(sources, plan);
         reasons.push(
@@ -83,7 +88,7 @@ function folderReasons(sources, model, read) {
     }
     const paths = untouchedPaths(sources, plan);
     if (paths.length > 0) reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')}`);
-    const changed = changedSincePlan(sources.git, plan);
+    const changed = gone ? [] : changedSincePlan(sources.git, plan);
     if (changed.length > 0) reasons.push(`the task folder differs from the commit of the plan: ${changed.join(', ')} — put each back as that commit holds it`);
     return reasons;
 }

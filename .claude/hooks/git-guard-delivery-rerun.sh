@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-delivery-rerun.sh · d617cd11b175 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-delivery-rerun.sh · 88d35c08e970 · правится надстройкой, не здесь
 # The rerun of the done steps before a PR opens, for the delivery guard. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. The delivery guard sources it and calls
 # `rt_delivery_rerun` on a PR opening, before it names what is unmet.
@@ -40,6 +40,9 @@ rt_delivery_rerun() {
     [ -n "$steps" ] || move="The lines above name the cause: do what they say, then open the PR again."
     printf '%s' "$out" | grep -q 'git revert --no-edit' &&
         move="$move The task folder is taken apart: the command puts it back for the run, and a fix that lies in the folder takes the move the engine named above."
+    # A folder of the working copy comes back from its frozen copy, never from the history.
+    printf '%s' "$out" | grep -q 'engine command `restore`' &&
+        move="$move The task folder is not on disk: the command puts its frozen copy back for the run, and a fix that lies in the folder needs \`node tools/task-flow-script.mjs restore\` first."
     unmet steps_remeasured no "the done steps of the plan were measured once more before the PR, and not every one matched:
 $(printf '%s\n' "$out" | sed 's/^/    /')
 $move"
