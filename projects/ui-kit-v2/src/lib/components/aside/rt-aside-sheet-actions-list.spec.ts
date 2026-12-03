@@ -1,4 +1,16 @@
-import { ChangeDetectionStrategy, Component, signal, Signal, WritableSignal } from '@angular/core';
+import {
+    AfterViewInit,
+    ChangeDetectionStrategy,
+    Component,
+    Directive,
+    ElementRef,
+    inject,
+    input,
+    InputSignal,
+    signal,
+    Signal,
+    WritableSignal,
+} from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { resetMediaQueries, setMediaQueryMatches } from '../../../testing/match-media-stub';
@@ -29,6 +41,20 @@ const headingNotes: WritableSignal<readonly string[]> = signal<readonly string[]
 /** Список кнопок стоит под своим условием: его проверка идёт без проверки всей панели. */
 const listShown: WritableSignal<boolean> = signal<boolean>(true);
 
+/** Узел списка, который берёт фокус сам, едва появился. */
+@Directive({ selector: '[rtFocusOnInit]' })
+class FocusOnInitDirective implements AfterViewInit {
+    readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+
+    public readonly rtFocusOnInit: InputSignal<boolean> = input.required<boolean>();
+
+    public ngAfterViewInit(): void {
+        if (this.rtFocusOnInit()) {
+            this.#host.focus();
+        }
+    }
+}
+
 @Component({
     selector: 'rt-aside-sheet-list-content',
     template: `
@@ -36,7 +62,9 @@ const listShown: WritableSignal<boolean> = signal<boolean>(true);
             <rt-aside-header title="Анна Смирнова">
                 <ng-container ngProjectAs="[asideHeadingContent]">
                     @for (note of notes(); track note) {
-                        <button asideHeadingContent type="button" [attr.qa-dataid]="'note-' + note">{{ note }}</button>
+                        <button asideHeadingContent type="button" [rtFocusOnInit]="note === 'новое'" [attr.qa-dataid]="'note-' + note">
+                            {{ note }}
+                        </button>
                     }
                 </ng-container>
             </rt-aside-header>
@@ -60,7 +88,14 @@ const listShown: WritableSignal<boolean> = signal<boolean>(true);
         </rt-aside>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [RtAsideComponent, RtAsideHeaderComponent, RtAsideFooterComponent, RtAsideContentDirective, RtButtonDirective],
+    imports: [
+        RtAsideComponent,
+        RtAsideHeaderComponent,
+        RtAsideFooterComponent,
+        RtAsideContentDirective,
+        RtButtonDirective,
+        FocusOnInitDirective,
+    ],
 })
 class ListContentComponent {
     protected readonly shown: Signal<boolean> = listShown;
@@ -90,10 +125,10 @@ describe('Список кнопок подвала панели меняется
     it('SC-UKV-2118 — содержимое колонки заголовка, вставленное при открытой шторке, встаёт под шапку по порядку', async (): Promise<void> => {
         headingNotes.set(['обновлено', 'проверено']);
         await open([SAVE]);
-        const underHeader: () => Array<string | null> = (): Array<string | null> =>
+        const underHeader: () => string[] = (): string[] =>
             Array.from(
                 document.querySelectorAll('[qa-dataid="aside-sheet-meta"] > button'),
-                (note: Element): string | null => note.textContent
+                (note: Element): string => note.textContent?.trim() ?? ''
             );
         const checked: HTMLElement = document.querySelector('[qa-dataid="note-проверено"]') as HTMLElement;
         checked.focus();
@@ -108,6 +143,11 @@ describe('Список кнопок подвала панели меняется
         await settle();
 
         expect(underHeader()).toEqual(['проверено', 'создано']);
+
+        headingNotes.set(['проверено', 'создано', 'новое']);
+        await settle();
+
+        expect(document.activeElement).toBe(document.querySelector('[qa-dataid="note-новое"]'));
     });
 
     it('SC-UKV-2110 — кнопка, вставленная перед перенесённой, встаёт на своё место', async (): Promise<void> => {

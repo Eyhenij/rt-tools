@@ -317,5 +317,5 @@ button of the header keeps the focus, and outside the sheet the footer has the o
 
 Given a panel open as a sheet whose heading column the application fills from a list
 When the application inserts, swaps or takes away an item
-Then all the items stand under the header of the sheet in the order of the list, and a focused item
-keeps the focus
+Then all the items stand under the header of the sheet in the order of the list; a focused item the
+list did not move keeps the focus, and so does a new item that took it

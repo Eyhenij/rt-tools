@@ -298,10 +298,11 @@ export class RtAsideHeaderComponent {
         }
         // Узел в колонке — новый: все возвращаются на свои места и переносятся в порядке приложения.
         const focused: Element | null = meta.ownerDocument.activeElement;
-        const held: HTMLElement | null = focused instanceof HTMLElement && meta.contains(focused) ? focused : null;
+        const moves: boolean = meta.contains(focused) || heading.contains(focused);
+        const held: HTMLElement | null = moves && focused instanceof HTMLElement ? focused : null;
         this.#headingContent.restore();
         this.#headingContent.move(Array.from(heading.querySelectorAll<HTMLElement>(slot)), meta);
-        held?.focus();
+        held?.focus({ preventScroll: true });
     }
 
     /**
