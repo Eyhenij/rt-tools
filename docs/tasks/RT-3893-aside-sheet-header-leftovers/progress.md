@@ -32,6 +32,7 @@
 - **Превышение: `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.component.ts` outgoing 11 → 12** — шапка берёт новый файл `rt-aside-danger-actions.ts` своей папки. Affected stage of the plan: 2.
 - **`projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-danger-actions.ts` — превышение бюджета: new code files 4 при плане 3** — перенос «Удалить» в отдельное место ронял отрисовку, когда панель дополняла список значков при открытой шторке. Узлы остаются в своём ряду, и это отдельная обязанность со своим файлом; `RtAsideNodePlace` для неё не взят. Осталось у правила раскладки: `docs/specs/ui-kit-v2/aside/sheet-actions/implementation.md`. Affected stage of the plan: 2.
 - **Новый сквозной тест не пишется** — ни одно приложение дерева не ставит эти кнопки в шапку панели; слово владельца «Без теста (Recommended)» 03.12.2026. Affected stage of the plan: 2.
+- **`projects/ui-kit-v2/src/lib/components/service-block/stories/component/test-service-block-panel-sheet.component.ts` — отказ от имени файла из плана:** обёртка названа `test-rt-service-block-panel-sheet.component.ts` и получила свои шаблон, стили и тест, как соседняя обёртка асайда-шторки. Этого требуют проверки `check:ngdoctor` и `check-reuse`. Affected stage of the plan: 3.
 - **Цена:** круг ревью нашёл падение до слияния; перенос переписан за один заход, 438 тестов асайда и меню зелёные.
 - **Отменено:** решение разбора «Удалить» слота переносит `RtAsideNodePlace` — заменено перестановкой внутри ряда.
 

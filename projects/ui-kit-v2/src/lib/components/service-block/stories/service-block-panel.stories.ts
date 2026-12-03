@@ -3,7 +3,7 @@ import { applicationConfig, Meta, moduleMetadata, StoryObj } from '@storybook/an
 import { IStorySnapshotHost, openStoryOverlay } from '../../../../showcase';
 import { storyWindowOf } from '../../../../showcase/story-window';
 import { BreakpointsService } from '../../../platform';
-import { TestRtServiceBlockPanelSheetComponent } from './component/test-service-block-panel-sheet.component';
+import { TestRtServiceBlockPanelSheetComponent } from './component/test-rt-service-block-panel-sheet.component';
 import { TestRtServiceBlockPanelComponent } from './component/test-service-block-panel.component';
 
 /**
