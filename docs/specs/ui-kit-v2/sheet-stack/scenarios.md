@@ -49,7 +49,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-sta
 Given a select or a multiselect open in its sheet with a mark not applied and the focus on the field
 When Escape is pressed
 Then the question of the sheet is shown, the sheet stays open and the value does not change; with
-nothing to apply the sheet closes
+nothing to apply the sheet closes; a panel around the field stays open
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts`,
 `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet-review.spec.ts`,
@@ -82,8 +82,8 @@ Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-foc
 
 ### SC-UKV-2117 — a field switched off while its sheet is open writes nothing
 
-Given a select, a multiselect, an autocomplete, a date or a period open in its sheet with a new choice
+Given a select, a multiselect, an autocomplete, a dynamic selector, a date or a period open in its sheet
 When the application switches the field off and the choice is applied
 Then the form gets no change and the field shows its former value
 
-Covered by the sheet specs of the five fields.
+Covered by the sheet specs of the six fields.

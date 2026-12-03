@@ -102,7 +102,7 @@ export function holdActionFocus(host: HTMLElement): void {
             const button: HTMLElement = target as HTMLElement;
             const panel: HTMLElement | null = button.closest<HTMLElement>('.rt-bottom-sheet__panel');
             const left: boolean = button === button.ownerDocument.activeElement && button.hasAttribute('disabled');
-            if (left && button.closest('.rt-bottom-sheet__action') !== null) {
+            if (left && button.closest('.rt-bottom-sheet__header') !== null) {
                 panel?.focus({ preventScroll: true });
             }
         }

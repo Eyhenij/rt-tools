@@ -455,8 +455,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
     #handleOpenKeydown(event: KeyboardEvent): void {
         rtMultiselectOpenKey(event, this.optionList, {
             choose: (): void => this.#toggleActive(),
-            close: (): void => this.popover().close(),
-            inSheet: (): boolean => this.popover().shownInSheet(),
+            close: (): void => this.popover().closeByEscape(),
             side: (key: string): void => this.#sideKey(key),
         });
     }

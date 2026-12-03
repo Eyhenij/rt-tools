@@ -334,6 +334,9 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
 
     protected onApplied(keys: unknown[]): void {
         this.#closePopup();
+        if (this.isDisabled()) {
+            return;
+        }
         this.#change(
             this.mode() === 'single'
                 ? keys.slice(0, 1)

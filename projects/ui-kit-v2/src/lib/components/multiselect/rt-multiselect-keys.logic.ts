@@ -4,17 +4,10 @@ import { RtOptionList, TRtOptionListAction } from '@rt-tools/ui-kit-v2/core';
 export interface IRtMultiselectKeyHandlers {
     /** Enter и пробел: отметить подсвеченную строку. */
     readonly choose: () => void;
-    /** Escape: закрыть панель. */
+    /** Escape: закрыть панель; шторка сначала спрашивает о неприменённых отметках. */
     readonly close: () => void;
-    /** Список открыт в шторке: Escape берёт она сама — неприменённые отметки она спрашивает. */
-    readonly inSheet: () => boolean;
     /** Боковые стрелки: раскрыть или свернуть ветку дерева. */
     readonly side: (key: string) => void;
-}
-
-/** Escape списка, открытого в шторке, — не клавиша списка. */
-function ownAction(action: TRtOptionListAction, handlers: IRtMultiselectKeyHandlers): TRtOptionListAction {
-    return action === 'close' && handlers.inSheet() ? 'none' : action;
 }
 
 /**
@@ -22,7 +15,7 @@ function ownAction(action: TRtOptionListAction, handlers: IRtMultiselectKeyHandl
  * закрытие и боковые стрелки уходят полю. Клавиша, которую список не знает, остаётся браузеру.
  */
 export function rtMultiselectOpenKey(event: KeyboardEvent, list: RtOptionList, handlers: IRtMultiselectKeyHandlers): void {
-    const action: TRtOptionListAction = ownAction(list.actionOf(event.key), handlers);
+    const action: TRtOptionListAction = list.actionOf(event.key);
     if (action === 'none') {
         return;
     }

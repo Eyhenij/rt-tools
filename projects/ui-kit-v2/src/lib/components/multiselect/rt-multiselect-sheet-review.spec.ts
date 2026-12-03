@@ -226,10 +226,15 @@ describe('Выбор нескольких в шторке по новой рас
         rowsOf()[1].click();
         settle(fixture);
 
+        const around: jest.Mock = jest.fn();
+        document.addEventListener('keydown', around);
+
         const trigger: HTMLElement = qa(fixture, 'multiselect-trigger')?.nativeElement as HTMLElement;
         trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         settle(fixture);
+        document.removeEventListener('keydown', around);
 
+        expect(around).not.toHaveBeenCalled();
         expect(document.querySelector('[qa-dataid="bottom-sheet-confirm"]')).not.toBeNull();
         expect(sheetShown()).toBe(true);
         expect(changes).toEqual([]);

@@ -1,6 +1,7 @@
 import { BooleanInput } from '@angular/cdk/coercion';
 import { NgTemplateOutlet } from '@angular/common';
 import {
+    afterEveryRender,
     afterRenderEffect,
     booleanAttribute,
     computed,
@@ -227,12 +228,9 @@ export class RtAsideHeaderComponent {
             untracked((): void => this.#titleFit.attach(row));
         });
         // Содержимое колонки заголовка проецируется в колонку без условия; в шторке шапка ставит его
-        // узлы в конец блока под собой, вне шторки они возвращаются в колонку.
-        afterRenderEffect((): void => {
-            const meta: HTMLElement | null = this.sheetMeta()?.nativeElement ?? null;
-            const heading: HTMLElement = this.heading().nativeElement;
-            untracked((): void => this.#placeHeadingContent(heading, meta));
-        });
+        // узлы в конец блока под собой, вне шторки они возвращаются в колонку. Список приложения ставит
+        // новый узел в колонку и при открытой шторке, поэтому место сверяется после каждой отрисовки.
+        afterEveryRender((): void => this.#placeHeadingContent(this.heading().nativeElement, this.sheetMeta()?.nativeElement ?? null));
         // Значки панели в `[asideActions]` в шторке получают вид «×» шапки, вне шторки — свой вид.
         effect((): void => {
             const sheet: boolean = this.sheetMode();
@@ -295,12 +293,15 @@ export class RtAsideHeaderComponent {
             return;
         }
         const slot: string = `:scope > ${HEADING_CONTENT_SLOT}`;
-        // Узлы, уже стоящие под шапкой, идут первыми: перенос их узнаёт и не трогает.
-        const nodes: HTMLElement[] = [
-            ...Array.from(meta.querySelectorAll<HTMLElement>(slot)),
-            ...Array.from(heading.querySelectorAll<HTMLElement>(slot)),
-        ];
-        this.#headingContent.move(nodes, meta);
+        if (heading.querySelector(slot) === null) {
+            return;
+        }
+        // Узел в колонке — новый: все возвращаются на свои места и переносятся в порядке приложения.
+        const focused: Element | null = meta.ownerDocument.activeElement;
+        const held: HTMLElement | null = focused instanceof HTMLElement && meta.contains(focused) ? focused : null;
+        this.#headingContent.restore();
+        this.#headingContent.move(Array.from(heading.querySelectorAll<HTMLElement>(slot)), meta);
+        held?.focus();
     }
 
     /**

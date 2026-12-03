@@ -204,4 +204,5 @@ Given the sheet of a period field open in a narrow window
 When the window becomes wide and then narrow again
 Then the sheet stays closed; the sheet of the date field does the same
 
-Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`.
+Covered: `projects/ui-kit-v2/src/lib/components/date-range/rt-date-range-sheet-footer.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/date-picker/rt-date-picker-sheet-footer.spec.ts`.

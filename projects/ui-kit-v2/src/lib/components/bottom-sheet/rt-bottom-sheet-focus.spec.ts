@@ -48,6 +48,15 @@ class FieldSheetHostComponent {
     public readonly reset: WritableSignal<boolean> = signal<boolean>(false);
 }
 
+/** Страница с тегом моста: сам компонент теста стоит в `div`, и моста вокруг шторки не было бы. */
+@Component({
+    selector: 'rt-field-sheet-page',
+    template: '<rt-popover-sheet />',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FieldSheetHostComponent],
+})
+class FieldSheetPageComponent {}
+
 type TFixture = ComponentFixture<BottomSheetFocusHostComponent>;
 
 /** Сам узел с якорем: панель, подложка, поле. */
@@ -260,7 +269,7 @@ describe('RtBottomSheetComponent — фокус и Escape', (): void => {
     });
 
     it('SC-UKV-2114 — «назад» второго экрана возвращает фокус на «⋮» и в шторке поля', (): void => {
-        const fixture: ComponentFixture<FieldSheetHostComponent> = createRtFixture(FieldSheetHostComponent);
+        const fixture: ComponentFixture<FieldSheetPageComponent> = createRtFixture(FieldSheetPageComponent);
         const find: (id: string) => HTMLButtonElement = (id: string): HTMLButtonElement =>
             (fixture.nativeElement as HTMLElement).querySelector(`[qa-dataid="${id}"] button`) as HTMLButtonElement;
         const more: HTMLButtonElement = find('bottom-sheet-more');

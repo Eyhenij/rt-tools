@@ -1,5 +1,5 @@
-import { signal, Provider } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { signal, Provider, WritableSignal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RT_KIT_LOCALE } from '../../i18n';
 import { BreakpointsService } from '../../platform';
@@ -11,8 +11,8 @@ const RU_LOCALE: Provider = { provide: RT_KIT_LOCALE, useValue: signal('ru') };
 
 /** Подмена наблюдателя ширины: сам он в тестовой среде ничего не измеряет. */
 class NarrowBreakpointsService {
-    public readonly viewportNarrow: () => boolean = (): boolean => true;
-    public readonly phone: () => boolean = (): boolean => true;
+    public readonly viewportNarrow: WritableSignal<boolean> = signal<boolean>(true);
+    public readonly phone: WritableSignal<boolean> = signal<boolean>(true);
 }
 
 type TFixture = ComponentFixture<RtDatePickerComponent>;
@@ -200,6 +200,20 @@ describe('RtDatePickerComponent — подвал шторки: главная к
 
         expect(node(time, 'date-panel-now')?.closest('[qa-dataid="bottom-sheet-body"]')).not.toBeNull();
         expect(el(time, '[qa-dataid="bottom-sheet-header"] [qa-dataid="date-panel-now"]')).toBeNull();
+    });
+
+    it('SC-UKV-2116 — окно стало шире и снова уже: шторка даты сама не открывается', (): void => {
+        const fixture: TFixture = field('date', '2026-09-10');
+        const width: NarrowBreakpointsService = TestBed.inject(BreakpointsService) as unknown as NarrowBreakpointsService;
+        openSheet(fixture);
+        expect(sheetOpen(fixture)).toBe(true);
+
+        width.phone.set(false);
+        settle(fixture);
+        width.phone.set(true);
+        settle(fixture);
+
+        expect(sheetOpen(fixture)).toBe(false);
     });
 
     it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {

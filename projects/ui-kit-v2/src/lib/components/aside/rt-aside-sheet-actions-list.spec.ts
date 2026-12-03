@@ -24,6 +24,8 @@ const COPY: IFootButton = { id: 'copy', icon: 'ico-copy' };
 const ARCHIVE: IFootButton = { id: 'archive' };
 
 const footButtons: WritableSignal<readonly IFootButton[]> = signal<readonly IFootButton[]>([]);
+/** Содержимое колонки заголовка — тоже список. */
+const headingNotes: WritableSignal<readonly string[]> = signal<readonly string[]>([]);
 /** Список кнопок стоит под своим условием: его проверка идёт без проверки всей панели. */
 const listShown: WritableSignal<boolean> = signal<boolean>(true);
 
@@ -31,7 +33,13 @@ const listShown: WritableSignal<boolean> = signal<boolean>(true);
     selector: 'rt-aside-sheet-list-content',
     template: `
         <rt-aside>
-            <rt-aside-header title="Анна Смирнова" />
+            <rt-aside-header title="Анна Смирнова">
+                <ng-container ngProjectAs="[asideHeadingContent]">
+                    @for (note of notes(); track note) {
+                        <button asideHeadingContent type="button" [attr.qa-dataid]="'note-' + note">{{ note }}</button>
+                    }
+                </ng-container>
+            </rt-aside-header>
             <ng-template rtAsideContent><input qa-dataid="record-name" /></ng-template>
             <rt-aside-footer>
                 <ng-container ngProjectAs="[asidePrimary]">
@@ -57,6 +65,7 @@ const listShown: WritableSignal<boolean> = signal<boolean>(true);
 class ListContentComponent {
     protected readonly shown: Signal<boolean> = listShown;
     protected readonly buttons: Signal<readonly IFootButton[]> = footButtons;
+    protected readonly notes: Signal<readonly string[]> = headingNotes;
 }
 
 async function open(buttons: readonly IFootButton[]): Promise<void> {
@@ -75,6 +84,30 @@ describe('Список кнопок подвала панели меняется
         document.querySelectorAll('.cdk-overlay-container').forEach((container: Element): void => container.remove());
         resetMediaQueries();
         listShown.set(true);
+        headingNotes.set([]);
+    });
+
+    it('SC-UKV-2118 — содержимое колонки заголовка, вставленное при открытой шторке, встаёт под шапку по порядку', async (): Promise<void> => {
+        headingNotes.set(['обновлено', 'проверено']);
+        await open([SAVE]);
+        const underHeader: () => Array<string | null> = (): Array<string | null> =>
+            Array.from(
+                document.querySelectorAll('[qa-dataid="aside-sheet-meta"] > button'),
+                (note: Element): string | null => note.textContent
+            );
+        const checked: HTMLElement = document.querySelector('[qa-dataid="note-проверено"]') as HTMLElement;
+        checked.focus();
+
+        headingNotes.set(['создано', 'обновлено', 'проверено']);
+        await settle();
+
+        expect(underHeader()).toEqual(['создано', 'обновлено', 'проверено']);
+        expect(document.activeElement).toBe(checked);
+
+        headingNotes.set(['проверено', 'создано']);
+        await settle();
+
+        expect(underHeader()).toEqual(['проверено', 'создано']);
     });
 
     it('SC-UKV-2110 — кнопка, вставленная перед перенесённой, встаёт на своё место', async (): Promise<void> => {

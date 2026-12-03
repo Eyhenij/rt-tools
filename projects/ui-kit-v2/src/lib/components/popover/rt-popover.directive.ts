@@ -290,7 +290,9 @@ export class RtPopoverDirective implements OnDestroy {
             $implicit: this.context(),
         });
         overlayRef.attach(portal);
-        this.#releasePaneMinHeight(overlayRef);
+        // Порог подгонки остаётся в настройке оверлея: по нему CDK решает, сдвинуть панель или ужать.
+        // То же число CDK пишет в стиль коробки, и короткая панель растягивалась бы до порога.
+        overlayRef.overlayElement.style.minHeight = '';
         this.isOpenState.set(true);
         this.opened.emit();
     }
@@ -311,6 +313,13 @@ export class RtPopoverDirective implements OnDestroy {
         this.closed.emit();
         // После `closed`: слушатель закрытия ещё видит, в чём панель была открыта.
         this.openedInSheetState.set(false);
+    }
+
+    /** Escape, взятый полем у триггера: шторка сначала спрашивает о неприменённом, панель закрывается. */
+    public closeByEscape(): void {
+        if (this.#sheet?.takeEscape() !== true) {
+            this.close();
+        }
     }
 
     public toggle(): void {
@@ -404,17 +413,6 @@ export class RtPopoverDirective implements OnDestroy {
         return overlayRef;
     }
 
-    /**
-     * Порог подгонки остаётся в настройке оверлея и уходит из стиля коробки.
-     *
-     * CDK читает порог из настройки, когда решает, сдвинуть панель или ужать. Но при `attach` и
-     * при каждом `updateSize` он пишет то же число в стиль коробки, и короткая панель
-     * растягивалась до порога: под двумя пунктами «Ещё» шапки стояла пустая полоса.
-     */
-    #releasePaneMinHeight(overlayRef: OverlayRef): void {
-        overlayRef.overlayElement.style.minHeight = '';
-    }
-
     /** Узел, по которому панель встаёт и меряет ширину: заданный `rtPopoverOrigin` или сам host. */
     #anchor(): HTMLElement {
         return this.origin() ?? this.#elementRef.nativeElement;
@@ -459,9 +457,7 @@ export class RtPopoverDirective implements OnDestroy {
             context: this.context(),
             title: this.sheetTitle() ?? '',
             options: this.#sheetOptions,
-            panelClasses: this.panelClass()
-                .split(/\s+/)
-                .filter((name: string): boolean => name !== ''),
+            panelClasses: this.panelClass().match(/\S+/g) ?? [],
             onOpened: (): void => this.sheetOpened.emit(),
         });
         this.#sheetCreatedSource.next(sheet);

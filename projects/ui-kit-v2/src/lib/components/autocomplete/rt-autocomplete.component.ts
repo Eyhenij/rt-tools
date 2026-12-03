@@ -391,6 +391,9 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
     }
 
     protected onSelect(item: TItem, applied: boolean = false): void {
+        if (this.isDisabled()) {
+            return;
+        }
         if (!applied && this.pick.active()) {
             this.pick.mark(item);
             return;
@@ -411,7 +414,7 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
             return;
         }
         const action: TRtOptionListAction = this.optionList.actionOf(key);
-        if (!this.#ownsKey(action)) {
+        if (action === 'none' || action === 'side') {
             return;
         }
         event.preventDefault();
@@ -429,17 +432,9 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
                 // Escape закрывает один слой: панель. Без остановки событие всплывает до document,
                 // и оверлей под панелью — боковая панель, окно — закрывается вместе с ней.
                 event.stopPropagation();
-                this.popover().close();
+                this.popover().closeByEscape();
                 break;
         }
-    }
-
-    /** Клавиша для списка. В шторке Escape уходит к ней самой: она спрашивает о неприменённой отметке. */
-    #ownsKey(action: TRtOptionListAction): boolean {
-        if (action === 'none' || action === 'side') {
-            return false;
-        }
-        return action !== 'close' || !this.openedInSheet();
     }
 
     /** Открыть шторку от поля: клавиатуру берёт поиск шторки, а не поле под ней. */

@@ -8,13 +8,13 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 219016,
-  "gzip": 55601,
+  "total": 219025,
+  "gzip": 55598,
   "parts": {
-    "select": 41193,
+    "select": 41151,
     "form-control": 3684,
     "input": 30028,
-    "popover": 13593,
+    "popover": 13644,
     "menu": 20975,
     "bottom-sheet": 25335,
     "icon": 15022,

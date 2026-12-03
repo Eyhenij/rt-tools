@@ -312,3 +312,10 @@ When the application inserts a button before a moved one, swaps a button of the 
 «⋮», or takes a moved button away
 Then nothing fails, every button stands in its place by its own sign, the taken one is gone, a focused
 button of the header keeps the focus, and outside the sheet the footer has the order of the list
+
+### SC-UKV-2118 — the list in the heading column changes while the sheet is open
+
+Given a panel open as a sheet whose heading column the application fills from a list
+When the application inserts, swaps or takes away an item
+Then all the items stand under the header of the sheet in the order of the list, and a focused item
+keeps the focus

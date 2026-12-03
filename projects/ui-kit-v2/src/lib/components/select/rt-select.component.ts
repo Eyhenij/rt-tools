@@ -366,7 +366,7 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
     }
 
     protected select(opt: IRtSelect.Option<TValue>): void {
-        if (opt.disabled) {
+        if (opt.disabled || this.isDisabled()) {
             return;
         }
         if (this.pick.active()) {
@@ -414,7 +414,7 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
 
     #handleOpenKeydown(event: KeyboardEvent): void {
         const action: TRtOptionListAction = this.optionList.actionOf(event.key);
-        if (!this.#ownsKey(action)) {
+        if (action === 'none') {
             return;
         }
         event.preventDefault();
@@ -438,17 +438,12 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
                 // Escape закрывает один слой: панель. Без остановки событие всплывает до document,
                 // и оверлей под панелью — боковая панель, окно — закрывается вместе с ней.
                 event.stopPropagation();
-                this.popover().close();
+                this.popover().closeByEscape();
                 break;
             case 'side':
                 this.#sideKey(event.key);
                 break;
         }
-    }
-
-    /** Клавиша списка; Escape при открытой шторке берёт она сама: неприменённый выбор она спрашивает. */
-    #ownsKey(action: TRtOptionListAction): boolean {
-        return action !== 'none' && (action !== 'close' || !this.popover().shownInSheet());
     }
 
     #sideKey(key: string): void {
