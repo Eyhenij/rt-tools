@@ -22,8 +22,8 @@
 - [x] 4.2 Привязки спека подобласти и `CONTEXT.md` компонентов описывают новые входы
 - [x] 4.3 Наложение снимка каждой истории на экспорт кадра той же ширины снято `kit-match.mjs overlay`, доля расхождения записана в ход строкой на состояние
 - [x] 4.4 Строка «Макет» с обеими ссылками записана в `~/.claude/kit-approvals/RT-3894-ai-queue-kit.md` и в `approvals.md` задачи
-- [>] 4.5 Типы, линт и тесты кита зелёные, прогон `nx run-many -t lint typecheck test -p @rt-tools/ui-kit-v2` записан в ход
-- [ ] 4.6 Витрина, числа и рамки наложения показаны запустившей сессии, ответ записан в ход
+- [x] 4.5 Типы, линт и тесты кита зелёные, прогон `nx run-many -t lint typecheck test -p @rt-tools/ui-kit-v2` записан в ход
+- [x] 4.6 Витрина, числа и рамки наложения показаны запустившей сессии, ответ записан в ход
 
 ## Decisions along the way
 
@@ -35,6 +35,28 @@
   сессия признала это ошибкой. Affected stage of the plan: 4.
 - **Строка сбоя — свой компонент `rt-ai-chat-failure`** — шаблон чата вышел за предел сложности 25.
   Affected stage of the plan: 2.
+- **Бюджет файлов — превышение:** новых файлов кода 10 при бюджете 3. Компонент кита — три файла,
+  а не один: полоса очереди — 3, строка сбоя — 3, функция строк бесед — 1, обёртки историй — 3.
+  Affected stage of the plan: 2, 3, 4.
+- **Строка сбоя — превышение следа:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/failure/rt-ai-chat-failure.component.ts`
+  вынесена из шаблона чата, который вышел за предел сложности 25.
+- **Строки бесед — превышение следа:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat-thread-rows.util.ts`
+  вынесена из файла чата, который вышел за предел 500 строк.
+- **Истории очереди — превышение следа:** `projects/ui-kit-v2/src/lib/components/ai-prompt-input/stories/ai-prompt-queue-matrix.stories.ts`
+  и `projects/ui-kit-v2/src/lib/components/ai-prompt-input/stories/component/test-ai-prompt-queue-matrix.component.ts`
+  — новый файл историй, след называл только папку историй.
+- **Истории сбоя — превышение следа:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/stories/ai-chat-question-failure.stories.ts`
+  и `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/stories/component/test-ai-chat-question-failure.component.ts`
+  — новый файл историй, след называл только папку историй.
+- **Сценарий SC-UKV-2108 — отказ от набора полосы:** `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.spec.ts`
+  его не несёт: полосу в рамку ставит поле ввода, и сценарий проверяет его набор.
+- **Связи — превышение, числа по проверке.** Каждый модуль импортирует только кит и свою модель:
+  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.ts` исходящие 0 → 8 — превышение: новый модуль, импорты кнопки, значков, поля, подсказки и подписей кита.
+  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/rt-ai-prompt-input.component.ts` исходящие 7 → 8 — превышение: импорт полосы очереди.
+  - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/failure/rt-ai-chat-failure.component.ts` исходящие 0 → 3 — превышение: новый модуль, кит, БЭМ и модель чата.
+  - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat-thread-rows.util.ts` исходящие 0 → 2 — превышение: вынесенная функция, кит и модель чата.
+  - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.component.ts` исходящие 9 → 11 — превышение: строка сбоя и строки бесед вынесены в свои файлы.
+  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/` исходящие 6 → 9 — превышение: кроме `textarea` и `icon` полоса берёт подсказку `tooltip` для обрезанного вопроса.
 - **Не сделано здесь:** «+» в поле чата из кадра (чат не передаёт полю `attachments`) и чёрный
   глиф значка с заливкой на корне файла внутри `rtButton` — расхождения были до задачи.
 
@@ -68,6 +90,8 @@
 - Типы, линт, тесты: зелёные — `nx run-many -t lint typecheck test -p @rt-tools/ui-kit-v2`: 480
   наборов, 4863 теста. Контракт скруглений отказал полосе со скруглением через `calc`: полосу
   теперь обрезает рамка поля (`overflow: clip` при очереди), эталоны очереди прежние, 5 из 5.
+- Показ: витрина, числа и кадры наложения отданы запустившей сессии; владелец смотрел витрину
+  в своём Chrome и ответил в окне вопроса «Одобряю, выпускай кит».
 - Эталоны снимков сняты для 10 историй; `Phone` очереди не снимается — касание образ не воспроизводит.
 
 ## Handover of the session
