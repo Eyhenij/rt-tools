@@ -2,8 +2,9 @@
     cdkOverlayOrigin
     qa-dataid="menu-trigger"
     #trigger="cdkOverlayOrigin"
-    variant="ghost"
-    [size]="triggerSize()"
+    [variant]="placeLook()?.variant ?? 'ghost'"
+    [size]="placeLook()?.size ?? triggerSize()"
+    [radius]="placeLook()?.radius"
     [icon]="icon()"
     [ariaLabel]="ariaText()"
     [tooltip]="ariaText()"

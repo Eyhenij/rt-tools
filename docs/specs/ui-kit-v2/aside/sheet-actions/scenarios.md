@@ -287,3 +287,19 @@ When the panel opens as a sheet 375 points wide
 Then the menu icon and the dangerous icon stand round, 40 by 40, in the look of «×»; the button with
 an icon stands as an icon, the button without one keeps its label; the filter icon keeps its own look;
 and when the sheet becomes a panel again, every icon of the slot returns to the look the panel gave it
+
+### SC-UKV-2108 — the kit's menu in the panel header takes the look of «×» in the sheet
+
+Given a panel whose header slot `[asideActions]` holds the kit's menu with a trigger of size `sm`
+When the panel opens as a sheet 375 points wide
+Then the menu button stands round, 40 by 40, in the look of «×»; and when the sheet becomes a panel
+again, the button returns to its own look and size
+
+### SC-UKV-2109 — a dangerous icon of the header slot stands last on the right of the sheet header
+
+Given a panel whose header slot `[asideActions]` holds a dangerous icon first and a menu after it, and
+whose footer holds «Дублировать» with an icon
+When the panel opens as a sheet 375 points wide
+Then the header holds, from left to right, the menu, «Дублировать» and the dangerous icon; a dangerous
+button without an icon keeps its place; when the icons of the footer change, the dangerous icon stays
+last; and when the sheet becomes a panel again, the slot stands in the order of the panel

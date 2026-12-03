@@ -188,7 +188,7 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
     });
     /** Окно рисует карточки: оно открыто в шторке, и вход `sheetCards` их не выключил. Читает окно выбора. */
     public readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.inSheet());
-    /** Окно выбора открыто в нижней шторке. Читает окно выбора: его кнопки уходят в шапку шторки. */
+    /** Окно выбора открыто в нижней шторке. Читает окно выбора: его кнопки уходят в подвал шторки. */
     public readonly inSheet: Signal<boolean> = computed((): boolean =>
         this.popovers().some((popover: RtPopoverDirective): boolean => popover.shownInSheet())
     );
@@ -340,7 +340,7 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtFormCo
         );
     }
 
-    /** «Применить» в шапке шторки и ответ «Применить» на её вопрос: уходят отметки открытого окна. */
+    /** «Применить» в подвале шторки и ответ «Применить» на её вопрос: уходят отметки открытого окна. */
     protected onSheetApply(): void {
         if (this.pendingKeys().length > 0) {
             this.onApplied([...this.pendingKeys()]);

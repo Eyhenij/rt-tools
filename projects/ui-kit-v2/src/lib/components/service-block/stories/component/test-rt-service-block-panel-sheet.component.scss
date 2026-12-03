@@ -1,0 +1,7 @@
+@layer rt-kit.components {
+    /* Страница под панелью: во всю высоту окна, чтобы шторка вставала поверх целой страницы. */
+    .app-service-block-panel-sheet {
+        display: block;
+        min-height: 100dvh;
+    }
+}

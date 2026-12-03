@@ -64,8 +64,8 @@ export class RtAsideSheet {
     public readonly nested: Signal<boolean> = computed((): boolean => this.#screen()?.() ?? false);
 
     /**
-     * У панели есть шапка кита: главной кнопке подвала есть куда встать в шторке. Без шапки кнопка
-     * остаётся в подвале.
+     * У панели есть шапка кита: дополнительным кнопкам подвала есть куда уйти в шторке. Без шапки
+     * они остаются в подвале.
      */
     public readonly hasHeader: Signal<boolean> = computed((): boolean => this.#headers() > 0);
 

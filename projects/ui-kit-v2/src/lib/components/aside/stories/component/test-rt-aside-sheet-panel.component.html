@@ -253,6 +253,45 @@
             </rt-detail-list>
         </ng-template>
     }
+    @case ('header-actions') {
+        <!-- Кадр 8893:3533: «Удалить» и меню кита панель кладёт в шапку сама, «Дублировать» приходит из подвала;
+             «Удалить» стоит в слоте первой, а в шторке — крайней справа. -->
+        <rt-aside>
+            <rt-aside-header title="Анна Смирнова" overline="Бронь №1042" [badges]="badges">
+                <rt-icon-button
+                    asideActions
+                    qa-dataid="story-actions-delete"
+                    icon="ico-trash"
+                    variant="danger"
+                    size="sm"
+                    ariaLabel="Удалить" />
+                <rt-menu asideActions qa-dataid="story-actions-menu" icon="ellipsis-v" triggerSize="sm" ariaLabel="Ещё">
+                    <ng-template rtMenuContent>
+                        <rt-menu-item qa-dataid="story-actions-mail" label="Отправить письмо" icon="ico-email" />
+                        <rt-menu-item qa-dataid="story-actions-print" label="Печать" icon="print" />
+                    </ng-template>
+                </rt-menu>
+            </rt-aside-header>
+            <ng-template rtAsideContent><ng-container [ngTemplateOutlet]="recordBody" /></ng-template>
+            <rt-aside-footer>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-actions-copy"
+                    type="button"
+                    icon="ico-copy"
+                    label="Дублировать"
+                    aria-label="Дублировать"></button>
+                <button
+                    rtButton
+                    asidePrimary
+                    qa-dataid="story-actions-save"
+                    type="button"
+                    label="Сохранить"
+                    aria-label="Сохранить"></button>
+            </rt-aside-footer>
+        </rt-aside>
+    }
     @case ('footer-place') {
         <!-- Кадр 8811:460: приложение оставило «Дублировать» в подвале — в рамке на всю ширину над «Сохранить». -->
         <rt-aside>

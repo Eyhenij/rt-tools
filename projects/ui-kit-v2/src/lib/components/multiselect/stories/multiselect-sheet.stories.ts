@@ -25,7 +25,7 @@ const NARROW_BREAKPOINTS: BreakpointsService = NARROW_ANSWERS as BreakpointsServ
 const PHONE_WINDOW: { readonly width: number; readonly height: number } = { width: 375, height: 812 };
 
 /**
- * Мультиселект с переключателями на узком экране: панель открывается в нижней шторке, без подвала.
+ * Мультиселект на узком экране: панель открывается в нижней шторке, «Готово» в подвале на всю ширину.
  * Поле открывает `play`, шторка стоит в оверлее, поэтому кадр снимает всю страницу.
  */
 export default {
@@ -45,7 +45,8 @@ type TStory = StoryObj<TestRtMultiselectMatrixComponent>;
 
 /**
  * Узкий экран, вид списка: выбраны «Санкт-Петербург» и «Новосибирск», шторка открыта, над списком
- * поиск, подвал «Выбрано: 2 · Сбросить · Готово» виден. Макет `Телефон · Multiselect` 6068:1250.
+ * поиск, в подвале «Выбрано: 2» над «Готово», «Сбросить» — значок в шапке. Макет `Телефон · Multiselect`
+ * 6068:1250.
  */
 export const Sheet: TStory = {
     args: { part: 'sheet' },

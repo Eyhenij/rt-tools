@@ -28,12 +28,13 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { IButton, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
-import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
+import { IRtIconButton, IRtIconButtonPlace, RT_ICON_BUTTON_PLACE, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtSkeletonWrapperComponent, RtSkeletonWrapperContentDirective } from '@rt-tools/ui-kit-v2/skeleton-wrapper';
 import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
 import { RtAsideRef } from '../rt-aside-ref';
 import { RtAsideNodePlace } from '../rt-aside-node-place';
 import { RT_ASIDE_SHEET, RtAsideSheet } from '../rt-aside-sheet';
+import { RtAsideDangerActions } from './rt-aside-danger-actions';
 import { RtAsideHeaderTitle } from './rt-aside-header-title';
 import { IRtAsideHeader } from './rt-aside-header.model';
 
@@ -76,7 +77,7 @@ const SHEET_BUTTON_LOOK: IButton.PlaceLook = { iconOnly: true };
  *
  * В шторке телефона шапка рисуется шапкой шторки: «×» слева вместо стрелки, заголовок в одну строку,
  * справа «⋮» кита (пока за ним что-то есть), значки `[asideActions]` и за ними значки из подвала,
- * которые сюда переносит панель.
+ * которые сюда переносит панель; опасный значок — «Удалить» — стоит крайним справа.
  * Заголовок стоит по центру шапки, если влазит; иначе — на всём месте между «×» и кнопками справа,
  * по центру этого места, с многоточием. «×» идёт дорогой стрелки: `dismiss`, затем `asideRef.close()`.
  *
@@ -122,6 +123,8 @@ export class RtAsideHeaderComponent {
     readonly #titleFit: RtAsideHeaderTitle = new RtAsideHeaderTitle((between: boolean): void => this.titleBetween.set(between));
     /** Содержимое колонки заголовка: в шторке оно стоит под шапкой, вне шторки — в колонке. */
     readonly #headingContent: RtAsideNodePlace = new RtAsideNodePlace();
+    /** Опасные значки слота `[asideActions]`: в шторке они стоят правее всех, вне шторки — в слоте. */
+    readonly #dangerActions: RtAsideDangerActions = new RtAsideDangerActions();
 
     /** Ряд шапки: по его частям решается место заголовка шторки. */
     protected readonly row: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('row');
@@ -137,6 +140,14 @@ export class RtAsideHeaderComponent {
     protected readonly iconHosts: Signal<readonly ElementRef<HTMLElement>[]> = contentChildren(RtIconButtonComponent, { read: ElementRef });
     protected readonly buttons: Signal<readonly RtButtonDirective[]> = contentChildren(RtButtonDirective);
     protected readonly buttonHosts: Signal<readonly ElementRef<HTMLElement>[]> = contentChildren(RtButtonDirective, { read: ElementRef });
+    /** Компоненты со своей кнопкой-значком внутри — меню кита. */
+    protected readonly placed: Signal<readonly IRtIconButtonPlace[]> = contentChildren(RT_ICON_BUTTON_PLACE);
+    protected readonly placedHosts: Signal<readonly ElementRef<HTMLElement>[]> = contentChildren(RT_ICON_BUTTON_PLACE, {
+        read: ElementRef,
+    });
+
+    /** Ряд действий справа: в нём стоят значки панели, а в шторке и значки подвала. */
+    protected readonly actions: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('actions');
 
     /**
      * Заголовок шторки не влазит по центру шапки: он стоит на всём месте между «×» и кнопками справа,
@@ -237,6 +248,17 @@ export class RtAsideHeaderComponent {
                     untracked((): void => button.placeLook.set(placed ? SHEET_BUTTON_LOOK : null));
                 }
             });
+            this.placed().forEach((component: IRtIconButtonPlace, index: number): void => {
+                if (this.#inActionsSlot(this.placedHosts()[index])) {
+                    untracked((): void => component.setPlaceLook(sheet ? SHEET_ICON_LOOK : null));
+                }
+            });
+        });
+        // «Удалить» панели стоит правее значков из подвала, вне шторки — там, где её поставила панель.
+        afterRenderEffect((): void => {
+            const nodes: readonly HTMLElement[] = this.sheetMode() ? this.#dangerHosts() : [];
+            const row: HTMLElement = this.actions().nativeElement;
+            untracked((): void => this.#dangerActions.place(row, nodes));
         });
         const leave: (() => void) | undefined = this.#sheet?.addHeader();
         inject(DestroyRef).onDestroy((): void => {
@@ -248,6 +270,22 @@ export class RtAsideHeaderComponent {
     /** Хост лежит в слоте `[asideActions]`. */
     #inActionsSlot(host: ElementRef<HTMLElement> | undefined): boolean {
         return host?.nativeElement.hasAttribute(ACTIONS_SLOT_ATTR) ?? false;
+    }
+
+    /** Хосты опасных значков слота `[asideActions]`; опасная кнопка без значка остаётся на своём месте. */
+    #dangerHosts(): readonly HTMLElement[] {
+        const icons: readonly (ElementRef<HTMLElement> | undefined)[] = this.iconButtons().map(
+            (button: RtIconButtonComponent, index: number): ElementRef<HTMLElement> | undefined =>
+                button.variant() === 'danger' ? this.iconHosts()[index] : undefined
+        );
+        const buttons: readonly (ElementRef<HTMLElement> | undefined)[] = this.buttons().map(
+            (button: RtButtonDirective, index: number): ElementRef<HTMLElement> | undefined =>
+                button.theme() === 'danger' && button.icon() !== null ? this.buttonHosts()[index] : undefined
+        );
+
+        return [...icons, ...buttons].flatMap((host: ElementRef<HTMLElement> | undefined): HTMLElement[] =>
+            host !== undefined && this.#inActionsSlot(host) ? [host.nativeElement] : []
+        );
     }
 
     /** Узлы слота `[asideHeadingContent]` под шапкой шторки; шторки нет — в колонке заголовка. */
