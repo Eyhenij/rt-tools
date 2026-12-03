@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow.2.md · 421bf30ab400 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow.2.md · 9c9008a5c963 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -164,8 +164,8 @@ flowchart TD
   is executed as permission. It goes in before the first edit.
 - **The task folder goes into the branch by a commit, not lives in one working tree.** Uncommitted,
   it passes edits without refusal until the plan is already gone. Outside history one draft without
-  a number is lawful. A `workcopy` tree (`flow.taskFolder`) never commits it: the plan is frozen at
-  approval and the folder leaves the disk before the PR.
+  a number is lawful. A `workcopy` tree never commits it: the plan is frozen at approval, the
+  folder leaves the disk before the PR.
 - **The task folder is taken apart by the last commit before the PR opens, not after approval.** A
   person merges as soon as they see green, and no room is left for a closing commit.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes

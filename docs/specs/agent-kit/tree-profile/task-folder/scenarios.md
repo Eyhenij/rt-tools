@@ -179,9 +179,9 @@ Given the same tree
 When `git clean -fd src` is called, and with the folder and `build/` ignored `git clean -fdX build`
 Then neither is refused: a clean that names its paths reaches only them
 
-Given the same tree with another untracked file `src/a.txt`
+Given the same tree with another untracked file under the source directory
 When `git clean -fd` is called
-Then it is refused by one text that names the task folder, the exclusion `-e` and `src/a.txt`, with no
+Then it is refused by one text that names the task folder, the exclusion `-e` and that file, with no
 commit and no stash
 
 Given the same tree with a tracked template of the folder edited

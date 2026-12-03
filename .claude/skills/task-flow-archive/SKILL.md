@@ -2,9 +2,9 @@
 name: task-flow-archive
 kind: pattern
 rule: task-flow-handover
-description: Pattern of rule task-flow-handover. Load when the texts are up to date and the task folder is taken apart by the last commit (a `workcopy` tree: removal from disk) before the PR opens. The move to the archive, the work queue audit, the rules review of the closed work and what to do with the findings.
+description: Pattern of rule task-flow-handover. Load when the texts are up to date and the task folder is taken apart by the last commit (a `workcopy` tree: off the disk) before the PR opens. The move to the archive, the work queue audit, the rules review of the closed work and what to do with the findings.
 ---
-<!-- rt-kit v0.43.0 · patterns/task-flow-archive.md · 275852922dd8 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · patterns/task-flow-archive.md · 2176608b33c0 · правится надстройкой, не здесь -->
 
 # Taking the task folder apart and the rules review of the work
 

@@ -289,10 +289,9 @@ flowchart TD
   Equal thresholds are a race, and the guard wins it. The distance is declared as a number, not derived as a difference; whether the
   thresholds stand apart the layout audit tells.
 - **A session closes with a handover, and it lies as a section of the progress.** It is committed
-  and goes into the branch, so the handover survives a move to another machine, and no second record
-  of the same is started. In it: the tree, the branch, what was done, the next step and what was
-  special about the session; for work without a task folder it leaves as a file outside the tree. A
-  `workcopy` tree (`flow.taskFolder`) commits no progress: the handover stays on this machine only.
+  and goes into the branch to survive a move to another machine (a `workcopy` tree keeps it on this
+  one), and no second record is started. In it: the tree, the branch, what was done, the next step and
+  what was special about the session; work without a task folder leaves it as a file outside the tree.
 
 - **An option that silences a check is not put in the menu at all.** A disabled linter rule, a line
   in the known list, a file taken out from under the check — all fix the reading, not what it
