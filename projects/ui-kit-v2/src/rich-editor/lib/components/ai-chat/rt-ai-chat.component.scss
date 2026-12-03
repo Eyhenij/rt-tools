@@ -227,22 +227,6 @@
 
         // Строка сбоя под пузырём вопроса: по правому краю, высотой с кнопку. Где места мало, кнопка
         // повтора уходит второй строкой вправо, а значок и причина остаются вместе в первой.
-        &__failure {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: flex-end;
-            column-gap: var(--rt-space-xs);
-            min-block-size: var(--rt-control-height-sm);
-        }
-
-        // Размер причины — между ступенями 12 и 14 шкалы, как в макете строки сбоя.
-        &__failure-text {
-            color: var(--rt-color-state-error-text);
-            font-size: calc(var(--rt-text-xs) + 1px);
-            line-height: normal;
-        }
-
         &__bubble {
             display: flex;
             flex-direction: column;

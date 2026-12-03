@@ -26,6 +26,7 @@
                             appearance="text"
                             size="sm"
                             [label]="t().uiCancel"
+                            [attr.aria-label]="t().uiCancel"
                             (click)="cancel()"></button>
                         <button
                             rtButton
@@ -35,6 +36,7 @@
                             appearance="filled"
                             size="sm"
                             [label]="t().uiSave"
+                            [attr.aria-label]="t().uiSave"
                             [disabled]="!canSave()"
                             (click)="save()"></button>
                     </div>

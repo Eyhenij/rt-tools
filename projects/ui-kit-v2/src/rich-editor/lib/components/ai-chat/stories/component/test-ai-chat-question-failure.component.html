@@ -1,0 +1,43 @@
+<ng-template #panel let-messages let-phone="phone">
+    <div
+        style="
+            box-sizing: border-box;
+            border: 1px solid var(--rt-color-border-subtle);
+            border-radius: var(--rt-radius-lg);
+            overflow: hidden;
+        "
+        [style.inline-size.px]="phone ? 375 : 420"
+        [style.block-size.px]="phone ? 812 : 640">
+        <rt-ai-chat
+            title="Ассистент"
+            subtitle="Отвечает по данным организации"
+            placeholder="Спросите ассистента…"
+            disclaimer="Ассистент может ошибаться."
+            model="Opus 5.5"
+            effort="Medium"
+            mode="Auto"
+            [usage]="32"
+            [fullScreenable]="true"
+            [threads]="threads"
+            [messages]="messages" />
+    </div>
+</ng-template>
+
+@switch (part) {
+    @case ('final') {
+        <ng-container *ngTemplateOutlet="panel; context: { $implicit: final }" />
+    }
+    @case ('themes') {
+        <app-story-themes caption="Сбой под вопросом в обеих темах">
+            <ng-template>
+                <ng-container *ngTemplateOutlet="panel; context: { $implicit: retryable }" />
+            </ng-template>
+        </app-story-themes>
+    }
+    @case ('phone') {
+        <ng-container *ngTemplateOutlet="panel; context: { $implicit: retryable, phone: true }" />
+    }
+    @default {
+        <ng-container *ngTemplateOutlet="panel; context: { $implicit: retryable }" />
+    }
+}

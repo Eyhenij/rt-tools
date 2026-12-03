@@ -109,24 +109,9 @@
                                     <span rtElem="time">{{ message.time }}</span>
                                 }
                             </div>
-                            @if (message.failure; as failure) {
-                                <div rtElem="failure" qa-dataid="ai-chat-question-failure">
-                                    <rt-icon name="times-circle" size="sm" color="danger" aria-hidden="true" />
-                                    <span rtElem="failure-text">{{ failure.message }}</span>
-                                    @if (failure.retryable) {
-                                        <button
-                                            rtButton
-                                            type="button"
-                                            qa-dataid="ai-chat-question-retry"
-                                            appearance="text"
-                                            icon="refresh"
-                                            size="sm"
-                                            [label]="t().aiRetry"
-                                            [disabled]="sending()"
-                                            (click)="questionRetry.emit(message.id)"></button>
-                                    }
-                                </div>
-                            }
+                            <ng-container
+                                [ngTemplateOutlet]="message.failure ? failureLine : null"
+                                [ngTemplateOutletContext]="{ $implicit: message }" />
                             @if (copyable() && message.text) {
                                 <div rtElem="question-actions" qa-dataid="ai-chat-question-actions">
                                     <rt-ai-chat-copy [text]="message.text" />
@@ -188,6 +173,15 @@
 </ng-container>
 
 <!-- Подпись автора вынесена в заготовку: ветка в пузыре подняла бы сложность шаблона за предел. -->
+<!-- Строка сбоя через шаблон, а не ветку: ветка в ленте переводит шаблон за предел сложности -->
+<ng-template #failureLine let-message>
+    <rt-ai-chat-failure
+        qa-dataid="ai-chat-question-failure"
+        [failure]="message.failure"
+        [disabled]="sending()"
+        (retried)="questionRetry.emit(message.id)" />
+</ng-template>
+
 <ng-template #authorLabel>
     <ng-container rtBlock="rt-ai-chat">
         <span rtElem="author">{{ t().aiYou }}</span>

@@ -1,0 +1,17 @@
+@layer rt-kit.components {
+    .rt-ai-chat-failure {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        column-gap: var(--rt-space-xs);
+        min-block-size: var(--rt-control-height-sm);
+
+        // Размер причины — между ступенями 12 и 14 шкалы, как в макете строки сбоя.
+        &__text {
+            color: var(--rt-color-state-error-text);
+            font-size: calc(var(--rt-text-xs) + 1px);
+            line-height: normal;
+        }
+    }
+}

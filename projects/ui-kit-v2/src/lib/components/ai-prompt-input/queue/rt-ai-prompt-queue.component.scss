@@ -24,10 +24,10 @@
         }
 
         &__label {
-            min-inline-size: 0;
             color: var(--rt-color-text-muted);
             font-size: var(--rt-text-xs);
             line-height: normal;
+            min-inline-size: 0;
         }
 
         &__list {
@@ -41,19 +41,19 @@
         &__row {
             display: flex;
             align-items: center;
-            padding-inline: calc(var(--rt-space-1) * 2.5) calc(var(--rt-space-1) / 2);
             border-radius: var(--rt-radius-md);
             block-size: var(--rt-control-height-sm);
             gap: var(--rt-space-2);
+            padding-inline: calc(var(--rt-space-1) * 2.5) calc(var(--rt-space-1) / 2);
         }
 
         &__text {
             overflow: hidden;
             flex: 1 1 auto;
-            min-inline-size: 0;
             color: var(--rt-color-text-primary);
             font-size: var(--rt-text-sm);
             line-height: normal;
+            min-inline-size: 0;
             text-overflow: ellipsis;
             white-space: nowrap;
         }
@@ -72,7 +72,7 @@
                 background: var(--rt-color-bg-hover);
             }
 
-            &__row:not(:hover, :focus-within) &__actions {
+            &__actions {
                 position: absolute;
                 overflow: hidden;
                 block-size: 1px;
@@ -80,13 +80,22 @@
                 inline-size: 1px;
                 white-space: nowrap;
             }
+
+            &__row:hover &__actions,
+            &__row:focus-within &__actions {
+                position: static;
+                overflow: visible;
+                block-size: auto;
+                clip-path: none;
+                inline-size: auto;
+            }
         }
 
         &__edit {
             display: flex;
             flex-direction: column;
-            padding-block-end: var(--rt-space-1);
             gap: calc(var(--rt-space-1) * 1.5);
+            padding-block-end: var(--rt-space-1);
         }
 
         &__field {
@@ -96,16 +105,16 @@
         &__edit-actions {
             display: flex;
             align-items: center;
-            padding-inline-start: calc(var(--rt-space-1) * 2.5);
             gap: var(--rt-space-2);
+            padding-inline-start: calc(var(--rt-space-1) * 2.5);
         }
 
         &__edit-hint {
             flex: 1 1 auto;
-            min-inline-size: 0;
             color: var(--rt-color-text-muted);
             font-size: var(--rt-text-xs);
             line-height: normal;
+            min-inline-size: 0;
         }
     }
 }

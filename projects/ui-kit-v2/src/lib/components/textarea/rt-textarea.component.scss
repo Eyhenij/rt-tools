@@ -153,9 +153,11 @@
             --rt-textarea-grow-line: calc(var(--rt-input-font-size) * var(--rt-textarea-line-height));
             --rt-textarea-grow-frame: calc(2 * var(--rt-textarea-padding-y) + 2 * var(--rt-input-border-width));
 
-            overflow-y: auto;
+            /* Блочный контрол: строчный оставлял под собой место под выносные элементы, и хост был выше поля. */
+            display: block;
             min-height: calc(var(--rt-textarea-grow-line) + var(--rt-textarea-grow-frame));
             max-height: calc(6 * var(--rt-textarea-grow-line) + var(--rt-textarea-grow-frame));
+            overflow-y: auto;
         }
 
         &--invalid &__control {

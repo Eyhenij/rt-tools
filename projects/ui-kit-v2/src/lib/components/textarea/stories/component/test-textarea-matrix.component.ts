@@ -8,13 +8,14 @@ import { IStoryState, STORY_CONTROL_STATES, storyStateLabel } from '../../../../
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
 import { IRtInput } from '../../../input/rt-input.model';
-import { TRtTextareaAppearance, TRtTextareaResize, RtTextareaComponent } from '../../rt-textarea.component';
+import { TRtTextareaAppearance, TRtTextareaGrow, TRtTextareaResize, RtTextareaComponent } from '../../rt-textarea.component';
 
 /** Короткий текст — им показаны состояния поля. */
 const SHORT_TEXT: string = 'Согласовано.';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
-export type TTextareaMatrixPart = 'size' | 'rows' | 'resize' | 'filling' | 'bordered' | 'appearance' | 'states' | 'presets' | 'themes';
+export type TTextareaMatrixPart =
+    'size' | 'rows' | 'resize' | 'grow' | 'filling' | 'bordered' | 'appearance' | 'states' | 'presets' | 'themes';
 
 /** Случай с подписью и своим значением: без набранного текста ось высоты не видно. */
 interface ITextareaCase {
@@ -25,6 +26,12 @@ interface ITextareaCase {
 /** Высота в строках — вход `rows`; значение подобрано так, чтобы текст её заполнял. */
 interface ITextareaRowsCase extends ITextareaCase {
     readonly rows: number;
+}
+
+/** Рост по тексту: значение входа `grow` и размер поля. */
+interface ITextareaGrowCase extends ITextareaCase {
+    readonly grow: TRtTextareaGrow;
+    readonly size: IRtInput.Size;
 }
 
 /** Рамка покоя: снята она или нет. */
@@ -96,6 +103,28 @@ function invalid(): FormControl<string> {
                 <app-story-row caption="Растягивание" [items]="resizes" [slotWidth]="fieldWidth">
                     <ng-template let-resize>
                         <rt-textarea placeholder="Потяните за угол" ariaLabel="Растягивание" [resize]="resize" />
+                    </ng-template>
+                </app-story-row>
+            }
+
+            @case ('grow') {
+                <app-story-row caption="Рост: fixed и content" [items]="growCases" [itemLabel]="caseLabel" [slotWidth]="fieldWidth">
+                    <ng-template let-growCase>
+                        <rt-textarea
+                            [grow]="growCase.grow"
+                            [size]="growCase.size"
+                            [ariaLabel]="growCase.name"
+                            [formControl]="growCase.control" />
+                    </ng-template>
+                </app-story-row>
+
+                <app-story-row
+                    caption="content: высота по тексту, до шести строк"
+                    [items]="growFillCases"
+                    [itemLabel]="caseLabel"
+                    [slotWidth]="fieldWidth">
+                    <ng-template let-growCase>
+                        <rt-textarea grow="content" [ariaLabel]="growCase.name" [formControl]="growCase.control" />
                     </ng-template>
                 </app-story-row>
             }
@@ -225,6 +254,22 @@ export class TestRtTextareaMatrixComponent {
         { name: 'rows=2', rows: 2, control: filled(SAMPLE) },
         { name: 'rows=3 (умолчание)', rows: 3, control: filled(SAMPLE) },
         { name: 'rows=6', rows: 6, control: filled(SAMPLE) },
+    ];
+
+    public readonly growCases: readonly ITextareaGrowCase[] = [
+        { name: 'fixed', grow: 'fixed', size: 'md', control: filled(SHORT_TEXT) },
+        { name: 'content sm', grow: 'content', size: 'sm', control: filled(SHORT_TEXT) },
+        { name: 'content md', grow: 'content', size: 'md', control: filled(SHORT_TEXT) },
+        { name: 'content lg', grow: 'content', size: 'lg', control: filled(SHORT_TEXT) },
+    ];
+
+    public readonly growFillCases: readonly ITextareaCase[] = [
+        { name: 'пусто', control: filled('') },
+        { name: 'три строки', control: filled('Первая строка.\nВторая строка.\nТретья строка.') },
+        {
+            name: 'девять строк — прокрутка',
+            control: filled(Array.from({ length: 9 }, (_: unknown, i: number): string => `Строка ${i + 1}`).join('\n')),
+        },
     ];
 
     public readonly fillingCases: readonly ITextareaCase[] = [

@@ -1,0 +1,50 @@
+@switch (part) {
+    @case ('phone') {
+        <div class="app-ai-prompt-queue-story" style="inline-size: 343px">
+            <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: long }" />
+        </div>
+    }
+    @case ('one') {
+        <div class="app-ai-prompt-queue-story" style="inline-size: 696px; max-inline-size: 100%">
+            <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: one }" />
+        </div>
+    }
+    @case ('themes') {
+        <app-story-themes caption="Очередь в обеих темах">
+            <ng-template>
+                <div class="app-ai-prompt-queue-story" style="inline-size: 640px; max-inline-size: 100%">
+                    <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: three }" />
+                </div>
+            </ng-template>
+        </app-story-themes>
+    }
+    @case ('themes-edit') {
+        <app-story-themes caption="Правка вопроса в обеих темах">
+            <ng-template>
+                <div class="app-ai-prompt-queue-story" style="inline-size: 640px; max-inline-size: 100%">
+                    <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: three }" />
+                </div>
+            </ng-template>
+        </app-story-themes>
+    }
+    @default {
+        <div class="app-ai-prompt-queue-story" style="inline-size: 696px; max-inline-size: 100%">
+            <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: three }" />
+        </div>
+    }
+}
+
+<ng-template #field let-queue>
+    <rt-ai-prompt-input
+        model="Opus 5.5"
+        effort="Medium"
+        mode="Auto"
+        hint="Ассистент может ошибаться."
+        [usage]="usage"
+        [usageHint]="usageHint"
+        [attachments]="true"
+        [sending]="true"
+        [stoppable]="true"
+        [queue]="queue"
+        [text]="text" />
+</ng-template>

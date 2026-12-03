@@ -52,6 +52,7 @@ import {
 import { nextAtBottom, RT_CHAT_PIN_RETRY_DELAYS_MS } from '../chat/rt-chat-thread.logic';
 import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
+import { RtAiChatFailureComponent } from './failure/rt-ai-chat-failure.component';
 import { readonlyFocusTarget } from './rt-ai-chat-focus.util';
 import { IRtAiChatThreadRow, rtAiChatThreadRows } from './rt-ai-chat-thread-rows.util';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
@@ -90,6 +91,7 @@ const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['sparkle', 'bot', 'sparkle'];
         ModDirective,
         RtAiChatAnswerComponent,
         RtAiChatCopyComponent,
+        RtAiChatFailureComponent,
         RtAiChatThreadActionsComponent,
         RtButtonDirective,
         RtCopyValueComponent,

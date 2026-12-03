@@ -24,6 +24,9 @@ export const Rows: TStory = { args: { part: 'rows' } };
 
 export const Resize: TStory = { args: { part: 'resize' } };
 
+/** Рост по тексту: `content` — от одной строки до шести без уголка, `fixed` — как прежде. */
+export const Grow: TStory = { args: { part: 'grow' } };
+
 export const Filling: TStory = { args: { part: 'filling' } };
 
 export const Bordered: TStory = { args: { part: 'bordered' } };
