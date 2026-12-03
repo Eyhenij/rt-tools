@@ -34,3 +34,4 @@ whole.
 - **The sign stays a sample, not a shell parser.** — `projects/agent-kit/assets/hooks/hook-input.sh:RT_CMD_BOUND` — scenario SC-AK-844
 - **The sign is bound to err towards a surplus firing.** — Not checked: this is the argument for the choice of the sample, written in the comment next to it.
 - **A file put by the layout demands no pair of "an edit and its document".** — `projects/agent-kit/assets/hooks/docs-guard.sh:rt-kit` — the sign is read by the layout header; scenario SC-AK-849
+- **A body taken from a file is the commit body, and a bypass line in it counts.** — `projects/agent-kit/assets/hooks/facts-docs.sh:message_file` — scenarios SC-AK-2099, SC-AK-2100

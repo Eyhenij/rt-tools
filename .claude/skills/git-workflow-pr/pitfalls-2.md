@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/git-workflow-pr.2.github.md · 006647e085a8 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/git-workflow-pr.2.github.md · 2869f545cb9e · правится надстройкой, не здесь -->
 # The PR — cold part, continued
 
 The second half of the pattern `git-workflow-pr`; the first is `pitfalls.md`.
@@ -139,8 +139,8 @@ push gate either way — below is what it does not know.
    locales** — the search visibility rule of the tree that has one.
 10. **The PR body is assembled by the sample** — starts with the line `Closes #<номер>`, carries
     the six sections of pattern `git-workflow-pr-body` — the points and the goal tables among them — and labels, reviewer
-    and assignee are set. By this moment the remaining step section says no steps are left: the
-    folder is taken apart before the PR opens.
+    and assignee are set. The remaining step section names only what the work leaves to a person's
+    hand, otherwise «Ничего»; the folder is taken apart before the PR opens.
 11. **The PR title carries the task number and names it done:** `[<КЛЮЧ>-<номер>] <Что сделано>`,
     with the same number as the task and the branch name. The infinitive of the task does not
     carry into it, nor do the commit type and scope.

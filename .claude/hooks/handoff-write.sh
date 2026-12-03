@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/handoff-write.sh · 78d08ac5cb1f · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/handoff-write.sh · 2a83353fe418 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -150,9 +150,27 @@ scratch="$(mktemp 2>/dev/null)" || exit 0
 
 [ -s "$scratch" ] || exit 0
 
+# A push set run ahead of this copy is alive: its number is in the git directory and its process is the
+# set. A section written into the progress under it makes the copy dirty, and the set ends «not
+# judged» — the handover goes to the file outside the tree. A number left by a killed set may belong to
+# another process by now, so the command of the process is asked too.
+push_running() {
+    local mark pid
+    mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
+    pid="$(head -1 "$mark" 2>/dev/null)"
+    case "$pid" in '' | *[!0-9]*) return 1 ;; esac
+    ps -p "$pid" -o command= 2>/dev/null | grep -q 'git-guard-push-ahead'
+}
+
+# The first line of a file written in place of the section while a set runs. The entry prefers only
+# such a file to the section, and only such a file is removed when the section is written: a file of
+# the session-closing command, or one older than this mark, keeps the owner's words and its place.
+under_set="${RT_HANDOFF_UNDER_SET:-<!-- rt-handoff: written while a push set ran -->}"
+by_hand='### The handover written earlier by hand'
+
 # There is a progress — the handover lies as its section, and a previous section of that kind is
 # replaced entirely: appended as a second one, it would leave two truths about one work in one file.
-if [ -n "$progress" ] && [ -f "$progress" ]; then
+if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
     kept="$scratch.kept"
     # The comparison goes by bytes. Under a locale with national settings the `awk` of this system
     # counts different Cyrillic strings equal — the heading of "Where we stand" matched the heading
@@ -175,9 +193,26 @@ if [ -n "$progress" ] && [ -f "$progress" ]; then
         printf '\n%s\n\n' "$section"
         cat "$scratch"
     } > "$progress.rt-handoff" 2>/dev/null \
-        && mv "$progress.rt-handoff" "$progress" 2>/dev/null
+        && mv "$progress.rt-handoff" "$progress" 2>/dev/null \
+        && { [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ] && rm -f "$target"; }
 
     rm -f "$scratch" "$kept"
+    exit 0
+fi
+
+# Under a set a file of the session-closing command is not overwritten: its text goes below the new one,
+# and a second compaction under the same set carries it over from the file of the first.
+if [ -n "$progress" ] && [ -f "$progress" ]; then
+    earlier=''
+    if [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ]; then
+        earlier="$(LC_ALL=C awk -v h="$by_hand" 'found { print } $0 == h { found = 1 }' "$target" 2>/dev/null | sed '1{/^$/d;}')"
+    elif [ -f "$target" ]; then
+        earlier="$(cat "$target" 2>/dev/null)"
+    fi
+    { printf '%s\n\n' "$under_set"; cat "$scratch"
+      if [ -n "$earlier" ]; then printf '\n%s\n\n%s\n' "$by_hand" "$earlier"; fi; } > "$target.rt-handoff" 2>/dev/null \
+        && mv "$target.rt-handoff" "$target" 2>/dev/null || rm -f "$target.rt-handoff"
+    rm -f "$scratch"
     exit 0
 fi
 

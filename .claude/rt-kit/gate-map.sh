@@ -76,6 +76,14 @@ skill_for() {
                 */docs/tasks/* | */docs/plans/*)
                     printf '%s\n' 'task-delivery-loop'
                     command -v skill_for_default >/dev/null 2>&1 && skill_for_default "$kind" "$target" "$written"
+                    # A task plan naming a kit source brings the order of approvals before the code:
+                    # the mockup question comes first, and the push check is too late for it. The
+                    # text written or the plan on disk counts — an edit may not carry the path.
+                    case "$target" in
+                        */docs/tasks/*/plan.md)
+                            case "$written" in *ui-kit-v2/src/*) printf '%s\n' 'kit-approval' ;; *)
+                                grep -qF 'ui-kit-v2/src/' "$target" 2>/dev/null && printf '%s\n' 'kit-approval' ;; esac ;;
+                    esac
                     return 0
                     ;;
 

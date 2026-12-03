@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/mockups.needs-mockups.md · a6dd9b82ff30 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/mockups.needs-mockups.md · 02d0ad0134f1 · правится надстройкой, не здесь -->
 # Mockups — how it works here — cold part
 
 What the rule `mockups` handed over when cut to its statements, every article whole.
@@ -85,4 +85,7 @@ outside the tree, in the design tool and in the owner's words. The checks above 
 
 ## Pitfalls
 
-No trap of this rule is recorded yet. A trap met on an edit lands here, under this heading.
+- **A size written to a node nested in a kit copy is dropped without a word.** The design tool
+  takes the write, answers with no error and keeps the size of the component the copy comes from.
+  The node is read back after every write. A size that did not stay is written after the copy is
+  detached from its component, and the detached copy is named in the report to the owner.

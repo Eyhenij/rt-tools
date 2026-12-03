@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/design.mjs · 65cff5732f40 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/design.mjs · 650b18a12568 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
@@ -12,7 +12,7 @@
  *
  * The reading of the decision, the history and the answer of the coupling command come through ports.
  */
-import { footprintRows, taskFolder } from './text.mjs';
+import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 const COPY = /^(?:#!.*\n)?(?:\/\/|#|<!--|\/\*\*?) rt-kit v\d/;
@@ -20,16 +20,12 @@ const PLACES = /^(?:модул|modul|паттерн|pattern)/iu;
 const MODULES = /^(?:модул|modul)/iu;
 const INPUT = /^(?:данны|input)/iu;
 const COUPLING = /^(?:зацеплен|coupling)/iu;
-const LIFT = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu;
-/** A line of links lifts a mismatch of links, any other line — the rest: a budget line does not drop a decrease. */
-const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
 
 // --- The names a text of code declares ---------------------------------------------------------------
 
 const NAME = '[\\p{L}_$][\\p{L}\\p{N}_$]*';
 const WORDS = '(?:@[\\p{L}_$][\\p{L}\\p{N}_$.]*(?:\\([^)\\n]*\\))?\\s+)*(?:(?:export|default|declare|public|private|protected|static|readonly|async|override|abstract|get|set)\\s+)*';
 const ARGS = '\\((?:[^()]|\\((?:[^()]|\\([^()]*\\))*\\))*\\)';
-const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const bareOf = (text) =>
     text
         .replace(/^[ \t]*(?:\/\*[^]*?\*\/|<!--[^]*?-->)/gm, '')
@@ -211,16 +207,10 @@ function couplingGaps(rows, head, coupling, sha, design) {
 
 /** The lines that may lift: the items of the decisions of the progress and, once the folder is taken apart, of the own commits. */
 function liftsOf(git, head, design, folder) {
-    const items = (text) => text.split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((item) => item.replace(/\s+/g, ' '));
     const progress = design.decisions(git.lastVersion(`${folder}/progress.md`) ?? '');
     const commits = head.files.includes(`${folder}/progress.md`) ? [] : head.after.map((commit) => commit.text ?? '');
-    return [progress, ...commits].flatMap(items).filter((item) => {
-        const reason = item.replace(/`[^`]*`/g, '').replace(new RegExp(LIFT, 'giu'), '').replace(/\d+/g, '');
-        return LIFT.test(item) && (reason.match(/\p{L}{2,}/gu) ?? []).length >= 2;
-    });
+    return liftLines([progress, ...commits]);
 }
-/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. */
-const lifts = (item, key) => new RegExp(`(?:^|[\\s\`(«])(?:${key.split('/').map((_, at, parts) => escaped(parts.slice(at).join('/'))).join('|')})(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
 /** The paths a line names in backticks: a token with a slash or the extension of a file, a place by its path. */
 /** The paths a text names, in backticks or not: a word with a slash or an extension, a place by its path; the symbol is none. */
 const pathsIn = (text, names) =>
