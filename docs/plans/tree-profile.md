@@ -39,9 +39,29 @@ RT-3861, RT-3871 от RT-3870. Профиль нужен второй и тре�
 | #   | Задача                                                                                   | Состояние |
 | --- | ---------------------------------------------------------------------------------------- | --------- |
 | 1   | RT-3861 — профиль дерева: поля `flow`, база и форма ветки везде, без эпиков, чтения `az` | влито     |
-| 2   | RT-3870 — папка задачи только в рабочей копии: одобрение по отпечатку, правила и закон   | в работе  |
+| 2   | RT-3870 — папка задачи только в рабочей копии: движок, одобрение, хуки, аудит и тексты    | в работе  |
 | 3   | RT-3871 — сдача на Azure DevOps: проверки на `az repos pr`, движение карточки, CI        | впереди   |
 | —   | выпуск пакета и письмо потребителю — исполнитель эпика после влития третьей задачи       | впереди   |
+
+Что задевает RT-3870, по поиску в коде 03.12.2026 и соглашению
+`docs/specs/agent-kit/tree-profile/proposed/task-folder-workcopy/`. Первая запись строки, «одобрение по
+отпечатку, правила и закон», была написана по названию задачи и занижала объём втрое; закон не
+меняется.
+
+- 36 файлов пакета, 5629 строк сейчас, 21 сценарий;
+- движок: девять измерений (`task`, `plan`, `progress`, `footprint`, `design`, `folder`, `pr`, `grill`,
+  `agreement`), отметки и записи одобрения (`source/marks.mjs`, `source/records.mjs`), действие
+  состояния в `flow.js`;
+- одобрение и шаги: `checks/flow-plan.mjs`, `flow-step.mjs`, `flow-verdict.mjs`, `flow-guard.mjs`,
+  `flow-guard-run.mjs`, `flow-ready.mjs`;
+- хуки: `task-flow-guard.sh`, `facts-flow.sh`, `task-context-load.sh`, `git-guard-delivery-folder.sh`,
+  `git-guard-delivery-rerun.sh`, `git-guard-push-ready.sh`, `git-guard-push-marks.sh`,
+  `metric-marks.sh`, `git-guard-discard.sh`;
+- аудит очереди `checks/board-folders.mjs`;
+- тексты: правила `task-flow`, `task-flow-plan`, `task-flow-handover`, `turn-conduct`, образцы
+  `task-flow-archive`, `task-flow-close`;
+- `flow-step.mjs` (497 строк), `flow-guard.mjs` (498) и `git-guard-push-marks.sh` (498) стоят у предела
+  длины файла: правка в них идёт с выносом части в свой модуль.
 
 Что RT-3871 берёт сверх своей строки, по первому кругу ревью RT-3861:
 
