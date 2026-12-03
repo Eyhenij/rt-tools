@@ -146,3 +146,43 @@ When the chat is drawn
 Then «Ask again» of the question is disabled
 
 Covered by the question failure spec of the chat.
+
+### SC-UKV-2125 — a save and a cancel give the focus back to the pencil
+
+Given the row edit of the second queue row is open
+When Esc closes it
+Then the focus stands on the pencil of the second row
+
+Covered by the component spec of the queue strip.
+
+### SC-UKV-2126 — a disabled strip takes no press
+
+Given the queue strip with `disabled`
+When it is drawn
+Then every pencil and every bin is disabled
+
+Covered by the component spec of the queue strip.
+
+### SC-UKV-2127 — a question that left the queue closes its edit
+
+Given the row edit of the first question is open
+When the question leaves the queue and comes back with the same id
+Then it stands as a plain row and no edit is open
+
+Covered by the component spec of the queue strip.
+
+### SC-UKV-2128 — a question sent during an answer does not scroll the feed
+
+Given the chat with `sending`, a stoppable answer and the feed scrolled up
+When Enter sends a question
+Then `send` is emitted and the feed keeps its scroll position
+
+Covered by the component spec of the chat.
+
+### SC-UKV-2129 — the read-only chat draws no «Ask again» under a question
+
+Given the chat with `readonly` and a retryable failed question
+When the chat is drawn
+Then the failure line shows the reason and no «Ask again»
+
+Covered by the question failure spec of the chat.

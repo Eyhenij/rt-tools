@@ -1,4 +1,5 @@
-import { ComponentFixture } from '@angular/core/testing';
+import { ApplicationRef } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { createRtFixture, qa, qaAll, textOf } from '../../../../testing/rt-kit-testing';
 import { IRtAiPromptInput } from '../rt-ai-prompt-input.model';
@@ -52,6 +53,11 @@ describe('RtAiPromptQueueComponent', (): void => {
         expect(qaAll(fixture, 'ai-prompt-queue-text').map(textOf)).toEqual(
             ITEMS.map((item: IRtAiPromptInput.QueueItem): string => item.text)
         );
+        expect(
+            qaAll(fixture, 'ai-prompt-queue-row').map((row: { nativeElement: HTMLElement }): string | null =>
+                row.nativeElement.getAttribute('data-queue-id')
+            )
+        ).toEqual(['a', 'b', 'c']);
     });
 
     it('SC-UKV-2110 — без подписи приложения шапка берёт подпись кита со счётом', (): void => {
@@ -155,5 +161,37 @@ describe('RtAiPromptQueueComponent', (): void => {
 
         expect(qaAll(fixture, 'ai-prompt-queue-edit').length).toBe(1);
         expect(editField(fixture).value).toBe('Покажи свободные даты виллы в январе');
+    });
+    it('SC-UKV-2125 — сохранение и отмена возвращают фокус карандашу той же строки', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 1);
+        key(fixture, 'Escape');
+        TestBed.inject(ApplicationRef).tick();
+
+        const pencil: HTMLElement = qaAll(fixture, 'ai-prompt-queue-edit-button')[1].nativeElement as HTMLElement;
+        expect(document.activeElement).toBe(pencil.querySelector('button'));
+    });
+
+    it('SC-UKV-2126 — отключённая полоса не даёт нажать ни карандаш, ни корзину', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup({ disabled: true });
+        const buttons: HTMLButtonElement[] = [
+            ...qaAll(fixture, 'ai-prompt-queue-edit-button'),
+            ...qaAll(fixture, 'ai-prompt-queue-remove'),
+        ].map((node: { nativeElement: HTMLElement }): HTMLButtonElement => node.nativeElement.querySelector('button') as HTMLButtonElement);
+
+        expect(buttons.every((button: HTMLButtonElement): boolean => button.disabled)).toBe(true);
+    });
+
+    it('SC-UKV-2127 — вопрос, пропавший из очереди, закрывает свою правку и не открывает её снова', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 0);
+
+        fixture.componentRef.setInput('items', ITEMS.slice(1));
+        fixture.detectChanges();
+        fixture.componentRef.setInput('items', ITEMS);
+        fixture.detectChanges();
+
+        expect(qa(fixture, 'ai-prompt-queue-edit')).toBeNull();
+        expect(qaAll(fixture, 'ai-prompt-queue-row').length).toBe(3);
     });
 });

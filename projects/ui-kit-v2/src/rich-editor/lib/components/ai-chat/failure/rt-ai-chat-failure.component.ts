@@ -53,6 +53,11 @@ export class RtAiChatFailureComponent {
         transform: booleanAttribute,
     });
 
+    /** Режим чтения: в беседу писать нельзя, причина остаётся, «Ask again» не рисуется. */
+    public readonly readonly: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
     /** Нажато «Ask again». */
     public readonly retried: OutputEmitterRef<void> = output<void>();
 }

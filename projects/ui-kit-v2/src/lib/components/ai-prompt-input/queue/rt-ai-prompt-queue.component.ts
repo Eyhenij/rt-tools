@@ -1,20 +1,24 @@
 import {
     afterNextRender,
+    booleanAttribute,
     computed,
     inject,
     input,
+    linkedSignal,
     output,
     signal,
     ChangeDetectionStrategy,
     Component,
     ElementRef,
     InputSignal,
+    InputSignalWithTransform,
     Injector,
     OutputEmitterRef,
     Signal,
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
+import { BooleanInput } from '@angular/cdk/coercion';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
@@ -35,6 +39,12 @@ const BEM_BLOCK: string = 'rt-ai-prompt-queue';
 export function rtQueueDraft(text: string): string | null {
     const trimmed: string = text.trim();
     return trimmed === '' ? null : trimmed;
+}
+
+/** Ставит фокус в поле, а курсор — за последний символ. */
+export function rtCaretToEnd(node: HTMLTextAreaElement): void {
+    node.focus();
+    node.setSelectionRange(node.value.length, node.value.length);
 }
 
 /**
@@ -79,8 +89,17 @@ export class RtAiPromptQueueComponent {
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
-    /** Идентификатор строки, которая сейчас правится; `null` — правки нет. */
-    protected readonly editingId: WritableSignal<string | null> = signal<string | null>(null);
+    /**
+     * Идентификатор строки, которая сейчас правится; `null` — правки нет. Вопрос, пропавший из
+     * очереди, закрывает свою правку: вернувшийся с тем же идентификатором встаёт обычной строкой.
+     */
+    protected readonly editingId: WritableSignal<string | null> = linkedSignal<readonly IRtAiPromptInput.QueueItem[], string | null>({
+        source: (): readonly IRtAiPromptInput.QueueItem[] => this.items(),
+        computation: (items: readonly IRtAiPromptInput.QueueItem[], previous?: { value: string | null }): string | null => {
+            const id: string | null = previous?.value ?? null;
+            return id !== null && items.some((item: IRtAiPromptInput.QueueItem): boolean => item.id === id) ? id : null;
+        },
+    });
 
     /** Поле правки. Форма, а не привязка: значение встаёт в поле в том же проходе отрисовки. */
     protected readonly draftControl: FormControl<string> = new FormControl<string>('', { nonNullable: true });
@@ -94,6 +113,11 @@ export class RtAiPromptQueueComponent {
 
     /** Подпись шапки со счётом. Пусто — подпись кита «Queued · N». */
     public readonly label: InputSignal<string> = input<string>('');
+
+    /** Полоса отключена вместе с полем: карандаш, корзина и кнопки правки не нажимаются. */
+    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
 
     /** Нажата корзина строки: идентификатор вопроса. */
     public readonly removed: OutputEmitterRef<string> = output<string>();
@@ -112,7 +136,7 @@ export class RtAiPromptQueueComponent {
     }
 
     protected cancel(): void {
-        this.editingId.set(null);
+        this.#close();
     }
 
     protected save(): void {
@@ -122,7 +146,7 @@ export class RtAiPromptQueueComponent {
             return;
         }
         this.edited.emit({ id, text });
-        this.editingId.set(null);
+        this.#close();
     }
 
     protected onEditKeydown(event: KeyboardEvent): void {
@@ -138,11 +162,23 @@ export class RtAiPromptQueueComponent {
         }
     }
 
+    /** Закрывает правку и возвращает фокус карандашу той же строки: иначе он падает на страницу. */
+    #close(): void {
+        const index: number = this.items().findIndex((item: IRtAiPromptInput.QueueItem): boolean => item.id === this.editingId());
+        this.editingId.set(null);
+        afterNextRender(
+            (): void => {
+                const rows: NodeListOf<HTMLElement> = this.#host.nativeElement.querySelectorAll('.rt-ai-prompt-queue__row');
+                rows[index]?.querySelector<HTMLButtonElement>('[qa-dataid="ai-prompt-queue-edit-button"] button')?.focus();
+            },
+            { injector: this.#injector }
+        );
+    }
+
     #focusField(): void {
         const node: HTMLTextAreaElement | null = this.#host.nativeElement.querySelector('.rt-ai-prompt-queue__field textarea');
         if (node) {
-            node.focus();
-            node.setSelectionRange(node.value.length, node.value.length);
+            rtCaretToEnd(node);
         }
     }
 }

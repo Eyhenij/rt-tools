@@ -48,7 +48,8 @@ nothing: the application gives the list and handles the events.
 - **A queue row shows the pencil and the bin on hover and on focus inside it; on a device without hover both are always shown.**
 - **A press on the bin emits `queueRemove` with the id of the row; the kit does not remove the row itself.**
 - **The text field and the send button under the strip stay as they are without a queue: the queue does not lock the input.**
-- **While a stoppable answer runs, Enter with a text that is not blank emits `submitted` and clears the draft; «Stop» stays on the button.** The application puts the question into the queue. A blank text emits nothing.
+- **A disabled input disables the pencil, the bin and the buttons of the row edit too.**
+- **While a stoppable answer runs, Enter with a text that is not blank emits `submitted` and clears the draft; «Stop» stays on the button.** The application puts the question into the queue. A blank text emits nothing. The event carries the attached files too: a queue row holds the text alone, and the application keeps the files of a queued question.
 
 ### The row edit
 
@@ -58,12 +59,15 @@ nothing: the application gives the list and handles the events.
 - **A save emits `queueEdit` with the id and the trimmed text and closes the edit.**
 - **A text of spaces alone is not saved: «Save» is disabled and Enter does nothing.**
 - **A cancel closes the edit and emits nothing.**
+- **A save and a cancel give the focus back to the pencil of the same row.**
+- **A question that leaves the queue closes its edit; a question that comes back with the same id stands as a plain row.**
 - **The focus ring of every control of the strip — the pencil, the bin, the field and the buttons of the edit — is drawn whole: neither the strip nor the input frame clips it.**
 - **The labels of the strip and the edit are kit labels: «Edit», «Remove from queue», the hint «Enter to save, Esc to cancel», «Cancel» and «Save».**
 
 ### The chat passes the queue
 
 - **`rt-ai-chat` passes its inputs `queue` and `queueLabel` to its input and re-emits `queueRemove` and `queueEdit` of it.**
+- **A question sent while an answer runs does not scroll the feed to the bottom: it goes into the queue, not into the feed.**
 
 ### The question failure
 
@@ -72,6 +76,7 @@ nothing: the application gives the list and handles the events.
 - **The failure line is at least 32 high; where the width is short the button moves to a second line at the right.**
 - **A press on «Ask again» of a question emits `questionRetry` with the id of the question; it emits neither `retry` nor `askAgain`.**
 - **While the chat input `sending` is `true`, the button «Ask again» of a question is disabled.**
+- **In the read-only mode the failure line keeps the reason and draws no «Ask again».**
 
 ### The chat header
 
@@ -81,6 +86,7 @@ nothing: the application gives the list and handles the events.
 
 - **`rt-textarea` takes the input `grow`: `fixed` keeps the field as before, `content` makes its height follow the text from one line to six, then the text scrolls.**
 - **A field with `grow="content"` draws no resize corner and ignores `rows`.**
+- **In the content growth a change of the field width recounts the height; a field that returns to `fixed` drops the height of the growth.**
 
 ### Layout
 

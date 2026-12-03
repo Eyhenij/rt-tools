@@ -179,6 +179,7 @@
         qa-dataid="ai-chat-question-failure"
         [failure]="message.failure"
         [disabled]="sending()"
+        [readonly]="readonly()"
         (retried)="questionRetry.emit(message.id)" />
 </ng-template>
 

@@ -1,7 +1,7 @@
 <ng-container rtBlock="rt-ai-chat-failure">
     <rt-icon name="times-circle" size="sm" color="danger" aria-hidden="true" />
-    <span rtElem="text">{{ failure().message }}</span>
-    @if (failure().retryable) {
+    <span rtElem="text" qa-dataid="ai-chat-question-failure-text">{{ failure().message }}</span>
+    @if (failure().retryable && !readonly()) {
         <button
             rtButton
             type="button"

@@ -10,6 +10,7 @@
                 qa-dataid="ai-prompt-input-queue"
                 [items]="queue()"
                 [label]="queueLabel()"
+                [disabled]="disabled()"
                 (removed)="queueRemove.emit($event)"
                 (edited)="queueEdit.emit($event)" />
         }

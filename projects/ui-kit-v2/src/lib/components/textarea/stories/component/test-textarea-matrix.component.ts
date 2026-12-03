@@ -219,6 +219,7 @@ function invalid(): FormControl<string> {
                                 [ariaLabel]="themeCase.name"
                                 [formControl]="themeCase.control" />
                         }
+                        <rt-textarea grow="content" ariaLabel="content" [formControl]="growThemeControl" />
                     </ng-template>
                 </app-story-themes>
             }
@@ -262,6 +263,9 @@ export class TestRtTextareaMatrixComponent {
         { name: 'content md', grow: 'content', size: 'md', control: filled(SHORT_TEXT) },
         { name: 'content lg', grow: 'content', size: 'lg', control: filled(SHORT_TEXT) },
     ];
+
+    /** Рост по тексту в обеих темах: три строки. */
+    public readonly growThemeControl: FormControl<string> = filled('Первая строка\nВторая строка\nТретья строка');
 
     public readonly growFillCases: readonly ITextareaCase[] = [
         { name: 'пусто', control: filled('') },

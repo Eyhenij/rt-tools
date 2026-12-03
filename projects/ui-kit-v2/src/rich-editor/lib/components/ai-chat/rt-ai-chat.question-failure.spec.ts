@@ -56,4 +56,13 @@ describe('RtAiChatComponent — сбой под вопросом', (): void => {
 
         expect((qa(fixture, 'ai-chat-question-retry')?.nativeElement as HTMLButtonElement).disabled).toBe(true);
     });
+    it('SC-UKV-2129 — в режиме чтения строка сбоя держит причину и не рисует «Ask again»', (): void => {
+        const fixture: ComponentFixture<RtAiChatComponent> = createRtFixture(RtAiChatComponent, {
+            messages: [failed({ message: 'Нет доступа.', retryable: true })],
+            readonly: true,
+        });
+
+        expect(textOf(qa(fixture, 'ai-chat-question-failure'))).toBe('Нет доступа.');
+        expect(qa(fixture, 'ai-chat-question-retry')).toBeNull();
+    });
 });

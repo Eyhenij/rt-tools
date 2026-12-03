@@ -1,5 +1,6 @@
 import { ComponentFixture } from '@angular/core/testing';
 
+import { IRtAiChat } from './rt-ai-chat.model';
 import { IRtAiPromptInput } from '../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.model';
 import { createRtFixture, qa, qaAll, textOf } from '../../../../testing/rt-kit-testing';
 import { RtAiChatComponent } from './rt-ai-chat.component';
@@ -60,5 +61,25 @@ describe('RtAiChatComponent — очередь вопросов', (): void => {
 
         expect(sent).toEqual(['Покажи свободные даты']);
         expect(qaAll(fixture, 'ai-prompt-queue-row').length).toBe(2);
+    });
+    it('SC-UKV-2128 — вопрос во время ответа не тянет прокрученную вверх ленту вниз', (): void => {
+        const asked: IRtAiChat.Message = { id: 'q1', role: 'user', text: 'Сколько броней на неделе?', time: '14:02' };
+        const fixture: ComponentFixture<RtAiChatComponent> = setup({ sending: true, messages: [asked] });
+        const feed: HTMLElement = qa(fixture, 'ai-chat-feed')?.nativeElement as HTMLElement;
+        Object.defineProperty(feed, 'scrollHeight', { configurable: true, value: 1000 });
+        Object.defineProperty(feed, 'clientHeight', { configurable: true, value: 300 });
+        feed.scrollTop = 600;
+        feed.dispatchEvent(new Event('scroll'));
+        feed.scrollTop = 100;
+        feed.dispatchEvent(new Event('scroll'));
+        const field: HTMLTextAreaElement = qa(fixture, 'ai-prompt-input-field')?.nativeElement as HTMLTextAreaElement;
+
+        field.value = 'Покажи свободные даты';
+        field.dispatchEvent(new Event('input'));
+        field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+        fixture.componentRef.setInput('messages', [asked, { ...asked, id: 'q0', text: 'А выезды?' }]);
+        fixture.detectChanges();
+
+        expect(feed.scrollTop).toBe(100);
     });
 });

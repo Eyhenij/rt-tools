@@ -2,11 +2,12 @@
 
 ## Где стоим
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 4 — рост поля по тексту
-- **Done:** задача, ветка, разбор, спек подобласти, план одобрен владельцем «Одобряю (Recommended)»,
-  отметка одобрения записана
-- **Next step:** вход `grow` у `rt-textarea`
+- **State:** `разбор-кончился`
+- **Stage:** 4 of 4 — все 13 шагов отмечены; первый круг ревью разобран
+- **Done:** код, истории, сверка 101 из 101 числа, показ одобрен «Одобряю, выпускай кит»,
+  правки первого круга ревью
+- **Next step:** коммит первого круга, второй круг по `review-path.mjs --round-two`, набор перед
+  отправкой, разбор папки, PR в main
 - **PR:** not open yet
 
 ## Steps
@@ -57,6 +58,25 @@
   - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat-thread-rows.util.ts` исходящие 0 → 2 — превышение: вынесенная функция, кит и модель чата.
   - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.component.ts` исходящие 9 → 11 — превышение: строка сбоя и строки бесед вынесены в свои файлы.
   - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/` исходящие 6 → 9 — превышение: кроме `textarea` и `icon` полоса берёт подсказку `tooltip` для обрезанного вопроса.
+- **Полоса очереди — превышение бюджета строк:** `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.ts`
+  184 строки при бюджете 170 — возврат фокуса, отключение и закрытие правки пропавшего вопроса по
+  первому кругу ревью. Affected stage of the plan: 3.
+- **Рост поля — превышение бюджета строк:** `projects/ui-kit-v2/src/lib/components/textarea/rt-textarea.component.ts`
+  плюс 66 при бюджете плюс 45 — наблюдатель ширины и сброс высоты при `fixed` по первому кругу
+  ревью. Affected stage of the plan: 1.
+- **Повтор в режиме чтения скрыт** — спек режима чтения убирает всё, что пишет в беседу, и повтор
+  прерванного ответа тоже. Affected stage of the plan: 2.
+- **Находка «наложение 100 %» списана:** по правилу `kit-approval` 100 % — это числа N из N
+  (101 из 101), наложение — картинка для владельца, порогом не меряется; владелец её видел и
+  одобрил витрину.
+- **Находка о файлах при отправке во время ответа списана:** событие `submitted` несёт файлы,
+  приложение их получает; правило дописано в спек полосы.
+- **Находка о материальном наборе списана:** залитое поле с подписью внутри меняет отступы мимо
+  ручек роста, но поле роста в ките так не вызывается; записано в `CONTEXT.md` поля.
+- **Отказ от выхода `queueEditing`:** правка закрывается сама, когда вопрос пропал из `queue`;
+  нового выхода в поручении нет, вопрос запустившей сессии остался без ответа.
+- **Поиск поля правки по разметке оставлен:** у `rt-textarea` нет открытого метода фокуса, а новый
+  метод — это API другого компонента вне задачи.
 - **Не сделано здесь:** «+» в поле чата из кадра (чат не передаёт полю `attachments`) и чёрный
   глиф значка с заливкой на корне файла внутри `rtButton` — расхождения были до задачи.
 
@@ -93,55 +113,12 @@
 - Показ: витрина, числа и кадры наложения отданы запустившей сессии; владелец смотрел витрину
   в своём Chrome и ответил в окне вопроса «Одобряю, выпускай кит».
 - Эталоны снимков сняты для 10 историй; `Phone` очереди не снимается — касание образ не воспроизводит.
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/laughing-hodgkin-882d65
-**Branch:** RT-3894-ai-queue-kit
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 1 of 4 — рост поля по тексту
-- **Next step:** вход `grow` у `rt-textarea`
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-3894-ai-queue-kit/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M ../../../../../../../.claude/rt-kit/assignments.md
-M  ../../../../../../../docs/specs/ui-kit-v2/ai-chat-interrupted/scenarios.md
-M  ../../../../../../../docs/specs/ui-kit-v2/ai-chat/spec.md
-M  ../../../../../../../docs/tasks/RT-3894-ai-queue-kit/progress.md
-M  ../../../../../.storybook/showcase-labels.ru.ts
-A  ../../../../lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.html
-A  ../../../../lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.scss
-A  ../../../../lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.spec.ts
-A  ../../../../lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.ts
-M  ../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.component.html
-M  ../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.component.scss
-M  ../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.component.spec.ts
-M  ../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.component.ts
-M  ../../../../lib/components/ai-prompt-input/rt-ai-prompt-input.model.ts
-M  ../../../../lib/components/textarea/rt-textarea.component.html
-M  ../../../../lib/components/textarea/rt-textarea.component.scss
-M  ../../../../lib/components/textarea/rt-textarea.component.spec.ts
-M  ../../../../lib/components/textarea/rt-textarea.component.ts
-M  ../../../../lib/i18n/rt-kit-labels.en.ts
-M  CONTEXT.md
-```
-
-### Commits over the main branch
-
-```
-556f70d74 docs(rt:ui-kit-v2): ход задачи очереди вопросов повторяет шаги плана (RT-3894)
-7626e6e3a docs(rt:ui-kit-v2): план очереди вопросов поля ассистента (RT-3894)
-565a82cfd docs(rt:ui-kit-v2): разбор и спек очереди вопросов поля ассистента (RT-3894)
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- Касание вживую: история `Phone` в Playwright при эмуляции телефона (`hover: none`) — кнопки строки
+  46×22, `clip-path: none`; та же история под мышью без наведения и фокуса — 1×1, `inset(50%)`.
+- Подзаголовок шапки: правило многоточия уже стояло в `rt-ai-chat.component.scss` на main, ветка его
+  не меняла; SC-UKV-2121 закрепляет поведение тестом.
+- Первый круг ревью: qa-engineer, goal-critic, product-strategist. Исправлено в ветке: фокус после
+  правки, отключённая полоса, правка пропавшего вопроса, прыжок ленты, пересчёт высоты по ширине,
+  сброс высоты при `fixed`, повтор в режиме чтения, комментарий не на месте, двойник `rtCaretToEnd`,
+  `Grow` целиком в снимке и в тёмной теме. Сценарии SC-UKV-2125…2129.
+- Полный прогон кита после правок: 480 наборов, 4869 тестов зелёные.

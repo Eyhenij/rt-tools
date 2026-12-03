@@ -399,7 +399,8 @@ export class RtAiChatComponent {
         if (!text) {
             return;
         }
-        this.#forceScroll = true;
+        // Вопрос во время ответа уходит в очередь, а не в ленту: ленту, которую читают выше, не дёргать.
+        this.#forceScroll = !this.sending();
         this.send.emit(text);
     }
 

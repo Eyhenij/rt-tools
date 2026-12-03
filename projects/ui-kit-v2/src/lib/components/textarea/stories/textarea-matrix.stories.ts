@@ -24,8 +24,12 @@ export const Rows: TStory = { args: { part: 'rows' } };
 
 export const Resize: TStory = { args: { part: 'resize' } };
 
-/** Рост по тексту: `content` — от одной строки до шести без уголка, `fixed` — как прежде. */
-export const Grow: TStory = { args: { part: 'grow' } };
+/**
+ * Рост по тексту: `content` — от одной строки до шести без уголка, `fixed` — как прежде. Снимок
+ * берёт страницу целиком: строка «девять строк» — предел в шесть строк — ниже первого экрана.
+ * Ширину поля задаёт ячейка, узкое окно её не меняет, поэтому отдельного показа на 375 нет.
+ */
+export const Grow: TStory = { args: { part: 'grow' }, parameters: { snapshot: { fullPage: true } } };
 
 export const Filling: TStory = { args: { part: 'filling' } };
 

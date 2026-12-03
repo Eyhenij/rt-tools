@@ -7,7 +7,7 @@
     <ul rtElem="list" [attr.aria-label]="labelText()">
         @for (item of items(); track item.id) {
             @if (editingId() === item.id) {
-                <li rtElem="edit" qa-dataid="ai-prompt-queue-edit">
+                <li rtElem="edit" qa-dataid="ai-prompt-queue-edit" [attr.data-queue-id]="item.id">
                     <rt-textarea
                         rtElem="field"
                         qa-dataid="ai-prompt-queue-field"
@@ -27,6 +27,7 @@
                             size="sm"
                             [label]="t().uiCancel"
                             [attr.aria-label]="t().uiCancel"
+                            [disabled]="disabled()"
                             (click)="cancel()"></button>
                         <button
                             rtButton
@@ -37,12 +38,12 @@
                             size="sm"
                             [label]="t().uiSave"
                             [attr.aria-label]="t().uiSave"
-                            [disabled]="!canSave()"
+                            [disabled]="disabled() || !canSave()"
                             (click)="save()"></button>
                     </div>
                 </li>
             } @else {
-                <li rtElem="row" qa-dataid="ai-prompt-queue-row">
+                <li rtElem="row" qa-dataid="ai-prompt-queue-row" [attr.data-queue-id]="item.id">
                     <span rtElem="text" qa-dataid="ai-prompt-queue-text" rtTooltipWhenTruncated [rtTooltip]="item.text">
                         {{ item.text }}
                     </span>
@@ -54,6 +55,7 @@
                             size="xs"
                             variant="ghost"
                             [ariaLabel]="t().uiEdit"
+                            [disabled]="disabled()"
                             (clicked)="startEdit(item)" />
                         <rt-icon-button
                             qa-dataid="ai-prompt-queue-remove"
@@ -62,6 +64,7 @@
                             size="xs"
                             variant="ghost"
                             [ariaLabel]="t().aiQueueRemove"
+                            [disabled]="disabled()"
                             (clicked)="removed.emit(item.id)" />
                     </span>
                 </li>
