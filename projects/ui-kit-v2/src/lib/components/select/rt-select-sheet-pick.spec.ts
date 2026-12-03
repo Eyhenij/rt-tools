@@ -327,6 +327,53 @@ describe('Отметка в шторке выбора', (): void => {
         expect(marked()).toEqual(['Казань']);
     });
 
+    it('SC-UKV-2111 — Escape на кнопке поля спрашивает о неприменённой отметке, без неё закрывает', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        open(fixture);
+        tapCard(fixture, 2);
+        // Панель вокруг поля слушает Escape на странице: до неё клавиша не доходит, иначе закроется она.
+        const around: jest.Mock = jest.fn();
+        document.addEventListener('keydown', around);
+
+        key(fixture, 'Escape');
+
+        expect(question()).not.toBeNull();
+        expect(sheetShown()).toBe(true);
+        expect(changes).toEqual([]);
+
+        click(fixture, '[qa-dataid="bottom-sheet-confirm-cancel"]');
+        tapCard(fixture, 0);
+        key(fixture, 'Escape');
+
+        expect(sheetShown()).toBe(false);
+        expect(around).not.toHaveBeenCalled();
+        document.removeEventListener('keydown', around);
+    });
+
+    it('SC-UKV-2117 — выключенное поле не пишет и там, где нажатие по карточке применяет сразу', (): void => {
+        const { fixture, changes }: IPickFixture = setup({ sheetTapApplies: true });
+        open(fixture);
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        tapCard(fixture, 2);
+
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        open(fixture);
+        tapCard(fixture, 2);
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        applyButton()?.click();
+        settle(fixture);
+
+        expect(changes).toEqual([]);
+    });
+
     it('SC-UKV-1954 — на широком экране выбор пишет сразу, как прежде', (): void => {
         const { fixture, changes }: IPickFixture = setup({}, 'msk', false);
         open(fixture);

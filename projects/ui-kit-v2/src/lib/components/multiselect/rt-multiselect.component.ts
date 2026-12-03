@@ -32,7 +32,7 @@ import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtPopover } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { RtOptionList } from '@rt-tools/ui-kit-v2/core';
@@ -107,6 +107,7 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtMultiselectComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
         { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
@@ -408,7 +409,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
 
     /** «Готово» шторки и «Применить» её вопроса: пишет отметки и закрывает; равные значению — только закрывает. */
     protected applySheet(): void {
-        const taken: ReadonlyArray<TValue> | null = this.marks.take();
+        const taken: ReadonlyArray<TValue> | null = this.isDisabled() ? null : this.marks.take();
         this.popover().close();
         if (taken !== null) {
             this.#commit(taken);
@@ -454,7 +455,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
     #handleOpenKeydown(event: KeyboardEvent): void {
         rtMultiselectOpenKey(event, this.optionList, {
             choose: (): void => this.#toggleActive(),
-            close: (): void => this.popover().close(),
+            close: (): void => this.popover().closeByEscape(),
             side: (key: string): void => this.#sideKey(key),
         });
     }

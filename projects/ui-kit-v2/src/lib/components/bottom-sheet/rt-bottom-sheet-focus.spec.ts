@@ -4,6 +4,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { rtPreloadSheetConfirm } from './rt-bottom-sheet-confirm.loader';
 import { RtBottomSheetComponent } from './rt-bottom-sheet.component';
+import { RtSheetMoreDirective } from './rt-sheet-more.directive';
 
 /** Шторка в шаблоне своей части: открывает её кнопка рядом, как у отборов страницы и полей даты. */
 @Component({
@@ -30,6 +31,31 @@ class BottomSheetFocusHostComponent {
     public outerEscapes: number = 0;
     public discarded: number = 0;
 }
+
+/** Шторка поля: стоит внутри моста панели выбора, в шапке — «Сбросить» и «⋮». */
+@Component({
+    selector: 'rt-popover-sheet',
+    template: `
+        <rt-bottom-sheet [open]="true">
+            <button sheetAction type="button" qa-dataid="reset" [disabled]="reset()" (click)="reset.set(true)">Сбросить</button>
+            <ng-template rtSheetMore><p>Дополнительное</p></ng-template>
+        </rt-bottom-sheet>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtBottomSheetComponent, RtSheetMoreDirective],
+})
+class FieldSheetHostComponent {
+    public readonly reset: WritableSignal<boolean> = signal<boolean>(false);
+}
+
+/** Страница с тегом моста: сам компонент теста стоит в `div`, и моста вокруг шторки не было бы. */
+@Component({
+    selector: 'rt-field-sheet-page',
+    template: '<rt-popover-sheet />',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FieldSheetHostComponent],
+})
+class FieldSheetPageComponent {}
 
 type TFixture = ComponentFixture<BottomSheetFocusHostComponent>;
 
@@ -227,5 +253,36 @@ describe('RtBottomSheetComponent — фокус и Escape', (): void => {
 
         expect(panel.classList).not.toContain('rt-bottom-sheet__panel--typing');
         Reflect.deleteProperty(window, 'visualViewport');
+    });
+
+    it('SC-UKV-2113 — значок шапки, выключившийся под фокусом, отдаёт фокус панели шторки', async (): Promise<void> => {
+        const fixture: ComponentFixture<FieldSheetHostComponent> = createRtFixture(FieldSheetHostComponent);
+        const reset: HTMLButtonElement = qa(fixture, 'reset')?.nativeElement as HTMLButtonElement;
+        reset.focus();
+
+        reset.click();
+        fixture.detectChanges();
+        await Promise.resolve();
+
+        expect(reset.disabled).toBe(true);
+        expect(document.activeElement).toBe(qa(fixture, 'bottom-sheet-panel')?.nativeElement);
+    });
+
+    it('SC-UKV-2114 — «назад» второго экрана возвращает фокус на «⋮» и в шторке поля', (): void => {
+        const fixture: ComponentFixture<FieldSheetPageComponent> = createRtFixture(FieldSheetPageComponent);
+        const find: (id: string) => HTMLButtonElement = (id: string): HTMLButtonElement =>
+            (fixture.nativeElement as HTMLElement).querySelector(`[qa-dataid="${id}"] button`) as HTMLButtonElement;
+        const more: HTMLButtonElement = find('bottom-sheet-more');
+        more.focus();
+        more.click();
+        fixture.detectChanges();
+        fixture.detectChanges();
+        find('bottom-sheet-back').focus();
+
+        find('bottom-sheet-back').click();
+        fixture.detectChanges();
+        fixture.detectChanges();
+
+        expect(document.activeElement).toBe(more);
     });
 });

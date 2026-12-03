@@ -14,7 +14,7 @@ import {
 } from '@angular/core';
 
 import { IRtSheetTemplateContext, RtSheetMoreDirective } from '@rt-tools/ui-kit-v2/bottom-sheet';
-import { RtSheetTemplatesDirective } from './rt-sheet-templates.directive';
+import { RT_SHEET_TEMPLATES, RtSheetTemplatesDirective } from './rt-sheet-templates.directive';
 
 /** Входы шторки, которые `[rtPopover]` отдаёт наружу хост-директивой. */
 export const RT_POPOVER_SHEET_INPUTS: string[] = [
@@ -52,9 +52,9 @@ export const RT_POPOVER_SHEET_INPUTS: string[] = [
 export class RtPopoverSheetOptionsDirective {
     /**
      * Шаблоны компонента, в чьём шаблоне стоит панель: его входы `sheetHeaderTemplate` и `sheetFooterTemplate`.
-     * Ищутся вверх без `host`: директива стоит на элементе-хозяине поля, а поиск с `host` его не видит.
+     * Поиск с `host` кончается на нём: панель приложения в содержимом поля шаблонов поля не берёт.
      */
-    readonly #hostTemplates: RtSheetTemplatesDirective | null = inject(RtSheetTemplatesDirective, { optional: true });
+    readonly #hostTemplates: RtSheetTemplatesDirective | null = inject(RT_SHEET_TEMPLATES, { optional: true, host: true });
 
     /** Своя шапка шторки: шаблон панели, а без него — шаблон компонента вокруг неё. */
     public readonly header: Signal<TemplateRef<IRtSheetTemplateContext> | null> = computed(

@@ -303,3 +303,19 @@ When the panel opens as a sheet 375 points wide
 Then the header holds, from left to right, the menu, «Дублировать» and the dangerous icon; a dangerous
 button without an icon keeps its place; when the icons of the footer change, the dangerous icon stays
 last; and when the sheet becomes a panel again, the slot stands in the order of the panel
+
+### SC-UKV-2110 — the list of the footer buttons changes while the sheet is open
+
+Given a panel open as a sheet whose footer buttons the application draws from a list, some of them
+moved into the header and behind «⋮»
+When the application inserts a button before a moved one, swaps a button of the header with one behind
+«⋮», or takes a moved button away
+Then nothing fails, every button stands in its place by its own sign, the taken one is gone, a focused
+button of the header keeps the focus, and outside the sheet the footer has the order of the list
+
+### SC-UKV-2118 — the list in the heading column changes while the sheet is open
+
+Given a panel open as a sheet whose heading column the application fills from a list
+When the application inserts, swaps or takes away an item
+Then all the items stand under the header of the sheet in the order of the list; a focused item the
+list did not move keeps the focus, and so does a new item that took it

@@ -5,6 +5,7 @@ import {
     forwardRef,
     inject,
     input,
+    linkedSignal,
     numberAttribute,
     output,
     signal,
@@ -111,7 +112,11 @@ export class RtDatePickerComponent extends RtFormControlBase<string> {
 
     /** Набранный текст не читается как значение в границах: поле помечено ошибкой. */
     protected readonly textInvalid: WritableSignal<boolean> = signal(false);
-    protected readonly sheetOpen: WritableSignal<boolean> = signal(false);
+    /** Шторка открыта; окно, ставшее шире порога, закрывает её: сама она потом не открывается. */
+    protected readonly sheetOpen: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
+        source: this.useSheet,
+        computation: (): boolean => false,
+    });
     /** Подсказка формы текста маской из чёрточек: `--.--.----` в порядке языка интерфейса. */
     protected readonly shape: Signal<string> = computed((): string => rtDateShape(this.type(), this.#layout(), RT_DATE_SHAPE_MASK));
     /**
@@ -230,10 +235,10 @@ export class RtDatePickerComponent extends RtFormControlBase<string> {
         this.popover()?.close();
     }
 
-    /** Значение, равное прежнему, только возвращает полю его текст: форма изменения не получает. */
+    /** Значение, равное прежнему, только возвращает полю его текст; выключенное поле не пишет ничего. */
     protected onPicked(value: string): void {
-        if (value === this.value()) {
-            this.#accept(value);
+        if (this.isDisabled() || value === this.value()) {
+            this.#accept(this.value());
         } else {
             this.#commit(value);
         }

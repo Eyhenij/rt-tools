@@ -258,6 +258,35 @@ describe('Отметка в шторке автодополнения', (): void
         expect(document.querySelector('[qa-dataid="autocomplete-option-check"]')).toBeNull();
     });
 
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+        const { fixture, changes }: IPickFixture = setup();
+        openSheet(fixture);
+        tapHint(fixture, 2);
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        applyButton()?.click();
+        settle(fixture);
+
+        expect(changes).toEqual([]);
+    });
+
+    it('SC-UKV-2117 — выключенное поле не пишет и по нажатию на подсказку у поля', (): void => {
+        const { fixture, changes }: IPickFixture = setup(null, false);
+        field(fixture).focus();
+        field(fixture).value = 'а';
+        field(fixture).dispatchEvent(new Event('input', { bubbles: true }));
+        settle(fixture);
+        const hints: NodeListOf<HTMLElement> = document.querySelectorAll<HTMLElement>('[qa-dataid="autocomplete-option"]');
+        changes.length = 0;
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        hints[0].click();
+
+        expect(changes).toEqual([]);
+    });
+
     it('SC-UKV-1979 — без подсказок и значения «Применить» не рисуется', (): void => {
         const { fixture }: IPickFixture = setup();
         fixture.componentRef.setInput('suggestions', []);

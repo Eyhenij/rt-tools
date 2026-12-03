@@ -140,9 +140,9 @@ export class RtAsideComponent {
     readonly #sheet: RtAsideSheet | null = inject(RT_ASIDE_SHEET, { optional: true });
     readonly #sheetTabs: RtAsideSheetTabs = new RtAsideSheetTabs();
     /** Рамка, шапка и подвал панели в шторке: их места в шторке и возврат в рамку вне её. */
-    readonly #sheetFrame: RtAsideNodePlace = new RtAsideNodePlace();
-    readonly #sheetHeader: RtAsideNodePlace = new RtAsideNodePlace();
-    readonly #sheetFooter: RtAsideNodePlace = new RtAsideNodePlace();
+    readonly #sheetFrame: RtAsideNodePlace = new RtAsideNodePlace(false);
+    readonly #sheetHeader: RtAsideNodePlace = new RtAsideNodePlace(false);
+    readonly #sheetFooter: RtAsideNodePlace = new RtAsideNodePlace(false);
     /**
      * Кнопки подвала на местах шторки: значки в шапке и кнопки второго экрана. Одно место на оба:
      * соседи по подвалу, ушедшие в разные места, возвращаются одним проходом в прежнем порядке.

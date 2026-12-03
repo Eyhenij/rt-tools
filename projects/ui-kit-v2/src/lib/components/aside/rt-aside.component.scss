@@ -229,7 +229,7 @@
     }
 
     /* Заголовок второго экрана — строкой 24, как заголовок шапки панели (кадр 8805:657). */
-    rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested .rt-bottom-sheet__title {
+    rt-aside > rt-bottom-sheet > .rt-bottom-sheet--nested > .rt-bottom-sheet__panel > .rt-bottom-sheet__header > .rt-bottom-sheet__title {
         line-height: var(--rt-leading-normal);
     }
 

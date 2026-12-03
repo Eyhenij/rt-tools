@@ -39,7 +39,8 @@ import { RtSheetConfirmPlace } from './rt-sheet-confirm-place';
 import { IRtSheetKeyboardBox, rtWatchSheetKeyboard } from './rt-bottom-sheet-keyboard';
 import { RtBottomSheetScreens } from './rt-bottom-sheet-screens';
 import { RtBottomSheetStackService } from './rt-bottom-sheet-stack.service';
-import { focusLeftBehind, innerFocus, isTypingTarget, outerFocus, sheetConfirmText } from './rt-bottom-sheet.logic';
+import { focusLeftBehind, focusReturnedByBridge, holdActionFocus, innerFocus } from './rt-bottom-sheet.logic';
+import { isTypingTarget, outerFocus, sheetConfirmText } from './rt-bottom-sheet.logic';
 import { RtSheetDrag } from './rt-sheet-drag';
 import { IRtSheetConfirmLabels, IRtSheetTemplateContext, TRtSheetCloseReason } from './rt-bottom-sheet.model';
 import { RtSheetFooterDirective } from './rt-sheet-footer.directive';
@@ -280,6 +281,7 @@ export class RtBottomSheetComponent {
     };
 
     constructor() {
+        holdActionFocus(this.#host);
         // Порядок открытия — общий для всех шторок страницы; шторка встаёт в него с открытием.
         effect((): void => {
             if (this.open()) {
@@ -302,8 +304,7 @@ export class RtBottomSheetComponent {
             const open: boolean = this.open();
             untracked((): void => {
                 if (open) {
-                    // Шторке панели выбора фокус возвращает её мост: он знает, какой узел триггера его берёт.
-                    this.#openedFrom = this.#inPopoverSheet() ? null : outerFocus(this.#doc, this.#host);
+                    this.#openedFrom = focusReturnedByBridge(this.#host) ? null : outerFocus(this.#doc, this.#host);
                 } else {
                     this.#returnFocus();
                 }

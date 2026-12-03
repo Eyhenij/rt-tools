@@ -112,17 +112,17 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 Вид шторки задают входы на том же узле:
 
-| вход                    | тип                    | умолчание                                |
-| ----------------------- | ---------------------- | ---------------------------------------- |
-| `rtPopoverSheetFull`    | `boolean`              | `false` — высота по содержимому          |
-| `rtPopoverSheetAction`  | `TemplateRef \| null`  | `null` — без действия справа в шапке     |
-| `rtPopoverSheetHeader`  | `TemplateRef \| null`  | `null` — шапку рисует шторка             |
-| `rtPopoverSheetFooter`  | `TemplateRef \| null`  | `null` — без своего подвала              |
-| `rtPopoverSheetUnsaved` | `boolean`              | `false` — шторка закрывается без вопроса |
-| `rtPopoverSheetPrimary` | `TemplateRef \| null`  | `null` — без главного действия в подвале |
-| `rtPopoverSheetInfo`    | `TemplateRef \| null`  | `null` — без справки над главной кнопкой |
-| `rtPopoverSheetMore`    | `TemplateRef \| null`  | `null` — без «⋮» и второго экрана        |
-| `rtPopoverSheetReset`   | `(() => void) \| null` | `null` — своя шапка без просьбы сброса   |
+| вход                    | тип                            | умолчание                                |
+| ----------------------- | ------------------------------ | ---------------------------------------- |
+| `rtPopoverSheetFull`    | `boolean`                      | `false` — высота по содержимому          |
+| `rtPopoverSheetAction`  | `TemplateRef \| null`          | `null` — без действия справа в шапке     |
+| `rtPopoverSheetHeader`  | `TemplateRef \| null`          | `null` — шапку рисует шторка             |
+| `rtPopoverSheetFooter`  | `TemplateRef \| null`          | `null` — без своего подвала              |
+| `rtPopoverSheetUnsaved` | `boolean`                      | `false` — шторка закрывается без вопроса |
+| `rtPopoverSheetPrimary` | `TemplateRef \| null`          | `null` — без главного действия в подвале |
+| `rtPopoverSheetInfo`    | `string \| null`               | `null` — без справки над главной кнопкой |
+| `rtPopoverSheetMore`    | `RtSheetMoreDirective \| null` | `null` — без «⋮» и второго экрана        |
+| `rtPopoverSheetReset`   | `(() => void) \| null`         | `null` — своя шапка без просьбы сброса   |
 
 Главное действие встаёт строкой на всю ширину подвала, справка — по центру над ним; шаблон «Ещё»
 ставит «⋮» в шапку и открывает второй экран той же шторки.
@@ -130,20 +130,27 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 Те же входы по именам в классе директивы `RtPopoverSheetOptionsDirective` и входы своих шапки и
 подвала у списков выбора кита (`RtSheetTemplatesDirective`):
 
-| вход                  | тип                    | умолчание                                      |
-| --------------------- | ---------------------- | ---------------------------------------------- |
-| `fullHeight`          | `boolean`              | `false` — в разметке `rtPopoverSheetFull`      |
-| `action`              | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetAction`     |
-| `header`              | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetHeader`     |
-| `footer`              | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetFooter`     |
-| `unsaved`             | `boolean`              | `false` — в разметке `rtPopoverSheetUnsaved`   |
-| `primary`             | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetPrimary`    |
-| `info`                | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetInfo`       |
-| `more`                | `TemplateRef \| null`  | `null` — в разметке `rtPopoverSheetMore`       |
-| `reset`               | `(() => void) \| null` | `null` — в разметке `rtPopoverSheetReset`      |
-| `sheetHeaderTemplate` | `TemplateRef \| null`  | `null` — своя шапка шторки у списка выбора     |
-| `sheetFooterTemplate` | `TemplateRef \| null`  | `null` — свой подвал шторки у списка выбора    |
-| `sheetMoreTemplate`   | `TemplateRef \| null`  | `null` — свой второй экран «⋮» у списка выбора |
+| вход                  | тип                            | умолчание                                      |
+| --------------------- | ------------------------------ | ---------------------------------------------- |
+| `fullHeight`          | `boolean`                      | `false` — в разметке `rtPopoverSheetFull`      |
+| `action`              | `TemplateRef \| null`          | `null` — в разметке `rtPopoverSheetAction`     |
+| `header`              | `TemplateRef \| null`          | `null` — в разметке `rtPopoverSheetHeader`     |
+| `footer`              | `TemplateRef \| null`          | `null` — в разметке `rtPopoverSheetFooter`     |
+| `unsaved`             | `boolean`                      | `false` — в разметке `rtPopoverSheetUnsaved`   |
+| `primary`             | `TemplateRef \| null`          | `null` — в разметке `rtPopoverSheetPrimary`    |
+| `info`                | `string \| null`               | `null` — в разметке `rtPopoverSheetInfo`       |
+| `more`                | `RtSheetMoreDirective \| null` | `null` — в разметке `rtPopoverSheetMore`       |
+| `reset`               | `(() => void) \| null`         | `null` — в разметке `rtPopoverSheetReset`      |
+| `sheetHeaderTemplate` | `TemplateRef \| null`          | `null` — своя шапка шторки у списка выбора     |
+| `sheetFooterTemplate` | `TemplateRef \| null`          | `null` — свой подвал шторки у списка выбора    |
+| `sheetMoreTemplate`   | `RtSheetMoreDirective \| null` | `null` — свой второй экран «⋮» у списка выбора |
+
+Второй экран — это `ng-template` с директивой `rtSheetMore`: вход получает её по имени
+`<ng-template rtSheetMore #more="rtSheetMore">`, а не сам шаблон.
+
+Свой компонент, который открывает список через `[rtPopover]` и берёт `RtSheetTemplatesDirective`
+хост-директивой, ставит ещё `viewProviders: [RT_SHEET_TEMPLATES_VIEW]`: так шаблоны получают панели
+его шаблона, а панели приложения в его содержимом — нет.
 
 С `rtPopoverSheetUnsaved` шторка перед закрытием спрашивает: применить, не применять, отмена.
 Ответ «Применить» приходит выходом `rtPopoverSheetApply`.

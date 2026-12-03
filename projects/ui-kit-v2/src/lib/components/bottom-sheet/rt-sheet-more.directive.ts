@@ -31,6 +31,7 @@ export interface IRtSheetMoreContext {
  */
 @Directive({
     selector: 'ng-template[rtSheetMore]',
+    exportAs: 'rtSheetMore',
 })
 export class RtSheetMoreDirective {
     public readonly template: TemplateRef<IRtSheetMoreContext> = inject<TemplateRef<IRtSheetMoreContext>>(TemplateRef);

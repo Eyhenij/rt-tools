@@ -247,6 +247,18 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
+    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+        const fixture: TFixture = open();
+        inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
+        fixture.componentRef.setInput('disabled', true);
+        settle(fixture);
+
+        inSheet('[qa-dataid="dynamic-selector-sheet-apply"]')[0].click();
+        settle(fixture);
+
+        expect(valueOf(fixture)).toEqual([]);
+    });
+
     it('SC-UKV-1767 — пока список загружается, «Применить» в подвале выключена и с отметками', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
