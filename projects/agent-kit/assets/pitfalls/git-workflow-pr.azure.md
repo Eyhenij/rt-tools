@@ -145,15 +145,14 @@ replies.
 
 ## Оставшийся шаг
 
-Папка задачи разобрана коммитом `<sha>` — за работой убрано. Осталось дождаться прогона
-проверки; сливать после зелёного. В окне Complete оставить отметку «Complete associated work items
-after merging»: рабочий элемент 86 закрывается этим запросом.
+В окне Complete оставить отметку «Complete associated work items after merging»: рабочий элемент
+86 закрывается этим запросом.
 ```
 
 The link line says the work item closes with this PR, and the "Remaining step" section names the
 option for the one who presses Complete: the dialog remembers the last choice of that person.
 
-The "Remaining step" section stands last and is rewritten by the same call as the rest of the
-body — in the turn the run is read green:
+The "Remaining step" section stands last and names only what the work leaves to a person's hand;
+the body rewritten in the turn the run is read green keeps it as it was:
 
 ```markdown

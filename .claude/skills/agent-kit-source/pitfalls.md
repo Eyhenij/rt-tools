@@ -127,13 +127,31 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
 - **A guard over shell commands names the harmless parts, not the writing ones.** The list of writing
   forms was passed by usual spellings in both review rounds; a short list of the parts known to write
   nothing errs towards a refusal instead.
+- **A guard that reads a flag from a command line scans it with quotes, and is tested on every form
+  the texts that order the call prescribe, the tree's own included.** A regular expression of the docs guard over the
+  line read `-F` inside a `-m` body, inside `-am`, inside `-m"…"` and after an escaped quote, and
+  fell in both review rounds of one task. Such a scan blanks quoted spans keeping their offsets and
+  reads the first `commit` call. The forms are taken from every text that orders the call, the
+  package's and the tree's: the tree's delivery loop orders `git -c … commit -F`, and the guard did
+  not judge it at all; `-C <dir>` moves the judged copy, and `-- <paths>` narrows what is judged.
 - **Nothing builds the package while the push set runs.** The set calls `pnpm run agent-kit:check`,
   and its build begins by removing `dist/agent-kit`. A role or a second session that builds the
   package in the same minute — the metrics report of the pattern `task-flow-cycle` builds it too —
   leaves the set reading half an output, and the set falls on a layout nobody broke. Roles run
   before the set or after it, not beside it.
-- **A guard released by the owner's word is tested on a refusal and on an unrelated answer, not
-  only on consent.** A release that checks only that an answer exists passes «Позже», «Пока ничего»
-  and an answer about something else alike: the release of task creation after the end of an epic
-  went out so and was narrowed by the next commit. The scenarios of such a release carry a consent,
-  a refusal and an off-topic answer.
+- **A guard's release is tested on the forms that must not release it, not only on the one that
+  must.** A release checked on its happy form passes whatever resembles it. The owner's word:
+  «Позже», «Пока ничего» and an answer about something else passed as consent, and the release of
+  task creation after the end of an epic went out so and was narrowed by the next commit. A line in
+  a message: a flag written inside the message body lifted the docs guard, the item above. A path
+  in the decisions: a footprint directory row with a trailing slash was lifted by any decisions
+  line. A file: a stale fallback left by earlier runs outranked a newer section. The scenarios of a
+  release carry the releasing form, a refusal or an unrelated value, the same token where it does
+  not count, and a leftover of an earlier run.
+- **A change of what a text orders is searched across the package by meaning, not by its old
+  words.** One rule speaks from several resources: host variants and numbered parts, cold parts,
+  the refusal text of a guard, the samples in the scenarios. The samples of «Оставшийся шаг» were
+  rewritten by a search for «Можно вливать», and step 10 of two host checklists still said «шагов
+  не осталось», the delivery guard's refusal still spoke of the merge: the review found them, not
+  the search. Before the edit the list of resources is built from the subject — every text that
+  says what the section holds, by its heading and its synonyms — and every hit is read.

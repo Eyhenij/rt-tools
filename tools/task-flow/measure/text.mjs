@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/text.mjs · a4db02ec2143 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/text.mjs · 3e352db3d3ba · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
@@ -99,6 +99,34 @@ export function touches(file, path) {
 const maskOf = (path) => {
     const parts = path.split(/(\*\*\/|\*\*|\*)/).map((part) => ({ '**/': '(?:.*/)?', '**': '.*', '*': '[^/]*' })[part] ?? part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'));
     return new RegExp(`(?:^|/)${parts.join('')}(?:/|$)`);
+};
+
+/** The word that lifts a mismatch in a line of the decisions or of an own commit. */
+export const LIFT = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu;
+
+/** A text set into a regular expression as itself. */
+export const escaped = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** The items of the texts that may lift: the word of a lift and a reason of two words beside it. */
+export function liftLines(texts) {
+    const items = (text) => text.split(/\n\s*\n|\n(?=\s*[-*]\s)/).map((item) => item.replace(/\s+/g, ' '));
+    return texts.flatMap(items).filter((item) => {
+        const reason = item.replace(/`[^`]*`/g, '').replace(new RegExp(LIFT, 'giu'), '').replace(/\d+/g, '');
+        return LIFT.test(item) && (reason.match(/\p{L}{2,}/gu) ?? []).length >= 2;
+    });
+}
+
+/** A line of links lifts a mismatch of links alone: a line with outgoing numbers lifts no other key. */
+export const LINKS = /(?:исходящ|outgoing)\D*\d+[*\s]*(?:→|->)[*\s]*\d+/iu;
+
+/** A line names the key whole or by its tail after a `/`: a full path of the plan, a short one of the progress. A
+ * directory key is named with its closing slash, so a plain word of the reason never names a folder; an empty
+ * tail names nothing. */
+export const liftsPath = (item, key) => {
+    const folder = key.endsWith('/');
+    const parts = key.replace(/\/+$/, '').split('/');
+    const tails = parts.map((_, at) => escaped(parts.slice(at).join('/'))).filter(Boolean);
+    return tails.length > 0 && new RegExp(`(?:^|[\\s\`(«])(?:${tails.join('|')})${folder ? '/' : ''}(?=[\\s\`),.;:»]|$)`, 'iu').test(item);
 };
 
 /** Two lists of steps name the same steps in the same order. */

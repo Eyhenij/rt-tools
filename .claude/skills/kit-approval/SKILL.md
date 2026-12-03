@@ -94,5 +94,6 @@ executor answers for asking about this very frame and this very showcase.
 
 Work merged before the check reached main is not judged: its edits were never asked about.
 
-The gate map does not call this rule on a kit edit. A kit file already has its own rule there, and
-the map gives one rule per edit. The rule is held by the push set and by the guard instead.
+The gate map does not call this rule on a kit edit: a kit file has its own rule there. It calls it
+on the plan of a task that names a kit source file, so the order is read before the first frame;
+the push set and the guard hold the record after that.
