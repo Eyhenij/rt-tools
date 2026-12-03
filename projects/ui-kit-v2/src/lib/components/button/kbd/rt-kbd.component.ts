@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, InputSignal, ViewEncapsulati
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
+import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 
 const BEM_BLOCK: string = 'rt-kbd';
@@ -42,5 +43,5 @@ export class RtKbdComponent {
     public readonly key: InputSignal<string> = input<string>('');
 
     /** Значок кита вместо названия: `enter`. */
-    public readonly icon: InputSignal<string | null> = input<string | null>(null);
+    public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 }
