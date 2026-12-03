@@ -4,6 +4,7 @@
  * profile says. The one place that decides where the folder is read from: a measurer asks it by the
  * branch and never builds the path of the folder itself.
  *
+ *   kind()                     `history` or `workcopy`
  *   path(branch)               `docs/tasks/<branch>`, the folder from the root of the tree
  *   taken(branch)              the folder belongs to the branch: committed, or on disk
  *   anchor(branch)             the commit the approved plan is read at, or null
@@ -11,36 +12,38 @@
  *   current(branch, file)      a file of the folder as it stands now, or null
  *   progresses(branch)         the versions of the progress since the plan, oldest first
  *   changedAfter(branch)       the files the branch touched after its plan
- *   archived(branch)           the commit that took the folder apart, or null
+ *   gone(branch)               the folder left the disk and its frozen copy stays
+ *   doneByMarks(branch)        every step of the frozen plan is green by its own mark
+ *   archived(branch)           the folder taken apart: `{ sha }` of the commit to look for, or null
+ *   decisions(branch)          `{ progress, commits }`: the text whose decisions lift a design
+ *                              finding, and whether the texts of the own commits lift too
  *   drafts()                   the grills of the draft folders in the working copy
  */
 import * as gitSource from './git.mjs';
 import * as treeSource from './tree.mjs';
+import * as marksSource from './marks.mjs';
+import * as stepsSource from './steps.mjs';
+import * as frozen from './frozen.mjs';
 import { reads as historyReads } from './folder-history.mjs';
 import { reads as workcopyReads } from './folder-workcopy.mjs';
 
 const TASKS = 'docs/tasks';
 
 export function open() {
-    return of(gitSource.open(), treeSource.open());
+    return of(gitSource.open(), treeSource.open(), { marks: marksSource.open(), steps: stepsSource.open(), dir: marksSource.marksDir() });
 }
 
-/** The source over the given ports of git and of the tree: the entry `open` and the tests use it. */
-export function of(git, tree) {
-    const kind = git.profile?.().taskFolder ?? 'history';
-    const reads = (kind === 'workcopy' ? workcopyReads : historyReads)(git, tree);
+/** The source over the given ports: the entry `open` and the tests use it. */
+export function of(git, tree, { marks = null, steps = null, dir = null } = {}) {
+    const kind = git.profile?.().taskFolder === 'workcopy' ? 'workcopy' : 'history';
+    const reads = kind === 'workcopy' ? workcopyReads(git, tree, { marks, frozen, dir, steps }) : historyReads(git, tree);
     const path = (branch) => `${TASKS}/${branch}`;
-    const by = (name) => (branch, ...rest) => reads[name](path(branch), ...rest);
+    const by = (name) => (branch, ...rest) => reads[name]({ folder: path(branch), branch }, ...rest);
+    const names = ['taken', 'anchor', 'plan', 'current', 'progresses', 'changedAfter', 'gone', 'doneByMarks', 'archived', 'decisions'];
     return {
         kind: () => kind,
         path,
-        taken: by('taken'),
-        anchor: by('anchor'),
-        plan: by('plan'),
-        current: by('current'),
-        progresses: by('progresses'),
-        changedAfter: by('changedAfter'),
-        archived: by('archived'),
+        ...Object.fromEntries(names.map((name) => [name, by(name)])),
         drafts: () =>
             tree
                 .list(TASKS)

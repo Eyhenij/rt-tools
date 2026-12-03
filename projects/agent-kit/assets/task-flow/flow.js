@@ -35,8 +35,8 @@
     },
     footprint: { touched: { git: source.git, folder: source.folder } },
     design: {
-      held: { git: source.git, design: source.design, coupling: source.coupling },
-      gaps: { git: source.git, design: source.design, coupling: source.coupling },
+      held: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
+      gaps: { git: source.git, design: source.design, coupling: source.coupling, folder: source.folder },
     },
     folder: { archived: { git: source.git, folder: source.folder } },
     pr: { handed: { git: source.git, host: source.host, folder: source.folder } },

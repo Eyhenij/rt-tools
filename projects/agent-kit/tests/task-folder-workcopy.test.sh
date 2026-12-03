@@ -88,4 +88,23 @@ if want source; then
     done
 fi
 
+ENGINE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/task-folder-workcopy-engine.mjs"
+WORKCOPY='{"flow":{"taskFolder":"workcopy"}}'
+# Случай движка в свежем дереве с папкой в рабочей копии: имя случая — довод половины на node.
+engine_case() {
+    local repo
+    repo="$(tree_of "engine-$1" "$WORKCOPY" RT-7-probe)"
+    (cd "$repo" && node "$ENGINE" "$1" "$ASSETS" 2>&1 | tail -1)
+}
+
+if want engine; then
+    report 'SC-AK-2121 — задача взята по папке на диске и остаётся взятой без неё; в индексе папки нет' \
+        "$(engine_case taken)" 'true true true'
+    report 'SC-AK-2125 — след считает только коммиты после головы одобрения' "$(engine_case footprint)" 'false true'
+    report 'SC-AK-2126 — разбор, договорённость, ход работы и план держатся без папки' \
+        "$(engine_case outlive)" 'true true true true true'
+    report 'SC-AK-2127 — папка разобрана удалением, работа сдана без записи архива' \
+        "$(engine_case archived)" 'false true true false'
+fi
+
 suite_result "папка задачи в рабочей копии${1:+: $1}"

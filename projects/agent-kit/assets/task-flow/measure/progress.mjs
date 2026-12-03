@@ -6,7 +6,9 @@
  *
  * done — exit 7: the progress as it stands now marks every step of the plan done, and every done
  * step has a green mark of its own. A plan without a single check line is judged by the marks of the
- * progress alone. The source of the folder says where both are read.
+ * progress alone. The source of the folder says where both are read. A folder that left the disk with
+ * its frozen copy staying keeps the mirrored progress met, and its done progress is judged by the
+ * green marks of every step of the frozen plan.
  */
 import { sameSteps } from './text.mjs';
 
@@ -16,6 +18,7 @@ export function mirrors({ git, steps, folder }) {
         if (!branch) return false;
         const planned = steps.ofPlan(folder.plan(branch) ?? '');
         if (planned.length === 0) return false;
+        if (folder.gone(branch)) return true;
         return folder.progresses(branch).some((text) => {
             const got = steps.ofProgress(text).steps;
             return sameSteps(planned, got) && got.filter((s) => s.mark === '>').length === 1;
@@ -27,6 +30,7 @@ export function done({ git, marks, steps, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
+        if (folder.gone(branch)) return folder.doneByMarks(branch);
         const plan = folder.current(branch, 'plan.md');
         const progress = folder.current(branch, 'progress.md');
         if (plan === null || progress === null) return false;

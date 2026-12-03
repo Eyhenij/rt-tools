@@ -17,8 +17,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
 - [x] 1.1 Источник папки с вариантами «в истории» и «в рабочей копии», меры читают папку через него
-- [>] 1.2 Меры задачи, плана, прогресса, следа, решения, разбора папки и сдачи для папки в рабочей копии, ни одна мера не собирает путь папки сама
-- [ ] 1.3 Прежние наборы движка и описания хода зелёные
+- [x] 1.2 Меры задачи, плана, прогресса, следа, решения, разбора папки и сдачи для папки в рабочей копии, ни одна мера не собирает путь папки сама
+- [>] 1.3 Прежние наборы движка и описания хода зелёные
 - [ ] 1.4 Прежние наборы проверок движка и хода зелёные
 - [ ] 2.1 plan-red пишет замороженную копию и голову одобрения, отметка держится по отпечаткам и голове-предку, время ответа по последней записи файла плана, ответ без вызова ролей не одобряет, прежние наборы одобрения зелёные
 - [ ] 3.1 Одобренный план ветки вынесен в свой модуль, шаг отказан при расхождении с замороженной копией, отметка шага несёт свою проверку, команда этапа не требует плана в HEAD, файлы проверок в пределах бюджета
@@ -172,8 +172,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `задача-взята`
-- **Stage:** 0 of 5 — план прошёл четыре круга ревью, ждёт одобрения владельца
-- **Next step:** одобрение владельца, `plan-red`, шаг 1.1
+- **Stage:** 0 of 5 — план прошёл пять кругов ревью, все проверки красные, ждёт одобрения владельца
+- **Next step:** одобрение владельца, правка коммита плана 2de3edaeb этой записью, `plan-red`, шаг 1.1
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; the plan lies next to it.
@@ -181,16 +181,27 @@ The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; 
 ### Uncommitted
 
 ```
+ M projects/agent-kit/assets/task-flow/flow.js
+ M projects/agent-kit/assets/task-flow/measure/design.mjs
+ M projects/agent-kit/assets/task-flow/measure/progress.mjs
+ M projects/agent-kit/assets/task-flow/source/folder-history.mjs
+ M projects/agent-kit/assets/task-flow/source/folder-workcopy.mjs
+ M projects/agent-kit/assets/task-flow/source/folder.mjs
+ M projects/agent-kit/tests/task-folder-workcopy.test.sh
 ?? docs/plans/owner-stop-not-silence.md
 ?? docs/plans/plan-approval-after-review.md
 ?? docs/tasks/RT-3889-owner-order-resumes-work/
 ?? docs/tasks/RT-3890-plan-checks-before-approval/
+?? projects/agent-kit/assets/task-flow/source/frozen.mjs
+?? projects/agent-kit/tests/task-folder-workcopy-engine.mjs
 ```
 
 ### Commits over the main branch
 
 ```
-2de3edaeb docs(rt:agent-kit): план RT-3870 — папка задачи только в рабочей копии (RT-3870)
+3bae7b678 feat(rt:agent-kit): источник папки задачи — меры читают папку через него (RT-3870)
+5fa39bcce docs(rt:agent-kit): соглашение RT-3870 после пятого круга ревью плана (RT-3870)
+3e0b057d3 docs(rt:agent-kit): план RT-3870 — папка задачи только в рабочей копии (RT-3870)
 e74b4c7ea docs(rt:agent-kit): соглашение RT-3870 после четвёртого круга ревью плана (RT-3870)
 b05a8a3a7 docs(rt:agent-kit): соглашение RT-3870 после третьего круга ревью плана (RT-3870)
 ece51595f docs(rt:agent-kit): соглашение RT-3870 после второго круга ревью плана (RT-3870)
@@ -208,8 +219,6 @@ a41d266e1 docs(rt:agent-kit): папка задачи RT-3870 — разбор �
 783894924 docs(rt:agent-kit): папка задачи RT-3861 разобрана в запись архива (RT-3861)
 bc0c518d8 fix(rt:agent-kit): файлы в пределе длины, ветка fix/AB-1 без пометки неверного имени (RT-3861)
 9e0c8a6e5 fix(rt:agent-kit): профиль дерева после второго круга ревью (RT-3861)
-3d86efb5f chore(rt:agent-kit): истёкшие записи архива сняты (RT-3861)
-060596095 fix(rt:agent-kit): профиль дерева после первого круга ревью (RT-3861)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

@@ -1,0 +1,73 @@
+/**
+ * The frozen copy of a task folder that lives in the working copy only: the files `plan-red` froze
+ * at the approval, kept inside the marks directory at `rt-kit/approval/<branch>/`, the branch name
+ * whole with its slash, next to the approval mark `rt-kit/approval/<branch>.json`. The one module
+ * that writes and reads it and counts its fingerprints.
+ *
+ *   freeze(dir, branch, folder)   copies every file of the folder on disk, returns their fingerprints
+ *   read(dir, branch, file)       a frozen file, or null
+ *   files(dir, branch)            the names of the frozen files, sorted
+ *   fingerprints(dir, branch)     { file: sha256 } of the frozen files
+ *   differs(dir, branch, folder)  the frozen files that differ from the folder on disk, or are gone
+ *
+ * `dir` is the marks directory; a null `dir` — no repository — reads as no copy.
+ */
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative } from 'node:path';
+
+const digest = (text) => createHash('sha256').update(text).digest('hex');
+const copyOf = (dir, branch) => (dir ? join(dir, 'approval', branch) : null);
+
+/** Every file under the directory, relative to it, sorted. */
+const walk = (root) => {
+    if (!existsSync(root) || !statSync(root).isDirectory()) return [];
+    const out = [];
+    const down = (at) => {
+        for (const name of readdirSync(at)) {
+            const path = join(at, name);
+            if (statSync(path).isDirectory()) down(path);
+            else out.push(relative(root, path));
+        }
+    };
+    down(root);
+    return out.sort();
+};
+
+export function freeze(dir, branch, folder) {
+    const copy = copyOf(dir, branch);
+    if (!copy) throw new Error('frozen: no repository, no place for the frozen copy');
+    rmSync(copy, { recursive: true, force: true });
+    const prints = {};
+    for (const file of walk(folder)) {
+        const text = readFileSync(join(folder, file));
+        mkdirSync(dirname(join(copy, file)), { recursive: true });
+        writeFileSync(join(copy, file), text);
+        prints[file] = digest(text);
+    }
+    return prints;
+}
+
+export function read(dir, branch, file) {
+    const copy = copyOf(dir, branch);
+    const path = copy && join(copy, file);
+    return path && existsSync(path) && statSync(path).isFile() ? readFileSync(path, 'utf8') : null;
+}
+
+export function files(dir, branch) {
+    const copy = copyOf(dir, branch);
+    return copy ? walk(copy) : [];
+}
+
+export function fingerprints(dir, branch) {
+    const copy = copyOf(dir, branch);
+    return Object.fromEntries(files(dir, branch).map((file) => [file, digest(readFileSync(join(copy, file)))]));
+}
+
+export function differs(dir, branch, folder) {
+    const prints = fingerprints(dir, branch);
+    return Object.keys(prints).filter((file) => {
+        const path = join(folder, file);
+        return !existsSync(path) || digest(readFileSync(path)) !== prints[file];
+    });
+}

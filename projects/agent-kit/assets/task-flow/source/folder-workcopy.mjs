@@ -1,28 +1,50 @@
 /**
  * The reads of a task folder that lives in the working copy only, `flow.taskFolder: "workcopy"`: no
- * commit of the branch adds it, and every file of it is read from disk. The same answers as
- * `folder-history.mjs` gives, by the same names, so a measurer reads either without knowing which.
+ * commit of the branch adds it. The folder is read from disk; the approved plan from the frozen copy
+ * `plan-red` wrote next to the approval mark; the commit the plan is read at is the approval head the
+ * mark names. The same answers as `folder-history.mjs` gives, by the same names, so a measurer reads
+ * either without knowing which. Every read takes `{ folder, branch }`.
  *
- *   taken(folder)        the folder lies on disk
- *   anchor(folder)       the commit the approved plan is read at: none while no plan is approved
- *   plan(folder)         the plan on disk, or null
- *   current(folder, f)   a file of the folder from disk, or null
- *   progresses(folder)   the progress on disk, as a list of one, or none
- *   changedAfter(folder) the files every commit of the branch touched: with no anchor, all of them
- *   archived(folder)     the commit that took the folder apart: a folder outside history has none
+ *   taken            the folder lies on disk
+ *   anchor           the approval head of the mark, or null
+ *   plan             the frozen plan, or null
+ *   current(f)       a file of the folder from disk, the frozen one once the folder is gone
+ *   progresses       the progress on disk, as a list of one, or none
+ *   changedAfter     the files the commits after the approval head touched
+ *   gone             the folder is not on disk and a frozen copy lies
+ *   doneByMarks      every step of the frozen plan has a green mark of its own
+ *   archived         the taken-apart folder: gone, every step green; the head of the branch, or null
+ *   decisions        the progress whose decisions lift a design finding, and whether commits lift too
  */
 
-export function reads(git, tree) {
+export function reads(git, tree, { marks, frozen, dir, steps }) {
+    const gone = ({ folder, branch }) => !tree.exists(folder) && frozen.files(dir, branch).length > 0;
+    const doneByMarks = ({ branch }) => {
+        const planned = steps.ofPlan(frozen.read(dir, branch, 'plan.md') ?? '');
+        return planned.length > 0 && planned.every((p) => marks.step(branch, p.number)?.matched === true);
+    };
+    const anchor = ({ branch }) => marks.approval(branch)?.head ?? null;
     return {
-        taken: (folder) => tree.exists(folder),
-        anchor: () => null,
-        plan: (folder) => tree.read(`${folder}/plan.md`),
-        current: (folder, file) => tree.read(`${folder}/${file}`),
-        progresses(folder) {
+        taken: ({ folder }) => tree.exists(folder),
+        anchor,
+        plan: ({ branch }) => frozen.read(dir, branch, 'plan.md'),
+        current: ({ folder, branch }, file) => tree.read(`${folder}/${file}`) ?? frozen.read(dir, branch, file),
+        progresses({ folder }) {
             const text = tree.read(`${folder}/progress.md`);
             return text === null ? [] : [text];
         },
-        changedAfter: () => git.commits().flatMap((c) => [...c.added, ...c.deleted, ...c.modified]),
-        archived: () => null,
+        changedAfter(at) {
+            const head = anchor(at);
+            const commits = git.commits();
+            const from = commits.findIndex((c) => c.sha === head);
+            return commits.slice(from + 1).flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);
+        },
+        gone,
+        doneByMarks,
+        archived: (at) => (gone(at) && doneByMarks(at) ? { sha: git.head() } : null),
+        decisions({ folder }) {
+            const text = tree.read(`${folder}/progress.md`);
+            return { progress: text ?? '', commits: text === null };
+        },
     };
 }
