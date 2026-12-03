@@ -50,6 +50,7 @@ import { FlowModelError, buildModel } from './flow-model.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { runPlanCommand } from './plan-commands.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
@@ -316,7 +317,7 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
 const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 
@@ -347,7 +348,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
         }
-        if (command === 'states') console.log(stateLines(model).join('\n'));
+        if (['plan-read', 'plan-run', 'plan-window'].includes(command)) {
+            const source = await openSources(model, dirname(path));
+            const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
+            const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };
+            const result = runPlanCommand(command, process.argv.slice(3), ctx);
+            console.log(result.lines.join('\n'));
+            process.exit(result.code);
+        } else if (command === 'states') console.log(stateLines(model).join('\n'));
         else if (command === 'step') {
             const source = await openSources(model, dirname(path));
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks'), owner: source('owner') };
