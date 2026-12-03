@@ -208,7 +208,8 @@ function couplingGaps(rows, head, coupling, sha, design) {
 function liftsOf(git, head, design, folder) {
     const progress = design.decisions(git.lastVersion(`${folder}/progress.md`) ?? '');
     const commits = head.files.includes(`${folder}/progress.md`) ? [] : head.after.map((commit) => commit.text ?? '');
-    return liftLines([progress, ...commits]);
+    // The template of the effective plan decides too: a lift the fingerprint does not hold lifts nothing.
+    return liftLines([progress, ...commits]).filter((item) => !design.lift || design.lift.test(item));
 }
 /** The paths a line names in backticks: a token with a slash or the extension of a file, a place by its path. */
 /** The paths a text names, in backticks or not: a word with a slash or an extension, a place by its path; the symbol is none. */
