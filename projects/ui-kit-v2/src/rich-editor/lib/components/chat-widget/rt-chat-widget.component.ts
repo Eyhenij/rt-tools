@@ -1,0 +1,267 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import {
+    afterNextRender,
+    computed,
+    contentChild,
+    effect,
+    inject,
+    input,
+    model,
+    output,
+    viewChild,
+    ChangeDetectionStrategy,
+    Component,
+    ElementRef,
+    Injector,
+    InputSignal,
+    ModelSignal,
+    OutputEmitterRef,
+    Signal,
+    ViewEncapsulation,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NgTemplateOutlet } from '@angular/common';
+
+import { map } from 'rxjs';
+
+import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
+import {
+    rtKitLabel,
+    RtBadgeDirective,
+    RtButtonDirective,
+    RtFieldComponent,
+    RtIconButtonComponent,
+    RtIconComponent,
+    RtInputComponent,
+    RtMessageComponent,
+    RtTextareaComponent,
+} from '@rt-tools/ui-kit-v2';
+import { IRtChat, RtChatComponent, RtChatFooterDirective } from '../chat';
+import { RtChatWidgetCaptchaDirective } from './rt-chat-widget-captcha.directive';
+import { canSendIntake, withQuickQuestion } from './rt-chat-widget.logic';
+import { ERtChatWidgetView, IRtChatWidget } from './rt-chat-widget.model';
+
+const BEM_BLOCK: string = 'rt-chat-widget';
+
+/** Порог окна во весь экран: уже 640 пикселей плавающее окно 400 не помещается рядом со страницей. */
+const FULLSCREEN_QUERY: string = '(max-width: 639.98px)';
+
+interface IIntakeForm {
+    name: FormControl<string>;
+    email: FormControl<string>;
+    message: FormControl<string>;
+}
+
+/**
+ * Виджет чата поддержки: круглая кнопка в углу и окно над ней. Тело окна — форма первого письма,
+ * переписка на `rt-chat` или сбой загрузки; что показать, решает потребитель входом `view`. Сервера
+ * виджет не знает: данные приходят входами, действия уходят выходами, проверку «я не робот» рисует
+ * шаблон потребителя `rtChatWidgetCaptcha`.
+ */
+@Component({
+    selector: 'rt-chat-widget',
+    templateUrl: './rt-chat-widget.component.html',
+    styleUrl: './rt-chat-widget.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        // angular
+        NgTemplateOutlet,
+        ReactiveFormsModule,
+
+        // rt-tools
+        BlockDirective,
+        ElemDirective,
+        ModDirective,
+
+        // components
+        RtBadgeDirective,
+        RtButtonDirective,
+        RtChatComponent,
+        RtChatFooterDirective,
+        RtFieldComponent,
+        RtIconButtonComponent,
+        RtIconComponent,
+        RtInputComponent,
+        RtMessageComponent,
+        RtTextareaComponent,
+    ],
+    host: {
+        class: BEM_BLOCK,
+        '[class.rt-chat-widget--open]': 'open()',
+        '[class.rt-chat-widget--fullscreen]': 'fullscreen()',
+    },
+})
+export class RtChatWidgetComponent {
+    readonly #injector: Injector = inject(Injector);
+
+    /** Было ли окно открыто до этого изменения: первое «закрыто» на подъёме фокус не трогает. */
+    #wasOpen: boolean = false;
+
+    readonly #defaults: Record<keyof IRtChatWidget.Labels, Signal<string>> = {
+        open: rtKitLabel('chatWidgetOpen'),
+        close: rtKitLabel('chatWidgetClose'),
+        lead: rtKitLabel('chatWidgetLead'),
+        quickLead: rtKitLabel('chatWidgetQuickLead'),
+        name: rtKitLabel('chatWidgetName'),
+        nameHint: rtKitLabel('chatWidgetNameHint'),
+        email: rtKitLabel('chatWidgetEmail'),
+        emailHint: rtKitLabel('chatWidgetEmailHint'),
+        message: rtKitLabel('chatWidgetMessage'),
+        messagePlaceholder: rtKitLabel('chatWidgetMessagePlaceholder'),
+        submit: rtKitLabel('chatWidgetSubmit'),
+        unavailable: rtKitLabel('chatWidgetUnavailable'),
+        retry: rtKitLabel('chatWidgetRetry'),
+    };
+
+    readonly #defaultTitle: Signal<string> = rtKitLabel('chatWidgetTitle');
+
+    /** Форма первого письма: её значение — источник реактивности кнопки «Отправить». */
+    protected readonly intakeForm: FormGroup<IIntakeForm> = new FormGroup<IIntakeForm>({
+        name: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
+        email: new FormControl<string>('', { nonNullable: true, validators: [Validators.required, Validators.email] }),
+        message: new FormControl<string>('', { nonNullable: true, validators: [Validators.required] }),
+    });
+
+    readonly #intake: Signal<IRtChatWidget.Intake> = toSignal(
+        this.intakeForm.valueChanges.pipe(map((): IRtChatWidget.Intake => this.intakeForm.getRawValue())),
+        {
+            initialValue: this.intakeForm.getRawValue(),
+        }
+    );
+
+    /** Кнопка вызова: на неё возвращается фокус после закрытия окна. */
+    protected readonly launcher: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('launcher');
+
+    protected readonly captcha: Signal<RtChatWidgetCaptchaDirective | undefined> = contentChild(RtChatWidgetCaptchaDirective);
+
+    protected readonly View: typeof ERtChatWidgetView = ERtChatWidgetView;
+
+    /** Уже 640 пикселей окно встаёт во весь экран без скругления, а кнопка прячется, пока оно открыто. */
+    protected readonly fullscreen: Signal<boolean> = toSignal(
+        inject(BreakpointObserver)
+            .observe(FULLSCREEN_QUERY)
+            .pipe(map((state: BreakpointState): boolean => state.matches)),
+        { initialValue: false }
+    );
+
+    protected readonly titleText: Signal<string> = computed((): string => this.title() || this.#defaultTitle());
+
+    /** Подписи с учётом переданных потребителем: своё важнее умолчания кита. */
+    protected readonly text: Signal<IRtChatWidget.Labels> = computed((): IRtChatWidget.Labels => {
+        const own: Partial<IRtChatWidget.Labels> = this.labels();
+        const pick: (key: keyof IRtChatWidget.Labels) => string = (key: keyof IRtChatWidget.Labels): string =>
+            own[key] || this.#defaults[key]();
+
+        return {
+            open: pick('open'),
+            close: pick('close'),
+            lead: pick('lead'),
+            quickLead: pick('quickLead'),
+            name: pick('name'),
+            nameHint: pick('nameHint'),
+            email: pick('email'),
+            emailHint: pick('emailHint'),
+            message: pick('message'),
+            messagePlaceholder: pick('messagePlaceholder'),
+            submit: pick('submit'),
+            unavailable: pick('unavailable'),
+            retry: pick('retry'),
+        };
+    });
+
+    protected readonly canSubmit: Signal<boolean> = computed((): boolean =>
+        canSendIntake(this.#intake(), { sending: this.sending(), blocked: this.submitBlocked() })
+    );
+
+    protected readonly unreadLabel: Signal<string> = rtKitLabel(
+        'chatWidgetUnread',
+        computed((): Record<string, number> => ({ count: this.unread() }))
+    );
+
+    /** Открыто ли окно. Двусторонний: потребитель открывает окно сам, например по ссылке из письма. */
+    public readonly open: ModelSignal<boolean> = model<boolean>(false);
+
+    public readonly view: InputSignal<ERtChatWidgetView> = input<ERtChatWidgetView>(ERtChatWidgetView.Intake);
+
+    /** Непрочитанные ответы: счётчик стоит на кнопке закрытого окна, ноль его прячет. */
+    public readonly unread: InputSignal<number> = input<number>(0);
+
+    public readonly title: InputSignal<string> = input<string>('');
+
+    /** Строка о времени ответа под заголовком: её пишет потребитель, умолчания у неё нет. */
+    public readonly status: InputSignal<string> = input<string>('');
+
+    public readonly labels: InputSignal<Partial<IRtChatWidget.Labels>> = input<Partial<IRtChatWidget.Labels>>({});
+
+    public readonly quickQuestions: InputSignal<readonly IRtChatWidget.QuickQuestion[]> = input<readonly IRtChatWidget.QuickQuestion[]>([]);
+
+    public readonly sending: InputSignal<boolean> = input<boolean>(false);
+
+    /** Отправка формы закрыта потребителем: проверка «я не робот» ещё не пройдена. */
+    public readonly submitBlocked: InputSignal<boolean> = input<boolean>(false);
+
+    /** Текст сбоя проверки «я не робот»: пустой не показывается. */
+    public readonly captchaError: InputSignal<string> = input<string>('');
+
+    public readonly messages: InputSignal<readonly IRtChat.Message[]> = input<readonly IRtChat.Message[]>([]);
+
+    /** Загрузка переписки: скелетоны ленты и загрузка кнопки «Попробовать снова». */
+    public readonly loading: InputSignal<boolean> = input<boolean>(false);
+
+    public readonly placeholder: InputSignal<string> = input<string>('');
+
+    public readonly attachments: InputSignal<boolean> = input<boolean>(false);
+
+    public readonly accept: InputSignal<string> = input<string>('');
+
+    public readonly submitIntake: OutputEmitterRef<IRtChatWidget.Intake> = output<IRtChatWidget.Intake>();
+
+    public readonly send: OutputEmitterRef<IRtChat.SendPayload> = output<IRtChat.SendPayload>();
+
+    /** Быстрый вопрос, нажатый в переписке: в форме он ложится в поле сообщения и наружу не уходит. */
+    public readonly ask: OutputEmitterRef<IRtChatWidget.QuickQuestion> = output<IRtChatWidget.QuickQuestion>();
+
+    public readonly retryMessage: OutputEmitterRef<IRtChat.Message> = output<IRtChat.Message>();
+
+    public readonly downloadAttachment: OutputEmitterRef<IRtChat.Attachment> = output<IRtChat.Attachment>();
+
+    /** «Попробовать снова» в сбое загрузки: переписку загружает потребитель. */
+    public readonly retry: OutputEmitterRef<void> = output<void>();
+
+    constructor() {
+        effect((): void => this.#onOpenChanged(this.open()));
+    }
+
+    protected toggle(): void {
+        this.open.update((open: boolean): boolean => !open);
+    }
+
+    protected askQuick(question: IRtChatWidget.QuickQuestion): void {
+        if (this.view() === ERtChatWidgetView.Conversation) {
+            this.ask.emit(question);
+
+            return;
+        }
+
+        const message: FormControl<string> = this.intakeForm.controls.message;
+        message.setValue(withQuickQuestion(message.value, question.text));
+    }
+
+    protected submit(): void {
+        if (!this.canSubmit()) {
+            return;
+        }
+
+        this.submitIntake.emit(this.intakeForm.getRawValue());
+    }
+
+    /** Закрытие возвращает фокус на кнопку: окно уходит под `inert`, и браузер сбросил бы фокус в начало страницы. */
+    #onOpenChanged(next: boolean): void {
+        if (!next && this.#wasOpen) {
+            afterNextRender((): void => this.launcher()?.nativeElement.querySelector('button')?.focus(), { injector: this.#injector });
+        }
+        this.#wasOpen = next;
+    }
+}

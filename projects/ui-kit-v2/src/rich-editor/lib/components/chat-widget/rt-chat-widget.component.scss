@@ -1,0 +1,179 @@
+@layer rt-kit.components {
+    .rt-chat-widget {
+        /* Окно и кнопка отсчитываются от одного угла: окно растёт из кнопки, и отступ, заданный
+           им порознь, разъезжается с первой правки. */
+        --rt-chat-widget-inset: var(--rt-space-5);
+        --rt-chat-widget-gap: var(--rt-space-4);
+        --rt-chat-widget-width: 400px;
+        --rt-chat-widget-height: 600px;
+        --rt-chat-widget-radius: var(--rt-radius-xl);
+        --rt-chat-widget-launcher-size: var(--rt-control-height-xl);
+
+        display: contents;
+
+        &__panel {
+            position: fixed;
+            z-index: var(--rt-z-fixed);
+            right: var(--rt-chat-widget-inset);
+            bottom: calc(var(--rt-chat-widget-inset) + var(--rt-chat-widget-launcher-size) + var(--rt-chat-widget-gap));
+            display: grid;
+            box-sizing: border-box;
+            overflow: hidden;
+            width: var(--rt-chat-widget-width);
+            height: min(
+                var(--rt-chat-widget-height),
+                100dvh - 2 * var(--rt-chat-widget-inset) - var(--rt-chat-widget-launcher-size) - var(--rt-chat-widget-gap)
+            );
+            border: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+            border-radius: var(--rt-chat-widget-radius);
+            background-color: var(--rt-color-bg-surface);
+            box-shadow: var(--rt-shadow-xl);
+            grid-template-rows: auto minmax(0, 1fr);
+            opacity: 0;
+            pointer-events: none;
+            transform: scale(0);
+            transform-origin: right bottom;
+            transition:
+                transform var(--rt-duration-base) ease-out,
+                opacity var(--rt-duration-fast) ease-out;
+
+            &--open {
+                opacity: 1;
+                pointer-events: auto;
+                transform: scale(1);
+            }
+        }
+
+        &__header {
+            display: flex;
+            align-items: center;
+            padding: var(--rt-space-4);
+            border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+            gap: var(--rt-space-4);
+        }
+
+        &__sign {
+            display: flex;
+            width: var(--rt-space-8);
+            height: var(--rt-space-8);
+            flex: 0 0 auto;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--rt-radius-full);
+            background-color: var(--rt-color-action-primary-soft);
+            color: var(--rt-color-action-primary);
+        }
+
+        &__heading {
+            display: flex;
+            min-width: 0;
+            flex: 1 1 auto;
+            flex-direction: column;
+        }
+
+        &__title {
+            color: var(--rt-color-text-primary);
+            font-size: var(--rt-text-sm);
+            font-weight: var(--rt-font-weight-medium);
+        }
+
+        &__status {
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-xs);
+        }
+
+        &__close {
+            flex: 0 0 auto;
+        }
+
+        /* Ноль по обеим осям: переписка лежит в ячейке грида, и без него ячейка тянулась бы по
+           строке поля ответа, а не по окну. */
+        &__thread {
+            box-sizing: border-box;
+            min-width: 0;
+            min-height: 0;
+            padding: var(--rt-space-4);
+        }
+
+        &__intake {
+            display: grid;
+            overflow: hidden;
+            padding: var(--rt-space-4);
+            gap: var(--rt-space-4);
+            grid-template-rows: minmax(0, 1fr) auto;
+        }
+
+        /* Запас под кольцо фокуса полей: прокрутка по вертикали режет и по горизонтали. */
+        &__intake-body {
+            display: flex;
+            min-height: 0;
+            margin-inline: calc(var(--rt-space-1) * -1);
+            padding-inline: var(--rt-space-1);
+            overflow-y: auto;
+            flex-direction: column;
+            gap: var(--rt-space-4);
+        }
+
+        &__lead {
+            margin: 0;
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-sm);
+        }
+
+        &__quick {
+            display: flex;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            gap: var(--rt-space-2);
+        }
+
+        /* Подпись вопроса длиннее ряда переносится внутри кнопки, а не режется. */
+        &__quick-button {
+            max-width: 100%;
+            white-space: normal;
+        }
+
+        &__captcha {
+            display: flex;
+        }
+
+        &__submit {
+            width: 100%;
+        }
+
+        &__unavailable {
+            display: grid;
+            padding: var(--rt-space-4);
+            gap: var(--rt-space-4);
+            align-content: start;
+            justify-items: start;
+        }
+
+        &__launcher {
+            position: fixed;
+            z-index: var(--rt-z-fixed);
+            right: var(--rt-chat-widget-inset);
+            bottom: var(--rt-chat-widget-inset);
+            display: inline-flex;
+        }
+
+        &__button {
+            box-shadow: var(--rt-shadow-lg);
+        }
+
+        /* Уже 640 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. */
+        &--fullscreen &__panel {
+            inset: 0; // native-ok — окно во весь экран; у rt-dialog и rt-bottom-sheet нет вида окна без затемнения, растущего из кнопки
+            width: auto;
+            height: 100dvh;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        /* Поверх открытой переписки кнопка закрыла бы поле ответа: закрыть есть чем — крестик в шапке. */
+        &--fullscreen#{&}--open &__launcher {
+            display: none;
+        }
+    }
+}

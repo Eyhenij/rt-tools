@@ -1,0 +1,167 @@
+<ng-container rtBlock="rt-chat-widget">
+    <section
+        rtElem="panel"
+        qa-dataid="chat-widget-panel"
+        role="dialog"
+        [rtMod]="{ open: open() }"
+        [attr.inert]="open() ? null : ''"
+        [attr.aria-label]="titleText()">
+        <header rtElem="header">
+            <span rtElem="sign" aria-hidden="true">
+                <rt-icon name="comment" size="sm" />
+            </span>
+            <span rtElem="heading">
+                <span rtElem="title" qa-dataid="chat-widget-title">{{ titleText() }}</span>
+                @if (status()) {
+                    <span rtElem="status" qa-dataid="chat-widget-status">{{ status() }}</span>
+                }
+            </span>
+            <rt-icon-button
+                rtElem="close"
+                qa-dataid="chat-widget-close"
+                icon="close"
+                variant="ghost"
+                size="sm"
+                [ariaLabel]="text().close"
+                (clicked)="toggle()" />
+        </header>
+
+        @switch (view()) {
+            @case (View.Conversation) {
+                <rt-chat
+                    fill
+                    rtElem="thread"
+                    qa-dataid="chat-widget-thread"
+                    [hasThread]="true"
+                    [canReply]="true"
+                    [messages]="messages()"
+                    [loading]="loading()"
+                    [placeholder]="placeholder()"
+                    [attachments]="attachments()"
+                    [accept]="accept()"
+                    (send)="send.emit($event)"
+                    (retryMessage)="retryMessage.emit($event)"
+                    (downloadAttachment)="downloadAttachment.emit($event)">
+                    @if (quickQuestions().length) {
+                        <ng-template rtChatFooter>
+                            <div rtElem="quick" qa-dataid="chat-widget-quick">
+                                @for (item of quickQuestions(); track item.id) {
+                                    <button
+                                        rtButton
+                                        rtElem="quick-button"
+                                        qa-dataid="chat-widget-quick-question"
+                                        type="button"
+                                        theme="secondary"
+                                        appearance="outlined"
+                                        size="sm"
+                                        [attr.aria-label]="item.text"
+                                        [label]="item.text"
+                                        (click)="askQuick(item)"></button>
+                                }
+                            </div>
+                        </ng-template>
+                    }
+                </rt-chat>
+            }
+            @case (View.Unavailable) {
+                <div rtElem="unavailable" qa-dataid="chat-widget-unavailable">
+                    <rt-message severity="danger">{{ text().unavailable }}</rt-message>
+                    <button
+                        rtButton
+                        qa-dataid="chat-widget-retry"
+                        type="button"
+                        theme="primary"
+                        appearance="outlined"
+                        [attr.aria-label]="text().retry"
+                        [label]="text().retry"
+                        [loading]="loading()"
+                        (click)="retry.emit()"></button>
+                </div>
+            }
+            @default {
+                <form rtElem="intake" qa-dataid="chat-widget-intake" [formGroup]="intakeForm" (ngSubmit)="submit()">
+                    <div rtElem="intake-body">
+                        <p rtElem="lead">{{ text().lead }}</p>
+
+                        @if (quickQuestions().length) {
+                            <p rtElem="lead">{{ text().quickLead }}</p>
+                            <div rtElem="quick" qa-dataid="chat-widget-intake-quick">
+                                @for (item of quickQuestions(); track item.id) {
+                                    <button
+                                        rtButton
+                                        rtElem="quick-button"
+                                        qa-dataid="chat-widget-intake-quick-question"
+                                        type="button"
+                                        theme="secondary"
+                                        appearance="outlined"
+                                        [attr.aria-label]="item.text"
+                                        [label]="item.text"
+                                        (click)="askQuick(item)"></button>
+                                }
+                            </div>
+                        }
+
+                        <rt-field [label]="text().name" [hint]="text().nameHint">
+                            <rt-input autocomplete="name" qa-dataid="chat-widget-name" formControlName="name" />
+                        </rt-field>
+
+                        <rt-field [label]="text().email" [hint]="text().emailHint">
+                            <rt-input type="email" autocomplete="email" qa-dataid="chat-widget-email" formControlName="email" />
+                        </rt-field>
+
+                        <rt-field [label]="text().message">
+                            <rt-textarea
+                                qa-dataid="chat-widget-message"
+                                formControlName="message"
+                                [rows]="3"
+                                [placeholder]="text().messagePlaceholder" />
+                        </rt-field>
+
+                        @if (captcha(); as slot) {
+                            <div rtElem="captcha" qa-dataid="chat-widget-captcha">
+                                <ng-container [ngTemplateOutlet]="slot.templateRef" />
+                            </div>
+                        }
+
+                        @if (captchaError()) {
+                            <rt-message severity="danger" qa-dataid="chat-widget-captcha-error">{{ captchaError() }}</rt-message>
+                        }
+                    </div>
+
+                    <button
+                        rtButton
+                        rtElem="submit"
+                        qa-dataid="chat-widget-submit"
+                        type="submit"
+                        theme="primary"
+                        appearance="filled"
+                        [attr.aria-label]="text().submit"
+                        [label]="text().submit"
+                        [loading]="sending()"
+                        [disabled]="!canSubmit()"></button>
+                </form>
+            }
+        }
+    </section>
+
+    <span
+        #launcher
+        rtElem="launcher"
+        qa-dataid="chat-widget-launcher"
+        rtBadgeColor="danger"
+        rtBadgeSize="sm"
+        [rtBadge]="unread()"
+        [rtBadgeHidden]="open() || !unread()"
+        [attr.aria-label]="unread() ? unreadLabel() : null">
+        <rt-icon-button
+            rtElem="button"
+            variant="primary"
+            radius="full"
+            size="xl"
+            iconSize="lg"
+            [icon]="open() ? 'close' : 'comment'"
+            [ariaLabel]="open() ? text().close : text().open"
+            [expanded]="open()"
+            (clicked)="toggle()" />
+    </span>
+</ng-container>
