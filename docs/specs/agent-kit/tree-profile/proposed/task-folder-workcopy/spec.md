@@ -1,0 +1,234 @@
+# The task folder in the working copy
+
+**Status:** proposed · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
+**Depends on:** `tree-profile` (the field `flow.taskFolder`), `turn-guards/flow-script`, `push-ready`
+**Laws:** `work-conduct`, `delivery`
+**Procedures:** none
+
+How the task flow runs in a tree whose task folder `docs/tasks/<branch>/` lives only in the working
+copy: it is never committed and never pushed. The agreement gives the value `"workcopy"` of the field
+`flow.taskFolder` its behaviour; the field itself, its default and the refusal of an unknown value are
+in the spec of the tree profile.
+
+## Why
+
+Some trees keep the task folder out of git: the grill, the plan and the progress are the executor's
+working notes and never reach the server. Today the package assumes the opposite. The engine finds the
+task, the plan and the taken-apart folder by the commits that added or removed them. The plan approval
+names the commit of the plan. The guards ask to commit the folder and to add an archive record before a
+PR. The work queue audit writes a line on every task whose folder lies outside the index. Such a tree
+gets a red engine and a refusal on the first task, and its session writes overrides that drift from the
+package.
+
+The owner asked the package to work in such a tree as installed, without overrides.
+
+## Terminology
+
+| Term | What it is |
+| --- | --- |
+| folder in history | `flow.taskFolder: "history"` or the field absent: the folder travels in the branch by commits, as today |
+| folder in the working copy | `flow.taskFolder: "workcopy"`: the folder lies on disk only; git may ignore it or leave it untracked |
+| frozen copy | the approved plan, the grill and every file of the folder that is no `.md`, kept as they were at the approval |
+| approval head | the head commit of the branch when the first approval mark of the plan is written; often the base commit |
+| after the approval head | the commits `<approval head>..HEAD` |
+| folder taken apart | the folder is gone from disk and the done progress is met by the green marks |
+| folder lost | the folder is gone from disk while the done progress is not met |
+
+### What it is called in the interface
+
+| In the agreement | In the config |
+| --- | --- |
+| folder in history | `flow.taskFolder: "history"` (default) |
+| folder in the working copy | `flow.taskFolder: "workcopy"` |
+
+## Rules
+
+Every rule below except the first is about a tree with `flow.taskFolder: "workcopy"`.
+
+- **A tree with the folder in history keeps the behaviour of today exactly.** The engine, the approval,
+  the step marks, the guards and the queue audit read the history as before, and their suites pass
+  without a changed expectation. The value `"workcopy"` must not move a tree that never asked for it.
+  SC-AK-2120.
+- **The work goes from the grill to a PR without a single commit under the folder.** No state of the
+  engine, no guard and no check names a commit of the folder as the move. SC-AK-2075.
+- **The package writes no ignore file.** Neither `.gitignore` nor `info/exclude` is created or edited by
+  the layout or by any command: the tree keeps the folder out of git by its own means. The owner decided
+  so.
+- **The task is taken when the folder of the branch lies on disk and the card left the first column.**
+  The commit that added the folder is not asked. Once met, the exit is kept for the life of the branch,
+  as today. SC-AK-2121.
+
+### The approval
+
+- **The approved plan is known by fingerprints, not by a commit.** `plan-red` reads the plan from disk.
+  The approval mark carries the fingerprint of every frozen file and the approval head. The frozen copy
+  lies inside the marks directory at `rt-kit/approval/<branch>/`, the branch name whole with its slash.
+  Only the engine writes it, as it alone writes the marks today. SC-AK-2122.
+- **A mark holds only while its approval head is an ancestor of HEAD, and its copy matches its
+  fingerprints.** A rebase that drops the approval head withdraws the approval. A new mark of the branch
+  keeps the approval head of the mark it replaces while that head is an ancestor. SC-AK-2139.
+- **The checks of `plan-red` run on the approval head.** In place when no tracked file differs from it,
+  otherwise in a detached worktree of that commit, as today for the plan commit. The frozen files that
+  are no `.md` are copied into that worktree before the checks run. SC-AK-2122.
+- **The time of the answer is judged as today: only when the roles are lifted.** Today the answer must
+  then be later than the commit of the plan. Here it must be later than the last write of the plan file,
+  the larger of its modification and change times. A later write refuses the mark; a rewrite with the
+  same text asks the answer again. The time can only refuse, never grant. SC-AK-2124.
+
+### Reading the folder
+
+- **After the approval the frozen copy is the plan.** Its readers are the measures of the approval, the
+  progress, the footprint and the design, the command `step`, the rerun before a PR, the draft line of a
+  PR, the guard of the progress marks and the guard of the protected paths. A plan edited on disk changes
+  nothing they measure until the owner approves it again. SC-AK-2122.
+- **Once the folder is taken apart, every measure that read a file of the folder reads the frozen
+  copy.** The grill, the agreement line, the `proposed/` path of the footprint and the plan are read from
+  it; the exits they met stay met. SC-AK-2126.
+- **A step is refused while the plan, the grill or a file of the folder that is no `.md` differs from
+  the frozen copy.** Today the same files are frozen by the commit of the plan. SC-AK-2123.
+- **The footprint counts the commits after the approval head.** A commit before the approval does not
+  count, as a commit before the plan commit does not count today. SC-AK-2125.
+- **The progress is read from disk, and its measures stay met after the folder is taken apart.** The
+  mirrored and the done progress read the progress on disk; once met they are kept for the life of the
+  branch. Without the folder the done progress is judged by the green marks of every step of the frozen
+  copy. SC-AK-2126.
+- **The decisions of the progress are read for the design from disk while the folder lies there.** After
+  it is taken apart the texts of the branch's own commits lift a design finding, as today. SC-AK-2126.
+
+### Taking apart and handing
+
+- **The folder is taken apart by its removal from disk; no archive record is written.** It counts as
+  taken apart only when the done progress is met by the green marks. The result of the work lives in the
+  PR body and on the card; nothing from the folder reaches the history. The owner decided so. SC-AK-2127.
+- **A folder gone before the done progress is lost, not taken apart.** The engine stays at the state of
+  the stages, and the session start names the move: copy the frozen copy back to disk, with its path.
+  SC-AK-2134.
+- **The work is handed when the folder is taken apart, the head of the branch is on the server, the PR
+  has a reviewer and the card left the work column.** The commit that took the folder apart is not
+  asked. SC-AK-2127.
+- **Where a move today reverts the commit that took the folder apart, here it copies the frozen copy
+  back to disk.** The move names the path of the frozen copy. This holds for the step command, the
+  verdict of the engine, the rerun before a PR and the session start. SC-AK-2134.
+
+### The guards
+
+- **The guard of the course of work never asks to commit the folder.** The fact "the folder is
+  committed" holds `yes`, so the facts of the agreement are asked as today. Once the folder is taken
+  apart the guard is silent, as for a folder taken apart today. SC-AK-2128, SC-AK-2133.
+- **A PR is refused while the task folder lies on disk, and no archive record is demanded.** The folder
+  judged is the folder of the branch the command names, on the disk of the copy that runs it. The opening
+  of a PR, the leave of draft and a merge by command refuse while it lies there; the move is its removal.
+  SC-AK-2129.
+- **A branch whose commit ever added a file under the folder is refused before the push and at the PR.**
+  This holds when HEAD holds the folder or `git log <base>..HEAD --diff-filter=A -- <folder>` is not
+  empty, even after a later commit removed it. The move is to drop that commit from the branch. No guard
+  at the commit is added. SC-AK-2137.
+- **The check before a push judges the folder on disk and the frozen copy, not the history.**
+  SC-AK-2137.
+- **The push marks and the sign of the copy do not count the task folder of the branch.** An untracked
+  folder otherwise makes the copy unclean for every mark, and its edits change the sign. SC-AK-2138.
+- **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** The
+  ignored and untracked files of the folder are read from git, and no ignore file is written. The flags
+  are recognised in any combined spelling, `-xdf`, `-dxf`, `-fdX` among them. SC-AK-2136.
+- **The session start tells a taken-apart folder from a lost one by the done progress.** A taken-apart
+  folder reads as work closing. A lost one names the move to restore the frozen copy. A missing folder
+  without an approval mark reads as work that went past the rule. The history of the branch is not
+  asked. SC-AK-2130, SC-AK-2134.
+- **The rerun before a PR measures every step of the frozen copy by the check its green mark was
+  measured by.** The step mark carries that check, so a check the owner replaced survives the removal of
+  the progress. The frozen files that are no `.md` are put back on disk for the run and removed after
+  it. Nothing is restored from the history. SC-AK-2131, SC-AK-2135.
+- **The work queue audit writes no line about a folder outside the index or outside the branch.** Both
+  lines ask for a commit the tree forbids. SC-AK-2132.
+
+### The texts
+
+- **The texts of the rules that say the folder is committed carry a variant for the folder in the
+  working copy.** The rules `task-flow-plan`, `task-flow-handover`, `turn-conduct`, `task-flow` and the
+  patterns `task-flow-archive` and `task-flow-close` name both forms. They say where the folder goes by a
+  commit and where it is taken apart by removal, where the progress survives the move to another machine
+  and where it does not. A session of such a tree otherwise follows the text and commits the folder. The
+  mandatory action of the state `разбор-кончился` that the engine prints names the removal from disk
+  there, not the last commit.
+
+## What is out of scope
+
+- Delivery on Azure DevOps: the delivery guards on `az repos pr`, the move of a work item, pipeline
+  runs — RT-3871.
+- The move of unfinished work to another machine. The progress outside the history does not travel
+  with the branch; that is a property of the chosen kind of tree, not a defect.
+- A second working copy on the same branch. It sees the approval mark and the frozen copy, but not the
+  folder: the progress it reads is its own or none. A known limit.
+- The ignore files of the tree: `.gitignore` and `info/exclude` are the tree's own.
+- The archive record command of this tree: a tree with the folder in the working copy does not call it.
+- The law `work-conduct`: it requires no commit of the folder and is not edited.
+
+## Contract
+
+The surface is the value `"workcopy"` of `flow.taskFolder` in `.claude/rt-kit.json`; the field and its
+refusal of an unknown value belong to the spec of the tree profile. The engine commands `plan-red`,
+`step`, `measure` and the rerun keep their names and outputs; the moves they and the guards name change
+by the value of the field.
+
+### Refusal codes
+
+Not applicable: no agent call answers with a code. The guards refuse with their texts, and the move of
+a refusal about the folder in such a tree is its removal from disk, a copy back from the frozen copy, or
+dropping a commit that added the folder.
+
+## Data
+
+The approval mark lies where it lies today, `rt-kit/approval/<branch>.json` under the common directory
+of git. In a tree with the folder in the working copy it carries the fingerprint of every frozen file and
+the approval head instead of the commit of the plan; the answer, the place of the answer and the red
+output of every step stay. The frozen copy lies at `rt-kit/approval/<branch>/` next to it, written by
+`plan-red` together with the mark. A frozen copy without a mark, or a mark without its copy, reads as no
+approval.
+
+A step mark carries the check it was measured by, so the rerun can measure it without the progress.
+
+## Screens and states
+
+Not applicable.
+
+## Cross-cutting requirements
+
+### Locales
+
+Not applicable.
+
+### SEO
+
+Not applicable.
+
+### Mobile layout
+
+Not applicable.
+
+### Several objects
+
+Two working copies of one tree on one branch see one approval mark and one frozen copy: the common
+directory of git is shared, as for every mark of the engine today. The folder itself lies in one working
+copy only.
+
+## Decisions
+
+- **The approved plan is known by the fingerprints and the frozen copy, not by a commit.** There is no
+  commit of the plan in such a tree, and the folder is removed before the PR, so the plan the steps are
+  measured by must survive outside it. Rejected: a commit of the plan into a temporary branch — that is
+  the commit the tree forbids.
+- **A taken-apart folder is read from disk and the green marks.** Rejected: an empty marker commit — a
+  trace in the history without content.
+- **The package does not touch the ignore files.** The owner's word. The discard guard reads the ignore
+  state from git instead of writing it.
+
+## Open questions
+
+None.
+
+## History of changes
+
+- 2026-12-03 — proposed.
+- 2026-12-03 — revised after the spec review: the approval head and its lifetime, the frozen copy
+  inside the marks directory, the lost folder, the rerun by the checks of the marks, the push and discard
+  guards.
