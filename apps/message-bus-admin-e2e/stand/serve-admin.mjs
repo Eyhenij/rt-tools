@@ -13,7 +13,7 @@
 import { createHmac } from 'node:crypto';
 import { createReadStream, existsSync, readFile, statSync } from 'node:fs';
 import { createServer, request as httpRequest } from 'node:http';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { ADMIN_PAGE_ORIGIN, ADMIN_PORT, API_PORT, CHAT, FOREIGN_PORT } from './stand.mjs';
@@ -130,12 +130,12 @@ function sendFile(response, path) {
     createReadStream(path).pipe(response);
 }
 
-/** Файл страницы переписок по адресу запроса; пусто — такого файла нет, и адрес ведёт в страницу. */
+/** Файл страницы, отданной стендом из подпути, по адресу запроса; пусто — такого файла нет, и адрес ведёт в страницу. */
 function pageFileOf(dir, prefix, url) {
     const tail = normalize(decodeURIComponent(new URL(url, 'http://localhost').pathname.slice(prefix.length)));
     const path = join(dir, tail);
 
-    if (!path.startsWith(dir) || !existsSync(path) || !statSync(path).isFile()) {
+    if (!path.startsWith(dir + sep) || !existsSync(path) || !statSync(path).isFile()) {
         return '';
     }
 

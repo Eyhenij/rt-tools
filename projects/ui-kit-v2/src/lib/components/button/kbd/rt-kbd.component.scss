@@ -3,6 +3,7 @@
        берут цвет подписи кнопки, в которой стоят. */
     .rt-kbd {
         --rt-kbd-radius: var(--rt-radius-sm);
+        --rt-kbd-border-width: var(--rt-border-width-thin);
 
         display: inline-flex;
         box-sizing: border-box;
@@ -11,9 +12,9 @@
         justify-content: center;
         order: 1;
         padding: calc(var(--rt-space-1) / 4) calc(var(--rt-space-1) * 1.25);
-        border: var(--rt-border-width-thin) solid currentcolor;
+        border: var(--rt-kbd-border-width) solid currentcolor;
         border-radius: var(--rt-kbd-radius);
-        font-size: calc(var(--rt-text-xs) - 1px);
+        font-size: calc((var(--rt-text-2xs) + var(--rt-text-xs)) / 2);
         font-weight: var(--rt-font-weight-medium);
         line-height: calc(var(--rt-space-1) * 4);
         min-block-size: calc(var(--rt-space-1) * 4.5);

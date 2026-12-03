@@ -10,7 +10,7 @@
         // Размер причины — между ступенями 12 и 14 шкалы, как в макете строки сбоя.
         &__text {
             color: var(--rt-color-state-error-text);
-            font-size: calc(var(--rt-text-xs) + 1px);
+            font-size: calc((var(--rt-text-xs) + var(--rt-text-sm)) / 2);
             line-height: normal;
         }
     }

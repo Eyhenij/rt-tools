@@ -1,9 +1,12 @@
 @layer rt-kit.components {
     .rt-ai-prompt-queue {
+        --rt-ai-prompt-queue-border-width: var(--rt-border-width-thin);
+        --rt-ai-prompt-queue-row-radius: var(--rt-radius-md);
+
         display: flex;
         flex-direction: column;
         padding: calc(var(--rt-space-1) * 1.5);
-        border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+        border-bottom: var(--rt-ai-prompt-queue-border-width) solid var(--rt-color-border-subtle);
         background: var(--rt-color-bg-surface-subtle);
 
         &__head {
@@ -36,7 +39,7 @@
         &__row {
             display: flex;
             align-items: center;
-            border-radius: var(--rt-radius-md);
+            border-radius: var(--rt-ai-prompt-queue-row-radius);
             block-size: var(--rt-control-height-sm);
             gap: var(--rt-space-2);
             padding-inline: calc(var(--rt-space-1) * 2.5) calc(var(--rt-space-1) / 2);

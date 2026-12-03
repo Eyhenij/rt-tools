@@ -118,6 +118,24 @@
   - `apps/kit-ai-queue-page/src/app/queue-app.ts` исходящие 0 → 3 — превышение: новый модуль, БЭМ, чат и модель поля кита.
   - `apps/kit-ai-queue-page/src/app/queue.config.ts` исходящие 0 → 2 — превышение: новый модуль, ядро и кит.
   - `apps/kit-ai-queue-page/src/main.ts` исходящие 0 → 2 — превышение: точка входа, компонент и настройка страницы.
+- **Третий круг ревью** (правки после второго круга: знаки клавиш, страница стенда): qa-engineer и
+  goal-critic. Исправлено: одобрение макета одной строкой «Макет» — проверка одобрения читает первую;
+  устаревшая передача перед сжатием убрана из хода; страница внесена в `.claude/rt-kit/checks.json`
+  рядом со страницей переписок; раздача стенда сверяет путь файла с папкой и разделителем; тест
+  `apps/message-bus-admin-e2e/src/kit-ai-queue.narrow.spec.ts` — на касании знаков клавиш нет.
+  Списано: пустой `rt-kbd` без `key` и `icon` — вход без значения не задан никем из потребителей;
+  `pointer: coarse` судит главный указатель — так и записано в спеке; расхождение наложения 5–8 % —
+  владелец одобрил витрину, видя эти числа.
+- **Пороги проверок — принятый рост:** вес кита: ядро 26416 → 26495 байт, имя значка `enter` в
+  списке имён; `tools/kit-weight-threshold.json` переписан. Angular Doctor: обёртки историй
+  `TestRt…` (принятое в дереве имя), `FormControl` поля правки — `rt-textarea` принимает форму через
+  `formControl`, у строки сбоя и страницы стенда своих спек нет — их проверяют спека чата и сквозной
+  тест; `tools/ngdoctor-threshold.json` переписан. Свойства компонента для скругления и толщины
+  рамки полосы и знака, размеры 11 и 13 — середина соседних ступеней шкалы.
+- **Цена:** третий круг ревью и страница стенда для сквозного набора — около двух часов сверх плана.
+- **Отменено:** выход `queueEditing` — по решению запустившей сессии кит сам закрывает правку
+  пропавшего вопроса; подсказка «Enter — сохранить, Esc — отмена» под полем правки — заменена знаками
+  клавиш в кнопках.
 - **Не сделано здесь:** «+» в поле чата из кадра (чат не передаёт полю `attachments`) и чёрный
   глиф значка с заливкой на корне файла внутри `rtButton` — расхождения были до задачи.
 
@@ -170,48 +188,3 @@
   `queue-dark-edit` (`8911:7775`): 5,94 % — края букв и полпикселя высоты.
 - Телефон вживую: история `EditPhone` при эмуляции телефона (`pointer: coarse`) — оба знака
   `display: none`, кнопки 80 и 101 при кадре `8939:33600` 81 и 101.
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/laughing-hodgkin-882d65
-**Branch:** RT-3894-ai-queue-kit
-
-### Where we stand at the minute of the compaction
-
-- **State:** `разбор-кончился`
-- **Stage:** 4 of 4 — все 13 шагов отмечены; первый круг ревью разобран
-- **Next step:** показ кнопок правки со знаками клавиш запустившей сессии; затем набор перед
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-3894-ai-queue-kit/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M projects/ui-kit-v2/src/lib/components/button/kbd/rt-kbd.component.ts
-```
-
-### Commits over the main branch
-
-```
-4fe01a37b feat(rt:ui-kit-v2): знаки клавиш в кнопках правки очереди, компонент rt-kbd и значок enter (RT-3894)
-0443f2481 docs(rt:ui-kit-v2): ход — стоп PR до кадра новых кнопок правки очереди (RT-3894)
-2f4e75172 docs(rt:ui-kit-v2): ход — связи полосы и поля после выноса rtCaretToEnd (RT-3894)
-ddfb822a9 fix(rt:ui-kit-v2): поле fixed, полоса очереди и якоря сквозных тестов после второго круга ревью (RT-3894)
-0c2b18c2e chore(rt:agent-kit): строка назначения копии rt-ai-queue-kit (RT-3894)
-681446fac fix(rt:ui-kit-v2): очередь, строка сбоя и рост поля после первого круга ревью (RT-3894)
-73ced7a8a docs(rt:ui-kit-v2): ход — показ одобрен, решения о превышении бюджета и связей (RT-3894)
-1b88bd77c fix(rt:ui-kit-v2): полосу очереди обрезает рамка поля, а не своё скругление (RT-3894)
-62b9abfc8 docs(rt:ui-kit-v2): сценарии и привязки очереди вопросов, эталоны снимков, ход сверки (RT-3894)
-e07e1227b fix(rt:ui-kit-v2): значок часов очереди — text/primary, как в кадрах; наведение строки в снимке (RT-3894)
-0a8f3101b feat(rt:ui-kit-v2): истории очереди, сбоя под вопросом и роста поля, строка сбоя своим компонентом (RT-3894)
-78456c6e5 feat(rt:ui-kit-v2): очередь вопросов, сбой под вопросом и рост поля по тексту (RT-3894)
-556f70d74 docs(rt:ui-kit-v2): ход задачи очереди вопросов повторяет шаги плана (RT-3894)
-7626e6e3a docs(rt:ui-kit-v2): план очереди вопросов поля ассистента (RT-3894)
-565a82cfd docs(rt:ui-kit-v2): разбор и спек очереди вопросов поля ассистента (RT-3894)
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
