@@ -74,7 +74,13 @@ const lay = (progressMark) => {
 };
 const approve = () => {
     const files = frozen.freeze(dir, BRANCH, join(process.cwd(), FOLDER));
-    marks.writeApproval(BRANCH, { answer: 'Одобряю RT-7', head: g('rev-parse', 'HEAD'), files, place: { record: 'r', uuid: 'u' } });
+    marks.writeApproval(BRANCH, {
+        answer: 'Одобряю RT-7',
+        branch: BRANCH,
+        head: g('rev-parse', 'HEAD'),
+        files,
+        place: { record: 'r', uuid: 'u' },
+    });
 };
 const ports = () => {
     const git = gitSource.open();

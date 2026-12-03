@@ -28,6 +28,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { approvalFault as realFault } from '../assets/task-flow/source/records.mjs';
+import { of as folderOver } from '../assets/task-flow/source/folder.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const KIT = join(HERE, '..', 'assets');
@@ -84,6 +85,10 @@ export function gitDouble({ branch = '', commits = [], main = [], local = [] }) 
             return m ? Number(m[1]) : null;
         },
         taskKeyOf: (name) => String(name ?? '').match(/^([A-Z]+-\d+)-/)?.[1] ?? null,
+        // The reads of the task folder from this history, for a measurer called with no folder port.
+        get taskFolder() {
+            return folderOver(this, null);
+        },
     };
 }
 

@@ -245,7 +245,9 @@ export function gaps({ git, design, coupling, folder }) {
     };
 }
 
-function listOf(git, design, coupling, folder) {
+function listOf(git, design, coupling, port) {
+    // A caller with no folder port, a double of the suites, carries the reads of its history as `git.taskFolder`.
+    const folder = port ?? git.taskFolder;
     const branch = git.branch();
     const sha = branch ? folder.anchor(branch) : null;
     const plan = sha ? folder.plan(branch) : null;

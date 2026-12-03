@@ -33,6 +33,9 @@ export function open() {
     return of(gitSource.open(), treeSource.open(), { marks: marksSource.open(), steps: stepsSource.open(), dir: marksSource.marksDir() });
 }
 
+/** The source over the ports the engine opened, the doubles of a suite included: `get(name)` opens one. */
+export const openOver = (get) => of(get('git'), get('tree'), { marks: get('marks'), steps: get('steps'), dir: marksSource.marksDir() });
+
 /** The source over the given ports: the entry `open` and the tests use it. */
 export function of(git, tree, { marks = null, steps = null, dir = null } = {}) {
     const kind = git.profile?.().taskFolder === 'workcopy' ? 'workcopy' : 'history';

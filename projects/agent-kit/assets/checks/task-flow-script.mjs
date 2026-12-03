@@ -133,10 +133,12 @@ export async function openSources(model, base, given = {}) {
         if (!(s.entry in given)) modules[s.entry] = await import(pathToFileURL(join(base, s.file)).href);
     }
     const opened = { ...given };
-    return (name) => {
-        if (!(name in opened)) opened[name] = modules[name].open();
+    // A source over other sources, `openOver`, is opened over the ones given: the doubles of a suite reach it.
+    const get = (name) => {
+        if (!(name in opened)) opened[name] = modules[name].openOver ? modules[name].openOver(get) : modules[name].open();
         return opened[name];
     };
+    return get;
 }
 
 /**
