@@ -92,11 +92,11 @@ nothing: the application gives the list and handles the events.
 ### Layout
 
 - **The drawn values are the ones of the approved mockup, and in the dark theme only the colours change.**
-- **The strip has a padding of 6, the fill `bg/surface-subtle` and a bottom line `border/subtle`.** Its header has the clock 14 in `text/primary` and the label 12 in `text/muted`.
-- **A queue row is 32 high with a radius of 8 and a left padding of 10.** So its text of 14 in `text/primary` stands in line with the text of the field.
-- **The hover fill of a row is `bg/hover`.** The pencil and the bin are ghost icon buttons of size `xs` with the muted icons `pencil` and `trash`.
+- **The strip has a padding of 6, the fill bg/surface-subtle and a bottom line border/subtle.** Its header has the clock 14 in text/primary and the label 12 in text/muted.
+- **A queue row is 32 high with a radius of 8 and a left padding of 10.** So its text of 14 in text/primary stands in line with the text of the field.
+- **The hover fill of a row is bg/hover.** The pencil and the bin are ghost icon buttons of size `xs` with the muted icons `pencil` and `trash`.
 - **A key sign has a border of 1 with a radius of 4, paddings of 1 and 5, a least size of 18 and a text of 11 on 16; the border and the sign take the colour of the button label.**
-- **The failure line holds the icon `times-circle` 16 in `state/danger` and the reason 13 in `state/error-text`.** The retry is a primary text button of size `sm` with the icon `sync`, the same as the retry of a live answer.
+- **The failure line holds the icon `times-circle` 16 in state/danger and the reason 13 in state/error-text.** The retry is a primary text button of size `sm` with the icon `sync`, the same as the retry of a live answer.
 
 ## What is out of scope
 

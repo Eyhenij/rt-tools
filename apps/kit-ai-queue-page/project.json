@@ -1,0 +1,67 @@
+{
+  "name": "kit-ai-queue-page",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "queue",
+  "sourceRoot": "apps/kit-ai-queue-page/src",
+  "tags": ["scope:kit-ai-queue-page-app"],
+  "targets": {
+    "build": {
+      "executor": "@angular/build:application",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/kit-ai-queue-page",
+        "browser": "apps/kit-ai-queue-page/src/main.ts",
+        "tsConfig": "apps/kit-ai-queue-page/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*.svg",
+            "input": "projects/ui-kit-v2/src/assets/icons",
+            "output": "icons"
+          }
+        ],
+        "styles": ["apps/kit-ai-queue-page/src/styles.scss"]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1.5mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "9kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      }
+    },
+    "serve": {
+      "continuous": true,
+      "executor": "@angular/build:dev-server",
+      "defaultConfiguration": "development",
+      "configurations": {
+        "production": {
+          "buildTarget": "kit-ai-queue-page:build:production"
+        },
+        "development": {
+          "buildTarget": "kit-ai-queue-page:build:development"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

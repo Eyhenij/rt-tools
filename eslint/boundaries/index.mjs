@@ -15,6 +15,7 @@ import { authExampleBoundaries } from './domains/auth-example.config.mjs';
 import { chatTalksEmbedBoundaries } from './domains/chat-talks-embed.config.mjs';
 import { chatTalksPageBoundaries } from './domains/chat-talks-page.config.mjs';
 import { chatWidgetBoundaries } from './domains/chat-widget.config.mjs';
+import { kitAiQueuePageBoundaries } from './domains/kit-ai-queue-page.config.mjs';
 import { messageBusAdminChatBoundaries } from './domains/message-bus-admin-chat.config.mjs';
 import { messageBusAdminBoundaries } from './domains/message-bus-admin.config.mjs';
 import { messageBusApiBoundaries } from './domains/message-bus-api.config.mjs';
@@ -27,6 +28,7 @@ export const allBoundaries = [
     ...chatTalksPageBoundaries,
     ...chatTalksEmbedBoundaries,
     ...chatWidgetBoundaries,
+    ...kitAiQueuePageBoundaries,
     ...messageBusApiBoundaries,
     ...messageBusCommonBoundaries,
     ...authExampleBoundaries,
