@@ -160,4 +160,4 @@ Given the session record of the incident
 When `plan-ask-live.sh --count` runs
 Then it reports `unread: 8 of 8`
 
-Covered: `projects/agent-kit/tests/real-data/plan-ask-live.sh`.
+Not covered: the record of the incident lies only on this machine; `projects/agent-kit/tests/real-data/plan-ask-live.sh --count` is run by hand, and step 5.4 of RT-3887 measured `unread: 8 of 8`.

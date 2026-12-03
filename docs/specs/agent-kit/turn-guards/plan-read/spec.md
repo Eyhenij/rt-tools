@@ -86,7 +86,7 @@ The commands of the engine, all through `task-flow-script.mjs`: `plan-read`, `pl
 
 ### Refusal codes
 
-None: a refusal is the text of the hook.
+Not applicable: a refusal is the text of the hook.
 
 ## Data
 
