@@ -146,6 +146,18 @@
             min-height: var(--rt-textarea-min-height-lg);
         }
 
+        /* Рост по тексту: высоту пишет поле по своему тексту, а лист держит пределы — от одной строки
+           до шести вместе с отступами и чертами рамки. Объявлено после ступеней размера и перекрывает
+           их наименьшую высоту: в этом виде ступень высоты не задаёт. */
+        &--grow--content &__control {
+            --rt-textarea-grow-line: calc(var(--rt-input-font-size) * var(--rt-textarea-line-height));
+            --rt-textarea-grow-frame: calc(2 * var(--rt-textarea-padding-y) + 2 * var(--rt-input-border-width));
+
+            overflow-y: auto;
+            min-height: calc(var(--rt-textarea-grow-line) + var(--rt-textarea-grow-frame));
+            max-height: calc(6 * var(--rt-textarea-grow-line) + var(--rt-textarea-grow-frame));
+        }
+
         &--invalid &__control {
             border-color: var(--rt-input-color-border-error);
 

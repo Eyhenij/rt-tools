@@ -4,6 +4,15 @@
     }
 
     <div rtElem="box" qa-dataid="ai-prompt-input-box" [rtMod]="boxMods()">
+        @if (queue().length) {
+            <rt-ai-prompt-queue
+                rtElem="queue"
+                qa-dataid="ai-prompt-input-queue"
+                [items]="queue()"
+                [label]="queueLabel()"
+                (removed)="queueRemove.emit($event)"
+                (edited)="queueEdit.emit($event)" />
+        }
         @if (attachments() && files().length) {
             <div rtElem="files" qa-dataid="ai-prompt-input-files">
                 @for (file of files(); track $index) {

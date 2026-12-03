@@ -192,4 +192,38 @@ describe('RtTextareaComponent', (): void => {
     it('отключение входом тоже доходит до нативного поля', (): void => {
         expect(field(setup({ disabled: true })).disabled).toBe(true);
     });
+
+    describe('рост по тексту', (): void => {
+        it('SC-UKV-2122 — `grow="content"` начинает с одной строки, без уголка, с классом роста', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content', rows: 5, resize: 'vertical' });
+
+            expect(field(fixture).rows).toBe(1);
+            expect(field(fixture).style.resize).toBe('none');
+            expect(hostClasses(fixture)).toContain('rt-textarea--grow--content');
+        });
+
+        it('SC-UKV-2122 — в росте по тексту поле пишет себе высоту текста с чертами рамки', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content' });
+            const node: HTMLTextAreaElement = field(fixture);
+            Object.defineProperty(node, 'scrollHeight', { configurable: true, value: 57 });
+            node.style.borderTopWidth = '1px';
+            node.style.borderBottomWidth = '1px';
+
+            type(fixture, 'первая\nвторая\nтретья');
+            fixture.detectChanges();
+
+            expect(node.style.height).toBe('59px');
+        });
+
+        it('SC-UKV-2123 — по умолчанию поле прежнее: строки и уголок по входам, высоту не пишет', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ rows: 4 });
+
+            type(fixture, 'текст');
+
+            expect(field(fixture).rows).toBe(4);
+            expect(field(fixture).style.resize).toBe('vertical');
+            expect(field(fixture).style.height).toBe('');
+            expect(hostClasses(fixture)).not.toContain('rt-textarea--grow--content');
+        });
+    });
 });

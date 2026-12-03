@@ -31,7 +31,6 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import {
     IRtAiPromptInput,
     IRtIcon,
-    IRtSideMenu,
     IRtThreadList,
     RT_KIT_LABELS,
     RtAiPromptInputComponent,
@@ -48,13 +47,13 @@ import {
     RtThreadListRowActionsDirective,
     RtThreadListRowDirective,
     TRtKitLabelMap,
-    rtMatchParts,
 } from '@rt-tools/ui-kit-v2';
 
 import { nextAtBottom, RT_CHAT_PIN_RETRY_DELAYS_MS } from '../chat/rt-chat-thread.logic';
 import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
 import { readonlyFocusTarget } from './rt-ai-chat-focus.util';
+import { IRtAiChatThreadRow, rtAiChatThreadRows } from './rt-ai-chat-thread-rows.util';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
 import { IRtAiChat } from './rt-ai-chat.model';
 import { RtAiChatThreadActionsComponent } from './thread-actions/rt-ai-chat-thread-actions.component';
@@ -63,16 +62,6 @@ const BEM_BLOCK: string = 'rt-ai-chat';
 
 /** Значки строк-превью пустого списка бесед по умолчанию: беседы идут с ассистентом. */
 const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['sparkle', 'bot', 'sparkle'];
-
-/** Строка беседы для списка бесед: `rt-thread-list` ждёт `id` и `hasUnread`. */
-interface IThreadRow extends IRtThreadList.Row {
-    readonly id: string;
-    readonly hasUnread: boolean;
-    readonly title: string;
-    readonly titleParts: readonly IRtSideMenu.TitlePart[];
-    readonly time: string;
-    readonly unreadCount: number;
-}
 
 /**
  * Панель ИИ-ассистента одним компонентом: шапка с действиями, лента вопросов и ответов с ходом
@@ -180,18 +169,9 @@ export class RtAiChatComponent {
     /** Строка поиска по беседам: подсвечивает совпадения и меняет подпись пустого списка. */
     protected readonly threadQuery: WritableSignal<string> = signal<string>('');
 
-    protected readonly threadRows: Signal<readonly IThreadRow[]> = computed((): readonly IThreadRow[] => {
-        const query: string = this.threadQuery();
-
-        return (this.threads() ?? []).map((thread: IRtAiChat.Thread): IThreadRow => ({
-            id: thread.id,
-            hasUnread: (thread.unreadCount ?? 0) > 0,
-            title: thread.title,
-            titleParts: rtMatchParts(thread.title, query),
-            time: thread.time ?? '',
-            unreadCount: thread.unreadCount ?? 0,
-        }));
-    });
+    protected readonly threadRows: Signal<readonly IRtAiChatThreadRow[]> = computed((): readonly IRtAiChatThreadRow[] =>
+        rtAiChatThreadRows(this.threads() ?? [], this.threadQuery())
+    );
 
     /** Пустой список: без поиска — «бесед нет», с поиском — подпись списка «ничего не найдено». */
     protected readonly threadsEmptyText: Signal<string> = computed((): string => (this.threadQuery() ? '' : this.t().aiNoThreads));
@@ -234,6 +214,12 @@ export class RtAiChatComponent {
 
     /** Подсказка кольца расхода: доля и дата сброса словами приложения. */
     public readonly usageHint: InputSignal<string> = input<string>('');
+
+    /** Вопросы очереди: полоса над полем сообщения. Пустой список — полосы нет. */
+    public readonly queue: InputSignal<readonly IRtAiPromptInput.QueueItem[]> = input<readonly IRtAiPromptInput.QueueItem[]>([]);
+
+    /** Подпись шапки очереди со счётом. Пусто — подпись кита «Queued · N». */
+    public readonly queueLabel: InputSignal<string> = input<string>('');
 
     /** Ответ пишется: поле сообщения в режиме остановки, подсказки и новая беседа выключены. */
     public readonly sending: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
@@ -332,6 +318,9 @@ export class RtAiChatComponent {
     /** Нажато «спросить снова» прерванного ответа — id этого ответа. Кит сам ничего не отправляет. */
     public readonly askAgain: OutputEmitterRef<string> = output<string>();
 
+    /** Нажато «спросить ещё раз» в строке сбоя под вопросом — id этого вопроса. Кит сам ничего не отправляет. */
+    public readonly questionRetry: OutputEmitterRef<string> = output<string>();
+
     public readonly newThread: OutputEmitterRef<void> = output<void>();
 
     public readonly closed: OutputEmitterRef<void> = output<void>();
@@ -360,6 +349,12 @@ export class RtAiChatComponent {
 
     /** Нажата кнопка модели, усилия или режима в ряду поля: что она открывает, решает приложение. */
     public readonly controlPicked: OutputEmitterRef<IRtAiPromptInput.Control> = output<IRtAiPromptInput.Control>();
+
+    /** Нажата корзина вопроса очереди: идентификатор вопроса. Очередь меняет приложение. */
+    public readonly queueRemove: OutputEmitterRef<string> = output<string>();
+
+    /** Сохранена правка вопроса очереди: идентификатор и новый текст. */
+    public readonly queueEdit: OutputEmitterRef<IRtAiPromptInput.QueueEdit> = output<IRtAiPromptInput.QueueEdit>();
 
     constructor() {
         afterRenderEffect((): void => {

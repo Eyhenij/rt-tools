@@ -2,7 +2,7 @@ import { ComponentFixture } from '@angular/core/testing';
 
 import { createRtFixture, hostClasses, qa, setInputs, textOf } from '../../../testing/rt-kit-testing';
 import { IRtAiPromptInput } from './rt-ai-prompt-input.model';
-import { rtPromptCanSend, RtAiPromptInputComponent } from './rt-ai-prompt-input.component';
+import { rtPromptCanQueue, rtPromptCanSend, RtAiPromptInputComponent } from './rt-ai-prompt-input.component';
 
 function setup(inputs: Readonly<Record<string, unknown>> = {}): ComponentFixture<RtAiPromptInputComponent> {
     return createRtFixture(RtAiPromptInputComponent, inputs);
@@ -138,6 +138,63 @@ describe('RtAiPromptInputComponent', (): void => {
         expect(rtPromptCanSend('вопрос', 0, false)).toBe(true);
         expect(rtPromptCanSend('', 1, false)).toBe(true);
         expect(rtPromptCanSend('вопрос', 0, true)).toBe(false);
+    });
+
+    describe('очередь вопросов', (): void => {
+        const QUEUE: readonly IRtAiPromptInput.QueueItem[] = [{ id: 'a', text: 'Сколько заездов в декабре?' }];
+
+        it('SC-UKV-2108 — пустая очередь полосы не рисует, непустая стоит в рамке над полем', (): void => {
+            expect(qa(setup(), 'ai-prompt-input-queue')).toBeNull();
+
+            const fixture: ComponentFixture<RtAiPromptInputComponent> = setup({ queue: QUEUE, queueLabel: 'В очереди · 1' });
+            const strip: HTMLElement = qa(fixture, 'ai-prompt-input-queue')?.nativeElement as HTMLElement;
+
+            expect(strip.parentElement?.getAttribute('qa-dataid')).toBe('ai-prompt-input-box');
+            expect(strip.nextElementSibling?.getAttribute('qa-dataid')).toBe('ai-prompt-input-field');
+            expect(textOf(qa(fixture, 'ai-prompt-queue-label'))).toBe('В очереди · 1');
+        });
+
+        it('SC-UKV-2108 — снятие и правка полосы выходят из поля', (): void => {
+            const fixture: ComponentFixture<RtAiPromptInputComponent> = setup({ queue: QUEUE });
+            const removed: string[] = [];
+            fixture.componentInstance.queueRemove.subscribe((id: string): number => removed.push(id));
+
+            press(fixture, 'ai-prompt-queue-remove');
+
+            expect(removed).toEqual(['a']);
+        });
+
+        it('SC-UKV-2117 — во время ответа со stoppable Enter отправляет текст, поле пустеет, «Стоп» остаётся', (): void => {
+            const fixture: ComponentFixture<RtAiPromptInputComponent> = setup({ sending: true, stoppable: true, queue: QUEUE });
+            const sent: IRtAiPromptInput.SubmitPayload[] = [];
+            fixture.componentInstance.submitted.subscribe((value: IRtAiPromptInput.SubmitPayload): number => sent.push(value));
+
+            expect(field(fixture).disabled).toBe(false);
+            type(fixture, '   ');
+            field(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+            expect(sent).toEqual([]);
+
+            type(fixture, ' А выезды? ');
+            field(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+            fixture.detectChanges();
+
+            expect(sent).toEqual([{ text: 'А выезды?', files: [] }]);
+            expect(fixture.componentInstance.text()).toBe('');
+            expect(qa(fixture, 'ai-prompt-input-stop')).not.toBeNull();
+            expect(qa(fixture, 'ai-prompt-input-send')).toBeNull();
+        });
+
+        it('SC-UKV-2117 — без stoppable во время ответа Enter ничего не шлёт', (): void => {
+            const fixture: ComponentFixture<RtAiPromptInputComponent> = setup({ sending: true, text: 'вопрос' });
+            const sent: IRtAiPromptInput.SubmitPayload[] = [];
+            fixture.componentInstance.submitted.subscribe((value: IRtAiPromptInput.SubmitPayload): number => sent.push(value));
+
+            field(fixture).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+
+            expect(sent).toEqual([]);
+            expect(rtPromptCanQueue('вопрос', false)).toBe(false);
+            expect(rtPromptCanQueue('  ', true)).toBe(false);
+        });
     });
 
     it('черновик задаётся снаружи и стоит в поле', (): void => {

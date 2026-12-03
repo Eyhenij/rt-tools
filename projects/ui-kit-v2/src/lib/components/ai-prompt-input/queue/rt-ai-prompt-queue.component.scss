@@ -1,0 +1,111 @@
+@layer rt-kit.components {
+    .rt-ai-prompt-queue {
+        /* Скругление верхних углов полосы — скругление рамки поля за вычетом её черты: полоса стоит
+           внутри рамки, и рамка её не обрезает, чтобы не резать кольцо фокуса. */
+        --rt-ai-prompt-queue-radius: calc(var(--rt-ai-prompt-input-radius, var(--rt-radius-xl)) - var(--rt-border-width-thin));
+
+        display: flex;
+        flex-direction: column;
+        padding: calc(var(--rt-space-1) * 1.5);
+        border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+        background: var(--rt-color-bg-surface-subtle);
+        border-start-end-radius: var(--rt-ai-prompt-queue-radius);
+        border-start-start-radius: var(--rt-ai-prompt-queue-radius);
+
+        &__head {
+            display: flex;
+            align-items: center;
+            padding: var(--rt-space-1) calc(var(--rt-space-1) * 2.5);
+            gap: calc(var(--rt-space-1) * 1.5);
+        }
+
+        &__clock {
+            flex: none;
+        }
+
+        &__label {
+            min-inline-size: 0;
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-xs);
+            line-height: normal;
+        }
+
+        &__list {
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            margin: 0;
+            list-style: none;
+        }
+
+        &__row {
+            display: flex;
+            align-items: center;
+            padding-inline: calc(var(--rt-space-1) * 2.5) calc(var(--rt-space-1) / 2);
+            border-radius: var(--rt-radius-md);
+            block-size: var(--rt-control-height-sm);
+            gap: var(--rt-space-2);
+        }
+
+        &__text {
+            overflow: hidden;
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            color: var(--rt-color-text-primary);
+            font-size: var(--rt-text-sm);
+            line-height: normal;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &__actions {
+            display: flex;
+            flex: none;
+            align-items: center;
+            gap: calc(var(--rt-space-1) / 2);
+        }
+
+        /* Под указателем кнопки строки появляются наведением или фокусом внутри строки, без наведения
+           они видны всегда. Спрятанные кнопки остаются в порядке Tab: фокус их открывает. */
+        @media (hover: hover) {
+            &__row:hover {
+                background: var(--rt-color-bg-hover);
+            }
+
+            &__row:not(:hover, :focus-within) &__actions {
+                position: absolute;
+                overflow: hidden;
+                block-size: 1px;
+                clip-path: inset(50%);
+                inline-size: 1px;
+                white-space: nowrap;
+            }
+        }
+
+        &__edit {
+            display: flex;
+            flex-direction: column;
+            padding-block-end: var(--rt-space-1);
+            gap: calc(var(--rt-space-1) * 1.5);
+        }
+
+        &__field {
+            display: block;
+        }
+
+        &__edit-actions {
+            display: flex;
+            align-items: center;
+            padding-inline-start: calc(var(--rt-space-1) * 2.5);
+            gap: var(--rt-space-2);
+        }
+
+        &__edit-hint {
+            flex: 1 1 auto;
+            min-inline-size: 0;
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-xs);
+            line-height: normal;
+        }
+    }
+}

@@ -1,0 +1,69 @@
+<ng-container rtBlock="rt-ai-prompt-queue">
+    <div rtElem="head">
+        <rt-icon rtElem="clock" name="clock" color="muted" aria-hidden="true" [size]="14" />
+        <span rtElem="label" qa-dataid="ai-prompt-queue-label">{{ labelText() }}</span>
+    </div>
+
+    <ul rtElem="list" [attr.aria-label]="labelText()">
+        @for (item of items(); track item.id) {
+            @if (editingId() === item.id) {
+                <li rtElem="edit" qa-dataid="ai-prompt-queue-edit">
+                    <rt-textarea
+                        rtElem="field"
+                        qa-dataid="ai-prompt-queue-field"
+                        grow="content"
+                        size="sm"
+                        [ariaLabel]="t().uiEdit"
+                        [formControl]="draftControl"
+                        (keydown)="onEditKeydown($event)" />
+                    <div rtElem="edit-actions">
+                        <span rtElem="edit-hint">{{ t().aiQueueEditHint }}</span>
+                        <button
+                            rtButton
+                            type="button"
+                            qa-dataid="ai-prompt-queue-cancel"
+                            theme="secondary"
+                            appearance="text"
+                            size="sm"
+                            [label]="t().uiCancel"
+                            (click)="cancel()"></button>
+                        <button
+                            rtButton
+                            type="button"
+                            qa-dataid="ai-prompt-queue-save"
+                            theme="primary"
+                            appearance="filled"
+                            size="sm"
+                            [label]="t().uiSave"
+                            [disabled]="!canSave()"
+                            (click)="save()"></button>
+                    </div>
+                </li>
+            } @else {
+                <li rtElem="row" qa-dataid="ai-prompt-queue-row">
+                    <span rtElem="text" qa-dataid="ai-prompt-queue-text" rtTooltipWhenTruncated [rtTooltip]="item.text">
+                        {{ item.text }}
+                    </span>
+                    <span rtElem="actions">
+                        <rt-icon-button
+                            qa-dataid="ai-prompt-queue-edit-button"
+                            icon="pencil"
+                            iconColor="muted"
+                            size="xs"
+                            variant="ghost"
+                            [ariaLabel]="t().uiEdit"
+                            (clicked)="startEdit(item)" />
+                        <rt-icon-button
+                            qa-dataid="ai-prompt-queue-remove"
+                            icon="trash"
+                            iconColor="muted"
+                            size="xs"
+                            variant="ghost"
+                            [ariaLabel]="t().aiQueueRemove"
+                            (clicked)="removed.emit(item.id)" />
+                    </span>
+                </li>
+            }
+        }
+    </ul>
+</ng-container>

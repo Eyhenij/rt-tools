@@ -116,9 +116,9 @@ Covered by the component spec of the interrupted answer.
 
 ### SC-UKV-1575 — the labels come from the kit translator
 
-Given a kit translator that gives «Ответ прерван» and «Спросить снова»
+Given a kit translator that gives «Ответ прерван» and «Спросить ещё раз»
 When an interrupted answer is drawn
-Then the label reads «Ответ прерван» and the button is named «Спросить снова»
+Then the label reads «Ответ прерван» and the button is named «Спросить ещё раз»
 
 Covered by the component spec of the interrupted answer.
 

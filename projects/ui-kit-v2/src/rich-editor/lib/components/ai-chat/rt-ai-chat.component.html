@@ -109,6 +109,24 @@
                                     <span rtElem="time">{{ message.time }}</span>
                                 }
                             </div>
+                            @if (message.failure; as failure) {
+                                <div rtElem="failure" qa-dataid="ai-chat-question-failure">
+                                    <rt-icon name="times-circle" size="sm" color="danger" aria-hidden="true" />
+                                    <span rtElem="failure-text">{{ failure.message }}</span>
+                                    @if (failure.retryable) {
+                                        <button
+                                            rtButton
+                                            type="button"
+                                            qa-dataid="ai-chat-question-retry"
+                                            appearance="text"
+                                            icon="refresh"
+                                            size="sm"
+                                            [label]="t().aiRetry"
+                                            [disabled]="sending()"
+                                            (click)="questionRetry.emit(message.id)"></button>
+                                    }
+                                </div>
+                            }
                             @if (copyable() && message.text) {
                                 <div rtElem="question-actions" qa-dataid="ai-chat-question-actions">
                                     <rt-ai-chat-copy [text]="message.text" />
@@ -194,10 +212,14 @@
             [usage]="usage()"
             [usageHint]="usageHint()"
             [sending]="sending()"
+            [queue]="queue()"
+            [queueLabel]="queueLabel()"
             [(text)]="draft"
             (submitted)="onSubmitted($event)"
             (stopped)="onStop()"
-            (controlPicked)="controlPicked.emit($event)" />
+            (controlPicked)="controlPicked.emit($event)"
+            (queueRemove)="queueRemove.emit($event)"
+            (queueEdit)="queueEdit.emit($event)" />
     </ng-container>
 </ng-template>
 

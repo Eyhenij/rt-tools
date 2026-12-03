@@ -112,7 +112,7 @@ export class RtAiChatAnswerComponent {
     /** Кнопка копирования видна, когда её не выключили и у блоков есть текст: пустая копия обманула бы. */
     protected readonly canCopy: Signal<boolean> = computed((): boolean => this.copyable() && this.plainText().length > 0);
 
-    /** «Спросить снова» есть у прерванного ответа вне режима чтения. */
+    /** «Спросить ещё раз» есть у прерванного ответа вне режима чтения. */
     protected readonly asksAgain: Signal<boolean> = computed((): boolean => this.isInterrupted() && !this.readonly());
 
     /** Оценка есть у дописанного ответа вне режима чтения. */

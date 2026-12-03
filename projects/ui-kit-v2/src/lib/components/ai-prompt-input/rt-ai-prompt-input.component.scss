@@ -28,8 +28,9 @@
             box-shadow: var(--rt-ai-prompt-input-shadow);
             padding-block-start: var(--rt-space-1);
 
-            // Фокус — как у полей кита: рамка фокуса и кольцо.
-            &:focus-within {
+            // Фокус — как у полей кита: рамка фокуса и кольцо. Фокус в полосе очереди рамку не
+            // подсвечивает: у правки вопроса своё кольцо.
+            &:focus-within:not(:has(.rt-ai-prompt-queue:focus-within)) {
                 border-color: var(--rt-ai-prompt-input-focus-border-color);
                 box-shadow: var(--rt-ai-prompt-input-focus-shadow);
             }
@@ -37,6 +38,15 @@
             &--disabled {
                 background: var(--rt-input-color-bg-disabled);
             }
+
+            // Полоса очереди стоит вплотную к верхней черте рамки; отступ над полем уходит под полосу.
+            &--queued {
+                padding-block-start: 0;
+            }
+        }
+
+        &__queue {
+            margin-block-end: var(--rt-space-1);
         }
 
         &__files {
