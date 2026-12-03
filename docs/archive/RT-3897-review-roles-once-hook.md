@@ -1,26 +1,53 @@
-# Progress
+# RT-3897 — Роль ревью запускается один раз, следующие круги — через SendMessage
 
-## Where we stand
+Задача RT-3897 эпика RT-3899, запись от 2026-12-03. Прежний адрес: `docs/tasks/RT-3897-review-roles-once-hook/`.
 
-- **State:** `разбор-кончился`
-- **Stage:** 4 of 4 — все этапы сделаны, первый круг ревью кода закрыт
-- **Done:** хук, набор из 25 случаев, строка таблицы, спецификация, тела ролей, петля, глоссарий,
-  установка файлов из пакета; через диспетчер дерева повторный запуск роли отказан с id экземпляра
-- **Next step:** второй круг ревью тем же экземплярам и набор перед пушем, затем PR в ветку эпика
-- **PR:** not open yet
+## The owner request
 
-## Steps
+> тот факт, что ты запускаешь каждый раз свежие роли со свежим контекстом, это слишком дорого
+> обходится мне. И на других проектах, в других сессиях ты работаешь точно так же. Нужно это
+> исправить срочно.
 
-- [x] 1.1 Сценарии хука в наборе пакета на собранных и на настоящих строках записи
-- [x] 1.2 Хук отказывает второй запуск и пропускает остальное
-- [x] 1.3 Строка таблицы решений сверена запуском хука
-- [x] 2.1 Правило, сценарии и привязка хука в спецификации охранников хода
-- [x] 3.1 Тела 13 ролей пакета и собственной роли дерева `shame` говорят, что следующее ревью приходит тому же экземпляру через `SendMessage`
-- [x] 3.2 Петля дерева и её образец: роль один раз, второй круг — дифф исправлений через `SendMessage`, без «свежих читателей»
-- [x] 3.3 Слово «экземпляр роли» в глоссарии
-- [x] 4.1 Раскладка дерева сверена с пакетом, хук разложен в дерево
+> Дай ей эту задачу как отдельный эпик и отдельную задачу. Пусть она это срочно делает и мержит,
+> и выкатывает новый агент Кит.
 
-## Decisions along the way
+> должен вызывать роли 1 раз, и предоставлять им контекст 1 раз. И дальше эти же экземпляры ролей
+> с этим же контекстом должны судить
+
+> Я запрещаю тебе вызывать каждый раз свежие роли и пихать в них новый контекст.
+
+Слова владельца от 03.12.2026, переданные основной сессией вместе с заданием. Задача заведена
+карточкой RT-3897 в эпике RT-3886 и по тому же слову вынесена в отдельный эпик RT-3899.
+
+## Questions and answers
+
+No questions: the owner named the goal, the hook and its refusal; the edge cases are decided below
+by the executor, as the brief asked.
+
+## Решения разбора
+
+- **The guard holds every role with a file in `.claude/agents/`.** — the owner named «any other
+  role» too; a built-in type (`Explore`, `general-purpose`, `Plan`, `claude`, `fork`) has no file
+  and passes. Rejected: a list of review roles in the hook — it goes stale with the next role.
+- **An instance the host can no longer continue does not hold the role.** — its launch result says
+  `canContinueAgent: false`, or a `SendMessage` to it came back as an error. Rejected: a refusal
+  regardless — it would leave the executor with no lawful move.
+- **A new task in the same session gets a new instance.** — the task of a launch is the branch the
+  host wrote into its line of the record (`gitBranch`), cut to the task key; the task of the call is
+  the branch of its working directory. Rejected: the task key in the description — the executor's
+  word is no boundary, a new key in it would bypass the guard; and one instance for the whole
+  session — the old context of another task is paid for on every message.
+- **A finished instance holds the role too.** — the host writes `canContinueAgent: true` into every
+  launch result, of finished roles as well: in the record of the RT-3887 plan session all 176 results
+  say so, and the rule refuses all 168 repeated launches on the same branch.
+- **A call made inside a subagent is not judged.** — the hook input carries `agent_id` there, and
+  the record is not the session's own.
+
+## What is left unclear
+
+- Nothing blocks the work.
+
+## Решения по ходу
 
 - **Копия названа `rt-roles-once`, строка назначения вписана со словами владельца.** — хук
   доставки отказал ветку: копия звалась `rt-tools`, как главная, и вела закрытый эпик RT-3778.
@@ -96,9 +123,23 @@
   записи; ручной подъём версии и журнала, его делает выпуск; правило «вызов той же роли в том же
   сообщении» первого круга — снято после живой проверки, хук его не видит.
 
-## Sessions
+## Одобрение плана
 
-### 2026-12-03
+«Одобряю план RT-3897 (Recommended)»
 
-- Эпик RT-3899 заведён, план эпика в ветке `RT-3899-review-roles-once` на хосте.
-- Карточка RT-3897 снята с эпика RT-3886 и привязана к RT-3899, строка в её теле перенесена.
+## Чем подтверждено
+
+- Путь полный: `review-path.mjs` насчитал 239 строк кода. Второй круг был нужен: в первом нашлись 2 серьёзные находки (`--round-two --serious 2`).
+- Набор хука: 21 ok, 0 провалов. Таблица решений: `decision-table.test.sh` — 518 ok; строка хука сверена запуском, mismatch 0.
+- Правило проверено на трёх настоящих записях главной копии. RT-3887: 176 запусков, 168 повторов на той же ветке, все 168 отказаны. Две другие сессии: 35 из 35 и 117 из 117. Во всех 413 результатах запуска стоит `canContinueAgent: true`, у завершённых ролей тоже.
+- Живая проверка через `.claude/hooks/dispatch.sh` в этой сессии: повторные `product-strategist` и `qa-engineer` отказаны с id своих экземпляров, `spec-critic` и `Explore` прошли.
+- Роли этой задачи сами шли по новому правилу. Новых запусков после ревью плана пять: `qa-engineer` и четыре вызова двух живых проб хука (`spec-critic` и `rules-reviewer`, по паре в одном сообщении). Остальное ревью шло через `SendMessage`.
+- `agent-kit:check`: установленные файлы сходятся с пакетом.
+- Набор перед пушем зелёный со второго запуска. Первый отказал три проверки пакета, все из-за нового хука: образец записи хоста перенесён в `projects/agent-kit/tests/fixtures/real-record/roles-once.jsonl`, ключ задачи берётся через `match`, счёт хуков с объявленным правилом поднят до 30.
+
+## Оставшийся шаг
+
+- Влить этот PR в ветку эпика `RT-3899-review-roles-once`, затем открыть PR эпика в `main`.
+- Слияние в `main` и выпуск (`publish-agent-kit.yml`, `minor`) — кнопка владельца. Владелец велел сливать и выпускать срочно, поэтому вопрос задаётся окном, как только PR эпика станет зелёным. После выпуска `npm view @rt-tools/agent-kit version` должен ответить 0.44.0.
+- Строку RT-3897 в плане эпика RT-3886 поправит основная сессия.
+- Не сделано здесь: два вызова одной роли в одном сообщении проходят оба. Это подтверждает запись этой сессии: `spec-critic` в 16:08:56 и 16:08:57, `rules-reviewer` в 16:11:02 и 16:11:03. Это отдельная задача эпика RT-3899: хук сам записывает на диск пропущенный запуск роли и отказывает второй вызов, пока первый не закончился. Карточку заводит основная сессия: из этой копии создание задачи отказано, потому что хук назначения читает главную копию, а она ведёт RT-3886.
