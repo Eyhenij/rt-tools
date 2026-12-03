@@ -52,8 +52,8 @@
 - **Сценарий SC-UKV-2108 — отказ от набора полосы:** `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.spec.ts`
   его не несёт: полосу в рамку ставит поле ввода, и сценарий проверяет его набор.
 - **Связи — превышение, числа по проверке.** Каждый модуль импортирует только кит и свою модель:
-  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.ts` исходящие 0 → 8 — превышение: новый модуль, импорты кнопки, значков, поля, подсказки и подписей кита.
-  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/rt-ai-prompt-input.component.ts` исходящие 7 → 8 — превышение: импорт полосы очереди.
+  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/queue/rt-ai-prompt-queue.component.ts` исходящие 0 → 9 — превышение: новый модуль, импорты кнопки, значков, поля, подсказки, подписей кита и помощника `rtCaretToEnd`.
+  - `projects/ui-kit-v2/src/lib/components/ai-prompt-input/rt-ai-prompt-input.component.ts` исходящие 7 → 9 — превышение: импорт полосы очереди и помощника `rtCaretToEnd` из своего файла.
   - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/failure/rt-ai-chat-failure.component.ts` исходящие 0 → 3 — превышение: новый модуль, кит, БЭМ и модель чата.
   - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat-thread-rows.util.ts` исходящие 0 → 2 — превышение: вынесенная функция, кит и модель чата.
   - `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.component.ts` исходящие 9 → 11 — превышение: строка сбоя и строки бесед вынесены в свои файлы.
