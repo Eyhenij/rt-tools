@@ -184,6 +184,36 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   Дерево с папкой в истории не меняется: условие стоит только при `folder.kind() === 'workcopy'`.
   Двойник хостинга прогона помнит «задача взята» в файле дерева, как память движка. Affected stage of
   the plan: 5.
+- **`projects/agent-kit/assets/checks/flow-guard-text.mjs` — превышение: новый файл вне списка
+  модулей.** Вынесен из `flow-guard.mjs` на шаге 3.1, чтобы тот уложился в 440 строк; план называл
+  только перенос помощников.
+- `projects/agent-kit/assets/checks/flow-guard-text.mjs` исходящие 0 → 1 — превышение: импорт
+  `work-steps-lib.mjs`, который перенесённые помощники звали и раньше.
+- **`projects/agent-kit/assets/task-flow/source/folder.mjs` — превышение: 56 строк при 50.** Шесть
+  строк открытия источника без портов (`open`).
+- `projects/agent-kit/assets/task-flow/source/folder.mjs` исходящие 0 → 7 — превышение: план считал
+  три импорта; для `open` нужны ещё `tree.mjs`, `marks.mjs`, `steps.mjs` и `frozen.mjs`. Цикла нет.
+- **`projects/agent-kit/assets/task-flow/source/frozen.mjs` — исходящие 0 → 1, превышение записи:**
+  план писал «исходящие 1» без стрелки; связь та же — `marksDir` из `marks.mjs`.
+- **`projects/agent-kit/assets/task-flow/source/git.mjs` — превышение: плюс 40 строк при 25.**
+  `putBack`, `dropOwn`, `release` и `cleanBroken` для замороженной копии (шаг 3.2) — четыре ветки,
+  а не одна, как считал план.
+- **`projects/agent-kit/assets/checks/task-flow-script.mjs` — превышение: плюс 31 строка при 25.**
+  Команда `restore` и подмена действия состояния в дереве `workcopy` на шаге 5.2.
+- `projects/agent-kit/assets/checks/task-flow-script.mjs` исходящие 13 → 15 — превышение: вторая
+  связь — `flow-profile.mjs:readProfile` для действия дерева, первая — `flow-plan-of.mjs`.
+- **`projects/agent-kit/assets/checks/board-folders.mjs` — превышение: плюс 19 строк при 8.** Вид
+  дерева читается из `.claude/rt-kit.json` прямо, а не через `flow-profile.mjs`: прежние наборы аудита
+  копируют в стенд список файлов без него, а менять их шаг 5.3 запрещает.
+- **`projects/agent-kit/assets/hooks/facts-flow.sh` — превышение: плюс 12 строк при 8.**
+  `rt_flow_workcopy` и ветка разобранной папки в `rt_flow_folder_archived` с комментариями.
+- **`projects/agent-kit/assets/hooks/git-guard-discard.sh` — превышение: плюс 63 строки при 30.**
+  Разбор склеенных флагов `-x`, `-X`, исключений `-e`, `--exclude=` и функция `rt_discard_reach`:
+  план не считал, что прежний разбор не узнаёт `-dxf`.
+- **`projects/agent-kit/assets/hooks/git-guard-push-ready.sh` — превышение: исходящие 2 → 3.** Хук
+  подключает `git-guard-delivery-folder.sh`, чтобы назвать коммит, добавивший папку, словами
+  открытия PR, а не своей копией.
+- Новых файлов кода 9 при 8 — превышение: девятый файл — `flow-guard-text.mjs`, причина выше.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
