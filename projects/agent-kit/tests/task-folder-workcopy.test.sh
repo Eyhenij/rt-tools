@@ -347,4 +347,78 @@ if want rerun; then
     report 'SC-AK-2135 — пустая папка разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'true'
 fi
 
+# Дерево вида `workcopy` с разложенной проверкой связей: `a.mjs` импортирует `b.mjs` в main.
+coupling_tree() {
+    local repo
+    repo="$(tree_of "$1" "$WORKCOPY" RT-7-probe)"
+    (
+        cd "$repo" || exit 1
+        git checkout -q main
+        mkdir -p tools/task-flow/source libs .claude/rt-kit
+        cp "$CHECKS"/check-coupling.mjs "$CHECKS"/coupling-*.mjs "$CHECKS/rt-kit-checks.config.mjs" tools/
+        cp "$SOURCE_DIR/frozen.mjs" "$SOURCE_DIR/marks.mjs" tools/task-flow/source/
+        printf '{"sourceRoots":["libs"],"barrelFiles":["index.ts"],"board":{"taskKey":"RT"},"tasksDir":"docs/tasks"}\n' > .claude/rt-kit/checks.json
+        printf "import './b.mjs';\n" > libs/a.mjs
+        printf 'export const b = 1;\n' > libs/b.mjs
+        printf 'export const c = 1;\n' > libs/c.mjs
+        printf 'export const e = 1;\n' > libs/e.mjs
+        "${G[@]}" add -A && "${G[@]}" commit -qm 'chore: связи'
+        git update-ref refs/remotes/origin/main HEAD
+        git checkout -q -B RT-7-probe
+        mkdir -p "$BRANCH_DIR" docs/tasks/RT-8-other
+        printf '# Plan\n\n## Decision\n\n| Part | What is chosen |\n| --- | --- |\n| Coupling | `libs/a.mjs` outgoing 1 → 2 |\n' > "$BRANCH_DIR/plan.md"
+        printf '# Plan\n\nчужая задача\n' > docs/tasks/RT-8-other/plan.md
+    )
+    printf '%s' "$repo"
+}
+# Одобрение папки на диске у текущей головы, как его пишет plan-red: копия и отметка с головой.
+approve_here() {
+    (cd "$1" && node --input-type=module -e "
+        import * as frozen from '$SOURCE_DIR/frozen.mjs';
+        import * as marks from '$SOURCE_DIR/marks.mjs';
+        import { execFileSync } from 'node:child_process';
+        const head = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+        const files = frozen.freeze(marks.marksDir(), 'RT-7-probe', '$BRANCH_DIR');
+        marks.open().writeApproval('RT-7-probe', { answer: 'Одобряю', branch: 'RT-7-probe', head, files, place: {} });")
+}
+coupling_code() { (cd "$1" && node tools/check-coupling.mjs --base=origin/main > "$WORK/coupling.out" 2>&1; echo $?); }
+
+if want coupling; then
+    # SC-AK-2140 — проверка связей читает одобренный план из замороженной копии
+    REPO="$(coupling_tree coupling-named)"
+    approve_here "$REPO"
+    (cd "$REPO" && printf "import './b.mjs';\nimport './c.mjs';\n" > libs/a.mjs && "${G[@]}" commit -qam 'feat: a читает c')
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2140 — рост, названный замороженным планом, проходит' "$(coupling_code "$REPO")" '0'
+    report 'SC-AK-2140 — движок не находит расхождений с решением плана' "$(cd "$REPO" && node --input-type=module -e "
+        import { gaps } from '$ASSETS/task-flow/measure/design.mjs';
+        import * as git from '$SOURCE_DIR/git.mjs';
+        import * as design from '$SOURCE_DIR/design.mjs';
+        import * as coupling from '$SOURCE_DIR/coupling.mjs';
+        import * as folder from '$SOURCE_DIR/folder.mjs';
+        const s = { git: git.open(), design: design.open(), coupling: coupling.open(), folder: folder.open() };
+        console.log(s.design.rows(s.folder.plan('RT-7-probe')).state, gaps(s)().length);")" 'table 0'
+    (cd "$REPO" && printf "import './c.mjs';\n" > libs/e.mjs && "${G[@]}" commit -qam 'feat: e читает c')
+    report 'SC-AK-2140 — рост, не названный планом, отказан' "$(coupling_code "$REPO")" '1'
+    report 'SC-AK-2140 — отказ называет рост' "$(grep -q 'libs/e.mjs.*0 → 1' "$WORK/coupling.out" && echo есть)" 'есть'
+
+    REPO="$(coupling_tree coupling-head)"
+    (cd "$REPO" && printf "import './b.mjs';\nimport './c.mjs';\n" > libs/a.mjs && "${G[@]}" commit -qam 'feat: a читает c до плана')
+    printf '# Plan\n\nсвязи не растут\n' > "$REPO/$BRANCH_DIR/plan.md"
+    approve_here "$REPO"
+    report 'SC-AK-2140 — код головы одобрения стоит до плана' "$(coupling_code "$REPO")" '0'
+
+    # SC-AK-2143 — прогноз читает план из копии и момент разбора из отметки
+    REPO="$(approved_tree coupling-forecast)"
+    flow_in "$REPO" step 1.1 > /dev/null
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2143 — мера разбора папки выполнена' "$(folder_in "$REPO" 'folder.archived("RT-7-probe") !== null')" 'true'
+    report 'SC-AK-2143 — прогноз: план из копии, момент разбора из отметки' "$(cd "$REPO" && node --input-type=module -e "
+        import { historyOf } from '$CHECKS/flow-forecast.mjs';
+        const h = historyOf(process.cwd(), 'docs/tasks');
+        console.log(h.plan('RT-7-probe')?.includes('Проба сделана'), Number.isFinite(h.removedAt('RT-7-probe')));")" 'true true'
+    OUT="$(cd "$REPO" && RT_FLOW_RECORDS="$WORK/records" node "$CHECKS/task-flow-script.mjs" forecast --days 30 2>&1; echo "exit $?")"
+    report 'SC-AK-2143 — прогноз отвечает и его вывод не пуст' "$(tail -1 <<< "$OUT")|$(($(wc -l <<< "$OUT") > 1))" 'exit 0|1'
+fi
+
 suite_result "папка задачи в рабочей копии${1:+: $1}"

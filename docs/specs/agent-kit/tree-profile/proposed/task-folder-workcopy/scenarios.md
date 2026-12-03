@@ -29,16 +29,12 @@ record
 When a PR is opened
 Then the opening is refused for the missing archive record
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2121 — the task is taken by the folder on disk
 
 Given a tree with the folder in the working copy, a task branch, its folder on disk and outside the
 index, and the card out of the first column
 When the engine measures the task
 Then the task is taken; after the folder is removed from disk the task stays taken
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2122 — the plan is approved by its fingerprints
 
@@ -49,15 +45,11 @@ Then the approval mark names the fingerprint of every frozen file and the approv
 copy lies at `rt-kit/approval/<branch>/`, the checks ran on the approval head with the script in place,
 and the measure of the approval and the command `step` keep reading the frozen copy after the edit
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2123 — a step is refused when a frozen file changed
 
 Given a tree with the folder in the working copy and an approved plan
 When the grill on disk is edited and `step 1.1` runs
 Then the step is refused and names the grill as differing from the frozen copy
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2124 — an answer before the last write of the plan does not approve it
 
@@ -66,16 +58,12 @@ Given a tree with the folder in the working copy, `planRolesCommand` answering `
 When `plan-red` runs
 Then no approval mark is written, and the refusal names the plan as written after the answer
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2125 — the footprint counts the commits after the approval head
 
 Given a tree with the folder in the working copy, a plan whose footprint row marks a path as edited,
 one commit touching the path before the approval and none after it
 When the engine measures the footprint
 Then the footprint is not met; after a commit touching the path past the approval head it is met
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2126 — the measures outlive the folder
 
@@ -85,8 +73,6 @@ When the folder is removed from disk and the engine measures the work
 Then the grill, the agreement line, the mirrored and the done progress stay met, the `proposed/` path is
 read from the frozen copy, and the work stands at the state after the stages
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2127 — the folder is taken apart by its removal
 
 Given a tree with the folder in the working copy, every step green, no record in `docs/archive/` and no
@@ -94,8 +80,6 @@ commit that removed the folder
 When the folder is removed from disk, the branch is pushed and the PR gets a reviewer
 Then the measure of the taken-apart folder is met, and the work is handed once the card left the work
 column
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2128 — the guard of the course of work asks no commit
 
@@ -136,8 +120,6 @@ When the rerun before a PR runs
 Then every step of the frozen copy runs with the script on disk, the script is gone after the run, and
 nothing is restored from the history
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2132 — the queue audit is silent about an untracked folder
 
 Given a tree with the folder in the working copy and a task branch whose folder lies on disk outside
@@ -176,8 +158,6 @@ Given the same tree with the folder lost
 When `step 1.2` runs
 Then it is refused and names `restore`, not a commit to revert
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2135 — the rerun keeps a replaced check
 
 Given a tree with the folder in the working copy, a step whose check the owner replaced in the progress,
@@ -190,8 +170,6 @@ new file into the task folder after it
 When the engine starts again
 Then it removes the frozen script that still matches its fingerprint, keeps the file the person wrote,
 and the folder measure reads the folder as gone only when nothing else stands there
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2136 — the clean of ignored files spares the folder
 
@@ -242,8 +220,6 @@ Given the same mark and a new approval of the branch while the old approval head
 When `plan-red` writes the new mark
 Then the new mark keeps the old approval head
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2140 — the coupling check reads the approved plan from the frozen copy
 
 Given a tree with the folder in the working copy, the coupling check laid out, other task folders on
@@ -259,8 +235,6 @@ Then the code of the approval head counts as standing before the plan, not as gr
 Given the same tree and a growth the plan did not name
 When the check runs
 Then it refuses and names the growth
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2141 — the draft line of a PR is read from the frozen copy
 
@@ -279,8 +253,6 @@ When `step 1` runs from the root of the tree
 Then it measures the steps of the stage by the frozen copy and does not answer that the folder is
 taken apart
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2143 — the forecast reads the plan from the frozen copy
 
 Given a tree with the folder in the working copy, an approved plan and a finished task whose folder
@@ -289,8 +261,6 @@ When the forecast of the engine runs
 Then it reads the plan of each branch from its frozen copy and the moment of the removal from the
 mark of the taken-apart folder, and its output is not empty
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2144 — an answer without the roles does not approve the plan
 
 Given a tree with the folder in the working copy, a plan and a script on disk with red checks, the
@@ -298,8 +268,6 @@ roles left at their default, and the owner's «Одобряю» with no call of 
 `goal-critic` before it
 When `plan-red` runs
 Then no approval mark and no frozen copy are written, and the refusal names the roles
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2145 — the package writes no ignore file over the whole scenario
 

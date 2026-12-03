@@ -30,6 +30,7 @@ import { decisionsOf, namedOf } from './coupling-plan.mjs';
 import {
     RevisionMissing,
     aliasesFrom,
+    approvedFork,
     forkOf,
     ownMessages,
     ownPaths,
@@ -65,7 +66,8 @@ const [base, at, one] = ['base', 'at', 'module'].map((name) => given.get(name) ?
 /** The point the branch left the base at; null — no base is named. */
 function forkOrExit() {
     try {
-        return base || at ? forkOf(ROOT, base ?? 'HEAD', at ?? 'HEAD') : null;
+        // A branch approved with its folder in the working copy is judged from its approval head.
+        return base || at ? approvedFork(ROOT, forkOf(ROOT, base ?? 'HEAD', at ?? 'HEAD'), at) : null;
     } catch (error) {
         if (!(error instanceof RevisionMissing)) {
             throw error;

@@ -23,6 +23,32 @@ const git = (root, args) =>
     execFileSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: root, encoding: 'utf8', maxBuffer: LIMIT, stdio: ['ignore', 'pipe', 'pipe'] });
 const lines = (text) => text.split('\n').filter(Boolean);
 
+// The frozen copy of a folder in the working copy lies with the engine sources, next to the checks or one level up.
+const HERE = new URL('.', import.meta.url).pathname;
+const FROZEN_AT = [join(HERE, 'task-flow/source/frozen.mjs'), join(HERE, '../task-flow/source/frozen.mjs')].find((path) => existsSync(path));
+const frozen = FROZEN_AT ? await import(FROZEN_AT) : null;
+
+/** The approval of the branch whose task folder lives in the working copy: `{ head, plan }`, or null. */
+export function approvalOf(root, at = null) {
+    try {
+        if (!frozen || JSON.parse(readFileSync(join(root, '.claude/rt-kit.json'), 'utf8')).flow?.taskFolder !== 'workcopy') return null;
+        const branch = git(root, ['rev-parse', '--abbrev-ref', at ?? 'HEAD']).trim();
+        const dir = join(git(root, ['rev-parse', '--path-format=absolute', '--git-common-dir']).trim(), 'rt-kit');
+        const { head } = JSON.parse(readFileSync(join(dir, 'approval', `${branch}.json`), 'utf8'));
+        const plan = frozen.read(dir, branch, 'plan.md');
+        return head && plan !== null ? { head, plan, branch } : null;
+    } catch {
+        return null;
+    }
+}
+
+/** The fork of a branch approved in the working copy: its approval head, the code of which stood before the plan. */
+export function approvedFork(root, fork, at = null) {
+    const approved = approvalOf(root, at);
+    const holds = (part, tip) => spawnSync('git', ['merge-base', '--is-ancestor', part, tip], { cwd: root }).status === 0;
+    return approved && holds(fork, approved.head) && holds(approved.head, at ?? 'HEAD') ? approved.head : fork;
+}
+
 const wanted = (path, { roots, skipped }) =>
     CODE.test(path) &&
     !TYPES.test(path) &&
@@ -151,6 +177,13 @@ function ownFile(root, at, versions, pathOf) {
  * the lower branches of a stack — and those of the tasks merged into the branch. The rest is `later`.
  */
 export function ownVersions(root, fork, tasksDir, name, at = null) {
+    // A folder in the working copy: the first plan is the frozen one, the plan on disk a later version.
+    const approved = name === 'plan.md' ? approvalOf(root, at) : null;
+    if (approved) {
+        const path = join(root, tasksDir, approved.branch, name);
+        const disk = !at && existsSync(path) ? readFileSync(path, 'utf8') : null;
+        return { first: [approved.plan], later: disk !== null && disk !== approved.plan ? [disk] : [] };
+    }
     const form = { tasksDir, name, sample: textAt(root, fork, `${tasksDir}/_template/${name}`) };
     const range = `${fork}..${at ?? 'HEAD'}`;
     const committed = versionsIn(root, ['--first-parent', range], form);

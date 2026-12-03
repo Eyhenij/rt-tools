@@ -41,7 +41,12 @@ export function reads(git, tree, { marks, frozen, dir, steps }) {
         },
         gone,
         doneByMarks,
-        archived: (at) => (gone(at) && doneByMarks(at) ? { sha: git.head() } : null),
+        archived(at) {
+            if (!gone(at) || !doneByMarks(at)) return null;
+            // The first time the folder is found taken apart, its moment is kept: the forecast reads it.
+            if (marks.writeGone && !marks.gone(at.branch)) marks.writeGone(at.branch, { at: Date.now(), head: git.head() });
+            return { sha: git.head() };
+        },
         decisions({ folder }) {
             const text = tree.read(`${folder}/progress.md`);
             return { progress: text ?? '', commits: text === null };
