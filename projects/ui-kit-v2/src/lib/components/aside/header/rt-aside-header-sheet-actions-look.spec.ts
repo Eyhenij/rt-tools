@@ -246,6 +246,29 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(actionsOrder(fixture)).toEqual(['del', 'mail', 'edit', 'copy']);
     });
 
+    it.each([
+        { was: ['del1', 'b', 'del2'], next: ['x', 'b', 'del2'], sheet: ['x', 'b', 'del2'] },
+        { was: ['del1', 'a', 'del2'], next: ['a', 'x'], sheet: ['a', 'x'] },
+        { was: ['del1', 'a', 'b', 'del2'], next: ['a', 'b', 'del1', 'del2'], sheet: ['a', 'b', 'del1', 'del2'] },
+        { was: ['del1', 'a', 'del2'], next: ['del2', 'a', 'del1'], sheet: ['a', 'del2', 'del1'] },
+    ])(
+        'две опасных в списке: $was сменились на $next — порядок панели верен в шторке и вне её',
+        ({ was, next, sheet: shown }: { was: string[]; next: string[]; sheet: string[] }): void => {
+            const { fixture, sheet } = setup(true, SheetListHostComponent);
+            const ids: WritableSignal<string[]> = (fixture.componentInstance as SheetListHostComponent).ids;
+            ids.set(was);
+            fixture.detectChanges();
+
+            ids.set(next);
+            fixture.detectChanges();
+            expect(actionsOrder(fixture)).toEqual(shown);
+
+            sheet.activate(false);
+            fixture.detectChanges();
+            expect(actionsOrder(fixture)).toEqual(next);
+        }
+    );
+
     it('перестановка значков не отбирает фокус у «Удалить»', (): void => {
         const { fixture } = setup(true, SheetListHostComponent);
         document.body.append(fixture.nativeElement as HTMLElement);
