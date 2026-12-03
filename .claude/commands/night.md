@@ -2,7 +2,7 @@
 description: The start of an autonomous session — the time boundary, the checks before the first work, the cycle until morning and the list the owner reads
 argument-hint: '[until when: «до 8 утра» | «часов шесть» | empty — the boundary is asked]'
 ---
-<!-- rt-kit v0.43.0 · commands/night.md · dbe6be3eb627 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · commands/night.md · 2da6c1c15382 · правится надстройкой, не здесь -->
 
 Start an autonomous session: the owner is leaving, and the work goes on without them until the
 boundary they named. The boundary from the owner: `$ARGUMENTS`
@@ -68,7 +68,9 @@ All of them are made before the first task is taken. Each of them by morning cos
 session that runs into them at three o'clock has nobody to ask.
 
 ```bash
-git status --short                  # uncommitted work
+# uncommitted work; a tree whose task folders live in the working copy keeps them untracked
+git status --short | { if [ "$(jq -r '.flow.taskFolder // empty' .claude/rt-kit.json 2>/dev/null)" = workcopy ]; then
+    grep -v "^?? ${RT_TASKS_DIR:-docs/tasks}/"; else cat; fi; }
 git fetch origin                    # the tip of the main branch
 git log --oneline -1 "origin/${RT_MAIN_BRANCH:-main}"
 ```

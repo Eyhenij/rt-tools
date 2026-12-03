@@ -1,6 +1,6 @@
 # The task folder in the working copy
 
-**Status:** proposed · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** `tree-profile` (the field `flow.taskFolder`), `turn-guards/flow-script`, `push-ready`
 **Laws:** `work-conduct`, `delivery`
 **Procedures:** none
@@ -315,3 +315,6 @@ None.
 - 2026-12-03 — revised after the third and fourth plan reviews: the pipeline without the frozen copy,
   the session-closing and night commands, the quote of the owner in the PR body, `git clean` with the
   exclusion, `restore` writes the progress, `step` on a lost folder, the tree with epics out of scope.
+- 2026-12-03 — in force: the agreement of RT-3870 merged as a subdomain of the tree profile; the
+  scenarios and the binding lie next to it. The sample run found that a folder in the working copy
+  keeps no earlier progress, and the mirrored progress takes the progress with every step done.

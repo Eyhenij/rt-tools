@@ -1,11 +1,12 @@
-// rt-kit v0.43.0 · checks/flow-step.mjs · df9f7354b5af · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-step.mjs · cd2a8c83a37c · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
- * The check is taken from the commit that added the plan: a plan edited later would measure what was
- * never approved. The plan, the grill and every file of the folder that is no text must still match
- * that commit: a script edited after the plan would answer what the step needs. The other texts of the
- * folder grow. A command of the work itself is
+ * The check is taken from the approved plan of `flow-plan-of.mjs` — the commit that added the plan, or
+ * the frozen copy of a folder in the working copy: a plan edited later would measure what was never
+ * approved. The plan, the grill and every file of the folder that is no text must still match it: a
+ * script edited after the plan would answer what the step needs. The other texts of the folder grow.
+ * The mark of a matched step carries its check and expected result. A command of the work itself is
  * never a check, and an expected result in no form of `expect` is refused before anything runs. The
  * command runs with a limit; past it the step does not match.
  *
@@ -19,13 +20,15 @@
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism, tmpdir } from 'node:os';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
+import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
+
+export { StepRefused, changedSincePlan, planOfBranch };
 
 // The sources of the description lie next to the engine where it is laid out, one level up in the package.
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -44,8 +47,6 @@ export const STEP_LIMIT_MS = 540_000;
 export const RERUN_BUDGET_MS = 1_500_000;
 
 export const PROGRESS = 'progress.md';
-/** What the owner approved: these files stay as the commit of the plan holds them. */
-const FROZEN = ['plan.md', 'grill.md'];
 
 /** A taken-apart folder put back for one run, or null; a live, broken or stray folder on disk refuses the step. */
 export function restoreFolder(git, folder) {
@@ -79,13 +80,6 @@ export const revertMove = (removedBy) =>
 /** A replacement of a step check in the progress. */
 const REPLACEMENT = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner's word):\s+«.+»)?\s*$/u;
 
-/** A step the engine does not measure, with the reason. */
-export class StepRefused extends Error {
-    constructor(message) {
-        super(message);
-        this.name = 'StepRefused';
-    }
-}
 
 /** The last `count` lines of a text that are not empty. */
 const tail = (text, count) =>
@@ -126,33 +120,6 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
             resolve({ code: timedOut ? null : code, output, errors, timedOut });
         });
     });
-}
-
-/**
- * The plan of the checked-out branch as its commit wrote it: the commit that added the plan. A branch
- * of `words.legacyBranches` takes the newest commit that changed it — its plan was approved, and
- * edited by the owner's word, before the engine existed.
- */
-export function planOfBranch(git, words = {}) {
-    const branch = git.branch();
-    const folder = `docs/tasks/${branch}`;
-    const path = `${folder}/plan.md`;
-    const legacy = (words.legacyBranches ?? []).includes(branch);
-    const sha = legacy
-        ? ([...git.commits()].reverse().find((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null)
-        : git.addedBy(path);
-    if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
-    const text = git.versionAt(path, sha);
-    return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
-}
-
-/** The files that differ from the commit of the plan: the plan, the grill and every file that is no text; the other texts grow. */
-export function changedSincePlan(git, plan, read = readFile) {
-    const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
-    return git
-        .filesAt(plan.folder, plan.sha)
-        .filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)))
-        .filter((path) => read(path) !== git.versionAt(path, plan.sha));
 }
 
 /**
@@ -198,14 +165,17 @@ const gotOf = (run, form, limitMs, matched = true) => {
 };
 
 /** The step ready to run: its plan, its check and the expected result, or a refusal before anything runs. */
-function prepareStep({ git, steps }, model, number, read) {
+function prepareStep({ git, steps, marks }, model, number, read) {
     const plan = planOfBranch(git, model.words);
     const changed = changedSincePlan(git, plan, read);
-    if (changed.length > 0) throw new StepRefused(`the task folder differs from the commit of the plan: ${changed.join(', ')}`);
+    if (changed.length > 0) throw new StepRefused(`the task folder differs from ${plan.frozen ? 'the frozen copy' : 'the commit of the plan'}: ${changed.join(', ')}`);
     const planned = steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     const progress = `${plan.folder}/${PROGRESS}`;
-    const step = { number, ...replacedCheck(read(progress) ?? git.lastVersion(progress), number, planned) };
+    const text = read(progress) ?? git.lastVersion(progress);
+    // A folder of the working copy run without its progress: a replaced check is read from the green mark.
+    const mark = plan.frozen && text === null ? marks?.step(plan.branch, number) : null;
+    const step = mark?.replaced && mark.check ? { number, command: mark.check, expected: mark.expected, replaced: mark.replaced } : { number, ...replacedCheck(text, number, planned) };
     if (step.command === null) throw new StepRefused(`step ${number} has no check line`);
     if (isWriteCommand(step.command, model.words)) throw new StepRefused(`the check of step ${number} is a command of the work: ${step.command}`);
     if (compareExpected(model.expect, step.expected, 0, '') === null) throw new StepRefused(`the expected result of step ${number} is in no form: ${step.expected}`);
@@ -238,7 +208,7 @@ export function markedProgress(text, number) {
 function settleStep({ git, marks }, model, { plan, step }, run, limitMs, { keepMark = false, restored = false } = {}) {
     const verdict = run.timedOut ? { form: null, matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
     if (verdict.matched) {
-        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head: git.head(), line: lastLine(run.output), replaced: step.replaced, matched: true });
+        marks.writeStep(plan.branch, step.number, { branch: plan.branch, step: step.number, plan: plan.fingerprint, head: git.head(), line: lastLine(run.output), replaced: step.replaced, check: step.command, expected: step.expected, matched: true });
         // Only the engine marks a step done: the guard refuses a hand mark.
         const progress = `${plan.folder}/${PROGRESS}`;
         const text = restored ? null : readFile(progress);
@@ -277,6 +247,7 @@ export function tapped(command, file) {
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    if (plan.frozen && !existsSync(plan.folder)) throw new StepRefused(`${plan.folder} is not on disk: put it back from the frozen copy by the engine command \`restore\`, then measure`);
     const restored = restoreFolder(sources.git, plan.folder);
     try {
         if (restored) {
@@ -337,10 +308,12 @@ export async function measureSteps(sources, model, numbers, limitMs = STEP_LIMIT
 }
 
 /** The steps the progress marks done: the working copy, or the last version in the history. */
-export function doneSteps({ git, steps }, model, read = readFile) {
+export function doneSteps({ git, steps, marks }, model, read = readFile) {
     const plan = planOfBranch(git, model.words);
     const path = `${plan.folder}/${PROGRESS}`;
     const text = read(path) ?? git.lastVersion(path) ?? '';
+    // A folder of the working copy off the disk: the steps of the frozen plan with a green mark.
+    if (plan.frozen && read(path) === null) return steps.ofPlan(plan.text).filter((s) => marks.step(plan.branch, s.number)?.matched === true).map((s) => s.number);
     return steps.ofProgress(text).steps.filter((s) => s.mark === 'x').map((s) => s.number);
 }
 
@@ -482,7 +455,8 @@ export async function runBeforePull(sources, model) {
         }
         if (changed.length > 0) console.log(`step: the checks changed tracked files — ${changed.join(', ')}: a check measures, it does not edit`);
         const failed = results.filter((r) => !r.refused && !r.matched).map((r) => r.number);
-        if (restored && failed.length > 0) {
+        if (restored?.frozen && failed.length > 0) console.log(`step: ${failed.join(', ')} did not match: put the folder back by the engine command \`restore\`, do the steps and measure them`);
+        else if (restored && failed.length > 0) {
             console.log(`step: ${failed.join(', ')} did not match, and the task folder is taken apart by ${restored.removedBy.slice(0, 9)}: ${revertMove(restored.removedBy)}`);
         }
         const matched = changed.length > 0 ? 0 : results.filter((result) => result.matched).length;

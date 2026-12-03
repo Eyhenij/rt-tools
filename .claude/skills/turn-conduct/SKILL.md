@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — about one turn. Load when a turn is being ended — what it ends with, what the owner is told about a step that is theirs, what backs a statement about the tree, what the guards watch. Pattern task-flow-handoff. The whole course of work — rule task-flow.
 ---
-<!-- rt-kit v0.43.0 · rules/turn-conduct.md · 2bea4adb007d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · rules/turn-conduct.md · 5566ce29f3d3 · правится надстройкой, не здесь -->
 
 # Turn conduct — how it works here
 
@@ -292,7 +292,8 @@ flowchart TD
 - **A session closes with a handover, and it lies as a section of the progress.** It is committed
   and goes into the branch, so the handover survives a move to another machine, and no second record
   of the same is started. In it: the tree, the branch, what was done, the next step and what was
-  special about the session; for work without a task folder it leaves as a file outside the tree.
+  special about the session; for work without a task folder it leaves as a file outside the tree. A
+  `workcopy` tree (`flow.taskFolder`) commits no progress: the handover stays on this machine only.
 
 - **An option that silences a check is not put in the menu at all.** A disabled linter rule, a line
   in the known list, a file taken out from under the check — all fix the reading, not what it

@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — closing a task: the folder taken apart, the PR opened and readied, the merge. Load before a PR opens, leaves draft or merges. Patterns task-flow-close, -archive.
 ---
-<!-- rt-kit v0.43.0 · rules/task-flow-handover.md · 7f7a77240316 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · rules/task-flow-handover.md · a7a780ee8bb2 · правится надстройкой, не здесь -->
 
 # Work conduct — closing a task
 
@@ -12,7 +12,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 
 ## How the law applies here
 
-- **The task folder is taken apart by the last commit before the PR opens, not after approval.** The grill goes to the archive, findings to the epic plan, the plan away.
+- **The task folder is taken apart by the last commit before the PR opens, not after approval.** The grill goes to the archive, findings to the epic plan, the plan away. A `workcopy` tree takes it apart by removal from disk, its frozen copy staying; no archive record.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes next.** A draft waits for the run, a ready PR for the owner's hand.
 - **A request to merge never comes before the work is checked.** Where the pipeline wakes for the base: pushed → draft → run green → draft lifted → the request, naming the number. Where it does not wake, the green push gate is the check, and opening the PR and asking to merge are one turn.
 - **A PR that waits for a run opens as a draft, and one that waits for nothing opens ready.** The bases the pipeline wakes for are read from its file.

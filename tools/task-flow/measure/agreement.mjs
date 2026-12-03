@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/agreement.mjs · de56bbe0e02c · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/agreement.mjs · b14febf2b87e · правится надстройкой, не здесь
 /**
  * The measurer «measure.agreement» — exit 3: the grill or the plan of the branch names the directory
  * of the product agreement, found on disk or in the history, or the reason there is none. The forms
@@ -6,15 +6,14 @@
  * `**Spec:**` with a path, `**Описание фичи:** не нужно — <reason>` and
  * `**Behaviour:** unchanged — <reason>`.
  */
-import { agreementLines, taskFolder } from './text.mjs';
+import { agreementLines } from './text.mjs';
 
-export function named({ git, tree }) {
+export function named({ git, tree, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
         for (const file of ['grill.md', 'plan.md']) {
-            const path = `${taskFolder(branch)}/${file}`;
-            const text = tree.read(path) ?? git.lastVersion(path);
+            const text = folder.current(branch, file);
             if (typeof text !== 'string') continue;
             const { paths, reasons } = agreementLines(text);
             if (reasons.length > 0) return true;

@@ -169,4 +169,42 @@ if hooks_want audit; then
     report 'SC-AK-2132 — то же дерево с папкой в истории: аудит называет ветку и папку' "$(audit_lines "$REPO")" '2'
 fi
 
+if hooks_want sample; then
+    # SC-AK-2075, SC-AK-2145 — образец дерева проходит от разбора до PR без коммита папки и без записи
+    # в файлы исключений. Пакет ставится копией собранного пакета вне дерева, как у потребителя.
+    REPO="$(approval_tree sample)"
+    printf '{"variants":{"host":"github"},"flow":{"taskFolder":"workcopy"}}\n' > "$REPO/.claude/rt-kit.json"
+    printf '%s\n' '' '## Questions and answers' '' '- Да.' >> "$REPO/$BRANCH_DIR/grill.md"
+    print_of() { if [ -f "$1" ]; then shasum "$1" | cut -d' ' -f1; else echo missing; fi; }
+    prints() { printf '%s %s' "$(print_of "$REPO/.gitignore")" "$(print_of "$REPO/.git/info/exclude")"; }
+    BEFORE="$(prints)"
+    TREE_TOP="$(cd "$ASSETS/../../.." && pwd)"
+    if [ -f "$TREE_TOP/dist/agent-kit/bin/agent-kit.js" ]; then
+        cp -R "$TREE_TOP/dist/agent-kit" "$WORK/package"
+        (cd "$REPO" && node "$WORK/package/bin/agent-kit.js" sync > "$WORK/sync.out" 2>&1)
+        report 'SC-AK-2145 — пакет поставлен в дерево' "$?" '0'
+    else
+        report 'SC-AK-2145 — пакет собран: pnpm exec nx build @rt-tools/agent-kit' нет да
+    fi
+    walk_in() { (cd "$REPO" && RT_FLOW_RECORDS_HOME="$WORK/records" RT_FLOW_TRANSCRIPT="$(records_of "$REPO")/session.jsonl" node "$ENGINE" walk "$ASSETS" 2>&1 | tail -1); }
+    report 'SC-AK-2075 — разбор, договорённость, задача взята по папке на диске' "$(walk_in)" '111000000'
+    said "$REPO" yes 2099-01-01T00:00:00Z
+    flow_in "$REPO" plan-red > /dev/null
+    printf '%s\n' '# Progress' '' '## Where we stand' '' '- **State:** `этап-идёт`' '' '## Steps' '' '- [>] 1.1 Проба сделана' \
+        > "$REPO/$BRANCH_DIR/progress.md"
+    report 'SC-AK-2075 — план одобрен, ход работы повторяет план' "$(walk_in)" '111110000'
+    printf 'done\n' > "$REPO/result.txt"
+    report 'SC-AK-2075 — шаг измерен движком' "$(flow_in "$REPO" step 1.1 | grep -c 'совпало$')" '1'
+    report 'SC-AK-2075 — правка кода в этапе проходит' "$(code_edit_in "$REPO")" 'pass'
+    commit_in "$REPO" работа
+    report 'SC-AK-2075 — этапы кончились, след задет' "$(walk_in)" '111111100'
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2075 — папка снята с диска, PR с проверяющим: сценарий пройден' "$(walk_in)" '111111111'
+    report 'SC-AK-2075 — ни один коммит не задел папку' "$(git -C "$REPO" log --all --format=%H -- docs/tasks | grep -c .)" '0'
+    OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
+    report 'SC-AK-2075 — открытие PR не называет коммита папки и записи архива' \
+        "$(said_has "$OUT" 'git add docs/tasks\|commit it by the last commit\|docs/archive\|task folder')" '0'
+    report 'SC-AK-2145 — файлы исключений те же, что до установки пакета' "$(prints)" "$BEFORE"
+fi
+
 suite_result "хуки папки задачи в рабочей копии${1:+: $1}"

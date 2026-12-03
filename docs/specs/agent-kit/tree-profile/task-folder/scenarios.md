@@ -10,11 +10,9 @@ first commit of the agreement.
 Given a tree with `flow.taskFolder: "workcopy"` whose task folder is outside git and no file of its
 own besides the config
 When the work goes from the grill to a PR
-Then the engine measures every state in order, no commit of the branch touches the folder, no guard
-names a commit of the folder, and the turn is released at the end of the scenario once the folder is
+Then the engine measures every state of the task in order, no commit of the branch touches the folder,
+no guard names a commit of the folder, and every exit up to the handed PR is met once the folder is
 removed from disk and the PR has a reviewer
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2120 — a tree with the folder in history is unchanged
 
@@ -257,5 +255,3 @@ Given a tree with `flow.taskFolder: "workcopy"` and the fingerprints of its `.gi
 `info/exclude` under its git directory taken before the layout
 When the layout runs and the work goes from the grill to a PR, as in SC-AK-2075
 Then both fingerprints are the same as before, a missing file stays missing
-
-Not covered: the behaviour is not written yet.

@@ -2,7 +2,7 @@
 // copy, run in the root of that tree. The first argument names the case, the second the directory of
 // the package assets; the answer is one line the suite compares.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -21,6 +21,7 @@ const measure = {
     progress: await load('measure/progress.mjs'),
     folder: await load('measure/folder.mjs'),
     pr: await load('measure/pr.mjs'),
+    plan: await load('measure/plan.mjs'),
 };
 const gitSource = await load('source/git.mjs');
 const treeSource = await load('source/tree.mjs');
@@ -88,11 +89,16 @@ const ports = () => {
     const folder = folderSource.of(git, tree, { marks, steps: stepsSource.open(), dir });
     return { git, tree, folder, marks, steps: stepsSource.open(), records: recordsSource.open() };
 };
-const remembered = new Set();
+// What the host remembers outlives one run, as the memory of the engine does: kept in a file of the tree.
+const MEMORY = join(process.cwd(), '.git', 'walk-remembered');
+const remembered = new Set(existsSync(MEMORY) ? readFileSync(MEMORY, 'utf8').split('\n').filter(Boolean) : []);
 const host = (card) => ({
     issue: () => card,
     recalled: (key) => remembered.has(key),
-    remember: (key) => remembered.add(key),
+    remember: (key) => {
+        remembered.add(key);
+        writeFileSync(MEMORY, [...remembered].join('\n'));
+    },
     remoteContains: () => true,
     pulls: () => [{ reviewers: ['owner'] }],
 });
@@ -144,6 +150,30 @@ const cases = {
         const archive = g('ls-files', 'docs/archive').length > 0;
         return `${kept} ${measure.folder.archived(q)()} ${measure.pr.handed({ ...q, host: host({ open: true, status: 'review' }) })()} ${archive}`;
     },
+    // SC-AK-2075 — the exits of the scenario on the tree as it stands, in the order of the states:
+    // a digit each, 1 for met. The tree is built by the suite; here it is only measured.
+    walk() {
+        const p = ports();
+        const card = host({ open: true, status: 'in-progress' });
+        const plan = planApproved(p);
+        return [
+            measure.grill.written(p)(),
+            measure.agreement.named(p)(),
+            measure.task.taken({ ...p, host: card })(),
+            plan,
+            measure.progress.mirrors(p)(),
+            measure.progress.done(p)(),
+            measure.footprint.touched(p)(),
+            measure.folder.archived(p)(),
+            measure.pr.handed({ ...p, host: host({ open: true, status: 'review' }) })(),
+        ]
+            .map((met) => (met === true ? 1 : 0))
+            .join('');
+    },
 };
+
+function planApproved(p) {
+    return measure.plan.approved(p)({ expect: { regex: { pattern: '^/(.*)/$' } } });
+}
 
 console.log(cases[which]());

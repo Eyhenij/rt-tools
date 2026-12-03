@@ -19,9 +19,12 @@ export function mirrors({ git, steps, folder }) {
         const planned = steps.ofPlan(folder.plan(branch) ?? '');
         if (planned.length === 0) return false;
         if (folder.gone(branch)) return true;
+        // A folder in the working copy keeps no earlier version of the progress: once the last step
+        // is done, the progress with every step done is the one that stood with a step going on.
+        const allDone = (got) => folder.kind?.() === 'workcopy' && got.length > 0 && got.every((s) => s.mark === 'x');
         return folder.progresses(branch).some((text) => {
             const got = steps.ofProgress(text).steps;
-            return sameSteps(planned, got) && got.filter((s) => s.mark === '>').length === 1;
+            return sameSteps(planned, got) && (got.filter((s) => s.mark === '>').length === 1 || allDone(got));
         });
     };
 }

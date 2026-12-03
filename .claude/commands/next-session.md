@@ -2,7 +2,7 @@
 description: Closing the session — the main branch pulled, merged branches removed, the handover written
 argument-hint: '[empty | <what to add to the handover in your own words>]'
 ---
-<!-- rt-kit v0.43.0 · commands/next-session.md · 7c20fb6ff2f1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · commands/next-session.md · dcd31b005dde · правится надстройкой, не здесь -->
 
 Close the session: bring the tree to the main branch, remove the merged branches and write the
 handover for the next session. The owner's addition to the handover: `$ARGUMENTS`
@@ -30,10 +30,12 @@ branch differently, the cleanup goes to the wrong place.
 ## 2. Stop if the tree holds uncommitted changes
 
 ```bash
-git status --short
+git status --short | { if [ "$(jq -r '.flow.taskFolder // empty' .claude/rt-kit.json 2>/dev/null)" = workcopy ]; then
+    grep -v "^?? ${RT_TASKS_DIR:-docs/tasks}/"; else cat; fi; }
 ```
 
-Non-empty output ends the command. Name the files to the owner and touch neither the branches
+Non-empty output ends the command. A tree whose task folders live in the working copy
+(`flow.taskFolder: "workcopy"`) keeps them untracked by design, and the call leaves them out. Name the files to the owner and touch neither the branches
 nor main: a branch switch carries the edit along or is refused halfway, and the owner decides
 what to do with it.
 
