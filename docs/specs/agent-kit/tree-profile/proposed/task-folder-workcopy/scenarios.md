@@ -164,12 +164,17 @@ Then the work stays at the state of the stages, and the session start names the 
 
 Given the same tree
 When the session runs `restore` as named
-Then the guard of the calls lets it through, the folder stands on disk as the frozen copy wrote it,
-and the engine measures the stage again
+Then the guard of the calls lets it through, the folder stands on disk as the frozen copy wrote it, a
+progress is written from the steps of the frozen plan with the steps of green marks marked done and the
+next one going on, and the engine measures the stage again
 
 Given the same tree
 When the session copies the frozen copy back by a shell command
 Then the guard of the calls refuses it and names `restore`
+
+Given the same tree with the folder lost
+When `step 1.2` runs
+Then it is refused and names `restore`, not a commit to revert
 
 Not covered: the behaviour is not written yet.
 
@@ -192,7 +197,12 @@ Not covered: the behaviour is not written yet.
 
 Given a tree with the folder in the working copy, ignored by the tree, with files in it
 When `git clean -xdf`, `git clean -dxf` or `git clean -fdX` is called
-Then each is refused and names the task folder; `git clean -fd` is not refused for it
+Then each is refused, names the task folder and the exclusion `-e`, and no text names a commit or a
+stash; `git clean -fd` is not refused for it
+
+Given a tree with the folder in the working copy, untracked and not ignored, with files in it
+When `git clean -fd` is called, and then `git clean -fd -e docs/tasks`
+Then the first is refused with the same text, and the second is let through and the folder stays
 
 Not covered: the behaviour is not written yet.
 
@@ -217,8 +227,8 @@ When a push mark is written
 Then the copy counts as unclean, as today
 
 Given the same tree with the two untracked task folders and nothing else changed
-When the session-closing command checks the copy
-Then it does not stop on them
+When the session-closing command and the night command check the copy
+Then neither stops on them
 
 Not covered: the behaviour is not written yet.
 

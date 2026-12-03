@@ -76,8 +76,11 @@ spec of the tree profile.
   `projects/agent-kit/assets/checks/check-coupling.mjs`; scenarios `SC-AK-2137`, `SC-AK-2140`
 - **The push marks and the sign of the copy do not count any folder under the task directory.** —
   `projects/agent-kit/assets/hooks/git-guard-push-marks.sh`, `projects/agent-kit/assets/hooks/metric-marks.sh`; scenario `SC-AK-2138`
-- **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** —
-  `projects/agent-kit/assets/hooks/git-guard-discard.sh`; scenario `SC-AK-2136`
+- **A `git clean` that reaches a file under the task directory is refused by a text that names the
+  exclusion, never a commit.** — `projects/agent-kit/assets/hooks/git-guard-discard.sh`,
+  `projects/agent-kit/assets/checks/decision-table.json`; scenario `SC-AK-2136`
+- **The night command does not stop on the task folders.** — `projects/agent-kit/assets/commands/night.md`;
+  scenario `SC-AK-2138`
 - **The session start tells a taken-apart folder from a lost one by the done progress.** —
   `projects/agent-kit/assets/hooks/task-context-load.sh`; scenarios `SC-AK-2130`, `SC-AK-2134`
 - **The rerun before a PR measures every step of the frozen copy by the check its green mark was
@@ -98,6 +101,7 @@ spec of the tree profile.
   `projects/agent-kit/assets/pitfalls/task-flow-resume.md`, `projects/agent-kit/assets/pitfalls/git-workflow.2.azure.md`,
   the entry «Task folder» of `projects/agent-kit/assets/docs/GLOSSARY.md`, `projects/agent-kit/assets/defaults/turn-map.md`,
   `projects/agent-kit/assets/defaults/project.sh`, `projects/agent-kit/assets/patterns/code-design-choose.md`,
-  `projects/agent-kit/CONFIG.md`, the PR body patterns,
+  `projects/agent-kit/CONFIG.md` (it also says the template of the task folder stays tracked), the comment of
+  `projects/agent-kit/assets/hooks/handoff-write.sh`, the PR body patterns,
   the table of states written by `projects/agent-kit/assets/checks/flow-sync.mjs`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no
   scenario, the texts are read by the review

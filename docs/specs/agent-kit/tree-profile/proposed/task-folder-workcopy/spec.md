@@ -121,7 +121,8 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   has a reviewer and the card left the work column.** The commit that took the folder apart is not
   asked. SC-AK-2127.
 - **Where a move today reverts the commit that took the folder apart, here it copies the frozen copy
-  back to disk.** The move names the engine command `restore`, which writes the copy back itself: the
+  back to disk.** The move names the engine command `restore`, which writes the copy back itself, and a
+  progress whose steps are those of the frozen plan, marked done where a green mark lies: the
   marks directory is written only by the engine, and a shell copy out of it is refused by the guard of
   the marks. This holds for the step command, the verdict of the engine, the rerun before a PR and the
   session start. SC-AK-2134.
@@ -153,9 +154,15 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   `yes`, so no row asks for an archive record or a commit of the folder. Two new facts answer instead:
   the folder lies on disk, with the move to remove it, and a commit of the branch added a file under
   it, with the move to drop that commit. SC-AK-2129, SC-AK-2137.
-- **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** The
-  ignored and untracked files of the folder are read from git, and no ignore file is written. The flags
-  are recognised in any combined spelling, `-xdf`, `-dxf`, `-fdX` among them. SC-AK-2136.
+- **A `git clean` that reaches a file under the task directory is refused by a text that names the
+  exclusion, never a commit.** With `-x` or `-X` it reaches the ignored files of the folders, without
+  them the untracked ones of a tree that does not ignore them; the files are read from git, and no
+  ignore file is written. The flags are recognised in any combined spelling, `-xdf`, `-dxf`, `-fdX`
+  among them. The move is the same call with `-e <task directory>`, which the guard lets through. The
+  text of today, «commit or stash them by name first», is not given in such a tree: a commit of the
+  folder is what the tree forbids, and a stash takes the folder off the disk. SC-AK-2136.
+- **The night command does not stop on the task folders.** Its check of uncommitted work leaves out
+  every folder under the task directory, as the session-closing command does. SC-AK-2138.
 - **The session start tells a taken-apart folder from a lost one by the done progress.** A taken-apart
   folder reads as work closing. A lost one names the move to restore the frozen copy. A missing folder
   without an approval mark reads as work that went past the rule. The history of the branch is not
@@ -182,7 +189,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   texts that says the plan, the agreement or the folder is committed, or that the folder is taken apart
   by a commit, names the variant of such a tree next to it, in the same paragraph. The handover in the
   progress, the comment of the defaults about it, the pattern of the decision in the plan, the PR body
-  patterns and the description of the field `flow.taskFolder` in the package config are among them. The table of states the engine writes into
+  patterns, the comment of the handover hook and the description of the field `flow.taskFolder` in the
+  package config are among them. That description also says the template of the task folder stays
+  tracked: the layout check of a fresh copy plans to create an absent template. The table of states the engine writes into
   the rule `task-flow` and the turn map of the defaults print the action of `разбор-кончился` in both
   forms. They say where the folder goes by a
   commit and where it is taken apart by removal, where the progress survives the move to another machine
@@ -192,6 +201,11 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 
 ## What is out of scope
 
+- A tree with the folder in the working copy and with epics: the guard of the epic delivery reads the
+  task folders of the head and finds none there. The tree this agreement serves works without epics; the
+  combination is a known limit until a tree asks for it.
+- The decisions along the way and the replaced checks of steps not yet done do not survive a lost
+  folder: `restore` writes the progress from the frozen plan and the green marks only.
 - Delivery on Azure DevOps: the delivery guards on `az repos pr`, the move of a work item, pipeline
   runs — RT-3871.
 - The move of unfinished work to another machine. The progress outside the history does not travel
@@ -284,3 +298,6 @@ None.
 - 2026-12-03 — revised after the second plan review: the engine command `restore`, the run cut short,
   the rows of the decision table, all task folders outside the push marks, the coupling base at the
   approval head, every text of the package that says the folder is committed.
+- 2026-12-03 — revised after the third and fourth plan reviews: the pipeline without the frozen copy,
+  the session-closing and night commands, the quote of the owner in the PR body, `git clean` with the
+  exclusion, `restore` writes the progress, `step` on a lost folder, the tree with epics out of scope.
