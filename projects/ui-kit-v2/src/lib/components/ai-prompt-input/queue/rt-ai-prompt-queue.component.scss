@@ -1,16 +1,10 @@
 @layer rt-kit.components {
     .rt-ai-prompt-queue {
-        /* Скругление верхних углов полосы — скругление рамки поля за вычетом её черты: полоса стоит
-           внутри рамки, и рамка её не обрезает, чтобы не резать кольцо фокуса. */
-        --rt-ai-prompt-queue-radius: calc(var(--rt-ai-prompt-input-radius, var(--rt-radius-xl)) - var(--rt-border-width-thin));
-
         display: flex;
         flex-direction: column;
         padding: calc(var(--rt-space-1) * 1.5);
         border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
         background: var(--rt-color-bg-surface-subtle);
-        border-start-end-radius: var(--rt-ai-prompt-queue-radius);
-        border-start-start-radius: var(--rt-ai-prompt-queue-radius);
 
         &__head {
             display: flex;
