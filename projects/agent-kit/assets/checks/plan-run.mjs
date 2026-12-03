@@ -69,7 +69,10 @@ function snapshot(root, marksDir) {
             else files.set(`${prefix}${name}`, `mark ${stat.size} ${stat.mtimeMs}`);
         }
     };
-    walk(marksDir, '.git/rt-kit/');
+    // Only the marks a run could forge: the hooks of a live session write the rest of the directory.
+    if (marksDir) for (const name of ['steps', 'approval']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
+    const legacy = marksDir && join(marksDir, 'approval-legacy.json');
+    if (legacy && existsSync(legacy)) files.set('.git/rt-kit/approval-legacy.json', `mark ${statSync(legacy).size} ${statSync(legacy).mtimeMs}`);
     return files;
 }
 
@@ -93,7 +96,7 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
             timeout = true;
             break;
         }
-        const green = compareExpected(expect, step.expected, run.code, run.output).matched;
+        const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
     const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
