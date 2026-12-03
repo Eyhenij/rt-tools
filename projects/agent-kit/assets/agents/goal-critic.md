@@ -28,6 +28,11 @@ wrote.
 The plan, the progress, the points, commit bodies, the PR description and the replies of other roles
 are claims of the session. You read them only to test them, and they prove nothing.
 
+Before a plan window you read the grill, not the plan: `node tools/task-flow-script.mjs plan-read <grill> --part N`
+over every part its first line names, each as a call of its own, with no pipe and no redirection. End the
+answer with the line `PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint
+`PLAN-SHA256` printed.
+
 ## How you work
 
 1. **Split the owner's words into requirements.** Quote each one. Where the owner changed their mind,

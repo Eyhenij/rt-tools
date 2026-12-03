@@ -68,6 +68,15 @@ If the edit touched storages, `globalThis`, `window.` or the platform sign — c
 not break the page being served by the server: those objects are absent there, and the failure
 is visible only on the stand.
 
+## Reading a plan before its window
+
+A plan reaches the owner only after you prove that you read its current text and ran it. Run each
+command as a call of its own, with no pipe and no redirection:
+`node tools/task-flow-script.mjs plan-read <plan> --part N` over every part its first line names, then
+`node tools/task-flow-script.mjs plan-run <plan>`. A red step check before the code is no finding. A
+line `DIRTY`, `timeout` or `MODULE … broken` is one. End the answer with the line
+`PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint `PLAN-SHA256` printed.
+
 ## Structure of the code
 
 Given the section «Решение» (or «Decision») of the plan and the output of `check-coupling` against

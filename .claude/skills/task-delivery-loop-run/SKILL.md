@@ -123,7 +123,7 @@ A plan of the light path holds what the engine asks for and no more:
 
 «Решения нет» stands only where the change adds no code file, suite or symbol; otherwise the table of the
 pattern `code-design-choose`. The words «API и вид не меняются» are dropped for a change outside the packages. Before the menu of
-the approval the path is asked, and any answer but `none` sends the plan to both roles first:
+the approval the path is asked; its roles read the plan by `plan-read`, `qa-engineer` runs `plan-run`, the window is `plan-window`:
 
 ```bash
 node tools/review-path.mjs --plan docs/tasks/RT-N-<slug>/plan.md   # the path and its reasons
