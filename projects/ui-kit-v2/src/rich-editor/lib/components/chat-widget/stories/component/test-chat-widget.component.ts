@@ -1,0 +1,134 @@
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
+import { computed, effect, inject, input, ChangeDetectionStrategy, Component, Injectable, InputSignal, Signal } from '@angular/core';
+
+import { map, BehaviorSubject, Observable } from 'rxjs';
+
+import { ERtChatMessageStatus, IRtChat } from '../../../chat/rt-chat.model';
+import { RtChatWidgetCaptchaDirective } from '../../rt-chat-widget-captcha.directive';
+import { RtChatWidgetComponent } from '../../rt-chat-widget.component';
+import { ERtChatWidgetView, IRtChatWidget } from '../../rt-chat-widget.model';
+
+/** Состояния макета «Chat Widget» в том порядке, в каком они стоят в наборе Figma. */
+export enum ETestChatWidgetState {
+    Collapsed = 'collapsed',
+    CollapsedUnread = 'collapsed unread',
+    Intake = 'intake',
+    IntakeSending = 'intake sending',
+    Captcha = 'captcha',
+    CaptchaFailed = 'captcha failed',
+    Loading = 'loading',
+    Empty = 'empty',
+    Conversation = 'conversation',
+    SendFailed = 'send failed',
+    Unavailable = 'unavailable',
+}
+
+/** Ширина кадра: 1440 и 768 — окно в углу, 375 — во весь экран. */
+export enum ETestChatWidgetWidth {
+    Desktop = 1440,
+    Tablet = 768,
+    Phone = 375,
+}
+
+const HEIGHT: Readonly<Record<ETestChatWidgetWidth, number>> = {
+    [ETestChatWidgetWidth.Desktop]: 900,
+    [ETestChatWidgetWidth.Tablet]: 1024,
+    [ETestChatWidgetWidth.Phone]: 812,
+};
+
+/** Время постоянное: вычисленное на месте, оно уводило бы кадр каждый день. */
+const NOW: string = '2026-03-14T12:40:00.000Z';
+
+const PEER: string = 'Анна Смирнова';
+
+const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [
+    { id: 1, text: 'Сколько стоит?' },
+    { id: 2, text: 'Как подключить канал?' },
+];
+
+function thread(failed: boolean): IRtChat.Message[] {
+    return [
+        { id: 1, author: PEER, own: false, text: 'Добрый день! Можно заехать на час раньше?', createdAt: NOW },
+        {
+            id: 2,
+            author: 'Вы',
+            own: true,
+            status: failed ? ERtChatMessageStatus.Failed : ERtChatMessageStatus.Read,
+            text: 'Здравствуйте! Да, дом будет готов к 13:00.',
+            createdAt: NOW,
+        },
+        { id: 3, author: PEER, own: false, text: 'Спасибо, отлично!', createdAt: NOW },
+    ];
+}
+
+/** Подменный наблюдатель порогов: окно во весь экран в кадре 375 не зависит от ширины окна витрины. */
+@Injectable()
+class TestNarrowObserver {
+    public readonly narrowSource: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+
+    public observe(): Observable<BreakpointState> {
+        return this.narrowSource.pipe(map((matches: boolean): BreakpointState => ({ matches, breakpoints: {} })));
+    }
+}
+
+/**
+ * Виджет чата в кадре ширины макета. Кадр — коробка с `transform`: окно и кнопка закреплены по окну
+ * браузера, а в коробке с преобразованием они встают в её угол, как на странице этой ширины.
+ *
+ * В пакет не уезжает: `tsconfig.lib.json` исключает папки историй.
+ */
+@Component({
+    selector: 'app-chat-widget',
+    templateUrl: './test-chat-widget.component.html',
+    styleUrl: './test-chat-widget.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    providers: [TestNarrowObserver, { provide: BreakpointObserver, useExisting: TestNarrowObserver }],
+    imports: [RtChatWidgetComponent, RtChatWidgetCaptchaDirective],
+})
+export class TestRtChatWidgetComponent {
+    protected readonly State: typeof ETestChatWidgetState = ETestChatWidgetState;
+
+    protected readonly questions: readonly IRtChatWidget.QuickQuestion[] = QUESTIONS;
+
+    protected readonly height: Signal<number> = computed((): number => HEIGHT[this.width()]);
+
+    protected readonly open: Signal<boolean> = computed(
+        (): boolean => this.state() !== ETestChatWidgetState.Collapsed && this.state() !== ETestChatWidgetState.CollapsedUnread
+    );
+
+    protected readonly view: Signal<ERtChatWidgetView> = computed((): ERtChatWidgetView => {
+        const conversation: readonly ETestChatWidgetState[] = [
+            ETestChatWidgetState.Loading,
+            ETestChatWidgetState.Empty,
+            ETestChatWidgetState.Conversation,
+            ETestChatWidgetState.SendFailed,
+        ];
+        if (conversation.includes(this.state())) {
+            return ERtChatWidgetView.Conversation;
+        }
+
+        return this.state() === ETestChatWidgetState.Unavailable ? ERtChatWidgetView.Unavailable : ERtChatWidgetView.Intake;
+    });
+
+    protected readonly messages: Signal<IRtChat.Message[]> = computed((): IRtChat.Message[] => {
+        if (this.state() === ETestChatWidgetState.Empty || this.state() === ETestChatWidgetState.Loading) {
+            return [];
+        }
+
+        return thread(this.state() === ETestChatWidgetState.SendFailed);
+    });
+
+    protected readonly captcha: Signal<boolean> = computed(
+        (): boolean => this.state() === ETestChatWidgetState.Captcha || this.state() === ETestChatWidgetState.CaptchaFailed
+    );
+
+    public readonly state: InputSignal<ETestChatWidgetState> = input<ETestChatWidgetState>(ETestChatWidgetState.Conversation);
+
+    public readonly width: InputSignal<ETestChatWidgetWidth> = input<ETestChatWidgetWidth>(ETestChatWidgetWidth.Desktop);
+
+    constructor() {
+        // Порог окна во весь экран берётся у ширины кадра, а не у окна витрины.
+        const observer: TestNarrowObserver = inject(TestNarrowObserver);
+        effect((): void => observer.narrowSource.next(this.width() === ETestChatWidgetWidth.Phone));
+    }
+}

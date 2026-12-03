@@ -1,0 +1,23 @@
+<div class="app-chat-widget" qa-dataid="chat-widget-frame" [style.width.px]="width()" [style.height.px]="height()">
+    <rt-chat-widget
+        status="Отвечаем в течение часа"
+        placeholder="Напишите сообщение…"
+        [open]="open()"
+        [view]="view()"
+        [unread]="state() === State.CollapsedUnread ? 2 : 0"
+        [quickQuestions]="questions"
+        [sending]="state() === State.IntakeSending"
+        [captchaError]="
+            state() === State.CaptchaFailed
+                ? 'Проверка «я не робот» не загрузилась. Откройте окно ещё раз или отключите блокировщик рекламы.'
+                : ''
+        "
+        [messages]="messages()"
+        [loading]="state() === State.Loading">
+        @if (captcha()) {
+            <ng-template rtChatWidgetCaptcha>
+                <span class="app-chat-widget__captcha">Проверка «я не робот»</span>
+            </ng-template>
+        }
+    </rt-chat-widget>
+</div>

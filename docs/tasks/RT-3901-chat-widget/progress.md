@@ -19,8 +19,8 @@
 - [x] 2.1 Написать логику формы и быстрого вопроса с тестами
 - [x] 2.2 Написать компонент виджета, подписи кита и вход в `rich-editor`
 - [x] 2.3 Пройти линтер и типы кита
-- [>] 3.1 Показать все состояния в витрине на 1440, 768 и 375
-- [ ] 3.2 Снять числа витрины всего блока на трёх ширинах и сравнить с макетом: ключи с приставкой
+- [x] 3.1 Показать все состояния в витрине на 1440, 768 и 375
+- [>] 3.2 Снять числа витрины всего блока на трёх ширинах и сравнить с макетом: ключи с приставкой
 - [ ] 3.3 Получить одобрение витрины
 - [ ] 4.1 Влить PR в main
 - [ ] 4.2 Выпустить кит версией minor запуском `gh workflow run publish-ui-kit-v2.yml -f version=minor`
@@ -47,3 +47,36 @@
   «Chat Widget» — шапка, кнопка вызова, тело формы (4), переписки (4), сбоя загрузки, набор «Chat Widget»
   (20 вариантов, ключ `e739e87d44086c94c309dc5b4c7cfba4f300bdf2`); кадры 1440, 768, 375 на странице
   «RT-3901 Виджет чата».
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/chat-widget-0ee711
+**Branch:** RT-3901-chat-widget
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 3 of 4 — Витрина и совпадение
+- **Next step:** шаг 3.1 — истории витрины по правилу `rt-tools-storybook` (обёртка `TestRt*`,
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3901-chat-widget/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+?? ../../chat-widget/stories/
+```
+
+### Commits over the main branch
+
+```
+adbf62e73 feat(rt:ui-kit-v2): виджет чата поддержки rt-chat-widget (RT-3901)
+83f465c1c docs(rt:ui-kit-v2): выгрузки макета, одобрение макета и ход работы (RT-3901)
+da3b92285 docs(rt:ui-kit-v2): план, договорённость и макет виджета чата поддержки (RT-3901)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
