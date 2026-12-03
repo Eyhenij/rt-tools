@@ -93,3 +93,9 @@ The final text is a return value, without preambles.
 5. Whether the route is optimal: what to drop, what to reorder, what is missing; while planning, the
    ratings of the ideas.
 6. Sources, and the list of hypotheses to check.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.

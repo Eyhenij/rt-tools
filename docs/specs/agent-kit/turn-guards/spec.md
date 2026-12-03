@@ -77,6 +77,17 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   by any other substitution, or relative after a `cd` that is not the first command, is not seen, and
   such a monitor passes; so does a monitor of a subagent, whose record has no answer of the host for
   its background, and a `for ((…))` loop.
+- **A second launch of a role on the same branch is refused while the host can continue the first.**
+  The refusal names the instance, and the next review goes to it by `SendMessage` with only what
+  changed. A fresh instance reads everything anew: on 3 December 2026 one plan of RT-3887 cost 176
+  launches of roles, 168 of them repeats on the same branch. A role is held when it has a file in the
+  agents directory of the tree; a built-in type of the host has none. The task of a launch is the
+  branch the host wrote into its line of the record, cut to the task key where it carries one; the
+  task of the call is the branch of its working directory. The description is not judged: the
+  executor's word is no boundary. A finished instance holds the role too — the host writes
+  `canContinueAgent: true` into its launch result; one it says it cannot continue, or one a
+  `SendMessage` to came back as an error, holds nothing. A call made inside a role, a session with no
+  record and a host with no `jq` are not judged.
 - **A role switched off by the tree does not hold the guard at it.** The tree names the switched-off
   roles by a list in its setting, and the guard at such a role exits silently. What is switched off is
   the mandatory call, not the role itself: its file stays laid out, and it can be called at any

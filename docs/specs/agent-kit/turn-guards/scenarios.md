@@ -125,6 +125,40 @@ And the entry of the turn names `TaskStop` of own background once per task and s
 
 Covered: `projects/agent-kit/tests/owner-stop-call-guard.test.sh`.
 
+### SC-AK-2150 — a second launch of a role on the same branch is refused
+
+Given a session record holding a launch of a role with a file in the agents directory, on a branch, and its result with `agentId`
+When `Agent` is called with the same role on the same branch
+Then the call is refused, and the refusal names the instance and says to write to it by `SendMessage`
+And an instance already written to holds the role, a branch of the same task key holds it, a branch with no key is compared whole
+And on real lines of the host the second launch of `product-strategist` and of `goal-critic` is refused with their ids
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2151 — a built-in type and a first launch pass
+
+Given a session record holding a launch of `qa-engineer`
+When `Agent` is called with `Explore`, `general-purpose` or another role with a file never launched in the session
+Then the call passes
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2152 — an instance the host cannot continue and another branch pass
+
+Given a launch whose result says `canContinueAgent: false`, or one a `SendMessage` to came back as an error, or one made on another branch
+When `Agent` is called with the same role
+Then the call passes
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
+### SC-AK-2153 — a call inside a role, no record and no jq are not judged
+
+Given a call whose input carries `agent_id`, a record path that does not exist, or a host with no `jq`
+When `Agent` is called with a role already launched
+Then the call passes and the hook prints nothing
+
+Covered: `projects/agent-kit/tests/role-once-guard.test.sh`.
+
 ### SC-AK-2017 — a Monitor that prints a line on every step of own background is refused
 
 Given a live own Bash task in the background, or a Bash call in the background with no answer yet
