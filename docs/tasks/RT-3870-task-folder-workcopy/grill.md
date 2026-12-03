@@ -48,6 +48,8 @@
 
 **Tasks of the grill:** 1
 
+**Draft:** `docs/specs/agent-kit/tree-profile/proposed/task-folder-workcopy/`
+
 ## Questions and answers
 
 **В дереве с папкой задачи только в рабочей копии — что делать с записью архива при закрытии?**
