@@ -196,6 +196,10 @@ export const GUARD_SETTINGS = {
         '(?:^|/)task-flow-script\\.mjs$',
         '^projects/agent-kit/assets/checks/flow-[\\w-]+\\.mjs$',
         '^tools/flow-[\\w-]+\\.mjs$',
+        // The plan gate: its engine files, the legacy marks it lists once, and the role records it reads.
+        '(?:^projects/agent-kit/assets/checks/|^tools/)plan-[\\w-]+\\.mjs$',
+        '(?:^|/)rt-kit/approval-legacy\\.json$',
+        '/subagents/agent-[\\w-]+\\.(?:jsonl|meta\\.json)$',
     ],
 };
 

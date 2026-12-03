@@ -124,7 +124,7 @@ export function planWindow(input, { key, hash, text = null }) {
     const yes = plan?.options?.find((option) => option.label === `Одобряю план ${key}`);
     const exact =
         Boolean(plan) &&
-        questions.filter((question) => APPROVAL.test(JSON.stringify(question.options ?? []))).length === 1 &&
+        questions.length === 1 &&
         plan.header === 'План' &&
         plan.multiSelect !== true &&
         labels.length === 2 &&

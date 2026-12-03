@@ -36,6 +36,7 @@ import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
+import { lightOf } from './plan-commands.mjs';
 import { planProofFault, planWindow } from './plan-proof.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -126,7 +127,7 @@ export function pathRoles(root, text) {
     }
     const off = new Set(Array.isArray(settings.rolesOff) ? settings.rolesOff : []);
     const agents = settings.layout?.agents ?? '.claude/agents';
-    const roles = rolesOfPlan(root, text).length === 0 ? ['qa-engineer'] : PATH_ROLES;
+    const roles = lightOf(root, text) ? ['qa-engineer'] : PATH_ROLES;
     return roles.filter((role) => !off.has(role) && mainText(root, `${agents}/${role}.md`) !== null);
 }
 

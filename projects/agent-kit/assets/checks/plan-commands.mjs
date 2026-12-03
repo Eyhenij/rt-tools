@@ -14,7 +14,9 @@
  * ctx: { git, steps, expect, root, marksDir, tasksDir }; `plan-ask-call` adds { input, records(), roles(text),
  * holds(branch, sha) }.
  */
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -97,6 +99,30 @@ function listLegacy(marksDir) {
     }
     mkdirSync(marksDir, { recursive: true });
     writeFileSync(list, `${JSON.stringify(legacy, null, 2)}\n`);
+}
+
+/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
+export function lightOf(root, text) {
+    const git = (argv) => spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
+    const main = ['origin/HEAD', 'origin/main', 'main'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]).status === 0);
+    if (!main) return false;
+    let command = '';
+    try {
+        command = JSON.parse(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}').planRolesCommand ?? '';
+    } catch {
+        return false;
+    }
+    if (typeof command !== 'string' || !command) return false;
+    const named = [...command.matchAll(/[\w./-]+/g)].map(([word]) => word).filter((word) => word.includes('/') && existsSync(join(root, word)));
+    if (git(['diff', '--quiet', main, '--', '.claude/rt-kit/checks.json', ...named]).status !== 0) return false;
+    const holder = mkdtempSync(join(tmpdir(), 'rt-plan-light-'));
+    try {
+        writeFileSync(join(holder, 'plan.md'), text);
+        const run = spawnSync('sh', ['-c', `${command} "$1"`, 'sh', join(holder, 'plan.md')], { cwd: root, encoding: 'utf8', timeout: 60_000 });
+        return run.status === 0 && run.stdout.trim() === 'none';
+    } finally {
+        rmSync(holder, { recursive: true, force: true });
+    }
 }
 
 const refuse = (text) => ({ refuse: true, text });

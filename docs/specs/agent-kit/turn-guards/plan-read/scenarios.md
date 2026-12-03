@@ -120,7 +120,7 @@ Given a mark without `H` in the legacy list, the same mark after a replacement l
 When each is checked
 Then only the first holds
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Coverage: partial — `projects/agent-kit/tests/plan-proof.test.sh` checks a mark from the list, a revised one and one left out; the list does not yet leave out a mark whose window the measure counts unread.
 
 ### SC-AK-2139 — only the chosen option of the exact form gives a mark
 
