@@ -39,7 +39,7 @@ send() {
 # last field of the record where the directory of the call is no repository.
 call() {
     local out
-    out="$(jq -cn --arg p "${3-$P}" --arg r "$1" --arg w "$TMP" --arg a "${2:-}" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Agent",tool_input:{subagent_type:$r,description:"ревью RT-99",prompt:"x"},transcript_path:$p,cwd:$w} + (if $a == "" then {} else {agent_id:$a} end)' |
+    out="$(jq -cn --arg p "${3-$P}" --arg r "$1" --arg w "$TMP" --arg a "${2:-}" --arg u "${4:-}" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Agent",tool_input:{subagent_type:$r,description:"ревью RT-99",prompt:"x"},transcript_path:$p,cwd:$w} + (if $a == "" then {} else {agent_id:$a} end) + (if $u == "" then {} else {tool_use_id:$u} end)' |
         (cd "$TMP" && CLAUDE_PROJECT_DIR="$TMP" bash "$H" 2>/dev/null))"
     printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' >"$TMP/reason" 2>/dev/null
     [ -z "$out" ] && echo PASS || printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "deny"'
@@ -57,6 +57,20 @@ fresh; launch 9 qa-engineer feature/x; put '{"type":"user","gitBranch":"feature/
 report 'SC-AK-2150 — ветка без ключа сравнивается целиком' "$(call qa-engineer)" deny
 put '{"type":"user","gitBranch":"feature/y","message":{"content":"x"}}'
 report 'SC-AK-2152 — другая ветка без ключа' "$(call qa-engineer)" PASS
+
+# A call the host wrote into the record before asking, with no result yet, in the message of the model $3.
+asked() { put "$(jq -cn --arg id "$1" --arg r "$2" --arg m "$3" '{type:"assistant",gitBranch:"RT-7-x",message:{id:$m,content:[{type:"tool_use",id:("p"+$id),name:"Agent",input:{subagent_type:$r,prompt:"x",run_in_background:"true"}}]}}')"; }
+fresh; launch 10 goal-critic RT-7-x; asked 1 qa-engineer m1; asked 2 qa-engineer m1
+report 'SC-AK-2150 — второй вызов той же роли в том же сообщении' "$(call qa-engineer '' "$P" p2)" deny
+report 'SC-AK-2150 — отказ говорит, что id придёт' "$(grep -c 'once its id comes' "$TMP/reason")" 1
+report 'SC-AK-2151 — первый вызов того же сообщения проходит' "$(call qa-engineer '' "$P" p1)" PASS
+report 'SC-AK-2151 — хост не дал tool_use_id' "$(call qa-engineer)" PASS
+fresh; launch 11 goal-critic RT-7-x; asked 3 qa-engineer m0; asked 4 qa-engineer m2
+report 'SC-AK-2151 — вызов без результата из другого сообщения не держит роль' "$(call qa-engineer '' "$P" p4)" PASS
+fresh; launch 12 qa-engineer HEAD
+report 'SC-AK-2153 — оторванная голова не судится' "$(call qa-engineer)" PASS
+fresh; launch 13 qa-engineer RT-7-x; send 13 a13 fail; send 14 a13
+report 'SC-AK-2150 — удачный SendMessage после ошибки снова держит роль' "$(call qa-engineer)" deny
 
 # --- SC-AK-2151 — встроенный тип и первый запуск проходят ----------------------------------------
 fresh; launch 4 qa-engineer RT-7-x

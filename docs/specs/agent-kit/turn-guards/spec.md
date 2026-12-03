@@ -86,8 +86,11 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
   task of the call is the branch of its working directory. The description is not judged: the
   executor's word is no boundary. A finished instance holds the role too — the host writes
   `canContinueAgent: true` into its launch result; one it says it cannot continue, or one a
-  `SendMessage` to came back as an error, holds nothing. A call made inside a role, a session with no
-  record and a host with no `jq` are not judged.
+  `SendMessage` to came back as an error last, holds nothing. An earlier call of the same role in the
+  same message of the model holds it too while its result has not come; the first of them passes. The
+  call is found by the `tool_use_id` the host gives the hook, its neighbours by the id of the message;
+  with no `tool_use_id` this is not judged. A call made inside a role, a detached head, a session with
+  no record and a host with no `jq` are not judged.
 - **A role switched off by the tree does not hold the guard at it.** The tree names the switched-off
   roles by a list in its setting, and the guard at such a role exits silently. What is switched off is
   the mandatory call, not the role itself: its file stays laid out, and it can be called at any

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/role-once-guard.sh · 78077b915a15 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/role-once-guard.sh · 1247eddd305d · правится надстройкой, не здесь
 # rt-hook: PreToolUse Agent|Task
-# Requires: hooks/hook-input.sh, hooks/decide.sh
+# Requires: hooks/hook-input.sh, hooks/decide.sh, hooks/utf8.sh
 #
 # The guard of one instance per role. A second launch of a role that has a file in the agents
 # directory is refused while the session holds an instance of that role for the same task that the
@@ -53,38 +53,45 @@ agents="$(jq -r '.layout.agents // ".claude/agents"' "$root/.claude/rt-kit.json"
 # line of the record where git answers nothing.
 branch="$(git -C "$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)" branch --show-current 2>/dev/null)"
 [ -n "$branch" ] || branch="$(tail -n 200 "$record" 2>/dev/null | jq -r '.gitBranch // empty' 2>/dev/null | tail -n 1)"
+# A detached head names no task: launches made during a rebase would all share the task «HEAD».
+case "$branch" in '' | HEAD) exit 0 ;; esac
 
 # The instance of the role launched on the same task that the host can continue, or nothing. The record is filtered by
 # fixed strings first: it grows to tens of megabytes, and only the lines of launches, their results
 # and the messages to instances matter. The task of a launch is the branch the host wrote into its
 # line, cut to the task key where the branch carries one: the description is the executor's word,
-# and a word is no boundary.
+# and a word is no boundary. An earlier call of the same role in the same message of the model holds
+# the role as well while its result has not come: the call itself is found by its `tool_use_id`, its
+# neighbours by the id of the message. A host that gives no `tool_use_id` is not judged on that.
 rt_role_instance() {
     grep -F -e '"name":"Agent"' -e '"name":"Task"' -e '"agentId"' -e '"name":"SendMessage"' \
         -e '"is_error":true' -e '"success":false' "$record" 2>/dev/null |
-        jq -rs --arg role "$role" --arg branch "$branch" "$RT_ROLE_PROGRAM" 2>/dev/null
+        jq -rs --arg role "$role" --arg branch "$branch" --arg self "$(printf '%s' "$input" | jq -r '.tool_use_id // empty')" \
+            "$RT_ROLE_PROGRAM" 2>/dev/null
 }
 
 # shellcheck disable=SC2016
 RT_ROLE_PROGRAM='
 def task($b): (($b // "") | (capture("^(?<k>[A-Z][A-Z0-9]*-[0-9]+)") | .k) // .);
-def uses: [.[] | .gitBranch as $g | .message.content? | arrays | .[]
-    | select(.type? == "tool_use") | . + {branch: $g}];
+def uses: [to_entries[] | .key as $at | .value.gitBranch as $g | .value.message.id as $m
+    | .value.message.content? | arrays | to_entries[] | .key as $pos | .value
+    | select(.type? == "tool_use") | . + {branch: $g, mid: $m, at: ($at * 1000 + $pos)}];
 def results: [.[] | select(.message.content? | arrays) as $l | $l.message.content[]
     | select(.type? == "tool_result") | {id: .tool_use_id, error: (.is_error == true), tu: $l.toolUseResult}];
-(uses | unique_by(.id)) as $u
+(uses | group_by(.id) | map(.[0]) | sort_by(.at)) as $u
 | results as $r
-| $branch as $now
-| ([$r[] | select(.tu.agentId? != null) | {key: .id, value: .tu}] | from_entries) as $launched
-| ([$u[] | select(.name == "SendMessage") | .id]) as $sends
-| ([$r[] | select(.id as $id | $sends | index($id)) | select(.error or .tu.success? == false) | .id]) as $failed
-| ([$u[] | select(.name == "SendMessage" and (.id as $id | $failed | index($id))) | .input.to]) as $dead
-| [$u[] | select((.name == "Agent" or .name == "Task") and .input.subagent_type? == $role)
-    | ($launched[.id] // null) as $res | select($res != null)
-    | select($res.canContinueAgent != false)
-    | select(($dead | index($res.agentId)) | not)
-    | select(task(.branch) == task($now))
-    | $res.agentId] | last // empty'
+| ([$r[] | {key: .id, value: .}] | from_entries) as $answer
+| [$u[] | select((.name == "Agent" or .name == "Task") and .input.subagent_type? == $role and task(.branch) == task($branch))] as $same
+| ([$u[] | select(.name == "SendMessage") | {to: .input.to, bad: (($answer[.id] // null) as $a | $a != null and ($a.error or $a.tu.success? == false))}]
+   | group_by(.to) | map(select(last.bad) | .[0].to)) as $dead
+| [$same[] | ($answer[.id].tu // null) as $res | select($res.agentId? != null)
+    | select($res.canContinueAgent != false and (($dead | index($res.agentId)) | not))
+    | $res.agentId] as $held
+| ([$u[] | select(.id == $self)] | first // null) as $me
+| [$same[] | select($me != null and $me.mid != null and .mid == $me.mid and .at < $me.at and $answer[.id] == null)] as $pending
+| if ($held | length) > 0 then $held | last
+  elif ($pending | length) > 0 then "the instance the earlier call of this message starts, once its id comes"
+  else empty end'
 
 instance="$(rt_role_instance)"
 [ -n "$instance" ] || exit 0
