@@ -298,6 +298,18 @@ rm -f "$TF_APPROVAL"
 printf '%s\n' '{"type":"user","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
 report "plan: SC-AK-1411 — без вызовов ролей метки нет" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
 
+# SC-AK-2139 — метку даёт только выбранный вариант окна точной формы с текущим отпечатком
+rm -f "$TF_APPROVAL"
+tf_record exact
+report "plan: SC-AK-2139 — выбранное «Одобряю план RT-2» окна точной формы — метка" "$(tf_red | grep -c 'approval mark is written.* code=0')" 1
+rm -f "$TF_APPROVAL"
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 | jq -c 'if .type == "assistant" then .message.content[0].input.questions[0].options[0].preview += "\nпрежний текст" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — окно с прежним текстом плана метки не даёт" "$(tf_red | grep -c 'no chosen «Одобряю план RT-2».* code=1')" 1
+{ printf '%s\n' "$TF_ROLES"; printf '%s\n' '{"type":"user","uuid":"t2","message":{"role":"user","content":"Одобряю план RT-2"}}'; } > "$TF_REC"
+report "plan: SC-AK-2139 — набранное «Одобряю план RT-2» метки не даёт" "$(tf_red | grep -c 'no chosen «Одобряю план RT-2».* code=1')" 1
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 | jq -c 'if .type == "user" then .toolUseResult.answers["Одобряете план RT-2?"] = "одобряю" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — «Другое» со словом «одобряю» метки не даёт" "$(tf_red | grep -c 'no chosen\|no approving answer')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
+
 # SC-AK-1950 — дерево ответило none: метка без вызова ролей, по ответу после коммита плана
 mkdir -p "$TF_RED/.claude/rt-kit"
 printf '{"planRolesCommand":"grep -q Steps \\"$1\\" && echo none #"}' > "$TF_RED/.claude/rt-kit/checks.json"

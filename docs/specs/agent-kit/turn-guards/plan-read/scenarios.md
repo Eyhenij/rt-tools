@@ -128,7 +128,7 @@ Given answers: the chosen «Одобряю план <key>» of an exact-form win
 When `plan-red` looks for the approval
 Then only the first gives a mark
 
-Covered: `projects/agent-kit/tests/flow-approval.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 ### SC-AK-2140 — the exit from plan mode needs the proofs or a pointer
 

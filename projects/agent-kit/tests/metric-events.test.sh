@@ -394,8 +394,9 @@ report "правило: объявлено только существующее
 # шестой — запрет вызовов после остановки `owner-stop-call-guard.sh`, правило `turn-conduct`; двадцать
 # седьмой — отказ Monitor по своему фоновому `monitor-stream-guard.sh`, правило `turn-conduct`; двадцать
 # восьмой — отказ вопроса владельцу ночью `night-ask-guard.sh`, правило `autonomous-work`; двадцать
-# девятый — отказ окна разрешения среды ночью `night-permission-guard.sh`, то же правило.
-report "правило: объявление есть у проверок" "$(grep -l '^RT_GUARD_RULE=' "$HOOKS"/*.sh | wc -l | tr -d ' ')" "29"
+# девятый — отказ окна разрешения среды ночью `night-permission-guard.sh`, то же правило; тридцатый —
+# отказ окна о плане и выхода из режима плана без чтения ролями `plan-ask-guard.sh`, правило `task-flow`.
+report "правило: объявление есть у проверок" "$(grep -l '^RT_GUARD_RULE=' "$HOOKS"/*.sh | wc -l | tr -d ' ')" "30"
 
 tree="$(fixture_tree)"
 gate_in() {

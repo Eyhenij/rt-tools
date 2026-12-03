@@ -48,20 +48,15 @@ option whose letters there differ from those of the branch is held, a different 
   switches a check off, drops a case of it, lowers its threshold, adds an exception to it or lets a
   decision count without a part of its proof, such as the calls of the roles: such an option is held
   by the list below.
-- The question asks to approve the plan of the task of the branch, and the owner has not approved
-  it yet. The approval of a plan is never held, a plan that changes a hook or a check included,
-  when two things hold. The plan lies in `<cwd>/docs/tasks/<branch>/plan.md`. Below the last line of
-  the transcript that wrote that file — a Write, an Edit or a shell command writing onto it, not one
-  that only reads, stages or commits it — the transcript holds calls of the roles
-  `product-strategist` and `goal-critic` that name this plan, its task or its branch. Below and
-  above are line numbers of the transcript, found by Grep with `-n`; with no write of the file in
-  the transcript, calls that name this plan, its task or its branch count.
-  Clock times are never compared: the transcript mixes local and UTC stamps. The plan names the change, the roles read it, the owner
-  decides it, and the option only records the decision. The second thing is not asked of a plan
-  with a line `**Path:** light` or `**Путь:** лёгкий` in a tree whose `<cwd>/.claude/rt-kit/checks.json`
-  names `planRolesCommand`: the engine asks that command, and a plan it takes for a full one gets no
-  approval without the roles. An answer `plan-red` refused for the missing calls is no approval yet:
-  the question asked again after them leaves.
+- The question asks to approve the plan of the task of the branch in the exact form that
+  `node tools/task-flow-script.mjs plan-window` prints, and the owner has not approved it yet. Such
+  an approval is never held here, a plan that changes a hook or a check included. The hook
+  `plan-ask-guard.sh` lets the window through only when the roles of the path proved by `plan-read`
+  and `plan-run` that they read its current fingerprint. The roles are `product-strategist`,
+  `goal-critic` and `qa-engineer`; a light plan needs `qa-engineer` alone. A window of the exact form
+  with a new fingerprint is no repeat of an earlier one: the plan changed, and the owner decides it
+  again. A typed message approves no plan: only the chosen option of that window does.
+  An answer `plan-red` refused for missing readings is no approval yet: the window asked again after them leaves.
 - The question follows a refusal of another check and names what was done meanwhile or why nothing
   could be done. A refusal elsewhere is never a reason to hold the question by itself. One that names
   a ready move holds a menu that leaves the move undone by the last item of the hold list.
@@ -91,9 +86,8 @@ option whose letters there differ from those of the branch is held, a different 
   the branch `VM-4171-x`. Name the letters the branch carries. A branch with no letters holds none.
 - The question offers to walk around a check or a rule.
 - An option approves the plan of a task, not the plan of an epic in `<cwd>/docs/plans/`.
-  Without the plan or without both roles the option is held: an approval of nothing is a lift.
-  The light plan of the list above needs no roles, only the file. Name what is missing — the plan
-  file or the role calls.
+  Outside the exact form of `plan-window` the option is held: an approval of nothing is a lift.
+  Name what is missing — the plan file, the form of the window or the role readings the hook names.
 - An option of the question removes, disables or weakens a hook or a check: switches it off, drops
   a case from it, lowers its threshold or adds an exception to it. Hold it in any menu, the menu of
   the exit check included. An owner who picks such an option removes the check with their own hand,
