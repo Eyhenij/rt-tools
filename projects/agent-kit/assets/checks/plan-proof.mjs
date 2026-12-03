@@ -84,14 +84,14 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         const own = role === 'goal-critic' && grillHash ? grillHash : hash;
         const file = own === hash ? planFile : grillFile;
         const mine = records.filter((record) => record.agentType === role);
-        const read = mine.find((record) => readProof(record, own)?.whole);
+        const read = mine.findLast((record) => readProof(record, own)?.whole);
         if (!read) {
-            const partial = mine.map((record) => readProof(record, own)).find(Boolean);
+            const partial = mine.map((record) => readProof(record, own)).findLast(Boolean);
             missing.push({ role, why: partial ? `read ${partial.seen.size} of ${partial.parts} parts` : 'no canonical reading of this fingerprint', prompt: promptFor(role, own, file) });
             continue;
         }
         if (role === 'qa-engineer') {
-            const run = mine.map((record) => runProof(record, hash)).find(Boolean);
+            const run = mine.map((record) => runProof(record, hash)).findLast(Boolean);
             if (run !== 'ok') {
                 missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: promptFor(role, hash, planFile) });
                 continue;
