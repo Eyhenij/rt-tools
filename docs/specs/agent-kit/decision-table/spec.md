@@ -116,7 +116,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-conflict.sh` | — (tier of delivery) | helper | takes_new_work, own_pr_conflicting, neighbour_pr_conflicting | Bash:task-new, Bash:task-move-in-progress, Bash:git-branch-create, Bash:gh-pr-create | deny / context (via git-guard-delivery) |
 | `git-guard-delivery-draft.sh` | — (tier of delivery) | helper | pr_reviewed, pr_conflicting, task_folder_in_branch | Bash:gh-pr-ready | deny (via git-guard-delivery) |
 | `git-guard-delivery-epic.sh` | — (tier of delivery) | helper | task_in_epic, epic_branch_unique_remote, base_has_epic_tip, epic_has_main_tip, pr_base_is_epic, branch_has_epic_tip, epic_folders_left | Bash:git-branch-create, Bash:gh-pr-create | deny (via git-guard-delivery) |
-| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
+| `git-guard-delivery-folder.sh` | — (tier of delivery) | helper | task_folder_in_branch, archive_gained, task_folder_on_disk, task_folder_added, draft_spec_merged, folder_skip_declared | Bash:gh-pr-create, Bash:gh-pr-ready, Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-identity.sh` | — (tier of delivery) | helper | pr_author_is_reviewer, token_answers_foreign | Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-merge.sh` | — (tier of delivery) | helper | pr_tip_run_green | Bash:gh-pr-merge | deny (via git-guard-delivery) |
 | `git-guard-delivery-merged.sh` | — (tier of delivery) | helper | branch_pr_merged | Bash:git-push | deny (via git-guard-delivery) |
@@ -125,12 +125,12 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `git-guard-delivery-task.sh` | — (tier of delivery) | helper | task_exists, task_open, task_on_board, task_assigned, task_numbered, task_column | Bash:git-branch-create, Bash:git-push, Bash:gh-pr-create | deny (via git-guard-delivery) |
 | `git-guard-delivery-tree.sh` | — (tier of delivery) | helper | command_in_foreign_tree | — | — |
 | `git-guard-delivery.sh` | PreToolUse Bash\|webstorm terminal/tool | guard | branch_is_task_branch, task_exists, task_open, task_on_board, task_assigned, task_column_taken, base_has_main_tip, branch_has_main_tip, pr_title_numbered, pr_author_not_reviewer; the tier facts above | Bash: branch, commit, push, PR create/ready/merge, task:new, task:move | deny / context |
-| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
+| `git-guard-discard.sh` | PreToolUse Bash\|webstorm | guard | tree_dirty, task_folder_on_disk, discard_declared | Bash:git-reset-hard, Bash:git-checkout--, Bash:git-restore, Bash:git-clean-f | deny |
 | `git-guard-main.sh` | PreToolUse Bash\|webstorm | guard | branch_is_main | Bash:git-commit | deny |
 | `git-guard-no-verify.sh` | PreToolUse Bash\|webstorm | guard | hooks_skipped | Bash:git-commit, Bash:git-push | deny |
 | `git-guard-push-ahead.sh` | — (run by hand/agent) | helper | tree_dirty, push_adds_commits, push_node_pinned; writes push_marks_green | — | — (exit codes to its caller) |
 | `git-guard-push-marks.sh` | — | helper | push_marks_green, tree_dirty, push_adds_commits | — | — |
-| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left | — | — (lines to its caller) |
+| `git-guard-push-ready.sh` | — (sourced by the run ahead) | helper | branch_has_epic_tip, branch_has_main_tip, epic_folders_left, task_folder_added | — | — (lines to its caller) |
 | `git-guard-push-tests.sh` | PreToolUse Bash\|webstorm\|mcp__terminal__run_in_terminal | guard | push_plain_single, push_from_session_copy, push_adds_commits, push_node_pinned, push_marks_green, tree_dirty | Bash:git-push, mcp:terminal-push | deny |
 | `git-guard-tree-assignment.sh` | — (tier of delivery) | helper | copy_assignment_ok, assigned_epic_open | Bash:git-branch-create | deny (via git-guard-delivery) |
 | `glossary-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | glossary_present | SessionStart | context-only |
@@ -263,3 +263,5 @@ None.
   «delivery» too.
 - 2026-11-17 — the hooks decide by the table through one decider; the reverse probe and the rows of
   the two hooks of git closed both open questions.
+- 2026-12-03 — the facts `task_folder_on_disk` and `task_folder_added` of a tree whose task folder
+  lives in the working copy: the delivery helper, the discard guard and the check before a push.
