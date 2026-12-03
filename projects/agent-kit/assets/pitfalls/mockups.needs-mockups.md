@@ -84,4 +84,7 @@ outside the tree, in the design tool and in the owner's words. The checks above 
 
 ## Pitfalls
 
-No trap of this rule is recorded yet. A trap met on an edit lands here, under this heading.
+- **A size written to a node nested in a kit copy is dropped without a word.** The design tool
+  takes the write, answers with no error and keeps the size of the component the copy comes from.
+  The node is read back after every write. A size that did not stay is written after the copy is
+  detached from its component, and the detached copy is named in the report to the owner.

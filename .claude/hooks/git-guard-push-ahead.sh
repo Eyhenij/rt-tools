@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-push-ahead.sh · 12ee80280629 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-push-ahead.sh · 83d8c6202bac · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #
@@ -91,6 +91,14 @@ if command -v rt_node_pinned_dir >/dev/null 2>&1; then
     [ -n "$node_dir" ] && PATH="$node_dir:$PATH"
 fi
 
+# The number of the run lies in the git directory of this copy while the set runs: a compaction under it
+# writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it. It is
+# put before the copy is first read, and a run removes only its own number.
+run_mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
+printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""
+rt_ahead_unmark() { [ -n "$run_mark" ] && [ "$(head -1 "$run_mark" 2>/dev/null)" = "$$" ] && rm -f "$run_mark"; }
+trap 'rt_ahead_unmark' EXIT
+
 # A mark vouches for the tree of the head, and the checks run over the working copy: with edits
 # outside the index the run would write marks for content that does not leave.
 rt_push_mark_clean || {
@@ -131,7 +139,7 @@ step_pid=""
 starting=""
 # The seconds a stopped step gets after INT, and twice as many after TERM.
 stop_wait="${RT_PUSH_STOP_WAIT:-10}"
-trap 'rm -f "$step_out"' EXIT
+trap 'rm -f "$step_out"; rt_ahead_unmark' EXIT
 
 # The processes of `$*` and all that hang on them: by the parent and by the group. A step puts its
 # servers and its scenarios into groups of their own, and a child whose parent is gone is told by the
