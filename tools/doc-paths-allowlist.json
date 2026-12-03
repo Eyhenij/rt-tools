@@ -249,6 +249,26 @@
     "menu/sub-menu-resize.ts": {
       "reason": "the first kit is removed from the tree; the epic plan and an older plan name it only to say it is gone",
       "task": "RT-3304"
+    },
+    "fix/RT-7": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "fix/AB-1": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "feature/RT-7": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "type/key-number": {
+      "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
+      "task": "RT-3861"
+    },
+    "docs/tasks/fix/RT-7": {
+      "reason": "the task folder of a branch fix/RT-7 in a tree whose profile names the form <type>/<KEY>-<n>: an example of where such a folder lies, not a folder of this tree",
+      "task": "RT-3861"
     }
   }
 }

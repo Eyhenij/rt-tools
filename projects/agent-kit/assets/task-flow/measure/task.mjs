@@ -3,13 +3,12 @@
  * and left the first column of the work queue; a commit of the branch added the task folder. Kept
  * for the life of the branch once met.
  */
-import { taskOfBranch } from './epic-text.mjs';
 import { taskFolder, under } from './text.mjs';
 
 export function taken({ git, host }) {
     return () => {
         const branch = git.branch();
-        const task = taskOfBranch(branch);
+        const task = git.taskOf(branch);
         if (task === null) return false;
         const key = `exit4:${branch}`;
         if (host.recalled(key)) return true;

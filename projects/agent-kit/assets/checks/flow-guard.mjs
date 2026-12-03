@@ -294,8 +294,9 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         // The directories a copy, a move, a removal or a checkout writes into, and whether it reaches below.
         // A copy of named files is judged by the names it lands; a tree, or a source the shell expands, by its target.
         // A whole task folder is removed or moved away as the taking-apart does, and made from the template
-        // when it does not stand yet; a write into a standing folder from anything else is judged below.
-        const [taskFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test((DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? ''));
+        // when it does not stand yet; a write into a standing folder from anything else is judged below. A branch `type/key-number` keeps its folder a level deeper (`fix/RT-7`), and only that folder counts.
+        const pathOf = (word) => (DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? '', [oneFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test(pathOf(word)));
+        const taskFolder = (word) => (ctx.branchForm === 'type/key-number' ? Boolean(ctx.taskFolder) && new RegExp(`(?:^|/)${escape(ctx.taskFolder)}/?$`).test(pathOf(word)) : oneFolder(word));
         const sources = operands.filter((word) => word !== into);
         if (name === 'cp' && into && taskFolder(into) && sources.every(template) && !ctx.read?.(`${at(into)}/progress.md`)) continue;
         const sub = name === 'git' ? args.find((arg, k) => !arg.startsWith('-') && !['-C', '-c'].includes(args[k - 1])) : null;

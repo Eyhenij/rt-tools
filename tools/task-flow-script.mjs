@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/task-flow-script.mjs · f5b529636e2e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/task-flow-script.mjs · 20f14e8f394d · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -100,6 +100,9 @@ export function measureStates(model, read) {
     };
     const exits = {};
     let firstUnknown = null;
+    // What the hosting said when it did not answer: a refusal of its settings reads the same as
+    // silence, and the line names it so the cause is not guessed.
+    let hosting = null;
     for (const [index, state] of model.states.entries()) {
         let met;
         try {
@@ -108,13 +111,14 @@ export function measureStates(model, read) {
             if (error?.name !== SILENT) throw error;
             exits[state.key] = 'unknown';
             firstUnknown ??= index;
+            hosting ??= String(error.message ?? '').split('\n')[0].trim() || null;
             continue;
         }
         exits[state.key] = met;
-        if (!met) return { state: state.title, index: index + 1, reason: null, exits, ...gapsOf(model, state.exit, measured) };
+        if (!met) return { state: state.title, index: index + 1, reason: null, ...(hosting && { hosting }), exits, ...gapsOf(model, state.exit, measured) };
     }
     if (firstUnknown !== null) {
-        return { state: model.states[firstUnknown].title, index: firstUnknown + 1, reason: 'the hosting did not answer twice', exits };
+        return { state: model.states[firstUnknown].title, index: firstUnknown + 1, reason: 'the hosting did not answer twice', ...(hosting && { hosting }), exits };
     }
     return { state: null, index: model.states.length + 1, reason: 'the end of the scenario', exits };
 }
@@ -165,6 +169,7 @@ export function measureLines(model, result, night = null) {
         lines.push(`state: ${result.state} (${result.index} of ${total})`);
         lines.push(`next: ${nightAction(state, night)} (${state.pattern ?? ''})`);
         if (result.reason) lines.push(`reason: ${result.reason}`);
+        if (result.hosting) lines.push(`hosting: ${result.hosting}`);
         lines.push(...(result.gaps ?? []).map((gap) => `not held: ${gap}`));
     }
     for (const [i, s] of model.states.entries()) {
@@ -248,8 +253,9 @@ async function runVerdict(model, base) {
         const source = await openSources(model, base);
         step = stageStep(source('git'), source('marks'), folder, branch, text);
     }
-    // The key and number of the task as the branch carries them: `VM-4171-x` gives `VM-4171`.
-    const task = branch?.match(/^([A-Z]+-\d+)-/)?.[1] ?? null;
+    // The key and number of the task as the branch carries them in the form of the tree profile:
+    // `VM-4171-x` or `fix/VM-4171` gives `VM-4171`.
+    const task = branch ? history.open().taskKeyOf(branch) : null;
     const cause = menuCause(measured);
     return withNight({ block: holdReason(model, result, step, { cause, task, night: night() }) });
 }

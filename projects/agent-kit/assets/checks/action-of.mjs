@@ -17,6 +17,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { isAbsolute, join } from 'node:path';
 
 import { checkProse } from './check-prose-style.mjs';
+import { taskKeyOfBranch } from './flow-profile.mjs';
 
 const SHELL_TOOLS = new Set(['Bash', 'mcp__webstorm__execute_terminal_command']);
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'mcp__webstorm__create_new_file']);
@@ -61,8 +62,11 @@ function shellClasses(c) {
     const created = c.match(/\bgit\s+(?:checkout\s+-b|switch\s+-c)\s+(\S+)(?:\s+([^\s;&|]+))?/);
     if (created) {
         const [, name, base] = created;
-        const task = /^[A-Z]+-\d+-/.test(name);
-        if (task && /[A-Z]/.test(name.replace(/^[A-Z]+-\d+-/, ''))) out.push('branch_create_bad_name');
+        // A task branch in either form of the tree profile: `RT-7-x` or `fix/RT-7`.
+        // The form `fix/RT-7` has no tail, and its key is upper case by the form itself.
+        const typed = taskKeyOfBranch(name, 'type/key-number') !== null;
+        const task = /^[A-Z]+-\d+-/.test(name) || typed;
+        if (task && !typed && /[A-Z]/.test(name.replace(/^[A-Z]+-\d+-/, ''))) out.push('branch_create_bad_name');
         if (task && !(base ?? '').startsWith('origin/')) out.push('branch_create_stale_base');
         if (!task) out.push('branch_create_local');
     }

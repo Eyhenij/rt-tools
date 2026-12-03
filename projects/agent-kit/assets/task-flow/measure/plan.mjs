@@ -21,7 +21,7 @@ export function approved({ git, marks, steps, records }) {
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
         // The answer is confirmed at its place in the session records, as the guard confirms it.
-        const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
+        const task = git.taskKeyOf(branch) ?? branch;
         return records.approvalFault(marks.approval(branch), sha, task) === null;
     };
 }

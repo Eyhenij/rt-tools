@@ -1,0 +1,143 @@
+/**
+ * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
+ * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
+ * `azure`; the cache, the repeat and the reads of `git` stay its own.
+ *
+ *   reads(remoteUrl)  { issue(number), pulls(head), mergedPulls(), openPulls(), runs() } in the shapes
+ *                     the GitHub reads give
+ *
+ * The repository is named by the address of `origin`: `dev.azure.com/<org>/<project>/_git/<repo>`,
+ * `<org>.visualstudio.com/[DefaultCollection/]<project>/_git/<repo>` or the ssh form
+ * `ssh.dev.azure.com:v3/<org>/<project>/<repo>`; any other refuses aloud. A work item goes to a column
+ * of the engine by the category the hosting gives its state, so a process may name its states as it
+ * likes. A refusal of the settings carries `refused`: the source does not repeat it. Pipeline runs are
+ * not read here: the measurer of runs gets an empty list, as on a tree without a PR pipeline.
+ */
+import { spawnSync } from 'node:child_process';
+
+/** The column of the engine for each category of a work item state. */
+const COLUMN_OF_CATEGORY = {
+    Proposed: 'backlog',
+    InProgress: 'in-progress',
+    Resolved: 'review',
+    Completed: 'closed',
+    Removed: 'closed',
+};
+
+/** The states of a work item type exist only as a preview resource of the REST API. */
+const STATES_API = '6.0-preview.1';
+
+const PR_STATE = { active: 'OPEN', completed: 'MERGED', abandoned: 'CLOSED' };
+
+const refusal = (message) => Object.assign(new Error(message), { refused: true });
+
+const decoded = (part) => {
+    try {
+        return decodeURIComponent(part);
+    } catch {
+        return part;
+    }
+};
+
+const REMOTES = [
+    /ssh\.dev\.azure\.com[:/]v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
+    /vs-ssh\.visualstudio\.com[:/]v3\/([^/]+)\/([^/]+)\/([^/\s]+)/,
+    /dev\.azure\.com\/([^/]+)\/([^/]+)\/_git\/([^/\s]+)/,
+    /([^/.@]+)\.visualstudio\.com\/(?:DefaultCollection\/)?([^/]+)\/_git\/([^/\s]+)/,
+];
+
+/** The organisation, the project and the repository of an Azure DevOps remote, or null. */
+export function remoteOf(url) {
+    // The limited-refs forms `_git/_optimized/<repo>` and `_git/_full/<repo>` name the same repository.
+    const text = String(url ?? '').replace(/\/+$/, '').replace(/\.git$/, '').replace(/\/_git\/_(?:optimized|full)\//, '/_git/');
+    // The old form without a project: the project is named as the repository.
+    const old =
+        text.match(/([^/.@]+)\.visualstudio\.com\/(?:DefaultCollection\/)?_git\/([^/\s]+)/) ?? text.match(/dev\.azure\.com\/([^/]+)\/_git\/([^/\s]+)/);
+    if (old) return { org: `https://dev.azure.com/${decoded(old[1])}`, project: decoded(old[2]), repo: decoded(old[2]) };
+    for (const form of REMOTES) {
+        const found = text.match(form);
+        if (found) {
+            const [org, project, repo] = found.slice(1).map(decoded);
+            return { org: `https://dev.azure.com/${org}`, project, repo };
+        }
+    }
+    return null;
+}
+
+const shortRef = (ref) => String(ref ?? '').replace(/^refs\/heads\//, '');
+
+/** A work item as the engine reads a card, by the categories of the states of its type. */
+function cardOf(item, categories) {
+    const fields = item?.fields ?? {};
+    const state = String(fields['System.State'] ?? '');
+    const category = Object.hasOwn(categories, state) ? categories[state] : null;
+    const column = category && Object.hasOwn(COLUMN_OF_CATEGORY, category) ? COLUMN_OF_CATEGORY[category] : undefined;
+    if (!column) throw refusal(`source.host: state: the work item state «${state}» has the category «${category}», which no column of the engine takes`);
+    return { open: column !== 'closed', status: column, epic: null, outside: null, isEpic: fields['System.WorkItemType'] === 'Epic' };
+}
+
+/** A PR as the engine reads it. */
+function pullOf(pr) {
+    return {
+        number: pr.pullRequestId,
+        state: PR_STATE[pr.status] ?? String(pr.status ?? '').toUpperCase(),
+        base: shortRef(pr.targetRefName),
+        head: shortRef(pr.sourceRefName),
+        headRefOid: pr.lastMergeSourceCommit?.commitId ?? null,
+        reviewers: (pr.reviewers ?? []).map((r) => r?.uniqueName ?? r?.displayName).filter(Boolean),
+        mergedAt: pr.status === 'completed' ? (pr.closedDate ?? null) : null,
+        createdAt: Date.parse(pr.creationDate ?? ''),
+    };
+}
+
+const az = (args) => {
+    const out = spawnSync('az', [...args, '-o', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    if (out.error) throw refusal(`source.host: the client az does not start: ${out.error.message}`);
+    if (out.status !== 0) throw new Error((out.stderr ?? '').trim() || `az ${args.slice(0, 3).join(' ')} exited ${out.status}`);
+    try {
+        return JSON.parse(out.stdout || 'null');
+    } catch {
+        throw new Error(`source.host: az ${args.slice(0, 3).join(' ')} answered with no JSON`);
+    }
+};
+
+export function reads(remoteUrl) {
+    const where = () => {
+        const found = remoteOf(remoteUrl());
+        if (!found) throw refusal('source.host: origin: the profile names azure, and origin is not an Azure DevOps repository');
+        return found;
+    };
+    const prs = (extra) => {
+        const { org, project, repo } = where();
+        const answer = az(['repos', 'pr', 'list', '--org', org, '--project', project, '--repository', repo, ...extra]);
+        return (Array.isArray(answer) ? answer : []).filter((pr) => pr && typeof pr === 'object').map(pullOf);
+    };
+    // The categories of the states of a work item type, read once per run.
+    const known = new Map();
+    const categoriesOf = (type) => {
+        if (!known.has(type)) {
+            const { org, project } = where();
+            const answer = az(['devops', 'invoke', '--org', org, '--area', 'wit', '--resource', 'workItemTypeStates', '--api-version', STATES_API,
+                '--route-parameters', `project=${project}`, `type=${type}`]);
+            known.set(type, Object.fromEntries((answer?.value ?? []).map((s) => [s.name, s.category])));
+        }
+        return known.get(type);
+    };
+
+    return {
+        issue: (number) => {
+            let item;
+            try {
+                item = az(['boards', 'work-item', 'show', '--id', String(number), '--org', where().org]);
+            } catch (error) {
+                if (/does not exist|could not be found|TF401232/i.test(error.message)) return null;
+                throw error;
+            }
+            return cardOf(item, categoriesOf(String(item?.fields?.['System.WorkItemType'] ?? '')));
+        },
+        pulls: (head) => prs(['--source-branch', head, '--status', 'all']),
+        mergedPulls: () => prs(['--status', 'completed', '--top', '300']),
+        openPulls: () => prs(['--status', 'active', '--top', '200']),
+        runs: () => [],
+    };
+}

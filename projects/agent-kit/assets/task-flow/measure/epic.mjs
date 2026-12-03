@@ -25,8 +25,7 @@
  * exists in any state. The tip is the local branch, the branch on the server, or the head of its
  * merged PR when the server removed the branch.
  */
-import { epicOfWork, workTask } from './epic-of.mjs';
-import { taskOfBranch } from './epic-text.mjs';
+import { epicOfWork, profileOf, workTask } from './epic-of.mjs';
 import { tasksOfGrill } from './text.mjs';
 
 /** The card of the task is of work outside an epic; a silent hosting leaves the answer kept before. */
@@ -56,6 +55,8 @@ function outsideByDraft({ host, tree }) {
 
 export function declared({ git, host, tree }) {
     return () => {
+        // A tree that leads no epics has every task outside one: there is no epic to declare.
+        if (!profileOf(git).epics) return true;
         const task = workTask({ git, tree });
         if (task !== null && outsideByCard({ git, host }, task)) return true;
         const plan = epicOfWork({ git, host, tree });
@@ -63,7 +64,7 @@ export function declared({ git, host, tree }) {
         if (!plan?.branch) return false;
         const key = `exit2:${plan.epic}`;
         if (host.recalled(key)) return true;
-        const onServer = host.remoteBranch(plan.branch) || host.pulls(plan.branch).some((p) => p.base === 'main' && p.state === 'MERGED');
+        const onServer = host.remoteBranch(plan.branch) || host.pulls(plan.branch).some((p) => p.base === profileOf(git).base && p.state === 'MERGED');
         const card = host.issue(plan.epic);
         const met = onServer && card !== null && (!card.open || (card.status !== null && card.status !== 'backlog'));
         if (met) host.remember(key);
@@ -81,9 +82,9 @@ export function nextTaken({ git, host, tree }) {
     return () => {
         const plan = epicOfWork({ git, host, tree });
         if (!plan) return false;
-        const current = taskOfBranch(git.branch());
+        const current = git.taskOf(git.branch());
         // A task with a merged PR is not ahead even unmarked: the hosting removes its branch on merge.
-        const merged = new Set(host.mergedPulls().map((p) => taskOfBranch(p.head)).filter((n) => n !== null));
+        const merged = new Set(host.mergedPulls().map((p) => git.taskOf(p.head)).filter((n) => n !== null));
         const ahead = plan.rows.filter((row) => !row.merged && !merged.has(row.task) && row.task !== current && !blocked(row));
         return ahead.every((row) => git.branches(prefix(row)).length > 0 || host.remoteBranches(prefix(row)).length > 0);
     };
@@ -96,7 +97,7 @@ export function mergedMarked({ git, host, tree }) {
         // The moment of the merge per task: the latest of its merged PRs.
         const mergedAt = new Map();
         for (const p of host.mergedPulls()) {
-            const task = taskOfBranch(p.head);
+            const task = git.taskOf(p.head);
             if (task === null) continue;
             const at = p.mergedAt ?? '';
             if (!mergedAt.has(task) || at > mergedAt.get(task)) mergedAt.set(task, at);
@@ -128,7 +129,7 @@ const openPullOrClosedUnmerged = ({ git, host }, start) => {
 const tipOf = ({ git, host }, row) =>
     git.branches(prefix(row))[0]?.sha ??
     host.remoteBranches(prefix(row))[0]?.sha ??
-    host.mergedPulls().find((p) => taskOfBranch(p.head) === row.task)?.headRefOid ??
+    host.mergedPulls().find((p) => git.taskOf(p.head) === row.task)?.headRefOid ??
     null;
 
 export function finished({ git, host, tree }) {
@@ -139,8 +140,8 @@ export function finished({ git, host, tree }) {
             .filter((row) => !row.deferred)
             .every((row) => {
                 const tip = tipOf({ git, host }, row);
-                return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, 'main'));
+                return tip !== null && (host.inRemote(tip, plan.branch) || host.inRemote(tip, profileOf(git).base));
             });
-        return landed && host.pulls(plan.branch).some((p) => p.base === 'main');
+        return landed && host.pulls(plan.branch).some((p) => p.base === profileOf(git).base);
     };
 }

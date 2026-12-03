@@ -147,7 +147,7 @@ const PR = { number: 1, head: 'RT-1-x', headRefOid: 'abc', base: 'main', created
 const runOf = (over) => ({ id: 7, attempt: 1, status: 'completed', conclusion: 'failure', endedAt: clock, ...over });
 const ciHost = (runs) => ({ issue: () => null, pulls: () => [], openPulls: () => [PR], runs: () => runs, pipeline: () => ({ file: 'ci.yml', bases: ['main'] }) });
 const holdOf = (runs, entries) =>
-    ci.hold({ git: { branch: () => PR.head }, host: ciHost(runs), tree: { copyEpic: () => null, list: () => [], read: () => null }, session: { events: () => [], now: () => clock }, owner: sourceOf(entries).owner })(data);
+    ci.hold({ git: { branch: () => PR.head, taskOf: (name) => Number(name.match(/^[A-Z]+-(\d+)-/)?.[1]) || null }, host: ciHost(runs), tree: { copyEpic: () => null, list: () => [], read: () => null }, session: { events: () => [], now: () => clock }, owner: sourceOf(entries).owner })(data);
 const kindOf = (h) => (h ? h.kind : 'none');
 out('end: SC-AK-2011 — «стоп» и вопрос: красный запуск не держит', kindOf(holdOf([runOf({})], [...STOPPED, typed('почему?')])), 'none');
 out('end: SC-AK-2011 — Esc: идущий запуск без слежения не держит', kindOf(holdOf([runOf({ status: 'in_progress', conclusion: null })], ESCAPED)), 'none');

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · defaults/project.sh · 247f9ceec41a · правится надстройкой, не здесь
+# rt-kit v0.43.0 · defaults/project.sh · 3de942af56bb · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -137,10 +137,21 @@ RT_RULES_DIR="${RT_RULES_DIR:-.claude/skills}"
 # rules.
 RT_PLANS_DIR="${RT_PLANS_DIR:-docs/plans}"
 
+# A field of the block `flow` of the tree config, or the default given: `rt_flow_field base main`.
+# The block is the tree profile the engine reads too; `false` is a value, not an absent field.
+rt_flow_field() {
+    local value
+    # `null` is an absent field and spaces around a value are no part of it, as the engine reads them.
+    value="$(jq -r --arg k "$1" 'if (.flow | type) == "object" and (.flow | has($k)) and .flow[$k] != null
+        then .flow[$k] | tostring | gsub("^\\s+|\\s+$"; "") else empty end' \
+        "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
+    printf '%s' "${value:-$2}"
+}
+
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
 # with the task folder and with the archive. If there is no common ancestor, there is nothing to
-# compare with — the check stays silent.
-RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-main}"
+# compare with — the check stays silent. The tree names it by `flow.base`; without the field — `main`.
+RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-$(rt_flow_field base main)}"
 RT_PUSH_READY_HOOKS="${RT_PUSH_READY_HOOKS:-}" # the guards asked before the push set whether a PR would open, by spaces
 
 # The name of the hosting client in the launch line. By it the restart guard recognises the call:
@@ -211,34 +222,10 @@ rt_copy_relative() {
 # shellcheck disable=SC1090
 [ -f "$(dirname "${BASH_SOURCE[0]}")/shell.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/shell.sh"
 
-# The name of a branch from which a PR may be opened: the task number stands in the name. The prefix
-# is either the kind of edit or the work queue label: both forms carry the number, and that is what
-# is needed.
-#
-# The tail after the number is lowercase and hyphenated. A branch name is read by eye in a list and
-# typed by hand, and case in it distinguishes two branches that differ only by it — and the one
-# needed is not found at the first switch.
-rt_task_branch_ok_default() {
-    printf '%s' "$1" \
-        | grep -qE '^([A-Z]+-)?[0-9]+-[a-z0-9][a-z0-9-]*$|^(feat|fix|refactor|docs|chore|style|perf|test|build|ci)/[0-9]+-[a-z0-9][a-z0-9-]*$'
-}
-
-# The task number from the branch name. A second question to the same name: the form answers "is it
-# fit", this one — "what is it", and they cannot be folded into one: one returns a code, the other a
-# string.
-#
-# The forms are the same the form check above knows: the prefix is either the task key with a
-# hyphen, or the kind of edit with a slash, or there is none at all. Having drifted from it, the
-# parse would leave the form lawful and the number empty — and the check of the branch number
-# against the PR title number would be skipped silently while looking matched.
-#
-# The tail after the number is deliberately not judged here. `RT-9_guest` is a miss in the
-# separator, not a deliberately taskless branch, and the number has to be taken out of it so that
-# the name form has something to be checked against. Requiring the hyphen left such a name without a
-# number, and the guard let it through as a trial branch.
-rt_task_branch_number_default() {
-    printf '%s' "$1" | sed -nE 's#^([A-Za-z]+[-/])?([0-9]+).*#\2#p'
-}
+# The form of a task branch — whether a name is fit and the task number in it — lives in a
+# neighbouring file: together with it the profile outgrew the length limit.
+# shellcheck disable=SC1090
+[ -f "$(dirname "${BASH_SOURCE[0]}")/branch.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/branch.sh"
 
 # The address of the production storage: the pattern by which it is recognised on the command line —
 # the tunnel port, the host, the domain. Any write by it is refused outright, and the opt-out does

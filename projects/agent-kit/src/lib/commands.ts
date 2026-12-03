@@ -13,7 +13,18 @@ import { ICargoOverride } from './cargo.js';
 import { cascadeCuts, ICascadeCut, IIdleSkip } from './cascade.js';
 import { IBrokenLink, IEntryOfCatalog, IGapOfVariant, isChosen, readCatalog } from './catalog.js';
 import { debtLine, ICompanion, isUnfilled, IUnaddressed, pathOf as companionPathOf, TCompanionState, unaddressedOf } from './companion.js';
-import { CONFIG_PATH, DEFAULT_LAYOUT, IConfig, KINDS, OVERRIDES_DIR, PROFILE_FILE, readConfig, RT_KIT_DIR, TKind } from './config.js';
+import {
+    CONFIG_PATH,
+    DEFAULT_LAYOUT,
+    flowFault,
+    IConfig,
+    KINDS,
+    OVERRIDES_DIR,
+    PROFILE_FILE,
+    readConfig,
+    RT_KIT_DIR,
+    TKind,
+} from './config.js';
 import { IStaleBuild } from './freshness.js';
 import { IAmbiguousName } from './integrity.js';
 import { agentRecord, IAgentBindResult, IAgentCheck, IAgentDrift } from './agent-checks.js';
@@ -833,6 +844,11 @@ function refusalBeforeSync(env: IEnvironment, config: IConfig): IOutcomeOfComman
     const strange: readonly string[] = strangeTraits(config, env.assetsDir);
     if (strange.length) {
         return { code: 1, lines: ['раскладка не начата: свойство дерева не объявлено пакетом', ...strange] };
+    }
+
+    const flow: string | null = flowFault(config);
+    if (flow) {
+        return { code: 1, lines: [`раскладка не начата: ${CONFIG_PATH}: ${flow}`] };
     }
 
     return null;

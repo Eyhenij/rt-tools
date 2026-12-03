@@ -14,7 +14,7 @@ import process from 'node:process';
 import { unknownFlagsIn } from '../lib/argv.js';
 import { IEntryOfCatalog, readCatalog, resolveSelection } from '../lib/catalog.js';
 import { adopt, doctor, IEnvironment, init, IOutcomeOfCommand, list, stats, sync } from '../lib/commands.js';
-import { CONFIG_PATH, IConfig, readConfig } from '../lib/config.js';
+import { CONFIG_PATH, ConfigError, IConfig, readConfig } from '../lib/config.js';
 import { costLines, costOf, CostUnavailableError, ICost } from '../lib/cost.js';
 import { enroll, httpEnroll } from '../lib/enroll.js';
 import { httpReadOwn, httpShip } from '../lib/ship.js';
@@ -454,7 +454,13 @@ export async function main(argv: readonly string[]): Promise<IOutcomeOfCommand> 
     return run(env, argv);
 }
 
-const outcome: IOutcomeOfCommand = await main(process.argv.slice(2));
+// Отказ настройки дерева — одна строка с полем и допустимыми значениями, а не стек вызовов.
+const outcome: IOutcomeOfCommand = await main(process.argv.slice(2)).catch((error: unknown): IOutcomeOfCommand => {
+    if (error instanceof ConfigError) {
+        return { code: 1, lines: [error.message.startsWith(CONFIG_PATH) ? error.message : `${CONFIG_PATH}: ${error.message}`] };
+    }
+    throw error;
+});
 for (const line of outcome.lines) {
     // eslint-disable-next-line no-console
     console.log(line);

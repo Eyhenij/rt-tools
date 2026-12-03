@@ -343,7 +343,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         console.log('plan-red: a check is green before the work and measures nothing; no mark');
         return 1;
     }
-    const task = plan.branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? plan.branch;
+    const task = git.taskKeyOf(plan.branch) ?? plan.branch;
     // The record counts only when it is a session record of this repository: a file a caller names
     // anywhere else costs as much to write as the mark itself.
     const file = process.env.RT_FLOW_TRANSCRIPT ?? '';

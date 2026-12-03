@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-guard-run.mjs · c668a6d90b2b · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-guard-run.mjs · d22b942ea3dc · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of
@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { basename, dirname, isAbsolute, join, relative } from 'node:path';
 
+import { readProfile, taskFolderOf, taskKeyOfBranch } from './flow-profile.mjs';
 import { approvalFault, openRecords } from './flow-step.mjs';
 
 /**
@@ -56,7 +57,7 @@ export function reviewedMerge(root, plansDir) {
         const heads = path && existsSync(path) ? readFileSync(path, 'utf8').split('\n').map((line) => line.trim()).filter(Boolean) : [];
         if (heads.length === 0) return null;
         const holds = (ref) => heads.every((head) => spawnSync('git', ['-C', root, 'merge-base', '--is-ancestor', head, ref]).status === 0);
-        const mains = [git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD'), 'refs/remotes/origin/main'].filter(Boolean);
+        const mains = [git(root, 'symbolic-ref', '-q', 'refs/remotes/origin/HEAD'), `refs/remotes/origin/${readProfile(root).base}`].filter(Boolean);
         const named = () => git(root, 'grep', '-h', '-E', '\\*\\*(Ветка эпика|Epic branch):\\*\\*', 'HEAD', '--', `${plansDir}/*.md`) ?? '';
         const epics = () => [...named().matchAll(new RegExp(EPIC_BRANCH, 'gu'))].map((match) => `refs/remotes/origin/${match[1]}`);
         if (!mains.some(holds) && !epics().some(holds)) return null;
@@ -76,10 +77,14 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
     const common = git(root, 'rev-parse', '--git-common-dir') ?? '.git';
     const marksAbs = join(isAbsolute(common) ? common : join(root, common), 'rt-kit');
     const states = model.states.map((state) => state.title);
+    const profile = readProfile(root);
+    const task = taskKeyOfBranch(branch, profile.branch);
     let merged;
     return {
         branch,
-        key: branch.match(/^([A-Z]+)-\d+/)?.[1] ?? settings.key,
+        branchForm: profile.branch,
+        taskFolder: taskFolderOf(settings.tasksDir, branch, profile.branch),
+        key: task?.split('-')[0] ?? settings.key,
         tasksDir: settings.tasksDir,
         plansDir: settings.plansDir,
         marksDir: relative(root, marksAbs),
@@ -102,8 +107,7 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         approvalFault: () => {
             const plan = `${settings.tasksDir}/${branch}/plan.md`;
             const sha = (git(root, 'log', '--diff-filter=A', '--format=%H', 'HEAD', '--', plan) ?? '').split('\n').filter(Boolean).pop() ?? null;
-            const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
-            return approvalFault(marks.approval(branch), sha, task, openRecords(root));
+            return approvalFault(marks.approval(branch), sha, task ?? branch, openRecords(root));
         },
         approved() {
             return this.approvalFault() === null;

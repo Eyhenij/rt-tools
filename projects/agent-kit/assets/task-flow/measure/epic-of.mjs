@@ -4,10 +4,13 @@
  * table; such an epic merged into the main branch or with its card closed counts as absent — the copy
  * then leads nothing. The plan of the epic lies in the plans directory of the working copy.
  */
-import { findEpicPlan, taskOfBranch } from './epic-text.mjs';
+import { findEpicPlan } from './epic-text.mjs';
 
 /** The plans directory of the tree. */
 export const PLANS = 'docs/plans';
+
+/** The tree profile the source reads; a source without one leads epics into `main`, as before the profile. */
+export const profileOf = (git) => git.profile?.() ?? { base: 'main', epics: true };
 
 const planOf = (tree, number) =>
     findEpicPlan(
@@ -19,10 +22,10 @@ const planOf = (tree, number) =>
     );
 
 /** The epic of the copy is alive: its card is not closed and its PR into the main branch is not merged. */
-const alive = (host, plan) => {
+const alive = (git, host, plan) => {
     const card = host.issue(plan.epic);
     if (card && !card.open) return false;
-    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === 'main' && p.state === 'MERGED'));
+    return !(plan.branch && host.pulls(plan.branch).some((p) => p.base === profileOf(git).base && p.state === 'MERGED'));
 };
 
 /**
@@ -32,18 +35,20 @@ const alive = (host, plan) => {
  */
 export function workTask({ git, tree }) {
     const branch = git.branch();
-    const number = taskOfBranch(branch);
+    const number = git.taskOf(branch);
     if (number === null) return null;
     return planOf(tree, number)?.branch === branch ? null : number;
 }
 
 /** The plan of the epic of the work: { epic, branch, rows }, or null where there is none. */
 export function epicOfWork({ git, host, tree }) {
+    // A tree that leads no epics: no task has one, and no epic plan of the copy is read.
+    if (!profileOf(git).epics) return null;
     const task = workTask({ git, tree });
     if (task === null) {
         const number = tree.copyEpic();
         const plan = number === null ? null : planOf(tree, number);
-        return plan && alive(host, plan) ? plan : null;
+        return plan && alive(git, host, plan) ? plan : null;
     }
     const epic = host.issue(task)?.epic;
     return epic === null || epic === undefined ? null : planOf(tree, Number(epic));

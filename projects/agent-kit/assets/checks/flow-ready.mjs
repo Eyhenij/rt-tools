@@ -22,6 +22,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildModel } from './flow-model.mjs';
 import { overridePath } from './flow-override.mjs';
+import { readProfile } from './flow-profile.mjs';
 import { StepRefused, changedSincePlan, planOfBranch } from './flow-step.mjs';
 import { flowPath, openReaders, openSources } from './task-flow-script.mjs';
 
@@ -30,8 +31,8 @@ const { footprintRows, touches } = await import(
     pathToFileURL([join(HERE, 'task-flow/measure/text.mjs'), join(HERE, '../task-flow/measure/text.mjs')].find((path) => existsSync(path))).href
 );
 
-/** The main branch and the directory of tasks the sources of the flow read; a tree names its own. */
-const READS = { RT_MAIN_BRANCH: 'main', RT_TASKS_DIR: 'docs/tasks' };
+/** The directory of tasks the sources of the flow read; a tree names its own. The base is the profile's. */
+const READS = { RT_TASKS_DIR: 'docs/tasks' };
 const gitOk = (...args) => spawnSync('git', args, { stdio: 'ignore' }).status === 0;
 
 /** Why the engine has nothing to judge the folder of the branch by, or an empty string. */
@@ -39,8 +40,9 @@ function unjudged(branch) {
     const other = Object.entries(READS).find(([name, value]) => (process.env[name] || value) !== value);
     if (other) return `the engine reads ${other[1]}, and the tree has ${process.env[other[0]]}`;
     const folder = `docs/tasks/${branch}`;
-    if (!gitOk('rev-parse', '--verify', '--quiet', 'origin/main')) return 'the copy has no origin/main';
-    return gitOk('cat-file', '-e', `origin/main:${folder}/plan.md`) ? `the plan of ${folder} already lies in origin/main` : '';
+    const base = `origin/${readProfile().base}`;
+    if (!gitOk('rev-parse', '--verify', '--quiet', base)) return `the copy has no ${base}`;
+    return gitOk('cat-file', '-e', `${base}:${folder}/plan.md`) ? `the plan of ${folder} already lies in ${base}` : '';
 }
 
 /** The numbers of the steps the progress does not mark done, for the words of the reason. */

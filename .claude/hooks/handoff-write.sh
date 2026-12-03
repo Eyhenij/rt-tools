@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/handoff-write.sh · 78d08ac5cb1f · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/handoff-write.sh · e7ff374d5844 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -108,7 +108,7 @@ pull="$(line_of 'PR')"
 uncommitted="$(git status --short 2>/dev/null | head -20)"
 [ -z "$uncommitted" ] && uncommitted='none'
 
-ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | head -20)"
+ahead="$(git log --oneline "origin/${RT_MAIN_BRANCH:-main}..HEAD" 2>/dev/null | head -20)"
 [ -z "$ahead" ] && ahead='no commits over the main branch'
 
 target="$root/$handoff_dir/$handoff_name.md"

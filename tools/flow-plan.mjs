@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-plan.mjs · 2767e8fff6f9 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-plan.mjs · 7b62ba3f3ac8 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -344,7 +344,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         console.log('plan-red: a check is green before the work and measures nothing; no mark');
         return 1;
     }
-    const task = plan.branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? plan.branch;
+    const task = git.taskKeyOf(plan.branch) ?? plan.branch;
     // The record counts only when it is a session record of this repository: a file a caller names
     // anywhere else costs as much to write as the mark itself.
     const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
