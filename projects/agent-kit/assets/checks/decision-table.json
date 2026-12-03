@@ -374,6 +374,7 @@
                 "end_conversation",
                 "owner_stop_call",
                 "monitor_stream",
+                "plan_unread",
                 "night_ask",
                 "night_plan_mode",
                 "night_permission",
@@ -818,6 +819,10 @@
         },
         {
             "file": "monitor-stream-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "plan-ask-guard.sh",
             "kind": "guard"
         },
         {
@@ -9198,6 +9203,21 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Monitor\",tool_input:{command:\"tail -f /tmp/set.log | grep --line-buffered red\"},transcript_path:env.P,cwd:env.T}'"
             },
             "text": "BLOCKED by monitor-stream-guard: this Monitor prints a line on every step of the own background task {task}, over {file}. When {task} ends, its end comes as a notice by itself, and every line of the monitor wakes the turn — after the owner's stop too. The lawful move: no Monitor; the end of {task} comes as a notice; read {file} after it. A task that never ends by itself, such as a server, is waited for by one line: until grep -q '<mark>' {file}; do sleep 5; done. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "plan-ask-guard.sh",
+            "when": {},
+            "action": "plan_unread",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "the roles of the path read the current plan",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"ExitPlanMode\",tool_input:{plan:\"# План\\n\\nшаги\"},cwd:env.T}'"
+            },
+            "text": "BLOCKED by plan-ask-guard: {why} The lawful move: the roles of the path read the current plan by node tools/task-flow-script.mjs plan-read, qa-engineer runs it by plan-run, each answer ends with its verdict line; then the window comes from node tools/task-flow-script.mjs plan-window. A plan edited after the roles is committed first and read again. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {
