@@ -22,8 +22,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 1.3 Привязки, правка спеки `flow-script` и строка хука
 - [x] 1.4 Ветка эпика с коммитом плана эпика отправлена из этой рабочей копии, а ветка задачи несёт его текст
 - [x] 2.1 Отпечаток действующего плана
-- [>] 2.2 Гейт
-- [ ] 2.3 Каноническое чтение
+- [x] 2.2 Гейт
+- [>] 2.3 Каноническое чтение
 - [ ] 2.4 Канонический запуск без записей
 - [ ] 2.5 Роли пути
 - [ ] 2.6 Команда для хука окна
@@ -69,3 +69,47 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - план прошёл 23 круга ролей (169 свежих запусков) и разделение на RT-3887 и RT-3898; одобрен владельцем
 - цена кругов остановила владельца; запрет на свежие роли записан, задача хука — RT-3897 в отдельном эпике
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3887-plan-roles-after-last-write
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 2 of 5 — отпечаток, гейт и команды
+- **Next step:** 2.1 — `plan-text.mjs:effectivePlan`
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3887-plan-roles-after-last-write/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M ../../../../../docs/tasks/RT-3887-plan-roles-after-last-write/progress.md
+?? ../../checks/plan-proof.mjs
+```
+
+### Commits over the main branch
+
+```
+79d5d3e3b feat(rt:agent-kit): отпечаток действующего плана — plan-text.mjs, шаблоны пересмотра в одном месте (RT-3887)
+72e50b591 docs: ход RT-3887 — этап 1 закрыт: спека plan-read, ветка эпика отправлена (RT-3887)
+48d0b574c Merge branch 'RT-3886-plan-approval-after-review' into RT-3887-plan-roles-after-last-write
+0bfa68c1f Merge remote-tracking branch 'origin/main' into RT-3886-plan-approval-after-review
+3ab094f8c docs(rt:agent-kit): спека plan-read — отпечаток плана, чтение ролями, окно и метка; SC-AK-2124…2143 (RT-3887)
+99288d4d1 docs: ход RT-3887 — план одобрен, метка записана, шаг 1.1: план виден целиком, роли в режиме плана запускают команды (RT-3887)
+9b2350557 docs(rt:agent-kit): разбор и план RT-3887 — отпечаток плана, чтение ролями, сверка файлов ветки (RT-3887)
+5b43c127a docs: план эпика RT-3886 — RT-3897 вынесена в отдельный эпик (RT-3886)
+e9cbe0cab docs: план эпика RT-3886 — RT-3898 в составе до выпуска: проверка кода по одобренному плану вынесена из RT-3887 (RT-3886)
+005a7adef docs: план эпика RT-3886 — RT-3897 сразу после RT-3887: роль ревью запускается в задаче один раз (RT-3886)
+c6ef47201 docs: план эпика RT-3886 — код только по одобренному плану, сверка итога ролью, RT-3891 снята (RT-3886)
+c0576f235 docs: план эпика RT-3886 заполнен — точки, состав из RT-3887 и выпуска (RT-3886)
+a1ee5e8bc docs: эпик RT-3886 — одобрение плана только после чтения ролями его последней записи (RT-3886)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

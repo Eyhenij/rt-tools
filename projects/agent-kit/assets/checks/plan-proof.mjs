@@ -1,0 +1,136 @@
+/**
+ * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
+ * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
+ * arguments, so the gate is tested without a file, a record or git.
+ *
+ *   readProof(record, hash)          the parts of the canonical reading of `hash` in one role record:
+ *                                    { parts: K, seen: Set<N> } or null
+ *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout', 'broken' or null
+ *   verdictOf(record)                { hash, ok, blockers } from the last line of the role's answer, or null
+ *   planProofFault({ hash, grillHash, roles, records })
+ *                                    null when every role proves its reading, else { missing, text }
+ *   planWindow(input, { key, hash, text })
+ *                                    { about, exact } — whether a window is about the plan, and its form
+ *
+ * A role record is { agentType, finished, calls: [{ command, output }], answer }: the calls of `Bash`
+ * the role made with their output, and the text of its answer the host wrote.
+ */
+import { createHash } from 'node:crypto';
+
+const sha = (text) => createHash('sha256').update(text).digest('hex');
+
+/** A canonical call: `node <…>task-flow-script.mjs <command> <file> [--part N]`, no pipe, redirection or chain. */
+const canonical = (command, name) =>
+    !/[|><;&`$]/.test(command) &&
+    new RegExp(`^\\s*node\\s+\\S*task-flow-script\\.mjs\\s+${name}\\s+\\S+(?:\\s+--part\\s+\\d+)?\\s*$`).test(command);
+
+/** The part of a reading between its markers, the hash of the part checked against the markers. */
+function partOf(output, hash) {
+    const lines = String(output ?? '').replace(/\r/g, '').split('\n');
+    const start = lines.findIndex((line) => line.startsWith(`PLAN-SHA256 ${hash} `));
+    if (start < 0) return null;
+    const head = lines[start].match(/ (\d+)\/(\d+)$/);
+    const end = lines.findIndex((line, index) => index > start && line === `PLAN-END ${hash} ${head?.[1]}/${head?.[2]}`);
+    if (!head || end < 0) return null;
+    return { n: Number(head[1]), k: Number(head[2]), body: lines.slice(start + 1, end).join('\n') };
+}
+
+export function readProof(record, hash) {
+    if (!record?.finished) return null;
+    const parts = new Map();
+    for (const call of record.calls ?? []) {
+        if (!canonical(call.command, 'plan-read')) continue;
+        const part = partOf(call.output, hash);
+        if (part) parts.set(part.n, part);
+    }
+    if (parts.size === 0) return null;
+    const k = [...parts.values()][0].k;
+    const whole = Array.from({ length: k }, (_, index) => parts.get(index + 1));
+    if (whole.some((part) => !part || part.k !== k)) return { parts: k, seen: new Set(parts.keys()) };
+    // The parts are cut at line ends from one text ending in a newline: joined by lines, they are that text.
+    const text = `${whole.map((part) => part.body).join('\n')}\n`;
+    return sha(text) === hash ? { parts: k, seen: new Set(parts.keys()), whole: true } : null;
+}
+
+export function runProof(record, hash) {
+    if (!record?.finished) return null;
+    let found = null;
+    for (const call of record.calls ?? []) {
+        if (!canonical(call.command, 'plan-run')) continue;
+        const output = String(call.output ?? '');
+        const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
+        if (!end) continue;
+        if (/\btimeout\b/.test(end)) found = 'timeout';
+        else if (/^DIRTY\b|\bdirty\b/m.test(output)) found = 'dirty';
+        else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
+        else return 'ok';
+    }
+    return found;
+}
+
+export function verdictOf(record) {
+    const last = String(record?.answer ?? '').trim().split('\n').pop() ?? '';
+    const m = last.trim().match(/^PLAN-REVIEW ([0-9a-f]{64}) (ok|blockers (\d+))$/);
+    return m ? { hash: m[1], ok: m[2] === 'ok', blockers: m[3] ? Number(m[3]) : 0 } : null;
+}
+
+/** The prompt a refusal hands over: the role runs the canonical command and ends with the verdict line. */
+const promptFor = (role, hash, file) =>
+    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
+
+export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md' }) {
+    const missing = [];
+    for (const role of roles) {
+        const own = role === 'goal-critic' && grillHash ? grillHash : hash;
+        const file = own === hash ? planFile : grillFile;
+        const mine = records.filter((record) => record.agentType === role);
+        const read = mine.find((record) => readProof(record, own)?.whole);
+        if (!read) {
+            const partial = mine.map((record) => readProof(record, own)).find(Boolean);
+            missing.push({ role, why: partial ? `read ${partial.seen.size} of ${partial.parts} parts` : 'no canonical reading of this fingerprint', prompt: promptFor(role, own, file) });
+            continue;
+        }
+        if (role === 'qa-engineer') {
+            const run = mine.map((record) => runProof(record, hash)).find(Boolean);
+            if (run !== 'ok') {
+                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: promptFor(role, hash, planFile) });
+                continue;
+            }
+        }
+        const verdict = verdictOf(read);
+        if (!verdict || verdict.hash !== own) missing.push({ role, why: 'the answer ends with no verdict line of this fingerprint', prompt: promptFor(role, own, file) });
+        else if (!verdict.ok) missing.push({ role, why: `the verdict names ${verdict.blockers} blockers`, prompt: `${role}: the blockers are fixed in the plan, then the role reads the new fingerprint` });
+    }
+    if (missing.length === 0) return null;
+    const text = [`not proven for ${hash.slice(0, 12)}: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n');
+    return { missing, text };
+}
+
+const APPROVAL = /одобр|утвер|соглас|принима|approve|accept/i;
+const PLAN = /план|plan/i;
+
+/**
+ * A window is about the plan when an option label carries an approval word and the question, a label or
+ * a preview names the plan; the description is not read. The exact form: one question «Одобряете план
+ * <key>?», header «План», two options «Одобряю план <key>» and «Не одобряю план <key>», descriptions empty
+ * or equal to the label, the approving preview the effective plan of this fingerprint.
+ */
+export function planWindow(input, { key, hash, text = null }) {
+    const questions = input?.questions ?? [];
+    const options = questions.flatMap((question) => question.options ?? []);
+    const about = options.some((option) => APPROVAL.test(option.label ?? '')) && questions.some((question) => PLAN.test(question.question ?? '') || (question.options ?? []).some((option) => PLAN.test(option.label ?? '') || PLAN.test(option.preview ?? '')));
+    const plan = questions.find((question) => question.question === `Одобряете план ${key}?`);
+    const labels = (plan?.options ?? []).map((option) => option.label);
+    const yes = plan?.options?.find((option) => option.label === `Одобряю план ${key}`);
+    const exact =
+        Boolean(plan) &&
+        questions.filter((question) => APPROVAL.test(JSON.stringify(question.options ?? []))).length === 1 &&
+        plan.header === 'План' &&
+        plan.multiSelect !== true &&
+        labels.length === 2 &&
+        labels.includes(`Не одобряю план ${key}`) &&
+        plan.options.every((option) => !option.description || option.description === option.label) &&
+        Boolean(yes?.preview) &&
+        (text !== null ? yes.preview.replace(/\r/g, '').trim() === text.trim() : sha(yes.preview) === hash);
+    return { about, exact };
+}
