@@ -10,6 +10,7 @@
  *   fingerprints(dir, branch)     { file: sha256 } of the frozen files
  *   differs(dir, branch, folder)  the frozen files that differ from the folder on disk, or are gone
  *   held(branch, prints)          the copy of the branch has exactly the fingerprints of its mark
+ *   restore(dir, branch, folder, skip)  writes the frozen files back into the folder, but `skip`
  *
  * `dir` is the marks directory; a null `dir` — no repository — reads as no copy.
  */
@@ -79,4 +80,14 @@ export function held(branch, prints = {}) {
     const now = fingerprints(marksDir(), branch);
     const names = Object.keys(prints);
     return names.length > 0 && names.length === Object.keys(now).length && names.every((file) => now[file] === prints[file]);
+}
+
+export function restore(dir, branch, folder, skip = []) {
+    const copy = copyOf(dir, branch);
+    const names = files(dir, branch).filter((file) => !skip.includes(file));
+    for (const file of names) {
+        mkdirSync(dirname(join(folder, file)), { recursive: true });
+        writeFileSync(join(folder, file), readFileSync(join(copy, file)));
+    }
+    return names;
 }

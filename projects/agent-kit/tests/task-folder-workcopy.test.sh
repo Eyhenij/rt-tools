@@ -120,6 +120,11 @@ approval_tree() {
         '## Decision' '' 'No decision: проба, символов не добавляется.' '' '## Task footprint' '' \
         '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Проба' '' '- **Steps:**' \
         '    1. Проба сделана' "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" > "$f/plan.md"
+    # Второй довод — число шагов этапа: шаги после первого меряются тем же скриптом.
+    local n
+    for ((n = 2; n <= ${2:-1}; n++)); do
+        printf '%s\n' "    $n. Проба $n сделана" "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" >> "$f/plan.md"
+    done
     printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$f/check.sh"
     printf '%s' "$repo"
 }
@@ -217,10 +222,13 @@ fi
 # Одобренный план в дереве вида `workcopy`: plan-red, ход работы на диске, работа шага сделана.
 approved_tree() {
     local repo
-    repo="$(approval_tree "$1")"
+    repo="$(approval_tree "$1" "${2:-1}")"
     said "$repo" yes 2099-01-01T00:00:00Z
     flow_in "$repo" plan-red > /dev/null
-    printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана' > "$repo/$BRANCH_DIR/progress.md"
+    {
+        printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана'
+        for ((n = 2; n <= ${2:-1}; n++)); do printf '%s\n' "- [ ] 1.$n Проба $n сделана"; done
+    } > "$repo/$BRANCH_DIR/progress.md"
     printf 'done\n' > "$repo/result.txt"
     printf '%s' "$repo"
 }
@@ -264,6 +272,79 @@ if want steps; then
     report 'SC-AK-2142 — этап не называет папку разобранной' "$(grep -c 'taken apart' <<< "$OUT")" '0'
     report 'SC-AK-2142 — этап меряет шаг замороженного плана' "$(grep -c 'совпало$' <<< "$OUT")" '1'
     report 'SC-AK-2142 — в истории ветки нет пути папки' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
+fi
+
+# Меры хода работы в дереве: «mirrors done».
+progress_in() {
+    (cd "$1" && node --input-type=module -e "
+        import { mirrors, done } from '$ASSETS/task-flow/measure/progress.mjs';
+        import * as git from '$SOURCE_DIR/git.mjs';
+        import * as marks from '$SOURCE_DIR/marks.mjs';
+        import * as steps from '$SOURCE_DIR/steps.mjs';
+        import * as folder from '$SOURCE_DIR/folder.mjs';
+        const p = { git: git.open(), marks: marks.open(), steps: steps.open(), folder: folder.open() };
+        console.log(mirrors(p)({}), done(p)({}));")
+}
+guard_in() { flow_in "$1" guard <<< "$(input_cmd "$2" Bash "$1")"; }
+
+if want rerun; then
+    # SC-AK-2134 — папка потеряна посреди этапов
+    REPO="$(approved_tree rerun-lost 3)"
+    flow_in "$REPO" step 1.1 > /dev/null
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2134 — без папки работа стоит на этапах' "$(progress_in "$REPO")" 'true false'
+    report 'SC-AK-2134 — вердикт ждёт шаг 1.2 потерянной папки' "$(cd "$REPO" && node --input-type=module -e "
+        import { stageStep } from '$CHECKS/flow-verdict.mjs';
+        import * as git from '$SOURCE_DIR/git.mjs';
+        import * as marks from '$SOURCE_DIR/marks.mjs';
+        const s = stageStep(git.open(), marks.open(), '$BRANCH_DIR', 'RT-7-probe', null);
+        console.log(s?.number, s?.lost);")" '1.2 true'
+    report 'SC-AK-2134 — step на потерянной папке называет restore' "$(flow_in "$REPO" step 1.2 | grep -c 'restore')" '1'
+    report 'SC-AK-2134 — step не называет отката коммита' "$(flow_in "$REPO" step 1.2 | grep -c 'git revert')" '0'
+    report 'SC-AK-2134 — копия оболочкой отказана и называет restore' \
+        "$(guard_in "$REPO" "cp -r .git/rt-kit/approval/RT-7-probe $BRANCH_DIR" | grep -c 'restore')" '1'
+    report 'SC-AK-2134 — вызов restore проверка пропускает' \
+        "$(guard_in "$REPO" "node $CHECKS/task-flow-script.mjs restore" | wc -w | tr -d ' ')" '0'
+    OUT="$(flow_in "$REPO" restore)"
+    report 'SC-AK-2134 — restore вернул папку из замороженной копии' \
+        "$(cmp -s "$REPO/$BRANCH_DIR/check.sh" "$REPO/.git/rt-kit/approval/RT-7-probe/check.sh" && cmp -s "$REPO/$BRANCH_DIR/plan.md" "$REPO/.git/rt-kit/approval/RT-7-probe/plan.md" && echo same)" 'same'
+    report 'SC-AK-2134 — ход работы по зелёным отметкам' \
+        "$(grep -E '^- \[[ x>]\] 1\.[0-9]' "$REPO/$BRANCH_DIR/progress.md" | cut -c1-9 | tr '\n' '|')" '- [x] 1.1|- [>] 1.2|- [ ] 1.3|'
+    report 'SC-AK-2134 — после restore этап меряется снова' "$(progress_in "$REPO")" 'true false'
+    report 'SC-AK-2134 — restore на стоящей папке отказан' "$(flow_in "$REPO" restore | grep -c 'stands on disk')" '1'
+
+    # SC-AK-2131 — повтор перед PR читает замороженную копию
+    REPO="$(approved_tree rerun-pr)"
+    flow_in "$REPO" step 1.1 > /dev/null
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    OUT="$(flow_in "$REPO" step --done --pr)"
+    report 'SC-AK-2131 — повтор перед PR: шаг совпал по скрипту копии' "$(grep -c 'steps re-measured 1, matched 1' <<< "$OUT")" '1'
+    report 'SC-AK-2131 — после повтора скрипта на диске нет' "$([ -e "$REPO/$BRANCH_DIR" ] && echo есть || echo нет)" 'нет'
+    report 'SC-AK-2131 — запись прогона снята' "$([ -e "$REPO/.git/rt-kit-restored.json" ] && echo есть || echo нет)" 'нет'
+
+    # SC-AK-2135 — повтор держит замену проверки
+    REPO="$(approved_tree rerun-replaced)"
+    rm -f "$REPO/result.txt"
+    printf '\n## Decisions along the way\n\n- **Проверка шага 1.1 заменена:** `echo done` → /^done$/\n' >> "$REPO/$BRANCH_DIR/progress.md"
+    flow_in "$REPO" step 1.1 > /dev/null
+    report 'SC-AK-2135 — отметка шага по замене' "$(jq -r .check "$REPO/.git/rt-kit/steps/RT-7-probe/1.1.json" 2>/dev/null)" 'echo done'
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2135 — повтор меряет шаг заменой' "$(flow_in "$REPO" step --done --pr | grep -c 'steps re-measured 1, matched 1')" '1'
+
+    # SC-AK-2135 — оборванный прогон: снят только свой файл
+    mkdir -p "$REPO/$BRANCH_DIR"
+    cp "$REPO/.git/rt-kit/approval/RT-7-probe/check.sh" "$REPO/$BRANCH_DIR/check.sh"
+    printf 'заметка\n' > "$REPO/$BRANCH_DIR/note.txt"
+    ROOT="$(git -C "$REPO" rev-parse --show-toplevel)"
+    SUM="$(shasum -a 256 "$REPO/$BRANCH_DIR/check.sh" | cut -d' ' -f1)"
+    jq -n --arg root "$ROOT" --arg f "$BRANCH_DIR" --arg s "$SUM" \
+        '{pid: 999999, root: $root, folder: $f, frozen: true, files: {($f + "/check.sh"): [$s]}}' > "$REPO/.git/rt-kit-restored.json"
+    flow_in "$REPO" states > /dev/null
+    report 'SC-AK-2135 — обрыв: свой скрипт снят' "$([ -e "$REPO/$BRANCH_DIR/check.sh" ] && echo есть || echo нет)" 'нет'
+    report 'SC-AK-2135 — обрыв: файл человека остался' "$([ -e "$REPO/$BRANCH_DIR/note.txt" ] && echo есть || echo нет)" 'есть'
+    report 'SC-AK-2135 — папка с файлом человека не разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'false'
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2135 — пустая папка разобрана' "$(folder_in "$REPO" 'folder.gone("RT-7-probe")')" 'true'
 fi
 
 suite_result "папка задачи в рабочей копии${1:+: $1}"

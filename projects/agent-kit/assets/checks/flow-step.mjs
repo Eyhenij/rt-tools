@@ -164,14 +164,17 @@ const gotOf = (run, form, limitMs, matched = true) => {
 };
 
 /** The step ready to run: its plan, its check and the expected result, or a refusal before anything runs. */
-function prepareStep({ git, steps }, model, number, read) {
+function prepareStep({ git, steps, marks }, model, number, read) {
     const plan = planOfBranch(git, model.words);
     const changed = changedSincePlan(git, plan, read);
     if (changed.length > 0) throw new StepRefused(`the task folder differs from ${plan.frozen ? 'the frozen copy' : 'the commit of the plan'}: ${changed.join(', ')}`);
     const planned = steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     const progress = `${plan.folder}/${PROGRESS}`;
-    const step = { number, ...replacedCheck(read(progress) ?? git.lastVersion(progress), number, planned) };
+    const text = read(progress) ?? git.lastVersion(progress);
+    // A folder of the working copy run without its progress: a replaced check is read from the green mark.
+    const mark = plan.frozen && text === null ? marks?.step(plan.branch, number) : null;
+    const step = mark?.replaced && mark.check ? { number, command: mark.check, expected: mark.expected, replaced: mark.replaced } : { number, ...replacedCheck(text, number, planned) };
     if (step.command === null) throw new StepRefused(`step ${number} has no check line`);
     if (isWriteCommand(step.command, model.words)) throw new StepRefused(`the check of step ${number} is a command of the work: ${step.command}`);
     if (compareExpected(model.expect, step.expected, 0, '') === null) throw new StepRefused(`the expected result of step ${number} is in no form: ${step.expected}`);
@@ -243,6 +246,7 @@ export function tapped(command, file) {
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    if (plan.frozen && !existsSync(plan.folder)) throw new StepRefused(`${plan.folder} is not on disk: put it back from the frozen copy by the engine command \`restore\`, then measure`);
     const restored = restoreFolder(sources.git, plan.folder);
     try {
         if (restored) {
@@ -303,10 +307,12 @@ export async function measureSteps(sources, model, numbers, limitMs = STEP_LIMIT
 }
 
 /** The steps the progress marks done: the working copy, or the last version in the history. */
-export function doneSteps({ git, steps }, model, read = readFile) {
+export function doneSteps({ git, steps, marks }, model, read = readFile) {
     const plan = planOfBranch(git, model.words);
     const path = `${plan.folder}/${PROGRESS}`;
     const text = read(path) ?? git.lastVersion(path) ?? '';
+    // A folder of the working copy off the disk: the steps of the frozen plan with a green mark.
+    if (plan.frozen && read(path) === null) return steps.ofPlan(plan.text).filter((s) => marks.step(plan.branch, s.number)?.matched === true).map((s) => s.number);
     return steps.ofProgress(text).steps.filter((s) => s.mark === 'x').map((s) => s.number);
 }
 
@@ -448,7 +454,8 @@ export async function runBeforePull(sources, model) {
         }
         if (changed.length > 0) console.log(`step: the checks changed tracked files — ${changed.join(', ')}: a check measures, it does not edit`);
         const failed = results.filter((r) => !r.refused && !r.matched).map((r) => r.number);
-        if (restored && failed.length > 0) {
+        if (restored?.frozen && failed.length > 0) console.log(`step: ${failed.join(', ')} did not match: put the folder back by the engine command \`restore\`, do the steps and measure them`);
+        else if (restored && failed.length > 0) {
             console.log(`step: ${failed.join(', ')} did not match, and the task folder is taken apart by ${restored.removedBy.slice(0, 9)}: ${revertMove(restored.removedBy)}`);
         }
         const matched = changed.length > 0 ? 0 : results.filter((result) => result.matched).length;

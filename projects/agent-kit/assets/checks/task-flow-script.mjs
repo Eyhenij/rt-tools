@@ -36,7 +36,7 @@
  * read from a broken description would measure what nobody wrote.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -51,6 +51,7 @@ import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runStage } from './flow-stage.mjs';
+import { planOfBranch } from './flow-plan-of.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
 import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
@@ -58,6 +59,7 @@ import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, sto
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The history source puts a taken-apart folder back; it lies next to the laid-out engine, one level up in the package.
 const history = await import(pathToFileURL([join(HERE, 'task-flow/source/git.mjs'), join(HERE, '../task-flow/source/git.mjs')].find((path) => existsSync(path))).href);
+const frozenCopy = await import(pathToFileURL([join(HERE, 'task-flow/source/frozen.mjs'), join(HERE, '../task-flow/source/frozen.mjs')].find((path) => existsSync(path))).href);
 
 /** Where the description lies: next to the laid-out engine, or in the package. */
 export function flowPath(given) {
@@ -186,7 +188,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -324,7 +326,24 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call'];
+/**
+ * `restore`: a folder of the working copy lost from disk comes back from its frozen copy, and its
+ * progress is written anew from the steps of the frozen plan — a green mark done, the next one going on.
+ */
+export function runRestore({ git, steps, marks }, model) {
+    const plan = planOfBranch(git, model.words);
+    if (!plan.frozen) return `restore: the task folder lives in the history: a taken-apart folder comes back by a revert of its commit`;
+    if (existsSync(plan.folder)) return `restore: ${plan.folder} stands on disk; nothing to restore`;
+    frozenCopy.restore(plan.frozen.dir, plan.branch, plan.folder, ['progress.md']);
+    const done = (s) => marks.step(plan.branch, s.number)?.matched === true && marks.step(plan.branch, s.number).plan === plan.fingerprint;
+    const planned = steps.ofPlan(plan.text);
+    const next = planned.find((s) => !done(s))?.number;
+    const lines = planned.map((s) => `- [${done(s) ? 'x' : s.number === next ? '>' : ' '}] ${s.number} ${s.name}`);
+    writeFileSync(`${plan.folder}/progress.md`, ['# Progress', '', '## Steps', '', ...lines, ''].join('\n'));
+    return null;
+}
+
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'restore'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
 const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call'];
 
@@ -391,6 +410,11 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const root = process.env.RT_FLOW_RECORDS || join(homedir(), '.claude', 'projects');
             const argv = process.argv.slice(3).filter((arg, index, all) => arg !== '--flow' && all[index - 1] !== '--flow');
             console.log(await runForecast({ argv, model, base: dirname(path), openReaders, tree, root, settings: GUARD_SETTINGS }));
+        } else if (command === 'restore') {
+            const source = await openSources(model, dirname(path));
+            const refused = runRestore({ git: source('git'), steps: source('steps'), marks: source('marks') }, model);
+            console.log(refused ?? 'restore: the task folder is put back from the frozen copy, the progress marks the green steps');
+            process.exit(refused ? 1 : 0);
         } else if (command === 'plan-red') {
             const source = await openSources(model, dirname(path));
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks') };
