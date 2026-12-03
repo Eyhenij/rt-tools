@@ -42,6 +42,11 @@ The body comes as a file and is never empty: an empty task tells nothing to the 
 
 ### State `задача-взята`: the plan header
 
+Where the tree keeps the knowledge base of the owner's words, the direction of the product in
+`docs/product/direction.md` is rebuilt before the plan from the words written since the last rebuild:
+a line per direction, each carrying a verbatim quotation «…» of the owner, which the fork decider
+checks among the owner's words. A line nobody's quotation backs is removed.
+
 ### State `замысел-записан`: the first stage begins in the same turn
 
 The plan is committed — the work moves into the first stage at once, without giving up the turn.

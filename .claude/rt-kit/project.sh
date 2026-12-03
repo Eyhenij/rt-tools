@@ -33,13 +33,12 @@ RT_STANDS='the receiver http://localhost:3000, the admin panel http://localhost:
 # rule, and it is taken from there: typed from memory, it has already cost the tree a rewritten
 # history — the number in the service address belonged to an outside person, and the hosting
 # ascribed eleven commits to them. The guard reads the machine account's login from here too, by
-# the left part of the address.
-#
-# The same account stands as the assignee of the tasks: what it creates is visible both to the
+# the left part of the address. The same account stands as the assignee of the tasks: what it creates is visible both to the
 # owner and to the audits. The former one, `rt-tools-agent`, was limited by the hosting — under it
 # the owner had to be set as the assignee — and with the move to the new one that departure is lifted.
 RT_COMMIT_EMAIL='317887029+rt-tools-dev@users.noreply.github.com'
 RT_MAIN_MERGE_BY_OWNER=1 # the merge into main is the owner's button; an epic's tasks into its branch — the executor's
+RT_OWNER_WORDS=1 # every word of the owner verbatim in docs/product/owner-words/ — his word of 2 December 2026
 
 # What the machine account's token is substituted into a call by, and how that substitution looks
 # whole. The hosting client is signed in as the owner, so a call without the substitution goes from

@@ -839,6 +839,12 @@
             "kind": "guard"
         },
         {
+            "file": "owner-words.sh",
+            "kind": "helper",
+            "reason": "hooks into UserPromptSubmit and PostToolUse and writes the owner's word into the knowledge base; it refuses nothing",
+            "event": "UserPromptSubmit"
+        },
+        {
             "file": "owner-corrections.sh",
             "kind": "helper",
             "reason": "hooks into UserPromptSubmit and adds context or a record; it refuses nothing",

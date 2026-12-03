@@ -17,7 +17,9 @@ is asked only the minimum, at planning.
 - **fork** — a choice the executor would otherwise bring to the owner.
 - **fork decider** — the command that closes a fork by written rules and writes the line of the
   decision.
-- **ground** — what the choice rests on: the owner's word, a law or the mission.
+- **ground** — what the choice rests on: the owner's word, a law, the mission or the direction.
+- **knowledge base** — the files of the owner's words, one per branch, each word verbatim under its date.
+- **direction** — the lines of the direction of the product, each carrying a verbatim quotation of the owner.
 
 ### What it is called in the interface
 
@@ -40,10 +42,12 @@ the mark `(fork.mjs)`.
   every option, an option picked outside the list, a cost that is not given in whole minutes, or a
   quotation that is not a whole sentence of four words at least found where its author writes it —
   each is a refusal of the command. The owner's word is looked up only in the owner's request of the
-  grill of the branch, above any subheading, and in the paragraph of the owner's word of the plan of
-  its epic: text the executor wrote elsewhere does not count as that word. A quotation speaks of the
-  fork: it shares a word with the question, and on an irreversible, outward or payment fork the owner's
-  word shares a word with the picked option too.
+  grill of the branch, above any subheading, in the answers of its questions without the bold
+  questions, in the paragraph of the owner's word of the plan of its epic and in the knowledge base:
+  text the executor wrote elsewhere does not count as that word. An answer in a window counts at any
+  length together with its question. A quotation speaks of the fork: it shares a word with the
+  question, and the owner's word names the picked option by a word of four letters. A forbidding word
+  of the owner postpones an irreversible, outward or payment fork.
 - **After the plan of the branch is approved, a question window to the owner is refused by day, and
   the refusal hands it to the fork decider.** The refusal carries a ready call of the decider for
   every question of the window, with the question and the options filled in and the sign and the cost
@@ -51,6 +55,20 @@ the mark `(fork.mjs)`.
   on without it, and the question is not asked as text in the chat. Before the approval the window
   passes: planning is the place for questions. At night the night check judges the window, and a
   broken engine lets it pass.
+- **Every word of the owner lies verbatim in the knowledge base of the repository, and the decider
+  reads it there.** A typed message and an answer in a window are written under their date into the
+  file of a task branch. A word off a task branch, or while git is busy, waits outside the working
+  tree, and the next word on a task branch takes it into the base. A question of a window, written by
+  the executor, stands apart and is never the owner's quotation; what looks like a key or a token is
+  cut, a block the application appends is dropped. The base is committed at once, by its path alone and
+  past the commit hooks; a commit of the base keeps a passed push set in force. A tree that has not
+  enabled the base writes nothing. The owner's word from the base of the same branch closes any fork,
+  from another branch only a reversible one.
+- **The direction of the product is rebuilt from the knowledge base at the planning of every task,
+  and the decider takes its line as a ground.** A line counts when its quotation stands verbatim among
+  the owner's words — the base, the request of the grill, the owner's word of any epic plan — and holds
+  most stems of the line. Like a
+  law and the mission, the direction never closes an irreversible, outward or payment fork.
 
 ## What is out of scope
 
@@ -111,3 +129,5 @@ None.
 - 2026-12-02 — the subdomain is written by RT-3864; scenarios `SC-AK-2110` to `SC-AK-2114`.
 - 2026-12-02 — a question window after the approved plan goes to the decider (RT-3865); scenarios
   `SC-AK-2115`, `SC-AK-2116`.
+- 2026-12-02 — the knowledge base and the direction of the product (RT-3876); scenarios `SC-AK-2117`
+  to `SC-AK-2119`.

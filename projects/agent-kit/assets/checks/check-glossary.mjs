@@ -61,9 +61,9 @@ const HINT = /\([^)]*\)\s*$/;
  * Every glossary — the local one, its override and the source in the package — is taken out for the
  * cause: the left column lives by naming the forbidden word out loud. The archive and the task
  * folders are taken out by their make-up: the first lists what is no longer in the tree, the second
- * dies with the merge.
+ * dies with the merge. The base of the owner's words holds them verbatim, and nobody may edit them.
  */
-const UNREAD = ['docs/archive/', 'docs/tasks/', 'CHANGELOG'];
+const UNREAD = ['docs/archive/', 'docs/tasks/', 'docs/product/owner-words/', 'CHANGELOG'];
 const GLOSSARY_NAME = /(^|\/)GLOSSARY\.md$/;
 
 /** The left column of the section of forbidden words: the words that must not be in the tree. */

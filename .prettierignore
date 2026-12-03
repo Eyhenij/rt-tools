@@ -58,6 +58,8 @@ docs/GLOSSARY.md
 # документов — форматтер добирается до них общим проходом и добавляет пустую строку после шапки,
 # после чего сумма тела не сходится и раскладка отказывает. Своё дерево дописывает надстройкой.
 docs/tasks/_template/
+# The owner's words lie verbatim: the formatter never rewrites them.
+docs/product/owner-words/
 docs/specs/_template/
 
 tools/board.mjs

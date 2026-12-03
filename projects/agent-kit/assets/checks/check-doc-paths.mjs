@@ -249,7 +249,8 @@ function isPortable(doc) {
 }
 
 /** Documents that by their nature speak of what does not exist are taken out of the address check. */
-const isSkipped = (doc) => doc.startsWith(ARCHIVE_DIR) || doc.startsWith(TASKS_DIR) || isPortable(doc);
+// The base of the owner's words keeps a path he named verbatim, even one that is gone.
+const isSkipped = (doc) => doc.startsWith(ARCHIVE_DIR) || doc.startsWith(TASKS_DIR) || doc.startsWith('docs/product/owner-words/') || isPortable(doc);
 
 /**
  * The completeness of a directory index: every record of the directory has a line in the table,
