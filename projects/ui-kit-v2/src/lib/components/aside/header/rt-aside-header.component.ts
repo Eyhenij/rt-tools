@@ -34,6 +34,7 @@ import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
 import { RtAsideRef } from '../rt-aside-ref';
 import { RtAsideNodePlace } from '../rt-aside-node-place';
 import { RT_ASIDE_SHEET, RtAsideSheet } from '../rt-aside-sheet';
+import { RtAsideDangerActions } from './rt-aside-danger-actions';
 import { RtAsideHeaderTitle } from './rt-aside-header-title';
 import { IRtAsideHeader } from './rt-aside-header.model';
 
@@ -123,7 +124,7 @@ export class RtAsideHeaderComponent {
     /** Содержимое колонки заголовка: в шторке оно стоит под шапкой, вне шторки — в колонке. */
     readonly #headingContent: RtAsideNodePlace = new RtAsideNodePlace();
     /** Опасные значки слота `[asideActions]`: в шторке они стоят правее всех, вне шторки — в слоте. */
-    readonly #dangerActions: RtAsideNodePlace = new RtAsideNodePlace();
+    readonly #dangerActions: RtAsideDangerActions = new RtAsideDangerActions();
 
     /** Ряд шапки: по его частям решается место заголовка шторки. */
     protected readonly row: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('row');
@@ -145,8 +146,8 @@ export class RtAsideHeaderComponent {
         read: ElementRef,
     });
 
-    /** Место опасных значков слота в шапке шторки; вне шторки его нет. */
-    protected readonly sheetDanger: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('sheetDanger');
+    /** Ряд действий справа: в нём стоят значки панели, а в шторке и значки подвала. */
+    protected readonly actions: Signal<ElementRef<HTMLElement>> = viewChild.required<ElementRef<HTMLElement>>('actions');
 
     /**
      * Заголовок шторки не влазит по центру шапки: он стоит на всём месте между «×» и кнопками справа,
@@ -253,11 +254,11 @@ export class RtAsideHeaderComponent {
                 }
             });
         });
-        // «Удалить» панели стоит правее значков из подвала: узлы слота переносятся в конец шапки шторки.
+        // «Удалить» панели стоит правее значков из подвала, вне шторки — там, где её поставила панель.
         afterRenderEffect((): void => {
-            const place: HTMLElement | null = this.sheetDanger()?.nativeElement ?? null;
-            const nodes: readonly HTMLElement[] = this.#dangerHosts();
-            untracked((): void => this.#placeDangerActions(nodes, place));
+            const nodes: readonly HTMLElement[] = this.sheetMode() ? this.#dangerHosts() : [];
+            const row: HTMLElement = this.actions().nativeElement;
+            untracked((): void => this.#dangerActions.place(row, nodes));
         });
         const leave: (() => void) | undefined = this.#sheet?.addHeader();
         inject(DestroyRef).onDestroy((): void => {
@@ -285,18 +286,6 @@ export class RtAsideHeaderComponent {
         return [...icons, ...buttons].flatMap((host: ElementRef<HTMLElement> | undefined): HTMLElement[] =>
             host !== undefined && this.#inActionsSlot(host) ? [host.nativeElement] : []
         );
-    }
-
-    /** Опасные значки слота крайними справа в порядке панели; шторки нет — на своих местах. */
-    #placeDangerActions(nodes: readonly HTMLElement[], place: HTMLElement | null): void {
-        if (place === null) {
-            this.#dangerActions.restore();
-            return;
-        }
-        const ordered: HTMLElement[] = [...nodes].sort((a: HTMLElement, b: HTMLElement): number =>
-            a.compareDocumentPosition(b) === Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1
-        );
-        this.#dangerActions.move(ordered, place);
     }
 
     /** Узлы слота `[asideHeadingContent]` под шапкой шторки; шторки нет — в колонке заголовка. */

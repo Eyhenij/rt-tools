@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, Type } from '@angular/core';
+import { ChangeDetectionStrategy, Component, signal, Type, WritableSignal } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
@@ -46,7 +46,30 @@ class SheetLookHostComponent {}
 })
 class SheetDangerHostComponent {}
 
-type TFixture = ComponentFixture<SheetLookHostComponent | SheetDangerHostComponent>;
+/** Шапка, чьи значки панель собирает списком и меняет при открытой шторке. */
+@Component({
+    selector: 'rt-aside-header-sheet-list-host',
+    template: `
+        <rt-aside-header title="Анна Смирнова">
+            @for (id of ids(); track id) {
+                <rt-icon-button
+                    asideActions
+                    icon="ico-trash"
+                    [attr.qa-dataid]="id"
+                    [ariaLabel]="id"
+                    [variant]="id.startsWith('del') ? 'danger' : 'ghost'" />
+            }
+        </rt-aside-header>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtAsideHeaderComponent, RtIconButtonComponent],
+})
+class SheetListHostComponent {
+    public readonly ids: WritableSignal<string[]> = signal<string[]>(['edit', 'del', 'print']);
+}
+
+type THost = SheetLookHostComponent | SheetDangerHostComponent | SheetListHostComponent;
+type TFixture = ComponentFixture<THost>;
 
 function controlClasses(fixture: TFixture, id: string): string[] {
     const host: HTMLElement = fixture.debugElement.query(By.css(`[qa-dataid="${id}"]`)).nativeElement as HTMLElement;
@@ -64,10 +87,7 @@ function labelShown(fixture: TFixture, id: string): boolean {
     );
 }
 
-function setup(
-    active: boolean,
-    host: Type<SheetLookHostComponent | SheetDangerHostComponent> = SheetLookHostComponent
-): { fixture: TFixture; sheet: RtAsideSheet } {
+function setup(active: boolean, host: Type<THost> = SheetLookHostComponent): { fixture: TFixture; sheet: RtAsideSheet } {
     const sheet: RtAsideSheet = new RtAsideSheet();
     sheet.activate(active);
     const fixture: TFixture = createRtFixture(host, {}, { providers: [{ provide: RT_ASIDE_SHEET, useValue: sheet }] });
@@ -202,5 +222,49 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         fixture.detectChanges();
 
         expect(actionsOrder(fixture)).toEqual(['remove-text', 'block', 'remove', 'kit-menu']);
+    });
+
+    it('список значков меняется при открытой шторке: опасные остаются крайними, порядок панели возвращается', (): void => {
+        const { fixture, sheet } = setup(true, SheetListHostComponent);
+        const ids: WritableSignal<string[]> = (fixture.componentInstance as SheetListHostComponent).ids;
+        const show: (next: string[]) => (string | null)[] = (next: string[]): (string | null)[] => {
+            ids.set(next);
+            fixture.detectChanges();
+
+            return actionsOrder(fixture);
+        };
+
+        expect(show(['edit', 'share', 'del', 'print'])).toEqual(['edit', 'share', 'print', 'del']);
+        expect(show(['del-all', 'edit', 'share', 'del', 'print'])).toEqual(['edit', 'share', 'print', 'del-all', 'del']);
+        expect(show(['edit', 'copy', 'del', 'print'])).toEqual(['edit', 'copy', 'print', 'del']);
+        expect(show(['print', 'mail', 'edit'])).toEqual(['print', 'mail', 'edit']);
+        expect(show(['del', 'mail', 'edit', 'copy'])).toEqual(['mail', 'edit', 'copy', 'del']);
+
+        sheet.activate(false);
+        fixture.detectChanges();
+
+        expect(actionsOrder(fixture)).toEqual(['del', 'mail', 'edit', 'copy']);
+    });
+
+    it('перестановка значков не отбирает фокус у «Удалить»', (): void => {
+        const { fixture } = setup(true, SheetListHostComponent);
+        document.body.append(fixture.nativeElement as HTMLElement);
+        const remove: HTMLElement = fixture.debugElement.query(By.css('[qa-dataid="del"] button')).nativeElement as HTMLElement;
+        remove.focus();
+
+        (fixture.componentInstance as SheetListHostComponent).ids.set(['del-all', 'edit', 'del']);
+        fixture.detectChanges();
+
+        expect(document.activeElement).toBe(remove);
+    });
+
+    it('значок добавлен перед «Удалить» тем же тактом, что шторка погасла: порядок панели верный', (): void => {
+        const { fixture, sheet } = setup(true, SheetListHostComponent);
+
+        (fixture.componentInstance as SheetListHostComponent).ids.set(['edit', 'share', 'del', 'print']);
+        sheet.activate(false);
+        fixture.detectChanges();
+
+        expect(actionsOrder(fixture)).toEqual(['edit', 'share', 'del', 'print']);
     });
 });

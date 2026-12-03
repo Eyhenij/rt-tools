@@ -11,7 +11,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 <rt-bottom-sheet [open]="sheetOpen()" (openChange)="sheetOpen.set($event)">
     <span sheetHeader>Действия с договором</span>
     <button rtButton label="Скачать" appearance="text"></button>
-    <button sheetFooter rtButton label="Готово"></button>
+    <button sheetPrimary rtButton label="Готово"></button>
 </rt-bottom-sheet>
 ```
 
@@ -28,6 +28,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 Дополнительное стоит за «⋮»: `<ng-template rtSheetMore let-back>` ставит «⋮» левее значков шапки,
 нажатие открывает второй экран шторки с этим шаблоном и заголовком «Ещё» или `rtSheetMoreTitle`.
+Меню `rt-menu` в `[sheetAction]` не кладут: его кнопка вида «×» здесь не получит.
 Своя шапка рисует «⋮» сама: её шаблон получает `hasMore` и `openMore`.
 
 Шторки полей кита стоят по тем же местам: «Готово» или «Применить» в подвале, «Сбросить» — значок

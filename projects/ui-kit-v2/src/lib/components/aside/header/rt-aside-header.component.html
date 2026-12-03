@@ -48,7 +48,8 @@
             <ng-content select="[asideHeadingContent]" />
         </div>
 
-        <div rtElem="actions" qa-dataid="aside-actions">
+        <!-- В шторке шапка ставит опасные значки панели в конец этого ряда: «Удалить» стоит крайней. -->
+        <div #actions rtElem="actions" qa-dataid="aside-actions">
             <!-- «⋮» кита стоит, только пока за ним что-то есть, и левее значков панели. -->
             @if (sheetMode() && sheetHasMore()) {
                 <rt-icon-button
@@ -64,8 +65,6 @@
             @if (sheetMode()) {
                 <!-- Значки из подвала: панель переносит сюда узлы его кнопок, опасная — последней. -->
                 <div #sheetIcons rtElem="icons" qa-dataid="aside-sheet-icons"></div>
-                <!-- Опасные значки панели: шапка переносит их сюда из слота, чтобы «Удалить» стояла крайней. -->
-                <div #sheetDanger rtElem="icons" qa-dataid="aside-sheet-danger"></div>
             }
         </div>
     </header>
