@@ -1,41 +1,34 @@
 /**
  * The measurer «measure.progress».
  *
- * mirrors — exit 6: a version of the progress in the commit of the plan or later repeats the steps
- * of the plan, numbers and names, and marks exactly one of them as going on now.
+ * mirrors — exit 6: a version of the progress since the approved plan repeats the steps of the plan,
+ * numbers and names, and marks exactly one of them as going on now.
  *
- * done — exit 7: the progress of the working copy, and without the folder the last one in the
- * history, marks every step of the plan done, and every done step has a green mark of its own. A
- * plan without a single check line is judged by the marks of the progress alone.
+ * done — exit 7: the progress as it stands now marks every step of the plan done, and every done
+ * step has a green mark of its own. A plan without a single check line is judged by the marks of the
+ * progress alone. The source of the folder says where both are read.
  */
-import { sameSteps, taskFolder } from './text.mjs';
+import { sameSteps } from './text.mjs';
 
-export function mirrors({ git, steps }) {
+export function mirrors({ git, steps, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
-        const folder = taskFolder(branch);
-        const sha = git.addedBy(`${folder}/plan.md`);
-        if (!sha) return false;
-        const planned = steps.ofPlan(git.versionAt(`${folder}/plan.md`, sha) ?? '');
+        const planned = steps.ofPlan(folder.plan(branch) ?? '');
         if (planned.length === 0) return false;
-        const commits = git.commits();
-        return commits.slice(commits.findIndex((c) => c.sha === sha)).some((c) => {
-            const text = git.versionAt(`${folder}/progress.md`, c.sha);
-            if (text === null) return false;
+        return folder.progresses(branch).some((text) => {
             const got = steps.ofProgress(text).steps;
             return sameSteps(planned, got) && got.filter((s) => s.mark === '>').length === 1;
         });
     };
 }
 
-export function done({ git, tree, marks, steps }) {
+export function done({ git, marks, steps, folder }) {
     return () => {
         const branch = git.branch();
         if (!branch) return false;
-        const folder = taskFolder(branch);
-        const plan = tree.read(`${folder}/plan.md`) ?? git.lastVersion(`${folder}/plan.md`);
-        const progress = tree.read(`${folder}/progress.md`) ?? git.lastVersion(`${folder}/progress.md`);
+        const plan = folder.current(branch, 'plan.md');
+        const progress = folder.current(branch, 'progress.md');
         if (plan === null || progress === null) return false;
         const planned = steps.ofPlan(plan);
         if (planned.length === 0) return false;
