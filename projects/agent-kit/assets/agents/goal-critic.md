@@ -74,3 +74,10 @@ The final text is a return value, without preambles.
 3. What was narrowed, dropped or added.
 4. The shortest step for every miss.
 5. Sources, and the list of hypotheses to check.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch. Having read the plan earlier does not make it evidence: on the
+round of the result you judge by the owner's words alone.

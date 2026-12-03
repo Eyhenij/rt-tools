@@ -153,7 +153,7 @@ copy is made ready by the first block of steps 9, 11–12, and the set starts be
 holds the calls of the roles and the call of `git-guard-push-ahead.sh` from that section. The set waits
 for the round on a change of look and on a light plan whose diff is full.
 
-Each of the agents gets this frame and its own inputs, never your conclusions:
+Launched once, later rounds by `SendMessage`, each role gets this frame and its inputs, never your conclusions:
 
 ```text
 Review <scratchpad>/review-N.diff (branch RT-N-<slug>). Do not run git, do not edit files.
