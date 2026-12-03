@@ -48,15 +48,17 @@ nothing: the application gives the list and handles the events.
 - **A queue row shows the pencil and the bin on hover and on focus inside it; on a device without hover both are always shown.**
 - **A press on the bin emits `queueRemove` with the id of the row; the kit does not remove the row itself.**
 - **The text field and the send button under the strip stay as they are without a queue: the queue does not lock the input.**
+- **While a stoppable answer runs, Enter with a text that is not blank emits `submitted` and clears the draft; «Stop» stays on the button.** The application puts the question into the queue. A blank text emits nothing.
 
 ### The row edit
 
 - **A press on the pencil turns that row into the row edit with its text, and the field takes the focus.** One row is edited at a time: a press on another pencil moves the edit there.
+- **The field of the row edit is `rt-textarea` with `grow="content"`; under it stand the hint and two buttons of size `sm`.** «Cancel» is a secondary text button, «Save» a primary filled button without an icon.
 - **Enter in the field saves, Shift+Enter makes a new line, Esc cancels.**
 - **A save emits `queueEdit` with the id and the trimmed text and closes the edit.**
 - **A text of spaces alone is not saved: «Save» is disabled and Enter does nothing.**
 - **A cancel closes the edit and emits nothing.**
-- **The focus ring of the field and of the buttons of the edit is drawn whole.**
+- **The focus ring of every control of the strip — the pencil, the bin, the field and the buttons of the edit — is drawn whole: neither the strip nor the input frame clips it.**
 - **The labels of the strip and the edit are kit labels: «Edit», «Remove from queue», the hint «Enter to save, Esc to cancel», «Cancel» and «Save».**
 
 ### The chat passes the queue
@@ -83,6 +85,11 @@ nothing: the application gives the list and handles the events.
 ### Layout
 
 - **The drawn values are the ones of the approved mockup, and in the dark theme only the colours change.**
+- **The strip has a padding of 6, the fill `bg/surface-subtle` and a bottom line `border/subtle`.** Its header has the clock 14 and the label 12, both in `text/muted`.
+- **A queue row is 32 high with a radius of 8 and a left padding of 10.** So its text of 14 in `text/primary` stands in line with the text of the field.
+- **The hover fill of a row is `bg/hover`.** The pencil and the bin are ghost icon buttons of size `xs` with the muted icons `pencil` and `trash`.
+- **The hint of the row edit is 12 in `text/muted`.**
+- **The failure line holds the icon `times-circle` 16 in `state/danger` and the reason 13 in `state/error-text`.** The retry is a primary text button of size `sm` with the icon `refresh`.
 
 ## What is out of scope
 
@@ -125,8 +132,9 @@ Not applicable.
 ### Locales
 
 New kit labels: «Queued · {{count}}», «Enter to save, Esc to cancel», «Remove from queue». «Edit»,
-«Cancel», «Save» and «Ask again» are the existing kit labels. The showcase set gives the Russian
-ones; an application gives its own, as for every kit label.
+«Cancel», «Save» and «Ask again» are the existing kit labels `uiEdit`, `uiCancel`, `uiSave` and
+`aiRetry`. The showcase set gives the Russian ones; its `aiRetry` reads «Спросить ещё раз» for the
+retry of a question and of a live answer alike. An application gives its own, as for every kit label.
 
 ### SEO
 
