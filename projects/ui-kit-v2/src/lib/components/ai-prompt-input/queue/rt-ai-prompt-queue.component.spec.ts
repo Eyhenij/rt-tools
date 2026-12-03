@@ -194,4 +194,49 @@ describe('RtAiPromptQueueComponent', (): void => {
         expect(qa(fixture, 'ai-prompt-queue-edit')).toBeNull();
         expect(qaAll(fixture, 'ai-prompt-queue-row').length).toBe(3);
     });
+    it('SC-UKV-2125 — после сохранения фокус встаёт на карандаш той же строки', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 2);
+        typeEdit(fixture, 'Покажи свободные даты в феврале');
+        key(fixture, 'Enter');
+        TestBed.inject(ApplicationRef).tick();
+
+        const pencil: HTMLElement = qaAll(fixture, 'ai-prompt-queue-edit-button')[2].nativeElement as HTMLElement;
+        expect(document.activeElement).toBe(pencil.querySelector('button'));
+    });
+
+    it('SC-UKV-2126 — открытая правка отключённой полосы Enter не сохраняет', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        const got: IRtAiPromptInput.QueueEdit[] = edits(fixture);
+        click(fixture, 'ai-prompt-queue-edit-button', 0);
+        typeEdit(fixture, 'Другое');
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+
+        key(fixture, 'Enter');
+
+        expect(got).toEqual([]);
+    });
+    it('SC-UKV-2127 — правимый вопрос ушёл из очереди: фокус встаёт на первый карандаш, а не на страницу', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 1);
+        TestBed.inject(ApplicationRef).tick();
+
+        fixture.componentRef.setInput('items', [ITEMS[0], ITEMS[2]]);
+        fixture.detectChanges();
+        TestBed.inject(ApplicationRef).tick();
+
+        const pencil: HTMLElement = qaAll(fixture, 'ai-prompt-queue-edit-button')[0].nativeElement as HTMLElement;
+        expect(document.activeElement).toBe(pencil.querySelector('button'));
+    });
+
+    it('SC-UKV-2126 — у отключённой полосы поле открытой правки отключено', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 0);
+
+        fixture.componentRef.setInput('disabled', true);
+        fixture.detectChanges();
+
+        expect(editField(fixture).disabled).toBe(true);
+    });
 });

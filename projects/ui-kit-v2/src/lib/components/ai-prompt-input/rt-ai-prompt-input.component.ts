@@ -30,7 +30,8 @@ import { RtFileCardComponent } from '@rt-tools/ui-kit-v2/file-card';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtUsageRingComponent } from '@rt-tools/ui-kit-v2/usage-ring';
 
-import { RtAiPromptQueueComponent, rtCaretToEnd } from './queue/rt-ai-prompt-queue.component';
+import { RtAiPromptQueueComponent } from './queue/rt-ai-prompt-queue.component';
+import { rtCaretToEnd } from './rt-caret.util';
 import { IRtAiPromptInput } from './rt-ai-prompt-input.model';
 
 const BEM_BLOCK: string = 'rt-ai-prompt-input';
@@ -44,8 +45,6 @@ export function rtPromptCanSend(text: string, files: number, busy: boolean): boo
 export function rtPromptCanQueue(text: string, stoppable: boolean): boolean {
     return stoppable && text.trim().length > 0;
 }
-
-export { rtCaretToEnd } from './queue/rt-ai-prompt-queue.component';
 
 /**
  * Поле ввода ИИ-чата: одна рамка, текст сверху, ряд действий внутри рамки снизу.

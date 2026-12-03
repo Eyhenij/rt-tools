@@ -1,7 +1,9 @@
 import {
     afterNextRender,
+    afterRenderEffect,
     booleanAttribute,
     computed,
+    effect,
     inject,
     input,
     linkedSignal,
@@ -31,6 +33,7 @@ import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtTextareaComponent } from '@rt-tools/ui-kit-v2/textarea';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 
+import { rtCaretToEnd } from '../rt-caret.util';
 import { IRtAiPromptInput } from '../rt-ai-prompt-input.model';
 
 const BEM_BLOCK: string = 'rt-ai-prompt-queue';
@@ -39,12 +42,6 @@ const BEM_BLOCK: string = 'rt-ai-prompt-queue';
 export function rtQueueDraft(text: string): string | null {
     const trimmed: string = text.trim();
     return trimmed === '' ? null : trimmed;
-}
-
-/** Ставит фокус в поле, а курсор — за последний символ. */
-export function rtCaretToEnd(node: HTMLTextAreaElement): void {
-    node.focus();
-    node.setSelectionRange(node.value.length, node.value.length);
 }
 
 /**
@@ -125,8 +122,29 @@ export class RtAiPromptQueueComponent {
     /** Правка сохранена: идентификатор и новый текст. */
     public readonly edited: OutputEmitterRef<IRtAiPromptInput.QueueEdit> = output<IRtAiPromptInput.QueueEdit>();
 
+    /** Строка, которая правилась на прошлой отрисовке: по ней видно, что правку закрыло исчезновение вопроса. */
+    #lastEditingId: string | null = null;
+
     constructor() {
         this.draftControl.valueChanges.pipe(takeUntilDestroyed()).subscribe((draft: string): void => this.#draft.set(draft));
+        // Отключённая полоса отключает и поле правки: в него нельзя набирать.
+        effect((): void => {
+            if (this.disabled()) {
+                this.draftControl.disable({ emitEvent: false });
+            } else {
+                this.draftControl.enable({ emitEvent: false });
+            }
+        });
+        // Правку закрыл уход вопроса из очереди: поле с фокусом пропало, и фокус встаёт на первый
+        // карандаш, а не падает на страницу.
+        afterRenderEffect((): void => {
+            const id: string | null = this.editingId();
+            const host: HTMLElement = this.#host.nativeElement;
+            if (id === null && this.#lastEditingId !== null && !host.contains(host.ownerDocument.activeElement)) {
+                host.querySelector<HTMLButtonElement>('[qa-dataid="ai-prompt-queue-edit-button"] button')?.focus();
+            }
+            this.#lastEditingId = id;
+        });
     }
 
     protected startEdit(item: IRtAiPromptInput.QueueItem): void {
@@ -142,7 +160,7 @@ export class RtAiPromptQueueComponent {
     protected save(): void {
         const id: string | null = this.editingId();
         const text: string | null = rtQueueDraft(this.draftControl.value);
-        if (id === null || text === null) {
+        if (id === null || text === null || this.disabled()) {
             return;
         }
         this.edited.emit({ id, text });
@@ -164,12 +182,14 @@ export class RtAiPromptQueueComponent {
 
     /** Закрывает правку и возвращает фокус карандашу той же строки: иначе он падает на страницу. */
     #close(): void {
-        const index: number = this.items().findIndex((item: IRtAiPromptInput.QueueItem): boolean => item.id === this.editingId());
+        const id: string | null = this.editingId();
         this.editingId.set(null);
         afterNextRender(
             (): void => {
-                const rows: NodeListOf<HTMLElement> = this.#host.nativeElement.querySelectorAll('.rt-ai-prompt-queue__row');
-                rows[index]?.querySelector<HTMLButtonElement>('[qa-dataid="ai-prompt-queue-edit-button"] button')?.focus();
+                const rows: HTMLElement[] = Array.from(this.#host.nativeElement.querySelectorAll<HTMLElement>('.rt-ai-prompt-queue__row'));
+                // Строка ищется по id, а не по месту: приложение могло переставить вопросы после правки.
+                const row: HTMLElement | undefined = rows.find((node: HTMLElement): boolean => node.getAttribute('data-queue-id') === id);
+                row?.querySelector<HTMLButtonElement>('[qa-dataid="ai-prompt-queue-edit-button"] button')?.focus();
             },
             { injector: this.#injector }
         );

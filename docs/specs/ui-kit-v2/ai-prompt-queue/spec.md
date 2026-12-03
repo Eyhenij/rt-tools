@@ -48,7 +48,7 @@ nothing: the application gives the list and handles the events.
 - **A queue row shows the pencil and the bin on hover and on focus inside it; on a device without hover both are always shown.**
 - **A press on the bin emits `queueRemove` with the id of the row; the kit does not remove the row itself.**
 - **The text field and the send button under the strip stay as they are without a queue: the queue does not lock the input.**
-- **A disabled input disables the pencil, the bin and the buttons of the row edit too.**
+- **A disabled input disables the pencil, the bin, the field and the buttons of the row edit too.**
 - **While a stoppable answer runs, Enter with a text that is not blank emits `submitted` and clears the draft; «Stop» stays on the button.** The application puts the question into the queue. A blank text emits nothing. The event carries the attached files too: a queue row holds the text alone, and the application keeps the files of a queued question.
 
 ### The row edit
@@ -60,7 +60,7 @@ nothing: the application gives the list and handles the events.
 - **A text of spaces alone is not saved: «Save» is disabled and Enter does nothing.**
 - **A cancel closes the edit and emits nothing.**
 - **A save and a cancel give the focus back to the pencil of the same row.**
-- **A question that leaves the queue closes its edit; a question that comes back with the same id stands as a plain row.**
+- **A question that leaves the queue closes its edit and the focus moves to the first pencil; a question that comes back with the same id stands as a plain row.**
 - **The focus ring of every control of the strip — the pencil, the bin, the field and the buttons of the edit — is drawn whole: neither the strip nor the input frame clips it.**
 - **The labels of the strip and the edit are kit labels: «Edit», «Remove from queue», the hint «Enter to save, Esc to cancel», «Cancel» and «Save».**
 

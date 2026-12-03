@@ -1,6 +1,5 @@
 import { BooleanInput, NumberInput } from '@angular/cdk/coercion';
 import {
-    afterNextRender,
     afterRenderEffect,
     booleanAttribute,
     ChangeDetectionStrategy,
@@ -117,11 +116,18 @@ export class RtTextareaComponent extends RtFormControlBase<string> {
     /** Ширина поля: при росте по тексту узкое поле переносит больше строк, и высота считается заново. */
     readonly #width: WritableSignal<number> = signal<number>(0);
     readonly #window: Window & typeof globalThis = inject(WINDOW) as Window & typeof globalThis;
-    readonly #destroyRef: DestroyRef = inject(DestroyRef);
+
+    /** Высоту сейчас пишет рост по тексту: только её поле снимает при возврате к `fixed`. */
+    #grown: boolean = false;
+
+    #observer: ResizeObserver | undefined;
+
+    #observed: HTMLTextAreaElement | undefined;
 
     constructor() {
         super();
-        afterNextRender((): void => this.#watchWidth());
+        afterRenderEffect((): void => this.#watchWidth());
+        inject(DestroyRef).onDestroy((): void => this.#observer?.disconnect());
         // Рост по тексту: после каждой отрисовки значения поле берёт высоту своего текста. Пределы в
         // одну и шесть строк — у листа стилей, высота здесь им не мешает.
         afterRenderEffect((): void => {
@@ -131,26 +137,39 @@ export class RtTextareaComponent extends RtFormControlBase<string> {
             if (node === undefined) {
                 return;
             }
-            // Поле, вернувшееся к `fixed`, сбрасывает высоту роста: её снова задают `rows`.
-            node.style.height = this.grow() === 'content' ? 'auto' : '';
             if (this.grow() !== 'content') {
+                // Поле, вернувшееся к `fixed`, снимает высоту роста. Высоту, вытянутую уголком, не
+                // трогает: её пишет браузер, а не рост.
+                if (this.#grown) {
+                    node.style.height = '';
+                    this.#grown = false;
+                }
                 return;
             }
+            node.style.height = 'auto';
             node.style.height = `${rtTextareaFitHeight(node)}px`;
+            this.#grown = true;
         });
     }
 
-    /** Следит только за шириной: смена высоты, которую поле пишет себе само, наблюдателя не будит. */
+    /**
+     * Следит только за шириной текущего поля и только в росте по тексту: смена высоты, которую поле
+     * пишет себе само, наблюдателя не будит. Поле, перерисованное после режима чтения, наблюдается заново.
+     */
     #watchWidth(): void {
-        const node: HTMLTextAreaElement | undefined = this.fieldEl()?.nativeElement;
+        const node: HTMLTextAreaElement | undefined = this.grow() === 'content' ? this.fieldEl()?.nativeElement : undefined;
+        if (node === this.#observed) {
+            return;
+        }
+        this.#observer?.disconnect();
+        this.#observed = node;
         if (node === undefined || typeof this.#window.ResizeObserver !== 'function') {
             return;
         }
-        const observer: ResizeObserver = new this.#window.ResizeObserver((entries: ResizeObserverEntry[]): void => {
+        this.#observer ??= new this.#window.ResizeObserver((entries: ResizeObserverEntry[]): void => {
             this.#width.set(Math.round(entries[0]?.contentRect.width ?? 0));
         });
-        observer.observe(node);
-        this.#destroyRef.onDestroy((): void => observer.disconnect());
+        this.#observer.observe(node);
     }
 
     protected getEmptyValue(): string {

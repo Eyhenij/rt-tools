@@ -249,6 +249,31 @@ describe('RtTextareaComponent', (): void => {
             }
         });
 
+        it('SC-UKV-2122 — наблюдатель ширины следит за полем в росте и не заводится у `fixed`', (): void => {
+            const observed: Element[] = [];
+            const original: unknown = (window as { ResizeObserver?: unknown }).ResizeObserver;
+            (window as { ResizeObserver?: unknown }).ResizeObserver = class {
+                public observe(node: Element): void {
+                    observed.push(node);
+                }
+
+                public disconnect(): void {
+                    // запись не нужна
+                }
+            };
+            try {
+                const plain: ComponentFixture<RtTextareaComponent> = setup({ rows: 3 });
+                TestBed.inject(ApplicationRef).tick();
+                expect(observed).not.toContain(field(plain));
+
+                const grown: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content' });
+                TestBed.inject(ApplicationRef).tick();
+                expect(observed).toContain(field(grown));
+            } finally {
+                (window as { ResizeObserver?: unknown }).ResizeObserver = original;
+            }
+        });
+
         it('SC-UKV-2123 — поле, вернувшееся к `fixed`, снимает высоту роста', (): void => {
             const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content', rows: 3 });
             type(fixture, 'текст');
@@ -257,6 +282,16 @@ describe('RtTextareaComponent', (): void => {
 
             expect(field(fixture).style.height).toBe('');
             expect(field(fixture).rows).toBe(3);
+        });
+
+        it('SC-UKV-2123 — в `fixed` высоту, вытянутую уголком, ввод не сбрасывает', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ rows: 3 });
+            field(fixture).style.height = '140px';
+
+            type(fixture, 'новый текст');
+            fixture.detectChanges();
+
+            expect(field(fixture).style.height).toBe('140px');
         });
 
         it('SC-UKV-2123 — по умолчанию поле прежнее: строки и уголок по входам, высоту не пишет', (): void => {

@@ -147,6 +147,18 @@ test.describe('the correspondence of the records screen', () => {
         await expect(send).toBeVisible();
     });
 
+    test('SC-UKV-2108 — without a queue the reply frame draws no queue strip, and the field stands at its top', async ({ page }) => {
+        await signIn(page, 'reader');
+        const box: Locator = page.getByTestId('records-chat').getByTestId('ai-prompt-input-box');
+        const field: Locator = page.getByTestId('chat-composer-prompt').locator('textarea');
+
+        // the positive pair of the absence: the frame and its field are drawn
+        await expect(box).toBeVisible();
+        await expect(field).toBeVisible();
+        await expect(box.getByTestId('ai-prompt-input-queue')).toHaveCount(0);
+        expect((await boxOf(field)).y - (await boxOf(box)).y).toBeLessThan(24);
+    });
+
     test('SC-AUTH-106 — a scheduled reply shows its label, and the bar repeats the draft above the field', async ({ page }) => {
         await signIn(page, 'reader');
         const field: Locator = page.getByTestId('chat-composer-prompt').locator('textarea');
