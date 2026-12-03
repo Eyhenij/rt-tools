@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts-flow.sh · 913a3809cd35 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts-flow.sh · 470739368c78 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -17,6 +17,8 @@
 # Both read the variables `rt_task_flow_context` sets. FAIL-OPEN: a failed read → empty answer, and
 # the caller judges nothing.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
+#
+# Requires: checks/work-steps-lib.mjs
 
 # shellcheck disable=SC1091
 [ -f "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/profile-check.sh" ] \
@@ -51,7 +53,7 @@ rt_flow_workcopy() {
 
 # The steps of the frozen plan of a branch and how many of them carry a green mark of their own,
 # read by the parser of the engine: «<green> <planned>». Empty when there is no frozen plan, no node
-# or no parser — the caller then judges by the frozen copy alone.
+# or no parser.
 #   rt_frozen_steps <root> <branch>
 rt_frozen_steps() {
     local rtkit lib here
@@ -76,11 +78,12 @@ rt_frozen_steps() {
     ' "$lib" "$rtkit" "$2" 2>/dev/null
 }
 
-# Every step of the frozen plan is green; with nothing to count by, the frozen copy alone answers.
+# Every step of the frozen plan is green. With nothing to count by the folder reads as lost, as the
+# session start reads it: a folder off the disk is taken apart only by counted green steps.
 rt_frozen_done() {
     local counts
     counts="$(rt_frozen_steps "$1" "$2")"
-    [ -n "$counts" ] || return 0
+    [ -n "$counts" ] || return 1
     [ "${counts#* }" -gt 0 ] && [ "${counts% *}" = "${counts#* }" ]
 }
 

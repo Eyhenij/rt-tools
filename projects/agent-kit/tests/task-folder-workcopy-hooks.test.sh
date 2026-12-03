@@ -136,6 +136,19 @@ if hooks_want delivery; then
         "${OUT%%|*} $(said_has "$OUT" '-e docs/tasks') $(said_has "$OUT" 'src/a.txt')" 'deny 1 1'
     report 'SC-AK-2136 — грязное дерево: ни коммита, ни stash' "$(grep -ci 'commit\|stash' <<< "${OUT#*|}")" '0'
     rm -rf "${REPO:?}/src"
+    # Пути, которых не прочесть из текста вызова, судятся по всей копии.
+    for call in 'git clean -fd > /tmp/clean.log' 'git clean -fd 2> /dev/null' 'git clean -fd "$PWD"' \
+        'cd docs && git clean -fd tasks' 'git clean -fd ~/x'; do
+        OUT="$(hook_says git-guard-discard.sh "$REPO" "$call")"
+        report "SC-AK-2136 — «$call» отказан" "${OUT%%|*}" 'deny'
+    done
+    # Список других файлов называет только то, что очистка сотрёт.
+    cp "$REPO/package.json" "$WORK/package.keep" && printf '\n' >> "$REPO/package.json"
+    mkdir -p "$REPO/src" && printf 'a\n' > "$REPO/src/a.txt"
+    OUT="$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd docs')"
+    report 'SC-AK-2136 — «git clean -fd docs»: отказ без файлов вне своих путей' \
+        "${OUT%%|*} $(said_has "$OUT" 'src/a.txt\|package.json')" 'deny 0'
+    rm -rf "${REPO:?}/src" && cp "$WORK/package.keep" "$REPO/package.json"
     # Отслеживаемый шаблон под каталогом задач защищён, как в дереве с папкой в истории.
     (cd "$REPO" && mkdir -p docs/tasks/_template && printf '# шаблон\n' > docs/tasks/_template/plan.md \
         && "${G[@]}" add docs/tasks/_template && "${G[@]}" commit -qm 'docs: шаблон' && printf 'правка\n' >> docs/tasks/_template/plan.md)
@@ -264,9 +277,14 @@ sample_run() {
     rm -rf "${REPO:?}/$BRANCH_DIR"
     report "SC-AK-2075 — $name: папка снята с диска, PR с проверяющим: сценарий пройден" "$(walk_in)" '111111111'
     report "SC-AK-2075 — $name: ни один коммит не задел папку" "$(git -C "$REPO" log --all --format=%H -- docs/tasks | grep -c .)" '0'
+    # Хост отвечает подставными функциями профиля: задача открыта и в работе, PR ещё нет.
+    mkdir -p "$REPO/.claude/rt-kit"
+    printf '%s\n' "rt_task_state() { printf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}'; }" \
+        'rt_pull_state() { return 1; }' 'rt_conflicting_pulls() { return 0; }' 'rt_pull_merged() { :; }' 'rt_report_body() { :; }' \
+        >> "$REPO/.claude/rt-kit/project.sh"
     OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
-    report "SC-AK-2075 — $name: открытие PR не называет коммита папки и записи архива" \
-        "$(said_has "$OUT" 'git add docs/tasks\|commit it by the last commit\|docs/archive\|task folder')" '0'
+    report "SC-AK-2075 — $name: PR открывается, отказ не называет коммита папки и записи архива" \
+        "${OUT%%|*} $(said_has "$OUT" 'git add docs/tasks\|commit it by the last commit\|docs/archive\|task folder')" 'pass 0'
     report "SC-AK-2145 — $name: файлы исключений те же, что до установки пакета" "$(prints)" "$before"
     HOOKS="$keep_hooks" CHECKS="$keep_checks" BRANCH_DIR=docs/tasks/RT-7-probe
 }

@@ -59,7 +59,8 @@ command -v awk >/dev/null 2>&1 || exit 0
 # `-x`, unless an exclusion `-e` keeps the folders; under `-X` only the ignored ones go, and an
 # exclusion does not keep them — git adds it to the ignore rules, which `-X` removes.
 # The clean reaches only the paths it names, read from the directory it runs in; with none, that
-# directory itself. git prints the paths from the root of the tree.
+# directory itself; `:/` — the whole tree, where the paths cannot be read from the text of the call.
+# git prints the paths from the root of the tree. An empty tasks dir lists every file reached.
 #   rt_discard_reach <tasks dir> <x | X | -> [exclusions...] [-- paths...]
 rt_discard_reach() {
     local dir="$1" mode="$2" e st kept=0
@@ -82,7 +83,7 @@ rt_discard_reach() {
         X) printf '%s\n' "$st" | sed -n 's/^!! //p' ;;
         x) printf '%s\n' "$st" | sed -nE 's/^(\?\?|!!) //p' ;;
         *) printf '%s\n' "$st" | sed -n 's/^?? //p' ;;
-    esac | grep "^$dir/"
+    esac | grep "^${dir:+$dir/}"
 }
 
 # The verb is looked for in the command position, the same way the main-branch guard does it: the
@@ -99,19 +100,25 @@ hits="$(printf '%s\n' "$cmd" | awk '
         if (verb == "reset" && hard) print "reset --hard"
         if (verb == "checkout" && (dashdash || dot)) print "checkout --"
         if (verb == "restore" && path && !staged) print "restore"
+        # A path written by a variable, a home sign or a command, or a directory changed before the
+        # call: the paths are not read from the text, and the whole tree is judged.
+        if (verb == "clean" && (unsafe || moved)) cpaths = " :/"
         if (verb == "clean" && force) { print "clean -f"; print "clean-reach " (bigx ? "X" : (smallx ? "x" : "-")) excl " --" cpaths }
         verb = ""; hard = 0; dashdash = 0; dot = 0; path = 0; staged = 0; force = 0
-        smallx = 0; bigx = 0; excl = ""; want = 0; cpaths = ""; clean_done = 0
+        smallx = 0; bigx = 0; excl = ""; want = 0; cpaths = ""; clean_done = 0; redirect = 0; unsafe = 0
     }
     {
         for (i = 1; i <= NF; i++) {
             word = $i
             if (word == "&&" || word == "||" || word == ";" || word == "|") { flush(); continue }
             sub(/^.*\//, "", word)
+            # A directory changed anywhere in the command: the paths of a later clean are not read.
+            if (word == "cd" || word == "pushd") moved = 1
             if (word == "git") {
                 flush()
                 for (j = i + 1; j <= NF; j++) {
                     arg = $j
+                    if (arg == "-C") moved = 1
                     if (arg == "-c" || arg == "-C" || arg == "--git-dir" || arg == "--work-tree" \
                         || arg == "--namespace" || arg == "--exec-path") { j++; continue }
                     if (substr(arg, 1, 1) == "-") continue
@@ -129,9 +136,14 @@ hits="$(printf '%s\n' "$cmd" | awk '
             if (verb == "clean" && $i ~ /^--exclude=/) { excl = excl " " substr($i, 11); continue }
             if (verb == "clean" && $i ~ /^-e./) { excl = excl " " substr($i, 3); continue }
             # The paths a clean names: a redirection, a comment and a quote are no path of it.
+            # The target of a redirection written apart, `> file` or `2> file`, is no path either.
             if (verb == "clean" && $i ~ /^#/) { clean_done = 1 }
+            if (verb == "clean" && redirect) { redirect = 0; continue }
+            if (verb == "clean" && $i ~ /^[0-9&]*[<>]+&?$/) { redirect = 1; continue }
             if (verb == "clean" && !clean_done && substr($i, 1, 1) != "-" && $i !~ /[<>]/) {
-                p = $i; gsub(/["\x27]/, "", p); cpaths = cpaths " " p; continue
+                p = $i; gsub(/["\x27]/, "", p); cpaths = cpaths " " p
+                if (p !~ /^[A-Za-z0-9._][A-Za-z0-9._\/-]*$/) unsafe = 1
+                continue
             }
             if (verb == "clean" && word ~ /^-[a-zA-Z]+$/) {
                 if (word ~ /f/) force = 1
@@ -186,10 +198,13 @@ if [ -n "$reach_lines" ]; then
         # shellcheck disable=SC2086
         reached="$(printf '%s\n' "$reach_lines" | while read -r mode rest; do rt_discard_reach "$tasks" "$mode" $rest; done)"
         if [ -n "$reached" ]; then
+            # The other files the same clean erases: what it reaches outside the task folders.
+            # shellcheck disable=SC2086
+            beside="$(printf '%s\n' "$reach_lines" | while read -r mode rest; do rt_discard_reach '' "$mode" $rest; done | grep -v "^$tasks/" | grep .)"
             others=''
-            if [ -n "$changed" ]; then
-                others="$(printf '\n\nThe call would also erase %s other edits:\n%s\nName each before the call, or keep it out of the call the same way.' \
-                    "$(printf '%s\n' "$changed" | grep -c .)" "$(printf '%s\n' "$changed" | sed 's/^...//' | head -20 | sed 's/^/    /')")"
+            if [ -n "$beside" ]; then
+                others="$(printf '\n\nThe call would also erase %s other files:\n%s\nKeep each out of the call the same way, by `-e <path>`, or name the paths to clean: a `# discard:` comment lifts the guard of the task folders too.' \
+                    "$(printf '%s\n' "$beside" | grep -c .)" "$(printf '%s\n' "$beside" | head -20 | sed 's/^/    /')")"
             fi
             params="$(jq -cn --arg w "$(printf '%s\n' "$hits" | sort -u | paste -sd ',' - | sed 's/,/, /g')" --arg f "$tasks" --arg o "$others" '{what:$w, folder:$f, others:$o}')"
             # shellcheck disable=SC1091

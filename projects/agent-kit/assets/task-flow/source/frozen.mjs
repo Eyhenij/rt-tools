@@ -50,7 +50,7 @@ export function freeze(dir, branch, folder) {
         const text = readFileSync(join(folder, file));
         mkdirSync(dirname(join(copy, file)), { recursive: true });
         // The mode goes with the file: a check run as `./check.sh` stays runnable after `restore`.
-        writeFileSync(join(copy, file), text, { mode: statSync(join(folder, file)).mode });
+        writeFileSync(join(copy, file), text, { mode: statSync(join(folder, file)).mode | 0o200 });
         prints[file] = digest(text);
     }
     return prints;
@@ -92,7 +92,8 @@ export function restore(dir, branch, folder, skip = []) {
     for (const file of names) {
         mkdirSync(dirname(join(folder, file)), { recursive: true });
         writeFileSync(join(folder, file), readFileSync(join(copy, file)));
-        chmodSync(join(folder, file), statSync(join(copy, file)).mode);
+        // The owner keeps the right to write: a file frozen read-only is put back by the next `restore` too.
+        chmodSync(join(folder, file), statSync(join(copy, file)).mode | 0o200);
     }
     return names;
 }
