@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Type } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
 import { createRtFixture } from '../../../../testing/rt-kit-testing';
 import { RtButtonDirective } from '../../button/rt-button.directive';
 import { RtIconButtonComponent } from '../../icon-button/rt-icon-button.component';
+import { RtMenuComponent } from '../../menu/rt-menu.component';
 import { RT_ASIDE_SHEET, RtAsideSheet } from '../rt-aside-sheet';
 import { RtAsideHeaderComponent } from './rt-aside-header.component';
 
@@ -27,7 +28,25 @@ import { RtAsideHeaderComponent } from './rt-aside-header.component';
 })
 class SheetLookHostComponent {}
 
-type TFixture = ComponentFixture<SheetLookHostComponent>;
+/** Шапка панели с меню кита; опасные значок и кнопки стоят в слоте первыми. */
+@Component({
+    selector: 'rt-aside-header-sheet-danger-host',
+    template: `
+        <rt-aside-header title="Анна Смирнова">
+            <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+            <button rtButton asideActions qa-dataid="remove-text" type="button" theme="danger" label="Удалить"></button>
+            <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+            <button rtButton asideActions qa-dataid="block" type="button" theme="danger" label="Блок" icon="ico-trash"></button>
+            <rt-icon-button asideActions qa-dataid="remove" icon="ico-trash" ariaLabel="Удалить" variant="danger" />
+            <rt-menu asideActions qa-dataid="kit-menu" triggerSize="sm" ariaLabel="Ещё" />
+        </rt-aside-header>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtAsideHeaderComponent, RtIconButtonComponent, RtButtonDirective, RtMenuComponent],
+})
+class SheetDangerHostComponent {}
+
+type TFixture = ComponentFixture<SheetLookHostComponent | SheetDangerHostComponent>;
 
 function controlClasses(fixture: TFixture, id: string): string[] {
     const host: HTMLElement = fixture.debugElement.query(By.css(`[qa-dataid="${id}"]`)).nativeElement as HTMLElement;
@@ -45,13 +64,40 @@ function labelShown(fixture: TFixture, id: string): boolean {
     );
 }
 
-function setup(active: boolean): { fixture: TFixture; sheet: RtAsideSheet } {
+function setup(
+    active: boolean,
+    host: Type<SheetLookHostComponent | SheetDangerHostComponent> = SheetLookHostComponent
+): { fixture: TFixture; sheet: RtAsideSheet } {
     const sheet: RtAsideSheet = new RtAsideSheet();
     sheet.activate(active);
-    const fixture: TFixture = createRtFixture(SheetLookHostComponent, {}, { providers: [{ provide: RT_ASIDE_SHEET, useValue: sheet }] });
+    const fixture: TFixture = createRtFixture(host, {}, { providers: [{ provide: RT_ASIDE_SHEET, useValue: sheet }] });
     fixture.detectChanges();
 
     return { fixture, sheet };
+}
+
+/** Кнопки шапки справа в порядке страницы: им идут и вид, и фокус клавиатуры. */
+function actionsOrder(fixture: TFixture): (string | null)[] {
+    const row: HTMLElement = fixture.debugElement.query(By.css('[qa-dataid="aside-actions"]')).nativeElement as HTMLElement;
+
+    return Array.from(row.querySelectorAll<HTMLElement>('[asideActions], [data-footer-icon]')).map((node: HTMLElement): string | null =>
+        node.getAttribute('qa-dataid')
+    );
+}
+
+/** Значки подвала в шапке шторки: их туда ставит панель, поэтому здесь — узлами. */
+function setFooterIcons(fixture: TFixture, ids: readonly string[]): void {
+    const slot: HTMLElement = fixture.debugElement.query(By.css('[qa-dataid="aside-sheet-icons"]')).nativeElement as HTMLElement;
+    slot.replaceChildren(
+        ...ids.map((id: string): HTMLElement => {
+            const node: HTMLElement = document.createElement('button');
+            node.setAttribute('data-footer-icon', '');
+            node.setAttribute('qa-dataid', id);
+
+            return node;
+        })
+    );
+    fixture.detectChanges();
 }
 
 describe('RtAsideHeaderComponent — значки панели в шапке шторки', (): void => {
@@ -115,5 +161,46 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(controlClasses(fixture, 'menu')).toContain('rt-icon-button--ghost');
         expect(radiusOf(fixture, 'menu')).toBeNull();
         expect(labelShown(fixture, 'print-icon')).toBe(true);
+    });
+
+    it('SC-UKV-2108:меню кита в слоте в шторке — серый круг 40, как «×», при любом `triggerSize`', (): void => {
+        const { fixture } = setup(true, SheetDangerHostComponent);
+
+        expect(controlClasses(fixture, 'kit-menu')).toEqual(expect.arrayContaining(['rt-icon-button--secondary', 'rt-icon-button--md']));
+        expect(radiusOf(fixture, 'menu-trigger')).toBe('full');
+    });
+
+    it('SC-UKV-2108:шторка, ставшая панелью, возвращает меню его вид и размер', (): void => {
+        const { fixture, sheet } = setup(true, SheetDangerHostComponent);
+
+        sheet.activate(false);
+        fixture.detectChanges();
+
+        expect(controlClasses(fixture, 'kit-menu')).toEqual(expect.arrayContaining(['rt-icon-button--ghost', 'rt-icon-button--sm']));
+        expect(radiusOf(fixture, 'menu-trigger')).toBeNull();
+    });
+
+    it('SC-UKV-2109:опасные значки слота стоят правее меню и значков подвала, кнопка без значка — на месте', (): void => {
+        const { fixture } = setup(true, SheetDangerHostComponent);
+        setFooterIcons(fixture, ['copy']);
+
+        expect(actionsOrder(fixture)).toEqual(['remove-text', 'kit-menu', 'copy', 'block', 'remove']);
+    });
+
+    it('SC-UKV-2109:сменились значки подвала — опасные остаются крайними', (): void => {
+        const { fixture } = setup(true, SheetDangerHostComponent);
+        setFooterIcons(fixture, ['copy']);
+        setFooterIcons(fixture, ['print', 'share']);
+
+        expect(actionsOrder(fixture)).toEqual(['remove-text', 'kit-menu', 'print', 'share', 'block', 'remove']);
+    });
+
+    it('SC-UKV-2109:вне шторки слот стоит в порядке панели', (): void => {
+        const { fixture, sheet } = setup(true, SheetDangerHostComponent);
+
+        sheet.activate(false);
+        fixture.detectChanges();
+
+        expect(actionsOrder(fixture)).toEqual(['remove-text', 'block', 'remove', 'kit-menu']);
     });
 });

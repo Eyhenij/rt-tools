@@ -64,6 +64,8 @@
             @if (sheetMode()) {
                 <!-- Значки из подвала: панель переносит сюда узлы его кнопок, опасная — последней. -->
                 <div #sheetIcons rtElem="icons" qa-dataid="aside-sheet-icons"></div>
+                <!-- Опасные значки панели: шапка переносит их сюда из слота, чтобы «Удалить» стояла крайней. -->
+                <div #sheetDanger rtElem="icons" qa-dataid="aside-sheet-danger"></div>
             }
         </div>
     </header>

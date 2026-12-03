@@ -115,18 +115,21 @@ footer stands outlined at the full width above «Сохранить».
 - **An icon button the panel puts into its header has the look of «×» in the sheet, whatever its own
   look.** 40 by 40, round, the background and the dark icon of «×», for any variant and size the
   panel gave it; a button with an icon in the same slot becomes an icon, as a moved one; a button
-  without an icon keeps its label. Only a node standing right in the slot takes the look: an icon in
+  without an icon keeps its label; the kit's menu `rt-menu` in the slot gives the look to its own
+  button. Only a node standing right in the slot takes the look: an icon in
   another slot of the header or inside an own component of the application keeps its own. Out of the
   sheet the icons keep the look the panel gave them. The owner's word of 27 November 2026: «кнопки
   доп действий показывать в шапке в стиле кнопки крестика закрытия», and the answer of 1 December
-  2026 «Да, отдельной задачей»; frames 8736:1944 and 8636:3160.
+  2026 «Да, отдельной задачей»; frames 8736:1944, 8636:3160 and 8893:3533.
 - **A dangerous action with an icon is always the last on the right of the header.** It stands there
-  wherever the footer draws it, with its own icon. Several such actions stand at the right end in the
-  order of the footer. The kit tells it as before: a footer button of the theme `danger`. The owner's
-  word: «иконка удалить (если она есть в конкретном случае) всегда справа в шапке».
+  wherever the footer draws it, with its own icon, and wherever the panel puts it into `[asideActions]`.
+  Several such actions stand at the right end: those of the footer in its order, then those of the
+  header slot in theirs. The kit tells it by a button of the theme `danger` or an icon button of the
+  variant `danger`. Out of the sheet the slot keeps the order of the panel. The owner's word: «иконка
+  удалить (если она есть в конкретном случае) всегда справа в шапке»; frame 8893:3533.
 - **The moved icons, the dangerous action among them, are at most three; the further ones stand
   behind «⋮» in the order of the footer.** «⋮» and the icon buttons the panel puts into its header
-  are not counted and never move. A button assigned `header` counts toward the three. The places are
+  are not counted and never go behind «⋮». A button assigned `header` counts toward the three. The places are
   filled in this order: the dangerous action, then the buttons assigned `header`, then the others in
   the order of the footer; what does not fit goes behind «⋮» in the order of the footer, so the
   unassigned icons leave first. In the header the icons keep the order of the header rule. The owner's word «по дефолту ложим доп кнопки в три точки … второй экран
