@@ -216,6 +216,10 @@ Given the same tree with an edit of the tracked template of the task folder
 When a push mark is written
 Then the copy counts as unclean, as today
 
+Given the same tree with the two untracked task folders and nothing else changed
+When the session-closing command checks the copy
+Then it does not stop on them
+
 Not covered: the behaviour is not written yet.
 
 ### SC-AK-2139 — the approval holds while its head is an ancestor

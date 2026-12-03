@@ -9,6 +9,8 @@ spec of the tree profile.
   scenario `SC-AK-2120`
 - **The work goes from the grill to a PR without a single commit under the folder.** — the sample tree
   run of `projects/agent-kit/tests/task-folder-workcopy.test.sh`; scenario `SC-AK-2075`
+- **The session-closing command does not stop on the task folders.** — `projects/agent-kit/assets/commands/next-session.md`;
+  scenario `SC-AK-2138`
 - **The coupling check before a push reads the approved plan from the frozen copy.** —
   `projects/agent-kit/assets/checks/coupling-read.mjs`, `projects/agent-kit/assets/checks/check-coupling.mjs`,
   `projects/agent-kit/assets/task-flow/source/coupling.mjs`; scenario `SC-AK-2140`
@@ -22,8 +24,8 @@ spec of the tree profile.
 - **The forecast reads the plan of a branch from its frozen copy, and the moment its folder was taken
   apart from the mark the engine writes when the folder measure is first met.** —
   `projects/agent-kit/assets/checks/flow-forecast.mjs`, `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2143`
-- **The package writes no ignore file.** — held by absence: no file of the package writes them; no
-  scenario, a check of absence measures nothing
+- **The package writes no ignore file for the task folder.** — held by absence: no file of the package
+  writes one for the task directory; no scenario, a check of absence measures nothing
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.** —
   `projects/agent-kit/assets/task-flow/measure/task.mjs`; scenario `SC-AK-2121`
 - **The approved plan is known by fingerprints, not by a commit.** — `projects/agent-kit/assets/checks/flow-plan.mjs`,
@@ -51,7 +53,9 @@ spec of the tree profile.
 - **The decisions of the progress are read for the design from disk while the folder lies there.** —
   `projects/agent-kit/assets/task-flow/measure/design.mjs`; scenario `SC-AK-2126`
 - **The folder is taken apart by its removal from disk; no archive record is written.** —
-  `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2127`
+  `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2127`; the quote of the owner's request in
+  the PR body is held by the PR body patterns `projects/agent-kit/assets/patterns/git-workflow-pr-body.github.md` and their
+  variants for the other hosts, **not checked by anything**
 - **A folder gone before the done progress is lost, not taken apart.** — `projects/agent-kit/assets/task-flow/measure/folder.mjs`,
   `projects/agent-kit/assets/hooks/task-context-load.sh`; scenario `SC-AK-2134`
 - **The work is handed when the folder is taken apart, the head of the branch is on the server, the PR
@@ -68,7 +72,8 @@ spec of the tree profile.
 - **A branch whose commit ever added a file under the folder is refused before the push and at the PR.**
   — `projects/agent-kit/assets/hooks/git-guard-push-ready.sh`, `projects/agent-kit/assets/hooks/git-guard-delivery-folder.sh`; scenario `SC-AK-2137`
 - **The check before a push judges the folder on disk and the frozen copy, not the history.** —
-  `projects/agent-kit/assets/hooks/git-guard-push-ready.sh`, `projects/agent-kit/assets/checks/flow-ready.mjs`; scenario `SC-AK-2137`
+  `projects/agent-kit/assets/hooks/git-guard-push-ready.sh`, `projects/agent-kit/assets/checks/flow-ready.mjs`,
+  `projects/agent-kit/assets/checks/check-coupling.mjs`; scenarios `SC-AK-2137`, `SC-AK-2140`
 - **The push marks and the sign of the copy do not count any folder under the task directory.** —
   `projects/agent-kit/assets/hooks/git-guard-push-marks.sh`, `projects/agent-kit/assets/hooks/metric-marks.sh`; scenario `SC-AK-2138`
 - **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** —
@@ -92,5 +97,7 @@ spec of the tree profile.
   `projects/agent-kit/assets/pitfalls/task-flow-start.md`, `projects/agent-kit/assets/pitfalls/task-flow.md`,
   `projects/agent-kit/assets/pitfalls/task-flow-resume.md`, `projects/agent-kit/assets/pitfalls/git-workflow.2.azure.md`,
   the entry «Task folder» of `projects/agent-kit/assets/docs/GLOSSARY.md`, `projects/agent-kit/assets/defaults/turn-map.md`,
+  `projects/agent-kit/assets/defaults/project.sh`, `projects/agent-kit/assets/patterns/code-design-choose.md`,
+  `projects/agent-kit/CONFIG.md`, the PR body patterns,
   the table of states written by `projects/agent-kit/assets/checks/flow-sync.mjs`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no
   scenario, the texts are read by the review

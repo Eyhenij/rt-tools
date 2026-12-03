@@ -51,9 +51,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   SC-AK-2120.
 - **The work goes from the grill to a PR without a single commit under the folder.** No state of the
   engine, no guard and no check names a commit of the folder as the move. SC-AK-2075.
-- **The package writes no ignore file.** Neither `.gitignore` nor `info/exclude` is created or edited by
-  the layout or by any command: the tree keeps the folder out of git by its own means. The owner decided
-  so.
+- **The package writes no ignore file for the task folder.** Neither `.gitignore` nor `info/exclude` is
+  created or edited for the task directory by the layout or by any command: the tree keeps the folder
+  out of git by its own means. The owner decided so. The ignore file the package keeps inside its own
+  directory of observations is not about the task folder and stays.
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.**
   The commit that added the folder is not asked. Once met, the exit is kept for the life of the branch,
   as today. SC-AK-2121.
@@ -110,9 +111,11 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 
 - **The folder is taken apart by its removal from disk; no archive record is written.** It counts as
   taken apart only when the done progress is met by the green marks. The result of the work lives in the
-  PR body and on the card; nothing from the folder reaches the history. The owner decided so. SC-AK-2127.
+  PR body and on the card; nothing from the folder reaches the history. The owner decided so. The PR
+  body of such a tree quotes the owner's request from the grill: the archive record that kept those
+  words in a tree with the folder in history does not exist here. SC-AK-2127.
 - **A folder gone before the done progress is lost, not taken apart.** The engine stays at the state of
-  the stages, and the session start names the move: copy the frozen copy back to disk, with its path.
+  the stages, and the session start names the move: the engine command `restore`.
   SC-AK-2134.
 - **The work is handed when the folder is taken apart, the head of the branch is on the server, the PR
   has a reviewer and the card left the work column.** The commit that took the folder apart is not
@@ -137,7 +140,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   empty, even after a later commit removed it. The move is to drop that commit from the branch. No guard
   at the commit is added. SC-AK-2137.
 - **The check before a push judges the folder on disk and the frozen copy, not the history.**
-  SC-AK-2137.
+  Where the frozen copy is absent, as in the pipeline, a check that needs the plan says the plan is
+  absent and does not refuse, as the coupling check does today without a task directory. SC-AK-2137.
+- **The session-closing command does not stop on the task folders.** Its check of an unclean copy
+  leaves out every folder under the task directory, as the push marks do. SC-AK-2138.
 - **The push marks and the sign of the copy do not count any folder under the task directory.** The
   folder of the branch, the folder of a set-aside task and a draft folder stay on disk across a
   checkout; untracked, they otherwise make the copy unclean for every mark, and their edits change the
@@ -174,7 +180,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   `task-flow-start`, the cold parts of `task-flow` and `task-flow-resume`, the cold part of
   `git-workflow` for Azure DevOps and the glossary entry «Task folder». Every sentence of the package
   texts that says the plan, the agreement or the folder is committed, or that the folder is taken apart
-  by a commit, names the variant of such a tree next to it. The table of states the engine writes into
+  by a commit, names the variant of such a tree next to it, in the same paragraph. The handover in the
+  progress, the comment of the defaults about it, the pattern of the decision in the plan, the PR body
+  patterns and the description of the field `flow.taskFolder` in the package config are among them. The table of states the engine writes into
   the rule `task-flow` and the turn map of the defaults print the action of `разбор-кончился` in both
   forms. They say where the folder goes by a
   commit and where it is taken apart by removal, where the progress survives the move to another machine
@@ -244,6 +252,13 @@ copy only.
 
 ## Decisions
 
+- **The checks that need the approved plan read the frozen copy on the machine, and the pipeline
+  without it does not refuse.** The law of delivery asks the check before a push to judge the content of
+  the repository, not the state of the machine. In such a tree the owner keeps the plan out of the
+  repository, so no content of the repository holds it: the frozen copy is the plan itself, not a
+  leftover of the machine. A check without it names the absence and passes, so the pipeline and the
+  machine never disagree by a refusal. Rejected: a commit of the plan for the pipeline — the commit the
+  tree forbids.
 - **The approved plan is known by the fingerprints and the frozen copy, not by a commit.** There is no
   commit of the plan in such a tree, and the folder is removed before the PR, so the plan the steps are
   measured by must survive outside it. Rejected: a commit of the plan into a temporary branch — that is
