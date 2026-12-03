@@ -24,9 +24,16 @@
  * or with an uncommitted edit, in a detached worktree of the plan commit under the system temporary
  * directory, with every `node_modules` of the repository linked at its place. The worktree is removed
  * after the run whatever its end; a worktree that cannot be made is a refusal, and nothing runs.
+ *
+ * A tree whose task folder lives in the working copy, `flow.taskFolder: "workcopy"`, has no plan commit:
+ * the plan is read from disk and measured at the approval head — the head of the mark it replaces while
+ * that head is an ancestor of HEAD, else HEAD — with the files of the folder that are no text put into the
+ * temporary tree. With the roles lifted the answer must be later than the last write of the plan file.
+ * The mark names the head, the branch and the fingerprint of every file of the frozen copy it writes.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -47,6 +54,8 @@ const { approvalOf, wordOf } = await import(pathToFileURL(OWNER).href);
 const TEXT = [join(HERE, 'task-flow/measure/text.mjs'), join(HERE, '../task-flow/measure/text.mjs')].find((path) => existsSync(path));
 if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/text.mjs is not laid out next to ${HERE}`);
 const { agreementLines } = await import(pathToFileURL(TEXT).href);
+// The frozen copy of a folder in the working copy lies with the engine sources, laid out the same way.
+const frozen = await import(pathToFileURL(OWNER.replace(/owner\.mjs$/, 'frozen.mjs')).href);
 
 const AGREEMENT_FORMS =
     '«**Spec:** `<path>`», «**Draft:** `<path>`», «**Описание фичи:** `<path>`» and their Russian forms, «**Behaviour:** unchanged — <reason>», «**Поведение:** не меняется — <reason>», «**Описание фичи:** не нужно — <reason>»';
@@ -281,11 +290,34 @@ export function planTree(sha, base = tmpdir()) {
     return { cwd: tree, place: `on the tree of the plan commit ${sha.slice(0, 9)}, in a temporary worktree`, remove };
 }
 
+/**
+ * The plan of a branch whose folder lives in the working copy: the text on disk, measured at the
+ * approval head — the head of the mark it replaces while that head is an ancestor of HEAD, else HEAD.
+ * `written` is the last write of the file, the larger of its modification and change times.
+ */
+function diskPlan(git, marks) {
+    const branch = git.branch();
+    const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
+    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}`;
+    const file = join(root, folder, 'plan.md');
+    if (!existsSync(file)) throw new StepRefused(`${folder}/plan.md is not on disk`);
+    const text = readFileSync(file, 'utf8');
+    const prior = marks.approval(branch)?.head;
+    const kept = prior && gitOut(['merge-base', '--is-ancestor', prior, 'HEAD'], root).status === 0;
+    const { mtimeMs, ctimeMs } = statSync(file);
+    const sha = kept ? prior : gitOut(['rev-parse', 'HEAD'], root).stdout.trim();
+    const fingerprint = createHash('sha256').update(text).digest('hex').slice(0, 16);
+    return { branch, folder, sha, text, fingerprint, root, dir: join(root, folder), written: Math.max(mtimeMs, ctimeMs) };
+}
+
+/** The files of the folder on disk that are no text, put into the temporary tree of the checks. */
+const carry = (plan, cwd) => cpSync(plan.dir, join(cwd, plan.folder), { recursive: true, filter: (path) => statSync(path).isDirectory() || !path.endsWith('.md') });
+
 /** Runs every check of the plan and writes the approval mark when the plan holds; returns the code. */
 export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_LIMIT_MS) {
     let plan;
     try {
-        plan = planOfBranch(git, model.words);
+        plan = git.profile?.().taskFolder === 'workcopy' ? diskPlan(git, marks) : planOfBranch(git, model.words);
     } catch (error) {
         if (!(error instanceof StepRefused)) throw error;
         console.log(`plan-red: ${error.message}`);
@@ -294,7 +326,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     const problems = planProblems(plan.text, steps, model, { forms: false, decision: !marks.approval(plan.branch) && answersForDecision(plan.sha) });
     if (problems.length > 0) {
         console.log(problems.map((p) => `plan-red: ${p}`).join('\n'));
-        console.log(`plan-red: the plan is read from the commit that added it, ${plan.sha.slice(0, 9)}: the fix goes into that commit before the push`);
+        console.log(plan.dir ? `plan-red: the plan is read from ${plan.folder}/plan.md on disk: the fix goes there` : `plan-red: the plan is read from the commit that added it, ${plan.sha.slice(0, 9)}: the fix goes into that commit before the push`);
         return 1;
     }
     // A mark the hook would not honour freezes the plan with no lawful move: the line is asked first.
@@ -311,7 +343,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     // A plan in progress is approved again by the red output its own mark holds: its checks are green
     // by now, and the mark of the same commit and fingerprint was written by the engine alone.
     const prior = marks.approval(plan.branch);
-    const same = prior && prior.plan === plan.sha && prior.fingerprint === plan.fingerprint && prior.red;
+    const same = prior && (prior.head ?? prior.plan) === plan.sha && prior.fingerprint === plan.fingerprint && prior.red;
     if (same && planSteps.every((step) => typeof prior.red[step.number] === 'string')) {
         for (const step of planSteps) red[step.number] = prior.red[step.number];
         console.log('plan-red: the checks were red by the mark of this plan commit; no check runs');
@@ -327,6 +359,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         }
         console.log(`plan-red: the checks run ${tree.place}`);
         try {
+            if (plan.dir && tree.cwd !== plan.root) carry(plan, tree.cwd);
             for (const step of planSteps) {
                 const run = runCheck(step.command, limitMs, tree.cwd);
                 const verdict = run.timedOut ? { matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
@@ -353,18 +386,25 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     }
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
     const roles = rolesOfPlan(root, plan.text);
-    const since = Number(gitOut(['show', '-s', '--format=%ct', plan.sha]).stdout.trim()) * 1000;
+    const since = plan.written ?? Number(gitOut(['show', '-s', '--format=%ct', plan.sha]).stdout.trim()) * 1000;
     const found = approvingEntry(record, task, roles, since);
     if (found === null || !found.uuid) {
         const word = uncounted(record);
-        const after = roles.length > 0 ? `the calls of ${roles.join(' and ')}` : `the plan commit ${plan.sha.slice(0, 9)}`;
+        const written = plan.written ? `the last write of the plan file, ${new Date(plan.written).toISOString()}` : null;
+        const after = roles.length > 0 ? `the calls of ${roles.join(' and ')}` : (written ?? `the plan commit ${plan.sha.slice(0, 9)}`);
         console.log(
             `plan-red: no approving answer of the owner after ${after} — a menu option or a typed message with «Одобряю» naming ${task} and no condition${word ? `; the last word with «одобр», not counted: «${word}»` : ''}; ask the owner one menu question naming ${task} and its plan, never ask them to type a phrase; no mark`
         );
         return 1;
     }
     const { answer } = found;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: found.uuid } });
+    const place = { record: file, uuid: found.uuid };
+    if (plan.dir) {
+        // The approval of a folder in the working copy: the frozen copy and its fingerprints, at the approval head.
+        const dir = join(gitOut(['rev-parse', '--path-format=absolute', '--git-common-dir']).stdout.trim(), 'rt-kit');
+        const files = frozen.freeze(dir, plan.branch, plan.dir);
+        marks.writeApproval(plan.branch, { answer, branch: plan.branch, head: plan.sha, fingerprint: plan.fingerprint, files, red, place });
+    } else marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place });
     console.log(`plan-red: the approval mark is written — «${answer}»`);
     return 0;
 }

@@ -9,12 +9,15 @@
  *   files(dir, branch)            the names of the frozen files, sorted
  *   fingerprints(dir, branch)     { file: sha256 } of the frozen files
  *   differs(dir, branch, folder)  the frozen files that differ from the folder on disk, or are gone
+ *   held(branch, prints)          the copy of the branch has exactly the fingerprints of its mark
  *
  * `dir` is the marks directory; a null `dir` — no repository — reads as no copy.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+
+import { marksDir } from './marks.mjs';
 
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 const copyOf = (dir, branch) => (dir ? join(dir, 'approval', branch) : null);
@@ -70,4 +73,10 @@ export function differs(dir, branch, folder) {
         const path = join(folder, file);
         return !existsSync(path) || digest(readFileSync(path)) !== prints[file];
     });
+}
+
+export function held(branch, prints = {}) {
+    const now = fingerprints(marksDir(), branch);
+    const names = Object.keys(prints);
+    return names.length > 0 && names.length === Object.keys(now).length && names.every((file) => now[file] === prints[file]);
 }

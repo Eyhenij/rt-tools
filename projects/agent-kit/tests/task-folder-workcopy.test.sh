@@ -107,4 +107,111 @@ if want engine; then
         "$(engine_case archived)" 'false true true false'
 fi
 
+CHECKS="$ASSETS/checks"
+BRANCH_DIR=docs/tasks/RT-7-probe
+# Дерево вида `workcopy` с разбором, планом и скриптом проверки на диске: проверка шага красная.
+approval_tree() {
+    local repo f
+    repo="$(tree_of "$1" "$WORKCOPY" RT-7-probe)"
+    f="$repo/$BRANCH_DIR"
+    mkdir -p "$f"
+    printf '%s\n' '# Разбор' '' '## The owner request' '' '> Сделай пробу.' '' '**Behaviour:** unchanged — проба' > "$f/grill.md"
+    printf '%s\n' '# Plan' '' '**Task:** RT-7 · **Branch:** RT-7-probe' '**Behaviour:** unchanged — проба' '' \
+        '## Decision' '' 'No decision: проба, символов не добавляется.' '' '## Task footprint' '' \
+        '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Проба' '' '- **Steps:**' \
+        '    1. Проба сделана' "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" > "$f/plan.md"
+    printf 'echo notyet\n' > "$f/check.sh"
+    printf '%s' "$repo"
+}
+records_of() { printf '%s' "$WORK/records/$(cd "$1" && pwd -P | sed 's#[/.]#-#g')"; }
+# Запись сессии: вызовы ролей, если второй довод `yes`, и ответ владельца со временем третьего довода.
+said() {
+    local rec
+    rec="$(records_of "$1")"
+    mkdir -p "$rec"
+    {
+        if [ "$2" = yes ]; then
+            printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}' \
+                '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
+        fi
+        printf '{"type":"user","uuid":"u-1","timestamp":"%s","toolUseResult":{"answers":{"Одобряешь план RT-7?":"Одобряю план RT-7"}},"message":{"content":[]}}\n' "$3"
+    } > "$rec/session.jsonl"
+}
+flow_in() {
+    local repo="$1"
+    shift
+    (cd "$repo" && RT_FLOW_RECORDS_HOME="$WORK/records" RT_FLOW_TRANSCRIPT="$(records_of "$repo")/session.jsonl" \
+        node "$CHECKS/task-flow-script.mjs" "$@" 2>&1)
+}
+# Мера одобрения плана в дереве: true или false.
+approved_in() {
+    (cd "$1" && RT_FLOW_RECORDS_HOME="$WORK/records" node --input-type=module -e "
+        import { approved } from '$ASSETS/task-flow/measure/plan.mjs';
+        import * as git from '$SOURCE_DIR/git.mjs';
+        import * as marks from '$SOURCE_DIR/marks.mjs';
+        import * as steps from '$SOURCE_DIR/steps.mjs';
+        import * as records from '$SOURCE_DIR/records.mjs';
+        import * as folder from '$SOURCE_DIR/folder.mjs';
+        const sources = { git: git.open(), marks: marks.open(), steps: steps.open(), records: records.open(), folder: folder.open() };
+        console.log(approved(sources)({ expect: { regex: { pattern: '^/(.*)/\$' } } }));")
+}
+mark_of() { jq -r "$2" "$1/.git/rt-kit/approval/RT-7-probe.json" 2>/dev/null; }
+commit_in() { (cd "$1" && printf '%s\n' "$2" >> README.md && "${G[@]}" add README.md && "${G[@]}" commit -qm "feat: $2"); }
+
+if want approval; then
+    # SC-AK-2144 — ответ без вызова ролей не одобряет план
+    REPO="$(approval_tree appr-roles)"
+    said "$REPO" no 2099-01-01T00:00:00Z
+    OUT="$(flow_in "$REPO" plan-red)"
+    report 'SC-AK-2144 — ответ без ролей: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
+    report 'SC-AK-2144 — ответ без ролей: замороженной копии нет' "$([ -d "$REPO/.git/rt-kit/approval/RT-7-probe" ] && echo yes || echo no)" 'no'
+    report 'SC-AK-2144 — отказ называет роли' "$(grep -c 'the calls of product-strategist and goal-critic' <<< "$OUT")" '1'
+
+    # SC-AK-2122 — план одобрен по отпечаткам, проверки на голове одобрения со скриптом на месте
+    REPO="$(approval_tree appr-prints)"
+    commit_in "$REPO" one
+    HEAD_X="$(git -C "$REPO" rev-parse HEAD)"
+    printf '{"name":"probe","dirty":true}\n' > "$REPO/package.json"
+    said "$REPO" yes 2099-01-01T00:00:00Z
+    OUT="$(flow_in "$REPO" plan-red)"
+    git -C "$REPO" checkout -q -- package.json
+    report 'SC-AK-2122 — отметка одобрения записана' "$(grep -c 'the approval mark is written' <<< "$OUT")" '1'
+    report 'SC-AK-2122 — проверки во временной копии головы одобрения' "$(grep -c 'in a temporary worktree' <<< "$OUT")" '1'
+    report 'SC-AK-2122 — скрипт папки на месте в той копии' "$(grep -c '^1\.1 red · exit 0, notyet$' <<< "$OUT")" '1'
+    report 'SC-AK-2122 — отметка называет голову одобрения' "$(mark_of "$REPO" .head)" "$HEAD_X"
+    report 'SC-AK-2122 — отметка называет отпечаток каждого файла' "$(mark_of "$REPO" '.files | keys | join(" ")')" 'check.sh grill.md plan.md'
+    report 'SC-AK-2122 — замороженная копия в rt-kit/approval/<ветка>/' \
+        "$(ls "$REPO/.git/rt-kit/approval/RT-7-probe" 2>/dev/null | tr '\n' ' ')" 'check.sh grill.md plan.md '
+    report 'SC-AK-2122 — коммита папки нет' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
+    printf 'правка после одобрения\n' >> "$REPO/$BRANCH_DIR/plan.md"
+    report 'SC-AK-2122 — правка плана на диске: одобрение держится' "$(approved_in "$REPO")" 'true'
+    report 'SC-AK-2122 — правка плана на диске: читается замороженный план' \
+        "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'false'
+
+    # SC-AK-2139 — новое одобрение держит прежнюю голову, пока она предок
+    commit_in "$REPO" two
+    OUT="$(flow_in "$REPO" plan-red)"
+    report 'SC-AK-2139 — новое одобрение записано' "$(grep -c 'the approval mark is written' <<< "$OUT")" '1'
+    report 'SC-AK-2139 — новая отметка держит прежнюю голову одобрения' "$(mark_of "$REPO" .head)" "$HEAD_X"
+    report 'SC-AK-2139 — замороженный план — новый' "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'true'
+    FROZEN_SH="$REPO/.git/rt-kit/approval/RT-7-probe/check.sh"
+    cp "$FROZEN_SH" "$WORK/check.keep" && printf 'echo done\n' > "$FROZEN_SH"
+    report 'SC-AK-2139 — копия расходится с отпечатками: одобрения нет' "$(approved_in "$REPO")" 'false'
+    cp "$WORK/check.keep" "$FROZEN_SH"
+    report 'SC-AK-2139 — копия совпала: одобрение есть' "$(approved_in "$REPO")" 'true'
+    (cd "$REPO" && git reset -q --hard origin/main)
+    commit_in "$REPO" three
+    report 'SC-AK-2139 — rebase убрал голову одобрения: одобрения нет' "$(approved_in "$REPO")" 'false'
+
+    # SC-AK-2124 — роли сняты командой дерева: ответ раньше последней записи плана не одобряет
+    REPO="$(approval_tree appr-time)"
+    mkdir -p "$REPO/.claude/rt-kit" && printf '{"planRolesCommand":"echo none; true"}\n' > "$REPO/.claude/rt-kit/checks.json"
+    said "$REPO" no 2020-01-01T00:00:00Z
+    OUT="$(flow_in "$REPO" plan-red)"
+    report 'SC-AK-2124 — ответ раньше записи плана: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
+    report 'SC-AK-2124 — отказ называет запись плана после ответа' "$(grep -c 'the last write of the plan file' <<< "$OUT")" '1'
+    said "$REPO" no 2099-01-01T00:00:00Z
+    report 'SC-AK-2124 — ответ после записи плана: отметка есть' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
+fi
+
 suite_result "папка задачи в рабочей копии${1:+: $1}"
