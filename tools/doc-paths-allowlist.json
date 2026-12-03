@@ -250,6 +250,10 @@
       "reason": "the first kit is removed from the tree; the epic plan and an older plan name it only to say it is gone",
       "task": "RT-3304"
     },
+    "info/exclude": {
+      "reason": "the ignore file inside the git directory of a clone, not a path of the tree: the agreement on the task folder in the working copy names it as a file the package never writes",
+      "task": "RT-3870"
+    },
     "fix/RT-7": {
       "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
       "task": "RT-3861"
