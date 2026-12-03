@@ -5,9 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 5 — одобрение плана по отпечаткам
-- **Done:** план одобрен владельцем; этап 1: источник папки, меры через него, прежние наборы движка зелёные
-- **Next step:** шаг 2.1 — `plan-red` для папки в рабочей копии, группа `approval` набора
+- **Stage:** 4 of 5 — хуки и таблица решений
+- **Done:** этапы 1–3; шаги 4.1 и 4.2: ход работы, начало сессии, сдача, отправка, отметки, очистка
+- **Next step:** шаг 4.3 — прежние наборы хуков хода работы и решений
 - **PR:** not open yet
 
 ## Steps
@@ -25,8 +25,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 3.2 Команда `restore` возвращает потерянную папку и пишет прогресс по зелёным отметкам, копия оболочкой отказана с её именем, команда `step` на потерянной папке называет `restore`, вердикт, повтор перед PR и оборванный прогон по замороженной копии, прежние наборы зелёные
 - [x] 3.3 Проверка связей перед отправкой и прогноз читают план из замороженной копии, база связей — сама голова одобрения, прежние наборы связей и прогноза зелёные
 - [x] 4.1 Проверка хода работы и факты не требуют коммита папки, начало сессии различает разобранную и потерянную папку и называет `restore`
-- [>] 4.2 Строки таблицы решений для папки на диске и коммита папки, проверки сдачи и отправки: PR отказан при папке на диске и при невлитом черновике из замороженной копии, ветка с добавленной папкой отказана, отметки набора не считают папки задач и правка прогресса их признак не меняет, команды закрытия сессии и ночи не останавливаются на папках, `git clean`, который достаёт до папки, отказан с ходом `-e`
-- [ ] 4.3 Прежние наборы хуков хода работы и решений зелёные
+- [x] 4.2 Строки таблицы решений для папки на диске и коммита папки, проверки сдачи и отправки: PR отказан при папке на диске и при невлитом черновике из замороженной копии, ветка с добавленной папкой отказана, отметки набора не считают папки задач и правка прогресса их признак не меняет, команды закрытия сессии и ночи не останавливаются на папках, `git clean`, который достаёт до папки, отказан с ходом `-e`
+- [>] 4.3 Прежние наборы хуков хода работы и решений зелёные
 - [ ] 4.4 Прежние наборы хуков сдачи зелёные
 - [ ] 4.5 Прежние наборы хуков отправки, отметок и очистки зелёные
 - [ ] 4.6 Пробы каждой строки таблицы решений совпадают с ответом хуков
@@ -171,6 +171,13 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   слияние в ветку, снимок снимается на нём заново (`--snapshot-save`), и это решение по ходу с путём
   проверки. Последнее чтение плана ролями: противоречий нет, все 18 проверок красные до работы, срез
   5.3 на нынешней таблице — `rows 1025, changed 0`. Affected stage of the plan: 5.
+- **`hooks/git-guard-discard.sh` узнаёт очистку по любым склеенным флагам** — прежний список
+  `-fdx`, `-fx`, `-xf`, `-dfx` не узнавал `git clean -dxf`, а SC-AK-2136 требует отказать ему. Склейка
+  с `f` теперь очистка для любого дерева: дерево с папкой в истории тоже получает отказ на `-dxf` при
+  грязной копии — тот же отказ, что на `-fdx` раньше. Шесть строк классов PR (`pr_create_bad_title` и
+  соседи) получили законное `no` по двум новым фактам: без него проверка `--walk` нашла пять ходов
+  `pr_create`, отказанных новой строкой папки на диске; срез шага 5.3 эти факты снимает.
+  `git-guard-push-marks.sh` — 499 строк из 500. Affected stage of the plan: 4.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
@@ -195,9 +202,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план прошёл пять кругов ревью, все проверки красные, ждёт одобрения владельца
-- **Next step:** одобрение владельца, правка коммита плана 2de3edaeb этой записью, `plan-red`, шаг 1.1
+- **State:** `этап-идёт`
+- **Stage:** 2 of 5 — одобрение плана по отпечаткам
+- **Next step:** шаг 2.1 — `plan-red` для папки в рабочей копии, группа `approval` набора
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; the plan lies next to it.
@@ -205,24 +212,22 @@ The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; 
 ### Uncommitted
 
 ```
- M projects/agent-kit/assets/task-flow/flow.js
- M projects/agent-kit/assets/task-flow/measure/design.mjs
- M projects/agent-kit/assets/task-flow/measure/progress.mjs
- M projects/agent-kit/assets/task-flow/source/folder-history.mjs
- M projects/agent-kit/assets/task-flow/source/folder-workcopy.mjs
- M projects/agent-kit/assets/task-flow/source/folder.mjs
- M projects/agent-kit/tests/task-folder-workcopy.test.sh
-?? docs/plans/owner-stop-not-silence.md
-?? docs/plans/plan-approval-after-review.md
-?? docs/tasks/RT-3889-owner-order-resumes-work/
-?? docs/tasks/RT-3890-plan-checks-before-approval/
-?? projects/agent-kit/assets/task-flow/source/frozen.mjs
-?? projects/agent-kit/tests/task-folder-workcopy-engine.mjs
+?? ../../../docs/plans/owner-stop-not-silence.md
+?? ../../../docs/plans/plan-approval-after-review.md
+?? ../../../docs/tasks/RT-3889-owner-order-resumes-work/
+?? ../../../docs/tasks/RT-3890-plan-checks-before-approval/
 ```
 
 ### Commits over the main branch
 
 ```
+d1b7cd27e feat(rt:agent-kit): ход работы и начало сессии без коммита папки (RT-3870)
+c85e4c6a5 feat(rt:agent-kit): связи и прогноз по замороженной копии плана (RT-3870)
+af1f3aa34 feat(rt:agent-kit): restore и повтор перед PR по замороженной копии (RT-3870)
+2b09a75ce feat(rt:agent-kit): шаг и этап по замороженной копии плана (RT-3870)
+6ba93d0e4 feat(rt:agent-kit): одобрение плана по отпечаткам для папки в рабочей копии (RT-3870)
+9830d56b2 feat(rt:agent-kit): прежние наборы движка зелёные с источником папки (RT-3870)
+2e769b83d feat(rt:agent-kit): меры движка читают папку в рабочей копии (RT-3870)
 3bae7b678 feat(rt:agent-kit): источник папки задачи — меры читают папку через него (RT-3870)
 5fa39bcce docs(rt:agent-kit): соглашение RT-3870 после пятого круга ревью плана (RT-3870)
 3e0b057d3 docs(rt:agent-kit): план RT-3870 — папка задачи только в рабочей копии (RT-3870)
@@ -236,13 +241,6 @@ a0b95cd77 docs(rt:agent-kit): info/exclude в исключениях путей 
 7457d1a33 docs(rt:agent-kit): соглашение о папке задачи только в рабочей копии (RT-3870)
 6404c919e docs(rt:agent-kit): разбор RT-3870 — папка задачи только в рабочей копии (RT-3870)
 361979a1b docs(rt:agent-kit): план эпика — RT-3861 влита, RT-3870 в работе (RT-3870)
-8e9c92cbc Merge remote-tracking branch 'origin/RT-3869-tree-profile' into RT-3870-task-folder-workcopy
-c46fdf17a [RT-3861] Пакет правил: база, хост, форма ветки и папка задачи дерева задаются полями конфига (#3882)
-a41d266e1 docs(rt:agent-kit): папка задачи RT-3870 — разбор и прогресс по шаблону (RT-3870)
-43fa28d74 docs(rt:agent-kit): план эпика называет RT-3871 одной строкой состава (RT-3861)
-783894924 docs(rt:agent-kit): папка задачи RT-3861 разобрана в запись архива (RT-3861)
-bc0c518d8 fix(rt:agent-kit): файлы в пределе длины, ветка fix/AB-1 без пометки неверного имени (RT-3861)
-9e0c8a6e5 fix(rt:agent-kit): профиль дерева после второго круга ревью (RT-3861)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

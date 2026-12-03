@@ -67,7 +67,9 @@ All of them are made before the first task is taken. Each of them by morning cos
 session that runs into them at three o'clock has nobody to ask.
 
 ```bash
-git status --short                  # uncommitted work
+# uncommitted work; a tree whose task folders live in the working copy keeps them untracked
+git status --short | { if [ "$(jq -r '.flow.taskFolder // empty' .claude/rt-kit.json 2>/dev/null)" = workcopy ]; then
+    grep -v "^?? ${RT_TASKS_DIR:-docs/tasks}/"; else cat; fi; }
 git fetch origin                    # the tip of the main branch
 git log --oneline -1 "origin/${RT_MAIN_BRANCH:-main}"
 ```

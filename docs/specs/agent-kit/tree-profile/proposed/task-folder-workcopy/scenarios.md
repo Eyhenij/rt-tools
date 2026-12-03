@@ -100,8 +100,6 @@ Given the same tree with the folder removed from disk and no record in `docs/arc
 When a PR is opened
 Then no condition about the folder or the archive refuses it
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2130 — the session start reads the done progress
 
 Given a tree with the folder in the working copy and a task branch without the folder on disk
@@ -176,16 +174,12 @@ Given a tree with the folder in the working copy, untracked and not ignored, wit
 When `git clean -fd` is called, and then `git clean -fd -e docs/tasks`
 Then the first is refused with the same text, and the second is let through and the folder stays
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2137 — a branch that once committed the folder is refused
 
 Given a tree with the folder in the working copy and a branch where one commit added a file under the
 folder and a later commit removed it
 When the check before a push runs, and when a PR is opened
 Then both refuse and name dropping the commit that added the folder
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2138 — the push marks ignore the task folder
 
@@ -201,8 +195,6 @@ Then the copy counts as unclean, as today
 Given the same tree with the two untracked task folders and nothing else changed
 When the session-closing command and the night command check the copy
 Then neither stops on them
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2139 — the approval holds while its head is an ancestor
 
@@ -236,8 +228,6 @@ Given a tree with the folder in the working copy, a plan whose draft line names 
 `proposed/`, the directory still in HEAD and the folder removed from disk
 When a PR into the main branch is opened
 Then it is refused and names the unmerged agreement, as for a tree with the folder in history
-
-Not covered: the behaviour is not written yet.
 
 ### SC-AK-2142 — the stage command measures without the plan in HEAD
 

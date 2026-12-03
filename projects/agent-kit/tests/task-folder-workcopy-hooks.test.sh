@@ -50,4 +50,100 @@ if hooks_want course; then
     report 'SC-AK-2134 — начало сессии называет restore' "$(grep -c 'task-flow-script.mjs restore' <<< "$OUT")" '1'
 fi
 
+PR_CREATE='gh pr create --title "[RT-7] Сделано" --body x'
+# Решение и причина хука на команду в дереве: «решение|причина».
+hook_says() {
+    local out
+    out="$(input_cmd "$3" Bash "$2" | CLAUDE_PROJECT_DIR="$2" "$HOOKS/$1" 2>&1)"
+    printf '%s|%s' "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null | grep . || { [ -n "$out" ] && echo deny || echo pass; })" \
+        "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' 2>/dev/null | grep . || printf '%s' "$out")"
+}
+said_has() { grep -c -- "$2" <<< "${1#*|}"; }
+# Профиль пакета и помощники отметок и проверки перед отправкой в дереве.
+kit_in() { (cd "$1" && CLAUDE_PROJECT_DIR="$1" bash -c ". '$ASSETS/defaults/project.sh'; . '$HOOKS/metric-marks.sh'; . '$HOOKS/git-guard-push-marks.sh'; . '$HOOKS/git-guard-push-ready.sh'; $2" 2>/dev/null); }
+
+if hooks_want delivery; then
+    # SC-AK-2129 — PR ждёт снятия папки с диска, а не записи архива
+    REPO="$(tree_of del-disk "$WORKCOPY" RT-7-probe)"
+    folder_on_disk "$REPO" RT-7-probe
+    for call in "$PR_CREATE" 'gh pr ready 5' 'gh pr merge 5 --merge'; do
+        OUT="$(hook_says git-guard-delivery.sh "$REPO" "$call")"
+        report "SC-AK-2129 — папка на диске: «${call%% --*}» отказан" "${OUT%%|*}" 'deny'
+        report "SC-AK-2129 — «${call%% --*}» называет снятие папки с диска" "$(said_has "$OUT" 'rm -rf docs/tasks/RT-7-probe')" '1'
+        report "SC-AK-2129 — «${call%% --*}» не называет ни архива, ни коммита папки" \
+            "$(said_has "$OUT" 'docs/archive\|git add\|commit it by the last commit')" '0'
+    done
+    rm -rf "${REPO:?}/docs/tasks"
+    report 'SC-AK-2129 — папка снята, записи архива нет: ни одно условие о папке не отказывает' \
+        "$(said_has "$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")" 'task folder\|docs/archive')" '0'
+
+    # SC-AK-2137 — ветка, где коммит добавил папку, отказана перед отправкой и при PR
+    REPO="$(tree_of del-added "$WORKCOPY" RT-7-probe)"
+    folder_on_disk "$REPO" RT-7-probe
+    (cd "$REPO" && "${G[@]}" add docs && "${G[@]}" commit -qm 'docs: папка' && "${G[@]}" rm -rq docs/tasks && "${G[@]}" commit -qm 'docs: снята')
+    ADDED="$(git -C "$REPO" log --format=%h -1 HEAD~1)"
+    report 'SC-AK-2137 — проверка перед отправкой называет выброс коммита' \
+        "$(kit_in "$REPO" 'rt_push_ready_unmet origin/main' | grep -c "git rebase --onto $ADDED^ $ADDED")" '1'
+    OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
+    report 'SC-AK-2137 — PR отказан' "${OUT%%|*}" 'deny'
+    report 'SC-AK-2137 — PR называет выброс коммита, добавившего папку' "$(said_has "$OUT" "git rebase --onto $ADDED^ $ADDED")" '1'
+
+    # SC-AK-2141 — строка черновика читается из замороженной копии
+    REPO="$(approval_tree del-draft)"
+    sed -i.keep 's#^\*\*Behaviour:\*\* unchanged — проба$#&\n**Draft:** `docs/specs/x/proposed/y/`#' "$REPO/$BRANCH_DIR/plan.md" && rm -f "$REPO/$BRANCH_DIR/plan.md.keep"
+    mkdir -p "$REPO/docs/specs/x/proposed/y" && printf '# y\n' > "$REPO/docs/specs/x/proposed/y/spec.md"
+    (cd "$REPO" && "${G[@]}" add docs/specs && "${G[@]}" commit -qm 'docs: черновик')
+    said "$REPO" yes 2099-01-01T00:00:00Z
+    flow_in "$REPO" plan-red > /dev/null
+    report 'SC-AK-2141 — строка черновика в замороженном плане' "$(grep -c '^\*\*Draft:\*\*' "$REPO/.git/rt-kit/approval/RT-7-probe/plan.md")" '1'
+    rm -rf "${REPO:?}/docs/tasks"
+    OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE --base main")"
+    report 'SC-AK-2141 — PR в главную при невлитом черновике отказан' "${OUT%%|*}" 'deny'
+    report 'SC-AK-2141 — отказ называет невлитую договорённость' "$(said_has "$OUT" 'unmerged agreement «docs/specs/x/proposed/y/»')" '1'
+
+    # SC-AK-2136 — очистка игнорируемых файлов не достаёт до папки
+    REPO="$(tree_of del-clean "$WORKCOPY" RT-7-probe)"
+    folder_on_disk "$REPO" RT-7-probe
+    printf 'docs/tasks/\n' >> "$REPO/.git/info/exclude"
+    for call in 'git clean -xdf' 'git clean -dxf' 'git clean -fdX'; do
+        OUT="$(hook_says git-guard-discard.sh "$REPO" "$call")"
+        report "SC-AK-2136 — папка в игноре: «$call» отказан" "${OUT%%|*}" 'deny'
+        report "SC-AK-2136 — «$call» называет папки и исключение -e" "$(said_has "$OUT" '«docs/tasks».*-e docs/tasks')" '1'
+        report "SC-AK-2136 — «$call» не называет ни коммита, ни stash" "$(grep -ci 'commit\|stash' <<< "${OUT#*|}")" '0'
+    done
+    report 'SC-AK-2136 — папка в игноре: «git clean -fd» не отказан' "$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd')" 'pass|'
+    sed -i.keep '/^docs\/tasks\/$/d' "$REPO/.git/info/exclude" && rm -f "$REPO/.git/info/exclude.keep"
+    OUT="$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd')"
+    report 'SC-AK-2136 — папка вне индекса: «git clean -fd» отказан' "${OUT%%|*}" 'deny'
+    report 'SC-AK-2136 — отказ тот же: папки и исключение -e' "$(said_has "$OUT" '«docs/tasks».*-e docs/tasks')" '1'
+    report 'SC-AK-2136 — «git clean -fd -e docs/tasks» не отказан' "$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd -e docs/tasks')" 'pass|'
+    (cd "$REPO" && git clean -fdq -e docs/tasks)
+    report 'SC-AK-2136 — папка осталась после очистки с исключением' "$([ -f "$REPO/$BRANCH_DIR/plan.md" ] && echo yes)" 'yes'
+
+    # SC-AK-2138 — отметки набора не считают папки задач
+    REPO="$(tree_of del-marks "$WORKCOPY" RT-7-probe)"
+    mkdir -p "$REPO/docs/tasks/_template" && printf '# шаблон\n' > "$REPO/docs/tasks/_template/plan.md"
+    (cd "$REPO" && "${G[@]}" add docs && "${G[@]}" commit -qm 'docs: шаблон папки')
+    folder_on_disk "$REPO" RT-7-probe
+    folder_on_disk "$REPO" RT-9-aside
+    mkdir -p "$REPO/docs/tasks/_draft-probe" && printf '# разбор\n' > "$REPO/docs/tasks/_draft-probe/grill.md"
+    SIGN="$(kit_in "$REPO" 'rt_tree_sign .')"
+    report 'SC-AK-2138 — копия с папками задач чистая' "$(kit_in "$REPO" 'rt_push_mark_clean && echo clean')" 'clean'
+    kit_in "$REPO" 'rt_push_mark_put true origin/main "$(rt_push_mark_key true origin/main)"'
+    printf 'правка\n' >> "$REPO/$BRANCH_DIR/progress.md"
+    printf 'правка\n' >> "$REPO/docs/tasks/RT-9-aside/plan.md"
+    report 'SC-AK-2138 — правка прогресса и второй папки: отметка в силе' "$(kit_in "$REPO" 'rt_push_mark_has true origin/main && echo held')" 'held'
+    report 'SC-AK-2138 — признак копии не сменился' "$(kit_in "$REPO" 'rt_tree_sign .')" "$SIGN"
+    printf 'правка\n' >> "$REPO/docs/tasks/_template/plan.md"
+    report 'SC-AK-2138 — правка шаблона папки: копия нечистая' "$(kit_in "$REPO" 'rt_push_mark_clean || echo unclean')" 'unclean'
+    git -C "$REPO" checkout -q -- docs/tasks/_template
+    for cmd in next-session night; do
+        block="$(awk '/^```bash$/{b=1;s="";next} /^```$/{if(b&&s~/git status --short/)print s;b=0;next} b{s=s $0 "\n"}' "$ASSETS/commands/$cmd.md" | grep -A1 'git status --short')"
+        for sh in bash zsh; do
+            command -v "$sh" > /dev/null || continue
+            report "SC-AK-2138 — команда $cmd ($sh) не останавливается на папках задач" "$(cd "$REPO" && "$sh" -c "$block" | grep -c .)" '0'
+        done
+    done
+fi
+
 suite_result "хуки папки задачи в рабочей копии${1:+: $1}"

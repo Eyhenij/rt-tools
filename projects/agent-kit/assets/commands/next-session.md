@@ -29,10 +29,12 @@ branch differently, the cleanup goes to the wrong place.
 ## 2. Stop if the tree holds uncommitted changes
 
 ```bash
-git status --short
+git status --short | { if [ "$(jq -r '.flow.taskFolder // empty' .claude/rt-kit.json 2>/dev/null)" = workcopy ]; then
+    grep -v "^?? ${RT_TASKS_DIR:-docs/tasks}/"; else cat; fi; }
 ```
 
-Non-empty output ends the command. Name the files to the owner and touch neither the branches
+Non-empty output ends the command. A tree whose task folders live in the working copy
+(`flow.taskFolder: "workcopy"`) keeps them untracked by design, and the call leaves them out. Name the files to the owner and touch neither the branches
 nor main: a branch switch carries the edit along or is refused halfway, and the owner decides
 what to do with it.
 
