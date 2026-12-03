@@ -71,7 +71,7 @@ test.describe('раздел использования', () => {
 
         // сводку над таблицей читает своё хранилище: строки таблицы приходят раньше, и кадр без этих
         // ожиданий снимал пустые списки сводки с колесом чтения
-        await expect(qa(page, 'usage-digest-chart-title')).toContainText('Загрузок: 6');
+        await expect(qa(page, 'usage-digest-chart-title')).toHaveText(/Загрузок: 6$/);
         await expect(qa(page, 'usage-digest-reading')).toHaveCount(0);
 
         await expectScreen(page, 'list-usage');
