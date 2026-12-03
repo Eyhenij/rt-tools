@@ -10,7 +10,11 @@ spec of the tree profile.
 - **The work goes from the grill to a PR without a single commit under the folder.** — the sample tree
   run of `projects/agent-kit/tests/task-folder-workcopy.test.sh`; scenario `SC-AK-2075`
 - **The coupling check before a push reads the approved plan from the frozen copy.** —
-  `projects/agent-kit/assets/checks/coupling-read.mjs`, `projects/agent-kit/assets/checks/check-coupling.mjs`; scenario `SC-AK-2140`
+  `projects/agent-kit/assets/checks/coupling-read.mjs`, `projects/agent-kit/assets/checks/check-coupling.mjs`,
+  `projects/agent-kit/assets/task-flow/source/coupling.mjs`; scenario `SC-AK-2140`
+- **The delivery refusals about the folder come from rows of the decision table of their own.** —
+  `projects/agent-kit/assets/checks/decision-table.json`, `projects/agent-kit/assets/hooks/git-guard-delivery-folder.sh`;
+  scenarios `SC-AK-2129`, `SC-AK-2137`
 - **The draft line a PR is judged by is read from the frozen copy.** —
   `projects/agent-kit/assets/hooks/git-guard-delivery-folder.sh`; scenario `SC-AK-2141`
 - **The stage command measures the steps by the frozen copy.** — `projects/agent-kit/assets/checks/flow-stage.mjs`;
@@ -55,7 +59,8 @@ spec of the tree profile.
   `SC-AK-2127`
 - **Where a move today reverts the commit that took the folder apart, here it copies the frozen copy
   back to disk.** — `projects/agent-kit/assets/checks/flow-step.mjs`, `projects/agent-kit/assets/checks/flow-verdict.mjs`,
-  `projects/agent-kit/assets/hooks/git-guard-delivery-rerun.sh`, `projects/agent-kit/assets/hooks/task-context-load.sh`; scenario `SC-AK-2134`
+  `projects/agent-kit/assets/hooks/git-guard-delivery-rerun.sh`, `projects/agent-kit/assets/hooks/task-context-load.sh`,
+  the command `restore` of `projects/agent-kit/assets/checks/task-flow-script.mjs`; scenario `SC-AK-2134`
 - **The guard of the course of work never asks to commit the folder.** — `projects/agent-kit/assets/hooks/facts-flow.sh`,
   `projects/agent-kit/assets/hooks/task-flow-guard.sh`; scenarios `SC-AK-2128`, `SC-AK-2133`
 - **A PR is refused while the task folder lies on disk, and no archive record is demanded.** —
@@ -64,14 +69,15 @@ spec of the tree profile.
   — `projects/agent-kit/assets/hooks/git-guard-push-ready.sh`, `projects/agent-kit/assets/hooks/git-guard-delivery-folder.sh`; scenario `SC-AK-2137`
 - **The check before a push judges the folder on disk and the frozen copy, not the history.** —
   `projects/agent-kit/assets/hooks/git-guard-push-ready.sh`, `projects/agent-kit/assets/checks/flow-ready.mjs`; scenario `SC-AK-2137`
-- **The push marks and the sign of the copy do not count the task folder of the branch.** —
+- **The push marks and the sign of the copy do not count any folder under the task directory.** —
   `projects/agent-kit/assets/hooks/git-guard-push-marks.sh`, `projects/agent-kit/assets/hooks/metric-marks.sh`; scenario `SC-AK-2138`
 - **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** —
   `projects/agent-kit/assets/hooks/git-guard-discard.sh`; scenario `SC-AK-2136`
 - **The session start tells a taken-apart folder from a lost one by the done progress.** —
   `projects/agent-kit/assets/hooks/task-context-load.sh`; scenarios `SC-AK-2130`, `SC-AK-2134`
 - **The rerun before a PR measures every step of the frozen copy by the check its green mark was
-  measured by.** — `projects/agent-kit/assets/checks/flow-step.mjs`, `projects/agent-kit/assets/hooks/git-guard-delivery-rerun.sh`; scenarios
+  measured by.** — `projects/agent-kit/assets/checks/flow-step.mjs`, `projects/agent-kit/assets/hooks/git-guard-delivery-rerun.sh`,
+  `projects/agent-kit/assets/task-flow/source/git.mjs`, `projects/agent-kit/assets/task-flow/source/frozen.mjs`; scenarios
   `SC-AK-2131`, `SC-AK-2135`
 - **The work queue audit writes no line about a folder outside the index or outside the branch.** —
   `projects/agent-kit/assets/checks/board-folders.mjs`; scenario `SC-AK-2132`
@@ -82,5 +88,9 @@ spec of the tree profile.
   `projects/agent-kit/assets/pitfalls/task-flow.2.md`, `projects/agent-kit/assets/pitfalls/task-flow-archive.md`,
   `projects/agent-kit/assets/pitfalls/task-flow-close.md`, `projects/agent-kit/assets/pitfalls/task-flow-handoff.md`,
   `projects/agent-kit/assets/samples/tasks/_template/plan.md`, `projects/agent-kit/assets/samples/tasks/_template/grill.md`,
-  `projects/agent-kit/assets/hooks/turn-entry-load.sh`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no
+  `projects/agent-kit/assets/hooks/turn-entry-load.sh`, `projects/agent-kit/assets/patterns/task-flow-start.md`,
+  `projects/agent-kit/assets/pitfalls/task-flow-start.md`, `projects/agent-kit/assets/pitfalls/task-flow.md`,
+  `projects/agent-kit/assets/pitfalls/task-flow-resume.md`, `projects/agent-kit/assets/pitfalls/git-workflow.2.azure.md`,
+  the entry «Task folder» of `projects/agent-kit/assets/docs/GLOSSARY.md`, `projects/agent-kit/assets/defaults/turn-map.md`,
+  the table of states written by `projects/agent-kit/assets/checks/flow-sync.mjs`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no
   scenario, the texts are read by the review

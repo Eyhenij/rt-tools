@@ -94,8 +94,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   copy. SC-AK-2126.
 - **The coupling check before a push reads the approved plan from the frozen copy.** The growth the
   plan named is the growth of the frozen plan; the later names are the decisions of the progress on
-  disk and the texts of the own commits. A removed folder does not make every growth unnamed.
-  SC-AK-2140.
+  disk and the texts of the own commits. A removed folder does not make every growth unnamed. The
+  growth is counted from the approval head itself, not from its parent: its own code stood before the
+  plan. SC-AK-2140.
 - **The draft line a PR is judged by is read from the frozen copy.** An unmerged directory under
   `proposed/` the plan named refuses a PR into the main branch, as today. SC-AK-2141.
 - **The stage command measures the steps by the frozen copy.** It does not ask for the plan in HEAD;
@@ -117,8 +118,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   has a reviewer and the card left the work column.** The commit that took the folder apart is not
   asked. SC-AK-2127.
 - **Where a move today reverts the commit that took the folder apart, here it copies the frozen copy
-  back to disk.** The move names the path of the frozen copy. This holds for the step command, the
-  verdict of the engine, the rerun before a PR and the session start. SC-AK-2134.
+  back to disk.** The move names the engine command `restore`, which writes the copy back itself: the
+  marks directory is written only by the engine, and a shell copy out of it is refused by the guard of
+  the marks. This holds for the step command, the verdict of the engine, the rerun before a PR and the
+  session start. SC-AK-2134.
 
 ### The guards
 
@@ -135,8 +138,15 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   at the commit is added. SC-AK-2137.
 - **The check before a push judges the folder on disk and the frozen copy, not the history.**
   SC-AK-2137.
-- **The push marks and the sign of the copy do not count the task folder of the branch.** An untracked
-  folder otherwise makes the copy unclean for every mark, and its edits change the sign. SC-AK-2138.
+- **The push marks and the sign of the copy do not count any folder under the task directory.** The
+  folder of the branch, the folder of a set-aside task and a draft folder stay on disk across a
+  checkout; untracked, they otherwise make the copy unclean for every mark, and their edits change the
+  sign. The template of the task folder is tracked and counts as before. SC-AK-2138.
+- **The delivery refusals about the folder come from rows of the decision table of their own.** In such
+  a tree the fact of the folder in the branch holds `no` and the fact of a gained archive record holds
+  `yes`, so no row asks for an archive record or a commit of the folder. Two new facts answer instead:
+  the folder lies on disk, with the move to remove it, and a commit of the branch added a file under
+  it, with the move to drop that commit. SC-AK-2129, SC-AK-2137.
 - **A `git clean` with `-x` or `-X` is refused while the task folder of the branch holds files.** The
   ignored and untracked files of the folder are read from git, and no ignore file is written. The flags
   are recognised in any combined spelling, `-xdf`, `-dxf`, `-fdX` among them. SC-AK-2136.
@@ -147,7 +157,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 - **The rerun before a PR measures every step of the frozen copy by the check its green mark was
   measured by.** The step mark carries that check, so a check the owner replaced survives the removal of
   the progress. The frozen files that are no `.md` are put back on disk for the run and removed after
-  it. Nothing is restored from the history. SC-AK-2131, SC-AK-2135.
+  it, under the record of a live run the engine keeps today. A run cut short leaves the record; the next
+  start of the engine removes only the files of that record that still match their fingerprints, and
+  never a file a person wrote there after the run. Nothing is restored from the history. SC-AK-2131,
+  SC-AK-2135.
 - **The work queue audit writes no line about a folder outside the index or outside the branch.** Both
   lines ask for a commit the tree forbids. SC-AK-2132.
 
@@ -157,7 +170,13 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   working copy.** The rules `task-flow-plan`, `task-flow-handover`, `turn-conduct`, `task-flow`, the
   patterns `task-flow-archive`, `task-flow-close`, `autonomous-work-run`, the cold parts of `task-flow`,
   `task-flow-archive`, `task-flow-close`, `task-flow-handoff`, the templates of the plan and the grill and
-  the comment of the hook of the turn entry name both forms. They say where the folder goes by a
+  the comment of the hook of the turn entry name both forms. So do the pattern and the cold part of
+  `task-flow-start`, the cold parts of `task-flow` and `task-flow-resume`, the cold part of
+  `git-workflow` for Azure DevOps and the glossary entry «Task folder». Every sentence of the package
+  texts that says the plan, the agreement or the folder is committed, or that the folder is taken apart
+  by a commit, names the variant of such a tree next to it. The table of states the engine writes into
+  the rule `task-flow` and the turn map of the defaults print the action of `разбор-кончился` in both
+  forms. They say where the folder goes by a
   commit and where it is taken apart by removal, where the progress survives the move to another machine
   and where it does not. A session of such a tree otherwise follows the text and commits the folder. The
   mandatory action of the state `разбор-кончился` that the engine prints names the removal from disk
@@ -247,3 +266,6 @@ None.
 - 2026-12-03 — revised after the plan review: the coupling check, the draft line of a PR, the stage
   command and the forecast read the frozen copy; the list of texts names the night pattern, the cold
   parts and the templates.
+- 2026-12-03 — revised after the second plan review: the engine command `restore`, the run cut short,
+  the rows of the decision table, all task folders outside the push marks, the coupling base at the
+  approval head, every text of the package that says the folder is committed.

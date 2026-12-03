@@ -111,7 +111,8 @@ Not covered: the behaviour is not written yet.
 Given a tree with the folder in the working copy and the folder of the named branch on disk of the copy
 that runs the command
 When a PR is opened, leaves draft or is merged by command
-Then each is refused, and the move named is the removal of the folder from disk
+Then each is refused by a row of the decision table, the move named is the removal of the folder from
+disk, and no refusal text names an archive record or a commit of the folder
 
 Given the same tree with the folder removed from disk and no record in `docs/archive/`
 When a PR is opened
@@ -158,8 +159,17 @@ Not covered: the behaviour is not written yet.
 
 Given a tree with the folder in the working copy, an approved plan of three steps and one green mark
 When the folder is removed from disk, the engine measures the work and the session starts
-Then the work stays at the state of the stages, and the session start names the copy of the frozen copy
-back to disk with its path
+Then the work stays at the state of the stages, and the session start names the engine command
+`restore`
+
+Given the same tree
+When the session runs `restore` as named
+Then the guard of the calls lets it through, the folder stands on disk as the frozen copy wrote it,
+and the engine measures the stage again
+
+Given the same tree
+When the session copies the frozen copy back by a shell command
+Then the guard of the calls refuses it and names `restore`
 
 Not covered: the behaviour is not written yet.
 
@@ -169,6 +179,12 @@ Given a tree with the folder in the working copy, a step whose check the owner r
 its green mark measured by the replacement, and the folder removed from disk
 When the rerun before a PR runs
 Then the step is measured by the replacement, not by the check of the frozen plan
+
+Given the same tree and a rerun cut short while the frozen script stood on disk, and a person wrote a
+new file into the task folder after it
+When the engine starts again
+Then it removes the frozen script that still matches its fingerprint, keeps the file the person wrote,
+and the folder measure reads the folder as gone only when nothing else stands there
 
 Not covered: the behaviour is not written yet.
 
@@ -191,9 +207,14 @@ Not covered: the behaviour is not written yet.
 
 ### SC-AK-2138 — the push marks ignore the task folder
 
-Given a tree with the folder in the working copy, untracked and not ignored, and a clean copy otherwise
-When a push mark is written and the progress is edited after it
+Given a tree with the folder in the working copy, untracked and not ignored, a second untracked task
+folder of a set-aside task and a draft folder on disk, and a clean copy otherwise
+When a push mark is written and the progress and the second folder are edited after it
 Then the copy counts as clean, and the sign of the copy does not change
+
+Given the same tree with an edit of the tracked template of the task folder
+When a push mark is written
+Then the copy counts as unclean, as today
 
 Not covered: the behaviour is not written yet.
 
@@ -216,6 +237,10 @@ disk, an approved plan that names an outgoing link growing from 1 to 2, and that
 When the folder of the branch is removed and the coupling check runs before a push, and the engine
 measures the design
 Then the check passes and the design is held: the plan named the growth
+
+Given the same tree whose approval head itself is a commit that changed code
+When the check runs
+Then the code of the approval head counts as standing before the plan, not as growth of the branch
 
 Given the same tree and a growth the plan did not name
 When the check runs
