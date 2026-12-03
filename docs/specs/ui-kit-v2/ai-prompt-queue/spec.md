@@ -31,12 +31,12 @@ nothing: the application gives the list and handles the events.
 
 ### What it is called in the interface
 
-| In the domain       | On the screen                                                              |
-| ------------------- | -------------------------------------------------------------------------- |
-| The queue strip     | the muted block over the text with a clock and «Queued · 3»                |
-| The queue row       | the question in one line, the pencil and the bin on hover                  |
-| The row edit        | the field in the place of the row, the hint, «Cancel» and «Save»          |
-| The failure line    | the red cross, the reason and «Ask again» under the bubble                |
+| In the domain    | On the screen                                                    |
+| ---------------- | ---------------------------------------------------------------- |
+| The queue strip  | the muted block over the text with a clock and «Queued · 3»      |
+| The queue row    | the question in one line, the pencil and the bin on hover        |
+| The row edit     | the field in the place of the row, the hint, «Cancel» and «Save» |
+| The failure line | the red cross, the reason and «Ask again» under the bubble       |
 
 ## Rules
 
@@ -115,17 +115,17 @@ Not applicable.
 
 ## Screens and states
 
-| state                  | what is drawn                                                              |
-| ---------------------- | -------------------------------------------------------------------------- |
-| no queue               | the input as before                                                        |
-| queue, rest            | the strip with the header and the rows                                     |
-| queue, hover on a row  | the row with the hover fill, the pencil and the bin                        |
-| queue on a touch device| every row with the pencil and the bin                                      |
-| row edit               | the field in the place of the row, the hint, «Cancel», «Save»             |
-| failure with retry     | the reason and «Ask again» under the bubble                                |
-| failure without retry  | the reason alone under the bubble                                          |
-| narrow, 375            | the button of the failure line on a second line at the right               |
-| dark theme             | the same parts in the dark palette                                         |
+| state                   | what is drawn                                                 |
+| ----------------------- | ------------------------------------------------------------- |
+| no queue                | the input as before                                           |
+| queue, rest             | the strip with the header and the rows                        |
+| queue, hover on a row   | the row with the hover fill, the pencil and the bin           |
+| queue on a touch device | every row with the pencil and the bin                         |
+| row edit                | the field in the place of the row, the hint, «Cancel», «Save» |
+| failure with retry      | the reason and «Ask again» under the bubble                   |
+| failure without retry   | the reason alone under the bubble                             |
+| narrow, 375             | the button of the failure line on a second line at the right  |
+| dark theme              | the same parts in the dark palette                            |
 
 ## Cross-cutting requirements
 

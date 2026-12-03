@@ -25,13 +25,13 @@ function row(index: number): string {
 /** Пример 1: один вопрос, курсор над строкой — подсветка, карандаш и корзина. */
 export const One: TStory = {
     args: { part: 'one' },
-    parameters: { pseudo: { hover: row(1) }, snapshot: { hover: row(1) } },
+    parameters: { pseudo: { hover: row(1) }, snapshot: { hover: row(1), fullPage: true } },
 };
 
 /** Пример 2: три вопроса, курсор над второй строкой. */
 export const Three: TStory = {
     args: { part: 'three' },
-    parameters: { pseudo: { hover: row(2) }, snapshot: { hover: row(2) } },
+    parameters: { pseudo: { hover: row(2) }, snapshot: { hover: row(2), fullPage: true } },
 };
 
 /**
@@ -52,7 +52,7 @@ export const Phone: TStory = {
 /** Пример 4: правка вопроса на месте — поле, подсказка, «Отмена» и «Сохранить». */
 export const Edit: TStory = {
     args: { part: 'edit' },
-    parameters: { pseudo: { focus: '.rt-ai-prompt-queue__field textarea' } },
+    parameters: { pseudo: { focus: '.rt-ai-prompt-queue__field textarea' }, snapshot: { fullPage: true } },
 };
 
 /** Три вопроса в светлой и тёмной теме, курсор над первой строкой. */
