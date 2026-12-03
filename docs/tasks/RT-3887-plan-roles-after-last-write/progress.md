@@ -60,6 +60,18 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Превышение бюджета `projects/agent-kit/assets/checks/flow-plan.mjs`:** 375 → 442 строки, плюс 67 вместо
   плюс 60. `plan-red` проверяет доказательства ролей и окно точной формы на месте, а `planAskInput` собирает
   вход хука рядом с `pathRoles`. Affected stage of the plan: 2.
+- **Отказ от `projects/agent-kit/assets/task-flow/source/records.mjs:holdsRole` и `records.mjs:roleReads`:**
+  записи ролей держит путь в `task-flow-script.mjs:GUARD_SETTINGS`, читает их `session.mjs:roleRecords`.
+  Третий символ повторил бы обе работы. Affected stage of the plan: 2.
+- **Отказ от SC-AK-2124 и SC-AK-2143 в `projects/agent-kit/tests/owner-waits-replay.test.sh`:** набор
+  несёт SC-AK-2142 из диапазона строки Input, а мера читает только концы диапазона. Affected stage of the plan: 3.
+- **Превышение бюджета `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md`:** 163 строки вместо 160.
+  Строки покрытия SC-AK-2138 и SC-AK-2143 называют, что проверяется рукой. Affected stage of the plan: 3.
+- **Превышение числа новых файлов кода:** 7 вместо 6. Седьмой — набор `projects/agent-kit/tests/plan-proof.test.sh`,
+  бюджет плана его не посчитал. Affected stage of the plan: 3.
+- **Превышение связей `projects/agent-kit/assets/hooks/plan-ask-guard.sh`:** outgoing 0 → 4. Хук подключает
+  `utf8.sh`, `hook-input.sh`, `time-limit.sh` и `decide.sh`, как соседние хуки; план числа для хука не называл.
+  Affected stage of the plan: 3.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 

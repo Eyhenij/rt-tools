@@ -21,6 +21,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { planProofFault, planWindow } from './plan-proof.mjs';
+// The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
+export { planProofFault, planWindow };
 import { runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
