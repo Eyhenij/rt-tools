@@ -415,17 +415,16 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         );
         return 1;
     }
-    // The roles proved their reading of the effective plan, and the owner chose the approving option of
-    // the exact-form window showing it: the mark holds both fingerprints.
+    // The roles proved their reading, the owner chose the exact-form window: the mark holds both fingerprints.
     const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
     const current = planOf(git, folder);
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
-    if (fault) {
-        console.log(`plan-red: ${fault.text}\nplan-red: no mark`);
-        return 1;
-    }
-    const exact = [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(entry.toolUseResult, { key: task, hash: current.hash, text: current.text }).exact);
+    if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no mark`), 1;
+    // The host keeps no preview in the answer: the window is the input of the call the answer belongs to.
+    const calls = new Map(record.flatMap((entry) => (Array.isArray(entry?.message?.content) ? entry.message.content : [])).filter((part) => part?.type === 'tool_use').map((part) => [part.id, part.input]));
+    const windowOf = (entry) => calls.get((entry.message?.content ?? []).find?.((part) => part?.type === 'tool_result')?.tool_use_id);
+    const exact = [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(windowOf(entry), { key: task, hash: current.hash, text: current.text }).exact);
     if (!exact) {
         console.log(`plan-red: no chosen «Одобряю план ${task}» in a window of the exact form with the fingerprint ${current.hash.slice(0, 12)}: ask by node tools/task-flow-script.mjs plan-window; no mark`);
         return 1;

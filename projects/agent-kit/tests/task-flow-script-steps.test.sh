@@ -200,11 +200,11 @@ TF_RED="$TF_DIR/red-repo"
 TF_RED_HOME="$TF_DIR/red-records"
 TF_REC="$TF_RED_HOME/$(printf '%s' "$(cd "$TF_RED" && pwd -P)" | sed 's#[/.]#-#g')/record.jsonl"
 mkdir -p "$(dirname "$TF_REC")"
-# Выбранное «Одобряю план RT-2» окна точной формы по плану копии $1: uuid $2, время $3.
+# Вызов окна точной формы по плану копии $1 и выбранное «Одобряю план RT-2» без превью, как пишет хост: uuid $2, время $3.
 tf_exact() {
     local win
     win="$(cd "$1" && node "$TESTS/../assets/checks/task-flow-script.mjs" plan-window)"
-    node -e 'const [w,uuid,at]=[JSON.parse(process.argv[1]),process.argv[2],process.argv[3]],q=w.questions[0];console.log(JSON.stringify({type:"user",uuid,...(at?{timestamp:at}:{}),message:{content:[{type:"tool_result",content:"answered"}]},toolUseResult:{questions:w.questions,answers:{[q.question]:q.options[0].label}}}))' "$win" "$2" "$3"
+    node -e 'const [w,uuid,at]=[JSON.parse(process.argv[1]),process.argv[2],process.argv[3]],q=w.questions[0];console.log(JSON.stringify({type:"assistant",message:{content:[{type:"tool_use",id:"w-"+uuid,name:"AskUserQuestion",input:w}]}}));console.log(JSON.stringify({type:"user",uuid,...(at?{timestamp:at}:{}),message:{content:[{type:"tool_result",tool_use_id:"w-"+uuid,content:"answered"}]},toolUseResult:{questions:w.questions.map((x)=>({...x,options:x.options.map(({preview,...o})=>o)})),answers:{[q.question]:q.options[0].label}}}))' "$win" "$2" "$3"
 }
 TF_ROLES='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}
 {"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
