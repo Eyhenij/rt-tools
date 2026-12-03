@@ -208,3 +208,46 @@ When `plan-red` writes the new mark
 Then the new mark keeps the old approval head
 
 Not covered: the behaviour is not written yet.
+
+### SC-AK-2140 — the coupling check reads the approved plan from the frozen copy
+
+Given a tree with the folder in the working copy, the coupling check laid out, other task folders on
+disk, an approved plan that names an outgoing link growing from 1 to 2, and that growth in the code
+When the folder of the branch is removed and the coupling check runs before a push, and the engine
+measures the design
+Then the check passes and the design is held: the plan named the growth
+
+Given the same tree and a growth the plan did not name
+When the check runs
+Then it refuses and names the growth
+
+Not covered: the behaviour is not written yet.
+
+### SC-AK-2141 — the draft line of a PR is read from the frozen copy
+
+Given a tree with the folder in the working copy, a plan whose draft line names a directory under
+`proposed/`, the directory still in HEAD and the folder removed from disk
+When a PR into the main branch is opened
+Then it is refused and names the unmerged agreement, as for a tree with the folder in history
+
+Not covered: the behaviour is not written yet.
+
+### SC-AK-2142 — the stage command measures without the plan in HEAD
+
+Given a tree with the folder in the working copy, the branch of the form `<type>/<KEY>-<n>`, an
+approved plan and the folder on disk
+When `step 1` runs from the root of the tree
+Then it measures the steps of the stage by the frozen copy and does not answer that the folder is
+taken apart
+
+Not covered: the behaviour is not written yet.
+
+### SC-AK-2143 — the forecast reads the plan from the frozen copy
+
+Given a tree with the folder in the working copy, an approved plan and a finished task whose folder
+is removed from disk
+When the forecast of the engine runs
+Then it reads the plan of each branch from its frozen copy and the moment of the removal from the
+mark of the taken-apart folder, and its output is not empty
+
+Not covered: the behaviour is not written yet.

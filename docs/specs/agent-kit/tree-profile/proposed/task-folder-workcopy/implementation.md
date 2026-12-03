@@ -8,7 +8,16 @@ spec of the tree profile.
   its branch for `"history"`; the profile is read by `projects/agent-kit/assets/checks/flow-profile.mjs`;
   scenario `SC-AK-2120`
 - **The work goes from the grill to a PR without a single commit under the folder.** — the sample tree
-  run of `projects/agent-kit/tests/tree-profile.test.sh`; scenario `SC-AK-2075`
+  run of `projects/agent-kit/tests/task-folder-workcopy.test.sh`; scenario `SC-AK-2075`
+- **The coupling check before a push reads the approved plan from the frozen copy.** —
+  `projects/agent-kit/assets/checks/coupling-read.mjs`, `projects/agent-kit/assets/checks/check-coupling.mjs`; scenario `SC-AK-2140`
+- **The draft line a PR is judged by is read from the frozen copy.** —
+  `projects/agent-kit/assets/hooks/git-guard-delivery-folder.sh`; scenario `SC-AK-2141`
+- **The stage command measures the steps by the frozen copy.** — `projects/agent-kit/assets/checks/flow-stage.mjs`;
+  scenario `SC-AK-2142`
+- **The forecast reads the plan of a branch from its frozen copy, and the moment its folder was taken
+  apart from the mark the engine writes when the folder measure is first met.** —
+  `projects/agent-kit/assets/checks/flow-forecast.mjs`, `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2143`
 - **The package writes no ignore file.** — held by absence: no file of the package writes them; no
   scenario, a check of absence measures nothing
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.** —
@@ -69,5 +78,9 @@ spec of the tree profile.
 - **The texts of the rules that say the folder is committed carry a variant for the folder in the
   working copy.** — `projects/agent-kit/assets/rules/task-flow-plan.md`, `projects/agent-kit/assets/rules/task-flow-handover.md`,
   `projects/agent-kit/assets/rules/turn-conduct.md`, `projects/agent-kit/assets/rules/task-flow.md`, `projects/agent-kit/assets/patterns/task-flow-archive.md`,
-  `projects/agent-kit/assets/patterns/task-flow-close.md`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no scenario, the texts are
-  read by the review
+  `projects/agent-kit/assets/patterns/task-flow-close.md`, `projects/agent-kit/assets/patterns/autonomous-work-run.md`,
+  `projects/agent-kit/assets/pitfalls/task-flow.2.md`, `projects/agent-kit/assets/pitfalls/task-flow-archive.md`,
+  `projects/agent-kit/assets/pitfalls/task-flow-close.md`, `projects/agent-kit/assets/pitfalls/task-flow-handoff.md`,
+  `projects/agent-kit/assets/samples/tasks/_template/plan.md`, `projects/agent-kit/assets/samples/tasks/_template/grill.md`,
+  `projects/agent-kit/assets/hooks/turn-entry-load.sh`, the state action in `projects/agent-kit/assets/task-flow/flow.js`; no
+  scenario, the texts are read by the review

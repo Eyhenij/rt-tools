@@ -92,6 +92,16 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   mirrored and the done progress read the progress on disk; once met they are kept for the life of the
   branch. Without the folder the done progress is judged by the green marks of every step of the frozen
   copy. SC-AK-2126.
+- **The coupling check before a push reads the approved plan from the frozen copy.** The growth the
+  plan named is the growth of the frozen plan; the later names are the decisions of the progress on
+  disk and the texts of the own commits. A removed folder does not make every growth unnamed.
+  SC-AK-2140.
+- **The draft line a PR is judged by is read from the frozen copy.** An unmerged directory under
+  `proposed/` the plan named refuses a PR into the main branch, as today. SC-AK-2141.
+- **The stage command measures the steps by the frozen copy.** It does not ask for the plan in HEAD;
+  it refuses only when the folder is gone from disk. SC-AK-2142.
+- **The forecast reads the plan of a branch from its frozen copy, and the moment its folder was taken
+  apart from the mark the engine writes when the folder measure is first met.** SC-AK-2143.
 - **The decisions of the progress are read for the design from disk while the folder lies there.** After
   it is taken apart the texts of the branch's own commits lift a design finding, as today. SC-AK-2126.
 
@@ -144,8 +154,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 ### The texts
 
 - **The texts of the rules that say the folder is committed carry a variant for the folder in the
-  working copy.** The rules `task-flow-plan`, `task-flow-handover`, `turn-conduct`, `task-flow` and the
-  patterns `task-flow-archive` and `task-flow-close` name both forms. They say where the folder goes by a
+  working copy.** The rules `task-flow-plan`, `task-flow-handover`, `turn-conduct`, `task-flow`, the
+  patterns `task-flow-archive`, `task-flow-close`, `autonomous-work-run`, the cold parts of `task-flow`,
+  `task-flow-archive`, `task-flow-close`, `task-flow-handoff`, the templates of the plan and the grill and
+  the comment of the hook of the turn entry name both forms. They say where the folder goes by a
   commit and where it is taken apart by removal, where the progress survives the move to another machine
   and where it does not. A session of such a tree otherwise follows the text and commits the folder. The
   mandatory action of the state `разбор-кончился` that the engine prints names the removal from disk
@@ -232,3 +244,6 @@ None.
 - 2026-12-03 — revised after the spec review: the approval head and its lifetime, the frozen copy
   inside the marks directory, the lost folder, the rerun by the checks of the marks, the push and discard
   guards.
+- 2026-12-03 — revised after the plan review: the coupling check, the draft line of a PR, the stage
+  command and the forecast read the frozen copy; the list of texts names the night pattern, the cold
+  parts and the templates.
