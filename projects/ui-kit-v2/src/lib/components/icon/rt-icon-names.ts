@@ -123,6 +123,7 @@ export const iconsName = [
     'ellipsis-h',
     'ellipsis-v',
     'email',
+    'enter',
     'equals',
     'exclamation-circle',
     'expand-all',

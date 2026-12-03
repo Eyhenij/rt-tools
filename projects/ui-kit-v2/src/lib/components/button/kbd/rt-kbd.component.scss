@@ -1,0 +1,35 @@
+@layer rt-kit.components {
+    /* Знак клавиши: рамка 1 со скруглением 4, отступы 1 и 5, наименьший размер 18. Рамка и знак
+       берут цвет подписи кнопки, в которой стоят. */
+    .rt-kbd {
+        --rt-kbd-radius: var(--rt-radius-sm);
+
+        display: inline-flex;
+        box-sizing: border-box;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        order: 1;
+        padding: calc(var(--rt-space-1) / 4) calc(var(--rt-space-1) * 1.25);
+        border: var(--rt-border-width-thin) solid currentcolor;
+        border-radius: var(--rt-kbd-radius);
+        font-size: calc(var(--rt-text-xs) - 1px);
+        font-weight: var(--rt-font-weight-medium);
+        line-height: calc(var(--rt-space-1) * 4);
+        min-block-size: calc(var(--rt-space-1) * 4.5);
+        min-inline-size: calc(var(--rt-space-1) * 4.5);
+
+        &__key {
+            white-space: nowrap;
+        }
+
+        &__icon {
+            display: block;
+        }
+
+        /* Без клавиатуры знак не нужен: кнопка остаётся с одной подписью. */
+        @media (pointer: coarse) {
+            display: none;
+        }
+    }
+}

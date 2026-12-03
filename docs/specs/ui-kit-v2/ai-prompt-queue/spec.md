@@ -35,7 +35,7 @@ nothing: the application gives the list and handles the events.
 | ---------------- | ---------------------------------------------------------------- |
 | The queue strip  | the muted block over the text with a clock and «Queued · 3»      |
 | The queue row    | the question in one line, the pencil and the bin on hover        |
-| The row edit     | the field in the place of the row, the hint, «Cancel» and «Save» |
+| The row edit     | the field in the place of the row, «Cancel» and «Save» with key signs |
 | The failure line | the red cross, the reason and «Ask again» under the bubble       |
 
 ## Rules
@@ -54,7 +54,8 @@ nothing: the application gives the list and handles the events.
 ### The row edit
 
 - **A press on the pencil turns that row into the row edit with its text, and the field takes the focus.** One row is edited at a time: a press on another pencil moves the edit there.
-- **The field of the row edit is `rt-textarea` with `grow="content"`; under it stand the hint and two buttons of size `sm`.** «Cancel» is a secondary text button, «Save» a primary filled button without an icon.
+- **The field of the row edit is `rt-textarea` with `grow="content"`; under it at the right edge stand two filled buttons of size `sm` with a gap of 8.** «Cancel» is secondary with the key sign «Esc», «Save» is primary with the key sign of the icon `enter`; the sign stands right of the label with the same gap of 8.
+- **On a device with a coarse pointer the buttons of the row edit draw no key signs.** The buttons stay with their labels.
 - **Enter in the field saves, Shift+Enter makes a new line, Esc cancels.**
 - **A save emits `queueEdit` with the id and the trimmed text and closes the edit.**
 - **A text of spaces alone is not saved: «Save» is disabled and Enter does nothing.**
@@ -62,7 +63,7 @@ nothing: the application gives the list and handles the events.
 - **A save and a cancel give the focus back to the pencil of the same row.**
 - **A question that leaves the queue closes its edit and the focus moves to the first pencil; a question that comes back with the same id stands as a plain row.**
 - **The focus ring of every control of the strip — the pencil, the bin, the field and the buttons of the edit — is drawn whole: neither the strip nor the input frame clips it.**
-- **The labels of the strip and the edit are kit labels: «Edit», «Remove from queue», the hint «Enter to save, Esc to cancel», «Cancel» and «Save».**
+- **The labels of the strip and the edit are kit labels: «Edit», «Remove from queue», «Cancel» and «Save».**
 
 ### The chat passes the queue
 
@@ -94,7 +95,7 @@ nothing: the application gives the list and handles the events.
 - **The strip has a padding of 6, the fill `bg/surface-subtle` and a bottom line `border/subtle`.** Its header has the clock 14 in `text/primary` and the label 12 in `text/muted`.
 - **A queue row is 32 high with a radius of 8 and a left padding of 10.** So its text of 14 in `text/primary` stands in line with the text of the field.
 - **The hover fill of a row is `bg/hover`.** The pencil and the bin are ghost icon buttons of size `xs` with the muted icons `pencil` and `trash`.
-- **The hint of the row edit is 12 in `text/muted`.**
+- **A key sign has a border of 1 with a radius of 4, paddings of 1 and 5, a least size of 18 and a text of 11 on 16; the border and the sign take the colour of the button label.**
 - **The failure line holds the icon `times-circle` 16 in `state/danger` and the reason 13 in `state/error-text`.** The retry is a primary text button of size `sm` with the icon `sync`, the same as the retry of a live answer.
 
 ## What is out of scope
@@ -127,7 +128,7 @@ Not applicable.
 | queue, rest             | the strip with the header and the rows                        |
 | queue, hover on a row   | the row with the hover fill, the pencil and the bin           |
 | queue on a touch device | every row with the pencil and the bin                         |
-| row edit                | the field in the place of the row, the hint, «Cancel», «Save» |
+| row edit                | the field in the place of the row, «Cancel», «Save» with key signs |
 | failure with retry      | the reason and «Ask again» under the bubble                   |
 | failure without retry   | the reason alone under the bubble                             |
 | narrow, 375             | the button of the failure line on a second line at the right  |
@@ -137,7 +138,7 @@ Not applicable.
 
 ### Locales
 
-New kit labels: «Queued · {{count}}», «Enter to save, Esc to cancel», «Remove from queue». «Edit»,
+New kit labels: «Queued · {{count}}», «Remove from queue». «Edit»,
 «Cancel», «Save» and «Ask again» are the existing kit labels `uiEdit`, `uiCancel`, `uiSave` and
 `aiRetry`. The showcase set gives the Russian ones; its `aiRetry` reads «Спросить ещё раз» for the
 retry of a question and of a live answer alike. An application gives its own, as for every kit label.

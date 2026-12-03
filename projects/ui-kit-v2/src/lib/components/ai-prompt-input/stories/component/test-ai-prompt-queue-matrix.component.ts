@@ -6,7 +6,7 @@ import { IRtAiPromptInput } from '../../rt-ai-prompt-input.model';
 import { RtAiPromptInputComponent } from '../../rt-ai-prompt-input.component';
 
 /** Какой пример очереди рисовать: у каждого своя история. */
-export type TAiPromptQueueStoryPart = 'one' | 'three' | 'phone' | 'edit' | 'themes' | 'themes-edit';
+export type TAiPromptQueueStoryPart = 'one' | 'three' | 'phone' | 'edit' | 'edit-panel' | 'edit-phone' | 'themes' | 'themes-edit';
 
 const ONE: readonly IRtAiPromptInput.QueueItem[] = [{ id: 'q1', text: 'Сколько заездов в декабре?' }];
 
@@ -19,7 +19,7 @@ const THREE: readonly IRtAiPromptInput.QueueItem[] = [
 const LONG: readonly IRtAiPromptInput.QueueItem[] = [{ id: 'q1', text: 'Покажи все брони виллы на январь и февраль с суммами' }];
 
 /** Части, в которых первая строка очереди открыта для правки. */
-const EDIT_PARTS: readonly TAiPromptQueueStoryPart[] = ['edit', 'themes-edit'];
+const EDIT_PARTS: readonly TAiPromptQueueStoryPart[] = ['edit', 'edit-panel', 'edit-phone', 'themes-edit'];
 
 /**
  * Примеры очереди вопросов поля ассистента для витрины: поле во время ответа, над ним полоса

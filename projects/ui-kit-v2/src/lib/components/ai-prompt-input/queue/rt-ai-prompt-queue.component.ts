@@ -26,7 +26,7 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
-import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { RtButtonDirective, RtKbdComponent } from '@rt-tools/ui-kit-v2/button';
 import { RT_KIT_LABELS, TRtKitLabelMap, TRtKitLabelParams, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
@@ -65,6 +65,7 @@ export function rtQueueDraft(text: string): string | null {
         RtButtonDirective,
         RtIconButtonComponent,
         RtIconComponent,
+        RtKbdComponent,
         RtTextareaComponent,
         RtTooltipDirective,
     ],

@@ -17,6 +17,9 @@ export default {
 
 type TStory = StoryObj<TestRtAiPromptQueueMatrixComponent>;
 
+/** Поле правки строки: аддон состояний ставит на него фокус. */
+const EDIT_FIELD: string = '.rt-ai-prompt-queue__field textarea';
+
 /** Строка очереди по порядку: аддон состояний вешает на неё наведение или фокус. */
 function row(index: number): string {
     return `.rt-ai-prompt-queue__row:nth-child(${index})`;
@@ -49,10 +52,29 @@ export const Phone: TStory = {
     },
 };
 
-/** Пример 4: правка вопроса на месте — поле, подсказка, «Отмена» и «Сохранить». */
+/** Пример 4: правка вопроса на месте — поле, под ним справа «Отмена» со знаком Esc и «Сохранить» со знаком ввода. */
 export const Edit: TStory = {
     args: { part: 'edit' },
-    parameters: { pseudo: { focus: '.rt-ai-prompt-queue__field textarea' }, snapshot: { fullPage: true } },
+    parameters: { pseudo: { focus: EDIT_FIELD }, snapshot: { fullPage: true } },
+};
+
+/** Пример 5: правка в узкой панели ассистента, 388 — кнопки со знаками клавиш справа под полем. */
+export const EditPanel: TStory = {
+    args: { part: 'edit-panel' },
+    parameters: { pseudo: { focus: EDIT_FIELD }, snapshot: { fullPage: true } },
+};
+
+/**
+ * Пример 6: правка на телефоне, 343 — клавиатуры нет, и кнопки без знаков клавиш. Знаки прячет
+ * медиазапрос грубого указателя, который витрина не подменяет: здесь знаки видны, а путь без них
+ * проверен эмуляцией касания.
+ */
+export const EditPhone: TStory = {
+    args: { part: 'edit-phone' },
+    parameters: {
+        pseudo: { focus: EDIT_FIELD },
+        ...storySnapshotSkip('грубый указатель образ снимков не воспроизводит: медиазапрос `pointer: coarse` в нём не подменить'),
+    },
 };
 
 /** Три вопроса в светлой и тёмной теме, курсор над первой строкой. */
@@ -64,5 +86,5 @@ export const Themes: TStory = {
 /** Правка вопроса в светлой и тёмной теме. */
 export const ThemesEdit: TStory = {
     args: { part: 'themes-edit' },
-    parameters: { pseudo: { focus: '.rt-ai-prompt-queue__field textarea' } },
+    parameters: { pseudo: { focus: EDIT_FIELD } },
 };

@@ -17,18 +17,20 @@
                         [formControl]="draftControl"
                         (keydown)="onEditKeydown($event)" />
                     <div rtElem="edit-actions">
-                        <span rtElem="edit-hint">{{ t().aiQueueEditHint }}</span>
                         <button
                             rtButton
                             type="button"
                             qa-dataid="ai-prompt-queue-cancel"
                             theme="secondary"
-                            appearance="text"
+                            appearance="filled"
                             size="sm"
+                            aria-keyshortcuts="Escape"
                             [label]="t().uiCancel"
                             [attr.aria-label]="t().uiCancel"
                             [disabled]="disabled()"
-                            (click)="cancel()"></button>
+                            (click)="cancel()">
+                            <rt-kbd key="Esc" qa-dataid="ai-prompt-queue-cancel-key" />
+                        </button>
                         <button
                             rtButton
                             type="button"
@@ -36,10 +38,13 @@
                             theme="primary"
                             appearance="filled"
                             size="sm"
+                            aria-keyshortcuts="Enter"
                             [label]="t().uiSave"
                             [attr.aria-label]="t().uiSave"
                             [disabled]="disabled() || !canSave()"
-                            (click)="save()"></button>
+                            (click)="save()">
+                            <rt-kbd icon="enter" qa-dataid="ai-prompt-queue-save-key" />
+                        </button>
                     </div>
                 </li>
             } @else {

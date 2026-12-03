@@ -4,6 +4,16 @@
             <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: long }" />
         </div>
     }
+    @case ('edit-panel') {
+        <div class="app-ai-prompt-queue-story" style="inline-size: 388px">
+            <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: three }" />
+        </div>
+    }
+    @case ('edit-phone') {
+        <div class="app-ai-prompt-queue-story" style="inline-size: 343px">
+            <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: three }" />
+        </div>
+    }
     @case ('one') {
         <div class="app-ai-prompt-queue-story" style="inline-size: 696px; max-inline-size: 100%">
             <ng-container [ngTemplateOutlet]="field" [ngTemplateOutletContext]="{ $implicit: one }" />

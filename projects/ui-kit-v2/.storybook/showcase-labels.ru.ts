@@ -50,7 +50,6 @@ export const RT_KIT_LABELS_RU: Readonly<Record<TRtKitLabelKey, string>> = {
     aiPromptEffortAria: 'Усилие',
     aiPromptModeAria: 'Режим',
     aiPromptModelAria: 'Модель',
-    aiQueueEditHint: 'Enter — сохранить, Esc — отмена',
     aiQueueRemove: 'Убрать из очереди',
     aiQueueTitle: 'В очереди · {{count}}',
     aiReadOnly: 'Только чтение',

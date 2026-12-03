@@ -97,19 +97,12 @@
             display: block;
         }
 
+        /* Кнопки правки прижаты вправо под полем, с зазором 8. */
         &__edit-actions {
             display: flex;
             align-items: center;
+            justify-content: flex-end;
             gap: var(--rt-space-2);
-            padding-inline-start: calc(var(--rt-space-1) * 2.5);
-        }
-
-        &__edit-hint {
-            flex: 1 1 auto;
-            color: var(--rt-color-text-muted);
-            font-size: var(--rt-text-xs);
-            line-height: normal;
-            min-inline-size: 0;
         }
     }
 }

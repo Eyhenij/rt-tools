@@ -57,7 +57,6 @@ export const RT_KIT_LABELS_EN = {
     aiPromptEffortAria: 'Effort',
     aiPromptModeAria: 'Mode',
     aiPromptModelAria: 'Model',
-    aiQueueEditHint: 'Enter to save, Esc to cancel',
     aiQueueRemove: 'Remove from queue',
     aiQueueTitle: 'Queued · {{count}}',
     aiReadOnly: 'Read-only',

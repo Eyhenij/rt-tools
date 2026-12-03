@@ -84,7 +84,23 @@ describe('RtAiPromptQueueComponent', (): void => {
         expect(list.firstElementChild?.getAttribute('qa-dataid')).toBe('ai-prompt-queue-edit');
         expect(editField(fixture).value).toBe('Сколько заездов в декабре?');
         expect(qaAll(fixture, 'ai-prompt-queue-row').length).toBe(2);
-        expect(textOf(fixture.nativeElement.querySelector('.rt-ai-prompt-queue__edit-hint'))).toBe('Enter to save, Esc to cancel');
+        expect(fixture.nativeElement.querySelector('.rt-ai-prompt-queue__edit-hint')).toBeNull();
+    });
+
+    it('SC-UKV-2130 — «Cancel» и «Save» правки заливные, со знаками Esc и Enter и с сочетанием для читалки', (): void => {
+        const fixture: ComponentFixture<RtAiPromptQueueComponent> = setup();
+        click(fixture, 'ai-prompt-queue-edit-button', 0);
+        const cancel: HTMLButtonElement = qa(fixture, 'ai-prompt-queue-cancel')?.nativeElement as HTMLButtonElement;
+        const save: HTMLButtonElement = qa(fixture, 'ai-prompt-queue-save')?.nativeElement as HTMLButtonElement;
+
+        expect(cancel.className).toContain('rt-button--secondary');
+        expect(cancel.className).not.toContain('rt-button--text');
+        expect(save.className).not.toMatch(/rt-button--(secondary|text|outlined)/);
+        expect(textOf(qa(fixture, 'ai-prompt-queue-cancel-key'))).toBe('Esc');
+        expect(qa(fixture, 'ai-prompt-queue-save-key')?.nativeElement.querySelector('rt-icon')).not.toBeNull();
+        expect(cancel.getAttribute('aria-keyshortcuts')).toBe('Escape');
+        expect(save.getAttribute('aria-keyshortcuts')).toBe('Enter');
+        expect(cancel.getAttribute('aria-label')).toBe('Cancel');
     });
 
     it('SC-UKV-2113 — Enter сохраняет текст без пробелов по краям и закрывает правку', (): void => {

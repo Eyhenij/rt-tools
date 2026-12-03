@@ -186,3 +186,11 @@ When the chat is drawn
 Then the failure line shows the reason and no «Ask again»
 
 Covered by the question failure spec of the chat.
+
+### SC-UKV-2130 — the buttons of the row edit carry key signs
+
+Given a row edit of the queue strip is open
+When it is drawn
+Then «Cancel» is a filled secondary button with the key sign «Esc», «Save» a filled primary button with the key sign of the icon `enter`, and each names its key to a screen reader
+
+Covered by the component specs of the queue strip and of the key sign.

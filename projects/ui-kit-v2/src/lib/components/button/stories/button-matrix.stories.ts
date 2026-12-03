@@ -24,6 +24,9 @@ export const Size: TStory = { args: { part: 'size' } };
 
 export const Icon: TStory = { args: { part: 'icon' } };
 
+/** Знак клавиши `rt-kbd` внутри кнопки: название «Esc» и значок `enter`. */
+export const Shortcut: TStory = { args: { part: 'shortcut' } };
+
 export const Radius: TStory = { args: { part: 'radius' } };
 
 export const Loading: TStory = { args: { part: 'loading' } };
