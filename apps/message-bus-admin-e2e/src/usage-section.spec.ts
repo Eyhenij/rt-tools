@@ -69,6 +69,11 @@ test.describe('раздел использования', () => {
         expect(await columnTexts(page, 'usage-cell-sessions')).toEqual(['2', '1', '1', '1', '0']);
         expect(await columnTexts(page, 'usage-cell-denials')).toEqual(['1', '0', '0', '0', '1']);
 
+        // сводку над таблицей читает своё хранилище: строки таблицы приходят раньше, и кадр без этих
+        // ожиданий снимал пустые списки сводки с колесом чтения
+        await expect(qa(page, 'usage-digest-chart-title')).toContainText('Загрузок: 6');
+        await expect(qa(page, 'usage-digest-reading')).toHaveCount(0);
+
         await expectScreen(page, 'list-usage');
     });
 
