@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-cycle.md · b230774432db · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow-cycle.md · 5abc2f06d2ea · правится надстройкой, не здесь -->
 # The improvement cycle — cold part
 
 The pattern `task-flow-cycle` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -72,3 +72,8 @@ the next cycle starts from the report again.
 - **A rising count taken for a worse rule.** More refusals also come from more work, and from a
   repair that widened what a guard reads: a guard that starts seeing a new place refuses more and is
   right. A share is read against its denominator, and a repair names no metric at all.
+- **A baseline recalled, not measured.** The base written into the plan from memory read 2 where the
+  records of the task's own branch gave 1. The base is counted over the same records the verdict will
+  read, and the place it was counted from stands next to it: a metric over weeks — the report it came
+  from and its period; a metric judged by tasks — the records of the branch of each
+  task, never the words of a session.
