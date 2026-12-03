@@ -121,8 +121,6 @@ the index and never entered the branch
 When the work queue audit runs
 Then it writes no line about the folder of that task
 
-Not covered: the behaviour is not written yet.
-
 ### SC-AK-2133 — a code edit after taking apart passes
 
 Given a tree with the folder in the working copy, every step green and the folder removed from disk

@@ -146,4 +146,27 @@ if hooks_want delivery; then
     done
 fi
 
+if hooks_want audit; then
+    # SC-AK-2132 — аудит очереди молчит о папке вне индекса и вне ветки
+    REPO="$(tree_of audit "$WORKCOPY" RT-7-probe)"
+    mkdir -p "$REPO/tools" "$REPO/.claude/rt-kit"
+    cp "$ASSETS/checks/rt-kit-checks.config.mjs" "$ASSETS/checks/board-folders.mjs" "$REPO/tools/"
+    for f in "$ASSETS"/checks/board*.github.mjs; do b="${f##*/}"; cp "$f" "$REPO/tools/${b%.github.mjs}.mjs"; done
+    printf '{"tasksDir":"docs/tasks","plansDir":"docs/plans","board":{"taskKey":"RT"}}\n' > "$REPO/.claude/rt-kit/checks.json"
+    commit_in "$REPO" работа
+    folder_on_disk "$REPO" RT-7-probe
+    # Строки аудита о папках: обе проверки, что читают местный репозиторий.
+    audit_lines() {
+        (cd "$1" && node --input-type=module -e "
+            import { checkBranchFolders, checkUntrackedFolders } from '$1/tools/board-folders.mjs';
+            const lines = [];
+            checkBranchFolders((l) => lines.push(l), 'main');
+            checkUntrackedFolders((l) => lines.push(l));
+            console.log(lines.filter((l) => l.includes('RT-7-probe')).length);" 2>&1)
+    }
+    report 'SC-AK-2132 — папка вне индекса и вне ветки: аудит молчит о ней' "$(audit_lines "$REPO")" '0'
+    printf '{}\n' > "$REPO/.claude/rt-kit.json"
+    report 'SC-AK-2132 — то же дерево с папкой в истории: аудит называет ветку и папку' "$(audit_lines "$REPO")" '2'
+fi
+
 suite_result "хуки папки задачи в рабочей копии${1:+: $1}"
