@@ -120,7 +120,7 @@ approval_tree() {
         '## Decision' '' 'No decision: проба, символов не добавляется.' '' '## Task footprint' '' \
         '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Проба' '' '- **Steps:**' \
         '    1. Проба сделана' "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" > "$f/plan.md"
-    printf 'echo notyet\n' > "$f/check.sh"
+    printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$f/check.sh"
     printf '%s' "$repo"
 }
 records_of() { printf '%s' "$WORK/records/$(cd "$1" && pwd -P | sed 's#[/.]#-#g')"; }
@@ -212,6 +212,58 @@ if want approval; then
     report 'SC-AK-2124 — отказ называет запись плана после ответа' "$(grep -c 'the last write of the plan file' <<< "$OUT")" '1'
     said "$REPO" no 2099-01-01T00:00:00Z
     report 'SC-AK-2124 — ответ после записи плана: отметка есть' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
+fi
+
+# Одобренный план в дереве вида `workcopy`: plan-red, ход работы на диске, работа шага сделана.
+approved_tree() {
+    local repo
+    repo="$(approval_tree "$1")"
+    said "$repo" yes 2099-01-01T00:00:00Z
+    flow_in "$repo" plan-red > /dev/null
+    printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана' > "$repo/$BRANCH_DIR/progress.md"
+    printf 'done\n' > "$repo/result.txt"
+    printf '%s' "$repo"
+}
+
+if want steps; then
+    # SC-AK-2123 — шаг отказан, пока замороженный файл расходится с копией
+    REPO="$(approved_tree steps-frozen)"
+    cp "$REPO/$BRANCH_DIR/grill.md" "$WORK/grill.keep"
+    printf 'правка\n' >> "$REPO/$BRANCH_DIR/grill.md"
+    OUT="$(flow_in "$REPO" step 1.1)"
+    report 'SC-AK-2123 — правка разбора на диске: шаг отказан' "$(grep -c 'совпало' <<< "$OUT")" '0'
+    report 'SC-AK-2123 — отказ называет разбор и замороженную копию' \
+        "$(grep -c "differs from the frozen copy: $BRANCH_DIR/grill.md" <<< "$OUT")" '1'
+    cp "$WORK/grill.keep" "$REPO/$BRANCH_DIR/grill.md"
+
+    # SC-AK-2122 — после правки плана на диске шаг меряет только одобренный план
+    cp "$REPO/$BRANCH_DIR/plan.md" "$WORK/plan.keep"
+    printf 'правка после одобрения\n' >> "$REPO/$BRANCH_DIR/plan.md"
+    report 'SC-AK-2122 — план правлен после одобрения: шаг отказан до нового одобрения' \
+        "$(flow_in "$REPO" step 1.1 | grep -c "differs from the frozen copy: $BRANCH_DIR/plan.md")" '1'
+    cp "$WORK/plan.keep" "$REPO/$BRANCH_DIR/plan.md"
+    OUT="$(flow_in "$REPO" step 1.1)"
+    report 'SC-AK-2122 — план совпал с копией: шаг совпал' "$(grep -c 'совпало$' <<< "$OUT")" '1'
+    report 'SC-AK-2122 — отметка шага несёт проверку замороженного плана' \
+        "$(jq -r .check "$REPO/.git/rt-kit/steps/RT-7-probe/1.1.json" 2>/dev/null)" "sh $BRANCH_DIR/check.sh"
+    report 'SC-AK-2122 — ход работы отмечен движком' "$(grep -c '^- \[x\] 1.1' "$REPO/$BRANCH_DIR/progress.md")" '1'
+
+    # SC-AK-2142 — команда этапа меряет без плана в HEAD, ветка вида `<type>/<KEY>-<n>`
+    REPO="$(tree_of steps-stage '{"flow":{"taskFolder":"workcopy","branch":"type/key-number"}}' feat/AB-1)"
+    F="$REPO/docs/tasks/feat/AB-1"
+    mkdir -p "$F"
+    cp "$WORK/grill.keep" "$F/grill.md"
+    sed -e 's/RT-7/AB-1/; s/RT-7-probe/feat\/AB-1/g' -e "s#$BRANCH_DIR#docs/tasks/feat/AB-1#" "$WORK/plan.keep" > "$F/plan.md"
+    printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$F/check.sh"
+    said "$REPO" yes 2099-01-01T00:00:00Z
+    sed 's/RT-7/AB-1/g' "$(records_of "$REPO")/session.jsonl" > "$WORK/session.ab" && mv "$WORK/session.ab" "$(records_of "$REPO")/session.jsonl"
+    report 'SC-AK-2142 — план ветки feat/AB-1 одобрен' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
+    printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана' > "$F/progress.md"
+    printf 'done\n' > "$REPO/result.txt"
+    OUT="$(flow_in "$REPO" step 1)"
+    report 'SC-AK-2142 — этап не называет папку разобранной' "$(grep -c 'taken apart' <<< "$OUT")" '0'
+    report 'SC-AK-2142 — этап меряет шаг замороженного плана' "$(grep -c 'совпало$' <<< "$OUT")" '1'
+    report 'SC-AK-2142 — в истории ветки нет пути папки' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
 fi
 
 suite_result "папка задачи в рабочей копии${1:+: $1}"

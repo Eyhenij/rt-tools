@@ -23,7 +23,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildModel } from './flow-model.mjs';
 import { overridePath } from './flow-override.mjs';
 import { readProfile } from './flow-profile.mjs';
-import { StepRefused, changedSincePlan, planOfBranch } from './flow-step.mjs';
+import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
 import { flowPath, openReaders, openSources } from './task-flow-script.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

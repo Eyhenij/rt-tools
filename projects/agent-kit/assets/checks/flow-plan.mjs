@@ -42,7 +42,8 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
-import { STEP_LIMIT_MS, StepRefused, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
+import { StepRefused, planOfBranch } from './flow-plan-of.mjs';
+import { STEP_LIMIT_MS, openRecords, runCheck } from './flow-step.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
