@@ -24,8 +24,9 @@ spec of the tree profile.
 - **The forecast reads the plan of a branch from its frozen copy, and the moment its folder was taken
   apart from the mark the engine writes when the folder measure is first met.** —
   `projects/agent-kit/assets/checks/flow-forecast.mjs`, `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2143`
-- **The package writes no ignore file for the task folder.** — held by absence: no file of the package
-  writes one for the task directory; no scenario, a check of absence measures nothing
+- **The package writes no ignore file for the task folder.** — the run of the sample tree in
+  `projects/agent-kit/tests/task-folder-workcopy.test.sh` compares the fingerprints of `.gitignore` and
+  `info/exclude` before and after; scenario `SC-AK-2145`
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.** —
   `projects/agent-kit/assets/task-flow/measure/task.mjs`; scenario `SC-AK-2121`
 - **The approved plan is known by fingerprints, not by a commit.** — `projects/agent-kit/assets/checks/flow-plan.mjs`,
@@ -35,6 +36,8 @@ spec of the tree profile.
   fingerprints.** — `projects/agent-kit/assets/task-flow/source/records.mjs`, `projects/agent-kit/assets/checks/flow-plan.mjs`; scenario `SC-AK-2139`
 - **The checks of `plan-red` run on the approval head.** — `projects/agent-kit/assets/checks/flow-plan.mjs`; scenario
   `SC-AK-2122`
+- **The roles are waited for as today.** — `projects/agent-kit/assets/checks/flow-plan.mjs:approvingEntry`;
+  scenario `SC-AK-2144`
 - **The time of the answer is judged as today: only when the roles are lifted.** —
   `projects/agent-kit/assets/checks/flow-plan.mjs`; scenario `SC-AK-2124`
 - **After the approval the frozen copy is the plan.** — `projects/agent-kit/assets/task-flow/measure/plan.mjs`,
@@ -53,9 +56,7 @@ spec of the tree profile.
 - **The decisions of the progress are read for the design from disk while the folder lies there.** —
   `projects/agent-kit/assets/task-flow/measure/design.mjs`; scenario `SC-AK-2126`
 - **The folder is taken apart by its removal from disk; no archive record is written.** —
-  `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2127`; the quote of the owner's request in
-  the PR body is held by the PR body patterns `projects/agent-kit/assets/patterns/git-workflow-pr-body.github.md` and their
-  variants for the other hosts, **not checked by anything**
+  `projects/agent-kit/assets/task-flow/measure/folder.mjs`; scenario `SC-AK-2127`
 - **A folder gone before the done progress is lost, not taken apart.** — `projects/agent-kit/assets/task-flow/measure/folder.mjs`,
   `projects/agent-kit/assets/hooks/task-context-load.sh`; scenario `SC-AK-2134`
 - **The work is handed when the folder is taken apart, the head of the branch is on the server, the PR

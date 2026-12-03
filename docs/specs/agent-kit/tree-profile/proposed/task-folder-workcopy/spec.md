@@ -54,7 +54,8 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 - **The package writes no ignore file for the task folder.** Neither `.gitignore` nor `info/exclude` is
   created or edited for the task directory by the layout or by any command: the tree keeps the folder
   out of git by its own means. The owner decided so. The ignore file the package keeps inside its own
-  directory of observations is not about the task folder and stays.
+  directory of observations is not about the task folder and stays. The fingerprints of `.gitignore`
+  and `info/exclude` are the same before and after the whole scenario of the sample tree. SC-AK-2145.
 - **The task is taken when the folder of the branch lies on disk and the card left the first column.**
   The commit that added the folder is not asked. Once met, the exit is kept for the life of the branch,
   as today. SC-AK-2121.
@@ -65,6 +66,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   The approval mark carries the fingerprint of every frozen file and the approval head. The frozen copy
   lies inside the marks directory at `rt-kit/approval/<branch>/`, the branch name whole with its slash.
   Only the engine writes it, as it alone writes the marks today. SC-AK-2122.
+- **The roles are waited for as today.** An answer with no calls of the roles the plan names before it
+  writes no mark, and the refusal names the roles. The owner decided so: the critics always read the
+  plan. SC-AK-2144.
 - **A mark holds only while its approval head is an ancestor of HEAD, and its copy matches its
   fingerprints.** A rebase that drops the approval head withdraws the approval. A new mark of the branch
   keeps the approval head of the mark it replaces while that head is an ancestor. SC-AK-2139.
@@ -110,10 +114,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 ### Taking apart and handing
 
 - **The folder is taken apart by its removal from disk; no archive record is written.** It counts as
-  taken apart only when the done progress is met by the green marks. The result of the work lives in the
-  PR body and on the card; nothing from the folder reaches the history. The owner decided so. The PR
-  body of such a tree quotes the owner's request from the grill: the archive record that kept those
-  words in a tree with the folder in history does not exist here. SC-AK-2127.
+  taken apart only when the done progress is met by the green marks. Nothing from the folder reaches
+  the history. The PR is made from the task and the changes of the branch; the package asks nothing of
+  its body beyond what it asks today. The owner decided so. SC-AK-2127.
 - **A folder gone before the done progress is lost, not taken apart.** The engine stays at the state of
   the stages, and the session start names the move: the engine command `restore`.
   SC-AK-2134.
@@ -153,7 +156,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   a tree the fact of the folder in the branch holds `no` and the fact of a gained archive record holds
   `yes`, so no row asks for an archive record or a commit of the folder. Two new facts answer instead:
   the folder lies on disk, with the move to remove it, and a commit of the branch added a file under
-  it, with the move to drop that commit. SC-AK-2129, SC-AK-2137.
+  it, with the move to drop that commit. The rows of today whose move is the opening of a PR get the
+  lawful `no` of both new facts in their condition, as rows got a new fact before, and nothing else
+  of them changes: otherwise the walk of the table names them as denied by the new rows. SC-AK-2129,
+  SC-AK-2137.
 - **A `git clean` that reaches a file under the task directory is refused by a text that names the
   exclusion, never a commit.** With `-x` or `-X` it reaches the ignored files of the folders, without
   them the untracked ones of a tree that does not ignore them; the files are read from git, and no
@@ -236,7 +242,8 @@ of git. In a tree with the folder in the working copy it carries the fingerprint
 the approval head instead of the commit of the plan; the answer, the place of the answer and the red
 output of every step stay. The frozen copy lies at `rt-kit/approval/<branch>/` next to it, written by
 `plan-red` together with the mark. A frozen copy without a mark, or a mark without its copy, reads as no
-approval.
+approval. The copy lives as long as the mark: nothing removes approval marks today, and this work adds
+no removal.
 
 A step mark carries the check it was measured by, so the rerun can measure it without the progress.
 
@@ -298,6 +305,13 @@ None.
 - 2026-12-03 — revised after the second plan review: the engine command `restore`, the run cut short,
   the rows of the decision table, all task folders outside the push marks, the coupling base at the
   approval head, every text of the package that says the folder is committed.
+- 2026-12-03 — revised after the fifth plan review: the roles are waited for in this kind of tree, the
+  ignore files are measured over the sample run, the frozen copy lives as long as its mark.
+- 2026-12-03 — revised after the reading of those fixes: the package asks nothing new of the PR body,
+  the owner's word; the link of the PR on the card and the Azure DevOps form of the delivery refusals
+  go to RT-3871 by lines of the epic plan; the rows of PR opening get only the lawful value of the new
+  facts. The rule of a branch created again under the same name is dropped as not asked for. The
+  numbers SC-AK-2146 and SC-AK-2147 stay empty.
 - 2026-12-03 — revised after the third and fourth plan reviews: the pipeline without the frozen copy,
   the session-closing and night commands, the quote of the owner in the PR body, `git clean` with the
   exclusion, `restore` writes the progress, `step` on a lost folder, the tree with epics out of scope.

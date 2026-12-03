@@ -290,3 +290,22 @@ Then it reads the plan of each branch from its frozen copy and the moment of the
 mark of the taken-apart folder, and its output is not empty
 
 Not covered: the behaviour is not written yet.
+
+### SC-AK-2144 — an answer without the roles does not approve the plan
+
+Given a tree with the folder in the working copy, a plan and a script on disk with red checks, the
+roles left at their default, and the owner's «Одобряю» with no call of `product-strategist` and
+`goal-critic` before it
+When `plan-red` runs
+Then no approval mark and no frozen copy are written, and the refusal names the roles
+
+Not covered: the behaviour is not written yet.
+
+### SC-AK-2145 — the package writes no ignore file over the whole scenario
+
+Given a tree with `flow.taskFolder: "workcopy"` and the fingerprints of its `.gitignore` and of
+`info/exclude` under its git directory taken before the layout
+When the layout runs and the work goes from the grill to a PR, as in SC-AK-2075
+Then both fingerprints are the same as before, a missing file stays missing
+
+Not covered: the behaviour is not written yet.
