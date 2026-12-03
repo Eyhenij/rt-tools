@@ -71,16 +71,35 @@
 
     @case ('sheet') {
         <!--
-            Раскладка нижней шторки: панель на ширине телефона. Шторку саму по себе показывает
-            её история; здесь — что в неё кладёт поле: один месяц, варианты строкой сверху и дни
-            под палец.
+            Раскладка нижней шторки: открытая шторка в ящике ширины телефона, и в ней панель так, как
+            её кладёт поле периода: один месяц, варианты строкой сверху, дни под палец, «Сбросить»
+            значком в шапке, период по центру подвала и «Применить» под ним на всю ширину.
         -->
         <app-story-presets caption="Раскладка шторки в обоих наборах">
             <ng-template>
                 <app-story-row [items]="sheetCases" [itemLabel]="caseLabel">
                     <ng-template let-sheetCase>
-                        <div [style]="sheetBox">
-                            <rt-date-range-panel sheet [value]="sheetCase.value" [now]="now" />
+                        <div rtStoryOwnSheetStack [style]="sheetBox">
+                            <rt-bottom-sheet [open]="true">
+                                <rt-icon-button
+                                    sheetAction
+                                    variant="secondary"
+                                    radius="full"
+                                    icon="ico-reset"
+                                    ariaLabel="Сбросить"
+                                    [disabled]="!sheetPanel.canReset()"
+                                    (clicked)="sheetPanel.reset()" />
+                                <span sheetInfo aria-live="polite">{{ sheetPanel.sheetInfo() }}</span>
+                                <button
+                                    sheetPrimary
+                                    rtButton
+                                    type="button"
+                                    label="Применить"
+                                    aria-label="Применить"
+                                    [disabled]="!sheetPanel.canApply()"
+                                    (click)="sheetPanel.apply()"></button>
+                                <rt-date-range-panel #sheetPanel sheet applyOutside [value]="sheetCase.value" [now]="now" />
+                            </rt-bottom-sheet>
                         </div>
                     </ng-template>
                 </app-story-row>
