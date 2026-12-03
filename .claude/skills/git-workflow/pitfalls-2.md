@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/git-workflow.2.github.md · e04b571ea12b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/git-workflow.2.github.md · ccbaa7f54a46 · правится надстройкой, не здесь -->
 # Delivery — cold part, second file
 
 The sections the rule `git-workflow` handed over when it was cut to its statements and split in
@@ -53,7 +53,7 @@ flowchart TD
     B --> C[The branch is named by the task number and taken from the epic branch; the column moves in the same motion — the epic card too, on its first task]
     C --> D{The edit is ready}
     D -->|No| C
-    D -->|Yes| E[The base is merged in, the last commit takes the task folder apart, the gate set is run whole]
+    D -->|Yes| E[The base is merged in, the last commit takes the task folder apart — a workcopy tree removes it from disk — the gate set is run whole]
     E --> F{The branch carries a task number}
     F -->|No| G[The delivery guard refuses the opening: nothing in the queue stands behind the edit]
     F -->|Yes| H[The PR opens: a draft where a run is waited for, ready where the pipeline does not wake]

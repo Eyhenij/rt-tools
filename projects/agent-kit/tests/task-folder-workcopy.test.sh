@@ -13,7 +13,8 @@ want() { [ "$GROUP" = all ] || [ "$GROUP" = "$1" ]; }
 # Группа `helpers` только определяет образцы дерева: её подключает набор хуков.
 [ "$GROUP" = helpers ] || echo "папка задачи в рабочей копии${1:+: $1}"
 
-WORK="$(mktemp -d)"
+# Настоящий путь: поставленный движок запускается только по пути без символических ссылок.
+WORK="$(cd "$(mktemp -d)" && pwd -P)"
 cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 
@@ -113,18 +114,19 @@ BRANCH_DIR=docs/tasks/RT-7-probe
 # Дерево вида `workcopy` с разбором, планом и скриптом проверки на диске: проверка шага красная.
 approval_tree() {
     local repo f
-    repo="$(tree_of "$1" "$WORKCOPY" RT-7-probe)"
-    f="$repo/$BRANCH_DIR"
+    local branch="${APPROVAL_BRANCH:-RT-7-probe}"
+    repo="$(tree_of "$1" "${APPROVAL_CONFIG:-$WORKCOPY}" "$branch")"
+    f="$repo/docs/tasks/$branch"
     mkdir -p "$f"
     printf '%s\n' '# Разбор' '' '## The owner request' '' '> Сделай пробу.' '' '**Behaviour:** unchanged — проба' > "$f/grill.md"
-    printf '%s\n' '# Plan' '' '**Task:** RT-7 · **Branch:** RT-7-probe' '**Behaviour:** unchanged — проба' '' \
+    printf '%s\n' '# Plan' '' "**Task:** RT-7 · **Branch:** $branch" '**Behaviour:** unchanged — проба' '' \
         '## Decision' '' 'No decision: проба, символов не добавляется.' '' '## Task footprint' '' \
         '| What | Where |' '| --- | --- |' '| Code (правится) | `README.md` |' '' '## Stages' '' '### 1. Проба' '' '- **Steps:**' \
-        '    1. Проба сделана' "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" > "$f/plan.md"
+        '    1. Проба сделана' "       Check: \`sh docs/tasks/$branch/check.sh\` → /^done\$/" > "$f/plan.md"
     # Второй довод — число шагов этапа: шаги после первого меряются тем же скриптом.
     local n
     for ((n = 2; n <= ${2:-1}; n++)); do
-        printf '%s\n' "    $n. Проба $n сделана" "       Check: \`sh $BRANCH_DIR/check.sh\` → /^done\$/" >> "$f/plan.md"
+        printf '%s\n' "    $n. Проба $n сделана" "       Check: \`sh docs/tasks/$branch/check.sh\` → /^done\$/" >> "$f/plan.md"
     done
     printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$f/check.sh"
     printf '%s' "$repo"
@@ -444,11 +446,13 @@ if want texts; then
         pitfalls/task-flow-archive.md pitfalls/task-flow-close.md pitfalls/task-flow-close.2.md pitfalls/task-flow-handoff.md
         pitfalls/task-flow-start.md pitfalls/task-flow-resume.md pitfalls/git-workflow.azure.md pitfalls/git-workflow.2.azure.md
         pitfalls/git-workflow-pr-body.github.md samples/tasks/_template/plan.md samples/tasks/_template/grill.md
-        samples/tasks/_template/progress.md docs/GLOSSARY.md hooks/turn-entry-load.sh hooks/handoff-write.sh defaults/project.sh ../CONFIG.md'
+        samples/tasks/_template/progress.md docs/GLOSSARY.md hooks/turn-entry-load.sh hooks/handoff-write.sh defaults/project.sh ../CONFIG.md
+        pitfalls/git-workflow.2.github.md pitfalls/git-workflow.2.gitlab.md pitfalls/git-workflow-commit.github.md
+        patterns/queue-audit-read.github.md'
     # shellcheck disable=SC2086
     OUT="$(cd "$ASSETS" && node -e '
         const { readFileSync } = require("node:fs");
-        const SAYS = /(task folder|the folder|plan|agreement|progress|handover)\b[^.]{0,120}\b(commit(ted|s)?|into the branch|by the last commit)\b|\b(committed|commits|taken apart by)\b[^.]{0,80}\b(task folder|the folder|plan|agreement|progress)\b/i;
+        const SAYS = /(task folder|the folder|plan|agreement|progress|handover)\b[^.]{0,120}\b(commit(ted|s)?|into the branch|by the last commit)\b|\b(committed|commits|taken apart by)\b[^.]{0,80}\b(task folder|the folder|plan|agreement|progress)\b|\bit is committed\b|git add [^\n]*tasks\/|takes? the (task )?folder apart/i;
         const NAMES = /workcopy|working copy only|folder in the working copy/i;
         let read = 0, bad = 0;
         for (const f of process.argv.slice(1)) {

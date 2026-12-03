@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-push-ready.sh · 9a98d248a432 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/git-guard-push-ready.sh · f3f330671ce3 · правится надстройкой, не здесь
 # Whether a PR of the checked-out branch would open, asked before the push set starts. NOT a guard: it
 # has no `rt-hook:` declaration and hooks into no agent event. The run ahead
 # (`git-guard-push-ahead.sh`) sources it and calls `rt_push_ready_unmet <the base of the set>`.
@@ -97,13 +97,19 @@ rt_push_ready_unmet() (
     # named before the set, by the words of the opening of a PR.
     # shellcheck disable=SC1091
     . "$rt_hooks_dir/git-guard-delivery-folder.sh" 2>/dev/null
+    judged=''
     if command -v rt_folder_workcopy >/dev/null 2>&1 && rt_folder_workcopy; then
         main_ref="$main_branch"
         git rev-parse --verify --quiet "$main_ref" >/dev/null 2>&1 || main_ref="origin/$main_branch"
         rt_folder_added_unmet "$branch" "$main_ref"
+        # The folder is judged while it lies on disk and after it is taken apart: the frozen copy stays.
+        common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+        { [ -d "$root/$tasks_dir/$branch" ] || [ -d "$common/rt-kit/approval/$branch" ]; } && judged=yes
+    elif [ -n "$(git ls-tree -d --name-only HEAD -- "$tasks_dir/$branch" 2>/dev/null)" ]; then
+        judged=yes
     fi
 
-    if [ -n "$(git ls-tree -d --name-only HEAD -- "$tasks_dir/$branch" 2>/dev/null)" ]; then
+    if [ -n "$judged" ]; then
         for engine in "$rt_hooks_dir/../checks/flow-ready.mjs" "$root/tools/flow-ready.mjs"; do
             [ -f "$engine" ] || continue
             said="$(cd "$root" && RT_MAIN_BRANCH="$main_branch" RT_TASKS_DIR="$tasks_dir" node "$engine" 2>/dev/null)"

@@ -1,4 +1,4 @@
-# rt-kit v0.43.0 · checks/decision-table.json · cdc3a6044df9 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · checks/decision-table.json · e605ebc43687 · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -1314,7 +1314,6 @@
             "area": "delivery",
             "hook": "git-guard-discard.sh",
             "when": {
-                "tree_dirty": "no",
                 "task_folder_on_disk": "yes"
             },
             "action": "discard",
@@ -1325,7 +1324,7 @@
                 "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"flow\":{\"taskFolder\":\"workcopy\"}}' > .claude/rt-kit.json\nmkdir -p docs/tasks/RT-7-probe && printf 'plan\\n' > docs/tasks/RT-7-probe/plan.md",
                 "input": "input_cmd 'git clean -fd' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
             },
-            "text": "BLOCKED by git-guard-discard: «git {what}» reaches the task folders «{folder}». In this tree they live in the working copy only, outside the history, and the call would erase the plan and the progress of the work with nothing to restore them from. Keep them out of the call: add `-e {folder}` to the call and repeat. Under `-X` an exclusion does not keep them — name the paths to clean instead.",
+            "text": "BLOCKED by git-guard-discard: «git {what}» reaches the task folders «{folder}». In this tree they live in the working copy only, outside the history, and the call would erase the plan and the progress of the work with nothing to restore them from. Keep them out of the call: add `-e {folder}` to the call and repeat. Under `-X` an exclusion does not keep them — name the paths to clean in the call instead, as `git clean -fdX <path>`.{others}",
             "tail": true
         },
         {

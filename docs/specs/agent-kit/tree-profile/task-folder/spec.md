@@ -145,7 +145,9 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   at the commit is added. SC-AK-2137.
 - **The check before a push judges the folder on disk and the frozen copy, not the history.**
   Where the frozen copy is absent, as in the pipeline, a check that needs the plan says the plan is
-  absent and does not refuse, as the coupling check does today without a task directory. SC-AK-2137.
+  absent and does not refuse, as the coupling check does today without a task directory. A folder taken
+  off the disk before every step of the frozen plan is green is named lost, with the command `restore`.
+  SC-AK-2148.
 - **The session-closing command does not stop on the task folders.** Its check of an unclean copy
   leaves out every folder under the task directory, as the push marks do. SC-AK-2138.
 - **The push marks and the sign of the copy do not count any folder under the task directory.** The

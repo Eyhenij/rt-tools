@@ -119,6 +119,28 @@ if hooks_want delivery; then
     report 'SC-AK-2136 — «git clean -fd -e docs/tasks» не отказан' "$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd -e docs/tasks')" 'pass|'
     (cd "$REPO" && git clean -fdq -e docs/tasks)
     report 'SC-AK-2136 — папка осталась после очистки с исключением' "$([ -f "$REPO/$BRANCH_DIR/plan.md" ] && echo yes)" 'yes'
+    report 'SC-AK-2136 — исключение в кавычках не отказано' "$(hook_says git-guard-discard.sh "$REPO" "git clean -fd -e 'docs/tasks'")" 'pass|'
+    # Очистка, названная путями вне папок, их не задевает: ход, который называет отказ под -X, проходит.
+    mkdir -p "$REPO/src"
+    report 'SC-AK-2136 — «git clean -fd src» не отказан' "$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd src')" 'pass|'
+    printf 'docs/tasks/\nbuild/\n' >> "$REPO/.git/info/exclude"
+    mkdir -p "$REPO/build" && printf 'x\n' > "$REPO/build/out.txt"
+    report 'SC-AK-2136 — «git clean -fdX build» не отказан' "$(hook_says git-guard-discard.sh "$REPO" 'git clean -fdX build')" 'pass|'
+    OUT="$(hook_says git-guard-discard.sh "$REPO" 'git clean -fdX 2>/dev/null')"
+    report 'SC-AK-2136 — перенаправление не путь: «git clean -fdX 2>/dev/null» отказан' "${OUT%%|*}" 'deny'
+    sed -i.keep '/^docs\/tasks\/$/d; /^build\/$/d' "$REPO/.git/info/exclude" && rm -f "$REPO/.git/info/exclude.keep"
+    # Другая правка рядом с папкой: отказ называет обе и не предлагает коммита и stash.
+    printf 'a\n' > "$REPO/src/a.txt"
+    OUT="$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd')"
+    report 'SC-AK-2136 — грязное дерево: отказ называет папки, исключение и другую правку' \
+        "${OUT%%|*} $(said_has "$OUT" '-e docs/tasks') $(said_has "$OUT" 'src/a.txt')" 'deny 1 1'
+    report 'SC-AK-2136 — грязное дерево: ни коммита, ни stash' "$(grep -ci 'commit\|stash' <<< "${OUT#*|}")" '0'
+    rm -rf "${REPO:?}/src"
+    # Отслеживаемый шаблон под каталогом задач защищён, как в дереве с папкой в истории.
+    (cd "$REPO" && mkdir -p docs/tasks/_template && printf '# шаблон\n' > docs/tasks/_template/plan.md \
+        && "${G[@]}" add docs/tasks/_template && "${G[@]}" commit -qm 'docs: шаблон' && printf 'правка\n' >> docs/tasks/_template/plan.md)
+    OUT="$(hook_says git-guard-discard.sh "$REPO" 'git clean -fd -e docs/tasks')"
+    report 'SC-AK-2136 — правка шаблона: «git clean -fd -e docs/tasks» отказан' "${OUT%%|*}" 'deny'
 
     # SC-AK-2138 — отметки набора не считают папки задач
     REPO="$(tree_of del-marks "$WORKCOPY" RT-7-probe)"
@@ -169,42 +191,90 @@ if hooks_want audit; then
     report 'SC-AK-2132 — то же дерево с папкой в истории: аудит называет ветку и папку' "$(audit_lines "$REPO")" '2'
 fi
 
-if hooks_want sample; then
-    # SC-AK-2075, SC-AK-2145 — образец дерева проходит от разбора до PR без коммита папки и без записи
-    # в файлы исключений. Пакет ставится копией собранного пакета вне дерева, как у потребителя.
-    REPO="$(approval_tree sample)"
-    printf '{"variants":{"host":"github"},"flow":{"taskFolder":"workcopy"}}\n' > "$REPO/.claude/rt-kit.json"
+if hooks_want lost; then
+    # SC-AK-2148 — проверка перед отправкой судит папку на диске и после её снятия
+    REPO="$(approved_tree lost-ready 3)"
+    report 'SC-AK-2148 — папка на диске, шаги открыты: проверка перед отправкой их называет' \
+        "$(kit_in "$REPO" 'rt_push_ready_unmet origin/main' | grep -c 'the plan has open steps: 1.1, 1.2, 1.3')" '1'
+    for n in 1.1 1.2 1.3; do flow_in "$REPO" step "$n" > /dev/null; done
+    commit_in "$REPO" работа
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2148 — папка снята при зелёных шагах: проверка перед отправкой молчит' \
+        "$(kit_in "$REPO" 'rt_push_ready_unmet origin/main' | grep -c .)" '0'
+
+    # SC-AK-2134 — папка, снятая до последнего шага, потеряна, а не разобрана
+    REPO="$(approved_tree lost-early 3)"
+    flow_in "$REPO" step 1.1 > /dev/null
+    rm -f "$REPO/result.txt"
+    rm -rf "${REPO:?}/$BRANCH_DIR"
+    report 'SC-AK-2134 — потерянная папка: правка кода отказана' "$(code_edit_in "$REPO")" 'deny'
+    report 'SC-AK-2134 — потерянная папка: проверка перед отправкой называет restore' \
+        "$(kit_in "$REPO" 'rt_push_ready_unmet origin/main' | grep -c 'task-flow-script.mjs restore')" '1'
+    # Отметки другого плана той же ветки не делают папку разобранной.
+    MARKS="$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)/rt-kit/steps/RT-7-probe"
+    printf '{"matched": true}\n' > "$MARKS/9.1.json"
+    printf '{"matched": true}\n' > "$MARKS/9.2.json"
+    report 'SC-AK-2134 — чужие отметки: начало сессии называет папку потерянной, 1 из 3' \
+        "$(session_start_in "$REPO" | grep -c '^THE TASK FOLDER IS LOST.* 1 of 3 steps')" '1'
+    OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
+    report 'SC-AK-2134 — потерянная папка: PR отказан повтором шагов' \
+        "${OUT%%|*} $(said_has "$OUT" 'measured once more before the PR')" 'deny 1'
+fi
+
+# SC-AK-2075, SC-AK-2145 — образец дерева проходит от разбора до PR без коммита папки и без записи
+# в файлы исключений. Пакет ставится копией собранного пакета вне дерева, как у потребителя, и хуки,
+# проверки и движок идут из поставленных копий. Доводы: имя, ветка задачи, конфиг дерева.
+sample_run() {
+    local name="$1"
+    REPO="$(APPROVAL_BRANCH="$2" APPROVAL_CONFIG="$3" approval_tree "sample-$name")"
+    BRANCH_DIR="docs/tasks/$2"
     printf '%s\n' '' '## Questions and answers' '' '- Да.' >> "$REPO/$BRANCH_DIR/grill.md"
     print_of() { if [ -f "$1" ]; then shasum "$1" | cut -d' ' -f1; else echo missing; fi; }
     prints() { printf '%s %s' "$(print_of "$REPO/.gitignore")" "$(print_of "$REPO/.git/info/exclude")"; }
-    BEFORE="$(prints)"
-    TREE_TOP="$(cd "$ASSETS/../../.." && pwd)"
-    if [ -f "$TREE_TOP/dist/agent-kit/bin/agent-kit.js" ]; then
-        cp -R "$TREE_TOP/dist/agent-kit" "$WORK/package"
-        (cd "$REPO" && node "$WORK/package/bin/agent-kit.js" sync > "$WORK/sync.out" 2>&1)
-        report 'SC-AK-2145 — пакет поставлен в дерево' "$?" '0'
-    else
-        report 'SC-AK-2145 — пакет собран: pnpm exec nx build @rt-tools/agent-kit' нет да
+    local before keep_hooks="$HOOKS" keep_checks="$CHECKS" tree_top
+    before="$(prints)"
+    tree_top="$(cd "$ASSETS/../../.." && pwd)"
+    if [ ! -f "$tree_top/dist/agent-kit/bin/agent-kit.js" ]; then
+        report "SC-AK-2145 — $name: пакет собран: pnpm exec nx build @rt-tools/agent-kit" нет да
+        return
     fi
-    walk_in() { (cd "$REPO" && RT_FLOW_RECORDS_HOME="$WORK/records" RT_FLOW_TRANSCRIPT="$(records_of "$REPO")/session.jsonl" node "$ENGINE" walk "$ASSETS" 2>&1 | tail -1); }
-    report 'SC-AK-2075 — разбор, договорённость, задача взята по папке на диске' "$(walk_in)" '111000000'
+    rm -rf "$WORK/package-$name" && cp -R "$tree_top/dist/agent-kit" "$WORK/package-$name"
+    (cd "$REPO" && node "$WORK/package-$name/bin/agent-kit.js" sync > "$WORK/sync-$name.out" 2>&1)
+    report "SC-AK-2145 — $name: пакет поставлен в дерево" "$?" '0'
+    HOOKS="$REPO/.claude/hooks" CHECKS="$REPO/tools"
+    report "SC-AK-2145 — $name: хуки и движок поставлены" \
+        "$([ -x "$HOOKS/task-flow-guard.sh" ] && [ -f "$CHECKS/task-flow-script.mjs" ] && echo yes)" 'yes'
+    # Поставленные хуки не молчат: до одобрения правка кода отказана, PR при папке на диске отказан.
+    report "SC-AK-2075 — $name: правка кода до одобрения отказана" "$(code_edit_in "$REPO")" 'deny'
+    OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
+    report "SC-AK-2075 — $name: PR при папке на диске отказан и называет снятие папки" \
+        "${OUT%%|*} $(said_has "$OUT" "rm -rf $BRANCH_DIR")" 'deny 1'
+    walk_in() { (cd "$REPO" && RT_FLOW_RECORDS_HOME="$WORK/records" RT_FLOW_TRANSCRIPT="$(records_of "$REPO")/session.jsonl" node "$ENGINE" walk "$CHECKS" 2>&1 | tail -1); }
+    report "SC-AK-2075 — $name: разбор, договорённость, задача взята по папке на диске" "$(walk_in)" '111000000'
     said "$REPO" yes 2099-01-01T00:00:00Z
     flow_in "$REPO" plan-red > /dev/null
     printf '%s\n' '# Progress' '' '## Where we stand' '' '- **State:** `этап-идёт`' '' '## Steps' '' '- [>] 1.1 Проба сделана' \
         > "$REPO/$BRANCH_DIR/progress.md"
-    report 'SC-AK-2075 — план одобрен, ход работы повторяет план' "$(walk_in)" '111110000'
+    report "SC-AK-2075 — $name: план одобрен, ход работы повторяет план" "$(walk_in)" '111110000'
     printf 'done\n' > "$REPO/result.txt"
-    report 'SC-AK-2075 — шаг измерен движком' "$(flow_in "$REPO" step 1.1 | grep -c 'совпало$')" '1'
-    report 'SC-AK-2075 — правка кода в этапе проходит' "$(code_edit_in "$REPO")" 'pass'
+    report "SC-AK-2075 — $name: шаг измерен движком" "$(flow_in "$REPO" step 1.1 | grep -c 'совпало$')" '1'
+    report "SC-AK-2075 — $name: правка кода в этапе проходит" "$(code_edit_in "$REPO")" 'pass'
     commit_in "$REPO" работа
-    report 'SC-AK-2075 — этапы кончились, след задет' "$(walk_in)" '111111100'
+    report "SC-AK-2075 — $name: этапы кончились, след задет" "$(walk_in)" '111111100'
     rm -rf "${REPO:?}/$BRANCH_DIR"
-    report 'SC-AK-2075 — папка снята с диска, PR с проверяющим: сценарий пройден' "$(walk_in)" '111111111'
-    report 'SC-AK-2075 — ни один коммит не задел папку' "$(git -C "$REPO" log --all --format=%H -- docs/tasks | grep -c .)" '0'
+    report "SC-AK-2075 — $name: папка снята с диска, PR с проверяющим: сценарий пройден" "$(walk_in)" '111111111'
+    report "SC-AK-2075 — $name: ни один коммит не задел папку" "$(git -C "$REPO" log --all --format=%H -- docs/tasks | grep -c .)" '0'
     OUT="$(hook_says git-guard-delivery.sh "$REPO" "$PR_CREATE")"
-    report 'SC-AK-2075 — открытие PR не называет коммита папки и записи архива' \
+    report "SC-AK-2075 — $name: открытие PR не называет коммита папки и записи архива" \
         "$(said_has "$OUT" 'git add docs/tasks\|commit it by the last commit\|docs/archive\|task folder')" '0'
-    report 'SC-AK-2145 — файлы исключений те же, что до установки пакета' "$(prints)" "$BEFORE"
+    report "SC-AK-2145 — $name: файлы исключений те же, что до установки пакета" "$(prints)" "$before"
+    HOOKS="$keep_hooks" CHECKS="$keep_checks" BRANCH_DIR=docs/tasks/RT-7-probe
+}
+
+if hooks_want sample; then
+    sample_run epic RT-7-probe '{"variants":{"host":"github"},"flow":{"taskFolder":"workcopy"}}'
+    # Вид дерева без эпиков с веткой «вид/ключ-номер»: папка лежит вложенной под видом ветки.
+    sample_run plain feat/RT-7 '{"variants":{"host":"github"},"flow":{"taskFolder":"workcopy","epics":false,"branch":"type/key-number"}}'
 fi
 
 suite_result "хуки папки задачи в рабочей копии${1:+: $1}"

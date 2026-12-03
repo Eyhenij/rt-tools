@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-step.mjs · cd2a8c83a37c · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-step.mjs · 99e70400209a · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -308,12 +308,13 @@ export async function measureSteps(sources, model, numbers, limitMs = STEP_LIMIT
 }
 
 /** The steps the progress marks done: the working copy, or the last version in the history. */
-export function doneSteps({ git, steps, marks }, model, read = readFile) {
+export function doneSteps({ git, steps }, model, read = readFile) {
     const plan = planOfBranch(git, model.words);
     const path = `${plan.folder}/${PROGRESS}`;
     const text = read(path) ?? git.lastVersion(path) ?? '';
-    // A folder of the working copy off the disk: the steps of the frozen plan with a green mark.
-    if (plan.frozen && read(path) === null) return steps.ofPlan(plan.text).filter((s) => marks.step(plan.branch, s.number)?.matched === true).map((s) => s.number);
+    // A folder of the working copy off the disk: every step of the frozen plan, a step with no green
+    // mark too — a folder removed before its last step is lost, and its open steps keep the PR closed.
+    if (plan.frozen && read(path) === null) return steps.ofPlan(plan.text).map((s) => s.number);
     return steps.ofProgress(text).steps.filter((s) => s.mark === 'x').map((s) => s.number);
 }
 

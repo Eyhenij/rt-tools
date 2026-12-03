@@ -58,25 +58,31 @@ command -v awk >/dev/null 2>&1 || exit 0
 # The files under the task folders one clean reaches: the untracked ones, and the ignored ones under
 # `-x`, unless an exclusion `-e` keeps the folders; under `-X` only the ignored ones go, and an
 # exclusion does not keep them — git adds it to the ignore rules, which `-X` removes.
-#   rt_discard_reach <tasks dir> <x | X | -> [exclusions...]
+# The clean reaches only the paths it names, read from the directory it runs in; with none, that
+# directory itself. git prints the paths from the root of the tree.
+#   rt_discard_reach <tasks dir> <x | X | -> [exclusions...] [-- paths...]
 rt_discard_reach() {
-    local dir="$1" mode="$2" e st
+    local dir="$1" mode="$2" e st kept=0
     shift 2
-    if [ "$mode" != X ]; then
-        for e in "$@"; do
-            e="${e#/}"
-            e="${e%\*}"
-            e="${e%\*}"
-            e="${e%/}"
-            case "$dir/" in "$e"/*) return 0 ;; esac
-        done
-    fi
-    st="$(git -C "$root" status --porcelain --untracked-files=all --ignored -- "$dir" 2>/dev/null)"
+    while [ "$#" -gt 0 ] && [ "$1" != -- ]; do
+        e="${1//\'/}"
+        e="${e//\"/}"
+        e="${e#/}"
+        e="${e%\*}"
+        e="${e%\*}"
+        e="${e%/}"
+        [ "$mode" != X ] && case "$dir/" in "$e"/*) kept=1 ;; esac
+        shift
+    done
+    [ "$kept" = 1 ] && return 0
+    [ "$1" = -- ] && shift
+    [ "$#" -gt 0 ] || set -- .
+    st="$(git status --porcelain --untracked-files=all --ignored -- "$@" 2>/dev/null)"
     case "$mode" in
         X) printf '%s\n' "$st" | sed -n 's/^!! //p' ;;
         x) printf '%s\n' "$st" | sed -nE 's/^(\?\?|!!) //p' ;;
         *) printf '%s\n' "$st" | sed -n 's/^?? //p' ;;
-    esac
+    esac | grep "^$dir/"
 }
 
 # The verb is looked for in the command position, the same way the main-branch guard does it: the
@@ -93,9 +99,9 @@ hits="$(printf '%s\n' "$cmd" | awk '
         if (verb == "reset" && hard) print "reset --hard"
         if (verb == "checkout" && (dashdash || dot)) print "checkout --"
         if (verb == "restore" && path && !staged) print "restore"
-        if (verb == "clean" && force) { print "clean -f"; print "clean-reach " (bigx ? "X" : (smallx ? "x" : "-")) excl }
+        if (verb == "clean" && force) { print "clean -f"; print "clean-reach " (bigx ? "X" : (smallx ? "x" : "-")) excl " --" cpaths }
         verb = ""; hard = 0; dashdash = 0; dot = 0; path = 0; staged = 0; force = 0
-        smallx = 0; bigx = 0; excl = ""; want = 0
+        smallx = 0; bigx = 0; excl = ""; want = 0; cpaths = ""; clean_done = 0
     }
     {
         for (i = 1; i <= NF; i++) {
@@ -122,6 +128,11 @@ hits="$(printf '%s\n' "$cmd" | awk '
             if (verb == "clean" && $i == "-e") { want = 1; continue }
             if (verb == "clean" && $i ~ /^--exclude=/) { excl = excl " " substr($i, 11); continue }
             if (verb == "clean" && $i ~ /^-e./) { excl = excl " " substr($i, 3); continue }
+            # The paths a clean names: a redirection, a comment and a quote are no path of it.
+            if (verb == "clean" && $i ~ /^#/) { clean_done = 1 }
+            if (verb == "clean" && !clean_done && substr($i, 1, 1) != "-" && $i !~ /[<>]/) {
+                p = $i; gsub(/["\x27]/, "", p); cpaths = cpaths " " p; continue
+            }
             if (verb == "clean" && word ~ /^-[a-zA-Z]+$/) {
                 if (word ~ /f/) force = 1
                 if (word ~ /x/) smallx = 1
@@ -169,14 +180,21 @@ if [ -n "$reach_lines" ]; then
     done
     tasks="${RT_TASKS_DIR:-docs/tasks}"
     if command -v rt_flow_field >/dev/null 2>&1 && [ "$(CLAUDE_PROJECT_DIR="$root" rt_flow_field taskFolder history)" = workcopy ]; then
-        # The folders are judged apart: the other edits are what the call may lose besides them.
-        changed="$(printf '%s\n' "$changed" | grep -v "^...$tasks/" | grep .)"
+        # The folders are judged apart: the other edits are what the call may lose besides them. Only the
+        # untracked files of the folders leave the list: the tracked template counts as before.
+        changed="$(printf '%s\n' "$changed" | grep -v "^?? $tasks/" | grep .)"
         # shellcheck disable=SC2086
-        if [ -z "$changed" ] && [ -n "$(printf '%s\n' "$reach_lines" | while read -r mode excl; do rt_discard_reach "$tasks" "$mode" $excl; done)" ]; then
-            params="$(jq -cn --arg w "$(printf '%s\n' "$hits" | sort -u | paste -sd ',' - | sed 's/,/, /g')" --arg f "$tasks" '{what:$w, folder:$f}')"
+        reached="$(printf '%s\n' "$reach_lines" | while read -r mode rest; do rt_discard_reach "$tasks" "$mode" $rest; done)"
+        if [ -n "$reached" ]; then
+            others=''
+            if [ -n "$changed" ]; then
+                others="$(printf '\n\nThe call would also erase %s other edits:\n%s\nName each before the call, or keep it out of the call the same way.' \
+                    "$(printf '%s\n' "$changed" | grep -c .)" "$(printf '%s\n' "$changed" | sed 's/^...//' | head -20 | sed 's/^/    /')")"
+            fi
+            params="$(jq -cn --arg w "$(printf '%s\n' "$hits" | sort -u | paste -sd ',' - | sed 's/,/, /g')" --arg f "$tasks" --arg o "$others" '{what:$w, folder:$f, others:$o}')"
             # shellcheck disable=SC1091
             . "$rt_hooks_dir/decide.sh" 2>/dev/null
-            command -v rt_decide >/dev/null 2>&1 && rt_decide git-guard-discard.sh discard '{"tree_dirty":"no","task_folder_on_disk":"yes"}' "$params"
+            command -v rt_decide >/dev/null 2>&1 && rt_decide git-guard-discard.sh discard '{"task_folder_on_disk":"yes"}' "$params"
             exit 0
         fi
     fi

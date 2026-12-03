@@ -146,6 +146,11 @@ Given the same tree with the folder lost
 When `step 1.2` runs
 Then it is refused and names `restore`, not a commit to revert
 
+Given the same tree with the folder lost and green marks of steps the frozen plan does not name
+When a code edit is asked, the check before a push runs, the session starts and a PR opens
+Then the edit is refused, the check names `restore`, the session start counts one of three steps green,
+and the PR is refused by the rerun of every step of the frozen plan
+
 ### SC-AK-2135 — the rerun keeps a replaced check
 
 Given a tree with the folder in the working copy, a step whose check the owner replaced in the progress,
@@ -169,6 +174,19 @@ stash; `git clean -fd` is not refused for it
 Given a tree with the folder in the working copy, untracked and not ignored, with files in it
 When `git clean -fd` is called, and then `git clean -fd -e docs/tasks`
 Then the first is refused with the same text, and the second is let through and the folder stays
+
+Given the same tree
+When `git clean -fd src` is called, and with the folder and `build/` ignored `git clean -fdX build`
+Then neither is refused: a clean that names its paths reaches only them
+
+Given the same tree with another untracked file `src/a.txt`
+When `git clean -fd` is called
+Then it is refused by one text that names the task folder, the exclusion `-e` and `src/a.txt`, with no
+commit and no stash
+
+Given the same tree with a tracked template of the folder edited
+When `git clean -fd -e docs/tasks` is called
+Then it is refused as in a tree whose folder lives in the history
 
 ### SC-AK-2137 — a branch that once committed the folder is refused
 
@@ -248,6 +266,16 @@ roles left at their default, and the owner's «Одобряю» with no call of 
 `goal-critic` before it
 When `plan-red` runs
 Then no approval mark and no frozen copy are written, and the refusal names the roles
+
+### SC-AK-2148 — the check before a push judges the folder of the working copy
+
+Given a tree with the folder in the working copy and an approved plan of three steps, none green
+When the check before a push runs
+Then it names the open steps 1.1, 1.2 and 1.3
+
+Given the same tree after every step is green, a commit touched the footprint and the folder is removed
+When the check before a push runs
+Then it names nothing: a removed folder does not differ from its frozen copy
 
 ### SC-AK-2145 — the package writes no ignore file over the whole scenario
 

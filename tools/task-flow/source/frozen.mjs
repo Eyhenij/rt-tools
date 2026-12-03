@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/frozen.mjs · 56f5cb45e598 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/frozen.mjs · 7389650d7dd8 · правится надстройкой, не здесь
 /**
  * The frozen copy of a task folder that lives in the working copy only: the files `plan-red` froze
  * at the approval, kept inside the marks directory at `rt-kit/approval/<branch>/`, the branch name
@@ -16,13 +16,16 @@
  * `dir` is the marks directory; a null `dir` — no repository — reads as no copy.
  */
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 
 import { marksDir } from './marks.mjs';
 
 const digest = (text) => createHash('sha256').update(text).digest('hex');
 const copyOf = (dir, branch) => (dir ? join(dir, 'approval', branch) : null);
+
+/** A file the system or an editor writes by itself: it is not frozen, or its rewrite refuses every step. */
+const JUNK = /^(\.DS_Store|Thumbs\.db|\..*\.sw[a-p]|.*~)$/;
 
 /** Every file under the directory, relative to it, sorted. */
 const walk = (root) => {
@@ -32,7 +35,7 @@ const walk = (root) => {
         for (const name of readdirSync(at)) {
             const path = join(at, name);
             if (statSync(path).isDirectory()) down(path);
-            else out.push(relative(root, path));
+            else if (!JUNK.test(name)) out.push(relative(root, path));
         }
     };
     down(root);
@@ -47,7 +50,8 @@ export function freeze(dir, branch, folder) {
     for (const file of walk(folder)) {
         const text = readFileSync(join(folder, file));
         mkdirSync(dirname(join(copy, file)), { recursive: true });
-        writeFileSync(join(copy, file), text);
+        // The mode goes with the file: a check run as `./check.sh` stays runnable after `restore`.
+        writeFileSync(join(copy, file), text, { mode: statSync(join(folder, file)).mode });
         prints[file] = digest(text);
     }
     return prints;
@@ -89,6 +93,7 @@ export function restore(dir, branch, folder, skip = []) {
     for (const file of names) {
         mkdirSync(dirname(join(folder, file)), { recursive: true });
         writeFileSync(join(folder, file), readFileSync(join(copy, file)));
+        chmodSync(join(folder, file), statSync(join(copy, file)).mode);
     }
     return names;
 }

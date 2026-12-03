@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/task-context-load.sh · e9d0da4330be · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/task-context-load.sh · 9e987bd5b904 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
-# Requires: hooks/profile-check.sh
+# Requires: hooks/profile-check.sh, hooks/facts-flow.sh
 # SessionStart: the state of unfinished work goes into the context at every start of a session.
 #
 # It is not held by memory for the same reason as the glossary: the plan is read before a file is
@@ -25,6 +25,8 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-flow.sh" 2>/dev/null
 branch="$(rt_fact_branch)"
 [ -z "$branch" ] && exit 0
 
@@ -69,8 +71,11 @@ if [ ! -d "$DIR" ]; then
     # never made, and the green marks of every step of the frozen plan tell taken apart from lost.
     frozen="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$branch"
     if command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history)" = workcopy ] && [ -f "$frozen/plan.md" ]; then
-        planned="$(grep -cE '^[[:space:]]+(Check|Проверка):' "$frozen/plan.md")"
-        green="$(grep -l '"matched": true' "${frozen%/approval/*}/steps/$branch/"*.json 2>/dev/null | wc -l | tr -d ' ')"
+        # Each step of the frozen plan by its number, as the engine parses it: a mark left from another
+        # plan of the branch is not counted.
+        counts="$(rt_frozen_steps "$(git rev-parse --show-toplevel 2>/dev/null)" "$branch")"
+        green="${counts% *}" planned="${counts#* }"
+        [ -n "$counts" ] || green=0 planned=0
         if [ "$planned" -gt 0 ] && [ "$green" -ge "$planned" ]; then
             printf 'WORK IS CLOSING — the task folder of the working copy is removed from disk, every step is green.\n\nThe state is held by the marks and the PR; the folder is not rebuilt. The order — skill `task-flow`, pattern `task-flow-close`.\n' | emit
         else

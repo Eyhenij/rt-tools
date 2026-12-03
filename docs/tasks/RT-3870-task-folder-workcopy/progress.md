@@ -7,7 +7,11 @@ Rewritten by every session, not appended to.
 - **State:** `этапы-кончились`
 - **Stage:** 5 of 5 — все 18 шагов совпали
 - **Done:** этапы 1–5; соглашение влито подобластью `docs/specs/agent-kit/tree-profile/task-folder/`, пакет поставлен в дерево
-- **Next step:** живая проверка и круг ревью, затем набор перед отправкой
+- **Next step:** второй круг ревью по риску рядом с набором перед отправкой
+- **Живая проверка 03.12:** образец дерева `workcopy` прошёл от разбора до сданного PR на поставленных
+  копиях пакета, в двух видах дерева — `task-folder-workcopy.test.sh` 85 ok,
+  `task-folder-workcopy-hooks.test.sh` 88 ok, 0 провалов; пробы таблицы решений `rows 1030, mismatch 0`;
+  обход `dead 0, unnamed 0`; цепочки `uncovered 0`
 - **PR:** not open yet
 
 ## Steps
@@ -214,6 +218,45 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   подключает `git-guard-delivery-folder.sh`, чтобы назвать коммит, добавивший папку, словами
   открытия PR, а не своей копией.
 - Новых файлов кода 9 при 8 — превышение: девятый файл — `flow-guard-text.mjs`, причина выше.
+- `projects/agent-kit/assets/hooks/task-context-load.sh` исходящие 3 → 4 — превышение: начало сессии
+  считает зелёные шаги замороженного плана функцией `rt_frozen_steps` из `facts-flow.sh`, той же, что у
+  проверки хода работы; прежний счёт строк `Check:` принимал отметки чужого плана. Первый круг ревью.
+
+### После первого круга ревью
+
+Отчёты qa-engineer, goal-critic, product-strategist проверены по коду. Исправлены:
+
+- проверка перед отправкой в дереве `workcopy` не судила папку: блок шёл только при папке в HEAD.
+  Теперь идёт при папке на диске или замороженной копии; `flow-ready.mjs` не считает снятую папку
+  изменённой и называет `restore` для потерянной. SC-AK-2148;
+- папка, снятая до последнего зелёного шага, считалась разобранной: `rt_flow_folder_archived` требует
+  отметку каждого шага замороженного плана, повтор перед PR меряет все шаги плана. SC-AK-2134;
+- начало сессии считало любые зелёные отметки ветки, теперь только шаги замороженного плана. SC-AK-2134;
+- `git clean` в дереве `workcopy`: правка отслеживаемого шаблона снова защищена; очистка с путями
+  судится по своим путям, ход под `-X` проходит; другая правка рядом с папкой названа в том же отказе,
+  без коммита и stash; исключение в кавычках узнаётся. SC-AK-2136;
+- `coupling-read.mjs` брал путь из URL без раскодирования: дерево под путём с пробелом теряло
+  замороженный план;
+- замороженная копия хранит бит исполнения и пропускает `.DS_Store` и файлы редактора;
+- группа `sample` гоняет поставленные копии хуков и движка и второй вид дерева (`feat/RT-7`, без
+  эпиков); тексты пакета без оговорки `workcopy` дописаны.
+
+Списаны с причиной:
+
+- гонка в `plan-red` (файл, записанный во время проверок, попадает в замороженную копию): проверки
+  плана при одобрении красные и ничего не пишут в папку; запись во время них — правка, которую
+  отпечаток всё равно поймает при первом шаге;
+- `hook_says` считает отказом любой не-JSON вывод: почти каждая проверка отказа стоит в паре с
+  проверкой текста, упавший хук эту пару не пройдёт;
+- отказ отправки ветки с коммитом папки есть только в хуке агента, не в `pre-push.sh`: дерево держит
+  папку вне истории само, отправка из терминала — ход владельца, не сессии;
+- шаблон `_template` при папке задач в игноре — гипотеза goal-critic без пробы: соглашение не просит
+  игнорировать каталог задач целиком, пакет файлов игнора не пишет (SC-AK-2145);
+- вид Azure DevOps у образца — объём RT-3871 по плану эпика;
+- `board-folders.mjs` и вложенная папка ветки `<type>/<KEY>-<n>` в дереве с папкой в истории — строка
+  плана эпика к RT-3871;
+- запуск движка через путь с символической ссылкой молчит (`/var` против `/private/var`): дыра была до
+  этой задачи, своя задача.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
@@ -238,9 +281,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 2 of 5 — одобрение плана по отпечаткам
-- **Next step:** шаг 2.1 — `plan-red` для папки в рабочей копии, группа `approval` набора
+- **State:** `этапы-кончились`
+- **Stage:** 5 of 5 — все 18 шагов совпали
+- **Next step:** первый круг ревью (qa-engineer, goal-critic, product-strategist), затем набор перед отправкой
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; the plan lies next to it.
@@ -248,6 +291,7 @@ The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; 
 ### Uncommitted
 
 ```
+ M ../../../docs/tasks/RT-3870-task-folder-workcopy/progress.md
 ?? ../../../docs/plans/owner-stop-not-silence.md
 ?? ../../../docs/plans/plan-approval-after-review.md
 ?? ../../../docs/tasks/RT-3889-owner-order-resumes-work/
@@ -257,6 +301,12 @@ The progress in full — `docs/tasks/RT-3870-task-folder-workcopy/progress.md`; 
 ### Commits over the main branch
 
 ```
+363e4ecb2 docs(rt:agent-kit): спека таблицы решений называет факты папки в рабочей копии (RT-3870)
+4e3fe67be docs(rt:agent-kit): решения по ходу о бюджете и связях RT-3870 (RT-3870)
+098bb37b5 feat(rt:agent-kit): образец дерева с папкой в рабочей копии и соглашение в спеке (RT-3870)
+bcbef0439 docs(rt:agent-kit): тексты пакета называют дерево с папкой в рабочей копии (RT-3870)
+2d9eed9da feat(rt:agent-kit): аудит очереди молчит о папке в рабочей копии (RT-3870)
+9d6cde441 feat(rt:agent-kit): сдача, отправка и очистка без коммита папки (RT-3870)
 d1b7cd27e feat(rt:agent-kit): ход работы и начало сессии без коммита папки (RT-3870)
 c85e4c6a5 feat(rt:agent-kit): связи и прогноз по замороженной копии плана (RT-3870)
 af1f3aa34 feat(rt:agent-kit): restore и повтор перед PR по замороженной копии (RT-3870)
@@ -271,12 +321,6 @@ e74b4c7ea docs(rt:agent-kit): соглашение RT-3870 после четвё
 b05a8a3a7 docs(rt:agent-kit): соглашение RT-3870 после третьего круга ревью плана (RT-3870)
 ece51595f docs(rt:agent-kit): соглашение RT-3870 после второго круга ревью плана (RT-3870)
 00cf4dc4a docs(rt:agent-kit): соглашение RT-3870 — связи, черновик PR, этап и прогноз читают замороженную копию (RT-3870)
-2dc2f0faf docs(rt:agent-kit): план эпика — строка RT-3870 по поиску в коде (RT-3870)
-a0b95cd77 docs(rt:agent-kit): info/exclude в исключениях путей документов (RT-3870)
-9890dbb6e docs(rt:agent-kit): разбор RT-3870 называет соглашение (RT-3870)
-7457d1a33 docs(rt:agent-kit): соглашение о папке задачи только в рабочей копии (RT-3870)
-6404c919e docs(rt:agent-kit): разбор RT-3870 — папка задачи только в рабочей копии (RT-3870)
-361979a1b docs(rt:agent-kit): план эпика — RT-3861 влита, RT-3870 в работе (RT-3870)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

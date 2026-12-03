@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/facts-flow.sh · 17746f1f0b73 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/facts-flow.sh · 913a3809cd35 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -49,13 +49,50 @@ rt_flow_workcopy() {
     command -v rt_flow_field >/dev/null 2>&1 && [ "$(rt_flow_field taskFolder history)" = workcopy ]
 }
 
+# The steps of the frozen plan of a branch and how many of them carry a green mark of their own,
+# read by the parser of the engine: «<green> <planned>». Empty when there is no frozen plan, no node
+# or no parser — the caller then judges by the frozen copy alone.
+#   rt_frozen_steps <root> <branch>
+rt_frozen_steps() {
+    local rtkit lib here
+    command -v node >/dev/null 2>&1 || return 0
+    rtkit="$(git -C "$1" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit"
+    [ -f "$rtkit/approval/$2/plan.md" ] || return 0
+    here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    for lib in "$here/../checks/work-steps-lib.mjs" "$1/tools/work-steps-lib.mjs"; do [ -f "$lib" ] && break; done
+    [ -f "$lib" ] || return 0
+    node --input-type=module -e '
+        import { existsSync, readFileSync } from "node:fs";
+        import { join } from "node:path";
+        import { pathToFileURL } from "node:url";
+        const [lib, rtkit, branch] = process.argv.slice(1);
+        const { stepsOfPlan } = await import(pathToFileURL(lib).href);
+        const planned = stepsOfPlan(readFileSync(join(rtkit, "approval", branch, "plan.md"), "utf8"));
+        const green = planned.filter((s) => {
+            const file = join(rtkit, "steps", branch, `${s.number}.json`);
+            try { return existsSync(file) && JSON.parse(readFileSync(file, "utf8")).matched === true; } catch { return false; }
+        });
+        console.log(`${green.length} ${planned.length}`);
+    ' "$lib" "$rtkit" "$2" 2>/dev/null
+}
+
+# Every step of the frozen plan is green; with nothing to count by, the frozen copy alone answers.
+rt_frozen_done() {
+    local counts
+    counts="$(rt_frozen_steps "$1" "$2")"
+    [ -n "$counts" ] || return 0
+    [ "${counts#* }" -gt 0 ] && [ "${counts% *}" = "${counts#* }" ]
+}
+
 # The folder is gone from HEAD but stood at the base or was added by a commit of the branch: the
 # work is handed in, and the plan is taken from the history.
 rt_flow_folder_archived() {
     local base had
-    # A folder of the working copy is taken apart by its removal from disk, its frozen copy staying.
+    # A folder of the working copy is taken apart by its removal from disk, its frozen copy staying,
+    # once every step of the frozen plan is green; off the disk before that it is lost, not taken apart.
     if rt_flow_workcopy; then
-        [ ! -d "$RT_TF_DIR" ] && [ -d "$(git -C "$RT_TF_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$RT_TF_BRANCH" ]
+        [ ! -d "$RT_TF_DIR" ] && [ -d "$(git -C "$RT_TF_ROOT" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/rt-kit/approval/$RT_TF_BRANCH" ] \
+            && rt_frozen_done "$RT_TF_ROOT" "$RT_TF_BRANCH"
         return
     fi
     [ -n "$(git -C "$RT_TF_ROOT" ls-tree -d --name-only HEAD -- "$RT_TF_TASKS_DIR/$RT_TF_BRANCH" 2>/dev/null | head -1)" ] && return 1

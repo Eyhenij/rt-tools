@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/coupling-read.mjs · 015730c698e6 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/coupling-read.mjs · 72882f20a2d2 · правится надстройкой, не здесь
 /**
  * The texts the import graph is built from: the working tree, a revision, what a branch itself wrote.
  *
@@ -10,7 +10,8 @@
  */
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const CODE = /\.(ts|tsx|mts|cts|mjs|cjs|js|jsx|sh)$/;
 const TYPES = /\.d\.[mc]?ts$/;
@@ -25,9 +26,10 @@ const git = (root, args) =>
 const lines = (text) => text.split('\n').filter(Boolean);
 
 // The frozen copy of a folder in the working copy lies with the engine sources, next to the checks or one level up.
-const HERE = new URL('.', import.meta.url).pathname;
+// A path, not the URL: a tree under a directory with a space or a letter outside ASCII is found too.
+const HERE = dirname(fileURLToPath(import.meta.url));
 const FROZEN_AT = [join(HERE, 'task-flow/source/frozen.mjs'), join(HERE, '../task-flow/source/frozen.mjs')].find((path) => existsSync(path));
-const frozen = FROZEN_AT ? await import(FROZEN_AT) : null;
+const frozen = FROZEN_AT ? await import(pathToFileURL(FROZEN_AT).href) : null;
 
 /** The approval of the branch whose task folder lives in the working copy: `{ head, plan }`, or null. */
 export function approvalOf(root, at = null) {

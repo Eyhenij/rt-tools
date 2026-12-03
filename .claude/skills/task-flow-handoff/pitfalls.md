@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-handoff.md · 0cfd7d982f60 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · pitfalls/task-flow-handoff.md · 43b5ab331625 · правится надстройкой, не здесь -->
 # Closing a session on window fill — cold part
 
 The pattern `task-flow-handoff` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -65,7 +65,8 @@ What was checked is committed at once, not stored up until the end of the task. 
 It is placed as the section `## Handover of the session` in the task's progress — the same file where "Where
 we stand" stands. It is committed and goes into the branch, so the handover survives a move to
 another machine: work broken off by window fill is picked up where it goes on. The executor commits
-and pushes the section, in the same turn as the rest of the work record.
+and pushes the section, in the same turn as the rest of the work record. A `workcopy` tree
+(`flow.taskFolder`) commits no progress: the section is written to disk only and stays on this machine.
 
 The section is one: a second compaction rewrites the previous one rather than adding a second — two
 truths about one piece of work in one file are worse than one stale truth. The headings inside it go

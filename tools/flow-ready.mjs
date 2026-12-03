@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.43.0 · checks/flow-ready.mjs · 21e561756086 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-ready.mjs · 7151037cfc4d · правится надстройкой, не здесь
 /**
  * Whether the task folder of the checked-out branch can be taken apart: every step done, the
  * footprint of the plan touched, and the plan with the grill as the commit of the plan holds them.
@@ -74,6 +74,11 @@ function folderReasons(sources, model, read) {
         return [`the task folder holds no plan of a commit: ${error.message}`];
     }
     const reasons = [];
+    // A folder of the working copy off the disk: taken apart once every step is green, lost before that.
+    const gone = plan.frozen !== null && !sources.tree.exists(plan.folder);
+    if (gone && read('measure.progress.done') !== true) {
+        return [`the task folder is off the disk before every step of the plan is green: put it back by \`node tools/task-flow-script.mjs restore\` and finish the steps`];
+    }
     if (read('measure.progress.done') !== true) {
         const open = openSteps(sources, plan);
         reasons.push(
@@ -84,7 +89,7 @@ function folderReasons(sources, model, read) {
     }
     const paths = untouchedPaths(sources, plan);
     if (paths.length > 0) reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')}`);
-    const changed = changedSincePlan(sources.git, plan);
+    const changed = gone ? [] : changedSincePlan(sources.git, plan);
     if (changed.length > 0) reasons.push(`the task folder differs from the commit of the plan: ${changed.join(', ')} — put each back as that commit holds it`);
     return reasons;
 }
