@@ -22,7 +22,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 | `замысел-записан` | `measure.progress.mirrors` | do the first stage | `task-flow-start` |
 | `этап-идёт` | `measure.progress.done` | finish the stage: `step N.M` measures each step and marks it done | `task-flow-resume` |
 | `этапы-кончились` | `all(measure.footprint.touched, measure.design.held)` | merge the agreement, bring the texts up to date, run the suite | `task-flow-close` |
-| `разбор-кончился` | `measure.folder.archived` | take the folder apart by the last commit | `task-flow-archive` |
+| `разбор-кончился` | `measure.folder.archived` | take the folder apart by the last commit; a `workcopy` tree: remove the folder from disk: its frozen copy keeps the plan | `task-flow-archive` |
 | `папка-разобрана` | `measure.pr.handed` | the work queue audit, then open the PR | `task-flow-close` |
 | `работа-отдана` | `measure.epic.nextTaken` | send the rules review to the background, then take the next task of the epic | `task-flow-archive` |
 | `влито` | `measure.epic.mergedMarked` | merge the PRs of the chain bottom-up, mark the merged tasks by the branch of the next one | `task-flow-resume` |

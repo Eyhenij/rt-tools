@@ -57,7 +57,8 @@ A row the work edits carries the mark «(правится)» after its name; a r
 carries none. Where the engine of the task flow is laid out, it measures the end of the stages by
 the marked rows: after the commit of the plan the branch changes at least one file under every
 path of every marked row. A plan with no marked row is judged only by its agreement directory under
-`proposed/`.
+`proposed/`. In a `workcopy` tree (`flow.taskFolder`) the plan is never committed: the count starts
+after the approval head.
 
 ## What counts as done
 
@@ -82,7 +83,8 @@ named by what is done, not by what is thought over — a line nobody can call do
 Under every step stands its check: the command in backticks, an arrow and the expected result in
 one of the forms below. The parsing takes the word «Check:» and its Russian form alike, and the
 check line is not part of the step name. Where the engine of the task flow is laid out, it runs the
-command as the commit of the plan wrote it and marks the step only when the result matches.
+command as the commit of the plan wrote it and marks the step only when the result matches; a
+`workcopy` tree, as the frozen copy of the plan wrote it.
 
 <!-- flow:expect -->
 | Form | Expected text | It matches when |

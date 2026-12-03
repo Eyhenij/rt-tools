@@ -45,7 +45,7 @@ sections through the override; they merge here by heading, and a package edit do
 - **Task** — a unit of work in the work queue. Created before the branch, and its number stands in the branch name and in the PR title
 - **PR** — the request to merge: the same name as the task, turned into what was done. Not called a report or a pull request, neither in files nor in conversation
 - **Work queue** — the board where the state of every task is visible. It does not see branches
-- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive
+- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive. In a `workcopy` tree (`flow.taskFolder`) it never enters the history and is taken apart by removal from disk
 - **Grill** — questioning the owner before the first edit. Written in the owner's words and never rewritten afterwards
 - **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Not edited after it is written; the result is checked against it at acceptance
 - **Progress** — a file of the task folder: "Where we stand", decisions along the way with reasons, session entries. The only place where done work is marked. Not called a log

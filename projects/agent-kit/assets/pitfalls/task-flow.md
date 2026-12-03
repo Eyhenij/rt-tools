@@ -65,7 +65,7 @@ The rule is `task-flow`; the articles that hold the law stand there.
   creates its own folder like everyone else, and the circle used to justify the exception is closed
   by the order of the take-apart: the last commit removes both. Once such a take-apart left its own
   folder, and a third task had to be created for it. How to take two folders apart — pattern
-  `task-flow-archive`.
+  `task-flow-archive`. A `workcopy` tree (`flow.taskFolder`) commits no folder: both leave the disk.
 - **The word for a new notion is taken from `docs/GLOSSARY.md` or added there.** The third file of
   the task folder is called `progress.md`, not `journal.md`, for exactly that reason: there is one
   journal in this tree, and it is a different one.
@@ -220,7 +220,7 @@ they are for whoever investigates a miss or argues with a guard.
   refusal then leads to editing the package template instead of the copy for the task.
 - **Edits after review remarks go without a plan on disk.** The folder is taken apart by a commit of
   the branch before the PR opens, and from that minute the work has no state: the branch history
-  judges it.
+  judges it. A `workcopy` tree removes the folder from disk instead, and its frozen copy judges it.
 - **A state boundary looks like a finished piece better than any milestone.** A reply to the owner
   about a taken task is indistinguishable from a stop: the number, the branch and the column are
   named, and everything named is true.
@@ -234,7 +234,8 @@ they are for whoever investigates a miss or argues with a guard.
   from disk, so every edit passes without refusal, and the sign of handed-over work is taken from
   the branch history. The refusal comes at opening the PR — when the folder has been taken apart by
   hand: the plan is gone, and it has to be assembled from memory. All that while the owner sees a
-  branch without a trace of what is done in it.
+  branch without a trace of what is done in it. A `workcopy` tree keeps it uncommitted by design: the
+  plan is frozen at approval, and a lost folder comes back by `restore`.
 - **A run placed as the first closing step eats the session window.** It costs more than all the
   other steps together: the one who spent it hit the fill threshold on four binding lines — on work
   that would have taken a minute had it come first.

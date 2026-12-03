@@ -58,6 +58,7 @@ mkdir -p "$dir" && cp "${RT_TASKS_DIR:-docs/tasks}"/_template/*.md "$dir"/
 git add "$dir" && git commit                              # the folder goes into history at once
 # work by stages: each ends with a commit and a run of the readiness sign
 # the folder is taken apart into the archive by the last commit
+# a `workcopy` tree (flow.taskFolder): no `git add` of the folder; it leaves the disk before the PR
 ```
 
 A push, a PR, a merge, a publication or a cargo send is not done at night unless the owner named it

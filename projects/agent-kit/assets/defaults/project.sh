@@ -112,7 +112,7 @@ RT_WINDOW_MARGIN_PCT="${RT_WINDOW_MARGIN_PCT:-5}"
 
 # Where the session-closing command puts the handover file. Outside the tree: the work state and the
 # handover section live in the progress and are committed, while the file retells them and does not
-# travel into history.
+# travel into history. A `workcopy` tree (`flow.taskFolder`) commits no progress either.
 RT_HANDOFF_DIR="${RT_HANDOFF_DIR:-.claude/handoff}"
 
 # The commands that pass after the stop threshold: the session closes with them. Refusing them would

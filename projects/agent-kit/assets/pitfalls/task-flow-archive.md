@@ -15,7 +15,8 @@ texts up to date — and what comes after it — opening the PR and lifting the 
 ## When to use
 
 - The agreement is merged, the domain texts are up to date, and the task folder is taken apart by
-  the last commit of the branch — before the PR opens, not after approval.
+  the last commit of the branch — before the PR opens, not after approval. A `workcopy` tree
+  (`flow.taskFolder`) removes the folder from disk instead.
 - The PR is open, and the work is reviewed by the rules.
 - The review returned findings, and they need a place.
 
@@ -228,7 +229,7 @@ indistinguishable from a sent one.
   moved to the next task, and the finding falls to someone else's session. The delivery guard holds
   this: opening the PR is refused while the folder lies in the branch.
 - **The folder is taken apart by the last commit, after the push gate has passed whole.** The order
-  is one. Merge of main, merging the agreement, bringing the domain texts up to date, all linters
+  is one; a `workcopy` tree removes the folder from disk at the same place of it. Merge of main, merging the agreement, bringing the domain texts up to date, all linters
   and checks green, taking the folder apart — and only then the PR. The cheap step stands before the
   costly one: a session that spent its window on the run hit the fill threshold on four binding
   lines, and there was nothing left to write them with. The second argument is stronger: a run that

@@ -125,6 +125,7 @@
     reviewOver: {
       title: 'разбор-кончился',
       action: 'take the folder apart by the last commit',
+      workcopy: 'remove the folder from disk: its frozen copy keeps the plan',
       pattern: 'task-flow-archive',
       exit: measure.folder.archived,
     },

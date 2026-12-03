@@ -44,7 +44,8 @@ The body comes as a file and is never empty: an empty task tells nothing to the 
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
-The plan is committed — the work moves into the first stage at once, without giving up the turn.
+The plan is committed — the work moves into the first stage at once, without giving up the turn. A
+`workcopy` tree (`flow.taskFolder`) commits no plan: `plan-red` freezes it at approval, and the work moves on the same way.
 
 ## Common misses
 

@@ -422,5 +422,45 @@ if want coupling; then
     report 'SC-AK-2143 — прогноз отвечает и его вывод не пуст' "$(tail -1 <<< "$OUT")|$(($(wc -l <<< "$OUT") > 1))" 'exit 0|1'
 fi
 
+if want action; then
+    # Действие состояния `разбор-кончился` в двух формах: движок дерева печатает свою
+    act_of() { (cd "$1" && node "$CHECKS/task-flow-script.mjs" states | grep 'разбор-кончился'); }
+    OUT="$(act_of "$(tree_of act-work "$WORKCOPY" RT-7-probe)")"
+    report 'папка в рабочей копии: действие — снять папку с диска' "$(grep -c 'remove the folder from disk' <<< "$OUT")|$(grep -c 'last commit' <<< "$OUT")" '1|0'
+    OUT="$(act_of "$(tree_of act-hist '{}' RT-7-probe)")"
+    report 'папка в истории: действие — последний коммит' "$(grep -c 'last commit' <<< "$OUT")|$(grep -c 'from disk' <<< "$OUT")" '1|0'
+    for view in rules/task-flow.md defaults/turn-map.md task-flow/flow.md; do
+        report "$view печатает действие в двух формах" \
+            "$(grep 'разбор-кончился' "$ASSETS/$view" | grep -c 'last commit; a `workcopy` tree: remove the folder from disk')" '1'
+    done
+fi
+
+if want texts; then
+    # Каждый абзац текстов из списка спеки, где сказано, что папка, план, соглашение, ход работы или
+    # передача коммитятся, называет вариант дерева вида `workcopy` в том же абзаце.
+    TEXTS='rules/task-flow-plan.md rules/task-flow-handover.md rules/turn-conduct.md rules/task-flow.md
+        patterns/task-flow-archive.md patterns/task-flow-close.md patterns/autonomous-work-run.md patterns/task-flow-start.md
+        patterns/code-design-choose.md patterns/git-workflow-pr-body.github.md pitfalls/task-flow.md pitfalls/task-flow.2.md
+        pitfalls/task-flow-archive.md pitfalls/task-flow-close.md pitfalls/task-flow-close.2.md pitfalls/task-flow-handoff.md
+        pitfalls/task-flow-start.md pitfalls/task-flow-resume.md pitfalls/git-workflow.azure.md pitfalls/git-workflow.2.azure.md
+        pitfalls/git-workflow-pr-body.github.md samples/tasks/_template/plan.md samples/tasks/_template/grill.md
+        samples/tasks/_template/progress.md docs/GLOSSARY.md hooks/turn-entry-load.sh hooks/handoff-write.sh defaults/project.sh ../CONFIG.md'
+    # shellcheck disable=SC2086
+    OUT="$(cd "$ASSETS" && node -e '
+        const { readFileSync } = require("node:fs");
+        const SAYS = /(task folder|the folder|plan|agreement|progress|handover)\b[^.]{0,120}\b(commit(ted|s)?|into the branch|by the last commit)\b|\b(committed|commits|taken apart by)\b[^.]{0,80}\b(task folder|the folder|plan|agreement|progress)\b/i;
+        const NAMES = /workcopy|working copy only|folder in the working copy/i;
+        let read = 0, bad = 0;
+        for (const f of process.argv.slice(1)) {
+            const paras = readFileSync(f, "utf8").split(/\n\s*\n/);
+            read += paras.filter((p) => SAYS.test(p)).length;
+            for (const p of paras.filter((p) => SAYS.test(p) && !NAMES.test(p))) { bad += 1; console.error(`${f}: ${p.slice(0, 120)}`); }
+        }
+        console.log(`${read > 20 ? "read" : "few"} ${bad}`);' $TEXTS 2>&1)"
+    report 'тексты о коммите папки называют вариант дерева вида workcopy' "$(tail -1 <<< "$OUT")" 'read 0'
+    report 'CONFIG.md: workcopy работает, шаблон папки в истории' \
+        "$(grep -c 'папка задачи не коммитится' "$ASSETS/../CONFIG.md")|$(grep -c '`_template` остаётся в истории' "$ASSETS/../CONFIG.md")" '1|1'
+fi
+
 [ "$GROUP" = helpers ] && return 0
 suite_result "папка задачи в рабочей копии${1:+: $1}"

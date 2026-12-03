@@ -47,6 +47,7 @@ import { judgeCall } from './flow-guard.mjs';
 import { callOf, guardContext } from './flow-guard-run.mjs';
 import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
+import { readProfile } from './flow-profile.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
 import { planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
@@ -373,6 +374,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             if (!override || !HOOK_COMMANDS.includes(command)) throw error;
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
+        }
+        // A tree whose folder lives in the working copy is given the action of its own form, `workcopy`.
+        if (readProfile(process.cwd()).taskFolder === 'workcopy') {
+            model = { ...model, states: model.states.map((s) => (s.workcopy ? { ...s, action: s.workcopy } : s)) };
         }
         if (command === 'states') console.log(stateLines(model).join('\n'));
         else if (command === 'step') {
