@@ -1,0 +1,17 @@
+{
+    "file": "vyV42sJXccfKNG8yFSCpSL",
+    "railItem": {
+        "node": "7626:762",
+        "key": "61998b144467ce6ec670d1ffb927237ed5db9810",
+        "property": "Indicator#8953:0",
+        "binds": "marker.visible in default, hover, active, focus, disabled"
+    },
+    "phoneRow": {
+        "node": "7712:8201",
+        "key": "ffc9b8a2131bd0ff6dbdf208bc54c5d26ec45edf",
+        "property": "Indicator#8953:6",
+        "binds": "маркер.visible, fill nav/marker"
+    },
+    "deprecated": "7737:13704 — «Пункт меню телефона / с иконкой, непрочитанное», описание «Устарело»",
+    "review": "https://www.figma.com/design/vyV42sJXccfKNG8yFSCpSL?node-id=8957-2962"
+}
