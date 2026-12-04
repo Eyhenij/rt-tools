@@ -11,8 +11,6 @@ import { join } from 'node:path';
 import { type IFlowAzure, azureFieldNamed, azureOf } from './config-azure.js';
 import { ConfigError, isConfigObject, configText } from './config-value.js';
 
-export { ConfigError } from './config-value.js';
-
 /** Род ресурса. Он же имя каталога в `assets/` пакета и ключ раскладки. */
 export type TKind =
     | 'laws'

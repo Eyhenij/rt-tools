@@ -51,6 +51,10 @@ Every rule below except those about GitHub is about an Azure tree.
   pattern of their own: the guards of delivery, of the merge, of the draft, of the conflict, of the
   folder, of the body, of the task, of the pipeline, of the identity, of the epic, of the merged branch,
   of readiness before a push, and the exam guard. SC-AK-2151, SC-AK-2199.
+- **A call behind a runner word, inside a substitution, a subshell, `bash -c` or `eval`, and after
+  `then` or `do`, is the same call.** The runner words are the closed list of the hook input; the
+  global flags of `az` before the verb do not hide it. `echo` of a call, the text of a commit message
+  and a here-document are no call. SC-AK-2231, SC-AK-2232.
 - **On `az` the reader takes `--target-branch` or `-t` as the base, `--source-branch` or `-s` as the
   head, `--description` or `-d` as the body, `--draft` as the draft, `--reviewers`, `--work-items`, and
   `--id` as the PR number.** `-d` is the description, not a draft. `--draft false` opens no draft. A body

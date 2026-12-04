@@ -99,6 +99,8 @@ tools/owner-nudges.mjs
 tools/flow-forecast.mjs
 tools/decision-table.mjs
 tools/decision-table.json
+tools/decision-probes.mjs
+tools/pr-call.mjs
 tools/epic-window.mjs
 tools/merge-read.mjs
 tools/record-count.mjs

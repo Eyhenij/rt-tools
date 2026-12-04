@@ -4,7 +4,7 @@ A statement of the spec and the place where it is carried out. The link goes by 
 statement: a removed statement is removed together with its line.
 
 - **Every hook of the package has a row in the table or a mark.** — `projects/agent-kit/assets/checks/decision-table.mjs:coverage` — the marks stand in `projects/agent-kit/assets/checks/decision-table.json:hooks`; scenarios `SC-AK-1562`, `SC-AK-1569`
-- **A row matches the hook it describes.** — `projects/agent-kit/assets/checks/decision-table.mjs:conform` — the hook runs through `runProbe` on the fixture of the row; scenario `SC-AK-1563`
+- **A row matches the hook it describes.** — `projects/agent-kit/assets/checks/decision-table.mjs:conform` — the hook runs through `runProbe` on the fixture of the row, side by side and from the kept answers of `projects/agent-kit/assets/checks/decision-probes.mjs:keptAnswer`, `projects/agent-kit/assets/checks/decision-probes.mjs:pool`; scenario `SC-AK-1563`
 - **A probe runs its hook as the session sees it.** — `projects/agent-kit/assets/checks/decision-table.mjs:runProbe` — the environment of the probe drops `CI` and `GITHUB_ACTIONS`; the scenario holds `CI`, the only one a hook reads (`projects/agent-kit/assets/hooks/pre-push.sh`); scenario `SC-AK-1798`
 - **At night a question of the table is a refusal.** — `projects/agent-kit/assets/checks/decide.mjs:atNight` — the words are `night` of `projects/agent-kit/assets/checks/decision-table.json`; scenario `SC-AK-2052`
 - **The answer of a probe is kept for half an hour by the texts it runs.** — `projects/agent-kit/assets/checks/decision-table.mjs:runProbe` — the digest is `probesDigest`, the file lies under `rt-decision-probes` of the temporary directory; scenario `SC-AK-2226`
