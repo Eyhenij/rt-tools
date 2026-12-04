@@ -39,6 +39,14 @@
   - Имя бургера для читалки экрана: «Navigation menu, Unread», точка скрыта от читалки.
   - Свой несостоявшийся ответ показан в истории мессенджера.
   - Сбой первого письма показан на 1440, 768 и 375 с заполненными полями.
+- **Второй круг ревью: исправлений нет.** Три роли прочли коммит d917f1e8a и приняли закрытие
+  находок первого круга. Новые находки сняты с причиной:
+  - Описание пустой ленты при `composerDisabled`: это загрузка и отправка, а не запрет ответа.
+  - У админки «Повторить»: это её прежняя надпись, и её e2e ждёт этот текст.
+  - Остальные находки ждут витрину утром. Это заполнение полей шагом `play` в кадре, цвет
+    отметки сбоя против кадра 9019:592 и полоса 769–1079 в окне одобрения витрины. Сюда же
+    относятся новые снимки `--tablet-intake-failed`, `--phone-intake-failed` и смена кадра
+    `chat--messenger`.
 - **Первый круг ревью: снято с причиной.**
   - Колонка ошибки 560 во весь экран: в макете тело 560 (узел 9019:664).
   - Кнопка «Retry» под показанными строками списка: в брифе только ошибка всего списка.
@@ -50,18 +58,18 @@
   - Полоса 769–1079 во весь экран: её показали владельцу при одобрении макета.
 - **Тесты `message-bus-admin-common-core-util` падают в этой копии и без правки** — 18 из 57,
   «Need to call TestBed.initTestEnvironment() first». Это сбой окружения копии.
-- Файл добавлен: `libs/message-bus-admin/common/core/util/src/lib/admin-labels.ts` — русские подписи новых ключей кита у админки.
-- Файл добавлен: `apps/chat-talks-page/src/app/talks-words.ts` — русские подписи новых ключей кита у страницы разговоров.
-- Файл добавлен: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-matrix.component.ts` — свой несостоявшийся ответ в истории мессенджера.
+- **Файл добавлен:** `libs/message-bus-admin/common/core/util/src/lib/admin-labels.ts` — русские подписи новых ключей кита у админки.
+- **Файл добавлен:** `apps/chat-talks-page/src/app/talks-words.ts` — русские подписи новых ключей кита у страницы разговоров.
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-matrix.component.ts` — свой несостоявшийся ответ в истории мессенджера.
 
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.html` — цвет знака заглушки ошибки задаёт разметка `[color]`, а не стили.
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/empty-state/rt-load-error.ts` — заголовок ошибки чата берётся отсюда; добавлен параметр ключа подписи.
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.end.spec.ts` — сюда переехал блок тестов кнопки профиля: спек шапки упирался в 500 строк.
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/workspace/Overview.mdx` — страница витрины перечисляет входы, и новый вход `background` встал в её таблицу.
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.model.ts` — тип `IRtWorkspace.Background` для входа фона.
-- Файл добавлен: `projects/ui-kit-v2/src/lib/components/workspace/stories/component/test-workspace-matrix.component.ts` — история `Surface` рисует случай матрицы с наполненными зонами.
-- Файл добавлен: `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.readonly.spec.ts` — тест ждал прежний текст пустой ленты «No messages yet.».
-- Файл добавлен: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.states.spec.ts` — тест ждал прежний заголовок ошибки разговора.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.html` — цвет знака заглушки ошибки задаёт разметка `[color]`, а не стили.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/empty-state/rt-load-error.ts` — заголовок ошибки чата берётся отсюда; добавлен параметр ключа подписи.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.end.spec.ts` — сюда переехал блок тестов кнопки профиля: спек шапки упирался в 500 строк.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/Overview.mdx` — страница витрины перечисляет входы, и новый вход `background` встал в её таблицу.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.model.ts` — тип `IRtWorkspace.Background` для входа фона.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/stories/component/test-workspace-matrix.component.ts` — история `Surface` рисует случай матрицы с наполненными зонами.
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.readonly.spec.ts` — тест ждал прежний текст пустой ленты «No messages yet.».
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.states.spec.ts` — тест ждал прежний заголовок ошибки разговора.
 
 - **Точка у кнопки меню берёт `section.unread`, а не зовёт `unreadOf` сама** — рейка и шапка
   получают разделы уже разложенными (`toSections`), и их `unread` посчитан `unreadOf`. Решение
