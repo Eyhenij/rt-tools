@@ -11,7 +11,7 @@ Then each bubble holds the author and the text of its quote before the text of t
 
 ### SC-UKV-2171 — a reply without a quote has no quote node
 
-Given a reply carries no quote, or an empty one
+Given a reply carries no quote, or `null` in its place
 When the thread is drawn
 Then the bubble holds no quote
 

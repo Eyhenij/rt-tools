@@ -82,6 +82,7 @@ describe('цитата в реплике чата', (): void => {
         expect(list).toContain(`block-size: calc(${height})`);
         expect(chat.split(`padding-block-start: ${inset}`).length - 1).toBeGreaterThanOrEqual(2);
         expect(chat).toContain(`--rt-toolbar-height: calc(${height} - var(--rt-chat-messenger-border-width))`);
-        expect(chat).toContain('.rt-workspace--breakpoint:not(.rt-workspace--single) .rt-workspace__center .rt-chat--messenger');
+        expect(chat).toContain('.rt-workspace--breakpoint:not(.rt-workspace--single)');
+        expect(chat).toContain('.rt-workspace__list:has(.rt-thread-list--messenger)');
     });
 });

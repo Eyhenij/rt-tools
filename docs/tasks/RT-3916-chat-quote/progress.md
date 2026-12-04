@@ -33,6 +33,12 @@
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` — превышение: новый файл, класс цитаты.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-header-line.component.ts` — превышение: новый файл, обёртка истории.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-quote.component.ts` — превышение: новый файл, обёртка истории.
+- **Первый круг ревью:** qa-engineer, goal-critic и product-strategist, серьёзных промахов в коде нет.
+    - Исправлено: линия шапки теперь берётся только рядом со списком вида `messenger`. Справка называет
+      условие `detailsInHeader` на 769–1080 и вид отозванной цитаты на залитом пузыре.
+    - Списано: контраст имени в обычном виде, 3,08 на своём пузыре. Это цвет автора реплики из кита, и
+      владелец одобрил его на макете.
+    - Списано: числа высоты повторяют числа списка, их расхождение ловит тест SC-UKV-2175.
 - **Цена:** стили чата знают классы рабочего места: смена этих классов уведёт линию шапки.
 - **Отменено:** нет.
 

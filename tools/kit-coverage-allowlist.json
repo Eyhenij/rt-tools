@@ -65,7 +65,7 @@
     "ng-template[rtThreadListError]": "projects/ui-kit-v2/src/lib/components/thread-list/stories/thread-list-states.stories.ts",
     "ng-template[rtWorkspaceDetailsError]": "projects/ui-kit-v2/src/lib/components/workspace-details/stories/workspace-details-states.stories.ts",
     "rt-chat-quote": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-quote.stories.ts",
-    "ng-template[rtChatEmpty]":"projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
+    "ng-template[rtChatEmpty]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
     "ng-template[rtChatError]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
     "ng-template[rtTableEmpty], ng-template[rtTableEmptyState]": "projects/ui-kit-v2/src/lib/components/table/stories/table-states.stories.ts",
     "ng-template[rtTableError]": "projects/ui-kit-v2/src/lib/components/table/stories/table-states.stories.ts",

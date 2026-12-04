@@ -184,13 +184,19 @@
         }
     }
 
-    // Список и разговор рядом: в одну колонку соседней шапки нет, и шапка разговора прежней высоты
-    .rt-workspace--breakpoint:not(.rt-workspace--single) .rt-workspace__center .rt-chat--messenger:not(.rt-chat--expanded) {
+    // Рядом стоит список того же вида: без него и в одну колонку шапка разговора прежней высоты
+    .rt-workspace--breakpoint:not(.rt-workspace--single)
+        > .rt-workspace__list:has(.rt-thread-list--messenger)
+        ~ .rt-workspace__center
+        .rt-chat--messenger:not(.rt-chat--expanded) {
         @include header-on-list-line;
     }
 
     @include bp.place-min(bp.$rt-bp-md) {
-        .rt-workspace:not(.rt-workspace--breakpoint) .rt-workspace__center .rt-chat--messenger:not(.rt-chat--expanded) {
+        .rt-workspace:not(.rt-workspace--breakpoint)
+            > .rt-workspace__list:has(.rt-thread-list--messenger)
+            ~ .rt-workspace__center
+            .rt-chat--messenger:not(.rt-chat--expanded) {
             @include header-on-list-line;
         }
     }

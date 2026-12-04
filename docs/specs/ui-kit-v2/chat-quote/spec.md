@@ -37,7 +37,7 @@ content. Next to each other their lines part, and every application aligns them 
 - **The text of a recalled quote is muted and italic.** On the filled bubble of one's own it is only italic: a paler text would lose its contrast there.
 - **A removed reply shows no quote.** The removed mark stands instead of the whole content.
 - **The quote takes no press.** It is text, not a button.
-- **Next to the list the header of the messenger conversation ends on the line of the list header.** The content of the conversation header does not move that line, and the rows of both headers stand on one middle.
+- **Next to the list the header of the messenger conversation ends on the line of the list header.** The list is of the messenger look too. The content of the conversation header does not move that line, and the rows of both headers stand on one middle. A bar of buttons the workspace puts above the conversation moves it down; `detailsInHeader` removes that bar.
 - **In one column the header of the conversation keeps its own height.** There is no header next to it.
 
 ## What is out of scope
