@@ -48,7 +48,7 @@ test.describe('the language choice of the entry page', () => {
         await expect(sheetOf(page)).toHaveCount(0);
     });
 
-    test('SC-UKV-2111 — on a phone Escape with nothing to apply closes the sheet and keeps the language', async ({ page }) => {
+    test('SC-UKV-2134 — on a phone Escape with nothing to apply closes the sheet and keeps the language', async ({ page }) => {
         await page.setViewportSize({ width: 375, height: 812 });
         await openLocales(page);
         const trigger: Locator = page.getByTestId('kc-locales').getByTestId('select-trigger');

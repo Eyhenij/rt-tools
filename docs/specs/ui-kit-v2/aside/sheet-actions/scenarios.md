@@ -288,14 +288,14 @@ Then the menu icon and the dangerous icon stand round, 40 by 40, in the look of 
 an icon stands as an icon, the button without one keeps its label; the filter icon keeps its own look;
 and when the sheet becomes a panel again, every icon of the slot returns to the look the panel gave it
 
-### SC-UKV-2108 — the kit's menu in the panel header takes the look of «×» in the sheet
+### SC-UKV-2131 — the kit's menu in the panel header takes the look of «×» in the sheet
 
 Given a panel whose header slot `[asideActions]` holds the kit's menu with a trigger of size `sm`
 When the panel opens as a sheet 375 points wide
 Then the menu button stands round, 40 by 40, in the look of «×»; and when the sheet becomes a panel
 again, the button returns to its own look and size
 
-### SC-UKV-2109 — a dangerous icon of the header slot stands last on the right of the sheet header
+### SC-UKV-2132 — a dangerous icon of the header slot stands last on the right of the sheet header
 
 Given a panel whose header slot `[asideActions]` holds a dangerous icon first and a menu after it, and
 whose footer holds «Дублировать» with an icon
@@ -304,7 +304,7 @@ Then the header holds, from left to right, the menu, «Дублировать» 
 button without an icon keeps its place; when the icons of the footer change, the dangerous icon stays
 last; and when the sheet becomes a panel again, the slot stands in the order of the panel
 
-### SC-UKV-2110 — the list of the footer buttons changes while the sheet is open
+### SC-UKV-2133 — the list of the footer buttons changes while the sheet is open
 
 Given a panel open as a sheet whose footer buttons the application draws from a list, some of them
 moved into the header and behind «⋮»
@@ -313,7 +313,7 @@ When the application inserts a button before a moved one, swaps a button of the 
 Then nothing fails, every button stands in its place by its own sign, the taken one is gone, a focused
 button of the header keeps the focus, and outside the sheet the footer has the order of the list
 
-### SC-UKV-2118 — the list in the heading column changes while the sheet is open
+### SC-UKV-2141 — the list in the heading column changes while the sheet is open
 
 Given a panel open as a sheet whose heading column the application fills from a list
 When the application inserts, swaps or takes away an item

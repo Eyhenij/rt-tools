@@ -122,7 +122,7 @@ describe('Список кнопок подвала панели меняется
         headingNotes.set([]);
     });
 
-    it('SC-UKV-2118 — содержимое колонки заголовка, вставленное при открытой шторке, встаёт под шапку по порядку', async (): Promise<void> => {
+    it('SC-UKV-2141 — содержимое колонки заголовка, вставленное при открытой шторке, встаёт под шапку по порядку', async (): Promise<void> => {
         headingNotes.set(['обновлено', 'проверено']);
         await open([SAVE]);
         const underHeader: () => string[] = (): string[] =>
@@ -150,7 +150,7 @@ describe('Список кнопок подвала панели меняется
         expect(document.activeElement).toBe(document.querySelector('[qa-dataid="note-новое"]'));
     });
 
-    it('SC-UKV-2110 — кнопка, вставленная перед перенесённой, встаёт на своё место', async (): Promise<void> => {
+    it('SC-UKV-2133 — кнопка, вставленная перед перенесённой, встаёт на своё место', async (): Promise<void> => {
         await open([COPY, SAVE]);
 
         footButtons.set([ARCHIVE, COPY, SAVE]);
@@ -161,7 +161,7 @@ describe('Список кнопок подвала панели меняется
         expect(placeOf('save')).toBe('footer');
     });
 
-    it('SC-UKV-2110 — кнопки шапки и «⋮» меняются местами, вне переноса порядок тот, что дал список', async (): Promise<void> => {
+    it('SC-UKV-2133 — кнопки шапки и «⋮» меняются местами, вне переноса порядок тот, что дал список', async (): Promise<void> => {
         await open([COPY, ARCHIVE, SAVE]);
 
         footButtons.set([ARCHIVE, COPY, SAVE]);
@@ -176,7 +176,7 @@ describe('Список кнопок подвала панели меняется
         expect(footerOrder()).toEqual(['archive', 'copy', 'save']);
     });
 
-    it('SC-UKV-2110 — снятая кнопка уходит, соседи остаются на местах', async (): Promise<void> => {
+    it('SC-UKV-2133 — снятая кнопка уходит, соседи остаются на местах', async (): Promise<void> => {
         await open([COPY, ARCHIVE, SAVE]);
 
         footButtons.set([ARCHIVE, SAVE]);
@@ -192,7 +192,7 @@ describe('Список кнопок подвала панели меняется
         expect(foot('save')).toBeNull();
     });
 
-    it('SC-UKV-2110 — кнопка шапки в фокусе держит его, когда список сменился', async (): Promise<void> => {
+    it('SC-UKV-2133 — кнопка шапки в фокусе держит его, когда список сменился', async (): Promise<void> => {
         await open([COPY, SAVE]);
         foot('copy').focus();
 

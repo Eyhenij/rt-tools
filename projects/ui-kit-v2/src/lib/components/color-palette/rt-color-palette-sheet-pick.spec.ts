@@ -101,4 +101,30 @@ describe('Свой цвет палитры в шторке', (): void => {
         expect(changes).toEqual(['#00ff00']);
         expect(sheetShown()).toBe(false);
     });
+
+    it('SC-UKV-2140 — палитра, выключенная при открытой шторке, по «Применить» не пишет', (): void => {
+        const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
+        const fixture: ComponentFixture<RtColorPaletteComponent> = createRtFixture(RtColorPaletteComponent, {}, { providers });
+        const changes: Array<string | null> = [];
+        fixture.componentInstance.writeValue('#808080');
+        fixture.componentInstance.registerOnChange((next: string | null): void => {
+            changes.push(next);
+        });
+        settle(fixture);
+        (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('[qa-dataid="color-palette-custom"]')?.click();
+        settle(fixture);
+        const hex: HTMLInputElement = inSheet('color-picker-hex')?.querySelector('input') as HTMLInputElement;
+        hex.value = '#00ff00';
+        hex.dispatchEvent(new Event('input'));
+        settle(fixture);
+
+        fixture.componentInstance.setDisabledState(true);
+        settle(fixture);
+        (inSheet('color-palette-sheet-apply') as HTMLButtonElement).click();
+        settle(fixture);
+
+        expect(changes).toEqual([]);
+        expect(sheetShown()).toBe(false);
+        expect(fixture.componentInstance.displayText()).toBe('#808080');
+    });
 });

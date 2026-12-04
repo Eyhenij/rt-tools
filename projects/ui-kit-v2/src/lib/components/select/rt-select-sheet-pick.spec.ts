@@ -327,7 +327,7 @@ describe('Отметка в шторке выбора', (): void => {
         expect(marked()).toEqual(['Казань']);
     });
 
-    it('SC-UKV-2111 — Escape на кнопке поля спрашивает о неприменённой отметке, без неё закрывает', (): void => {
+    it('SC-UKV-2134 — Escape на кнопке поля спрашивает о неприменённой отметке, без неё закрывает', (): void => {
         const { fixture, changes }: IPickFixture = setup();
         open(fixture);
         tapCard(fixture, 2);
@@ -350,7 +350,7 @@ describe('Отметка в шторке выбора', (): void => {
         document.removeEventListener('keydown', around);
     });
 
-    it('SC-UKV-2117 — выключенное поле не пишет и там, где нажатие по карточке применяет сразу', (): void => {
+    it('SC-UKV-2140 — выключенное поле не пишет и там, где нажатие по карточке применяет сразу', (): void => {
         const { fixture, changes }: IPickFixture = setup({ sheetTapApplies: true });
         open(fixture);
         fixture.componentRef.setInput('disabled', true);
@@ -361,7 +361,7 @@ describe('Отметка в шторке выбора', (): void => {
         expect(changes).toEqual([]);
     });
 
-    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2140 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
         const { fixture, changes }: IPickFixture = setup();
         open(fixture);
         tapCard(fixture, 2);
