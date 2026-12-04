@@ -247,7 +247,7 @@ describe('Динамический селектор в нижней шторке
         expect(document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open')).toBeNull();
     });
 
-    it('SC-UKV-2140 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2160 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
         const fixture: TFixture = open();
         inSheet('[qa-dataid="dynamic-selector-option"] [role="checkbox"]')[0].click();
         fixture.componentRef.setInput('disabled', true);

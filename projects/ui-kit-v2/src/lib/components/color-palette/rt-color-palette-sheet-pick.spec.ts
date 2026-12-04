@@ -102,7 +102,7 @@ describe('Свой цвет палитры в шторке', (): void => {
         expect(sheetShown()).toBe(false);
     });
 
-    it('SC-UKV-2140 — палитра, выключенная при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2160 — палитра, выключенная при открытой шторке, по «Применить» не пишет', (): void => {
         const providers: Provider[] = [{ provide: BreakpointsService, useValue: new BreakpointsStub() }];
         const fixture: ComponentFixture<RtColorPaletteComponent> = createRtFixture(RtColorPaletteComponent, {}, { providers });
         const changes: Array<string | null> = [];

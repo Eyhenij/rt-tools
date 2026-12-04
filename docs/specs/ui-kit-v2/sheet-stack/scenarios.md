@@ -44,7 +44,7 @@ sheet keeps its own panel in place and its own dim
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-stack.spec.ts`.
 
-### SC-UKV-2134 — Escape on the button of a field asks about a mark in its sheet
+### SC-UKV-2154 — Escape on the button of a field asks about a mark in its sheet
 
 Given a select or a multiselect open in its sheet with a mark not applied and the focus on the field
 When Escape is pressed
@@ -55,7 +55,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec
 `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet-review.spec.ts`,
 `apps/auth-example-e2e/src/locale-sheet.spec.ts`.
 
-### SC-UKV-2135 — a panel inside the content of a field keeps its own header
+### SC-UKV-2155 — a panel inside the content of a field keeps its own header
 
 Given a field with its own templates of the sheet header and of «⋮», and a panel of the application
 inside its content
@@ -64,7 +64,7 @@ Then the header and «⋮» of the field are not drawn in it, while the list of 
 
 Covered: `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet-options.directive.spec.ts`.
 
-### SC-UKV-2136 — an icon of the sheet header switched off under the focus gives it to the sheet
+### SC-UKV-2156 — an icon of the sheet header switched off under the focus gives it to the sheet
 
 Given an open sheet with the focus on «Сбросить» in its header
 When the reset switches the icon off
@@ -72,7 +72,7 @@ Then the focus stands on the panel of the sheet, not on the page
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-focus.spec.ts`.
 
-### SC-UKV-2137 — «back» from «⋮» returns the focus in the sheet of a field too
+### SC-UKV-2157 — «back» from «⋮» returns the focus in the sheet of a field too
 
 Given the sheet of a field open on its second screen «⋮»
 When the chevron brings the first screen back
@@ -80,7 +80,7 @@ Then the focus stands on «⋮»
 
 Covered: `projects/ui-kit-v2/src/lib/components/bottom-sheet/rt-bottom-sheet-focus.spec.ts`.
 
-### SC-UKV-2140 — a field switched off while its sheet is open writes nothing
+### SC-UKV-2160 — a field switched off while its sheet is open writes nothing
 
 Given a select, a multiselect, an autocomplete, a dynamic selector, a date, a period or a colour palette
 open in its sheet

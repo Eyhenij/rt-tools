@@ -103,7 +103,7 @@ describe('RtDateRangeComponent — подвал шторки: «Применит
         expect((node(fixture, 'date-range-sheet-reset')?.querySelector('button') as HTMLButtonElement).disabled).toBe(true);
     });
 
-    it('SC-UKV-2138 — «Применить» с теми же днями закрывает шторку и об изменении не сообщает', (): void => {
+    it('SC-UKV-2158 — «Применить» с теми же днями закрывает шторку и об изменении не сообщает', (): void => {
         const { fixture, changes }: ISheet = openWith({ start: '2026-09-10', end: '2026-09-14' });
         const events: unknown[] = [];
         fixture.componentInstance.selectionChange.subscribe((value: unknown): number => events.push(value));
@@ -117,7 +117,7 @@ describe('RtDateRangeComponent — подвал шторки: «Применит
         expect(events).toEqual([]);
     });
 
-    it('SC-UKV-2139 — окно стало шире и снова уже: шторка сама не открывается', (): void => {
+    it('SC-UKV-2159 — окно стало шире и снова уже: шторка сама не открывается', (): void => {
         const width: BehaviorSubject<number> = new BehaviorSubject<number>(375);
         const { fixture }: ISheet = openWith(null, width);
         expect(sheetShown(fixture)).toBe(true);
@@ -130,7 +130,7 @@ describe('RtDateRangeComponent — подвал шторки: «Применит
         expect(sheetShown(fixture)).toBe(false);
     });
 
-    it('SC-UKV-2140 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2160 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
         const { fixture, changes }: ISheet = openWith({ start: '2026-09-10', end: '2026-09-14' });
         tapDay(fixture, '2026-09-11');
         tapDay(fixture, '2026-09-12');

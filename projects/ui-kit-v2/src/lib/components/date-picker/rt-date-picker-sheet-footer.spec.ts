@@ -202,7 +202,7 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(el(time, '[qa-dataid="bottom-sheet-header"] [qa-dataid="date-panel-now"]')).toBeNull();
     });
 
-    it('SC-UKV-2139 — окно стало шире и снова уже: шторка даты сама не открывается', (): void => {
+    it('SC-UKV-2159 — окно стало шире и снова уже: шторка даты сама не открывается', (): void => {
         const fixture: TFixture = field('date', '2026-09-10');
         const width: NarrowBreakpointsService = TestBed.inject(BreakpointsService) as unknown as NarrowBreakpointsService;
         openSheet(fixture);
@@ -216,7 +216,7 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(sheetOpen(fixture)).toBe(false);
     });
 
-    it('SC-UKV-2140 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2160 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
         const fixture: TFixture = field('date', '2026-09-10');
         openSheet(fixture);
         tapDay(fixture, '2026-09-14');
