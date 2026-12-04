@@ -289,3 +289,27 @@ When `plan-drift-call --push` runs
 Then it exits 1 with «роль нашла правку мимо плана: пересмотр или откат»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2170 — a window about a plan on the main branch refuses
+
+Given the checked-out main branch
+When a window with «Одобряю» about a plan is asked
+Then it is refused with «an epic plan on its epic branch, a task plan on its task branch», and a window about anything else passes
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2171 — a window about the epic plan stands after the roles and only in the exact form
+
+Given an epic branch whose plan of the epics names it in its branch field
+When a window about the plan is asked
+Then it is refused while a role of the path has no canonical reading of the epic plan fingerprint. It is refused in any form but the one `plan-window` prints, and passes in that form. The fingerprint ignores the column «Состояние» and changes with a new task row
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2172 — plan-red on the epic branch writes the epic plan mark
+
+Given the roles read the epic plan and the owner chose «Одобряю план <epic>» in the exact window
+When `plan-red` runs on the epic branch
+Then it writes the approval mark of the branch with the epic plan fingerprint and the sign `epic`
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
