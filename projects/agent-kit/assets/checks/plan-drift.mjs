@@ -1,0 +1,213 @@
+/**
+ * Whether the files of a branch stand inside its approved plan.
+ *
+ *   node task-flow-script.mjs plan-drift-call [--branch <name>] [--push]
+ *
+ * A branch other than the main one names every file it changed outside the service directories in its plan:
+ * by an exact path in the footprint or in the Modules row of the effective plan, or by the line
+ * «Файл добавлен» of the progress. A copy laid out from the package is named by its resource. A branch with
+ * code and no plan, a plan whose mark does not hold, a light plan with a full diff, a file past its budget, an
+ * edit inside a merge in a file only one side changed and a server copy ahead of the check are refused. The
+ * epic branch judges the tasks merged after the first commit that carried the end-of-turn hook by their own
+ * plans and refuses its own commits with code; what was merged before is history.
+ *
+ * The verdict is one JSON line `{"refuse","text","outside"}`; `--push` prints the text and exits with 1 on a
+ * refusal, for the set before a push. A broken check refuses: the turn and the push wait for its repair.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
+const { planOf, LIFT } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
+const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
+
+/** The directories the course of the work writes: they are never judged against the plan. */
+const SERVICE = [/^docs\/tasks\//, /^docs\/archive\//, /^docs\/plans\//, /^\.claude\/rt-kit\/proposals/, /^\.claude\/rt-kit\/postmortems\//, /^\.claude\/rt-kit\/assignments\.md$/];
+const service = (file) => SERVICE.some((pattern) => pattern.test(file));
+/** A document: a branch without a plan may change it. */
+const documentOf = (file) => service(file) || file.startsWith('docs/') || file.endsWith('.md');
+const HOOK = '.claude/hooks/plan-drift-stop.sh';
+const KEY = /\b([A-Z]+-\d+)-[\w.-]+/;
+
+const gitIn = (root) => (args) => {
+    const out = spawnSync('git', ['-c', 'core.quotePath=false', ...args], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+    // Only the end is cut: a line of `status --porcelain` begins with a space that carries its meaning.
+    return out.status === 0 ? out.stdout.trimEnd() : null;
+};
+const lines = (text) => (text ? text.split('\n').filter(Boolean) : []);
+
+/** The cell of a decision row by its name, English or Russian. */
+const rowOf = (text, names) => text.split('\n').find((line) => new RegExp(`^\\|\\s*(?:${names})\\s*\\|`, 'iu').test(line)) ?? '';
+const ticked = (text) => [...text.matchAll(/`([^`]+)`/g)].map(([, one]) => one);
+/** An exact path from the root: a directory, a mask and a bare file name name nothing. */
+const exact = (path) => path.includes('/') && !path.endsWith('/') && !path.includes('*') && !path.includes('<');
+
+/** The paths an effective plan names: the footprint, the Modules row and the lines «Файл добавлен». */
+export function namedOf(text) {
+    const footprint = text.split(/^## /m).find((part) => /^(?:Task footprint|След задачи)/u.test(part)) ?? '';
+    const rows = footprint.split('\n').filter((line) => /^\|/.test(line)).flatMap((line) => ticked(line.split('|').slice(2).join('|')));
+    const modules = ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]);
+    const added = text.split('\n').map((line) => line.match(LIFT.added)?.[1]).filter(Boolean);
+    return new Set([...rows, ...modules, ...added].filter(exact));
+}
+
+/** The budgets of the Budget row: `path` up to N lines, or `path` plus N over the base. */
+export function budgetsOf(text) {
+    const row = rowOf(text, 'Budget|Бюджет');
+    return [...row.matchAll(/`([^`]+)`\s+(up to|до|plus|плюс)\s+(\d+)/giu)].map(([, path, word, n]) => ({ path, grows: /plus|плюс/iu.test(word), lines: Number(n) }));
+}
+
+/** A laid-out copy names its resource in its header: `rt-kit v… · <resource> · <digest>`. */
+const resourceOf = (root, file) => {
+    const path = join(root, file);
+    if (!existsSync(path)) return null;
+    return readFileSync(path, 'utf8').split('\n').slice(0, 12).join('\n').match(/rt-kit v\S+ · (\S+) ·/)?.[1] ?? null;
+};
+const namedBy = (named, root) => (file) => named.has(file) || ((resource) => resource !== null && [...named].some((one) => one === resource || one.endsWith(`/${resource}`)))(resourceOf(root, file));
+
+/** The files a range changed: renames by their new name, the working copy and the untracked files with the head. */
+function changesOf(git, from, to) {
+    const files = lines(git(['diff', '--name-status', '-M', from, to])).map((line) => line.split('\t').pop());
+    if (to !== 'HEAD') return files;
+    const working = lines(git(['status', '--porcelain', '--untracked-files=all'])).map((line) => line.slice(3).split(' -> ').pop());
+    return [...new Set([...files, ...working])];
+}
+
+/** The files a merge edited itself: changed against every parent, while only one side, or none, changed them. */
+function mergeEdits(git, merge) {
+    const parents = (git(['rev-list', '--parents', '-n', '1', merge]) ?? '').split(' ').slice(1);
+    if (parents.length < 2) return [];
+    const base = git(['merge-base', ...parents]);
+    const sides = parents.map((parent) => new Set(lines(git(['diff', '--name-only', base, parent]))));
+    return lines(git(['diff-tree', '--cc', '--name-only', '--no-commit-id', merge])).filter((file) => !sides.every((side) => side.has(file)));
+}
+
+/** The base the branch is judged against: the main branch or the epic branch it was taken from, the closest one. */
+function baseOf(git, root, branch) {
+    const plans = join(root, 'docs/plans');
+    const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
+    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
+    const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
+    return { base: candidates.sort((a, b) => ahead(a) - ahead(b))[0] ?? null, epic: epics.includes(branch) };
+}
+
+/** The verdict on a task branch or a branch without a key. */
+function taskFault(git, root, branch, base, ctx) {
+    // A branch its base already took is judged against the base as it stood before that merge.
+    const merged = git(['merge-base', '--is-ancestor', 'HEAD', base]) !== null && lines(git(['rev-list', '--merges', '--ancestry-path', '--reverse', `HEAD..${base}`]))[0];
+    const from = git(['merge-base', merged ? `${merged}^1` : base, 'HEAD']);
+    const files = changesOf(git, from, 'HEAD').filter((file) => !service(file));
+    const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
+    if (!plan) {
+        const code = files.filter((file) => !documentOf(file));
+        return code.length > 0 ? [`план не одобрен: ${code.join(', ')} — план задачи, роли и окно до кода`] : [];
+    }
+    const faults = [];
+    const named = namedBy(namedOf(plan.text), root);
+    const code = files.filter((file) => !documentOf(file));
+    if (code.length > 0 && !ctx.holds(branch, plan.sha)) faults.push('план изменён после одобрения: роли и окно');
+    if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push('лёгкий план, дифф полного пути: роли и окно');
+    const outside = files.filter((file) => !named(file));
+    const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
+    const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
+    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);
+    if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
+    for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
+        if (!files.includes(path) || !existsSync(join(root, path))) continue;
+        const now = readFileSync(join(root, path), 'utf8').split('\n').length - 1;
+        const allowed = grows ? (git(['show', `${from}:${path}`]) ?? '').split('\n').length - 1 + limit : limit;
+        if (now > allowed) faults.push(`${path}: ${now} строк, бюджет ${allowed}`);
+    }
+    const server = git(['rev-parse', '--verify', '--quiet', `origin/${branch}`]);
+    if (server && git(['merge-base', '--is-ancestor', server, 'HEAD']) === null) {
+        const gone = changesOf(git, git(['merge-base', base, server]), server).filter((file) => !service(file) && !named(file));
+        if (gone.length > 0) faults.push(`ветка ушла мимо проверки: ${gone.join(', ')} — откат на сервере или пересмотр`);
+    }
+    return { faults, outside: [...outside, ...inside] };
+}
+
+/** The verdict on an epic branch: the tasks merged after the hook came, by their plans; its own code commits. */
+function epicFault(git, root) {
+    const from = git(['merge-base', 'origin/main', 'HEAD']);
+    const chain = lines(git(['rev-list', '--first-parent', '--reverse', `${from}..HEAD`]));
+    const start = chain.findIndex((sha) => git(['cat-file', '-e', `${sha}:${HOOK}`]) !== null);
+    const faults = [];
+    const outside = [];
+    for (const sha of start < 0 ? [] : chain.slice(start)) {
+        const parents = (git(['rev-list', '--parents', '-n', '1', sha]) ?? '').split(' ').slice(1);
+        const files = lines(git(['diff', '--name-only', `${sha}^1`, sha])).filter((file) => !service(file));
+        if (parents.length < 2) {
+            const code = files.filter((file) => !documentOf(file));
+            if (code.length > 0) faults.push(`код эпика приходит слиянием задачи: ${sha.slice(0, 9)} правит ${code.join(', ')}`);
+            continue;
+        }
+        const edits = mergeEdits(git, sha).filter((file) => !service(file));
+        if (edits.length > 0) faults.push(`правка внутри слияния ${sha.slice(0, 9)}: ${edits.join(', ')}`);
+        if (git(['merge-base', '--is-ancestor', parents[1], 'origin/main']) !== null) continue;
+        const branch = (git(['log', '-1', '--format=%B', sha]) ?? '').match(KEY)?.[0];
+        const path = branch && `docs/tasks/${branch}/plan.md`;
+        const added = path && lines(git(['log', '--diff-filter=A', '--format=%H', parents[1], '--', path])).pop();
+        if (!added) {
+            faults.push(`слияние ${sha.slice(0, 9)} не называет задачу с планом`);
+            continue;
+        }
+        const named = namedBy(namedOf(git(['show', `${added}:${path}`]) ?? ''), root);
+        const out = files.filter((file) => !named(file));
+        if (out.length > 0) faults.push(`${branch.match(KEY)[1]}: ${out.join(', ')} — вне плана задачи`);
+        outside.push(...out, ...edits);
+    }
+    return { faults, outside };
+}
+
+/** The verdict on the branch checked out in `root`, named `branch`. */
+export function driftFault(ctx, branch) {
+    const git = gitIn(ctx.root);
+    const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
+    if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
+    const { base, epic } = baseOf(git, ctx.root, branch);
+    if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
+    const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx);
+    const { faults, outside } = Array.isArray(found) ? { faults: found, outside: [] } : found;
+    return { refuse: faults.length > 0, text: faults.join('; '), outside };
+}
+
+/** The path of the review by the tree's command: its `--check` answers 1 when a light plan has a full diff. */
+const pathFullOf = (root) => (base) => {
+    const command = JSON.parse(gitIn(root)(['show', 'HEAD:.claude/rt-kit/checks.json']) ?? '{}').planRolesCommand ?? '';
+    if (!command.includes('--roles')) return false;
+    return spawnSync('sh', ['-c', `${command.replace('--roles', '--check')} --base "$1"`, 'sh', base], { cwd: root, encoding: 'utf8' }).status === 1;
+};
+
+export function runDriftCommand(command, args, ctx) {
+    const at = args.indexOf('--branch');
+    const named = at >= 0 ? args[at + 1] : null;
+    const full = { pathFull: pathFullOf(ctx.root), ...ctx };
+    let verdict;
+    const home = process.cwd();
+    let holder = null;
+    try {
+        if (named) {
+            holder = mkdtempSync(join(tmpdir(), 'rt-plan-drift-'));
+            if (gitIn(ctx.root)(['worktree', 'add', '-q', '--detach', join(holder, 'tree'), named]) === null) throw new Error(`no branch ${named}`);
+            process.chdir(join(holder, 'tree'));
+            verdict = driftFault({ ...full, root: process.cwd() }, named);
+        } else {
+            process.chdir(ctx.root);
+            verdict = driftFault(full, gitIn(ctx.root)(['branch', '--show-current']));
+        }
+    } catch (error) {
+        verdict = { refuse: true, text: `plan-drift-call: the check broke — ${error.message}; the turn and the push wait for its repair`, outside: [] };
+    } finally {
+        process.chdir(home);
+        if (holder) {
+            gitIn(ctx.root)(['worktree', 'remove', '--force', join(holder, 'tree')]);
+            rmSync(holder, { recursive: true, force: true });
+        }
+    }
+    if (args.includes('--push')) return { lines: verdict.refuse ? [verdict.text] : [], code: verdict.refuse ? 1 : 0 };
+    return { lines: [JSON.stringify(verdict)], code: 0 };
+}

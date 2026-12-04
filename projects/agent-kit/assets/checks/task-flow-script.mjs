@@ -49,7 +49,8 @@ import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
-import { planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { holdsOf, planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { runDriftCommand } from './plan-drift.mjs';
 import { runPlanCommand } from './plan-commands.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
@@ -180,7 +181,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -321,9 +322,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-drift-call'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -360,6 +361,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
             const result = runPlanCommand(command, process.argv.slice(3), ctx);
             console.log(result.lines.join('\n'));
+            process.exit(result.code);
+        } else if (command === 'plan-drift-call') {
+            const source = await openSources(model, dirname(path));
+            const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim();
+            const result = runDriftCommand(command, process.argv.slice(3), { root, holds: holdsOf(root, source), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' });
+            if (result.lines.length > 0) console.log(result.lines.join('\n'));
             process.exit(result.code);
         } else if (command === 'states') console.log(stateLines(model).join('\n'));
         else if (command === 'step') {

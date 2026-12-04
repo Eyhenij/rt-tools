@@ -138,14 +138,17 @@ export function planAskInput(root, source) {
     const text = readFileSync(0, 'utf8');
     const input = text.trim() ? JSON.parse(text) : null;
     if (input?.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
-    const task = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
     return {
         input,
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
-        holds: (branch, sha) => approvalFault(source('marks').approval(branch), sha, task(branch), openRecords(root)) === null,
+        holds: holdsOf(root, source),
     };
 }
+
+/** Whether the approval mark of a branch holds for the plan commit: the window and the check of the files ask it. */
+export const holdsOf = (root, source) => (branch, sha) =>
+    approvalFault(source('marks').approval(branch), sha, branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch, openRecords(root)) === null;
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
 const decisionRefusal = (text) =>

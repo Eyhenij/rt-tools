@@ -12,8 +12,8 @@
 
 - [x] 1.1 Сценарии SC-AK-2154…SC-AK-2167 в описании `plan-read`
 - [x] 1.2 Набор `plan-drift.test.sh` с этими случаями, красный на пустом решении
-- [>] 1.3 `plan-drift.mjs:driftFault`, строка «Файл добавлен» в `plan-text.mjs` и команда `plan-drift-call`
-- [ ] 2.1 Команда `plan-diff-read` и решение `diffProofFault`, случаи SC-AK-2168 и SC-AK-2169
+- [x] 1.3 `plan-drift.mjs:driftFault`, строка «Файл добавлен» в `plan-text.mjs` и команда `plan-drift-call`
+- [>] 2.1 Команда `plan-diff-read` и решение `diffProofFault`, случаи SC-AK-2168 и SC-AK-2169
 - [ ] 2.2 Тело `qa-engineer` называет `plan-diff-read` и строку `PLAN-DIFF`
 - [ ] 3.1 `plan-epic.mjs:epicPlanOf`, окна о плане в `planAsk` и метка в `runPlanRed`, случаи SC-AK-2170…SC-AK-2172
 - [ ] 3.2 Хук `plan-drift-stop.sh`, его строки в таблице решений, мера событий на 32 и строка `plan-drift-call --push` набора, случай SC-AK-2173
