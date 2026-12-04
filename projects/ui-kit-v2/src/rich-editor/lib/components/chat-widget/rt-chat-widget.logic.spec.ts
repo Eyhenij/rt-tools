@@ -1,4 +1,13 @@
-import { canSendIntake, withQuickQuestion, IRtChatWidgetSendGate } from './rt-chat-widget.logic';
+import { FormControl } from '@angular/forms';
+
+import {
+    canSendIntake,
+    rtChatWidgetEmail,
+    rtChatWidgetNotBlank,
+    trimmedIntake,
+    withQuickQuestion,
+    IRtChatWidgetSendGate,
+} from './rt-chat-widget.logic';
 import { IRtChatWidget } from './rt-chat-widget.model';
 
 const OPEN: IRtChatWidgetSendGate = { sending: false, blocked: false };
@@ -25,6 +34,23 @@ describe('canSendIntake', (): void => {
     it('SC-UKV-2133 — во время отправки и при закрытой отправке форма не уходит', (): void => {
         expect(canSendIntake(intake(), { sending: true, blocked: false })).toBe(false);
         expect(canSendIntake(intake(), { sending: false, blocked: true })).toBe(false);
+    });
+});
+
+describe('проверки полей формы', (): void => {
+    it('SC-UKV-2133 — поле ошибочно ровно тогда, когда из-за него закрыта кнопка', (): void => {
+        for (const email of ['anna@example', 'a,b@c.d', 'anna example.com', 'anna@example.com', ' anna@example.com ']) {
+            const fieldValid: boolean = rtChatWidgetEmail(new FormControl<string>(email, { nonNullable: true })) === null;
+            expect(fieldValid).toBe(canSendIntake(intake({ email }), OPEN));
+        }
+        expect(rtChatWidgetNotBlank(new FormControl<string>('  ', { nonNullable: true }))).toEqual({ required: true });
+        expect(rtChatWidgetNotBlank(new FormControl<string>('Анна', { nonNullable: true }))).toBeNull();
+    });
+
+    it('SC-UKV-2133 — письмо уходит без пробелов по краям полей', (): void => {
+        expect(trimmedIntake(intake({ name: ' Анна ', email: 'anna@example.com ', message: ' Привет\n' }))).toEqual(
+            intake({ message: 'Привет' })
+        );
     });
 });
 

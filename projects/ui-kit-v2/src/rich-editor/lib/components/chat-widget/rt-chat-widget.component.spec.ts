@@ -19,7 +19,10 @@ const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [{ id: 1, text: 'Ск�
 class NarrowObserver {
     public readonly matches: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
 
-    public observe(): Observable<BreakpointState> {
+    public readonly queries: string[] = [];
+
+    public observe(query: string): Observable<BreakpointState> {
+        this.queries.push(query);
         return this.matches.pipe(map((matches: boolean): BreakpointState => ({ matches, breakpoints: {} })));
     }
 }
@@ -81,28 +84,45 @@ describe('RtChatWidgetComponent', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup();
         const changes: boolean[] = [];
         fixture.componentInstance.open.subscribe((open: boolean): number => changes.push(open));
+        const launcherButton: HTMLElement | null = node(fixture, 'chat-widget-launcher').querySelector('button');
+        const closeButton: HTMLElement | null = node(fixture, 'chat-widget-close').querySelector('button');
 
-        node(fixture, 'chat-widget-launcher').querySelector('button')?.click();
+        launcherButton?.click();
         fixture.detectChanges();
         expect(hostClasses(fixture)).toContain('rt-chat-widget--open');
+        expect(document.activeElement).toBe(closeButton);
 
-        node(fixture, 'chat-widget-close').querySelector('button')?.click();
+        closeButton?.click();
         fixture.detectChanges();
         expect(changes).toEqual([true, false]);
         expect(node(fixture, 'chat-widget-panel').hasAttribute('inert')).toBe(true);
+        expect(document.activeElement).toBe(launcherButton);
+    });
+
+    it('SC-UKV-2131 — Escape закрывает окно, во весь экран оно модальное', (): void => {
+        const narrow: NarrowObserver = new NarrowObserver();
+        narrow.matches.next(true);
+        const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true }, narrow);
+        const panel: HTMLElement = node(fixture, 'chat-widget-panel');
+        expect(panel.getAttribute('aria-modal')).toBe('true');
+
+        panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        fixture.detectChanges();
+        expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
+        expect(panel.hasAttribute('aria-modal')).toBe(false);
     });
 
     it('SC-UKV-2132 — счётчик стоит на закрытом окне и прячется на открытом и на нуле', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ unread: 3 });
         const launcher: HTMLElement = node(fixture, 'chat-widget-launcher');
         expect(launcher.textContent).toContain('3');
-        expect(launcher.getAttribute('aria-label')).toContain('3');
+        expect(launcher.querySelector('button')?.getAttribute('aria-label')).toContain('3');
 
         set(fixture, { open: true });
         expect(launcher.querySelector('.rt-badge--hidden, [hidden]') ?? launcher.classList.contains('rt-badge--hidden')).toBeTruthy();
 
         set(fixture, { open: false, unread: 0 });
-        expect(launcher.getAttribute('aria-label')).toBeNull();
+        expect(launcher.querySelector('button')?.getAttribute('aria-label')).not.toContain('0');
     });
 
     it('SC-UKV-2133 — форма уходит только заполненной и не во время отправки', (): void => {
@@ -115,7 +135,9 @@ describe('RtChatWidgetComponent', (): void => {
         type(fixture, 'chat-widget-message', 'Сколько стоит?');
         expect(submitButton(fixture).disabled).toBe(true);
 
-        type(fixture, 'chat-widget-email', 'anna@example.com');
+        expect(node(fixture, 'chat-widget-email').closest('rt-field')?.classList).toContain('rt-field--invalid');
+
+        type(fixture, 'chat-widget-email', 'anna@example.com ');
         expect(submitButton(fixture).disabled).toBe(false);
 
         set(fixture, { submitBlocked: true });
@@ -168,6 +190,7 @@ describe('RtChatWidgetComponent', (): void => {
         const narrow: NarrowObserver = new NarrowObserver();
         narrow.matches.next(true);
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({}, narrow);
+        expect(narrow.queries).toEqual(['(max-width: 639.98px)']);
         expect(hostClasses(fixture)).toContain('rt-chat-widget--fullscreen');
         expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
 

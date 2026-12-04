@@ -57,7 +57,8 @@ look and the same states, and the mockups of the consumer are drawn from it.
 - **The failure view offers «Try again».** The button only raises the output; the consumer reloads.
 - **Texts are not built in.** The title and the response-time line come from the consumer; the field
   labels, the button labels and the accessible names have kit label keys with an English default, and
-  every one of them can be replaced by an input.
+  every one of them can be replaced by an input. The time under a reply is the consumer's too: a
+  reply without `dateLabel` shows the date and the time, as in every plain chat of the kit.
 - **A failed robot check is said by the consumer's text above the send button.** An empty text shows
   nothing; the widget does not know why the check failed.
 - **Below 640 pixels the open panel takes the whole screen without rounding, and the launcher hides

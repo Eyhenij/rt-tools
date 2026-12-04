@@ -1,3 +1,5 @@
+import { AbstractControl, ValidationErrors } from '@angular/forms';
+
 import { IRtChatWidget } from './rt-chat-widget.model';
 
 /** Почта в форме первого письма: одна «@», без пробелов, непустое имя и точка внутри домена. */
@@ -29,6 +31,25 @@ export function canSendIntake(intake: IRtChatWidget.Intake, gate: IRtChatWidgetS
     }
 
     return intake.name.trim().length > 0 && intake.message.trim().length > 0 && looksLikeEmail(intake.email.trim());
+}
+
+/**
+ * Проверки полей формы по тем же правилам, что и кнопка «Отправить»: поле подсвечено ошибкой ровно
+ * тогда, когда из-за него кнопка закрыта.
+ */
+export function rtChatWidgetNotBlank(control: AbstractControl<string>): ValidationErrors | null {
+    return control.value.trim() ? null : { required: true };
+}
+
+export function rtChatWidgetEmail(control: AbstractControl<string>): ValidationErrors | null {
+    const email: string = control.value.trim();
+
+    return !email || looksLikeEmail(email) ? null : { email: true };
+}
+
+/** Письмо уходит без пробелов по краям полей: автодополнение телефона дописывает пробел к почте. */
+export function trimmedIntake(intake: IRtChatWidget.Intake): IRtChatWidget.Intake {
+    return { name: intake.name.trim(), email: intake.email.trim(), message: intake.message.trim() };
 }
 
 /**

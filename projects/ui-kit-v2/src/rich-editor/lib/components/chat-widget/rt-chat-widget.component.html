@@ -1,11 +1,14 @@
 <ng-container rtBlock="rt-chat-widget">
     <section
+        #panel
         rtElem="panel"
         qa-dataid="chat-widget-panel"
         role="dialog"
         [rtMod]="{ open: open() }"
         [attr.inert]="open() ? null : ''"
-        [attr.aria-label]="titleText()">
+        [attr.aria-modal]="open() && fullscreen() ? 'true' : null"
+        [attr.aria-label]="titleText()"
+        (keydown.escape)="close()">
         <header rtElem="header">
             <span rtElem="sign" aria-hidden="true">
                 <rt-icon name="comment" size="sm" />
@@ -23,7 +26,7 @@
                 variant="ghost"
                 size="sm"
                 [ariaLabel]="text().close"
-                (clicked)="toggle()" />
+                (clicked)="close()" />
         </header>
 
         @switch (view()) {
@@ -37,6 +40,7 @@
                     [canReply]="true"
                     [messages]="messages()"
                     [loading]="loading()"
+                    [sending]="sending()"
                     [placeholder]="placeholder()"
                     [attachments]="attachments()"
                     [accept]="accept()"
@@ -152,15 +156,14 @@
         rtBadgeColor="danger"
         rtBadgeSize="sm"
         [rtBadge]="unread()"
-        [rtBadgeHidden]="open() || !unread()"
-        [attr.aria-label]="unread() ? unreadLabel() : null">
+        [rtBadgeHidden]="open() || !unread()">
         <rt-icon-button
             variant="primary"
             radius="full"
             size="xl"
             iconSize="lg"
             [icon]="open() ? 'close' : 'comment'"
-            [ariaLabel]="open() ? text().close : text().open"
+            [ariaLabel]="launcherLabel()"
             [expanded]="open()"
             (clicked)="toggle()" />
     </span>

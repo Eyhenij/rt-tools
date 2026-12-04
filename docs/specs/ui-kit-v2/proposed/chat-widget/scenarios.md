@@ -6,8 +6,9 @@ the titles of the tests refer to them.
 ### SC-UKV-2131 — the launcher opens and closes the panel
 
 Given a closed widget
-When the person presses the launcher, and then the close button of the header
-Then the panel opens, the open output says so, and after closing the focus is on the launcher
+When the person presses the launcher, and then the close button of the header or Escape
+Then the panel opens with the focus on its close button, the open output says so, a full-screen panel
+is modal, and after closing the focus is on the launcher
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
 
