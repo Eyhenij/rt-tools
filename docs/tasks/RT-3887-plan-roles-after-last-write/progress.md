@@ -84,9 +84,17 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Отказ от отпечатка без текстов коммитов в `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planOf`:**
   тексты своих коммитов после коммита плана возвращаются в действующий план. `check-coupling.mjs` снимает рост
   связей по ним, а правка первого круга вывела их из отпечатка. Affected stage of the plan: 2.
-- **Отказ от номера выпуска 0.44.0 в признаке вехи G:** 0.44.0 вышел 04.12.2026 с работой RT-3897. Работа
-  RT-3887 и RT-3898 уходит в 0.45.0, и признак G читается с номером 0.45.0. Форма плана оставлена словом
-  владельца 04.12.2026: «Оставить как есть». Affected stage of the plan: все.
+- **Отказ от номера выпуска 0.44.0 в вехе G и в пункте «Не выпускает пакет»:** 0.44.0 вышел 04.12.2026 с
+  работой RT-3897. Измерено `npm pack @rt-tools/agent-kit@0.44.0`: `hooks/role-once-guard.sh` в нём есть,
+  `hooks/plan-ask-guard.sh`, `checks/plan-proof.mjs` и `task-flow/source/plan-text.mjs` нет. Работа RT-3887 и
+  RT-3898 уходит в 0.45.0, его запускает владелец. Признак вехи G: `cd "$(mktemp -d)" && npm pack
+  @rt-tools/agent-kit@0.45.0 >/dev/null && tar -xzf rt-tools-agent-kit-0.45.0.tgz && cd package/assets &&
+  grep -qE '^# rt-hook: PreToolUse .*AskUserQuestion.*ExitPlanMode' hooks/plan-ask-guard.sh && for f in
+  task-flow/source/plan-text.mjs checks/plan-proof.mjs checks/plan-run.mjs checks/plan-commands.mjs; do test -f
+  "$f" || exit 1; done` → exit 0. Affected stage of the plan: все.
+- **Отказ от тела плана там, где его пункт отменён или превышен строкой этого раздела:** тело читается вместе
+  с этим списком, и при расхождении прав пункт списка. Бюджет этапа 2 измерен 04.12.2026 по его же команде
+  `wc -l`: вне бюджета только `flow-plan.mjs`, 441 строка, строка о нём выше. Affected stage of the plan: все.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
