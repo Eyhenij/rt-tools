@@ -71,6 +71,9 @@
   of the plan stays. `projects/agent-kit/assets/checks/owner-per-pr.mjs` исходящие 0 → 1 (`owner-nudges.mjs`:
   the reader of the entries of the window); `projects/agent-kit/assets/checks/owner-nudges.mjs` исходящие 3 → 3.
   The laid-out copy `tools/owner-per-pr.mjs` joins `.prettierignore`. Affected stage of the plan: 1.
+- **Отказ от мест в `owner-nudges.mjs`: `projects/agent-kit/assets/checks/owner-nudges.mjs:ownerEventOf`, `projects/agent-kit/assets/checks/owner-nudges.mjs:sessionKindOf`, `projects/agent-kit/assets/checks/owner-nudges.mjs:mergedPrs`, `projects/agent-kit/assets/checks/owner-nudges.mjs:readLabels`, `projects/agent-kit/assets/checks/owner-nudges.mjs:measurePerPr`, `projects/agent-kit/assets/checks/owner-nudges.mjs:perPrLines`** —
+  the six functions of the plan moved whole to `projects/agent-kit/assets/checks/owner-per-pr.mjs` by
+  the size limit of code; the mode `--per-pr` of `owner-nudges.mjs` calls them there. Affected stage of the plan: 1.
 - **Превышение связей: `projects/agent-kit/assets/checks/owner-per-pr.mjs` outgoing 0 → 1** — the new
   module reads the entries of the window through `owner-nudges.mjs` instead of a second copy of that
   reader. Affected stage of the plan: 1.
