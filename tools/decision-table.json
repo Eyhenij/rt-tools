@@ -1,4 +1,4 @@
-# rt-kit v0.44.0 · checks/decision-table.json · 43d208c07ac8 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · checks/decision-table.json · 43fd0c30a611 · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -375,6 +375,8 @@
                 "end_conversation",
                 "owner_stop_call",
                 "monitor_stream",
+                "plan_unread",
+                "plan_drift",
                 "night_ask",
                 "night_plan_mode",
                 "night_permission",
@@ -821,6 +823,14 @@
         },
         {
             "file": "monitor-stream-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "plan-ask-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "plan-drift-stop.sh",
             "kind": "guard"
         },
         {
@@ -9205,6 +9215,36 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Monitor\",tool_input:{command:\"tail -f /tmp/set.log | grep --line-buffered red\"},transcript_path:env.P,cwd:env.T}'"
             },
             "text": "BLOCKED by monitor-stream-guard: this Monitor prints a line on every step of the own background task {task}, over {file}. When {task} ends, its end comes as a notice by itself, and every line of the monitor wakes the turn — after the owner's stop too. The lawful move: no Monitor; the end of {task} comes as a notice; read {file} after it. A task that never ends by itself, such as a server, is waited for by one line: until grep -q '<mark>' {file}; do sleep 5; done. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "plan-ask-guard.sh",
+            "when": {},
+            "action": "plan_unread",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "the roles of the path read the current plan",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"ExitPlanMode\",tool_input:{plan:\"# План\\n\\nшаги\"},cwd:env.T}'"
+            },
+            "text": "BLOCKED by plan-ask-guard: {why} The lawful move: the roles of the path read the current plan by node tools/task-flow-script.mjs plan-read, qa-engineer runs it by plan-run, each answer ends with its verdict line; then the window comes from node tools/task-flow-script.mjs plan-window. A plan edited after the roles is committed first and read again. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "plan-drift-stop.sh",
+            "when": {},
+            "action": "plan_drift",
+            "decision": "deny",
+            "move": "say_in_words",
+            "says": "the edit outside the plan is reverted by a commit of the branch",
+            "probe": {
+                "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"Stop\",cwd:env.T,stop_hook_active:false}'"
+            },
+            "text": "BLOCKED by plan-drift-stop: {why} The lawful move: the edit outside the plan is reverted by a commit of the branch, or the progress gets a line «Файл добавлен: `<path>` — <reason>», the roles read the revised plan and the owner approves it in the window of node tools/task-flow-script.mjs plan-window. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {

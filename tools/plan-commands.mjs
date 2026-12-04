@@ -1,0 +1,222 @@
+// rt-kit v0.44.0 · checks/plan-commands.mjs · b1ea606d4639 · правится надстройкой, не здесь
+/**
+ * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
+ * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
+ *
+ *   runPlanCommand(command, args, ctx) → { lines, code }
+ *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
+ *     plan-run <file>               the canonical run of `plan-run.mjs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
+ *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
+ *                                   the disk is read from the commit `--at` names
+ *     plan-window                   the exact-form window of the current plan, as the JSON of the tool input
+ *     plan-ask-call                 the hook's verdict on a window or a plan-mode exit, input on stdin: `{ refuse, text }`
+ *
+ * ctx: { git, steps, expect, root, marksDir, tasksDir, plansDir }; `plan-ask-call` adds { input, records(transcript?),
+ * roles(text), holds(branch, sha) }.
+ */
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { claimsOf } from './plan-claims.mjs';
+import { planProofFault, planWindow } from './plan-proof.mjs';
+// The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
+export { planProofFault, planWindow };
+import { epicPlanOf } from './plan-epic.mjs';
+import { runPlanText } from './plan-run.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
+const { effectivePlan, planHash, planOf } = await import(pathToFileURL(TEXT).href);
+
+/** The largest part of a reading, in bytes. */
+export const PART_BYTES = 24_000;
+
+/** The folder of the task of a branch, and its task key. */
+const folderOf = (branch, tasksDir) => `${tasksDir}/${branch}`;
+const keyOf = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
+
+/** The text a command reads: `{ path, text, hash }`, or null when the file is absent. */
+export function textOf(file, { git, root, tasksDir = 'docs/tasks' }) {
+    const full = resolve(file);
+    const path = relative(root, full);
+    const branch = git.branch();
+    if (branch && path === `${folderOf(branch, tasksDir)}/plan.md`) {
+        const plan = planOf(git, folderOf(branch, tasksDir));
+        if (plan) return { path, text: plan.text, hash: plan.hash };
+    }
+    const epic = branch && epicPlanOf(root, branch);
+    if (epic && path === epic.path) return { path, text: epic.text, hash: epic.hash };
+    if (!existsSync(full)) return null;
+    const text = effectivePlan(readFileSync(full, 'utf8'), '', []);
+    return { path, text, hash: planHash(text) };
+}
+
+/** A JSON text, or null where it does not read. */
+function json(text) {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+}
+
+/** The parts of a text, cut at line ends, each at most `PART_BYTES` unless one line is longer. */
+export function partsOf(text) {
+    const parts = [];
+    let current = '';
+    for (const line of text.replace(/\n$/, '').split('\n')) {
+        const next = `${line}\n`;
+        if (current && Buffer.byteLength(current + next) > PART_BYTES) {
+            parts.push(current);
+            current = '';
+        }
+        current += next;
+    }
+    if (current || parts.length === 0) parts.push(current);
+    return parts;
+}
+
+/** The exact-form window of a plan, as the input of the question tool. */
+export function windowOf(key, text) {
+    const [yes, no] = [`Одобряю план ${key}`, `Не одобряю план ${key}`];
+    const options = [{ label: yes, description: yes, preview: text }, { label: no, description: no }];
+    return { questions: [{ question: `Одобряете план ${key}?`, header: 'План', multiSelect: false, options }] };
+}
+
+/**
+ * The marks without fingerprints, listed once: from then on only these hold the old way. A mark whose window
+ * passed while its record holds no canonical reading and run by `qa-engineer`, the least any path asks, stays out.
+ */
+function listLegacy({ marksDir, git, records }) {
+    const list = join(marksDir, 'approval-legacy.json');
+    const dir = join(marksDir, 'approval');
+    if (existsSync(list) && json(readFileSync(list, 'utf8'))?.every?.((one) => 'place' in one)) return; // else it is written anew
+    const unread = ({ plan, planPath, place }) => {
+        if (!place?.record || !existsSync(place.record)) return false;
+        const hash = planHash(effectivePlan(git.versionAt(planPath, plan) ?? '', '', []));
+        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath }) !== null;
+    };
+    const legacy = [];
+    for (const name of existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.json')) : []) {
+        const mark = json(readFileSync(join(dir, name), 'utf8'));
+        if (!mark || mark.planSha256) continue; // A mark that does not read holds nothing.
+        const branch = name.slice(0, -'.json'.length);
+        const one = { branch, plan: mark.plan, planPath: mark.planPath ?? `docs/tasks/${branch}/plan.md`, place: mark.place ?? null };
+        if (!unread(one)) legacy.push(one);
+    }
+    mkdirSync(marksDir, { recursive: true });
+    writeFileSync(list, `${JSON.stringify(legacy, null, 2)}\n`);
+}
+
+/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
+export function lightOf(root, text) {
+    const git = (argv) => spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
+    const main = ['origin/HEAD', 'origin/main', 'main'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]).status === 0);
+    if (!main) return false;
+    const command = json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}')?.planRolesCommand ?? '';
+    if (typeof command !== 'string' || !command) return false;
+    const named = [...command.matchAll(/[\w./-]+/g)].map(([word]) => word).filter((word) => word.includes('/') && existsSync(join(root, word)));
+    if (git(['diff', '--quiet', main, '--', '.claude/rt-kit/checks.json', ...named]).status !== 0) return false;
+    const holder = mkdtempSync(join(tmpdir(), 'rt-plan-light-'));
+    try {
+        writeFileSync(join(holder, 'plan.md'), text);
+        const run = spawnSync('sh', ['-c', `${command} "$1"`, 'sh', join(holder, 'plan.md')], { cwd: root, encoding: 'utf8', timeout: 60_000 });
+        return run.status === 0 && run.stdout.trim() === 'none';
+    } finally {
+        rmSync(holder, { recursive: true, force: true });
+    }
+}
+
+const refuse = (text) => ({ refuse: true, text });
+const PASS = { refuse: false, text: '' };
+const AGAIN = 'правка — в коммит плана, затем роли';
+
+/** The verdict on a window or an exit from plan mode. */
+export function planAsk(ctx) {
+    const { input, git, root } = ctx;
+    if (!input?.tool_name) return refuse('plan-ask-call: empty hook input — the window and the exit are refused');
+    listLegacy(ctx);
+    const branch = git.branch();
+    const folder = folderOf(branch, ctx.tasksDir ?? 'docs/tasks');
+    const key = keyOf(branch);
+    const grillFile = `${folder}/grill.md`;
+    const grill = existsSync(join(root, grillFile)) ? effectivePlan(readFileSync(join(root, grillFile), 'utf8'), '', []) : null;
+    const prove = (hash, text, planFile) => planProofFault({ hash, grillHash: grill && planHash(grill), roles: ctx.roles(text), records: ctx.records(), planFile, grillFile });
+    if (input.tool_name === 'ExitPlanMode') {
+        const own = effectivePlan(String(input.tool_input?.plan ?? ''), '', []);
+        const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
+        return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
+    }
+    const about = planWindow(input.tool_input, { key, hash: '' }).about;
+    if (branch === (ctx.mainBranch ?? 'main')) return about ? refuse(`a plan is not approved on ${branch}: an epic plan on its epic branch, a task plan on its task branch`) : PASS;
+    const epic = epicPlanOf(root, branch, ctx.plansDir);
+    if (epic) {
+        if (!about) return PASS;
+        const fault = prove(epic.hash, epic.text, epic.path);
+        if (fault) return refuse(fault.text);
+        return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
+    }
+    const plan = planOf(git, folder);
+    const workingFile = join(root, folder, 'plan.md');
+    if (!plan) {
+        if (existsSync(workingFile)) return refuse(`plan.md of ${branch} is written and not committed: ${AGAIN}`);
+        return /^[A-Z]+-\d+-/.test(branch) && about ? refuse(`${branch} added no plan: nothing to approve — a task plan is approved on its own branch, an epic plan on the epic branch`) : PASS;
+    }
+    const window = planWindow(input.tool_input, { key, hash: plan.hash, text: plan.text });
+    const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
+    const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
+    const held = ctx.holds(branch, plan.sha);
+    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, then roles and a window' : AGAIN}`);
+    const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
+    if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
+    const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);
+    if (fault) return refuse(fault.text);
+    return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
+}
+
+export function runPlanCommand(command, args, ctx) {
+    if (command === 'plan-ask-call') {
+        let verdict;
+        try {
+            verdict = planAsk(ctx);
+        } catch (error) {
+            verdict = refuse(`plan-ask-call: the check broke — ${error.message}; the window and the exit are refused`);
+        }
+        return { lines: [JSON.stringify(verdict)], code: verdict.refuse ? 0 : 1 };
+    }
+    const [file] = args.filter((arg, index) => !arg.startsWith('--') && !['--part', '--at'].includes(args[index - 1]));
+    const at = args.indexOf('--at');
+    if (command === 'plan-claims' && at >= 0 && !/^[\w./~^-]+$/.test(args[at + 1] ?? '')) return { lines: ['plan-claims: --at takes a commit — plan-claims <file> --at <sha>'], code: 2 };
+    if (command === 'plan-window') {
+        const branch = ctx.git.branch();
+        const plan = planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) ?? epicPlanOf(ctx.root, branch, ctx.plansDir);
+        return plan ? { lines: [JSON.stringify(windowOf(keyOf(branch), plan.text))], code: 0 } : { lines: [`plan-window: the branch ${branch} added no plan`], code: 1 };
+    }
+    if (!file) return { lines: [`${command}: name the file — ${command} <file>`], code: 2 };
+    // A plan whose folder is taken apart is read from the commit `--at` names: the measure of the metric reads old plans.
+    const kept = at >= 0 && command === 'plan-claims' && spawnSync('git', ['show', `${args[at + 1]}:${file}`], { cwd: ctx.root, encoding: 'utf8' });
+    const read = textOf(file, ctx) ?? (kept?.status === 0 ? { path: file, text: effectivePlan(kept.stdout, '', []) } : null);
+    if (!read) return { lines: [`${command}: no file ${file}`], code: 1 };
+    if (command === 'plan-read') {
+        const parts = partsOf(read.text);
+        const at = args.indexOf('--part');
+        const n = at >= 0 ? Number(args[at + 1]) : 1;
+        if (!Number.isInteger(n) || n < 1 || n > parts.length) return { lines: [`plan-read: no part ${args[at + 1]} — the text has ${parts.length}`], code: 2 };
+        return { lines: [`PLAN-SHA256 ${read.hash} ${read.path} ${n}/${parts.length}`, `${parts[n - 1]}PLAN-END ${read.hash} ${n}/${parts.length}`], code: 0 };
+    }
+    if (command === 'plan-run') {
+        return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir }), code: 0 };
+    }
+    if (command === 'plan-claims') {
+        const branch = ctx.git.branch();
+        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` && planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks'));
+        const sha = at >= 0 ? args[at + 1] : own ? own.sha : 'HEAD';
+        const claims = claimsOf({ root: ctx.root, text: read.text, sha, steps: ctx.steps.ofPlan(read.text), expect: ctx.expect });
+        return claims.length > 0 ? { lines: claims.map((one) => `plan-claims: ${one}`), code: 1 } : { lines: [`plan-claims: the claims hold on ${sha.slice(0, 9)}`], code: 0 };
+    }
+    return { lines: [`plan commands: unknown ${command}`], code: 2 };
+}

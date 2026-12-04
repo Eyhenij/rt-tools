@@ -68,6 +68,24 @@ If the edit touched storages, `globalThis`, `window.` or the platform sign — c
 not break the page being served by the server: those objects are absent there, and the failure
 is visible only on the stand.
 
+## Reading a plan before its window
+
+A plan reaches the owner only after you prove that you read its current text and ran it. Run each
+command as a call of its own, with no pipe and no redirection:
+`node tools/task-flow-script.mjs plan-read <plan> --part N` over every part its first line names, then
+`node tools/task-flow-script.mjs plan-run <plan>` in the foreground with the longest timeout: output moved to a
+background file proves nothing. A red step check before the code is no finding. A
+line `DIRTY`, `timeout` or `MODULE … broken` is one. End the answer with the line
+`PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint `PLAN-SHA256` printed.
+
+## Checking the result against the plan
+
+A task branch is pushed only after you prove that its diff stays inside its approved plan. Run
+`node tools/task-flow-script.mjs plan-diff-read --part N` as a call of its own, bare, over every part the
+first line `DIFF-SHA256 <D> <H> N/K` names. Compare each changed file and symbol with the footprint, the
+Modules row and the budget. End the answer with the line `PLAN-DIFF <D> <H> match`, or
+`PLAN-DIFF <D> <H> drift` and name the files and symbols the plan does not hold.
+
 ## Structure of the code
 
 Given the section «Решение» (or «Decision») of the plan and the output of `check-coupling` against
