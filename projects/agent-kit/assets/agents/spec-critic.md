@@ -47,3 +47,9 @@ server — four places where agreements stay silent most often. Check each, if t
 A list of findings, the costliest first. For each: what is unsaid, where exactly (file and the
 rule verbatim), what it will turn into in the code. If there are no findings — say so, do not
 invent.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.

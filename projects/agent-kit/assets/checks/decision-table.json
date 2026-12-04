@@ -378,7 +378,9 @@
                 "night_plan_mode",
                 "night_permission",
                 "rerun_run",
-                "read_run_log"
+                "read_run_log",
+                "role_relaunch",
+                "message_role"
             ],
             "ask": "ask_owner"
         },
@@ -818,6 +820,10 @@
         },
         {
             "file": "monitor-stream-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "role-once-guard.sh",
             "kind": "guard"
         },
         {
@@ -9198,6 +9204,21 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Monitor\",tool_input:{command:\"tail -f /tmp/set.log | grep --line-buffered red\"},transcript_path:env.P,cwd:env.T}'"
             },
             "text": "BLOCKED by monitor-stream-guard: this Monitor prints a line on every step of the own background task {task}, over {file}. When {task} ends, its end comes as a notice by itself, and every line of the monitor wakes the turn — after the owner's stop too. The lawful move: no Monitor; the end of {task} comes as a notice; read {file} after it. A task that never ends by itself, such as a server, is waited for by one line: until grep -q '<mark>' {file}; do sleep 5; done. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "role-once-guard.sh",
+            "when": {},
+            "action": "role_relaunch",
+            "decision": "deny",
+            "move": "message_role",
+            "says": "SendMessage to a1",
+            "probe": {
+                "setup": "T=$(fixture_tree); P=\"$T/turn.jsonl\"; export T P CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/agents\"; printf -- \"---\\nname: qa-engineer\\n---\\n\" > \"$T/.claude/agents/qa-engineer.md\"; : > \"$P\"; line() { printf \"%s\\n\" \"$1\" >> \"$P\"; }; line '{\"type\":\"assistant\",\"gitBranch\":\"RT-7-x\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"Agent\",\"input\":{\"subagent_type\":\"qa-engineer\",\"prompt\":\"x\"}}]}}'; line '{\"type\":\"user\",\"gitBranch\":\"RT-7-x\",\"toolUseResult\":{\"agentId\":\"a1\",\"canContinueAgent\":true},\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"x\"}]}}'",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Agent\",tool_input:{subagent_type:\"qa-engineer\",prompt:\"x\"},transcript_path:env.P,cwd:env.T}'"
+            },
+            "text": "BLOCKED by role-once-guard: the role {role} was already launched in this session on this branch, and the host can still continue that instance, {instance}. A fresh launch reads everything anew and is paid for again whole; the owner forbade it. The lawful move: SendMessage to {instance} with only what changed since its last answer — the diff of the fixes, the new question — never the whole context again. A launch for another task is made from the branch of that task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {
