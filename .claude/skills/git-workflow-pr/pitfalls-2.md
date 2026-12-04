@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/git-workflow-pr.2.github.md · 2869f545cb9e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.0 · pitfalls/git-workflow-pr.2.github.md · 2869f545cb9e · правится надстройкой, не здесь -->
 # The PR — cold part, continued
 
 The second half of the pattern `git-workflow-pr`; the first is `pitfalls.md`.

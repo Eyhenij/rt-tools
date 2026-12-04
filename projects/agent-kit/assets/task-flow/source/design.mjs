@@ -14,6 +14,8 @@
 import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+// The overrun template lives with the effective plan, next to this port in both layouts.
+import { LIFT } from './plan-text.mjs';
 
 const ABOVE = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const load = async (name) => {
@@ -35,5 +37,6 @@ export function open() {
         suites,
         links: (text, files) => coupling?.namedOf(text, new Map(files.map((file) => [file, file])), { pairs: true }) ?? new Map(),
         decisions: (text) => coupling?.decisionsOf(text) ?? '',
+        lift: LIFT.overrun,
     };
 }
