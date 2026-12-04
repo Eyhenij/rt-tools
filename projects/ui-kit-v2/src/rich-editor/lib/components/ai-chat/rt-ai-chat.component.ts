@@ -49,7 +49,7 @@ import {
     TRtKitLabelMap,
 } from '@rt-tools/ui-kit-v2';
 
-import { nextAtBottom, RT_CHAT_PIN_RETRY_DELAYS_MS } from '../chat/rt-chat-thread.logic';
+import { nextAtBottom, pinToBottomDeferred } from '../chat/rt-chat-thread.logic';
 import { RtAiChatAnswerComponent } from './answer/rt-ai-chat-answer.component';
 import { RtAiChatCopyComponent } from './copy/rt-ai-chat-copy.component';
 import { RtAiChatFailureComponent } from './failure/rt-ai-chat-failure.component';
@@ -131,6 +131,12 @@ export class RtAiChatComponent {
     /** Ответы, у которых человек раскрыл шаги. */
     protected readonly openRuns: WritableSignal<ReadonlySet<string>> = signal<ReadonlySet<string>>(new Set<string>());
 
+    /** Нет доступа: приложение назвало причину, и писать в панель нельзя. */
+    protected readonly unavailable: Signal<boolean> = computed((): boolean => this.unavailableNotice().trim() !== '');
+    /** Писать нельзя — режим чтения или нет доступа: нет поля, «New conversation», фокус как в режиме чтения. */
+    protected readonly locked: Signal<boolean> = computed((): boolean => this.readonly() || this.unavailable());
+    /** Метка и сообщение режима чтения: при отсутствии доступа их место занимает плашка причины. */
+    protected readonly readonlySign: Signal<boolean> = computed((): boolean => this.readonly() && !this.unavailable());
     protected readonly titleText: Signal<string> = computed((): string => this.title() || this.t().aiTitle);
     /** Пустой экран без своих текстов приложения: в режиме чтения он не зовёт задать вопрос. */
     protected readonly emptyTitleText: Signal<string> = computed(
@@ -145,7 +151,10 @@ export class RtAiChatComponent {
     );
     /** Есть что нарисовать над строкой беседы: удаление или меню. Пустой шаблон оставил бы подложку. */
     protected readonly hasRowActions: Signal<boolean> = computed((): boolean => !this.readonly() || this.threadMenu());
-    protected readonly disclaimerText: Signal<string> = computed((): string => this.disclaimer() ?? this.t().aiDisclaimer);
+    /** Подпись под полем; без доступа поля нет, и кадр подписи не рисует. */
+    protected readonly disclaimerText: Signal<string> = computed((): string =>
+        this.unavailable() ? '' : (this.disclaimer() ?? this.t().aiDisclaimer)
+    );
 
     protected readonly disclaimerAbove: Signal<boolean> = computed((): boolean => this.disclaimerPosition() === 'above');
 
@@ -274,6 +283,9 @@ export class RtAiChatComponent {
         transform: booleanAttribute,
     });
 
+    /** Почему писать нельзя, словами приложения; непустой текст встаёт плашкой `warning` на место поля (см. `locked`). */
+    public readonly unavailableNotice: InputSignal<string> = input<string>('');
+
     /**
      * Действия строки беседы меню «More actions» вместо кнопки удаления: «Copy ID» кладёт id беседы
      * в буфер, «Delete» отдаёт `deleteThread` без подтверждения — его показывает приложение.
@@ -371,7 +383,10 @@ export class RtAiChatComponent {
             if (this.#forceScroll || this.#atBottom) {
                 el.scrollTop = el.scrollHeight;
                 this.#atBottom = true;
-                this.#pinToBottomDeferred();
+                pinToBottomDeferred(
+                    (): HTMLElement | undefined => this.feed()?.nativeElement,
+                    (): boolean => this.#atBottom
+                );
             }
             this.#forceScroll = false;
         });
@@ -478,19 +493,8 @@ export class RtAiChatComponent {
         // Режим читается после отрисовки: приложение меняет его вместе с действием.
         afterNextRender(
             (): void =>
-                (this.readonly() ? readonlyFocusTarget(this.#host.nativeElement, this.threadRows(), chosen) : this.composer())?.focus(),
+                (this.locked() ? readonlyFocusTarget(this.#host.nativeElement, this.threadRows(), chosen) : this.composer())?.focus(),
             { injector: this.#injector }
         );
-    }
-
-    #pinToBottomDeferred(): void {
-        for (const delay of RT_CHAT_PIN_RETRY_DELAYS_MS) {
-            setTimeout((): void => {
-                const el: HTMLElement | undefined = this.feed()?.nativeElement;
-                if (el !== undefined && this.#atBottom) {
-                    el.scrollTop = el.scrollHeight;
-                }
-            }, delay);
-        }
     }
 }
