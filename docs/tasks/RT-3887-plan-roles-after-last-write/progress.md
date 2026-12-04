@@ -77,6 +77,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   проверяет её собственная проба. Записи ролей защищает путь в `task-flow-script.mjs:GUARD_SETTINGS`, а
   `flow-approval.test.sh` зелёный без правки: случаи метки с отпечатком несёт `plan-proof.test.sh`.
   Affected stage of the plan: 3.
+- **Отказ от прохода окна одобрения на ветке без плана в `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`:**
+  окно о плане без `plan.md` ветки отказывается со словами «nothing to approve», как велит разбор. Это находка
+  второго круга ревью. Affected stage of the plan: 2.
+- **Отказ от отпечатка без текстов коммитов в `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planOf`:**
+  тексты своих коммитов после коммита плана возвращаются в действующий план. `check-coupling.mjs` снимает рост
+  связей по ним, а правка первого круга вывела их из отпечатка. Affected stage of the plan: 2.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
