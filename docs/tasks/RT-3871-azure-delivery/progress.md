@@ -15,8 +15,13 @@ Rewritten by every session, not appended to.
   Azure всегда отвечает `run: 'none'`; PR-запуск Azure ищется по `sourceVersion`, а голова лежит в
   `triggerInfo['pr.sourceSha']`; мера «сдано» гаснет после слияния; `--fields System.State` не
   движение; правило хостинга Azure не называет команду движения карточки; цикл ожидания `az` без
-  выхода; связность без чисел плана. Дальше: второй круг по риску, графы, набор перед push, опись
-  переопределений потребителю, разбор папки, PR в `RT-3869-tree-profile`, затем PR эпика в main.
+  выхода; связность без чисел плана. Правки внесены, их коммит — «после первого круга ревью».
+  Дальше: второй круг по риску, графы, набор перед push, разбор папки, PR в `RT-3869-tree-profile`.
+  До выпуска пакета: опись переопределений потребителя и тексты сценариев SC-AK-2075, 2120…2145,
+  2148 уходят его сессии вместе с вопросом о создании карточки в состоянии `backlog`; её ответ
+  пишется в прогресс эпика, непокрытое переопределение — задача эпика до выпуска. Затем RT-3923 и PR
+  эпика в main. Папка `docs/tasks/RT-3923-suites-run-speed/` в этой копии не отслеживается и в коммиты
+  RT-3871 не входит.
 - **PR:** not open yet
 
 ## Steps
@@ -93,6 +98,40 @@ Rewritten by every session, not appended to.
   соседняя копия грузит машину до 44–56. Владелец 04.12: «Отдельная задача эпика» — ускорение
   прогона идёт своей задачей эпика RT-3869 после этой. Зелёный полный прогон (`same`, «ВСЕ НАБОРЫ
   ЗЕЛЁНЫЕ», 792 с) — доказательство совпадения наборов; шаг меряется проверкой ниже.
+- 04.12, первый круг ревью: связи сверх строки «Связность» плана, превышение с причинами.
+  `projects/agent-kit/assets/checks/board.azure.mjs` outgoing 0 → 1, превышение: статический импорт
+  `./flow-profile.mjs` — профиль дерева и форма ветки; `projects/agent-kit/assets/checks/task-new.azure.mjs`
+  outgoing 0 → 1, превышение: тот же импорт профиля; `projects/agent-kit/assets/hooks/exam-guard.sh`
+  outgoing 7 → 8, превышение: экзамен читает вызов через `pr-call.sh`;
+  `projects/agent-kit/assets/hooks/git-guard-delivery-open.sh` outgoing 0 → 4, превышение: ярус открытия
+  вынесен из `git-guard-delivery.sh` вместе с его помощниками, у того outgoing 20 → 18;
+  `projects/agent-kit/assets/task-flow/measure/pr-call.mjs` outgoing 0 → 1, превышение: разбор строки
+  оболочки вынесен в `shell-line.mjs` — у модуля была вторая обязанность;
+  `projects/agent-kit/src/lib/config-azure.ts` outgoing 0 → 1 и `projects/agent-kit/src/lib/config.ts`
+  outgoing 0 → 2, превышение: деление `config.ts` у предела 500 строк (решение шага 3.1).
+  Строка списка связности `board-runs.github.mjs | board.github.mjs` снята: цикла больше нет.
+- 04.12, первый круг ревью: превышение `projects/agent-kit/tests/azure-delivery.test.sh` 536 строк при
+  бюджете 480 — случаи находок круга (запуск на голове, сданный завершённый PR, выход цикла ожидания,
+  правило хостинга); `projects/agent-kit/assets/task-flow/measure/shell-line.mjs` 170 строк — новый
+  файл, десятый при бюджете 9, вынесен из `pr-call.mjs` (теперь 190 строк при бюджете 260).
+- 04.12, первый круг ревью, правки: файлы у предела длины. `decision-table.mjs` дошёл до 561 строки
+  (кэш проб шага 2.5) — хранение ответов и пул проб вынесены в `checks/decision-probes.mjs`, таблица
+  491 строка; `defaults/project.sh` дошёл до 510 — исходы PR для метрик перенесены в соседний
+  `defaults/merges.sh`; `azure-delivery.test.sh` дошёл до 537 — стенд набора вынесен в
+  `tests/lib-azure.sh`, группы остались в наборе: их зовут проверки шагов плана. Помощники
+  `isRecord`, `textOf` из `config-value.ts` переименованы в `isConfigObject`, `configText`: пакет не
+  берёт `@rt-tools/utils`, а одно имя в двух пакетах — дубль для проверки дублей. Имя ветки
+  `spike/RT-7` в сценарии профиля внесено в список адресов как имя ветки.
+- 04.12, первый круг ревью, списано с причиной: `task-new.azure.mjs` берёт контекст Azure через
+  `hostingOf()` помощника очереди — это общий вход контекста Azure, своя копия разошлась бы с ним;
+  `parseConfig` отказывает на неверном поле Azure так же, как `flowOf` на неверном `flow.epics` —
+  принятая форма чтения конфига; создание карточки сразу в состоянии `backlog` — гипотеза о настоящем
+  Azure, проверяется вопросом сессии потребителя вместе с описью; `wit_work_item_write` с действиями
+  `create`, `update_batch`, `add_child` — вне соглашения («What this work does not do»), правило
+  хостинга теперь говорит, что их не судит ни одна проверка; «PR открыт» в образце — решение проверки
+  сдачи, а не созданный PR: подставной `az` не держит состояния, чтение PR помощником закрыто
+  случаями SC-AK-2149 и SC-AK-2235; `--top 100` без фильтра по ветке — запуск PR-политики идёт по
+  ветке `refs/pull/<n>/merge`, фильтра по голове у `az` нет, предел назван в шапке `host-azure.mjs`.
 - **Проверка шага 6.3 заменена:** `bash -c '[ -f projects/agent-kit/tests/azure-delivery.test.sh ] || { echo "no suite"; exit 1; }; pnpm run -s agent-kit:check >/dev/null 2>&1 || { echo layout; exit 1; }; cd projects/agent-kit/tests && bash azure-delivery.test.sh >/dev/null 2>&1 && bash azure-pr-call.test.sh >/dev/null 2>&1 && echo same'` → `same`
 
 ## Sessions

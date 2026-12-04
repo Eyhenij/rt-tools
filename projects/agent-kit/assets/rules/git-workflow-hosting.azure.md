@@ -24,3 +24,4 @@ Rule under the law `docs/constitution/delivery.md`, for a tree on Azure DevOps. 
 - **The PR merge is pressed by a person, not by the work's executor.** The executor merges only on a person's word — about this PR or a named allowance.
 - **A branch with an open PR lags behind its base silently.**
 - **A work item is bound to the PR at creation, not after.**
+- **A card moves by `node tools/board.mjs move <номер> <слово>` or by the MCP tool `wit_work_item_write`, `action: update` on `System.State`.** The other actions of that tool are judged by no guard.

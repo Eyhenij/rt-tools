@@ -52,6 +52,25 @@ line two|owner|7|true"
     report 'SC-AK-2152 — --draft false не открывает черновик' \
         "$(sh_rd "az repos pr create -t develop -d 'text' --work-items 7 --draft false" 'r.body, r.draft')" 'text|false'
 
+    # Все вызовы одной строки: обёртка, подстановка и `bash -c` — тот же вызов.
+    sh_all() { node --input-type=module -e "import { prCallsOf } from '$READER'; console.log(prCallsOf(process.argv[1]).map((r) => r.client + ':' + r.actions.join('+')).join(',') || 'none')" "$1"; }
+    report 'SC-AK-2231 — обёртки gh остаются вызовом' \
+        "$(sh_all 'timeout 60 gh pr create -B main -t x')/$(sh_all 'env GH_TOKEN=x gh pr create -t x')/$(sh_all 'url=$(gh pr create -t x)')/$(sh_all '(gh pr create -t x)')/$(sh_all 'x=`gh pr merge 7`')" \
+        'gh:open/gh:open/gh:open/gh:open/gh:merge'
+    report 'SC-AK-2231 — обёртки az остаются вызовом' \
+        "$(sh_all 'timeout 60 az repos pr update --id 12 --status completed')/$(sh_all "bash -c 'az repos pr update --id 12 --status completed'")" \
+        'az:merge/az:merge'
+    report 'SC-AK-2231 — echo, сообщение коммита и here-document не вызов' \
+        "$(sh_all 'echo gh pr merge 5')/$(sh_all "git commit -m 'gh pr merge 5'")/$(sh_all "$(printf 'cat <<EOF\ngh pr merge 5\nEOF')")" \
+        'none/none/none'
+    report 'SC-AK-2232 — глобальные флаги az не прячут глагол' \
+        "$(sh_rd 'az --only-show-errors repos pr update --id 12 --status completed' 'r.actions, r.number')/$(sh_rd 'az --output none repos pr update --id 12 --bypass-policy true' 'r.bypass, r.number')" \
+        'merge|12/true|12'
+    report 'SC-AK-2233 — --fields System.State это движение карточки' \
+        "$(sh_rd "az boards work-item update --id 98 --fields 'System.State=In Progress' X=y" 'r.actions, r.number, r.state')" 'move|98|In Progress'
+    report 'SC-AK-2234 — открытие MCP с автозавершением это и слияние' \
+        "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","autoComplete":true}' 'r.actions')" 'open,merge'
+
     report 'SC-AK-2177 — create это открытие' "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop"}' 'r.actions')" 'open'
     report 'SC-AK-2177 — update только с заголовком это иная правка' "$(rd $MCP '{"action":"update","pullRequestId":12,"title":"[Fix] y"}' 'r.actions')" 'edit'
     report 'SC-AK-2177 — update_reviewers с add назначает рецензента' "$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}' 'r.actions')" 'reviewer'
@@ -150,7 +169,8 @@ if want classes; then
     LAID="$WORK/tree/tools"
     mkdir -p "$LAID/task-flow/measure"
     cp -R "$CHECKS"/. "$LAID/"
-    cp "$READER" "$LAID/task-flow/measure/"
+    # The reader comes with its neighbour that splits the shell line, as the layout lays the directory.
+    cp "$READER" "$(dirname "$READER")/shell-line.mjs" "$LAID/task-flow/measure/"
     report 'разбор действий находит разбор вызова в разложенном дереве' \
         "$(sh_cls 'az repos pr update --id 12 --status completed' "$LAID/action-of.mjs")" 'pr_merge'
     report 'вход для хуков находит разбор вызова в разложенном дереве' \

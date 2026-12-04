@@ -4,11 +4,11 @@
 
 export class ConfigError extends Error {}
 
-export const isRecord: (value: unknown) => value is Record<string, unknown> = (value: unknown): value is Record<string, unknown> =>
+export const isConfigObject: (value: unknown) => value is Record<string, unknown> = (value: unknown): value is Record<string, unknown> =>
     typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Строковый ключ конфига. Ключа нет — пустая строка: значение необязательное у всех четырёх. */
-export function textOf(value: unknown, where: string): string {
+export function configText(value: unknown, where: string): string {
     if (value === undefined || value === null) {
         return '';
     }

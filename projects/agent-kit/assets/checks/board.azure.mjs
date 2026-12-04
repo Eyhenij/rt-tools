@@ -58,11 +58,12 @@ export async function hostingOf() {
 }
 
 /** A work item, or null where the hosting does not know the number. */
-function itemOf({ az, where }, number) {
+function itemOf(ctx, number) {
+    const { az, where } = ctx;
     try {
         return az(['boards', 'work-item', 'show', '--id', String(number), '--org', where.org]);
     } catch (error) {
-        if (/does not exist|could not be found|TF401232/i.test(error.message)) return null;
+        if (ctx.host.notFound(error)) return null;
         throw error;
     }
 }
@@ -75,7 +76,6 @@ const columnOf = (states, name) => {
     return Object.values(MOVES).find((move) => move.category === category)?.column ?? (category === 'Removed' ? 'closed' : null);
 };
 
-const shortRef = (ref) => String(ref ?? '').replace(/^refs\/heads\//, '');
 const login = (identity) => identity?.uniqueName ?? identity?.displayName ?? null;
 
 export async function taskState(number) {
@@ -104,10 +104,7 @@ export async function taskState(number) {
 }
 
 /** The active PRs of the repository, or those of one branch in any status. */
-function pullsOf({ az, where }, extra) {
-    const answer = az(['repos', 'pr', 'list', '--org', where.org, '--project', where.project, '--repository', where.repo, ...extra]);
-    return Array.isArray(answer) ? answer.filter((pr) => pr && typeof pr === 'object') : [];
-}
+const pullsOf = ({ host, az, where }, extra) => host.pullsCall(az, where, extra);
 
 export async function pullState(ref) {
     const ctx = await hostingOf();
@@ -125,7 +122,9 @@ export async function pullState(ref) {
     }
     if (!pull) return { exists: false, viewer: null };
     const author = login(pull.createdBy);
-    const reviewers = (pull.reviewers ?? []).map(login).filter(Boolean);
+    const tip = pull.lastMergeSourceCommit?.commitId ?? null;
+    // A group a branch policy adds is no person who reviewed: only the people named count.
+    const reviewers = (pull.reviewers ?? []).filter((r) => r?.isContainer !== true).map(login).filter(Boolean);
     let workItems = [];
     try {
         workItems = (ctx.az(['repos', 'pr', 'work-item', 'list', '--id', String(pull.pullRequestId), '--org', ctx.where.org]) ?? []).map((item) => Number(item.id)).filter(Number.isInteger);
@@ -142,10 +141,11 @@ export async function pullState(ref) {
         // On Azure the owner reviews and completes PRs himself: a named reviewer is the review, his own too.
         reviewed: reviewers.length > 0,
         conflicting: pull.mergeStatus === 'conflicts',
-        branch: shortRef(pull.sourceRefName) || null,
-        base: shortRef(pull.targetRefName) || null,
+        branch: ctx.host.shortRef(pull.sourceRefName) || null,
+        base: ctx.host.shortRef(pull.targetRefName) || null,
         workItems,
-        run: 'none',
+        // The run on the tip, as the merge guard reads it; a PR the hosting gives without a tip has none.
+        run: tip ? ctx.host.runVerdict(ctx.host.runsOfHead(ctx.az, ctx.where, tip, ctx.profile.pipeline ?? 0)) : 'none',
     };
 }
 
@@ -159,8 +159,8 @@ export async function pullMerged(branch) {
 export async function conflictingPulls() {
     const ctx = await hostingOf();
     return pullsOf(ctx, ['--status', 'active', '--top', '200'])
-        .filter((pull) => pull.mergeStatus === 'conflicts' && taskKeyOfBranch(shortRef(pull.sourceRefName), ctx.profile.branch) !== null)
-        .map((pull) => ({ number: pull.pullRequestId ?? null, branch: shortRef(pull.sourceRefName) }));
+        .filter((pull) => pull.mergeStatus === 'conflicts' && taskKeyOfBranch(ctx.host.shortRef(pull.sourceRefName), ctx.profile.branch) !== null)
+        .map((pull) => ({ number: pull.pullRequestId ?? null, branch: ctx.host.shortRef(pull.sourceRefName) }));
 }
 
 /** The card to the state of the move word. Refuses before any update when the word, the state or the item is wrong. */
@@ -206,7 +206,7 @@ if (isEntryPoint) {
     else if (command === 'move') {
         const number = Number(first);
         if (!Number.isInteger(number) || !second) {
-            console.error(`board: a task number and a move word are needed — npm run task:move -- 7 ${Object.keys(MOVES)[2]}`);
+            console.error(`board: a task number and a move word are needed — node tools/board.mjs move 7 ${Object.keys(MOVES)[2]}`);
             process.exit(1);
         }
         try {

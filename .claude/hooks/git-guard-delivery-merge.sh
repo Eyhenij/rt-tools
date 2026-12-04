@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-merge.sh · dd5ea69b69e0 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery-merge.sh · 083044b17387 · правится надстройкой, не здесь
 # The run on the tip of a PR being merged, its author and its base, for the delivery guard.
 #
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event. The delivery guard
@@ -72,7 +72,9 @@ rt_delivery_merge_run() {
     #
     # A red and an unfinished run refuse. `none` passes: a PR into an epic branch gets no run at
     # all. No answer from the host — no demand here.
-    local run name
+    local run name read='gh run list --commit <tip>'
+    # On Azure the run of a PR policy carries the tip in `pr.sourceSha`, a branch run in `sourceVersion`.
+    [ "$(rt_merge_host)" = azure ] && read='az pipelines runs list --top 20, the run built from <tip>, then az pipelines runs show --id <run>'
     rt_delivery_merge_pull
     printf '%s' "$rt_merge_pull" | jq -e '.exists' >/dev/null 2>&1 || return 0
     run="$(printf '%s' "$rt_merge_pull" | jq -r '.run // empty' 2>/dev/null)"
@@ -80,7 +82,7 @@ rt_delivery_merge_run() {
     name="${name:-$rt_merge_ref}"
     case "$run" in
         failure)
-            unmet pr_tip_run failure "the run on the tip of the request${name:+ #${name}} is red. A merge over red carries the breakage into the branch, and every next request into it turns red. Read the run — gh run list --commit <tip> — fix it in the branch and repeat." ;;
+            unmet pr_tip_run failure "the run on the tip of the request${name:+ #${name}} is red. A merge over red carries the breakage into the branch, and every next request into it turns red. Read the run — ${read} — fix it in the branch and repeat." ;;
         running)
             unmet pr_tip_run running "the run on the tip of the request${name:+ #${name}} has not finished. A merge before its end carries what it has not checked yet. Wait for its end and read the result by a command." ;;
     esac

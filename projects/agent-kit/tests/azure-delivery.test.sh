@@ -17,45 +17,7 @@ export NO_COLOR=1
 WORK="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$WORK"' EXIT
 
-TREE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-DIST_CONFIG="$TREE_ROOT/dist/agent-kit/lib/config.js"
-SOURCE="$ASSETS/task-flow/source"
-
-# Отказ раскладки на текст `.claude/rt-kit.json`: текст отказа, или `ok`, когда раскладка начинается.
-cfg() {
-    node --input-type=module -e "
-        import { flowFault, parseConfig } from '$DIST_CONFIG';
-        let out;
-        try { out = flowFault(parseConfig(process.argv[1])) ?? 'ok'; } catch (error) { out = 'отказ: ' + error.message; }
-        console.log(out);
-    " "$1"
-}
-# Есть ли в ответе все слова через `|`: `yes` или `no`.
-names() { local text="$1" w; shift; for w in "$@"; do printf '%s' "$text" | grep -qF -- "$w" || { echo no; return; }; done; echo yes; }
-
-# Подставной `az`: ответы по образцам аргументов из файла `$WORK/az.rules`, строка «образец<TAB>ответ»;
-# ответ `FAIL` или `FAIL:<текст>` — отказ клиента с этим текстом, `\n` в тексте — перенос строки.
-# Вызов пишется в `$WORK/az.calls`. Без совпадения — отказ клиента с кодом 2.
-fake_az() {
-    mkdir -p "$WORK/sbin"
-    : > "$WORK/az.rules"
-    : > "$WORK/az.calls"
-    cat > "$WORK/sbin/az" <<SH
-#!/usr/bin/env bash
-printf '%s\n' "\$*" >> "$WORK/az.calls"
-while IFS=\$'\t' read -r pattern answer; do
-    [ -n "\$pattern" ] || continue
-    case "\$*" in *\$pattern*)
-        case "\$answer" in FAIL*) m="\${answer#FAIL}"; m="\${m#:}"; printf '%b\n' "\${m:-az: failed}" >&2; exit 1 ;; esac
-        printf '%s\n' "\$answer"; exit 0 ;;
-    esac
-done < "$WORK/az.rules"
-echo "az: no stand-in answer for: \$*" >&2
-exit 2
-SH
-    chmod +x "$WORK/sbin/az"
-}
-az_rule() { printf '%s\t%s\n' "$1" "$2" >> "$WORK/az.rules"; }
+. "$(dirname "${BASH_SOURCE[0]}")/lib-azure.sh"
 
 if want profile; then
     report 'SC-AK-2169 — GitLab отказан проверкой профиля и назван с github и azure' \
@@ -118,32 +80,6 @@ if want profile; then
     report 'SC-AK-2163 — отказ клиента на чтении состояний назван' "$(card | grep -c 'az')" 1
 fi
 
-# Дерево Azure с `origin` проекта Shop и формой ветки `<type>/<KEY>-<n>`. Довод: блок `flow` сверх основы.
-az_tree() {
-    local dir="$WORK/tree"
-    rm -rf "$dir" && mkdir -p "$dir/.claude"
-    git -C "$dir" init -q 2>/dev/null
-    git -C "$dir" remote add origin https://dev.azure.com/acme/Shop/_git/shop
-    printf '{"variants":{"host":"azure"},"flow":{"epics":false,"key":"RT","branch":"type/key-number"%s}}\n' "${1:+,$1}" > "$dir/.claude/rt-kit.json"
-    printf '%s' "$dir"
-}
-# Ответ помощника очереди Azure в дереве `$TREE` с подставным `az`: строка вывода и код.
-board() { (cd "$TREE" && PATH="$WORK/sbin:$PATH" node "$CHECKS/board.azure.mjs" "$@" 2>&1; echo "code $?"); }
-# Поле ответа помощника по выражению jq; первая строка ответа — JSON.
-field() { board "${@:2}" | head -1 | jq -c "$1" 2>/dev/null; }
-updates() { grep -c 'work-item update' "$WORK/az.calls"; }
-# Процесс типа Task: состояния по порядку процесса, строка «имя:категория» через пробел.
-process() {
-    local json
-    json="$(printf '%s\n' "$@" | jq -Rnc '[inputs | split(":") | {name: .[0], category: .[1]}] | {value: .}')"
-    az_rule 'type=Task' "$json"
-}
-item() {
-    local who=''
-    [ -n "${4:-}" ] && who=",\"System.AssignedTo\":{\"uniqueName\":\"$4\"}"
-    az_rule "work-item show --id $1" "{\"id\":$1,\"fields\":{\"System.State\":\"$2\",\"System.WorkItemType\":\"Task\",\"System.Title\":\"${3:-Карточка без номера}\"$who}}"
-}
-
 if want helper; then
     TREE="$(az_tree)"
     fake_az
@@ -160,6 +96,25 @@ if want helper; then
         "$(field '[.number, .draft, .branch, .base, .reviewers, .workItems]' pr 12)" '[12,false,"fix/RT-7","develop",["lead@example.test"],[7]]'
     report 'SC-AK-2149 — pr <ветка> находит активный PR ветки' "$(field '.number' pr fix/RT-7)" 12
     report 'SC-AK-2149 — merged: у ветки есть активный PR, влитого нет' "$(field '.merged' merged fix/RT-7)" null
+
+    # Запуск на голове PR: красный запуск политики PR несёт голову в pr.sourceSha, а в sourceVersion —
+    # коммит слияния; второй идёт; у третьего запуска нет; ветка четвёртого зелёная по sourceVersion.
+    for n in 21 22 23 24; do
+        az_rule "pr show --id $n" "{\"pullRequestId\":$n,\"status\":\"active\",\"isDraft\":false,\"sourceRefName\":\"refs/heads/fix/RT-7\",\"targetRefName\":\"refs/heads/develop\",\"lastMergeSourceCommit\":{\"commitId\":\"h$n\"}}"
+        az_rule "pr work-item list --id $n" '[]'
+    done
+    az_rule 'pipelines runs list' '[{"id":1,"status":"completed","result":"failed","sourceVersion":"m21","triggerInfo":{"pr.sourceSha":"h21"}},{"id":2,"status":"inProgress","sourceVersion":"h22"},{"id":4,"status":"completed","result":"succeeded","sourceVersion":"h24"}]'
+    report 'SC-AK-2235 — pr <n>: run на голове по pr.sourceSha и sourceVersion' \
+        "$(field '.run' pr 21) $(field '.run' pr 22) $(field '.run' pr 23) $(field '.run' pr 24)" '"failure" "running" "none" "success"'
+    # Хук слияния зовёт настоящий помощник очереди образца: красный запуск отказывает и называет az.
+    mkdir -p "$TREE/tools/task-flow/source"
+    cp "$CHECKS/board.azure.mjs" "$TREE/tools/board.mjs"
+    cp "$CHECKS/flow-profile.mjs" "$TREE/tools/"
+    cp "$SOURCE/host-azure.mjs" "$TREE/tools/task-flow/source/"
+    out="$(cd "$TREE" && jq -n --arg c 'az repos pr update --id 21 --status completed' --arg d "$TREE" '{session_id:"t",tool_name:"Bash",tool_input:{command:$c},cwd:$d}' \
+        | CLAUDE_PROJECT_DIR="$TREE" PATH="$WORK/sbin:$PATH" "$ASSETS/hooks/git-guard-delivery.sh" 2>/dev/null)"
+    report 'SC-AK-2235 — слияние при красном запуске отказано и называет az pipelines runs, не gh' \
+        "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "allow"') $(names "$out" 'az pipelines runs') $(printf '%s' "$out" | grep -c 'gh run')" 'deny yes 0'
     : > "$WORK/az.rules"
     az_rule 'work-item show' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
     az_rule 'repos pr' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
@@ -258,6 +213,17 @@ if want helper; then
             console.log(r.issue(7).status, handed({ git, host, folder: {} })());")
     }
     report 'SC-AK-2223 — движок видит 7 в review, и работа ветки отдана' "$(handed)" 'review true'
+    # Завершённый PR без ветки на сервере остаётся сданной работой, брошенный — нет.
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Review approved:Resolved' 'Closed:Completed'
+    item 7 Closed
+    az_rule 'source-branch fix/RT-7 --status all' '[{"pullRequestId":12,"status":"completed","isDraft":false,"sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"}}]'
+    report 'SC-AK-2236 — завершённый PR остаётся сданным' "$(handed | cut -d' ' -f2)" true
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Review approved:Resolved' 'Closed:Completed'
+    item 7 Closed
+    az_rule 'source-branch fix/RT-7 --status all' '[{"pullRequestId":12,"status":"abandoned","isDraft":false,"sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"}}]'
+    report 'SC-AK-2236 — брошенный PR не сдан' "$(handed | cut -d' ' -f2)" false
 fi
 
 if want create; then
@@ -336,6 +302,11 @@ JS
     out="$(ci_hold 0)"
     report 'SC-AK-2161 — идущий запуск головы держит ход, ход — цикл az pipelines runs show без gh' \
         "$(printf '%s' "$out" | cut -d' ' -f1-3) $(names "$out" 'az pipelines runs show --id 41')" 'running 41 no-gh yes'
+    # Готовый цикл ожидания из хода при отказе `az` (нет входа) кончается кодом 1, а не ждёт вечно.
+    watch_cmd="$(printf '%s' "$out" | sed -n 's/.*watch it in the background: `\([^`]*\)`.*/\1/p')"
+    az_rule 'pipelines runs show' 'FAIL:Please run az login to setup account.'
+    (PATH="$WORK/sbin:$PATH" perl -e 'alarm 20; exec @ARGV' bash -c "$watch_cmd" >/dev/null 2>&1); code=$?
+    report 'SC-AK-2237 — цикл ожидания кончается кодом 1 на отказе az' "$code" 1
     runs "$(run_json 41 postponed '')"
     report 'SC-AK-2161 — postponed на голове тоже держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'running 41'
     report 'SC-AK-2161 — красный запуск старого коммита не держит' "$(runs "$(run_json 40 completed failed older0000000)"; ci_hold 0 | cut -d' ' -f1)" none
@@ -448,6 +419,9 @@ if want texts; then
     hosting="$(skill git-workflow-hosting)"
     report 'SC-AK-2193 — правило хостинга называет базу flow.base, эпик — только с эпиками' \
         "$(has "$hosting" '`flow.base`') $(has "$hosting" 'only in a tree with epics') $(has "$hosting" '<ветка эпика>')" 'yes yes no'
+    # Команда `npm run task:move` раскладкой в package.json дерева не пишется: правило называет помощник.
+    report 'SC-AK-2238 — правило хостинга называет движение карточки командой и инструментом MCP' \
+        "$(has "$hosting" 'node tools/board.mjs move <номер> <слово>') $(has "$hosting" 'wit_work_item_write') $(has "$hosting" 'npm run task:move')" 'yes yes no'
     queue="$(skill git-workflow-queue)"
     report 'SC-AK-2194 — правило очереди: эпиков нет, отставание читается через az' \
         "$(has "$queue" 'has no epics') $(has "$queue" 'az boards work-item show') $(has "$queue" 'found by the queue audit, not by eye')" 'yes yes no'

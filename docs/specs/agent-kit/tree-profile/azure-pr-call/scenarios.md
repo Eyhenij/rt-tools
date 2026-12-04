@@ -381,3 +381,39 @@ the menu`
 Then the first three are refused and name the form `[<Category>] <text>`; the last is not refused
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
+
+### SC-AK-2231 — a runner, a substitution, a subshell and `bash -c` around a PR call
+
+Given an opening of `gh` after `timeout 60`, after `env GH_TOKEN=x`, inside `$( … )`, inside a
+subshell bracket, a merge of `gh` inside backquotes, a merge of `az` after `timeout 60` and inside
+`bash -c '…'`
+When the reader takes them apart
+Then each is the same call as without the wrapper; `echo` of a call, the text of a commit message and
+a here-document are no call
+
+Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
+
+### SC-AK-2232 — the global flags of `az` before the verb
+
+Given `az --only-show-errors repos pr update --id 12 --status completed` and
+`az --output none repos pr update --id 12 --bypass-policy true`
+When the reader takes them apart
+Then the first is a merge of PR 12, the second a bypass on PR 12
+
+Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
+
+### SC-AK-2233 — a card moved by `--fields`
+
+Given `az boards work-item update --id 98 --fields 'System.State=In Progress' X=y`
+When the reader takes it apart
+Then the action is a move of card 98 into `In Progress`
+
+Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
+
+### SC-AK-2234 — an MCP opening with auto-completion
+
+Given the MCP tool `repo_pull_request_write` with `action: create` and `autoComplete: true`
+When the reader takes it apart
+Then the actions are open and merge, as `az repos pr create --auto-complete` gives
+
+Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.

@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/ci.mjs · 4a7bf21389cf · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/ci.mjs · abdb8407cb9f · правится надстройкой, не здесь
 /**
  * The measurer «measure.ci» — the CI runs the session answers for. The hold is read before the
  * release cases: a turn does not end over a run nobody watches or a red run nobody read.
@@ -22,6 +22,7 @@
  */
 import { epicOfWork } from './epic-of.mjs';
 import { stopStands } from './owner.mjs';
+import { MCP_PR, prCallsOf, readPrCall } from './pr-call.mjs';
 
 /** How long a head without a run holds the stop, in minutes: the hosting shows a run within seconds. */
 export const FRESH_MINUTES = 2;
@@ -76,7 +77,14 @@ export function pushedHeads(events) {
     // A push sent to the background ends with the notice of its task, not with the result of its call.
     const ended = new Map(events.filter((e) => e.kind === 'backgroundEnd' && e.id).map((e) => [e.id, e.at]));
     for (const event of events) {
-        if (event.kind !== 'call' || event.blocked || event.failed || event.name !== 'Bash') continue;
+        if (event.kind !== 'call' || event.blocked || event.failed) continue;
+        // An opening by the MCP tool of Azure DevOps names its head by `sourceRefName`.
+        if (MCP_PR.test(event.name ?? '')) {
+            const call = readPrCall(event.name, event.input);
+            if (call?.actions.includes('open')) put(call.head ?? event.branch, Number.isFinite(event.doneAt) ? event.doneAt : event.at);
+            continue;
+        }
+        if (event.name !== 'Bash') continue;
         const command = flat(event.input?.command ?? '');
         const at = event.input?.run_in_background ? ended.get(event.id) : Number.isFinite(event.doneAt) ? event.doneAt : event.at;
         // `git checkout -b X && git push origin HEAD` pushes X, not the branch the call started on.
@@ -91,9 +99,9 @@ export function pushedHeads(events) {
             // `--head owner:branch` names the branch of a fork: the PR list names it without the owner.
             put(own(/(?:--head|-H)[=\s]+['"]?([^\s'"]+)/.exec(match[1])?.[1]?.replace(/^[^:]+:/, ''), match.index), at);
         }
-        // On Azure the head is `--source-branch`; without it `az` takes the current branch.
-        for (const match of command.matchAll(new RegExp(String.raw`\baz\s+repos\s+pr\s+create\b${TAIL}`, 'g'))) {
-            put(own(/(?:--source-branch|-s)[=\s]+['"]?([^\s'"]+)/.exec(match[1])?.[1]?.replace(/^refs\/heads\//, ''), match.index), at);
+        // On Azure the head is read by the PR call reader; without `--source-branch` `az` takes the current branch.
+        for (const call of prCallsOf(event.input?.command ?? '')) {
+            if (call.client === 'az' && call.actions.includes('open')) put(own(call.head, command.length), at);
         }
     }
     return heads;

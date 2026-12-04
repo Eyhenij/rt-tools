@@ -394,48 +394,9 @@ rt_conflicting_pulls_default() {
     printf '%s' "$state" | jq -r '.conflicting[]? | "#\(.number) \(.branch)"'
 }
 
-# The requests merged or closed since a day, for the package metrics: one JSON object per line. The
-# default asks GitHub, and another hosting declares the function by the same shape, which is named in
-# `hooks/pull-outcomes.sh`. A failing exit code means «nobody to ask», and such a tree is counted
-# apart. The task comes from the title: the head of a revert request names the request, not the task.
-# An epic is told by the label of its card, as the delivery guard tells it: a request carries none.
-# A request never handed over counts apart, so the hosting is asked no more about it: one call per
-# request made a first read of a busy tree outlive the report.
-rt_pull_outcomes_default() {
-    # The default asks GitHub only: a tree on Azure DevOps is «nobody to ask» until it declares its own.
-    [ "$(rt_tree_host)" = azure ] && return 3
-    command -v gh >/dev/null 2>&1 || return 3
-    command -v jq >/dev/null 2>&1 || return 3
-    list="$(gh pr list --state all --limit 1000 --search "closed:>=$1" \
-        --json number,state,headRefName,title,closedAt 2>/dev/null)" || return 4
-    printf '%s' "$list" | jq -c '.[] | select(.state != "OPEN")' | while IFS= read -r pull; do
-        number="$(printf '%s' "$pull" | jq -r '.number')"
-        head="$(printf '%s' "$pull" | jq -r '.headRefName')"
-        task="$(printf '%s' "$pull" | jq -r '(.title | capture("\\[[A-Za-z]+-(?<n>[0-9]+)\\]").n)? // empty')"
-        commits='[]'
-        labels='[]'
-        if ! command -v rt_handover_known >/dev/null 2>&1 || rt_handover_known "$head"; then
-            commits="$(gh api "repos/{owner}/{repo}/pulls/$number/commits?per_page=100" \
-                --jq '[.[] | {sha, tree: .commit.tree.sha, parents: (.parents | length)}]' 2>/dev/null)"
-            [ -n "$commits" ] || return 4
-            [ -z "$task" ] || labels="$(gh api "repos/{owner}/{repo}/issues/$task" --jq '[.labels[].name]' 2>/dev/null)"
-        fi
-        printf '%s' "$pull" | jq -c --argjson commits "$commits" --argjson labels "${labels:-[]}" \
-            --arg task "$task" --arg epic "${RT_BOARD_EPIC_LABEL:-}" '{
-            number,
-            commits: $commits,
-            head: .headRefName,
-            merged: (.state == "MERGED"),
-            closed: (.closedAt // "" | .[0:10]),
-            task: (if $task == "" then null else ($task | tonumber) end),
-            revert: (.title | startswith("Revert")),
-            epic: ($epic != "" and ($labels | index($epic) != null))
-        }'
-    done
-}
-
-# Reading the merges and the packages — what the epic windows and the release are judged by — lives
-# in a neighbouring file: together with it the profile outgrew the length limit.
+# Reading the merges, the packages and the outcomes of requests — what the epic windows, the release
+# and the metrics are judged by — lives in a neighbouring file: together with it the profile outgrew
+# the length limit.
 # shellcheck disable=SC1090
 [ -f "$(dirname "${BASH_SOURCE[0]}")/merges.sh" ] && . "$(dirname "${BASH_SOURCE[0]}")/merges.sh"
 

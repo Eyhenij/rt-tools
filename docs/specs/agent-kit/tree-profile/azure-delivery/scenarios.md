@@ -333,3 +333,39 @@ When the engine measures the turn, then again after a run of pipeline 2 in progr
 Then first the turn is held for the fresh head, then for the running run
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
+
+### SC-AK-2235 — the run on the tip of a PR on Azure
+
+Given an Azure tree and four PRs: the tip of the first has a failed run of a PR policy, which carries
+the tip in `pr.sourceSha` and the merge commit in `sourceVersion`; the tip of the second has a run in
+progress; the third has no run; the tip of the fourth has a succeeded branch run
+When `tools/board.mjs pr <n>` is called for each, and the merge guard judges a completion of the first
+Then the run is `failure`, `running`, `none` and `success`; the merge of the first is refused, and the
+refusal names `az pipelines runs`, not `gh`
+
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
+
+### SC-AK-2236 — a completed PR stays handed
+
+Given an Azure tree on the branch `fix/RT-7`, whose PR the owner has completed
+When the engine measures whether the work is handed
+Then it is handed, as it was while the PR was active; an abandoned PR is not
+
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
+
+### SC-AK-2237 — the ready watch of a run ends on a refusal of `az`
+
+Given the ready command of a running run on Azure that the engine names, and an `az` that refuses
+When the command runs
+Then it ends with code 1 instead of waiting
+
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
+
+### SC-AK-2238 — the hosting rule names the move of a card
+
+Given the texts laid out in an Azure tree
+When the rule of the hosting is read
+Then it names the move of a card by `node tools/board.mjs move <number> <word>` and by the MCP tool
+`wit_work_item_write`
+
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.

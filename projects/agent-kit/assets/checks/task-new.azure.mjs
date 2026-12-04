@@ -22,7 +22,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const BOARD = [join(HERE, 'board.mjs'), join(HERE, 'board.azure.mjs')].find((path) => existsSync(path));
 
 /** `--name value` and `--name=value` of the command line. */
-export function argsOf(argv) {
+function argsOf(argv) {
     const out = {};
     for (let i = 0; i < argv.length; i += 1) {
         const found = /^--([a-z-]+)(?:=(.*))?$/.exec(argv[i]);
@@ -33,7 +33,7 @@ export function argsOf(argv) {
 }
 
 /** Why the arguments create nothing, or null. Asked before any call of `az`. */
-export function argsFault(args) {
+function argsFault(args) {
     if (!BRANCH_TYPES.includes(args.kind ?? '')) {
         return `--kind ${args.kind ? `«${args.kind}» ` : ''}names the branch type: ${BRANCH_TYPES.join(', ')}`;
     }
@@ -41,7 +41,7 @@ export function argsFault(args) {
     return null;
 }
 
-export async function createTask(args) {
+async function createTask(args) {
     const fault = argsFault(args);
     if (fault) throw Object.assign(new Error(fault), { before: true });
     if (!BOARD) throw new Error(`the work queue helper board.mjs is not laid out next to ${HERE}`);

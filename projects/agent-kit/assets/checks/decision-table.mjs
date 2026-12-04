@@ -29,21 +29,17 @@
  * FAIL-OPEN: no hooks directory — coverage has nothing to count and says so; no test harness next
  * to the package — conformance has nothing to run with and says so. Both exit zero.
  *
- * The answers of the probes are kept for 30 minutes under the temporary directory, by the digest of
- * every file of the hooks, of the checks, of the defaults, of the engine and of the harness: the same
- * texts give the same answers, and a second mode in one check does not run a thousand probes again.
- * Any edit of those files changes the digest and the probes run anew.
+ * The answers of the probes are kept by `decision-probes.mjs`.
  *
  * Exit: 0 when the mode found nothing, 1 when it found a defect, 2 when the table does not parse.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { availableParallelism, tmpdir } from 'node:os';
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { decide } from './decide.mjs';
+import { keptAnswer, pool } from './decision-probes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TABLE = process.env.RT_DECISION_TABLE ?? join(HERE, 'decision-table.json');
@@ -218,69 +214,17 @@ function hookFiles() {
     return readdirSync(HOOKS).filter((file) => /\.(sh|md)$/.test(file)).sort();
 }
 
+// The texts an answer of a probe depends on: the hooks, the checks, the defaults, the engine, the harness.
+const PROBE_TEXTS = { dirs: [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files: [HARNESS, TABLE] };
+
 /**
- * One probe run through the test harness: the decision — «allow», «ask» or «deny» — and the text
- * the hook gave with it. A refusal comes two ways: exit 2 with the reason on stderr, or JSON with a
- * decision and its reason.
+ * One probe run through the test harness, or its kept answer: the decision — «allow», «ask» or «deny»
+ * — and the text the hook gave with it. A refusal comes two ways: exit 2 with the reason on stderr, or
+ * JSON with a decision and its reason. Each probe keeps its stderr in a file of its own: the probes run
+ * side by side, and a shared file would hand one probe the text of another.
  */
-/**
- * Runs the hook of a row on the fixture of its facts. Each probe keeps its stderr in a file of its
- * own: the probes run side by side, and a shared file would hand one probe the text of another.
- */
-const PROBES_TTL_MS = 30 * 60_000;
-
-/** The files the answer of a probe depends on, recursively; a directory that is not there adds nothing. */
-function filesOf(dir) {
-    if (!dir || !existsSync(dir)) return [];
-    return readdirSync(dir, { withFileTypes: true })
-        .filter((entry) => entry.name !== 'node_modules')
-        .flatMap((entry) => (entry.isDirectory() ? filesOf(join(dir, entry.name)) : entry.isFile() ? [join(dir, entry.name)] : []))
-        .sort();
-}
-
-/** The digest of every text a probe runs: the hooks, the checks, the defaults, the engine and the harness. */
-export function probesDigest(dirs = [HOOKS, HERE, join(HERE, '../defaults'), join(HERE, '../task-flow')], files = [HARNESS, TABLE]) {
-    const hash = createHash('sha256');
-    for (const file of [...new Set([...dirs.flatMap(filesOf), ...files.filter((f) => existsSync(f))])]) {
-        hash.update(file).update('\0').update(readFileSync(file)).update('\0');
-    }
-    return hash.digest('hex');
-}
-
-// The kept answers of this digest: read once, written when the run ends.
-let probes = null;
-function keptProbes() {
-    if (probes) return probes;
-    const path = join(process.env.TMPDIR ?? tmpdir(), 'rt-decision-probes', `${probesDigest()}.json`);
-    let answers = {};
-    try {
-        if (Date.now() - statSync(path).mtimeMs < PROBES_TTL_MS) answers = JSON.parse(readFileSync(path, 'utf8'));
-    } catch {
-        // no answers kept for these texts, or a broken file: the probes run
-    }
-    probes = { path, answers, grown: false };
-    process.on('exit', () => {
-        if (!probes.grown) return;
-        try {
-            mkdirSync(dirname(path), { recursive: true });
-            writeFileSync(`${path}.${process.pid}`, JSON.stringify(probes.answers));
-            renameSync(`${path}.${process.pid}`, path);
-        } catch {
-            // the answers are not kept: the next run probes again
-        }
-    });
-    return probes;
-}
-
 function runProbe(row, extraEnv = {}) {
-    const kept = keptProbes();
-    const key = createHash('sha256').update(JSON.stringify([row.hook, row.probe, extraEnv, HOOKS, process.cwd()])).digest('hex');
-    if (Object.hasOwn(kept.answers, key)) return Promise.resolve(kept.answers[key]);
-    return probeRun(row, extraEnv).then((answer) => {
-        kept.answers[key] = answer;
-        kept.grown = true;
-        return answer;
-    });
+    return keptAnswer(PROBE_TEXTS, [row.hook, row.probe, extraEnv, HOOKS, process.cwd()], () => probeRun(row, extraEnv));
 }
 
 function probeRun(row, extraEnv = {}) {
@@ -314,20 +258,6 @@ function probeRun(row, extraEnv = {}) {
             resolve({ decision: lines[0]?.trim() || 'allow', text: lines.slice(1).join(' ') });
         });
     });
-}
-
-/** Maps the items through an async function, as many at once as the machine has cores. */
-async function pool(items, fn) {
-    const results = new Array(items.length);
-    let next = 0;
-    const worker = async () => {
-        while (next < items.length) {
-            const index = next++;
-            results[index] = await fn(items[index]);
-        }
-    };
-    await Promise.all(Array.from({ length: Math.max(1, availableParallelism()) }, worker));
-    return results;
 }
 
 function coverage(table) {

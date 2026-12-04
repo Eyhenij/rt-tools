@@ -6,9 +6,12 @@
  * So the flags of every client are read here, and the guards read the record: `client`, `actions`
  * (open, ready, unready, merge, reviewer, link, move, edit), `base`, `head`, `title`, `body`,
  * `bodyFile`, `stdin`, `draft`, `reviewers`, `workItems` (null when not named), `number`, `bypass`,
- * `state`. An unnamed part is null; `refs/heads/<branch>` is `<branch>`. Imports nothing: the guards
- * reach it by a path, from the package and from a laid-out tree alike.
+ * `state`. An unnamed part is null; `refs/heads/<branch>` is `<branch>`. Imports only its neighbour
+ * `shell-line.mjs`, which splits the line: the guards reach it by a path, from the package and from a
+ * laid-out tree alike.
  */
+
+import { commandsOf } from './shell-line.mjs';
 
 /** The MCP tools by their name, whatever server key the tree gave Azure DevOps. */
 export const MCP_PR = /^mcp__.+__repo_pull_request_write$/;
@@ -23,97 +26,6 @@ const flagOf = (value) => (value === true || value === false ? value : TRUE.test
 
 function blank() {
     return { client: null, verb: null, actions: [], base: null, head: null, title: null, body: null, bodyFile: null, stdin: null, draft: null, reviewers: [], workItems: null, number: null, bypass: false, state: null };
-}
-
-/**
- * The commands of a shell line, each as its words with the quotes taken off. A line breaks at `;`, `&`,
- * `|` and a new line outside quotes and substitutions. The text of a here-document goes to the
- * `stdin` of its command, never into the next commands: a body that says `gh pr merge` merges nothing.
- */
-export function commandsOf(line) {
-    const out = [];
-    let words = [];
-    let word = null;
-    let heredocs = [];
-    let cmd = { words, stdin: null };
-    const end = () => {
-        if (word !== null) words.push(word);
-        word = null;
-    };
-    const next = () => {
-        end();
-        if (words.length > 0) out.push(cmd);
-        words = [];
-        cmd = { words, stdin: null };
-    };
-    let i = 0;
-    const raw = (open, close) => {
-        // A substitution is kept as written: its quotes nest, its operators do not break the line.
-        let depth = 0;
-        let s = '';
-        let quote = null;
-        for (; i < line.length; i += 1) {
-            const ch = line[i];
-            s += ch;
-            if (quote) { if (ch === '\\' && quote === '"') { s += line[++i] ?? ''; } else if (ch === quote) quote = null; continue; }
-            if (ch === '"' || ch === "'") quote = ch;
-            else if (ch === open) depth += 1;
-            else if (ch === close && --depth === 0) return s;
-        }
-        return s;
-    };
-    while (i < line.length) {
-        const ch = line[i];
-        if (ch === '\n') {
-            const owner = cmd;
-            next();
-            i += 1;
-            for (const { tag, strip } of heredocs) {
-                const lines = [];
-                while (i < line.length) {
-                    const stop = line.indexOf('\n', i);
-                    const text = line.slice(i, stop === -1 ? line.length : stop);
-                    i = stop === -1 ? line.length : stop + 1;
-                    if ((strip ? text.replace(/^\t+/, '') : text) === tag) break;
-                    lines.push(strip ? text.replace(/^\t+/, '') : text);
-                }
-                owner.stdin = lines.join('\n');
-            }
-            heredocs = [];
-            continue;
-        }
-        if (/\s/.test(ch)) { end(); i += 1; continue; }
-        if (ch === ';' || ch === '&' || ch === '|') { next(); i += 1; continue; }
-        if (ch === '<' && line[i + 1] === '<' && line[i + 2] !== '<') {
-            const m = /^<<(-?)\s*(?:'([^']*)'|"([^"]*)"|([^\s;&|<>]+))/.exec(line.slice(i));
-            if (m) { end(); heredocs.push({ tag: m[2] ?? m[3] ?? m[4], strip: m[1] === '-' }); i += m[0].length; continue; }
-        }
-        if (ch === "'") {
-            const stop = line.indexOf("'", i + 1);
-            word = (word ?? '') + line.slice(i + 1, stop === -1 ? line.length : stop);
-            i = stop === -1 ? line.length : stop + 1;
-            continue;
-        }
-        if (ch === '"') {
-            let s = '';
-            i += 1;
-            while (i < line.length && line[i] !== '"') {
-                if (line[i] === '\\' && /["\\$`\n]/.test(line[i + 1] ?? '')) { s += line[i + 1]; i += 2; continue; }
-                if (line[i] === '$' && line[i + 1] === '(') { i += 1; s += `$${raw('(', ')')}`; i += 1; continue; }
-                s += line[i];
-                i += 1;
-            }
-            word = (word ?? '') + s;
-            i += 1;
-            continue;
-        }
-        if ((ch === '$' || ch === '<' || ch === '>') && line[i + 1] === '(') { i += 1; word = `${word ?? ''}${ch}${raw('(', ')')}`; i += 1; continue; }
-        if (ch === '\\') { word = (word ?? '') + (line[i + 1] ?? ''); i += 2; continue; }
-        word = (word ?? '') + ch;
-        i += 1;
-    }
-    next();
-    return out;
 }
 
 /** The value of a flag: `--name value`, `--name=value`, `-n value`; for `az` every word up to the next flag. */
@@ -154,23 +66,39 @@ const GLAB = {
     kinds: { draft: 'bool', ready: 'bool', reviewers: 'many' },
 };
 const AZ = {
-    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state' },
-    kinds: { draft: 'bool', autoComplete: 'bool', bypass: 'bool', reviewers: 'many', workItems: 'many', body: 'many' },
+    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state', '--fields': 'fields' },
+    kinds: { draft: 'bool', autoComplete: 'bool', bypass: 'bool', reviewers: 'many', workItems: 'many', body: 'many', fields: 'many' },
     multi: true,
     boolValue: true,
 };
 
 const split = (values) => (values ?? []).flatMap((v) => String(v).split(/[,\s]+/)).filter((v) => v !== '');
 
-/** The record of one shell command, or null when it is no PR call. */
+// The global flags of `az` that take a value: `az --output none repos pr update …` is the same update.
+const AZ_GLOBAL_VALUE = new Set(['--output', '-o', '--query', '--subscription']);
+
+/** The verb of an `az` call — its first three words that are no flag — and the arguments without it. */
+function azVerb(args) {
+    const verb = [];
+    const rest = [];
+    for (let i = 0; i < args.length; i += 1) {
+        const w = args[i];
+        if (verb.length < 3 && !w.startsWith('-')) verb.push(w);
+        else if (verb.length < 3 && AZ_GLOBAL_VALUE.has(w)) i += 1;
+        else if (verb.length >= 3 || !w.startsWith('-')) rest.push(w);
+    }
+    return { verb, rest };
+}
+
+/** The record of one shell command — its words begin at the client — or null when it is no PR call. */
 function shellCall(cmd) {
-    const at = cmd.words.findIndex((w) => !/^[A-Za-z_][A-Za-z0-9_]*=/.test(w) && w !== 'command' && w !== 'exec');
-    const client = (cmd.words[at] ?? '').replace(/^.*\//, '');
+    const client = (cmd.words[0] ?? '').replace(/^.*\//, '');
     if (!CLIENTS.has(client)) return null;
-    const args = cmd.words.slice(at + 1);
+    const args = cmd.words.slice(1);
     const r = blank();
     r.client = client;
-    const verb = client === 'az' ? args.slice(0, 3).filter((w) => !w.startsWith('-')).slice(0, 3) : args.slice(0, 2);
+    const az = client === 'az' ? azVerb(args) : null;
+    const verb = az ? az.verb : args.slice(0, 2);
     r.verb = verb.join(' ');
     const head2 = verb.slice(0, 2).join(' ');
     if (client === 'gh' && verb[0] === 'pr') {
@@ -191,12 +119,17 @@ function shellCall(cmd) {
         else if (verb[1] === 'update') r.actions = [found.ready === true ? 'ready' : found.draft === true ? 'unready' : r.reviewers.length > 0 ? 'reviewer' : 'edit'];
         else return null;
     } else if (client === 'az' && (head2 === 'repos pr' || r.verb === 'boards work-item update')) {
-        const { found } = flags(args.slice(verb.length), AZ);
+        const { found } = flags(az.rest, AZ);
         const body = found.body;
         const file = body?.length === 1 && body[0].startsWith('@') ? body[0].slice(1) : null;
         Object.assign(r, { base: branchOf(found.base), head: branchOf(found.head), title: found.title ?? null, body: file === null && body ? body.join('\n') : null, bodyFile: file, reviewers: split(found.reviewers), workItems: found.workItems === undefined ? null : split(found.workItems), number: found.number ?? null, bypass: found.bypass === true });
         const merge = /^completed$/i.test(found.status ?? '') || found.autoComplete === true;
-        if (r.verb === 'boards work-item update') { r.state = found.state ?? null; r.actions = r.state === null ? ['edit'] : ['move']; }
+        if (r.verb === 'boards work-item update') {
+            // `--fields System.State=<state>` moves the card as `--state` does.
+            const field = (found.fields ?? []).find((f) => /^System\.State=/i.test(f));
+            r.state = found.state ?? (field ? field.slice(field.indexOf('=') + 1) : null);
+            r.actions = r.state === null ? ['edit'] : ['move'];
+        }
         else if (r.verb === 'repos pr create') { r.draft = found.draft === true; r.actions = merge ? ['open', 'merge'] : ['open']; }
         else if (r.verb === 'repos pr update') {
             r.actions = [...(merge ? ['merge'] : []), ...(found.draft === false ? ['ready'] : found.draft === true ? ['unready'] : [])];
@@ -239,7 +172,8 @@ function mcpCall(tool, a) {
         r.head = branchOf(a.sourceRefName);
         r.workItems = a.workItems === undefined ? null : Array.isArray(a.workItems) ? a.workItems.map(String) : split([a.workItems]);
         r.draft = flagOf(a.isDraft) === true;
-        r.actions = ['open'];
+        // A create with auto-completion merges by itself, as `az repos pr create --auto-complete` does.
+        r.actions = flagOf(a.autoComplete) === true ? ['open', 'merge'] : ['open'];
     } else if (r.verb === 'update') {
         const draft = a.isDraft === undefined ? null : flagOf(a.isDraft);
         const merge = flagOf(a.autoComplete) === true || /^completed$/i.test(String(a.status ?? ''));

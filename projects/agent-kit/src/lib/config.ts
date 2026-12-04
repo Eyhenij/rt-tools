@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { type IFlowAzure, azureFieldNamed, azureOf } from './config-azure.js';
-import { ConfigError, isRecord, textOf } from './config-value.js';
+import { ConfigError, isConfigObject, configText } from './config-value.js';
 
 export { ConfigError } from './config-value.js';
 
@@ -266,7 +266,7 @@ function stringMap(value: unknown, where: string): Record<string, string> {
     if (value === undefined) {
         return {};
     }
-    if (!isRecord(value)) {
+    if (!isConfigObject(value)) {
         throw new ConfigError(`${where}: ожидается объект «имя — значение»`);
     }
     const result: Record<string, string> = {};
@@ -301,16 +301,16 @@ function choiceOf<T extends string>(value: unknown, allowed: readonly T[], fallb
 }
 
 function flowOf(value: unknown): IFlow {
-    if (value !== undefined && !isRecord(value)) {
+    if (value !== undefined && !isConfigObject(value)) {
         throw new ConfigError('flow: ожидается объект');
     }
-    const flow: Record<string, unknown> = isRecord(value) ? value : {};
+    const flow: Record<string, unknown> = isConfigObject(value) ? value : {};
     if (flow['epics'] !== undefined && typeof flow['epics'] !== 'boolean') {
         throw new ConfigError(`flow.epics: «${String(flow['epics'])}» — допустимо true, false`);
     }
 
     return {
-        base: textOf(flow['base'], 'flow.base'),
+        base: configText(flow['base'], 'flow.base'),
         branch: choiceOf(flow['branch'], Object.values(EBranchForm), EBranchForm.KeyNumberSlug, 'flow.branch'),
         taskFolder: choiceOf(flow['taskFolder'], Object.values(ETaskFolder), ETaskFolder.History, 'flow.taskFolder'),
         epics: flow['epics'] !== false,
@@ -324,7 +324,7 @@ export function parseConfig(text: string): IConfig {
     } catch (error: unknown) {
         throw new ConfigError(`${CONFIG_PATH} — не разбирается как JSON: ${(error as Error).message}`);
     }
-    if (!isRecord(raw)) {
+    if (!isConfigObject(raw)) {
         throw new ConfigError(`${CONFIG_PATH}: ожидается объект`);
     }
 
@@ -349,7 +349,7 @@ export function parseConfig(text: string): IConfig {
 
     const variants: Readonly<Record<string, string>> = stringMap(raw['variants'], 'variants');
     const flow: IFlow = flowOf(raw['flow']);
-    const flowAzure: IFlowAzure = azureOf(isRecord(raw['flow']) ? raw['flow'] : {});
+    const flowAzure: IFlowAzure = azureOf(isConfigObject(raw['flow']) ? raw['flow'] : {});
 
     return {
         only,
@@ -364,10 +364,10 @@ export function parseConfig(text: string): IConfig {
         observe: raw['observe'] !== false,
         send: raw['send'] !== false,
         rolesOff: idList(raw['rolesOff'], 'rolesOff'),
-        intake: textOf(raw['intake'], 'intake'),
-        token: textOf(raw['token'], 'token'),
-        tree: textOf(raw['tree'], 'tree'),
-        postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        intake: configText(raw['intake'], 'intake'),
+        token: configText(raw['token'], 'token'),
+        tree: configText(raw['tree'], 'tree'),
+        postmortems: configText(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
     };
 }
 

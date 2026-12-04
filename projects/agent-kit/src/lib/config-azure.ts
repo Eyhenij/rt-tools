@@ -3,7 +3,7 @@
  * конвейер и то, что несёт заведённая карточка. Поля проверяются, а не падают в умолчание: опечатка
  * в состоянии или номере конвейера иначе читалась бы заданной настройкой, которая ничего не делает.
  */
-import { ConfigError, isRecord, textOf } from './config-value.js';
+import { ConfigError, isConfigObject, configText } from './config-value.js';
 
 /** The move words of a card, the same on both hostings. */
 const MOVE_WORDS: readonly string[] = ['backlog', 'in-progress', 'in-review', 'done'];
@@ -30,7 +30,7 @@ function statesOf(states: unknown): Record<string, string> {
     if (states === undefined) {
         return {};
     }
-    if (!isRecord(states)) {
+    if (!isConfigObject(states)) {
         throw new ConfigError('flow.states: ожидается объект — слово движения: состояние');
     }
     for (const [word, state] of Object.entries(states)) {
@@ -59,7 +59,7 @@ function pipelineOf(pipeline: unknown): number {
 
 /** Поля Azure блока `flow`; неверное поле — отказ, который его называет. */
 export function azureOf(flow: Record<string, unknown>): IFlowAzure {
-    const key: string = textOf(flow['key'], 'flow.key');
+    const key: string = configText(flow['key'], 'flow.key');
     if (key !== '' && !/^[A-Z]+$/.test(key)) {
         throw new ConfigError(`flow.key: «${key}» — только заглавные латинские буквы`);
     }
@@ -68,10 +68,10 @@ export function azureOf(flow: Record<string, unknown>): IFlowAzure {
         key,
         states: statesOf(flow['states']),
         pipeline: pipelineOf(flow['pipeline']),
-        workItemType: textOf(flow['workItemType'], 'flow.workItemType'),
-        area: textOf(flow['area'], 'flow.area'),
-        iteration: textOf(flow['iteration'], 'flow.iteration'),
-        assignee: textOf(flow['assignee'], 'flow.assignee'),
+        workItemType: configText(flow['workItemType'], 'flow.workItemType'),
+        area: configText(flow['area'], 'flow.area'),
+        iteration: configText(flow['iteration'], 'flow.iteration'),
+        assignee: configText(flow['assignee'], 'flow.assignee'),
     };
 }
 

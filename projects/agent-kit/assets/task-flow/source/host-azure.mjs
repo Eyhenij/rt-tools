@@ -12,10 +12,17 @@
  * of the engine by the category the hosting gives its state, so a process may name its states as it
  * likes. A refusal of the settings carries `refused`: the source does not repeat it.
  *
- * The runs of a head are the runs of `az pipelines runs list` whose `sourceVersion` is the head, of the
- * pipeline `flow.pipeline` where the tree names it. Every base wakes the pipeline; a head with no run
- * waits for one only where the tree names the pipeline: without it the hosting may have no pipeline
- * for a PR at all.
+ * The runs of a head are the runs of `az pipelines runs list` built from the head, of the pipeline
+ * `flow.pipeline` where the tree names it: a branch run carries the head in `sourceVersion`, a run of a
+ * PR policy builds the merge commit and carries the head in `triggerInfo['pr.sourceSha']`. Every base
+ * wakes the pipeline; a head with no run waits for one only where the tree names the pipeline: without
+ * it the hosting may have no pipeline for a PR at all. The list is the newest 100 runs of the project:
+ * an older head is read as one without a run.
+ *
+ *   runsOfHead(call, where, sha, pipeline)  the runs of a head, read by the call given
+ *   runVerdict(runs)                        `none`, `running`, `failure` or `success`, as the GitHub helper says
+ *   pullsCall(call, where, extra)           the PRs of the repository, as `az` gives them
+ *   notFound(error), shortRef(ref)          the answer of a missing number, a branch without `refs/heads/`
  */
 import { spawnSync } from 'node:child_process';
 
@@ -37,7 +44,7 @@ const PR_STATE = { active: 'OPEN', completed: 'MERGED', abandoned: 'CLOSED' };
 const CONCLUSION = { succeeded: 'success', partiallySucceeded: 'partially_succeeded', failed: 'failure', canceled: 'cancelled' };
 
 /** A pipeline run as the engine reads a run of a head. */
-export function runOf(run) {
+function runOf(run) {
     const done = run.status === 'completed';
     return {
         id: run.id,
@@ -84,7 +91,32 @@ export function remoteOf(url) {
     return null;
 }
 
-const shortRef = (ref) => String(ref ?? '').replace(/^refs\/heads\//, '');
+export const shortRef = (ref) => String(ref ?? '').replace(/^refs\/heads\//, '');
+
+/** The refusal of `az` for a number the hosting does not know. */
+export const notFound = (error) => /does not exist|could not be found|TF401232/i.test(String(error?.message ?? error));
+
+/** The PRs of the repository of `where`, as `az repos pr list` gives them, read by the call given. */
+export function pullsCall(call, { org, project, repo }, extra) {
+    const answer = call(['repos', 'pr', 'list', '--org', org, '--project', project, '--repository', repo, ...extra]);
+    return (Array.isArray(answer) ? answer : []).filter((pr) => pr && typeof pr === 'object');
+}
+
+/** Whether a run was built from the head: a branch run by `sourceVersion`, a PR run by `pr.sourceSha`. */
+const builtFrom = (run, sha) => Boolean(sha) && (run?.sourceVersion === sha || run?.triggerInfo?.['pr.sourceSha'] === sha);
+
+/** The runs of a head, the newest 100 of the project, of the pipeline where one is named. */
+export function runsOfHead(call, { org, project }, sha, pipeline = 0) {
+    const answer = call(['pipelines', 'runs', 'list', '--org', org, '--project', project, '--top', '100', ...(pipeline > 0 ? ['--pipeline-ids', String(pipeline)] : [])]);
+    return (Array.isArray(answer) ? answer : []).filter((run) => builtFrom(run, sha)).map(runOf);
+}
+
+/** The verdict on the runs of a head in the words of the GitHub helper. */
+export function runVerdict(runs) {
+    if (runs.length === 0) return 'none';
+    if (runs.some((run) => run.status !== 'completed')) return 'running';
+    return runs.some((run) => run.conclusion !== 'success') ? 'failure' : 'success';
+}
 
 /** A work item as the engine reads a card, by the categories of the states of its type. */
 function cardOf(item, categories) {
@@ -137,11 +169,7 @@ export function reads(remoteUrl, pipeline = 0) {
         if (!found) throw refusal('source.host: origin: the profile names azure, and origin is not an Azure DevOps repository');
         return found;
     };
-    const prs = (extra) => {
-        const { org, project, repo } = where();
-        const answer = az(['repos', 'pr', 'list', '--org', org, '--project', project, '--repository', repo, ...extra]);
-        return (Array.isArray(answer) ? answer : []).filter((pr) => pr && typeof pr === 'object').map(pullOf);
-    };
+    const prs = (extra) => pullsCall(az, where(), extra).map(pullOf);
     // The categories of the states of a work item type, read once per run.
     const known = new Map();
     const categoriesOf = (type) => {
@@ -157,7 +185,7 @@ export function reads(remoteUrl, pipeline = 0) {
             try {
                 item = az(['boards', 'work-item', 'show', '--id', String(number), '--org', where().org]);
             } catch (error) {
-                if (/does not exist|could not be found|TF401232/i.test(error.message)) return null;
+                if (notFound(error)) return null;
                 throw error;
             }
             return cardOf(item, categoriesOf(String(item?.fields?.['System.WorkItemType'] ?? '')));
@@ -165,11 +193,7 @@ export function reads(remoteUrl, pipeline = 0) {
         pulls: (head) => prs(['--source-branch', head, '--status', 'all']),
         mergedPulls: () => prs(['--status', 'completed', '--top', '300']),
         openPulls: () => prs(['--status', 'active', '--top', '200']),
-        runs: (sha) => {
-            const { org, project } = where();
-            const answer = az(['pipelines', 'runs', 'list', '--org', org, '--project', project, '--top', '100', ...(pipeline > 0 ? ['--pipeline-ids', String(pipeline)] : [])]);
-            return (Array.isArray(answer) ? answer : []).filter((run) => run?.sourceVersion === sha).map(runOf);
-        },
+        runs: (sha) => runsOfHead(az, where(), sha, pipeline),
         pipeline: () => ({ file: '', bases: null, fresh: pipeline > 0 }),
     };
 }
