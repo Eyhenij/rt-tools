@@ -56,7 +56,7 @@ const THREAD: readonly IRtChat.Message[] = [
  */
 @Component({
     selector: 'app-chat-quote',
-    templateUrl: './test-chat-quote.component.html',
+    templateUrl: './test-rt-chat-quote.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         // components

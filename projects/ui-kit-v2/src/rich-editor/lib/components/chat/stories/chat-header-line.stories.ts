@@ -1,6 +1,6 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
-import { TestRtChatHeaderLineComponent } from './component/test-chat-header-line.component';
+import { TestRtChatHeaderLineComponent } from './component/test-rt-chat-header-line.component';
 
 /**
  * Список и разговор рядом: линия под шапками одна, есть подпись под именем или нет. Порог одной

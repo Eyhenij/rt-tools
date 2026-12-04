@@ -31,8 +31,8 @@
 - **Отказ от правки класса чата.** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.ts` — отказ от правки: цитату рисует свой компонент, класс чата прежний.
 - **Новых файлов кода больше восьми:** добавились класс и разметка цитаты и обёртки историй витрины.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` — превышение: новый файл, класс цитаты.
-- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-header-line.component.ts` — превышение: новый файл, обёртка истории.
-- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-quote.component.ts` — превышение: новый файл, обёртка истории.
+- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-header-line.component.ts` — превышение: новый файл, обёртка истории.
+- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-quote.component.ts` — превышение: новый файл, обёртка истории.
 - **Первый круг ревью:** qa-engineer и product-strategist — находки не выше средних. goal-critic — цель
   достигнута частично: на 1080 линия держится только с `detailsInHeader` (высокая).
     - Исправлено: линия шапки теперь берётся только рядом со списком вида `messenger`. Справка называет

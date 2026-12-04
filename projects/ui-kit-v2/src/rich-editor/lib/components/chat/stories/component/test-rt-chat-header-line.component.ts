@@ -23,7 +23,7 @@ import { IRtChat } from '../../rt-chat.model';
  */
 @Component({
     selector: 'app-chat-header-line',
-    templateUrl: './test-chat-header-line.component.html',
+    templateUrl: './test-rt-chat-header-line.component.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         // components
