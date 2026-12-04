@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/host.mjs · 2a1d5fb760dc · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host.mjs · 5f89b717d5c5 · правится надстройкой, не здесь
 /**
  * The source «source.host» of the task flow description: the hosting and the work queue, read by
  * the board module of the tree and by `git` against the server.
@@ -24,8 +24,9 @@
  *                            repository, read past the clock: a push moves a head within the minute
  *   runs(sha)                [{ id, attempt, status, conclusion, endedAt }] — the runs of the PR
  *                            pipeline file on a head, read past the clock
- *   pipeline()               { file, bases } — the PR pipeline file of the tree and the bases a PR
- *                            wakes it for: null for every base, [] when it does not listen to PRs
+ *   pipeline()               { file, bases, fresh } — the PR pipeline file of the tree and the bases a PR
+ *                            wakes it for: null for every base, [] when it does not listen to PRs;
+ *                            `fresh: false` — a head with no run waits for none (Azure without `flow.pipeline`)
  *   remember(key) / recalled(key)   a met exit kept for the life of the branch
  *   silent()                 a read failed twice
  *   reset()                  drop the answers that live by the clock
@@ -223,7 +224,8 @@ export function open() {
         return board;
     };
     const root = (git(['rev-parse', '--show-toplevel']).stdout ?? '').trim() || process.cwd();
-    const azure = profiles?.readProfile(root).host === 'azure' ? azureReads(() => git(['remote', 'get-url', 'origin']).stdout.trim()) : null;
+    const profile = profiles?.readProfile(root);
+    const azure = profile?.host === 'azure' ? azureReads(() => git(['remote', 'get-url', 'origin']).stdout.trim(), profile.pipeline ?? 0) : null;
     const reads = {
         issue: (number) => {
             const state = need().taskState(number);
@@ -269,6 +271,7 @@ export function open() {
         openPulls: () => attempt(() => reads.openPulls(), () => (silent = true)),
         runs: (sha) => attempt(() => reads.runs(sha), () => (silent = true)),
         pipeline: () => {
+            if (azure) return azure.pipeline();
             const file = pipelineFile();
             const root = config?.ROOT ?? process.cwd();
             let text = '';

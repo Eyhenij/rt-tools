@@ -96,7 +96,7 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
 - The task folder in the working copy: approval by fingerprint, the texts of the rules and of the law
   for such a tree — RT-3870.
 - Delivery on Azure DevOps: the delivery guards on `az repos pr`, the command that moves a work item,
-  pipeline runs — RT-3871. Until then the measurer of runs gets an empty list on this host.
+  pipeline runs — RT-3871: its agreement merges into this spec when it closes.
 - Approval of the plan, the roles before it and the key words for an edit of the engine stay as they
   are: the owner decided so. A light path without critics is not added.
 - Hosts other than GitHub and Azure DevOps.

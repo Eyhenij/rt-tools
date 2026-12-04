@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/ci.mjs · 7329920fdb74 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/ci.mjs · 4a7bf21389cf · правится надстройкой, не здесь
 /**
  * The measurer «measure.ci» — the CI runs the session answers for. The hold is read before the
  * release cases: a turn does not end over a run nobody watches or a red run nobody read.
@@ -91,6 +91,10 @@ export function pushedHeads(events) {
             // `--head owner:branch` names the branch of a fork: the PR list names it without the owner.
             put(own(/(?:--head|-H)[=\s]+['"]?([^\s'"]+)/.exec(match[1])?.[1]?.replace(/^[^:]+:/, ''), match.index), at);
         }
+        // On Azure the head is `--source-branch`; without it `az` takes the current branch.
+        for (const match of command.matchAll(new RegExp(String.raw`\baz\s+repos\s+pr\s+create\b${TAIL}`, 'g'))) {
+            put(own(/(?:--source-branch|-s)[=\s]+['"]?([^\s'"]+)/.exec(match[1])?.[1]?.replace(/^refs\/heads\//, ''), match.index), at);
+        }
     }
     return heads;
 }
@@ -108,13 +112,16 @@ function openTasks(events) {
     return [...open.values()];
 }
 
+/** A call of the hosting client that follows a run: `gh run watch`, or a loop over `az pipelines runs show`. */
+const WATCH = /\bgh\b[\s\S]*\bwatch\b|\baz\b[\s\S]*\bpipelines\s+runs\s+show\b/;
+
 /**
  * A background task watches the run: its command calls the hosting client and names the run, the PR
  * or the head. A log file named after the PR is no watch.
  */
 const watches = (task, run, pr) =>
     typeof task.command === 'string' &&
-    /\bgh\b[\s\S]*\bwatch\b/.test(task.command) &&
+    WATCH.test(task.command) &&
     (names(task.command, run?.id) ||
         names(task.command, pr.number) ||
         names(task.command, pr.head) ||
@@ -133,7 +140,7 @@ function wasRead(events, run, pr) {
             !event.failed &&
             Number.isFinite(event.at) &&
             event.at > run.endedAt &&
-            ((event.name === 'Bash' && /\bgh\b/.test(callText(event)) && names(callText(event), run.id)) ||
+            ((event.name === 'Bash' && /\b(?:gh|az)\b/.test(callText(event)) && names(callText(event), run.id)) ||
                 (event.name === 'Bash' && [...outputs].some((output) => callText(event).includes(output))) ||
                 (event.name === 'Read' && outputs.has(event.input?.file_path))),
     );
@@ -144,9 +151,9 @@ const wakes = (bases, base) =>
     bases === null || bases.some((name) => (name.includes('*') ? new RegExp(`^${name.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*+/g, '.*')}$`).test(base) : name === base));
 
 /**
- * The hold: { kind: 'running' | 'red' | 'fresh', pr, run, file }, or false. `pr` — { number, head,
+ * The hold: { kind: 'running' | 'red' | 'fresh', pr, run, file, client }, or false. `pr` — { number, head,
  * headRefOid, base }; `run` — { id, attempt, conclusion, endedAt }, null for a fresh head; `file` —
- * the pipeline file.
+ * the pipeline file; `client` — the hosting client the move names, `gh` or `az`.
  */
 export function hold({ git, host, tree, session, owner }) {
     return (data) => {
@@ -164,7 +171,9 @@ export function hold({ git, host, tree, session, owner }) {
             if (error?.name !== 'HostSilent') throw error;
         }
         if (epic) heads.add(epic);
-        const { bases, file } = host.pipeline();
+        // `fresh: false` — a head with no run waits for none: an Azure tree that names no pipeline.
+        const { bases, file, fresh } = host.pipeline();
+        const client = host.kind?.() === 'azure' ? 'az' : 'gh';
         if (Array.isArray(bases) && bases.length === 0) return false;
         const pulls = host.openPulls().filter((p) => heads.has(p.head) && wakes(bases, p.base));
         if (pulls.length === 0) return false;
@@ -173,12 +182,12 @@ export function hold({ git, host, tree, session, owner }) {
         for (const pr of pulls) {
             const runs = host.runs(pr.headRefOid);
             const red = runs.find((run) => run.status === 'completed' && !NOT_RED.has(run.conclusion) && !wasRead(events, run, pr));
-            if (red) return { kind: 'red', pr, run: red, file };
+            if (red) return { kind: 'red', pr, run: red, file, client };
             const running = runs.find((run) => run.status !== 'completed');
-            if (running && !tasks.some((task) => watches(task, running, pr))) return { kind: 'running', pr, run: running, file };
-            if (runs.length === 0) {
+            if (running && !tasks.some((task) => watches(task, running, pr))) return { kind: 'running', pr, run: running, file, client };
+            if (runs.length === 0 && fresh !== false) {
                 const since = Math.max(pushes.get(pr.head) ?? -Infinity, Number.isFinite(pr.createdAt) ? pr.createdAt : -Infinity);
-                if (now - since < FRESH_MINUTES * 60_000 && !tasks.some((task) => watches(task, null, pr))) return { kind: 'fresh', pr, run: null, file };
+                if (now - since < FRESH_MINUTES * 60_000 && !tasks.some((task) => watches(task, null, pr))) return { kind: 'fresh', pr, run: null, file, client };
             }
         }
         return false;

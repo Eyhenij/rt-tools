@@ -1,18 +1,22 @@
-// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 2dc6f1d24e98 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 1fe475f5bbb0 · правится надстройкой, не здесь
 /**
  * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
  * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
  * `azure`; the cache, the repeat and the reads of `git` stay its own.
  *
- *   reads(remoteUrl)  { issue(number), pulls(head), mergedPulls(), openPulls(), runs() } in the shapes
- *                     the GitHub reads give
+ *   reads(remoteUrl, pipeline)  { issue(number), pulls(head), mergedPulls(), openPulls(), runs(sha),
+ *                     pipeline() } in the shapes the GitHub reads give; `pipeline` is `flow.pipeline`, 0 — any
  *
  * The repository is named by the address of `origin`: `dev.azure.com/<org>/<project>/_git/<repo>`,
  * `<org>.visualstudio.com/[DefaultCollection/]<project>/_git/<repo>` or the ssh form
  * `ssh.dev.azure.com:v3/<org>/<project>/<repo>`; any other refuses aloud. A work item goes to a column
  * of the engine by the category the hosting gives its state, so a process may name its states as it
- * likes. A refusal of the settings carries `refused`: the source does not repeat it. Pipeline runs are
- * not read here: the measurer of runs gets an empty list, as on a tree without a PR pipeline.
+ * likes. A refusal of the settings carries `refused`: the source does not repeat it.
+ *
+ * The runs of a head are the runs of `az pipelines runs list` whose `sourceVersion` is the head, of the
+ * pipeline `flow.pipeline` where the tree names it. Every base wakes the pipeline; a head with no run
+ * waits for one only where the tree names the pipeline: without it the hosting may have no pipeline
+ * for a PR at all.
  */
 import { spawnSync } from 'node:child_process';
 
@@ -29,6 +33,22 @@ const COLUMN_OF_CATEGORY = {
 const STATES_API = '6.0';
 
 const PR_STATE = { active: 'OPEN', completed: 'MERGED', abandoned: 'CLOSED' };
+
+/** The result of a run as the engine reads a conclusion: `succeeded` passes, anything else is red. */
+const CONCLUSION = { succeeded: 'success', partiallySucceeded: 'partially_succeeded', failed: 'failure', canceled: 'cancelled' };
+
+/** A pipeline run as the engine reads a run of a head. */
+export function runOf(run) {
+    const done = run.status === 'completed';
+    return {
+        id: run.id,
+        attempt: 1,
+        status: done ? 'completed' : 'in_progress',
+        conclusion: done ? (CONCLUSION[run.result] ?? String(run.result ?? 'failure')) : null,
+        endedAt: done ? Date.parse(run.finishTime ?? '') : null,
+        pipeline: run.definition?.id ?? null,
+    };
+}
 
 const refusal = (message) => Object.assign(new Error(message), { refused: true });
 
@@ -112,7 +132,7 @@ export function statesOf(call, { org, project }, type) {
     return (answer?.value ?? []).map((s) => ({ name: s.name, category: s.category }));
 }
 
-export function reads(remoteUrl) {
+export function reads(remoteUrl, pipeline = 0) {
     const where = () => {
         const found = remoteOf(remoteUrl());
         if (!found) throw refusal('source.host: origin: the profile names azure, and origin is not an Azure DevOps repository');
@@ -146,6 +166,11 @@ export function reads(remoteUrl) {
         pulls: (head) => prs(['--source-branch', head, '--status', 'all']),
         mergedPulls: () => prs(['--status', 'completed', '--top', '300']),
         openPulls: () => prs(['--status', 'active', '--top', '200']),
-        runs: () => [],
+        runs: (sha) => {
+            const { org, project } = where();
+            const answer = az(['pipelines', 'runs', 'list', '--org', org, '--project', project, '--top', '100', ...(pipeline > 0 ? ['--pipeline-ids', String(pipeline)] : [])]);
+            return (Array.isArray(answer) ? answer : []).filter((run) => run?.sourceVersion === sha).map(runOf);
+        },
+        pipeline: () => ({ file: '', bases: null, fresh: pipeline > 0 }),
     };
 }

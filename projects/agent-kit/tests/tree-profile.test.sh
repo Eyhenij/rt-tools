@@ -235,6 +235,7 @@ case "$*" in
     *'pr list'*'--source-branch fix/AB-1'*) echo '[{"pullRequestId":5,"status":"active","sourceRefName":"refs/heads/fix/AB-1","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"},"reviewers":[{"uniqueName":"r@example.test"}],"creationDate":"2026-12-01T00:00:00Z"}]' ;;
     *'pr list'*'--status completed'*) echo '[{"pullRequestId":4,"status":"completed","sourceRefName":"refs/heads/fix/AB-0","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"def"},"closedDate":"2026-11-30T00:00:00Z"}]' ;;
     *'pr list'*'--status active'*) echo '[]' ;;
+    *'pipelines runs list'*) echo '[{"id":9,"status":"completed","result":"failed","sourceVersion":"other"}]' ;;
     *) echo "az: unexpected $*" >&2; exit 2 ;;
 esac
 SH
@@ -260,7 +261,7 @@ SH
         "$(on_host "$REPO" 'host.pulls("fix/AB-1").map((p) => [p.number, p.state, p.base, p.head, p.headRefOid, p.reviewers[0]].join(" "))')" '["5 OPEN develop fix/AB-1 abc r@example.test"]'
     report 'SC-AK-2076 — влитые PR со временем слияния' \
         "$(on_host "$REPO" 'host.mergedPulls().map((p) => [p.number, p.state, p.head, p.mergedAt].join(" "))')" '["4 MERGED fix/AB-0 2026-11-30T00:00:00Z"]'
-    report 'SC-AK-2076 — открытых нет, прогонов не читают' "$(on_host "$REPO" '[host.openPulls().length, host.runs("abc").length]')" '[0,0]'
+    report 'SC-AK-2076 — открытых нет, запуски чужой головы не берутся' "$(on_host "$REPO" '[host.openPulls().length, host.runs("abc").length]')" '[0,0]'
     report 'SC-AK-2076 — запрос называет организацию, проект и репозиторий из origin' \
         "$(grep -c -- "--org https://dev.azure.com/acme --project Shop Web --repository shop-web" "$AZ_LOG")" '3'
     : > "$AZ_LOG"

@@ -306,4 +306,71 @@ if want create; then
         "$(grep -c 'work-item create' "$WORK/az.calls") $(grep -c 'work-item show' "$WORK/az.calls")" '1 0'
 fi
 
+if want ci; then
+    fake_az
+    HEAD_SHA=abc1234def5678
+    # Удержание хода по CI над чтениями Azure: PR ветки fix/RT-7, запуски — ответ подставного `az`.
+    # Доводы: flow.pipeline, события сессии JSON, сдвиг «сейчас» от конца запуска в секундах.
+    cat > "$WORK/ci.mjs" <<JS
+import { reads } from '$SOURCE/host-azure.mjs';
+import { hold } from '$ASSETS/task-flow/measure/ci.mjs';
+import { ciHoldReason } from '$CHECKS/flow-verdict.mjs';
+const [pipeline, events, shift] = [Number(process.argv[2]), JSON.parse(process.argv[3] || '[]'), Number(process.argv[4] || 60)];
+const END = Date.parse('2026-12-04T10:00:00Z');
+const PR = { number: 12, head: 'fix/RT-7', headRefOid: '$HEAD_SHA', base: 'develop', createdAt: END };
+const r = reads(() => 'https://dev.azure.com/acme/Shop/_git/shop', pipeline);
+const host = { ...r, kind: () => 'azure', openPulls: () => [PR], issue: () => null };
+const git = { branch: () => PR.head, taskOf: () => 7, profile: () => ({ base: 'develop', epics: false }) };
+const tree = { copyEpic: () => null, list: () => [], read: () => null };
+const got = hold({ git, host, tree, session: { events: () => events, now: () => END + shift * 1000 } })({});
+const reason = got ? ciHoldReason(got) : '';
+console.log(got ? got.kind + ' ' + (got.run?.id ?? '-') : 'none', /\bgh\b/.test(reason) ? 'gh' : 'no-gh', reason.replace(/\n/g, ' '));
+JS
+    ci_hold() { PATH="$WORK/sbin:$PATH" node "$WORK/ci.mjs" "$@" 2>&1; }
+    END_AT=$(node -e "console.log(Date.parse('2026-12-04T10:00:00Z'))")
+    run_json() { printf '{"id":%s,"status":"%s","result":"%s","sourceVersion":"%s","finishTime":"2026-12-04T10:00:00Z","definition":{"id":%s}}' "$1" "$2" "$3" "${4:-$HEAD_SHA}" "${5:-5}"; }
+    runs() { : > "$WORK/az.rules"; az_rule 'pipelines runs list' "[$(IFS=,; echo "$*")]"; }
+    call() { printf '{"kind":"call","name":"Bash","input":{"command":"%s"},"blocked":false,"at":%s,"branch":"fix/RT-7"}' "$1" "$((END_AT + 30000))"; }
+
+    runs "$(run_json 41 inProgress '')" "$(run_json 40 completed failed older0000000)"
+    out="$(ci_hold 0)"
+    report 'SC-AK-2161 — идущий запуск головы держит ход, ход — цикл az pipelines runs show без gh' \
+        "$(printf '%s' "$out" | cut -d' ' -f1-3) $(names "$out" 'az pipelines runs show --id 41')" 'running 41 no-gh yes'
+    runs "$(run_json 41 postponed '')"
+    report 'SC-AK-2161 — postponed на голове тоже держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'running 41'
+    report 'SC-AK-2161 — красный запуск старого коммита не держит' "$(runs "$(run_json 40 completed failed older0000000)"; ci_hold 0 | cut -d' ' -f1)" none
+
+    for result in failed partiallySucceeded canceled; do
+        runs "$(run_json 42 completed "$result")"
+        out="$(ci_hold 0)"
+        report "SC-AK-2162 — $result держит до чтения, ход — чтение через az" \
+            "$(printf '%s' "$out" | cut -d' ' -f1-3) $(names "$out" 'az pipelines runs show --id 42')" 'red 42 no-gh yes'
+        report "SC-AK-2162 — $result: после az pipelines runs show --id 42 не держит" \
+            "$(ci_hold 0 "[$(call 'az pipelines runs show --id 42')]" | cut -d' ' -f1)" none
+    done
+    runs "$(run_json 42 completed succeeded)"
+    report 'SC-AK-2162 — succeeded не держит' "$(ci_hold 0 | cut -d' ' -f1)" none
+
+    : > "$WORK/az.rules"
+    az_rule 'pipelines runs list --org https://dev.azure.com/acme --project Shop --top 100 --pipeline-ids 2' "[$(run_json 44 completed succeeded "$HEAD_SHA" 2)]"
+    az_rule 'pipelines runs list' "[$(run_json 43 completed failed "$HEAD_SHA" 5),$(run_json 44 completed succeeded "$HEAD_SHA" 2)]"
+    report 'SC-AK-2184 — без flow.pipeline красный запуск конвейера 5 держит' "$(ci_hold 0 | cut -d' ' -f1-2)" 'red 43'
+    report 'SC-AK-2184 — с flow.pipeline 2 не держит' "$(ci_hold 2 | cut -d' ' -f1)" none
+
+    runs "$(run_json 41 inProgress '')"
+    watch='{"kind":"background","id":"b1","command":"until [ \"$(az pipelines runs show --id 41 --query status -o tsv)\" = completed ]; do sleep 30; done","output":"/tmp/b1.output"}'
+    report 'SC-AK-2218 — фоновый цикл az pipelines runs show --id 41 снимает удержание 41' "$(ci_hold 0 "[$watch]" | cut -d' ' -f1)" none
+    runs "$(run_json 42 completed failed)"
+    report 'SC-AK-2218 — чтение лога devops invoke с 42 снимает удержание 42' \
+        "$(ci_hold 0 "[$(call 'az devops invoke --area build --resource logs --route-parameters project=Shop buildId=42')]" | cut -d' ' -f1)" none
+    report 'SC-AK-2218 — az pipelines runs list без номера не снимает' \
+        "$(ci_hold 0 "[$(call 'az pipelines runs list --top 5')]" | cut -d' ' -f1-2)" 'red 42'
+
+    runs
+    report 'SC-AK-2219 — без flow.pipeline голова без запуска не держит' "$(ci_hold 0 '[]' 10 | cut -d' ' -f1)" none
+    report 'SC-AK-2224 — с flow.pipeline 2 свежая голова держит' "$(ci_hold 2 '[]' 10 | cut -d' ' -f1)" fresh
+    runs "$(run_json 45 inProgress '' "$HEAD_SHA" 2)"
+    report 'SC-AK-2224 — затем идущий запуск конвейера 2 держит' "$(ci_hold 2 '[]' 10 | cut -d' ' -f1-2)" 'running 45'
+fi
+
 suite_result "сдача на Azure DevOps${1:+: $1}"
