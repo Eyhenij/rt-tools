@@ -1,3 +1,40 @@
+# [0.45.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.44.0...rt-agent-kit%400.45.0) (2026-12-04)
+
+**Метрика выпуска:** принято с первого раза plan-ask-guard, вверх
+
+### Bug Fixes
+
+- **rt:agent-kit:** plan-red берёт форму окна из вызова, хост не хранит превью в ответе; шаг 2.7 — метка с отпечатком (RT-3887) ([6af1299](https://github.com/Eyhenij/rt-tools/commit/6af1299ea94b687ceeed018fa80f3f106d9e7b01))
+- **rt:agent-kit:** plan-run сверяет только метки шагов и одобрения, не журналы хуков (RT-3887) ([c90b609](https://github.com/Eyhenij/rt-tools/commit/c90b6095b8f135f46980785f781cf70efdeeb9ee))
+- **rt:agent-kit:** без команды зацепления план не обязан давать число новому файлу кода (RT-3915) ([2de132a](https://github.com/Eyhenij/rt-tools/commit/2de132a23adbf411815f2a18a0e106cc6d81a353))
+- **rt:agent-kit:** гейт плана засчитывает последний ход роли, а не первый (RT-3887) ([17dc4cd](https://github.com/Eyhenij/rt-tools/commit/17dc4cd4eb4f1042546284b29151dbf737458fc6))
+- **rt:agent-kit:** заявления плана после первого круга ревью (RT-3915) ([2e44c9a](https://github.com/Eyhenij/rt-tools/commit/2e44c9a63888e082ea8a457d121da263d25c749a))
+- **rt:agent-kit:** окно без плана на ветке задачи отказано, тексты коммитов в отпечатке — после второго круга ревью (RT-3887) ([6c8db1d](https://github.com/Eyhenij/rt-tools/commit/6c8db1d9ceec4cf39981a07de97b9cdbc1b03798))
+- **rt:agent-kit:** отпечаток плана читает пункты пересмотра только из раздела решений; qa-engineer запускает plan-run на переднем плане (RT-3887) ([6ead151](https://github.com/Eyhenij/rt-tools/commit/6ead1514aa0623eb25a0f75e9e5356c348c93323))
+- **rt:agent-kit:** перемер шага перед запросом видит решения последней версии хода работы (RT-3898) ([0f5ffc8](https://github.com/Eyhenij/rt-tools/commit/0f5ffc824dc40260cb6e44d3ebdeb4f46ad72d23))
+- **rt:agent-kit:** проверка ветки по плану после первого круга ревью (RT-3898) ([245d7cc](https://github.com/Eyhenij/rt-tools/commit/245d7cc569c2e264821e9f046d4f890b4a1be225))
+- **rt:agent-kit:** страж окна плана объявляет, где он пропускает вызов (RT-3887) ([ea2b976](https://github.com/Eyhenij/rt-tools/commit/ea2b976af1588369d8dc03bbc0b60d52e4230a7f))
+- **rt:agent-kit:** строка зацепления разворачивает хвост пути и не судится без команды зацепления (RT-3915) ([3cecc37](https://github.com/Eyhenij/rt-tools/commit/3cecc37af4032b6c03ce2205acc87ad0237e29ef))
+- **rt:agent-kit:** хук плана вызывается диспетчером, выход по доказательствам — после первого круга ревью (RT-3887) ([6c53452](https://github.com/Eyhenij/rt-tools/commit/6c534529527139038b98bf9012ac94c25748cb3e))
+
+### Features
+
+- **rt:agent-kit:** plan-diff-read — роль qa-engineer сверяет итог ветки с планом до отправки (RT-3898) ([0d30f78](https://github.com/Eyhenij/rt-tools/commit/0d30f782f0ca3a1cbab1d0e3e93af7bde402e5f6))
+- **rt:agent-kit:** plan-drift-call — файлы ветки вне одобренного плана отказаны (RT-3898) ([fdcd53d](https://github.com/Eyhenij/rt-tools/commit/fdcd53d3432b341ac5da02ad1066e8e5892e46af))
+- **rt:agent-kit:** plan-drift-stop — конец хода и отправка судят файлы ветки по одобренному плану (RT-3898) ([7189ba8](https://github.com/Eyhenij/rt-tools/commit/7189ba8f707f37a7dda183c02c36e25f9330c5dc))
+- **rt:agent-kit:** plan-red пишет метку с отпечатками только по доказательствам ролей и окну точной формы (RT-3887) ([bd03acb](https://github.com/Eyhenij/rt-tools/commit/bd03acb94b8c55f765903e18488dd7e640fe9d5b))
+- **rt:agent-kit:** гейт плана — plan-proof.mjs: доказательство чтения и запуска ролью, строка вердикта, форма окна (RT-3887) ([42f3dc0](https://github.com/Eyhenij/rt-tools/commit/42f3dc0d4e1ee9194e91ac3fa1d43eb0dc1ff14a))
+- **rt:agent-kit:** заявления плана сверяются при записи, у окна и командой plan-claims; ветка эпика находит задачу слияния кнопкой по ключу (RT-3915) ([12187f7](https://github.com/Eyhenij/rt-tools/commit/12187f7e8af3db6a658af7e3acf139d147bd9c29))
+- **rt:agent-kit:** каноническое чтение и запуск плана — plan-read, plan-run, plan-window (RT-3887) ([c048e1a](https://github.com/Eyhenij/rt-tools/commit/c048e1a3f7282cade41cedbfd0823fea2899b758))
+- **rt:agent-kit:** набор гейта плана, защита новых путей, лёгкий путь только по команде главной (RT-3887) ([260488e](https://github.com/Eyhenij/rt-tools/commit/260488e598347a64488b82a5384f500ec23eae6e))
+- **rt:agent-kit:** отпечаток действующего плана — plan-text.mjs, шаблоны пересмотра в одном месте (RT-3887) ([79d5d3e](https://github.com/Eyhenij/rt-tools/commit/79d5d3e3b9f62699549b8232dab8a8ae776c1301))
+- **rt:agent-kit:** план эпика — окно на главной отказано, на ветке эпика судит движок, plan-red пишет метку (RT-3898) ([e8e7127](https://github.com/Eyhenij/rt-tools/commit/e8e712773d189ce18c08fe411ff4974c0b32cf52))
+- **rt:agent-kit:** решение о заявлениях плана против дерева (RT-3915) ([6ad2e43](https://github.com/Eyhenij/rt-tools/commit/6ad2e43cdd9bf7a42ff22090d8964212609c66d2))
+- **rt:agent-kit:** роли пути, записи ролей, метка с отпечатками и вердикт plan-ask-call (RT-3887) ([7b37039](https://github.com/Eyhenij/rt-tools/commit/7b37039f81c248be2ed44e6124a6ed1d81e1460b))
+- **rt:agent-kit:** роли читают план и разбор каноническим чтением, образец петли — окно plan-window (RT-3887) ([ceaf579](https://github.com/Eyhenij/rt-tools/commit/ceaf579798deff3abaca462e16f2839173582b3a))
+- **rt:agent-kit:** судья окна знает точную форму и три роли, повтор дня с чтением ролей, мера знает хук (RT-3887) ([c86f651](https://github.com/Eyhenij/rt-tools/commit/c86f651e9f2a6515764cec33ad8d1727a190af93))
+- **rt:agent-kit:** хук plan-ask-guard.sh и строка plan_unread в таблице решений (RT-3887) ([8c3b005](https://github.com/Eyhenij/rt-tools/commit/8c3b005077f399cbe00338e0642b77f9c29e2ceb))
+
 ### После обновления
 
 - Окно о плане и выход из режима плана проходят только с доказательствами ролей. Хук `plan-ask-guard.sh`
@@ -30,16 +67,17 @@
   берёт строки замены, «Файл добавлен» и превышения из последней закоммиченной версии. Раньше шаг, который
   проверяет метку одобрения, на разобранной папке не сходился никогда.
 - Заявления плана сверяются с деревом до чтения ролями. Запись `plan.md` отказана, если:
-  - проверка шага запускает набор тестов и ждёт код выхода, а не число пройденных случаев;
-  - бюджет «up to N» ниже числа строк файла;
-  - число зацепления «было» расходится с `check-coupling.mjs`;
-  - файл кода строки следа «Code (правится)» не назван в строке Coupling;
-  - путей Modules, которых нет в дереве, больше обещанного «new code files: N».
+    - проверка шага запускает набор тестов и ждёт код выхода, а не число пройденных случаев;
+    - бюджет «up to N» ниже числа строк файла;
+    - число зацепления «было» расходится с `check-coupling.mjs`;
+    - файл кода строки следа «Code (правится)» не назван в строке Coupling;
+    - путей Modules, которых нет в дереве, больше обещанного «new code files: N».
 
-  Окно о плане по тем же правилам отказано на коммите плана. Команда
-  `node tools/task-flow-script.mjs plan-claims <plan.md> [--at <sha>]` показывает те же ошибки заранее; план
-  разобранной папки она читает с коммита `--at`. План,
-  который файл нарочно сокращает, пишет об этом в строке Budget словом «сокращается» («shrinks»).
+    Окно о плане по тем же правилам отказано на коммите плана. Команда
+    `node tools/task-flow-script.mjs plan-claims <plan.md> [--at <sha>]` показывает те же ошибки заранее; план
+    разобранной папки она читает с коммита `--at`. План,
+    который файл нарочно сокращает, пишет об этом в строке Budget словом «сокращается» («shrinks»).
+
 - Ветка эпика находит задачу слияния, сделанного кнопкой, по ключу `[RT-N]` в тексте слияния. Раньше такое
   слияние отказывало конец хода на ветке эпика.
 - Поднимите `timeout` записи диспетчера PreToolUse в `.claude/settings.json` на 120 с: число назовёт
