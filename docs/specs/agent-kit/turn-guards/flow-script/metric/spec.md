@@ -89,10 +89,11 @@ numbers carry two decimals, and a kind with no PR prints `per PR: none`:
 - `coverage: N of N merged PRs tied to a session`
 - `labels: N rows, N in the window, N without a record · product: interventions N.NN, wrong N.NN per PR · harness: interventions N.NN, wrong N.NN per PR`
 
-A labels file that is missing, without the header `sid ts code`, with an unknown code, a moment that
+A labels file that is missing or a folder, without the header `sid ts code`, with an unknown code, a moment that
 is no date, a `sid` that begins two sessions or one record labelled twice, a history of the tree git
-cannot read, and an extract file inside the tree by any case of letters or through a link, exit 2
-with the reason.
+cannot read, an extract file inside the tree by any case of letters or through a link, and an
+extract that cannot be written, exit 2 with the reason. The extract is written after the measure,
+so a refusal of the measure leaves no file.
 
 ### Refusal codes
 
@@ -121,11 +122,12 @@ without the stash, with the bounds of the window given as moments of UTC and app
 `gitBranch` of its entries; a task key is every `[A-Z][A-Z0-9]+-\d+` of a branch or a PR subject.
 An edited path is taken with the copy's own prefix and `.claude/worktrees/<name>/` stripped; the
 neutral ones start with `docs/tasks/`, `docs/archive/` or `docs/plans/`. An Esc is a text or a tool
-result that begins `[Request interrupted by user`, and one right after a refused call is that call's
-own trace, not a second action; a refused call is a tool result that begins
-`The user doesn't want to proceed` or `The user rejected`; a chosen answer approves when it names
-`одобр` or `approve` and not `не одобр` or `not approve`, and the words of the question count for
-nothing but its task keys. Approved again is every approval of a key past its first in one session.
+result that begins `[Request interrupted by user`, and one after a refused call, with no turn of the
+agent and no typed word between them, is that call's own trace, not a second action; a refused call is a tool result that begins
+`The user doesn't want to proceed` or `The user rejected`; a chosen answer approves when a clause of it names
+`одобр` or `approve` and not `не одобр` or `don't approve`; such a clause approves the keys it names,
+or those of the question when the answer names none, and the words of the question count for nothing
+else. Approved again is every approval of a key past its first in one session.
 
 A labels file is tab-separated, a row `sid ts code`: `sid` a prefix of a session id, `ts` the moment
 of the entry. The codes:

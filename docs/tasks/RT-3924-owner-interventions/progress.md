@@ -58,11 +58,11 @@
 - **Check of step 2.5 replaced:** `grep -cE '^\| (product|harness) (sessions|PRs|interventions|wrong|Esc|approved) ' docs/tasks/RT-3924-owner-interventions/progress.md` → = 12
 - **Check of step 2.6 replaced:** `grep -c 'owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv' docs/plans/agent-kit-v2-design.md` → >= 1
 
-- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 279 строк против плюс 200** —
-  the extract, the bounds of git as moments, the separator of pnpm and the fixes of round one were
+- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 298 строк против плюс 200** —
+  the extract, the bounds of git as moments, the separator of pnpm and the fixes of both rounds were
   not in the count of the plan; the code was not squeezed for the number. Affected stage of the plan: 1.
-- **Превышение `projects/agent-kit/tests/owner-nudges.test.sh`: плюс 124 строки против плюс 110** —
-  the cases of the fixes of round one. Affected stage of the plan: 1.
+- **Превышение `projects/agent-kit/tests/owner-nudges.test.sh`: плюс 145 строк против плюс 110** —
+  the cases of the fixes of both rounds. Affected stage of the plan: 1.
 - **The counter skips a bare `--`** — pnpm 11 hands the separator of `pnpm run owner:pr -- …` to
   the script as it is, and step 2.4 got exit 2. Affected stage of the plan: 2.
 
@@ -87,7 +87,24 @@
   and the parts that diverged (the edit tools, negation) were brought in line here.
 - **Not done here: a frozen copy of the joined sessions** — the per-session table (`sid`, kind, PRs,
   Esc, refused, approved again) beside the labels would make the baseline rerun after the records are
-  gone. The plan took the session records as the input; this is a task of its own.
+  gone. The plan took the session records as the input; this is the task RT-3931.
+- **Round two of the review: what was fixed** — the pair of a refused call and its Esc ends at a turn
+  of the agent or a typed word, so a later Esc counts (`goal-critic`, `product-strategist`,
+  `qa-engineer`); the extract is refused through a link whose target is missing, is written after the
+  measure, and a folder that does not exist exits 2; the root of the path keeps the first letter of
+  a name; an answer is read by its clauses, so «Неодобряю», «I don't approve» approve nothing and «Одобряю
+  RT-1, но не одобряю RT-2» approves RT-1; one record labelled by two prefixes is refused; a folder in
+  place of the labels file exits 2; the stash and `NotebookEdit` have their cases. The numbers of the
+  baseline did not move.
+- **Round two of the review: what was written off** — an old git without `--since-as-filter` is
+  reported as an unreadable history: git of this machine is 2.56, and the message names the command
+  that failed. A walk of git with commit dates out of order has no case: `--since-as-filter` is the
+  option made for it, and a test of the walk would test git.
+- **Цена** — the plan was approved twice, because the first approval was written from a session
+  outside this copy; the checks of the plan were replaced because the plan wrote the expected results
+  in backticks; two review rounds found five errors of counting, two of them repeated from the hand
+  count.
+- **Отменено** — nothing of the plan; the frozen table of sessions went to RT-3931.
 
 ## Recount of «Baseline, step 0»
 

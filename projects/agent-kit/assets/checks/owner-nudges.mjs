@@ -36,9 +36,9 @@
  * per PR. It prints numbers only; the texts go to the extract, a file outside the tree.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { buildModel } from './flow-model.mjs';
@@ -275,8 +275,10 @@ const ESC = /^\[Request interrupted by user/;
 const REFUSED_CALL = /^(?:The user doesn't want to proceed|The user rejected|User rejected)/;
 const ANSWER = /^(?:The user answered|Your questions have been answered)/;
 const APPROVES = /одобр|approve/iu;
-const NOT_APPROVES = /(?:^|[^\p{L}])(?:не\s+одобр|not\s+approve)/iu;
-const approves = (answer) => APPROVES.test(answer) && !NOT_APPROVES.test(answer);
+const NOT_APPROVES = /(?:^|[^\p{L}])(?:не\s*одобр|(?:do\s*n[o']t|not)\s+approve)/iu;
+/** The clauses of an answer that approve: an answer may approve one task and refuse another. */
+const approvingClauses = (answer) => answer.split(/[,;]|\s(?:но|а|but)\s/iu).filter((clause) => APPROVES.test(clause) && !NOT_APPROVES.test(clause));
+const approves = (answer) => approvingClauses(answer).length > 0;
 
 /** The task keys a text names, each once. */
 const keysOf = (text) => [...new Set(String(text ?? '').match(/[A-Z][A-Z0-9]+-\d+/g) ?? [])];
@@ -292,7 +294,12 @@ const answersOf = (entry, text) => {
  * The keys an answer approves: only a chosen answer that approves counts, and it approves the keys it
  * names, or those of its question when it names none. A question that asks for an approval approves nothing.
  */
-const approvedKeys = (pairs) => [...new Set(pairs.filter(([, answer]) => approves(answer)).flatMap(([question, answer]) => (keysOf(answer).length > 0 ? keysOf(answer) : keysOf(question))))];
+const approvedKeys = (pairs) =>
+    [...new Set(pairs.flatMap(([question, answer]) => {
+        const clauses = approvingClauses(answer);
+        const named = clauses.flatMap(keysOf);
+        return clauses.length === 0 ? [] : named.length > 0 ? named : keysOf(answer).length > 0 ? [] : keysOf(question);
+    }))];
 
 /**
  * The owner event of an entry, or null: `{ kind: 'esc' | 'refused' | 'answer' }`, or
@@ -397,8 +404,9 @@ export function readLabels(text, sessionIds) {
     });
     const seen = new Set();
     rows.forEach((row, index) => {
-        if (seen.has(`${row.sid}\t${row.at}`)) throw new Refused(`row ${index + 2} of the labels repeats a record labelled above`);
-        seen.add(`${row.sid}\t${row.at}`);
+        const key = `${row.session ?? row.sid}\t${row.at}`;
+        if (seen.has(key)) throw new Refused(`row ${index + 2} of the labels repeats a record labelled above`);
+        seen.add(key);
     });
     return rows;
 }
@@ -431,10 +439,12 @@ export function measurePerPr(copies, window, { tree, harness = HARNESS, prs = []
     for (const { session, entry } of entriesOf(copies, window)) {
         const event = ownerEventOf(entry);
         const own = sessions.get(session);
-        if (!event || !own) continue;
-        const last = own.last;
-        own.last = event.kind;
-        if (event.kind === 'esc' && last !== 'refused') own.esc += 1;
+        if (!own) continue;
+        // The pair holds only while nothing else happened: a turn of the agent or a typed word ends it.
+        const afterRefusal = own.afterRefusal;
+        if (event || entry.type === 'assistant' || typedText(entry) !== null) own.afterRefusal = event?.kind === 'refused';
+        if (!event) continue;
+        if (event.kind === 'esc' && !afterRefusal) own.esc += 1;
         if (event.kind === 'refused') own.refused += 1;
         for (const key of event.keys ?? []) own.approvals.set(key, (own.approvals.get(key) ?? 0) + 1);
     }
@@ -495,11 +505,15 @@ export function perPrLines({ kinds, tied, total, labels }) {
 }
 
 /** The real path of a file that may not exist yet: links of its nearest existing folder resolved. */
-const realOf = (path) => {
+const realOf = (path, depth = 0) => {
     const full = resolve(path);
     if (existsSync(full)) return realpathSync(full);
     const parent = dirname(full);
-    return parent === full ? full : join(realOf(parent), full.slice(parent.length + 1));
+    if (parent === full) return full;
+    // A link whose target is missing yet: the write would follow it and create the target.
+    const link = lstatSync(full, { throwIfNoEntry: false });
+    if (link?.isSymbolicLink() && depth < 40) return realOf(resolve(parent, readlinkSync(full)), depth + 1);
+    return join(realOf(parent, depth), basename(full));
 };
 
 /** Writes the owner records of the window as JSONL for labelling; a file inside the tree is refused. Returns the count. */
@@ -519,7 +533,11 @@ function extractRecords(copies, window, file, tree) {
         const text = typed ?? (typeof content === 'string' ? content : partsOf(entry).map((part) => (part?.type === 'tool_result' ? textOf(part.content) : (part?.text ?? ''))).join('\n'));
         records.push(JSON.stringify({ session, at: entry.timestamp, kind, text }));
     }
-    writeFileSync(path, records.length > 0 ? `${records.join('\n')}\n` : '');
+    try {
+        writeFileSync(path, records.length > 0 ? `${records.join('\n')}\n` : '');
+    } catch (error) {
+        throw new Refused(`the extract is not written: ${error.code ?? error.message}`);
+    }
     return records.length;
 }
 
@@ -648,10 +666,11 @@ async function main() {
         const harness = args.harness ? args.harness.split(',').filter((prefix) => prefix !== '') : HARNESS;
         try {
             const ids = copies.flatMap((copy) => copy.sessions.map((session) => session.id));
-            if (args.labels && !existsSync(args.labels)) throw new Refused(`no labels file: ${args.labels}`);
+            if (args.labels && !statSync(args.labels, { throwIfNoEntry: false })?.isFile()) throw new Refused(`no labels file: ${args.labels}`);
             const labels = args.labels ? readLabels(readFileSync(args.labels, 'utf8'), ids) : null;
+            const lines = perPrLines(measurePerPr(copies, window, { tree, harness, prs: mergedPrs(tree, window), labels }));
             if (args.extract) console.log(`extract: ${extractRecords(copies, window, args.extract, tree)} owner records written`);
-            for (const line of perPrLines(measurePerPr(copies, window, { tree, harness, prs: mergedPrs(tree, window), labels }))) console.log(line);
+            for (const line of lines) console.log(line);
         } catch (error) {
             if (!(error instanceof Refused)) throw error;
             console.error(`owner-nudges: ${error.message}`);
