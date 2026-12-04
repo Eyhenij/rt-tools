@@ -185,7 +185,7 @@ if hooks_want audit; then
     # SC-AK-2132 — аудит очереди молчит о папке вне индекса и вне ветки
     REPO="$(tree_of audit "$WORKCOPY" RT-7-probe)"
     mkdir -p "$REPO/tools" "$REPO/.claude/rt-kit"
-    cp "$ASSETS/checks/rt-kit-checks.config.mjs" "$ASSETS/checks/board-folders.mjs" "$REPO/tools/"
+    cp "$ASSETS/checks/rt-kit-checks.config.mjs" "$ASSETS/checks/board-folders.mjs" "$ASSETS/checks/board-task-dirs.mjs" "$REPO/tools/"
     for f in "$ASSETS"/checks/board*.github.mjs; do b="${f##*/}"; cp "$f" "$REPO/tools/${b%.github.mjs}.mjs"; done
     printf '{"tasksDir":"docs/tasks","plansDir":"docs/plans","board":{"taskKey":"RT"}}\n' > "$REPO/.claude/rt-kit/checks.json"
     commit_in "$REPO" работа
