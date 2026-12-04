@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/flow-forecast.mjs · e1b77004cc78 · правится надстройкой, не здесь
+// rt-kit v0.45.0 · checks/flow-forecast.mjs · e1b77004cc78 · правится надстройкой, не здесь
 /**
  * The forecast of refusals — the engine command `forecast`, run before the hooks are laid out.
  *

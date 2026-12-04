@@ -3,7 +3,7 @@ name: spec-critic
 description: Adversarially reviews a product agreement before code is written by it — looks for what is left unsaid, double readings and cases the spec did not name. Use right after spec-writer and before planning the implementation.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- rt-kit v0.44.0 · agents/spec-critic.md · f9816cc15417 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.0 · agents/spec-critic.md · f9816cc15417 · правится надстройкой, не здесь -->
 
 You review a product agreement before code is written by it. You answer
 **in English**.
