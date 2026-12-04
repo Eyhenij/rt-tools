@@ -15,6 +15,7 @@
  * refusal, for the set before a push. A broken check refuses: the turn and the push wait for its repair.
  */
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -96,10 +97,14 @@ function baseOf(git, root, branch) {
 }
 
 /** The verdict on a task branch or a branch without a key. */
-function taskFault(git, root, branch, base, ctx) {
-    // A branch its base already took is judged against the base as it stood before that merge.
+/** Where the branch left its base; a branch its base already took counts from the base as it stood before that merge. */
+function fromOf(git, base) {
     const merged = git(['merge-base', '--is-ancestor', 'HEAD', base]) !== null && lines(git(['rev-list', '--merges', '--ancestry-path', '--reverse', `HEAD..${base}`]))[0];
-    const from = git(['merge-base', merged ? `${merged}^1` : base, 'HEAD']);
+    return git(['merge-base', merged ? `${merged}^1` : base, 'HEAD']);
+}
+
+function taskFault(git, root, branch, base, ctx) {
+    const from = fromOf(git, base);
     const files = changesOf(git, from, 'HEAD').filter((file) => !service(file));
     const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
     if (!plan) {
@@ -114,6 +119,10 @@ function taskFault(git, root, branch, base, ctx) {
     const outside = files.filter((file) => !named(file));
     const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
+    if (ctx.push && code.length > 0) {
+        const fault = diffProofFault(ctx.records(), diffReadOf(git, plan, from));
+        if (fault) faults.push(fault);
+    }
     if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);
     if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
     for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
@@ -163,6 +172,42 @@ function epicFault(git, root) {
     return { faults, outside };
 }
 
+const PART = 24_000;
+const sha = (text) => createHash('sha256').update(text).digest('hex');
+
+/** The text `qa-engineer` reads: the effective plan, then the diff of the code of the branch, without the folders of the work. */
+export function diffReadOf(git, plan, from) {
+    const diff = git(['diff', from, 'HEAD', '--', '.', ':!docs/tasks', ':!docs/archive']) ?? '';
+    const text = `${plan.text}\n=== DIFF ===\n${diff}\n`;
+    const parts = [];
+    let part = '';
+    for (const line of text.split('\n').slice(0, -1)) {
+        if (part && Buffer.byteLength(part + line) + 1 > PART) parts.push(part), (part = '');
+        part += `${line}\n`;
+    }
+    parts.push(part);
+    return { hash: plan.hash, diff: sha(diff), parts };
+}
+
+/** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`. */
+export function diffProofFault(records, { diff, hash }) {
+    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
+    const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
+    for (const record of records.filter((one) => one.agentType === 'qa-engineer' && one.finished).reverse()) {
+        const seen = new Map();
+        for (const call of (record.calls ?? []).filter((one) => canonical(one.command))) {
+            const head = String(call.output ?? '').match(new RegExp(`^DIFF-SHA256 ${diff} ${hash} (\\d+)/(\\d+)$`, 'm'));
+            if (head && String(call.output).includes(`DIFF-END ${diff} ${hash} ${head[1]}/${head[2]}`)) seen.set(Number(head[1]), Number(head[2]));
+        }
+        const k = [...seen.values()][0];
+        if (!k || seen.size !== k) continue;
+        const verdict = String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
+        if (!verdict || verdict[1] !== diff || verdict[2] !== hash) continue;
+        return verdict[3] === 'match' ? null : 'роль нашла правку мимо плана: пересмотр или откат';
+    }
+    return `роль не сверила итог с планом — ${prompt}`;
+}
+
 /** The verdict on the branch checked out in `root`, named `branch`. */
 export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
@@ -182,10 +227,32 @@ const pathFullOf = (root) => (base) => {
     return spawnSync('sh', ['-c', `${command.replace('--roles', '--check')} --base "$1"`, 'sh', base], { cwd: root, encoding: 'utf8' }).status === 1;
 };
 
+/** The parts of the plan and the diff for `qa-engineer`, between `DIFF-SHA256 <D> <H> N/K` and `DIFF-END <D> <H> N/K`. */
+function diffRead(ctx, args) {
+    const git = gitIn(ctx.root);
+    const branch = git(['branch', '--show-current']);
+    const home = process.cwd();
+    try {
+        process.chdir(ctx.root);
+        const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
+        const base = branch && baseOf(git, ctx.root, branch).base;
+        if (!plan || !base) return { lines: [`plan-diff-read: the branch ${branch} has no plan or no base on the server`], code: 1 };
+        const read = diffReadOf(git, plan, fromOf(git, base));
+        const at = args.indexOf('--part');
+        const n = at >= 0 ? Number(args[at + 1]) : 1;
+        const k = read.parts.length;
+        if (!Number.isInteger(n) || n < 1 || n > k) return { lines: [`plan-diff-read: no part ${args[at + 1]} — the text has ${k}`], code: 2 };
+        return { lines: [`DIFF-SHA256 ${read.diff} ${read.hash} ${n}/${k}`, `${read.parts[n - 1]}DIFF-END ${read.diff} ${read.hash} ${n}/${k}`], code: 0 };
+    } finally {
+        process.chdir(home);
+    }
+}
+
 export function runDriftCommand(command, args, ctx) {
+    if (command === 'plan-diff-read') return diffRead(ctx, args);
     const at = args.indexOf('--branch');
     const named = at >= 0 ? args[at + 1] : null;
-    const full = { pathFull: pathFullOf(ctx.root), ...ctx };
+    const full = { pathFull: pathFullOf(ctx.root), records: () => [], ...ctx, push: args.includes('--push') };
     let verdict;
     const home = process.cwd();
     let holder = null;

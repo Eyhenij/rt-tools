@@ -273,3 +273,19 @@ When `plan-drift-call --branch B` runs
 Then it judges B by its own plan and leaves the working copy on A
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2168 — a push without the role's check of the result against the plan refuses
+
+Given a task branch with an approved plan and a code commit, and no finished `qa-engineer` turn that read every part of `plan-diff-read` by the bare command and ended with `PLAN-DIFF <D> <H> match` for the current diff
+When `plan-drift-call --push` runs
+Then it exits 1 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2169 — the role found an edit outside the plan
+
+Given a finished `qa-engineer` turn that read every part of the current diff and ended with `PLAN-DIFF <D> <H> drift`
+When `plan-drift-call --push` runs
+Then it exits 1 with «роль нашла правку мимо плана: пересмотр или откат»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.

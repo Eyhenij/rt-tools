@@ -207,4 +207,45 @@ out="$(drift "$R" true false --branch RT-14-other)"
 report "SC-AK-2167 — названная ветка судится по своему плану" "$(names "$out" src/c.mjs)" названо
 report "SC-AK-2167 — выписка не сменилась" "$(cd "$R" && git branch --show-current)" RT-13-probe
 
+# Отправка с записью `qa-engineer`: $1 — дерево, $2 — ответ роли (match, drift или none — роли нет),
+# $3 — приставка перед командой чтения. Роль читает все части и кончает ответ строкой вердикта.
+push_with() {
+    (cd "$1" && node --input-type=module -e "
+const { runDriftCommand } = await import('$DRIFT');
+const ctx = { root: process.cwd(), holds: () => true, pathFull: () => false };
+const first = runDriftCommand('plan-diff-read', [], ctx).lines;
+const [, diff, hash, part] = first[0].split(' ');
+const k = Number(part.split('/')[1]);
+const calls = [];
+for (let n = 1; n <= k; n += 1) calls.push({ command: '$3node tools/task-flow-script.mjs plan-diff-read --part ' + n, output: runDriftCommand('plan-diff-read', ['--part', String(n)], ctx).lines.join('\n') });
+const records = '$2' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: 'Сверено.\nPLAN-DIFF ' + diff + ' ' + hash + ' $2' }];
+const out = runDriftCommand('plan-drift-call', ['--push'], { ...ctx, records: () => records });
+console.log(out.code + ' ' + out.lines.join(' | '));" 2>&1)
+}
+
+# --- SC-AK-2168 — итог без сверки ролью отказан при отправке ---------------------------------------
+R="$TMP/t14"
+(tree "$R" RT-15-probe)
+(cd "$R" && printf 'a2\n' >src/a.mjs && commit_all code)
+read_out="$(cd "$R" && node --input-type=module -e "
+const { runDriftCommand } = await import('$DRIFT');
+const out = runDriftCommand('plan-diff-read', [], { root: process.cwd() });
+console.log(out.lines.join('\n'));")"
+report "SC-AK-2168 — чтение начинается строкой с отпечатками и частью" "$(printf '%s\n' "$read_out" | head -1 | grep -cE '^DIFF-SHA256 [0-9a-f]{64} [0-9a-f]{64} 1/1$')" 1
+report "SC-AK-2168 — чтение несёт план и дифф" "$(printf '%s\n' "$read_out" | grep -cE '^=== DIFF ===$|^\+a2$')" 2
+report "SC-AK-2168 — чтение кончается строкой конца" "$(printf '%s\n' "$read_out" | tail -1 | grep -cE '^DIFF-END [0-9a-f]{64} [0-9a-f]{64} 1/1$')" 1
+report "SC-AK-2168 — роли нет — отказ отправки" "$(push_with "$R" none '' | grep -c '^1 .*роль не сверила итог с планом')" 1
+report "SC-AK-2168 — роль сверила и нашла совпадение — проход" "$(push_with "$R" match '' | cut -c1)" 0
+report "SC-AK-2168 — команда с приставкой не засчитана" "$(push_with "$R" match 'cd . && ' | grep -c 'роль не сверила итог')" 1
+(cd "$R" && printf 'a3\n' >src/a.mjs && commit_all later)
+stale="$(cd "$R" && node --input-type=module -e "
+const { runDriftCommand } = await import('$DRIFT');
+const zero = '0'.repeat(64);
+const rec = [{ agentType: 'qa-engineer', finished: true, calls: [], answer: 'PLAN-DIFF ' + zero + ' ' + zero + ' match' }];
+console.log(runDriftCommand('plan-drift-call', ['--push'], { root: process.cwd(), holds: () => true, pathFull: () => false, records: () => rec }).code);")"
+report "SC-AK-2168 — сверка старого итога не засчитана" "$stale" 1
+
+# --- SC-AK-2169 — роль нашла правку мимо плана — отказ -----------------------------------------------
+report "SC-AK-2169 — ответ drift — отказ отправки" "$(push_with "$R" drift '' | grep -c '^1 .*роль нашла правку мимо плана')" 1
+
 suite_result "план и ветка"
