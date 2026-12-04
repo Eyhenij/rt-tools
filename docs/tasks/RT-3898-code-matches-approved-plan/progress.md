@@ -31,6 +31,20 @@
 - **Отказ от полного ряда в наборе окна.** Набор `projects/agent-kit/tests/plan-proof.test.sh` несёт только
   SC-AK-2170…SC-AK-2172: случаи SC-AK-2154…SC-AK-2169 и SC-AK-2173 судят файлы ветки и лежат в наборе
   `projects/agent-kit/tests/plan-drift.test.sh` рядом со своим решением. Affected stage of the plan: 3.
+- **Отказ от чтения «документа» как любого `.md`.** Документы — только служебные каталоги, как в разборе RT-3887:
+  `docs/tasks/`, `docs/archive/`, `docs/plans/`, предложения, разборы инцидентов, назначения. Любой другой файл,
+  `.md` тоже, на ветке без плана отказан, а на ветке с планом требует держащейся метки и строки `PLAN-DIFF`.
+  Место — `projects/agent-kit/assets/checks/plan-drift.mjs:documentOf`, случай — в `plan-drift.test.sh`. Affected stage of the plan: 1.
+- **Отказ от голого плана на ветке эпика.** Ветка эпика судит влитую задачу по её действующему плану: план коммита
+  плана и строки «Файл добавлен» последнего `progress.md` со стороны задачи. Место —
+  `projects/agent-kit/assets/checks/plan-drift.mjs:epicFault`, случай — в `plan-drift.test.sh`. Affected stage of the plan: 1.
+- **Отказ от строк Modules и Dependencies о чистом решении.** `driftFault` читает git и файлы дерева сам, через
+  корень из контекста: подставной git в каждый вызов удвоил бы код. `plan-drift.mjs` берёт `plan-text.mjs` и
+  `git.mjs`, а не `plan-proof.mjs`: строки `DIFF-SHA256` и `PLAN-DIFF` иной формы, чем `readProof`. Связи
+  `projects/agent-kit/assets/checks/plan-drift.mjs` outgoing 0 → 2, превышение не нужно. Affected stage of the plan: 1.
+- **Бюджет читает и превышения хода работы.** Рост «plus N» считается от прежнего числа строк без потери
+  последней, а пункт превышения с путём и числом поднимает бюджет файла. Место —
+  `projects/agent-kit/assets/checks/plan-drift.mjs:budgetsOf`, случай SC-AK-2162. Affected stage of the plan: 1.
 
 ## Sessions
 
