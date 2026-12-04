@@ -78,8 +78,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   `flow-approval.test.sh` зелёный без правки: случаи метки с отпечатком несёт `plan-proof.test.sh`.
   Affected stage of the plan: 3.
 - **Отказ от прохода окна одобрения на ветке без плана в `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`:**
-  окно о плане без `plan.md` ветки отказывается со словами «nothing to approve», как велит разбор. Это находка
-  второго круга ревью. Affected stage of the plan: 2.
+  окно о плане отказывается со словами «nothing to approve», как велит разбор, только на ветке с ключом задачи
+  без `plan.md`, которую не называет строка `**Ветка эпика:**` ни одного плана в `docs/plans/`. Ветка эпика и
+  главная остаются судье вопросов до RT-3898. Это находка второго круга ревью. Affected stage of the plan: 2.
 - **Отказ от отпечатка без текстов коммитов в `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planOf`:**
   тексты своих коммитов после коммита плана возвращаются в действующий план. `check-coupling.mjs` снимает рост
   связей по ним, а правка первого круга вывела их из отпечатка. Affected stage of the plan: 2.
