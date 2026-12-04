@@ -123,8 +123,8 @@ describe('Проекции панели — одни и те же узлы сб�
         expect(footer?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
         expect(footer?.classList).toContain('rt-aside-footer--close-hidden');
         expect(node('foot-close')?.parentElement?.getAttribute('qa-dataid')).toBe('aside-footer');
-        expect(node('foot-copy')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
-        expect(node('foot-save')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
+        expect(node('foot-copy')?.closest('[qa-dataid="aside-sheet-more"]')).not.toBeNull();
+        expect(node('foot-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
     });
 
     it('SC-UKV-1803 — сбоку «Закрыть» подвала видна: модификатора подвала нет', async (): Promise<void> => {

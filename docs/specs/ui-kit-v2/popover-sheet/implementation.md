@@ -8,9 +8,9 @@ paths are given from the root of the tree.
 - **An application switches the sheet off for every part under it by one setting.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.token.ts:RT_POPOVER_SHEET`
 - **Wider than a phone the panel opens next to its trigger, as before.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts:inSheet`
 - **The sheet is titled by the label of the field, then by the accessible name of the control.** — `projects/ui-kit-v2/src/lib/components/form-control/rt-form-control.base.ts:sheetTitle`
-- **A choice of one value closes the sheet together with the panel.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts:close`
+- **A choice of one value closes the sheet together with the panel once it is written.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts:close`, called after the mark is written by `projects/ui-kit-v2/src/lib/components/select/rt-select.component.ts:applyPick`
 - **A choice of several values keeps the sheet open until the person closes it.** — `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts:sheet`
-- **A choice of several values in the sheet ends with a footer: the count and a reset.** — `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts:resetChoice`
+- **A choice of several values in the sheet shows the count above its done button and the reset in its header.** — `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts:resetChoice`, the marks written by `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect.component.ts:applySheet`
 - **A field that searches as it is typed opens the sheet on a tap, and the typing goes to a search at the top of the sheet.** — `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete.component.ts:onSheetQuery`
 - **A panel that opens on hover opens in the sheet only by a press, and the pointer leaving does not close the sheet.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover.directive.ts:#isMouseHover`
 - **A sheet closed by its backdrop, by a drag or by Escape closes the panel the same way a press outside it does.** — `projects/ui-kit-v2/src/lib/components/popover/rt-popover-sheet.component.ts:openChange`

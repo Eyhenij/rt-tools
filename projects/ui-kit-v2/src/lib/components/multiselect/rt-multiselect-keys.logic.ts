@@ -4,7 +4,7 @@ import { RtOptionList, TRtOptionListAction } from '@rt-tools/ui-kit-v2/core';
 export interface IRtMultiselectKeyHandlers {
     /** Enter и пробел: отметить подсвеченную строку. */
     readonly choose: () => void;
-    /** Escape: закрыть панель. */
+    /** Escape: закрыть панель; шторка сначала спрашивает о неприменённых отметках. */
     readonly close: () => void;
     /** Боковые стрелки: раскрыть или свернуть ветку дерева. */
     readonly side: (key: string) => void;

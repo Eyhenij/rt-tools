@@ -9,7 +9,14 @@
         </ng-container>
     </ng-template>
     <rt-aside-footer [phoneCloseLabel]="false">
-        <button rtButton asideDismiss qa-dataid="toolbar-filters-reset" type="button" [label]="resetLabel()" (click)="onReset()">
+        <button
+            rtButton
+            asideDismiss
+            qa-dataid="toolbar-filters-reset"
+            type="button"
+            [label]="resetLabel()"
+            [icon]="resetIcon()"
+            (click)="onReset()">
             <!-- empty: label is drawn by the directive -->
         </button>
         <button rtButton asidePrimary qa-dataid="toolbar-filters-apply" type="button" [label]="applyLabel()" (click)="onApply()">
