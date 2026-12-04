@@ -11,6 +11,10 @@ cd "$(dirname "${BASH_SOURCE[0]}")" || exit 1
 # run from a terminal was green.
 export LC_ALL=C.UTF-8
 
+# The system git config is not read, as on the server: on 04.12.2026 the one of the machine named
+# the first branch `main`, and a suite of the package red only on the server passed here.
+export GIT_CONFIG_NOSYSTEM=1
+
 # A push from a linked working copy gives the hook `GIT_DIR` of the shared repository: a set that
 # makes a repository of its own would write its settings there.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES

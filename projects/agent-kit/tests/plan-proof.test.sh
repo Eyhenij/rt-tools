@@ -23,7 +23,7 @@ F="docs/tasks/$BR"
 # Дерево: на главной три роли, на ветке задачи план, разбор и ход работы.
 tree() {
     mkdir -p "$1/.claude/agents" && cd "$1" || exit 1
-    git init -q
+    git init -q -b main
     for r in product-strategist goal-critic qa-engineer; do printf -- '---\nname: %s\n---\n' "$r" >"$1/.claude/agents/$r.md"; done
     printf '{}\n' >.claude/rt-kit.json
     git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
