@@ -14,10 +14,20 @@
  * They are asked of the same analyses the content guards run, not of copies of them.
  */
 import { existsSync, readFileSync } from 'node:fs';
-import { isAbsolute, join } from 'node:path';
+import { dirname, isAbsolute, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { checkProse } from './check-prose-style.mjs';
 import { taskKeyOfBranch } from './flow-profile.mjs';
+
+// The PR call reader lies with the engine: next to it where it is laid out, one level up in the package.
+const HERE = dirname(fileURLToPath(import.meta.url));
+const READER = [join(HERE, 'task-flow/measure/pr-call.mjs'), join(HERE, '../task-flow/measure/pr-call.mjs')].find((path) => existsSync(path));
+const reader = READER ? await import(pathToFileURL(READER).href) : null;
+
+/** The delivery classes of a PR call record: one per action, in the order the actions stand. */
+const PR_CLASSES = { open: 'pr_create', ready: 'pr_ready', merge: 'pr_merge', reviewer: 'set_reviewer', move: 'task_move' };
+const prClasses = (calls) => calls.flatMap((call) => call.actions.map((action) => PR_CLASSES[action]).filter(Boolean));
 
 const SHELL_TOOLS = new Set(['Bash', 'mcp__webstorm__execute_terminal_command']);
 const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'mcp__webstorm__create_new_file']);
@@ -71,12 +81,16 @@ function shellClasses(c) {
         if (!task) out.push('branch_create_local');
     }
     if (has(/\bgit\s+(checkout\s+-b|switch\s+-c|branch\s+[^-])/)) out.push('branch_create');
-    if (has(/\bgh\s+pr\s+create\b/)) out.push('pr_create');
-    if (has(/\bgh\s+pr\s+ready\b/)) out.push('pr_ready');
-    if (has(/\bgh\s+pr\s+merge\b/)) out.push('pr_merge');
-    if (has(/\bgh\s+pr\s+edit\b[^;&|]*reviewer/)) out.push('set_reviewer');
+    // A PR call of any client is read by the reader; without it, the `gh` forms as before.
+    if (reader) out.push(...prClasses(reader.prCallsOf(c)));
+    else {
+        if (has(/\bgh\s+pr\s+create\b/)) out.push('pr_create');
+        if (has(/\bgh\s+pr\s+ready\b/)) out.push('pr_ready');
+        if (has(/\bgh\s+pr\s+merge\b/)) out.push('pr_merge');
+        if (has(/\bgh\s+pr\s+edit\b[^;&|]*reviewer/)) out.push('set_reviewer');
+    }
     if (has(/\btask:new\b/)) out.push('new_task', 'task_new');
-    if (has(/\btask:move\b/)) out.push('task_move');
+    if (has(/\btask:move\b/) && !out.includes('task_move')) out.push('task_move');
     if (has(/\bgit\s+merge\b/)) out.push('merge_base');
     if (has(SHELL_WRITES_FLOW) && has(SHELL_WRITE)) out.push('shell_write_progress');
     if (has(/(^|[;&|]\s*)cp\s/)) out.push('copy_template');
@@ -142,6 +156,7 @@ export function actionsOf(hookInput) {
     if (/^mcp__(playwright|puppeteer|chrome-devtools|Claude_Browser)__/.test(tool)) out.push('other_driver');
     if (tool === 'mcp__webstorm__execute_run_configuration') out.push(/package\.json$/.test(input.filePath ?? '') ? 'run_manifest_script' : 'run_config_serve');
     if (SHELL_TOOLS.has(tool)) out.push(...shellClasses(String(input.command ?? '')));
+    if (reader && (reader.MCP_PR.test(tool) || reader.MCP_WORK_ITEM.test(tool))) out.push(...prClasses([reader.readPrCall(tool, input)]));
     if (EDIT_TOOLS.has(tool)) out.push(...editClasses(tool, input, hookInput?.cwd ?? ''));
     out.push('work_call');
     return out;

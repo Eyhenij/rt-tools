@@ -111,4 +111,50 @@ two'
     report 'SC-AK-2217 — не вызов PR' "$(sh_rd 'git push origin HEAD' 'r')" 'null'
 fi
 
+if want classes; then
+    # Классы действия вызова через `|`: инструмент и его аргументы JSON; доводом три — путь к разбору действий.
+    cls() {
+        node --input-type=module -e "
+            import { actionsOf } from '${3:-$CHECKS/action-of.mjs}';
+            console.log(actionsOf({ tool_name: process.argv[1], tool_input: JSON.parse(process.argv[2]) }).filter((a) => a !== 'work_call').join('|'));
+        " "$1" "$2"
+    }
+    sh_cls() { cls Bash "$(node -e 'console.log(JSON.stringify({ command: process.argv[1] }))' "$1")" "$2"; }
+
+    report 'SC-AK-2176 — смена состояния карточки на az это движение карточки' \
+        "$(sh_cls 'az boards work-item update --id 7 --state Active')" 'task_move'
+    report 'SC-AK-2176 — правка карточки без состояния не движение' \
+        "$(sh_cls "az boards work-item update --id 7 --title 'x'")" ''
+    report 'SC-AK-2188 — update_reviewers с add даёт set_reviewer' \
+        "$(cls $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}')" 'set_reviewer'
+    report 'SC-AK-2188 — az repos pr reviewer add даёт set_reviewer с рецензентом' \
+        "$(sh_cls 'az repos pr reviewer add --id 12 --reviewers owner')|$(sh_rd 'az repos pr reviewer add --id 12 --reviewers owner' 'r.reviewers')" 'set_reviewer|owner'
+    report 'SC-AK-2188 — рецензент MCP в записи разбора' \
+        "$(rd $MCP '{"action":"update_reviewers","pullRequestId":12,"reviewerAction":"add","reviewerIds":["owner-id"]}' 'r.reviewers')" 'owner-id'
+    report 'SC-AK-2220 — MCP смена System.State это движение карточки' \
+        "$(cls $WIT '{"action":"update","id":7,"updates":[{"op":"add","path":"/fields/System.State","value":"Active"}]}')" 'task_move'
+    report 'SC-AK-2220 — MCP правка только System.Title без класса' \
+        "$(cls $WIT '{"action":"update","id":7,"updates":[{"op":"add","path":"/fields/System.Title","value":"x"}]}')" ''
+
+    report 'классы открытия, снятия черновика и слияния на az' \
+        "$(sh_cls 'az repos pr create -t develop --work-items 7')/$(sh_cls 'az repos pr update --id 12 --draft false')/$(sh_cls 'az repos pr update --id 12 --status completed')/$(sh_cls 'az repos pr update --id 12 --title x')" \
+        'pr_create/pr_ready/pr_merge/'
+    report 'слияние и снятие черновика одним вызовом дают оба класса' \
+        "$(cls $MCP '{"action":"update","pullRequestId":12,"autoComplete":true,"isDraft":false}')" 'pr_merge|pr_ready'
+    report 'классы gh не изменились' \
+        "$(sh_cls 'gh pr create -B develop -t x')/$(sh_cls 'gh pr ready 12')/$(sh_cls 'gh pr merge 12 --merge')/$(sh_cls 'gh pr edit 12 --add-reviewer owner')/$(sh_cls 'npm run task:move -- 7 review')" \
+        'pr_create/pr_ready/pr_merge/set_reviewer/task_move'
+
+    # Разбор действий и вход для хуков находят разбор вызова в обеих раскладках: в пакете проверка лежит
+    # в `checks/`, движок рядом, а в дереве обе под `tools/`.
+    LAID="$WORK/tree/tools"
+    mkdir -p "$LAID/task-flow/measure"
+    cp -R "$CHECKS"/. "$LAID/"
+    cp "$READER" "$LAID/task-flow/measure/"
+    report 'разбор действий находит разбор вызова в разложенном дереве' \
+        "$(sh_cls 'az repos pr update --id 12 --status completed' "$LAID/action-of.mjs")" 'pr_merge'
+    report 'вход для хуков находит разбор вызова в разложенном дереве' \
+        "$(node "$LAID/pr-call.mjs" --command 'az repos pr update --id 12 --draft false' | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>console.log(JSON.parse(s).actions.join(",")))')" 'ready'
+fi
+
 suite_result "вызов PR на Azure DevOps${1:+: $1}"
