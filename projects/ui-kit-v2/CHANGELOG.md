@@ -1,3 +1,20 @@
+# [0.58.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.57.0...rt-ui-kit-v2%400.58.0) (2026-12-04)
+
+### Bug Fixes
+
+- **rt:ui-kit-v2:** виджет чата проходит набор перед пушем (RT-3901) ([5261cce](https://github.com/Eyhenij/rt-tools/commit/5261cce926e338700c27d033921f2cff788275b2))
+- **rt:ui-kit-v2:** виджет чата сверен с макетом — шапка 72, окно во весь экран по краям, счётчик на круге (RT-3901) ([63fff1d](https://github.com/Eyhenij/rt-tools/commit/63fff1dd74f556730ba273b3306945a3e009d925))
+- **rt:ui-kit-v2:** звёздочки полей формы, ловушка фокуса и Escape на хосте после второго круга ревью (RT-3901) ([bdc5047](https://github.com/Eyhenij/rt-tools/commit/bdc50476781c9aa02d40d7162c352d197d10633b))
+- **rt:ui-kit-v2:** сценарии виджета чата на свободных номерах SC-UKV-2131…2138 (RT-3901) ([c6a1e5a](https://github.com/Eyhenij/rt-tools/commit/c6a1e5a5358cc71a8388cdb299757d54ba530123))
+- **rt:ui-kit-v2:** фокус и Escape у окна виджета, одно правило почты после первого круга ревью (RT-3901) ([d3092b2](https://github.com/Eyhenij/rt-tools/commit/d3092b2c9f9b2287087efad62011a748c727b9db))
+
+### Features
+
+- **rt:ui-kit-v2:** виджет чата поддержки rt-chat-widget (RT-3901) ([adbf62e](https://github.com/Eyhenij/rt-tools/commit/adbf62e73f8610d84aa8e0a2312fad06042e6f95))
+- **rt:ui-kit-v2:** витрина виджета чата — все состояния на 1440, 768 и 375 (RT-3901) ([a440b69](https://github.com/Eyhenij/rt-tools/commit/a440b693121734cb573ba93a2074177cc3c3fbee))
+- **rt:ui-kit-v2:** переписка виджета сверена с макетом — время без даты, числа 266 из 266 (RT-3901) ([55e73b5](https://github.com/Eyhenij/rt-tools/commit/55e73b585f59dd939581e799023247409422cdaa))
+- **rt:ui-kit-v2:** поле ответа мессенджера при обычных пузырях чата, виджет на нём (RT-3901) ([10870d3](https://github.com/Eyhenij/rt-tools/commit/10870d396eb3fdd6f8bfbae6b1c3379e5f9412d5))
+
 # [0.57.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.56.0...rt-ui-kit-v2%400.57.0) (2026-12-04)
 
 ### Bug Fixes
