@@ -207,6 +207,14 @@ export namespace IRtAiChat {
         readonly text: string;
         /** Время под пузырём вопроса; пусто — не рисуется. */
         readonly time?: string;
+        /** Вопрос не дошёл до ответа: строка сбоя под пузырём. Ставит и снимает приложение. */
+        readonly failure?: QuestionFailure;
+    }
+
+    /** Сбой вопроса: текст причины и можно ли спросить ещё раз. */
+    export interface QuestionFailure {
+        readonly message: string;
+        readonly retryable?: boolean;
     }
 
     /** Ответ ассистента: ход работы и блоки по порядку. Пустой список рисует только ход работы. */
