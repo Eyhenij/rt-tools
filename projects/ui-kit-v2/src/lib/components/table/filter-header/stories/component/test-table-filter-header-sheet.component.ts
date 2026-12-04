@@ -24,6 +24,7 @@ import { RtTableFilterHeaderComponent } from '../../rt-table-filter-header.compo
                 [filter]="filter"
                 [filters]="filters"
                 [sheet]="sheet"
+                [sheetCards]="sheetCards"
                 [attr.data-story-trigger]="triggerAttribute" />
         </div>
     `,
@@ -40,4 +41,7 @@ export class TestRtTableFilterHeaderSheetComponent {
     public readonly triggerAttribute: string = STORY_TRIGGER_ATTRIBUTE;
 
     public sheet: boolean = true;
+
+    /** `false` — виды сравнения в шторке строками, как у поля, а не карточками. */
+    public sheetCards: boolean = true;
 }

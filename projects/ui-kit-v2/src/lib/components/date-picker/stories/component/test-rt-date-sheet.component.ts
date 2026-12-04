@@ -8,6 +8,9 @@ import { RtFieldComponent } from '../../../field/rt-field.component';
 import { RtDatePickerComponent } from '../../rt-date-picker.component';
 import { IRtDatePicker } from '../../rt-date-picker.model';
 
+/** Поле в рамке: вид поля даты, период, время с полуночи или пустая дата. */
+type TDateSheetKind = IRtDatePicker.Type | 'range' | 'midnight' | 'date-empty';
+
 /**
  * Поле даты, времени или периода в рамке телефона: его шторку открывает кнопка в конце поля.
  * Заголовок шторки — подпись `rt-field`. Узкий ответ даёт история подменой службы точек перехода.
@@ -31,9 +34,10 @@ import { IRtDatePicker } from '../../rt-date-picker.model';
 export class TestRtDateSheetComponent {
     public readonly triggerAttribute: string = STORY_TRIGGER_ATTRIBUTE;
 
-    /** Что за поле стоит в рамке: дата, время, дата со временем или период. */
-    public kind: IRtDatePicker.Type | 'range' | 'midnight' = 'time';
+    /** Что за поле стоит в рамке: дата, пустая дата, время, дата со временем или период. */
+    public kind: TDateSheetKind = 'time';
 
+    public day: string = '2026-09-27';
     public time: string = '09:30';
     /** Поле времени без значения: его барабан начинает со стартового времени. */
     public empty: string = '';

@@ -1,3 +1,37 @@
+# [0.58.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.57.0...rt-ui-kit-v2%400.58.0) (2026-12-04)
+
+### Bug Fixes
+
+- **rt:ui-kit-v2:** виджет чата проходит набор перед пушем (RT-3901) ([5261cce](https://github.com/Eyhenij/rt-tools/commit/5261cce926e338700c27d033921f2cff788275b2))
+- **rt:ui-kit-v2:** виджет чата сверен с макетом — шапка 72, окно во весь экран по краям, счётчик на круге (RT-3901) ([63fff1d](https://github.com/Eyhenij/rt-tools/commit/63fff1dd74f556730ba273b3306945a3e009d925))
+- **rt:ui-kit-v2:** звёздочки полей формы, ловушка фокуса и Escape на хосте после второго круга ревью (RT-3901) ([bdc5047](https://github.com/Eyhenij/rt-tools/commit/bdc50476781c9aa02d40d7162c352d197d10633b))
+- **rt:ui-kit-v2:** сценарии виджета чата на свободных номерах SC-UKV-2131…2138 (RT-3901) ([c6a1e5a](https://github.com/Eyhenij/rt-tools/commit/c6a1e5a5358cc71a8388cdb299757d54ba530123))
+- **rt:ui-kit-v2:** фокус и Escape у окна виджета, одно правило почты после первого круга ревью (RT-3901) ([d3092b2](https://github.com/Eyhenij/rt-tools/commit/d3092b2c9f9b2287087efad62011a748c727b9db))
+
+### Features
+
+- **rt:ui-kit-v2:** виджет чата поддержки rt-chat-widget (RT-3901) ([adbf62e](https://github.com/Eyhenij/rt-tools/commit/adbf62e73f8610d84aa8e0a2312fad06042e6f95))
+- **rt:ui-kit-v2:** витрина виджета чата — все состояния на 1440, 768 и 375 (RT-3901) ([a440b69](https://github.com/Eyhenij/rt-tools/commit/a440b693121734cb573ba93a2074177cc3c3fbee))
+- **rt:ui-kit-v2:** переписка виджета сверена с макетом — время без даты, числа 266 из 266 (RT-3901) ([55e73b5](https://github.com/Eyhenij/rt-tools/commit/55e73b585f59dd939581e799023247409422cdaa))
+- **rt:ui-kit-v2:** поле ответа мессенджера при обычных пузырях чата, виджет на нём (RT-3901) ([10870d3](https://github.com/Eyhenij/rt-tools/commit/10870d396eb3fdd6f8bfbae6b1c3379e5f9412d5))
+
+# [0.57.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.56.0...rt-ui-kit-v2%400.57.0) (2026-12-04)
+
+### Bug Fixes
+
+- **rt:ui-kit-v2:** вход icon у rt-kbd принимает имя значка кита (RT-3894) ([85984a1](https://github.com/Eyhenij/rt-tools/commit/85984a11241de28707ee7678c70b6038004b24d1))
+- **rt:ui-kit-v2:** знаки клавиш, страница стенда и проверки набора после третьего круга ревью (RT-3894) ([3185eee](https://github.com/Eyhenij/rt-tools/commit/3185eee275c53496bfd0578f77eb7d95aec23c13))
+- **rt:ui-kit-v2:** значок часов очереди — text/primary, как в кадрах; наведение строки в снимке (RT-3894) ([e07e122](https://github.com/Eyhenij/rt-tools/commit/e07e1227b37aaed3665bd40e1b07d8370d62aff4))
+- **rt:ui-kit-v2:** очередь, строка сбоя и рост поля после первого круга ревью (RT-3894) ([681446f](https://github.com/Eyhenij/rt-tools/commit/681446fac7b7320d5bdb591e58a718bdb16a9d89))
+- **rt:ui-kit-v2:** поле fixed, полоса очереди и якоря сквозных тестов после второго круга ревью (RT-3894) ([ddfb822](https://github.com/Eyhenij/rt-tools/commit/ddfb822a939b2c3aed0b5d45973328fe170dcfc9))
+- **rt:ui-kit-v2:** полосу очереди обрезает рамка поля, а не своё скругление (RT-3894) ([1b88bd7](https://github.com/Eyhenij/rt-tools/commit/1b88bd77cffd2a187f99fe1d3634074173386144))
+
+### Features
+
+- **rt:ui-kit-v2:** знаки клавиш в кнопках правки очереди, компонент rt-kbd и значок enter (RT-3894) ([4fe01a3](https://github.com/Eyhenij/rt-tools/commit/4fe01a37bb2051ac97efe42b0455e2f198b07f2c))
+- **rt:ui-kit-v2:** истории очереди, сбоя под вопросом и роста поля, строка сбоя своим компонентом (RT-3894) ([0a8f310](https://github.com/Eyhenij/rt-tools/commit/0a8f3101b5f9a6dc19d801dfc81dc79186ab7eb5))
+- **rt:ui-kit-v2:** очередь вопросов, сбой под вопросом и рост поля по тексту (RT-3894) ([78456c6](https://github.com/Eyhenij/rt-tools/commit/78456c6e52e782203c3ba6b0658e9d68bf0eed99))
+
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 
 ### Bug Fixes

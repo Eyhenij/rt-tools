@@ -87,7 +87,11 @@
 
 <ng-template #barTpl>
     @if (bar()) {
-        <rt-page-bar [pageTitle]="pageTitle()" [actions]="barActions" [filtersActive]="filtersActive()">
+        <rt-page-bar
+            [pageTitle]="pageTitle()"
+            [actions]="barActions"
+            [filtersActive]="filtersActive()"
+            [sheetInfo]="secondFilter() ? 'Найдено: 12' : null">
             <ng-template rtPageBarSearch>
                 <rt-input iconLeft="search" [placeholder]="searchPlaceholder()" [size]="phone() ? 'md' : 'sm'" />
             </ng-template>
@@ -98,6 +102,11 @@
                         [ariaLabel]="first ? statusLabel : name"
                         [options]="first ? statusOptions : options"
                         [size]="phone() ? 'md' : 'sm'" />
+                </ng-template>
+            }
+            @if (secondFilter()) {
+                <ng-template rtPageBarFilter rtPageBarFilterSecond>
+                    <rt-toggle-switch label="Свободные" qa-dataid="story-free-filter" />
                 </ng-template>
             }
         </rt-page-bar>

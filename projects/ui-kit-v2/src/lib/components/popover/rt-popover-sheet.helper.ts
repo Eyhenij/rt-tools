@@ -19,6 +19,11 @@ export interface IRtPopoverSheetOpened {
     overlayRef: OverlayRef;
     /** Подложка и ручка листа: приходит, когда лист загрузился и пользователь их нажал, и при сбое загрузки. */
     dismissed: Observable<void>;
+    /**
+     * Escape шторки: с неприменённым выбором она сначала спрашивает, а закрытие приходит `dismissed`,
+     * как от кнопки и подложки. `false` — листа ещё нет, спрашивать не о чем, и закрывает открывший.
+     */
+    takeEscape: () => boolean;
 }
 
 /** Что нужно шторке от директивы, которая её открывает. */
@@ -94,6 +99,10 @@ function bindSheetOptions(sheetRef: ComponentRef<RtPopoverSheetComponent>, optio
         (): void => {
             sheetRef.setInput('fullHeight', options.rtPopoverSheetFull());
             sheetRef.setInput('action', options.rtPopoverSheetAction());
+            sheetRef.setInput('primary', options.rtPopoverSheetPrimary());
+            sheetRef.setInput('info', options.rtPopoverSheetInfo());
+            sheetRef.setInput('more', options.more());
+            sheetRef.setInput('reset', options.rtPopoverSheetReset());
             sheetRef.setInput('unsaved', options.rtPopoverSheetUnsaved());
             sheetRef.setInput('header', options.header());
             sheetRef.setInput('footer', options.footer());
@@ -127,7 +136,16 @@ export function rtOpenPopoverSheet(request: IRtPopoverSheetRequest): IRtPopoverS
     carryThemeScope(overlayRef.overlayElement, request.host);
     const errors: ErrorHandler = request.injector.get(ErrorHandler);
     const dismissedSource: Subject<void> = new Subject<void>();
-    const sheet: IRtPopoverSheetOpened = { overlayRef, dismissed: dismissedSource.asObservable() };
+    const sheet: IRtPopoverSheetOpened = {
+        overlayRef,
+        dismissed: dismissedSource.asObservable(),
+        takeEscape: (): boolean => {
+            const sheetRef: ComponentRef<RtPopoverSheetComponent> | undefined = attachedSheets.get(sheet);
+            sheetRef?.instance.closeByEscape();
+
+            return sheetRef !== undefined;
+        },
+    };
 
     const attach: (sheetComponent: typeof RtPopoverSheetComponent) => void = (sheetComponent: typeof RtPopoverSheetComponent): void => {
         // Слой снят, пока код шёл: закрытие, снос директивы или новое открытие.
@@ -190,20 +208,11 @@ export function rtOpenPopoverSheet(request: IRtPopoverSheetRequest): IRtPopoverS
 export function rtPopoverSheetDismissals(sheet: IRtPopoverSheetOpened): Observable<unknown> {
     return merge(
         sheet.dismissed,
-        // Escape идёт через саму шторку: с неприменённым выбором она сначала спрашивает, а закрытие
-        // приходит её событием `dismissed`, как от кнопки и подложки. Пока код листа не пришёл,
-        // спрашивать не о чем, и Escape закрывает сразу.
+        // Escape идёт через саму шторку; пока код листа не пришёл, он закрывает сразу.
         sheet.overlayRef.keydownEvents().pipe(
             filter((event: KeyboardEvent): boolean => event.key === 'Escape'),
             tap((event: KeyboardEvent): void => event.preventDefault()),
-            filter((): boolean => {
-                const sheetRef: ComponentRef<RtPopoverSheetComponent> | undefined = attachedSheets.get(sheet);
-                if (sheetRef === undefined) {
-                    return true;
-                }
-                sheetRef.instance.closeByEscape();
-                return false;
-            })
+            filter((): boolean => !sheet.takeEscape())
         )
     );
 }

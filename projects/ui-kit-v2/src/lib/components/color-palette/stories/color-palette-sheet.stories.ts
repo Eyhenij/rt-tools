@@ -57,6 +57,25 @@ export const Sheet: TStory = {
     play: open,
 };
 
+/** Цвет кадра 8776:2883: введён в поле hex, «Применить» в подвале доступна. */
+const PICKED_HEX: string = '#1B6B5A';
+
+/** Узкий экран: в шторке выбран новый цвет, «Применить» на всю ширину подвала доступна. */
+export const SheetPicked: TStory = {
+    args: { sheet: true },
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-sheet .rt-bottom-sheet--open', viewport: PHONE_WINDOW } },
+    play: async (context: { canvasElement: HTMLElement }): Promise<void> => {
+        await open(context);
+        const hex: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
+            '.rt-bottom-sheet--open [qa-dataid="color-picker-hex"] input'
+        );
+        if (hex !== null) {
+            hex.value = PICKED_HEX;
+            hex.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+    },
+};
+
 /** Узкий экран с `[sheet]="false"`: шторки нет, выбор цвета стоит рядом с кнопкой. */
 export const SheetOff: TStory = {
     args: { sheet: false },

@@ -20,10 +20,11 @@ interface IReplyKind {
     readonly title: string;
     readonly messenger: boolean;
     readonly rich: boolean;
+    readonly prompt: boolean;
 }
 
 /**
- * Три вида поля ответа рядом: слот над полем и строка с ответом `draftText()`. Черновик пишет
+ * Четыре вида поля ответа рядом: слот над полем и строка с ответом `draftText()`. Черновик пишет
  * `setDraft`, читает `draftText`, поэтому в кадре видно, что метод отдаёт текст каждого вида.
  */
 @Component({
@@ -40,9 +41,10 @@ export class TestRtChatReplyKindsComponent {
     protected readonly drafts: WritableSignal<readonly string[]> = signal<readonly string[]>([]);
 
     public readonly kinds: readonly IReplyKind[] = [
-        { title: 'Обычное поле', messenger: false, rich: false },
-        { title: 'Компактный композер', messenger: false, rich: true },
-        { title: 'Вид мессенджера', messenger: true, rich: false },
+        { title: 'Обычное поле', messenger: false, rich: false, prompt: false },
+        { title: 'Компактный композер', messenger: false, rich: true, prompt: false },
+        { title: 'Вид мессенджера', messenger: true, rich: false, prompt: false },
+        { title: 'Поле мессенджера при обычных пузырях', messenger: false, rich: false, prompt: true },
     ];
 
     public readonly messages: readonly IRtChat.Message[] = [

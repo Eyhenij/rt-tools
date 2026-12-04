@@ -1,0 +1,26 @@
+@layer rt-kit.components {
+    .app-chat-widget {
+        --rt-app-chat-widget-captcha-border-width: var(--rt-border-width-thin);
+        --rt-app-chat-widget-captcha-radius: var(--rt-radius-sm);
+
+        position: relative;
+        overflow: hidden;
+        background-color: var(--rt-color-bg-surface-subtle);
+
+        /* Коробка с преобразованием — containing block для закреплённых по окну окна и кнопки. */
+        transform: translateZ(0);
+
+        &__captcha {
+            display: flex;
+            width: 300px;
+            height: 65px;
+            align-items: center;
+            justify-content: center;
+            border: var(--rt-app-chat-widget-captcha-border-width) dashed var(--rt-color-border-subtle);
+            border-radius: var(--rt-app-chat-widget-captcha-radius);
+            background-color: var(--rt-color-bg-surface-subtle);
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-xs);
+        }
+    }
+}
