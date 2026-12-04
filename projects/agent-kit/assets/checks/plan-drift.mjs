@@ -23,14 +23,15 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
-const { planOf, LIFT } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
+const { planOf, LIFT, effectivePlan } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
 const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
 
 /** The directories the course of the work writes: they are never judged against the plan. */
 const SERVICE = [/^docs\/tasks\//, /^docs\/archive\//, /^docs\/plans\//, /^\.claude\/rt-kit\/proposals/, /^\.claude\/rt-kit\/postmortems\//, /^\.claude\/rt-kit\/assignments\.md$/];
 const service = (file) => SERVICE.some((pattern) => pattern.test(file));
 /** A document: a branch without a plan may change it. */
-const documentOf = (file) => service(file) || file.startsWith('docs/') || file.endsWith('.md');
+// A text of a role, a rule or a spec is behaviour in this package: only the service directories are no code.
+const documentOf = service;
 const HOOK = '.claude/hooks/plan-drift-stop.sh';
 const KEY = /\b([A-Z]+-\d+)-[\w.-]+/;
 
@@ -56,10 +57,19 @@ export function namedOf(text) {
     return new Set([...rows, ...modules, ...added].filter(exact));
 }
 
-/** The budgets of the Budget row: `path` up to N lines, or `path` plus N over the base. */
+/** The budgets of the Budget row: `path` up to N lines, or `path` plus N over the base; an overrun item of the revisions sets N lines. */
 export function budgetsOf(text) {
     const row = rowOf(text, 'Budget|Бюджет');
-    return [...row.matchAll(/`([^`]+)`\s+(up to|до|plus|плюс)\s+(\d+)/giu)].map(([, path, word, n]) => ({ path, grows: /plus|плюс/iu.test(word), lines: Number(n) }));
+    const budgets = [...row.matchAll(/`([^`]+)`\s+(up to|до|plus|плюс)\s+(\d+)/giu)].map(([, path, word, n]) => ({ path, grows: /plus|плюс/iu.test(word), lines: Number(n) }));
+    for (const line of text.split('\n').filter((one) => LIFT.overrun.test(one))) {
+        for (const [, path, rest] of line.matchAll(/`([^`]+)`([^`]*)/g)) {
+            if (/outgoing|incoming|исходящ|входящ/iu.test(rest)) continue;
+            const n = rest.match(/\d+\s*(?:→|->)\s*(\d+)/)?.[1] ?? rest.match(/(\d+)\s*(?:строк|lines?)/u)?.[1];
+            const budget = budgets.find((one) => one.path === path);
+            if (n && budget) Object.assign(budget, { grows: false, lines: Number(n) });
+        }
+    }
+    return budgets;
 }
 
 /** A laid-out copy names its resource in its header: `rt-kit v… · <resource> · <digest>`. */
@@ -90,7 +100,7 @@ function mergeEdits(git, merge) {
 /** The base the branch is judged against: the main branch or the epic branch it was taken from, the closest one. */
 function baseOf(git, root, branch) {
     const plans = join(root, 'docs/plans');
-    const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
+    const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
     const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
     return { base: candidates.sort((a, b) => ahead(a) - ahead(b))[0] ?? null, epic: epics.includes(branch) };
@@ -128,7 +138,9 @@ function taskFault(git, root, branch, base, ctx) {
     for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
         if (!files.includes(path) || !existsSync(join(root, path))) continue;
         const now = readFileSync(join(root, path), 'utf8').split('\n').length - 1;
-        const allowed = grows ? (git(['show', `${from}:${path}`]) ?? '').split('\n').length - 1 + limit : limit;
+        // `gitIn` cut the last line end already: the lines of the base are its parts.
+        const before = git(['show', `${from}:${path}`]);
+        const allowed = grows ? (before ? before.split('\n').length : 0) + limit : limit;
         if (now > allowed) faults.push(`${path}: ${now} строк, бюджет ${allowed}`);
     }
     const server = git(['rev-parse', '--verify', '--quiet', `origin/${branch}`]);
@@ -164,7 +176,11 @@ function epicFault(git, root) {
             faults.push(`слияние ${sha.slice(0, 9)} не называет задачу с планом`);
             continue;
         }
-        const named = namedBy(namedOf(git(['show', `${added}:${path}`]) ?? ''), root);
+        // The folder of the task leaves before the merge: its progress is its last version on the task side.
+        const log = `docs/tasks/${branch}/progress.md`;
+        const touched = git(['log', '-1', '--format=%H', parents[1], '--', log]);
+        const progress = touched ? (git(['show', `${touched}:${log}`]) ?? git(['show', `${touched}^:${log}`]) ?? '') : '';
+        const named = namedBy(namedOf(effectivePlan(git(['show', `${added}:${path}`]) ?? '', progress, [])), root);
         const out = files.filter((file) => !named(file));
         if (out.length > 0) faults.push(`${branch.match(KEY)[1]}: ${out.join(', ')} — вне плана задачи`);
         outside.push(...out, ...edits);

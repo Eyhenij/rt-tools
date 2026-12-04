@@ -117,6 +117,9 @@ done
 (cd "$R" && git checkout -q main && printf 'c\n' >src/c.mjs && commit_all main)
 out="$(drift "$R" true false)"
 report "SC-AK-2159 — главная не судится" "$(field "$out" .refuse)" false
+(cd "$R" && git checkout -qb fix-texts && mkdir -p docs/specs && printf 'r\n' >README.md && printf 's\n' >docs/specs/x.md && commit_all texts)
+out="$(drift "$R" true false)"
+report "SC-AK-2159 — без плана правка одних текстов — отказ" "$(names "$out" README.md)/$(names "$out" docs/specs/x.md)" "названо/названо"
 
 # --- SC-AK-2160 — метка не держится ------------------------------------------------------------------
 R="$TMP/t6"
@@ -124,6 +127,11 @@ R="$TMP/t6"
 (cd "$R" && printf 'a2\n' >src/a.mjs && commit_all code)
 out="$(drift "$R" false false)"
 report "SC-AK-2160 — метка не держится — отказ" "$(names "$out" 'план изменён после одобрения: роли и окно')" названо
+R="$TMP/t6b"
+(tree "$R" RT-17-probe)
+(cd "$R" && printf 'r\n' >README.md && commit_all readme)
+out="$(drift "$R" false false)"
+report "SC-AK-2160 — правка одного .md при метке, что не держится, — отказ" "$(names "$out" 'план изменён после одобрения')" названо
 
 # --- SC-AK-2161 — лёгкий план с диффом полного пути --------------------------------------------------
 R="$TMP/t7"
@@ -140,6 +148,18 @@ R="$TMP/t8"
 (cd "$R" && printf '1\n2\n3\n4\n5\n6\n' >src/a.mjs && commit_all grow)
 out="$(drift "$R" true false)"
 report "SC-AK-2162 — рост сверх Budget — отказ" "$(names "$out" 'src/a.mjs: 6 строк, бюджет 4')" названо
+(cd "$R" && printf '\n- **Превышение бюджета `src/a.mjs`:** 6 строк вместо 4, файл несёт шесть случаев.\n' >>docs/tasks/RT-9-probe/progress.md && commit_all overrun)
+out="$(drift "$R" true false)"
+report "SC-AK-2162 — пункт превышения поднимает бюджет — проход" "$(field "$out" .refuse)" false
+R="$TMP/t8b"
+(tree "$R" RT-19-probe)
+(cd "$R" && sed -i.bak 's/`src\/a.mjs` up to 4 lines/`src\/a.mjs` plus 2/' docs/tasks/RT-19-probe/plan.md && rm docs/tasks/RT-19-probe/plan.md.bak &&
+    git add -A && "${G[@]}" commit -q --amend --no-edit && printf '1\n2\n3\n' >src/a.mjs && commit_all grow)
+out="$(drift "$R" true false)"
+report "SC-AK-2162 — рост ровно на plus N — проход" "$(field "$out" .refuse)" false
+(cd "$R" && printf '1\n2\n3\n4\n' >src/a.mjs && commit_all more)
+out="$(drift "$R" true false)"
+report "SC-AK-2162 — рост сверх plus N — отказ" "$(names "$out" 'src/a.mjs: 4 строк, бюджет 3')" названо
 
 # --- SC-AK-2163 — строка «Файл добавлен» расширяет след и меняет отпечаток ----------------------------
 R="$TMP/t9"
@@ -183,12 +203,19 @@ R="$TMP/t11"
     task RT-21-old src/o.mjs src/o.mjs src/x.mjs
     task RT-22-hook .claude/hooks/plan-drift-stop.sh .claude/hooks/plan-drift-stop.sh
     task RT-23-late src/late.mjs src/late.mjs src/late-out.mjs
+    # Задача добавила файл строкой хода работы и разобрала папку до слияния.
+    git checkout -q RT-20-epic && git checkout -qb RT-24-added && mkdir -p docs/tasks/RT-24-added
+    plan_text RT-24 RT-24-added | sed "s#\`src/a.mjs\`, #\`src/late.mjs\`, #" >docs/tasks/RT-24-added/plan.md && commit_all plan
+    printf '# Progress\n\n## Decisions along the way\n\n- **Файл добавлен:** `src/extra.mjs` — нужен для случая\n' >docs/tasks/RT-24-added/progress.md
+    printf 'e\n' >src/extra.mjs && commit_all code && git rm -rq docs/tasks/RT-24-added && commit_all archive
+    git checkout -q RT-20-epic && "${G[@]}" merge -q --no-ff --no-edit RT-24-added -m "Merge branch 'RT-24-added' into RT-20-epic"
     printf 'own\n' >src/own.mjs && commit_all own
 )
 out="$(drift "$R" true false)"
 report "SC-AK-2165 — задача до хука — история" "$(names "$out" RT-21)" 'не названо'
 report "SC-AK-2165 — слияние, принёсшее хук, судится по плану задачи" "$(names "$out" RT-22)" 'не названо'
 report "SC-AK-2165 — задача после хука вне плана — отказ с ключом" "$(names "$out" 'RT-23: src/late-out.mjs')" названо
+report "SC-AK-2165 — файл по строке «Файл добавлен» хода работы задачи — проход" "$(names "$out" RT-24)" 'не названо'
 report "SC-AK-2165 — собственный коммит с кодом — отказ" "$(names "$out" 'код эпика приходит слиянием задачи')" названо
 
 # --- SC-AK-2166 — ветка на сервере впереди проверки --------------------------------------------------
