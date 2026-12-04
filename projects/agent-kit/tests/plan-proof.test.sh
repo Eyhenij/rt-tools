@@ -23,7 +23,7 @@ F="docs/tasks/$BR"
 # Дерево: на главной три роли, на ветке задачи план, разбор и ход работы.
 tree() {
     mkdir -p "$1/.claude/agents" && cd "$1" || exit 1
-    git init -q
+    git init -q -b main
     for r in product-strategist goal-critic qa-engineer; do printf -- '---\nname: %s\n---\n' "$r" >"$1/.claude/agents/$r.md"; done
     printf '{}\n' >.claude/rt-kit.json
     git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
@@ -362,7 +362,7 @@ report "SC-AK-2141 — правка движка хуком не судится"
 # План с бюджетом ниже строк файла: без метки окно отказано по заявлению, с меткой заявления не судятся.
 C="$TMP/claims"
 (
-    mkdir -p "$C/src" && cd "$C" && git init -q && printf '1\n2\n3\n4\n5\n6\n' >src/a.mjs
+    mkdir -p "$C/src" && cd "$C" && git init -q -b main && printf '1\n2\n3\n4\n5\n6\n' >src/a.mjs
     "${G[@]}" add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
     git checkout -qb "$BR" && mkdir -p "$F"
     printf '# Plan\n\n## Decision\n\n| Part | What is chosen |\n| --- | --- |\n| Budget | `src/a.mjs` up to 2 lines; new code files: 0 |\n' >"$F/plan.md"
