@@ -388,9 +388,9 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2182 — a file of the root is named by its name
 
-Given a plan whose footprint names `package.json`, `.npmrc` and the bare word `delivery`, and a branch that changes `package.json`, `.npmrc`, `delivery` and `sub/package.json`
+Given a plan whose footprint names `package.json`, `.npmrc` and the bare word `delivery`, and a branch that changes `package.json`, `.npmrc`, `delivery` and sub/package.json
 When `plan-drift-call` runs
-Then `package.json` and `.npmrc` pass, while `delivery` and `sub/package.json` are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
+Then `package.json` and `.npmrc` pass, while `delivery` and sub/package.json are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
