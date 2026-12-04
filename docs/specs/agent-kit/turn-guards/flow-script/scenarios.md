@@ -374,11 +374,11 @@ Then the first seven and the «UTF-8» answer approve, and the others approve no
 
 Covered: `projects/agent-kit/tests/flow-approval.test.sh`.
 
-### SC-AK-1873 — plan-red takes a typed approval and the latest one after both roles
+### SC-AK-1873 — plan-red refuses a typed approval and takes the latest one after both roles
 
 Given a plan with red checks, both roles called and then no approving answer, a typed «одобряю план RT-2», an approval with the roles called again after it, and an approval before the roles
 When the approval is asked
-Then the refusal names a menu option and a typed message, the typed answer writes the mark with its place, the review roles do not hide the approval, and the one before the roles is not counted
+Then the first refusal names a menu option and a typed message. The typed answer writes no mark, and its refusal names the exact-form window. The review roles do not hide the approval, and the one before the roles is not counted
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/flow-approval.test.sh`.
 
