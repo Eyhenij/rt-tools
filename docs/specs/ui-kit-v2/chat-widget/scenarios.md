@@ -55,14 +55,6 @@ Then the field and button labels are the kit labels, and a passed input replaces
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
 
-### SC-UKV-2137 — below 640 the open panel takes the screen and the launcher hides
-
-Given a screen 375 pixels wide
-When the widget is closed, and then opened
-Then the closed widget shows the launcher; the open panel has no rounding and the launcher is hidden
-
-Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
-
 ### SC-UKV-2138 — a failed robot check shows the consumer's text
 
 Given the intake view
@@ -79,3 +71,89 @@ Then the reply field is the messenger one (a large field, a paperclip and a roun
 its frame), the bubbles keep the author name and the grey own bubble, and the draft is read back
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-reply-field.component.spec.ts`.
+
+### SC-UKV-2167 — the placeholder in its error look colours the sign danger
+
+Given `rt-empty-state` with a sign
+When it renders without `danger`, and then with it
+Then the plain one stays grey; with `danger` the host carries the error class and the sign is coloured
+`--rt-color-state-danger`
+
+Covered: `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.spec.ts`.
+
+### SC-UKV-2168 — a first letter that did not leave is said under the fields
+
+Given the intake view
+When the consumer passes `intakeFailed`, and then sends again
+Then a danger message «The message was not sent…» stands under the fields, and it is hidden while the
+form is sending
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2169 — the workspace takes a white background by its input
+
+Given a workspace with cards
+When it renders without `background`, with `page`, and with `surface`
+Then only `surface` gives the white background class; the other two keep the page underlay
+
+Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.component.spec.ts`.
+
+### SC-UKV-2170 — the rail burger carries the unread dot of the folded menu
+
+Given the vertical header on a phone
+When a section is unread, none is, and only an item of a section panel is
+Then the burger shows the dot in the first and the third case and none in the second
+
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-rail.component.spec.ts`.
+
+### SC-UKV-2171 — the empty thread is the kit placeholder
+
+Given `rt-chat` with no messages
+When it renders the thread
+Then the kit placeholder stands there with the comments sign, «No messages yet» and its hint
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.spec.ts`.
+
+### SC-UKV-2172 — a list that did not load is said in the error look
+
+Given `rt-thread-list` with an empty `error`
+When it renders
+Then the placeholder is in its error look, titled «The list did not load», with «Try again» and the
+refresh sign, and the button raises `retry`
+
+Covered: `projects/ui-kit-v2/src/lib/components/thread-list/rt-thread-list.states.spec.ts`.
+
+### SC-UKV-2173 — the header burger carries the unread dot of the folded menu
+
+Given the horizontal header on a narrow screen
+When a section is unread, none is, and only an item of a section panel is
+Then the burger shows the dot in the first and the third case and none in the second
+
+Covered: `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.component.spec.ts`.
+
+### SC-UKV-2174 — the failure view is the error placeholder with «Try again»
+
+Given the load failed view
+When the widget renders it
+Then the body shows the placeholder in its error look, «The conversation did not load», the hint and
+the button with the refresh sign
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2175 — narrower than 1080 the open panel takes the screen and the launcher hides
+
+Given a screen narrower than 1080 pixels
+When the widget is closed, and then opened
+Then the closed widget shows the launcher; the open panel takes the screen without rounding, the
+launcher is hidden, and the widget asks the media query `(max-width: 1079.98px)`
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2176 — a conversation that did not load is said in the error look
+
+Given `rt-chat` with an `error` and no text of its own
+When it renders
+Then the placeholder is in its error look, titled «The conversation did not load», with «Try again»
+and the refresh sign
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.spec.ts`.
