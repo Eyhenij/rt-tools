@@ -205,6 +205,13 @@ console.log(JSON.stringify(planAsk(ctx)));
 report "SC-AK-2132 — метка держит, план правлен после коммита — любое окно отказано" "$(ask "$PLAIN" true | grep -c 'the edit is reverted')" 1
 (cd "$R" && git checkout -q -- "$F/plan.md")
 report "SC-AK-2132 — метка держит, план тот же — окно проходит" "$(ask "$PLAIN" true | jq -r .refuse)" false
+# Ветка задачи без плана: окно о плане отказано, обычное окно и ветка, названная планом эпика, проходят.
+(cd "$R" && git checkout -qb RT-2-bare origin/main)
+report "SC-AK-2131 — ветка задачи без плана — окно одобрения отказано: nothing to approve" "$(ask "$WIN" false | grep -c 'nothing to approve')" 1
+report "SC-AK-2131 — ветка задачи без плана — обычное окно проходит" "$(ask "$PLAIN" false | jq -r .refuse)" false
+mkdir -p "$R/docs/plans" && printf '**Эпик:** RT-2 · **Ветка эпика:** `RT-2-bare`\n' >"$R/docs/plans/epic.md"
+report "SC-AK-2131 — ветка эпика без плана задачи — окно одобрения остаётся судье" "$(ask "$WIN" false | jq -r .refuse)" false
+(cd "$R" && rm -rf docs/plans && git checkout -q "$BR")
 
 # --- SC-AK-2133 — инцидент: роли прочли прежний отпечаток ---------------------------------------------
 printf '\n## Decisions\n\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
@@ -234,6 +241,14 @@ report "SC-AK-2135 — нет строки вердикта — отказ" "$(v
 report "SC-AK-2135 — blockers 2 — отказ с готовым запросом роли" "$(verdict "PLAN-REVIEW $HP blockers 2" 2)/$(says 'the blockers are fixed in the plan')" "deny/названо"
 report "SC-AK-2135 — ok прежнего отпечатка — отказ" "$(verdict "PLAN-REVIEW $HG ok" 3)" deny
 report "SC-AK-2135 — ok текущего отпечатка — проход" "$(verdict "PLAN-REVIEW $HP ok" 4)" PASS
+
+# --- SC-AK-2136 — тексты своих коммитов после коммита плана входят в отпечаток ---------------------------
+(cd "$R" && "${G[@]}" commit -q --allow-empty -m 'fix: x' -m 'Превышение бюджета `a.mjs`: 10 → 12 строк, причина названа.')
+H2="$(hash_of "$F/plan.md")"
+report "SC-AK-2136 — пункт превышения в тексте своего коммита меняет отпечаток" "$([ "$H2" != "$HP" ] && echo changed)" changed
+(cd "$R" && git rm -q "$F/plan.md" && "${G[@]}" commit -qm 'docs: папка разобрана' -m 'Превышение бюджета `a.mjs` повторено записью.')
+report "SC-AK-2136 — коммит, разбирающий папку, отпечаток не меняет" "$(hash_of "$F/plan.md")" "$H2"
+(cd "$R" && git reset -q --keep HEAD~2)
 
 # --- SC-AK-2136…2138 — метка держит оба отпечатка, старая — только из списка --------------------------
 : >"$TMP/x.jsonl"

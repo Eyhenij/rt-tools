@@ -6,7 +6,7 @@ A subdomain of the domain "The guards of the end of a turn".
 
 Given a plan of 10 000 bytes and a plan of 50 000 bytes
 When `plan-read` runs on each, and on the second with `--part 2`
-Then the first prints one part `1/1` between `PLAN-SHA256 <H>` and `PLAN-END <H>`, the second prints parts of at most 24 000 bytes with `N/K`, and the fingerprint is the SHA-256 of the text without `\r` and trailing spaces
+Then the first prints one part, numbered «1/1», between `PLAN-SHA256 <H>` and `PLAN-END <H>`, the second prints parts of at most 24 000 bytes numbered «N/K», and the fingerprint is the SHA-256 of the text without `\r` and trailing spaces
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
@@ -20,7 +20,7 @@ Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
 ### SC-AK-2126 — a role record cannot be written
 
-Given a write by the edit tool and by a shell command naming a file under `subagents/`
+Given a write by the edit tool and by a shell command naming a file in the folder of role records of the session
 When the guard judges the call
 Then both are refused
 
