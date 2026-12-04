@@ -229,10 +229,9 @@ chore(deploy): docker-compose for vps
 
 The working tree is one, and there can be several works in it: someone else's uncommitted folder,
 a draft left behind, an edit of a neighbouring session. A directory added whole takes them along,
-and what this work never asked for leaves for the main branch.
+and what this work never asked for leaves for the main branch; a `flow.taskFolder` tree adds no folder.
 
 ```bash
-# a workcopy tree (flow.taskFolder) never adds its task folder: it names the files of the code
 git add docs/tasks/<КЛЮЧ>-<номер>-<slug>/plan.md docs/tasks/<КЛЮЧ>-<номер>-<slug>/progress.md
 git diff --cached --name-only     # what actually got into the index
 ```

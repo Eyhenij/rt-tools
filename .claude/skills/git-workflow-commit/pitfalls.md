@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/git-workflow-commit.github.md · fb6918229bde · правится надстройкой, не здесь -->
+<!-- rt-kit v0.44.0 · pitfalls/git-workflow-commit.github.md · 26fcaee9d372 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -230,10 +230,9 @@ chore(deploy): docker-compose for vps
 
 The working tree is one, and there can be several works in it: someone else's uncommitted folder,
 a draft left behind, an edit of a neighbouring session. A directory added whole takes them along,
-and what this work never asked for leaves for the main branch.
+and what this work never asked for leaves for the main branch; a `flow.taskFolder` tree adds no folder.
 
 ```bash
-# a workcopy tree (flow.taskFolder) never adds its task folder: it names the files of the code
 git add docs/tasks/<КЛЮЧ>-<номер>-<slug>/plan.md docs/tasks/<КЛЮЧ>-<номер>-<slug>/progress.md
 git diff --cached --name-only     # what actually got into the index
 ```
