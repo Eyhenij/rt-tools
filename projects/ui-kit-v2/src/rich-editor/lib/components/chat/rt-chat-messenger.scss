@@ -3,6 +3,18 @@
 @use '../../../../styles/breakpoints' as bp;
 
 @layer rt-kit.components {
+    // Шапка разговора повторяет шапку списка `rt-thread-list--messenger`: тот же отступ сверху и та же
+    // высота вместе с линией, поэтому линия не зависит от содержимого шапки
+    @mixin header-on-list-line {
+        padding-block-start: calc(var(--rt-space-1) * 1.5);
+
+        .rt-chat__header {
+            --rt-toolbar-height: calc(56px + var(--rt-space-1) * 1.75 - var(--rt-chat-messenger-border-width));
+            --rt-toolbar-padding-top: calc(var(--rt-space-1) * 1.75);
+            --rt-toolbar-padding-bottom: 0;
+        }
+    }
+
     .rt-chat {
         --rt-chat-day-label-radius: var(--rt-radius-full);
 
@@ -169,6 +181,17 @@
             .rt-chat__message-author {
                 display: none;
             }
+        }
+    }
+
+    // Список и разговор рядом: в одну колонку соседней шапки нет, и шапка разговора прежней высоты
+    .rt-workspace--breakpoint:not(.rt-workspace--single) .rt-workspace__center .rt-chat--messenger:not(.rt-chat--expanded) {
+        @include header-on-list-line;
+    }
+
+    @include bp.place-min(bp.$rt-bp-md) {
+        .rt-workspace:not(.rt-workspace--breakpoint) .rt-workspace__center .rt-chat--messenger:not(.rt-chat--expanded) {
+            @include header-on-list-line;
         }
     }
 }

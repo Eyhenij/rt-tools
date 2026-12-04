@@ -1,6 +1,6 @@
 # The quote of a chat reply and the height of the conversation header
 
-**Status:** proposed · **Revision:** 2026-12-04 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-04 · **Scenario prefix:** `SC-UKV`
 **Depends on:** `thread-tabs-chat-subtitle` — the header of the conversation holds its title and subtitle
 **Laws:** `frontend-application`, `verifiability`
 **Procedures:** none

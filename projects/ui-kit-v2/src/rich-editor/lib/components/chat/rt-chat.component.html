@@ -126,6 +126,7 @@
                                             {{ t().chatMessageDeleted }}
                                         </p>
                                     } @else {
+                                        <rt-chat-quote [quote]="m.quote" />
                                         @if (m.delta) {
                                             <rt-delta-view rtElem="message-text" qa-dataid="chat-message-text" [delta]="m.delta" />
                                         } @else {
