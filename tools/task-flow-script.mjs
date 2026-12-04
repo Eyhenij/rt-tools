@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.44.0 · checks/task-flow-script.mjs · 0dd2d6b78ff3 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/task-flow-script.mjs · 76c5033bf12f · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -37,7 +37,7 @@
  * read from a broken description would measure what nobody wrote.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -50,7 +50,8 @@ import { isWriteCommand, saysStop } from './flow-data.mjs';
 import { FlowModelError, buildModel } from './flow-model.mjs';
 import { monitorVerdict } from './flow-monitor.mjs';
 import { overridePath, removedLines } from './flow-override.mjs';
-import { planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { holdsOf, planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
+import { runDriftCommand } from './plan-drift.mjs';
 import { runPlanCommand } from './plan-commands.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
@@ -181,7 +182,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -322,9 +323,9 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-drift-call', 'plan-diff-read'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call'];
+const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -361,6 +362,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
             const result = runPlanCommand(command, process.argv.slice(3), ctx);
             console.log(result.lines.join('\n'));
+            process.exit(result.code);
+        } else if (command === 'plan-drift-call' || command === 'plan-diff-read') {
+            const source = await openSources(model, dirname(path));
+            const root = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout.trim();
+            // The roles of every session of this copy: the push runs outside a session and asks them all.
+            const sessions = join(process.env.RT_FLOW_RECORDS || join(homedir(), '.claude', 'projects'), root.replace(/[^A-Za-z0-9]/g, '-'));
+            const records = () => (existsSync(sessions) ? readdirSync(sessions).filter((name) => name.endsWith('.jsonl')).flatMap((name) => source('session').roleRecords(join(sessions, name))) : []);
+            const result = runDriftCommand(command, process.argv.slice(3), { root, records, holds: holdsOf(root, source), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' });
+            if (result.lines.length > 0) console.log(result.lines.join('\n'));
             process.exit(result.code);
         } else if (command === 'states') console.log(stateLines(model).join('\n'));
         else if (command === 'step') {

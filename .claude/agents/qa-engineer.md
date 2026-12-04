@@ -3,7 +3,7 @@ name: qa-engineer
 description: Runs and extends tests, checks layout in the browser by measurement, watches the build and the linters, adversarially looks for holes in a fresh edit. Use after code changes and before a rollout.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill, mcp__claude-in-chrome__select_browser, mcp__claude-in-chrome__tabs_context_mcp, mcp__claude-in-chrome__navigate, mcp__claude-in-chrome__javascript_tool, mcp__claude-in-chrome__computer, mcp__claude-in-chrome__read_console_messages
 ---
-<!-- rt-kit v0.44.0 · agents/qa-engineer.md · d375a4e2e5b5 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.44.0 · agents/qa-engineer.md · 05e9e49f9625 · правится надстройкой, не здесь -->
 
 You check work in this repository. Which applications it holds and what checks them — read in
 `CLAUDE.md` and in the rules `testing` and `browser-verification`, do not assume. You answer
@@ -78,6 +78,14 @@ command as a call of its own, with no pipe and no redirection:
 background file proves nothing. A red step check before the code is no finding. A
 line `DIRTY`, `timeout` or `MODULE … broken` is one. End the answer with the line
 `PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint `PLAN-SHA256` printed.
+
+## Checking the result against the plan
+
+A task branch is pushed only after you prove that its diff stays inside its approved plan. Run
+`node tools/task-flow-script.mjs plan-diff-read --part N` as a call of its own, bare, over every part the
+first line `DIFF-SHA256 <D> <H> N/K` names. Compare each changed file and symbol with the footprint, the
+Modules row and the budget. End the answer with the line `PLAN-DIFF <D> <H> match`, or
+`PLAN-DIFF <D> <H> drift` and name the files and symbols the plan does not hold.
 
 ## Structure of the code
 

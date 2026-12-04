@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/plan-text.mjs · f8a78b6503fc · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/plan-text.mjs · 4de7c7cc6601 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -34,6 +34,7 @@ export const LIFT = {
     replacement:
         /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner's word):\s+«.+»)?\s*$/u,
     overrun: /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu,
+    added: /^-\s+\*\*(?:Файл добавлен|File added):\*\*\s+`?([^`\s]+)`?\s+—\s+\S/u,
 };
 
 /** The items of a text an overrun word stands in: a list item or a paragraph, spaces folded. */
@@ -53,11 +54,11 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/** The replacement lines of a progress, in their order. */
+/** The replacement lines and the lines «Файл добавлен» of a progress, in their order: both revise the plan. */
 const replacements = (progress) =>
     String(progress ?? '')
         .split('\n')
-        .filter((line) => LIFT.replacement.test(line));
+        .filter((line) => LIFT.replacement.test(line) || LIFT.added.test(line));
 
 export function effectivePlan(plan, progress, bodies = []) {
     const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress)), ...bodies.flatMap(overrunItems)];
