@@ -17,13 +17,13 @@
             right: var(--rt-chat-widget-inset);
             bottom: calc(var(--rt-chat-widget-inset) + var(--rt-chat-widget-launcher-size) + var(--rt-chat-widget-gap));
             display: grid;
-            box-sizing: border-box;
             overflow: hidden;
             width: var(--rt-chat-widget-width);
             height: min(
                 var(--rt-chat-widget-height),
                 100dvh - 2 * var(--rt-chat-widget-inset) - var(--rt-chat-widget-launcher-size) - var(--rt-chat-widget-gap)
             );
+            box-sizing: border-box;
             border: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
             border-radius: var(--rt-chat-widget-radius);
             background-color: var(--rt-color-bg-surface);
@@ -75,11 +75,13 @@
             color: var(--rt-color-text-primary);
             font-size: var(--rt-text-sm);
             font-weight: var(--rt-font-weight-medium);
+            line-height: var(--rt-leading-normal);
         }
 
         &__status {
             color: var(--rt-color-text-muted);
             font-size: var(--rt-text-xs);
+            line-height: var(--rt-leading-normal);
         }
 
         &__close {
@@ -89,9 +91,9 @@
         /* Ноль по обеим осям: переписка лежит в ячейке грида, и без него ячейка тянулась бы по
            строке поля ответа, а не по окну. */
         &__thread {
-            box-sizing: border-box;
             min-width: 0;
             min-height: 0;
+            box-sizing: border-box;
             padding: var(--rt-space-4);
         }
 
@@ -107,11 +109,11 @@
         &__intake-body {
             display: flex;
             min-height: 0;
-            margin-inline: calc(var(--rt-space-1) * -1);
-            padding-inline: var(--rt-space-1);
-            overflow-y: auto;
             flex-direction: column;
             gap: var(--rt-space-4);
+            margin-inline: calc(var(--rt-space-1) * -1);
+            overflow-y: auto;
+            padding-inline: var(--rt-space-1);
         }
 
         &__lead {
@@ -143,9 +145,9 @@
 
         &__unavailable {
             display: grid;
+            align-content: start;
             padding: var(--rt-space-4);
             gap: var(--rt-space-4);
-            align-content: start;
             justify-items: start;
         }
 
@@ -155,20 +157,24 @@
             right: var(--rt-chat-widget-inset);
             bottom: var(--rt-chat-widget-inset);
             display: inline-flex;
+
+            /* Счётчик кита ставит центр на угол хоста, а кнопка круглая: на углу квадрата он висит
+               в пустоте. Центр сдвинут внутрь на 6 пикселей, к краю круга, как в макете. */
+            .rt-badge {
+                --rt-badge-shift: calc(var(--rt-badge-size) / 2 + (var(--rt-space-2) + var(--rt-space-1)) / 2);
+            }
         }
 
-        &__button {
-            box-shadow: var(--rt-shadow-lg);
-        }
-
-        /* Уже 640 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. */
+        /* Уже 640 пикселей окно — сама переписка во весь экран, а не окошко поверх страницы. Размер
+           задают четыре края: закреплённое окно растёт с видимой областью, когда панель браузера
+           телефона прячется, а высота в `dvh` мерила бы окно браузера, а не блок, в котором оно стоит. */
         &--fullscreen &__panel {
-            inset: 0; // native-ok — окно во весь экран; у rt-dialog и rt-bottom-sheet нет вида окна без затемнения, растущего из кнопки
             width: auto;
-            height: 100dvh;
+            height: auto;
             border: 0;
             border-radius: 0;
             box-shadow: none;
+            inset: 0; // native-ok — окно во весь экран; у rt-dialog и rt-bottom-sheet нет вида окна без затемнения, растущего из кнопки
         }
 
         /* Поверх открытой переписки кнопка закрыла бы поле ответа: закрыть есть чем — крестик в шапке. */

@@ -4,11 +4,12 @@
 
 - **State:** `этап-идёт`
 - **Stage:** 3 of 4 — Витрина и совпадение
-- **Done:** этапы 1 и 2. Компонент `rt-chat-widget` в `rich-editor`, 15 подписей кита, 16 тестов
-  зелёные, линтер и типы кита зелёные.
-- **Next step:** шаг 3.1 — истории витрины по правилу `rt-tools-storybook` (обёртка `TestRt*`,
-  `Playground`, `States`, ширины 1440, 768, 375), затем числа витрины против макета (шаг 3.2) и окно
-  владельцу (3.3).
+- **Done:** этапы 1 и 2; витрина — 16 историй, числа шапки, окна, кнопки и счётчика на трёх ширинах
+  совпали 132 из 132.
+- **Next step:** шаг 3.3 — ждём слова владельца, какой вид переписки берём: наложение кадров
+  показало, что макет соединил пузыри обычного вида чата кита с полем ответа вида мессенджера,
+  а такого сочетания в ките нет (картинка `chat-widget-mockup-vs-kit.png` рядом). После ответа —
+  правка макета или кода, новые снимки и окно одобрения витрины.
 - **PR:** not open yet
 
 ## Steps
@@ -20,8 +21,8 @@
 - [x] 2.2 Написать компонент виджета, подписи кита и вход в `rich-editor`
 - [x] 2.3 Пройти линтер и типы кита
 - [x] 3.1 Показать все состояния в витрине на 1440, 768 и 375
-- [>] 3.2 Снять числа витрины всего блока на трёх ширинах и сравнить с макетом: ключи с приставкой
-- [ ] 3.3 Получить одобрение витрины
+- [x] 3.2 Снять числа витрины всего блока на трёх ширинах и сравнить с макетом: ключи с приставкой
+- [>] 3.3 Получить одобрение витрины
 - [ ] 4.1 Влить PR в main
 - [ ] 4.2 Выпустить кит версией minor запуском `gh workflow run publish-ui-kit-v2.yml -f version=minor`
 - [ ] 4.3 Опубликовать библиотеку Figma; где вызов её не делает — кнопку жмёт владелец, и его ответ
@@ -36,6 +37,16 @@
   проверки иначе уходит за край. Affected stage of the plan: 1.
 - **У подписи загрузки в Button/Filled нет связи со свойством Label** — текст «Отправить» задан в
   экземпляре напрямую; правка набора Button вне этой задачи. Affected stage of the plan: 1.
+- **Сверка витрины с макетом поправила код виджета** — у заголовка и строки статуса межстрочный
+  интервал `--rt-leading-normal` (шапка 72, как в макете); окно во весь экран задано четырьмя краями
+  без `100dvh`; тень с квадратного хоста кнопки вызова снята (в макете её нет); центр счётчика
+  сдвинут на 6 внутрь круглой кнопки; порядок свойств в стилях приведён к линтеру. Значение счётчика
+  в макете и истории — одна цифра «3». Affected stage of the plan: 3.
+- **Витрина в рабочей копии собиралась с чужим Storybook** — копия лежит внутри основной, и Node,
+  поднимаясь из `.pnpm`, находил `@storybook/angular` в `node_modules` основной копии: два ядра
+  Angular, ни одна история не рисуется. Обход на время работы — ссылка
+  `node_modules/.pnpm/node_modules/@storybook/angular` в этой копии (вне истории); правка дерева —
+  отдельная задача. Affected stage of the plan: 3.
 
 ## Sessions
 
@@ -48,35 +59,9 @@
   (20 вариантов, ключ `e739e87d44086c94c309dc5b4c7cfba4f300bdf2`); кадры 1440, 768, 375 на странице
   «RT-3901 Виджет чата».
 
-## Handover of the session
+### 2026-12-04
 
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/chat-widget-0ee711
-**Branch:** RT-3901-chat-widget
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 3 of 4 — Витрина и совпадение
-- **Next step:** шаг 3.1 — истории витрины по правилу `rt-tools-storybook` (обёртка `TestRt*`,
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-3901-chat-widget/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
-?? ../../chat-widget/stories/
-```
-
-### Commits over the main branch
-
-```
-adbf62e73 feat(rt:ui-kit-v2): виджет чата поддержки rt-chat-widget (RT-3901)
-83f465c1c docs(rt:ui-kit-v2): выгрузки макета, одобрение макета и ход работы (RT-3901)
-da3b92285 docs(rt:ui-kit-v2): план, договорённость и макет виджета чата поддержки (RT-3901)
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- Витрина: обёртка `TestRtChatWidgetComponent`, 16 историй. Числа `figma-widget-numbers.json` и
+  `showcase-widget-numbers.json` — 132 из 132.
+- Окно вопроса владельцу закрыл гард основной копии `plan-ask-guard.sh`: он читает план задачи
+  RT-3887 соседней сессии, а не этой.
