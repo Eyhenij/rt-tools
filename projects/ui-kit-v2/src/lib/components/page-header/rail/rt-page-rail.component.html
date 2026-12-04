@@ -8,6 +8,9 @@
         [attr.aria-expanded]="phoneMenuOpen()"
         (click)="openPhoneMenu()">
         <rt-icon name="bars" size="md" />
+        @if (menuUnread()) {
+            <span rtElem="burger-marker" role="img" qa-dataid="rail-burger-marker" [attr.aria-label]="t().uiNavUnread"></span>
+        }
     </button>
 
     <div rtElem="logo"><ng-content select="[rtRailLogo]" /></div>

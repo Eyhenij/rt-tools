@@ -230,6 +230,9 @@
             [rtPopoverSheet]="sheet()"
             [rtPopoverSheetTitle]="t().uiNavMenu">
             <rt-icon rtElem="burger-icon" name="bars" size="md" />
+            @if (menuUnread()) {
+                <span rtElem="burger-marker" role="img" qa-dataid="header-nav-burger-marker" [attr.aria-label]="t().uiNavUnread"></span>
+            }
         </button>
 
         <!--

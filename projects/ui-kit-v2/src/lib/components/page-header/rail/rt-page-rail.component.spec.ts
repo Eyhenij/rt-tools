@@ -225,4 +225,23 @@ describe('rt-page-rail', (): void => {
         expect(qaAll(fixture, 'rail-foot')).toHaveLength(0);
         expect(qaAll(fixture, 'page-user')).toHaveLength(0);
     });
+
+    it('SC-UKV-2170 — the phone menu button carries a dot while a section of the menu is unread, a panel item included', (): void => {
+        const plain: ReadonlyArray<IRtPageHeader.Item> = ITEMS.map((item: IRtPageHeader.Item): IRtPageHeader.Item => ({
+            ...item,
+            unread: false,
+        }));
+        const nested: ReadonlyArray<IRtPageHeader.Item> = [
+            plain[0],
+            {
+                id: 'mail',
+                label: 'Почта',
+                columns: [{ id: 'c', groups: [{ id: 'g', items: [{ id: 'in', label: 'Входящие', unread: true }] }] }],
+            },
+        ];
+
+        expect(qaAll(setup(), 'rail-burger-marker')).toHaveLength(1);
+        expect(qaAll(setup({ items: plain }), 'rail-burger-marker')).toHaveLength(0);
+        expect(qaAll(setup({ items: nested }), 'rail-burger-marker')).toHaveLength(1);
+    });
 });

@@ -98,6 +98,11 @@ export class RtPageRailComponent {
             ) ?? null
     );
 
+    /** Точка у кнопки меню телефона: непрочитанное есть хоть в одном разделе свёрнутого меню. */
+    protected readonly menuUnread: Signal<boolean> = computed((): boolean =>
+        this.sections().some((section: IRtPageHeaderView.Section): boolean => section.unread)
+    );
+
     /** Столбец телефона открыт бургером. Смена ширины за порог узкого экрана его закрывает. */
     protected readonly phoneMenuOpen: WritableSignal<boolean> = linkedSignal<boolean, boolean>({
         source: inject(BreakpointsService).narrow,
