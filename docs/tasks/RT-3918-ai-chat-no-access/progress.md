@@ -61,6 +61,17 @@
   Affected stage of the plan: 2.
 - **Правило фокуса получило свой сценарий SC-UKV-2166** — находка `product-strategist`: ссылка на
   SC-UKV-2164 ничего не проверяла. Affected stage of the plan: 1.
+- **Ответ в режиме чтения без доступа держит оценку** — находка `qa-engineer` второго круга: ответу
+  шёл `readonly()`, и с `readonly` и причиной вместе оценка пропадала вопреки правилу спека «рисуется
+  как без доступа». Ответ получает `readonlySign()`, SC-UKV-2165 проверяет оценку. Affected stage of
+  the plan: 1.
+- **Списаны находки второго круга:** «Ask again» прерванного ответа без доступа остаётся — слова
+  владельца «лента прежняя», в `Overview.mdx` записано, что на `askAgain` отвечает приложение;
+  подписи пустого экрана остаются — сессия приложения «Пустой экран … не трогай», приложение передаёт
+  свои `emptyTitle` и `emptyDescription`; «Stop» уходит вместе с полем — так в спеке, приложение
+  ставит причину после конца ответа; `null` во входе — вход типа `string`, кит собран со строгими
+  шаблонами; якорь `message-alert` в спеке — вид плашки снаружи виден только по его `data-severity`.
+  Affected stage of the plan: нет.
 
 - **Цена:** файл компонента ровно 500 строк при пределе 500 — следующая правка чата начнётся с выноса
   кода; наложение всей панели расходится на 29,7 % из-за беседы вверху, выбранной владельцем.
@@ -85,37 +96,6 @@
 - Все тесты кита зелёные (фоновый прогон, код 0). Первый круг ревью: `goal-critic` и
   `product-strategist`, правки — строка в `Overview.mdx` и сценарий SC-UKV-2166; тесты чата 248 из
   248 (29 наборов).
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/ai-chat-no-access
-**Branch:** RT-3918-ai-chat-no-access
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 3 of 3 — сборка и PR
-- **Next step:** первый круг ревью и набор перед отправкой
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-3918-ai-chat-no-access/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M docs/tasks/RT-3918-ai-chat-no-access/progress.md
-```
-
-### Commits over the main branch
-
-```
-5115d88cc feat(rt:ui-kit-v2): истории «нет доступа» rt-ai-chat и сверка с кадрами (RT-3918)
-9c49fdf38 feat(rt:ui-kit-v2): состояние «нет доступа» у rt-ai-chat (RT-3918)
-457cf6626 docs(rt:ui-kit-v2): план состояния «нет доступа» чата, одобрения макета (RT-3918)
-a9bcd0a0e docs(rt:ui-kit-v2): разбор и спек состояния «нет доступа» чата (RT-3918)
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- Второй круг: `qa-engineer` (весь дифф), `goal-critic` и `product-strategist` (правки первого
+  круга). Правки — ответ в режиме чтения без доступа держит оценку, текст `CONTEXT.md`, строка
+  `Overview.mdx`, снятие узла в SC-UKV-2166; устаревший раздел передачи убран.

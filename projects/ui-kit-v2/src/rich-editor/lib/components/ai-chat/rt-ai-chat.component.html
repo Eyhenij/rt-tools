@@ -124,7 +124,7 @@
                             [message]="message"
                             [copyable]="copyable()"
                             [sending]="sending()"
-                            [readonly]="readonly()"
+                            [readonly]="readonlySign()"
                             [extra]="extraTemplate()?.templateRef ?? null"
                             [expanded]="openRuns().has(message.id)"
                             (expandedChange)="onToggleRun(message.id, $event)"

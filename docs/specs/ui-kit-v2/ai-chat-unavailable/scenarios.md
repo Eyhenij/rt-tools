@@ -22,9 +22,9 @@ Then with spaces the composer stands, with the text it leaves, and when it comes
 
 ### SC-UKV-2165 — a read-only chat without access draws no tag and one notice
 
-Given a chat with `readonly` and a reason
+Given a chat with `readonly`, a reason and a written answer
 When it is drawn
-Then no tag «Read-only» stands in the header and only the warning notice with the reason stands under the feed
+Then no tag «Read-only» stands in the header, only the warning notice with the reason stands under the feed, and the answer keeps the rating
 
 ### SC-UKV-2166 — a chat without access puts the focus on «Conversations» after a conversation is chosen
 

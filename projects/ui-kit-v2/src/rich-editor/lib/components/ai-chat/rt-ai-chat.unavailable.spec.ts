@@ -155,18 +155,21 @@ describe('RtAiChatComponent — нет доступа', (): void => {
 
         expect(qa(fixture, 'ai-prompt-input-field')).toBeNull();
         expect(documentRef.activeElement).toBe((qa(fixture, 'ai-chat-threads')?.nativeElement as HTMLElement).querySelector('button'));
+
+        (fixture.nativeElement as HTMLElement).remove();
     });
 
-    it('SC-UKV-2165 — режим чтения без доступа: метки нет, плашка одна — причина', (): void => {
-        const fixture: ComponentFixture<UnavailableHostComponent> = setup({ readonly: true, messages: [QUESTION] });
+    it('SC-UKV-2165 — режим чтения без доступа: метки нет, плашка одна — причина, оценка ответа остаётся', (): void => {
+        const fixture: ComponentFixture<UnavailableHostComponent> = setup({ readonly: true, messages: [QUESTION, ANSWER] });
 
         expect(present(fixture, ['ai-chat-readonly-tag', 'ai-chat-readonly-notice', 'ai-chat-composer'])).toEqual([]);
         expect(notice(fixture)).toEqual({ text: REASON, severity: 'warning' });
+        expect(present(fixture, ['ai-chat-like', 'ai-chat-dislike'])).toEqual(['ai-chat-like', 'ai-chat-dislike']);
 
         fixture.componentInstance.reason.set('');
         fixture.detectChanges();
 
-        expect(present(fixture, ['ai-chat-readonly-tag', 'ai-chat-readonly-notice'])).toEqual([
+        expect(present(fixture, ['ai-chat-readonly-tag', 'ai-chat-readonly-notice', 'ai-chat-like'])).toEqual([
             'ai-chat-readonly-tag',
             'ai-chat-readonly-notice',
         ]);
