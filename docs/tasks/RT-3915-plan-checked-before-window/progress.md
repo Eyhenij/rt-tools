@@ -10,9 +10,9 @@
 
 ## Steps
 
-- [>] 1.1 Сценарии SC-AK-2174…SC-AK-2181 в описании `plan-read`
-- [ ] 1.2 `plan-claims.mjs:claimsFault` и `claimsOf`, набор `plan-claims.test.sh` со случаями SC-AK-2174…SC-AK-2178
-- [ ] 2.1 Отказ окна в `planAsk` и команда `plan-claims`, случай SC-AK-2179
+- [x] 1.1 Сценарии SC-AK-2174…SC-AK-2181 в описании `plan-read`
+- [>] 1.2 `plan-claims.mjs:claimsFault` и `claimsOf`, набор `plan-claims.test.sh` со случаями SC-AK-2174…SC-AK-2178
+- [ ] 2.1 Отказ записи в `writtenPlanProblem`, отказ окна в `planAsk` и команда `plan-claims`, случай SC-AK-2179
 - [ ] 2.2 `plan-drift.mjs:epicFault` находит задачу слияния по ключу, случай SC-AK-2180
 - [ ] 2.3 Случаи перемера получают свой номер SC-AK-2181 вместо SC-AK-2162
 - [ ] 3.1 Установка файлов из пакета и журнал пакета
