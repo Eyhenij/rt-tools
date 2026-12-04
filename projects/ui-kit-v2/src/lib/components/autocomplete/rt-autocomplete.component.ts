@@ -35,7 +35,7 @@ import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtSpinnerComponent } from '@rt-tools/ui-kit-v2/spinner';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetPick, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadioButtonComponent } from '@rt-tools/ui-kit-v2/radio-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { RtOptionList, TRtOptionListAction } from '@rt-tools/ui-kit-v2/core';
@@ -96,9 +96,10 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtAutocompleteComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: {
         class: BEM_BLOCK,
@@ -137,6 +138,31 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
     /** Список нарисован в шторке — открытой или ещё уезжающей вниз: по нему выбирается вид, а не поведение. */
     protected readonly shownInSheet: Signal<boolean> = computed((): boolean => this.popover().shownInSheet());
     protected readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.shownInSheet());
+
+    /** В шторке касание и Enter отмечают подсказку, «Применить» пишет; у поля — сразу. */
+    protected readonly pick: RtSheetPick<TItem | null> = new RtSheetPick<TItem | null>(
+        (): TItem | null => this.value(),
+        (): boolean => this.isOpen() && this.openedInSheet()
+    );
+
+    /** Отмеченная подсказка; отметка, чья подсказка ушла из списка, снимается. */
+    protected readonly shownMark: Signal<TItem | null> = computed((): TItem | null => {
+        const marked: TItem | null = this.pick.marked();
+        return this.pick.active() && marked !== null && !this.suggestions().includes(marked) ? null : marked;
+    });
+
+    /** «Применить» выключена без отметки и пока подсказки грузятся или не пришли. */
+    protected readonly applyOff: Signal<boolean> = computed(
+        (): boolean => this.shownMark() === null || this.loading() || this.loadError.shown()
+    );
+
+    /** «Применить» рисуется, когда есть подсказки или значение, и пока подсказки грузятся или не пришли: подвал не прыгает. */
+    protected readonly hasPrimary: Signal<boolean> = computed(
+        (): boolean => this.suggestions().length > 0 || this.value() !== null || this.loading() || this.loadError.shown()
+    );
+
+    /** Неприменённая отметка: о ней спрашивает закрытие, и пока подсказки грузятся. */
+    protected readonly unsaved: Signal<boolean> = computed((): boolean => this.pick.dirty() && this.shownMark() !== null);
 
     /** Поле поиска в шторке — ему отдаётся фокус, когда шторка открылась. */
     protected readonly sheetSearch: Signal<RtInputComponent | undefined> = viewChild(RtInputComponent);
@@ -347,11 +373,31 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
     protected onClosed(): void {
         this.activeIndex.set(-1);
         if (this.openedInSheet()) {
+            // Закрытие без записи возвращает полю подпись его значения, а не набранный запрос.
+            this.inputText.set(this.displayWith()(this.value()));
             this.markTouched();
         }
     }
 
-    protected onSelect(item: TItem): void {
+    /** «Применить» шторки и её вопроса: пишет отметку и закрывает; равная значению только закрывает. */
+    protected applyPick(): void {
+        // Кнопка выключена, пока подсказки грузятся; «применить» вопроса пишет отмеченное и тогда.
+        const taken: { value: TItem | null } | null = this.shownMark() === null || this.isDisabled() ? null : this.pick.take();
+        if (taken !== null && taken.value !== null) {
+            this.onSelect(taken.value, true);
+            return;
+        }
+        this.popover().close();
+    }
+
+    protected onSelect(item: TItem, applied: boolean = false): void {
+        if (this.isDisabled()) {
+            return;
+        }
+        if (!applied && this.pick.active()) {
+            this.pick.mark(item);
+            return;
+        }
         this.value.set(item);
         this.inputText.set(this.displayWith()(item));
         this.emitChange(item);
@@ -386,7 +432,7 @@ export class RtAutocompleteComponent<TItem> extends RtFormControlBase<TItem | nu
                 // Escape закрывает один слой: панель. Без остановки событие всплывает до document,
                 // и оверлей под панелью — боковая панель, окно — закрывается вместе с ней.
                 event.stopPropagation();
-                this.popover().close();
+                this.popover().closeByEscape();
                 break;
         }
     }

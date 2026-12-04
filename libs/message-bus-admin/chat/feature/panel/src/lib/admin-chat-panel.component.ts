@@ -28,7 +28,7 @@ import {
     IChatSideLabels,
     IChatTalkWords,
 } from '@rt/message-bus-admin/chat/util';
-import { AdminLocaleService, AdminTextService } from '@rt/message-bus-admin/common/core/util';
+import { AdminLocaleService, AdminTextService, EReadFault, IReadFault } from '@rt/message-bus-admin/common/core/util';
 import { CHAT_STREAM_PATH, IChatMessageEventRow } from '@rt/message-bus-common';
 import {
     IRtThreadList,
@@ -119,8 +119,34 @@ export class AdminChatPanelComponent {
     /** Выбранный разговор. Пусто — не выбран ни один, и лента просит выбрать. */
     protected readonly chosen: WritableSignal<string> = signal<string>('');
 
-    /** Состояние, которым сужен список. Пусто — оба состояния. */
+    /** Состояние, которым сужен список: его пишет «Применить» шторки отборов или выбор у кнопки. Пусто — оба состояния. */
     protected readonly state: WritableSignal<string> = signal<string>('');
+
+    /**
+     * Состояние в поле отбора. На телефоне касание в шторке только отмечает его, и список сужается
+     * по «Применить»; закрытие без него возвращает полю `state`.
+     */
+    protected readonly stateDraft: WritableSignal<string> = linkedSignal<string>((): string => this.state());
+
+    /** Отборы сужают список: точка на кнопке отборов. Сайт стоит в месте поиска и её не зажигает. */
+    protected readonly filtersActive: Signal<boolean> = computed((): boolean => this.state() !== '');
+
+    /** Отказ чтения списка словами раздела; пусто — отказа нет. */
+    protected readonly talksFault: Signal<string | null> = computed((): string | null => {
+        const fault: IReadFault | null = this.#talks.fault();
+        if (fault === null) {
+            return null;
+        }
+
+        return this.#text.text(fault.kind === EReadFault.Session ? 'listSessionEnded' : 'listFailed');
+    });
+
+    /** Номер обращения отказа под его заголовком; пусто — приёмник номера не назвал. */
+    protected readonly talksFaultHint: Signal<string> = computed((): string => {
+        const incident: string = this.#talks.fault()?.incident ?? '';
+
+        return incident === '' ? '' : this.#text.text('listIncident', { incident });
+    });
 
     /** Сайт, которым сужен список. Пусто — все сайты оператора. */
     protected readonly site: WritableSignal<string> = signal<string>('');
@@ -198,7 +224,7 @@ export class AdminChatPanelComponent {
             const state: string = this.state();
             const site: string = this.site();
 
-            untracked((): void => this.#talks.read({ page: 1, size: TALKS_PAGE_SIZE, site, state }));
+            untracked((): void => this.#readTalks(site, state));
         });
 
         // Поток подключается после первого рисования: при отдаче страницы сервером читать его
@@ -270,6 +296,20 @@ export class AdminChatPanelComponent {
         }
 
         this.#feed.resend(this.chosen(), String(message.id));
+    }
+
+    /** «Применить» шторки отборов или выбор в панели у кнопки: список сужается состоянием поля. */
+    protected applyFilters(): void {
+        this.state.set(this.stateDraft());
+    }
+
+    /** Повтор отказанного чтения — с тем же сайтом и состоянием. */
+    protected retryTalks(): void {
+        this.#readTalks(this.site(), this.state());
+    }
+
+    #readTalks(site: string, state: string): void {
+        this.#talks.read({ page: 1, size: TALKS_PAGE_SIZE, site, state });
     }
 
     /** Пришедшее событие: реплика встаёт в ленту, если открыт её разговор. */

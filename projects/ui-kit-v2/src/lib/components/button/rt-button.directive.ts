@@ -38,6 +38,9 @@ import {
 import { RtRippleDirective } from '@rt-tools/ui-kit-v2/ripple';
 import { IButton } from '@rt-tools/ui-kit-v2/core';
 
+import { rtBlockClickWhileLoading } from './rt-button-loading';
+import { rtNamePlaceIcon } from './rt-button-place-look';
+
 const BEM_BLOCK: string = 'rt-button';
 
 /** Длительность затухания спиннера при выходе из загрузки. */
@@ -118,11 +121,20 @@ export class RtButtonDirective {
     #spinnerEl: HTMLElement | null = null;
     #wasLoading: boolean = false;
 
-    readonly #theme: Signal<IButton.Theme> = computed(() => this.placeLook()?.theme ?? this.theme());
-    readonly #appearanceShown: Signal<IButton.Appearance> = computed(() => this.placeLook()?.appearance ?? this.appearance());
+    /* Вид места «только значок»: тема, вид и размер кнопки на нём не читаются — круг один для всех. */
+    readonly #placeIcon: Signal<boolean> = computed(() => this.placeLook()?.iconOnly === true);
+    readonly #theme: Signal<IButton.Theme> = computed(() => (this.#placeIcon() ? 'primary' : (this.placeLook()?.theme ?? this.theme())));
+    readonly #appearanceShown: Signal<IButton.Appearance> = computed(() =>
+        this.#placeIcon() ? 'filled' : (this.placeLook()?.appearance ?? this.appearance())
+    );
     readonly #icon: Signal<string | null> = computed(() => (this.placeLook()?.icon === null ? null : this.icon()));
-    readonly #label: Signal<string | null> = computed(() => this.placeLook()?.label ?? this.label());
-    readonly #sizeShown: Signal<IButton.Size> = computed(() => this.placeLook()?.size ?? this.size());
+    /* Подпись, которую несёт кнопка: на месте «только значок» она не рисуется, но остаётся именем. */
+    readonly #labelText: Signal<string | null> = computed(() => this.placeLook()?.label ?? this.label());
+    readonly #label: Signal<string | null> = computed(() => (this.#placeIcon() ? null : this.#labelText()));
+    readonly #sizeShown: Signal<IButton.Size> = computed(() => (this.#placeIcon() ? 'md' : (this.placeLook()?.size ?? this.size())));
+
+    /* Имя, которое кнопке поставил вид места: снимается вместе с видом. Своё имя кнопки не трогается. */
+    #placeAriaLabel: string | null = null;
 
     protected readonly isIconOnly: Signal<boolean> = computed(() => !!this.#icon() && !this.#label());
 
@@ -200,6 +212,11 @@ export class RtButtonDirective {
         });
 
         effect((): void => this.#followIconSet());
+        effect((): void => {
+            const name: string | null = this.#placeIcon() ? this.#labelText() : null;
+            this.#placeAriaLabel = rtNamePlaceIcon(this.#renderer, this.#el.nativeElement, name, this.#placeAriaLabel);
+        });
+        rtBlockClickWhileLoading(this.#el.nativeElement, this.loading, inject(DestroyRef));
     }
 
     /** Положение наружу: атрибута нет вовсе там, где положения у кнопки не бывает. */
@@ -222,6 +239,7 @@ export class RtButtonDirective {
             [`${BEM_BLOCK}--loading`]: this.loading(),
             [`${BEM_BLOCK}--loading-label-hidden`]: this.loading() && this.loadingLabel() === 'hide',
             [`${BEM_BLOCK}--icon-only`]: this.isIconOnly(),
+            [`${BEM_BLOCK}--place-icon`]: this.#placeIcon(),
             [`${BEM_BLOCK}--${size}`]: size !== 'md',
             [`${BEM_BLOCK}--pressed`]: this.pressed() === true,
         };
