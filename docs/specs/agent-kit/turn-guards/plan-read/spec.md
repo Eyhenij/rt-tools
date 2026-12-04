@@ -22,7 +22,9 @@ fingerprint.
 
 - **The fingerprint (`H`)** — SHA-256 of a text with `\r` and trailing spaces removed.
 - **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress and
-  the overrun items of its decisions, taken from the working file. Commit bodies stay out.
+  the overrun items of its decisions, taken from the working file, and the overrun items of the own commit
+  texts after the plan commit: the coupling check lifts growth by them, so a commit text with such an item
+  changes `H`.
 - **The canonical reading** — the call `node <…>/task-flow-script.mjs plan-read <file> [--part N]` made by
   a role: it prints `PLAN-SHA256 <H> <path> N/K`, the part of the text and `PLAN-END <H> N/K`.
 - **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
@@ -79,6 +81,8 @@ missing, or stays silent.
 
 - Whether the findings of a role and its verdict are right: the roles and the owner judge that.
 - Whether the code of the branch follows the approved plan: the subdomain of RT-3898.
+- A window about a plan on the epic branch and on the main branch: the judge of questions holds it until
+  RT-3898. On a task branch without a plan such a window is refused, with «nothing to approve».
 - A plan retold in the text of a turn without a window, a forged main branch, a record written by a script
   with a computed path and roles started by a host program.
 

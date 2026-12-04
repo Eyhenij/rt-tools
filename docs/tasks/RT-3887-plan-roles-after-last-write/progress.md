@@ -84,6 +84,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Отказ от отпечатка без текстов коммитов в `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planOf`:**
   тексты своих коммитов после коммита плана возвращаются в действующий план. `check-coupling.mjs` снимает рост
   связей по ним, а правка первого круга вывела их из отпечатка. Affected stage of the plan: 2.
+- **Отказ от номера выпуска 0.44.0 в признаке вехи G:** 0.44.0 вышел 04.12.2026 с работой RT-3897. Работа
+  RT-3887 и RT-3898 уходит в 0.45.0, и признак G читается с номером 0.45.0. Форма плана оставлена словом
+  владельца 04.12.2026: «Оставить как есть». Affected stage of the plan: все.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
