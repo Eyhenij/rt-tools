@@ -19,6 +19,7 @@ export default {
         copyable: { control: { type: 'boolean' } },
         threadMenu: { control: { type: 'boolean' } },
         readonly: { control: { type: 'boolean' } },
+        unavailableNotice: { control: { type: 'text' } },
         headerIconPreset: { control: { type: 'inline-radio' }, options: ['base', 'material'] },
         send: { action: 'send' },
         stop: { action: 'stop' },
@@ -46,6 +47,7 @@ export const Playground: TStory = {
         copyable: true,
         threadMenu: false,
         readonly: false,
+        unavailableNotice: '',
         headerIconPreset: 'base',
     },
 };

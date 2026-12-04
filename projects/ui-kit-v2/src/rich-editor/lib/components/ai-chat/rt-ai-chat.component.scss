@@ -274,7 +274,9 @@
         }
 
         // Сообщение о режиме чтения стоит на месте поля; без подписи под ним держит отступ снизу.
-        &__readonly-notice {
+        // Плашка причины без доступа стоит там же и с теми же отступами, что плашка режима чтения.
+        &__readonly-notice,
+        &__unavailable-notice {
             box-sizing: border-box;
             flex: none;
             padding-block: var(--rt-space-sm) 0;
