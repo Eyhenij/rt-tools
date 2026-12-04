@@ -138,7 +138,11 @@ process() {
     json="$(printf '%s\n' "$@" | jq -Rnc '[inputs | split(":") | {name: .[0], category: .[1]}] | {value: .}')"
     az_rule 'type=Task' "$json"
 }
-item() { az_rule "work-item show --id $1" "{\"id\":$1,\"fields\":{\"System.State\":\"$2\",\"System.WorkItemType\":\"Task\",\"System.Title\":\"${3:-Карточка без номера}\"${4:+,\"System.AssignedTo\":{\"uniqueName\":\"$4\"}}}}"; }
+item() {
+    local who=''
+    [ -n "${4:-}" ] && who=",\"System.AssignedTo\":{\"uniqueName\":\"$4\"}"
+    az_rule "work-item show --id $1" "{\"id\":$1,\"fields\":{\"System.State\":\"$2\",\"System.WorkItemType\":\"Task\",\"System.Title\":\"${3:-Карточка без номера}\"$who}}"
+}
 
 if want helper; then
     TREE="$(az_tree)"
@@ -210,7 +214,7 @@ if want helper; then
         "$(field '.assigned' task 7) $(field '.assignees' task 9)" 'false ["owner@example.test"]'
     # Ярус задачи хука сдачи на ответе помощника: подсказка назначения на Azure — команда `az`.
     hint() {
-        (cd "$TREE" && bash -c "
+        (cd "$TREE" && CLAUDE_PROJECT_DIR="$TREE" bash -c "
             unmet() { printf '%s\n' \"\$3\"; }
             rt_needs() { return 0; }
             rt_delivery_task_state() { PATH='$WORK/sbin:$PATH' node '$CHECKS/board.azure.mjs' task \"\$1\"; }
@@ -254,6 +258,52 @@ if want helper; then
             console.log(r.issue(7).status, handed({ git, host, folder: {} })());")
     }
     report 'SC-AK-2223 — движок видит 7 в review, и работа ветки отдана' "$(handed)" 'review true'
+fi
+
+if want create; then
+    TREE="$(az_tree '"area":"Shop","iteration":"Shop\\Sprint 1","assignee":"dev@example.test"')"
+    fake_az
+    process 'New:Proposed' 'Active:InProgress' 'Resolved:Resolved' 'Closed:Completed'
+    az_rule 'work-item create' '{"id":7}'
+    item 7 New 'x' dev@example.test
+    # Вывод команды заведения: строки stdout, затем «err:» и stderr, затем код.
+    create() {
+        (cd "$TREE" && PATH="$WORK/sbin:$PATH" node "$CHECKS/task-new.azure.mjs" "$@" 2>"$WORK/create.err"; echo "code $?"; sed 's/^/err: /' "$WORK/create.err")
+    }
+    out="$(create --kind fix --title 'x' --slug x)"
+    call="$(grep 'work-item create' "$WORK/az.calls")"
+    report 'SC-AK-2167 — команда печатает только строку ветки' "$(printf '%s' "$out" | grep -v '^code\|^err' )" 'fix/RT-7'
+    report 'SC-AK-2167 — заводится Task в состоянии backlog с областью, итерацией и исполнителем' \
+        "$(names "$call" '--type Task' 'System.State=New' '--area Shop' '--iteration Shop\Sprint 1' '--assigned-to dev@example.test')" yes
+    report 'SC-AK-2167 — тело без строки эпика' "$(printf '%s' "$call" | grep -ci 'epic\|эпик')" 0
+    report 'SC-AK-2167 — помощник подтвердил карточку' "$(grep -c 'work-item show --id 7' "$WORK/az.calls")" 1
+
+    : > "$WORK/az.rules"
+    : > "$WORK/az.calls"
+    process 'New:Proposed' 'Active:InProgress' 'Closed:Completed'
+    az_rule 'work-item create' '{"id":7}'
+    az_rule 'work-item show --id 7' 'FAIL:TF401232: Work item 7 does not exist, or you do not have permissions to read it.'
+    out="$(create --kind fix --title 'x')"
+    report 'SC-AK-2167 — карточку не нашёл помощник: отказ называет 7 и запрещает завести снова' \
+        "$(names "$out" 'code 1' ' 7 ' 'Do not create the task again') $(printf '%s' "$out" | grep -c '^fix/RT-7$')" 'yes 0'
+
+    : > "$WORK/az.calls"
+    out="$(create --title 'x')"
+    report 'SC-AK-2204 — без --kind отказ до вызова az и список типов' \
+        "$(names "$out" 'code 1' --kind fix feature release) $(grep -c . "$WORK/az.calls")" 'yes 0'
+    out="$(create --kind feature-x --title 'x')"
+    report 'SC-AK-2204 — --kind feature-x отказан до вызова az' \
+        "$(names "$out" 'code 1' feature-x hotfix) $(grep -c . "$WORK/az.calls")" 'yes 0'
+
+    : > "$WORK/az.rules"
+    : > "$WORK/az.calls"
+    process 'New:Proposed' 'Active:InProgress' 'Closed:Completed'
+    az_rule 'work-item create' 'FAIL:ERROR: TF401320: Rule Error for field Area Path.\nThe value is not in the list of supported values.'
+    out="$(create --kind fix --title 'x')"
+    report 'SC-AK-2205 — отказ az напечатан обеими строками, строки ветки нет' \
+        "$(names "$out" 'code 1' 'TF401320: Rule Error for field Area Path.' 'The value is not in the list of supported values.') $(printf '%s' "$out" | grep -c '^fix/')" 'yes 0'
+    report 'SC-AK-2205 — карточка не заводится второй раз и не читается' \
+        "$(grep -c 'work-item create' "$WORK/az.calls") $(grep -c 'work-item show' "$WORK/az.calls")" '1 0'
 fi
 
 suite_result "сдача на Azure DevOps${1:+: $1}"
