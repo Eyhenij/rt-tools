@@ -2,10 +2,10 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 2 — the measure in the package
-- **Done:** the grill closed by assumptions, the task RT-3924, the branch, the plan approved by the owner with the mark of `plan-red`
-- **Next step:** the spec of the measure per merged PR, step 1.1
+- **State:** `разбор-кончился`
+- **Stage:** 2 of 2 — both stages done, every step marked by the engine
+- **Done:** the measure in the package, the script `owner:pr`, the labels, the recount, the draft's baseline; the live check
+- **Next step:** review round one by `qa-engineer`, `goal-critic`, `product-strategist`
 - **PR:** not open yet
 
 ## Steps
@@ -93,3 +93,13 @@ then the cut-off of 3 December; then the new prefixes. In the cut-off 269 merged
 
 - The task, the branch and the plan; the draft of v2 copied into the branch.
 - The plan rewritten three times before approval: the roles' two rounds, then an outside review that ran `plan-check` (five refusals) and found checks green before the work. Lesson: `plan-check` runs before the roles read a plan.
+- The plan approved again in the session of this copy after both roles read it, and `plan-red` wrote the mark.
+- Live check on the session records of the tree: `pnpm run -s owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv`
+  printed `product: 2 sessions, 16 PRs · per PR: Esc 0.63, refused 0.19, approved again 1.38`,
+  `harness: 9 sessions, 47 PRs · per PR: Esc 1.66, refused 0.57, approved again 0.72`,
+  `talk: 16 sessions, 7 PRs · per PR: Esc 0.43, refused 0.14, approved again 1.86`,
+  `coverage: 70 of 260 merged PRs tied to a session`,
+  `labels: 734 rows, 700 in the window, 0 without a record · product: interventions 2.06, wrong 0.44 per PR · harness: interventions 4.94, wrong 0.91 per PR`;
+  the run takes 7.8 s. The same command with the old prefixes up to the moment of the hand count gives
+  269 PRs, 25 → 24 product PRs and 2.29 interventions per product PR: the rule repeats the hand count
+  where the inputs are the same. `--extract` into the tree exits 2; the output holds no text of a message.
