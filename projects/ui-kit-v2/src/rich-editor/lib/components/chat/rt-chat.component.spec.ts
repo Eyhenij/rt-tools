@@ -65,7 +65,7 @@ describe('RtChatComponent', (): void => {
             expect(qaAll(fixture, 'chat-message-skeleton').length).toBeGreaterThan(0);
         });
 
-        it('SC-UKV-2171 — пустая переписка рисует заглушку кита: значок, заголовок, описание только при поле ответа', (): void => {
+        it('SC-UKV-2178 —пустая переписка рисует заглушку кита: значок, заголовок, описание только при поле ответа', (): void => {
             const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true });
             const empty: HTMLElement = qa(fixture, 'chat-empty-thread')?.nativeElement as HTMLElement;
             const readonly: HTMLElement = qa(setup(), 'chat-empty-thread')?.nativeElement as HTMLElement;

@@ -118,7 +118,7 @@ describe('RtThreadListComponent — ошибка и заглушки', (): void 
         expect(textOf(qa(fixture, 'empty-state-description'))).toBe('Check the connection and try again.');
     });
 
-    it('SC-UKV-2172 — ошибка списка рисуется заглушкой ошибки с кнопкой «Попробовать снова»', (): void => {
+    it('SC-UKV-2179 —ошибка списка рисуется заглушкой ошибки с кнопкой «Попробовать снова»', (): void => {
         const fixture: ComponentFixture<StatesHostComponent> = setup();
         fixture.componentInstance.error.set('');
         fixture.detectChanges();

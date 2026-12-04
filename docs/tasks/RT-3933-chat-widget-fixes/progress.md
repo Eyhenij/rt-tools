@@ -70,6 +70,15 @@
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/stories/component/test-workspace-matrix.component.ts` — история `Surface` рисует случай матрицы с наполненными зонами.
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.readonly.spec.ts` — тест ждал прежний текст пустой ленты «No messages yet.».
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.states.spec.ts` — тест ждал прежний заголовок ошибки разговора.
+- **Файл добавлен:** `.claude/rt-kit/assignments.md` — строка назначения копии, её требует проверка при старте работы.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--tablet-intake-failed.png` — снимок истории `TabletIntakeFailed` из первого круга ревью.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-chat-widget--phone-intake-failed.png` — снимок истории `PhoneIntakeFailed` из первого круга ревью.
+
+- **Номера сценариев SC-UKV-2170–2175 сменились на SC-UKV-2177–2182.** После слияния main эти номера заняли
+  сценарии цитаты чата (RT-3916), и `check-specs` отказывал шаг 4.3. Отказ от номеров строки «Input»
+  решения: 2170 → 2177, 2171 → 2178, 2172 → 2179, 2173 → 2180, 2174 → 2181, 2175 → 2182. Пути тестов
+  прежние, свободный номер назвал `pnpm run spec:next-id`. Проверки шагов 2.2, 2.3, 2.4, 2.6 и 2.7 ищут
+  прежние номера: их замена ждёт слова владельца.
 
 - **Точка у кнопки меню берёт `section.unread`, а не зовёт `unreadOf` сама** — рейка и шапка
   получают разделы уже разложенными (`toSections`), и их `unread` посчитан `unreadOf`. Решение
@@ -106,8 +115,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 4 — Код
-- **Next step:** записать одобрение макета и перейти к коду
+- **Stage:** 3 of 4 — Витрина
+- **Next step:** 3.1 истории IntakeFailed, Danger, Surface, PhoneMenuUnread
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the plan lies next to it.
@@ -115,15 +124,21 @@ The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the
 ### Uncommitted
 
 ```
- M rt-workspace.component.scss
- M rt-workspace.component.spec.ts
- M rt-workspace.component.ts
- M rt-workspace.model.ts
+none
 ```
 
 ### Commits over the main branch
 
 ```
+028a42e63 docs(rt:ui-kit-v2): второй круг ревью правок виджета чата и файлы вне плана (RT-3933)
+d917f1e8a fix(rt:ui-kit-v2): правки виджета чата после первого круга ревью (RT-3933)
+6cd662244 Merge remote-tracking branch 'origin/main' into RT-3933-chat-widget-fixes
+25e81a760 docs(rt:ui-kit-v2): описание виджета чата — порог 1080, колонка 560, вид ошибки и соседние части (RT-3933)
+917786295 feat(rt:ui-kit-v2): истории новых состояний виджета, заглушки, рабочего стола и шапки (RT-3933)
+426213cce docs(rt:ui-kit-v2): этап кода правок виджета чата закрыт (RT-3933)
+41d9fa306 chore(rt:ui-kit-v2): порог веса кита после новых подписей (RT-3933)
+74f934c0e feat(rt:ui-kit-v2): точка непрочитанного у кнопки меню телефона (RT-3933)
+4e79a1602 feat(rt:ui-kit-v2): вход фона рабочего стола и плоские карточки уже 768 (RT-3933)
 1c3c272e3 feat(rt:ui-kit-v2): заглушки ошибок чата, списка и виджета, сбой первого письма и окно во весь экран уже 1080 (RT-3933)
 8cfa4c598 feat(rt:ui-kit-v2): вид ошибки у заглушки rt-empty-state (RT-3933)
 ca538ce46 docs(rt:ui-kit-v2): одобрение макета и ход работы правок виджета чата (RT-3933)

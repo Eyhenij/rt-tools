@@ -186,7 +186,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(textOf(qa(fixture, 'chat-widget-title'))).toBe('Помощь');
     });
 
-    it('SC-UKV-2175 — уже 1080 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
+    it('SC-UKV-2182 —уже 1080 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
         const narrow: NarrowObserver = new NarrowObserver();
         narrow.matches.next(true);
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({}, narrow);
@@ -217,7 +217,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(qa(fixture, 'chat-widget-intake-failed')).toBeNull();
     });
 
-    it('SC-UKV-2174 — переписка не загрузилась: заглушка ошибки с заголовком, описанием и повтором', (): void => {
+    it('SC-UKV-2181 —переписка не загрузилась: заглушка ошибки с заголовком, описанием и повтором', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, view: ERtChatWidgetView.Unavailable });
         const state: HTMLElement = node(fixture, 'chat-widget-unavailable-state');
 

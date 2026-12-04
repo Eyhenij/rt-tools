@@ -98,7 +98,7 @@ Then only `surface` gives the white background class; the other two keep the pag
 
 Covered: `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.component.spec.ts`.
 
-### SC-UKV-2170 — the rail burger carries the unread dot of the folded menu
+### SC-UKV-2177 — the rail burger carries the unread dot of the folded menu
 
 Given the vertical header on a phone
 When a section is unread, none is, and only an item of a section panel is
@@ -106,7 +106,7 @@ Then the burger shows the dot in the first and the third case and none in the se
 
 Covered: `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-rail.component.spec.ts`.
 
-### SC-UKV-2171 — the empty thread is the kit placeholder
+### SC-UKV-2178 — the empty thread is the kit placeholder
 
 Given `rt-chat` with no messages
 When it renders the thread
@@ -114,7 +114,7 @@ Then the kit placeholder stands there with the comments sign, «No messages yet�
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.spec.ts`.
 
-### SC-UKV-2172 — a list that did not load is said in the error look
+### SC-UKV-2179 — a list that did not load is said in the error look
 
 Given `rt-thread-list` with an empty `error`
 When it renders
@@ -123,7 +123,7 @@ refresh sign, and the button raises `retry`
 
 Covered: `projects/ui-kit-v2/src/lib/components/thread-list/rt-thread-list.states.spec.ts`.
 
-### SC-UKV-2173 — the header burger carries the unread dot of the folded menu
+### SC-UKV-2180 — the header burger carries the unread dot of the folded menu
 
 Given the horizontal header on a narrow screen
 When a section is unread, none is, and only an item of a section panel is
@@ -131,7 +131,7 @@ Then the burger shows the dot in the first and the third case and none in the se
 
 Covered: `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.component.spec.ts`.
 
-### SC-UKV-2174 — the failure view is the error placeholder with «Try again»
+### SC-UKV-2181 — the failure view is the error placeholder with «Try again»
 
 Given the load failed view
 When the widget renders it
@@ -140,7 +140,7 @@ the button with the refresh sign
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
 
-### SC-UKV-2175 — narrower than 1080 the open panel takes the screen and the launcher hides
+### SC-UKV-2182 — narrower than 1080 the open panel takes the screen and the launcher hides
 
 Given a screen narrower than 1080 pixels
 When the widget is closed, and then opened

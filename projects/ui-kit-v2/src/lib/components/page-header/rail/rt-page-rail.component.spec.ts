@@ -226,7 +226,7 @@ describe('rt-page-rail', (): void => {
         expect(qaAll(fixture, 'page-user')).toHaveLength(0);
     });
 
-    it('SC-UKV-2170 — the phone menu button carries a dot while a section of the menu is unread, a panel item included', (): void => {
+    it('SC-UKV-2177 —the phone menu button carries a dot while a section of the menu is unread, a panel item included', (): void => {
         const plain: ReadonlyArray<IRtPageHeader.Item> = ITEMS.map((item: IRtPageHeader.Item): IRtPageHeader.Item => ({
             ...item,
             unread: false,
