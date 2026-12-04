@@ -162,14 +162,19 @@ RT_MAIN_BRANCH="${RT_MAIN_BRANCH:-$(rt_flow_field base main)}"
 RT_PUSH_READY_HOOKS="${RT_PUSH_READY_HOOKS:-}" # the guards asked before the push set whether a PR would open, by spaces
 
 # The name of the hosting client in the launch line. By it the restart guard recognises the call:
-# each kind of hosting has its own client, and a guessed name matches nothing. The default is
-# written for the most common kind; a tree with other hosting names its own.
-RT_HOST_CLI="${RT_HOST_CLI:-gh}"
+# each kind of hosting has its own client, and a guessed name matches nothing. The default follows
+# `variants.host`: `az` on Azure DevOps, `gh` otherwise; a tree with other hosting names its own.
+if [ -z "${RT_HOST_CLI:-}" ]; then
+    RT_HOST_CLI=gh
+    [ "$(rt_tree_host)" = azure ] && RT_HOST_CLI=az
+fi
 
 # The PR body by its number. A bypass of a requirement is written in the PR, and the merge command
 # does not carry it — only the number is there. An empty reply means "nobody to ask": then the
 # bypass is looked for only in the command text.
 rt_report_body_default() {
+    # A tree on Azure DevOps has no `gh` to ask: the bypass is looked for in the command text only.
+    [ "$(rt_tree_host)" = azure ] && return 1
     command -v gh >/dev/null 2>&1 || return 1
     gh pr view "$1" --json body -q '.body' 2>/dev/null
 }
@@ -261,6 +266,10 @@ fi
 # What creates a task and what audits the work queue. They go into the refusal text of the delivery
 # guard: a refusal without an action is bypassed, not carried out.
 RT_TASK_NEW_CMD="${RT_TASK_NEW_CMD:-npm run task:new}"
+# The queue audit is silent on Azure DevOps: there a work item is shown by `az`.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_BOARD_CHECK_CMD="${RT_BOARD_CHECK_CMD:-az boards work-item show --id <number>}"
+fi
 RT_BOARD_CHECK_CMD="${RT_BOARD_CHECK_CMD:-npm run check:board}"
 
 # What removes the archive records that outstayed their term. The progress guard does not judge this
@@ -393,6 +402,8 @@ rt_conflicting_pulls_default() {
 # A request never handed over counts apart, so the hosting is asked no more about it: one call per
 # request made a first read of a busy tree outlive the report.
 rt_pull_outcomes_default() {
+    # The default asks GitHub only: a tree on Azure DevOps is «nobody to ask» until it declares its own.
+    [ "$(rt_tree_host)" = azure ] && return 3
     command -v gh >/dev/null 2>&1 || return 3
     command -v jq >/dev/null 2>&1 || return 3
     list="$(gh pr list --state all --limit 1000 --search "closed:>=$1" \

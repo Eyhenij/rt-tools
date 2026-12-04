@@ -12,6 +12,8 @@
 # of a large request. The shape is named in `hooks/pull-merges.sh`; a failing exit code is a broken
 # read.
 rt_merge_facts_default() {
+    # The default asks GitHub only: a tree on Azure DevOps is «nobody to ask» until it declares its own.
+    [ "$(rt_tree_host)" = azure ] && return 3
     command -v gh >/dev/null 2>&1 || return 3
     command -v jq >/dev/null 2>&1 || return 3
     fields='number,state,headRefName,baseRefName,title,mergedAt,mergeCommit'

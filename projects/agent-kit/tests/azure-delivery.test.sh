@@ -373,4 +373,32 @@ JS
     report 'SC-AK-2224 — затем идущий запуск конвейера 2 держит' "$(ci_hold 2 '[]' 10 | cut -d' ' -f1-2)" 'running 45'
 fi
 
+if want nogh; then
+    TREE="$(az_tree)"
+    GH_TREE="$WORK/gh-tree"
+    mkdir -p "$GH_TREE/.claude" && git -C "$GH_TREE" init -q 2>/dev/null && printf '{}\n' > "$GH_TREE/.claude/rt-kit.json"
+    # Подставной `gh` пишет каждый вызов: в дереве Azure запись должна остаться пустой.
+    mkdir -p "$WORK/sbin"
+    printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s/gh.calls"\necho "[]"\n' "$WORK" > "$WORK/sbin/gh" && chmod +x "$WORK/sbin/gh"
+    : > "$WORK/gh.calls"
+    # Умолчания профиля в дереве: выражение оболочки над ними.
+    in_profile() { (cd "$1" && CLAUDE_PROJECT_DIR="$1" PATH="$WORK/sbin:$PATH" bash -c ". '$DEFAULTS/project.sh'; $2" 2>&1); }
+
+    report 'SC-AK-2166 — начало сессии без прогона main молчит' \
+        "$(cd "$TREE" && printf '{"hook_event_name":"SessionStart"}' | CLAUDE_PROJECT_DIR="$TREE" bash "$HOOKS/main-run-context.sh" 2>&1 | grep -c .)" 0
+    report 'SC-AK-2166 — отказ о карточке на Azure называет az, не проверку очереди' \
+        "$(in_profile "$TREE" 'printf %s "$RT_BOARD_CHECK_CMD"')" 'az boards work-item show --id <number>'
+
+    report 'SC-AK-2172 — тело PR для обхода не спрашивается у gh' "$(in_profile "$TREE" 'rt_report_body_default 12; echo $?')" 1
+    report 'SC-AK-2172 — исходы PR для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_pull_outcomes_default 2026-12-01; echo $?')" 3
+    report 'SC-AK-2172 — слияния для метрик: «некого спросить»' "$(in_profile "$TREE" 'rt_merge_facts_default 2026-12-01; echo $?')" 3
+    report 'SC-AK-2172 — запись gh пуста' "$(grep -c . "$WORK/gh.calls")" 0
+    report 'SC-AK-2172 — на дереве GitHub исходы спрашивают gh' \
+        "$(in_profile "$GH_TREE" 'rt_pull_outcomes_default 2026-12-01 >/dev/null; echo $?') $(grep -c 'pr list' "$WORK/gh.calls")" '0 1'
+
+    report 'SC-AK-2213 — клиент хостинга дерева Azure — az' "$(in_profile "$TREE" 'printf %s "$RT_HOST_CLI"')" az
+    report 'SC-AK-2213 — на дереве GitHub — gh' "$(in_profile "$GH_TREE" 'printf %s "$RT_HOST_CLI"')" gh
+    report 'SC-AK-2213 — заданный деревом клиент не меняется' "$(RT_HOST_CLI=glab in_profile "$TREE" 'printf %s "$RT_HOST_CLI"')" glab
+fi
+
 suite_result "сдача на Azure DevOps${1:+: $1}"
