@@ -2461,13 +2461,13 @@
       "norm_label": "basestoreservice"
     },
     {
-      "label": "code:typescript (import { Injectable } from '@angular/core';)",
+      "label": "code:typescript (import { Service } from '@angular/core';)",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L26",
       "id": "store_readme_codeblock_2",
       "community": 7,
-      "norm_label": "code:typescript (import { injectable } from '@angular/core';)"
+      "norm_label": "code:typescript (import { service } from '@angular/core';)"
     },
     {
       "label": "BaseAsyncStoreService",
@@ -2479,13 +2479,13 @@
       "norm_label": "baseasyncstoreservice"
     },
     {
-      "label": "code:typescript (import { Injectable } from '@angular/core';)",
+      "label": "code:typescript (import { Service } from '@angular/core';)",
       "file_type": "document",
       "source_file": "README.md",
       "source_location": "L56",
       "id": "store_readme_codeblock_3",
       "community": 7,
-      "norm_label": "code:typescript (import { injectable } from '@angular/core';)"
+      "norm_label": "code:typescript (import { service } from '@angular/core';)"
     },
     {
       "label": "Typing the failure",
@@ -2509,7 +2509,7 @@
       "label": "Selectors",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L112",
+      "source_location": "L116",
       "id": "store_readme_selectors",
       "community": 7,
       "norm_label": "selectors"
@@ -2518,7 +2518,7 @@
       "label": "code:typescript (// In component)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L114",
+      "source_location": "L118",
       "id": "store_readme_codeblock_5",
       "community": 7,
       "norm_label": "code:typescript (// in component)"
@@ -2527,7 +2527,7 @@
       "label": "Redux DevTools",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L129",
+      "source_location": "L133",
       "id": "store_readme_redux_devtools",
       "community": 7,
       "norm_label": "redux devtools"
@@ -2536,7 +2536,7 @@
       "label": "code:typescript (super(INITIAL_STATE, {)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L133",
+      "source_location": "L137",
       "id": "store_readme_codeblock_6",
       "community": 7,
       "norm_label": "code:typescript (super(initial_state, {)"
@@ -2545,7 +2545,7 @@
       "label": "Requirements",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L140",
+      "source_location": "L144",
       "id": "store_readme_requirements",
       "community": 7,
       "norm_label": "requirements"
@@ -2554,7 +2554,7 @@
       "label": "License",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L152",
+      "source_location": "L156",
       "id": "store_readme_license",
       "community": 7,
       "norm_label": "license"
@@ -5938,7 +5938,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L140",
+      "source_location": "L144",
       "weight": 1.0,
       "source": "store_readme_rt_tools_store",
       "target": "store_readme_requirements",
@@ -5948,7 +5948,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L152",
+      "source_location": "L156",
       "weight": 1.0,
       "source": "store_readme_rt_tools_store",
       "target": "store_readme_license",
@@ -5988,7 +5988,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L112",
+      "source_location": "L116",
       "weight": 1.0,
       "source": "store_readme_features",
       "target": "store_readme_selectors",
@@ -5998,7 +5998,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L129",
+      "source_location": "L133",
       "weight": 1.0,
       "source": "store_readme_features",
       "target": "store_readme_redux_devtools",
@@ -6048,7 +6048,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L114",
+      "source_location": "L118",
       "weight": 1.0,
       "source": "store_readme_selectors",
       "target": "store_readme_codeblock_5",
@@ -6058,7 +6058,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L133",
+      "source_location": "L137",
       "weight": 1.0,
       "source": "store_readme_redux_devtools",
       "target": "store_readme_codeblock_6",
@@ -6066,5 +6066,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
 }

@@ -9,7 +9,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 9,
+      "community": 12,
       "norm_label": "project.json"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "message_bus_common_project_name",
-      "community": 9,
+      "community": 12,
       "norm_label": "name"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "message_bus_common_project_schema",
-      "community": 9,
+      "community": 12,
       "norm_label": "$schema"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "message_bus_common_project_sourceroot",
-      "community": 9,
+      "community": 12,
       "norm_label": "sourceroot"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "message_bus_common_project_projecttype",
-      "community": 9,
+      "community": 12,
       "norm_label": "projecttype"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "message_bus_common_project_tags",
-      "community": 9,
+      "community": 12,
       "norm_label": "tags"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "message_bus_common_project_targets",
-      "community": 9,
+      "community": 12,
       "norm_label": "// targets"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L1",
       "id": "tsconfig_lib_json",
-      "community": 8,
+      "community": 10,
       "norm_label": "tsconfig.lib.json"
     },
     {
@@ -207,7 +207,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L2",
       "id": "message_bus_common_tsconfig_lib_extends",
-      "community": 8,
+      "community": 10,
       "norm_label": "extends"
     },
     {
@@ -216,7 +216,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L3",
       "id": "message_bus_common_tsconfig_lib_compileroptions",
-      "community": 8,
+      "community": 10,
       "norm_label": "compileroptions"
     },
     {
@@ -225,7 +225,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L4",
       "id": "message_bus_common_tsconfig_lib_compileroptions_outdir",
-      "community": 8,
+      "community": 10,
       "norm_label": "outdir"
     },
     {
@@ -234,7 +234,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L5",
       "id": "message_bus_common_tsconfig_lib_compileroptions_declaration",
-      "community": 8,
+      "community": 10,
       "norm_label": "declaration"
     },
     {
@@ -243,7 +243,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L6",
       "id": "message_bus_common_tsconfig_lib_compileroptions_types",
-      "community": 8,
+      "community": 10,
       "norm_label": "types"
     },
     {
@@ -252,7 +252,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L8",
       "id": "message_bus_common_tsconfig_lib_include",
-      "community": 8,
+      "community": 10,
       "norm_label": "include"
     },
     {
@@ -261,7 +261,7 @@
       "source_file": "tsconfig.lib.json",
       "source_location": "L9",
       "id": "message_bus_common_tsconfig_lib_exclude",
-      "community": 8,
+      "community": 10,
       "norm_label": "exclude"
     },
     {
@@ -270,7 +270,7 @@
       "source_file": "eslint.config.mjs",
       "source_location": "L1",
       "id": "eslint_config_mjs",
-      "community": 13,
+      "community": 17,
       "norm_label": "eslint.config.mjs"
     },
     {
@@ -279,7 +279,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L1",
       "id": "tsconfig_spec_json",
-      "community": 11,
+      "community": 13,
       "norm_label": "tsconfig.spec.json"
     },
     {
@@ -288,7 +288,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L2",
       "id": "message_bus_common_tsconfig_spec_extends",
-      "community": 11,
+      "community": 13,
       "norm_label": "extends"
     },
     {
@@ -297,7 +297,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L3",
       "id": "message_bus_common_tsconfig_spec_compileroptions",
-      "community": 11,
+      "community": 13,
       "norm_label": "compileroptions"
     },
     {
@@ -306,7 +306,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L4",
       "id": "message_bus_common_tsconfig_spec_compileroptions_module",
-      "community": 11,
+      "community": 13,
       "norm_label": "module"
     },
     {
@@ -315,7 +315,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L5",
       "id": "message_bus_common_tsconfig_spec_compileroptions_outdir",
-      "community": 11,
+      "community": 13,
       "norm_label": "outdir"
     },
     {
@@ -324,7 +324,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L6",
       "id": "message_bus_common_tsconfig_spec_compileroptions_types",
-      "community": 11,
+      "community": 13,
       "norm_label": "types"
     },
     {
@@ -333,7 +333,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L14",
       "id": "message_bus_common_tsconfig_spec_include",
-      "community": 11,
+      "community": 13,
       "norm_label": "include"
     },
     {
@@ -342,7 +342,7 @@
       "source_file": "src/index.ts",
       "source_location": "L1",
       "id": "src_index_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "index.ts"
     },
     {
@@ -351,7 +351,7 @@
       "source_file": "src/lib/cargo-close-move.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_close_move_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo-close-move.spec.ts"
     },
     {
@@ -360,7 +360,7 @@
       "source_file": "src/lib/cargo-close-move.spec.ts",
       "source_location": "L35",
       "id": "lib_cargo_close_move_spec_ask",
-      "community": 1,
+      "community": 0,
       "norm_label": "ask"
     },
     {
@@ -369,7 +369,7 @@
       "source_file": "src/lib/month.ts",
       "source_location": "L1",
       "id": "src_lib_month_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "month.ts"
     },
     {
@@ -378,7 +378,7 @@
       "source_file": "src/lib/month.ts",
       "source_location": "L13",
       "id": "lib_month_monthof",
-      "community": 3,
+      "community": 1,
       "norm_label": "monthof()"
     },
     {
@@ -387,7 +387,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_shape_ts",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargo-shape.ts"
     },
     {
@@ -396,7 +396,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L14",
       "id": "lib_cargo_shape_tcargobody",
-      "community": 4,
+      "community": 3,
       "norm_label": "tcargobody"
     },
     {
@@ -405,7 +405,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L17",
       "id": "lib_cargo_shape_iscargobody",
-      "community": 4,
+      "community": 3,
       "norm_label": "iscargobody()"
     },
     {
@@ -414,7 +414,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L25",
       "id": "lib_cargo_shape_cargoschemaof",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargoschemaof()"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L32",
       "id": "lib_cargo_shape_cargotreeof",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargotreeof()"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L45",
       "id": "lib_cargo_shape_missingcargofields",
-      "community": 4,
+      "community": 3,
       "norm_label": "missingcargofields()"
     },
     {
@@ -441,7 +441,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L50",
       "id": "lib_cargo_shape_cargoitemsof",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargoitemsof()"
     },
     {
@@ -450,7 +450,7 @@
       "source_file": "src/lib/cargo-shape.ts",
       "source_location": "L68",
       "id": "lib_cargo_shape_cargo_items_fields",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargo_items_fields"
     },
     {
@@ -459,7 +459,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L1",
       "id": "src_lib_usage_ts",
-      "community": 5,
+      "community": 9,
       "norm_label": "usage.ts"
     },
     {
@@ -468,7 +468,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L14",
       "id": "lib_usage_iusagerow",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagerow"
     },
     {
@@ -477,7 +477,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L24",
       "id": "lib_usage_iusagesessionrow",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagesessionrow"
     },
     {
@@ -486,7 +486,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L36",
       "id": "lib_usage_iusagepage",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagepage"
     },
     {
@@ -495,7 +495,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L42",
       "id": "lib_usage_iusagedayrow",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagedayrow"
     },
     {
@@ -504,7 +504,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L50",
       "id": "lib_usage_iusagekindrow",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagekindrow"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "src/lib/usage.ts",
       "source_location": "L62",
       "id": "lib_usage_iusagedigest",
-      "community": 5,
+      "community": 9,
       "norm_label": "iusagedigest"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "src/lib/cargo-release-version.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_release_version_spec_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-release-version.spec.ts"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "src/lib/cargo-quarantine-note.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_quarantine_note_spec_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-quarantine-note.spec.ts"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "src/lib/tree-choice.ts",
       "source_location": "L1",
       "id": "src_lib_tree_choice_ts",
-      "community": 5,
+      "community": 1,
       "norm_label": "tree-choice.ts"
     },
     {
@@ -549,7 +549,7 @@
       "source_file": "src/lib/tree-choice.ts",
       "source_location": "L14",
       "id": "lib_tree_choice_itreechoice",
-      "community": 5,
+      "community": 1,
       "norm_label": "itreechoice"
     },
     {
@@ -558,88 +558,88 @@
       "source_file": "src/lib/quality.ts",
       "source_location": "L1",
       "id": "src_lib_quality_ts",
-      "community": 5,
+      "community": 1,
       "norm_label": "quality.ts"
     },
     {
       "label": "QUALITY_SORTABLE",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "id": "lib_quality_quality_sortable",
-      "community": 5,
+      "community": 1,
       "norm_label": "quality_sortable"
     },
     {
       "label": "EQualitySendFault",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "id": "lib_quality_equalitysendfault",
-      "community": 5,
+      "community": 1,
       "norm_label": "equalitysendfault"
     },
     {
       "label": "IQualityFirstPass",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "id": "lib_quality_iqualityfirstpass",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualityfirstpass"
     },
     {
       "label": "IQualityCorrections",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L39",
+      "source_location": "L40",
       "id": "lib_quality_iqualitycorrections",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualitycorrections"
     },
     {
       "label": "IQualityRepeats",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L47",
+      "source_location": "L48",
       "id": "lib_quality_iqualityrepeats",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualityrepeats"
     },
     {
       "label": "IQualityTreeFault",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L58",
+      "source_location": "L59",
       "id": "lib_quality_iqualitytreefault",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualitytreefault"
     },
     {
       "label": "IQualityCompleteness",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L64",
+      "source_location": "L65",
       "id": "lib_quality_iqualitycompleteness",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualitycompleteness"
     },
     {
       "label": "IQualityDriverRow",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L74",
+      "source_location": "L75",
       "id": "lib_quality_iqualitydriverrow",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualitydriverrow"
     },
     {
       "label": "IQualityReport",
       "file_type": "code",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L87",
+      "source_location": "L92",
       "id": "lib_quality_iqualityreport",
-      "community": 5,
+      "community": 1,
       "norm_label": "iqualityreport"
     },
     {
@@ -648,7 +648,7 @@
       "source_file": "src/lib/cargo-kind.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_kind_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo-kind.spec.ts"
     },
     {
@@ -657,7 +657,7 @@
       "source_file": "src/lib/cargo-state.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_state_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-state.ts"
     },
     {
@@ -666,7 +666,7 @@
       "source_file": "src/lib/cargo-state.ts",
       "source_location": "L17",
       "id": "lib_cargo_state_ecargostate",
-      "community": 0,
+      "community": 4,
       "norm_label": "ecargostate"
     },
     {
@@ -675,7 +675,7 @@
       "source_file": "src/lib/cargo-state.ts",
       "source_location": "L36",
       "id": "lib_cargo_state_cargo_states",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo_states"
     },
     {
@@ -684,7 +684,7 @@
       "source_file": "src/lib/cargo-state.ts",
       "source_location": "L46",
       "id": "lib_cargo_state_cargostateof",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargostateof()"
     },
     {
@@ -693,7 +693,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_fault_ts",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargo-fault.ts"
     },
     {
@@ -702,7 +702,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L14",
       "id": "lib_cargo_fault_ecargofault",
-      "community": 4,
+      "community": 3,
       "norm_label": "ecargofault"
     },
     {
@@ -711,7 +711,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L25",
       "id": "lib_cargo_fault_icargofault",
-      "community": 4,
+      "community": 3,
       "norm_label": "icargofault"
     },
     {
@@ -720,7 +720,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L38",
       "id": "lib_cargo_fault_cargofault",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargofault()"
     },
     {
@@ -729,7 +729,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L55",
       "id": "lib_cargo_fault_cargofaultmessage",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargofaultmessage()"
     },
     {
@@ -738,7 +738,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L69",
       "id": "lib_cargo_fault_cargoitemsfaultmessage",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargoitemsfaultmessage()"
     },
     {
@@ -747,7 +747,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L74",
       "id": "lib_cargo_fault_cargoitemfaultmessage",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargoitemfaultmessage()"
     },
     {
@@ -756,7 +756,7 @@
       "source_file": "src/lib/cargo-fault.ts",
       "source_location": "L79",
       "id": "lib_cargo_fault_faultycargoitems",
-      "community": 4,
+      "community": 3,
       "norm_label": "faultycargoitems()"
     },
     {
@@ -765,7 +765,7 @@
       "source_file": "src/lib/rights.ts",
       "source_location": "L1",
       "id": "src_lib_rights_ts",
-      "community": 10,
+      "community": 11,
       "norm_label": "rights.ts"
     },
     {
@@ -774,7 +774,7 @@
       "source_file": "src/lib/rights.ts",
       "source_location": "L16",
       "id": "lib_rights_tright",
-      "community": 10,
+      "community": 11,
       "norm_label": "tright"
     },
     {
@@ -783,7 +783,7 @@
       "source_file": "src/lib/rights.ts",
       "source_location": "L35",
       "id": "lib_rights_rights",
-      "community": 10,
+      "community": 11,
       "norm_label": "rights"
     },
     {
@@ -792,7 +792,7 @@
       "source_file": "src/lib/rights.ts",
       "source_location": "L49",
       "id": "lib_rights_isright",
-      "community": 10,
+      "community": 11,
       "norm_label": "isright()"
     },
     {
@@ -801,7 +801,7 @@
       "source_file": "src/lib/rights.ts",
       "source_location": "L59",
       "id": "lib_rights_hasright",
-      "community": 10,
+      "community": 11,
       "norm_label": "hasright()"
     },
     {
@@ -882,7 +882,7 @@
       "source_file": "src/lib/cargo-page.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_page_spec_ts",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargo-page.spec.ts"
     },
     {
@@ -891,7 +891,7 @@
       "source_file": "src/lib/cargo-page.spec.ts",
       "source_location": "L7",
       "id": "lib_cargo_page_spec_sortable",
-      "community": 0,
+      "community": 6,
       "norm_label": "sortable"
     },
     {
@@ -900,7 +900,7 @@
       "source_file": "src/lib/cargo-page.spec.ts",
       "source_location": "L22",
       "id": "lib_cargo_page_spec_fault",
-      "community": 0,
+      "community": 6,
       "norm_label": "fault"
     },
     {
@@ -909,7 +909,7 @@
       "source_file": "src/lib/cargo-page.spec.ts",
       "source_location": "L54",
       "id": "lib_cargo_page_spec_asked",
-      "community": 0,
+      "community": 6,
       "norm_label": "asked"
     },
     {
@@ -918,7 +918,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L1",
       "id": "src_lib_chat_ts",
-      "community": 3,
+      "community": 8,
       "norm_label": "chat.ts"
     },
     {
@@ -927,7 +927,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L25",
       "id": "lib_chat_echattalkstate",
-      "community": 3,
+      "community": 8,
       "norm_label": "echattalkstate"
     },
     {
@@ -936,7 +936,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L51",
       "id": "lib_chat_ichatentryopened",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatentryopened"
     },
     {
@@ -945,7 +945,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L82",
       "id": "lib_chat_ichatpagesignature",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatpagesignature"
     },
     {
@@ -954,7 +954,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L97",
       "id": "lib_chat_ichatsitelookrow",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatsitelookrow"
     },
     {
@@ -963,7 +963,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L108",
       "id": "lib_chat_ichattalkrow",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichattalkrow"
     },
     {
@@ -972,7 +972,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L121",
       "id": "lib_chat_ichatmessagerow",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatmessagerow"
     },
     {
@@ -981,7 +981,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L134",
       "id": "lib_chat_ichatmessageeventrow",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatmessageeventrow"
     },
     {
@@ -990,7 +990,7 @@
       "source_file": "src/lib/chat.ts",
       "source_location": "L145",
       "id": "lib_chat_ichatvisitortalklistrow",
-      "community": 3,
+      "community": 8,
       "norm_label": "ichatvisitortalklistrow"
     },
     {
@@ -999,8 +999,89 @@
       "source_file": "src/lib/month.spec.ts",
       "source_location": "L1",
       "id": "src_lib_month_spec_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "month.spec.ts"
+    },
+    {
+      "label": "quality-result.ts",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L1",
+      "id": "src_lib_quality_result_ts",
+      "community": 1,
+      "norm_label": "quality-result.ts"
+    },
+    {
+      "label": "EQualityResultTile",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L10",
+      "id": "lib_quality_result_equalityresulttile",
+      "community": 1,
+      "norm_label": "equalityresulttile"
+    },
+    {
+      "label": "IQualityResultTile",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L21",
+      "id": "lib_quality_result_iqualityresulttile",
+      "community": 1,
+      "norm_label": "iqualityresulttile"
+    },
+    {
+      "label": "IQualityResult",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L28",
+      "id": "lib_quality_result_iqualityresult",
+      "community": 1,
+      "norm_label": "iqualityresult"
+    },
+    {
+      "label": "EQualityMilestone",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L39",
+      "id": "lib_quality_result_equalitymilestone",
+      "community": 1,
+      "norm_label": "equalitymilestone"
+    },
+    {
+      "label": "IQualityMilestoneDay",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L45",
+      "id": "lib_quality_result_iqualitymilestoneday",
+      "community": 1,
+      "norm_label": "iqualitymilestoneday"
+    },
+    {
+      "label": "IQualityPair",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L54",
+      "id": "lib_quality_result_iqualitypair",
+      "community": 1,
+      "norm_label": "iqualitypair"
+    },
+    {
+      "label": "EQualityEpicState",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L61",
+      "id": "lib_quality_result_equalityepicstate",
+      "community": 1,
+      "norm_label": "equalityepicstate"
+    },
+    {
+      "label": "IQualityEpicWindow",
+      "file_type": "code",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L68",
+      "id": "lib_quality_result_iqualityepicwindow",
+      "community": 1,
+      "norm_label": "iqualityepicwindow"
     },
     {
       "label": "cargo-fix-note.ts",
@@ -1008,7 +1089,7 @@
       "source_file": "src/lib/cargo-fix-note.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_fix_note_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-fix-note.ts"
     },
     {
@@ -1017,7 +1098,7 @@
       "source_file": "src/lib/cargo-fix-note.ts",
       "source_location": "L13",
       "id": "lib_cargo_fix_note_ecargofixnotefault",
-      "community": 0,
+      "community": 4,
       "norm_label": "ecargofixnotefault"
     },
     {
@@ -1026,7 +1107,7 @@
       "source_file": "src/lib/cargo-fix-note.ts",
       "source_location": "L31",
       "id": "lib_cargo_fix_note_cargofixnotefault",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargofixnotefault()"
     },
     {
@@ -1035,7 +1116,7 @@
       "source_file": "src/lib/cargo-release-version.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_release_version_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-release-version.ts"
     },
     {
@@ -1044,7 +1125,7 @@
       "source_file": "src/lib/cargo-release-version.ts",
       "source_location": "L32",
       "id": "lib_cargo_release_version_ecargoreleaseversionfault",
-      "community": 0,
+      "community": 4,
       "norm_label": "ecargoreleaseversionfault"
     },
     {
@@ -1053,7 +1134,7 @@
       "source_file": "src/lib/cargo-release-version.ts",
       "source_location": "L50",
       "id": "lib_cargo_release_version_cargoreleaseversionfault",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargoreleaseversionfault()"
     },
     {
@@ -1089,7 +1170,7 @@
       "source_file": "src/lib/page.ts",
       "source_location": "L43",
       "id": "lib_page_ipage",
-      "community": 5,
+      "community": 9,
       "norm_label": "ipage"
     },
     {
@@ -1161,7 +1242,7 @@
       "source_file": "src/lib/cargo-fault.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_fault_spec_ts",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargo-fault.spec.ts"
     },
     {
@@ -1170,7 +1251,7 @@
       "source_file": "src/lib/cargo-fault.spec.ts",
       "source_location": "L10",
       "id": "lib_cargo_fault_spec_required",
-      "community": 4,
+      "community": 3,
       "norm_label": "required"
     },
     {
@@ -1179,7 +1260,7 @@
       "source_file": "src/lib/cargo-fault.spec.ts",
       "source_location": "L12",
       "id": "lib_cargo_fault_spec_cargo",
-      "community": 4,
+      "community": 3,
       "norm_label": "cargo()"
     },
     {
@@ -1188,7 +1269,7 @@
       "source_file": "src/lib/cargo-fault.spec.ts",
       "source_location": "L18",
       "id": "lib_cargo_fault_spec_fault",
-      "community": 4,
+      "community": 3,
       "norm_label": "fault"
     },
     {
@@ -1197,7 +1278,7 @@
       "source_file": "src/lib/cargo-fault.spec.ts",
       "source_location": "L60",
       "id": "lib_cargo_fault_spec_items",
-      "community": 4,
+      "community": 3,
       "norm_label": "items"
     },
     {
@@ -1206,7 +1287,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_state_move_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo-state-move.ts"
     },
     {
@@ -1215,7 +1296,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L17",
       "id": "lib_cargo_state_move_cargo_state_order",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo_state_order"
     },
     {
@@ -1224,7 +1305,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L20",
       "id": "lib_cargo_state_move_ecargostatemove",
-      "community": 1,
+      "community": 0,
       "norm_label": "ecargostatemove"
     },
     {
@@ -1233,7 +1314,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L41",
       "id": "lib_cargo_state_move_cargostatemove",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargostatemove()"
     },
     {
@@ -1242,7 +1323,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L68",
       "id": "lib_cargo_state_move_cargo_close_states",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo_close_states"
     },
     {
@@ -1251,7 +1332,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L82",
       "id": "lib_cargo_state_move_cargoclosemove",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargoclosemove()"
     },
     {
@@ -1260,7 +1341,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L102",
       "id": "lib_cargo_state_move_icargostateask",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargostateask"
     },
     {
@@ -1269,7 +1350,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L136",
       "id": "lib_cargo_state_move_cargostatewrites",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargostatewrites()"
     },
     {
@@ -1278,7 +1359,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L148",
       "id": "lib_cargo_state_move_icargotransition",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargotransition"
     },
     {
@@ -1287,7 +1368,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L155",
       "id": "lib_cargo_state_move_icargojudgedmove",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargojudgedmove"
     },
     {
@@ -1296,7 +1377,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L164",
       "id": "lib_cargo_state_move_cargotransitions",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargotransitions()"
     },
     {
@@ -1305,7 +1386,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L177",
       "id": "lib_cargo_state_move_icargostatedata",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargostatedata"
     },
     {
@@ -1314,7 +1395,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L194",
       "id": "lib_cargo_state_move_cargostatedata",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargostatedata()"
     },
     {
@@ -1323,7 +1404,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L204",
       "id": "lib_cargo_state_move_icargoclosedata",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargoclosedata"
     },
     {
@@ -1332,7 +1413,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L216",
       "id": "lib_cargo_state_move_cargoclosedata",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargoclosedata()"
     },
     {
@@ -1341,7 +1422,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L228",
       "id": "lib_cargo_state_move_icargostateoutcome",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargostateoutcome"
     },
     {
@@ -1350,7 +1431,7 @@
       "source_file": "src/lib/cargo-state-move.ts",
       "source_location": "L236",
       "id": "lib_cargo_state_move_icargocloseoutcome",
-      "community": 1,
+      "community": 0,
       "norm_label": "icargocloseoutcome"
     },
     {
@@ -1404,7 +1485,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_page_ts",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargo-page.ts"
     },
     {
@@ -1413,7 +1494,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L33",
       "id": "lib_cargo_page_cargo_states",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargo_states"
     },
     {
@@ -1422,7 +1503,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L36",
       "id": "lib_cargo_page_icargopageasked",
-      "community": 0,
+      "community": 6,
       "norm_label": "icargopageasked"
     },
     {
@@ -1431,7 +1512,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L51",
       "id": "lib_cargo_page_stateof",
-      "community": 0,
+      "community": 6,
       "norm_label": "stateof()"
     },
     {
@@ -1440,7 +1521,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L67",
       "id": "lib_cargo_page_cargostatefault",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargostatefault()"
     },
     {
@@ -1449,7 +1530,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L87",
       "id": "lib_cargo_page_cargoversionfault",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargoversionfault()"
     },
     {
@@ -1458,7 +1539,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L102",
       "id": "lib_cargo_page_cargopagefault",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargopagefault()"
     },
     {
@@ -1467,7 +1548,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L112",
       "id": "lib_cargo_page_versionof",
-      "community": 0,
+      "community": 6,
       "norm_label": "versionof()"
     },
     {
@@ -1476,7 +1557,7 @@
       "source_file": "src/lib/cargo-page.ts",
       "source_location": "L128",
       "id": "lib_cargo_page_cargopageasked",
-      "community": 0,
+      "community": 6,
       "norm_label": "cargopageasked()"
     },
     {
@@ -1485,7 +1566,7 @@
       "source_file": "src/lib/sortable.ts",
       "source_location": "L1",
       "id": "src_lib_sortable_ts",
-      "community": 3,
+      "community": 14,
       "norm_label": "sortable.ts"
     },
     {
@@ -1494,7 +1575,7 @@
       "source_file": "src/lib/sortable.ts",
       "source_location": "L14",
       "id": "lib_sortable_postmortem_sortable",
-      "community": 3,
+      "community": 14,
       "norm_label": "postmortem_sortable"
     },
     {
@@ -1503,7 +1584,7 @@
       "source_file": "src/lib/sortable.ts",
       "source_location": "L17",
       "id": "lib_sortable_proposal_sortable",
-      "community": 3,
+      "community": 14,
       "norm_label": "proposal_sortable"
     },
     {
@@ -1512,7 +1593,7 @@
       "source_file": "src/lib/sortable.ts",
       "source_location": "L20",
       "id": "lib_sortable_month_record_sortable",
-      "community": 3,
+      "community": 14,
       "norm_label": "month_record_sortable"
     },
     {
@@ -1521,7 +1602,7 @@
       "source_file": "src/lib/sortable.ts",
       "source_location": "L23",
       "id": "lib_sortable_usage_sortable",
-      "community": 3,
+      "community": 14,
       "norm_label": "usage_sortable"
     },
     {
@@ -1530,7 +1611,7 @@
       "source_file": "src/lib/cargo.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "cargo.ts"
     },
     {
@@ -1539,7 +1620,7 @@
       "source_file": "src/lib/cargo.ts",
       "source_location": "L22",
       "id": "lib_cargo_iintakeresponse",
-      "community": 3,
+      "community": 1,
       "norm_label": "iintakeresponse"
     },
     {
@@ -1548,7 +1629,7 @@
       "source_file": "src/lib/cargo-quarantine-note.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_quarantine_note_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-quarantine-note.ts"
     },
     {
@@ -1557,7 +1638,7 @@
       "source_file": "src/lib/cargo-quarantine-note.ts",
       "source_location": "L16",
       "id": "lib_cargo_quarantine_note_ecargoquarantinenotefault",
-      "community": 0,
+      "community": 4,
       "norm_label": "ecargoquarantinenotefault"
     },
     {
@@ -1566,7 +1647,7 @@
       "source_file": "src/lib/cargo-quarantine-note.ts",
       "source_location": "L34",
       "id": "lib_cargo_quarantine_note_cargoquarantinenotefault",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargoquarantinenotefault()"
     },
     {
@@ -1575,7 +1656,7 @@
       "source_file": "src/lib/refusal.spec.ts",
       "source_location": "L1",
       "id": "src_lib_refusal_spec_ts",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusal.spec.ts"
     },
     {
@@ -1584,7 +1665,7 @@
       "source_file": "src/lib/refusal.spec.ts",
       "source_location": "L7",
       "id": "lib_refusal_spec_said",
-      "community": 6,
+      "community": 5,
       "norm_label": "said"
     },
     {
@@ -1593,7 +1674,7 @@
       "source_file": "src/lib/refusal.spec.ts",
       "source_location": "L18",
       "id": "lib_refusal_spec_codes",
-      "community": 6,
+      "community": 5,
       "norm_label": "codes"
     },
     {
@@ -1602,7 +1683,7 @@
       "source_file": "src/lib/refusal.spec.ts",
       "source_location": "L27",
       "id": "lib_refusal_spec_body",
-      "community": 6,
+      "community": 5,
       "norm_label": "body"
     },
     {
@@ -1611,7 +1692,7 @@
       "source_file": "src/lib/refusal.spec.ts",
       "source_location": "L44",
       "id": "lib_refusal_spec_refusal",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusal"
     },
     {
@@ -1647,7 +1728,7 @@
       "source_file": "src/lib/cargo-fix-note.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_fix_note_spec_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-fix-note.spec.ts"
     },
     {
@@ -1656,7 +1737,7 @@
       "source_file": "src/lib/tree-invite-view.ts",
       "source_location": "L1",
       "id": "src_lib_tree_invite_view_ts",
-      "community": 3,
+      "community": 15,
       "norm_label": "tree-invite-view.ts"
     },
     {
@@ -1665,7 +1746,7 @@
       "source_file": "src/lib/tree-invite-view.ts",
       "source_location": "L22",
       "id": "lib_tree_invite_view_tree_invite_sortable",
-      "community": 3,
+      "community": 15,
       "norm_label": "tree_invite_sortable"
     },
     {
@@ -1674,7 +1755,7 @@
       "source_file": "src/lib/tree-invite-view.ts",
       "source_location": "L25",
       "id": "lib_tree_invite_view_etreeinviteview",
-      "community": 3,
+      "community": 15,
       "norm_label": "etreeinviteview"
     },
     {
@@ -1683,7 +1764,7 @@
       "source_file": "src/lib/tree-invite-view.ts",
       "source_location": "L37",
       "id": "lib_tree_invite_view_itreeinviteview",
-      "community": 3,
+      "community": 15,
       "norm_label": "itreeinviteview"
     },
     {
@@ -1692,7 +1773,7 @@
       "source_file": "src/lib/tree-invite-view.ts",
       "source_location": "L53",
       "id": "lib_tree_invite_view_itreeinviteissued",
-      "community": 3,
+      "community": 15,
       "norm_label": "itreeinviteissued"
     },
     {
@@ -1701,7 +1782,7 @@
       "source_file": "src/lib/rights.spec.ts",
       "source_location": "L1",
       "id": "src_lib_rights_spec_ts",
-      "community": 10,
+      "community": 11,
       "norm_label": "rights.spec.ts"
     },
     {
@@ -1710,7 +1791,7 @@
       "source_file": "src/lib/rights.spec.ts",
       "source_location": "L17",
       "id": "lib_rights_spec_rights",
-      "community": 10,
+      "community": 11,
       "norm_label": "rights"
     },
     {
@@ -1719,7 +1800,7 @@
       "source_file": "src/lib/cargo-kind.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_kind_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo-kind.ts"
     },
     {
@@ -1728,7 +1809,7 @@
       "source_file": "src/lib/cargo-kind.ts",
       "source_location": "L13",
       "id": "lib_cargo_kind_ecargokind",
-      "community": 1,
+      "community": 0,
       "norm_label": "ecargokind"
     },
     {
@@ -1737,7 +1818,7 @@
       "source_file": "src/lib/cargo-kind.ts",
       "source_location": "L24",
       "id": "lib_cargo_kind_cargo_kinds",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo_kinds"
     },
     {
@@ -1746,7 +1827,7 @@
       "source_file": "src/lib/cargo-kind.ts",
       "source_location": "L32",
       "id": "lib_cargo_kind_cargokindof",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargokindof()"
     },
     {
@@ -1755,7 +1836,7 @@
       "source_file": "src/lib/cargo-kind.ts",
       "source_location": "L46",
       "id": "lib_cargo_kind_cargokindfault",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargokindfault()"
     },
     {
@@ -1764,7 +1845,7 @@
       "source_file": "src/lib/cargo-state.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_state_spec_ts",
-      "community": 0,
+      "community": 4,
       "norm_label": "cargo-state.spec.ts"
     },
     {
@@ -1773,7 +1854,7 @@
       "source_file": "src/lib/cargo-state.spec.ts",
       "source_location": "L14",
       "id": "lib_cargo_state_spec_schemaenum",
-      "community": 0,
+      "community": 4,
       "norm_label": "schemaenum()"
     },
     {
@@ -1782,7 +1863,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L1",
       "id": "src_lib_cargo_state_move_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "cargo-state-move.spec.ts"
     },
     {
@@ -1791,7 +1872,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L72",
       "id": "lib_cargo_state_move_spec_ask",
-      "community": 1,
+      "community": 0,
       "norm_label": "ask()"
     },
     {
@@ -1800,7 +1881,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L115",
       "id": "lib_cargo_state_move_spec_moved",
-      "community": 1,
+      "community": 0,
       "norm_label": "moved"
     },
     {
@@ -1809,7 +1890,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L116",
       "id": "lib_cargo_state_move_spec_same",
-      "community": 1,
+      "community": 0,
       "norm_label": "same"
     },
     {
@@ -1818,7 +1899,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L117",
       "id": "lib_cargo_state_move_spec_denied",
-      "community": 1,
+      "community": 0,
       "norm_label": "denied"
     },
     {
@@ -1827,7 +1908,7 @@
       "source_file": "src/lib/cargo-state-move.spec.ts",
       "source_location": "L118",
       "id": "lib_cargo_state_move_spec_missing",
-      "community": 1,
+      "community": 0,
       "norm_label": "missing"
     },
     {
@@ -1836,7 +1917,7 @@
       "source_file": "src/lib/refusal.ts",
       "source_location": "L1",
       "id": "src_lib_refusal_ts",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusal.ts"
     },
     {
@@ -1845,79 +1926,79 @@
       "source_file": "src/lib/refusal.ts",
       "source_location": "L22",
       "id": "lib_refusal_erefusal",
-      "community": 6,
+      "community": 5,
       "norm_label": "erefusal"
     },
     {
       "label": "TRefusalParams",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L86",
+      "source_location": "L88",
       "id": "lib_refusal_trefusalparams",
-      "community": 6,
+      "community": 5,
       "norm_label": "trefusalparams"
     },
     {
       "label": "IRefusalBody",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L89",
+      "source_location": "L91",
       "id": "lib_refusal_irefusalbody",
-      "community": 6,
+      "community": 5,
       "norm_label": "irefusalbody"
     },
     {
       "label": "IRefusal",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L97",
+      "source_location": "L99",
       "id": "lib_refusal_irefusal",
-      "community": 6,
+      "community": 5,
       "norm_label": "irefusal"
     },
     {
       "label": "SAID",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L111",
+      "source_location": "L113",
       "id": "lib_refusal_said",
-      "community": 6,
+      "community": 5,
       "norm_label": "said"
     },
     {
       "label": "refusalSaid()",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L150",
+      "source_location": "L153",
       "id": "lib_refusal_refusalsaid",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusalsaid()"
     },
     {
       "label": "refusalBody()",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L161",
+      "source_location": "L164",
       "id": "lib_refusal_refusalbody",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusalbody()"
     },
     {
       "label": "paramsOf()",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L166",
+      "source_location": "L169",
       "id": "lib_refusal_paramsof",
-      "community": 6,
+      "community": 5,
       "norm_label": "paramsof()"
     },
     {
       "label": "refusalOf()",
       "file_type": "code",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L190",
+      "source_location": "L193",
       "id": "lib_refusal_refusalof",
-      "community": 6,
+      "community": 5,
       "norm_label": "refusalof()"
     },
     {
@@ -1926,7 +2007,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 12,
+      "community": 16,
       "norm_label": "readme.md"
     },
     {
@@ -1935,7 +2016,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "message_bus_common_readme_message_bus_common",
-      "community": 12,
+      "community": 16,
       "norm_label": "message-bus-common"
     },
     {
@@ -1944,7 +2025,7 @@
       "source_file": "README.md",
       "source_location": "L14",
       "id": "message_bus_common_readme_\u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438",
-      "community": 12,
+      "community": 16,
       "norm_label": "\u043f\u0440\u043e\u0432\u0435\u0440\u043a\u0438"
     }
   ],
@@ -2497,6 +2578,17 @@
       "source_location": "L21",
       "weight": 1.0,
       "source": "src_index_ts",
+      "target": "src_lib_quality_result_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "src/index.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "src_index_ts",
       "target": "src_lib_usage_ts",
       "confidence_score": 1.0
     },
@@ -3028,9 +3120,20 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
+      "target": "src_lib_tree_choice_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
       "target": "src_lib_tree_choice_ts",
       "confidence_score": 1.0
     },
@@ -3039,9 +3142,20 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
+      "target": "lib_tree_choice_itreechoice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
       "target": "lib_tree_choice_itreechoice",
       "confidence_score": 1.0
     },
@@ -3068,10 +3182,65 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_ts",
+      "target": "src_lib_quality_result_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_ts",
+      "target": "lib_quality_result_iqualityepicwindow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_ts",
+      "target": "lib_quality_result_iqualitymilestoneday",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_ts",
+      "target": "lib_quality_result_iqualitypair",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_quality_ts",
+      "target": "lib_quality_result_iqualityresult",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_quality_sortable",
@@ -3081,7 +3250,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_equalitysendfault",
@@ -3091,7 +3260,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L28",
+      "source_location": "L29",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualityfirstpass",
@@ -3101,7 +3270,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualitycorrections",
@@ -3111,7 +3280,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L47",
+      "source_location": "L48",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualityrepeats",
@@ -3121,7 +3290,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L58",
+      "source_location": "L59",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualitytreefault",
@@ -3131,7 +3300,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L64",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualitycompleteness",
@@ -3141,7 +3310,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L74",
+      "source_location": "L75",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualitydriverrow",
@@ -3151,7 +3320,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/quality.ts",
-      "source_location": "L87",
+      "source_location": "L92",
       "weight": 1.0,
       "source": "src_lib_quality_ts",
       "target": "lib_quality_iqualityreport",
@@ -4058,6 +4227,86 @@
       "weight": 1.0,
       "source": "src_lib_chat_ts",
       "target": "lib_chat_ichatvisitortalklistrow",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_equalityresulttile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_iqualityresulttile",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_iqualityresult",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_equalitymilestone",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_iqualitymilestoneday",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_iqualitypair",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L61",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_equalityepicstate",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/quality-result.ts",
+      "source_location": "L68",
+      "weight": 1.0,
+      "source": "src_lib_quality_result_ts",
+      "target": "lib_quality_result_iqualityepicwindow",
       "confidence_score": 1.0
     },
     {
@@ -5331,7 +5580,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L86",
+      "source_location": "L88",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_trefusalparams",
@@ -5341,7 +5590,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L89",
+      "source_location": "L91",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_irefusalbody",
@@ -5351,7 +5600,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L97",
+      "source_location": "L99",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_irefusal",
@@ -5361,7 +5610,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L111",
+      "source_location": "L113",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_said",
@@ -5371,7 +5620,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L150",
+      "source_location": "L153",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_refusalsaid",
@@ -5381,7 +5630,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L161",
+      "source_location": "L164",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_refusalbody",
@@ -5391,7 +5640,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L166",
+      "source_location": "L169",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_paramsof",
@@ -5401,7 +5650,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L190",
+      "source_location": "L193",
       "weight": 1.0,
       "source": "src_lib_refusal_ts",
       "target": "lib_refusal_refusalof",
@@ -5412,7 +5661,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L162",
+      "source_location": "L165",
       "weight": 1.0,
       "source": "lib_refusal_refusalbody",
       "target": "lib_refusal_refusalsaid",
@@ -5423,7 +5672,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/refusal.ts",
-      "source_location": "L201",
+      "source_location": "L204",
       "weight": 1.0,
       "source": "lib_refusal_refusalof",
       "target": "lib_refusal_paramsof",
@@ -5451,5 +5700,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
 }

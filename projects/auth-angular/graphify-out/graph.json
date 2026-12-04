@@ -162,7 +162,7 @@
       "source_file": "project.json",
       "source_location": "L10",
       "id": "auth_angular_project_targets_build",
-      "community": 8,
+      "community": 9,
       "norm_label": "build"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "project.json",
       "source_location": "L11",
       "id": "auth_angular_project_build_executor",
-      "community": 8,
+      "community": 9,
       "norm_label": "executor"
     },
     {
@@ -180,7 +180,7 @@
       "source_file": "project.json",
       "source_location": "L12",
       "id": "auth_angular_project_build_options",
-      "community": 8,
+      "community": 9,
       "norm_label": "options"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "project.json",
       "source_location": "L13",
       "id": "auth_angular_project_options_project",
-      "community": 8,
+      "community": 9,
       "norm_label": "project"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "project.json",
       "source_location": "L15",
       "id": "auth_angular_project_build_configurations",
-      "community": 8,
+      "community": 9,
       "norm_label": "configurations"
     },
     {
@@ -207,7 +207,7 @@
       "source_file": "project.json",
       "source_location": "L16",
       "id": "auth_angular_project_configurations_production",
-      "community": 8,
+      "community": 9,
       "norm_label": "production"
     },
     {
@@ -216,7 +216,7 @@
       "source_file": "project.json",
       "source_location": "L17",
       "id": "auth_angular_project_production_tsconfig",
-      "community": 8,
+      "community": 9,
       "norm_label": "tsconfig"
     },
     {
@@ -225,7 +225,7 @@
       "source_file": "project.json",
       "source_location": "L19",
       "id": "auth_angular_project_configurations_development",
-      "community": 8,
+      "community": 9,
       "norm_label": "development"
     },
     {
@@ -234,7 +234,7 @@
       "source_file": "project.json",
       "source_location": "L20",
       "id": "auth_angular_project_development_tsconfig",
-      "community": 8,
+      "community": 9,
       "norm_label": "tsconfig"
     },
     {
@@ -243,7 +243,7 @@
       "source_file": "project.json",
       "source_location": "L23",
       "id": "auth_angular_project_build_defaultconfiguration",
-      "community": 8,
+      "community": 9,
       "norm_label": "defaultconfiguration"
     },
     {
@@ -252,7 +252,7 @@
       "source_file": "project.json",
       "source_location": "L24",
       "id": "auth_angular_project_build_outputs",
-      "community": 8,
+      "community": 9,
       "norm_label": "outputs"
     },
     {
@@ -369,7 +369,7 @@
       "source_file": "package.json",
       "source_location": "L1",
       "id": "package_json",
-      "community": 0,
+      "community": 1,
       "norm_label": "package.json"
     },
     {
@@ -378,7 +378,7 @@
       "source_file": "package.json",
       "source_location": "L2",
       "id": "auth_angular_package_name",
-      "community": 0,
+      "community": 1,
       "norm_label": "name"
     },
     {
@@ -387,7 +387,7 @@
       "source_file": "package.json",
       "source_location": "L3",
       "id": "auth_angular_package_version",
-      "community": 0,
+      "community": 1,
       "norm_label": "version"
     },
     {
@@ -396,7 +396,7 @@
       "source_file": "package.json",
       "source_location": "L4",
       "id": "auth_angular_package_description",
-      "community": 0,
+      "community": 1,
       "norm_label": "description"
     },
     {
@@ -405,7 +405,7 @@
       "source_file": "package.json",
       "source_location": "L5",
       "id": "auth_angular_package_license",
-      "community": 0,
+      "community": 1,
       "norm_label": "license"
     },
     {
@@ -414,7 +414,7 @@
       "source_file": "package.json",
       "source_location": "L6",
       "id": "auth_angular_package_repository",
-      "community": 0,
+      "community": 1,
       "norm_label": "repository"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "package.json",
       "source_location": "L7",
       "id": "auth_angular_package_repository_type",
-      "community": 0,
+      "community": 1,
       "norm_label": "type"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "package.json",
       "source_location": "L8",
       "id": "auth_angular_package_repository_url",
-      "community": 0,
+      "community": 1,
       "norm_label": "url"
     },
     {
@@ -441,7 +441,7 @@
       "source_file": "package.json",
       "source_location": "L9",
       "id": "auth_angular_package_repository_directory",
-      "community": 0,
+      "community": 1,
       "norm_label": "directory"
     },
     {
@@ -450,7 +450,7 @@
       "source_file": "package.json",
       "source_location": "L11",
       "id": "auth_angular_package_homepage",
-      "community": 0,
+      "community": 1,
       "norm_label": "homepage"
     },
     {
@@ -459,7 +459,7 @@
       "source_file": "package.json",
       "source_location": "L12",
       "id": "auth_angular_package_bugs",
-      "community": 0,
+      "community": 1,
       "norm_label": "bugs"
     },
     {
@@ -468,7 +468,7 @@
       "source_file": "package.json",
       "source_location": "L13",
       "id": "auth_angular_package_bugs_url",
-      "community": 0,
+      "community": 1,
       "norm_label": "url"
     },
     {
@@ -477,7 +477,7 @@
       "source_file": "package.json",
       "source_location": "L15",
       "id": "auth_angular_package_author",
-      "community": 0,
+      "community": 1,
       "norm_label": "author"
     },
     {
@@ -486,7 +486,7 @@
       "source_file": "package.json",
       "source_location": "L16",
       "id": "auth_angular_package_type",
-      "community": 0,
+      "community": 1,
       "norm_label": "type"
     },
     {
@@ -495,7 +495,7 @@
       "source_file": "package.json",
       "source_location": "L17",
       "id": "auth_angular_package_dependencies",
-      "community": 0,
+      "community": 1,
       "norm_label": "dependencies"
     },
     {
@@ -504,7 +504,7 @@
       "source_file": "package.json",
       "source_location": "L18",
       "id": "auth_angular_package_dependencies_rt_tools_auth_contract",
-      "community": 0,
+      "community": 1,
       "norm_label": "@rt-tools/auth-contract"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "package.json",
       "source_location": "L19",
       "id": "auth_angular_package_dependencies_keycloak_js",
-      "community": 0,
+      "community": 1,
       "norm_label": "keycloak-js"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "package.json",
       "source_location": "L20",
       "id": "auth_angular_package_dependencies_tslib",
-      "community": 0,
+      "community": 1,
       "norm_label": "tslib"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "package.json",
       "source_location": "L22",
       "id": "auth_angular_package_peerdependencies",
-      "community": 0,
+      "community": 1,
       "norm_label": "peerdependencies"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "package.json",
       "source_location": "L23",
       "id": "auth_angular_package_peerdependencies_angular_common",
-      "community": 0,
+      "community": 1,
       "norm_label": "@angular/common"
     },
     {
@@ -549,7 +549,7 @@
       "source_file": "package.json",
       "source_location": "L24",
       "id": "auth_angular_package_peerdependencies_angular_core",
-      "community": 0,
+      "community": 1,
       "norm_label": "@angular/core"
     },
     {
@@ -558,7 +558,7 @@
       "source_file": "package.json",
       "source_location": "L25",
       "id": "auth_angular_package_peerdependencies_angular_router",
-      "community": 0,
+      "community": 1,
       "norm_label": "@angular/router"
     },
     {
@@ -567,7 +567,7 @@
       "source_file": "package.json",
       "source_location": "L26",
       "id": "auth_angular_package_peerdependencies_connectrpc_connect",
-      "community": 0,
+      "community": 1,
       "norm_label": "@connectrpc/connect"
     },
     {
@@ -576,7 +576,7 @@
       "source_file": "package.json",
       "source_location": "L27",
       "id": "auth_angular_package_peerdependencies_rxjs",
-      "community": 0,
+      "community": 1,
       "norm_label": "rxjs"
     },
     {
@@ -585,7 +585,7 @@
       "source_file": "package.json",
       "source_location": "L29",
       "id": "auth_angular_package_peerdependenciesmeta",
-      "community": 0,
+      "community": 1,
       "norm_label": "peerdependenciesmeta"
     },
     {
@@ -594,7 +594,7 @@
       "source_file": "package.json",
       "source_location": "L30",
       "id": "auth_angular_package_peerdependenciesmeta_connectrpc_connect",
-      "community": 0,
+      "community": 1,
       "norm_label": "@connectrpc/connect"
     },
     {
@@ -603,7 +603,7 @@
       "source_file": "package.json",
       "source_location": "L31",
       "id": "auth_angular_package_connectrpc_connect_optional",
-      "community": 0,
+      "community": 1,
       "norm_label": "optional"
     },
     {
@@ -612,7 +612,7 @@
       "source_file": "package.json",
       "source_location": "L34",
       "id": "auth_angular_package_sideeffects",
-      "community": 0,
+      "community": 1,
       "norm_label": "sideeffects"
     },
     {
@@ -621,7 +621,7 @@
       "source_file": "package.json",
       "source_location": "L35",
       "id": "auth_angular_package_exports",
-      "community": 0,
+      "community": 1,
       "norm_label": "exports"
     },
     {
@@ -630,7 +630,7 @@
       "source_file": "package.json",
       "source_location": "L36",
       "id": "auth_angular_package_exports_assets",
-      "community": 0,
+      "community": 1,
       "norm_label": "./assets/*"
     },
     {
@@ -639,7 +639,7 @@
       "source_file": "package.json",
       "source_location": "L37",
       "id": "auth_angular_package_assets_default",
-      "community": 0,
+      "community": 1,
       "norm_label": "default"
     },
     {
@@ -648,7 +648,7 @@
       "source_file": "package.json",
       "source_location": "L40",
       "id": "auth_angular_package_keywords",
-      "community": 0,
+      "community": 1,
       "norm_label": "keywords"
     },
     {
@@ -1044,7 +1044,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L1",
       "id": "connect_src_auth_connect_interceptor_ts",
-      "community": 6,
+      "community": 4,
       "norm_label": "auth-connect.interceptor.ts"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L5",
       "id": "src_auth_connect_interceptor_tconnectrequest",
-      "community": 6,
+      "community": 4,
       "norm_label": "tconnectrequest"
     },
     {
@@ -1062,7 +1062,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L6",
       "id": "src_auth_connect_interceptor_tconnectresponse",
-      "community": 6,
+      "community": 4,
       "norm_label": "tconnectresponse"
     },
     {
@@ -1071,7 +1071,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L7",
       "id": "src_auth_connect_interceptor_tconnectnext",
-      "community": 6,
+      "community": 4,
       "norm_label": "tconnectnext"
     },
     {
@@ -1080,7 +1080,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L9",
       "id": "src_auth_connect_interceptor_applytoken",
-      "community": 6,
+      "community": 4,
       "norm_label": "applytoken()"
     },
     {
@@ -1089,7 +1089,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L18",
       "id": "src_auth_connect_interceptor_isunauthenticated",
-      "community": 6,
+      "community": 4,
       "norm_label": "isunauthenticated()"
     },
     {
@@ -1098,7 +1098,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L22",
       "id": "src_auth_connect_interceptor_repeat",
-      "community": 6,
+      "community": 4,
       "norm_label": "repeat()"
     },
     {
@@ -1107,7 +1107,7 @@
       "source_file": "connect/src/auth-connect.interceptor.ts",
       "source_location": "L50",
       "id": "src_auth_connect_interceptor_rtauthconnectinterceptor",
-      "community": 6,
+      "community": 4,
       "norm_label": "rtauthconnectinterceptor()"
     },
     {
@@ -1116,7 +1116,7 @@
       "source_file": "connect/src/public-api.ts",
       "source_location": "L1",
       "id": "connect_src_public_api_ts",
-      "community": 6,
+      "community": 4,
       "norm_label": "public-api.ts"
     },
     {
@@ -1125,7 +1125,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L1",
       "id": "connect_src_auth_connect_interceptor_spec_ts",
-      "community": 6,
+      "community": 4,
       "norm_label": "auth-connect.interceptor.spec.ts"
     },
     {
@@ -1134,7 +1134,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L7",
       "id": "src_auth_connect_interceptor_spec_tunarynext",
-      "community": 6,
+      "community": 4,
       "norm_label": "tunarynext"
     },
     {
@@ -1143,7 +1143,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L10",
       "id": "src_auth_connect_interceptor_spec_unarycall",
-      "community": 6,
+      "community": 4,
       "norm_label": "unarycall()"
     },
     {
@@ -1152,7 +1152,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L14",
       "id": "src_auth_connect_interceptor_spec_answer",
-      "community": 6,
+      "community": 4,
       "norm_label": "answer"
     },
     {
@@ -1161,7 +1161,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L16",
       "id": "src_auth_connect_interceptor_spec_intercepted",
-      "community": 1,
+      "community": 0,
       "norm_label": "intercepted()"
     },
     {
@@ -1170,7 +1170,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L26",
       "id": "src_auth_connect_interceptor_spec_tokens",
-      "community": 6,
+      "community": 4,
       "norm_label": "tokens"
     },
     {
@@ -1188,7 +1188,7 @@
       "source_file": "connect/src/auth-connect.interceptor.spec.ts",
       "source_location": "L53",
       "id": "src_auth_connect_interceptor_spec_headers",
-      "community": 6,
+      "community": 4,
       "norm_label": "headers"
     },
     {
@@ -1197,7 +1197,7 @@
       "source_file": "src/public-api.ts",
       "source_location": "L1",
       "id": "src_public_api_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "public-api.ts"
     },
     {
@@ -1215,7 +1215,7 @@
       "source_file": "src/testing/keycloak-double.ts",
       "source_location": "L1",
       "id": "src_testing_keycloak_double_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "keycloak-double.ts"
     },
     {
@@ -1224,7 +1224,7 @@
       "source_file": "src/testing/keycloak-double.ts",
       "source_location": "L13",
       "id": "testing_keycloak_double_test_config",
-      "community": 1,
+      "community": 0,
       "norm_label": "test_config"
     },
     {
@@ -1233,7 +1233,7 @@
       "source_file": "src/testing/keycloak-double.ts",
       "source_location": "L21",
       "id": "testing_keycloak_double_claimswith",
-      "community": 1,
+      "community": 0,
       "norm_label": "claimswith()"
     },
     {
@@ -1242,80 +1242,179 @@
       "source_file": "src/testing/keycloak-double.ts",
       "source_location": "L33",
       "id": "testing_keycloak_double_keycloakdouble",
-      "community": 1,
+      "community": 0,
       "norm_label": "keycloakdouble"
     },
     {
       "label": ".signIn()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L60",
+      "source_location": "L62",
       "id": "testing_keycloak_double_keycloakdouble_signin",
-      "community": 1,
+      "community": 0,
       "norm_label": ".signin()"
     },
     {
       "label": ".refreshWith()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L67",
+      "source_location": "L69",
       "id": "testing_keycloak_double_keycloakdouble_refreshwith",
-      "community": 1,
+      "community": 0,
       "norm_label": ".refreshwith()"
     },
     {
       "label": ".init()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L73",
+      "source_location": "L75",
       "id": "testing_keycloak_double_keycloakdouble_init",
-      "community": 1,
+      "community": 0,
       "norm_label": ".init()"
     },
     {
       "label": ".updateToken()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L93",
+      "source_location": "L96",
       "id": "testing_keycloak_double_keycloakdouble_updatetoken",
-      "community": 1,
+      "community": 0,
       "norm_label": ".updatetoken()"
     },
     {
       "label": ".login()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L106",
+      "source_location": "L109",
       "id": "testing_keycloak_double_keycloakdouble_login",
-      "community": 1,
+      "community": 0,
       "norm_label": ".login()"
     },
     {
       "label": ".logout()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L111",
+      "source_location": "L114",
       "id": "testing_keycloak_double_keycloakdouble_logout",
-      "community": 1,
+      "community": 0,
       "norm_label": ".logout()"
     },
     {
       "label": ".#nextToken()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L116",
+      "source_location": "L119",
       "id": "testing_keycloak_double_keycloakdouble_nexttoken",
-      "community": 1,
+      "community": 0,
       "norm_label": ".#nexttoken()"
     },
     {
       "label": "startAuth()",
       "file_type": "code",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L123",
+      "source_location": "L126",
       "id": "testing_keycloak_double_startauth",
-      "community": 1,
+      "community": 0,
       "norm_label": "startauth()"
+    },
+    {
+      "label": "return-address.ts",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L1",
+      "id": "src_lib_return_address_ts",
+      "community": 2,
+      "norm_label": "return-address.ts"
+    },
+    {
+      "label": "ANSWER_NAMES",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L5",
+      "id": "lib_return_address_answer_names",
+      "community": 2,
+      "norm_label": "answer_names"
+    },
+    {
+      "label": "TRewrite",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L24",
+      "id": "lib_return_address_trewrite",
+      "community": 2,
+      "norm_label": "trewrite"
+    },
+    {
+      "label": "nameOf()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L27",
+      "id": "lib_return_address_nameof",
+      "community": 2,
+      "norm_label": "nameof()"
+    },
+    {
+      "label": "isTaken()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L37",
+      "id": "lib_return_address_istaken",
+      "community": 2,
+      "norm_label": "istaken()"
+    },
+    {
+      "label": "isOfAnswer()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L42",
+      "id": "lib_return_address_isofanswer",
+      "community": 2,
+      "norm_label": "isofanswer()"
+    },
+    {
+      "label": "isAnswer()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L47",
+      "id": "lib_return_address_isanswer",
+      "community": 2,
+      "norm_label": "isanswer()"
+    },
+    {
+      "label": "rewritePart()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L53",
+      "id": "lib_return_address_rewritepart",
+      "community": 2,
+      "norm_label": "rewritepart()"
+    },
+    {
+      "label": "rewriteAddress()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L62",
+      "id": "lib_return_address_rewriteaddress",
+      "community": 2,
+      "norm_label": "rewriteaddress()"
+    },
+    {
+      "label": "shieldReturnAddress()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L71",
+      "id": "lib_return_address_shieldreturnaddress",
+      "community": 2,
+      "norm_label": "shieldreturnaddress()"
+    },
+    {
+      "label": "restoreReturnAddress()",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L81",
+      "id": "lib_return_address_restorereturnaddress",
+      "community": 2,
+      "norm_label": "restorereturnaddress()"
     },
     {
       "label": "auth.service.ts",
@@ -1323,115 +1422,133 @@
       "source_file": "src/lib/auth.service.ts",
       "source_location": "L1",
       "id": "src_lib_auth_service_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "auth.service.ts"
     },
     {
       "label": "withinLimit()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "id": "lib_auth_service_withinlimit",
-      "community": 9,
+      "community": 8,
       "norm_label": "withinlimit()"
     },
     {
       "label": "RtAuthService",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L32",
+      "source_location": "L33",
       "id": "lib_auth_service_rtauthservice",
-      "community": 9,
+      "community": 8,
       "norm_label": "rtauthservice"
     },
     {
       "label": ".init()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L49",
+      "source_location": "L50",
       "id": "lib_auth_service_rtauthservice_init",
-      "community": 9,
+      "community": 8,
       "norm_label": ".init()"
     },
     {
       "label": ".meets()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L61",
+      "source_location": "L63",
       "id": "lib_auth_service_rtauthservice_meets",
-      "community": 2,
+      "community": 8,
       "norm_label": ".meets()"
     },
     {
       "label": ".isRecipient()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L66",
+      "source_location": "L68",
       "id": "lib_auth_service_rtauthservice_isrecipient",
-      "community": 9,
+      "community": 8,
       "norm_label": ".isrecipient()"
     },
     {
       "label": ".login()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L71",
+      "source_location": "L73",
       "id": "lib_auth_service_rtauthservice_login",
-      "community": 9,
+      "community": 8,
       "norm_label": ".login()"
     },
     {
       "label": ".logout()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L76",
+      "source_location": "L78",
       "id": "lib_auth_service_rtauthservice_logout",
-      "community": 9,
+      "community": 2,
       "norm_label": ".logout()"
     },
     {
       "label": ".token()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L81",
+      "source_location": "L84",
       "id": "lib_auth_service_rtauthservice_token",
-      "community": 9,
+      "community": 8,
       "norm_label": ".token()"
     },
     {
       "label": ".refresh()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L89",
+      "source_location": "L92",
       "id": "lib_auth_service_rtauthservice_refresh",
-      "community": 9,
+      "community": 8,
       "norm_label": ".refresh()"
     },
     {
       "label": ".requestHeaders()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L94",
+      "source_location": "L97",
       "id": "lib_auth_service_rtauthservice_requestheaders",
-      "community": 9,
+      "community": 8,
       "norm_label": ".requestheaders()"
+    },
+    {
+      "label": ".#href()",
+      "file_type": "code",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L106",
+      "id": "lib_auth_service_rtauthservice_href",
+      "community": 8,
+      "norm_label": ".#href()"
+    },
+    {
+      "label": ".#restoreAddress()",
+      "file_type": "code",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L111",
+      "id": "lib_auth_service_rtauthservice_restoreaddress",
+      "community": 8,
+      "norm_label": ".#restoreaddress()"
     },
     {
       "label": ".#update()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L103",
+      "source_location": "L120",
       "id": "lib_auth_service_rtauthservice_update",
-      "community": 9,
+      "community": 8,
       "norm_label": ".#update()"
     },
     {
       "label": ".#read()",
       "file_type": "code",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L113",
+      "source_location": "L130",
       "id": "lib_auth_service_rtauthservice_read",
-      "community": 9,
+      "community": 8,
       "norm_label": ".#read()"
     },
     {
@@ -1440,7 +1557,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L1",
       "id": "src_lib_auth_interceptor_spec_ts",
-      "community": 4,
+      "community": 0,
       "norm_label": "auth.interceptor.spec.ts"
     },
     {
@@ -1449,7 +1566,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L12",
       "id": "lib_auth_interceptor_spec_http",
-      "community": 4,
+      "community": 0,
       "norm_label": "http"
     },
     {
@@ -1458,7 +1575,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L13",
       "id": "lib_auth_interceptor_spec_unauthorized",
-      "community": 4,
+      "community": 0,
       "norm_label": "unauthorized"
     },
     {
@@ -1467,7 +1584,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L16",
       "id": "lib_auth_interceptor_spec_settle",
-      "community": 4,
+      "community": 0,
       "norm_label": "settle()"
     },
     {
@@ -1476,7 +1593,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L22",
       "id": "lib_auth_interceptor_spec_signedin",
-      "community": 1,
+      "community": 0,
       "norm_label": "signedin()"
     },
     {
@@ -1485,7 +1602,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L55",
       "id": "lib_auth_interceptor_spec_answer",
-      "community": 4,
+      "community": 0,
       "norm_label": "answer"
     },
     {
@@ -1494,7 +1611,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L59",
       "id": "lib_auth_interceptor_spec_repeat",
-      "community": 4,
+      "community": 0,
       "norm_label": "repeat"
     },
     {
@@ -1503,7 +1620,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L95",
       "id": "lib_auth_interceptor_spec_organization",
-      "community": 4,
+      "community": 0,
       "norm_label": "organization"
     },
     {
@@ -1512,7 +1629,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L96",
       "id": "lib_auth_interceptor_spec_double",
-      "community": 4,
+      "community": 0,
       "norm_label": "double"
     },
     {
@@ -1521,7 +1638,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L103",
       "id": "lib_auth_interceptor_spec_backend",
-      "community": 4,
+      "community": 0,
       "norm_label": "backend"
     },
     {
@@ -1530,7 +1647,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L111",
       "id": "lib_auth_interceptor_spec_first",
-      "community": 4,
+      "community": 0,
       "norm_label": "first"
     },
     {
@@ -1539,7 +1656,7 @@
       "source_file": "src/lib/auth.interceptor.spec.ts",
       "source_location": "L114",
       "id": "lib_auth_interceptor_spec_second",
-      "community": 4,
+      "community": 0,
       "norm_label": "second"
     },
     {
@@ -1548,7 +1665,7 @@
       "source_file": "src/lib/auth.providers.ts",
       "source_location": "L1",
       "id": "src_lib_auth_providers_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "auth.providers.ts"
     },
     {
@@ -1557,7 +1674,7 @@
       "source_file": "src/lib/auth.providers.ts",
       "source_location": "L14",
       "id": "lib_auth_providers_providertauth",
-      "community": 2,
+      "community": 5,
       "norm_label": "providertauth()"
     },
     {
@@ -1566,7 +1683,7 @@
       "source_file": "src/lib/auth.config.ts",
       "source_location": "L1",
       "id": "src_lib_auth_config_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "auth.config.ts"
     },
     {
@@ -1575,7 +1692,7 @@
       "source_file": "src/lib/auth.config.ts",
       "source_location": "L5",
       "id": "lib_auth_config_irtauthconfig",
-      "community": 2,
+      "community": 5,
       "norm_label": "irtauthconfig"
     },
     {
@@ -1584,7 +1701,7 @@
       "source_file": "src/lib/auth.config.ts",
       "source_location": "L50",
       "id": "lib_auth_config_rt_auth_config",
-      "community": 2,
+      "community": 5,
       "norm_label": "rt_auth_config"
     },
     {
@@ -1593,7 +1710,7 @@
       "source_file": "src/lib/auth.config.ts",
       "source_location": "L56",
       "id": "lib_auth_config_rt_auth_organization",
-      "community": 2,
+      "community": 5,
       "norm_label": "rt_auth_organization"
     },
     {
@@ -1611,7 +1728,7 @@
       "source_file": "src/lib/auth.guards.ts",
       "source_location": "L1",
       "id": "src_lib_auth_guards_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "auth.guards.ts"
     },
     {
@@ -1620,7 +1737,7 @@
       "source_file": "src/lib/auth.guards.ts",
       "source_location": "L10",
       "id": "lib_auth_guards_absoluteurl",
-      "community": 2,
+      "community": 5,
       "norm_label": "absoluteurl()"
     },
     {
@@ -1629,7 +1746,7 @@
       "source_file": "src/lib/auth.guards.ts",
       "source_location": "L16",
       "id": "lib_auth_guards_rtauthguard",
-      "community": 2,
+      "community": 5,
       "norm_label": "rtauthguard()"
     },
     {
@@ -1638,7 +1755,7 @@
       "source_file": "src/lib/auth.guards.ts",
       "source_location": "L29",
       "id": "lib_auth_guards_rtpermissionguard",
-      "community": 1,
+      "community": 0,
       "norm_label": "rtpermissionguard()"
     },
     {
@@ -1647,7 +1764,7 @@
       "source_file": "src/lib/keycloak.ts",
       "source_location": "L1",
       "id": "src_lib_keycloak_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "keycloak.ts"
     },
     {
@@ -1656,7 +1773,7 @@
       "source_file": "src/lib/keycloak.ts",
       "source_location": "L5",
       "id": "lib_keycloak_trtkeycloak",
-      "community": 2,
+      "community": 5,
       "norm_label": "trtkeycloak"
     },
     {
@@ -1665,7 +1782,7 @@
       "source_file": "src/lib/keycloak.ts",
       "source_location": "L20",
       "id": "lib_keycloak_rt_keycloak",
-      "community": 2,
+      "community": 5,
       "norm_label": "rt_keycloak"
     },
     {
@@ -1710,7 +1827,7 @@
       "source_file": "src/lib/auth.service.spec.ts",
       "source_location": "L1",
       "id": "src_lib_auth_service_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "auth.service.spec.ts"
     },
     {
@@ -1719,7 +1836,7 @@
       "source_file": "src/lib/auth.service.spec.ts",
       "source_location": "L5",
       "id": "lib_auth_service_spec_onthereturnfromtheform",
-      "community": 1,
+      "community": 0,
       "norm_label": "onthereturnfromtheform()"
     },
     {
@@ -1728,7 +1845,7 @@
       "source_file": "src/lib/auth.service.spec.ts",
       "source_location": "L15",
       "id": "lib_auth_service_spec_double",
-      "community": 1,
+      "community": 0,
       "norm_label": "double"
     },
     {
@@ -1737,7 +1854,7 @@
       "source_file": "src/lib/auth.service.spec.ts",
       "source_location": "L20",
       "id": "lib_auth_service_spec_options",
-      "community": 1,
+      "community": 0,
       "norm_label": "options"
     },
     {
@@ -1746,7 +1863,7 @@
       "source_file": "src/lib/if-permission.directive.ts",
       "source_location": "L1",
       "id": "src_lib_if_permission_directive_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "if-permission.directive.ts"
     },
     {
@@ -1755,7 +1872,7 @@
       "source_file": "src/lib/if-permission.directive.ts",
       "source_location": "L18",
       "id": "lib_if_permission_directive_rtifpermissiondirective",
-      "community": 1,
+      "community": 0,
       "norm_label": "rtifpermissiondirective"
     },
     {
@@ -1764,7 +1881,7 @@
       "source_file": "src/lib/if-permission.directive.ts",
       "source_location": "L28",
       "id": "lib_if_permission_directive_rtifpermissiondirective_constructor",
-      "community": 1,
+      "community": 0,
       "norm_label": ".constructor()"
     },
     {
@@ -1773,7 +1890,7 @@
       "source_file": "src/lib/if-permission.directive.spec.ts",
       "source_location": "L1",
       "id": "src_lib_if_permission_directive_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "if-permission.directive.spec.ts"
     },
     {
@@ -1782,7 +1899,7 @@
       "source_file": "src/lib/if-permission.directive.spec.ts",
       "source_location": "L7",
       "id": "lib_if_permission_directive_spec_testhostcomponent",
-      "community": 1,
+      "community": 0,
       "norm_label": "testhostcomponent"
     },
     {
@@ -1791,7 +1908,7 @@
       "source_file": "src/lib/if-permission.directive.spec.ts",
       "source_location": "L20",
       "id": "lib_if_permission_directive_spec_double",
-      "community": 1,
+      "community": 0,
       "norm_label": "double"
     },
     {
@@ -1800,7 +1917,7 @@
       "source_file": "src/lib/if-permission.directive.spec.ts",
       "source_location": "L23",
       "id": "lib_if_permission_directive_spec_fixture",
-      "community": 1,
+      "community": 0,
       "norm_label": "fixture"
     },
     {
@@ -1809,7 +1926,7 @@
       "source_file": "src/lib/if-permission.directive.spec.ts",
       "source_location": "L25",
       "id": "lib_if_permission_directive_spec_root",
-      "community": 1,
+      "community": 0,
       "norm_label": "root"
     },
     {
@@ -1818,7 +1935,7 @@
       "source_file": "src/lib/auth.guards.spec.ts",
       "source_location": "L1",
       "id": "src_lib_auth_guards_spec_ts",
-      "community": 1,
+      "community": 0,
       "norm_label": "auth.guards.spec.ts"
     },
     {
@@ -1827,7 +1944,7 @@
       "source_file": "src/lib/auth.guards.spec.ts",
       "source_location": "L8",
       "id": "lib_auth_guards_spec_testpagecomponent",
-      "community": 1,
+      "community": 0,
       "norm_label": "testpagecomponent"
     },
     {
@@ -1836,7 +1953,7 @@
       "source_file": "src/lib/auth.guards.spec.ts",
       "source_location": "L11",
       "id": "lib_auth_guards_spec_routes",
-      "community": 1,
+      "community": 0,
       "norm_label": "routes"
     },
     {
@@ -1845,16 +1962,16 @@
       "source_file": "src/lib/auth.guards.spec.ts",
       "source_location": "L20",
       "id": "lib_auth_guards_spec_double",
-      "community": 1,
+      "community": 0,
       "norm_label": "double"
     },
     {
       "label": "router",
       "file_type": "code",
       "source_file": "src/lib/auth.guards.spec.ts",
-      "source_location": "L42",
+      "source_location": "L51",
       "id": "lib_auth_guards_spec_router",
-      "community": 1,
+      "community": 0,
       "norm_label": "router"
     },
     {
@@ -1870,7 +1987,7 @@
       "label": "IRtAuthStartPlan",
       "file_type": "code",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L6",
+      "source_location": "L7",
       "id": "lib_start_plan_irtauthstartplan",
       "community": 2,
       "norm_label": "irtauthstartplan"
@@ -1879,7 +1996,7 @@
       "label": "hasOAuthCodeFragment()",
       "file_type": "code",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L16",
+      "source_location": "L17",
       "id": "lib_start_plan_hasoauthcodefragment",
       "community": 2,
       "norm_label": "hasoauthcodefragment()"
@@ -1888,7 +2005,7 @@
       "label": "startPlan()",
       "file_type": "code",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L26",
+      "source_location": "L31",
       "id": "lib_start_plan_startplan",
       "community": 2,
       "norm_label": "startplan()"
@@ -1899,7 +2016,7 @@
       "source_file": "src/lib/requirement.ts",
       "source_location": "L1",
       "id": "src_lib_requirement_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "requirement.ts"
     },
     {
@@ -1908,7 +2025,7 @@
       "source_file": "src/lib/requirement.ts",
       "source_location": "L4",
       "id": "lib_requirement_trtpermissionrequirement",
-      "community": 2,
+      "community": 5,
       "norm_label": "trtpermissionrequirement"
     },
     {
@@ -1917,8 +2034,26 @@
       "source_file": "src/lib/requirement.ts",
       "source_location": "L7",
       "id": "lib_requirement_meetsrequirement",
-      "community": 2,
+      "community": 5,
       "norm_label": "meetsrequirement()"
+    },
+    {
+      "label": "return-address.spec.ts",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L1",
+      "id": "src_lib_return_address_spec_ts",
+      "community": 2,
+      "norm_label": "return-address.spec.ts"
+    },
+    {
+      "label": "sent",
+      "file_type": "code",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L24",
+      "id": "lib_return_address_spec_sent",
+      "community": 2,
+      "norm_label": "sent"
     },
     {
       "label": "auth.interceptor.ts",
@@ -1971,7 +2106,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 5,
+      "community": 6,
       "norm_label": "readme.md"
     },
     {
@@ -1980,7 +2115,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "auth_angular_readme_rt_tools_auth_angular",
-      "community": 5,
+      "community": 6,
       "norm_label": "@rt-tools/auth-angular"
     },
     {
@@ -1989,7 +2124,7 @@
       "source_file": "README.md",
       "source_location": "L9",
       "id": "auth_angular_readme_connecting",
-      "community": 5,
+      "community": 6,
       "norm_label": "connecting"
     },
     {
@@ -1998,7 +2133,7 @@
       "source_file": "README.md",
       "source_location": "L11",
       "id": "auth_angular_readme_codeblock_1",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:ts (import { providehttpclient, withinterceptors } from '@angula)"
     },
     {
@@ -2007,7 +2142,7 @@
       "source_file": "README.md",
       "source_location": "L42",
       "id": "auth_angular_readme_codeblock_2",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:json ({ \"glob\": \"silent-check-sso.html\", \"input\": \"node_modules/@r)"
     },
     {
@@ -2016,7 +2151,7 @@
       "source_file": "README.md",
       "source_location": "L57",
       "id": "auth_angular_readme_the_session",
-      "community": 5,
+      "community": 6,
       "norm_label": "the session"
     },
     {
@@ -2025,88 +2160,88 @@
       "source_file": "README.md",
       "source_location": "L59",
       "id": "auth_angular_readme_codeblock_3",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:ts (const auth = inject(rtauthservice);)"
     },
     {
       "label": "Routes and blocks",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L72",
+      "source_location": "L83",
       "id": "auth_angular_readme_routes_and_blocks",
-      "community": 5,
+      "community": 6,
       "norm_label": "routes and blocks"
     },
     {
       "label": "code:ts ({ path: 'orders', canActivate: [rtAuthGuard], loadComponent:)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L74",
+      "source_location": "L85",
       "id": "auth_angular_readme_codeblock_4",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:ts ({ path: 'orders', canactivate: [rtauthguard], loadcomponent:)"
     },
     {
       "label": "code:html (<a *rtIfPermission=\"'orders:write'\">New order</a>)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L79",
+      "source_location": "L90",
       "id": "auth_angular_readme_codeblock_5",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:html (<a *rtifpermission=\"'orders:write'\">new order</a>)"
     },
     {
       "label": "The current organization",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L87",
+      "source_location": "L98",
       "id": "auth_angular_readme_the_current_organization",
-      "community": 5,
+      "community": 6,
       "norm_label": "the current organization"
     },
     {
       "label": "code:ts ({ provide: RT_AUTH_ORGANIZATION, useFactory: () => inject(Or)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L92",
+      "source_location": "L103",
       "id": "auth_angular_readme_codeblock_6",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:ts ({ provide: rt_auth_organization, usefactory: () => inject(or)"
     },
     {
       "label": "Connect",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L98",
+      "source_location": "L109",
       "id": "auth_angular_readme_connect",
-      "community": 5,
+      "community": 6,
       "norm_label": "connect"
     },
     {
       "label": "code:ts (import { rtAuthConnectInterceptor } from '@rt-tools/auth-ang)",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L103",
+      "source_location": "L114",
       "id": "auth_angular_readme_codeblock_7",
-      "community": 5,
+      "community": 6,
       "norm_label": "code:ts (import { rtauthconnectinterceptor } from '@rt-tools/auth-ang)"
     },
     {
       "label": "What it exports",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L112",
+      "source_location": "L123",
       "id": "auth_angular_readme_what_it_exports",
-      "community": 5,
+      "community": 6,
       "norm_label": "what it exports"
     },
     {
       "label": "Connecting it to an application",
       "file_type": "document",
       "source_file": "README.md",
-      "source_location": "L130",
+      "source_location": "L141",
       "id": "auth_angular_readme_connecting_it_to_an_application",
-      "community": 5,
+      "community": 6,
       "norm_label": "connecting it to an application"
     }
   ],
@@ -3697,7 +3832,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L123",
+      "source_location": "L126",
       "weight": 1.0,
       "source": "src_testing_keycloak_double_ts",
       "target": "testing_keycloak_double_startauth",
@@ -3861,7 +3996,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L60",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_signin",
@@ -3871,7 +4006,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L67",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_refreshwith",
@@ -3881,7 +4016,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L73",
+      "source_location": "L75",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_init",
@@ -3891,7 +4026,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L93",
+      "source_location": "L96",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_updatetoken",
@@ -3901,7 +4036,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L106",
+      "source_location": "L109",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_login",
@@ -3911,7 +4046,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L111",
+      "source_location": "L114",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_logout",
@@ -3921,7 +4056,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L116",
+      "source_location": "L119",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble",
       "target": "testing_keycloak_double_keycloakdouble_nexttoken",
@@ -3976,7 +4111,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L63",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble_signin",
       "target": "testing_keycloak_double_keycloakdouble_nexttoken",
@@ -3987,7 +4122,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L69",
+      "source_location": "L71",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble_refreshwith",
       "target": "testing_keycloak_double_keycloakdouble_nexttoken",
@@ -3998,7 +4133,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L99",
+      "source_location": "L102",
       "weight": 1.0,
       "source": "testing_keycloak_double_keycloakdouble_updatetoken",
       "target": "testing_keycloak_double_keycloakdouble_nexttoken",
@@ -4065,10 +4200,297 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/testing/keycloak-double.ts",
-      "source_location": "L129",
+      "source_location": "L132",
       "weight": 1.0,
       "source": "testing_keycloak_double_startauth",
       "target": "lib_auth_providers_providertauth"
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L5",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_answer_names",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_trewrite",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_nameof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_istaken",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_isofanswer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L47",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_isanswer",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L53",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_rewritepart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L62",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_rewriteaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L71",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_shieldreturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L81",
+      "weight": 1.0,
+      "source": "src_lib_return_address_ts",
+      "target": "lib_return_address_restorereturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_auth_service_ts",
+      "target": "src_lib_return_address_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/start-plan.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_lib_start_plan_ts",
+      "target": "src_lib_return_address_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_return_address_spec_ts",
+      "target": "src_lib_return_address_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "lib_return_address_istaken",
+      "target": "lib_return_address_nameof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "lib_return_address_isofanswer",
+      "target": "lib_return_address_nameof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "lib_return_address_rewriteaddress",
+      "target": "lib_return_address_rewritepart",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "lib_return_address_shieldreturnaddress",
+      "target": "lib_return_address_rewriteaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.ts",
+      "source_location": "L82",
+      "weight": 1.0,
+      "source": "lib_return_address_restorereturnaddress",
+      "target": "lib_return_address_rewriteaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_auth_service_ts",
+      "target": "lib_return_address_shieldreturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/start-plan.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_lib_start_plan_ts",
+      "target": "lib_return_address_shieldreturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_return_address_spec_ts",
+      "target": "lib_return_address_shieldreturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_login",
+      "target": "lib_return_address_shieldreturnaddress"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L79",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_logout",
+      "target": "lib_return_address_shieldreturnaddress"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/start-plan.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "lib_start_plan_startplan",
+      "target": "lib_return_address_shieldreturnaddress"
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_lib_auth_service_ts",
+      "target": "lib_return_address_restorereturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_return_address_spec_ts",
+      "target": "lib_return_address_restorereturnaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L113",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_restoreaddress",
+      "target": "lib_return_address_restorereturnaddress"
     },
     {
       "relation": "imports_from",
@@ -4185,7 +4607,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_auth_service_ts",
       "target": "src_lib_start_plan_ts",
@@ -4196,7 +4618,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_auth_service_ts",
       "target": "lib_start_plan_irtauthstartplan",
@@ -4207,7 +4629,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_auth_service_ts",
       "target": "lib_start_plan_startplan",
@@ -4217,7 +4639,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "src_lib_auth_service_ts",
       "target": "lib_auth_service_withinlimit",
@@ -4227,7 +4649,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1.0,
       "source": "src_lib_auth_service_ts",
       "target": "lib_auth_service_rtauthservice",
@@ -4304,7 +4726,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L56",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice_init",
       "target": "lib_auth_service_withinlimit",
@@ -4314,7 +4736,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_init",
@@ -4324,7 +4746,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L61",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_meets",
@@ -4334,7 +4756,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L66",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_isrecipient",
@@ -4344,7 +4766,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L71",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_login",
@@ -4354,7 +4776,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L76",
+      "source_location": "L78",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_logout",
@@ -4364,7 +4786,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L81",
+      "source_location": "L84",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_token",
@@ -4374,7 +4796,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L89",
+      "source_location": "L92",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_refresh",
@@ -4384,7 +4806,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L94",
+      "source_location": "L97",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_requestheaders",
@@ -4394,7 +4816,27 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L103",
+      "source_location": "L106",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice",
+      "target": "lib_auth_service_rtauthservice_href",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L111",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice",
+      "target": "lib_auth_service_rtauthservice_restoreaddress",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "method",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L120",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_update",
@@ -4404,7 +4846,7 @@
       "relation": "method",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L113",
+      "source_location": "L130",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice",
       "target": "lib_auth_service_rtauthservice_read",
@@ -4470,7 +4912,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L57",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_init",
+      "target": "lib_auth_service_rtauthservice_href",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L59",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice_init",
       "target": "lib_auth_service_rtauthservice_read",
@@ -4493,7 +4946,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L62",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice_meets",
       "target": "lib_requirement_meetsrequirement"
@@ -4503,7 +4956,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L85",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_login",
+      "target": "lib_auth_service_rtauthservice_href",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L88",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice_token",
       "target": "lib_auth_service_rtauthservice_update",
@@ -4514,10 +4978,21 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.ts",
-      "source_location": "L90",
+      "source_location": "L93",
       "weight": 1.0,
       "source": "lib_auth_service_rtauthservice_refresh",
       "target": "lib_auth_service_rtauthservice_update",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/auth.service.ts",
+      "source_location": "L112",
+      "weight": 1.0,
+      "source": "lib_auth_service_rtauthservice_restoreaddress",
+      "target": "lib_auth_service_rtauthservice_href",
       "confidence_score": 1.0
     },
     {
@@ -4862,7 +5337,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L27",
+      "source_location": "L32",
       "weight": 1.0,
       "source": "lib_start_plan_startplan",
       "target": "lib_auth_config_keycloakinitoptions"
@@ -5060,7 +5535,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.service.spec.ts",
-      "source_location": "L112",
+      "source_location": "L176",
       "weight": 1.0,
       "source": "src_lib_auth_service_spec_ts",
       "target": "lib_auth_service_spec_double",
@@ -5204,7 +5679,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.guards.spec.ts",
-      "source_location": "L52",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "src_lib_auth_guards_spec_ts",
       "target": "lib_auth_guards_spec_double",
@@ -5214,7 +5689,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/auth.guards.spec.ts",
-      "source_location": "L55",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "src_lib_auth_guards_spec_ts",
       "target": "lib_auth_guards_spec_router",
@@ -5224,7 +5699,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1.0,
       "source": "src_lib_start_plan_ts",
       "target": "lib_start_plan_irtauthstartplan",
@@ -5234,7 +5709,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L16",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "src_lib_start_plan_ts",
       "target": "lib_start_plan_hasoauthcodefragment",
@@ -5244,7 +5719,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L26",
+      "source_location": "L31",
       "weight": 1.0,
       "source": "src_lib_start_plan_ts",
       "target": "lib_start_plan_startplan",
@@ -5255,7 +5730,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/start-plan.ts",
-      "source_location": "L28",
+      "source_location": "L33",
       "weight": 1.0,
       "source": "lib_start_plan_startplan",
       "target": "lib_start_plan_hasoauthcodefragment",
@@ -5279,6 +5754,16 @@
       "weight": 1.0,
       "source": "src_lib_requirement_ts",
       "target": "lib_requirement_meetsrequirement",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/return-address.spec.ts",
+      "source_location": "L32",
+      "weight": 1.0,
+      "source": "src_lib_return_address_spec_ts",
+      "target": "lib_return_address_spec_sent",
       "confidence_score": 1.0
     },
     {
@@ -5355,7 +5840,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L72",
+      "source_location": "L83",
       "weight": 1.0,
       "source": "auth_angular_readme_rt_tools_auth_angular",
       "target": "auth_angular_readme_routes_and_blocks",
@@ -5365,7 +5850,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L87",
+      "source_location": "L98",
       "weight": 1.0,
       "source": "auth_angular_readme_rt_tools_auth_angular",
       "target": "auth_angular_readme_the_current_organization",
@@ -5375,7 +5860,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L98",
+      "source_location": "L109",
       "weight": 1.0,
       "source": "auth_angular_readme_rt_tools_auth_angular",
       "target": "auth_angular_readme_connect",
@@ -5385,7 +5870,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L112",
+      "source_location": "L123",
       "weight": 1.0,
       "source": "auth_angular_readme_rt_tools_auth_angular",
       "target": "auth_angular_readme_what_it_exports",
@@ -5395,7 +5880,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L130",
+      "source_location": "L141",
       "weight": 1.0,
       "source": "auth_angular_readme_rt_tools_auth_angular",
       "target": "auth_angular_readme_connecting_it_to_an_application",
@@ -5435,7 +5920,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L74",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "auth_angular_readme_routes_and_blocks",
       "target": "auth_angular_readme_codeblock_4",
@@ -5445,7 +5930,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L79",
+      "source_location": "L90",
       "weight": 1.0,
       "source": "auth_angular_readme_routes_and_blocks",
       "target": "auth_angular_readme_codeblock_5",
@@ -5455,7 +5940,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L92",
+      "source_location": "L103",
       "weight": 1.0,
       "source": "auth_angular_readme_the_current_organization",
       "target": "auth_angular_readme_codeblock_6",
@@ -5465,7 +5950,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "README.md",
-      "source_location": "L103",
+      "source_location": "L114",
       "weight": 1.0,
       "source": "auth_angular_readme_connect",
       "target": "auth_angular_readme_codeblock_7",
@@ -5473,5 +5958,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
 }
