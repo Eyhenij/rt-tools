@@ -133,7 +133,8 @@ export class RtChatComponent {
     protected readonly loadError: IRtLoadError.View = rtLoadErrorView(
         (): string | null => this.error(),
         (): string => this.errorDescription(),
-        (): void => this.retry.emit()
+        (): void => this.retry.emit(),
+        'chatLoadError'
     );
 
     protected readonly MessageStatus: typeof ERtChatMessageStatus = ERtChatMessageStatus;

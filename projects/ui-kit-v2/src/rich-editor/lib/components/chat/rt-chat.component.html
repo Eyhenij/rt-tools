@@ -240,7 +240,12 @@
                                 </div>
                             </div>
                         } @empty {
-                            <rt-note qa-dataid="chat-empty-thread">{{ t().chatEmptyThread }}</rt-note>
+                            <rt-empty-state
+                                rtElem="placeholder"
+                                qa-dataid="chat-empty-thread"
+                                icon="comments"
+                                [title]="t().chatEmptyThread"
+                                [description]="t().chatEmptyThreadHint" />
                         }
                     </div>
                 }
@@ -395,16 +400,18 @@
             <rt-empty-state
                 rtElem="placeholder"
                 qa-dataid="chat-error"
-                icon="ico-alert"
+                icon="exclamation-circle"
+                danger
                 [title]="loadError.title()"
                 [description]="loadError.hint()">
                 <button
                     rtButton
                     appearance="outlined"
                     type="button"
+                    icon="refresh"
                     qa-dataid="chat-retry"
-                    [label]="t().uiRetry"
-                    [attr.aria-label]="t().uiRetry"
+                    [label]="t().uiRetryLoad"
+                    [attr.aria-label]="t().uiRetryLoad"
                     (click)="retry.emit()"></button>
             </rt-empty-state>
         </ng-template>

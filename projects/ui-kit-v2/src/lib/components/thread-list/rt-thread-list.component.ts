@@ -124,7 +124,7 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     readonly #t_uiThreadListEmpty: Signal<string> = rtKitLabel('uiThreadListEmpty');
     readonly #t_uiThreadListEmptyHint: Signal<string> = rtKitLabel('uiThreadListEmptyHint');
     readonly #t_uiThreadListNothingFoundHint: Signal<string> = rtKitLabel('uiThreadListNothingFoundHint');
-    readonly #t_uiLoadError: Signal<string> = rtKitLabel('uiLoadError');
+    readonly #t_uiThreadListLoadError: Signal<string> = rtKitLabel('uiThreadListLoadError');
     readonly #t_uiLoadErrorHint: Signal<string> = rtKitLabel('uiLoadErrorHint');
 
     /** Строка поиска после дебаунса: по ней пустой список отличается от «ничего не найдено». */
@@ -155,7 +155,7 @@ export class RtThreadListComponent<TRow extends IRtThreadList.Row> implements On
     /** Ошибка есть: `error` не null. Пустая строка — ошибка без своего текста. */
     protected readonly hasError: Signal<boolean> = computed((): boolean => this.error() !== null);
 
-    protected readonly errorTitle: Signal<string> = computed((): string => this.error() || this.#t_uiLoadError());
+    protected readonly errorTitle: Signal<string> = computed((): string => this.error() || this.#t_uiThreadListLoadError());
 
     protected readonly errorHint: Signal<string> = computed((): string => this.errorDescription() || this.#t_uiLoadErrorHint());
 

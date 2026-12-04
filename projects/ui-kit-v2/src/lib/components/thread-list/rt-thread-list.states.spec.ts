@@ -114,8 +114,17 @@ describe('RtThreadListComponent — ошибка и заглушки', (): void 
         fixture.componentInstance.error.set('');
         fixture.detectChanges();
 
-        expect(textOf(qa(fixture, 'empty-state-title'))).toBe('Could not load');
+        expect(textOf(qa(fixture, 'empty-state-title'))).toBe('The list did not load');
         expect(textOf(qa(fixture, 'empty-state-description'))).toBe('Check the connection and try again.');
+    });
+
+    it('SC-UKV-2172 — ошибка списка рисуется заглушкой ошибки с кнопкой «Попробовать снова»', (): void => {
+        const fixture: ComponentFixture<StatesHostComponent> = setup();
+        fixture.componentInstance.error.set('');
+        fixture.detectChanges();
+
+        expect((qa(fixture, 'thread-list-error')?.nativeElement as HTMLElement).classList).toContain('rt-empty-state--danger');
+        expect(textOf(qa(fixture, 'thread-list-retry'))).toBe('Try again');
     });
 
     it('SC-UKV-1271 — при фильтрах «ничего не найдено» берёт свой текст', (): void => {

@@ -70,17 +70,25 @@
             }
             @case (View.Unavailable) {
                 <div rtElem="unavailable" qa-dataid="chat-widget-unavailable">
-                    <rt-message severity="danger">{{ text().unavailable }}</rt-message>
-                    <button
-                        rtButton
-                        qa-dataid="chat-widget-retry"
-                        type="button"
-                        theme="primary"
-                        appearance="outlined"
-                        [attr.aria-label]="text().retry"
-                        [label]="text().retry"
-                        [loading]="loading()"
-                        (click)="retry.emit()"></button>
+                    <rt-empty-state
+                        rtElem="column"
+                        qa-dataid="chat-widget-unavailable-state"
+                        icon="exclamation-circle"
+                        danger
+                        [title]="text().unavailable"
+                        [description]="text().unavailableHint">
+                        <button
+                            rtButton
+                            qa-dataid="chat-widget-retry"
+                            type="button"
+                            theme="primary"
+                            appearance="outlined"
+                            icon="refresh"
+                            [attr.aria-label]="text().retry"
+                            [label]="text().retry"
+                            [loading]="loading()"
+                            (click)="retry.emit()"></button>
+                    </rt-empty-state>
                 </div>
             }
             @default {
@@ -130,6 +138,10 @@
 
                         @if (captchaError()) {
                             <rt-message severity="danger" qa-dataid="chat-widget-captcha-error">{{ captchaError() }}</rt-message>
+                        }
+
+                        @if (intakeFailed() && !sending()) {
+                            <rt-message severity="danger" qa-dataid="chat-widget-intake-failed">{{ text().intakeFailed }}</rt-message>
                         }
                     </div>
 
