@@ -29,7 +29,7 @@
     - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` outgoing 0 → 2, превышение: новый компонент берёт директивы разметки и тип цитаты.
     - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.imports.ts` outgoing 5 → 6, превышение: чат рисует новый компонент.
 - **Отказ от правки класса чата.** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.ts` — отказ от правки: цитату рисует свой компонент, класс чата прежний.
-- **Новых файлов кода больше восьми:** добавились класс и разметка цитаты и обёртки историй витрины.
+- Новых файлов кода 9 при бюджете 8, превышение: цитата стала своим компонентом, добавились обёртки историй.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` — превышение: новый файл, класс цитаты.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-header-line.component.ts` — превышение: новый файл, обёртка истории.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-quote.component.ts` — превышение: новый файл, обёртка истории.
