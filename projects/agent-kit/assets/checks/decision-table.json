@@ -790,6 +790,11 @@
             "reason": "hooks into no agent event; guards source it"
         },
         {
+            "file": "pr-call.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the delivery guards source it to read a PR call"
+        },
+        {
             "file": "lint-after-edit.sh",
             "kind": "helper",
             "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
