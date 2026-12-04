@@ -36,14 +36,14 @@ rt_delivery_merge_number() {
 }
 
 # The request of the merge and its state, asked of the host once. Without the declared email the
-# number is read where it always was: the first word after `merge`.
+# number is the PR number the PR call reader gives.
 rt_delivery_merge_pull() {
     [ -n "${rt_merge_read:-}" ] && return 0
     rt_merge_read=1 rt_merge_ref='' rt_merge_pull=''
     if [ -n "${RT_COMMIT_EMAIL:-}" ]; then
         rt_merge_ref="$(rt_delivery_merge_number)"
     else
-        rt_merge_ref="$(printf '%s' "$cmd" | sed -nE 's/.*(gh[[:space:]]+pr[[:space:]]+merge)[[:space:]]+([^[:space:];&|-][^[:space:];&|]*).*/\2/p' | head -1)"
+        command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" merge && rt_merge_ref="$pr_number"
     fi
     [ -n "$rt_merge_ref" ] && command -v rt_pull_state >/dev/null 2>&1 \
         && rt_merge_pull="$(cd "$root" && rt_pull_state "$rt_merge_ref" 2>/dev/null)"

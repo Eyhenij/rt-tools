@@ -146,7 +146,7 @@ function flags(words, spec) {
 }
 
 const GH = {
-    names: { '-B': 'base', '--base': 'base', '-H': 'head', '--head': 'head', '-t': 'title', '--title': 'title', '-b': 'body', '--body': 'body', '-F': 'bodyFile', '--body-file': 'bodyFile', '-d': 'draft', '--draft': 'draft', '-r': 'reviewers', '--reviewer': 'reviewers', '--add-reviewer': 'reviewers', '--undo': 'undo' },
+    names: { '-B': 'base', '--base': 'base', '-H': 'head', '--head': 'head', '-t': 'title', '--title': 'title', '-b': 'body', '--body': 'body', '-F': 'bodyFile', '--body-file': 'bodyFile', '-d': 'draft', '--draft': 'draft', '-r': 'reviewers', '--reviewer': 'reviewers', '--add-reviewer': 'reviewers', '--undo': 'undo', '-R': 'repo', '--repo': 'repo' },
     kinds: { draft: 'bool', undo: 'bool', reviewers: 'many' },
 };
 const GLAB = {

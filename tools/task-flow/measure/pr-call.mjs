@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/pr-call.mjs · c59262e036e7 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/pr-call.mjs · e1e362199e2b · правится надстройкой, не здесь
 /**
  * The PR call reader: one place that takes a call opening, editing, leaving draft on or merging a PR
  * apart, for `gh`, `glab`, `az` and the MCP tool of Azure DevOps.
@@ -147,7 +147,7 @@ function flags(words, spec) {
 }
 
 const GH = {
-    names: { '-B': 'base', '--base': 'base', '-H': 'head', '--head': 'head', '-t': 'title', '--title': 'title', '-b': 'body', '--body': 'body', '-F': 'bodyFile', '--body-file': 'bodyFile', '-d': 'draft', '--draft': 'draft', '-r': 'reviewers', '--reviewer': 'reviewers', '--add-reviewer': 'reviewers', '--undo': 'undo' },
+    names: { '-B': 'base', '--base': 'base', '-H': 'head', '--head': 'head', '-t': 'title', '--title': 'title', '-b': 'body', '--body': 'body', '-F': 'bodyFile', '--body-file': 'bodyFile', '-d': 'draft', '--draft': 'draft', '-r': 'reviewers', '--reviewer': 'reviewers', '--add-reviewer': 'reviewers', '--undo': 'undo', '-R': 'repo', '--repo': 'repo' },
     kinds: { draft: 'bool', undo: 'bool', reviewers: 'many' },
 };
 const GLAB = {

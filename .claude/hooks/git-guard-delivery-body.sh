@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-body.sh · 432af5bae5fd · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery-body.sh · a7bf0d51ff77 · правится надстройкой, не здесь
 # The body of a PR being opened, for the delivery guard: the section about the remaining step, the
 # table of points and the line that closes the task.
 #
@@ -11,28 +11,17 @@
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 
 rt_delivery_pull_body() {
-    # The body arrives either as an argument or as a file, both are read here; by the time of the
-    # parse the file is already written. Neither one nor the other — there is no requirement: a PR
-    # without a body is checked by the guard elsewhere. The flag is recognised only as a separate
-    # word: the tail `-b` of a branch name in the base argument read as the body flag, and the next
-    # word of the command became the body.
+    # The body arrives either as an argument or as a file; the PR call reader reads both, and the file
+    # is already written by the time of the parse. Neither one nor the other — there is no requirement:
+    # a PR without a body is checked by the guard elsewhere.
     local pull_goal_section="${RT_PULL_GOAL_SECTION:-}"
     [ -z "$pull_body_section" ] && [ -z "$pull_points_section" ] && [ -z "$pull_goal_section" ] \
         && [ -z "$pull_closes_line" ] && return 0
-    command -v perl >/dev/null 2>&1 || return 0
+    command -v rt_pr_call >/dev/null 2>&1 || return 0
 
-    local body body_file closes
-    body="$(printf '%s' "$cmd" | perl -0ne '
-        if (/(?:^|\s)(?:--body|-b)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-            print defined $1 ? $1 : (defined $2 ? $2 : $3);
-        }
-    ' 2>/dev/null)"
-    body_file="$(printf '%s' "$cmd" | perl -0ne '
-        if (/(?:^|\s)(?:--body-file|-F)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-            print defined $1 ? $1 : (defined $2 ? $2 : $3);
-        }
-    ' 2>/dev/null)"
-    [ -z "$body" ] && [ -n "$body_file" ] && [ -f "$body_file" ] && body="$(cat "$body_file" 2>/dev/null)"
+    local body closes
+    rt_pr_call "$cmd" open || return 0
+    body="$pr_body"
     [ -z "$body" ] && return 0
 
     # The section about the remaining step: without it the person at the button does not see what the

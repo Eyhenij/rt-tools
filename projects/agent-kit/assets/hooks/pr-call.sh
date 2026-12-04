@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Requires: checks/pr-call.mjs
 # Shared reading of a PR call. NOT a guard: it has no `rt-hook:` declaration. The helpers of the
 # delivery guard source it and read the parts of the call it puts into variables.
 #
@@ -27,19 +28,29 @@ rt_pr_call_entry() {
     return 1
 }
 
-# Reads the PR call of the hook input, or of the command line given as the first argument.
+# Reads the PR call of the command line given as the first argument, or of the hook input when it is
+# empty. The second argument names an action: the first call of the line that carries it is read.
+# A line that names no client of a hosting is no PR call, and node is not started for it; the same
+# line and action asked again are answered from the last reading.
 rt_pr_call() {
-    local name entry parsed
+    local name entry parsed key="${1:-}|${2:-}"
+    [ -n "${1:-}" ] || key="|${2:-}|${RT_HOOK_INPUT:-}"
+    if [ "${rt_pr_call_key-}" = "$key" ]; then eval "$rt_pr_call_saved"; [ -n "$pr_client" ]; return; fi
     for name in $rt_pr_call_vars; do eval "pr_$name=''"; done
+    rt_pr_call_key="$key" rt_pr_call_saved=''
+    if [ -n "${1:-}" ]; then
+        printf '%s' "$1" | grep -qE '(^|[^[:alnum:]_-])(gh|glab|az)([[:space:]]|$)' || return 1
+    fi
     command -v node >/dev/null 2>&1 || return 1
     entry="$(rt_pr_call_entry)" || return 1
-    if [ "$#" -gt 0 ]; then
-        parsed="$(node "$entry" --shell --command "$1" 2>/dev/null)"
+    if [ -n "${1:-}" ]; then
+        parsed="$(node "$entry" --shell --command "$1" ${2:+--action "$2"} 2>/dev/null)"
     else
         command -v rt_hook_read >/dev/null 2>&1 && rt_hook_read
         parsed="$(printf '%s' "${RT_HOOK_INPUT:-}" | node "$entry" --shell 2>/dev/null)"
     fi
     [ -n "$parsed" ] || return 1
+    rt_pr_call_saved="$parsed"
     # The output is `pr_<part>='<value>'` assignments only: the entry quotes every value itself, a
     # quote inside as `'\''`, so a body of many lines stays one value. Output of another shape is not
     # evaluated.

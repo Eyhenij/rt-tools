@@ -5,6 +5,7 @@
  *   node pr-call.mjs < hook-input.json          — one line of JSON, or nothing when it is no PR call
  *   node pr-call.mjs --shell < hook-input.json  — `pr_<part>=<quoted value>` lines for `eval`
  *   node pr-call.mjs --command '<shell line>'   — the same for a command given as text
+ *   --action <name>                             — the first call of the line with that action
  *
  * The body named by a file — `--body-file`, `-F`, `--description @<file>` — is read here, relative to
  * the `cwd` of the input; `-` is the here-document of the call.
@@ -21,7 +22,7 @@ const quote = (value) => `'${String(value).replace(/'/g, `'\\''`)}'`;
 
 export async function main(argv, stdin) {
     if (!READER) return '';
-    const { readPrCall } = await import(pathToFileURL(READER).href);
+    const { prCallsOf, readPrCall } = await import(pathToFileURL(READER).href);
     const at = argv.indexOf('--command');
     let input = {};
     try {
@@ -29,7 +30,10 @@ export async function main(argv, stdin) {
     } catch {
         return '';
     }
-    const call = readPrCall(input.tool_name, input.tool_input);
+    // `--action <name>`: the first call of the line that carries it, else the first call.
+    const wanted = argv.includes('--action') ? argv[argv.indexOf('--action') + 1] : null;
+    const all = at >= 0 && wanted ? prCallsOf(input.tool_input.command) : [];
+    const call = all.find((c) => c.actions.includes(wanted)) ?? readPrCall(input.tool_name, input.tool_input);
     if (call === null) return '';
     if (call.body === null && call.bodyFile !== null) {
         if (call.bodyFile === '-') call.body = call.stdin;

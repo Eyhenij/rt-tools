@@ -157,4 +157,28 @@ if want classes; then
         "$(node "$LAID/pr-call.mjs" --command 'az repos pr update --id 12 --draft false' | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>console.log(JSON.parse(s).actions.join(",")))')" 'ready'
 fi
 
+if want github; then
+    # Прежние наборы хуков сдачи гоняет проверка шага 2.1; здесь — что помощники больше не разбирают
+    # флаги вызова PR сами и читают его через `rt_pr_call`.
+    HELPERS='git-guard-delivery.sh git-guard-delivery-open.sh git-guard-delivery-body.sh git-guard-delivery-draft.sh git-guard-delivery-conflict.sh git-guard-delivery-epic.sh git-guard-delivery-folder.sh git-guard-delivery-identity.sh git-guard-delivery-merge.sh git-guard-delivery-pipeline.sh exam-guard.sh'
+    own=0
+    for f in $HELPERS; do
+        # Свой разбор: флаг базы, тела, заголовка, рецензента или черновика в выражении, или поиск
+        # самого вызова открытия и снятия черновика по словам.
+        n="$(grep -cE "\(\?:--(base|body|body-file|title)\||--reviewer\[|\((--draft|--reviewer)\|-[dr]\)|(gh|glab)\[\[:space:\]\]\+(pr|mr)\[\[:space:\]\]\+(create|ready|update)" "$HOOKS/$f")"
+        [ "$n" -eq 0 ] || { own=$((own + n)); echo "  свой разбор в $f: $n" >&2; }
+    done
+    report 'SC-AK-2153 — помощники хука сдачи не разбирают флаги вызова PR сами' "$own" 0
+    used=0
+    for f in $HELPERS; do grep -q 'rt_pr_call' "$HOOKS/$f" && used=$((used + 1)); done
+    report 'SC-AK-2153 — каждый помощник читает вызов через rt_pr_call' "$used" "$(printf '%s\n' $HELPERS | grep -c .)"
+    report 'SC-AK-2153 — хук сдачи не длиннее 400 строк' "$([ "$(wc -l < "$HOOKS/git-guard-delivery.sh")" -le 400 ] && echo yes)" yes
+
+    # Упоминание вызова в теле или в кавычках — не вызов: ни слияние, ни открытие.
+    report 'SC-AK-2153 — вызов внутри тела не читается вызовом' \
+        "$(bash -c ". '$HOOKS/pr-call.sh'; rt_pr_call \"git commit -m 'gh pr create -t x'\" && echo call || echo none")" none
+    report 'SC-AK-2153 — команда без клиента хостинга не запускает разбор' \
+        "$(bash -c "node() { echo started; }; . '$HOOKS/pr-call.sh'; rt_pr_call 'git status'; echo \"\${pr_client:-none}\"")" none
+fi
+
 suite_result "вызов PR на Azure DevOps${1:+: $1}"

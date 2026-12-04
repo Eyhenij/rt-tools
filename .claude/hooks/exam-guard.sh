@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/exam-guard.sh · 1cc9330a4ee3 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/exam-guard.sh · e54d418c4e0b · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command
-# Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
+# Requires: hooks/pr-call.sh, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
 # Exam guard: no edit goes through until the exam on the loaded rules has been passed this session.
 #
 # Why this way. The rules gate demands that a rule be loaded before an edit, and ends there: to
@@ -102,7 +102,10 @@ case "$tool" in
         # writes about lifting — a line in the proposals file, a commit body, an incident analysis
         # — was checked the same as the lifting itself, and the refusal came on an attempt to
         # describe this defect.
-        if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}(gh[[:space:]]+pr[[:space:]]+ready|glab[[:space:]]+mr[[:space:]]+update[^|;&]*--ready)([[:space:]]|\$)"; then
+        # The call is read by the PR call reader.
+        # shellcheck disable=SC1091
+        . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pr-call.sh" 2>/dev/null
+        if command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" ready && rt_pr_is ready; then
             ready=1
         else
             # Writing a file through a shell call is judged the same as an edit: an honest path
