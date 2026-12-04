@@ -358,4 +358,25 @@ report "SC-AK-2141 — пустой вход — отказ" "$(eng plan-ask-cal
 report "SC-AK-2141 — движок за пределом — выход отказан" "$(RT_PLAN_ASK_LIMIT=1 RT_FLOW_ENGINE="$TMP/slow.mjs" decision "$(exit_with '# План')")" deny
 report "SC-AK-2141 — правка движка хуком не судится" "$(decision "$(jq -cn --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Edit",tool_input:{file_path:"tools/task-flow-script.mjs"},cwd:$d}')")" PASS
 
+# --- SC-AK-2179 — окно судит заявления плана, пока метка не держится ---------------------------------
+# План с бюджетом ниже строк файла: без метки окно отказано по заявлению, с меткой заявления не судятся.
+C="$TMP/claims"
+(
+    mkdir -p "$C/src" && cd "$C" && git init -q && printf '1\n2\n3\n4\n5\n6\n' >src/a.mjs
+    "${G[@]}" add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
+    git checkout -qb "$BR" && mkdir -p "$F"
+    printf '# Plan\n\n## Decision\n\n| Part | What is chosen |\n| --- | --- |\n| Budget | `src/a.mjs` up to 2 lines; new code files: 0 |\n' >"$F/plan.md"
+    "${G[@]}" add -A && "${G[@]}" commit -qm plan
+)
+WIN='{"questions":[{"question":"Одобряете план RT-1?","header":"План","multiSelect":false,"options":[{"label":"Одобряю план RT-1","description":"Одобряю план RT-1"},{"label":"Не одобряю план RT-1","description":"Не одобряю план RT-1"}]}]}'
+claims_ask() {
+    (cd "$C" && node --input-type=module -e "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $WIN }, git, root: '$C', marksDir: '$TMP/claims-marks', tasksDir: 'docs/tasks', holds: () => $1, records: () => [], roles: () => [] };
+console.log(JSON.stringify(planAsk(ctx)));" 2>&1)
+}
+report "SC-AK-2179 — метка не держится — окно отказано по заявлению" "$(claims_ask false | jq -r '.text' | grep -c 'план не держит своих заявлений')" 1
+report "SC-AK-2179 — метка держится — заявления у окна не судятся" "$(claims_ask true | jq -r '.text' | grep -c 'план не держит своих заявлений')" 0
+
 suite_result "гейт плана"
