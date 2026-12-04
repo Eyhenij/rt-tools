@@ -83,7 +83,7 @@ function folderReasons(sources, model, read) {
     }
     const paths = untouchedPaths(sources, plan);
     if (paths.length > 0) {
-        const lift = 'edit each, or lift it by a committed decision of the progress: the path, «отказ от» and a reason';
+        const lift = 'edit each, or lift it by a committed decision of the progress: the path, «отказ от» and a reason of two words or more';
         reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')} — ${lift}`);
     }
     const changed = changedSincePlan(sources.git, plan);
