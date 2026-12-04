@@ -145,7 +145,11 @@ export class TestRtPageHeaderVerticalComponent {
         if (this.disabledSection()) {
             return PAGE_SECTIONS_DISABLED;
         }
-        return this.manySections() ? PAGE_SECTIONS_MANY : PAGE_SECTIONS;
+        const sections: ReadonlyArray<IRtPageHeader.Item> = this.manySections() ? PAGE_SECTIONS_MANY : PAGE_SECTIONS;
+
+        return this.allRead()
+            ? sections.map((section: IRtPageHeader.Item): IRtPageHeader.Item => ({ ...section, unread: false }))
+            : sections;
     });
 
     protected readonly railActions: Signal<ReadonlyArray<IRtPageHeader.Item>> = computed((): ReadonlyArray<IRtPageHeader.Item> => [
@@ -187,6 +191,8 @@ export class TestRtPageHeaderVerticalComponent {
     });
     /** История открывает панель жестом: съёмка ждёт её и не снимает кадр без неё. */
     public readonly overlay: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, { transform: booleanAttribute });
+    /** Всё прочитано: у разделов нет `unread`, и у кнопки меню телефона нет точки. */
+    public readonly allRead: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, { transform: booleanAttribute });
     public readonly user: InputSignal<IRtPageHeader.User> = input<IRtPageHeader.User>({ name: 'Анна' });
 
     constructor() {

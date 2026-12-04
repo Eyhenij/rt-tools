@@ -18,6 +18,7 @@
             [unread]="state() === State.CollapsedUnread ? 3 : 0"
             [quickQuestions]="questions"
             [sending]="state() === State.IntakeSending"
+            [intakeFailed]="state() === State.IntakeFailed"
             [captchaError]="
                 state() === State.CaptchaFailed
                     ? 'Проверка «я не робот» не загрузилась. Откройте окно ещё раз или отключите блокировщик рекламы.'

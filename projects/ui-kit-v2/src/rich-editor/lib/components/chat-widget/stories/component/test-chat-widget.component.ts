@@ -31,6 +31,7 @@ export enum ETestChatWidgetState {
     CollapsedUnread = 'collapsed unread',
     Intake = 'intake',
     IntakeSending = 'intake sending',
+    IntakeFailed = 'intake failed',
     Captcha = 'captcha',
     CaptchaFailed = 'captcha failed',
     Loading = 'loading',
@@ -40,7 +41,7 @@ export enum ETestChatWidgetState {
     Unavailable = 'unavailable',
 }
 
-/** Ширина кадра: 1440 и 768 — окно в углу, 375 — во весь экран. */
+/** Ширина кадра: 1440 — окно в углу, 768 и 375 — во весь экран (порог 1080). */
 export enum ETestChatWidgetWidth {
     Desktop = 1440,
     Tablet = 768,
@@ -73,6 +74,7 @@ const PEER: string = 'Анна Смирнова';
 const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [
     { id: 1, text: 'Сколько стоит?' },
     { id: 2, text: 'Как подключить канал?' },
+    { id: 3, text: 'Как попробовать демо?' },
 ];
 
 function thread(failed: boolean): IRtChat.Message[] {
@@ -169,6 +171,6 @@ export class TestRtChatWidgetComponent {
     constructor() {
         // Порог окна во весь экран берётся у ширины кадра, а не у окна витрины.
         const observer: TestNarrowObserver = inject(TestNarrowObserver);
-        effect((): void => observer.narrow.set(this.part() === 'frame' && this.width() === ETestChatWidgetWidth.Phone));
+        effect((): void => observer.narrow.set(this.part() === 'frame' && this.width() !== ETestChatWidgetWidth.Desktop));
     }
 }
