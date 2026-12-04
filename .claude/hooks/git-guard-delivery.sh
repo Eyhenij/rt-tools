@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery.sh · 728c027849c9 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery.sh · abdad35810aa · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool|mcp__.*__repo_pull_request_write|mcp__.*__wit_work_item_write
 # rt-hook-timeout: 3600
 # Requires: hooks/pr-call.sh, hooks/git-guard-delivery-open.sh, hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
@@ -343,6 +343,14 @@ command -v rt_delivery_merged >/dev/null 2>&1 && rt_delivery_merged
 [ -f "$rt_hooks_dir/git-guard-delivery-draft.sh" ] && . "$rt_hooks_dir/git-guard-delivery-draft.sh" 2>/dev/null
 command -v rt_delivery_draft_ready >/dev/null 2>&1 && rt_delivery_draft_ready
 
+# --- the client of another hosting ------------------------------------------------------
+# A `gh` or `glab` PR call in an Azure tree reaches another hosting or none.
+if command -v rt_pr_call >/dev/null 2>&1 && command -v rt_tree_host >/dev/null 2>&1 && [ "$(rt_tree_host)" = azure ] \
+    && rt_pr_call "$cmd" && case "$pr_client" in gh | glab) true ;; *) false ;; esac; then
+    unmet_class pr_create_wrong_host "this tree's hosting is Azure DevOps — open by az repos pr or the MCP tool. «${pr_client} ${pr_verb}» reaches another hosting or none: az repos pr create --target-branch <base> --work-items <task number>."
+    refuse pr_create_wrong_host
+fi
+
 # --- merging a PR --------------------------------------------------------------------------
 # The second line of the same condition that stands at the opening of a PR. The call is read by the PR
 # call reader: a mention in quotes or in a body is no call, and on `az` an `update` merges only by
@@ -366,6 +374,7 @@ fi
 # limit, and the opening is its largest subject. No helper — the opening is not judged.
 # shellcheck disable=SC1090
 [ -f "$rt_hooks_dir/git-guard-delivery-open.sh" ] && . "$rt_hooks_dir/git-guard-delivery-open.sh" 2>/dev/null
+command -v rt_delivery_link >/dev/null 2>&1 && rt_delivery_link
 command -v rt_delivery_open >/dev/null 2>&1 && rt_delivery_open
 
 exit 0

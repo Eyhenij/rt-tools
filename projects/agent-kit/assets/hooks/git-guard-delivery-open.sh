@@ -9,6 +9,48 @@
 # same record. It uses what the guard declared: `cmd`, `root`, `faults`, `unmet`, `unmet_class`,
 # `refuse`, `refuse_unmet`, `check_task`, the profile and the facts.
 
+# The hosting of the tree, `github` where the profile does not say.
+rt_open_host() {
+    if command -v rt_tree_host >/dev/null 2>&1; then rt_tree_host; else printf github; fi
+}
+
+# The work items a PR on Azure carries: exactly one, the number of the branch of the call. The task, the
+# branch and the PR carry one number, and the PR carries it by its link.
+#   rt_open_work_items <number of the branch> <named: 1 or empty> <the linked items> <items it had>
+rt_open_work_items() {
+    local number="$1" named="$2" items="$3 $4" item bad='' others=''
+    [ -n "$number" ] || return 0
+    if [ "$named" != 1 ] && [ -z "${4// /}" ]; then
+        unmet_class pr_create_wrong_number "the PR carries no linked work item. The task, the branch and the PR carry one number, and on Azure the PR carries it by its work item: --work-items ${number} (workItems: \"${number}\" of the MCP tool)."
+        return 0
+    fi
+    for item in $items; do
+        case "$item" in
+            '' ) ;;
+            *[!0-9]*) bad="${bad} ${item}" ;;
+            "$number") ;;
+            *) others="${others} ${item}" ;;
+        esac
+    done
+    items="$(printf '%s' "$items" | tr -s ' ' | sed 's/^ //; s/ $//')"
+    [ -n "$items" ] && [ -z "$bad" ] && [ -z "$others" ] && return 0
+    unmet_class pr_create_wrong_number "the PR would carry the work items «${items}». It carries exactly one, the number of its branch — ${number}: --work-items ${number}."
+}
+
+
+# A work item added to an open PR: `az repos pr work-item add`. The PR keeps exactly one, the number of
+# its branch, counted with the items it already has.
+rt_delivery_link() {
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" link && rt_pr_is link || return 0
+    local pull='' head had=''
+    command -v rt_pull_state >/dev/null 2>&1 && pull="$(cd "$root" && rt_pull_state "$pr_number" 2>/dev/null)"
+    head="$(printf '%s' "$pull" | jq -r '.branch // empty' 2>/dev/null)"
+    had="$(printf '%s' "$pull" | jq -r '(.workItems // []) | map(tostring) | join(" ")' 2>/dev/null)"
+    rt_open_work_items "$(rt_task_branch_number "${head:-$(rt_delivery_current_branch)}")" 1 "$pr_work_items" "${had:+ $had}"
+    [ -z "$faults" ] && return 0
+    refuse_unmet pr_create
+}
+
 rt_delivery_open() {
     command -v rt_pr_call >/dev/null 2>&1 || return 0
     rt_pr_call "$cmd" open && rt_pr_is open || return 0
@@ -66,7 +108,12 @@ ${faults}}" '{branch_name:$b, task_new:$t, before:$f}')"
             ;;
     esac
 
-    if [ -n "$title" ]; then
+    if [ "$(rt_open_host)" = azure ]; then
+        # On Azure the title is `[<Category>] <text>`, and the task is the one linked work item.
+        [ -z "$title" ] || printf '%s' "$title" | grep -qE "$title_re" \
+            || unmet_class pr_create_bad_title "the title «${title}» is not of the form [<Category>] <text>: one group of words in square brackets and a text after it. The PR list of the hosting shows the category, and the task is linked by its work item, not by the title."
+        rt_open_work_items "$(rt_task_branch_number "${pr_head:-$branch}")" "$pr_work_items_named" "$pr_work_items" ''
+    elif [ -n "$title" ]; then
         printf '%s' "$title" | grep -qE "$title_re" \
             || unmet_class pr_create_bad_title "the title of the request does not start with the number of the task. In the list of requests the body is invisible, and the line of the link lives exactly there — without the number in the title the PR cannot be matched to the task."
         # The number is extracted from the part of the title the form itself recognised, not by a second

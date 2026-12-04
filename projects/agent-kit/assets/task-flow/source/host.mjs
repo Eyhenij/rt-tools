@@ -14,7 +14,9 @@
  *   remoteBranch(name)       the server holds the branch
  *   remoteBranches(prefix)   [{ name, sha }] — the branches on the server whose name begins so
  *   remoteContains(sha)      a branch on the server holds the commit
- *   pulls(head)              [{ number, state, base, reviewers, headRefOid }] — the PRs of a branch
+ *   kind()                   `azure` where the tree profile names it, else `github`
+ *   pulls(head)              [{ number, state, base, reviewers, headRefOid, draft }] — the PRs of a
+ *                            branch; `draft` is read on Azure only
  *   mergedPulls()            [{ number, head, headRefOid, base, mergedAt }] — the merged PRs of the repository
  *   inRemote(sha, branch)    the commit lies in `origin/<branch>`
  *   openPulls()              [{ number, head, headRefOid, base, createdAt }] — the open PRs of the
@@ -255,6 +257,7 @@ export function open() {
     };
 
     return {
+        kind: () => (azure ? 'azure' : 'github'),
         issue: (number) => read(`issue:${number}`, () => reads.issue(number)),
         remoteBranch: (name) => read(`remote:${name}`, () => git(['ls-remote', '--heads', 'origin', name]).stdout.trim() !== ''),
         remoteBranches: (prefix) => read(`remotes:${prefix}`, () => heads(git(['ls-remote', '--heads', 'origin', `${prefix}*`]).stdout)),

@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · d0574dcf4cb7 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 4135f81e2028 · правится надстройкой, не здесь
 /**
  * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
  * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
@@ -86,6 +86,7 @@ function pullOf(pr) {
         head: shortRef(pr.sourceRefName),
         headRefOid: pr.lastMergeSourceCommit?.commitId ?? null,
         reviewers: (pr.reviewers ?? []).map((r) => r?.uniqueName ?? r?.displayName).filter(Boolean),
+        draft: pr.isDraft === true,
         mergedAt: pr.status === 'completed' ? (pr.closedDate ?? null) : null,
         createdAt: Date.parse(pr.creationDate ?? ''),
     };

@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/host.mjs · e888eb6f01ef · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host.mjs · 2a1d5fb760dc · правится надстройкой, не здесь
 /**
  * The source «source.host» of the task flow description: the hosting and the work queue, read by
  * the board module of the tree and by `git` against the server.
@@ -15,7 +15,9 @@
  *   remoteBranch(name)       the server holds the branch
  *   remoteBranches(prefix)   [{ name, sha }] — the branches on the server whose name begins so
  *   remoteContains(sha)      a branch on the server holds the commit
- *   pulls(head)              [{ number, state, base, reviewers, headRefOid }] — the PRs of a branch
+ *   kind()                   `azure` where the tree profile names it, else `github`
+ *   pulls(head)              [{ number, state, base, reviewers, headRefOid, draft }] — the PRs of a
+ *                            branch; `draft` is read on Azure only
  *   mergedPulls()            [{ number, head, headRefOid, base, mergedAt }] — the merged PRs of the repository
  *   inRemote(sha, branch)    the commit lies in `origin/<branch>`
  *   openPulls()              [{ number, head, headRefOid, base, createdAt }] — the open PRs of the
@@ -256,6 +258,7 @@ export function open() {
     };
 
     return {
+        kind: () => (azure ? 'azure' : 'github'),
         issue: (number) => read(`issue:${number}`, () => reads.issue(number)),
         remoteBranch: (name) => read(`remote:${name}`, () => git(['ls-remote', '--heads', 'origin', name]).stdout.trim() !== ''),
         remoteBranches: (prefix) => read(`remotes:${prefix}`, () => heads(git(['ls-remote', '--heads', 'origin', `${prefix}*`]).stdout)),

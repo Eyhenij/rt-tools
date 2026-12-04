@@ -279,4 +279,131 @@ if want guards; then
         "$(draft_of 'gh pr create -d -t x')|$(draft_of 'az repos pr create --draft -t develop')|$(draft_of '' "$IN_MCP")|$(draft_of "az repos pr create -t develop -d 'text'")" 'draft|draft|draft|ready'
 fi
 
+if want open; then
+    no_night
+    # Дерево Azure с формой ветки `type/key-number` и базой `develop` на ветке `fix/RT-7`.
+    open_tree() {
+        local dir
+        dir="$(az_tree "${1:-return 1;}" "${2:-fix/RT-7}")"
+        printf '{"variants":{"host":"azure"},"flow":{"branch":"type/key-number","base":"develop","epics":false}}\n' > "$dir/.claude/rt-kit.json"
+        printf '%s' "$dir"
+    }
+    T="$(open_tree)"
+    op() { said "$(sh_guard "$T" "az repos pr create --target-branch develop $1")" "$2"; }
+    report 'SC-AK-2157 — заголовок без номера с карточкой ветки не отказан' "$(op "--title '[Fix] text' --work-items 7" .)" 'PASS:no'
+    report 'SC-AK-2158 — PR без карточки отказан и называет --work-items 7' "$(op "--title '[Fix] text'" 'work-items 7')" 'deny:yes'
+    report 'SC-AK-2158 — MCP create без workItems отказан' \
+        "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","title":"[Fix] text"}')" 'work-items 7')" 'deny:yes'
+    report 'SC-AK-2159 — карточка другого номера отказана и названы 7 и 8' "$(op "--title '[Fix] t' --work-items 8" '«8».*— 7')" 'deny:yes'
+    report 'SC-AK-2159 — две карточки отказаны и названы обе' "$(op "--title '[Fix] t' --work-items 7 8" '«7 8».*— 7')" 'deny:yes'
+    report 'SC-AK-2215 — пустые и нечисловые workItems отказаны с найденным и 7' \
+        "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":""}')" '«».*— 7')|$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"seven"}')" '«seven».*— 7')" \
+        'deny:yes|deny:yes'
+    for t in 'Fix the menu' '[Fix]' '[Fix]  '; do
+        report "SC-AK-2221 — заголовок «$t» отказан и называет форму" "$(op "--title '$t' --work-items 7" '\[<Category>\] <text>')" 'deny:yes'
+    done
+    report 'SC-AK-2221 — заголовок «[Bug fix] the menu» не отказан' "$(op "--title '[Bug fix] the menu' --work-items 7" .)" 'PASS:no'
+    report 'SC-AK-2201 — gh pr create в дереве Azure отказан' "$(said "$(sh_guard "$T" 'gh pr create --base develop')" "hosting is Azure DevOps")" 'deny:yes'
+    report 'SC-AK-2201 — glab mr create в дереве Azure отказан' "$(said "$(sh_guard "$T" 'glab mr create')" "hosting is Azure DevOps")" 'deny:yes'
+    rm -rf "$T"
+
+    T="$(open_tree 'return 1;' fix/AB-1)"
+    report 'SC-AK-2216 — номер сравнивается с веткой вызова, а не с выгруженной' \
+        "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"7"}')" 'work item')|$(op "--source-branch fix/RT-7 --title '[Fix] t' --work-items 7" 'work item')|$(op "--title '[Fix] t' --work-items 7" '«7».*— 1')" \
+        'PASS:no|PASS:no|deny:yes'
+    rm -rf "$T"
+
+    T="$(open_tree "printf '%s' '{\"exists\":true,\"number\":12,\"branch\":\"fix/RT-7\",\"draft\":true,\"reviewed\":false,\"workItems\":[7]}';")"
+    report 'SC-AK-2191 — на Azure ни открытие, ни снятие черновика не спрашивают рецензента' \
+        "$(said "$(guard "$T" $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"7","isDraft":true}')" review)|$(said "$(guard "$T" $MCP '{"action":"update","pullRequestId":12,"isDraft":false}')" review)|$(op "--title '[Fix] t' --work-items 7" review)" \
+        'PASS:no|PASS:no|PASS:no'
+    report 'SC-AK-2211 — вторая карточка к PR отказана и названы 7 и 8' \
+        "$(said "$(sh_guard "$T" 'az repos pr work-item add --id 12 --work-items 8')" '«8 7».*— 7')" 'deny:yes'
+    rm -rf "$T"
+    T="$(open_tree "printf '%s' '{\"exists\":true,\"number\":13,\"branch\":\"fix/RT-7\",\"workItems\":[]}';")"
+    report 'SC-AK-2211 — карточка ветки к PR без карточек не отказана' \
+        "$(said "$(sh_guard "$T" 'az repos pr work-item add --id 13 --work-items 7')" .)" 'PASS:no'
+
+    # Проверка готовности перед отправкой спрашивает хуки вызовом `az`.
+    cat > "$WORK/record.sh" <<EOF
+#!/usr/bin/env bash
+jq -r '.tool_input.command' > "$WORK/asked"
+EOF
+    chmod +x "$WORK/record.sh"
+    asked="$(cd "$T" && CLAUDE_PROJECT_DIR="$T" bash -c ". '$DEFAULTS/branch.sh'; . '$DEFAULTS/project.sh'; . '$HOOKS/git-guard-push-ready.sh'; rt_push_ready_ask '$WORK/record.sh' '$T' develop" >/dev/null 2>&1; cat "$WORK/asked" 2>/dev/null)"
+    report 'SC-AK-2200 — хуки спрошены вызовом az с карточкой ветки' "$asked" 'az repos pr create --target-branch develop --work-items 7'
+    rm -rf "$T"
+
+    # Экзамен считает открытие через MCP открытием PR.
+    EX="$(mktemp -d "$WORK/ex-XXXX")"; mkdir -p "$EX/.claude"; printf '{"variants":{"host":"azure"}}\n' > "$EX/.claude/rt-kit.json"
+    tr_of() { local p="$WORK/turn-$RANDOM.jsonl"; printf '%s\n' "$@" > "$p"; printf '%s' "$p"; }
+    passed="$(jq -cn '{type:"user",message:{content:[{type:"tool_result",content:"EXAM: passed 5 of 5"}]}}')"
+    mcp_open="$(jq -cn '{type:"assistant",message:{content:[{type:"tool_use",name:"mcp__ado__repo_pull_request_write",input:{action:"create",title:"[Fix] t",workItems:"7"}}]}}')"
+    exam_ready() {
+        jq -n --arg p "$1" '{session_id:"tests",tool_name:"mcp__ado__repo_pull_request_write",tool_input:{action:"update",pullRequestId:12,isDraft:false},transcript_path:$p}' \
+            | CLAUDE_PROJECT_DIR="$EX" "$HOOKS/exam-guard.sh" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' | grep . || echo PASS
+    }
+    report 'SC-AK-2210 — открытие через MCP требует экзамена до снятия черновика' \
+        "$(exam_ready "$(tr_of "$passed" "$mcp_open")")|$(exam_ready "$(tr_of "$passed" "$mcp_open" "$passed")")|$(exam_ready "$(tr_of "$passed")")" 'deny|PASS|PASS'
+    rm -rf "$EX"
+
+    # Мера «работа сдана»: на Azure без рецензента, на GitHub с ним, как прежде.
+    hand() {
+        node --input-type=module -e "
+            import { handed } from '$ASSETS/task-flow/measure/pr.mjs';
+            const pulls = [{ state: 'OPEN', draft: process.argv[2] === 'draft', reviewers: [], headRefOid: 'a' }];
+            const host = { kind: () => process.argv[1], remoteBranch: () => true, remoteContains: () => true, pulls: () => pulls, issue: () => ({ open: true, status: 'review' }) };
+            const git = { branch: () => 'fix/RT-7', taskOf: () => 7 };
+            const folder = { archived: () => ({ sha: 'a' }) };
+            console.log(handed({ git, host, folder })());
+        " "$1" "${2:-}"
+    }
+    report 'SC-AK-2225 — на Azure активный не черновик PR без рецензента — работа сдана' "$(hand azure)|$(hand azure draft)" 'true|false'
+    report 'SC-AK-2225 — на GitHub без рецензента работа не сдана' "$(hand github)" false
+fi
+
+if want folder; then
+    no_night
+    # Дерево Azure с папкой задачи в рабочей копии и базой `develop` на ветке `fix/RT-7`; папка на диске.
+    G=(git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false)
+    wc_tree() {
+        local dir
+        dir="$(az_tree "${1:-return 1;}" fix/RT-7)"
+        printf '{"variants":{"host":"azure"},"flow":{"taskFolder":"workcopy","base":"develop","branch":"type/key-number","epics":false}}\n' > "$dir/.claude/rt-kit.json"
+        printf '.claude/\n' > "$dir/.gitignore"
+        (cd "$dir" && git checkout -q -b develop && "${G[@]}" add -A && "${G[@]}" commit -qm 'chore: старт' \
+            && git update-ref refs/remotes/origin/develop HEAD && git checkout -q -B fix/RT-7)
+        mkdir -p "$dir/docs/tasks/fix/RT-7"
+        printf '# Plan\n' > "$dir/docs/tasks/fix/RT-7/plan.md"
+        printf '%s' "$dir"
+    }
+    PULL="printf '%s' '{\"exists\":true,\"number\":12,\"branch\":\"fix/RT-7\",\"draft\":true,\"reviewed\":true,\"run\":\"success\",\"base\":\"develop\"}';"
+    T="$(wc_tree "$PULL")"
+    AZ_OPEN="az repos pr create --target-branch develop --title '[Fix] t' --work-items 7"
+    MCP_OPEN='{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","title":"[Fix] t","workItems":"7"}'
+    report 'SC-AK-2168 — открытие az отказано за папку на диске' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
+    report 'SC-AK-2168 — открытие MCP отказано за папку на диске' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'rm -rf docs/tasks/fix/RT-7')" 'deny:yes'
+    report 'SC-AK-2202 — снятие черновика на az отказано за папку' "$(said "$(sh_guard "$T" 'az repos pr update --id 12 --draft false')" 'docs/tasks/fix/RT-7')" 'deny:yes'
+    report 'SC-AK-2202 — слияние автозавершением MCP отказано за папку' \
+        "$(said "$(guard "$T" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'docs/tasks/fix/RT-7')" 'deny:yes'
+
+    # Несведённое соглашение, названное замороженной копией плана.
+    mkdir -p "$T/.git/rt-kit/approval/fix/RT-7" "$T/docs/specs/x/proposed/y"
+    printf '# Plan\n\n**Draft:** `docs/specs/x/proposed/y/`\n' > "$T/.git/rt-kit/approval/fix/RT-7/plan.md"
+    printf '# y\n' > "$T/docs/specs/x/proposed/y/spec.md"
+    (cd "$T" && "${G[@]}" add docs/specs && "${G[@]}" commit -qm 'docs: черновик')
+    rm -rf "${T:?}/docs/tasks"
+    report 'SC-AK-2168 — открытие az отказано за несведённое соглашение' "$(said "$(sh_guard "$T" "$AZ_OPEN")" 'unmerged agreement')" 'deny:yes'
+    report 'SC-AK-2168 — открытие MCP отказано за несведённое соглашение' "$(said "$(guard "$T" $MCP "$MCP_OPEN")" 'unmerged agreement')" 'deny:yes'
+    rm -rf "$T"
+
+    # Коммит ветки добавил файл под папку: открытие MCP называет коммит, который выбросить.
+    T="$(wc_tree "$PULL")"
+    (cd "$T" && "${G[@]}" add -f docs && "${G[@]}" commit -qm 'docs: папка' && "${G[@]}" rm -rq docs/tasks && "${G[@]}" commit -qm 'docs: снята')
+    ADDED="$(git -C "$T" log --format=%h -1 HEAD~1)"
+    report 'SC-AK-2202 — открытие MCP после коммита с папкой называет выброс коммита' \
+        "$(said "$(guard "$T" $MCP "$MCP_OPEN")" "git rebase --onto $ADDED\\^ $ADDED")" 'deny:yes'
+    rm -rf "$T"
+fi
+
 suite_result "вызов PR на Azure DevOps${1:+: $1}"

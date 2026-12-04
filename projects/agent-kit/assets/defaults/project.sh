@@ -250,8 +250,13 @@ RT_LOCAL_CONNECTIONS="${RT_LOCAL_CONNECTIONS:-}"
 # at all.
 RT_SCRATCH_PORT_RE="${RT_SCRATCH_PORT_RE:-}"
 
-# The form of the number in the PR title. The same number stands on the task and on the branch.
-RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+# The form of the number in the PR title. The same number stands on the task and on the branch. On
+# Azure the title is `[<Category>] <text>` and carries no number: the task is its one linked work item.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[^]]+\][[:space:]]+[^[:space:]]}"
+else
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+fi
 
 # What creates a task and what audits the work queue. They go into the refusal text of the delivery
 # guard: a refusal without an action is bypassed, not carried out.

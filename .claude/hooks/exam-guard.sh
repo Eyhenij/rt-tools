@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/exam-guard.sh · 847e0bc2ea38 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/exam-guard.sh · 5595a75785ac · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command|mcp__.*__repo_pull_request_write
 # Requires: hooks/pr-call.sh, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
 # Exam guard: no edit goes through until the exam on the loaded rules has been passed this session.
@@ -196,7 +196,10 @@ if [ "$ready" = "1" ]; then
         # same, so counting from the found command stays correct.
         | [ .[] | {
               cmd: (if .type == "assistant"
-                    then ([(.message.content // [])[] | select(.type == "tool_use") | (.input.command // "")] | join("\n"))
+                    then ([(.message.content // [])[] | select(.type == "tool_use")
+                           # An opening by the MCP tool of Azure DevOps counts as `az repos pr create`.
+                           | if ((.name // "") | test("^mcp__.+__repo_pull_request_write$")) and ((.input.action // "") == "create")
+                             then "az repos pr create" else (.input.command // "") end] | join("\n"))
                     else "" end),
               say: (if .type == "assistant" then ""
                     elif .type == "user" then

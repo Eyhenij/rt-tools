@@ -85,6 +85,7 @@ function pullOf(pr) {
         head: shortRef(pr.sourceRefName),
         headRefOid: pr.lastMergeSourceCommit?.commitId ?? null,
         reviewers: (pr.reviewers ?? []).map((r) => r?.uniqueName ?? r?.displayName).filter(Boolean),
+        draft: pr.isDraft === true,
         mergedAt: pr.status === 'completed' ? (pr.closedDate ?? null) : null,
         createdAt: Date.parse(pr.creationDate ?? ''),
     };

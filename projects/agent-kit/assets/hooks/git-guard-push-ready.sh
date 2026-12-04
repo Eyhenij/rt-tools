@@ -39,10 +39,22 @@ rt_push_ready_base() {
     fi
 }
 
+# The opening call the guards are asked with, in the form of the hosting of the tree: on Azure the PR
+# carries the work item of the branch number, and a `gh` call there is refused by itself.
+#   rt_push_ready_call <base of the PR>
+rt_push_ready_call() {
+    if command -v rt_tree_host >/dev/null 2>&1 && [ "$(rt_tree_host)" = azure ]; then
+        printf 'az repos pr create --target-branch %s --work-items %s' "$1" \
+            "$(command -v rt_task_branch_number >/dev/null 2>&1 && rt_task_branch_number "$(git branch --show-current 2>/dev/null)")"
+    else
+        printf 'gh pr create --base %s' "$1"
+    fi
+}
+
 # The reason a guard refuses the opening of a PR with, or nothing.
 #   rt_push_ready_ask <file of the guard> <root> <base of the PR>
 rt_push_ready_ask() {
-    jq -cn --arg c "gh pr create --base $3" --arg d "$2" \
+    jq -cn --arg c "$(rt_push_ready_call "$3")" --arg d "$2" \
         '{session_id:"push-ready", tool_name:"Bash", tool_input:{command:$c}, cwd:$d}' \
         | CLAUDE_PROJECT_DIR="$2" bash "$1" 2>/dev/null \
         | jq -r --arg h "${1##*/}" 'select(.hookSpecificOutput.permissionDecision == "deny")
@@ -126,7 +138,7 @@ rt_push_ready_unmet() (
             break
         done
         if [ -n "$epic" ]; then
-            command -v rt_epic_pull_base >/dev/null 2>&1 && rt_epic_pull_base "$epic" "gh pr create --base $base"
+            command -v rt_epic_pull_base >/dev/null 2>&1 && rt_epic_pull_base "$epic" "$(rt_push_ready_call "$base")"
         elif [ -n "$state" ] && git rev-parse --verify --quiet "refs/remotes/origin/$main_branch" >/dev/null 2>&1 \
             && ! git merge-base --is-ancestor "origin/$main_branch" HEAD 2>/dev/null; then
             behind="$(git rev-list --count "HEAD..origin/$main_branch" 2>/dev/null)"

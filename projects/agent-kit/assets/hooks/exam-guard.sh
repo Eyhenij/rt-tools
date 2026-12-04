@@ -195,7 +195,10 @@ if [ "$ready" = "1" ]; then
         # same, so counting from the found command stays correct.
         | [ .[] | {
               cmd: (if .type == "assistant"
-                    then ([(.message.content // [])[] | select(.type == "tool_use") | (.input.command // "")] | join("\n"))
+                    then ([(.message.content // [])[] | select(.type == "tool_use")
+                           # An opening by the MCP tool of Azure DevOps counts as `az repos pr create`.
+                           | if ((.name // "") | test("^mcp__.+__repo_pull_request_write$")) and ((.input.action // "") == "create")
+                             then "az repos pr create" else (.input.command // "") end] | join("\n"))
                     else "" end),
               say: (if .type == "assistant" then ""
                     elif .type == "user" then

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · defaults/project.sh · 4f33bf9610b1 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · defaults/project.sh · ff227b54fd5a · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx
@@ -148,6 +148,14 @@ rt_flow_field() {
     printf '%s' "${value:-$2}"
 }
 
+# The hosting of the tree, `variants.host` of `.claude/rt-kit.json`: `github` without the field. The
+# delivery guards judge by it what a PR call of the tree is called and which conditions hold there.
+rt_tree_host() {
+    local value
+    value="$(jq -r '.variants.host // empty' "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
+    printf '%s' "${value:-github}"
+}
+
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
 # with the task folder and with the archive. If there is no common ancestor, there is nothing to
 # compare with — the check stays silent. The tree names it by `flow.base`; without the field — `main`.
@@ -243,8 +251,13 @@ RT_LOCAL_CONNECTIONS="${RT_LOCAL_CONNECTIONS:-}"
 # at all.
 RT_SCRATCH_PORT_RE="${RT_SCRATCH_PORT_RE:-}"
 
-# The form of the number in the PR title. The same number stands on the task and on the branch.
-RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+# The form of the number in the PR title. The same number stands on the task and on the branch. On
+# Azure the title is `[<Category>] <text>` and carries no number: the task is its one linked work item.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[^]]+\][[:space:]]+[^[:space:]]}"
+else
+    RT_TASK_TITLE_RE="${RT_TASK_TITLE_RE:-^\[[A-Za-z]+-[0-9]+\][[:space:]]+[^[:space:]]}"
+fi
 
 # What creates a task and what audits the work queue. They go into the refusal text of the delivery
 # guard: a refusal without an action is bypassed, not carried out.
