@@ -81,6 +81,13 @@
   до гидратации при открытии с сервера, сброс формы и ошибка отправки первого письма — свойства кита
   или новые входы, вне брифа. Владельцу в окне одобрения витрины показаны обе оговорки: пузыри по
   тексту против растянутых в макете и скрепка вместо «плюса». Affected stage of the plan: 3.
+- **Расхождения с решением плана** — Affected stage of the plan: 2.
+`projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.logic.spec.ts` отказ от SC-UKV-2112: сценарий перенумерован в SC-UKV-2133, главная заняла 2110…2130.
+`projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/stories/component/test-chat-widget.component.ts` превышение: обёртка витрины, которую требует правило `rt-tools-storybook`; план её не назвал.
+`projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts` превышение: 294 строки при 260 — фокус окна, Escape, ловушка фокуса, имя кнопки и проверки полей после двух кругов ревью.
+`projects/ui-kit-v2/src/lib/i18n/rt-kit-labels.en.ts` превышение: 17 строк при 16 — строка комментария над группой ключей виджета.
+`projects/ui-kit-v2/.storybook/showcase-labels.ru.ts` превышение: 17 строк при 16 — та же строка комментария.
+new code files превышение: 9 при 7 — обёртка витрины и файл историй, которые план не посчитал.
 - **Проверка шага 4.1 заменена:** `node tools/check-kit-approval.mjs` → exit 0
 - **Проверка шага 4.2 заменена:** `grep -c '^- \*\*Передано выпуску:\*\*' docs/tasks/RT-3901-chat-widget/progress.md` → = 1
 - **Проверка шага 4.3 заменена:** `grep -c '^- \*\*Передано выпуску:\*\*' docs/tasks/RT-3901-chat-widget/progress.md` → = 1
