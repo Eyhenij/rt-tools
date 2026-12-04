@@ -5,7 +5,11 @@
 - **State:** `разбор-кончился`
 - **Stage:** 2 of 2 — both stages done, every step marked by the engine
 - **Done:** the measure in the package, the script `owner:pr`, the labels, the recount, the draft's baseline; the live check
-- **Next step:** review round one by `qa-engineer`, `goal-critic`, `product-strategist`
+- **Next step:** two review rounds closed, `main` merged on 4 December; the push set waits for the
+  check of the branch by its plan: it cannot name a file at the root of the tree (`package.json`,
+  `.prettierignore`), the defect of RT-3939, and it refuses two edits made inside the last merge
+  (`tools/doc-paths-allowlist.json`, `tools/owner-per-pr.mjs`). After those: the roles read the lines
+  «Файл добавлен», the owner approves them in `plan-window`, the set, the folder taken apart, the PR
 - **PR:** not open yet
 
 ## Steps
@@ -62,8 +66,16 @@
   the extract, the bounds of git as moments, the separator of pnpm and the fixes of both rounds were
   not in the count of the plan, and the measure moved to a module of its own by the size limit;
   `owner-nudges.mjs` itself grew by 16 lines. Affected stage of the plan: 1.
-- **Превышение `projects/agent-kit/tests/owner-nudges.test.sh`: плюс 145 строк против плюс 110** —
+- **Превышение `projects/agent-kit/tests/owner-nudges.test.sh` 175 → 320 строк, план давал плюс 110** —
   the cases of the fixes of both rounds. Affected stage of the plan: 1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/spec.md` — the spec of the footprint row, named by its folder in the plan; a folder names no file for the check of the plan.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/scenarios.md` — the scenarios SC-AK-2260…2264 of step 1.1, in the same folder.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/implementation.md` — the bindings of step 1.2, in the same folder.
+- **Файл добавлен:** `./package.json` — the script `owner:pr` of step 2.1; the plan named the file without a folder.
+- **Файл добавлен:** `projects/agent-kit/assets/checks/owner-per-pr.mjs` — the measure per PR moved out of `owner-nudges.mjs` by the size limit of code.
+- **Файл добавлен:** `tools/owner-per-pr.mjs` — the laid-out copy of the new module.
+- **Файл добавлен:** `./.prettierignore` — the laid-out copy hides from the formatter, as every laid-out file does.
+- **Файл добавлен:** `tools/doc-paths-allowlist.json` — an address of a local incident record that came with the merge of `main`, entered like the earlier ones of that directory.
 - **Отказ от одного модуля: мера на PR живёт в `projects/agent-kit/assets/checks/owner-per-pr.mjs`** —
   with both rounds `owner-nudges.mjs` grew to 688 lines past the limit of 500 for code, and the
   check of size asks to split it. The new module holds the measure and its command line;
