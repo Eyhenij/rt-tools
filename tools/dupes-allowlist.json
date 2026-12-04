@@ -19,6 +19,10 @@
     "value admin-panel @ BEM_BLOCK @ libs/message-bus-admin/postmortems/ui ~ BEM_BLOCK @ libs/message-bus-admin/proposals/ui ~ BEM_BLOCK @ libs/message-bus-admin/summaries/ui ~ BEM_BLOCK @ libs/message-bus-admin/usage/ui": {
       "reason": "the tree's linter demands a local constant of the block name in every component and refuses a shared declaration",
       "task": "RT-841"
+    },
+    "value rt-chat-widget @ BEM_BLOCK @ projects/ui-kit-v2 ~ WIDGET_TAG @ apps/chat-widget": {
+      "reason": "one name over two deliveries of the support widget: the kit block of the Angular component and the tag of the framework-free embed script; a page takes one of them, never both",
+      "task": "RT-3901"
     }
   },
   "debt": {}

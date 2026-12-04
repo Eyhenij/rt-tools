@@ -92,7 +92,7 @@ export class RtChatComponent {
 
     /** Поле ответа того вида, который сейчас стоит: черновик читается и пишется через него. */
     readonly #replyFields: Signal<IRtChatReplyFields> = computed((): IRtChatReplyFields => ({
-        messenger: this.messenger(),
+        messenger: this.promptReply(),
         rich: this.richComposer(),
         prompt: this.promptInput(),
         composer: this.messageComposer(),
@@ -159,6 +159,9 @@ export class RtChatComponent {
     protected readonly canSend: Signal<boolean> = computed((): boolean =>
         rtChatCanSend(this.composerDisabled(), this.#formValue(), this.attachments())
     );
+
+    /** Поле ответа вида мессенджера: его ставит сам вид мессенджера или вход `promptComposer` */
+    protected readonly promptReply: Signal<boolean> = computed((): boolean => this.messenger() || this.promptComposer());
 
     /** Подписи дней над первым сообщением каждого дня — только в виде мессенджера */
     protected readonly dayLabels: Signal<ReadonlyMap<number | string, string>> = computed((): ReadonlyMap<number | string, string> =>
@@ -309,6 +312,14 @@ export class RtChatComponent {
         transform: booleanAttribute,
     });
 
+    /**
+     * Поле ответа вида мессенджера (большое поле, скрепка и круглая кнопка внутри рамки) при обычных
+     * пузырях: подпись автора, свой пузырь серый, время с датой. С `messenger` ничего не меняет.
+     */
+    public readonly promptComposer: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
     public readonly showRefresh: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
@@ -444,7 +455,7 @@ export class RtChatComponent {
         if (files.length === 0) {
             return;
         }
-        if (this.richComposer() || this.messenger()) {
+        if (this.richComposer() || this.promptReply()) {
             // Новый массив на каждый drop — effect композера видит каждое перетаскивание.
             this.droppedFiles.set([...files]);
             return;

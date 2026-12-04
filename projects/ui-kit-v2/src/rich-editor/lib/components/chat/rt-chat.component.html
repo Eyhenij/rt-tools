@@ -259,7 +259,7 @@
                 <div rtElem="composer-bar" qa-dataid="chat-composer-bar">
                     <ng-container [rtSlotOutlet]="composerBarSlots()" />
                 </div>
-                @if (messenger()) {
+                @if (promptReply()) {
                     <!-- Поле ответа мессенджера: одна рамка, скрепка и кнопки потребителя внутри неё слева -->
                     <input
                         #composerFileEl

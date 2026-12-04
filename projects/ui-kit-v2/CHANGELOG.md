@@ -1,3 +1,20 @@
+# [0.57.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.56.0...rt-ui-kit-v2%400.57.0) (2026-12-04)
+
+### Bug Fixes
+
+- **rt:ui-kit-v2:** вход icon у rt-kbd принимает имя значка кита (RT-3894) ([85984a1](https://github.com/Eyhenij/rt-tools/commit/85984a11241de28707ee7678c70b6038004b24d1))
+- **rt:ui-kit-v2:** знаки клавиш, страница стенда и проверки набора после третьего круга ревью (RT-3894) ([3185eee](https://github.com/Eyhenij/rt-tools/commit/3185eee275c53496bfd0578f77eb7d95aec23c13))
+- **rt:ui-kit-v2:** значок часов очереди — text/primary, как в кадрах; наведение строки в снимке (RT-3894) ([e07e122](https://github.com/Eyhenij/rt-tools/commit/e07e1227b37aaed3665bd40e1b07d8370d62aff4))
+- **rt:ui-kit-v2:** очередь, строка сбоя и рост поля после первого круга ревью (RT-3894) ([681446f](https://github.com/Eyhenij/rt-tools/commit/681446fac7b7320d5bdb591e58a718bdb16a9d89))
+- **rt:ui-kit-v2:** поле fixed, полоса очереди и якоря сквозных тестов после второго круга ревью (RT-3894) ([ddfb822](https://github.com/Eyhenij/rt-tools/commit/ddfb822a939b2c3aed0b5d45973328fe170dcfc9))
+- **rt:ui-kit-v2:** полосу очереди обрезает рамка поля, а не своё скругление (RT-3894) ([1b88bd7](https://github.com/Eyhenij/rt-tools/commit/1b88bd77cffd2a187f99fe1d3634074173386144))
+
+### Features
+
+- **rt:ui-kit-v2:** знаки клавиш в кнопках правки очереди, компонент rt-kbd и значок enter (RT-3894) ([4fe01a3](https://github.com/Eyhenij/rt-tools/commit/4fe01a37bb2051ac97efe42b0455e2f198b07f2c))
+- **rt:ui-kit-v2:** истории очереди, сбоя под вопросом и роста поля, строка сбоя своим компонентом (RT-3894) ([0a8f310](https://github.com/Eyhenij/rt-tools/commit/0a8f3101b5f9a6dc19d801dfc81dc79186ab7eb5))
+- **rt:ui-kit-v2:** очередь вопросов, сбой под вопросом и рост поля по тексту (RT-3894) ([78456c6](https://github.com/Eyhenij/rt-tools/commit/78456c6e52e782203c3ba6b0658e9d68bf0eed99))
+
 # [0.56.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.55.1...rt-ui-kit-v2%400.56.0) (2026-12-01)
 
 ### Bug Fixes
