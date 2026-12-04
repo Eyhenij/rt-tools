@@ -43,6 +43,7 @@ const BEM_BLOCK: string = 'rt-empty-state';
     host: {
         class: BEM_BLOCK,
         '[class.rt-empty-state--framed]': 'framed()',
+        '[class.rt-empty-state--danger]': 'danger()',
     },
 })
 export class RtEmptyStateComponent {
@@ -57,6 +58,11 @@ export class RtEmptyStateComponent {
 
     /** Пунктирная рамка вокруг заглушки — так она читается как зона, куда бросают файл. */
     public readonly framed: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
+    /** Заглушка ошибки: значок цвета danger на подложке danger. Чат, список и виджет включают её этим входом. */
+    public readonly danger: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 }

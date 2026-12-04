@@ -39,6 +39,11 @@
             border-radius: var(--rt-empty-state-frame-radius);
         }
 
+        /* Заглушка ошибки: подложка значка тона danger, сам значок красит rt-icon по входу color. */
+        &--danger {
+            --rt-empty-state-icon-wrap-bg: var(--rt-color-state-danger-bg);
+        }
+
         /* Слот иллюстрации (проецируемая графика вместо иконки) — скрыт, если пуст. */
         &__illustration {
             &:empty {
