@@ -31,6 +31,17 @@
 Поэтому `<button rtButton label="…"></button>` пишется с пустым телом: всё, что положить внутрь
 руками, будет соседствовать с дорисованным, а не заменять его.
 
+**Знак клавиши — `rt-kbd` внутри кнопки, единственное, что кладётся в тело.** Он встаёт справа
+от подписи через тот же зазор и берёт цвет подписи; на устройстве с грубым указателем не
+рисуется. Сочетание читалке называет атрибут `aria-keyshortcuts` самой кнопки:
+
+```html
+<button rtButton label="Отмена" theme="secondary" size="sm" aria-keyshortcuts="Escape">
+    <rt-kbd key="Esc" />
+</button>
+<button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd icon="enter" /></button>
+```
+
 **Класс выводится только на отличие от умолчания.** `theme="primary"`, `appearance="filled"` и
 `size="md"` не дают ни одного класса — стиль по умолчанию живёт на самом блоке `rt-button`.
 

@@ -107,3 +107,9 @@ where (file and line), what is wrong, what confirms it — command output or a m
 how serious it is. As a separate list, what you checked and what turned out fine. If a hook or
 the environment did not let you check something, say so plainly instead of passing the unchecked
 off as checked.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.

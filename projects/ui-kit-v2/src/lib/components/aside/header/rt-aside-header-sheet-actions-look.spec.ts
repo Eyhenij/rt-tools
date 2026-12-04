@@ -183,14 +183,14 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(labelShown(fixture, 'print-icon')).toBe(true);
     });
 
-    it('SC-UKV-2108:меню кита в слоте в шторке — серый круг 40, как «×», при любом `triggerSize`', (): void => {
+    it('SC-UKV-2151:меню кита в слоте в шторке — серый круг 40, как «×», при любом `triggerSize`', (): void => {
         const { fixture } = setup(true, SheetDangerHostComponent);
 
         expect(controlClasses(fixture, 'kit-menu')).toEqual(expect.arrayContaining(['rt-icon-button--secondary', 'rt-icon-button--md']));
         expect(radiusOf(fixture, 'menu-trigger')).toBe('full');
     });
 
-    it('SC-UKV-2108:шторка, ставшая панелью, возвращает меню его вид и размер', (): void => {
+    it('SC-UKV-2151:шторка, ставшая панелью, возвращает меню его вид и размер', (): void => {
         const { fixture, sheet } = setup(true, SheetDangerHostComponent);
 
         sheet.activate(false);
@@ -200,14 +200,14 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(radiusOf(fixture, 'menu-trigger')).toBeNull();
     });
 
-    it('SC-UKV-2109:опасные значки слота стоят правее меню и значков подвала, кнопка без значка — на месте', (): void => {
+    it('SC-UKV-2152:опасные значки слота стоят правее меню и значков подвала, кнопка без значка — на месте', (): void => {
         const { fixture } = setup(true, SheetDangerHostComponent);
         setFooterIcons(fixture, ['copy']);
 
         expect(actionsOrder(fixture)).toEqual(['remove-text', 'kit-menu', 'copy', 'block', 'remove']);
     });
 
-    it('SC-UKV-2109:сменились значки подвала — опасные остаются крайними', (): void => {
+    it('SC-UKV-2152:сменились значки подвала — опасные остаются крайними', (): void => {
         const { fixture } = setup(true, SheetDangerHostComponent);
         setFooterIcons(fixture, ['copy']);
         setFooterIcons(fixture, ['print', 'share']);
@@ -215,7 +215,7 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         expect(actionsOrder(fixture)).toEqual(['remove-text', 'kit-menu', 'print', 'share', 'block', 'remove']);
     });
 
-    it('SC-UKV-2109:вне шторки слот стоит в порядке панели', (): void => {
+    it('SC-UKV-2152:вне шторки слот стоит в порядке панели', (): void => {
         const { fixture, sheet } = setup(true, SheetDangerHostComponent);
 
         sheet.activate(false);

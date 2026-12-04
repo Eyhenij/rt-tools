@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/mockups.needs-mockups.md · 02d0ad0134f1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.44.0 · pitfalls/mockups.needs-mockups.md · 02d0ad0134f1 · правится надстройкой, не здесь -->
 # Mockups — how it works here — cold part
 
 What the rule `mockups` handed over when cut to its statements, every article whole.

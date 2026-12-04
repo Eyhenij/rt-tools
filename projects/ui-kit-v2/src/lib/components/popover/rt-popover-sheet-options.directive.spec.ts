@@ -93,7 +93,7 @@ describe('RtPopoverSheetOptionsDirective', (): void => {
         expect(host.field().options().rtPopoverSheetUnsaved()).toBe(true);
     });
 
-    it('SC-UKV-2112 — панель приложения в содержимом поля его шапку и «⋮» не берёт', (): void => {
+    it('SC-UKV-2155 — панель приложения в содержимом поля его шапку и «⋮» не берёт', (): void => {
         const host: PopoverSheetOptionsHostComponent = setup().componentInstance;
 
         expect(host.inner().header()).toBeNull();

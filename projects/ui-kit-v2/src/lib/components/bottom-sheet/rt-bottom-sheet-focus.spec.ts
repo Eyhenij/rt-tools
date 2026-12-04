@@ -255,7 +255,7 @@ describe('RtBottomSheetComponent — фокус и Escape', (): void => {
         Reflect.deleteProperty(window, 'visualViewport');
     });
 
-    it('SC-UKV-2113 — значок шапки, выключившийся под фокусом, отдаёт фокус панели шторки', async (): Promise<void> => {
+    it('SC-UKV-2156 — значок шапки, выключившийся под фокусом, отдаёт фокус панели шторки', async (): Promise<void> => {
         const fixture: ComponentFixture<FieldSheetHostComponent> = createRtFixture(FieldSheetHostComponent);
         const reset: HTMLButtonElement = qa(fixture, 'reset')?.nativeElement as HTMLButtonElement;
         reset.focus();
@@ -268,7 +268,7 @@ describe('RtBottomSheetComponent — фокус и Escape', (): void => {
         expect(document.activeElement).toBe(qa(fixture, 'bottom-sheet-panel')?.nativeElement);
     });
 
-    it('SC-UKV-2114 — «назад» второго экрана возвращает фокус на «⋮» и в шторке поля', (): void => {
+    it('SC-UKV-2157 — «назад» второго экрана возвращает фокус на «⋮» и в шторке поля', (): void => {
         const fixture: ComponentFixture<FieldSheetPageComponent> = createRtFixture(FieldSheetPageComponent);
         const find: (id: string) => HTMLButtonElement = (id: string): HTMLButtonElement =>
             (fixture.nativeElement as HTMLElement).querySelector(`[qa-dataid="${id}"] button`) as HTMLButtonElement;

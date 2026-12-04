@@ -313,14 +313,14 @@ describe('RtAiChatComponent — прерванный ответ', (): void => {
     });
 
     it('SC-UKV-1575 — подписи строки и кнопки берутся из переводчика кита', (): void => {
-        const russian: Partial<Record<TRtKitLabelKey, string>> = { aiInterrupted: 'Ответ прерван', aiRetry: 'Спросить снова' };
+        const russian: Partial<Record<TRtKitLabelKey, string>> = { aiInterrupted: 'Ответ прерван', aiRetry: 'Спросить ещё раз' };
         const translator: Signal<TRtKitTranslator> = signal<TRtKitTranslator>((key: TRtKitLabelKey): string => russian[key] ?? '');
         const fixture: ComponentFixture<InterruptedHostComponent> = setup({ messages: [partial('m1')] }, [
             provideRtKitLabels({ translator }),
         ]);
 
         expect(textOf(nodes(fixture, 'ai-chat-interrupted')[0])).toBe('Ответ прерван');
-        expect(askAgainButtons(fixture)[0].getAttribute('aria-label')).toBe('Спросить снова');
+        expect(askAgainButtons(fixture)[0].getAttribute('aria-label')).toBe('Спросить ещё раз');
     });
 
     it('SC-UKV-1578 — строка «прерван» рисуется и при строке хода «running»', (): void => {

@@ -154,6 +154,10 @@ export class RtColorPaletteComponent extends RtFormControlBase<string | null> {
 
     protected onCustomApply(hex: string): void {
         this.picker()?.close();
+        // Палитру могли выключить, пока панель своего цвета открыта.
+        if (this.isDisabled() || this.isReadonlyView()) {
+            return;
+        }
         this.#choose(hex);
     }
 

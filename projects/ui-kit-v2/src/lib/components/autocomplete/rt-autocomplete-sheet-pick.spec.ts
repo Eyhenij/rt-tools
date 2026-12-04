@@ -258,7 +258,7 @@ describe('Отметка в шторке автодополнения', (): void
         expect(document.querySelector('[qa-dataid="autocomplete-option-check"]')).toBeNull();
     });
 
-    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
+    it('SC-UKV-2160 — поле, выключенное при открытой шторке, по «Применить» не пишет', (): void => {
         const { fixture, changes }: IPickFixture = setup();
         openSheet(fixture);
         tapHint(fixture, 2);
@@ -271,7 +271,7 @@ describe('Отметка в шторке автодополнения', (): void
         expect(changes).toEqual([]);
     });
 
-    it('SC-UKV-2117 — выключенное поле не пишет и по нажатию на подсказку у поля', (): void => {
+    it('SC-UKV-2160 — выключенное поле не пишет и по нажатию на подсказку у поля', (): void => {
         const { fixture, changes }: IPickFixture = setup(null, false);
         field(fixture).focus();
         field(fixture).value = 'а';

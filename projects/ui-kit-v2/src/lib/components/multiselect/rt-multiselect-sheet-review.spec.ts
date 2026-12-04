@@ -221,7 +221,7 @@ describe('Выбор нескольких в шторке по новой рас
         expect(changes).toEqual([['kzn']]);
     });
 
-    it('SC-UKV-2111 — Escape на кнопке поля спрашивает о неприменённых отметках', (): void => {
+    it('SC-UKV-2154 — Escape на кнопке поля спрашивает о неприменённых отметках', (): void => {
         const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk']);
         rowsOf()[1].click();
         settle(fixture);
@@ -240,7 +240,7 @@ describe('Выбор нескольких в шторке по новой рас
         expect(changes).toEqual([]);
     });
 
-    it('SC-UKV-2117 — поле, выключенное при открытой шторке, по «Готово» не пишет', (): void => {
+    it('SC-UKV-2160 — поле, выключенное при открытой шторке, по «Готово» не пишет', (): void => {
         const { fixture, changes }: IMarksFixture = openWithMarks('list', ['msk']);
         rowsOf()[1].click();
         fixture.componentRef.setInput('disabled', true);
