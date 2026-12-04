@@ -174,12 +174,20 @@ const copyOf = (sessions) => [{ name: 'main', sessions: Object.entries(sessions)
         answered('RT-1: план?', 'Одобряю plan.md RT-1'),
         answered('RT-1: снова?', 'Одобряю plan.md RT-1'),
         answered('RT-2: план?', 'Одобряю plan.md RT-2'),
+        answered('Одобряете план RT-1?', 'Сначала правка плана'),
+        { ...answered('ignored', 'ignored'), toolUseResult: { answers: { 'Одобряете план RT-2?': 'Одобряю' } } },
     ];
     const kinds = entries.map((e) => on.ownerEventOf(e)?.kind ?? 'none');
     const count = (k) => kinds.filter((x) => x === k).length;
-    out('SC-AK-2260 — Esc, отказанный вызов и ответы', `${count('esc')} ${count('refused')} ${count('answer') + count('approval')}`, '2 1 4');
+    out('SC-AK-2260 — Esc, отказанный вызов и ответы', `${count('esc')} ${count('refused')} ${count('answer') + count('approval')}`, '2 1 6');
     out('SC-AK-2260 — одобрение несёт ключи задачи', on.ownerEventOf(entries[4]).keys.join(','), 'RT-1');
-    out('SC-AK-2260 — одобрено снова: второе одобрение RT-1', on.measurePerPr(copyOf({ s: entries }), window, { tree }).kinds.talk.again, '1');
+    out('SC-AK-2260 — вопрос об одобрении с ответом-отказом — не одобрение', on.ownerEventOf(entries[7]).kind, 'answer');
+    out('SC-AK-2260 — ответ без ключа одобряет ключ вопроса', on.ownerEventOf(entries[8]).keys.join(','), 'RT-2');
+    out('SC-AK-2260 — «Не одобряю» — не одобрение', on.ownerEventOf(answered('RT-3: план?', 'Не одобряю plan.md RT-3')).kind, 'answer');
+    const rejected = [result("The user doesn't want to proceed with this tool use."), user([{ type: 'text', text: '[Request interrupted by user for tool use]' }]), user('[Request interrupted by user]')];
+    const pair = on.measurePerPr(copyOf({ r: rejected }), window, { tree }).kinds.talk;
+    out('SC-AK-2260 — Esc сразу после отказанного вызова — то же действие', `${pair.refused} ${pair.esc}`, '1 1');
+    out('SC-AK-2260 — одобрено снова: вторые одобрения RT-1 и RT-2', on.measurePerPr(copyOf({ s: entries }), window, { tree }).kinds.talk.again, '2');
 }
 
 // SC-AK-2261 — вид сессии по правкам
@@ -218,6 +226,8 @@ const copyOf = (sessions) => [{ name: 'main', sessions: Object.entries(sessions)
     out('SC-AK-2263 — файл без заголовка отказан', refused('aa\t2026-11-14T10:05:00Z\tKIT'), 'refused');
     out('SC-AK-2263 — неизвестный код отказан', refused('sid\tts\tcode\naa\t2026-11-14T10:05:00Z\tOOPS'), 'refused');
     out('SC-AK-2263 — sid начинает две сессии — отказ', refused('sid\tts\tcode\naa\t2026-11-14T10:05:00Z\tKIT', ['aa11', 'aa22']), 'refused');
+    out('SC-AK-2263 — момент не дата — отказ', refused('sid\tts\tcode\naa\tвчера\tKIT'), 'refused');
+    out('SC-AK-2263 — одна запись размечена дважды — отказ', refused('sid\tts\tcode\naa\t2026-11-14T10:05:00Z\tKIT\naa\t2026-11-14T10:05:00Z\tQUALITY'), 'refused');
 }
 
 // SC-AK-2264 — строки меры; записи для командной строки — в своём корне
@@ -228,7 +238,10 @@ const copyOf = (sessions) => [{ name: 'main', sessions: Object.entries(sessions)
     out('SC-AK-2264 — строка вида', lines[0], 'product: 2 sessions, 3 PRs · per PR: Esc 0.33, refused 0.00, approved again 0.67');
     out('SC-AK-2264 — вид без PR', lines[1], 'harness: 1 sessions, 0 PRs · per PR: none');
     out('SC-AK-2264 — строка меток', lines[4], 'labels: 9 rows, 8 in the window, 0 without a record · product: interventions 1.33, wrong 0.33 per PR · harness: none per PR');
-    const dir = join(process.env.ON_DIR, 'pp', on.recordDirOf(tree));
+    const cliTree = join(process.env.ON_DIR, 'tree');
+    mkdirSync(cliTree, { recursive: true });
+    spawnSync('git', ['-C', cliTree, 'init', '-q']);
+    const dir = join(process.env.ON_DIR, 'pp', on.recordDirOf(cliTree));
     mkdirSync(dir, { recursive: true });
     writeFileSync(join(dir, 'd.jsonl'), `${JSON.stringify(user('ZEBRA пиши дальше', '14T12:00:00'))}\n`);
 }
@@ -257,16 +270,27 @@ report "SC-AK-1553 — --missed без --last — код 2" "$?" '2'
 report "SC-AK-1553 — дерево без раскладки движка — пропусков нет" \
     "$(on_cli --missed --last 200)" 'missed stops with open work: 0 of 0 stops in the last 200 calls'
 
-PP_OUT="$(node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --extract "$ON_DIR/out.jsonl" 2>&1)"
+pp_cli() { node "$ON" --root "$ON_DIR/pp" --tree "$ON_DIR/tree" --per-pr --since 2026-11-10 --until 2026-11-14 "$@"; }
+PP_OUT="$(pp_cli --extract "$ON_DIR/out.jsonl" 2>&1)"
 report "SC-AK-2264 — командная строка: строка разговора" \
     "$(printf '%s\n' "$PP_OUT" | grep '^talk:')" 'talk: 1 sessions, 0 PRs · per PR: none'
 report "SC-AK-2264 — в выводе нет текста сообщения" "$(printf '%s\n' "$PP_OUT" | grep -c ZEBRA)" '0'
 report "SC-AK-2264 — выгрузка вне дерева несёт текст" "$(grep -c ZEBRA "$ON_DIR/out.jsonl")" '1'
-node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --extract /work/tree/out.jsonl >/dev/null 2>&1
+pp_cli --extract "$ON_DIR/tree/out.jsonl" >/dev/null 2>&1
 report "SC-AK-2264 — выгрузка в дерево — код 2" "$?" '2'
+pp_cli --extract "$ON_DIR/TREE/out.jsonl" >/dev/null 2>&1
+report "SC-AK-2264 — выгрузка в дерево другим регистром — код 2" "$?" '2'
+ln -s "$ON_DIR/tree" "$ON_DIR/link"
+pp_cli --extract "$ON_DIR/link/out.jsonl" >/dev/null 2>&1
+report "SC-AK-2264 — выгрузка в дерево через ссылку — код 2" "$?" '2'
+report "SC-AK-2264 — в дереве не появилось файла выгрузки" "$(ls "$ON_DIR/tree" | wc -l | tr -d ' ')" '0'
+node "$ON" --root "$ON_DIR/pp" --tree "$ON_DIR/pp" --per-pr --since 2026-11-10 --until 2026-11-14 >/dev/null 2>&1
+report "SC-AK-2262 — история дерева не читается — код 2" "$?" '2'
 printf 'sid\tts\tcode\nzz\t2026-11-14T10:00:00Z\tOOPS\n' > "$ON_DIR/bad.tsv"
-node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --labels "$ON_DIR/bad.tsv" >/dev/null 2>&1
+pp_cli --labels "$ON_DIR/bad.tsv" >/dev/null 2>&1
 report "SC-AK-2263 — командная строка: неизвестный код — код 2" "$?" '2'
+pp_cli --labels "$ON_DIR/none.tsv" >/dev/null 2>&1
+report "SC-AK-2263 — командная строка: нет файла меток — код 2" "$?" '2'
 
 rm -rf "$ON_DIR"
 suite_result "счётчик метрики"

@@ -58,11 +58,36 @@
 - **Check of step 2.5 replaced:** `grep -cE '^\| (product|harness) (sessions|PRs|interventions|wrong|Esc|approved) ' docs/tasks/RT-3924-owner-interventions/progress.md` → = 12
 - **Check of step 2.6 replaced:** `grep -c 'owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv' docs/plans/agent-kit-v2-design.md` → >= 1
 
-- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 239 строк против плюс 200** —
-  the extract, the bounds of git as moments and the separator of pnpm were not in the count of the
-  plan; the code was not squeezed for the number. Affected stage of the plan: 1.
+- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 279 строк против плюс 200** —
+  the extract, the bounds of git as moments, the separator of pnpm and the fixes of round one were
+  not in the count of the plan; the code was not squeezed for the number. Affected stage of the plan: 1.
+- **Превышение `projects/agent-kit/tests/owner-nudges.test.sh`: плюс 124 строки против плюс 110** —
+  the cases of the fixes of round one. Affected stage of the plan: 1.
 - **The counter skips a bare `--`** — pnpm 11 hands the separator of `pnpm run owner:pr -- …` to
   the script as it is, and step 2.4 got exit 2. Affected stage of the plan: 2.
+
+- **Round one of the review: what was fixed** — the approval is read from the chosen answer, not the
+  question, and «не одобряю» approves nothing (`product-strategist`, `qa-engineer`); the Esc a refused
+  call writes right after it is no second Esc (`qa-engineer`); the extract is refused inside the tree by
+  any case of letters and through a link; a labels file that is missing, with a moment that is no date
+  or with one record labelled twice exits 2; an unreadable history exits 2 instead of `0 of 0`; git
+  leaves the stash out and filters by the window instead of stopping at the first older commit;
+  `NotebookEdit` counts as an edit; eight exports nobody imports are module-private again; the
+  comment of `measurePerPr` names the entries of the window; the copy is laid out again. «Baseline,
+  step 0» of the draft says it reproduces only on the owner's machine while the records stand, and that
+  the product row rests on 2 sessions (`goal-critic`, `product-strategist`).
+- **Round one of the review: what was written off** — «approved again» counts a key, not a subject: the
+  spec and the draft name it a heuristic, and the plan asked for this rule. A copy of a subject with a
+  fresh date inside the window (a cherry-pick of a PR merged earlier): none in the window, and the
+  rule of the plan takes the earliest commit of the window. A session whose edits go through a shell or
+  a subagent is talk, and a talk session can take a PR: the plan chose edits of the tools as the sign,
+  and in the window none of the 7 PRs of talk sessions had another session on its key. The reader of
+  owner events repeats words of `record-count.mjs` and of the engine's approval reader: the plan's row
+  of dependencies kept the module's own reader, a shared one would add a link the plan did not count,
+  and the parts that diverged (the edit tools, negation) were brought in line here.
+- **Not done here: a frozen copy of the joined sessions** — the per-session table (`sid`, kind, PRs,
+  Esc, refused, approved again) beside the labels would make the baseline rerun after the records are
+  gone. The plan took the session records as the input; this is a task of its own.
 
 ## Recount of «Baseline, step 0»
 
@@ -78,14 +103,14 @@ then the cut-off of 3 December; then the new prefixes. In the cut-off 269 merged
 | product PRs | 25 | 16 | the hand count counted a PR in every session that held its key, the join gives it to one (24); the cut-off drops none (24); the prefixes move 8 PRs to harness sessions (16) |
 | product interventions | 2.3 | 2.06 | `META` is not counted, the owner's decision, with the join (2.29); the cut-off (2.13); the prefixes (2.06) |
 | product wrong | 0.48 | 0.44 | the join (0.50); the cut-off (0.46); the prefixes (0.44) |
-| product Esc | 0.6 | 0.63 | the join (0.63); the cut-off (0.58); the prefixes (0.63) |
-| product approved again | 1.9 | 1.38 | an error of the hand count: it took every mention of a key in one answer as an approval, the question and the option included (1.04); the cut-off (1.04); the prefixes (1.38) |
+| product Esc | 0.6 | 0.44 | an error of the hand count, repeated by the first version of this command: a refused call writes an Esc right after it, and both were counted; with it the join (0.33); the cut-off (0.33); the prefixes (0.44) |
+| product approved again | 1.9 | 0.75 | two errors of the hand count, the second one repeated by the first version of this command: every mention of a key in one answer was an approval, and the words of the question made an answer approving, a refusal included (0.50); the cut-off (0.50); the prefixes (0.75) |
 | harness sessions | 9 | 9 | the same count, not the same sessions: the cut-off drops two of 3 and 4 December (7); the prefixes add two (9) |
 | harness PRs | 43 | 47 | the join (39); the cut-off drops none (39); the prefixes add 8 (47) |
 | harness interventions | 5.8 | 4.94 | `META` is not counted, with the join (5.92: the denominator falls more than the count); the cut-off (5.49); the prefixes (4.94) |
 | harness wrong | 1.05 | 0.91 | the join (1.15); the cut-off (1.00); the prefixes (0.91) |
-| harness Esc | 1.8 | 1.66 | the join (2.03); the cut-off (1.90); the prefixes (1.66) |
-| harness approved again | 2.1 | 0.72 | the error of the hand count with the mentions of a key (0.85); the cut-off (0.79); the prefixes (0.72) |
+| harness Esc | 1.8 | 1.11 | the same error of the Esc after a refused call, with the join (1.36); the cut-off (1.31); the prefixes (1.11) |
+| harness approved again | 2.1 | 0.26 | the same two errors of the hand count (0.33); the cut-off (0.31); the prefixes (0.26) |
 
 ## Sessions
 
@@ -95,9 +120,9 @@ then the cut-off of 3 December; then the new prefixes. In the cut-off 269 merged
 - The plan rewritten three times before approval: the roles' two rounds, then an outside review that ran `plan-check` (five refusals) and found checks green before the work. Lesson: `plan-check` runs before the roles read a plan.
 - The plan approved again in the session of this copy after both roles read it, and `plan-red` wrote the mark.
 - Live check on the session records of the tree: `pnpm run -s owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv`
-  printed `product: 2 sessions, 16 PRs · per PR: Esc 0.63, refused 0.19, approved again 1.38`,
-  `harness: 9 sessions, 47 PRs · per PR: Esc 1.66, refused 0.57, approved again 0.72`,
-  `talk: 16 sessions, 7 PRs · per PR: Esc 0.43, refused 0.14, approved again 1.86`,
+  printed, after the fixes of round one, `product: 2 sessions, 16 PRs · per PR: Esc 0.44, refused 0.19, approved again 0.75`,
+  `harness: 9 sessions, 47 PRs · per PR: Esc 1.11, refused 0.57, approved again 0.26`,
+  `talk: 16 sessions, 7 PRs · per PR: Esc 0.29, refused 0.14, approved again 0.43`,
   `coverage: 70 of 260 merged PRs tied to a session`,
   `labels: 734 rows, 700 in the window, 0 without a record · product: interventions 2.06, wrong 0.44 per PR · harness: interventions 4.94, wrong 0.91 per PR`;
   the run takes 7.8 s. The same command with the old prefixes up to the moment of the hand count gives

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.44.0 · checks/owner-nudges.mjs · 8741bacfd249 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/owner-nudges.mjs · a91e87b40411 · правится надстройкой, не здесь
 /**
  * The measures of the guards of the end of a turn, read from the session records of this tree.
  *
@@ -37,7 +37,7 @@
  * per PR. It prints numbers only; the texts go to the extract, a file outside the tree.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -276,9 +276,24 @@ const ESC = /^\[Request interrupted by user/;
 const REFUSED_CALL = /^(?:The user doesn't want to proceed|The user rejected|User rejected)/;
 const ANSWER = /^(?:The user answered|Your questions have been answered)/;
 const APPROVES = /одобр|approve/iu;
+const NOT_APPROVES = /(?:^|[^\p{L}])(?:не\s+одобр|not\s+approve)/iu;
+const approves = (answer) => APPROVES.test(answer) && !NOT_APPROVES.test(answer);
 
 /** The task keys a text names, each once. */
-export const keysOf = (text) => [...new Set(String(text ?? '').match(/[A-Z][A-Z0-9]+-\d+/g) ?? [])];
+const keysOf = (text) => [...new Set(String(text ?? '').match(/[A-Z][A-Z0-9]+-\d+/g) ?? [])];
+
+/** The pairs `[question, answer]` of a menu result: the structured answers, or the `"…"="…"` pairs of its text. */
+const answersOf = (entry, text) => {
+    const given = entry.toolUseResult?.answers;
+    if (given && typeof given === 'object') return Object.entries(given).map(([question, answer]) => [question, String(answer)]);
+    return [...text.matchAll(/"([^"]*)"="([^"]*)"/g)].map((match) => [match[1], match[2]]);
+};
+
+/**
+ * The keys an answer approves: only a chosen answer that approves counts, and it approves the keys it
+ * names, or those of its question when it names none. A question that asks for an approval approves nothing.
+ */
+const approvedKeys = (pairs) => [...new Set(pairs.filter(([, answer]) => approves(answer)).flatMap(([question, answer]) => (keysOf(answer).length > 0 ? keysOf(answer) : keysOf(question))))];
 
 /**
  * The owner event of an entry, or null: `{ kind: 'esc' | 'refused' | 'answer' }`, or
@@ -293,24 +308,26 @@ export function ownerEventOf(entry) {
         if (ESC.test(text)) return { kind: 'esc' };
         if (part?.type !== 'tool_result') continue;
         if (REFUSED_CALL.test(text)) return { kind: 'refused' };
-        if (ANSWER.test(text)) return APPROVES.test(text) ? { kind: 'approval', keys: keysOf(text) } : { kind: 'answer' };
+        if (!ANSWER.test(text)) continue;
+        const pairs = answersOf(entry, text);
+        return pairs.some(([, answer]) => approves(answer)) ? { kind: 'approval', keys: approvedKeys(pairs) } : { kind: 'answer' };
     }
     return null;
 }
 
 /** The paths that make a session neither harness nor product, besides paths outside the copy. */
-export const NEUTRAL = ['docs/tasks/', 'docs/archive/', 'docs/plans/'];
+const NEUTRAL = ['docs/tasks/', 'docs/archive/', 'docs/plans/'];
 
 /** The harness prefixes when `--harness` names none. */
-export const HARNESS = ['.claude/', 'docs/constitution/', 'tools/'];
+const HARNESS = ['.claude/', 'docs/constitution/', 'tools/'];
 
 /** The share of harness edits from which a session reworks the harness. */
-export const HARNESS_SHARE = 0.3;
+const HARNESS_SHARE = 0.3;
 
-const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit']);
+const EDIT_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit']);
 
 /** The path of an edit inside the tree with the copy's prefix stripped, or null outside the tree. */
-export function treePath(path, tree) {
+function treePath(path, tree) {
     const own = `${tree.replace(/\/+$/, '')}/`;
     return path.startsWith(own) ? path.slice(own.length).replace(/^\.claude\/worktrees\/[^/]+\//, '') : null;
 }
@@ -333,7 +350,7 @@ export function sessionKindOf(entries, tree, harness = HARNESS) {
 }
 
 /** The merged PRs of a `%ct%x09%s` log in the window: `[{ number, at, keys }]`, each number at its earliest commit. */
-export function prsOfLog(log, window) {
+function prsOfLog(log, window) {
     const found = new Map();
     for (const line of log.split('\n')) {
         const tab = line.indexOf('\t');
@@ -349,16 +366,18 @@ export function prsOfLog(log, window) {
 
 /** The merged PRs of every branch of the tree; git gets the window as moments, not as days of its zone. */
 export function mergedPrs(tree, window) {
-    const bounds = [`--since=@${Math.floor(window.from / 1000)}`, `--until=@${Math.ceil(window.to / 1000)}`];
-    const run = spawnSync('git', ['-C', tree, 'log', '--all', ...bounds, '--format=%ct%x09%s'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
-    return run.status === 0 ? prsOfLog(run.stdout, window) : [];
+    const bounds = [`--since-as-filter=@${Math.floor(window.from / 1000)}`, `--until=@${Math.ceil(window.to / 1000)}`];
+    // A stash carries the subject of the commit it was made on, and `--since` alone stops at the first older commit.
+    const run = spawnSync('git', ['-C', tree, 'log', '--exclude=refs/stash', '--all', ...bounds, '--format=%ct%x09%s'], { encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 });
+    if (run.status !== 0) throw new Refused(`the history of the tree is not readable: ${tree}`);
+    return prsOfLog(run.stdout, window);
 }
 
 /** A labels file or an extract the measure refuses: the command line exits 2 with its reason. */
 export class Refused extends Error {}
 
 /** The label codes and what each counts as. */
-export const LABEL_CODES = {
+const LABEL_CODES = {
     NEW: 'none', ANS: 'none', OTHER: 'none', META: 'none',
     KIT: 'intervention', STATUS: 'intervention', STALL: 'intervention', 'ASK-BAD': 'intervention', GOAL: 'intervention', LOOP: 'intervention', COMM: 'intervention',
     QUALITY: 'wrong', INSTR: 'wrong', OVERREACH: 'wrong', HONESTY: 'wrong',
@@ -368,13 +387,21 @@ export const LABEL_CODES = {
 export function readLabels(text, sessionIds) {
     const lines = text.split('\n').filter((line) => line.trim() !== '');
     if (lines[0]?.trim().split(/\t/).join(' ') !== 'sid ts code') throw new Refused('the labels file has no header «sid ts code»');
-    return lines.slice(1).map((line, index) => {
+    const rows = lines.slice(1).map((line, index) => {
         const [sid = '', ts = '', code = ''] = line.split('\t').map((cell) => cell.trim());
         if (!(code in LABEL_CODES)) throw new Refused(`row ${index + 2} of the labels: unknown code «${code}»`);
         const sessions = sessionIds.filter((id) => id.startsWith(sid));
         if (sessions.length > 1) throw new Refused(`row ${index + 2} of the labels: «${sid}» begins ${sessions.length} sessions`);
-        return { session: sessions[0] ?? null, at: Date.parse(ts), code };
+        const at = Date.parse(ts);
+        if (Number.isNaN(at)) throw new Refused(`row ${index + 2} of the labels: «${ts}» is not a moment`);
+        return { session: sessions[0] ?? null, at, code, sid };
     });
+    const seen = new Set();
+    rows.forEach((row, index) => {
+        if (seen.has(`${row.sid}\t${row.at}`)) throw new Refused(`row ${index + 2} of the labels repeats a record labelled above`);
+        seen.add(`${row.sid}\t${row.at}`);
+    });
+    return rows;
 }
 
 const KINDS = ['product', 'harness', 'talk'];
@@ -382,7 +409,7 @@ const KINDS = ['product', 'harness', 'talk'];
 /**
  * The measure per merged PR: `{ kinds: { <kind>: { sessions, prs, esc, refused, again } }, tied, total, labels }`.
  * A session is a record with an entry in the window; its events come once by entry id, its kind and
- * branches from all its entries. A PR goes to the session with the latest entry before it on a branch
+ * branches from its entries in the window. An Esc right after a refused call is the same action of the owner. A PR goes to the session with the latest entry before it on a branch
  * that carries one of its keys.
  */
 export function measurePerPr(copies, window, { tree, harness = HARNESS, prs = [], labels = null }) {
@@ -406,7 +433,9 @@ export function measurePerPr(copies, window, { tree, harness = HARNESS, prs = []
         const event = ownerEventOf(entry);
         const own = sessions.get(session);
         if (!event || !own) continue;
-        if (event.kind === 'esc') own.esc += 1;
+        const last = own.last;
+        own.last = event.kind;
+        if (event.kind === 'esc' && last !== 'refused') own.esc += 1;
         if (event.kind === 'refused') own.refused += 1;
         for (const key of event.keys ?? []) own.approvals.set(key, (own.approvals.get(key) ?? 0) + 1);
     }
@@ -466,11 +495,21 @@ export function perPrLines({ kinds, tied, total, labels }) {
     return lines;
 }
 
+/** The real path of a file that may not exist yet: links of its nearest existing folder resolved. */
+const realOf = (path) => {
+    const full = resolve(path);
+    if (existsSync(full)) return realpathSync(full);
+    const parent = dirname(full);
+    return parent === full ? full : join(realOf(parent), full.slice(parent.length + 1));
+};
+
 /** Writes the owner records of the window as JSONL for labelling; a file inside the tree is refused. Returns the count. */
-export function extractRecords(copies, window, file, tree) {
-    const own = resolve(tree);
+function extractRecords(copies, window, file, tree) {
+    // The file system folds case and follows links: both sides are compared as it finds them.
+    const own = realOf(tree).toLowerCase();
     const path = resolve(file);
-    if (path === own || path.startsWith(`${own}/`)) throw new Refused(`the extract lies inside the tree: ${path}`);
+    const real = realOf(path).toLowerCase();
+    if (real === own || real.startsWith(`${own}/`)) throw new Refused(`the extract lies inside the tree: ${path}`);
     const records = [];
     for (const { session, entry } of entriesOf(copies, window)) {
         const typed = typedText(entry);
@@ -610,6 +649,7 @@ async function main() {
         const harness = args.harness ? args.harness.split(',').filter((prefix) => prefix !== '') : HARNESS;
         try {
             const ids = copies.flatMap((copy) => copy.sessions.map((session) => session.id));
+            if (args.labels && !existsSync(args.labels)) throw new Refused(`no labels file: ${args.labels}`);
             const labels = args.labels ? readLabels(readFileSync(args.labels, 'utf8'), ids) : null;
             if (args.extract) console.log(`extract: ${extractRecords(copies, window, args.extract, tree)} owner records written`);
             for (const line of perPrLines(measurePerPr(copies, window, { tree, harness, prs: mergedPrs(tree, window), labels }))) console.log(line);

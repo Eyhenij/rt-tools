@@ -51,8 +51,11 @@ work. The direction holds in each of the four parts.
 
 ### Baseline, step 0
 
-Measured from 10 November to the cut-off of 3 December 2026 inclusive, by one command that anyone
-reruns:
+Measured from 10 November to the cut-off of 3 December 2026 inclusive, by one command. It reads the
+session records of the owner's machine, which live outside the tree: it gives these numbers again
+only there and only while the records stand, and one record was already deleted after the first hand
+count. The numbers below are therefore the baseline as printed on 4 December, and the frozen labels
+keep the labelled half of it:
 
 ```bash
 pnpm run -s owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv
@@ -65,20 +68,22 @@ the merge.
 
 | Sessions | Count | Merged PRs | Interventions / PR | Wrong results / PR | Esc / PR | Same subject approved again / PR |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Product work | 2 | 16 | 2.06 | 0.44 | 0.63 | 1.38 |
-| Reworking the harness | 9 | 47 | 4.94 | 0.91 | 1.66 | 0.72 |
+| Product work | 2 | 16 | 2.06 | 0.44 | 0.44 | 0.75 |
+| Reworking the harness | 9 | 47 | 4.94 | 0.91 | 1.11 | 0.26 |
 
 Interventions and wrong results (wrong result, broken instruction, unasked action, false claim)
 come from the frozen labels of `docs/plans/agent-kit-v2-baseline-labels.tsv`: 734 owner records
 labelled by a model once and not labelled again. An order to work on the harness itself is no
 intervention. The command reads the labels back; labelling new records by a model stays outside
 it, and `--extract` writes the records to label into a file outside the tree. Esc and repeated
-approvals are counted by rule. "Approved again" is a heuristic: an answer that approves and names a
-task key already approved in the session.
+approvals are counted by rule. "Approved again" is a heuristic: a chosen answer that approves a task
+key already approved in the session.
 
 The baseline for the target pair is the product row: **2.06 interventions and 0.44 wrong results
-per merged PR**. The product sample is small (2 sessions, 16 PRs), and most of the owner's time in
-the period went to reworking the harness itself, which is a finding of its own. 260 PRs were merged
+per merged PR**. The product sample is small (2 sessions, 16 PRs): one session more or less moves
+the row by tens of percent, so a comparison with it names its own sample and reads the harness row
+beside it. Most of the owner's time in the period went to reworking the harness itself, which is a
+finding of its own. 260 PRs were merged
 in the period; 70 of them are tied to a session of these records, the others are not measured. The
 first hand count of the same day gave 2.3 and 0.48; the step from it to these numbers is the cut-off,
 the wider harness prefixes, one PR per session and the order of work not counted.

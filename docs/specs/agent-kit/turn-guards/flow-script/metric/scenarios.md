@@ -74,8 +74,11 @@ Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
 ### SC-AK-2260 — the owner events of a session
 
 Given an Esc in a text and in a tool result, a refused call, a plain answer and three approving answers, two naming RT-1 and one RT-2
+And a question that asks to approve RT-1 answered by a refusal, and a bare approval of a question about RT-2
 When the owner events are read
-Then two Esc, one refused call, four answers are counted, and one approval again — the second of RT-1
+Then two Esc, one refused call, six answers are counted, the refusal approves nothing, the bare approval approves RT-2
+And two approvals again are counted — the second of RT-1 and the second of RT-2
+And «Не одобряю» approves nothing, and the Esc a refused call writes right after it is not counted as a second Esc
 
 Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
 
@@ -93,6 +96,7 @@ Given two sessions on the branch of RT-5, the second later, and a PR of RT-5 mer
 And the same PR number merged again later, and a PR of RT-9 that no session worked on
 When the PRs are read from the history and tied to sessions
 Then the PR of RT-5 is counted once and belongs to the second session, and the coverage reads 1 of 2
+And a tree whose history git cannot read exits 2
 
 Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
 
@@ -103,6 +107,7 @@ When the labels are read and counted per merged PR
 Then the matched rows give the interventions and the wrong results of their kind, and `META` counts as neither
 And the row inside the window is without a record, and the row after it is outside the window
 And a file without the header, with an unknown code or with a `sid` that begins two sessions exits 2
+And so do a missing file, a moment that is no date and one record labelled twice
 
 Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
 
@@ -112,5 +117,6 @@ Given a session whose owner typed a message with a marker word
 When the measure per merged PR is printed and the records are extracted
 Then the lines carry the kinds with two decimals, `per PR: none` for a kind without a PR, and no marker word
 And the extract outside the tree holds the marker word, and an extract into the tree exits 2
+And so does an extract into the tree by another case of letters or through a link, and the tree gets no file
 
 Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.

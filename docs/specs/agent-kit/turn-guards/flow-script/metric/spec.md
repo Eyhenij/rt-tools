@@ -52,7 +52,7 @@ There is no interface: the counter prints one line per measure.
 - **The window is whole days of UTC ending with the day the caller names, and the counter never reads the clock inside a decision.**
 - **A turn ends at a stop summary with no refusal in it and no stop feedback right after it.**
 - **Missed stops are counted in the last calls after the layout, only on branches that carry the engine.**
-- **An owner event is an Esc, a refused call or a menu answer, and an approving answer approves every task key its text names.**
+- **An owner event is an Esc, a refused call or a menu answer, and a chosen answer that approves approves the task keys it names, or those of its question when it names none.**
 - **A session with no edit outside the neutral paths is talk; it is harness when at least 30% of its other edits start with a harness prefix, product otherwise.**
 - **A merged PR is a commit of any branch whose subject ends with `(#N)` and whose committer date lies in the window, counted once at its earliest such commit.**
 - **A merged PR belongs to one session, the one whose last entry on a branch carrying a key of the PR is the latest before the PR's commit; a PR with no such entry counts only in the coverage.**
@@ -89,8 +89,10 @@ numbers carry two decimals, and a kind with no PR prints `per PR: none`:
 - `coverage: N of N merged PRs tied to a session`
 - `labels: N rows, N in the window, N without a record · product: interventions N.NN, wrong N.NN per PR · harness: interventions N.NN, wrong N.NN per PR`
 
-A labels file without the header `sid ts code`, with an unknown code or with a `sid` that begins two
-sessions, and an extract file inside the tree, exit 2 with the reason.
+A labels file that is missing, without the header `sid ts code`, with an unknown code, a moment that
+is no date, a `sid` that begins two sessions or one record labelled twice, a history of the tree git
+cannot read, and an extract file inside the tree by any case of letters or through a link, exit 2
+with the reason.
 
 ### Refusal codes
 
@@ -115,13 +117,15 @@ The groups of refusals:
   their requirements since they were removed.
 
 The measure per merged PR reads besides the history of every branch of the tree, by `git log --all`
-with the bounds of the window given as moments of UTC. A session's branches are the field
+without the stash, with the bounds of the window given as moments of UTC and applied as a filter. A session's branches are the field
 `gitBranch` of its entries; a task key is every `[A-Z][A-Z0-9]+-\d+` of a branch or a PR subject.
 An edited path is taken with the copy's own prefix and `.claude/worktrees/<name>/` stripped; the
 neutral ones start with `docs/tasks/`, `docs/archive/` or `docs/plans/`. An Esc is a text or a tool
-result that begins `[Request interrupted by user`; a refused call is a tool result that begins
-`The user doesn't want to proceed` or `The user rejected`; an approving answer names `одобр` or
-`approve`. Approved again is every approval of a key past its first in one session.
+result that begins `[Request interrupted by user`, and one right after a refused call is that call's
+own trace, not a second action; a refused call is a tool result that begins
+`The user doesn't want to proceed` or `The user rejected`; a chosen answer approves when it names
+`одобр` or `approve` and not `не одобр` or `not approve`, and the words of the question count for
+nothing but its task keys. Approved again is every approval of a key past its first in one session.
 
 A labels file is tab-separated, a row `sid ts code`: `sid` a prefix of a session id, `ts` the moment
 of the entry. The codes:
