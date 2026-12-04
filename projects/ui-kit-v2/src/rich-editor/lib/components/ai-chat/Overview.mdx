@@ -34,7 +34,9 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
   после ошибки остаётся. Показ — истории **AiChatReadonly**.
 - Нет доступа (`unavailableNotice`): на месте поля плашка `warning` с причиной словами приложения.
   Нет поля, «New conversation», метки «Read-only», подписи под полем и строки сбоя под вопросом;
-  копирование и оценка ответа остаются. Показ — истории **AiChatUnavailable**.
+  копирование и оценка ответа остаются. Показ — истории **AiChatUnavailable**. Карточки подсказок,
+  «Ask again» и повтор после ошибки чат не прячет: приложение передаёт `suggestions=[]` и само
+  отвечает на `askAgain` и `retry`.
 
 ## Доступность
 

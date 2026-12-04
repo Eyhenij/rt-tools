@@ -138,6 +138,25 @@ describe('RtAiChatComponent — нет доступа', (): void => {
         expect(host.draft()).toBe('Draft question');
     });
 
+    it('SC-UKV-2166 — выбор беседы без доступа ставит фокус на «Conversations», не в поле', async (): Promise<void> => {
+        const fixture: ComponentFixture<UnavailableHostComponent> = setup({ messages: [QUESTION, ANSWER] });
+        const documentRef: Document = (fixture.nativeElement as HTMLElement).ownerDocument;
+        const press: (id: string) => void = (id: string): void => {
+            const node: HTMLElement = qa(fixture, id)?.nativeElement as HTMLElement;
+            (node.tagName === 'BUTTON' ? node : (node.querySelector('button') as HTMLElement)).click();
+            fixture.detectChanges();
+        };
+
+        documentRef.body.appendChild(fixture.nativeElement as HTMLElement);
+        press('ai-chat-threads');
+        await fixture.whenStable();
+        press('thread-list-row');
+        await fixture.whenStable();
+
+        expect(qa(fixture, 'ai-prompt-input-field')).toBeNull();
+        expect(documentRef.activeElement).toBe((qa(fixture, 'ai-chat-threads')?.nativeElement as HTMLElement).querySelector('button'));
+    });
+
     it('SC-UKV-2165 — режим чтения без доступа: метки нет, плашка одна — причина', (): void => {
         const fixture: ComponentFixture<UnavailableHostComponent> = setup({ readonly: true, messages: [QUESTION] });
 

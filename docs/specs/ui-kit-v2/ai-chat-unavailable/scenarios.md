@@ -25,3 +25,9 @@ Then with spaces the composer stands, with the text it leaves, and when it comes
 Given a chat with `readonly` and a reason
 When it is drawn
 Then no tag «Read-only» stands in the header and only the warning notice with the reason stands under the feed
+
+### SC-UKV-2166 — a chat without access puts the focus on «Conversations» after a conversation is chosen
+
+Given a chat without access with a list of conversations
+When the list is opened and a conversation is chosen
+Then no composer stands and the focus stands on «Conversations»
