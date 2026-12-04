@@ -145,6 +145,94 @@ const day = on.windowOf({ days: 1, until: '2026-11-14' });
 }
 JS
 
+# Мера на влитый PR: события владельца, вид сессии, PR из истории, метки и выгрузка.
+on_run <<'JS'
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import * as on from '../assets/checks/owner-nudges.mjs';
+
+const out = (label, got, want) => console.log(`${label}|${got}|${want}`);
+let n = 0;
+const at = (time) => `2026-11-${time}Z`;
+const user = (content, time = '14T10:00:00', extra = {}) => ({ type: 'user', uuid: `p${++n}`, timestamp: at(time), message: { role: 'user', content }, ...extra });
+const result = (text, time) => user([{ type: 'tool_result', tool_use_id: 'x', content: text, is_error: true }], time);
+const edit = (path, time = '14T10:01:00', branch = '') => ({ type: 'assistant', uuid: `p${++n}`, timestamp: at(time), gitBranch: branch, message: { content: [{ type: 'tool_use', id: `e${n}`, name: 'Edit', input: { file_path: path } }] } });
+const tree = '/work/tree';
+const window = on.windowOf({ since: '2026-11-10', until: '2026-11-14' });
+const copyOf = (sessions) => [{ name: 'main', sessions: Object.entries(sessions).map(([id, entries]) => ({ id, entries })) }];
+
+// SC-AK-2260 — события владельца
+{
+    const answered = (q, a) => result(`Your questions have been answered: "${q}"="${a}"`);
+    const entries = [
+        user('[Request interrupted by user]'),
+        result('[Request interrupted by user for tool use]'),
+        result("The user doesn't want to proceed with this tool use. The tool use was rejected."),
+        answered('Какой путь?', 'Первый'),
+        answered('RT-1: план?', 'Одобряю plan.md RT-1'),
+        answered('RT-1: снова?', 'Одобряю plan.md RT-1'),
+        answered('RT-2: план?', 'Одобряю plan.md RT-2'),
+    ];
+    const kinds = entries.map((e) => on.ownerEventOf(e)?.kind ?? 'none');
+    const count = (k) => kinds.filter((x) => x === k).length;
+    out('SC-AK-2260 — Esc, отказанный вызов и ответы', `${count('esc')} ${count('refused')} ${count('answer') + count('approval')}`, '2 1 4');
+    out('SC-AK-2260 — одобрение несёт ключи задачи', on.ownerEventOf(entries[4]).keys.join(','), 'RT-1');
+    out('SC-AK-2260 — одобрено снова: второе одобрение RT-1', on.measurePerPr(copyOf({ s: entries }), window, { tree }).kinds.talk.again, '1');
+}
+
+// SC-AK-2261 — вид сессии по правкам
+{
+    const kindOf = (...paths) => on.sessionKindOf(paths.map((p) => edit(p)), tree);
+    out('SC-AK-2261 — папки задач и пути вне копии — разговор', kindOf('/work/tree/docs/tasks/RT-1-x/progress.md', '/elsewhere/a.ts'), 'talk');
+    out('SC-AK-2261 — одна из трёх правок под .claude/ в рабочей копии — обвязка', kindOf('/work/tree/.claude/worktrees/side/.claude/hooks/a.sh', '/work/tree/.claude/worktrees/side/libs/a.ts', '/work/tree/libs/b.ts'), 'harness');
+    out('SC-AK-2261 — одна из четырёх — продукт', kindOf('/work/tree/.claude/a.md', '/work/tree/libs/a.ts', '/work/tree/libs/b.ts', '/work/tree/apps/c.ts'), 'product');
+}
+
+// SC-AK-2262 — PR из истории и его сессия
+{
+    const repo = mkdtempSync(join(tmpdir(), 'on-pr-'));
+    const git = (args, date) => spawnSync('git', ['-C', repo, ...args], { encoding: 'utf8', env: { ...process.env, TZ: 'Asia/Bangkok', GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date, GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@t', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@t' } });
+    git(['init', '-q']);
+    for (const [subject, date] of [['[RT-9] другое (#11)', '2026-11-12T10:00:00Z'], ['[RT-5] работа (#10)', '2026-11-14T23:00:00Z'], ['Merge main (#10)', '2026-11-14T23:30:00Z'], ['[RT-7] позже (#12)', '2026-11-15T01:00:00Z']]) git(['commit', '-q', '--allow-empty', '-m', subject], date);
+    process.env.TZ = 'Asia/Bangkok';
+    const prs = on.mergedPrs(repo, window);
+    out('SC-AK-2262 — PR окна, номер один раз, последний день по UTC', prs.map((p) => `${p.number}@${new Date(p.at).toISOString()}:${p.keys}`).join(' '), '11@2026-11-12T10:00:00.000Z:RT-9 10@2026-11-14T23:00:00.000Z:RT-5');
+    const copies = copyOf({ a: [edit('/work/tree/libs/a.ts', '14T10:00:00', 'RT-5-work')], b: [edit('/work/tree/.claude/a.md', '14T20:00:00', 'RT-5-work')] });
+    const got = on.measurePerPr(copies, window, { tree, prs });
+    out('SC-AK-2262 — PR у последней сессии ветки, покрытие', `${got.kinds.product.prs} ${got.kinds.harness.prs} ${got.tied} of ${got.total}`, '0 1 1 of 2');
+}
+
+// SC-AK-2263 — метки
+{
+    const a = [edit('/work/tree/libs/a.ts', '14T10:00:00'), user('нет, не так', '14T10:05:00'), user('займись обвязкой', '14T10:06:00')];
+    const b = [edit('/work/tree/.claude/a.md', '14T11:00:00'), user('ты стоишь', '14T11:05:00')];
+    const ids = ['aa11', 'bb22'];
+    const tsv = ['sid\tts\tcode', `aa\t${at('14T10:05:00')}\tQUALITY`, `aa\t${at('14T10:06:00')}\tMETA`, `bb\t${at('14T11:05:00')}\tKIT`, `aa\t${at('14T12:00:00')}\tGOAL`, `aa\t${at('15T09:00:00')}\tSTALL`].join('\n');
+    const got = on.measurePerPr(copyOf({ aa11: a, bb22: b }), window, { tree, prs: [{ number: 1, at: Date.parse(at('14T23:00:00')), keys: ['X-1'] }], labels: on.readLabels(tsv, ids) });
+    const { product, harness } = got.kinds;
+    out('SC-AK-2263 — строки: всего, в окне, без записи', `${got.labels.rows} ${got.labels.inWindow} ${got.labels.without}`, '5 4 1');
+    out('SC-AK-2263 — вмешательства и неверные по видам, META ни то ни другое', `${product.interventions} ${product.wrong} ${harness.interventions} ${harness.wrong}`, '1 1 1 0');
+    const refused = (text, list = ids) => { try { on.readLabels(text, list); return 'read'; } catch (error) { return error instanceof on.Refused ? 'refused' : String(error); } };
+    out('SC-AK-2263 — файл без заголовка отказан', refused('aa\t2026-11-14T10:05:00Z\tKIT'), 'refused');
+    out('SC-AK-2263 — неизвестный код отказан', refused('sid\tts\tcode\naa\t2026-11-14T10:05:00Z\tOOPS'), 'refused');
+    out('SC-AK-2263 — sid начинает две сессии — отказ', refused('sid\tts\tcode\naa\t2026-11-14T10:05:00Z\tKIT', ['aa11', 'aa22']), 'refused');
+}
+
+// SC-AK-2264 — строки меры; записи для командной строки — в своём корне
+{
+    const kinds = { product: { sessions: 2, prs: 3, esc: 1, refused: 0, again: 2, interventions: 4, wrong: 1 }, harness: { sessions: 1, prs: 0, esc: 0, refused: 0, again: 0, interventions: 0, wrong: 0 }, talk: { sessions: 0, prs: 0, esc: 0, refused: 0, again: 0, interventions: 0, wrong: 0 } };
+    const lines = on.perPrLines({ kinds, tied: 3, total: 5, labels: { rows: 9, inWindow: 8, without: 0 } });
+    out('SC-AK-2264 — строка вида', lines[0], 'product: 2 sessions, 3 PRs · per PR: Esc 0.33, refused 0.00, approved again 0.67');
+    out('SC-AK-2264 — вид без PR', lines[1], 'harness: 1 sessions, 0 PRs · per PR: none');
+    out('SC-AK-2264 — строка меток', lines[4], 'labels: 9 rows, 8 in the window, 0 without a record · product: interventions 1.33, wrong 0.33 per PR · harness: none per PR');
+    const dir = join(process.env.ON_DIR, 'pp', on.recordDirOf(tree));
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'd.jsonl'), `${JSON.stringify(user('ZEBRA пиши дальше', '14T12:00:00'))}\n`);
+}
+JS
+
 ON="$TESTS/../assets/checks/owner-nudges.mjs"
 on_cli() { node "$ON" --root "$ON_DIR" --tree /work/tree "$@" 2>&1; }
 
@@ -167,6 +255,17 @@ node "$ON" --root "$ON_DIR" --tree /work/tree --missed >/dev/null 2>&1
 report "SC-AK-1553 — --missed без --last — код 2" "$?" '2'
 report "SC-AK-1553 — дерево без раскладки движка — пропусков нет" \
     "$(on_cli --missed --last 200)" 'missed stops with open work: 0 of 0 stops in the last 200 calls'
+
+PP_OUT="$(node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --extract "$ON_DIR/out.jsonl" 2>&1)"
+report "SC-AK-2264 — командная строка: строка разговора" \
+    "$(printf '%s\n' "$PP_OUT" | grep '^talk:')" 'talk: 1 sessions, 0 PRs · per PR: none'
+report "SC-AK-2264 — в выводе нет текста сообщения" "$(printf '%s\n' "$PP_OUT" | grep -c ZEBRA)" '0'
+report "SC-AK-2264 — выгрузка вне дерева несёт текст" "$(grep -c ZEBRA "$ON_DIR/out.jsonl")" '1'
+node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --extract /work/tree/out.jsonl >/dev/null 2>&1
+report "SC-AK-2264 — выгрузка в дерево — код 2" "$?" '2'
+printf 'sid\tts\tcode\nzz\t2026-11-14T10:00:00Z\tOOPS\n' > "$ON_DIR/bad.tsv"
+node "$ON" --root "$ON_DIR/pp" --tree /work/tree --per-pr --since 2026-11-10 --until 2026-11-14 --labels "$ON_DIR/bad.tsv" >/dev/null 2>&1
+report "SC-AK-2263 — командная строка: неизвестный код — код 2" "$?" '2'
 
 rm -rf "$ON_DIR"
 suite_result "счётчик метрики"
