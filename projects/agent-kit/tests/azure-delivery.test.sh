@@ -401,4 +401,34 @@ if want nogh; then
     report 'SC-AK-2213 — заданный деревом клиент не меняется' "$(RT_HOST_CLI=glab in_profile "$TREE" 'printf %s "$RT_HOST_CLI"')" glab
 fi
 
+if want layout; then
+    DIST_BIN="$TREE_ROOT/dist/agent-kit/bin/agent-kit.js"
+    L="$WORK/layout"
+    mkdir -p "$L/.claude" && git -C "$L" init -q 2>/dev/null
+    printf '{"variants":{"host":"azure"},"flow":{"epics":false,"branch":"type/key-number"},"skip":[]}\n' > "$L/.claude/rt-kit.json"
+    out="$(cd "$L" && node "$DIST_BIN" sync 2>&1)"; code=$?
+    report 'SC-AK-2165 — раскладка дерева Azure с пустым skip идёт без отказа' "$code $(printf '%s' "$out" | grep -c 'нет вида\|требует')" '0 0'
+    silent="$(jq -r '.host.options[] | select(.value == "azure") | .silent[]' "$ASSETS/variants.json" | sed -n 's#^checks/##p')"
+    laid=0; for name in $silent; do [ -e "$L/tools/$name.mjs" ] && laid=$((laid + 1)); done
+    report 'SC-AK-2165 — ни один ресурс, молчащий на Azure, не разложен' "$laid" 0
+    report 'SC-AK-2165 — формы Azure легли под общими именами' \
+        "$(grep -l 'Azure DevOps' "$L/tools/board.mjs" "$L/tools/task-new.mjs" 2>/dev/null | grep -c .) $(grep -q 'Closes AB#' "$L/.claude/skills/git-workflow-pr-body/SKILL.md" 2>/dev/null && echo 1)" '2 1'
+    report 'SC-AK-2165 — модуль папок задач разложен один раз' "$(find "$L/tools" -name 'board-task-dirs*' | grep -c .)" 1
+
+    # Вложенная папка fix/RT-7: шаг отмечен сделанным без своей проверки, каталог типа fix — не папка.
+    N="$WORK/nested"
+    mkdir -p "$N/tools" "$N/.claude/rt-kit" "$N/docs/tasks/fix/RT-7"
+    git -C "$N" init -q 2>/dev/null
+    cp "$CHECKS/rt-kit-checks.config.mjs" "$CHECKS/check-work-steps.mjs" "$CHECKS/work-steps-lib.mjs" "$CHECKS/board-task-dirs.mjs" "$N/tools/"
+    printf '{"tasksDir":"docs/tasks","board":{"taskKey":"RT"}}\n' > "$N/.claude/rt-kit/checks.json"
+    printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. поставить ярус\n    2. завести пробы\n- **Readiness sign:** ярус\n- **Verified by:** `true`\n' > "$N/docs/tasks/fix/RT-7/plan.md"
+    printf '# Progress\n\n## Steps\n\n- [x] 1.1 поставить ярус\n- [x] 1.2 завести пробы\n- [>] 1.3 лишний шаг\n' > "$N/docs/tasks/fix/RT-7/progress.md"
+    out="$(cd "$N" && node tools/check-work-steps.mjs 2>&1)"
+    report 'SC-AK-2170 — расхождение шагов fix/RT-7 названо' "$(printf '%s' "$out" | grep -c '^  fix/RT-7: ')" "$(printf '%s' "$out" | grep -c '^  ')"
+    report 'SC-AK-2170 — fix/RT-7 найдена и отказана, fix не судится как папка' \
+        "$(cd "$N" && node tools/check-work-steps.mjs >/dev/null 2>&1; echo $?) $(printf '%s' "$out" | grep -c '^  fix/RT-7: ' | awk '{print ($1 > 0)}') $(printf '%s' "$out" | grep -c '^  fix: ')" '1 1 0'
+    report 'SC-AK-2170 — очередь читает папку RT-7, каталог fix — нет' \
+        "$(cd "$N" && node --input-type=module -e "import { taskDirs } from './tools/board-task-dirs.mjs'; console.log(JSON.stringify(taskDirs()))")" '["fix/RT-7"]'
+fi
+
 suite_result "сдача на Azure DevOps${1:+: $1}"

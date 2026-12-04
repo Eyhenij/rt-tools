@@ -24,7 +24,9 @@ export function numberFromTaskDir(name) {
     // The key is substituted only if the tree has set it: an empty one would give `^(?:-)?`, and
     // a folder with the key in its name would stop being recognised at all.
     const prefix = TASK_KEY ? `(?:${TASK_KEY}-)?` : '';
-    const match = new RegExp(`^${prefix}(\\d+)-`).exec(name ?? '');
+    // `RT-7-slug` of the form key-number-slug, and `RT-7` alone under a type directory, `fix/RT-7`:
+    // a bare number without the key, `archive/2026`, is no task.
+    const match = new RegExp(`^${prefix}(\\d+)-`).exec(name ?? '') ?? (TASK_KEY ? new RegExp(`^${TASK_KEY}-(\\d+)$`).exec(name ?? '') : null);
     return match ? Number(match[1]) : null;
 }
 

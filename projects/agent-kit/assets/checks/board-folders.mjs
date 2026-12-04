@@ -12,8 +12,11 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TASK_KEY, numberFromTaskDir, taskDirs } from './board.mjs';
+// The folders are read from the disk, not from the work queue: the module is common to every hosting.
+import { numberFromTaskDir, taskDirs } from './board-task-dirs.mjs';
 import { CONFIG, ROOT } from './rt-kit-checks.config.mjs';
+
+const TASK_KEY = CONFIG.board?.taskKey ?? '';
 
 /**
  * A tree whose task folders live in the working copy (`flow.taskFolder: "workcopy"` of the tree
