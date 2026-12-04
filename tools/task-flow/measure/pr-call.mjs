@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/pr-call.mjs · 3ca6216c1b6a · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/pr-call.mjs · f5d5434acb5e · правится надстройкой, не здесь
 /**
  * The PR call reader: one place that takes a call opening, editing, leaving draft on or merging a PR
  * apart, for `gh`, `glab`, `az` and the MCP tool of Azure DevOps.
@@ -67,7 +67,7 @@ const GLAB = {
     kinds: { draft: 'bool', ready: 'bool', reviewers: 'many' },
 };
 const AZ = {
-    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state', '--fields': 'fields' },
+    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state', '--fields': 'fields', '-f': 'fields' },
     kinds: { draft: 'bool', autoComplete: 'bool', bypass: 'bool', reviewers: 'many', workItems: 'many', body: 'many', fields: 'many' },
     multi: true,
     boolValue: true,

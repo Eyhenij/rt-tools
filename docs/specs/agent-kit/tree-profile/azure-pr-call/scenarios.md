@@ -385,11 +385,11 @@ Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 ### SC-AK-2231 — a runner, a substitution, a subshell and `bash -c` around a PR call
 
 Given an opening of `gh` after `timeout 60`, after `env GH_TOKEN=x`, inside `$( … )`, inside a
-subshell bracket, a merge of `gh` inside backquotes, a merge of `az` after `timeout 60` and inside
-`bash -c '…'`
+subshell bracket, a merge of `gh` inside backquotes, a merge of `az` after `timeout 60`, inside
+`bash -c '…'`, after `eval`, after `xargs` and after `then`
 When the reader takes them apart
-Then each is the same call as without the wrapper; `echo` of a call, the text of a commit message and
-a here-document are no call
+Then each is the same call as without the wrapper, and the closing bracket of a subshell is not part
+of the base; `echo` of a call, the text of a commit message and a here-document are no call
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
@@ -404,9 +404,10 @@ Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 
 ### SC-AK-2233 — a card moved by `--fields`
 
-Given `az boards work-item update --id 98 --fields 'System.State=In Progress' X=y`
-When the reader takes it apart
-Then the action is a move of card 98 into `In Progress`
+Given `az boards work-item update --id 98 --fields 'System.State=In Progress' X=y`, and the same move
+by the short flag `-f`
+When the reader takes them apart
+Then the action is a move of card 98 into the named state
 
 Covered: `projects/agent-kit/tests/azure-pr-call.test.sh`.
 

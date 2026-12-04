@@ -69,3 +69,15 @@ item() {
     [ -n "${4:-}" ] && who=",\"System.AssignedTo\":{\"uniqueName\":\"$4\"}"
     az_rule "work-item show --id $1" "{\"id\":$1,\"fields\":{\"System.State\":\"$2\",\"System.WorkItemType\":\"Task\",\"System.Title\":\"${3:-Карточка без номера}\"$who}}"
 }
+
+# Решение хука сдачи дерева `$1` на вызов инструмента `$2` с входом `$3` и то, называет ли причина
+# конфликт: `deny+conflict`; пустой ответ хука — пропуск, `PASS`.
+hook_decision() {
+    local out
+    out="$(jq -n --arg t "$2" --argjson i "$3" --arg d "$1" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:$t,tool_input:$i,cwd:$d}' \
+        | (cd "$1" && CLAUDE_PROJECT_DIR="$1" PATH="$WORK/sbin:$PATH" bash .claude/hooks/git-guard-delivery.sh) 2>/dev/null)"
+    [ -n "$out" ] || { echo PASS; return; }
+    printf '%s' "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "PASS"')"
+    printf '%s' "$out" | grep -qi 'conflict' && printf '+conflict'
+    echo
+}

@@ -115,6 +115,14 @@ if want helper; then
         | CLAUDE_PROJECT_DIR="$TREE" PATH="$WORK/sbin:$PATH" "$ASSETS/hooks/git-guard-delivery.sh" 2>/dev/null)"
     report 'SC-AK-2235 — слияние при красном запуске отказано и называет az pipelines runs, не gh' \
         "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "allow"') $(names "$out" 'az pipelines runs') $(printf '%s' "$out" | grep -c 'gh run')" 'deny yes 0'
+    # Перезапуск политики — новый запуск на той же голове: судит последний запуск конвейера.
+    az_rule 'pr show --id 25' '{"pullRequestId":25,"status":"active","isDraft":false,"sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"h25"}}'
+    az_rule 'pr work-item list --id 25' '[]'
+    sed -i.bak 's/"sourceVersion":"h24"}\]/"sourceVersion":"h24"},{"id":51,"status":"completed","result":"failed","sourceVersion":"h25","definition":{"id":5}},{"id":52,"status":"completed","result":"succeeded","sourceVersion":"h25","definition":{"id":5}}]/' "$WORK/az.rules"
+    report 'SC-AK-2235 — зелёный перезапуск после красного снимает failure' "$(field '.run' pr 25)" '"success"'
+    # Без прав на конвейеры чтение запусков отказано, а PR доходит до проверок без требования к запуску.
+    sed -i.bak 's/^pipelines runs list\t.*$/pipelines runs list\tFAIL:TF400813: The user is not authorized to access this resource./' "$WORK/az.rules"
+    report 'SC-AK-2235 — отказ чтения запусков не прячет PR' "$(field '[.exists, .number, .run]' pr 21)" '[true,21,"none"]'
     : > "$WORK/az.rules"
     az_rule 'work-item show' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
     az_rule 'repos pr' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
@@ -422,6 +430,7 @@ if want texts; then
     # Команда `npm run task:move` раскладкой в package.json дерева не пишется: правило называет помощник.
     report 'SC-AK-2238 — правило хостинга называет движение карточки командой и инструментом MCP' \
         "$(has "$hosting" 'node tools/board.mjs move <номер> <слово>') $(has "$hosting" 'wit_work_item_write') $(has "$hosting" 'npm run task:move')" 'yes yes no'
+    report 'SC-AK-2238 — тексты Azure не велят npm run task:move' "$(grep -l 'task:move' "$ASSETS"/*/*.azure.md 2>/dev/null | grep -c .)" 0
     queue="$(skill git-workflow-queue)"
     report 'SC-AK-2194 — правило очереди: эпиков нет, отставание читается через az' \
         "$(has "$queue" 'has no epics') $(has "$queue" 'az boards work-item show') $(has "$queue" 'found by the queue audit, not by eye')" 'yes yes no'
@@ -467,6 +476,17 @@ if want sample; then
     runs_read="$(in_s node --input-type=module -e "import { open } from './tools/task-flow/source/host.mjs'; const h = open(); console.log(h.kind(), h.runs('$HEAD_OF_S').map((r) => r.conclusion).join(','));" 2>&1)"
     report 'SC-AK-2171 — движок читает запуски головы через az' "$runs_read $(grep -c 'pipelines runs list' "$WORK/az.calls")" 'azure success 1'
     report 'SC-AK-2171 — gh не позван ни разу' "$(grep -c . "$WORK/gh.calls")" 0
+
+    # Свой PR в конфликте: движение карточки в работу помощником, через az и через MCP отказано.
+    cp "$WORK/az.rules" "$WORK/az.rules.keep"
+    { printf '%s\t%s\n' '--status active --top 200' '[{"pullRequestId":9,"status":"active","mergeStatus":"conflicts","sourceRefName":"refs/heads/fix/AB-1","targetRefName":"refs/heads/develop"}]'; cat "$WORK/az.rules.keep"; } > "$WORK/az.rules"
+    move_decision() { hook_decision "$S" "$@"; }
+    report 'SC-AK-2239 — движение в работу при своём конфликте отказано во всех трёх формах' \
+        "$(move_decision Bash '{"command":"node tools/board.mjs move 1 in-progress"}') $(move_decision Bash '{"command":"az boards work-item update --id 1 --state Active"}') $(move_decision mcp__ado__wit_work_item_write '{"action":"update","id":1,"updates":[{"op":"add","path":"/fields/System.State","value":"Active"}]}')" \
+        'deny+conflict deny+conflict deny+conflict'
+    report 'SC-AK-2239 — движение в ревью при конфликте не взятие работы' \
+        "$(move_decision Bash '{"command":"az boards work-item update --id 1 --state Resolved"}')" PASS
+    cp "$WORK/az.rules.keep" "$WORK/az.rules"
 fi
 
 suite_result "сдача на Azure DevOps${1:+: $1}"

@@ -66,7 +66,7 @@ const GLAB = {
     kinds: { draft: 'bool', ready: 'bool', reviewers: 'many' },
 };
 const AZ = {
-    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state', '--fields': 'fields' },
+    names: { '-t': 'base', '--target-branch': 'base', '-s': 'head', '--source-branch': 'head', '--title': 'title', '-d': 'body', '--description': 'body', '--draft': 'draft', '--reviewers': 'reviewers', '--required-reviewers': 'reviewers', '--work-items': 'workItems', '--id': 'number', '--status': 'status', '--auto-complete': 'autoComplete', '--bypass-policy': 'bypass', '--state': 'state', '--fields': 'fields', '-f': 'fields' },
     kinds: { draft: 'bool', autoComplete: 'bool', bypass: 'bool', reviewers: 'many', workItems: 'many', body: 'many', fields: 'many' },
     multi: true,
     boolValue: true,

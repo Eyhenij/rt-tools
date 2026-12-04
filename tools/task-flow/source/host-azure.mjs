@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · d47d23290764 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 40e63a4b2c84 · правится надстройкой, не здесь
 /**
  * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
  * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
@@ -112,11 +112,15 @@ export function runsOfHead(call, { org, project }, sha, pipeline = 0) {
     return (Array.isArray(answer) ? answer : []).filter((run) => builtFrom(run, sha)).map(runOf);
 }
 
-/** The verdict on the runs of a head in the words of the GitHub helper. */
+/** The verdict on the runs of a head in the words of the GitHub helper, by the newest run of each pipeline. */
 export function runVerdict(runs) {
-    if (runs.length === 0) return 'none';
-    if (runs.some((run) => run.status !== 'completed')) return 'running';
-    return runs.some((run) => run.conclusion !== 'success') ? 'failure' : 'success';
+    // A queue-again of a policy is a new run on the same tip: the newest run of each pipeline counts.
+    const newest = new Map();
+    for (const run of runs) if (!newest.has(run.pipeline) || run.id > newest.get(run.pipeline).id) newest.set(run.pipeline, run);
+    const last = [...newest.values()];
+    if (last.length === 0) return 'none';
+    if (last.some((run) => run.status !== 'completed')) return 'running';
+    return last.some((run) => run.conclusion !== 'success') ? 'failure' : 'success';
 }
 
 /** A work item as the engine reads a card, by the categories of the states of its type. */

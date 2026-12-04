@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-merge.sh · 083044b17387 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery-merge.sh · ecdd77da4454 · правится надстройкой, не здесь
 # The run on the tip of a PR being merged, its author and its base, for the delivery guard.
 #
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event. The delivery guard
@@ -74,7 +74,7 @@ rt_delivery_merge_run() {
     # all. No answer from the host — no demand here.
     local run name read='gh run list --commit <tip>'
     # On Azure the run of a PR policy carries the tip in `pr.sourceSha`, a branch run in `sourceVersion`.
-    [ "$(rt_merge_host)" = azure ] && read='az pipelines runs list --top 20, the run built from <tip>, then az pipelines runs show --id <run>'
+    [ "$(rt_merge_host)" = azure ] && read='az pipelines runs list --top 100, the run built from <tip>, then az pipelines runs show --id <run>'
     rt_delivery_merge_pull
     printf '%s' "$rt_merge_pull" | jq -e '.exists' >/dev/null 2>&1 || return 0
     run="$(printf '%s' "$rt_merge_pull" | jq -r '.run // empty' 2>/dev/null)"

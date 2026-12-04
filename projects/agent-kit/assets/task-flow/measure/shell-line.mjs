@@ -9,7 +9,9 @@
  * command and runs it as its own argument, so the call after it is the same call. The list is closed:
  * any word before the call would count `echo gh pr merge` as a merge.
  */
-const RUNNERS = new Set(['timeout', 'nohup', 'time', 'command', 'exec', 'builtin', 'nice', 'stdbuf', 'sudo', 'env', 'caffeinate', 'setsid', 'ionice']);
+const RUNNERS = new Set(['timeout', 'nohup', 'time', 'command', 'exec', 'builtin', 'nice', 'stdbuf', 'sudo', 'env', 'caffeinate', 'setsid', 'ionice', 'xargs']);
+// The words of the shell grammar a command stands after: a call after `then` or `do` is a call.
+const KEYWORDS = new Set(['{', '!', 'if', 'then', 'else', 'elif', 'while', 'until', 'do']);
 const RUNNER_ARG = /^(-\S+|[0-9]+(\.[0-9]+)?[smhd]?)$/;
 const ASSIGN = /^[A-Za-z_][A-Za-z0-9_]*=/;
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'dash']);
@@ -19,7 +21,7 @@ function callWords(words) {
     let at = 0;
     while (at < words.length) {
         const w = words[at];
-        if (ASSIGN.test(w) || w === '{' || w === '!') { at += 1; continue; }
+        if (ASSIGN.test(w) || KEYWORDS.has(w)) { at += 1; continue; }
         if (!RUNNERS.has(w.replace(/^.*\//, ''))) break;
         at += 1;
         while (at < words.length && (RUNNER_ARG.test(words[at]) || ASSIGN.test(words[at]))) at += 1;
@@ -88,7 +90,9 @@ function splitLine(line) {
         if (/\s/.test(ch)) { end(); i += 1; continue; }
         if (ch === ';' || ch === '&' || ch === '|') { next(); i += 1; continue; }
         // A subshell bracket outside a word: `(gh pr create …)` is the call itself.
-        if ((ch === '(' || ch === ')') && word === null) { next(); i += 1; continue; }
+        if (ch === '(' && word === null) { next(); i += 1; continue; }
+        // A closing bracket outside a substitution ends the command and the word before it.
+        if (ch === ')') { next(); i += 1; continue; }
         if (ch === '<' && line[i + 1] === '<' && line[i + 2] !== '<') {
             const m = /^<<(-?)\s*(?:'([^']*)'|"([^"]*)"|([^\s;&|<>]+))/.exec(line.slice(i));
             if (m) { end(); heredocs.push({ tag: m[2] ?? m[3] ?? m[4], strip: m[1] === '-' }); i += m[0].length; continue; }
@@ -165,6 +169,8 @@ export function commandsOf(line, depth = 0) {
         for (const inner of cmd.words.flatMap(substitutions)) out.push(...commandsOf(inner, depth + 1));
         const at = words.findIndex((w) => /^-[a-z]*c$/.test(w));
         if (SHELLS.has((words[0] ?? '').replace(/^.*\//, '')) && at > 0 && words[at + 1] !== undefined) out.push(...commandsOf(words[at + 1], depth + 1));
+        // `eval` runs its words joined as one more line.
+        if (words[0] === 'eval' && words.length > 1) out.push(...commandsOf(words.slice(1).join(' '), depth + 1));
     }
     return out;
 }

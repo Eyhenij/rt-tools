@@ -39,7 +39,7 @@ the owner was offered to merge what they had merged an hour earlier.
 An open PR means the work item awaits review — the state is moved in the same motion:
 
 ```bash
-npm run task:move -- 86 in-review
+node tools/board.mjs move 86 in-review
 ```
 
 ## Answering under remarks

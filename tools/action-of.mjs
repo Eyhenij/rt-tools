@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/action-of.mjs · f882c68014d1 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/action-of.mjs · 4079751a5ca0 · правится надстройкой, не здесь
 /**
  * The action of a call: the class the decision table knows a tool call by.
  *
@@ -91,7 +91,7 @@ function shellClasses(c) {
         if (has(/\bgh\s+pr\s+edit\b[^;&|]*reviewer/)) out.push('set_reviewer');
     }
     if (has(/\btask:new\b/)) out.push('new_task', 'task_new');
-    if (has(/\btask:move\b/) && !out.includes('task_move')) out.push('task_move');
+    if ((has(/\btask:move\b/) || has(/\bboard\.mjs\s+move\b/)) && !out.includes('task_move')) out.push('task_move');
     if (has(/\bgit\s+merge\b/)) out.push('merge_base');
     if (has(SHELL_WRITES_FLOW) && has(SHELL_WRITE)) out.push('shell_write_progress');
     if (has(/(^|[;&|]\s*)cp\s/)) out.push('copy_template');

@@ -366,6 +366,16 @@ Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 Given the texts laid out in an Azure tree
 When the rule of the hosting is read
 Then it names the move of a card by `node tools/board.mjs move <number> <word>` and by the MCP tool
-`wit_work_item_write`
+`wit_work_item_write`, and no Azure text orders `npm run task:move`, which the layout does not write
+
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
+
+### SC-AK-2239 — a card moved into work over one's own conflict
+
+Given an Azure tree whose own PR conflicts with its base
+When the card is moved into work by `node tools/board.mjs move 1 in-progress`, by
+`az boards work-item update --state Active` and by the MCP tool `wit_work_item_write`, and then into
+review by `az`
+Then each move into work is refused as taking work over a conflict; the move into review is not
 
 Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.

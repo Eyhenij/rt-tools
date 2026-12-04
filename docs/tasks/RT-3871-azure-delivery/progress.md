@@ -107,8 +107,11 @@ Rewritten by every session, not appended to.
   вынесен из `git-guard-delivery.sh` вместе с его помощниками, у того outgoing 20 → 18;
   `projects/agent-kit/assets/task-flow/measure/pr-call.mjs` outgoing 0 → 1, превышение: разбор строки
   оболочки вынесен в `shell-line.mjs` — у модуля была вторая обязанность;
-  `projects/agent-kit/src/lib/config-azure.ts` outgoing 0 → 1 и `projects/agent-kit/src/lib/config.ts`
-  outgoing 0 → 2, превышение: деление `config.ts` у предела 500 строк (решение шага 3.1).
+  `projects/agent-kit/src/lib/config-azure.ts` outgoing 0 → 1, превышение: деление `config.ts` у
+  предела 500 строк (решение шага 3.1), общие помощники чтения из `config-value.ts`;
+  `projects/agent-kit/src/lib/config.ts` outgoing 0 → 2, превышение: та же причина;
+  `projects/agent-kit/assets/checks/decision-table.mjs` outgoing 1 → 2, превышение: хранение ответов
+  и пул проб вынесены в `decision-probes.mjs` у предела 500 строк.
   Строка списка связности `board-runs.github.mjs | board.github.mjs` снята: цикла больше нет.
 - 04.12, первый круг ревью: превышение `projects/agent-kit/tests/azure-delivery.test.sh` 536 строк при
   бюджете 480 — случаи находок круга (запуск на голове, сданный завершённый PR, выход цикла ожидания,

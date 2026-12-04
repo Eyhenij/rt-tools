@@ -111,11 +111,15 @@ export function runsOfHead(call, { org, project }, sha, pipeline = 0) {
     return (Array.isArray(answer) ? answer : []).filter((run) => builtFrom(run, sha)).map(runOf);
 }
 
-/** The verdict on the runs of a head in the words of the GitHub helper. */
+/** The verdict on the runs of a head in the words of the GitHub helper, by the newest run of each pipeline. */
 export function runVerdict(runs) {
-    if (runs.length === 0) return 'none';
-    if (runs.some((run) => run.status !== 'completed')) return 'running';
-    return runs.some((run) => run.conclusion !== 'success') ? 'failure' : 'success';
+    // A queue-again of a policy is a new run on the same tip: the newest run of each pipeline counts.
+    const newest = new Map();
+    for (const run of runs) if (!newest.has(run.pipeline) || run.id > newest.get(run.pipeline).id) newest.set(run.pipeline, run);
+    const last = [...newest.values()];
+    if (last.length === 0) return 'none';
+    if (last.some((run) => run.status !== 'completed')) return 'running';
+    return last.some((run) => run.conclusion !== 'success') ? 'failure' : 'success';
 }
 
 /** A work item as the engine reads a card, by the categories of the states of its type. */

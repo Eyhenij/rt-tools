@@ -60,6 +60,10 @@ line two|owner|7|true"
     report 'SC-AK-2231 — обёртки az остаются вызовом' \
         "$(sh_all 'timeout 60 az repos pr update --id 12 --status completed')/$(sh_all "bash -c 'az repos pr update --id 12 --status completed'")" \
         'az:merge/az:merge'
+    report 'SC-AK-2231 — eval, xargs и вызов после then остаются вызовом' \
+        "$(sh_all 'eval "az repos pr update --id 12 --status completed"')/$(sh_all 'xargs az repos pr update --status completed --id <<< 12')/$(sh_all 'if true; then az repos pr update --id 12 --status completed; fi')" \
+        'az:merge/az:merge/az:merge'
+    report 'SC-AK-2231 — скобка подоболочки не прилипает к базе' "$(sh_rd '(gh pr create -B develop)' 'r.base')" 'develop'
     report 'SC-AK-2231 — echo, сообщение коммита и here-document не вызов' \
         "$(sh_all 'echo gh pr merge 5')/$(sh_all "git commit -m 'gh pr merge 5'")/$(sh_all "$(printf 'cat <<EOF\ngh pr merge 5\nEOF')")" \
         'none/none/none'
@@ -68,6 +72,8 @@ line two|owner|7|true"
         'merge|12/true|12'
     report 'SC-AK-2233 — --fields System.State это движение карточки' \
         "$(sh_rd "az boards work-item update --id 98 --fields 'System.State=In Progress' X=y" 'r.actions, r.number, r.state')" 'move|98|In Progress'
+    report 'SC-AK-2233 — короткий -f читается как --fields' \
+        "$(sh_rd 'az boards work-item update --id 98 -f System.State=Done' 'r.actions, r.state')" 'move|Done'
     report 'SC-AK-2234 — открытие MCP с автозавершением это и слияние' \
         "$(rd $MCP '{"action":"create","sourceRefName":"fix/RT-7","targetRefName":"develop","autoComplete":true}' 'r.actions')" 'open,merge'
 

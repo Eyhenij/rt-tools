@@ -327,7 +327,12 @@ RT_PULL_CLOSES_LINE="${RT_PULL_CLOSES_LINE:-}"
 # column — the one the task leaves when it is taken into work. The name has no default: the tree
 # names the columns in its own words, and an invented one would match nothing and silently turn off
 # the column check.
-RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-npm run task:move}"
+# On Azure DevOps the layout writes no package script: the move is the queue helper itself.
+if [ "$(rt_tree_host)" = azure ]; then
+    RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-node tools/board.mjs move}"
+else
+    RT_TASK_MOVE_CMD="${RT_TASK_MOVE_CMD:-npm run task:move}"
+fi
 RT_BOARD_BACKLOG="${RT_BOARD_BACKLOG:-}"
 
 # The label of an epic card: by it the guard tells the branch of an epic from the branch of a task,

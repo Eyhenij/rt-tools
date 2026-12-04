@@ -10,6 +10,7 @@
  *   merged <branch>      `{merged: <number> | null}`: the branch has a completed PR and no active one
  *   conflicts            `{conflicting: [{number, branch}]}`: the active conflicting PRs of task branches
  *   move <number> <word> the card to the state of the move word; prints `#7: <from> → <to>`
+ *   column <number> <state>  `{column}`: the column a state of the card's type stands for, for the guards
  *
  * A work item goes to a column by the category of its state, so a process names its states as it likes.
  * A move writes the state the tree names for the word in `flow.states`, or else the first state of the
@@ -131,6 +132,14 @@ export async function pullState(ref) {
     } catch (error) {
         if (error instanceof OfflineError) throw error;
     }
+    // The runs are read apart: a token without access to the pipelines must not hide the rest of the PR
+    // from the guards. No answer on the runs — no demand on them, as on GitHub.
+    let run = 'none';
+    try {
+        if (tip) run = ctx.host.runVerdict(ctx.host.runsOfHead(ctx.az, ctx.where, tip, ctx.profile.pipeline ?? 0));
+    } catch (error) {
+        if (error instanceof OfflineError) throw error;
+    }
     return {
         exists: true,
         viewer: null,
@@ -145,7 +154,7 @@ export async function pullState(ref) {
         base: ctx.host.shortRef(pull.targetRefName) || null,
         workItems,
         // The run on the tip, as the merge guard reads it; a PR the hosting gives without a tip has none.
-        run: tip ? ctx.host.runVerdict(ctx.host.runsOfHead(ctx.az, ctx.where, tip, ctx.profile.pipeline ?? 0)) : 'none',
+        run,
     };
 }
 
@@ -161,6 +170,13 @@ export async function conflictingPulls() {
     return pullsOf(ctx, ['--status', 'active', '--top', '200'])
         .filter((pull) => pull.mergeStatus === 'conflicts' && taskKeyOfBranch(ctx.host.shortRef(pull.sourceRefName), ctx.profile.branch) !== null)
         .map((pull) => ({ number: pull.pullRequestId ?? null, branch: ctx.host.shortRef(pull.sourceRefName) }));
+}
+
+/** The column a state stands for in the process of the card's type: a move by `az` or MCP names a state, not a word. */
+export async function stateColumn(number, state) {
+    const ctx = await hostingOf();
+    const item = itemOf(ctx, number);
+    return { column: item ? columnOf(statesOf(ctx, item), state) : null };
 }
 
 /** The card to the state of the move word. Refuses before any update when the word, the state or the item is wrong. */
@@ -203,6 +219,7 @@ if (isEntryPoint) {
     else if (command === 'pr') await answer(() => pullState(first));
     else if (command === 'merged' && first) await answer(() => pullMerged(first));
     else if (command === 'conflicts') await answer(async () => ({ conflicting: await conflictingPulls() }));
+    else if (command === 'column' && first) await answer(() => stateColumn(Number(first), second ?? ''));
     else if (command === 'move') {
         const number = Number(first);
         if (!Number.isInteger(number) || !second) {
