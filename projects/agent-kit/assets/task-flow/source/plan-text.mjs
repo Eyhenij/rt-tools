@@ -59,8 +59,14 @@ const replacements = (progress) =>
         .split('\n')
         .filter((line) => LIFT.replacement.test(line) || LIFT.added.test(line));
 
-export function effectivePlan(plan, progress, bodies = []) {
-    const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress)), ...bodies.flatMap(overrunItems)];
+/** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
+const revisionsOf = (progress, last) => {
+    const [mine, theirs] = [progress, last].map((one) => [...replacements(one), ...overrunItems(decisionsOf(one))]);
+    return mine.every((one) => theirs.includes(one)) ? theirs : mine;
+};
+
+export function effectivePlan(plan, progress, bodies = [], last = progress) {
+    const revisions = [...revisionsOf(progress, last), ...bodies.flatMap(overrunItems)];
     const base = normalized(plan).replace(/\n+$/, '');
     return revisions.length === 0 ? `${base}\n` : `${base}\n\n## Revisions\n\n${revisions.join('\n')}\n`;
 }
@@ -76,11 +82,12 @@ export function planOf(git, folder) {
     if (!sha) return null;
     const plan = git.versionAt(file, sha) ?? '';
     const working = `${folder}/progress.md`;
-    const progress = existsSync(working) ? readFileSync(working, 'utf8') : git.lastVersion(working) ?? '';
+    const last = git.lastVersion(working) ?? '';
+    const progress = existsSync(working) ? readFileSync(working, 'utf8') : last;
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(plan, progress, bodies);
+    const text = effectivePlan(plan, progress, bodies, last);
     return { sha, text, hash: planHash(text) };
 }
 

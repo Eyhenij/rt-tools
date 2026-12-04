@@ -295,4 +295,13 @@ report "SC-AK-2173 — сломанный движок — конец хода �
 report "SC-AK-2173 — набор перед отправкой зовёт plan-drift-call --push" \
     "$(mkdir -p "$TMP/pr/tools" && : >"$TMP/pr/tools/plan-drift.mjs" && : >"$TMP/pr/tools/task-flow-script.mjs" && CLAUDE_PROJECT_DIR="$TMP/pr" RT_CHECKS_DIR=tools bash -c ". '$ASSETS/defaults/push.sh'; rt_runner() { echo pnpm; }; rt_push_checks_default" 2>/dev/null | grep -c 'plan-drift-call --push')" 1
 
+# The rerun of a step before the PR puts back the progress as it stood at the mark of the step: its
+# decisions are a part of the committed ones, and the plan is the one the owner approved.
+rerun_hash() { node --input-type=module -e "const { planHash, effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs'); console.log(planHash(effectivePlan('# P\n', process.argv[1], [], process.argv[2])))" "$1" "$2"; }
+older=$'## Decisions\n\n- **Превышение a.** x\n'
+last=$'## Decisions\n\n- **Превышение a.** x\n- **Файл добавлен:** `src/b.mjs` — y\n'
+report "SC-AK-2162 — перемер шага на старом ходе работы видит решения последней версии" "$(rerun_hash "$older" "$last")" "$(rerun_hash "$last" "$last")"
+newer=$'## Decisions\n\n- **Превышение a.** x\n- **Превышение b.** z\n'
+report "SC-AK-2162 — новое решение рабочей копии входит в план" "$( [ "$(rerun_hash "$newer" "$older")" = "$(rerun_hash "$newer" "$newer")" ] && echo yes)" yes
+
 suite_result "план и ветка"
