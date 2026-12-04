@@ -4,26 +4,21 @@ The second half of the pattern `task-flow-close`; the first is `pitfalls.md`.
 
 ## Оставшийся шаг
 
-Папка задачи разобрана коммитом `<sha>` — за работой убрано. Осталось дождаться прогона и снять
-черновик; до этого кнопка слияния заблокирована хостингом.
+Ничего.
 ```
 
-The draft is lifted — the section is rewritten by the same call that edits the body:
+The section names only what the work leaves outside the tree — a step a person takes by hand after
+the merge, such as a secret to set on the host or a task to close by hand:
 
 ```markdown
 ## Оставшийся шаг
 
-Не осталось: прогон зелёный, черновик снят. Можно вливать.
+Секрет `<имя>` завести в настройках хостинга до выкатки: без него сервис не стартует.
 ```
 
-Where the pipeline does not wake for this base, the PR opens with the section already in this
-second form: nothing is left to wait for, and the check standing behind it is the push gate.
-
-```markdown
-## Оставшийся шаг
-
-Не осталось: набор проверок перед push зелёный, CI на эту базу не ходит. Можно вливать.
-```
+The run, the draft and the merge are not its matter, whether the pipeline wakes for this base or
+not: the host shows them by the button, and a line asking to merge puts the owner's decision into
+the executor's words. The section is not rewritten when the draft is lifted.
 
 The section heading and the words of both samples are written in the language of the PR, not the
 language of the pattern. The heading is named by the tree in its profile, `RT_PULL_BODY_SECTION`,

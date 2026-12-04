@@ -81,6 +81,31 @@ g "подстановка вместо причины" 'git commit -m "feat(prot
 
 Docs-skip: <reason>"' deny
 
+# --- SC-AK-2099, SC-AK-2100. Тело коммита из файла ---------------------------------------------
+# `-F <файл>` — то же тело коммита, что и `-m`: строка обхода в начале строки файла снимает
+# требование. Путь читается от каталога команды. `-F -` читает стандартный ввод, гарду невидимый.
+stage libs/common/proto/proto/x/v1/x.proto
+printf 'feat(proto): x\n\nDocs-skip: правка только в комментарии контракта, спек её не видит\n' > "$REPO/msg-skip.txt"
+printf 'feat(proto): x\n\nобход тут ставится строкой Docs-skip: причина в теле коммита\n' > "$REPO/msg-plain.txt"
+g "SC-AK-2099 — обход в файле тела по относительному пути" 'git commit -F msg-skip.txt' PASS
+g "SC-AK-2099 — обход в файле тела по --file=" "git commit --file=$REPO/msg-skip.txt" PASS
+g "SC-AK-2099 — обход в файле тела в кавычках" 'git commit -F "msg-skip.txt"' PASS
+g "SC-AK-2100 — файл тела без строки обхода" 'git commit -F msg-plain.txt' deny
+g "SC-AK-2100 — тело со стандартного ввода" 'git commit -F -' deny
+g "SC-AK-2100 — файла тела нет" 'git commit -F msg-none.txt' deny
+g "SC-AK-2100 — -F внутри тела -m — текст, а не флаг" 'git commit -m "feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2099 — читается -F самого коммита, а не следующей команды" 'git commit -F msg-skip.txt && grep -F x msg-plain.txt' PASS
+g "SC-AK-2100 — -F внутри тела -am — текст" 'git commit -am "feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2100 — -F внутри тела -m без пробела — текст" 'git commit -m"feat(proto): x, см. -F msg-skip.txt"' deny
+g "SC-AK-2100 — -F после экранированной кавычки тела — текст" 'git commit -m "feat(proto): \"x\" -F msg-skip.txt"' deny
+g "SC-AK-2099 — обход берётся у первого коммита цепочки" 'git commit -F msg-skip.txt && git commit -m y' PASS
+g "SC-AK-2099 — коммит с настройкой git -c читается так же" 'git -c commit.gpgsign=false commit -q -F msg-skip.txt' PASS
+g "SC-AK-2099 — коммит в другой каталог через git -C гард не судит" 'git -C /nonexistent commit -m y' PASS
+g "SC-AK-2100 — коммит с настройкой git -c без обхода держится" 'git -c commit.gpgsign=false commit -q -F msg-plain.txt' deny
+stage libs/common/proto/proto/x/v1/x.proto docs/b.md
+g "SC-AK-2099 — git -c commit -- <пути> судит только свои пути" 'git -c commit.gpgsign=false commit -m "docs: b" -- docs/b.md' PASS
+rm -f "$REPO/msg-skip.txt" "$REPO/msg-plain.txt"
+
 # --- спутник правила ---------------------------------------------------------------------------
 # Утверждения правила и его привязка расходятся молча, поэтому пара у них своя: правится раздел
 # утверждений — в коммит идёт спутник рядом.

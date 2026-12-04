@@ -1,0 +1,7 @@
+<ng-container rtBlock="rt-kbd">
+    @if (icon(); as name) {
+        <rt-icon rtElem="icon" [name]="name" [size]="12" />
+    } @else {
+        <span rtElem="key">{{ key() }}</span>
+    }
+</ng-container>

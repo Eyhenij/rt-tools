@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/plan.mjs · 13140e9e07f8 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/plan.mjs · 13140e9e07f8 · правится надстройкой, не здесь
 /**
  * The measurer «measure.plan» — exit 5: the source of the folder gives the approved plan and the
  * commit it is read at; every step of that plan has a check line whose expected result is a form of

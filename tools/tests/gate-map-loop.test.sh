@@ -189,4 +189,18 @@ report "the table of assignments takes no layer rule" "$(rules edit "$P/.claude/
 report "the name of the copy takes no layer rule" "$(rules edit "$P/.claude/rt-kit/tree-name")" ""
 report "its neighbour in the layer keeps its rule" "$(rules edit "$P/.claude/rt-kit/project.sh")" "agent-kit-extend"
 
+# The rules the map prints for an edit with its written text.
+rules_written() {
+    skill_for edit "$1" "$2" 2>/dev/null | tr '\n' ' ' | sed 's/ $//'
+}
+ON_DISK="$(mktemp -d)"
+mkdir -p "$ON_DISK/docs/tasks/RT-1-x"
+printf '| Code (правится) | `projects/ui-kit-v2/src/lib/x.ts` |\n' > "$ON_DISK/docs/tasks/RT-1-x/plan.md"
+report "a task plan naming a kit source brings the approvals rule" "$(rules_written "$P/docs/tasks/RT-1-x/plan.md" '| Code | `projects/ui-kit-v2/src/lib/x.ts` |')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+report "a task plan naming a kit source with no root brings it too" "$(rules_written "$P/docs/tasks/RT-1-x/plan.md" 'правится `ui-kit-v2/src/lib/x.scss`')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+report "an edit with no kit path of a plan naming one on disk brings it" "$(rules_written "$ON_DISK/docs/tasks/RT-1-x/plan.md" 'a step renamed')" "task-delivery-loop task-flow task-flow-plan kit-approval"
+report "the progress naming a kit source takes no approvals rule" "$(rules_written "$P/docs/tasks/RT-1-x/progress.md" '`projects/ui-kit-v2/src/lib/x.ts`')" "task-delivery-loop task-flow task-flow-plan"
+report "an epic plan naming a kit source takes no approvals rule" "$(rules_written "$P/docs/plans/x.md" '`projects/ui-kit-v2/src/lib/x.ts`')" "$(rules_written "$P/docs/plans/x.md" 'x')"
+rm -rf "$ON_DISK"
+
 suite_result "gate-map-loop"

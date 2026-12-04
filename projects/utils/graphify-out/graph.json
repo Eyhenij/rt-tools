@@ -9,7 +9,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 34,
+      "community": 14,
       "norm_label": "project.json"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "utils_project_name",
-      "community": 34,
+      "community": 14,
       "norm_label": "name"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "utils_project_schema",
-      "community": 34,
+      "community": 14,
       "norm_label": "$schema"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "utils_project_sourceroot",
-      "community": 34,
+      "community": 14,
       "norm_label": "sourceroot"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "utils_project_prefix",
-      "community": 34,
+      "community": 14,
       "norm_label": "prefix"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "utils_project_projecttype",
-      "community": 34,
+      "community": 14,
       "norm_label": "projecttype"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "utils_project_release",
-      "community": 67,
+      "community": 14,
       "norm_label": "release"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "project.json",
       "source_location": "L8",
       "id": "utils_project_release_version",
-      "community": 67,
+      "community": 14,
       "norm_label": "version"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "project.json",
       "source_location": "L9",
       "id": "utils_project_version_manifestrootstoupdate",
-      "community": 67,
+      "community": 14,
       "norm_label": "manifestrootstoupdate"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "project.json",
       "source_location": "L10",
       "id": "utils_project_version_currentversionresolver",
-      "community": 67,
+      "community": 14,
       "norm_label": "currentversionresolver"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "project.json",
       "source_location": "L11",
       "id": "utils_project_version_fallbackcurrentversionresolver",
-      "community": 67,
+      "community": 14,
       "norm_label": "fallbackcurrentversionresolver"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "project.json",
       "source_location": "L14",
       "id": "utils_project_tags",
-      "community": 34,
+      "community": 14,
       "norm_label": "tags"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "project.json",
       "source_location": "L15",
       "id": "utils_project_targets",
-      "community": 18,
+      "community": 3,
       "norm_label": "targets"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "project.json",
       "source_location": "L16",
       "id": "utils_project_targets_build",
-      "community": 69,
+      "community": 3,
       "norm_label": "build"
     },
     {
@@ -135,7 +135,7 @@
       "source_file": "project.json",
       "source_location": "L17",
       "id": "utils_project_build_executor",
-      "community": 69,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -144,7 +144,7 @@
       "source_file": "project.json",
       "source_location": "L18",
       "id": "utils_project_build_outputs",
-      "community": 69,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
@@ -153,7 +153,7 @@
       "source_file": "project.json",
       "source_location": "L19",
       "id": "utils_project_build_dependson",
-      "community": 69,
+      "community": 3,
       "norm_label": "dependson"
     },
     {
@@ -162,7 +162,7 @@
       "source_file": "project.json",
       "source_location": "L20",
       "id": "utils_project_build_options",
-      "community": 35,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "project.json",
       "source_location": "L21",
       "id": "utils_project_options_command",
-      "community": 35,
+      "community": 3,
       "norm_label": "command"
     },
     {
@@ -180,7 +180,7 @@
       "source_file": "project.json",
       "source_location": "L24",
       "id": "utils_project_targets_build_esm",
-      "community": 18,
+      "community": 3,
       "norm_label": "build:esm"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "project.json",
       "source_location": "L25",
       "id": "utils_project_build_esm_executor",
-      "community": 18,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "project.json",
       "source_location": "L26",
       "id": "utils_project_build_esm_outputs",
-      "community": 18,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
@@ -207,7 +207,7 @@
       "source_file": "project.json",
       "source_location": "L27",
       "id": "utils_project_build_esm_options",
-      "community": 21,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -216,7 +216,7 @@
       "source_file": "project.json",
       "source_location": "L28",
       "id": "utils_project_options_main",
-      "community": 21,
+      "community": 3,
       "norm_label": "main"
     },
     {
@@ -225,7 +225,7 @@
       "source_file": "project.json",
       "source_location": "L29",
       "id": "utils_project_options_tsconfig",
-      "community": 21,
+      "community": 3,
       "norm_label": "tsconfig"
     },
     {
@@ -234,7 +234,7 @@
       "source_file": "project.json",
       "source_location": "L30",
       "id": "utils_project_options_outputpath",
-      "community": 21,
+      "community": 3,
       "norm_label": "outputpath"
     },
     {
@@ -243,7 +243,7 @@
       "source_file": "project.json",
       "source_location": "L31",
       "id": "utils_project_options_generatepackagejson",
-      "community": 21,
+      "community": 3,
       "norm_label": "generatepackagejson"
     },
     {
@@ -252,7 +252,7 @@
       "source_file": "project.json",
       "source_location": "L32",
       "id": "utils_project_options_assets",
-      "community": 21,
+      "community": 3,
       "norm_label": "assets"
     },
     {
@@ -261,7 +261,7 @@
       "source_file": "project.json",
       "source_location": "L33",
       "id": "utils_project_options_rootdir",
-      "community": 21,
+      "community": 3,
       "norm_label": "rootdir"
     },
     {
@@ -270,7 +270,7 @@
       "source_file": "project.json",
       "source_location": "L36",
       "id": "utils_project_targets_build_cjs",
-      "community": 71,
+      "community": 3,
       "norm_label": "build:cjs"
     },
     {
@@ -279,7 +279,7 @@
       "source_file": "project.json",
       "source_location": "L37",
       "id": "utils_project_build_cjs_executor",
-      "community": 71,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -288,7 +288,7 @@
       "source_file": "project.json",
       "source_location": "L38",
       "id": "utils_project_build_cjs_outputs",
-      "community": 71,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
@@ -297,7 +297,7 @@
       "source_file": "project.json",
       "source_location": "L39",
       "id": "utils_project_build_cjs_options",
-      "community": 21,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -306,7 +306,7 @@
       "source_file": "project.json",
       "source_location": "L48",
       "id": "utils_project_targets_verify",
-      "community": 35,
+      "community": 3,
       "norm_label": "verify"
     },
     {
@@ -315,7 +315,7 @@
       "source_file": "project.json",
       "source_location": "L49",
       "id": "utils_project_verify_executor",
-      "community": 35,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -324,7 +324,7 @@
       "source_file": "project.json",
       "source_location": "L50",
       "id": "utils_project_verify_dependson",
-      "community": 35,
+      "community": 3,
       "norm_label": "dependson"
     },
     {
@@ -333,7 +333,7 @@
       "source_file": "project.json",
       "source_location": "L51",
       "id": "utils_project_verify_options",
-      "community": 35,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -342,7 +342,7 @@
       "source_file": "project.json",
       "source_location": "L55",
       "id": "utils_project_targets_nx_release_publish",
-      "community": 18,
+      "community": 3,
       "norm_label": "nx-release-publish"
     },
     {
@@ -351,7 +351,7 @@
       "source_file": "project.json",
       "source_location": "L56",
       "id": "utils_project_nx_release_publish_options",
-      "community": 18,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -360,7 +360,7 @@
       "source_file": "project.json",
       "source_location": "L57",
       "id": "utils_project_options_packageroot",
-      "community": 18,
+      "community": 3,
       "norm_label": "packageroot"
     },
     {
@@ -369,7 +369,7 @@
       "source_file": "project.json",
       "source_location": "L60",
       "id": "utils_project_targets_test",
-      "community": 66,
+      "community": 3,
       "norm_label": "test"
     },
     {
@@ -378,7 +378,7 @@
       "source_file": "project.json",
       "source_location": "L61",
       "id": "utils_project_test_executor",
-      "community": 66,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -387,7 +387,7 @@
       "source_file": "project.json",
       "source_location": "L62",
       "id": "utils_project_test_outputs",
-      "community": 66,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
@@ -396,7 +396,7 @@
       "source_file": "project.json",
       "source_location": "L63",
       "id": "utils_project_test_options",
-      "community": 66,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -405,7 +405,7 @@
       "source_file": "project.json",
       "source_location": "L64",
       "id": "utils_project_options_jestconfig",
-      "community": 66,
+      "community": 3,
       "norm_label": "jestconfig"
     },
     {
@@ -414,7 +414,7 @@
       "source_file": "project.json",
       "source_location": "L68",
       "id": "utils_project_targets_lint",
-      "community": 18,
+      "community": 3,
       "norm_label": "lint"
     },
     {
@@ -423,7 +423,7 @@
       "source_file": "project.json",
       "source_location": "L69",
       "id": "utils_project_lint_executor",
-      "community": 18,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -432,7 +432,7 @@
       "source_file": "project.json",
       "source_location": "L71",
       "id": "utils_project_targets_typecheck",
-      "community": 70,
+      "community": 3,
       "norm_label": "typecheck"
     },
     {
@@ -441,7 +441,7 @@
       "source_file": "project.json",
       "source_location": "L72",
       "id": "utils_project_typecheck_executor",
-      "community": 70,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -450,7 +450,7 @@
       "source_file": "project.json",
       "source_location": "L73",
       "id": "utils_project_typecheck_cache",
-      "community": 70,
+      "community": 3,
       "norm_label": "cache"
     },
     {
@@ -459,7 +459,7 @@
       "source_file": "project.json",
       "source_location": "L74",
       "id": "utils_project_typecheck_inputs",
-      "community": 70,
+      "community": 3,
       "norm_label": "inputs"
     },
     {
@@ -468,7 +468,7 @@
       "source_file": "project.json",
       "source_location": "L75",
       "id": "utils_project_typecheck_options",
-      "community": 35,
+      "community": 3,
       "norm_label": "options"
     },
     {
@@ -477,7 +477,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L1",
       "id": "tsconfig_lib_cjs_json",
-      "community": 10,
+      "community": 11,
       "norm_label": "tsconfig.lib.cjs.json"
     },
     {
@@ -486,7 +486,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L2",
       "id": "utils_tsconfig_lib_cjs_extends",
-      "community": 10,
+      "community": 11,
       "norm_label": "extends"
     },
     {
@@ -495,7 +495,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L3",
       "id": "utils_tsconfig_lib_cjs_compileroptions",
-      "community": 10,
+      "community": 11,
       "norm_label": "compileroptions"
     },
     {
@@ -504,7 +504,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L4",
       "id": "utils_tsconfig_lib_cjs_compileroptions_module",
-      "community": 10,
+      "community": 11,
       "norm_label": "module"
     },
     {
@@ -513,7 +513,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L5",
       "id": "utils_tsconfig_lib_cjs_compileroptions_moduleresolution",
-      "community": 10,
+      "community": 11,
       "norm_label": "moduleresolution"
     },
     {
@@ -522,7 +522,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L6",
       "id": "utils_tsconfig_lib_cjs_compileroptions_verbatimmodulesyntax",
-      "community": 10,
+      "community": 11,
       "norm_label": "verbatimmodulesyntax"
     },
     {
@@ -531,7 +531,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L7",
       "id": "utils_tsconfig_lib_cjs_compileroptions_outdir",
-      "community": 10,
+      "community": 11,
       "norm_label": "outdir"
     },
     {
@@ -540,7 +540,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L8",
       "id": "utils_tsconfig_lib_cjs_compileroptions_declaration",
-      "community": 10,
+      "community": 11,
       "norm_label": "declaration"
     },
     {
@@ -549,7 +549,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L9",
       "id": "utils_tsconfig_lib_cjs_compileroptions_declarationmap",
-      "community": 10,
+      "community": 11,
       "norm_label": "declarationmap"
     },
     {
@@ -558,7 +558,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L10",
       "id": "utils_tsconfig_lib_cjs_compileroptions_types",
-      "community": 10,
+      "community": 11,
       "norm_label": "types"
     },
     {
@@ -567,7 +567,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L11",
       "id": "utils_tsconfig_lib_cjs_compileroptions_rootdir",
-      "community": 10,
+      "community": 11,
       "norm_label": "rootdir"
     },
     {
@@ -576,7 +576,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L13",
       "id": "utils_tsconfig_lib_cjs_exclude",
-      "community": 10,
+      "community": 11,
       "norm_label": "exclude"
     },
     {
@@ -585,7 +585,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L14",
       "id": "utils_tsconfig_lib_cjs_include",
-      "community": 10,
+      "community": 11,
       "norm_label": "include"
     },
     {
@@ -594,7 +594,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L1",
       "id": "tsconfig_lib_esm_json",
-      "community": 11,
+      "community": 12,
       "norm_label": "tsconfig.lib.esm.json"
     },
     {
@@ -603,7 +603,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L2",
       "id": "utils_tsconfig_lib_esm_extends",
-      "community": 11,
+      "community": 12,
       "norm_label": "extends"
     },
     {
@@ -612,7 +612,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L3",
       "id": "utils_tsconfig_lib_esm_compileroptions",
-      "community": 11,
+      "community": 12,
       "norm_label": "compileroptions"
     },
     {
@@ -621,7 +621,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L4",
       "id": "utils_tsconfig_lib_esm_compileroptions_module",
-      "community": 11,
+      "community": 12,
       "norm_label": "module"
     },
     {
@@ -630,7 +630,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L5",
       "id": "utils_tsconfig_lib_esm_compileroptions_moduleresolution",
-      "community": 11,
+      "community": 12,
       "norm_label": "moduleresolution"
     },
     {
@@ -639,7 +639,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L6",
       "id": "utils_tsconfig_lib_esm_compileroptions_outdir",
-      "community": 11,
+      "community": 12,
       "norm_label": "outdir"
     },
     {
@@ -648,7 +648,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L7",
       "id": "utils_tsconfig_lib_esm_compileroptions_declaration",
-      "community": 11,
+      "community": 12,
       "norm_label": "declaration"
     },
     {
@@ -657,7 +657,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L8",
       "id": "utils_tsconfig_lib_esm_compileroptions_declarationmap",
-      "community": 11,
+      "community": 12,
       "norm_label": "declarationmap"
     },
     {
@@ -666,7 +666,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L9",
       "id": "utils_tsconfig_lib_esm_compileroptions_inlinesources",
-      "community": 11,
+      "community": 12,
       "norm_label": "inlinesources"
     },
     {
@@ -675,7 +675,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L10",
       "id": "utils_tsconfig_lib_esm_compileroptions_types",
-      "community": 11,
+      "community": 12,
       "norm_label": "types"
     },
     {
@@ -684,7 +684,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L11",
       "id": "utils_tsconfig_lib_esm_compileroptions_rootdir",
-      "community": 11,
+      "community": 12,
       "norm_label": "rootdir"
     },
     {
@@ -693,7 +693,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L13",
       "id": "utils_tsconfig_lib_esm_exclude",
-      "community": 11,
+      "community": 12,
       "norm_label": "exclude"
     },
     {
@@ -702,7 +702,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L14",
       "id": "utils_tsconfig_lib_esm_include",
-      "community": 11,
+      "community": 12,
       "norm_label": "include"
     },
     {
@@ -711,7 +711,7 @@
       "source_file": "package.json",
       "source_location": "L1",
       "id": "package_json",
-      "community": 6,
+      "community": 8,
       "norm_label": "package.json"
     },
     {
@@ -720,7 +720,7 @@
       "source_file": "package.json",
       "source_location": "L2",
       "id": "utils_package_name",
-      "community": 6,
+      "community": 8,
       "norm_label": "name"
     },
     {
@@ -729,7 +729,7 @@
       "source_file": "package.json",
       "source_location": "L3",
       "id": "utils_package_version",
-      "community": 6,
+      "community": 8,
       "norm_label": "version"
     },
     {
@@ -738,7 +738,7 @@
       "source_file": "package.json",
       "source_location": "L4",
       "id": "utils_package_description",
-      "community": 6,
+      "community": 8,
       "norm_label": "description"
     },
     {
@@ -747,7 +747,7 @@
       "source_file": "package.json",
       "source_location": "L5",
       "id": "utils_package_author",
-      "community": 6,
+      "community": 8,
       "norm_label": "author"
     },
     {
@@ -756,7 +756,7 @@
       "source_file": "package.json",
       "source_location": "L6",
       "id": "utils_package_license",
-      "community": 6,
+      "community": 8,
       "norm_label": "license"
     },
     {
@@ -765,7 +765,7 @@
       "source_file": "package.json",
       "source_location": "L7",
       "id": "utils_package_repository",
-      "community": 6,
+      "community": 8,
       "norm_label": "repository"
     },
     {
@@ -774,7 +774,7 @@
       "source_file": "package.json",
       "source_location": "L8",
       "id": "utils_package_repository_type",
-      "community": 6,
+      "community": 8,
       "norm_label": "type"
     },
     {
@@ -783,7 +783,7 @@
       "source_file": "package.json",
       "source_location": "L9",
       "id": "utils_package_repository_url",
-      "community": 6,
+      "community": 8,
       "norm_label": "url"
     },
     {
@@ -792,7 +792,7 @@
       "source_file": "package.json",
       "source_location": "L10",
       "id": "utils_package_repository_directory",
-      "community": 6,
+      "community": 8,
       "norm_label": "directory"
     },
     {
@@ -801,7 +801,7 @@
       "source_file": "package.json",
       "source_location": "L12",
       "id": "utils_package_homepage",
-      "community": 6,
+      "community": 8,
       "norm_label": "homepage"
     },
     {
@@ -810,7 +810,7 @@
       "source_file": "package.json",
       "source_location": "L13",
       "id": "utils_package_bugs",
-      "community": 6,
+      "community": 8,
       "norm_label": "bugs"
     },
     {
@@ -819,7 +819,7 @@
       "source_file": "package.json",
       "source_location": "L14",
       "id": "utils_package_bugs_url",
-      "community": 6,
+      "community": 8,
       "norm_label": "url"
     },
     {
@@ -828,7 +828,7 @@
       "source_file": "package.json",
       "source_location": "L16",
       "id": "utils_package_keywords",
-      "community": 6,
+      "community": 8,
       "norm_label": "keywords"
     },
     {
@@ -837,7 +837,7 @@
       "source_file": "package.json",
       "source_location": "L23",
       "id": "utils_package_dependencies",
-      "community": 6,
+      "community": 8,
       "norm_label": "dependencies"
     },
     {
@@ -846,7 +846,7 @@
       "source_file": "package.json",
       "source_location": "L24",
       "id": "utils_package_dependencies_tslib",
-      "community": 6,
+      "community": 8,
       "norm_label": "tslib"
     },
     {
@@ -855,7 +855,7 @@
       "source_file": "package.json",
       "source_location": "L26",
       "id": "utils_package_sideeffects",
-      "community": 6,
+      "community": 8,
       "norm_label": "sideeffects"
     },
     {
@@ -864,7 +864,7 @@
       "source_file": "package.json",
       "source_location": "L27",
       "id": "utils_package_main",
-      "community": 6,
+      "community": 8,
       "norm_label": "main"
     },
     {
@@ -873,7 +873,7 @@
       "source_file": "package.json",
       "source_location": "L28",
       "id": "utils_package_types",
-      "community": 6,
+      "community": 8,
       "norm_label": "types"
     },
     {
@@ -882,7 +882,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 20,
+      "community": 21,
       "norm_label": "tsconfig.json"
     },
     {
@@ -891,7 +891,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "utils_tsconfig_extends",
-      "community": 20,
+      "community": 21,
       "norm_label": "extends"
     },
     {
@@ -900,7 +900,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "utils_tsconfig_compileroptions",
-      "community": 20,
+      "community": 21,
       "norm_label": "compileroptions"
     },
     {
@@ -909,7 +909,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "utils_tsconfig_compileroptions_module",
-      "community": 20,
+      "community": 21,
       "norm_label": "module"
     },
     {
@@ -918,7 +918,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "utils_tsconfig_compileroptions_ignoredeprecations",
-      "community": 20,
+      "community": 21,
       "norm_label": "ignoredeprecations"
     },
     {
@@ -927,7 +927,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L7",
       "id": "utils_tsconfig_files",
-      "community": 20,
+      "community": 21,
       "norm_label": "files"
     },
     {
@@ -936,7 +936,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "utils_tsconfig_include",
-      "community": 20,
+      "community": 21,
       "norm_label": "include"
     },
     {
@@ -945,7 +945,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "utils_tsconfig_references",
-      "community": 20,
+      "community": 21,
       "norm_label": "references"
     },
     {
@@ -954,7 +954,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L1",
       "id": "tsconfig_spec_json",
-      "community": 13,
+      "community": 15,
       "norm_label": "tsconfig.spec.json"
     },
     {
@@ -963,7 +963,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L2",
       "id": "utils_tsconfig_spec_extends",
-      "community": 13,
+      "community": 15,
       "norm_label": "extends"
     },
     {
@@ -972,7 +972,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L3",
       "id": "utils_tsconfig_spec_compileroptions",
-      "community": 13,
+      "community": 15,
       "norm_label": "compileroptions"
     },
     {
@@ -981,7 +981,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L4",
       "id": "utils_tsconfig_spec_compileroptions_outdir",
-      "community": 13,
+      "community": 15,
       "norm_label": "outdir"
     },
     {
@@ -990,7 +990,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L5",
       "id": "utils_tsconfig_spec_compileroptions_module",
-      "community": 13,
+      "community": 15,
       "norm_label": "module"
     },
     {
@@ -999,7 +999,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L6",
       "id": "utils_tsconfig_spec_compileroptions_target",
-      "community": 13,
+      "community": 15,
       "norm_label": "target"
     },
     {
@@ -1008,7 +1008,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L7",
       "id": "utils_tsconfig_spec_compileroptions_types",
-      "community": 13,
+      "community": 15,
       "norm_label": "types"
     },
     {
@@ -1017,7 +1017,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L8",
       "id": "utils_tsconfig_spec_compileroptions_moduleresolution",
-      "community": 13,
+      "community": 15,
       "norm_label": "moduleresolution"
     },
     {
@@ -1026,7 +1026,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L9",
       "id": "utils_tsconfig_spec_compileroptions_baseurl",
-      "community": 13,
+      "community": 15,
       "norm_label": "baseurl"
     },
     {
@@ -1035,7 +1035,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L10",
       "id": "utils_tsconfig_spec_compileroptions_isolatedmodules",
-      "community": 13,
+      "community": 15,
       "norm_label": "isolatedmodules"
     },
     {
@@ -1044,7 +1044,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L11",
       "id": "utils_tsconfig_spec_compileroptions_rootdir",
-      "community": 13,
+      "community": 15,
       "norm_label": "rootdir"
     },
     {
@@ -1053,7 +1053,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L13",
       "id": "utils_tsconfig_spec_include",
-      "community": 13,
+      "community": 15,
       "norm_label": "include"
     },
     {
@@ -1062,7 +1062,7 @@
       "source_file": "jest.config.ts",
       "source_location": "L1",
       "id": "jest_config_ts",
-      "community": 72,
+      "community": 64,
       "norm_label": "jest.config.ts"
     },
     {
@@ -1143,7 +1143,7 @@
       "source_file": "src/lib/functions/is-equal/is-equal.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_equal_is_equal_spec_ts",
-      "community": 48,
+      "community": 1,
       "norm_label": "is-equal.spec.ts"
     },
     {
@@ -1152,7 +1152,7 @@
       "source_file": "src/lib/functions/is-equal/is-equal.spec.ts",
       "source_location": "L27",
       "id": "is_equal_is_equal_spec_cyclic",
-      "community": 48,
+      "community": 1,
       "norm_label": "cyclic"
     },
     {
@@ -1161,7 +1161,7 @@
       "source_file": "src/lib/functions/is-equal/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_equal_index_ts",
-      "community": 48,
+      "community": 1,
       "norm_label": "index.ts"
     },
     {
@@ -1170,7 +1170,7 @@
       "source_file": "src/lib/functions/is-equal/is-equal.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_equal_is_equal_ts",
-      "community": 48,
+      "community": 1,
       "norm_label": "is-equal.ts"
     },
     {
@@ -1179,7 +1179,7 @@
       "source_file": "src/lib/functions/is-equal/is-equal.ts",
       "source_location": "L2",
       "id": "is_equal_is_equal_canonical",
-      "community": 48,
+      "community": 1,
       "norm_label": "canonical()"
     },
     {
@@ -1188,7 +1188,7 @@
       "source_file": "src/lib/functions/is-equal/is-equal.ts",
       "source_location": "L27",
       "id": "is_equal_is_equal_isequal",
-      "community": 48,
+      "community": 1,
       "norm_label": "isequal()"
     },
     {
@@ -1251,25 +1251,25 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
       "source_location": "L1",
       "id": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "are-arrays-equal-unordered.ts"
     },
     {
       "label": "sameElement()",
       "file_type": "code",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "id": "are_arrays_equal_unordered_are_arrays_equal_unordered_sameelement",
-      "community": 1,
+      "community": 5,
       "norm_label": "sameelement()"
     },
     {
       "label": "areArraysEqualUnordered()",
       "file_type": "code",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
-      "source_location": "L40",
+      "source_location": "L41",
       "id": "are_arrays_equal_unordered_are_arrays_equal_unordered_arearraysequalunordered",
-      "community": 1,
+      "community": 5,
       "norm_label": "arearraysequalunordered()"
     },
     {
@@ -1278,7 +1278,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_spec_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "are-arrays-equal-unordered.spec.ts"
     },
     {
@@ -1287,7 +1287,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_are_arrays_equal_unordered_index_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "index.ts"
     },
     {
@@ -1296,7 +1296,7 @@
       "source_file": "src/lib/functions/is-empty-object/is-empty-object.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_object_is_empty_object_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-object.ts"
     },
     {
@@ -1305,7 +1305,7 @@
       "source_file": "src/lib/functions/is-empty-object/is-empty-object.ts",
       "source_location": "L19",
       "id": "is_empty_object_is_empty_object_isemptyobject",
-      "community": 2,
+      "community": 4,
       "norm_label": "isemptyobject()"
     },
     {
@@ -1314,7 +1314,7 @@
       "source_file": "src/lib/functions/is-empty-object/is-empty-object.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_object_is_empty_object_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-object.spec.ts"
     },
     {
@@ -1323,7 +1323,7 @@
       "source_file": "src/lib/functions/is-empty-object/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_object_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -1476,7 +1476,7 @@
       "source_file": "src/lib/functions/is-nil/is-nil.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_nil_is_nil_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "is-nil.ts"
     },
     {
@@ -1485,7 +1485,7 @@
       "source_file": "src/lib/functions/is-nil/is-nil.ts",
       "source_location": "L1",
       "id": "is_nil_is_nil_isnil",
-      "community": 2,
+      "community": 5,
       "norm_label": "isnil()"
     },
     {
@@ -1494,7 +1494,7 @@
       "source_file": "src/lib/functions/is-nil/is-nil.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_nil_is_nil_spec_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "is-nil.spec.ts"
     },
     {
@@ -1503,7 +1503,7 @@
       "source_file": "src/lib/functions/is-nil/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_nil_index_ts",
-      "community": 2,
+      "community": 5,
       "norm_label": "index.ts"
     },
     {
@@ -1512,7 +1512,7 @@
       "source_file": "src/lib/functions/deep-equal/are-arrays-equal.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_deep_equal_are_arrays_equal_spec_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "are-arrays-equal.spec.ts"
     },
     {
@@ -1521,7 +1521,7 @@
       "source_file": "src/lib/functions/deep-equal/are-objects-equal.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_deep_equal_are_objects_equal_spec_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "are-objects-equal.spec.ts"
     },
     {
@@ -1530,7 +1530,7 @@
       "source_file": "src/lib/functions/deep-equal/are-objects-equal.spec.ts",
       "source_location": "L5",
       "id": "deep_equal_are_objects_equal_spec_value",
-      "community": 1,
+      "community": 5,
       "norm_label": "value"
     },
     {
@@ -1539,52 +1539,52 @@
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
       "source_location": "L1",
       "id": "src_lib_functions_deep_equal_deep_equal_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "deep-equal.ts"
     },
     {
       "label": "isRecord()",
       "file_type": "code",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L11",
+      "source_location": "L13",
       "id": "deep_equal_deep_equal_isrecord",
-      "community": 1,
+      "community": 5,
       "norm_label": "isrecord()"
     },
     {
       "label": "kindsDiffer()",
       "file_type": "code",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "id": "deep_equal_deep_equal_kindsdiffer",
-      "community": 1,
+      "community": 5,
       "norm_label": "kindsdiffer()"
     },
     {
       "label": "areArraysEqual()",
       "file_type": "code",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L38",
+      "source_location": "L40",
       "id": "deep_equal_deep_equal_arearraysequal",
-      "community": 1,
+      "community": 5,
       "norm_label": "arearraysequal()"
     },
     {
       "label": "areObjectsEqual()",
       "file_type": "code",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L72",
+      "source_location": "L74",
       "id": "deep_equal_deep_equal_areobjectsequal",
-      "community": 1,
+      "community": 5,
       "norm_label": "areobjectsequal()"
     },
     {
       "label": "sameElement()",
       "file_type": "code",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L108",
+      "source_location": "L110",
       "id": "deep_equal_deep_equal_sameelement",
-      "community": 1,
+      "community": 5,
       "norm_label": "sameelement()"
     },
     {
@@ -1593,7 +1593,7 @@
       "source_file": "src/lib/functions/deep-equal/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_deep_equal_index_ts",
-      "community": 1,
+      "community": 5,
       "norm_label": "index.ts"
     },
     {
@@ -1602,7 +1602,7 @@
       "source_file": "src/lib/functions/darken-hex/darken-hex.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_darken_hex_darken_hex_spec_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "darken-hex.spec.ts"
     },
     {
@@ -1611,7 +1611,7 @@
       "source_file": "src/lib/functions/darken-hex/darken-hex.ts",
       "source_location": "L1",
       "id": "src_lib_functions_darken_hex_darken_hex_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "darken-hex.ts"
     },
     {
@@ -1620,7 +1620,7 @@
       "source_file": "src/lib/functions/darken-hex/darken-hex.ts",
       "source_location": "L3",
       "id": "darken_hex_darken_hex_tohexpair",
-      "community": 8,
+      "community": 9,
       "norm_label": "tohexpair()"
     },
     {
@@ -1629,7 +1629,7 @@
       "source_file": "src/lib/functions/darken-hex/darken-hex.ts",
       "source_location": "L14",
       "id": "darken_hex_darken_hex_darkenhex",
-      "community": 8,
+      "community": 9,
       "norm_label": "darkenhex()"
     },
     {
@@ -1638,7 +1638,7 @@
       "source_file": "src/lib/functions/darken-hex/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_darken_hex_index_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "index.ts"
     },
     {
@@ -1647,7 +1647,7 @@
       "source_file": "src/lib/functions/is-email/is-email.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_email_is_email_spec_ts",
-      "community": 1,
+      "community": 28,
       "norm_label": "is-email.spec.ts"
     },
     {
@@ -1656,7 +1656,7 @@
       "source_file": "src/lib/functions/is-email/is-email.spec.ts",
       "source_location": "L5",
       "id": "is_email_is_email_spec_valid",
-      "community": 1,
+      "community": 28,
       "norm_label": "valid"
     },
     {
@@ -1665,7 +1665,7 @@
       "source_file": "src/lib/functions/is-email/is-email.spec.ts",
       "source_location": "L20",
       "id": "is_email_is_email_spec_invalid",
-      "community": 1,
+      "community": 28,
       "norm_label": "invalid"
     },
     {
@@ -1674,7 +1674,7 @@
       "source_file": "src/lib/functions/is-email/is-email.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_email_is_email_ts",
-      "community": 1,
+      "community": 28,
       "norm_label": "is-email.ts"
     },
     {
@@ -1683,7 +1683,7 @@
       "source_file": "src/lib/functions/is-email/is-email.ts",
       "source_location": "L14",
       "id": "is_email_is_email_isemptyinputvalue",
-      "community": 1,
+      "community": 28,
       "norm_label": "isemptyinputvalue()"
     },
     {
@@ -1692,7 +1692,7 @@
       "source_file": "src/lib/functions/is-email/is-email.ts",
       "source_location": "L33",
       "id": "is_email_is_email_isemail",
-      "community": 1,
+      "community": 28,
       "norm_label": "isemail()"
     },
     {
@@ -1701,7 +1701,7 @@
       "source_file": "src/lib/functions/is-email/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_email_index_ts",
-      "community": 1,
+      "community": 28,
       "norm_label": "index.ts"
     },
     {
@@ -1755,7 +1755,7 @@
       "source_file": "src/lib/functions/is-empty-array/is-empty-array.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_array_is_empty_array_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-array.ts"
     },
     {
@@ -1764,7 +1764,7 @@
       "source_file": "src/lib/functions/is-empty-array/is-empty-array.ts",
       "source_location": "L17",
       "id": "is_empty_array_is_empty_array_isemptyarray",
-      "community": 2,
+      "community": 4,
       "norm_label": "isemptyarray()"
     },
     {
@@ -1773,7 +1773,7 @@
       "source_file": "src/lib/functions/is-empty-array/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_array_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -1782,7 +1782,7 @@
       "source_file": "src/lib/functions/is-empty-array/is-empty-array.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_array_is_empty_array_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-array.spec.ts"
     },
     {
@@ -1791,7 +1791,7 @@
       "source_file": "src/lib/functions/debounce/debounce.ts",
       "source_location": "L1",
       "id": "src_lib_functions_debounce_debounce_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "debounce.ts"
     },
     {
@@ -1800,7 +1800,7 @@
       "source_file": "src/lib/functions/debounce/debounce.ts",
       "source_location": "L3",
       "id": "debounce_debounce_debounce",
-      "community": 2,
+      "community": 4,
       "norm_label": "debounce()"
     },
     {
@@ -1809,7 +1809,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_debounce_debounce_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "debounce.spec.ts"
     },
     {
@@ -1818,7 +1818,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L8",
       "id": "debounce_debounce_spec_decorate",
-      "community": 2,
+      "community": 4,
       "norm_label": "decorate()"
     },
     {
@@ -1827,7 +1827,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L27",
       "id": "debounce_debounce_spec_spy",
-      "community": 2,
+      "community": 4,
       "norm_label": "spy"
     },
     {
@@ -1836,7 +1836,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L45",
       "id": "debounce_debounce_spec_debounced",
-      "community": 2,
+      "community": 4,
       "norm_label": "debounced"
     },
     {
@@ -1845,7 +1845,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L46",
       "id": "debounce_debounce_spec_instance",
-      "community": 2,
+      "community": 4,
       "norm_label": "instance"
     },
     {
@@ -1854,7 +1854,7 @@
       "source_file": "src/lib/functions/debounce/debounce.spec.ts",
       "source_location": "L92",
       "id": "debounce_debounce_spec_descriptor",
-      "community": 2,
+      "community": 4,
       "norm_label": "descriptor"
     },
     {
@@ -1863,7 +1863,7 @@
       "source_file": "src/lib/functions/debounce/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_debounce_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -1917,7 +1917,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_spec_ts",
-      "community": 31,
+      "community": 32,
       "norm_label": "check-is-entity-in-array-by-key.spec.ts"
     },
     {
@@ -1926,7 +1926,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.spec.ts",
       "source_location": "L3",
       "id": "check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_spec_iuser",
-      "community": 31,
+      "community": 32,
       "norm_label": "iuser"
     },
     {
@@ -1935,7 +1935,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.spec.ts",
       "source_location": "L9",
       "id": "check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_spec_alice",
-      "community": 31,
+      "community": 32,
       "norm_label": "alice"
     },
     {
@@ -1944,7 +1944,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.spec.ts",
       "source_location": "L10",
       "id": "check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_spec_bob",
-      "community": 31,
+      "community": 32,
       "norm_label": "bob"
     },
     {
@@ -1953,7 +1953,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_check_is_entity_in_array_by_key_index_ts",
-      "community": 31,
+      "community": 32,
       "norm_label": "index.ts"
     },
     {
@@ -1962,7 +1962,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.ts",
       "source_location": "L1",
       "id": "src_lib_functions_check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_ts",
-      "community": 31,
+      "community": 32,
       "norm_label": "check-is-entity-in-array-by-key.ts"
     },
     {
@@ -1971,7 +1971,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/check-is-entity-in-array-by-key.ts",
       "source_location": "L1",
       "id": "check_is_entity_in_array_by_key_check_is_entity_in_array_by_key_checkisentityinarraybykey",
-      "community": 31,
+      "community": 32,
       "norm_label": "checkisentityinarraybykey()"
     },
     {
@@ -2025,7 +2025,7 @@
       "source_file": "src/lib/functions/internal/hex-color.ts",
       "source_location": "L1",
       "id": "src_lib_functions_internal_hex_color_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "hex-color.ts"
     },
     {
@@ -2034,7 +2034,7 @@
       "source_file": "src/lib/functions/internal/hex-color.ts",
       "source_location": "L2",
       "id": "internal_hex_color_trgbchannels",
-      "community": 8,
+      "community": 9,
       "norm_label": "trgbchannels"
     },
     {
@@ -2043,7 +2043,7 @@
       "source_file": "src/lib/functions/internal/hex-color.ts",
       "source_location": "L11",
       "id": "internal_hex_color_parsehexcolor",
-      "community": 8,
+      "community": 9,
       "norm_label": "parsehexcolor()"
     },
     {
@@ -2097,7 +2097,7 @@
       "source_file": "src/lib/functions/is-empty-string/is-empty-string.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_string_is_empty_string_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-string.spec.ts"
     },
     {
@@ -2106,7 +2106,7 @@
       "source_file": "src/lib/functions/is-empty-string/is-empty-string.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_string_is_empty_string_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty-string.ts"
     },
     {
@@ -2115,7 +2115,7 @@
       "source_file": "src/lib/functions/is-empty-string/is-empty-string.ts",
       "source_location": "L18",
       "id": "is_empty_string_is_empty_string_isemptystring",
-      "community": 2,
+      "community": 4,
       "norm_label": "isemptystring()"
     },
     {
@@ -2124,7 +2124,7 @@
       "source_file": "src/lib/functions/is-empty-string/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_string_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -2133,7 +2133,7 @@
       "source_file": "src/lib/functions/safe-str-compare/safe-str-compare.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_str_compare_safe_str_compare_spec_ts",
-      "community": 7,
+      "community": 5,
       "norm_label": "safe-str-compare.spec.ts"
     },
     {
@@ -2142,7 +2142,7 @@
       "source_file": "src/lib/functions/safe-str-compare/safe-str-compare.spec.ts",
       "source_location": "L17",
       "id": "safe_str_compare_safe_str_compare_spec_values",
-      "community": 7,
+      "community": 5,
       "norm_label": "values"
     },
     {
@@ -2151,7 +2151,7 @@
       "source_file": "src/lib/functions/safe-str-compare/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_str_compare_index_ts",
-      "community": 7,
+      "community": 5,
       "norm_label": "index.ts"
     },
     {
@@ -2160,7 +2160,7 @@
       "source_file": "src/lib/functions/safe-str-compare/safe-str-compare.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_str_compare_safe_str_compare_ts",
-      "community": 7,
+      "community": 5,
       "norm_label": "safe-str-compare.ts"
     },
     {
@@ -2169,7 +2169,7 @@
       "source_file": "src/lib/functions/safe-str-compare/safe-str-compare.ts",
       "source_location": "L17",
       "id": "safe_str_compare_safe_str_compare_safestrcompare",
-      "community": 7,
+      "community": 5,
       "norm_label": "safestrcompare()"
     },
     {
@@ -2178,7 +2178,7 @@
       "source_file": "src/lib/functions/init-today/init-today.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_init_today_init_today_spec_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "init-today.spec.ts"
     },
     {
@@ -2187,7 +2187,7 @@
       "source_file": "src/lib/functions/init-today/init-today.spec.ts",
       "source_location": "L5",
       "id": "init_today_init_today_spec_now",
-      "community": 14,
+      "community": 16,
       "norm_label": "now"
     },
     {
@@ -2196,7 +2196,7 @@
       "source_file": "src/lib/functions/init-today/init-today.spec.ts",
       "source_location": "L6",
       "id": "init_today_init_today_spec_result",
-      "community": 14,
+      "community": 16,
       "norm_label": "result"
     },
     {
@@ -2205,7 +2205,7 @@
       "source_file": "src/lib/functions/init-today/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_init_today_index_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "index.ts"
     },
     {
@@ -2214,7 +2214,7 @@
       "source_file": "src/lib/functions/init-today/init-today.ts",
       "source_location": "L1",
       "id": "src_lib_functions_init_today_init_today_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "init-today.ts"
     },
     {
@@ -2223,7 +2223,7 @@
       "source_file": "src/lib/functions/init-today/init-today.ts",
       "source_location": "L13",
       "id": "init_today_init_today_inittoday",
-      "community": 14,
+      "community": 16,
       "norm_label": "inittoday()"
     },
     {
@@ -2232,7 +2232,7 @@
       "source_file": "src/lib/functions/is-today/is-today.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_today_is_today_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "is-today.ts"
     },
     {
@@ -2241,7 +2241,7 @@
       "source_file": "src/lib/functions/is-today/is-today.ts",
       "source_location": "L17",
       "id": "is_today_is_today_istoday",
-      "community": 14,
+      "community": 16,
       "norm_label": "istoday()"
     },
     {
@@ -2250,7 +2250,7 @@
       "source_file": "src/lib/functions/is-today/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_today_index_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "index.ts"
     },
     {
@@ -2259,7 +2259,7 @@
       "source_file": "src/lib/functions/is-today/is-today.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_today_is_today_spec_ts",
-      "community": 14,
+      "community": 16,
       "norm_label": "is-today.spec.ts"
     },
     {
@@ -2268,7 +2268,7 @@
       "source_file": "src/lib/functions/is-today/is-today.spec.ts",
       "source_location": "L9",
       "id": "is_today_is_today_spec_now",
-      "community": 14,
+      "community": 16,
       "norm_label": "now"
     },
     {
@@ -2277,7 +2277,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_sort_by_alphabet_sort_by_alphabet_spec_ts",
-      "community": 33,
+      "community": 1,
       "norm_label": "sort-by-alphabet.spec.ts"
     },
     {
@@ -2286,7 +2286,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.spec.ts",
       "source_location": "L22",
       "id": "sort_by_alphabet_sort_by_alphabet_spec_withname",
-      "community": 33,
+      "community": 1,
       "norm_label": "withname"
     },
     {
@@ -2295,7 +2295,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.spec.ts",
       "source_location": "L23",
       "id": "sort_by_alphabet_sort_by_alphabet_spec_withoutname",
-      "community": 33,
+      "community": 1,
       "norm_label": "withoutname"
     },
     {
@@ -2304,7 +2304,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.spec.ts",
       "source_location": "L35",
       "id": "sort_by_alphabet_sort_by_alphabet_spec_users",
-      "community": 33,
+      "community": 1,
       "norm_label": "users"
     },
     {
@@ -2313,7 +2313,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_sort_by_alphabet_index_ts",
-      "community": 33,
+      "community": 1,
       "norm_label": "index.ts"
     },
     {
@@ -2322,7 +2322,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.ts",
       "source_location": "L1",
       "id": "src_lib_functions_sort_by_alphabet_sort_by_alphabet_ts",
-      "community": 33,
+      "community": 1,
       "norm_label": "sort-by-alphabet.ts"
     },
     {
@@ -2331,7 +2331,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/sort-by-alphabet.ts",
       "source_location": "L17",
       "id": "sort_by_alphabet_sort_by_alphabet_sortbyalphabet",
-      "community": 33,
+      "community": 1,
       "norm_label": "sortbyalphabet()"
     },
     {
@@ -2340,7 +2340,7 @@
       "source_file": "src/lib/functions/is-empty/is-empty.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_is_empty_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty.spec.ts"
     },
     {
@@ -2349,7 +2349,7 @@
       "source_file": "src/lib/functions/is-empty/is-empty.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_is_empty_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-empty.ts"
     },
     {
@@ -2358,7 +2358,7 @@
       "source_file": "src/lib/functions/is-empty/is-empty.ts",
       "source_location": "L8",
       "id": "is_empty_is_empty_isempty",
-      "community": 2,
+      "community": 4,
       "norm_label": "isempty()"
     },
     {
@@ -2367,7 +2367,7 @@
       "source_file": "src/lib/functions/is-empty/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -2412,7 +2412,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_comparator_pipe_safe_comparator_pipe_spec_ts",
-      "community": 19,
+      "community": 20,
       "norm_label": "safe-comparator-pipe.spec.ts"
     },
     {
@@ -2421,7 +2421,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.spec.ts",
       "source_location": "L28",
       "id": "safe_comparator_pipe_safe_comparator_pipe_spec_second",
-      "community": 19,
+      "community": 20,
       "norm_label": "second"
     },
     {
@@ -2430,7 +2430,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.spec.ts",
       "source_location": "L29",
       "id": "safe_comparator_pipe_safe_comparator_pipe_spec_third",
-      "community": 19,
+      "community": 20,
       "norm_label": "third"
     },
     {
@@ -2439,7 +2439,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.spec.ts",
       "source_location": "L38",
       "id": "safe_comparator_pipe_safe_comparator_pipe_spec_rows",
-      "community": 19,
+      "community": 20,
       "norm_label": "rows"
     },
     {
@@ -2448,7 +2448,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.spec.ts",
       "source_location": "L43",
       "id": "safe_comparator_pipe_safe_comparator_pipe_spec_sorted",
-      "community": 19,
+      "community": 20,
       "norm_label": "sorted"
     },
     {
@@ -2457,7 +2457,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_comparator_pipe_safe_comparator_pipe_ts",
-      "community": 19,
+      "community": 20,
       "norm_label": "safe-comparator-pipe.ts"
     },
     {
@@ -2466,7 +2466,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/safe-comparator-pipe.ts",
       "source_location": "L20",
       "id": "safe_comparator_pipe_safe_comparator_pipe_safecomparatorpipe",
-      "community": 19,
+      "community": 20,
       "norm_label": "safecomparatorpipe()"
     },
     {
@@ -2475,7 +2475,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_comparator_pipe_index_ts",
-      "community": 19,
+      "community": 20,
       "norm_label": "index.ts"
     },
     {
@@ -2484,7 +2484,7 @@
       "source_file": "src/lib/functions/is-object/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_object_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -2493,7 +2493,7 @@
       "source_file": "src/lib/functions/is-object/is-object.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_object_is_object_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-object.ts"
     },
     {
@@ -2502,7 +2502,7 @@
       "source_file": "src/lib/functions/is-object/is-object.ts",
       "source_location": "L11",
       "id": "is_object_is_object_isobject",
-      "community": 2,
+      "community": 4,
       "norm_label": "isobject()"
     },
     {
@@ -2511,7 +2511,7 @@
       "source_file": "src/lib/functions/is-object/is-object.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_object_is_object_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-object.spec.ts"
     },
     {
@@ -2520,7 +2520,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_has_property_in_chain_has_property_in_chain_spec_ts",
-      "community": 4,
+      "community": 6,
       "norm_label": "has-property-in-chain.spec.ts"
     },
     {
@@ -2529,7 +2529,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L3",
       "id": "has_property_in_chain_has_property_in_chain_spec_tparent",
-      "community": 4,
+      "community": 6,
       "norm_label": "tparent"
     },
     {
@@ -2538,7 +2538,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L4",
       "id": "has_property_in_chain_has_property_in_chain_spec_tchild",
-      "community": 4,
+      "community": 6,
       "norm_label": "tchild"
     },
     {
@@ -2547,7 +2547,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L6",
       "id": "has_property_in_chain_has_property_in_chain_spec_makeparentchild",
-      "community": 4,
+      "community": 6,
       "norm_label": "makeparentchild()"
     },
     {
@@ -2556,7 +2556,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L13",
       "id": "has_property_in_chain_has_property_in_chain_spec_ishadowobj",
-      "community": 4,
+      "community": 6,
       "norm_label": "ishadowobj"
     },
     {
@@ -2565,7 +2565,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L17",
       "id": "has_property_in_chain_has_property_in_chain_spec_makeshadow",
-      "community": 4,
+      "community": 6,
       "norm_label": "makeshadow()"
     },
     {
@@ -2574,7 +2574,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L24",
       "id": "has_property_in_chain_has_property_in_chain_spec_makesymbols",
-      "community": 4,
+      "community": 6,
       "norm_label": "makesymbols()"
     },
     {
@@ -2583,7 +2583,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L49",
       "id": "has_property_in_chain_has_property_in_chain_spec_obj",
-      "community": 4,
+      "community": 6,
       "norm_label": "{ obj }"
     },
     {
@@ -2592,7 +2592,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L56",
       "id": "has_property_in_chain_has_property_in_chain_spec_obj_ownsym_inhsym",
-      "community": 4,
+      "community": 6,
       "norm_label": "{ obj, ownsym, inhsym }"
     },
     {
@@ -2601,7 +2601,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L69",
       "id": "has_property_in_chain_has_property_in_chain_spec_arr",
-      "community": 4,
+      "community": 6,
       "norm_label": "arr"
     },
     {
@@ -2610,7 +2610,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L106",
       "id": "has_property_in_chain_has_property_in_chain_spec_get",
-      "community": 4,
+      "community": 6,
       "norm_label": "get()"
     },
     {
@@ -2619,7 +2619,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L115",
       "id": "has_property_in_chain_has_property_in_chain_spec_proto",
-      "community": 4,
+      "community": 6,
       "norm_label": "proto"
     },
     {
@@ -2628,7 +2628,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L147",
       "id": "has_property_in_chain_has_property_in_chain_spec_sym",
-      "community": 4,
+      "community": 6,
       "norm_label": "sym"
     },
     {
@@ -2637,7 +2637,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L189",
       "id": "has_property_in_chain_has_property_in_chain_spec_f",
-      "community": 4,
+      "community": 6,
       "norm_label": "f()"
     },
     {
@@ -2646,7 +2646,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L214",
       "id": "has_property_in_chain_has_property_in_chain_spec_obj_inhsym",
-      "community": 4,
+      "community": 6,
       "norm_label": "{ obj, inhsym }"
     },
     {
@@ -2655,7 +2655,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L267",
       "id": "has_property_in_chain_has_property_in_chain_spec_c",
-      "community": 4,
+      "community": 6,
       "norm_label": "c"
     },
     {
@@ -2664,7 +2664,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L269",
       "id": "has_property_in_chain_has_property_in_chain_spec_c_m",
-      "community": 4,
+      "community": 6,
       "norm_label": ".m()"
     },
     {
@@ -2673,7 +2673,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.spec.ts",
       "source_location": "L320",
       "id": "has_property_in_chain_has_property_in_chain_spec_inherited",
-      "community": 4,
+      "community": 6,
       "norm_label": "inherited"
     },
     {
@@ -2682,7 +2682,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L1",
       "id": "src_lib_functions_has_property_in_chain_has_property_in_chain_ts",
-      "community": 4,
+      "community": 6,
       "norm_label": "has-property-in-chain.ts"
     },
     {
@@ -2691,7 +2691,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L3",
       "id": "has_property_in_chain_has_property_in_chain_ehasownscope",
-      "community": 4,
+      "community": 6,
       "norm_label": "ehasownscope"
     },
     {
@@ -2700,7 +2700,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L9",
       "id": "has_property_in_chain_has_property_in_chain_thasscopetype",
-      "community": 4,
+      "community": 6,
       "norm_label": "thasscopetype"
     },
     {
@@ -2709,7 +2709,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L12",
       "id": "has_property_in_chain_has_property_in_chain_thasownfn",
-      "community": 4,
+      "community": 6,
       "norm_label": "thasownfn"
     },
     {
@@ -2718,7 +2718,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L13",
       "id": "has_property_in_chain_has_property_in_chain_safetyhasown",
-      "community": 4,
+      "community": 6,
       "norm_label": "safetyhasown()"
     },
     {
@@ -2727,7 +2727,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/has-property-in-chain.ts",
       "source_location": "L38",
       "id": "has_property_in_chain_has_property_in_chain_haspropertyinchain",
-      "community": 4,
+      "community": 6,
       "norm_label": "haspropertyinchain()"
     },
     {
@@ -2736,7 +2736,7 @@
       "source_file": "src/lib/functions/has-property-in-chain/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_has_property_in_chain_index_ts",
-      "community": 4,
+      "community": 6,
       "norm_label": "index.ts"
     },
     {
@@ -2745,7 +2745,7 @@
       "source_file": "src/lib/functions/safe-num-compare/safe-num-compare.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_num_compare_safe_num_compare_ts",
-      "community": 7,
+      "community": 1,
       "norm_label": "safe-num-compare.ts"
     },
     {
@@ -2754,7 +2754,7 @@
       "source_file": "src/lib/functions/safe-num-compare/safe-num-compare.ts",
       "source_location": "L17",
       "id": "safe_num_compare_safe_num_compare_safenumcompare",
-      "community": 7,
+      "community": 1,
       "norm_label": "safenumcompare()"
     },
     {
@@ -2763,7 +2763,7 @@
       "source_file": "src/lib/functions/safe-num-compare/safe-num-compare.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_num_compare_safe_num_compare_spec_ts",
-      "community": 7,
+      "community": 1,
       "norm_label": "safe-num-compare.spec.ts"
     },
     {
@@ -2772,7 +2772,7 @@
       "source_file": "src/lib/functions/safe-num-compare/safe-num-compare.spec.ts",
       "source_location": "L25",
       "id": "safe_num_compare_safe_num_compare_spec_values",
-      "community": 7,
+      "community": 1,
       "norm_label": "values"
     },
     {
@@ -2781,7 +2781,7 @@
       "source_file": "src/lib/functions/safe-num-compare/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_num_compare_index_ts",
-      "community": 7,
+      "community": 1,
       "norm_label": "index.ts"
     },
     {
@@ -2826,17 +2826,17 @@
       "source_file": "src/lib/functions/text-color-on-background/text-color-on-background.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_text_color_on_background_text_color_on_background_spec_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "text-color-on-background.spec.ts"
     },
     {
-      "label": "FIRST_KIT_ANSWERS",
+      "label": "PORTED_ANSWERS",
       "file_type": "code",
       "source_file": "src/lib/functions/text-color-on-background/text-color-on-background.spec.ts",
       "source_location": "L9",
-      "id": "text_color_on_background_text_color_on_background_spec_first_kit_answers",
-      "community": 8,
-      "norm_label": "first_kit_answers"
+      "id": "text_color_on_background_text_color_on_background_spec_ported_answers",
+      "community": 9,
+      "norm_label": "ported_answers"
     },
     {
       "label": "text-color-on-background.ts",
@@ -2844,7 +2844,7 @@
       "source_file": "src/lib/functions/text-color-on-background/text-color-on-background.ts",
       "source_location": "L1",
       "id": "src_lib_functions_text_color_on_background_text_color_on_background_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "text-color-on-background.ts"
     },
     {
@@ -2853,7 +2853,7 @@
       "source_file": "src/lib/functions/text-color-on-background/text-color-on-background.ts",
       "source_location": "L14",
       "id": "text_color_on_background_text_color_on_background_channeltolinear",
-      "community": 8,
+      "community": 9,
       "norm_label": "channeltolinear()"
     },
     {
@@ -2862,7 +2862,7 @@
       "source_file": "src/lib/functions/text-color-on-background/text-color-on-background.ts",
       "source_location": "L28",
       "id": "text_color_on_background_text_color_on_background_textcoloronbackground",
-      "community": 8,
+      "community": 9,
       "norm_label": "textcoloronbackground()"
     },
     {
@@ -2871,7 +2871,7 @@
       "source_file": "src/lib/functions/text-color-on-background/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_text_color_on_background_index_ts",
-      "community": 8,
+      "community": 9,
       "norm_label": "index.ts"
     },
     {
@@ -2916,7 +2916,7 @@
       "source_file": "src/lib/functions/safe-compare/safe-compare.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_compare_safe_compare_spec_ts",
-      "community": 7,
+      "community": 5,
       "norm_label": "safe-compare.spec.ts"
     },
     {
@@ -2925,7 +2925,7 @@
       "source_file": "src/lib/functions/safe-compare/safe-compare.spec.ts",
       "source_location": "L3",
       "id": "safe_compare_safe_compare_spec_tmaybenumber",
-      "community": 7,
+      "community": 5,
       "norm_label": "tmaybenumber"
     },
     {
@@ -2934,7 +2934,7 @@
       "source_file": "src/lib/functions/safe-compare/safe-compare.spec.ts",
       "source_location": "L5",
       "id": "safe_compare_safe_compare_spec_numeric",
-      "community": 7,
+      "community": 5,
       "norm_label": "numeric()"
     },
     {
@@ -2943,7 +2943,7 @@
       "source_file": "src/lib/functions/safe-compare/safe-compare.spec.ts",
       "source_location": "L29",
       "id": "safe_compare_safe_compare_spec_comparator",
-      "community": 7,
+      "community": 5,
       "norm_label": "comparator"
     },
     {
@@ -2952,7 +2952,7 @@
       "source_file": "src/lib/functions/safe-compare/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_compare_index_ts",
-      "community": 7,
+      "community": 1,
       "norm_label": "index.ts"
     },
     {
@@ -2961,25 +2961,25 @@
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
       "source_location": "L1",
       "id": "src_lib_functions_safe_compare_safe_compare_ts",
-      "community": 7,
+      "community": 5,
       "norm_label": "safe-compare.ts"
     },
     {
       "label": "TComparatorType",
       "file_type": "code",
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
-      "source_location": "L4",
+      "source_location": "L6",
       "id": "safe_compare_safe_compare_tcomparatortype",
-      "community": 7,
+      "community": 5,
       "norm_label": "tcomparatortype"
     },
     {
       "label": "safeCompare()",
       "file_type": "code",
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "id": "safe_compare_safe_compare_safecompare",
-      "community": 7,
+      "community": 5,
       "norm_label": "safecompare()"
     },
     {
@@ -2988,7 +2988,7 @@
       "source_file": "src/lib/functions/is-string/is-string.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_string_is_string_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-string.ts"
     },
     {
@@ -2997,7 +2997,7 @@
       "source_file": "src/lib/functions/is-string/is-string.ts",
       "source_location": "L1",
       "id": "is_string_is_string_isstring",
-      "community": 2,
+      "community": 4,
       "norm_label": "isstring()"
     },
     {
@@ -3006,7 +3006,7 @@
       "source_file": "src/lib/functions/is-string/is-string.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_string_is_string_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "is-string.spec.ts"
     },
     {
@@ -3015,7 +3015,7 @@
       "source_file": "src/lib/functions/is-string/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_is_string_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -3024,7 +3024,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.ts",
       "source_location": "L1",
       "id": "src_lib_functions_remove_field_from_object_remove_field_from_object_ts",
-      "community": 32,
+      "community": 33,
       "norm_label": "remove-field-from-object.ts"
     },
     {
@@ -3033,7 +3033,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.ts",
       "source_location": "L2",
       "id": "remove_field_from_object_remove_field_from_object_removefieldfromobject",
-      "community": 32,
+      "community": 33,
       "norm_label": "removefieldfromobject()"
     },
     {
@@ -3042,7 +3042,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_remove_field_from_object_index_ts",
-      "community": 32,
+      "community": 33,
       "norm_label": "index.ts"
     },
     {
@@ -3051,7 +3051,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_remove_field_from_object_remove_field_from_object_spec_ts",
-      "community": 32,
+      "community": 33,
       "norm_label": "remove-field-from-object.spec.ts"
     },
     {
@@ -3060,7 +3060,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.spec.ts",
       "source_location": "L9",
       "id": "remove_field_from_object_remove_field_from_object_spec_source",
-      "community": 32,
+      "community": 33,
       "norm_label": "source"
     },
     {
@@ -3069,7 +3069,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.spec.ts",
       "source_location": "L18",
       "id": "remove_field_from_object_remove_field_from_object_spec_result",
-      "community": 32,
+      "community": 33,
       "norm_label": "result"
     },
     {
@@ -3078,7 +3078,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/remove-field-from-object.spec.ts",
       "source_location": "L29",
       "id": "remove_field_from_object_remove_field_from_object_spec_nested",
-      "community": 32,
+      "community": 33,
       "norm_label": "nested"
     },
     {
@@ -3087,7 +3087,7 @@
       "source_file": "src/lib/functions/transform-string-input/transform-string-input.spec.ts",
       "source_location": "L1",
       "id": "src_lib_functions_transform_string_input_transform_string_input_spec_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "transform-string-input.spec.ts"
     },
     {
@@ -3096,7 +3096,7 @@
       "source_file": "src/lib/functions/transform-string-input/transform-string-input.ts",
       "source_location": "L1",
       "id": "src_lib_functions_transform_string_input_transform_string_input_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "transform-string-input.ts"
     },
     {
@@ -3105,7 +3105,7 @@
       "source_file": "src/lib/functions/transform-string-input/transform-string-input.ts",
       "source_location": "L3",
       "id": "transform_string_input_transform_string_input_transformstringinput",
-      "community": 2,
+      "community": 4,
       "norm_label": "transformstringinput()"
     },
     {
@@ -3114,7 +3114,7 @@
       "source_file": "src/lib/functions/transform-string-input/index.ts",
       "source_location": "L1",
       "id": "src_lib_functions_transform_string_input_index_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "index.ts"
     },
     {
@@ -3420,7 +3420,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L7",
       "id": "helpers_type_cast_helper_typecasthelper",
-      "community": 15,
+      "community": 17,
       "norm_label": "typecasthelper"
     },
     {
@@ -3429,7 +3429,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L8",
       "id": "helpers_type_cast_helper_typecasthelper_getasstring",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getasstring()"
     },
     {
@@ -3438,7 +3438,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L12",
       "id": "helpers_type_cast_helper_typecasthelper_getasnumber",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getasnumber()"
     },
     {
@@ -3447,7 +3447,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L18",
       "id": "helpers_type_cast_helper_typecasthelper_getasboolean",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getasboolean()"
     },
     {
@@ -3456,7 +3456,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L28",
       "id": "helpers_type_cast_helper_typecasthelper_getasnull",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getasnull()"
     },
     {
@@ -3465,7 +3465,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L37",
       "id": "helpers_type_cast_helper_typecasthelper_getastype",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getastype()"
     },
     {
@@ -3474,7 +3474,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L47",
       "id": "helpers_type_cast_helper_typecasthelper_getastypedarray",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getastypedarray()"
     },
     {
@@ -3483,7 +3483,7 @@
       "source_file": "src/lib/helpers/type-cast.helper.ts",
       "source_location": "L69",
       "id": "helpers_type_cast_helper_typecasthelper_getasdate",
-      "community": 15,
+      "community": 17,
       "norm_label": ".getasdate()"
     },
     {
@@ -3501,7 +3501,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_list_interface_ts",
-      "community": 16,
+      "community": 18,
       "norm_label": "list.interface.ts"
     },
     {
@@ -3510,7 +3510,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L1",
       "id": "interfaces_list_interface_iliststate",
-      "community": 16,
+      "community": 18,
       "norm_label": "iliststate"
     },
     {
@@ -3519,7 +3519,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L8",
       "id": "interfaces_list_interface_isortmodel",
-      "community": 16,
+      "community": 18,
       "norm_label": "isortmodel"
     },
     {
@@ -3528,7 +3528,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L13",
       "id": "interfaces_list_interface_ipagemodel",
-      "community": 16,
+      "community": 18,
       "norm_label": "ipagemodel"
     },
     {
@@ -3537,7 +3537,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L26",
       "id": "interfaces_list_interface_ifiltermodel",
-      "community": 16,
+      "community": 18,
       "norm_label": "ifiltermodel"
     },
     {
@@ -3546,7 +3546,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L33",
       "id": "interfaces_list_interface_efilteroperatortype",
-      "community": 16,
+      "community": 18,
       "norm_label": "efilteroperatortype"
     },
     {
@@ -3555,7 +3555,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L43",
       "id": "interfaces_list_interface_tfilteroperatortype",
-      "community": 16,
+      "community": 18,
       "norm_label": "tfilteroperatortype"
     },
     {
@@ -3564,7 +3564,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L52",
       "id": "interfaces_list_interface_filter_operators",
-      "community": 16,
+      "community": 18,
       "norm_label": "filter_operators"
     },
     {
@@ -3573,7 +3573,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L62",
       "id": "interfaces_list_interface_elistsortorder",
-      "community": 16,
+      "community": 18,
       "norm_label": "elistsortorder"
     },
     {
@@ -3582,7 +3582,7 @@
       "source_file": "src/lib/interfaces/list.interface.ts",
       "source_location": "L67",
       "id": "interfaces_list_interface_tlistsortordertype",
-      "community": 16,
+      "community": 18,
       "norm_label": "tlistsortordertype"
     },
     {
@@ -3591,7 +3591,7 @@
       "source_file": "src/lib/interfaces/modified.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_modified_type_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "modified.type.ts"
     },
     {
@@ -3600,7 +3600,7 @@
       "source_file": "src/lib/interfaces/modified.type.ts",
       "source_location": "L1",
       "id": "interfaces_modified_type_tmodify",
-      "community": 9,
+      "community": 10,
       "norm_label": "tmodify"
     },
     {
@@ -3609,7 +3609,7 @@
       "source_file": "src/lib/interfaces/intersection.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_intersection_type_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "intersection.type.ts"
     },
     {
@@ -3618,7 +3618,7 @@
       "source_file": "src/lib/interfaces/intersection.type.ts",
       "source_location": "L1",
       "id": "interfaces_intersection_type_tintersectiontype",
-      "community": 9,
+      "community": 10,
       "norm_label": "tintersectiontype"
     },
     {
@@ -3627,7 +3627,7 @@
       "source_file": "src/lib/interfaces/mapper.interface.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_mapper_interface_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "mapper.interface.ts"
     },
     {
@@ -3636,7 +3636,7 @@
       "source_file": "src/lib/interfaces/mapper.interface.ts",
       "source_location": "L1",
       "id": "interfaces_mapper_interface_imapper",
-      "community": 9,
+      "community": 10,
       "norm_label": "imapper"
     },
     {
@@ -3645,7 +3645,7 @@
       "source_file": "src/lib/interfaces/values.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_values_type_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "values.type.ts"
     },
     {
@@ -3654,7 +3654,7 @@
       "source_file": "src/lib/interfaces/values.type.ts",
       "source_location": "L2",
       "id": "interfaces_values_type_tvaluestype",
-      "community": 9,
+      "community": 10,
       "norm_label": "tvaluestype"
     },
     {
@@ -3663,7 +3663,7 @@
       "source_file": "src/lib/interfaces/nullable.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_nullable_type_ts",
-      "community": 2,
+      "community": 4,
       "norm_label": "nullable.type.ts"
     },
     {
@@ -3672,7 +3672,7 @@
       "source_file": "src/lib/interfaces/nullable.type.ts",
       "source_location": "L1",
       "id": "interfaces_nullable_type_tnullable",
-      "community": 2,
+      "community": 4,
       "norm_label": "tnullable"
     },
     {
@@ -3681,7 +3681,7 @@
       "source_file": "src/lib/interfaces/optional.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_optional_type_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "optional.type.ts"
     },
     {
@@ -3690,7 +3690,7 @@
       "source_file": "src/lib/interfaces/optional.type.ts",
       "source_location": "L2",
       "id": "interfaces_optional_type_toptional",
-      "community": 9,
+      "community": 10,
       "norm_label": "toptional"
     },
     {
@@ -3699,7 +3699,7 @@
       "source_file": "src/lib/interfaces/basic.types.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_basic_types_ts",
-      "community": 17,
+      "community": 19,
       "norm_label": "basic.types.ts"
     },
     {
@@ -3708,7 +3708,7 @@
       "source_file": "src/lib/interfaces/basic.types.ts",
       "source_location": "L2",
       "id": "interfaces_basic_types_tanyobject",
-      "community": 17,
+      "community": 19,
       "norm_label": "tanyobject"
     },
     {
@@ -3717,7 +3717,7 @@
       "source_file": "src/lib/interfaces/basic.types.ts",
       "source_location": "L3",
       "id": "interfaces_basic_types_temptyobject",
-      "community": 17,
+      "community": 19,
       "norm_label": "temptyobject"
     },
     {
@@ -3726,7 +3726,7 @@
       "source_file": "src/lib/interfaces/index.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_index_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "index.ts"
     },
     {
@@ -3735,7 +3735,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_scriptable_type_ts",
-      "community": 17,
+      "community": 19,
       "norm_label": "scriptable.type.ts"
     },
     {
@@ -3744,7 +3744,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L3",
       "id": "interfaces_scriptable_type_tscriptable",
-      "community": 17,
+      "community": 19,
       "norm_label": "tscriptable"
     },
     {
@@ -3753,7 +3753,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L4",
       "id": "interfaces_scriptable_type_tscriptableoptions",
-      "community": 17,
+      "community": 19,
       "norm_label": "tscriptableoptions"
     },
     {
@@ -3762,7 +3762,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L5",
       "id": "interfaces_scriptable_type_tscriptableandscriptableoptions",
-      "community": 17,
+      "community": 19,
       "norm_label": "tscriptableandscriptableoptions"
     },
     {
@@ -3771,7 +3771,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L6",
       "id": "interfaces_scriptable_type_tscriptableandarray",
-      "community": 17,
+      "community": 19,
       "norm_label": "tscriptableandarray"
     },
     {
@@ -3780,7 +3780,7 @@
       "source_file": "src/lib/interfaces/scriptable.type.ts",
       "source_location": "L7",
       "id": "interfaces_scriptable_type_tscriptableandarrayoptions",
-      "community": 17,
+      "community": 19,
       "norm_label": "tscriptableandarrayoptions"
     },
     {
@@ -3789,7 +3789,7 @@
       "source_file": "src/lib/interfaces/base-mapper.interface.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_base_mapper_interface_ts",
-      "community": 15,
+      "community": 17,
       "norm_label": "base-mapper.interface.ts"
     },
     {
@@ -3798,7 +3798,7 @@
       "source_file": "src/lib/interfaces/base-mapper.interface.ts",
       "source_location": "L3",
       "id": "interfaces_base_mapper_interface_ibasemapper",
-      "community": 15,
+      "community": 17,
       "norm_label": "ibasemapper"
     },
     {
@@ -3807,7 +3807,7 @@
       "source_file": "src/lib/interfaces/partial-omit.type.ts",
       "source_location": "L1",
       "id": "src_lib_interfaces_partial_omit_type_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "partial-omit.type.ts"
     },
     {
@@ -3816,7 +3816,7 @@
       "source_file": "src/lib/interfaces/partial-omit.type.ts",
       "source_location": "L1",
       "id": "interfaces_partial_omit_type_tpartialomit",
-      "community": 9,
+      "community": 10,
       "norm_label": "tpartialomit"
     },
     {
@@ -3825,7 +3825,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L1",
       "id": "changelog_md",
-      "community": 3,
+      "community": 2,
       "norm_label": "changelog.md"
     },
     {
@@ -3834,7 +3834,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L1",
       "id": "utils_changelog_0_4_1_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_4_0_rt_utils_0_4_1_2026_10_10",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.4.1](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.4.0...rt-utils@0.4.1) (2026-10-10)"
     },
     {
@@ -3843,7 +3843,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L3",
       "id": "utils_changelog_features",
-      "community": 3,
+      "community": 2,
       "norm_label": "features"
     },
     {
@@ -3852,7 +3852,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L8",
       "id": "utils_changelog_0_4_0_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_3_2_rt_utils_0_4_0_2026_09_03",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.4.0](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.3.2...rt-utils@0.4.0) (2026-09-03)"
     },
     {
@@ -3861,7 +3861,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L10",
       "id": "utils_changelog_bug_fixes",
-      "community": 3,
+      "community": 2,
       "norm_label": "bug fixes"
     },
     {
@@ -3870,7 +3870,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L14",
       "id": "utils_changelog_features_14",
-      "community": 3,
+      "community": 2,
       "norm_label": "features"
     },
     {
@@ -3879,7 +3879,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L18",
       "id": "utils_changelog_breaking_changes",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -3888,7 +3888,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L56",
       "id": "utils_changelog_0_3_2_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_3_1_rt_utils_0_3_2_2026_08_10",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.3.2](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.3.1...rt-utils@0.3.2) (2026-08-10)"
     },
     {
@@ -3897,7 +3897,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L58",
       "id": "utils_changelog_0_3_1_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_3_0_rt_utils_0_3_1_2026_08_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.3.1](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.3.0...rt-utils@0.3.1) (2026-08-02)"
     },
     {
@@ -3906,7 +3906,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L60",
       "id": "utils_changelog_0_3_0_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_2_0_rt_utils_0_3_0_2026_08_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.3.0](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.2.0...rt-utils@0.3.0) (2026-08-02)"
     },
     {
@@ -3915,7 +3915,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L62",
       "id": "utils_changelog_code_refactoring",
-      "community": 3,
+      "community": 2,
       "norm_label": "code refactoring"
     },
     {
@@ -3924,7 +3924,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L66",
       "id": "utils_changelog_breaking_changes_66",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -3933,7 +3933,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L76",
       "id": "utils_changelog_0_0_8_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_0_7_rt_utils_0_0_8_2026_07_14",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.8](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.0.7...rt-utils@0.0.8) (2026-07-14)"
     },
     {
@@ -3942,7 +3942,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L78",
       "id": "utils_changelog_breaking_changes_78",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -3951,7 +3951,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L82",
       "id": "utils_changelog_0_2_0_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_1_1_rt_utils_0_2_0_2026_08_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.2.0](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.1.1...rt-utils@0.2.0) (2026-08-02)"
     },
     {
@@ -3960,7 +3960,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L84",
       "id": "utils_changelog_bug_fixes_84",
-      "community": 3,
+      "community": 2,
       "norm_label": "bug fixes"
     },
     {
@@ -3969,7 +3969,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L93",
       "id": "utils_changelog_breaking_changes_93",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -3978,7 +3978,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L108",
       "id": "utils_changelog_code_refactoring_108",
-      "community": 3,
+      "community": 2,
       "norm_label": "code refactoring"
     },
     {
@@ -3987,7 +3987,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L112",
       "id": "utils_changelog_features_112",
-      "community": 3,
+      "community": 2,
       "norm_label": "features"
     },
     {
@@ -3996,7 +3996,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L117",
       "id": "utils_changelog_0_1_1_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_1_0_rt_utils_0_1_1_2026_08_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.1.1](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.1.0...rt-utils@0.1.1) (2026-08-02)"
     },
     {
@@ -4005,7 +4005,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L119",
       "id": "utils_changelog_bug_fixes_119",
-      "community": 3,
+      "community": 2,
       "norm_label": "bug fixes"
     },
     {
@@ -4014,7 +4014,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L123",
       "id": "utils_changelog_0_1_0_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_0_9_rt_utils_0_1_0_2026_08_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.1.0](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.0.9...rt-utils@0.1.0) (2026-08-02)"
     },
     {
@@ -4023,7 +4023,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L125",
       "id": "utils_changelog_code_refactoring_125",
-      "community": 3,
+      "community": 2,
       "norm_label": "code refactoring"
     },
     {
@@ -4032,7 +4032,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L129",
       "id": "utils_changelog_breaking_changes_129",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -4041,7 +4041,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L136",
       "id": "utils_changelog_breaking_changes_136",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -4050,7 +4050,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L141",
       "id": "utils_changelog_features_141",
-      "community": 3,
+      "community": 2,
       "norm_label": "features"
     },
     {
@@ -4059,7 +4059,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L147",
       "id": "utils_changelog_0_0_9_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_0_7_rt_utils_0_0_9_2026_07_28",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.9](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.0.7...rt-utils@0.0.9) (2026-07-28)"
     },
     {
@@ -4068,7 +4068,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L149",
       "id": "utils_changelog_bug_fixes_149",
-      "community": 3,
+      "community": 2,
       "norm_label": "bug fixes"
     },
     {
@@ -4077,7 +4077,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L153",
       "id": "utils_changelog_breaking_changes_153",
-      "community": 3,
+      "community": 2,
       "norm_label": "breaking changes"
     },
     {
@@ -4086,7 +4086,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L157",
       "id": "utils_changelog_0_0_7_https_github_com_nickmdf_rt_tools_compare_rt_utils_0_0_6_rt_utils_0_0_7_2026_07_09",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.7](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.0.6...rt-utils@0.0.7) (2026-07-09)"
     },
     {
@@ -4095,7 +4095,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L159",
       "id": "utils_changelog_0_0_6_2026_04_26",
-      "community": 3,
+      "community": 2,
       "norm_label": "0.0.6 (2026-04-26)"
     },
     {
@@ -4104,7 +4104,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L161",
       "id": "utils_changelog_0_0_5_https_github_com_nickmdf_rt_tools_compare_0_1_81_0_0_5_2026_01_08",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.5](https://github.com/nickmdf/rt-tools/compare/0.1.81...0.0.5) (2026-01-08)"
     },
     {
@@ -4113,7 +4113,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L163",
       "id": "utils_changelog_0_0_4_https_github_com_nickmdf_rt_tools_compare_0_1_81_0_0_4_2026_01_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.4](https://github.com/nickmdf/rt-tools/compare/0.1.81...0.0.4) (2026-01-02)"
     },
     {
@@ -4122,7 +4122,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L165",
       "id": "utils_changelog_0_0_3_https_github_com_nickmdf_rt_tools_compare_0_1_81_0_0_3_2026_01_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.3](https://github.com/nickmdf/rt-tools/compare/0.1.81...0.0.3) (2026-01-02)"
     },
     {
@@ -4131,7 +4131,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L167",
       "id": "utils_changelog_0_0_2_https_github_com_nickmdf_rt_tools_compare_0_1_81_0_0_2_2026_01_02",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.2](https://github.com/nickmdf/rt-tools/compare/0.1.81...0.0.2) (2026-01-02)"
     },
     {
@@ -4140,7 +4140,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L169",
       "id": "utils_changelog_bug_fixes_169",
-      "community": 3,
+      "community": 2,
       "norm_label": "bug fixes"
     },
     {
@@ -4149,7 +4149,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L186",
       "id": "utils_changelog_features_186",
-      "community": 3,
+      "community": 2,
       "norm_label": "features"
     },
     {
@@ -4158,7 +4158,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L208",
       "id": "utils_changelog_reverts",
-      "community": 3,
+      "community": 2,
       "norm_label": "reverts"
     },
     {
@@ -4167,7 +4167,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L212",
       "id": "utils_changelog_changelog",
-      "community": 3,
+      "community": 2,
       "norm_label": "changelog"
     },
     {
@@ -4176,7 +4176,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L216",
       "id": "utils_changelog_0_0_1_initial_release",
-      "community": 3,
+      "community": 2,
       "norm_label": "[0.0.1] - initial release"
     },
     {
@@ -4185,7 +4185,7 @@
       "source_file": "CHANGELOG.md",
       "source_location": "L218",
       "id": "utils_changelog_added",
-      "community": 3,
+      "community": 2,
       "norm_label": "added"
     },
     {
@@ -4194,7 +4194,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 5,
+      "community": 7,
       "norm_label": "readme.md"
     },
     {
@@ -4203,7 +4203,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "utils_readme_rt_tools_utils",
-      "community": 5,
+      "community": 7,
       "norm_label": "@rt-tools/utils"
     },
     {
@@ -4212,7 +4212,7 @@
       "source_file": "README.md",
       "source_location": "L19",
       "id": "utils_readme_installation",
-      "community": 5,
+      "community": 7,
       "norm_label": "installation"
     },
     {
@@ -4221,7 +4221,7 @@
       "source_file": "README.md",
       "source_location": "L21",
       "id": "utils_readme_codeblock_1",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:bash (pnpm add @rt-tools/utils)"
     },
     {
@@ -4230,7 +4230,7 @@
       "source_file": "README.md",
       "source_location": "L29",
       "id": "utils_readme_what_is_in_it",
-      "community": 5,
+      "community": 7,
       "norm_label": "what is in it"
     },
     {
@@ -4239,7 +4239,7 @@
       "source_file": "README.md",
       "source_location": "L36",
       "id": "utils_readme_absence_and_emptiness",
-      "community": 5,
+      "community": 7,
       "norm_label": "absence and emptiness"
     },
     {
@@ -4248,7 +4248,7 @@
       "source_file": "README.md",
       "source_location": "L38",
       "id": "utils_readme_codeblock_2",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { isnil, isempty, isemptyarray, isemptystring, isempt)"
     },
     {
@@ -4257,7 +4257,7 @@
       "source_file": "README.md",
       "source_location": "L48",
       "id": "utils_readme_type_guards",
-      "community": 5,
+      "community": 7,
       "norm_label": "type guards"
     },
     {
@@ -4266,7 +4266,7 @@
       "source_file": "README.md",
       "source_location": "L50",
       "id": "utils_readme_codeblock_3",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { isstring, isnumber, isrecord, isdate, isdatevalid })"
     },
     {
@@ -4275,7 +4275,7 @@
       "source_file": "README.md",
       "source_location": "L58",
       "id": "utils_readme_equality",
-      "community": 5,
+      "community": 7,
       "norm_label": "equality"
     },
     {
@@ -4284,7 +4284,7 @@
       "source_file": "README.md",
       "source_location": "L60",
       "id": "utils_readme_codeblock_4",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { areobjectsequal, arearraysequal, arearraysequalunor)"
     },
     {
@@ -4293,7 +4293,7 @@
       "source_file": "README.md",
       "source_location": "L69",
       "id": "utils_readme_sorting",
-      "community": 5,
+      "community": 7,
       "norm_label": "sorting"
     },
     {
@@ -4302,7 +4302,7 @@
       "source_file": "README.md",
       "source_location": "L71",
       "id": "utils_readme_codeblock_5",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { safestrcompare, safenumcompare, safecomparatorpipe,)"
     },
     {
@@ -4311,7 +4311,7 @@
       "source_file": "README.md",
       "source_location": "L84",
       "id": "utils_readme_dates",
-      "community": 5,
+      "community": 7,
       "norm_label": "dates"
     },
     {
@@ -4320,7 +4320,7 @@
       "source_file": "README.md",
       "source_location": "L86",
       "id": "utils_readme_codeblock_6",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { formatdate, parsedate, parseiso, datestringtodate, )"
     },
     {
@@ -4329,7 +4329,7 @@
       "source_file": "README.md",
       "source_location": "L97",
       "id": "utils_readme_objects_and_inputs",
-      "community": 5,
+      "community": 7,
       "norm_label": "objects and inputs"
     },
     {
@@ -4338,7 +4338,7 @@
       "source_file": "README.md",
       "source_location": "L99",
       "id": "utils_readme_codeblock_7",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import {)"
     },
     {
@@ -4347,7 +4347,7 @@
       "source_file": "README.md",
       "source_location": "L116",
       "id": "utils_readme_colours",
-      "community": 5,
+      "community": 7,
       "norm_label": "colours"
     },
     {
@@ -4356,7 +4356,7 @@
       "source_file": "README.md",
       "source_location": "L118",
       "id": "utils_readme_codeblock_8",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { textcoloronbackground, darkenhex } from '@rt-tools/)"
     },
     {
@@ -4365,7 +4365,7 @@
       "source_file": "README.md",
       "source_location": "L130",
       "id": "utils_readme_validation_and_timing",
-      "community": 5,
+      "community": 7,
       "norm_label": "validation and timing"
     },
     {
@@ -4374,7 +4374,7 @@
       "source_file": "README.md",
       "source_location": "L132",
       "id": "utils_readme_codeblock_9",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { isemail, email_regexp, debounce } from '@rt-tools/u)"
     },
     {
@@ -4383,7 +4383,7 @@
       "source_file": "README.md",
       "source_location": "L147",
       "id": "utils_readme_models_and_type_helpers",
-      "community": 5,
+      "community": 7,
       "norm_label": "models and type helpers"
     },
     {
@@ -4392,7 +4392,7 @@
       "source_file": "README.md",
       "source_location": "L149",
       "id": "utils_readme_codeblock_10",
-      "community": 5,
+      "community": 7,
       "norm_label": "code:typescript (import { iliststate, isortmodel, ipagemodel, ifiltermodel, f)"
     },
     {
@@ -4401,7 +4401,7 @@
       "source_file": "README.md",
       "source_location": "L159",
       "id": "utils_readme_requirements",
-      "community": 5,
+      "community": 7,
       "norm_label": "requirements"
     },
     {
@@ -4410,7 +4410,7 @@
       "source_file": "README.md",
       "source_location": "L163",
       "id": "utils_readme_license",
-      "community": 5,
+      "community": 7,
       "norm_label": "license"
     },
     {
@@ -4419,7 +4419,7 @@
       "source_file": "src/lib/functions/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_context_md",
-      "community": 68,
+      "community": 63,
       "norm_label": "context.md"
     },
     {
@@ -4428,7 +4428,7 @@
       "source_file": "src/lib/functions/CONTEXT.md",
       "source_location": "L1",
       "id": "functions_context_rt_tools_utils_functions",
-      "community": 68,
+      "community": 63,
       "norm_label": "`@rt-tools/utils` functions"
     },
     {
@@ -4437,7 +4437,7 @@
       "source_file": "src/lib/functions/CONTEXT.md",
       "source_location": "L5",
       "id": "functions_context_codeblock_1",
-      "community": 68,
+      "community": 63,
       "norm_label": "code:block1 (is-nil/)"
     },
     {
@@ -4446,7 +4446,7 @@
       "source_file": "src/lib/functions/CONTEXT.md",
       "source_location": "L30",
       "id": "functions_context_where_to_look",
-      "community": 68,
+      "community": 63,
       "norm_label": "where to look"
     },
     {
@@ -4455,7 +4455,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_record_context_md",
-      "community": 51,
+      "community": 48,
       "norm_label": "context.md"
     },
     {
@@ -4464,7 +4464,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L1",
       "id": "is_record_context_isrecord",
-      "community": 51,
+      "community": 48,
       "norm_label": "isrecord"
     },
     {
@@ -4473,7 +4473,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L3",
       "id": "is_record_context_codeblock_1",
-      "community": 51,
+      "community": 48,
       "norm_label": "code:ts (isrecord(value: unknown): value is record<string, unknown>)"
     },
     {
@@ -4482,7 +4482,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L9",
       "id": "is_record_context_use_it_when",
-      "community": 51,
+      "community": 48,
       "norm_label": "use it when"
     },
     {
@@ -4491,7 +4491,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L13",
       "id": "is_record_context_edge_cases",
-      "community": 51,
+      "community": 48,
       "norm_label": "edge cases"
     },
     {
@@ -4500,7 +4500,7 @@
       "source_file": "src/lib/functions/is-record/CONTEXT.md",
       "source_location": "L22",
       "id": "is_record_context_reach_for_something_else_when",
-      "community": 51,
+      "community": 48,
       "norm_label": "reach for something else when"
     },
     {
@@ -4509,7 +4509,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_equal_context_md",
-      "community": 47,
+      "community": 45,
       "norm_label": "context.md"
     },
     {
@@ -4518,7 +4518,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L1",
       "id": "is_equal_context_isequal",
-      "community": 47,
+      "community": 45,
       "norm_label": "isequal"
     },
     {
@@ -4527,7 +4527,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L3",
       "id": "is_equal_context_codeblock_1",
-      "community": 47,
+      "community": 45,
       "norm_label": "code:ts (isequal<t>(f: t, s: t): boolean)"
     },
     {
@@ -4536,7 +4536,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L10",
       "id": "is_equal_context_use_it_when",
-      "community": 47,
+      "community": 45,
       "norm_label": "use it when"
     },
     {
@@ -4545,7 +4545,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L14",
       "id": "is_equal_context_edge_cases",
-      "community": 47,
+      "community": 45,
       "norm_label": "edge cases"
     },
     {
@@ -4554,7 +4554,7 @@
       "source_file": "src/lib/functions/is-equal/CONTEXT.md",
       "source_location": "L23",
       "id": "is_equal_context_reach_for_something_else_when",
-      "community": 47,
+      "community": 45,
       "norm_label": "reach for something else when"
     },
     {
@@ -4563,7 +4563,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_transform_array_input_context_md",
-      "community": 60,
+      "community": 57,
       "norm_label": "context.md"
     },
     {
@@ -4572,7 +4572,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L1",
       "id": "transform_array_input_context_transformarrayinput",
-      "community": 60,
+      "community": 57,
       "norm_label": "transformarrayinput"
     },
     {
@@ -4581,7 +4581,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L3",
       "id": "transform_array_input_context_codeblock_1",
-      "community": 60,
+      "community": 57,
       "norm_label": "code:ts (transformarrayinput<t>(array: unknown): t[])"
     },
     {
@@ -4590,7 +4590,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L9",
       "id": "transform_array_input_context_use_it_when",
-      "community": 60,
+      "community": 57,
       "norm_label": "use it when"
     },
     {
@@ -4599,7 +4599,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L14",
       "id": "transform_array_input_context_edge_cases",
-      "community": 60,
+      "community": 57,
       "norm_label": "edge cases"
     },
     {
@@ -4608,7 +4608,7 @@
       "source_file": "src/lib/functions/transform-array-input/CONTEXT.md",
       "source_location": "L22",
       "id": "transform_array_input_context_reach_for_something_else_when",
-      "community": 60,
+      "community": 57,
       "norm_label": "reach for something else when"
     },
     {
@@ -4617,7 +4617,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_are_arrays_equal_unordered_context_md",
-      "community": 36,
+      "community": 34,
       "norm_label": "context.md"
     },
     {
@@ -4626,7 +4626,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L1",
       "id": "are_arrays_equal_unordered_context_arearraysequalunordered",
-      "community": 36,
+      "community": 34,
       "norm_label": "arearraysequalunordered"
     },
     {
@@ -4635,7 +4635,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L3",
       "id": "are_arrays_equal_unordered_context_codeblock_1",
-      "community": 36,
+      "community": 34,
       "norm_label": "code:ts (arearraysequalunordered<t>(f: t[], s: t[]): boolean)"
     },
     {
@@ -4644,7 +4644,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L10",
       "id": "are_arrays_equal_unordered_context_use_it_when",
-      "community": 36,
+      "community": 34,
       "norm_label": "use it when"
     },
     {
@@ -4653,7 +4653,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L14",
       "id": "are_arrays_equal_unordered_context_edge_cases",
-      "community": 36,
+      "community": 34,
       "norm_label": "edge cases"
     },
     {
@@ -4662,7 +4662,7 @@
       "source_file": "src/lib/functions/are-arrays-equal-unordered/CONTEXT.md",
       "source_location": "L25",
       "id": "are_arrays_equal_unordered_context_reach_for_something_else_when",
-      "community": 36,
+      "community": 34,
       "norm_label": "reach for something else when"
     },
     {
@@ -4671,7 +4671,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_object_context_md",
-      "community": 45,
+      "community": 43,
       "norm_label": "context.md"
     },
     {
@@ -4680,7 +4680,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L1",
       "id": "is_empty_object_context_isemptyobject",
-      "community": 45,
+      "community": 43,
       "norm_label": "isemptyobject"
     },
     {
@@ -4689,7 +4689,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L3",
       "id": "is_empty_object_context_codeblock_1",
-      "community": 45,
+      "community": 43,
       "norm_label": "code:ts (isemptyobject(value: tnullable<record<string, unknown>>): bo)"
     },
     {
@@ -4698,7 +4698,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L9",
       "id": "is_empty_object_context_use_it_when",
-      "community": 45,
+      "community": 43,
       "norm_label": "use it when"
     },
     {
@@ -4707,7 +4707,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L13",
       "id": "is_empty_object_context_edge_cases",
-      "community": 45,
+      "community": 43,
       "norm_label": "edge cases"
     },
     {
@@ -4716,7 +4716,7 @@
       "source_file": "src/lib/functions/is-empty-object/CONTEXT.md",
       "source_location": "L24",
       "id": "is_empty_object_context_reach_for_something_else_when",
-      "community": 45,
+      "community": 43,
       "norm_label": "reach for something else when"
     },
     {
@@ -4788,7 +4788,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_nil_context_md",
-      "community": 49,
+      "community": 46,
       "norm_label": "context.md"
     },
     {
@@ -4797,7 +4797,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L1",
       "id": "is_nil_context_isnil",
-      "community": 49,
+      "community": 46,
       "norm_label": "isnil"
     },
     {
@@ -4806,7 +4806,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L3",
       "id": "is_nil_context_codeblock_1",
-      "community": 49,
+      "community": 46,
       "norm_label": "code:ts (isnil<t>(entity: t | null | undefined): entity is null | und)"
     },
     {
@@ -4815,7 +4815,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L9",
       "id": "is_nil_context_use_it_when",
-      "community": 49,
+      "community": 46,
       "norm_label": "use it when"
     },
     {
@@ -4824,7 +4824,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L15",
       "id": "is_nil_context_edge_cases",
-      "community": 49,
+      "community": 46,
       "norm_label": "edge cases"
     },
     {
@@ -4833,7 +4833,7 @@
       "source_file": "src/lib/functions/is-nil/CONTEXT.md",
       "source_location": "L20",
       "id": "is_nil_context_reach_for_something_else_when",
-      "community": 49,
+      "community": 46,
       "norm_label": "reach for something else when"
     },
     {
@@ -4842,7 +4842,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_deep_equal_context_md",
-      "community": 12,
+      "community": 13,
       "norm_label": "context.md"
     },
     {
@@ -4851,7 +4851,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L1",
       "id": "deep_equal_context_deepequal_arearraysequal_and_areobjectsequal",
-      "community": 12,
+      "community": 13,
       "norm_label": "deepequal \u2014 arearraysequal and areobjectsequal"
     },
     {
@@ -4860,7 +4860,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L7",
       "id": "deep_equal_context_arearraysequal",
-      "community": 12,
+      "community": 13,
       "norm_label": "arearraysequal"
     },
     {
@@ -4869,7 +4869,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L9",
       "id": "deep_equal_context_codeblock_1",
-      "community": 12,
+      "community": 13,
       "norm_label": "code:ts (arearraysequal<t>(f: t[], s: t[]): boolean)"
     },
     {
@@ -4878,7 +4878,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L15",
       "id": "deep_equal_context_use_it_when",
-      "community": 12,
+      "community": 13,
       "norm_label": "use it when"
     },
     {
@@ -4887,7 +4887,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L19",
       "id": "deep_equal_context_edge_cases",
-      "community": 12,
+      "community": 13,
       "norm_label": "edge cases"
     },
     {
@@ -4896,7 +4896,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L28",
       "id": "deep_equal_context_reach_for_something_else_when",
-      "community": 12,
+      "community": 13,
       "norm_label": "reach for something else when"
     },
     {
@@ -4905,7 +4905,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L35",
       "id": "deep_equal_context_areobjectsequal",
-      "community": 12,
+      "community": 13,
       "norm_label": "areobjectsequal"
     },
     {
@@ -4914,7 +4914,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L37",
       "id": "deep_equal_context_codeblock_2",
-      "community": 12,
+      "community": 13,
       "norm_label": "code:ts (areobjectsequal<t>(f: t, s: t): boolean)"
     },
     {
@@ -4923,7 +4923,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L43",
       "id": "deep_equal_context_use_it_when_43",
-      "community": 12,
+      "community": 13,
       "norm_label": "use it when"
     },
     {
@@ -4932,7 +4932,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L47",
       "id": "deep_equal_context_edge_cases_47",
-      "community": 12,
+      "community": 13,
       "norm_label": "edge cases"
     },
     {
@@ -4941,7 +4941,7 @@
       "source_file": "src/lib/functions/deep-equal/CONTEXT.md",
       "source_location": "L60",
       "id": "deep_equal_context_reach_for_something_else_when_60",
-      "community": 12,
+      "community": 13,
       "norm_label": "reach for something else when"
     },
     {
@@ -4950,7 +4950,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_darken_hex_context_md",
-      "community": 38,
+      "community": 36,
       "norm_label": "context.md"
     },
     {
@@ -4959,7 +4959,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L1",
       "id": "darken_hex_context_darkenhex",
-      "community": 38,
+      "community": 36,
       "norm_label": "darkenhex"
     },
     {
@@ -4968,7 +4968,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L3",
       "id": "darken_hex_context_codeblock_1",
-      "community": 38,
+      "community": 36,
       "norm_label": "code:ts (darkenhex(hex: string, percent: number): string)"
     },
     {
@@ -4977,7 +4977,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L9",
       "id": "darken_hex_context_use_it_when",
-      "community": 38,
+      "community": 36,
       "norm_label": "use it when"
     },
     {
@@ -4986,7 +4986,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L13",
       "id": "darken_hex_context_the_one_thing_to_know",
-      "community": 38,
+      "community": 36,
       "norm_label": "the one thing to know"
     },
     {
@@ -4995,7 +4995,7 @@
       "source_file": "src/lib/functions/darken-hex/CONTEXT.md",
       "source_location": "L18",
       "id": "darken_hex_context_edge_cases",
-      "community": 38,
+      "community": 36,
       "norm_label": "edge cases"
     },
     {
@@ -5004,7 +5004,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_email_context_md",
-      "community": 43,
+      "community": 41,
       "norm_label": "context.md"
     },
     {
@@ -5013,7 +5013,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L1",
       "id": "is_email_context_isemail_email_regexp",
-      "community": 43,
+      "community": 41,
       "norm_label": "isemail / email_regexp"
     },
     {
@@ -5022,7 +5022,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L3",
       "id": "is_email_context_codeblock_1",
-      "community": 43,
+      "community": 41,
       "norm_label": "code:ts (const email_regexp: regexp;)"
     },
     {
@@ -5031,7 +5031,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L10",
       "id": "is_email_context_use_it_when",
-      "community": 43,
+      "community": 41,
       "norm_label": "use it when"
     },
     {
@@ -5040,7 +5040,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L14",
       "id": "is_email_context_the_one_thing_to_know",
-      "community": 43,
+      "community": 41,
       "norm_label": "the one thing to know"
     },
     {
@@ -5049,7 +5049,7 @@
       "source_file": "src/lib/functions/is-email/CONTEXT.md",
       "source_location": "L24",
       "id": "is_email_context_edge_cases",
-      "community": 43,
+      "community": 41,
       "norm_label": "edge cases"
     },
     {
@@ -5058,7 +5058,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_parse_iso_context_md",
-      "community": 55,
+      "community": 52,
       "norm_label": "context.md"
     },
     {
@@ -5067,7 +5067,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L1",
       "id": "parse_iso_context_parseiso",
-      "community": 55,
+      "community": 52,
       "norm_label": "parseiso"
     },
     {
@@ -5076,7 +5076,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L3",
       "id": "parse_iso_context_codeblock_1",
-      "community": 55,
+      "community": 52,
       "norm_label": "code:ts (parseiso(datestring: string): date)"
     },
     {
@@ -5085,7 +5085,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L9",
       "id": "parse_iso_context_use_it_when",
-      "community": 55,
+      "community": 52,
       "norm_label": "use it when"
     },
     {
@@ -5094,7 +5094,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L13",
       "id": "parse_iso_context_edge_cases",
-      "community": 55,
+      "community": 52,
       "norm_label": "edge cases"
     },
     {
@@ -5103,7 +5103,7 @@
       "source_file": "src/lib/functions/parse-iso/CONTEXT.md",
       "source_location": "L24",
       "id": "parse_iso_context_reach_for_something_else_when",
-      "community": 55,
+      "community": 52,
       "norm_label": "reach for something else when"
     },
     {
@@ -5112,7 +5112,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_array_context_md",
-      "community": 44,
+      "community": 42,
       "norm_label": "context.md"
     },
     {
@@ -5121,7 +5121,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L1",
       "id": "is_empty_array_context_isemptyarray",
-      "community": 44,
+      "community": 42,
       "norm_label": "isemptyarray"
     },
     {
@@ -5130,7 +5130,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L3",
       "id": "is_empty_array_context_codeblock_1",
-      "community": 44,
+      "community": 42,
       "norm_label": "code:ts (isemptyarray<t>(value: tnullable<t[]>): boolean)"
     },
     {
@@ -5139,7 +5139,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L9",
       "id": "is_empty_array_context_use_it_when",
-      "community": 44,
+      "community": 42,
       "norm_label": "use it when"
     },
     {
@@ -5148,7 +5148,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L13",
       "id": "is_empty_array_context_edge_cases",
-      "community": 44,
+      "community": 42,
       "norm_label": "edge cases"
     },
     {
@@ -5157,7 +5157,7 @@
       "source_file": "src/lib/functions/is-empty-array/CONTEXT.md",
       "source_location": "L22",
       "id": "is_empty_array_context_reach_for_something_else_when",
-      "community": 44,
+      "community": 42,
       "norm_label": "reach for something else when"
     },
     {
@@ -5229,7 +5229,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_sort_by_date_context_md",
-      "community": 59,
+      "community": 56,
       "norm_label": "context.md"
     },
     {
@@ -5238,7 +5238,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L1",
       "id": "sort_by_date_context_sortbydate",
-      "community": 59,
+      "community": 56,
       "norm_label": "sortbydate"
     },
     {
@@ -5247,7 +5247,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L3",
       "id": "sort_by_date_context_codeblock_1",
-      "community": 59,
+      "community": 56,
       "norm_label": "code:ts (sortbydate(a: record<string, any>, b: record<string, any>, f)"
     },
     {
@@ -5256,7 +5256,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L9",
       "id": "sort_by_date_context_use_it_when",
-      "community": 59,
+      "community": 56,
       "norm_label": "use it when"
     },
     {
@@ -5265,7 +5265,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L13",
       "id": "sort_by_date_context_edge_cases",
-      "community": 59,
+      "community": 56,
       "norm_label": "edge cases"
     },
     {
@@ -5274,7 +5274,7 @@
       "source_file": "src/lib/functions/sort-by-date/CONTEXT.md",
       "source_location": "L24",
       "id": "sort_by_date_context_related",
-      "community": 59,
+      "community": 56,
       "norm_label": "related"
     },
     {
@@ -5283,7 +5283,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_check_is_entity_in_array_by_key_context_md",
-      "community": 37,
+      "community": 35,
       "norm_label": "context.md"
     },
     {
@@ -5292,7 +5292,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L1",
       "id": "check_is_entity_in_array_by_key_context_checkisentityinarraybykey",
-      "community": 37,
+      "community": 35,
       "norm_label": "checkisentityinarraybykey"
     },
     {
@@ -5301,7 +5301,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L3",
       "id": "check_is_entity_in_array_by_key_context_codeblock_1",
-      "community": 37,
+      "community": 35,
       "norm_label": "code:ts (checkisentityinarraybykey<entity extends record<string, unkn)"
     },
     {
@@ -5310,7 +5310,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L14",
       "id": "check_is_entity_in_array_by_key_context_use_it_when",
-      "community": 37,
+      "community": 35,
       "norm_label": "use it when"
     },
     {
@@ -5319,7 +5319,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L19",
       "id": "check_is_entity_in_array_by_key_context_edge_cases",
-      "community": 37,
+      "community": 35,
       "norm_label": "edge cases"
     },
     {
@@ -5328,7 +5328,7 @@
       "source_file": "src/lib/functions/check-is-entity-in-array-by-key/CONTEXT.md",
       "source_location": "L27",
       "id": "check_is_entity_in_array_by_key_context_reach_for_something_else_when",
-      "community": 37,
+      "community": 35,
       "norm_label": "reach for something else when"
     },
     {
@@ -5337,7 +5337,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_date_valid_context_md",
-      "community": 42,
+      "community": 40,
       "norm_label": "context.md"
     },
     {
@@ -5346,7 +5346,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L1",
       "id": "is_date_valid_context_isdatevalid",
-      "community": 42,
+      "community": 40,
       "norm_label": "isdatevalid"
     },
     {
@@ -5355,7 +5355,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L3",
       "id": "is_date_valid_context_codeblock_1",
-      "community": 42,
+      "community": 40,
       "norm_label": "code:ts (isdatevalid(date?: date): boolean)"
     },
     {
@@ -5364,7 +5364,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L9",
       "id": "is_date_valid_context_use_it_when",
-      "community": 42,
+      "community": 40,
       "norm_label": "use it when"
     },
     {
@@ -5373,7 +5373,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L14",
       "id": "is_date_valid_context_relationship_to_isdate",
-      "community": 42,
+      "community": 40,
       "norm_label": "relationship to `isdate`"
     },
     {
@@ -5382,7 +5382,7 @@
       "source_file": "src/lib/functions/is-date-valid/CONTEXT.md",
       "source_location": "L20",
       "id": "is_date_valid_context_edge_cases",
-      "community": 42,
+      "community": 40,
       "norm_label": "edge cases"
     },
     {
@@ -5391,7 +5391,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_string_context_md",
-      "community": 46,
+      "community": 44,
       "norm_label": "context.md"
     },
     {
@@ -5400,7 +5400,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L1",
       "id": "is_empty_string_context_isemptystring",
-      "community": 46,
+      "community": 44,
       "norm_label": "isemptystring"
     },
     {
@@ -5409,7 +5409,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L3",
       "id": "is_empty_string_context_codeblock_1",
-      "community": 46,
+      "community": 44,
       "norm_label": "code:ts (isemptystring(value: tnullable<string>): boolean)"
     },
     {
@@ -5418,7 +5418,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L9",
       "id": "is_empty_string_context_use_it_when",
-      "community": 46,
+      "community": 44,
       "norm_label": "use it when"
     },
     {
@@ -5427,7 +5427,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L13",
       "id": "is_empty_string_context_edge_cases",
-      "community": 46,
+      "community": 44,
       "norm_label": "edge cases"
     },
     {
@@ -5436,7 +5436,7 @@
       "source_file": "src/lib/functions/is-empty-string/CONTEXT.md",
       "source_location": "L19",
       "id": "is_empty_string_context_reach_for_something_else_when",
-      "community": 46,
+      "community": 44,
       "norm_label": "reach for something else when"
     },
     {
@@ -5445,7 +5445,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_safe_str_compare_context_md",
-      "community": 57,
+      "community": 54,
       "norm_label": "context.md"
     },
     {
@@ -5454,7 +5454,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "safe_str_compare_context_safestrcompare",
-      "community": 57,
+      "community": 54,
       "norm_label": "safestrcompare"
     },
     {
@@ -5463,7 +5463,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L3",
       "id": "safe_str_compare_context_codeblock_1",
-      "community": 57,
+      "community": 54,
       "norm_label": "code:ts (safestrcompare(a: string, b: string): number)"
     },
     {
@@ -5472,7 +5472,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L10",
       "id": "safe_str_compare_context_use_it_when",
-      "community": 57,
+      "community": 54,
       "norm_label": "use it when"
     },
     {
@@ -5481,7 +5481,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L14",
       "id": "safe_str_compare_context_edge_cases",
-      "community": 57,
+      "community": 54,
       "norm_label": "edge cases"
     },
     {
@@ -5490,7 +5490,7 @@
       "source_file": "src/lib/functions/safe-str-compare/CONTEXT.md",
       "source_location": "L22",
       "id": "safe_str_compare_context_reach_for_something_else_when",
-      "community": 57,
+      "community": 54,
       "norm_label": "reach for something else when"
     },
     {
@@ -5499,7 +5499,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_init_today_context_md",
-      "community": 40,
+      "community": 38,
       "norm_label": "context.md"
     },
     {
@@ -5508,7 +5508,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L1",
       "id": "init_today_context_inittoday",
-      "community": 40,
+      "community": 38,
       "norm_label": "inittoday"
     },
     {
@@ -5517,7 +5517,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L3",
       "id": "init_today_context_codeblock_1",
-      "community": 40,
+      "community": 38,
       "norm_label": "code:ts (inittoday(): date)"
     },
     {
@@ -5526,7 +5526,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L9",
       "id": "init_today_context_use_it_when",
-      "community": 40,
+      "community": 38,
       "norm_label": "use it when"
     },
     {
@@ -5535,7 +5535,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L14",
       "id": "init_today_context_edge_cases",
-      "community": 40,
+      "community": 38,
       "norm_label": "edge cases"
     },
     {
@@ -5544,7 +5544,7 @@
       "source_file": "src/lib/functions/init-today/CONTEXT.md",
       "source_location": "L21",
       "id": "init_today_context_related",
-      "community": 40,
+      "community": 38,
       "norm_label": "related"
     },
     {
@@ -5553,7 +5553,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_today_context_md",
-      "community": 53,
+      "community": 50,
       "norm_label": "context.md"
     },
     {
@@ -5562,7 +5562,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L1",
       "id": "is_today_context_istoday",
-      "community": 53,
+      "community": 50,
       "norm_label": "istoday"
     },
     {
@@ -5571,7 +5571,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L3",
       "id": "is_today_context_codeblock_1",
-      "community": 53,
+      "community": 50,
       "norm_label": "code:ts (istoday(date: date): boolean)"
     },
     {
@@ -5580,7 +5580,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L9",
       "id": "is_today_context_use_it_when",
-      "community": 53,
+      "community": 50,
       "norm_label": "use it when"
     },
     {
@@ -5589,7 +5589,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L13",
       "id": "is_today_context_edge_cases",
-      "community": 53,
+      "community": 50,
       "norm_label": "edge cases"
     },
     {
@@ -5598,7 +5598,7 @@
       "source_file": "src/lib/functions/is-today/CONTEXT.md",
       "source_location": "L21",
       "id": "is_today_context_related",
-      "community": 53,
+      "community": 50,
       "norm_label": "related"
     },
     {
@@ -5607,7 +5607,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_sort_by_alphabet_context_md",
-      "community": 58,
+      "community": 55,
       "norm_label": "context.md"
     },
     {
@@ -5616,7 +5616,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L1",
       "id": "sort_by_alphabet_context_sortbyalphabet",
-      "community": 58,
+      "community": 55,
       "norm_label": "sortbyalphabet"
     },
     {
@@ -5625,7 +5625,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L3",
       "id": "sort_by_alphabet_context_codeblock_1",
-      "community": 58,
+      "community": 55,
       "norm_label": "code:ts (sortbyalphabet<t extends object>(a: t, b: t, field: keyof t))"
     },
     {
@@ -5634,7 +5634,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L9",
       "id": "sort_by_alphabet_context_use_it_when",
-      "community": 58,
+      "community": 55,
       "norm_label": "use it when"
     },
     {
@@ -5643,7 +5643,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L13",
       "id": "sort_by_alphabet_context_edge_cases",
-      "community": 58,
+      "community": 55,
       "norm_label": "edge cases"
     },
     {
@@ -5652,7 +5652,7 @@
       "source_file": "src/lib/functions/sort-by-alphabet/CONTEXT.md",
       "source_location": "L22",
       "id": "sort_by_alphabet_context_related",
-      "community": 58,
+      "community": 55,
       "norm_label": "related"
     },
     {
@@ -5661,7 +5661,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_empty_context_md",
-      "community": 28,
+      "community": 29,
       "norm_label": "context.md"
     },
     {
@@ -5670,7 +5670,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L1",
       "id": "is_empty_context_isempty",
-      "community": 28,
+      "community": 29,
       "norm_label": "isempty"
     },
     {
@@ -5679,7 +5679,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L3",
       "id": "is_empty_context_codeblock_1",
-      "community": 28,
+      "community": 29,
       "norm_label": "code:ts (isempty(value: unknown): boolean)"
     },
     {
@@ -5688,7 +5688,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L9",
       "id": "is_empty_context_use_it_when",
-      "community": 28,
+      "community": 29,
       "norm_label": "use it when"
     },
     {
@@ -5697,7 +5697,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L14",
       "id": "is_empty_context_what_counts_as_empty",
-      "community": 28,
+      "community": 29,
       "norm_label": "what counts as empty"
     },
     {
@@ -5706,7 +5706,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L26",
       "id": "is_empty_context_edge_cases",
-      "community": 28,
+      "community": 29,
       "norm_label": "edge cases"
     },
     {
@@ -5715,7 +5715,7 @@
       "source_file": "src/lib/functions/is-empty/CONTEXT.md",
       "source_location": "L36",
       "id": "is_empty_context_reach_for_something_else_when",
-      "community": 28,
+      "community": 29,
       "norm_label": "reach for something else when"
     },
     {
@@ -5724,7 +5724,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_number_context_md",
-      "community": 50,
+      "community": 47,
       "norm_label": "context.md"
     },
     {
@@ -5733,7 +5733,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L1",
       "id": "is_number_context_isnumber",
-      "community": 50,
+      "community": 47,
       "norm_label": "isnumber"
     },
     {
@@ -5742,7 +5742,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L3",
       "id": "is_number_context_codeblock_1",
-      "community": 50,
+      "community": 47,
       "norm_label": "code:ts (isnumber<t>(value: t | number | unknown | undefined): value )"
     },
     {
@@ -5751,7 +5751,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L9",
       "id": "is_number_context_use_it_when",
-      "community": 50,
+      "community": 47,
       "norm_label": "use it when"
     },
     {
@@ -5760,7 +5760,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L13",
       "id": "is_number_context_edge_cases",
-      "community": 50,
+      "community": 47,
       "norm_label": "edge cases"
     },
     {
@@ -5769,7 +5769,7 @@
       "source_file": "src/lib/functions/is-number/CONTEXT.md",
       "source_location": "L21",
       "id": "is_number_context_reach_for_something_else_when",
-      "community": 50,
+      "community": 47,
       "norm_label": "reach for something else when"
     },
     {
@@ -5778,7 +5778,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_safe_comparator_pipe_context_md",
-      "community": 29,
+      "community": 30,
       "norm_label": "context.md"
     },
     {
@@ -5787,7 +5787,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L1",
       "id": "safe_comparator_pipe_context_safecomparatorpipe",
-      "community": 29,
+      "community": 30,
       "norm_label": "safecomparatorpipe"
     },
     {
@@ -5796,7 +5796,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L3",
       "id": "safe_comparator_pipe_context_codeblock_1",
-      "community": 29,
+      "community": 30,
       "norm_label": "code:ts (safecomparatorpipe(...comparators: array<() => number>): num)"
     },
     {
@@ -5805,7 +5805,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L10",
       "id": "safe_comparator_pipe_context_use_it_when",
-      "community": 29,
+      "community": 30,
       "norm_label": "use it when"
     },
     {
@@ -5814,7 +5814,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L14",
       "id": "safe_comparator_pipe_context_codeblock_2",
-      "community": 29,
+      "community": 30,
       "norm_label": "code:ts (rows.sort((a, b) =>)"
     },
     {
@@ -5823,7 +5823,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L23",
       "id": "safe_comparator_pipe_context_edge_cases",
-      "community": 29,
+      "community": 30,
       "norm_label": "edge cases"
     },
     {
@@ -5832,7 +5832,7 @@
       "source_file": "src/lib/functions/safe-comparator-pipe/CONTEXT.md",
       "source_location": "L32",
       "id": "safe_comparator_pipe_context_related",
-      "community": 29,
+      "community": 30,
       "norm_label": "related"
     },
     {
@@ -5841,7 +5841,7 @@
       "source_file": "src/lib/functions/is-object/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_object_context_md",
-      "community": 64,
+      "community": 61,
       "norm_label": "context.md"
     },
     {
@@ -5850,7 +5850,7 @@
       "source_file": "src/lib/functions/is-object/CONTEXT.md",
       "source_location": "L1",
       "id": "is_object_context_isobject",
-      "community": 64,
+      "community": 61,
       "norm_label": "isobject"
     },
     {
@@ -5859,7 +5859,7 @@
       "source_file": "src/lib/functions/is-object/CONTEXT.md",
       "source_location": "L3",
       "id": "is_object_context_codeblock_1",
-      "community": 64,
+      "community": 61,
       "norm_label": "code:ts (isobject(value: unknown): value is record<string, unknown>)"
     },
     {
@@ -5868,7 +5868,7 @@
       "source_file": "src/lib/functions/is-object/CONTEXT.md",
       "source_location": "L10",
       "id": "is_object_context_why_it_is_not_published",
-      "community": 64,
+      "community": 61,
       "norm_label": "why it is not published"
     },
     {
@@ -5877,7 +5877,7 @@
       "source_file": "src/lib/functions/is-object/CONTEXT.md",
       "source_location": "L17",
       "id": "is_object_context_reach_for_something_else_when",
-      "community": 64,
+      "community": 61,
       "norm_label": "reach for something else when"
     },
     {
@@ -5949,7 +5949,7 @@
       "source_file": "src/lib/functions/safe-num-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_safe_num_compare_context_md",
-      "community": 65,
+      "community": 62,
       "norm_label": "context.md"
     },
     {
@@ -5958,7 +5958,7 @@
       "source_file": "src/lib/functions/safe-num-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "safe_num_compare_context_safenumcompare",
-      "community": 65,
+      "community": 62,
       "norm_label": "safenumcompare"
     },
     {
@@ -5967,7 +5967,7 @@
       "source_file": "src/lib/functions/safe-num-compare/CONTEXT.md",
       "source_location": "L3",
       "id": "safe_num_compare_context_codeblock_1",
-      "community": 65,
+      "community": 62,
       "norm_label": "code:ts (safenumcompare(a: number, b: number): number)"
     },
     {
@@ -5976,7 +5976,7 @@
       "source_file": "src/lib/functions/safe-num-compare/CONTEXT.md",
       "source_location": "L10",
       "id": "safe_num_compare_context_use_it_when",
-      "community": 65,
+      "community": 62,
       "norm_label": "use it when"
     },
     {
@@ -5985,7 +5985,7 @@
       "source_file": "src/lib/functions/safe-num-compare/CONTEXT.md",
       "source_location": "L14",
       "id": "safe_num_compare_context_edge_cases",
-      "community": 65,
+      "community": 62,
       "norm_label": "edge cases"
     },
     {
@@ -5994,7 +5994,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_date_context_md",
-      "community": 41,
+      "community": 39,
       "norm_label": "context.md"
     },
     {
@@ -6003,7 +6003,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L1",
       "id": "is_date_context_isdate",
-      "community": 41,
+      "community": 39,
       "norm_label": "isdate"
     },
     {
@@ -6012,7 +6012,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L3",
       "id": "is_date_context_codeblock_1",
-      "community": 41,
+      "community": 39,
       "norm_label": "code:ts (isdate(value: unknown): value is date)"
     },
     {
@@ -6021,7 +6021,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L9",
       "id": "is_date_context_use_it_when",
-      "community": 41,
+      "community": 39,
       "norm_label": "use it when"
     },
     {
@@ -6030,7 +6030,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L14",
       "id": "is_date_context_edge_cases",
-      "community": 41,
+      "community": 39,
       "norm_label": "edge cases"
     },
     {
@@ -6039,7 +6039,7 @@
       "source_file": "src/lib/functions/is-date/CONTEXT.md",
       "source_location": "L22",
       "id": "is_date_context_related",
-      "community": 41,
+      "community": 39,
       "norm_label": "related"
     },
     {
@@ -6048,7 +6048,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_text_color_on_background_context_md",
-      "community": 62,
+      "community": 60,
       "norm_label": "context.md"
     },
     {
@@ -6057,7 +6057,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L1",
       "id": "text_color_on_background_context_textcoloronbackground",
-      "community": 62,
+      "community": 60,
       "norm_label": "textcoloronbackground"
     },
     {
@@ -6066,7 +6066,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L3",
       "id": "text_color_on_background_context_codeblock_1",
-      "community": 62,
+      "community": 60,
       "norm_label": "code:ts (textcoloronbackground(backgroundcolor: string): string)"
     },
     {
@@ -6075,7 +6075,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L10",
       "id": "text_color_on_background_context_use_it_when",
-      "community": 62,
+      "community": 60,
       "norm_label": "use it when"
     },
     {
@@ -6084,7 +6084,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L14",
       "id": "text_color_on_background_context_the_one_thing_to_know",
-      "community": 62,
+      "community": 60,
       "norm_label": "the one thing to know"
     },
     {
@@ -6093,7 +6093,7 @@
       "source_file": "src/lib/functions/text-color-on-background/CONTEXT.md",
       "source_location": "L22",
       "id": "text_color_on_background_context_edge_cases",
-      "community": 62,
+      "community": 60,
       "norm_label": "edge cases"
     },
     {
@@ -6102,7 +6102,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_stringify_http_like_params_context_md",
-      "community": 61,
+      "community": 59,
       "norm_label": "context.md"
     },
     {
@@ -6111,7 +6111,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L1",
       "id": "stringify_http_like_params_context_stringifyhttplikeparams",
-      "community": 61,
+      "community": 59,
       "norm_label": "stringifyhttplikeparams"
     },
     {
@@ -6120,7 +6120,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L3",
       "id": "stringify_http_like_params_context_codeblock_1",
-      "community": 61,
+      "community": 59,
       "norm_label": "code:ts (stringifyhttplikeparams<t extends object>(params: t): { [par)"
     },
     {
@@ -6129,7 +6129,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L9",
       "id": "stringify_http_like_params_context_use_it_when",
-      "community": 61,
+      "community": 59,
       "norm_label": "use it when"
     },
     {
@@ -6138,7 +6138,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L13",
       "id": "stringify_http_like_params_context_edge_cases",
-      "community": 61,
+      "community": 59,
       "norm_label": "edge cases"
     },
     {
@@ -6147,7 +6147,7 @@
       "source_file": "src/lib/functions/stringify-http-like-params/CONTEXT.md",
       "source_location": "L24",
       "id": "stringify_http_like_params_context_reach_for_something_else_when",
-      "community": 61,
+      "community": 59,
       "norm_label": "reach for something else when"
     },
     {
@@ -6156,7 +6156,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_safe_compare_context_md",
-      "community": 30,
+      "community": 31,
       "norm_label": "context.md"
     },
     {
@@ -6165,7 +6165,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L1",
       "id": "safe_compare_context_safecompare_tcomparatortype",
-      "community": 30,
+      "community": 31,
       "norm_label": "safecompare / tcomparatortype"
     },
     {
@@ -6174,7 +6174,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L3",
       "id": "safe_compare_context_codeblock_1",
-      "community": 30,
+      "community": 31,
       "norm_label": "code:ts (type tcomparatortype<t> = (aa: t, bb: t) => number;)"
     },
     {
@@ -6183,7 +6183,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L11",
       "id": "safe_compare_context_use_it_when",
-      "community": 30,
+      "community": 31,
       "norm_label": "use it when"
     },
     {
@@ -6192,7 +6192,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L15",
       "id": "safe_compare_context_ordering_contract",
-      "community": 30,
+      "community": 31,
       "norm_label": "ordering contract"
     },
     {
@@ -6201,7 +6201,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L24",
       "id": "safe_compare_context_edge_cases",
-      "community": 30,
+      "community": 31,
       "norm_label": "edge cases"
     },
     {
@@ -6210,7 +6210,7 @@
       "source_file": "src/lib/functions/safe-compare/CONTEXT.md",
       "source_location": "L33",
       "id": "safe_compare_context_related",
-      "community": 30,
+      "community": 31,
       "norm_label": "related"
     },
     {
@@ -6219,7 +6219,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_is_string_context_md",
-      "community": 52,
+      "community": 49,
       "norm_label": "context.md"
     },
     {
@@ -6228,7 +6228,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L1",
       "id": "is_string_context_isstring",
-      "community": 52,
+      "community": 49,
       "norm_label": "isstring"
     },
     {
@@ -6237,7 +6237,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L3",
       "id": "is_string_context_codeblock_1",
-      "community": 52,
+      "community": 49,
       "norm_label": "code:ts (isstring<t>(value: t | null | undefined | unknown): value is)"
     },
     {
@@ -6246,7 +6246,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L9",
       "id": "is_string_context_use_it_when",
-      "community": 52,
+      "community": 49,
       "norm_label": "use it when"
     },
     {
@@ -6255,7 +6255,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L13",
       "id": "is_string_context_edge_cases",
-      "community": 52,
+      "community": 49,
       "norm_label": "edge cases"
     },
     {
@@ -6264,7 +6264,7 @@
       "source_file": "src/lib/functions/is-string/CONTEXT.md",
       "source_location": "L20",
       "id": "is_string_context_reach_for_something_else_when",
-      "community": 52,
+      "community": 49,
       "norm_label": "reach for something else when"
     },
     {
@@ -6273,7 +6273,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_remove_field_from_object_context_md",
-      "community": 56,
+      "community": 53,
       "norm_label": "context.md"
     },
     {
@@ -6282,7 +6282,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L1",
       "id": "remove_field_from_object_context_removefieldfromobject",
-      "community": 56,
+      "community": 53,
       "norm_label": "removefieldfromobject"
     },
     {
@@ -6291,7 +6291,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L3",
       "id": "remove_field_from_object_context_codeblock_1",
-      "community": 56,
+      "community": 53,
       "norm_label": "code:ts (removefieldfromobject<t extends object, k extends string>(ob)"
     },
     {
@@ -6300,7 +6300,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L9",
       "id": "remove_field_from_object_context_use_it_when",
-      "community": 56,
+      "community": 53,
       "norm_label": "use it when"
     },
     {
@@ -6309,7 +6309,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L13",
       "id": "remove_field_from_object_context_edge_cases",
-      "community": 56,
+      "community": 53,
       "norm_label": "edge cases"
     },
     {
@@ -6318,7 +6318,7 @@
       "source_file": "src/lib/functions/remove-field-from-object/CONTEXT.md",
       "source_location": "L21",
       "id": "remove_field_from_object_context_reach_for_something_else_when",
-      "community": 56,
+      "community": 53,
       "norm_label": "reach for something else when"
     },
     {
@@ -6327,7 +6327,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_transform_string_input_context_md",
-      "community": 63,
+      "community": 58,
       "norm_label": "context.md"
     },
     {
@@ -6336,7 +6336,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L1",
       "id": "transform_string_input_context_transformstringinput",
-      "community": 63,
+      "community": 58,
       "norm_label": "transformstringinput"
     },
     {
@@ -6345,7 +6345,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L3",
       "id": "transform_string_input_context_codeblock_1",
-      "community": 63,
+      "community": 58,
       "norm_label": "code:ts (transformstringinput(value: unknown): string)"
     },
     {
@@ -6354,7 +6354,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L9",
       "id": "transform_string_input_context_use_it_when",
-      "community": 63,
+      "community": 58,
       "norm_label": "use it when"
     },
     {
@@ -6363,7 +6363,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L13",
       "id": "transform_string_input_context_edge_cases",
-      "community": 63,
+      "community": 58,
       "norm_label": "edge cases"
     },
     {
@@ -6372,7 +6372,7 @@
       "source_file": "src/lib/functions/transform-string-input/CONTEXT.md",
       "source_location": "L19",
       "id": "transform_string_input_context_reach_for_something_else_when",
-      "community": 63,
+      "community": 58,
       "norm_label": "reach for something else when"
     },
     {
@@ -6381,7 +6381,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_empty_to_dash_context_md",
-      "community": 39,
+      "community": 37,
       "norm_label": "context.md"
     },
     {
@@ -6390,7 +6390,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L1",
       "id": "empty_to_dash_context_emptytodash",
-      "community": 39,
+      "community": 37,
       "norm_label": "emptytodash"
     },
     {
@@ -6399,7 +6399,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L3",
       "id": "empty_to_dash_context_codeblock_1",
-      "community": 39,
+      "community": 37,
       "norm_label": "code:ts (emptytodash<t>(value: t | null | undefined): t | string)"
     },
     {
@@ -6408,7 +6408,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L10",
       "id": "empty_to_dash_context_use_it_when",
-      "community": 39,
+      "community": 37,
       "norm_label": "use it when"
     },
     {
@@ -6417,7 +6417,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L14",
       "id": "empty_to_dash_context_edge_cases",
-      "community": 39,
+      "community": 37,
       "norm_label": "edge cases"
     },
     {
@@ -6426,7 +6426,7 @@
       "source_file": "src/lib/functions/empty-to-dash/CONTEXT.md",
       "source_location": "L23",
       "id": "empty_to_dash_context_reach_for_something_else_when",
-      "community": 39,
+      "community": 37,
       "norm_label": "reach for something else when"
     },
     {
@@ -6498,7 +6498,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L1",
       "id": "src_lib_functions_parse_date_context_md",
-      "community": 54,
+      "community": 51,
       "norm_label": "context.md"
     },
     {
@@ -6507,7 +6507,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L1",
       "id": "parse_date_context_parsedate",
-      "community": 54,
+      "community": 51,
       "norm_label": "parsedate"
     },
     {
@@ -6516,7 +6516,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L3",
       "id": "parse_date_context_codeblock_1",
-      "community": 54,
+      "community": 51,
       "norm_label": "code:ts (parsedate(datestring: string, formatstr: string, referenceda)"
     },
     {
@@ -6525,7 +6525,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L10",
       "id": "parse_date_context_use_it_when",
-      "community": 54,
+      "community": 51,
       "norm_label": "use it when"
     },
     {
@@ -6534,7 +6534,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L14",
       "id": "parse_date_context_edge_cases",
-      "community": 54,
+      "community": 51,
       "norm_label": "edge cases"
     },
     {
@@ -6543,7 +6543,7 @@
       "source_file": "src/lib/functions/parse-date/CONTEXT.md",
       "source_location": "L30",
       "id": "parse_date_context_reach_for_something_else_when",
-      "community": 54,
+      "community": 51,
       "norm_label": "reach for something else when"
     },
     {
@@ -6552,7 +6552,7 @@
       "source_file": "src/lib/helpers/base.mapper.ts",
       "source_location": "L4",
       "id": "helpers_base_mapper_basemapper",
-      "community": 73,
+      "community": 65,
       "norm_label": "basemapper"
     }
   ],
@@ -8422,10 +8422,21 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_ts",
+      "target": "src_lib_functions_is_nil_index_ts",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
-      "source_location": "L7",
+      "source_location": "L8",
       "weight": 1.0,
       "source": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_ts",
       "target": "are_arrays_equal_unordered_are_arrays_equal_unordered_sameelement",
@@ -8435,7 +8446,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_ts",
       "target": "are_arrays_equal_unordered_are_arrays_equal_unordered_arearraysequalunordered",
@@ -8475,11 +8486,22 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
+      "source_location": "L2",
+      "weight": 1.0,
+      "source": "src_lib_functions_are_arrays_equal_unordered_are_arrays_equal_unordered_ts",
+      "target": "is_nil_is_nil_isnil",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "are_arrays_equal_unordered_are_arrays_equal_unordered_sameelement",
       "target": "are_arrays_equal_unordered_are_arrays_equal_unordered_arearraysequalunordered",
@@ -8491,6 +8513,17 @@
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
       "source_location": "L14",
+      "weight": 1.0,
+      "source": "are_arrays_equal_unordered_are_arrays_equal_unordered_sameelement",
+      "target": "is_nil_is_nil_isnil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/are-arrays-equal-unordered/are-arrays-equal-unordered.ts",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "are_arrays_equal_unordered_are_arrays_equal_unordered_sameelement",
       "target": "deep_equal_deep_equal_areobjectsequal",
@@ -8958,6 +8991,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_functions_deep_equal_deep_equal_ts",
+      "target": "is_nil_is_nil_isnil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/is-empty-array/is-empty-array.ts",
       "source_location": "L2",
       "weight": 1.0,
@@ -8984,6 +9028,17 @@
       "source_location": "L4",
       "weight": 1.0,
       "source": "src_lib_functions_is_empty_is_empty_ts",
+      "target": "is_nil_is_nil_isnil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_functions_safe_compare_safe_compare_ts",
       "target": "is_nil_is_nil_isnil",
       "confidence_score": 1.0
     },
@@ -9010,6 +9065,28 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
+      "source_location": "L14",
+      "weight": 1.0,
+      "source": "deep_equal_deep_equal_isrecord",
+      "target": "is_nil_is_nil_isnil",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_functions_deep_equal_deep_equal_ts",
+      "target": "src_lib_functions_is_nil_index_ts",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -9039,6 +9116,17 @@
       "source_location": "L4",
       "weight": 1.0,
       "source": "src_lib_functions_is_empty_is_empty_ts",
+      "target": "src_lib_functions_is_nil_index_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
+      "source_location": "L1",
+      "weight": 1.0,
+      "source": "src_lib_functions_safe_compare_safe_compare_ts",
       "target": "src_lib_functions_is_nil_index_ts",
       "confidence_score": 1.0
     },
@@ -9122,7 +9210,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L11",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "src_lib_functions_deep_equal_deep_equal_ts",
       "target": "deep_equal_deep_equal_isrecord",
@@ -9132,7 +9220,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "src_lib_functions_deep_equal_deep_equal_ts",
       "target": "deep_equal_deep_equal_kindsdiffer",
@@ -9142,7 +9230,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L38",
+      "source_location": "L40",
       "weight": 1.0,
       "source": "src_lib_functions_deep_equal_deep_equal_ts",
       "target": "deep_equal_deep_equal_arearraysequal",
@@ -9152,7 +9240,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L72",
+      "source_location": "L74",
       "weight": 1.0,
       "source": "src_lib_functions_deep_equal_deep_equal_ts",
       "target": "deep_equal_deep_equal_areobjectsequal",
@@ -9162,7 +9250,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L108",
+      "source_location": "L110",
       "weight": 1.0,
       "source": "src_lib_functions_deep_equal_deep_equal_ts",
       "target": "deep_equal_deep_equal_sameelement",
@@ -9184,7 +9272,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L87",
+      "source_location": "L89",
       "weight": 1.0,
       "source": "deep_equal_deep_equal_areobjectsequal",
       "target": "deep_equal_deep_equal_isrecord",
@@ -9195,7 +9283,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L109",
+      "source_location": "L111",
       "weight": 1.0,
       "source": "deep_equal_deep_equal_sameelement",
       "target": "deep_equal_deep_equal_isrecord",
@@ -9206,7 +9294,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L78",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "deep_equal_deep_equal_areobjectsequal",
       "target": "deep_equal_deep_equal_kindsdiffer",
@@ -9217,7 +9305,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L83",
+      "source_location": "L85",
       "weight": 1.0,
       "source": "deep_equal_deep_equal_areobjectsequal",
       "target": "deep_equal_deep_equal_arearraysequal",
@@ -9228,7 +9316,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/deep-equal/deep-equal.ts",
-      "source_location": "L109",
+      "source_location": "L111",
       "weight": 1.0,
       "source": "deep_equal_deep_equal_sameelement",
       "target": "deep_equal_deep_equal_areobjectsequal",
@@ -11312,7 +11400,7 @@
       "source_location": "L9",
       "weight": 1.0,
       "source": "src_lib_functions_text_color_on_background_text_color_on_background_spec_ts",
-      "target": "text_color_on_background_text_color_on_background_spec_first_kit_answers",
+      "target": "text_color_on_background_text_color_on_background_spec_ported_answers",
       "confidence_score": 1.0
     },
     {
@@ -11458,7 +11546,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.8,
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
-      "source_location": "L32",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "safe_compare_safe_compare_safecompare",
       "target": "safe_compare_safe_compare_spec_comparator"
@@ -11478,7 +11566,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
-      "source_location": "L4",
+      "source_location": "L6",
       "weight": 1.0,
       "source": "src_lib_functions_safe_compare_safe_compare_ts",
       "target": "safe_compare_safe_compare_tcomparatortype",
@@ -11488,7 +11576,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/lib/functions/safe-compare/safe-compare.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "src_lib_functions_safe_compare_safe_compare_ts",
       "target": "safe_compare_safe_compare_safecompare",
@@ -15232,5 +15320,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
 }

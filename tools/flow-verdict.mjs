@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-verdict.mjs · 45a0167c8213 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/flow-verdict.mjs · 20d19ffa97ab · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *
@@ -44,10 +44,32 @@ export function ciHold(model, read) {
     }
 }
 
+/**
+ * The ready commands of the moves on Azure: a loop over `az pipelines runs show`, and the read of a run.
+ * A refusal of `az` — no sign-in, no connection — ends the loop with code 1 instead of waiting forever.
+ */
+const AZ_WATCH = (id) => `until s="$(az pipelines runs show --id ${id} --query status -o tsv)" || exit 1; [ "$s" = completed ]; do sleep 30; done; az pipelines runs show --id ${id} --query result -o tsv`;
+
+/** The refusal of a CI hold on Azure: the same three holds, the moves by `az`. */
+function azHoldReason(hold, where) {
+    const { pr, run } = hold;
+    if (hold.kind === 'running') {
+        return `The CI run ${run.id} of ${where} is running, and no background task of this session watches it.\nThe one move is to watch it in the background: \`${AZ_WATCH(run.id)}\` with run_in_background — its notice wakes the session when the run ends.`;
+    }
+    if (hold.kind === 'fresh') {
+        const sha = String(pr.headRefOid ?? '');
+        // A branch run carries the head in `sourceVersion`, a run of a PR policy in `pr.sourceSha`.
+        const list = `az pipelines runs list --query "[?sourceVersion=='${sha}' || triggerInfo.\\"pr.sourceSha\\"=='${sha}'].id | [0]" -o tsv`;
+        return `The head ${sha.slice(0, 7)} of ${where} was pushed less than two minutes ago, and the hosting shows no CI run on it yet.\nThe one move is a background watch of that head: \`for i in $(seq 30); do id=$(${list}); [ -n "$id" ] && break; sleep 10; done; [ -n "$id" ] && ${AZ_WATCH('"$id"')}\` with run_in_background.`;
+    }
+    return `The CI run ${run.id} of ${where} ended «${run.conclusion}», and no call after its end has read it.\nThe one move is to read it: \`az pipelines runs show --id ${run.id}\` and its log by \`az devops invoke --area build --resource logs --route-parameters project=<project> buildId=${run.id}\` — then fix what fell when it is this session's work. No owner's menu is offered while the run is unread.`;
+}
+
 /** The refusal of a CI hold: the run, the PR, and the one move with its ready command. */
 export function ciHoldReason(hold) {
     const { pr, run } = hold;
     const where = `PR #${pr.number} (\`${pr.head}\` into \`${pr.base}\`)`;
+    if (hold.client === 'az') return azHoldReason(hold, where);
     if (hold.kind === 'running') {
         return [
             `The CI run ${run.id} of ${where} is running, and no background task of this session watches it.`,

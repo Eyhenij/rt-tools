@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow.md · b32413ba1361 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.44.0 · pitfalls/task-flow.md · b32413ba1361 · правится надстройкой, не здесь -->
 # Work conduct — cold part
 
 Pitfalls and behaviour from incident analyses. Loaded not with the rule but on demand: an ordinary

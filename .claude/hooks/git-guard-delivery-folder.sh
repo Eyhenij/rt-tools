@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/git-guard-delivery-folder.sh · d05b8a08d48c · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery-folder.sh · 00493c2a37b3 · правится надстройкой, не здесь
 # Delivery conditions about the task folder. NOT a guard: it has no `rt-hook:` declaration and it
 # hooks into no agent event. The delivery guard sources it — the same way it sources the refusal
 # tail and the observation record.
@@ -157,14 +157,11 @@ rt_delivery_open_workcopy() {
     return 0
 }
 
-# The base the opening command names. Absent — the host takes the default branch: an empty answer.
+# The base the opening command names, read by the PR call reader. Absent — the host takes the default
+# branch: an empty answer.
 rt_delivery_open_base() {
-    command -v perl >/dev/null 2>&1 || return 0
-    printf '%s' "$cmd" | perl -0ne '
-        if (/(?:^|\s)(?:--base|-B)(?:=|\s+)(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/s) {
-            print defined $1 ? $1 : (defined $2 ? $2 : $3);
-        }
-    ' 2>/dev/null
+    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" open && printf '%s' "$pr_base"
+    return 0
 }
 
 # The draft agreement the plan of the branch named by the line `**Draft:** \`path\``. The plan is

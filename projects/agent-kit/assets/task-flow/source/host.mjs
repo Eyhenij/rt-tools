@@ -14,15 +14,18 @@
  *   remoteBranch(name)       the server holds the branch
  *   remoteBranches(prefix)   [{ name, sha }] — the branches on the server whose name begins so
  *   remoteContains(sha)      a branch on the server holds the commit
- *   pulls(head)              [{ number, state, base, reviewers, headRefOid }] — the PRs of a branch
+ *   kind()                   `azure` where the tree profile names it, else `github`
+ *   pulls(head)              [{ number, state, base, reviewers, headRefOid, draft }] — the PRs of a
+ *                            branch; `draft` is read on Azure only
  *   mergedPulls()            [{ number, head, headRefOid, base, mergedAt }] — the merged PRs of the repository
  *   inRemote(sha, branch)    the commit lies in `origin/<branch>`
  *   openPulls()              [{ number, head, headRefOid, base, createdAt }] — the open PRs of the
  *                            repository, read past the clock: a push moves a head within the minute
  *   runs(sha)                [{ id, attempt, status, conclusion, endedAt }] — the runs of the PR
  *                            pipeline file on a head, read past the clock
- *   pipeline()               { file, bases } — the PR pipeline file of the tree and the bases a PR
- *                            wakes it for: null for every base, [] when it does not listen to PRs
+ *   pipeline()               { file, bases, fresh } — the PR pipeline file of the tree and the bases a PR
+ *                            wakes it for: null for every base, [] when it does not listen to PRs;
+ *                            `fresh: false` — a head with no run waits for none (Azure without `flow.pipeline`)
  *   remember(key) / recalled(key)   a met exit kept for the life of the branch
  *   silent()                 a read failed twice
  *   reset()                  drop the answers that live by the clock
@@ -220,7 +223,8 @@ export function open() {
         return board;
     };
     const root = (git(['rev-parse', '--show-toplevel']).stdout ?? '').trim() || process.cwd();
-    const azure = profiles?.readProfile(root).host === 'azure' ? azureReads(() => git(['remote', 'get-url', 'origin']).stdout.trim()) : null;
+    const profile = profiles?.readProfile(root);
+    const azure = profile?.host === 'azure' ? azureReads(() => git(['remote', 'get-url', 'origin']).stdout.trim(), profile.pipeline ?? 0) : null;
     const reads = {
         issue: (number) => {
             const state = need().taskState(number);
@@ -255,6 +259,7 @@ export function open() {
     };
 
     return {
+        kind: () => (azure ? 'azure' : 'github'),
         issue: (number) => read(`issue:${number}`, () => reads.issue(number)),
         remoteBranch: (name) => read(`remote:${name}`, () => git(['ls-remote', '--heads', 'origin', name]).stdout.trim() !== ''),
         remoteBranches: (prefix) => read(`remotes:${prefix}`, () => heads(git(['ls-remote', '--heads', 'origin', `${prefix}*`]).stdout)),
@@ -265,6 +270,7 @@ export function open() {
         openPulls: () => attempt(() => reads.openPulls(), () => (silent = true)),
         runs: (sha) => attempt(() => reads.runs(sha), () => (silent = true)),
         pipeline: () => {
+            if (azure) return azure.pipeline();
             const file = pipelineFile();
             const root = config?.ROOT ?? process.cwd();
             let text = '';

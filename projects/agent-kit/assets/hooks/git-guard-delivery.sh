@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
+# rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool|mcp__.*__repo_pull_request_write|mcp__.*__wit_work_item_write
 # rt-hook-timeout: 3600
-# Requires: hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
+# Requires: hooks/pr-call.sh, hooks/git-guard-delivery-open.sh, hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Delivery guard. PreToolUse on creating a branch, on the push and on opening a PR.
 #
 # The delivery law demands three things nothing usually checks: an edit starts from a task visible
@@ -46,6 +46,8 @@ RT_GUARD_RULE=git-workflow
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true
+# The PR call reader for the shell: every tier and helper reads the call through `rt_pr_call`.
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pr-call.sh" 2>/dev/null || true
 
 rt_hook_read
 input="$RT_HOOK_INPUT"
@@ -54,14 +56,18 @@ command -v jq >/dev/null 2>&1 || exit 0
 
 tool="$(rt_hook_tool)"
 sid="$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)"
+mcp_call=''
 case "$tool" in
     # The environment terminal and the universal executor put the command in the same field.
     Bash | mcp__webstorm__execute_terminal_command | mcp__webstorm__execute_tool) ;;
+    # The MCP tools of Azure DevOps carry no command: the PR call reader reads their arguments, and
+    # every tier asks it with an empty command.
+    mcp__*__repo_pull_request_write | mcp__*__wit_work_item_write) mcp_call=1 ;;
     *) exit 0 ;;
 esac
 
 cmd="$(rt_hook_cmd)"
-[ -z "$cmd" ] && exit 0
+[ -z "$cmd" ] && [ -z "$mcp_call" ] && exit 0
 
 # The universal executor passes the real command as a nested string. It is that string that has to
 # be parsed, not the wrapper.
@@ -156,7 +162,7 @@ folder_skip_re='(^|#)[[:space:]]*Task-folder-skip:[[:space:]]*[^[:space:]<"'"'"'
 # lawful value from `delivery_lawful`; a check that finds a miss records the fact with the value of
 # the miss. The facts the table reads apart from the miss — whether the task belongs to an epic,
 # whether the folder lies in the branch — are recorded by the check that learns them.
-delivery_lawful='{"own_pr_conflicting":"no","branch_is_main":"no","branch_is_task_branch":"yes","branch_has_main_tip":"yes","task_exists":"yes","task_open":"yes","task_on_board":"yes","task_assigned":"yes","task_title_numbered":"yes","task_column_taken":"yes","copy_assignment":"ok","assigned_epic_open":"yes","origin_main_fresh":"yes","worktree_email_declared":"yes","commits_signed_declared":"yes","archive_gained":"yes","draft_spec_merged":"yes","epic_folders_left":"no","pr_tip_run":"green","merge_author_declared":"yes","merge_into_main":"no","pr_base_known":"yes","pr_conflicting":"no","pr_reviewed":"yes","task_in_epic":"no","task_folder_in_branch":"no","task_folder_on_disk":"no","task_folder_added":"no","branch_pr_merged":"no","epic_branch":"one","epic_has_main_tip":"yes","branch_has_epic_tip":"yes","steps_remeasured":"yes"}'
+delivery_lawful='{"own_pr_conflicting":"no","branch_is_main":"no","branch_is_task_branch":"yes","branch_has_main_tip":"yes","task_exists":"yes","task_open":"yes","task_on_board":"yes","task_assigned":"yes","task_title_numbered":"yes","task_column_taken":"yes","copy_assignment":"ok","assigned_epic_open":"yes","origin_main_fresh":"yes","worktree_email_declared":"yes","commits_signed_declared":"yes","archive_gained":"yes","draft_spec_merged":"yes","epic_folders_left":"no","pr_tip_run":"green","merge_author_declared":"yes","merge_bypass":"no","merge_into_main":"no","pr_base_known":"yes","pr_conflicting":"no","pr_reviewed":"yes","task_in_epic":"no","task_folder_in_branch":"no","task_folder_on_disk":"no","task_folder_added":"no","branch_pr_merged":"no","epic_branch":"one","epic_has_main_tip":"yes","branch_has_epic_tip":"yes","steps_remeasured":"yes"}'
 delivery_facts='{}'
 # The class of the call when a check finds the miss in the call itself — the title, the base, the
 # body: the table keeps such a miss as the action, not as a fact. The first class found stands.
@@ -336,16 +342,25 @@ command -v rt_delivery_merged >/dev/null 2>&1 && rt_delivery_merged
 [ -f "$rt_hooks_dir/git-guard-delivery-draft.sh" ] && . "$rt_hooks_dir/git-guard-delivery-draft.sh" 2>/dev/null
 command -v rt_delivery_draft_ready >/dev/null 2>&1 && rt_delivery_draft_ready
 
+# --- the client of another hosting ------------------------------------------------------
+# A `gh` or `glab` PR call in an Azure tree reaches another hosting or none.
+if command -v rt_pr_call >/dev/null 2>&1 && command -v rt_tree_host >/dev/null 2>&1 && [ "$(rt_tree_host)" = azure ] \
+    && rt_pr_call "$cmd" && case "$pr_client" in gh | glab) true ;; *) false ;; esac; then
+    unmet_class pr_create_wrong_host "this tree's hosting is Azure DevOps — open by az repos pr or the MCP tool. «${pr_client} ${pr_verb}» reaches another hosting or none: az repos pr create --target-branch <base> --work-items <task number>."
+    refuse pr_create_wrong_host
+fi
+
 # --- merging a PR --------------------------------------------------------------------------
-# The second line of the same condition that stands at the opening of a PR: it catches a merge going
-# by command. We look for the command from the start of the line or after a separator, not anywhere
-# in the text. Otherwise the guard refuses a message where `gh pr merge` is merely mentioned in
-# quotes — that is how it fired on an edit of this very text. A quoted substring cannot be cut off
-# entirely this way, but an accidental mention inside a word or a path no longer gets through.
-# The merge helper adds `pr merge` in any form outside quotes: a wrapper or a subshell merges too.
+# The second line of the same condition that stands at the opening of a PR. The call is read by the PR
+# call reader: a mention in quotes or in a body is no call, and on `az` an `update` merges only by
+# `--status completed` or `--auto-complete`. The merge helper adds `pr merge` in any form outside
+# quotes: a wrapper or a subshell merges too.
 [ -f "$rt_hooks_dir/git-guard-delivery-merge.sh" ] && . "$rt_hooks_dir/git-guard-delivery-merge.sh" 2>/dev/null
-if printf '%s\n' "$cmd" | { command -v rt_no_heredocs >/dev/null 2>&1 && rt_no_heredocs || cat; } | grep -qE "${RT_CMD_BOUND}(gh[[:space:]]+pr[[:space:]]+merge|glab[[:space:]]+mr[[:space:]]+merge|az[[:space:]]+repos[[:space:]]+pr[[:space:]]+update)([[:space:]]|\$)" \
+# A bypass of the merge conditions — `--bypass-policy true`, `bypassPolicy: true` — is judged here with
+# or without a merge: it has no lawful form.
+if { command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" merge && { rt_pr_is merge || [ "$pr_bypass" = 1 ]; }; } \
     || { command -v rt_delivery_merge_said >/dev/null 2>&1 && rt_delivery_merge_said; }; then
+    command -v rt_delivery_merge_bypass >/dev/null 2>&1 && rt_delivery_merge_bypass
     # The run on the tip goes first: the folder tier below leaves the guard early on many paths.
     command -v rt_delivery_merge_run >/dev/null 2>&1 && rt_delivery_merge_run
     command -v rt_delivery_merge_who >/dev/null 2>&1 && rt_delivery_merge_who
@@ -354,145 +369,11 @@ if printf '%s\n' "$cmd" | { command -v rt_no_heredocs >/dev/null 2>&1 && rt_no_h
 fi
 
 # --- opening a PR --------------------------------------------------------------------------
-# We look for the command from the start of the line or after a separator — for the same reason as
-# with the merge: a mention in quotes is not a command.
-printf '%s' "$cmd" \
-    | grep -qE "${RT_CMD_BOUND}(gh[[:space:]]+pr[[:space:]]+create|glab[[:space:]]+mr[[:space:]]+create|az[[:space:]]+repos[[:space:]]+pr[[:space:]]+create)([[:space:]]|\$)" \
-    || exit 0
-
-branch="$(rt_delivery_current_branch)"
-[ -z "$branch" ] && exit 0   # a detached HEAD is not about this case
-
-# A local branch without a number is lawful, and a PR from it is not: an edit that travels to the
-# main branch starts from a task. This is the only place where a task-less branch runs into a wall.
-#
-# The move named here takes work, and the assignment of the copy judges every such move: with no
-# assignment the creation of the task is refused in its turn. So the assignment is asked here too,
-# and what it lacks is named before the creation.
-if ! rt_delivery_branch_form_ok "$branch"; then
-    command -v rt_assignment_unmet >/dev/null 2>&1 && rt_assignment_unmet '' 'a new task'
-    fact branch_is_task_branch no
-    refuse pr_create "$(jq -cn --arg b "$branch" --arg t "$task_new" --arg f "${faults:+ Before the creation:
-${faults}}" '{branch_name:$b, task_new:$t, before:$f}')"
-fi
-
-number="$(rt_task_branch_number "$branch")"
-
-# The work queue is asked here and not at the end of the block: the epic of the task decides what
-# the base of the request is judged against, and that judging stands above. The call is one — the
-# state stays in `state` and the tail of the block reads the same answer.
-state=''
-check_task "$number" "the request from the branch «${branch}»" yes
-epic_pull="$(printf '%s' "$state" | jq -r '.epic // empty' 2>/dev/null)"
-[ -n "$epic_pull" ] && fact task_in_epic yes
-# A fault that names the creation of a task or the move of its column names a move that takes work,
-# and the assignment of the copy judges every such move. Its lack is named in the same list.
-case "$faults" in
-    *"$task_new"* | *"$task_move"*)
-        command -v rt_assignment_unmet >/dev/null 2>&1 && rt_assignment_unmet '' 'the work the fixes above take'
-        ;;
-esac
-# The branch of an epic itself: its request goes into the main branch, and it opens only when the
-# folders of all its tasks are taken apart.
-command -v rt_epic_own_pull >/dev/null 2>&1 && rt_epic_own_pull "$state"
-
-# A request in another repository is judged by the title form of that repository.
-command -v rt_delivery_title_re >/dev/null 2>&1 && title_re="$(rt_delivery_title_re "$title_re")"
-
-title=''
-if command -v perl >/dev/null 2>&1; then
-    title="$(printf '%s' "$cmd" | perl -0ne '
-        my $v = qr/(?:"((?:[^"\\]|\\.)*)"|\x27([^\x27]*)\x27|(\S+))/;
-        if (/--title(?:=|\s+)$v/s || /(?<![-\w])-t(?:=|\s+)$v/s) {
-            print defined $1 ? $1 : (defined $2 ? $2 : $3);
-        }
-    ' 2>/dev/null)"
-fi
-
-case "$script_call" in
-    *create*)
-        # A title the script computes cannot be read.
-        case "$title" in
-            *'$'*)
-                unmet_class pr_create_bad_title "the request is opened from a script file, and its title is computed there: «${title}» cannot be read. Type the opening call itself, with its title."
-                refuse_unmet pr_create
-                ;;
-        esac
-        ;;
-esac
-
-if [ -n "$title" ]; then
-    printf '%s' "$title" | grep -qE "$title_re" \
-        || unmet_class pr_create_bad_title "the title of the request does not start with the number of the task. In the list of requests the body is invisible, and the line of the link lives exactly there — without the number in the title the PR cannot be matched to the task."
-    # The number is extracted from the part of the title the form itself recognised, not by a second
-    # regex next to it. The own regex knows only the package form: a tree that paved the form over
-    # with its own got an empty number — and the check of the title number against the branch number
-    # silently did not run at all, while looking as if it had come together.
-    title_matched="$(printf '%s' "$title" | grep -oE "$title_re" | head -1)"
-    title_number="$(printf '%s' "$title_matched" | grep -oE '[A-Za-z]+-[0-9]+' | head -1 | sed -E 's/^[A-Za-z]+-//')"
-    if [ -n "$number" ] && [ -n "$title_number" ]; then
-        [ "$title_number" = "$number" ] \
-            || unmet_class pr_create_wrong_number "the title of the request carries the number ${title_number}, the branch — ${number}. The task, the branch and the PR carry one and the same number."
-    fi
-fi
-
-# A draft into a base the pipeline does not wake for waits for nothing. No helper — not judged.
-[ -f "$rt_hooks_dir/git-guard-delivery-pipeline.sh" ] && . "$rt_hooks_dir/git-guard-delivery-pipeline.sh" 2>/dev/null
-command -v rt_delivery_pull_draft >/dev/null 2>&1 && rt_delivery_pull_draft "$cmd"
-
-# The main branch is merged in before the PR opens: otherwise the reviewer sees someone else's edit
-# mixed in with his own, and the checks run from an outdated base.
-# There are two tiers. The first reads the local tip and works without the network. The second asks
-# the remote reference: without it, silence means only "the local reference is not older than the
-# branch", while it reads as "the main branch is merged in". No answer from the network — a silent
-# skip; the waiting limit is set by git variables, an external `timeout` is not on every machine.
-if [ -n "$epic_pull" ] && command -v rt_epic_pull_base >/dev/null 2>&1; then
-    rt_epic_pull_base "$epic_pull" "$cmd"
-elif git rev-parse --verify --quiet "refs/remotes/origin/${main_branch}" >/dev/null 2>&1 \
-    && ! git merge-base --is-ancestor "origin/${main_branch}" HEAD 2>/dev/null; then
-    behind="$(git rev-list --count "HEAD..origin/${main_branch}" 2>/dev/null)"
-    unmet branch_has_main_tip no "«${main_branch}» has moved ahead by ${behind:-several} commits and is not merged into the branch. A PR from a diverged branch shows the reviewer the edit mixed with someone else, and the checks on it run from a stale base. Merge it in and repeat: git fetch origin && git merge origin/${main_branch} — by the block of the pattern git-workflow-merge, which keeps conflict markers out of the guards; the resolving of the conflict is there too."
-fi
-
-# The second tier: the local reference could itself have gone stale. No answer — the tier stays
-# silent.
-remote_main="$(rt_fact_remote_head "$main_branch")"
-local_main="$(git rev-parse --verify --quiet "refs/remotes/origin/${main_branch}" 2>/dev/null)"
-if [ -n "$remote_main" ] && [ -n "$local_main" ] && [ "$remote_main" != "$local_main" ]; then
-    # The age of the reference is what the executor does not see at all, and it is exactly what
-    # tells "the branch is behind" from "I do not know whether it is behind". The `stat` format
-    # differs on BSD and on GNU, so both are asked instead of guessing the system.
-    fetch_head="$(git rev-parse --git-dir 2>/dev/null)/FETCH_HEAD"
-    fetched_at="$(stat -f %m "$fetch_head" 2>/dev/null || stat -c %Y "$fetch_head" 2>/dev/null)"
-    age=''
-    if [ -n "$fetched_at" ]; then
-        age=" The last git fetch was $(( ( $(date +%s) - fetched_at ) / 60 )) min ago."
-    fi
-    unmet origin_main_fresh no "your ref origin/${main_branch} lags behind the remote one — ${local_main:0:8} against ${remote_main:0:8}.${age} The guard compares the branch with what lies in the tree, so silence of the first tier means «the ref is not older than the branch», not «the main branch is merged in». Merge it in and repeat: git fetch origin && git merge origin/${main_branch} — by the block of the pattern git-workflow-merge."
-fi
-
-# The identity of the call — who opens the PR and whether that account is its own reviewer — lives in a
-# helper next door. No helper — the identity is not judged.
+# The tier lives in a helper next door — `git-guard-delivery-open.sh`: the guard grew up to the length
+# limit, and the opening is its largest subject. No helper — the opening is not judged.
 # shellcheck disable=SC1090
-[ -f "$rt_hooks_dir/git-guard-delivery-identity.sh" ] && . "$rt_hooks_dir/git-guard-delivery-identity.sh" 2>/dev/null
-command -v rt_delivery_identity >/dev/null 2>&1 && rt_delivery_identity
-
-# The body of the request: the section about the remaining step and the line that closes the task.
-# The subject lives in a helper next door — `git-guard-delivery-body.sh`, by the same technique as
-# the draft above.
-[ -f "$rt_hooks_dir/git-guard-delivery-body.sh" ] && . "$rt_hooks_dir/git-guard-delivery-body.sh" 2>/dev/null
-command -v rt_delivery_pull_body >/dev/null 2>&1 && rt_delivery_pull_body
-
-# The task folder is taken apart before the PR opens: the owner merges on green, with no room left
-# for a closing commit. After the cleanup the progress guard takes the plan from the branch history.
-rt_delivery_open_folder
-# Every done step is measured once more: a mark written past the engine stops here.
-# shellcheck disable=SC1090
-[ -f "$rt_hooks_dir/git-guard-delivery-rerun.sh" ] && . "$rt_hooks_dir/git-guard-delivery-rerun.sh" 2>/dev/null
-command -v rt_delivery_rerun >/dev/null 2>&1 && rt_delivery_rerun
-
-# Everything that did not come together is named here at once, not one condition per call.
-refuse_unmet pr_create
-command -v rt_delivery_open_handover >/dev/null 2>&1 && rt_delivery_open_handover "$cmd" "$branch"
+[ -f "$rt_hooks_dir/git-guard-delivery-open.sh" ] && . "$rt_hooks_dir/git-guard-delivery-open.sh" 2>/dev/null
+command -v rt_delivery_link >/dev/null 2>&1 && rt_delivery_link
+command -v rt_delivery_open >/dev/null 2>&1 && rt_delivery_open
 
 exit 0

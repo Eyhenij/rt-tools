@@ -39,6 +39,38 @@ workdir="$(rt_hook_cwd)"
 cd "$workdir" 2>/dev/null || return 1
 git rev-parse --is-inside-work-tree >/dev/null 2>&1 || return 1
 
+# A body taken from a file — `-F <file>`, `--file <file>`, `--file=<file>` — is the commit body too:
+# the same line, at the start of a line of the file, is the bypass. The path is read from the directory
+# of the command. `-F -` reads the standard input, which the guard does not see. Only the first `commit`
+# call is read, and only a flag outside quotes: a `-F <file>` written inside a body is text. Quoted text
+# is blanked to spaces of the same length, so the place of the flag is found in the blanked command and
+# its path is read from the command itself. Without perl no file is read, and the guard judges as before.
+message_file="$(printf '%s' "$cmd" | perl -0777 -ne '
+    my $s = $_; my $b = ""; my $q = "";
+    for (my $i = 0; $i < length $s; $i++) {
+        my $c = substr($s, $i, 1);
+        if ($q eq "\x27") { $q = "" if $c eq "\x27"; $b .= $c eq "\x27" ? $c : " "; next }
+        if ($q eq "\"") {
+            if ($c eq "\\") { $b .= "  "; $i++; next }
+            $q = "" if $c eq "\""; $b .= $c eq "\"" ? $c : " "; next;
+        }
+        if ($c eq "\\") { $b .= "  "; $i++; next }
+        $q = $c if $c eq "\x27" || $c eq "\"";
+        $b .= $c;
+    }
+    $b =~ /git(?:\s+-c\s+\S+)*\s+commit\b([^;&|]*)/ or exit;
+    my ($from, $to) = ($-[1], $+[1]);
+    pos($b) = $from;
+    $b =~ /\G.*?(?:^|\s)(?:-F\s*|--file(?:=|\s+))(?=\S)/gs or exit;
+    my $at = pos($b); exit if $at >= $to;
+    my $rest = substr($s, $at);
+    if ($rest =~ /^"((?:[^"\\]|\\.)*)"/s || $rest =~ /^\x27([^\x27]*)\x27/ || $rest =~ /^([^\s;&|]+)/) { print $1 }
+' 2>/dev/null)"
+if [ -n "$message_file" ] && [ "$message_file" != '-' ] && [ -r "$message_file" ] \
+    && grep -qiE '^[[:space:]]*Docs-skip:[[:space:]]*[^[:space:]<"'"'"'][^[:space:]"'"'"']{2,}' "$message_file"; then
+    return 1
+fi
+
 # `-a` takes all tracked edits, `--amend` takes the files of the rewritten commit as well. Always
 # counting by the index would mean checking a set other than the one that travels into the history.
 changes=''
@@ -59,7 +91,7 @@ changes="$(printf '%s\n' "$changes" | grep -v '^[[:space:]]*$')"
 # `git commit -- <paths>` commits those paths alone, whatever else the index holds: the guard counts
 # the set that travels, and a staged file left out of this commit is judged by the commit that takes
 # it. The paths are given from the directory of the call, the list of edits from the root.
-spec_paths="$(printf '%s\n' "$cmd" | sed -nE 's/.*git[[:space:]]+commit[^;&|]*[[:space:]]--[[:space:]]+([^;&|]+).*/\1/p' | head -1)"
+spec_paths="$(printf '%s\n' "$cmd" | sed -nE 's/.*git([[:space:]]+-c[[:space:]]+[^[:space:]]+)*[[:space:]]+commit[^;&|]*[[:space:]]--[[:space:]]+([^;&|]+).*/\2/p' | head -1)"
 if [ -n "$spec_paths" ]; then
     spec_prefix="$(git rev-parse --show-prefix 2>/dev/null)"
     kept=''

@@ -1,4 +1,5 @@
-import { ConfigError, EBranchForm, ETaskFolder, flowFault, IConfig, parseConfig } from './config.js';
+import { EBranchForm, ETaskFolder, flowFault, IConfig, parseConfig } from './config.js';
+import { ConfigError } from './config-value.js';
 
 describe('parseConfig — профиль дерева flow', () => {
     it('SC-AK-2071 — без блока flow профиль по умолчанию', () => {

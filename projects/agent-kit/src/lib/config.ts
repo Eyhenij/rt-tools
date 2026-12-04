@@ -8,6 +8,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { type IFlowAzure, azureFieldNamed, azureOf } from './config-azure.js';
+import { ConfigError, isConfigObject, configText } from './config-value.js';
+
 /** Род ресурса. Он же имя каталога в `assets/` пакета и ключ раскладки. */
 export type TKind =
     | 'laws'
@@ -171,6 +174,8 @@ export interface IConfig {
     readonly postmortems: string;
     /** Профиль дерева для движка task flow, гардов и проверок: блок `flow`. */
     readonly flow: IFlow;
+    /** Поля блока `flow`, которые читает только Azure DevOps; не названы — пусто. */
+    readonly flowAzure: IFlowAzure;
 }
 
 /** The form of a task branch name. */
@@ -255,16 +260,11 @@ export const DEFAULT_LAYOUT: Readonly<Record<TKind, string>> = {
     'task-flow': 'tools/task-flow',
 };
 
-export class ConfigError extends Error {}
-
-const isRecord: (value: unknown) => value is Record<string, unknown> = (value: unknown): value is Record<string, unknown> =>
-    typeof value === 'object' && value !== null && !Array.isArray(value);
-
 function stringMap(value: unknown, where: string): Record<string, string> {
     if (value === undefined) {
         return {};
     }
-    if (!isRecord(value)) {
+    if (!isConfigObject(value)) {
         throw new ConfigError(`${where}: ожидается объект «имя — значение»`);
     }
     const result: Record<string, string> = {};
@@ -276,18 +276,6 @@ function stringMap(value: unknown, where: string): Record<string, string> {
     }
 
     return result;
-}
-
-/** Строковый ключ конфига. Ключа нет — пустая строка: значение необязательное у всех четырёх. */
-function textOf(value: unknown, where: string): string {
-    if (value === undefined || value === null) {
-        return '';
-    }
-    if (typeof value !== 'string') {
-        throw new ConfigError(`${where}: ожидается строка`);
-    }
-
-    return value.trim();
 }
 
 function idList(value: unknown, where: string): readonly string[] {
@@ -311,16 +299,16 @@ function choiceOf<T extends string>(value: unknown, allowed: readonly T[], fallb
 }
 
 function flowOf(value: unknown): IFlow {
-    if (value !== undefined && !isRecord(value)) {
+    if (value !== undefined && !isConfigObject(value)) {
         throw new ConfigError('flow: ожидается объект');
     }
-    const flow: Record<string, unknown> = isRecord(value) ? value : {};
+    const flow: Record<string, unknown> = isConfigObject(value) ? value : {};
     if (flow['epics'] !== undefined && typeof flow['epics'] !== 'boolean') {
         throw new ConfigError(`flow.epics: «${String(flow['epics'])}» — допустимо true, false`);
     }
 
     return {
-        base: textOf(flow['base'], 'flow.base'),
+        base: configText(flow['base'], 'flow.base'),
         branch: choiceOf(flow['branch'], Object.values(EBranchForm), EBranchForm.KeyNumberSlug, 'flow.branch'),
         taskFolder: choiceOf(flow['taskFolder'], Object.values(ETaskFolder), ETaskFolder.History, 'flow.taskFolder'),
         epics: flow['epics'] !== false,
@@ -334,7 +322,7 @@ export function parseConfig(text: string): IConfig {
     } catch (error: unknown) {
         throw new ConfigError(`${CONFIG_PATH} — не разбирается как JSON: ${(error as Error).message}`);
     }
-    if (!isRecord(raw)) {
+    if (!isConfigObject(raw)) {
         throw new ConfigError(`${CONFIG_PATH}: ожидается объект`);
     }
 
@@ -359,12 +347,14 @@ export function parseConfig(text: string): IConfig {
 
     const variants: Readonly<Record<string, string>> = stringMap(raw['variants'], 'variants');
     const flow: IFlow = flowOf(raw['flow']);
+    const flowAzure: IFlowAzure = azureOf(isConfigObject(raw['flow']) ? raw['flow'] : {});
 
     return {
         only,
         skip,
         variants,
         flow,
+        flowAzure,
         vars: { ...derived, ...stringMap(raw['vars'], 'vars') },
         layout: layout as Record<TKind, string>,
         has: idList(raw['has'], 'has'),
@@ -372,21 +362,35 @@ export function parseConfig(text: string): IConfig {
         observe: raw['observe'] !== false,
         send: raw['send'] !== false,
         rolesOff: idList(raw['rolesOff'], 'rolesOff'),
-        intake: textOf(raw['intake'], 'intake'),
-        token: textOf(raw['token'], 'token'),
-        tree: textOf(raw['tree'], 'tree'),
-        postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        intake: configText(raw['intake'], 'intake'),
+        token: configText(raw['token'], 'token'),
+        tree: configText(raw['tree'], 'tree'),
+        postmortems: configText(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
     };
 }
 
 /**
- * Сочетание профиля, которое раскладка не начинает: чтения Azure DevOps не знают связи карточки с
- * эпиком, и движок ждал бы её вечно. Прочие команды такой конфиг читают — `doctor` должен работать.
+ * Сочетание профиля, которое раскладка не начинает: хостинг, которого движок не читает; Azure DevOps с
+ * эпиками — его чтения не знают связи карточки с эпиком, и движок ждал бы её вечно; поле Azure на
+ * дереве GitHub — его ничто не читает, а выглядит оно заданным. Прочие команды такой конфиг читают —
+ * `doctor` должен работать.
  */
 export function flowFault(config: IConfig): string | null {
-    return config.variants['host'] === 'azure' && config.flow.epics
-        ? 'flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false'
-        : null;
+    const host: string = config.variants['host'] ?? 'github';
+    if (host !== 'github' && host !== 'azure') {
+        return `variants.host: «${host}» — движок читает только github и azure`;
+    }
+    if (host === 'azure' && config.flow.epics) {
+        return 'flow.epics: при variants.host «azure» эпики не читаются — впиши "epics": false';
+    }
+    if (host === 'github') {
+        const named: string | undefined = azureFieldNamed(config.flowAzure);
+        if (named !== undefined) {
+            return `flow.${named}: поле только Azure — на дереве github его ничто не читает`;
+        }
+    }
+
+    return null;
 }
 
 /** Конфиг проекта; его отсутствие — не отказ, а повод сказать про `agent-kit init`. */

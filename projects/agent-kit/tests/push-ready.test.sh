@@ -442,7 +442,7 @@ ref "$t" main
 git -C "$t" checkout -q RT-7-probe
 run "$t"
 report "SC-AK-1995 — main moved outside an epic is named" "$code:$(reasons):$(said 'git merge origin/main')" 3:1:yes
-words="$(grep 'unmet branch_has_main_tip no' "$ASSETS/hooks/git-guard-delivery.sh" | sed 's/^ *//')"
+words="$(grep -h 'unmet branch_has_main_tip no' "$ASSETS/hooks/git-guard-delivery.sh" "$ASSETS/hooks/git-guard-delivery-open.sh" | sed 's/^ *//')"
 report "SC-AK-1995 — main moved: the words are those of the delivery guard" \
     "$(printf '%s\n' "$words" | grep -c .):$(sed 's/^ *//' "$ASSETS/hooks/git-guard-push-ready.sh" | grep -cxF -- "$words")" 1:1
 card "$t" ''

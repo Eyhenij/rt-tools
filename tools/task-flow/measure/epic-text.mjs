@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/epic-text.mjs · 780a4adb0e1f · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/epic-text.mjs · 780a4adb0e1f · правится надстройкой, не здесь
 
 /**
  * The plan of an epic: its number, its branch and the rows of its task table, in their order.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/task-context-load.sh · 9e987bd5b904 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/task-context-load.sh · 9e987bd5b904 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # Requires: hooks/profile-check.sh, hooks/facts-flow.sh
 # SessionStart: the state of unfinished work goes into the context at every start of a session.

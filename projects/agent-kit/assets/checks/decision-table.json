@@ -207,6 +207,10 @@
                     "yes",
                     "no"
                 ],
+                "merge_bypass": [
+                    "no",
+                    "yes"
+                ],
                 "merge_into_main": [
                     "yes",
                     "no"
@@ -264,6 +268,7 @@
                 "edit_doc",
                 "ask_owner",
                 "pr_create_side_base",
+                "pr_create_wrong_host",
                 "load_rule",
                 "push_ahead_run",
                 "install_node"
@@ -386,7 +391,9 @@
                 "night_plan_mode",
                 "night_permission",
                 "rerun_run",
-                "read_run_log"
+                "read_run_log",
+                "role_relaunch",
+                "message_role"
             ],
             "ask": "ask_owner"
         },
@@ -788,6 +795,16 @@
             "reason": "hooks into no agent event; guards source it"
         },
         {
+            "file": "git-guard-delivery-open.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the delivery guard sources it for the opening of a PR"
+        },
+        {
+            "file": "pr-call.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the delivery guards source it to read a PR call"
+        },
+        {
             "file": "lint-after-edit.sh",
             "kind": "helper",
             "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
@@ -826,6 +843,10 @@
         },
         {
             "file": "monitor-stream-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "role-once-guard.sh",
             "kind": "guard"
         },
         {
@@ -7338,6 +7359,41 @@
             "hook": "git-guard-delivery.sh",
             "when": {
                 "rule_loaded": "yes",
+                "merge_bypass": "yes"
+            },
+            "action": "pr_merge",
+            "decision": "deny",
+            "move": "fix_checks",
+            "says": "bypasses the merge conditions of the hosting",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false,\"run\":\"success\"}' > .p/pull\nprintf %s '{\"variants\":{\"host\":\"azure\"}}' > .claude/rt-kit.json",
+                "input": "input_cmd 'az repos pr update --id 5 --status completed --bypass-policy true' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes"
+            },
+            "action": "pr_create_wrong_host",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "this tree's hosting is Azure DevOps",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s' '{\"exists\":true,\"number\":5,\"branch\":\"RT-7-probe\",\"reviewed\":true,\"conflicting\":false,\"run\":\"success\"}' > .p/pull\nprintf %s '{\"variants\":{\"host\":\"azure\"}}' > .claude/rt-kit.json",
+                "input": "input_cmd 'gh pr create --base main --title x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes",
                 "pr_tip_run": "running"
             },
             "action": "pr_merge",
@@ -9314,6 +9370,21 @@
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Monitor\",tool_input:{command:\"tail -f /tmp/set.log | grep --line-buffered red\"},transcript_path:env.P,cwd:env.T}'"
             },
             "text": "BLOCKED by monitor-stream-guard: this Monitor prints a line on every step of the own background task {task}, over {file}. When {task} ends, its end comes as a notice by itself, and every line of the monitor wakes the turn — after the owner's stop too. The lawful move: no Monitor; the end of {task} comes as a notice; read {file} after it. A task that never ends by itself, such as a server, is waited for by one line: until grep -q '<mark>' {file}; do sleep 5; done. There is no lawful form of bypass for this refusal.",
+            "tail": true
+        },
+        {
+            "area": "turn",
+            "hook": "role-once-guard.sh",
+            "when": {},
+            "action": "role_relaunch",
+            "decision": "deny",
+            "move": "message_role",
+            "says": "SendMessage to a1",
+            "probe": {
+                "setup": "T=$(fixture_tree); P=\"$T/turn.jsonl\"; export T P CLAUDE_PROJECT_DIR=\"$T\"; mkdir -p \"$T/.claude/agents\"; printf -- \"---\\nname: qa-engineer\\n---\\n\" > \"$T/.claude/agents/qa-engineer.md\"; : > \"$P\"; line() { printf \"%s\\n\" \"$1\" >> \"$P\"; }; line '{\"type\":\"assistant\",\"gitBranch\":\"RT-7-x\",\"message\":{\"content\":[{\"type\":\"tool_use\",\"id\":\"t1\",\"name\":\"Agent\",\"input\":{\"subagent_type\":\"qa-engineer\",\"prompt\":\"x\"}}]}}'; line '{\"type\":\"user\",\"gitBranch\":\"RT-7-x\",\"toolUseResult\":{\"agentId\":\"a1\",\"canContinueAgent\":true},\"message\":{\"content\":[{\"type\":\"tool_result\",\"tool_use_id\":\"t1\",\"content\":\"x\"}]}}'",
+                "input": "jq -n '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Agent\",tool_input:{subagent_type:\"qa-engineer\",prompt:\"x\"},transcript_path:env.P,cwd:env.T}'"
+            },
+            "text": "BLOCKED by role-once-guard: the role {role} was already launched in this session on this branch, and the host can still continue that instance, {instance}. A fresh launch reads everything anew and is paid for again whole; the owner forbade it. The lawful move: SendMessage to {instance} with only what changed since its last answer — the diff of the fixes, the new question — never the whole context again. A launch for another task is made from the branch of that task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {

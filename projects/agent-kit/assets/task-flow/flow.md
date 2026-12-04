@@ -52,7 +52,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | `measure.plan.approved` | `source.git`, `source.marks`, `source.steps`, `source.records`, `source.folder` |
 | `measure.progress.mirrors` | `source.git`, `source.steps`, `source.folder` |
 | `measure.progress.done` | `source.git`, `source.marks`, `source.steps`, `source.folder` |
-| `measure.footprint.touched` | `source.git`, `source.folder` |
+| `measure.footprint.touched` | `source.git`, `source.design`, `source.folder` |
 | `measure.design.held` | `source.git`, `source.design`, `source.coupling`, `source.folder` |
 | `measure.design.gaps` | `source.git`, `source.design`, `source.coupling`, `source.folder` |
 | `measure.folder.archived` | `source.git`, `source.folder` |

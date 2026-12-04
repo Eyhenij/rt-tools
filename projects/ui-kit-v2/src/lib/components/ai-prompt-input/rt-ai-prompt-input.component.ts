@@ -30,6 +30,8 @@ import { RtFileCardComponent } from '@rt-tools/ui-kit-v2/file-card';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtUsageRingComponent } from '@rt-tools/ui-kit-v2/usage-ring';
 
+import { RtAiPromptQueueComponent } from './queue/rt-ai-prompt-queue.component';
+import { rtCaretToEnd } from './rt-caret.util';
 import { IRtAiPromptInput } from './rt-ai-prompt-input.model';
 
 const BEM_BLOCK: string = 'rt-ai-prompt-input';
@@ -39,10 +41,9 @@ export function rtPromptCanSend(text: string, files: number, busy: boolean): boo
     return !busy && (text.trim().length > 0 || files > 0);
 }
 
-/** Ставит фокус в поле, а курсор — за последний символ. */
-export function rtCaretToEnd(node: HTMLTextAreaElement): void {
-    node.focus();
-    node.setSelectionRange(node.value.length, node.value.length);
+/** Можно ли отправить во время ответа: ответ останавливаемый, текст не пустой. Вопрос в очередь ставит приложение. */
+export function rtPromptCanQueue(text: string, stoppable: boolean): boolean {
+    return stoppable && text.trim().length > 0;
 }
 
 /**
@@ -84,6 +85,7 @@ export function rtCaretToEnd(node: HTMLTextAreaElement): void {
         BlockDirective,
         ElemDirective,
         ModDirective,
+        RtAiPromptQueueComponent,
         RtButtonDirective,
         RtFileCardComponent,
         RtIconButtonComponent,
@@ -130,6 +132,7 @@ export class RtAiPromptInputComponent {
 
     protected readonly boxMods: Signal<Record<string, boolean>> = computed((): Record<string, boolean> => ({
         disabled: this.disabled(),
+        queued: this.queue().length > 0,
     }));
 
     /** Текст-подсказка поля. Пусто — переведённое умолчание кита. */
@@ -189,6 +192,12 @@ export class RtAiPromptInputComponent {
     /** Наибольшая высота поля в строках, дальше текст прокручивается. */
     public readonly maxRows: InputSignalWithTransform<number, NumberInput> = input<number, NumberInput>(8, { transform: numberAttribute });
 
+    /** Вопросы очереди: полоса над полем. Пустой список — полосы нет. */
+    public readonly queue: InputSignal<readonly IRtAiPromptInput.QueueItem[]> = input<readonly IRtAiPromptInput.QueueItem[]>([]);
+
+    /** Подпись шапки очереди со счётом. Пусто — подпись кита «Queued · N». */
+    public readonly queueLabel: InputSignal<string> = input<string>('');
+
     /** Черновик: задаётся снаружи, правки уходят наружу, после отправки пуст. */
     public readonly text: ModelSignal<string> = model<string>('');
 
@@ -200,6 +209,12 @@ export class RtAiPromptInputComponent {
 
     /** Нажата кнопка модели, усилия или режима. */
     public readonly controlPicked: OutputEmitterRef<IRtAiPromptInput.Control> = output<IRtAiPromptInput.Control>();
+
+    /** Нажата корзина вопроса очереди: идентификатор вопроса. */
+    public readonly queueRemove: OutputEmitterRef<string> = output<string>();
+
+    /** Сохранена правка вопроса очереди: идентификатор и новый текст. */
+    public readonly queueEdit: OutputEmitterRef<IRtAiPromptInput.QueueEdit> = output<IRtAiPromptInput.QueueEdit>();
 
     /** Ставит фокус в поле. */
     public focus(): void {
@@ -259,7 +274,8 @@ export class RtAiPromptInputComponent {
     }
 
     protected submit(): void {
-        if (!this.canSend()) {
+        // Во время останавливаемого ответа Enter тоже отправляет: вопрос ставит в очередь приложение.
+        if (!this.canSend() && !rtPromptCanQueue(this.text(), this.isStoppable())) {
             return;
         }
         this.submitted.emit({ text: this.text().trim(), files: this.attachments() ? this.files() : [] });

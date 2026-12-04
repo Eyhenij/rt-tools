@@ -270,6 +270,14 @@
       "reason": "a branch name of the form <type>/<KEY>-<n> or the name of that form, not a path: the tree profile names task branches so, and the folder of such a task exists only in a tree that works by it",
       "task": "RT-3861"
     },
+    "release/RT-7": {
+      "reason": "a branch name, not an address: the scenario names the release type among the branch types of the profile",
+      "task": "RT-3871"
+    },
+    "spike/RT-7": {
+      "reason": "a branch name, not an address: the scenario names a type outside the branch types of the profile, which the engine does not read as a task",
+      "task": "RT-3871"
+    },
     "docs/tasks/fix/RT-7": {
       "reason": "the task folder of a branch fix/RT-7 in a tree whose profile names the form <type>/<KEY>-<n>: an example of where such a folder lies, not a folder of this tree",
       "task": "RT-3861"

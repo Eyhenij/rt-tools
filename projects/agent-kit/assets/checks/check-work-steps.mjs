@@ -40,18 +40,22 @@ if (!TASKS || !existsSync(TASKS)) {
 const found = [];
 let counted = 0;
 
-for (const entry of readdirSync(TASKS, { withFileTypes: true })) {
-    if (!entry.isDirectory()) {
-        continue;
-    }
+const dirsOf = (dir) => readdirSync(dir, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+const isFolder = (dir) => existsSync(join(dir, 'plan.md')) || existsSync(join(dir, 'progress.md'));
 
-    const folder = join(TASKS, entry.name);
-    const problems = judge(folder);
+// A folder nested under its branch type, `fix/RT-7`, is a task folder; the type directory itself, with
+// no plan and no progress of its own, is not.
+const names = dirsOf(TASKS).flatMap((name) =>
+    isFolder(join(TASKS, name)) || dirsOf(join(TASKS, name)).length === 0 ? [name] : dirsOf(join(TASKS, name)).map((inner) => `${name}/${inner}`),
+);
+
+for (const name of names) {
+    const problems = judge(join(TASKS, name));
 
     counted += 1;
 
     for (const problem of problems) {
-        found.push(`${entry.name}: ${problem}`);
+        found.push(`${name}: ${problem}`);
     }
 }
 

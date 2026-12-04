@@ -21,6 +21,7 @@ The names and bindings of this tree next to the rule `SKILL.md`.
 - **The path of a change is named by the command, not by the executor.** — `tools/review-path-signs.mjs:judgeDiff` by the diff and `tools/review-path-signs.mjs:judgePlan` before the code; `.claude/rt-kit/checks.json` names the command as `planRolesCommand`, and `plan-red` asks it; the scenarios are `tools/tests/review-path.test.sh`.
 - **Every change is checked live before the first review round.** — **Not checked by anything.** The numbers in the progress are the only trace.
 - **Every change is read by one review round before the push.** — **Not checked by anything.** The commits named by the rounds and the PR body show them.
+- **A role is launched once per task, and every later round goes to the same instance.** — `.claude/hooks/role-once-guard.sh:rt_role_instance` — a second launch of a role on the same branch is refused while the host can continue the first; that the message carries only what changed is checked by nothing.
 - **On the full path the second round is due by risk and reads the fixes of the first.** — `tools/review-path.mjs:roundTwo` — the answer; the number of serious findings is named by the executor, and nothing checks it.
 - **A light plan with a full diff is refused at the push.** — `tools/review-path.mjs:check`, a step of `.claude/rt-kit/project.sh:rt_push_checks`.
 - **A finding is checked against the code before it is fixed.** — **Not checked by anything.** A written-off finding stays in the PR body with its reason.

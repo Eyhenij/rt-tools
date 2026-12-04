@@ -52,6 +52,10 @@ the permission window of the host.
   `GITHUB_ACTIONS`, do not reach the hook: a hook that passes everything on the pipeline would make
   the sweep there disagree with the table. Today only `CI` is read by a hook; `GITHUB_ACTIONS` is
   dropped with it so that a hook that starts to read it is still judged as the session sees it.
+- **The answer of a probe is kept for half an hour by the texts it runs.** The key is the digest of
+  every file of the hooks, the checks, the defaults, the engine, the harness and the table. A second
+  mode in one check reads the kept answers and runs no probe; an edit of any of those files changes
+  the digest, and the probes run anew.
 - **No state is dead.** In every state of every area at least one action is allowed.
 - **A refusal names a move the table allows in the same state.** A refusal whose named move is
   denied there is a chain, and a chain is a defect, not a description.
@@ -265,3 +269,6 @@ None.
   the two hooks of git closed both open questions.
 - 2026-12-03 — the facts `task_folder_on_disk` and `task_folder_added` of a tree whose task folder
   lives in the working copy: the delivery helper, the discard guard and the check before a push.
+- 2026-12-04 — the answers of the probes are kept by the digest of the texts: a check that compares
+  with the snapshot and then conforms ran a thousand probes twice, about 16 minutes, past the limit
+  of a step.
