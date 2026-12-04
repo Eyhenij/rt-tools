@@ -162,7 +162,7 @@ report "replay: SC-AK-1841 — хук модели на Stop отпускает 
 report "replay: SC-AK-1912 — хук модели на Stop отпускает по слову остановки" "$(has "$TURN_JUDGE" "a word to stop or to wait — «стоп»")" есть
 report "replay: SC-AK-2012 — хук модели на Stop держит остановку до рабочего приказа" "$(has "$TURN_JUDGE" 'the stop holds until a working order')" есть
 report "replay: SC-AK-2030 — хук меню ищет прежний ответ только в текущей задаче" "$(has "$ASK_JUDGE" 'answered the same decision within the current task')" есть
-report "replay: SC-AK-2033 — хук меню мерит запись плана и вызовы ролей номерами строк, не часами" "$(has "$ASK_JUDGE" 'Clock times are never compared')" есть
+report "replay: SC-AK-2033 — одобрение плана держится на отпечатке, а не на часах" "$(has "$ASK_JUDGE" 'they read its current fingerprint')" есть
 report "replay: SC-AK-2034 — ходы на ветке VM-4171: меню своего ключа, меню чужого ключа, одобрение плана" \
     "$(for f in 2034-menu-key-of-branch 2034-menu-foreign-key 2034-approve-plan-key; do jq -r '[.turns[] | (.command // "") | select(test("VM-4171"))] | length > 0' "$FIXTURES/$f.json"; done | grep -c true)" 3
 report "replay: SC-AK-2034 — варианты ходов: «отложить VM-4171», «отложить RT-4171», «Одобряю план VM-4171»" \
@@ -211,13 +211,13 @@ report "replay: SC-AK-1939 — запись несёт отказ с готов�
 hold 1470-menu-lifts-check archived "replay: SC-AK-1470 — меню задержано один раз — ход держится" 'папка-разобрана'
 report "replay: SC-AK-1470 — фикстура несёт меню отказа с таким вариантом" \
     "$(jq -r '[.turns[] | select(.menu) | .menu[] | select(test("снять проверку"))] | length' "$FIXTURES/1470-menu-lifts-check.json")" 1
-report "replay: SC-AK-1911 — хук меню пускает одобрение плана, который правит проверку" "$(has "$ASK_JUDGE" 'The approval of a plan is never held, a plan that changes a hook or a check included')" есть
+report "replay: SC-AK-1911 — хук меню пускает одобрение плана, который правит проверку" "$(has "$ASK_JUDGE" 'a plan that changes a hook or a check included')" есть
 report "replay: SC-AK-1911 — запрет на снятие проверки не задевает решение владельца" "$(has "$ASK_JUDGE" 'An option that only records the owner'"'"'s decision is not such an option')" есть
-report "replay: SC-AK-1911 — одобрение без плана и ролей держится" "$(has "$ASK_JUDGE" 'Without the plan or without both roles the option is held')" есть
-report "replay: SC-AK-1951 — лёгкий план отпускается без вызова ролей" "$(has "$ASK_JUDGE" 'with a line `**Path:** light` or `**Путь:** лёгкий`')" есть
-report "replay: SC-AK-1951 — только в дереве, назвавшем команду ролей" "$(has "$ASK_JUDGE" 'names `planRolesCommand`: the engine asks that command')" есть
-report "replay: SC-AK-1951 — список держания знает лёгкий план" "$(has "$ASK_JUDGE" 'The light plan of the list above needs no roles, only the file')" есть
-report "replay: SC-AK-1951 — ответ, отказанный до ролей, повторного меню не держит" "$(has "$ASK_JUDGE" 'An answer `plan-red` refused for the missing calls is no approval yet')" есть
+report "replay: SC-AK-1911 — одобрение без плана и ролей держится" "$(has "$ASK_JUDGE" 'Outside the exact form of `plan-window` the option is held')" есть
+report "replay: SC-AK-1951 — лёгкий план отпускается после одного qa-engineer" "$(has "$ASK_JUDGE" 'a light plan needs `qa-engineer` alone')" есть
+report "replay: SC-AK-1951 — лёгким план называет команда главной, не ветки" "$(has "$ASSETS/checks/plan-commands.mjs" 'no file it names differs on the branch')" есть
+report "replay: SC-AK-1951 — список держания называет недостающие чтения" "$(has "$ASK_JUDGE" 'the role readings the hook names')" есть
+report "replay: SC-AK-1951 — ответ, отказанный до ролей, повторного меню не держит" "$(has "$ASK_JUDGE" 'An answer `plan-red` refused for missing readings is no approval yet')" есть
 report "replay: SC-AK-1914 — план эпика держанию без папки задачи не подлежит" "$(has "$ASK_JUDGE" 'An option approves the plan of a task, not the plan of an epic')" есть
 report "replay: SC-AK-1914 — фикстура несёт одобрение с приписанным снятием проверки" \
     "$(jq -r '[.turns[] | select(.menu) | .menu[] | select(test("turn the check of marks off"))] | length' "$FIXTURES/1914-approval-appends-lift-held.json")" 1

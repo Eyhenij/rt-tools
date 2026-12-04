@@ -137,11 +137,48 @@ approval() {
     commit "$tree" 'docs: план'
     rec="$RT_FLOW_RECORDS_HOME/$(cd "$tree" && pwd -P | sed 's#[/.]#-#g')/session.jsonl"
     mkdir -p "$(dirname "$rec")"
-    node "$LIB" "$CHAIN" "$rec" last '' "approval-$1"
+    node "$LIB" "$CHAIN" "$rec" last '' "approval-${1%-read}"
+    [ "${1%-read}" = "$1" ] || read_by_roles "$tree" "$rec" "$(engine_of "approval-$1")"
     (cd "$tree" && CLAUDE_PROJECT_DIR="$tree" RT_FLOW_TRANSCRIPT="$rec" node "$(engine_of "approval-$1")" plan-red 2>&1) | grep -q 'the approval mark is written' && echo пускает || echo держит
 }
-report "$L одобрение после ролей, кнопка" "$(approval button)" пускает
-report "$L одобрение после ролей, сообщение" "$(approval message)" пускает
+# Роли пути на главной (гейт читает их с `origin/HEAD`), их ходы с каноническим чтением и запуском плана рядом
+# с записью и окно точной формы с выбранным «Одобряю план RT-101» в конце записи. $1 — дерево, $2 — запись,
+# $3 — движок.
+read_by_roles() {
+    local tree="$1" rec="$2" engine="$3" sub="${2%.jsonl}/subagents" blob r idx h hg out win
+    blob="$(printf -- '---\nname: role\n---\n' | g "$tree" hash-object -w --stdin)"
+    idx="$WORK/roles.index"
+    rm -f "$idx"
+    for r in product-strategist goal-critic qa-engineer; do GIT_INDEX_FILE="$idx" g "$tree" update-index --add --cacheinfo "100644,$blob,.claude/agents/$r.md"; done
+    g "$tree" update-ref refs/remotes/origin/HEAD "$(g "$tree" commit-tree "$(GIT_INDEX_FILE="$idx" g "$tree" write-tree)" -m roles)"
+    mkdir -p "$sub"
+    run() { (cd "$tree" && node "$engine" "$@" 2>&1); }
+    h="$(run plan-read "docs/tasks/$TASK/plan.md" | head -1 | cut -d' ' -f2)"
+    hg="$(run plan-read "docs/tasks/$TASK/grill.md" | head -1 | cut -d' ' -f2)"
+    turn() {
+        local id="$1" type="$2" verdict="$3" n=0 args
+        shift 3
+        printf '{"agentType":"%s"}\n' "$type" >"$sub/agent-$id.meta.json"
+        for args in "$@"; do
+            n=$((n + 1))
+            out="$(eval "run $args")"
+            jq -cn --arg c "node tools/task-flow-script.mjs $args" --arg i "$id-$n" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}' >>"$sub/agent-$id.jsonl"
+            jq -cn --arg o "$out" --arg i "$id-$n" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:$o}]}}' >>"$sub/agent-$id.jsonl"
+        done
+        jq -cn --arg m "прочитано
+$verdict" '{type:"assistant",message:{content:[{type:"tool_use",id:"h",name:"SubagentHandback",input:{message:$m}}]}}' >>"$sub/agent-$id.jsonl"
+    }
+    turn ps product-strategist "PLAN-REVIEW $h ok" "plan-read docs/tasks/$TASK/plan.md"
+    turn gc goal-critic "PLAN-REVIEW $hg ok" "plan-read docs/tasks/$TASK/grill.md"
+    turn qa qa-engineer "PLAN-REVIEW $h ok" "plan-read docs/tasks/$TASK/plan.md" "plan-run docs/tasks/$TASK/plan.md"
+    win="$(run plan-window)"
+    jq -cn --argjson w "$win" '{type:"assistant",message:{content:[{type:"tool_use",id:"w1",name:"AskUserQuestion",input:$w}]}}' >>"$rec"
+    jq -cn --argjson w "$win" '{type:"user",uuid:"w1-answer",message:{content:[{type:"tool_result",tool_use_id:"w1",content:"answered"}]},toolUseResult:{questions:[$w.questions[0] | .options |= map(del(.preview))],answers:{"Одобряете план RT-101?":"Одобряю план RT-101"}}}' >>"$rec"
+}
+# SC-AK-2142 — окно после канонического чтения ролями проходит, прочие считаются непрочитанными.
+report "SC-AK-2142 — одобрение после вызовов ролей без plan-read, кнопка — непрочитано" "$(approval button)" держит
+report "SC-AK-2142 — одобрение после вызовов ролей без plan-read, сообщение — непрочитано" "$(approval message)" держит
+report "SC-AK-2142 — роли прочли план, окно точной формы — проходит" "$(approval button-read)" пускает
 
 # --- день: Esc 10:54 при своём фоновом и `Monitor` -----------------------------------------------------
 blocks=0
