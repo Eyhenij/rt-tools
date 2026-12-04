@@ -79,9 +79,10 @@ flowchart TD
 - **Work begins with the epic, and the branch of a work item is taken from the epic branch.** `git
   checkout -b <номер элемента>-<slug> <ветка эпика>`; from `main` only the epic branch itself is
   taken — a branch taken from `main` carries into it what the epic has not finished.
-- **The PR of a work item has the epic branch as its base — `az repos pr create --target-branch
-  <ветка эпика>`.** Opened into `main`, it leaves the epic branch a copy nobody merges. In a chain
-  the base is the previous branch, lawful while it carries the epic branch.
+- **The PR of a work item has the base of the tree, `flow.base`, as its base — `az repos pr create
+  --target-branch <база>`; the epic branch is its base only in a tree with epics.** A tree on Azure
+  works without epics, so its base is the branch `flow.base` names, `main` without the field. In a
+  chain the base is the previous branch, lawful while it carries the base of the tree.
 - **The PR of an epic into the main branch opens after all its work items are merged and their
   folders are taken apart.** The merge button there means the whole epic, and there is nothing to
   press it for while one of them is still written.
@@ -165,19 +166,17 @@ flowchart TD
 - **The state of a work item moves in the same motion as the work.** Branch created — the work item
   is in progress, PR opened — awaiting review; the move command does it, not a set of calls from
   memory.
-- **The epic card moves by the same command, on the epic number, at two moments.** First work item
-  taken — the epic is in progress; the PR of the epic into `main` opens — the epic awaits review.
-  `npm run task:move -- <номер эпика> in-progress`. Left in the initial state while its work items
-  merge, the epic reads as never started. The states of an `Epic` are its own and are named in
-  `implementation.md` apart from the work item's.
+- **A tree on Azure DevOps has no epics, and no epic card moves.** The layout refuses `flow.epics` on
+  Azure: the reads of the engine know no link of a work item to an epic, and a work waiting for one
+  would wait forever. A series of work items is a chain of branches, each into the base of the tree.
 - **A work item left in the initial state opens no PR.** By the work queue it reads as not taken,
   though the work is done and published. The tree names the initial state itself; unnamed — not
   judged.
 - **The board holds work items, not PRs about them.** The link to the item is set at PR creation; a
   PR card has no state and never leaves the queue. The queue audit finds such cards, a line each.
-- **A lagging state is found by the queue audit, not by eye.** The audit judges the state by the PR
-  both ways: an open PR with the item not in review, and review with no open PR — both
-  discrepancies. The moment a work item is taken into work it cannot see: the branch is not on the
+- **A lagging state is found by reading the work item — `az boards work-item show --id <номер>` —
+  not by the queue audit, which is silent on Azure.** The state is read against the PR both ways: an
+  open PR with the item not in review, and review with no open PR — both are moved at once. The moment a work item is taken into work it cannot see: the branch is not on the
   board.
 - **A branch with an open PR lags behind its base silently.** The guard judges the base once — at
   opening; what merged into the base later a green run never sees. The lag is found by the work

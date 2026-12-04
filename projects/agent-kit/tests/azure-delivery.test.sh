@@ -431,4 +431,26 @@ if want layout; then
         "$(cd "$N" && node --input-type=module -e "import { taskDirs } from './tools/board-task-dirs.mjs'; console.log(JSON.stringify(taskDirs()))")" '["fix/RT-7"]'
 fi
 
+if want texts; then
+    X="$WORK/texts"
+    mkdir -p "$X/.claude" && git -C "$X" init -q 2>/dev/null
+    printf '{"variants":{"host":"azure"},"flow":{"epics":false,"branch":"type/key-number","key":"RT"}}\n' > "$X/.claude/rt-kit.json"
+    (cd "$X" && node "$TREE_ROOT/dist/agent-kit/bin/agent-kit.js" sync >/dev/null 2>&1)
+    skill() { cat "$X/.claude/skills/$1/SKILL.md" 2>/dev/null; }
+    has() { printf '%s' "$1" | grep -qF -- "$2" && echo yes || echo no; }
+
+    body="$(skill git-workflow-pr-body)"
+    report 'SC-AK-2160 — образец тела называет Closes AB#<id> и <id> как номер ветки' \
+        "$(has "$body" 'Closes AB#<id>') $(has "$body" '`<id>` is the number of the branch')" 'yes yes'
+    pr="$(skill git-workflow-pr)"
+    report 'SC-AK-2192 — образец PR называет [<Category>] и --work-items, без [<номер>]' \
+        "$(has "$pr" '[<Category>] <текст>') $(has "$pr" '--work-items') $(has "$pr" '[<номер>]')" 'yes yes no'
+    hosting="$(skill git-workflow-hosting)"
+    report 'SC-AK-2193 — правило хостинга называет базу flow.base, эпик — только с эпиками' \
+        "$(has "$hosting" '`flow.base`') $(has "$hosting" 'only in a tree with epics') $(has "$hosting" '<ветка эпика>')" 'yes yes no'
+    queue="$(skill git-workflow-queue)"
+    report 'SC-AK-2194 — правило очереди: эпиков нет, отставание читается через az' \
+        "$(has "$queue" 'has no epics') $(has "$queue" 'az boards work-item show') $(has "$queue" 'found by the queue audit, not by eye')" 'yes yes no'
+fi
+
 suite_result "сдача на Azure DevOps${1:+: $1}"

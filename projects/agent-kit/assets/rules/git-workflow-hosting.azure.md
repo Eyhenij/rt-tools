@@ -11,7 +11,7 @@ Rule under the law `docs/constitution/delivery.md`, for a tree on Azure DevOps. 
 
 ## How the law applies here
 
-- **The PR of a work item has the epic branch as its base — `az repos pr create --target-branch <ветка эпика>`.**
+- **The PR of a work item has the base of the tree, `flow.base`, as its base — `az repos pr create --target-branch <база>`; the epic branch is its base only in a tree with epics.**
 - **A PR in a chain has the previous branch as its base, not main.**
 - **A code edit is handed to a person by an open PR, not by a pushed branch.**
 - **What is not ready to merge opens as a draft — `az repos pr create --draft true`.**
