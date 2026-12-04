@@ -108,6 +108,9 @@ await run(
 await run('npx', ['nx', 'build', 'chat-talks-page', '--configuration', 'production', '--base-href', '/talks/'], {
     NX_SKIP_NX_INSTALL_CHECK: 'true',
 });
+await run('npx', ['nx', 'build', 'kit-ai-queue-page', '--configuration', 'production', '--base-href', '/kit-queue/'], {
+    NX_SKIP_NX_INSTALL_CHECK: 'true',
+});
 
 /*
  * Контейнер базы стенд поднимает сам, как Keycloak выше: остановленный, он ронял подготовку базы на

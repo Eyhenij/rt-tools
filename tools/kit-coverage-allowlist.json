@@ -163,7 +163,10 @@
     "[rtChatHeaderActions]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
     "[rtChatComposerBar]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-page.stories.ts",
     "[rtChatComposerTools]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-matrix.stories.ts",
-    "[rtMultiselectExtra]": "projects/ui-kit-v2/src/lib/components/multiselect/stories/multiselect-matrix.stories.ts"
+    "[rtMultiselectExtra]": "projects/ui-kit-v2/src/lib/components/multiselect/stories/multiselect-matrix.stories.ts",
+    "rt-ai-prompt-queue": "projects/ui-kit-v2/src/lib/components/ai-prompt-input/stories/ai-prompt-queue-matrix.stories.ts",
+    "rt-ai-chat-failure": "projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/stories/ai-chat-question-failure.stories.ts",
+    "rt-kbd": "projects/ui-kit-v2/src/lib/components/button/stories/button-matrix.stories.ts"
   },
   "noPlayground": {
     "toolbar": "Содержимое панели приходит проекцией шаблонов в три места, и страница с входами их не задаёт: витрина умеет подставлять значения, а не разметку. Единственный вход — плотность — показан своей осью."
