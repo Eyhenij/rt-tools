@@ -91,6 +91,14 @@ new code files превышение: 9 при 7 — обёртка витрин�
 - **Проверка шага 4.1 заменена:** `node tools/check-kit-approval.mjs` → exit 0
 - **Проверка шага 4.2 заменена:** `grep -c '^- \*\*Передано выпуску:\*\*' docs/tasks/RT-3901-chat-widget/progress.md` → = 1
 - **Проверка шага 4.3 заменена:** `grep -c '^- \*\*Передано выпуску:\*\*' docs/tasks/RT-3901-chat-widget/progress.md` → = 1
+- **Проверка шага 1.1 заменена:** `git show 23b70d8fe:docs/tasks/RT-3901-chat-widget/figma-rail.json | grep -c '"Indicator#'` → = 2
+- **Проверка шага 1.2 заменена:** `git show 23b70d8fe:docs/tasks/RT-3901-chat-widget/figma-widget.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(JSON.parse(s).variants.length))"` → >= 20
+- **Проверка шага 3.2 заменена:** `bash -c 'node tools/kit-match.mjs numbers <(git show 23b70d8fe:docs/tasks/RT-3901-chat-widget/figma-widget-numbers.json) <(git show 23b70d8fe:docs/tasks/RT-3901-chat-widget/showcase-widget-numbers.json)'` → exit 0
+- **Файлы замеров читаются из истории** — разбор папки не берёт файлы, которых нет в коммите плана,
+  а повторный замер перед PR возвращает папку из коммита перед разбором: файлы выгрузок макета и
+  чисел ушли из папки (0f0b1a1d3), и проверки 1.1, 1.2 и 3.2 читают те же файлы из 23b70d8fe, где
+  они лежат последний раз, — замер тот же, совпадения те же (2, 20, 266 из 266). Affected stage of
+  the plan: 1, 3.
 - **Передано выпуску:** после слияния PR владельцем выпуск minor кита и публикацию библиотеки Figma
   делает сессия выпуска local_ce5c0e1e-fb41-450f-aa0a-940c246501e9: ей уходят номер PR, имя
   `rt-chat-widget`, ключи наборов — виджет `e739e87d44086c94c309dc5b4c7cfba4f300bdf2`, Rail Item
