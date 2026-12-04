@@ -174,7 +174,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given the same plan and a branch that also changes src/c.mjs, which the plan names neither by path nor by a directory
 When `plan-drift-call` runs
-Then it refuses and names src/c.mjs; a directory, a mask or a bare file name in the footprint names nothing
+Then it refuses and names src/c.mjs; a directory or a mask in the footprint names nothing, and a bare file name names only the file of that name in the root
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -385,3 +385,19 @@ When the effective plan is taken
 Then the revisions of the committed progress count, and a new decision of the working copy counts too
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2182 — a file of the root is named by its name
+
+Given a plan whose footprint names `package.json`, `.npmrc` and the bare word `delivery`, and a branch that changes `package.json`, `.npmrc`, `delivery` and `sub/package.json`
+When `plan-drift-call` runs
+Then `package.json` and `.npmrc` pass, while `delivery` and `sub/package.json` are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2183 — a code file of the root in the footprint takes a coupling number
+
+Given a plan whose row «Код (правится)» names `eslint.config.mjs`, and a Modules row whose description carries the bare name `plan-drift.mjs`
+When the claims of the plan are judged
+Then `eslint.config.mjs` without a number in the row Coupling is an error and with one passes; the bare name in Modules is no new path
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.

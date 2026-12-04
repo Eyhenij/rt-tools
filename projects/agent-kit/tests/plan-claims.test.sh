@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2174…SC-AK-2179: заявления плана сверяются с деревом до чтения ролями. Проверка шага,
+# Сценарии SC-AK-2174…SC-AK-2179, SC-AK-2183: заявления плана сверяются с деревом до чтения ролями. Проверка шага,
 # которая ждёт код выхода набора тестов, бюджет ниже строк файла, неверное число зацепления «было», файл кода
 # следа без числа зацепления и лишние новые пути Modules — ошибка плана.
 #
@@ -132,6 +132,15 @@ plan '`src/a.mjs` up to 10 lines; new code files: 2; new dependencies: 0' "$GOOD
 report "SC-AK-2178 — обещано 2 — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
 plan '`src/a.mjs` up to 10 lines' "$GOOD_COUPLING" "$GOOD_CODE" '' '`src/a.mjs:run` — запуск; `src/n1.mjs:x` — одно' >"$P"
 report "SC-AK-2178 — число новых файлов не названо — не судится здесь" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+
+# --- SC-AK-2183 — файл кода корня в следе сверяется с зацеплением -----------------------------------
+plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE, \`eslint.config.mjs\`" >"$P"
+out="$(claims "$P" '{"src/a.mjs":8,"eslint.config.mjs":20}' '{"src/a.mjs":2,"eslint.config.mjs":1}')"
+report "SC-AK-2183 — файл кода корня без числа — ошибка" "$(has "$out" 'names `eslint.config.mjs` in the footprint of code')" названо
+plan "$GOOD_BUDGET" "$GOOD_COUPLING; \`eslint.config.mjs\` outgoing 1 → 1" "$GOOD_CODE, \`eslint.config.mjs\`" >"$P"
+report "SC-AK-2183 — файл кода корня с числом — проход" "$(count "$(claims "$P" '{"src/a.mjs":8,"eslint.config.mjs":20}' '{"src/a.mjs":2,"eslint.config.mjs":1}')")" 0
+plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" '' '`src/a.mjs:run` — запуск, как `plan-drift.mjs`' >"$P"
+report "SC-AK-2183 — голое имя в описании Modules — не новый путь" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
 
 # --- Чтение дерева: число строк коммита и счёт команды зацепления ------------------------------------
 R="$TMP/tree"
