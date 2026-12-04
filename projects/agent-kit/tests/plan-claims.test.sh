@@ -114,6 +114,8 @@ out="$(claims "$P" "$LINES" "$LINKS")"
 report "SC-AK-2178 — два новых пути при обещанном 0 — ошибка" "$(has "$out" 'names 2 new paths in Modules and promises «new code files: 0»')" названо
 plan '`src/a.mjs` up to 10 lines; new code files: 2; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" '' '`src/a.mjs:run` — запуск; `src/n1.mjs:x` — одно; `src/n2.mjs:y` — другое' >"$P"
 report "SC-AK-2178 — обещано 2 — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan '`src/a.mjs` up to 10 lines' "$GOOD_COUPLING" "$GOOD_CODE" '' '`src/a.mjs:run` — запуск; `src/n1.mjs:x` — одно' >"$P"
+report "SC-AK-2178 — число новых файлов не названо — не судится здесь" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
 
 # --- Чтение дерева: число строк коммита и счёт команды зацепления ------------------------------------
 R="$TMP/tree"
@@ -138,6 +140,78 @@ for (const fault of claimsOf({ root: process.cwd(), text, sha: 'HEAD', steps: st
 " 2>&1)"
 report "claimsOf — строки берутся с коммита" "$(has "$out" 'the file has 8 now')" названо
 report "claimsOf — связи берутся у команды дерева" "$(has "$out" 'the coupling command counts 2')" названо
+
+# --- SC-AK-2179 — ложное заявление отказывает запись, окно и команду ---------------------------------
+# Полный план ветки задачи: форма и решение целы, бюджет `src/a.mjs` — $1.
+full() {
+    cat <<EOF
+# Plan
+
+**Task:** RT-1 · **Branch:** RT-1-probe
+**Behaviour:** unchanged — набор проверяет заявления
+
+## Decision
+
+| Part | What is chosen |
+| --- | --- |
+| Modules | \`src/a.mjs:run\` — запуск |
+| Dependencies | ничего не импортирует, никто не импортирует |
+| Coupling | \`src/a.mjs\` outgoing 2 → 2 |
+| Patterns | no pattern: одна функция без вариантов |
+| Terms | новых слов нет, термины прежние |
+| Input | no input: набор подставляет план сам |
+| Bounds | контракты и данные остаются прежними |
+| Priority | простота над скоростью для набора |
+| Budget | \`src/a.mjs\` $1; new code files: 0; new dependencies: 0 |
+
+## Task footprint
+
+| What | Where |
+| --- | --- |
+| Code (правится) | \`src/a.mjs\` |
+
+## Stages
+
+### 1. Этап
+
+- **Steps:**
+    1. Шаг
+       Check: \`grep -q zzz src/a.mjs\` → exit 1
+EOF
+}
+B=RT-1-probe
+git -C "$R" update-ref refs/remotes/origin/main HEAD
+git -C "$R" checkout -qb "$B"
+mkdir -p "$R/docs/tasks/$B"
+full 'up to 5 lines' >"$TMP/false.md"
+full 'up to 20 lines' >"$TMP/true.md"
+write_call() { jq -cn --arg f "$R/docs/tasks/$B/plan.md" --arg c "$(cat "$1")" --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Write",tool_input:{file_path:$f,content:$c},cwd:$d}'; }
+written() { write_call "$1" | (cd "$R" && node "$CHECKS/flow-plan.mjs" written 2>&1); }
+out="$(written "$TMP/false.md")"
+report "SC-AK-2179 — запись плана с ложным бюджетом — отказ" "$(has "$out" 'the decision of the plan gives `src/a.mjs` up to 5 lines')" названо
+report "SC-AK-2179 — запись плана, чьи заявления держатся, — проход" "$(written "$TMP/true.md")" ''
+# Последняя правка шаблона снимает последнюю заглушку: план судится целиком.
+sed 's/^    1\. Шаг$/    1. <шаг>/' "$TMP/false.md" >"$TMP/filling.md"
+edit_call() { jq -cn --arg f "$R/docs/tasks/$B/plan.md" --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Edit",tool_input:{file_path:$f,old_string:"    1. <шаг>",new_string:"    1. Шаг"},cwd:$d}'; }
+cp "$TMP/filling.md" "$R/docs/tasks/$B/plan.md"
+out="$(edit_call | (cd "$R" && node "$CHECKS/flow-plan.mjs" written 2>&1))"
+report "SC-AK-2179 — последняя правка шаблона с ложным бюджетом — отказ" "$(has "$out" 'up to 5 lines')" названо
+cp "$TMP/false.md" "$R/docs/tasks/$B/plan.md"
+(cd "$R" && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm plan)
+# Окно о плане с ложным заявлением: отказ до доказательств ролей.
+WIN='{"questions":[{"question":"Одобряете план RT-1?","header":"План","multiSelect":false,"options":[{"label":"Одобряю план RT-1","description":"Одобряю план RT-1"},{"label":"Не одобряю план RT-1","description":"Не одобряю план RT-1"}]}]}'
+out="$(cd "$R" && node --input-type=module -e "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const steps = (await import('$ASSETS/task-flow/source/steps.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $WIN }, git, steps, expect: $EXPECT, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [], roles: () => ['qa-engineer'] };
+console.log(JSON.stringify(planAsk(ctx)));" 2>&1)"
+report "SC-AK-2179 — окно о плане с ложным заявлением — отказ" "$(printf '%s' "$out" | jq -r .refuse 2>/dev/null)" true
+report "SC-AK-2179 — отказ окна называет заявление" "$(has "$out" 'план не держит своих заявлений')" названо
+# Команда: план ветки по коммиту плана — ошибка и выход 1.
+out="$(cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-claims "docs/tasks/$B/plan.md" 2>&1; echo "exit $?")"
+report "SC-AK-2179 — команда называет заявление" "$(has "$out" 'plan-claims: the decision of the plan gives `src/a.mjs` up to 5 lines')" названо
+report "SC-AK-2179 — команда выходит с 1" "$(printf '%s' "$out" | tail -1)" 'exit 1'
 cd - >/dev/null || exit 1
 
 suite_result "заявления плана"

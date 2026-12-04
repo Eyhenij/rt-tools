@@ -37,6 +37,7 @@ import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
 import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
+import { claimsOf } from './plan-claims.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -246,7 +247,8 @@ export function writtenPlanProblem(input) {
     const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
     if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
-    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root));
+    // The claims are judged on the tree the plan commit will hold: a false one never reaches the roles.
+    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root)) ?? claimsOf({ root, text: after, steps: stepsOfPlan(after) })[0] ?? null;
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */

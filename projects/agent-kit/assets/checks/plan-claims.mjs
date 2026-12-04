@@ -66,9 +66,10 @@ const ROWS = [
             .map((path) => `${DECISION} names \`${path}\` in the footprint of code and gives it no number in the row Coupling: «\`${path}\` outgoing N → M»`);
     },
     ({ text, lines }) => {
-        const promised = Number(/(?:new code files|новых файлов кода)\s*:\s*(\d+)/iu.exec(rowOf(text, 'Budget|Бюджет'))?.[1] ?? 0);
+        // A plan that makes no claim of new files is judged by the form check, not here.
+        const promised = /(?:new code files|новых файлов кода)\s*:\s*(\d+)/iu.exec(rowOf(text, 'Budget|Бюджет'))?.[1];
         const absent = [...new Set(ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]))].filter((path) => exact(path) && lines(path) === null);
-        return absent.length > promised ? [`${DECISION} names ${absent.length} new paths in Modules and promises «new code files: ${promised}»: ${absent.join(', ')}`] : [];
+        return promised !== undefined && absent.length > Number(promised) ? [`${DECISION} names ${absent.length} new paths in Modules and promises «new code files: ${promised}»: ${absent.join(', ')}`] : [];
     },
 ];
 
@@ -99,7 +100,10 @@ function couplingAt(root, sha) {
     };
 }
 
-export function claimsOf({ root, text, sha = 'HEAD', steps, expect }) {
+/** The form of an expected exit code, where the caller has no model of the forms. */
+const EXIT = { exit: { pattern: '^exit (\\d+)$', compare: 'exit' } };
+
+export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
     const git = gitIn(root);
     const lines = (path) => {
         const shown = git(['show', `${sha}:${path}`]);

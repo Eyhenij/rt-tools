@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2154…SC-AK-2169: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
+# Сценарии SC-AK-2154…SC-AK-2169, SC-AK-2173, SC-AK-2180, SC-AK-2181: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
 # назван следом или строкой Modules плана коммита плана; ветка без плана с кодом отказана; ветка эпика
 # принимает код только слиянием задачи в рамках её плана; `qa-engineer` сверяет дифф с планом.
 #
@@ -218,6 +218,34 @@ report "SC-AK-2165 — задача после хука вне плана — о
 report "SC-AK-2165 — файл по строке «Файл добавлен» хода работы задачи — проход" "$(names "$out" RT-24)" 'не названо'
 report "SC-AK-2165 — собственный коммит с кодом — отказ" "$(names "$out" 'код эпика приходит слиянием задачи')" названо
 
+# --- SC-AK-2180 — слияние кнопкой: задача по ключу в тексте слияния ----------------------------------
+R="$TMP/t11b"
+(
+    mkdir -p "$R/src" && cd "$R" && git init -q -b main && printf 'a\n' >src/a.mjs && commit_all base && git update-ref refs/remotes/origin/main HEAD
+    git checkout -qb RT-30-epic && mkdir -p docs/plans && printf '# Эпик\n\n**Ветка эпика:** `RT-30-epic`\n' >docs/plans/e.md && commit_all epic
+    button() { # $1 — ветка задачи, $2 — текст слияния, $3 — что назвать в следе, дальше — файлы правки
+        local b="$1" text="$2" named="$3"
+        shift 3
+        git checkout -q RT-30-epic && git checkout -qb "$b" && mkdir -p "docs/tasks/$b"
+        plan_text "${b%%-[a-z]*}" "$b" | sed "s#\`src/a.mjs\`, #\`$named\`, #" >"docs/tasks/$b/plan.md" && commit_all plan
+        for f in "$@"; do mkdir -p "$(dirname "$f")" && printf '%s\n' "$b" >"$f"; done
+        commit_all code && git checkout -q RT-30-epic && "${G[@]}" merge -q --no-ff --no-edit "$b" -m "$text"
+    }
+    button RT-31-hook "Merge branch 'RT-31-hook' into RT-30-epic" .claude/hooks/plan-drift-stop.sh .claude/hooks/plan-drift-stop.sh
+    button RT-32-inside "[RT-32] Задача в плане (#9)" src/in.mjs src/in.mjs
+)
+out="$(drift "$R" true false)"
+report "SC-AK-2180 — слияние кнопкой в плане задачи — проход" "$(field "$out" .refuse)" false
+(cd "$R" && git checkout -q RT-30-epic && git checkout -qb RT-33-outside && mkdir -p docs/tasks/RT-33-outside &&
+    plan_text RT-33 RT-33-outside | sed "s#\`src/a.mjs\`, #\`src/ok.mjs\`, #" >docs/tasks/RT-33-outside/plan.md && commit_all plan &&
+    printf 'x\n' >src/out.mjs && commit_all code && git checkout -q RT-30-epic && "${G[@]}" merge -q --no-ff --no-edit RT-33-outside -m "[RT-33] Задача мимо плана (#10)")
+out="$(drift "$R" true false)"
+report "SC-AK-2180 — слияние кнопкой мимо плана — отказ с ключом" "$(names "$out" 'RT-33: src/out.mjs')" названо
+(cd "$R" && git checkout -q RT-30-epic && git checkout -qb RT-34-nokey && printf 'y\n' >src/nokey.mjs && commit_all code &&
+    git checkout -q RT-30-epic && "${G[@]}" merge -q --no-ff --no-edit RT-34-nokey -m "Слияние без ключа (#11)")
+out="$(drift "$R" true false)"
+report "SC-AK-2180 — слияние без ключа — отказ, как раньше" "$(names "$out" 'не называет задачу с планом')" названо
+
 # --- SC-AK-2166 — ветка на сервере впереди проверки --------------------------------------------------
 R="$TMP/t12"
 (tree "$R" RT-12-probe)
@@ -300,8 +328,8 @@ report "SC-AK-2173 — набор перед отправкой зовёт plan-
 rerun_hash() { node --input-type=module -e "const { planHash, effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs'); console.log(planHash(effectivePlan('# P\n', process.argv[1], [], process.argv[2])))" "$1" "$2"; }
 older=$'## Decisions\n\n- **Превышение a.** x\n'
 last=$'## Decisions\n\n- **Превышение a.** x\n- **Файл добавлен:** `src/b.mjs` — y\n'
-report "SC-AK-2162 — перемер шага на старом ходе работы видит решения последней версии" "$(rerun_hash "$older" "$last")" "$(rerun_hash "$last" "$last")"
+report "SC-AK-2181 — перемер шага на старом ходе работы видит решения последней версии" "$(rerun_hash "$older" "$last")" "$(rerun_hash "$last" "$last")"
 newer=$'## Decisions\n\n- **Превышение a.** x\n- **Превышение b.** z\n'
-report "SC-AK-2162 — новое решение рабочей копии входит в план" "$( [ "$(rerun_hash "$newer" "$older")" = "$(rerun_hash "$newer" "$newer")" ] && echo yes)" yes
+report "SC-AK-2181 — новое решение рабочей копии входит в план" "$( [ "$(rerun_hash "$newer" "$older")" = "$(rerun_hash "$newer" "$newer")" ] && echo yes)" yes
 
 suite_result "план и ветка"
