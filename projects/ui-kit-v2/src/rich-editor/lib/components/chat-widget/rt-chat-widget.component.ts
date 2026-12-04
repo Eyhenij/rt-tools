@@ -1,7 +1,9 @@
 import { CdkTrapFocus } from '@angular/cdk/a11y';
+import { BooleanInput } from '@angular/cdk/coercion';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import {
     afterNextRender,
+    booleanAttribute,
     computed,
     contentChild,
     effect,
@@ -15,6 +17,7 @@ import {
     ElementRef,
     Injector,
     InputSignal,
+    InputSignalWithTransform,
     ModelSignal,
     OutputEmitterRef,
     Signal,
@@ -216,10 +219,14 @@ export class RtChatWidgetComponent {
     public readonly quickQuestions: InputSignal<readonly IRtChatWidget.QuickQuestion[]> = input<readonly IRtChatWidget.QuickQuestion[]>([]);
 
     /** Потребитель отправляет: письмо формы или ответ в переписке — кнопка и поле ответа ждут. */
-    public readonly sending: InputSignal<boolean> = input<boolean>(false);
+    public readonly sending: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
 
     /** Отправка формы закрыта потребителем: проверка «я не робот» ещё не пройдена. */
-    public readonly submitBlocked: InputSignal<boolean> = input<boolean>(false);
+    public readonly submitBlocked: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
 
     /** Текст сбоя проверки «я не робот»: пустой не показывается. */
     public readonly captchaError: InputSignal<string> = input<string>('');
@@ -227,11 +234,15 @@ export class RtChatWidgetComponent {
     public readonly messages: InputSignal<readonly IRtChat.Message[]> = input<readonly IRtChat.Message[]>([]);
 
     /** Загрузка переписки: скелетоны ленты и загрузка кнопки «Попробовать снова». */
-    public readonly loading: InputSignal<boolean> = input<boolean>(false);
+    public readonly loading: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
 
     public readonly placeholder: InputSignal<string> = input<string>('');
 
-    public readonly attachments: InputSignal<boolean> = input<boolean>(false);
+    public readonly attachments: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
 
     public readonly accept: InputSignal<string> = input<string>('');
 

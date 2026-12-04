@@ -57,3 +57,6 @@ export const PhoneConversation: TStory = { args: { state: ETestChatWidgetState.C
 
 /** Телефон, форма во весь экран. */
 export const PhoneIntake: TStory = { args: { state: ETestChatWidgetState.Intake, width: ETestChatWidgetWidth.Phone } };
+
+/** Открытая переписка в своём и материальном наборах оформления: окрас окна, шапки и пузырей. */
+export const Presets: TStory = { args: { part: 'presets', state: ETestChatWidgetState.Conversation } };

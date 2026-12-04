@@ -1,8 +1,25 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
-import { computed, effect, inject, input, ChangeDetectionStrategy, Component, Injectable, InputSignal, Signal } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
+import {
+    computed,
+    effect,
+    inject,
+    input,
+    signal,
+    ChangeDetectionStrategy,
+    Component,
+    Injectable,
+    InputSignal,
+    Injector,
+    Signal,
+    WritableSignal,
+} from '@angular/core';
 
-import { map, BehaviorSubject, Observable } from 'rxjs';
+import { toObservable } from '@angular/core/rxjs-interop';
 
+import { map, Observable } from 'rxjs';
+
+import { StoryPresetsComponent } from '../../../../../../showcase/story-presets.component';
 import { ERtChatMessageStatus, IRtChat } from '../../../chat/rt-chat.model';
 import { RtChatWidgetCaptchaDirective } from '../../rt-chat-widget-captcha.directive';
 import { RtChatWidgetComponent } from '../../rt-chat-widget.component';
@@ -29,6 +46,15 @@ export enum ETestChatWidgetWidth {
     Tablet = 768,
     Phone = 375,
 }
+
+/** Что показывает история: кадр ширины макета или пару наборов оформления. */
+export type TTestChatWidgetPart = 'frame' | 'presets';
+
+/**
+ * Кадр половины пары: окно 400 на 600 с кнопкой под ним и отступом от угла. Ширина макета в паре
+ * не нужна — сравнивается окрас, а не место на странице.
+ */
+const PRESET_FRAME: Readonly<{ width: number; height: number }> = { width: 480, height: 760 };
 
 const HEIGHT: Readonly<Record<ETestChatWidgetWidth, number>> = {
     [ETestChatWidgetWidth.Desktop]: 900,
@@ -68,10 +94,14 @@ function thread(failed: boolean): IRtChat.Message[] {
 /** Подменный наблюдатель порогов: окно во весь экран в кадре 375 не зависит от ширины окна витрины. */
 @Injectable()
 class TestNarrowObserver {
-    public readonly narrowSource: BehaviorSubject<boolean> = new BehaviorSubject<boolean>(false);
+    readonly #injector: Injector = inject(Injector);
+
+    public readonly narrow: WritableSignal<boolean> = signal<boolean>(false);
 
     public observe(): Observable<BreakpointState> {
-        return this.narrowSource.pipe(map((matches: boolean): BreakpointState => ({ matches, breakpoints: {} })));
+        return toObservable(this.narrow, { injector: this.#injector }).pipe(
+            map((matches: boolean): BreakpointState => ({ matches, breakpoints: {} }))
+        );
     }
 }
 
@@ -87,14 +117,18 @@ class TestNarrowObserver {
     styleUrl: './test-chat-widget.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [TestNarrowObserver, { provide: BreakpointObserver, useExisting: TestNarrowObserver }],
-    imports: [RtChatWidgetComponent, RtChatWidgetCaptchaDirective],
+    imports: [NgTemplateOutlet, RtChatWidgetComponent, RtChatWidgetCaptchaDirective, StoryPresetsComponent],
 })
 export class TestRtChatWidgetComponent {
     protected readonly State: typeof ETestChatWidgetState = ETestChatWidgetState;
 
     protected readonly questions: readonly IRtChatWidget.QuickQuestion[] = QUESTIONS;
 
-    protected readonly height: Signal<number> = computed((): number => HEIGHT[this.width()]);
+    protected readonly frameWidth: Signal<number> = computed((): number => (this.part() === 'presets' ? PRESET_FRAME.width : this.width()));
+
+    protected readonly frameHeight: Signal<number> = computed((): number =>
+        this.part() === 'presets' ? PRESET_FRAME.height : HEIGHT[this.width()]
+    );
 
     protected readonly open: Signal<boolean> = computed(
         (): boolean => this.state() !== ETestChatWidgetState.Collapsed && this.state() !== ETestChatWidgetState.CollapsedUnread
@@ -128,11 +162,13 @@ export class TestRtChatWidgetComponent {
 
     public readonly state: InputSignal<ETestChatWidgetState> = input<ETestChatWidgetState>(ETestChatWidgetState.Conversation);
 
+    public readonly part: InputSignal<TTestChatWidgetPart> = input<TTestChatWidgetPart>('frame');
+
     public readonly width: InputSignal<ETestChatWidgetWidth> = input<ETestChatWidgetWidth>(ETestChatWidgetWidth.Desktop);
 
     constructor() {
         // Порог окна во весь экран берётся у ширины кадра, а не у окна витрины.
         const observer: TestNarrowObserver = inject(TestNarrowObserver);
-        effect((): void => observer.narrowSource.next(this.width() === ETestChatWidgetWidth.Phone));
+        effect((): void => observer.narrow.set(this.part() === 'frame' && this.width() === ETestChatWidgetWidth.Phone));
     }
 }

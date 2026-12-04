@@ -113,6 +113,17 @@ new code files превышение: 9 при 7 — обёртка витрин�
   2110…2130 (очередь вопросов); план называет старые 2110…2117, признак готовности стадии 2 — те же
   сценарии под новыми номерами. Новый вход `promptComposer` — SC-UKV-2139. Affected stage of the
   plan: 2.
+- **Набор перед пушем: восемь проверок** — набор впервые прогнан в конце, быстрые проверки на этапах
+  не шли (разбор ушёл в приёмник 04.12). Исправлено: четыре логических входа с `booleanAttribute`,
+  шаги скругления, тени, рамки и длительности через свойства `--rt-chat-widget-*`, обёртка витрины в
+  слое `rt-kit.components`, `Overview.mdx` виджета, история `Presets` с парой наборов, спек директивы
+  капчи, наблюдатель витрины на сигнале вместо Subject. Повтор имени `rt-chat-widget` с тегом
+  встраиваемого скрипта `apps/chat-widget` — в списке исключений с причиной: страница берёт одно из
+  двух. Маркер капчи — в списке покрытия рядом с маркерами `chat`. Превышение порога Angular Doctor
+  на три находки: обёртка `TestRtChatWidgetComponent` без спека и с именем не по файлу — порядок всех
+  531 обёрток витрины; реактивная форма виджета — как у `rt-chat`, на ней держатся звёздочки полей.
+  Превышение веса кита: часть `core` 26495 → 27143 байт — 15 ключей подписей виджета в английском
+  словаре. Affected stage of the plan: 4.
 
 ## Sessions
 
@@ -137,3 +148,53 @@ new code files превышение: 9 при 7 — обёртка витрин�
   `Совпадение: 266 из 266 чисел` — прежние 132 и 134 новых о ленте, пузырях, поле ответа и быстрых
   вопросах на 1440 и 375. Наложение блока: 1440 — 24,91% (фон-подложка, ширина пузырей, растр
   текста), 375 — 7,22%.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/chat-widget-0ee711
+**Branch:** RT-3901-chat-widget
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 4 of 4 — Выпуск
+- **Next step:** состояние `этапы-кончились` — по `task-flow-close`: слить
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3901-chat-widget/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+3f6a29bbc Merge remote-tracking branch 'origin/main' into RT-3901-chat-widget
+d019269d8 docs(rt:ui-kit-v2): договорённость виджета чата влита в спецификацию кита подразделом chat-widget (RT-3901)
+b61b163b0 docs(rt:ui-kit-v2): ход виджета чата — следующий шаг закрытие задачи (RT-3901)
+7398e3261 docs(rt:ui-kit-v2): расхождения виджета чата с решением плана записаны (RT-3901)
+3aec6128d docs(rt:ui-kit-v2): проверки шагов выпуска заменены передачей сессии выпуска, этапы закрыты (RT-3901)
+8fbfa4180 docs(rt:ui-kit-v2): план виджета чата возвращён к одобренному — движок читает его из коммита плана (RT-3901)
+fe65d7a5a docs(rt:ui-kit-v2): план виджета чата без этапа выпуска — слияние у владельца, выпуск у сессии выпуска (RT-3901)
+e519441b4 test(rt:ui-kit-v2): эталоны формы виджета чата со звёздочками обязательных полей (RT-3901)
+bdc504767 fix(rt:ui-kit-v2): звёздочки полей формы, ловушка фокуса и Escape на хосте после второго круга ревью (RT-3901)
+294fb4846 chore(rt:agent-kit): просроченные записи архива убраны — к задаче не относятся (RT-3901)
+a1a7d20e1 test(rt:ui-kit-v2): эталоны витрины виджета чата и четырёх видов поля ответа (RT-3901)
+d3092b2c9 fix(rt:ui-kit-v2): фокус и Escape у окна виджета, одно правило почты после первого круга ревью (RT-3901)
+43cfb122e docs(rt:ui-kit-v2): одобрение витрины виджета чата записано (RT-3901)
+55e73b585 feat(rt:ui-kit-v2): переписка виджета сверена с макетом — время без даты, числа 266 из 266 (RT-3901)
+c6a1e5a53 fix(rt:ui-kit-v2): сценарии виджета чата на свободных номерах SC-UKV-2131…2138 (RT-3901)
+5aa324316 Merge remote-tracking branch 'origin/main' into RT-3901-chat-widget
+10870d396 feat(rt:ui-kit-v2): поле ответа мессенджера при обычных пузырях чата, виджет на нём (RT-3901)
+63fff1dd7 fix(rt:ui-kit-v2): виджет чата сверен с макетом — шапка 72, окно во весь экран по краям, счётчик на круге (RT-3901)
+a440b6931 feat(rt:ui-kit-v2): витрина виджета чата — все состояния на 1440, 768 и 375 (RT-3901)
+adbf62e73 feat(rt:ui-kit-v2): виджет чата поддержки rt-chat-widget (RT-3901)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

@@ -8,6 +8,11 @@
         --rt-chat-widget-height: 600px;
         --rt-chat-widget-radius: var(--rt-radius-xl);
         --rt-chat-widget-launcher-size: var(--rt-control-height-xl);
+        --rt-chat-widget-border-width: var(--rt-border-width-thin);
+        --rt-chat-widget-shadow: var(--rt-shadow-xl);
+        --rt-chat-widget-sign-radius: var(--rt-radius-full);
+        --rt-chat-widget-open-duration: var(--rt-duration-base);
+        --rt-chat-widget-fade-duration: var(--rt-duration-fast);
 
         display: contents;
 
@@ -24,18 +29,18 @@
                 100dvh - 2 * var(--rt-chat-widget-inset) - var(--rt-chat-widget-launcher-size) - var(--rt-chat-widget-gap)
             );
             box-sizing: border-box;
-            border: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+            border: var(--rt-chat-widget-border-width) solid var(--rt-color-border-subtle);
             border-radius: var(--rt-chat-widget-radius);
             background-color: var(--rt-color-bg-surface);
-            box-shadow: var(--rt-shadow-xl);
+            box-shadow: var(--rt-chat-widget-shadow);
             grid-template-rows: auto minmax(0, 1fr);
             opacity: 0;
             pointer-events: none;
             transform: scale(0);
             transform-origin: right bottom;
             transition:
-                transform var(--rt-duration-base) ease-out,
-                opacity var(--rt-duration-fast) ease-out;
+                transform var(--rt-chat-widget-open-duration) ease-out,
+                opacity var(--rt-chat-widget-fade-duration) ease-out;
 
             &--open {
                 opacity: 1;
@@ -48,7 +53,7 @@
             display: flex;
             align-items: center;
             padding: var(--rt-space-4);
-            border-bottom: var(--rt-border-width-thin) solid var(--rt-color-border-subtle);
+            border-bottom: var(--rt-chat-widget-border-width) solid var(--rt-color-border-subtle);
             gap: var(--rt-space-4);
         }
 
@@ -59,7 +64,7 @@
             flex: 0 0 auto;
             align-items: center;
             justify-content: center;
-            border-radius: var(--rt-radius-full);
+            border-radius: var(--rt-chat-widget-sign-radius);
             background-color: var(--rt-color-action-primary-soft);
             color: var(--rt-color-action-primary);
         }
