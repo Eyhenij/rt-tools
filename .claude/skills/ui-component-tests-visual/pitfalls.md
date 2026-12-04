@@ -189,6 +189,7 @@ something else.
   `'components/(tag|badge)/stories/'` — and not wrapped in a second pair of quotes.
   Jest compares it with the whole path of the file, the folder of the working copy included. In the copy
   `rt-chat-quote` the sample `chat-quote` matched every story, and the re-take shot the whole showcase.
+  The folder of the kit before the sample keeps it to the stories: `'ui-kit-v2/.*chat-quote'`.
 - **A missing reference is not taken up silently.** The harness refuses: the
   comparison library would by default append the file and pass green, that is, the run would be green
   exactly because there was nothing to compare with.

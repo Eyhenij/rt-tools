@@ -68,7 +68,7 @@ test. The coverage guard judges the pushed head: a commit with the test is pushe
 
 The showcase frames have one road: `node tools/visual-gate.mjs ui-kit-v2 --affected <base>`, the stories
 the branch touched, the push set's own line. The whole set is the step of a PR into `main`. A path
-sample after the kit is compared with the whole path of a story file: one that names the folder of the copy takes all.
+sample after the kit is compared with the whole path of a story file: one that names the folder of the copy takes all; `'ui-kit-v2/.*<sample>'` does not.
 
 A heavy run goes alone and in the background: the two calls above, one after the other. The affected run outlasts a foreground call on a cold
 cache, and the showcase frames fall with ECONNRESET beside the tests of the packages.
@@ -83,7 +83,7 @@ the variables of the stand, not by stopping the neighbour:
 lsof -nP -iTCP:6007 -sTCP:LISTEN; lsof -nP -iTCP:3310 -sTCP:LISTEN; lsof -nP -iTCP:4310 -sTCP:LISTEN; lsof -nP -iTCP:55432 -sTCP:LISTEN
 pnpm run storybook:ui-kit-v2     # the showcase, port 6007
 pnpm run serve:stand             # the receiver on 3310, the admin panel on 4310, the database on 55432;
-                                 # E2E_API_PORT, E2E_ADMIN_PORT and E2E_DB_PORT move them
+                                 # E2E_API_PORT, E2E_ADMIN_PORT move them, E2E_DB_PORT — off another copy's database
 ```
 
 ## 4. The short plan of the light path

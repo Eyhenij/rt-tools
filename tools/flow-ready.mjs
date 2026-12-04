@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.44.0 · checks/flow-ready.mjs · 1223f08b8cd7 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/flow-ready.mjs · ff5ab07d0970 · правится надстройкой, не здесь
 /**
  * Whether the task folder of the checked-out branch can be taken apart: every step done, the
  * footprint of the plan touched, and the plan with the grill as the commit of the plan holds them.
@@ -50,13 +50,13 @@ function openSteps({ steps, tree }, plan) {
     return steps.ofPlan(plan.text).map((s) => s.number).filter((number) => got.find((s) => s.number === number)?.mark !== 'x');
 }
 
-/** The paths of the footprint rows marked edited that no commit after the plan touched and no decision lifts. */
+/** The paths of the footprint that no commit after the plan touched and no committed decision lifts. */
 function untouchedPaths({ git, design }, plan) {
     const commits = git.commits();
     const changed = commits
         .slice(commits.findIndex((c) => c.sha === plan.sha) + 1)
         .flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);
-    const decisions = design?.decisions(git.lastVersion(`${plan.folder}/progress.md`) ?? '') ?? '';
+    const decisions = design.decisions(git.lastVersion(`${plan.folder}/progress.md`) ?? '');
     const lifted = liftLines([decisions]).filter((item) => !LINKS.test(item));
     return footprintRows(plan.text)
         .filter((row) => row.edited)
@@ -83,7 +83,10 @@ function folderReasons(sources, model, read) {
         );
     }
     const paths = untouchedPaths(sources, plan);
-    if (paths.length > 0) reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')}`);
+    if (paths.length > 0) {
+        const lift = 'edit each, or lift it by a committed decision of the progress: the path, «отказ от» and a reason';
+        reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')} — ${lift}`);
+    }
     const changed = changedSincePlan(sources.git, plan);
     if (changed.length > 0) reasons.push(`the task folder differs from the commit of the plan: ${changed.join(', ')} — put each back as that commit holds it`);
     return reasons;

@@ -10,8 +10,9 @@ pnpm run serve:stand                       # the same stand for looking by eye: 
 ```
 
 The stand raises the receiver, the admin panel and the database for itself, and the run does not touch
-the data of the working database. Its database takes the working port 55432; where the port is held,
-`E2E_DB_PORT` moves it. The suite takes the admin
+the data of the working database. Its database lies in the container of the working one, on the port 55432.
+`E2E_DB_PORT` moves the port only where another copy holds it: with the database of this copy up, it would
+take the port from the working receiver. The suite takes the admin
 panel address from `E2E_ADMIN_PORT` and the receiver one from `E2E_API_PORT`; the defaults stand
 in `apps/message-bus-admin-e2e/stand/stand.mjs`.
 
