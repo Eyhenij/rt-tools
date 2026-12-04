@@ -69,3 +69,12 @@ When the consumer passes the robot-check text, and then an empty one
 Then a danger message with the text stands above the send button, and then it is gone
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2139 — the conversation takes the messenger reply field with the plain bubbles
+
+Given a chat with `promptComposer` and without `messenger`
+When the chat renders and a draft is set
+Then the reply field is the messenger one (a large field, a paperclip and a round send button inside
+its frame), the bubbles keep the author name and the grey own bubble, and the draft is read back
+
+Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-reply-field.component.spec.ts`.

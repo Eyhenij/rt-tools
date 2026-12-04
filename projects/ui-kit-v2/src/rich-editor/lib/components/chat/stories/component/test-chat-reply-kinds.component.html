@@ -2,14 +2,21 @@
     style="
         display: grid;
         gap: 1rem;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         padding: 1rem;
         background: var(--rt-color-bg-surface);
     ">
     @for (kind of kinds; track kind.title) {
         <div style="display: grid; gap: 0.5rem; grid-template-rows: auto 28rem auto; min-inline-size: 0">
             <strong>{{ kind.title }}</strong>
-            <rt-chat fill hasThread canReply [messenger]="kind.messenger" [richComposer]="kind.rich" [messages]="messages">
+            <rt-chat
+                fill
+                hasThread
+                canReply
+                [messenger]="kind.messenger"
+                [richComposer]="kind.rich"
+                [promptComposer]="kind.prompt"
+                [messages]="messages">
                 <ng-template rtChatComposerBar><app-chat-edit-bar /></ng-template>
             </rt-chat>
             <span qa-dataid="story-draft-text">draftText(): {{ drafts()[$index] }}</span>

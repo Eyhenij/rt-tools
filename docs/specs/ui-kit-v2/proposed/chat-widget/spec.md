@@ -20,18 +20,18 @@ look and the same states, and the mockups of the consumer are drawn from it.
 
 | Term             | What it is                                                                           |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| The launcher     | the round button in the corner that opens and closes the panel                        |
-| The panel        | the window over the launcher: header, body and footer                                 |
-| The view         | what the body shows: the first-letter form, the conversation, or the load failure     |
-| The intake       | the first-letter form: name, e-mail, message, quick questions, the robot check, send  |
-| A quick question | a ready question the person sends with one press instead of typing it                 |
-| The robot check  | the consumer's own check that the person is not a robot, put into the form by a slot  |
+| The launcher     | the round button in the corner that opens and closes the panel                       |
+| The panel        | the window over the launcher: header, body and footer                                |
+| The view         | what the body shows: the first-letter form, the conversation, or the load failure    |
+| The intake       | the first-letter form: name, e-mail, message, quick questions, the robot check, send |
+| A quick question | a ready question the person sends with one press instead of typing it                |
+| The robot check  | the consumer's own check that the person is not a robot, put into the form by a slot |
 
 ### What it is called in the interface
 
-| In the spec  | On the screen                                    |
-| ------------ | ------------------------------------------------ |
-| The launcher | the round button with the speech-bubble sign     |
+| In the spec  | On the screen                                     |
+| ------------ | ------------------------------------------------- |
+| The launcher | the round button with the speech-bubble sign      |
 | The intake   | the form «Имя», «Почта», «Сообщение», «Отправить» |
 
 ## Rules
@@ -51,6 +51,9 @@ look and the same states, and the mockups of the consumer are drawn from it.
   the form the person sees what will be sent; in the conversation the question is a reply of its own.
 - **The conversation is the kit correspondence.** Loading by skeletons, the empty thread, a failed
   reply with its retry and the reply field are those of `rt-chat`, not drawn again.
+- **The conversation mixes two looks of `rt-chat`.** The plain bubbles (the author name, the grey own
+  bubble) with the messenger reply field (a large field, a paperclip, a round send button) by its
+  input `promptComposer`; the kit had no such pair, and the mockup draws it.
 - **The failure view offers «Try again».** The button only raises the output; the consumer reloads.
 - **Texts are not built in.** The title and the response-time line come from the consumer; the field
   labels, the button labels and the accessible names have kit label keys with an English default, and
@@ -81,19 +84,19 @@ Not applicable: the widget stores nothing.
 
 ## Screens and states
 
-| State                       | What is visible                                                     |
-| --------------------------- | ------------------------------------------------------------------- |
-| Collapsed                   | the launcher alone                                                   |
-| Collapsed with unread       | the launcher with the counter                                        |
+| State                       | What is visible                                                          |
+| --------------------------- | ------------------------------------------------------------------------ |
+| Collapsed                   | the launcher alone                                                       |
+| Collapsed with unread       | the launcher with the counter                                            |
 | Intake                      | the panel with the form, the send button closed until the form is filled |
-| Intake sending              | the send button with its spinner                                     |
-| Intake with the robot check | the slot of the consumer above the send button                       |
-| Robot check failed          | a danger message above the send button                               |
-| Conversation loading        | the thread skeletons                                                 |
-| Conversation empty          | the empty thread and the reply field                                 |
-| Conversation                | the thread, quick questions in the footer, the reply field           |
-| Reply failed                | the failed reply with its retry                                      |
-| Load failed                 | a danger message and «Try again»                                     |
+| Intake sending              | the send button with its spinner                                         |
+| Intake with the robot check | the slot of the consumer above the send button                           |
+| Robot check failed          | a danger message above the send button                                   |
+| Conversation loading        | the thread skeletons                                                     |
+| Conversation empty          | the empty thread and the reply field                                     |
+| Conversation                | the thread, quick questions in the footer, the reply field               |
+| Reply failed                | the failed reply with its retry                                          |
+| Load failed                 | a danger message and «Try again»                                         |
 
 ## Cross-cutting requirements
 
