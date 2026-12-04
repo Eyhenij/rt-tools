@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/plan-ask-guard.sh · 43c98a3b7262 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/plan-ask-guard.sh · 9e6968582c4c · правится надстройкой, не здесь
 # rt-hook: PreToolUse AskUserQuestion|ExitPlanMode
 # rt-hook-timeout: 120
-# Requires: checks/task-flow-script.mjs, checks/plan-commands.mjs, checks/plan-proof.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
+# Requires: checks/task-flow-script.mjs, checks/plan-commands.mjs, checks/plan-claims.mjs, checks/plan-proof.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
 # The guard of the plan window. A window to the owner and the exit from the host's plan mode open only
 # when the roles of the path proved, by the canonical commands, that they read the current fingerprint
