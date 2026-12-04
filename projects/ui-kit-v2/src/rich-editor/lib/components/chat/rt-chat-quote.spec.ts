@@ -56,7 +56,7 @@ describe('цитата в реплике чата', (): void => {
         const quote: Element | null = (fixture.nativeElement as HTMLElement).querySelector('[qa-dataid="chat-message-quote"]');
 
         expect(quote?.classList).toContain('rt-chat-quote__body--muted');
-        expect(css('rt-chat-quote.scss')).toMatch(
+        expect(css('quote/rt-chat-quote.scss')).toMatch(
             /\.rt-chat-quote__body--muted \.rt-chat-quote__text \{\s+color: var\(--rt-chat-quote-text-muted\);\s+font-style: italic;/
         );
     });
@@ -69,7 +69,7 @@ describe('цитата в реплике чата', (): void => {
     });
 
     it('SC-UKV-2174 — текст цитаты режется после двух строк', (): void => {
-        expect(css('rt-chat-quote.scss')).toMatch(/\.rt-chat-quote__text \{[^}]*-webkit-line-clamp: 2;/);
+        expect(css('quote/rt-chat-quote.scss')).toMatch(/\.rt-chat-quote__text \{[^}]*-webkit-line-clamp: 2;/);
     });
 
     it('SC-UKV-2175 — шапка разговора рядом со списком берёт его отступ и высоту', (): void => {

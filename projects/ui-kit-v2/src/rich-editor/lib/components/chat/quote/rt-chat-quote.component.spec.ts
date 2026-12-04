@@ -1,6 +1,6 @@
 import { ComponentFixture } from '@angular/core/testing';
 
-import { createRtFixture, qa } from '../../../../testing/rt-kit-testing';
+import { createRtFixture, qa } from '../../../../../testing/rt-kit-testing';
 import { RtChatQuoteComponent } from './rt-chat-quote.component';
 
 describe('RtChatQuoteComponent', (): void => {

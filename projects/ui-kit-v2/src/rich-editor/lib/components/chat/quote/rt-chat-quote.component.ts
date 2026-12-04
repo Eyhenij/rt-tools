@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, InputSignal, ViewEncapsulati
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { IRtChat } from './rt-chat.model';
+import { IRtChat } from '../rt-chat.model';
 
 const BEM_BLOCK: string = 'rt-chat-quote';
 

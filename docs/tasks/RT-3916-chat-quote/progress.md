@@ -26,11 +26,13 @@
   одной высоте». Affected stage of the plan: 1.
 - **Цитату рисует свой компонент.** С ней шаблон чата вышел за предел сложности линтера: 26 при 25.
   Affected stage of the plan: 2. Ссылки модулей:
-    - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` outgoing 0 → 2, превышение: новый компонент берёт директивы разметки и тип цитаты.
+    - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/quote/rt-chat-quote.component.ts` outgoing 0 → 2, превышение: новый компонент берёт директивы разметки и тип цитаты.
     - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.imports.ts` outgoing 5 → 6, превышение: чат рисует новый компонент.
 - **Отказ от правки класса чата.** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.ts` — отказ от правки: цитату рисует свой компонент, класс чата прежний.
 - Новых файлов кода 9 при бюджете 8, превышение: цитата стала своим компонентом, добавились обёртки историй.
-- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.component.ts` — превышение: новый файл, класс цитаты.
+- `projects/ui-kit-v2/src/rich-editor/lib/components/chat/quote/rt-chat-quote.component.ts` — превышение: новый файл, класс цитаты.
+- **Цитата лежит в подпапке `quote`.** Справка чата описывает входы всех компонентов своей папки, а `quote` —
+  вход внутренней части. `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-quote.scss` — отказ от этого адреса: стили переехали в подпапку.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-header-line.component.ts` — превышение: новый файл, обёртка истории.
 - `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-rt-chat-quote.component.ts` — превышение: новый файл, обёртка истории.
 - **Первый круг ревью:** qa-engineer и product-strategist — находки не выше средних. goal-critic — цель
