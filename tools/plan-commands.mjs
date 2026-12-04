@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/plan-commands.mjs · bf40bcada370 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/plan-commands.mjs · a6c37e279865 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. The text a command works on is
  * the effective plan when the file is the plan of the checked-out branch, else the file itself with its
@@ -22,6 +22,8 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { planProofFault, planWindow } from './plan-proof.mjs';
+// The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
+export { planProofFault, planWindow };
 import { runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));

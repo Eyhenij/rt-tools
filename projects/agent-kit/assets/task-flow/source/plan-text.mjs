@@ -41,6 +41,16 @@ const overrunItems = (text) =>
         .map((item) => item.replace(/\s+/g, ' ').trim())
         .filter((item) => item && LIFT.overrun.test(item));
 
+/**
+ * The sections of the decisions of a progress, by the heading the measurer of the design reads
+ * (`coupling-plan.mjs:decisionsOf`): a handover a hook rewrites lists commit subjects and stays out.
+ */
+const decisionsOf = (progress) =>
+    String(progress ?? '')
+        .split(/^(?=## )/m)
+        .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
+        .join('\n');
+
 /** The replacement lines of a progress, in their order. */
 const replacements = (progress) =>
     String(progress ?? '')
@@ -48,7 +58,7 @@ const replacements = (progress) =>
         .filter((line) => LIFT.replacement.test(line));
 
 export function effectivePlan(plan, progress, bodies = []) {
-    const revisions = [...replacements(progress), ...overrunItems(progress), ...bodies.flatMap(overrunItems)];
+    const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress)), ...bodies.flatMap(overrunItems)];
     const base = normalized(plan).replace(/\n+$/, '');
     return revisions.length === 0 ? `${base}\n` : `${base}\n\n## Revisions\n\n${revisions.join('\n')}\n`;
 }

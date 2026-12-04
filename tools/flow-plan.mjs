@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-plan.mjs · bc04be130d48 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-plan.mjs · a93cbdf841d4 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -37,8 +37,7 @@ import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
-import { lightOf } from './plan-commands.mjs';
-import { planProofFault, planWindow } from './plan-proof.mjs';
+import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.

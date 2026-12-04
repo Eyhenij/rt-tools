@@ -240,6 +240,9 @@ report "SC-AK-2136 — метка с текущими отпечатками д�
 printf '\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
 report "SC-AK-2136 — строка замены меняет отпечаток — метка не держит" "$(fault "$fresh" | grep -c 'effective plan changed')" 1
 (cd "$R" && git checkout -q -- "$F/progress.md")
+printf '\n## Handover of the session\n\n- abc1234 docs: превышение бюджета записано\n' >>"$R/$F/progress.md"
+report "SC-AK-2136 — слово пересмотра вне раздела решений отпечаток не меняет" "$(fault "$fresh")" holds
+(cd "$R" && git checkout -q -- "$F/progress.md")
 printf 'правка\n' >>"$R/$F/grill.md"
 report "SC-AK-2137 — разбор правлен после метки — метка не держит" "$(fault "$fresh" | grep -c 'grill changed')" 1
 (cd "$R" && git checkout -q -- "$F/grill.md")
