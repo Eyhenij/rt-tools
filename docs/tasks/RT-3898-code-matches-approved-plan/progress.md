@@ -25,6 +25,12 @@
 
 - **Круги чтения плана.** Первый круг — 9 блокеров, второй — 4, все узкие; закрыты сужением: задачи, влитые до
   хука, — история. Правка о таблице решений прочитана тремя ролями без нового круга. Affected stage of the plan: 3.
+- **Превышение связей хука.** `projects/agent-kit/assets/hooks/plan-drift-stop.sh` outgoing 0 → 4: хук зовёт
+  движок, решение о файлах, план эпика и общий вызов таблицы решений, а строка Coupling плана хук не назвала.
+  Affected stage of the plan: 3.
+- **Отказ от полного ряда в наборе окна.** Набор `projects/agent-kit/tests/plan-proof.test.sh` несёт только
+  SC-AK-2170…SC-AK-2172: случаи SC-AK-2154…SC-AK-2169 и SC-AK-2173 судят файлы ветки и лежат в наборе
+  `projects/agent-kit/tests/plan-drift.test.sh` рядом со своим решением. Affected stage of the plan: 3.
 
 ## Sessions
 
