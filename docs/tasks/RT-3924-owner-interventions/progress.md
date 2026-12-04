@@ -58,6 +58,35 @@
 - **Check of step 2.5 replaced:** `grep -cE '^\| (product|harness) (sessions|PRs|interventions|wrong|Esc|approved) ' docs/tasks/RT-3924-owner-interventions/progress.md` → = 12
 - **Check of step 2.6 replaced:** `grep -c 'owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv' docs/plans/agent-kit-v2-design.md` → >= 1
 
+- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 239 строк против плюс 200** —
+  the extract, the bounds of git as moments and the separator of pnpm were not in the count of the
+  plan; the code was not squeezed for the number. Affected stage of the plan: 1.
+- **The counter skips a bare `--`** — pnpm 11 hands the separator of `pnpm run owner:pr -- …` to
+  the script as it is, and step 2.4 got exit 2. Affected stage of the plan: 2.
+
+## Recount of «Baseline, step 0»
+
+The new numbers are those of `pnpm run -s owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv`.
+Each difference is split into steps, each measured by the same command with one input changed:
+the old prefixes `projects/agent-kit,.claude,docs/constitution,tools/check,docs/plans/agent-kit` up
+to the moment of the hand count, 4 December 10:35 UTC (the join and the label rule of this task);
+then the cut-off of 3 December; then the new prefixes. In the cut-off 269 merged PRs become 260.
+
+| Number | Old | New | Reason |
+| --- | ---: | ---: | --- |
+| product sessions | 6 | 2 | the record of one product session without a PR was deleted after the hand count (5); the cut-off drops a session of 4 December (4); `tools/` and `docs/specs/agent-kit/` move two sessions to harness (2) |
+| product PRs | 25 | 16 | the hand count counted a PR in every session that held its key, the join gives it to one (24); the cut-off drops none (24); the prefixes move 8 PRs to harness sessions (16) |
+| product interventions | 2.3 | 2.06 | `META` is not counted, the owner's decision, with the join (2.29); the cut-off (2.13); the prefixes (2.06) |
+| product wrong | 0.48 | 0.44 | the join (0.50); the cut-off (0.46); the prefixes (0.44) |
+| product Esc | 0.6 | 0.63 | the join (0.63); the cut-off (0.58); the prefixes (0.63) |
+| product approved again | 1.9 | 1.38 | an error of the hand count: it took every mention of a key in one answer as an approval, the question and the option included (1.04); the cut-off (1.04); the prefixes (1.38) |
+| harness sessions | 9 | 9 | the same count, not the same sessions: the cut-off drops two of 3 and 4 December (7); the prefixes add two (9) |
+| harness PRs | 43 | 47 | the join (39); the cut-off drops none (39); the prefixes add 8 (47) |
+| harness interventions | 5.8 | 4.94 | `META` is not counted, with the join (5.92: the denominator falls more than the count); the cut-off (5.49); the prefixes (4.94) |
+| harness wrong | 1.05 | 0.91 | the join (1.15); the cut-off (1.00); the prefixes (0.91) |
+| harness Esc | 1.8 | 1.66 | the join (2.03); the cut-off (1.90); the prefixes (1.66) |
+| harness approved again | 2.1 | 0.72 | the error of the hand count with the mentions of a key (0.85); the cut-off (0.79); the prefixes (0.72) |
+
 ## Sessions
 
 ### 2026-12-04

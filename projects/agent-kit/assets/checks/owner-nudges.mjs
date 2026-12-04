@@ -497,6 +497,8 @@ export function parseArgs(argv) {
     };
     for (let index = 0; index < argv.length; index += 1) {
         const arg = argv[index];
+        // pnpm hands the separator of `pnpm run <script> -- <args>` to the script as it is.
+        if (arg === '--') continue;
         if (arg in modes) {
             if (args.mode !== 'nudges') throw new Error('one measure at a time');
             args.mode = modes[arg];

@@ -223,6 +223,7 @@ const copyOf = (sessions) => [{ name: 'main', sessions: Object.entries(sessions)
 // SC-AK-2264 — строки меры; записи для командной строки — в своём корне
 {
     const kinds = { product: { sessions: 2, prs: 3, esc: 1, refused: 0, again: 2, interventions: 4, wrong: 1 }, harness: { sessions: 1, prs: 0, esc: 0, refused: 0, again: 0, interventions: 0, wrong: 0 }, talk: { sessions: 0, prs: 0, esc: 0, refused: 0, again: 0, interventions: 0, wrong: 0 } };
+    out('SC-AK-2264 — разделитель pnpm перед аргументами пропущен', on.parseArgs(['--per-pr', '--', '--since', '2026-11-10']).since, '2026-11-10');
     const lines = on.perPrLines({ kinds, tied: 3, total: 5, labels: { rows: 9, inWindow: 8, without: 0 } });
     out('SC-AK-2264 — строка вида', lines[0], 'product: 2 sessions, 3 PRs · per PR: Esc 0.33, refused 0.00, approved again 0.67');
     out('SC-AK-2264 — вид без PR', lines[1], 'harness: 1 sessions, 0 PRs · per PR: none');
