@@ -248,4 +248,24 @@ report "SC-AK-2168 — сверка старого итога не засчит�
 # --- SC-AK-2169 — роль нашла правку мимо плана — отказ -----------------------------------------------
 report "SC-AK-2169 — ответ drift — отказ отправки" "$(push_with "$R" drift '' | grep -c '^1 .*роль нашла правку мимо плана')" 1
 
+# --- SC-AK-2173 — хук конца хода и строка набора перед отправкой ------------------------------------
+# Хук зовёт движок дерева: обёртка подставляет контекст без метки и записей, как набор выше.
+R="$TMP/t15"
+(tree "$R" RT-16-probe)
+mkdir -p "$TMP/eng" && cat >"$TMP/eng/engine.mjs" <<EOF
+const { runDriftCommand } = await import('$DRIFT');
+const out = runDriftCommand(process.argv[2], process.argv.slice(3), { root: process.cwd(), holds: () => true, pathFull: () => false, records: () => [] });
+if (out.lines.length > 0) console.log(out.lines.join('\n'));
+process.exit(out.code);
+EOF
+stop_hook() { jq -n --arg d "$R" '{session_id:"s",hook_event_name:"Stop",cwd:$d,stop_hook_active:false}' | CLAUDE_PROJECT_DIR="$R" RT_FLOW_ENGINE="$TMP/eng/engine.mjs" bash "$HOOKS/plan-drift-stop.sh" 2>/dev/null; }
+(cd "$R" && printf 'a2\n' >src/a.mjs && commit_all code)
+report "SC-AK-2173 — ход в плане — хук молчит" "$(stop_hook)" ''
+(cd "$R" && printf 'c\n' >src/c.mjs && commit_all more)
+report "SC-AK-2173 — файл вне плана — конец хода отказан с именем" "$(stop_hook | jq -r '.decision + " " + (.reason | contains("src/c.mjs") | tostring)')" 'block true'
+printf 'throw new Error("broken");\n' >"$TMP/eng/broken.mjs"
+report "SC-AK-2173 — сломанный движок — конец хода отказан" "$(jq -n --arg d "$R" '{session_id:"s",hook_event_name:"Stop",cwd:$d}' | CLAUDE_PROJECT_DIR="$R" RT_FLOW_ENGINE="$TMP/eng/broken.mjs" bash "$HOOKS/plan-drift-stop.sh" 2>/dev/null | jq -r '.reason | contains("gave no verdict")')" true
+report "SC-AK-2173 — набор перед отправкой зовёт plan-drift-call --push" \
+    "$(mkdir -p "$TMP/pr/tools" && : >"$TMP/pr/tools/plan-drift.mjs" && : >"$TMP/pr/tools/task-flow-script.mjs" && CLAUDE_PROJECT_DIR="$TMP/pr" RT_CHECKS_DIR=tools bash -c ". '$ASSETS/defaults/push.sh'; rt_runner() { echo pnpm; }; rt_push_checks_default" 2>/dev/null | grep -c 'plan-drift-call --push')" 1
+
 suite_result "план и ветка"

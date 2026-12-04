@@ -313,3 +313,11 @@ When `plan-red` runs on the epic branch
 Then it writes the approval mark of the branch with the epic plan fingerprint and the sign `epic`
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2173 — the end of a turn and the push judge the branch by the same command
+
+Given a task branch with an approved plan
+When the turn ends after a commit with a file outside the plan, or the engine of the check is broken
+Then `plan-drift-stop.sh` refuses the end of the turn and names the file or the broken check. A turn inside the plan ends silently, and the push set prints `plan-drift-call --push`
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.

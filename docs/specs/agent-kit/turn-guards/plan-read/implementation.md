@@ -27,6 +27,20 @@ statement: a removed statement is removed together with its line.
 - **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/checks/plan-commands.mjs:listLegacy` — the legacy list; scenario `SC-AK-2138`
 
+## The branch and its plan
+
+- **Every file a branch changed outside the service directories is named by its approved plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:namedOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT` — the line «Файл добавлен»; `projects/agent-kit/assets/hooks/plan-drift-stop.sh`; scenarios `SC-AK-2154`…`SC-AK-2158`, `SC-AK-2160`, `SC-AK-2161`, `SC-AK-2163`, `SC-AK-2164`, `SC-AK-2166`, `SC-AK-2167`, `SC-AK-2173`
+- **A branch without a plan and with code is refused.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2159`
+- **A file of the branch grows only within the Budget of its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:budgetsOf`; scenario `SC-AK-2162`
+- **An epic branch takes code only by the merge of a task that kept to its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2165`
+- **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:diffProofFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:diffReadOf`; `projects/agent-kit/assets/defaults/push.sh:rt_push_checks_default`; scenarios `SC-AK-2168`, `SC-AK-2169`
+
+## The epic plan
+
+- **A window about a plan on the main branch is refused.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; scenario `SC-AK-2170`
+- **On an epic branch a window about the plan stands after the roles read the epic plan, and only in the exact form.** — `projects/agent-kit/assets/checks/plan-epic.mjs:epicPlanOf`; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; scenario `SC-AK-2171`
+- **`plan-red` on an epic branch writes the approval mark of the epic plan.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2172`
+
 ## The measure
 
 - **`plan-ask-live.sh --count` reports the windows and exits that passed without proofs for `H`.** — **Not carried out by a machine:** the measure reads the session records of this machine and is run by hand, `projects/agent-kit/tests/real-data/plan-ask-live.sh --count`; the replay of the day holds it in `projects/agent-kit/tests/owner-waits-replay.test.sh`, scenario `SC-AK-2142`
