@@ -31,7 +31,7 @@
  *
  * Exit: 0 when the mode found nothing, 1 when it found a defect, 2 when the table does not parse.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,6 +42,10 @@ import { decide } from './decide.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TABLE = process.env.RT_DECISION_TABLE ?? join(HERE, 'decision-table.json');
 const HOOKS = process.env.RT_DECISION_HOOKS ?? [join(HERE, '../hooks'), join(process.cwd(), '.claude/hooks')].find(existsSync);
+// The copy the hooks lie in. A refusal names a path inside it, and the snapshot is taken in a copy under
+// the temporary directory: a path inside the copy reads as `<tmp>` wherever the copy lies.
+const COPY = HOOKS ? (spawnSync('git', ['-C', HOOKS, 'rev-parse', '--show-toplevel'], { encoding: 'utf8' }).stdout ?? '').trim() : '';
+const IN_COPY = COPY ? new RegExp(`${COPY.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}/[^\\s'"»),;]*`, 'g') : null;
 const HARNESS = join(HERE, '../../tests/lib.sh');
 const SCENARIOS = process.env.RT_DECISION_SCENARIOS ?? join(process.cwd(), 'docs/specs/agent-kit/decision-table/scenarios.md');
 
@@ -327,7 +331,7 @@ export const rowKey = (row) =>
  * fixture differ from run to run, and a refusal that names one would read as changed on every run.
  */
 export const steadyText = (text) =>
-    text
+    (IN_COPY ? text.replace(IN_COPY, '<tmp>') : text)
         .replace(/\/(?:private\/)?(?:var\/folders|tmp)\/[^\s'"»),;]*/g, '<tmp>')
         .replace(/\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/g, '<sha>')
         // A hash of letters only is told from a word by its place: after «commit» or a dash, before «<».
