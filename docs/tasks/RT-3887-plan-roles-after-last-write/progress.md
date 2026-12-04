@@ -144,26 +144,32 @@ The progress in full — `docs/tasks/RT-3887-plan-roles-after-last-write/progres
 ### Uncommitted
 
 ```
- M ../../../../../docs/tasks/RT-3887-plan-roles-after-last-write/progress.md
-?? ../../checks/plan-proof.mjs
+none
 ```
 
 ### Commits over the main branch
 
 ```
-79d5d3e3b feat(rt:agent-kit): отпечаток действующего плана — plan-text.mjs, шаблоны пересмотра в одном месте (RT-3887)
-72e50b591 docs: ход RT-3887 — этап 1 закрыт: спека plan-read, ветка эпика отправлена (RT-3887)
-48d0b574c Merge branch 'RT-3886-plan-approval-after-review' into RT-3887-plan-roles-after-last-write
-0bfa68c1f Merge remote-tracking branch 'origin/main' into RT-3886-plan-approval-after-review
-3ab094f8c docs(rt:agent-kit): спека plan-read — отпечаток плана, чтение ролями, окно и метка; SC-AK-2124…2143 (RT-3887)
-99288d4d1 docs: ход RT-3887 — план одобрен, метка записана, шаг 1.1: план виден целиком, роли в режиме плана запускают команды (RT-3887)
-9b2350557 docs(rt:agent-kit): разбор и план RT-3887 — отпечаток плана, чтение ролями, сверка файлов ветки (RT-3887)
-5b43c127a docs: план эпика RT-3886 — RT-3897 вынесена в отдельный эпик (RT-3886)
-e9cbe0cab docs: план эпика RT-3886 — RT-3898 в составе до выпуска: проверка кода по одобренному плану вынесена из RT-3887 (RT-3886)
-005a7adef docs: план эпика RT-3886 — RT-3897 сразу после RT-3887: роль ревью запускается в задаче один раз (RT-3886)
-c6ef47201 docs: план эпика RT-3886 — код только по одобренному плану, сверка итога ролью, RT-3891 снята (RT-3886)
-c0576f235 docs: план эпика RT-3886 заполнен — точки, состав из RT-3887 и выпуска (RT-3886)
-a1ee5e8bc docs: эпик RT-3886 — одобрение плана только после чтения ролями его последней записи (RT-3886)
+686882542 docs: ход RT-3887 — выпуск 0.45.0 записан, спека plan-read называет тексты коммитов в отпечатке и ветку эпика вне охвата (RT-3887)
+9a42df9db Merge branch 'RT-3886-plan-approval-after-review' into RT-3887-plan-roles-after-last-write
+93d3ece2d Merge remote-tracking branch 'origin/main' into RT-3886-plan-approval-after-review
+8dfe2a45e docs: ход RT-3887 — отказ окну без плана не трогает ветку эпика (RT-3887)
+74088dfb1 docs: ход RT-3887 — две находки второго круга ревью записаны в план строками решений (RT-3887)
+3e36a0a38 docs: ход RT-3887 — итог первого круга ревью записан (RT-3887)
+6c5345295 fix(rt:agent-kit): хук плана вызывается диспетчером, выход по доказательствам — после первого круга ревью (RT-3887)
+0e54f4147 docs: ход RT-3887 — три пути следа коду не понадобились, решение записано (RT-3887)
+6ead1514a fix(rt:agent-kit): отпечаток плана читает пункты пересмотра только из раздела решений; qa-engineer запускает plan-run на переднем плане (RT-3887)
+8f364e20e refactor(rt:agent-kit): flow-plan берёт гейт через фасад plan-commands; ход RT-3887 — решения по итогу этапов (RT-3887)
+1d7074030 docs(rt:agent-kit): привязки спеки plan-read сходятся с кодом (RT-3887)
+f06346023 test(rt:agent-kit): живая мера гейта плана — plan-ask-live.sh, база unread 8 of 8 (RT-3887)
+8d87bb9e8 chore(rt:agent-kit): гейт плана разложен в дерево, журнал пакета (RT-3887)
+ceaf57979 feat(rt:agent-kit): роли читают план и разбор каноническим чтением, образец петли — окно plan-window (RT-3887)
+c86f651e9 feat(rt:agent-kit): судья окна знает точную форму и три роли, повтор дня с чтением ролей, мера знает хук (RT-3887)
+260488e59 feat(rt:agent-kit): набор гейта плана, защита новых путей, лёгкий путь только по команде главной (RT-3887)
+8c3b00507 feat(rt:agent-kit): хук plan-ask-guard.sh и строка plan_unread в таблице решений (RT-3887)
+6af1299ea fix(rt:agent-kit): plan-red берёт форму окна из вызова, хост не хранит превью в ответе; шаг 2.7 — метка с отпечатком (RT-3887)
+17dc4cd4e fix(rt:agent-kit): гейт плана засчитывает последний ход роли, а не первый (RT-3887)
+c90b6095b fix(rt:agent-kit): plan-run сверяет только метки шагов и одобрения, не журналы хуков (RT-3887)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
