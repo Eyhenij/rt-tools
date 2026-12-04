@@ -37,6 +37,7 @@ import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
 import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
+import { epicPlanOf } from './plan-epic.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
@@ -138,14 +139,17 @@ export function planAskInput(root, source) {
     const text = readFileSync(0, 'utf8');
     const input = text.trim() ? JSON.parse(text) : null;
     if (input?.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
-    const task = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
     return {
         input,
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
-        holds: (branch, sha) => approvalFault(source('marks').approval(branch), sha, task(branch), openRecords(root)) === null,
+        holds: holdsOf(root, source),
     };
 }
+
+/** Whether the approval mark of a branch holds for the plan commit: the window and the check of the files ask it. */
+export const holdsOf = (root, source) => (branch, sha) =>
+    approvalFault(source('marks').approval(branch), sha, branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch, openRecords(root)) === null;
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
 const decisionRefusal = (text) =>
@@ -334,7 +338,25 @@ export function planTree(sha, base = tmpdir()) {
 }
 
 /** Runs every check of the plan and writes the approval mark when the plan holds; returns the code. */
+/** The answer «Одобряю план <task>» chosen in a window of the exact form for this plan text: the window is the input of its call. */
+function exactAnswer(record, task, { hash, text }) {
+    const calls = new Map(record.flatMap((entry) => (Array.isArray(entry?.message?.content) ? entry.message.content : [])).filter((part) => part?.type === 'tool_use').map((part) => [part.id, part.input]));
+    return [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(calls.get((entry.message?.content ?? []).find?.((part) => part?.type === 'tool_result')?.tool_use_id), { key: task, hash, text }).exact);
+}
+
+/** The mark of an epic plan: the roles read its fingerprint and the owner chose the exact window on the epic branch. */
+function epicRed(epic, marks, record) {
+    const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
+    const fault = openRecords().holds(file) ? planProofFault({ hash: epic.hash, roles: pathRoles(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), epic.text), records: roleRecords(file), planFile: epic.path })?.text : `the record «${file}» is not a session record of this repository`;
+    const exact = !fault && exactAnswer(record, epic.key, epic);
+    if (!exact) return console.log(`plan-red: ${fault || `no chosen «Одобряю план ${epic.key}» in a window of the exact form: node tools/task-flow-script.mjs plan-window`}; no mark`), 1;
+    marks.writeApproval(epic.branch, { answer: `Одобряю план ${epic.key}`, plan: epic.sha, place: { record: file, uuid: exact.uuid }, planSha256: epic.hash, planPath: epic.path, epic: true });
+    return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
+}
+
 export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_LIMIT_MS) {
+    const epic = epicPlanOf(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), gitOut(['branch', '--show-current']).stdout.trim());
+    if (epic) return epicRed(epic, marks, record);
     let plan;
     try {
         plan = planOfBranch(git, model.words);
@@ -421,10 +443,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no mark`), 1;
-    // The host keeps no preview in the answer: the window is the input of the call the answer belongs to.
-    const calls = new Map(record.flatMap((entry) => (Array.isArray(entry?.message?.content) ? entry.message.content : [])).filter((part) => part?.type === 'tool_use').map((part) => [part.id, part.input]));
-    const windowOf = (entry) => calls.get((entry.message?.content ?? []).find?.((part) => part?.type === 'tool_result')?.tool_use_id);
-    const exact = [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(windowOf(entry), { key: task, hash: current.hash, text: current.text }).exact);
+    const exact = exactAnswer(record, task, current);
     if (!exact) {
         console.log(`plan-red: no chosen «Одобряю план ${task}» in a window of the exact form with the fingerprint ${current.hash.slice(0, 12)}: ask by node tools/task-flow-script.mjs plan-window; no mark`);
         return 1;

@@ -20,6 +20,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
+import { epicPlanOf } from './plan-epic.mjs';
 import { runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -42,6 +43,8 @@ export function textOf(file, { git, root, tasksDir = 'docs/tasks' }) {
         const plan = planOf(git, folderOf(branch, tasksDir));
         if (plan) return { path, text: plan.text, hash: plan.hash };
     }
+    const epic = branch && epicPlanOf(root, branch);
+    if (epic && path === epic.path) return { path, text: epic.text, hash: epic.hash };
     if (!existsSync(full)) return null;
     const text = effectivePlan(readFileSync(full, 'utf8'), '', []);
     return { path, text, hash: planHash(text) };
@@ -123,13 +126,6 @@ export function lightOf(root, text) {
     }
 }
 
-/** A plan of the epics names the branch in its branch field: the epic branch keeps the judge of questions until RT-3898. */
-function epicOf(root, branch, dir = 'docs/plans') {
-    const plans = join(root, dir);
-    const named = (text) => [...text.matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu)].some(([, one]) => one === branch);
-    return existsSync(plans) && readdirSync(plans).some((name) => name.endsWith('.md') && named(readFileSync(join(plans, name), 'utf8')));
-}
-
 const refuse = (text) => ({ refuse: true, text });
 const PASS = { refuse: false, text: '' };
 const AGAIN = 'правка — в коммит плана, затем роли';
@@ -150,12 +146,20 @@ export function planAsk(ctx) {
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
+    const about = planWindow(input.tool_input, { key, hash: '' }).about;
+    if (branch === (ctx.mainBranch ?? 'main')) return about ? refuse(`a plan is not approved on ${branch}: an epic plan on its epic branch, a task plan on its task branch`) : PASS;
+    const epic = epicPlanOf(root, branch, ctx.plansDir);
+    if (epic) {
+        if (!about) return PASS;
+        const fault = prove(epic.hash, epic.text, epic.path);
+        if (fault) return refuse(fault.text);
+        return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
+    }
     const plan = planOf(git, folder);
     const workingFile = join(root, folder, 'plan.md');
     if (!plan) {
         if (existsSync(workingFile)) return refuse(`plan.md of ${branch} is written and not committed: ${AGAIN}`);
-        const bare = /^[A-Z]+-\d+-/.test(branch) && !epicOf(root, branch, ctx.plansDir);
-        return bare && planWindow(input.tool_input, { key, hash: '' }).about ? refuse(`${branch} added no plan: nothing to approve — a task plan is approved on its own branch, an epic plan on the epic branch`) : PASS;
+        return /^[A-Z]+-\d+-/.test(branch) && about ? refuse(`${branch} added no plan: nothing to approve — a task plan is approved on its own branch, an epic plan on the epic branch`) : PASS;
     }
     const window = planWindow(input.tool_input, { key, hash: plan.hash, text: plan.text });
     const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
@@ -180,7 +184,7 @@ export function runPlanCommand(command, args, ctx) {
     const [file] = args.filter((arg, index) => !arg.startsWith('--') && args[index - 1] !== '--part');
     if (command === 'plan-window') {
         const branch = ctx.git.branch();
-        const plan = planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks'));
+        const plan = planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) ?? epicPlanOf(ctx.root, branch, ctx.plansDir);
         return plan ? { lines: [JSON.stringify(windowOf(keyOf(branch), plan.text))], code: 0 } : { lines: [`plan-window: the branch ${branch} added no plan`], code: 1 };
     }
     if (!file) return { lines: [`${command}: name the file — ${command} <file>`], code: 2 };

@@ -73,6 +73,26 @@ missing, or stays silent.
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
   A mark whose window the measure counts unread does not enter the list.
 
+### The branch and its plan
+
+- **Every file a branch changed outside the service directories is named by its approved plan.**
+  The footprint, the Modules row or a line «Файл добавлен» of the progress names it; a laid-out copy is
+  named by its resource. The end of a turn and the push refuse a file outside the plan by its name.
+- **A branch without a plan and with code is refused.**
+- **A file of the branch grows only within the Budget of its plan.**
+- **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
+  the first commit carrying the end-of-turn hook is history.
+- **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
+  The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
+  changes `D` and asks the check again.
+
+### The epic plan
+
+- **A window about a plan on the main branch is refused.** An epic plan is approved on its epic branch.
+- **On an epic branch a window about the plan stands after the roles read the epic plan, and only in the exact form.**
+  The fingerprint of the epic plan ignores the column «Состояние»: a merged task does not reopen it.
+- **`plan-red` on an epic branch writes the approval mark of the epic plan.**
+
 ### The measure
 
 - **`plan-ask-live.sh --count` reports the windows and exits that passed without proofs for `H`.**
@@ -80,16 +100,18 @@ missing, or stays silent.
 ## What is out of scope
 
 - Whether the findings of a role and its verdict are right: the roles and the owner judge that.
-- Whether the code of the branch follows the approved plan: the subdomain of RT-3898.
-- A window about a plan on the epic branch and on the main branch: the judge of questions holds it until
-  RT-3898. On a task branch without a plan such a window is refused, with «nothing to approve».
+- A window about a plan on a task branch without a plan is refused with «nothing to approve».
+- The server side: a task PR into an epic branch runs no pipeline, and the push of another machine
+  without the push set is not judged.
 - A plan retold in the text of a turn without a window, a forged main branch, a record written by a script
   with a computed path and roles started by a host program.
 
 ## Contract
 
 The commands of the engine, all through `task-flow-script.mjs`: `plan-read`, `plan-run`, `plan-window`
-(prints the exact-form window of the current plan), `plan-ask-call` (the verdict of the hook).
+(prints the exact-form window of the current plan), `plan-ask-call` (the verdict of the hook),
+`plan-drift-call [--branch <name>] [--push]` (the files of a branch against its plan) and
+`plan-diff-read [--part N]` (the plan and the diff for `qa-engineer`).
 
 ### Refusal codes
 
@@ -137,3 +159,4 @@ None.
 ## History of changes
 
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
+- 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.

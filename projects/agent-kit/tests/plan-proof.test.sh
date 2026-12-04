@@ -209,9 +209,45 @@ report "SC-AK-2132 — метка держит, план тот же — окн�
 (cd "$R" && git checkout -qb RT-2-bare origin/main)
 report "SC-AK-2131 — ветка задачи без плана — окно одобрения отказано: nothing to approve" "$(ask "$WIN" false | grep -c 'nothing to approve')" 1
 report "SC-AK-2131 — ветка задачи без плана — обычное окно проходит" "$(ask "$PLAIN" false | jq -r .refuse)" false
-mkdir -p "$R/docs/plans" && printf '**Эпик:** RT-2 · **Ветка эпика:** `RT-2-bare`\n' >"$R/docs/plans/epic.md"
-report "SC-AK-2131 — ветка эпика без плана задачи — окно одобрения остаётся судье" "$(ask "$WIN" false | jq -r .refuse)" false
-(cd "$R" && rm -rf docs/plans && git checkout -q "$BR")
+(cd "$R" && git checkout -q "$BR")
+
+# --- SC-AK-2170 — окно о плане на главной отказано ---------------------------------------------------
+(cd "$R" && git checkout -q main)
+report "SC-AK-2170 — главная: окно о плане — отказ с выходом на ветку эпика" "$(ask "$WIN" false | grep -c 'is not approved on main: an epic plan on its epic branch')" 1
+report "SC-AK-2170 — главная: обычное окно проходит" "$(ask "$PLAIN" false | jq -r .refuse)" false
+
+# --- SC-AK-2171 — окно о плане эпика: точная форма и отпечаток без столбца состояния ------------------
+EP=docs/plans/epic.md
+(cd "$R" && git checkout -qb RT-2-epic origin/main && mkdir -p docs/plans &&
+    printf '# Эпик\n\n**Эпик:** RT-2 · **Ветка эпика:** `RT-2-epic`\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-3 · первая | ждёт |\n' >"$EP" &&
+    git add -A && "${G[@]}" commit -qm epic)
+HE="$(hash_of "$EP")"
+EWIN="$(eng plan-window)"
+report "SC-AK-2171 — plan-window ветки эпика — окно плана эпика" "$(printf '%s' "$EWIN" | jq -r '.questions[0].question')" 'Одобряете план RT-2?'
+report "SC-AK-2171 — окно не в точной форме — отказ" "$(ask "$WIN" false | grep -c 'epic plan stands only in the exact form')" 1
+report "SC-AK-2171 — окно точной формы проходит" "$(ask "$EWIN" false | jq -r .refuse)" false
+sed -i.bak 's/| ждёт |/| влита |/' "$R/$EP" && rm -f "$R/$EP.bak"
+report "SC-AK-2171 — смена состояния задачи отпечаток не меняет" "$(hash_of "$EP")" "$HE"
+printf '| 2 | RT-4 · вторая | ждёт |\n' >>"$R/$EP"
+report "SC-AK-2171 — новая строка задачи меняет отпечаток" "$( [ "$(hash_of "$EP")" != "$HE" ] && echo сменён)" сменён
+(cd "$R" && git checkout -q -- "$EP")
+report "SC-AK-2171 — без чтения ролями — отказ называет роль" "$(decision "$(call "$EWIN")")/$(says 'product-strategist')" "deny/названо"
+
+# --- SC-AK-2172 — plan-red ветки эпика пишет метку плана эпика ---------------------------------------
+P_SAVED="$P" SUB_SAVED="$SUB"
+session e1
+for r in "ps product-strategist" "gc goal-critic"; do set -- $r; role "$1" "$2" "PLAN-REVIEW $HE ok" "plan-read $EP"; done
+role qa qa-engineer "PLAN-REVIEW $HE ok" "plan-read $EP" "plan-run $EP"
+report "SC-AK-2172 — роли прочли план эпика — окно проходит" "$(decision "$(call "$EWIN")")" PASS
+HOME_R="$TMP/recs/$(printf '%s' "$R" | tr '/.' '--')"
+mkdir -p "$HOME_R" && cp -R "$TMP/e1" "$HOME_R/e1"
+jq -cn --argjson w "$EWIN" '{type:"assistant",message:{content:[{type:"tool_use",id:"w1",name:"AskUserQuestion",input:$w}]}}' >"$HOME_R/e1.jsonl"
+jq -cn '{type:"user",uuid:"u1",toolUseResult:{answers:{"Одобряете план RT-2?":"Одобряю план RT-2"}},message:{content:[{type:"tool_result",tool_use_id:"w1",content:"ok"}]}}' >>"$HOME_R/e1.jsonl"
+red="$(cd "$R" && RT_FLOW_RECORDS_HOME="$TMP/recs" RT_FLOW_TRANSCRIPT="$HOME_R/e1.jsonl" node "$ENGINE" plan-red 2>&1)"
+report "SC-AK-2172 — plan-red пишет метку плана эпика" "$(printf '%s' "$red" | grep -c 'approval mark of the epic plan is written')" 1
+report "SC-AK-2172 — метка несёт отпечаток плана эпика" "$(jq -r '.planSha256 + " " + (.epic|tostring)' "$R/$(cd "$R" && git rev-parse --git-common-dir)/rt-kit/approval/RT-2-epic.json" 2>/dev/null)" "$HE true"
+(cd "$R" && git checkout -q "$BR")
+P="$P_SAVED" SUB="$SUB_SAVED"
 
 # --- SC-AK-2133 — инцидент: роли прочли прежний отпечаток ---------------------------------------------
 printf '\n## Decisions\n\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"

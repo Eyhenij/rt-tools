@@ -397,7 +397,7 @@ report "правило: объявлено только существующее
 # девятый — отказ окна разрешения среды ночью `night-permission-guard.sh`, то же правило; тридцатый —
 # отказ второго запуска роли `role-once-guard.sh`, правило `turn-conduct`; тридцать первый — отказ окна о
 # плане и выхода из режима плана без чтения ролями `plan-ask-guard.sh`, правило `task-flow`.
-report "правило: объявление есть у проверок" "$(grep -l '^RT_GUARD_RULE=' "$HOOKS"/*.sh | wc -l | tr -d ' ')" "31"
+report "правило: объявление есть у проверок" "$(grep -l '^RT_GUARD_RULE=' "$HOOKS"/*.sh | wc -l | tr -d ' ')" "32"
 
 tree="$(fixture_tree)"
 gate_in() {

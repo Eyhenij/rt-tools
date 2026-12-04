@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/plan-text.mjs · f8a78b6503fc · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/plan-text.mjs · 3408bbcb16b9 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -34,6 +34,7 @@ export const LIFT = {
     replacement:
         /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner's word):\s+«.+»)?\s*$/u,
     overrun: /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu,
+    added: /^-\s+\*\*(?:Файл добавлен|File added):\*\*\s+`?([^`\s]+)`?\s+—\s+\S/u,
 };
 
 /** The items of a text an overrun word stands in: a list item or a paragraph, spaces folded. */
@@ -53,14 +54,20 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/** The replacement lines of a progress, in their order. */
+/** The replacement lines and the lines «Файл добавлен» of a progress, in their order: both revise the plan. */
 const replacements = (progress) =>
     String(progress ?? '')
         .split('\n')
-        .filter((line) => LIFT.replacement.test(line));
+        .filter((line) => LIFT.replacement.test(line) || LIFT.added.test(line));
 
-export function effectivePlan(plan, progress, bodies = []) {
-    const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress)), ...bodies.flatMap(overrunItems)];
+/** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
+const revisionsOf = (progress, last) => {
+    const [mine, theirs] = [progress, last].map((one) => [...replacements(one), ...overrunItems(decisionsOf(one))]);
+    return mine.every((one) => theirs.includes(one)) ? theirs : mine;
+};
+
+export function effectivePlan(plan, progress, bodies = [], last = progress) {
+    const revisions = [...revisionsOf(progress, last), ...bodies.flatMap(overrunItems)];
     const base = normalized(plan).replace(/\n+$/, '');
     return revisions.length === 0 ? `${base}\n` : `${base}\n\n## Revisions\n\n${revisions.join('\n')}\n`;
 }
@@ -76,11 +83,12 @@ export function planOf(git, folder) {
     if (!sha) return null;
     const plan = git.versionAt(file, sha) ?? '';
     const working = `${folder}/progress.md`;
-    const progress = existsSync(working) ? readFileSync(working, 'utf8') : git.lastVersion(working) ?? '';
+    const last = git.lastVersion(working) ?? '';
+    const progress = existsSync(working) ? readFileSync(working, 'utf8') : last;
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(plan, progress, bodies);
+    const text = effectivePlan(plan, progress, bodies, last);
     return { sha, text, hash: planHash(text) };
 }
 
