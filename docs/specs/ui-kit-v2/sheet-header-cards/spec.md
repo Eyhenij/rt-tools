@@ -1,6 +1,6 @@
 # The header of a bottom sheet and the cards of choice
 
-**Status:** in force · **Revision:** 23 November 2026 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 28 November 2026 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the bottom sheet of the second kit, the panel of choice in the bottom sheet, the
 select, the multiselect, the autocomplete and the dynamic selector of the second kit
 **Laws:** `frontend-application`, `verifiability`, `reuse-first`
@@ -22,6 +22,12 @@ and dropped what the person had typed.
 - **The header of a sheet** — the line at the top of a bottom sheet: the close button, the title
   and the action.
 - **The action of a sheet** — the one button that ends the work in the sheet: done or apply.
+- **The place of the main action** — the line of the sheet footer where the action of a sheet stands
+  at the full width; the field sheets of the kit stand in it since task RT-3748.
+- **The info line of a footer** — a short line above the main action, in its centre: the chosen
+  period, the count of chosen values.
+- **An icon button of the header** — a round button with an icon on the right of the header, of the
+  same look as the close button.
 - **A card of choice** — an option of a list drawn as a box of its own, with the label on the left
   and the mark on the right.
 - **A choice not applied** — what the person marked or typed in a sheet whose result reaches the
@@ -29,10 +35,10 @@ and dropped what the person had typed.
 
 ### What it is called in the interface
 
-The person sees a close button on the left of the header, the title in its centre and a filled
-button «Done» or «Apply» on the right. The options of a list are cards with a radio button, a
-checkbox or a switch on the right. The question before closing offers «Apply», «Do not apply» and
-«Cancel».
+The person sees a close button on the left of the header, the title in its centre, icon buttons
+on the right, and «Done» or «Apply» at the full width of the footer. The options of a list are
+cards with a radio button, a checkbox or a switch on the right. The question before closing offers
+«Apply», «Do not apply» and «Cancel».
 
 ## Rules
 
@@ -47,16 +53,16 @@ checkbox or a switch on the right. The question before closing offers «Apply»,
   the second screen of a sheet shows a back chevron in that place, subdomain `sheet-stack`, and a
   side panel drawn as a sheet whose header switched its back arrow off draws no «×», subdomain
   `aside/phone-sheet`.
-- **The action of a sheet stands on the right of its header as a filled button.** A choice of
-  several values shows the done button there in both of its looks, the list and the toggles. The
-  dynamic selector and the page filters show the apply button there. In the sheet the dynamic
-  selector draws no buttons of its own: the apply button of the header is off while nothing is
+- **The action of a sheet stands in the place of the main action, at the full width of its
+  footer.** A choice of several values shows the done button there in both of its looks, the list
+  and the toggles. The dynamic selector and the page filters show the apply button there. In the
+  sheet the dynamic selector draws no buttons of its own: its apply button is off while nothing is
   marked or the list is loading, and the close button of the sheet cancels. The sheets of a time,
-  of a date with time and of a period show there the done or the apply button, and the panel
-  below keeps no such button: its footer holds the now button, the chosen value, the length of
-  the period and the reset. The panel of a period draws no title of its own there: the header of
-  the sheet carries it. The sheet of a date without time has no action: a day is chosen by a
-  touch. The footer stays for what an application puts there.
+  of a date with time, of a date without time and of a period show there the done or the apply
+  button, and the panel above keeps no such button: its footer holds the now and the today
+  buttons. The panel of a period draws no title of its own there: the header of the sheet carries
+  it. Changed by task RT-3748: the action stood on the right of the header as a filled button, and
+  the date without time had none; the field sheets are the subdomain `../sheet-fields/spec.md`.
 - **The time in a sheet is chosen by a wheel.** The hours and the minutes scroll under a band
   that stands in the centre, and the value that stopped under the band is the chosen one; a value
   pressed is scrolled under the band. A value outside the bounds is not taken, and the wheel
@@ -70,9 +76,20 @@ checkbox or a switch on the right. The question before closing offers «Apply»,
   time is not a choice: the sheet closes
   without a question, and the done button writes it. Next to a field on a wide screen the
   columns stay lists with no time until one is pressed.
-- **The sheet of the page filters has a reset in its footer.** The reset reports to the
+- **A sheet has a place for its main action in the footer and a place for icon buttons in the
+  header.** The main action stands as a line of its own at the full width of the footer, the last
+  in it. The info line stands as a line of its own above it, in its centre, muted. The nodes of the
+  footer an application puts there, its footer template and the footer of a side panel stand
+  between them; the footer template replaces those nodes only, never the two places. A footer with
+  nothing in it takes no room. The right of the header holds one button or several icon buttons,
+  8 px apart, and the title stays in the centre. A delete button, where a sheet has one, is always the
+  last on the right. An icon button of the header is the kit icon button, secondary, round, 40 by 40,
+  as the close button is. The field sheets of the kit stand in these places since task RT-3748,
+  subdomain `../sheet-fields/spec.md`.
+- **The sheet of the page filters has a reset icon button in its header.** The reset reports to the
   application, which clears the filters; the sheet stays open and no longer counts an input as not
-  applied. With no filter set and nothing typed the reset is off.
+  applied. With no filter set and nothing typed the reset is off. Task RT-3748 moved it from the
+  footer, subdomain `../sheet-fields/spec.md`.
 - **A list of choice in the sheet is drawn as cards.** A card holds the label and an optional
   description on the left and the mark on the right: the kit radio button for a choice of one
   value, the kit checkbox for a choice of several, the kit switch in the toggles look. The lists
@@ -114,16 +131,18 @@ checkbox or a switch on the right. The question before closing offers «Apply»,
   choice not applied.** The dynamic selector asks with marks set. The page filters ask when a field
   of the sheet — of the browser or of the kit — holds a value other than at the opening or after
   the reset, and when the application says the filters are changed. A value typed or picked and
-  returned is no change. The sheets of a time, of a date with time and of a period ask with a value chosen and
-  not applied. The question offers three answers: apply, do not apply, cancel. It stands at the
+  returned is no change. The sheets of a time, of a date and of a period ask with a value chosen and
+  not applied; the other field sheets ask with a mark not applied. The question offers three answers: apply, do not apply, cancel. It stands at the
   bottom of the screen as an action sheet of a phone, two cards: the first holds the title, the
   message, the red «do not apply» and «apply», the second holds «cancel» alone. The focus goes to
   «apply»; the sheet under it is out of reach, and the cancel answer returns the focus to where
   the close was asked from. The answer
   "do not apply" is reported apart from the closing: the page filters pass it to the application,
   which owns the fields and returns them to the applied values. With nothing changed the sheet
-  closes at once. Every other sheet closes without a question: its choice is written on every
-  press, and what is typed in a search is not data.
+  closes at once. A menu sheet and a select whose tap applies close without a question: their
+  choice is written on the tap, and what is typed in a search is not data. Changed by task
+  RT-3748: until it every other field sheet wrote its choice on every press and closed without a
+  question; the field sheets are the subdomain `../sheet-fields/spec.md`.
 - **Every sheet locks the scroll of the page and closes by Escape.** The sheets of the date fields
   and of the page filters do it the same as a panel of choice. Escape pressed inside a sheet goes
   no further: a side panel or a dialog around the sheet does not close by it. Escape already
@@ -222,3 +241,10 @@ None.
 |            | first question, `rtPreloadSheetConfirm` waits for it in specs; a failed load takes the question off,  |
 |            | scenario 1920; the radio of a select card comes with the first cards, its place keeps the size of the |
 |            | radio; the look is unchanged (RT-3709)                                                                |
+| 2026-11-27 | The place of the main action and the info line in the footer, icon buttons of the header,             |
+|            | scenarios 1923…1926 (RT-3747)                                                                         |
+| 2026-11-27 | The more behind «⋮» in the header and its second screen; moved with scenarios 1927…1933 into the      |
+|            | subdomain `../sheet-more/spec.md` on 28 November (RT-3747)                                            |
+| 2026-11-28 | The action of every field sheet in the footer, the date without time with «Apply», the reset of the   |
+|            | page filters in the header, the field sheets ask; scenarios 1755, 1760, 1762, 1763, 1767, 1793 and    |
+|            | 1918 follow their tests; the field sheets are the subdomain `../sheet-fields/spec.md` (RT-3748)       |

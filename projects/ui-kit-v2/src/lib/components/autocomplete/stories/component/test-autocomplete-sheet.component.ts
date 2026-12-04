@@ -33,6 +33,9 @@ export class TestRtAutocompleteSheetComponent {
 
     public sheet: boolean = true;
 
+    /** `false` — подсказки в шторке строками, как у поля, а не карточками. */
+    public sheetCards: boolean = true;
+
     /** Значение поля: его подсказка в шторке отмечена радиокнопкой. */
     public chosen: string = 'Мурманск';
 

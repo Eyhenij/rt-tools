@@ -35,7 +35,7 @@ export namespace IRtDynamicSelectorParts {
         readonly highlightSearch: Signal<boolean>;
         /** Пункты рисуются карточками: окно открыто в шторке, и карточки не выключены. */
         readonly cards: Signal<boolean>;
-        /** Окно открыто в шторке: «Применить» стоит в её шапке, закрывает кнопка шторки — своих кнопок окно не рисует. */
+        /** Окно открыто в шторке: «Применить» стоит в её подвале, закрывает кнопка шторки — своих кнопок окно не рисует. */
         readonly inSheet: Signal<boolean>;
     }
 

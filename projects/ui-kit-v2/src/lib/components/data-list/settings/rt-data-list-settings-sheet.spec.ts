@@ -41,7 +41,7 @@ describe('Настройки списка на телефоне — шторка
         resetMediaQueries();
     });
 
-    it('SC-UKV-1809 — настройки списка поднимаются шторкой, «Сохранить» справа в шапке', async (): Promise<void> => {
+    it('SC-UKV-1809 — настройки списка поднимаются шторкой, «Сохранить» в подвале на всю ширину', async (): Promise<void> => {
         setMediaQueryMatches('(max-width: 480px)', true);
         TestBed.configureTestingModule({ providers: [...provideRtKitTesting()] });
         // Тем же вызовом панель открывает сам список кита.
@@ -60,12 +60,12 @@ describe('Настройки списка на телефоне — шторка
         app.tick();
 
         expect(node('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
-        expect(node('data-list-settings-save')?.closest('[qa-dataid="aside-sheet-main"]')).not.toBeNull();
-        // «Отмена» подвала только закрывает: в шторке её роль у «×», и подвала нет.
-        expect(node('data-list-settings-cancel')).toBeNull();
+        expect(node('data-list-settings-save')?.closest('[qa-dataid="bottom-sheet-footer"]')).not.toBeNull();
+        // «Отмена» подвала только закрывает: в шторке её прячет модификатор подвала, роль у «×».
+        expect(node('data-list-settings-cancel')?.closest('.rt-aside-footer--close-hidden')).not.toBeNull();
         expect(node('aside-subtitle')?.closest('[qa-dataid="bottom-sheet-header"]')).not.toBeNull();
 
-        // Кнопка в шапке — та же кнопка подвала: до правки она так же заперта.
+        // До правки кнопка заперта.
         expect(node('data-list-settings-save')?.hasAttribute('disabled')).toBe(true);
         document.querySelector<HTMLElement>('[qa-dataid="data-list-settings-vertical"] [qa-dataid="toggle-switch-control"]')?.click();
         app.tick();

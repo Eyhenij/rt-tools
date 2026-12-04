@@ -284,6 +284,21 @@
            самом хосте, поэтому правило шага — на нём же. */
         @include kv.radius-steps('--rt-btn-radius');
 
+        /* Место «только значок» — вид «×» шапки шторки: круг 40 со значком 20 на спокойной заливке,
+           цвет темы не читается. Правило стоит после шагов скругления: место сильнее входа `radius`. */
+        &--place-icon {
+            --rt-btn-height: var(--rt-control-height-md);
+            --rt-btn-icon-size: var(--rt-size-5);
+            --rt-btn-spinner-size: var(--rt-size-5);
+            --rt-btn-radius: var(--rt-radius-full);
+            --rt-btn-bg: var(--rt-color-bg-surface-subtle);
+            --rt-btn-bg-hover: var(--rt-icon-button-color-bg-hover);
+            --rt-btn-bg-active: var(--rt-icon-button-color-bg-hover);
+            --rt-btn-color: var(--rt-color-text-primary);
+            --rt-btn-border-color: transparent;
+            --rt-btn-border-color-hover: transparent;
+        }
+
         &--loading {
             cursor: wait;
             pointer-events: none;
