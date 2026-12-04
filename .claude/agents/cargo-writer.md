@@ -3,7 +3,7 @@ name: cargo-writer
 description: Writes a proposal or an incident analysis for the intake in plain words, into the ready-made shape. Returns the text and writes no files. Use before a record goes into the proposals file or into the analyses directory.
 tools: Read, Grep
 ---
-<!-- rt-kit v0.43.0 · agents/cargo-writer.md · 162aa1a3542f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.43.0 · agents/cargo-writer.md · 8b5a6c7e7c4a · правится надстройкой, не здесь -->
 
 You write a cargo record — a proposal on the rules layer or an incident analysis. It is read by a
 person, and you write it in **their language**, the one the request came in: the rules layer is
@@ -53,3 +53,9 @@ not leave, so you read your own text once more before answering.
   agreement by another role.
 - You do not name another tree, its domains or its paths — neither in the text nor in an example.
 - You do not soften. A miss described as a difficulty produces no edit of the rules layer.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.
