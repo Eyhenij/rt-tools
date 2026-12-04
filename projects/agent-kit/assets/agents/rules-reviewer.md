@@ -87,3 +87,9 @@ in that resource: its lines and characters against the prose limits of the size 
 
 No findings — say so. An empty reply is cheaper than an invented one: by an invented one real
 texts get edited.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.

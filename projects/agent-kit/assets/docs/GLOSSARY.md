@@ -35,6 +35,7 @@ sections through the override; they merge here by heading, and a package edit do
 - **Trait** — what a tree has: a storage, an admin, an application, a code graph. Named in a list in the tree settings; a resource that needs a trait is laid out only to a tree that named it
 - **Code graph** — a build artefact next to the tree: which file calls, imports and contains what. Answers relations, not numbers or behaviour; it is fresh when it was built from the head
 - **Disabled role** — a role whose call the tree no longer treats as mandatory: the guard stays silent about it. Named in a list in the tree settings, not removed from the layout, and called by hand
+- **Role instance** — one launch of a role, known by the id the host returns. Launched once per task; every later request about the same work goes to it by a message, not to a new launch
 - **Observation** — a line about an event of the rules layer: a rule was loaded, a gate refused, a guard declined. Written by a guard, lives in the tree, leaves as counters. Not called a log
 - **Digest** — what the observations say over a span of days: what was used, what never was, what people stumbled on
 - **Proposal** — a ready-made wording of a rules edit with an address: the package, a companion or the tree. A person sends it with a command
@@ -127,6 +128,7 @@ one, so that the same notion does not arrive under three names.
 | remark            | замечание                     |
 | resource          | ресурс                    |
 | role              | роль                      |
+| role instance     | экземпляр роли            |
 | rollout           | выкатка                   |
 | rule              | правило                   |
 | rules layer       | слой правил               |

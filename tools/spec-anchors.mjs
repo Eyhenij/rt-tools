@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/spec-anchors.mjs · 310af16f69a6 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/spec-anchors.mjs · 310af16f69a6 · правится надстройкой, не здесь
 /**
  * The binding of a rule to code and the laws a spec applies.
  *

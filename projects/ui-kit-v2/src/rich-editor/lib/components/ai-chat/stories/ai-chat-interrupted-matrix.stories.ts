@@ -300,7 +300,7 @@ export const Rtl: TStory = {
 const TIP_GAP_PX: number = 4;
 
 /**
- * Наведение показывает подсказку «Спросить снова» по середине кнопки, не закрывая её; уход курсора
+ * Наведение показывает подсказку «Спросить ещё раз» по середине кнопки, не закрывая её; уход курсора
  * её прячет. Сторону выбирает подсказка кита — сверху, а без места снизу. Подсказка живёт в
  * оверлее: ищется по всему документу и мерится, когда два кадра подряд стоит на одном месте.
  */
@@ -308,7 +308,7 @@ async function expectTooltip(cell: HTMLElement): Promise<void> {
     const host: HTMLElement = cell.querySelector<HTMLElement>(ASK) as HTMLElement;
     const tip: () => HTMLElement | undefined = (): HTMLElement | undefined =>
         Array.from(document.querySelectorAll<HTMLElement>('[role="tooltip"]')).find(
-            (node: HTMLElement): boolean => (node.textContent ?? '').trim() === 'Спросить снова'
+            (node: HTMLElement): boolean => (node.textContent ?? '').trim() === 'Спросить ещё раз'
         );
     let last: string = '';
 
@@ -320,7 +320,7 @@ async function expectTooltip(cell: HTMLElement): Promise<void> {
         last = now;
 
         return settled;
-    }, 'подсказки «Спросить снова» на месте');
+    }, 'подсказки «Спросить ещё раз» на месте');
     const box: DOMRect = (tip() as HTMLElement).getBoundingClientRect();
     const button: DOMRect = host.getBoundingClientRect();
     const middle: number = box.left + box.width / 2 - (button.left + button.width / 2);
@@ -332,7 +332,7 @@ async function expectTooltip(cell: HTMLElement): Promise<void> {
     expectThat(Math.abs(middle) <= 1, `подсказка сдвинута от середины кнопки на ${middle}`);
 }
 
-/** «Спросить снова»: обычное, наведение, фокус с клавиши, отключено на время отправки. */
+/** «Спросить ещё раз»: обычное, наведение, фокус с клавиши, отключено на время отправки. */
 export const States: TStory = {
     args: { part: 'states' },
     parameters: { pseudo: storyPseudoParameters('[qa-dataid="ai-chat-ask-again"] .rt-icon-button') },

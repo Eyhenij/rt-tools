@@ -1,5 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { ApplicationRef, ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 import { createRtFixture, hostClasses, qa, textOf } from '../../../testing/rt-kit-testing';
@@ -191,5 +191,118 @@ describe('RtTextareaComponent', (): void => {
 
     it('отключение входом тоже доходит до нативного поля', (): void => {
         expect(field(setup({ disabled: true })).disabled).toBe(true);
+    });
+
+    describe('рост по тексту', (): void => {
+        it('SC-UKV-2122 — `grow="content"` начинает с одной строки, без уголка, с классом роста', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content', rows: 5, resize: 'vertical' });
+
+            expect(field(fixture).rows).toBe(1);
+            expect(field(fixture).style.resize).toBe('none');
+            expect(hostClasses(fixture)).toContain('rt-textarea--grow--content');
+        });
+
+        it('SC-UKV-2122 — в росте по тексту поле пишет себе высоту текста с чертами рамки', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content' });
+            const node: HTMLTextAreaElement = field(fixture);
+            Object.defineProperty(node, 'scrollHeight', { configurable: true, value: 57 });
+            node.style.borderTopWidth = '1px';
+            node.style.borderBottomWidth = '1px';
+
+            type(fixture, 'первая\nвторая\nтретья');
+            fixture.detectChanges();
+
+            expect(node.style.height).toBe('59px');
+        });
+
+        it('SC-UKV-2122 — смена ширины поля пересчитывает высоту: узкое поле переносит больше строк', (): void => {
+            const watched: ResizeObserverCallback[] = [];
+            const original: unknown = (window as { ResizeObserver?: unknown }).ResizeObserver;
+            (window as { ResizeObserver?: unknown }).ResizeObserver = class {
+                constructor(callback: ResizeObserverCallback) {
+                    watched.push(callback);
+                }
+
+                public observe(): void {
+                    // запись не нужна: колбэк зовёт тест
+                }
+
+                public disconnect(): void {
+                    // запись не нужна
+                }
+            };
+            try {
+                const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content' });
+                TestBed.inject(ApplicationRef).tick();
+                const node: HTMLTextAreaElement = field(fixture);
+                node.style.borderTopWidth = '0px';
+                node.style.borderBottomWidth = '0px';
+                Object.defineProperty(node, 'scrollHeight', { configurable: true, value: 40 });
+                expect(node.style.height).not.toBe('40px');
+
+                watched[0]([{ contentRect: { width: 120 } } as ResizeObserverEntry], {} as ResizeObserver);
+                TestBed.inject(ApplicationRef).tick();
+
+                expect(node.style.height).toBe('40px');
+            } finally {
+                (window as { ResizeObserver?: unknown }).ResizeObserver = original;
+            }
+        });
+
+        it('SC-UKV-2122 — наблюдатель ширины следит за полем в росте и не заводится у `fixed`', (): void => {
+            const observed: Element[] = [];
+            const original: unknown = (window as { ResizeObserver?: unknown }).ResizeObserver;
+            (window as { ResizeObserver?: unknown }).ResizeObserver = class {
+                public observe(node: Element): void {
+                    observed.push(node);
+                }
+
+                public disconnect(): void {
+                    // запись не нужна
+                }
+            };
+            try {
+                const plain: ComponentFixture<RtTextareaComponent> = setup({ rows: 3 });
+                TestBed.inject(ApplicationRef).tick();
+                expect(observed).not.toContain(field(plain));
+
+                const grown: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content' });
+                TestBed.inject(ApplicationRef).tick();
+                expect(observed).toContain(field(grown));
+            } finally {
+                (window as { ResizeObserver?: unknown }).ResizeObserver = original;
+            }
+        });
+
+        it('SC-UKV-2123 — поле, вернувшееся к `fixed`, снимает высоту роста', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ grow: 'content', rows: 3 });
+            type(fixture, 'текст');
+            fixture.componentRef.setInput('grow', 'fixed');
+            fixture.detectChanges();
+
+            expect(field(fixture).style.height).toBe('');
+            expect(field(fixture).rows).toBe(3);
+        });
+
+        it('SC-UKV-2123 — в `fixed` высоту, вытянутую уголком, ввод не сбрасывает', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ rows: 3 });
+            field(fixture).style.height = '140px';
+
+            type(fixture, 'новый текст');
+            fixture.detectChanges();
+
+            expect(field(fixture).style.height).toBe('140px');
+        });
+
+        it('SC-UKV-2123 — по умолчанию поле прежнее: строки и уголок по входам, высоту не пишет', (): void => {
+            const fixture: ComponentFixture<RtTextareaComponent> = setup({ rows: 4 });
+
+            type(fixture, 'текст');
+
+            expect(field(fixture).rows).toBe(4);
+            expect(field(fixture).style.resize).toBe('vertical');
+            expect(field(fixture).style.height).toBe('');
+            expect(hostClasses(fixture)).not.toContain('rt-textarea--grow--content');
+        });
     });
 });
