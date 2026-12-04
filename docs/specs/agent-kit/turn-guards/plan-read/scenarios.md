@@ -161,3 +161,115 @@ When `plan-ask-live.sh --count` runs
 Then it reports `unread: 8 of 8`
 
 Not covered: the record of the incident lies only on this machine; `projects/agent-kit/tests/real-data/plan-ask-live.sh --count` is run by hand, and step 5.4 of RT-3887 measured `unread: 8 of 8`.
+
+### SC-AK-2154 — a file the plan names passes
+
+Given an approved plan whose footprint names `src/a.mjs` by its exact path and whose Modules row names `src/b.mjs:run`
+When the branch changes both files and `plan-drift-call` runs
+Then the verdict is `{"refuse":false}`
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2155 — a file outside the plan is refused by name
+
+Given the same plan and a branch that also changes `src/c.mjs`, which the plan names neither by path nor by a directory
+When `plan-drift-call` runs
+Then it refuses and names `src/c.mjs`; a directory, a mask or a bare file name in the footprint names nothing
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2156 — a deleted, an untracked and a renamed file are judged as changed
+
+Given a branch that deletes an unnamed file, leaves an unnamed untracked file and renames a named file to an unnamed path
+When `plan-drift-call` runs
+Then it refuses and names the deleted file, the untracked file and the new name
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2157 — a copy laid out from the package is named by its resource
+
+Given a plan naming `projects/agent-kit/assets/hooks/x.sh` and a branch changing it and its copy `.claude/hooks/x.sh`, whose header names the resource `hooks/x.sh`
+When `plan-drift-call` runs
+Then the copy passes; a copy whose resource the plan does not name is refused
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2158 — the service directories pass
+
+Given a branch changing files under `docs/tasks/`, `docs/archive/`, `docs/plans/` and the proposals of the tree
+When `plan-drift-call` runs
+Then none of them is named
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2159 — a branch without a plan and with code is refused
+
+Given a task branch with no plan commit and a branch without a task key, each changing a file outside the documents, and the main branch doing the same
+When `plan-drift-call` runs on each
+Then the first two are refused with «план не одобрен», and the main branch is not judged
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2160 — a mark that does not hold refuses
+
+Given a plan approved for an older fingerprint and a branch whose files the plan names
+When `plan-drift-call` runs
+Then it refuses with «план изменён после одобрения: роли и окно»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2161 — a light plan with a diff of the full path refuses
+
+Given a plan with `**Path:** лёгкий` and a branch whose diff the review path calls full
+When `plan-drift-call` runs
+Then it refuses with «роли и окно»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2162 — a file past its budget refuses
+
+Given a Budget row with `src/a.mjs` up to 10 lines and the branch growing it to 12
+When `plan-drift-call` runs
+Then it refuses and names the file with both numbers
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2163 — the line «Файл добавлен» widens the footprint and asks for the roles again
+
+Given an approved plan and a progress line `- **Файл добавлен:** src/c.mjs — <reason>`
+When the effective plan is taken and `plan-drift-call` runs
+Then `src/c.mjs` is named, the fingerprint changes and the mark stops holding until the roles and the window
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2164 — a merge brings no file of the base, and an edit inside it stands only in a file of both sides
+
+Given a branch that merged its base, a merge that resolved a conflict in a file both sides changed, and a merge that edited a third file
+When `plan-drift-call` runs
+Then the files of the base are not judged, the resolved file passes, and the third file is refused
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2165 — the epic branch judges the tasks merged after the hook and its own commits
+
+Given an epic branch with a task merged before the first commit carrying `plan-drift-stop.sh`, the merge that carried it, a task merged after it with a file outside its plan and an own commit with code
+When `plan-drift-call` runs on the epic branch
+Then the earlier task is history, the carrying merge is judged by its task plan, the later task is refused with its key, and the own commit is refused with «код эпика приходит слиянием задачи»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2166 — a branch on the server ahead of the check refuses
+
+Given a branch whose server copy holds a commit with a file outside the plan that the local branch no longer has
+When `plan-drift-call` runs at the end of a turn
+Then it refuses with «ветка ушла мимо проверки»
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2167 — the key `--branch` judges a named branch without checking it out
+
+Given the checked-out branch A and a branch B with a file outside its plan
+When `plan-drift-call --branch B` runs
+Then it judges B by its own plan and leaves the working copy on A
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
