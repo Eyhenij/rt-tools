@@ -6,11 +6,10 @@ Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
 - **Stage:** 2 of 6 — хуки сдачи на одном разборе
-- **Done:** этап 1: main 32b11fce5 влит (e67dda086); разбор вызова `measure/pr-call.mjs`, вход
-  `checks/pr-call.mjs`, помощник `hooks/pr-call.sh`; классы действия в `action-of.mjs` по записи
-  разбора; `azure-pr-call.test.sh` — 48 ok, 0 провалов
-- **Next step:** шаг 2.1 — ярус открытия из `git-guard-delivery.sh` (498 строк) в
-  `git-guard-delivery-open.sh`, помощники читают вызов через `rt_pr_call`, группа `github`
+- **Done:** этап 1; шаги 2.1–2.4: ярус открытия в `git-guard-delivery-open.sh` (хук 379 строк),
+  помощники читают вызов через `rt_pr_call`, MCP, слияние, обход, заголовок, карточка и сдача на
+  Azure; `azure-pr-call.test.sh` — 7 групп зелёные, прежние наборы хуков сдачи без смены ожиданий
+- **Next step:** шаг 2.5 — замер движком после прогрева ответов проб; затем шаг 3.1
 - **PR:** not open yet
 
 ## Steps
@@ -18,11 +17,11 @@ Rewritten by every session, not appended to.
 - [x] 1.1 Свежий main влит в ветку, четыре файла движка сведены, раскладка пересобрана, все наборы пакета зелёные
 - [x] 1.2 Модуль разбора вызова PR для `gh`, `glab`, `az` и инструмента MCP, вход для хуков и помощник оболочки
 - [x] 1.3 Классы действия по записи разбора: открытие, снятие черновика, слияние, рецензент, движение карточки
-- [>] 2.1 Ярус открытия PR вынесен в свой файл, помощники хука сдачи читают вызов через `rt_pr_call`, прежние наборы хуков сдачи зелёные
-- [ ] 2.2 Инструмент MCP проверяется как вызов `az`, слияние, черновик, обход и автозавершение на Azure
-- [ ] 2.3 Заголовок без номера, одна карточка с номером ветки, связь после открытия, `gh` в дереве Azure, проверка перед отправкой, экзамен
-- [ ] 2.4 Отказы папки задачи на `az` и MCP: открытие, снятие черновика, слияние, коммит с файлом папки
-- [ ] 2.5 Пробы таблицы решений совпадают с ответом хуков и со снимком до правки
+- [x] 2.1 Ярус открытия PR вынесен в свой файл, помощники хука сдачи читают вызов через `rt_pr_call`, прежние наборы хуков сдачи зелёные
+- [x] 2.2 Инструмент MCP проверяется как вызов `az`, слияние, черновик, обход и автозавершение на Azure
+- [x] 2.3 Заголовок без номера, одна карточка с номером ветки, связь после открытия, `gh` в дереве Azure, проверка перед отправкой, экзамен
+- [x] 2.4 Отказы папки задачи на `az` и MCP: открытие, снятие черновика, слияние, коммит с файлом папки
+- [>] 2.5 Пробы таблицы решений совпадают с ответом хуков и со снимком до правки
 - [ ] 3.1 Профиль дерева: `release`, поля Azure блока `flow`, отказ `gitlab` и полей Azure на GitHub, состояния типа с версией `6.0`
 - [ ] 3.2 Помощник очереди Azure: задача, PR, влитые, конфликтующие, движение карточки по слову движения
 - [ ] 3.3 Заведение задачи на Azure Boards командой пакета
@@ -37,6 +36,34 @@ Rewritten by every session, not appended to.
 - [ ] 6.3 Разложенные копии дерева совпадают с пакетом
 
 ## Decisions along the way
+
+- 04.12, шаг 2.2: `hooks/hook-input.sh:rt_hook_cmd` не правится. Вызов MCP читает `rt_pr_call` с
+  пустой командой прямо из входа хука, текст вызова для него не нужен. Отказ от строки бюджета
+  `hook-input.sh` плюс 30.
+- 04.12, шаг 2.2–2.3: обход слияния — факт `merge_bypass` со своей строкой таблицы: класс вызова
+  без своих строк решатель переводит в законную строку `pr_merge`, и отказ пропускает вызов. Клиент
+  чужого хостинга — отдельное действие `pr_create_wrong_host` со своей строкой. Факт
+  `pr_client_host` на строках с ходом `pr_create` отвергнут: сверка со снимком показала, что пять
+  прежних отказов теряли строку.
+- 04.12, шаг 2.5: снимок таблицы решений не зависит от места копии. Пути внутри копии в текстах
+  отказов читаются как `<tmp>`: снимок базы снят во временной копии, и 16 расхождений были только
+  путями.
+- 04.12, шаг 2.5: проверка шага — сверка со снимком и затем сверка таблицы, два прогона по 1031
+  пробе, около 16 минут; на базе ветки `--conform` идёт 454 с, так что проверка не укладывается в
+  предел шага 540 с и без правки ветки. План не правится: ответы проб хранятся полчаса по отпечатку
+  текстов хуков, проверок, умолчаний, движка, обвязки и таблицы (`decision-table.mjs:runProbe`,
+  SC-AK-2226). Перед замером ответы прогреваются тем же `--conform`.
+  Превышение: `projects/agent-kit/assets/checks/decision-table.mjs` вне строк бюджета.
+- 04.12, шаг 3.1: превышение `projects/agent-kit/src/lib/config-azure.ts` и
+  `projects/agent-kit/src/lib/config-value.ts` — `config.ts` дошёл до предела 500 строк, и правило
+  велит делить файл, а не ужимать: поля Azure и общие помощники чтения вынесены, `config.ts` стал
+  409 строк.
+- 04.12, шаг 3.1: сценарии SC-AK-2074 и SC-AK-2076 профиля дерева сменили обещание по соглашению
+  (тип `release`, версия API `6.0`); набор профиля дерева правлен в тех же случаях, «тип вне списка»
+  теперь `spike/RT-7`.
+- 04.12, шаг 2.3: «ветка на сервере» в мере сдачи на Azure — голова активного PR лежит в ветке
+  `origin/*` (`remoteContains`), а не `ls-remote`: так меряют соседние меры, и сценарий SC-AK-2079 не
+  уходит в сеть.
 
 ## Sessions
 
@@ -58,8 +85,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 1 of 6 — свежий main и разбор вызова PR
-- **Next step:** шаг 1.1 — влить `origin/main`, свести `flow.js`, `flow.md`, `measure/design.mjs`,
+- **Stage:** 2 of 6 — хуки сдачи на одном разборе
+- **Next step:** шаг 2.5 — разобрать 21 изменённое решение сверки со снимком e67dda086
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the plan lies next to it.
@@ -67,31 +94,23 @@ The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the pl
 ### Uncommitted
 
 ```
-M  .claude/agents/business-analyst.md
-M  .claude/agents/cargo-writer.md
-M  .claude/agents/conscience.md
-M  .claude/agents/goal-critic.md
-M  .claude/agents/product-strategist.md
-M  .claude/agents/project-manager.md
-M  .claude/agents/prose-editor.md
-M  .claude/agents/qa-engineer.md
-M  .claude/agents/rules-reviewer.md
-M  .claude/agents/shame.md
-M  .claude/agents/skill-curator.md
-M  .claude/agents/spec-critic.md
-M  .claude/agents/spec-writer.md
-M  .claude/agents/strict-teacher.md
-M  .claude/commands/feedback.md
-UU .claude/commands/next-session.md
-UU .claude/commands/night.md
-M  .claude/commands/skill-curator.md
-M  .claude/hooks/answers.sh
-M  .claude/hooks/ask-judge.md
+ M docs/tasks/RT-3871-azure-delivery/progress.md
+ M projects/agent-kit/src/lib/config.ts
+?? projects/agent-kit/tests/azure-delivery.test.sh
 ```
 
 ### Commits over the main branch
 
 ```
+ae1f8cfe2 fix(rt:agent-kit): снимок таблицы решений не зависит от места копии (RT-3871)
+2fccb48a2 feat(rt:agent-kit): заголовок, карточка и сдача PR на Azure, gh в дереве Azure отказан (RT-3871)
+375ca559d feat(rt:agent-kit): инструмент MCP, слияние, черновик и обход на Azure в хуке сдачи (RT-3871)
+393c54505 refactor(rt:agent-kit): хуки сдачи читают вызов PR через один разбор (RT-3871)
+a150b2cd8 docs(rt:agent-kit): этап 1 закрыт — разбор вызова PR и классы действия (RT-3871)
+50b28c50c feat(rt:agent-kit): классы действия PR и движения карточки по записи разбора вызова (RT-3871)
+46c2e6c73 feat(rt:agent-kit): один разбор вызова PR для gh, glab, az и инструмента MCP (RT-3871)
+f25c3e1a3 docs(rt:agent-kit): шаг 1.1 — main влит в ветку, раскладка сходится (RT-3871)
+e67dda086 Merge remote-tracking branch 'origin/main' into RT-3871-azure-delivery
 edbd2e032 docs(rt:agent-kit): прогресс RT-3871 повторяет шаги одобренного плана (RT-3871)
 f58aee9f0 docs(rt:agent-kit): план RT-3871 — сдача на Azure DevOps (RT-3871)
 307c8a0bf docs(rt:agent-kit): соглашение о сдаче на Azure DevOps (RT-3871)
@@ -103,15 +122,6 @@ d2a9c051a docs(rt:agent-kit): разбор RT-3871 — сдача на Azure Dev
 61c25e736 fix(rt:agent-kit): папка в рабочей копии после второго круга ревью (RT-3870)
 f99461906 fix(rt:agent-kit): папка в рабочей копии после первого круга ревью (RT-3870)
 363e4ecb2 docs(rt:agent-kit): спека таблицы решений называет факты папки в рабочей копии (RT-3870)
-4e3fe67be docs(rt:agent-kit): решения по ходу о бюджете и связях RT-3870 (RT-3870)
-098bb37b5 feat(rt:agent-kit): образец дерева с папкой в рабочей копии и соглашение в спеке (RT-3870)
-bcbef0439 docs(rt:agent-kit): тексты пакета называют дерево с папкой в рабочей копии (RT-3870)
-2d9eed9da feat(rt:agent-kit): аудит очереди молчит о папке в рабочей копии (RT-3870)
-9d6cde441 feat(rt:agent-kit): сдача, отправка и очистка без коммита папки (RT-3870)
-d1b7cd27e feat(rt:agent-kit): ход работы и начало сессии без коммита папки (RT-3870)
-c85e4c6a5 feat(rt:agent-kit): связи и прогноз по замороженной копии плана (RT-3870)
-af1f3aa34 feat(rt:agent-kit): restore и повтор перед PR по замороженной копии (RT-3870)
-2b09a75ce feat(rt:agent-kit): шаг и этап по замороженной копии плана (RT-3870)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

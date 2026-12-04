@@ -68,8 +68,8 @@ the working copy is the agreement of RT-3870; delivery on Azure DevOps is that o
   the PRs of a branch, the merged and the open PRs of the repository. The remote `origin` must point at
   `dev.azure.com` or `<org>.visualstudio.com`, by https or by ssh; otherwise the read refuses aloud
   and names the remote. A refusal of the settings is not repeated, and the measure of the engine names
-  it on a line `hosting:`. The states of a type are a preview resource of the REST API, and the read
-  names its version.
+  it on a line `hosting:`. The states of a type are read with the API version `6.0`: `6.0-preview.1`
+  makes `az` 2.62.0 fail before the request.
   A work item state maps to a column of the engine by the category the hosting gives the state, not
   by its name: a process of the tree may name its states as it likes (`For review`, `Review
   approved`). `Proposed` — backlog; `InProgress` — in progress; `Resolved` — review; `Completed`,

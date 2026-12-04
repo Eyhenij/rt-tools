@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 4135f81e2028 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/host-azure.mjs · 2dc6f1d24e98 · правится надстройкой, не здесь
 /**
  * The reads of the hosting for a tree on Azure DevOps: the work item and the PRs, through the `az`
  * client. The source «source.host» takes them in place of its GitHub reads when the tree profile names
@@ -25,8 +25,8 @@ const COLUMN_OF_CATEGORY = {
     Removed: 'closed',
 };
 
-/** The states of a work item type exist only as a preview resource of the REST API. */
-const STATES_API = '6.0-preview.1';
+/** The states of a work item type: `6.0`, since `6.0-preview.1` makes `az` 2.62.0 fail before the request. */
+const STATES_API = '6.0';
 
 const PR_STATE = { active: 'OPEN', completed: 'MERGED', abandoned: 'CLOSED' };
 
@@ -92,7 +92,7 @@ function pullOf(pr) {
     };
 }
 
-const az = (args) => {
+export const azCall = (args) => {
     const out = spawnSync('az', [...args, '-o', 'json'], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     if (out.error) throw refusal(`source.host: the client az does not start: ${out.error.message}`);
     if (out.status !== 0) throw new Error((out.stderr ?? '').trim() || `az ${args.slice(0, 3).join(' ')} exited ${out.status}`);
@@ -102,6 +102,15 @@ const az = (args) => {
         throw new Error(`source.host: az ${args.slice(0, 3).join(' ')} answered with no JSON`);
     }
 };
+
+const az = azCall;
+
+/** The states of a work item type in the process order, `[{ name, category }]`, read by the call given. */
+export function statesOf(call, { org, project }, type) {
+    const answer = call(['devops', 'invoke', '--org', org, '--area', 'wit', '--resource', 'workItemTypeStates', '--api-version', STATES_API,
+        '--route-parameters', `project=${project}`, `type=${type}`]);
+    return (answer?.value ?? []).map((s) => ({ name: s.name, category: s.category }));
+}
 
 export function reads(remoteUrl) {
     const where = () => {
@@ -118,10 +127,7 @@ export function reads(remoteUrl) {
     const known = new Map();
     const categoriesOf = (type) => {
         if (!known.has(type)) {
-            const { org, project } = where();
-            const answer = az(['devops', 'invoke', '--org', org, '--area', 'wit', '--resource', 'workItemTypeStates', '--api-version', STATES_API,
-                '--route-parameters', `project=${project}`, `type=${type}`]);
-            known.set(type, Object.fromEntries((answer?.value ?? []).map((s) => [s.name, s.category])));
+            known.set(type, Object.fromEntries(statesOf(az, where(), type).map((s) => [s.name, s.category])));
         }
         return known.get(type);
     };

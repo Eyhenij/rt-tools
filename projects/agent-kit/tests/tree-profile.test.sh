@@ -25,7 +25,7 @@ if want profile; then
     # SC-AK-2071 — без блока профиль по умолчанию
     report 'SC-AK-2071 — без блока: main, key-number-slug, history, эпики, github' \
         "$(profile_eval 'p.profileOf({}, {})')" \
-        '{"base":"main","branch":"key-number-slug","taskFolder":"history","epics":true,"host":"github"}'
+        '{"base":"main","branch":"key-number-slug","taskFolder":"history","epics":true,"host":"github","key":"","states":{},"pipeline":0,"workItemType":"Task","area":"","iteration":"","assignee":""}'
 
     # SC-AK-2072 — база из поля, SC-AK-2073 — переменная среды сильнее поля
     report 'SC-AK-2072 — база из flow.base' "$(profile_eval 'p.profileOf({ flow: { base: "develop" } }, {}).base')" '"develop"'
@@ -37,7 +37,8 @@ if want profile; then
     report 'SC-AK-2074 — fix/RT-7 по умолчанию не задача' "$(profile_eval 'p.taskKeyOfBranch("fix/RT-7")')" 'null'
     report 'SC-AK-2074 — fix/RT-7 в форме type/key-number даёт 7' "$(profile_eval 'p.taskOfBranch("fix/RT-7", "type/key-number")')" '7'
     report 'SC-AK-2074 — hotfix/RT-12 в форме type/key-number' "$(profile_eval 'p.taskKeyOfBranch("hotfix/RT-12", "type/key-number")')" '"RT-12"'
-    report 'SC-AK-2074 — тип вне списка не задача' "$(profile_eval 'p.taskKeyOfBranch("release/RT-7", "type/key-number")')" 'null'
+    report 'SC-AK-2074 — release/RT-7 в форме type/key-number даёт RT-7' "$(profile_eval 'p.taskKeyOfBranch("release/RT-7", "type/key-number")')" '"RT-7"'
+    report 'SC-AK-2074 — тип вне списка не задача' "$(profile_eval 'p.taskKeyOfBranch("spike/RT-7", "type/key-number")')" 'null'
     report 'SC-AK-2074 — feature/RT-7 и bugfix/RT-7 — ветки задачи' \
         "$(profile_eval '[p.taskKeyOfBranch("feature/RT-7", "type/key-number"), p.taskKeyOfBranch("bugfix/RT-8", "type/key-number")]')" '["RT-7","RT-8"]'
     report 'SC-AK-2072 — база null и база с пробелами' \
@@ -56,7 +57,7 @@ if want profile; then
     printf '%s\n' '{"flow":{"base":"develop","branch":"type/key-number","epics":false},"variants":{"host":"azure"}}' > "$WORK/disk/.claude/rt-kit.json"
     report 'SC-AK-2072 — readProfile читает блок с диска' \
         "$(profile_eval "p.readProfile('$WORK/disk', {})")" \
-        '{"base":"develop","branch":"type/key-number","taskFolder":"history","epics":false,"host":"azure"}'
+        '{"base":"develop","branch":"type/key-number","taskFolder":"history","epics":false,"host":"azure","key":"","states":{},"pipeline":0,"workItemType":"Task","area":"","iteration":"","assignee":""}'
     report 'SC-AK-2071 — readProfile без файла даёт умолчания' "$(profile_eval "p.readProfile('$WORK/none', {}).branch")" '"key-number-slug"'
 fi
 
@@ -77,8 +78,11 @@ if want defaults; then
     report 'SC-AK-2074 — fix/RT-7 — ветка задачи формы type/key-number' "$(in_tree other 'rt_task_branch_ok fix/RT-7 && echo да || echo нет')" 'да'
     report 'SC-AK-2074 — номер fix/RT-7' "$(in_tree other 'rt_task_branch_number fix/RT-7')" '7'
     report 'SC-AK-2074 — RT-7-fix-menu в форме type/key-number не задача' "$(in_tree other 'rt_task_branch_ok RT-7-fix-menu && echo да || echo нет')" 'нет'
-    report 'SC-AK-2074 — release/RT-7 не задача и номера не даёт' \
-        "$(in_tree other 'rt_task_branch_ok release/RT-7 && echo да || echo нет; rt_task_branch_number release/RT-7')" 'нет'
+    report 'SC-AK-2074 — release/RT-7 — ветка задачи с номером' \
+        "$(in_tree other 'rt_task_branch_ok release/RT-7 && echo да || echo нет; rt_task_branch_number release/RT-7')" 'да
+7'
+    report 'SC-AK-2074 — spike/RT-7 не задача и номера не даёт' \
+        "$(in_tree other 'rt_task_branch_ok spike/RT-7 && echo да || echo нет; rt_task_branch_number spike/RT-7')" 'нет'
     report 'SC-AK-2074 — feature/RT-7 — ветка задачи с номером' \
         "$(in_tree other 'rt_task_branch_ok feature/RT-7 && rt_task_branch_number feature/RT-7')" '7'
     mkdir -p "$WORK/nulls/.claude"
@@ -178,7 +182,7 @@ JS
 
     # Счёт записей, прогноз и вызовы ролей узнают обе формы
     report 'SC-AK-2074 — счёт записей: задача fix/RT-7' \
-        "$(node --input-type=module -e "import { taskOf } from '$CHECKS/record-count.mjs'; console.log([taskOf('fix/RT-7'), taskOf('RT-7-x'), taskOf('main'), taskOf('release/RT-7')].join(' '));")" 'RT-7 RT-7 main release/RT-7'
+        "$(node --input-type=module -e "import { taskOf } from '$CHECKS/record-count.mjs'; console.log([taskOf('fix/RT-7'), taskOf('RT-7-x'), taskOf('main'), taskOf('spike/RT-7')].join(' '));")" 'RT-7 RT-7 main spike/RT-7'
 
     # Вызовы ролей: вердикт роли пишет ключ задачи ветки в наблюдения дерева
     verdict_task() {
@@ -192,12 +196,13 @@ JS
         cat "$tree"/.claude/rt-kit/observations/*.jsonl 2>/dev/null | jq -r 'select(.ev == "role-verdict") | "task=" + .task' | head -1
     }
     report 'SC-AK-2074 — вызовы ролей: ключ ветки fix/RT-7' "$(verdict_task fix fix/RT-7)" 'task=RT-7'
-    report 'SC-AK-2074 — вызовы ролей: release/RT-7 не задача' "$(verdict_task release release/RT-7)" 'task=none'
+    report 'SC-AK-2074 — вызовы ролей: ключ ветки release/RT-7' "$(verdict_task release release/RT-7)" 'task=RT-7'
+    report 'SC-AK-2074 — вызовы ролей: spike/RT-7 не задача' "$(verdict_task spike spike/RT-7)" 'task=none'
 
     # Прогноз и разбор действий узнают ветку fix/RT-7
-    report 'SC-AK-2074 — прогноз: fix/RT-7 и RT-7-x — ветки задачи, release/RT-7 и main — нет' \
-        "$(node --input-type=module -e "import { isTaskBranch } from '$CHECKS/flow-forecast.mjs'; console.log(['fix/RT-7', 'RT-7-x', 'release/RT-7', 'main'].map(isTaskBranch).join(' '));")" \
-        'true true false false'
+    report 'SC-AK-2074 — прогноз: fix/RT-7, release/RT-7 и RT-7-x — ветки задачи, spike/RT-7 и main — нет' \
+        "$(node --input-type=module -e "import { isTaskBranch } from '$CHECKS/flow-forecast.mjs'; console.log(['fix/RT-7', 'release/RT-7', 'RT-7-x', 'spike/RT-7', 'main'].map(isTaskBranch).join(' '));")" \
+        'true true true false false'
     report 'SC-AK-2074 — разбор действий: ветка fix/RT-7 от origin — ветка задачи' \
         "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b fix/RT-7 origin/develop"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_local') ? 'местная' : 'задачи');" 2>&1)" 'задачи'
     report 'SC-AK-2074 — разбор действий: ветка fix/AB-1 не помечена неверным именем' \
@@ -206,7 +211,7 @@ JS
         "$(CALL='{"tool_name":"Bash","tool_input":{"command":"git checkout -b RT-7-Fix origin/main"}}' node --input-type=module -e "import { actionsOf } from '$CHECKS/action-of.mjs'; const call = JSON.parse(process.env.CALL); console.log(actionsOf(call).includes('branch_create_bad_name') ? 'неверное' : 'верное');" 2>&1)" 'неверное'
 
     # Три копии списка типов ветки: модуль профиля, умолчания оболочки и вызовы ролей
-    TYPES_JS="$(sed -nE "s/^const BRANCH_TYPES = \[(.*)\];$/\1/p" "$CHECKS/flow-profile.mjs" | tr -d "' " | tr ',' '|')"
+    TYPES_JS="$(sed -nE "s/^export const BRANCH_TYPES = \[(.*)\];$/\1/p" "$CHECKS/flow-profile.mjs" | tr -d "' " | tr ',' '|')"
     TYPES_SH="$(sed -nE "s/^RT_BRANCH_TYPES='(.*)'$/\1/p" "$DEFAULTS/branch.sh")"
     TYPES_ROLES="$(sed -nE 's/.*s#\^\(([a-z|]+)\)\/.*/\1/p' "$HOOKS/role-calls.sh")"
     report 'SC-AK-2074 — список типов ветки один во всех трёх копиях' \
@@ -224,8 +229,8 @@ case "$*" in
     *'work-item show --id 11'*) echo '{"id":11,"fields":{"System.State":"Review approved","System.WorkItemType":"Bug"}}' ;;
     *'work-item show --id 12'*) echo '{"id":12,"fields":{"System.State":"Parked","System.WorkItemType":"Bug"}}' ;;
     *'work-item show --id 13'*) echo '{"id":13,"fields":{"System.State":"Closed","System.WorkItemType":"Bug"}}' ;;
-    # Ресурс состояний типа есть только в preview-версии API: без неё настоящий клиент отказывает
-    *'devops invoke'*'--api-version '*'-preview'*'type=Bug'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"},{"name":"Closed","category":"Completed"},{"name":"Parked","category":"Custom"}]}' ;;
+    # Состояния типа читаются версией 6.0: с `6.0-preview.1` клиент 2.62.0 отказывает до запроса
+    *'devops invoke'*'--api-version 6.0 '*'type=Bug'*) echo '{"value":[{"name":"New","category":"Proposed"},{"name":"Active","category":"InProgress"},{"name":"Review approved","category":"Resolved"},{"name":"Closed","category":"Completed"},{"name":"Parked","category":"Custom"}]}' ;;
     *'devops invoke'*) echo 'The requested REST API version of 5.0 is out of range for this server' >&2; exit 1 ;;
     *'pr list'*'--source-branch fix/AB-1'*) echo '[{"pullRequestId":5,"status":"active","sourceRefName":"refs/heads/fix/AB-1","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"},"reviewers":[{"uniqueName":"r@example.test"}],"creationDate":"2026-12-01T00:00:00Z"}]' ;;
     *'pr list'*'--status completed'*) echo '[{"pullRequestId":4,"status":"completed","sourceRefName":"refs/heads/fix/AB-0","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"def"},"closedDate":"2026-11-30T00:00:00Z"}]' ;;

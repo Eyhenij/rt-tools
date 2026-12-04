@@ -7,7 +7,7 @@
 
 # The kinds of edit a branch of the form `type/key-number` opens with; `checks/flow-profile.mjs` carries
 # the same list.
-RT_BRANCH_TYPES='feat|feature|fix|bugfix|refactor|docs|chore|style|perf|test|build|ci|hotfix'
+RT_BRANCH_TYPES='feat|feature|fix|bugfix|refactor|docs|chore|style|perf|test|build|ci|hotfix|release'
 
 # The name of a branch from which a PR may be opened: the task number stands in the name. The prefix
 # is either the kind of edit or the work queue label: both forms carry the number, and that is what

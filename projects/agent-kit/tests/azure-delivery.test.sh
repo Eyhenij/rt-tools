@@ -1,0 +1,259 @@
+#!/usr/bin/env bash
+# Сценарии сдачи на Azure DevOps: профиль дерева, очередь работ на Azure Boards, заведение задачи,
+# запуски CI, раскладка и тексты, образец дерева Azure.
+#
+# Набор делится на группы: первый аргумент называет одну, без аргумента идут все. Группа, в которой
+# не прошёл ни один случай, красная по строке итога: «0 ok». Сценарии раскладки читают собранный
+# пакет: перед набором идёт сборка пакета.
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+GROUP="${1:-all}"
+want() { [ "$GROUP" = all ] || [ "$GROUP" = "$1" ]; }
+
+echo "сдача на Azure DevOps${1:+: $1}"
+
+unset FORCE_COLOR
+export NO_COLOR=1
+WORK="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$WORK"' EXIT
+
+TREE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+DIST_CONFIG="$TREE_ROOT/dist/agent-kit/lib/config.js"
+SOURCE="$ASSETS/task-flow/source"
+
+# Отказ раскладки на текст `.claude/rt-kit.json`: текст отказа, или `ok`, когда раскладка начинается.
+cfg() {
+    node --input-type=module -e "
+        import { flowFault, parseConfig } from '$DIST_CONFIG';
+        let out;
+        try { out = flowFault(parseConfig(process.argv[1])) ?? 'ok'; } catch (error) { out = 'отказ: ' + error.message; }
+        console.log(out);
+    " "$1"
+}
+# Есть ли в ответе все слова через `|`: `yes` или `no`.
+names() { local text="$1" w; shift; for w in "$@"; do printf '%s' "$text" | grep -qF -- "$w" || { echo no; return; }; done; echo yes; }
+
+# Подставной `az`: ответы по образцам аргументов из файла `$WORK/az.rules`, строка «образец<TAB>ответ»;
+# ответ `FAIL` или `FAIL:<текст>` — отказ клиента с этим текстом, `\n` в тексте — перенос строки.
+# Вызов пишется в `$WORK/az.calls`. Без совпадения — отказ клиента с кодом 2.
+fake_az() {
+    mkdir -p "$WORK/sbin"
+    : > "$WORK/az.rules"
+    : > "$WORK/az.calls"
+    cat > "$WORK/sbin/az" <<SH
+#!/usr/bin/env bash
+printf '%s\n' "\$*" >> "$WORK/az.calls"
+while IFS=\$'\t' read -r pattern answer; do
+    [ -n "\$pattern" ] || continue
+    case "\$*" in *\$pattern*)
+        case "\$answer" in FAIL*) m="\${answer#FAIL}"; m="\${m#:}"; printf '%b\n' "\${m:-az: failed}" >&2; exit 1 ;; esac
+        printf '%s\n' "\$answer"; exit 0 ;;
+    esac
+done < "$WORK/az.rules"
+echo "az: no stand-in answer for: \$*" >&2
+exit 2
+SH
+    chmod +x "$WORK/sbin/az"
+}
+az_rule() { printf '%s\t%s\n' "$1" "$2" >> "$WORK/az.rules"; }
+
+if want profile; then
+    report 'SC-AK-2169 — GitLab отказан проверкой профиля и назван с github и azure' \
+        "$(names "$(cfg '{"variants":{"host":"gitlab"}}')" 'variants.host' github azure)" yes
+    report 'SC-AK-2169 — файлы варианта GitLab на месте, init его предлагает' \
+        "$(grep -c '"gitlab"' "$ASSETS/variants.json" | awk '{print ($1 > 0)}')" 1
+
+    AZ='"variants":{"host":"azure"}'
+    for pair in 'states|{"review":"For review"}' 'states|{"in-review":3}' 'pipeline|"ci"' 'pipeline|0' 'area|5' 'key|"rt"' 'key|"R2"'; do
+        field="${pair%%|*}" value="${pair#*|}"
+        json="{$AZ,\"flow\":{\"epics\":false,\"$field\":$value}}"
+        report "SC-AK-2185 — неверное flow.$field ($value) отказывает и называет поле" \
+            "$(names "$(cfg "$json")" "flow.$field")" yes
+    done
+    # Текст собран заранее: bash 3.2 раскрывает фигурные скобки внутри вложенной подстановки.
+    json="{$AZ,\"flow\":{\"epics\":false,\"key\":\"RT\",\"states\":{\"in-review\":\"For review\"},\"pipeline\":5,\"workItemType\":\"Bug\",\"area\":\"Shop\",\"iteration\":\"Shop\\\\Sprint 1\",\"assignee\":\"dev@example.test\"}}"
+    report 'SC-AK-2185 — верные поля Azure раскладку не держат' "$(cfg "$json")" ok
+    for pair in 'states|{"in-review":"For review"}' 'pipeline|5' 'workItemType|"Bug"' 'area|"Shop"' 'iteration|"Shop"' 'assignee|"dev@example.test"' 'key|"RT"'; do
+        field="${pair%%|*}" value="${pair#*|}"
+        json="{\"flow\":{\"$field\":$value}}"
+        report "SC-AK-2206 — flow.$field на дереве GitHub отказан как поле только Azure" \
+            "$(names "$(cfg "$json")" "flow.$field" Azure)" yes
+    done
+
+    # Ветка типа `release`: профиль, хуки и движок читают задачу RT-7 и папку `docs/tasks/release/RT-7`.
+    T="$WORK/release"
+    mkdir -p "$T/.claude" && printf '{"flow":{"branch":"type/key-number"}}\n' > "$T/.claude/rt-kit.json"
+    report 'SC-AK-2164 — профиль читает задачу ветки release/RT-7' \
+        "$(node --input-type=module -e "import * as p from '$CHECKS/flow-profile.mjs'; console.log(p.taskKeyOfBranch('release/RT-7', 'type/key-number'), p.taskFolderOf('docs/tasks', 'release/RT-7', 'type/key-number'))")" \
+        'RT-7 docs/tasks/release/RT-7'
+    report 'SC-AK-2164 — хуки читают номер ветки release/RT-7' \
+        "$(cd "$T" && CLAUDE_PROJECT_DIR="$T" bash -c ". '$DEFAULTS/project.sh'; . '$DEFAULTS/branch.sh'; rt_task_branch_ok release/RT-7 && rt_task_branch_number release/RT-7")" 7
+    report 'SC-AK-2164 — список типов хуков ролей знает release' "$(grep -c 'release' "$ASSETS/hooks/role-calls.sh" | awk '{print ($1 > 0)}')" 1
+
+    # Ключ задачи: `flow.key`, иначе `board.taskKey` блока очереди.
+    K="$WORK/key"
+    mkdir -p "$K/.claude/rt-kit" && printf '{"board":{"taskKey":"RT"}}\n' > "$K/.claude/rt-kit/checks.json"
+    key_of() { node --input-type=module -e "import { readProfile } from '$CHECKS/flow-profile.mjs'; console.log(readProfile(process.argv[1]).key)" "$K"; }
+    printf '{"variants":{"host":"azure"},"flow":{"epics":false}}\n' > "$K/.claude/rt-kit.json"
+    report 'SC-AK-2222 — без flow.key ключ берётся из board.taskKey' "$(key_of)" RT
+    printf '{"variants":{"host":"azure"},"flow":{"epics":false,"key":"AB"}}\n' > "$K/.claude/rt-kit.json"
+    report 'SC-AK-2222 — flow.key выигрывает у board.taskKey' "$(key_of)" AB
+
+    # Состояния типа читаются с версией 6.0; отказ клиента назван.
+    fake_az
+    az_rule '6.0-preview.1' FAIL
+    az_rule 'workItemTypeStates --api-version 6.0' '{"value":[{"name":"Active","category":"InProgress"}]}'
+    az_rule 'work-item show --id 1' '{"id":1,"fields":{"System.State":"Active","System.WorkItemType":"Bug"}}'
+    card() {
+        PATH="$WORK/sbin:$PATH" node --input-type=module -e "
+            import { reads } from '$SOURCE/host-azure.mjs';
+            try { console.log(JSON.stringify(reads(() => 'https://dev.azure.com/acme/Shop/_git/shop').issue(1).status)); }
+            catch (error) { console.log('отказ: ' + error.message); }"
+    }
+    report 'SC-AK-2163 — состояние читается с версией 6.0 и ложится в колонку' "$(card)" '"in-progress"'
+    report 'SC-AK-2163 — чтение состояний названо с --api-version 6.0' "$(grep -c -- '--api-version 6.0$\|--api-version 6.0 ' "$WORK/az.calls" | awk '{print ($1 > 0)}')" 1
+    : > "$WORK/az.rules"
+    az_rule 'workItemTypeStates' FAIL
+    az_rule 'work-item show --id 1' '{"id":1,"fields":{"System.State":"Active","System.WorkItemType":"Bug"}}'
+    report 'SC-AK-2163 — отказ клиента на чтении состояний назван' "$(card | grep -c 'az')" 1
+fi
+
+# Дерево Azure с `origin` проекта Shop и формой ветки `<type>/<KEY>-<n>`. Довод: блок `flow` сверх основы.
+az_tree() {
+    local dir="$WORK/tree"
+    rm -rf "$dir" && mkdir -p "$dir/.claude"
+    git -C "$dir" init -q 2>/dev/null
+    git -C "$dir" remote add origin https://dev.azure.com/acme/Shop/_git/shop
+    printf '{"variants":{"host":"azure"},"flow":{"epics":false,"key":"RT","branch":"type/key-number"%s}}\n' "${1:+,$1}" > "$dir/.claude/rt-kit.json"
+    printf '%s' "$dir"
+}
+# Ответ помощника очереди Azure в дереве `$TREE` с подставным `az`: строка вывода и код.
+board() { (cd "$TREE" && PATH="$WORK/sbin:$PATH" node "$CHECKS/board.azure.mjs" "$@" 2>&1; echo "code $?"); }
+# Поле ответа помощника по выражению jq; первая строка ответа — JSON.
+field() { board "${@:2}" | head -1 | jq -c "$1" 2>/dev/null; }
+updates() { grep -c 'work-item update' "$WORK/az.calls"; }
+# Процесс типа Task: состояния по порядку процесса, строка «имя:категория» через пробел.
+process() {
+    local json
+    json="$(printf '%s\n' "$@" | jq -Rnc '[inputs | split(":") | {name: .[0], category: .[1]}] | {value: .}')"
+    az_rule 'type=Task' "$json"
+}
+item() { az_rule "work-item show --id $1" "{\"id\":$1,\"fields\":{\"System.State\":\"$2\",\"System.WorkItemType\":\"Task\",\"System.Title\":\"${3:-Карточка без номера}\"${4:+,\"System.AssignedTo\":{\"uniqueName\":\"$4\"}}}}"; }
+
+if want helper; then
+    TREE="$(az_tree)"
+    fake_az
+    process 'New:Proposed' 'Active:InProgress' 'For review:Resolved' 'Closed:Completed'
+    item 7 Active 'Карточка без номера' owner@example.test
+    az_rule 'pr list --org https://dev.azure.com/acme --project Shop --repository shop --source-branch fix/RT-7 --status active' \
+        '[{"pullRequestId":12,"status":"active","isDraft":false,"createdBy":{"uniqueName":"owner@example.test"},"reviewers":[{"uniqueName":"lead@example.test"}],"mergeStatus":"succeeded","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop"}]'
+    az_rule 'pr list --org https://dev.azure.com/acme --project Shop --repository shop --source-branch fix/RT-7 --status all' \
+        '[{"pullRequestId":12,"status":"active"}]'
+    az_rule 'pr work-item list --id 12' '[{"id":7}]'
+    az_rule 'pr show --id 12' '{"pullRequestId":12,"status":"active","isDraft":false,"createdBy":{"uniqueName":"owner@example.test"},"reviewers":[{"uniqueName":"lead@example.test"}],"mergeStatus":"succeeded","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop"}'
+    report 'SC-AK-2149 — task: задача открыта и стоит в работе' "$(field '[.exists, .open, .status, .assigned]' task 7)" '[true,true,"in-progress",true]'
+    report 'SC-AK-2149 — pr <n>: номер, черновик, база, рецензенты, задачи' \
+        "$(field '[.number, .draft, .branch, .base, .reviewers, .workItems]' pr 12)" '[12,false,"fix/RT-7","develop",["lead@example.test"],[7]]'
+    report 'SC-AK-2149 — pr <ветка> находит активный PR ветки' "$(field '.number' pr fix/RT-7)" 12
+    report 'SC-AK-2149 — merged: у ветки есть активный PR, влитого нет' "$(field '.merged' merged fix/RT-7)" null
+    : > "$WORK/az.rules"
+    az_rule 'work-item show' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
+    az_rule 'repos pr' 'FAIL:Failed to establish a new connection: [Errno 8] nodename nor servname provided, or not known'
+    report 'SC-AK-2149 — без сети каждое чтение печатает {"offline":true}' \
+        "$(board task 7 | head -1) $(board pr 12 | head -1) $(board merged fix/RT-7 | head -1) $(board conflicts | head -1)" \
+        '{"offline":true} {"offline":true} {"offline":true} {"offline":true}'
+
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'For review:Resolved' 'Closed:Completed'
+    item 7 Active
+    az_rule 'work-item update --id 7' '{"id":7}'
+    out="$(board move 7 in-review)"
+    report 'SC-AK-2150 — in-review пишет For review' "$(grep -c -- '--state For review' "$WORK/az.calls")" 1
+    report 'SC-AK-2150 — помощник печатает ход из работы в ревью' "$(printf '%s' "$out" | head -1)" '#7: in-progress → review (For review)'
+    : > "$WORK/az.calls"
+    out="$(board move 7 review)"
+    report 'SC-AK-2150 — чужое слово отказано и названы четыре слова' \
+        "$(names "$out" backlog in-progress in-review done) $(updates)" 'yes 0'
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Closed:Completed'
+    item 7 Active
+    az_rule 'work-item show --id 8' 'FAIL:TF401232: Work item 8 does not exist, or you do not have permissions to read it.'
+    out="$(board move 7 in-review)"
+    report 'SC-AK-2150 — процесс без Resolved: отказ называет in-review и Resolved' "$(names "$out" in-review Resolved) $(updates)" 'yes 0'
+    out="$(board move 8 in-review)"
+    report 'SC-AK-2150 — нет карточки 8: отказ называет 8' "$(names "$out" ' 8 ') $(updates)" 'yes 0'
+
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Resolved:Resolved' 'For review:Resolved' 'Review approved:Resolved' 'Closed:Completed'
+    item 7 Active
+    az_rule 'work-item update --id 7' '{"id":7}'
+    TREE="$(az_tree '"states":{"in-review":"For review"}')"
+    board move 7 in-review >/dev/null
+    report 'SC-AK-2173 — flow.states называет For review' "$(grep -c -- '--state For review' "$WORK/az.calls")" 1
+    : > "$WORK/az.calls"
+    TREE="$(az_tree)"
+    board move 7 in-review >/dev/null
+    report 'SC-AK-2173 — без flow.states первое состояние Resolved по порядку' "$(grep -c -- '--state Resolved ' "$WORK/az.calls")" 1
+    : > "$WORK/az.calls"
+    TREE="$(az_tree '"states":{"in-review":"Closed"}')"
+    out="$(board move 7 in-review)"
+    report 'SC-AK-2173 — Closed для in-review отказан с категорией' "$(names "$out" Closed Completed in-review) $(updates)" 'yes 0'
+
+    TREE="$(az_tree)"
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Closed:Completed'
+    item 7 Active 'Чистая правка без номера'
+    report 'SC-AK-2186 — задача без номера в заголовке и без области: numbered и onBoard' "$(field '[.numbered, .onBoard]' task 7)" '[true,true]'
+
+    item 9 Active 'Девятая' owner@example.test
+    report 'SC-AK-2203 — карточка без System.AssignedTo не назначена, с ним назначена' \
+        "$(field '.assigned' task 7) $(field '.assignees' task 9)" 'false ["owner@example.test"]'
+    # Ярус задачи хука сдачи на ответе помощника: подсказка назначения на Azure — команда `az`.
+    hint() {
+        (cd "$TREE" && bash -c "
+            unmet() { printf '%s\n' \"\$3\"; }
+            rt_needs() { return 0; }
+            rt_delivery_task_state() { PATH='$WORK/sbin:$PATH' node '$CHECKS/board.azure.mjs' task \"\$1\"; }
+            . '$DEFAULTS/project.sh'
+            task_new='npm run task:new' board_check='npm run check:board' task_move='npm run task:move' task_bot=''
+            . '$HOOKS/git-guard-delivery-task.sh'
+            check_task $1 'the branch'")
+    }
+    out="$(hint 7)"
+    report 'SC-AK-2203 — отказ по 7 называет az boards work-item update --id 7 --assigned-to, не check:board' \
+        "$(names "$out" 'az boards work-item update --id 7 --assigned-to') $(printf '%s' "$out" | grep -c 'check:board')" 'yes 0'
+    report 'SC-AK-2203 — по 9 отказа за исполнителя нет' "$(hint 9 | grep -c 'assignee')" 0
+
+    : > "$WORK/az.rules"
+    az_rule 'pr show --id 12' '{"pullRequestId":12,"status":"active","createdBy":{"uniqueName":"owner@example.test"},"reviewers":[{"uniqueName":"owner@example.test"}],"sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop"}'
+    az_rule 'pr show --id 13' '{"pullRequestId":13,"status":"active","createdBy":{"uniqueName":"owner@example.test"},"reviewers":[],"sourceRefName":"refs/heads/fix/RT-8","targetRefName":"refs/heads/develop"}'
+    az_rule 'pr work-item list' '[]'
+    report 'SC-AK-2207 — PR 12 с автором-рецензентом рассмотрен, PR 13 без рецензента нет' \
+        "$(field '.reviewed' pr 12) $(field '.reviewed' pr 13)" 'true false'
+
+    : > "$WORK/az.rules"
+    az_rule 'pr list --org https://dev.azure.com/acme --project Shop --repository shop --status active' \
+        '[{"pullRequestId":21,"status":"active","mergeStatus":"conflicts","sourceRefName":"refs/heads/fix/RT-7"},{"pullRequestId":22,"status":"active","mergeStatus":"conflicts","sourceRefName":"refs/heads/spike-x"},{"pullRequestId":24,"status":"active","mergeStatus":"succeeded","sourceRefName":"refs/heads/fix/RT-9"}]'
+    report 'SC-AK-2208 — conflicts называет только PR ветки задачи' "$(field '.conflicting' conflicts)" '[{"number":21,"branch":"fix/RT-7"}]'
+    report 'SC-AK-2208 — conflicts читает только активные PR' "$(grep -c -- '--status active' "$WORK/az.calls")" "$(grep -c 'pr list' "$WORK/az.calls")"
+
+    : > "$WORK/az.rules"
+    process 'New:Proposed' 'Active:InProgress' 'Review approved:Resolved' 'Closed:Completed'
+    item 7 'Review approved'
+    item 8 Closed
+    report 'SC-AK-2223 — 7 в Review approved открыта в колонке review, 8 в Closed закрыта' \
+        "$(field '[.open, .status]' task 7) $(field '[.open, .status]' task 8)" '[true,"review"] [false,"closed"]'
+    az_rule 'source-branch fix/RT-7 --status all' '[{"pullRequestId":12,"status":"active","isDraft":false,"sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","lastMergeSourceCommit":{"commitId":"abc"}}]'
+    handed() {
+        (cd "$TREE" && PATH="$WORK/sbin:$PATH" node --input-type=module -e "
+            import { reads } from '$SOURCE/host-azure.mjs';
+            import { handed } from '$ASSETS/task-flow/measure/pr.mjs';
+            const r = reads(() => 'https://dev.azure.com/acme/Shop/_git/shop');
+            const host = { ...r, kind: () => 'azure', remoteContains: () => true };
+            const git = { branch: () => 'fix/RT-7', taskOf: () => 7 };
+            console.log(r.issue(7).status, handed({ git, host, folder: {} })());")
+    }
+    report 'SC-AK-2223 — движок видит 7 в review, и работа ветки отдана' "$(handed)" 'review true'
+fi
+
+suite_result "сдача на Azure DevOps${1:+: $1}"

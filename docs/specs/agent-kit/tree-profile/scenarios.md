@@ -34,7 +34,7 @@ Given a tree with `flow.branch: "type/key-number"` and the branch `fix/RT-7`
 When the engine, the approval of the plan, the guard of the course of work, the record count, the forecast,
 the role calls, the parse of actions and the guard of a branch over a delivered task read the branch
 Then each reads the task `RT-7` and the folder `docs/tasks/fix/RT-7`; «Одобряю план RT-7» counts for it,
-«Переделай» does not; `feature/RT-7` and `RT-7-x` are not task branches
+«Переделай» does not; `feature/RT-7` and `release/RT-7` are task branches too, `spike/RT-7` and `RT-7-x` are not
 
 Covered: `projects/agent-kit/tests/tree-profile.test.sh`.
 
@@ -44,7 +44,8 @@ Given `variants.host: "azure"`, `origin` on `dev.azure.com` and a stand-in `az`
 When the engine reads a work item, the PRs of a branch, the merged and the open PRs
 Then a state of the category `Resolved` stands in the column review and `Completed` closes the card; a
 state of another category refuses aloud with its name and category; a missing item is null; the PRs carry
-number, state, base, head, head commit and reviewers; the categories of a type are read once per run
+number, state, base, head, head commit and reviewers; the categories of a type are read once per run,
+with the API version `6.0`
 
 Given a remote on `<org>.visualstudio.com`, an ssh remote on either host, or the old form without a project
 When the remote is parsed
