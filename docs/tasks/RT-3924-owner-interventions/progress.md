@@ -126,6 +126,12 @@
   reported as an unreadable history: git of this machine is 2.56, and the message names the command
   that failed. A walk of git with commit dates out of order has no case: `--since-as-filter` is the
   option made for it, and a test of the walk would test git.
+- **The reading of the move into `owner-per-pr.mjs`: what was written off** — `qa-engineer` found no
+  finding of medium severity and three low ones, none in the data of the window and none moving a
+  number: a full stop does not split the clauses of an answer; a refused call followed only by tool
+  results or system entries keeps the pair with a later Esc, while after a refusal the agent either
+  takes a turn or stops; a loop of links on the extract path ends with a stack trace instead of exit
+  2, and nothing is written.
 - **Цена** — the plan was approved twice, because the first approval was written from a session
   outside this copy; the checks of the plan were replaced because the plan wrote the expected results
   in backticks; two review rounds found five errors of counting, two of them repeated from the hand
