@@ -151,7 +151,10 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import * as on from '../assets/checks/owner-nudges.mjs';
+import * as nudges from '../assets/checks/owner-nudges.mjs';
+import * as perPr from '../assets/checks/owner-per-pr.mjs';
+
+const on = { ...nudges, ...perPr };
 
 const out = (label, got, want) => console.log(`${label}|${got}|${want}`);
 let n = 0;

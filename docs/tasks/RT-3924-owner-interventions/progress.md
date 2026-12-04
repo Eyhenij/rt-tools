@@ -58,11 +58,22 @@
 - **Check of step 2.5 replaced:** `grep -cE '^\| (product|harness) (sessions|PRs|interventions|wrong|Esc|approved) ' docs/tasks/RT-3924-owner-interventions/progress.md` → = 12
 - **Check of step 2.6 replaced:** `grep -c 'owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv' docs/plans/agent-kit-v2-design.md` → >= 1
 
-- **Превышение `projects/agent-kit/assets/checks/owner-nudges.mjs`: плюс 298 строк против плюс 200** —
+- **Превышение новых файлов кода: 1 против 0, `projects/agent-kit/assets/checks/owner-per-pr.mjs`, 299 строк** —
   the extract, the bounds of git as moments, the separator of pnpm and the fixes of both rounds were
-  not in the count of the plan; the code was not squeezed for the number. Affected stage of the plan: 1.
+  not in the count of the plan, and the measure moved to a module of its own by the size limit;
+  `owner-nudges.mjs` itself grew by 16 lines. Affected stage of the plan: 1.
 - **Превышение `projects/agent-kit/tests/owner-nudges.test.sh`: плюс 145 строк против плюс 110** —
   the cases of the fixes of both rounds. Affected stage of the plan: 1.
+- **Отказ от одного модуля: мера на PR живёт в `projects/agent-kit/assets/checks/owner-per-pr.mjs`** —
+  with both rounds `owner-nudges.mjs` grew to 688 lines past the limit of 500 for code, and the
+  check of size asks to split it. The new module holds the measure and its command line;
+  `owner-nudges.mjs` loads it for `--per-pr` the way it already loads `flow-forecast.mjs`, so the mode
+  of the plan stays. `projects/agent-kit/assets/checks/owner-per-pr.mjs` исходящие 0 → 1 (`owner-nudges.mjs`:
+  the reader of the entries of the window); `projects/agent-kit/assets/checks/owner-nudges.mjs` исходящие 3 → 3.
+  The laid-out copy `tools/owner-per-pr.mjs` joins `.prettierignore`. Affected stage of the plan: 1.
+- **Превышение связей: `projects/agent-kit/assets/checks/owner-per-pr.mjs` outgoing 0 → 1** — the new
+  module reads the entries of the window through `owner-nudges.mjs` instead of a second copy of that
+  reader. Affected stage of the plan: 1.
 - **The counter skips a bare `--`** — pnpm 11 hands the separator of `pnpm run owner:pr -- …` to
   the script as it is, and step 2.4 got exit 2. Affected stage of the plan: 2.
 
