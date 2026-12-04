@@ -106,7 +106,7 @@ describe('RtChatWidgetComponent', (): void => {
         const panel: HTMLElement = node(fixture, 'chat-widget-panel');
         expect(panel.getAttribute('aria-modal')).toBe('true');
 
-        panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         fixture.detectChanges();
         expect(hostClasses(fixture)).not.toContain('rt-chat-widget--open');
         expect(panel.hasAttribute('aria-modal')).toBe(false);
@@ -122,7 +122,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(launcher.querySelector('.rt-badge--hidden, [hidden]') ?? launcher.classList.contains('rt-badge--hidden')).toBeTruthy();
 
         set(fixture, { open: false, unread: 0 });
-        expect(launcher.querySelector('button')?.getAttribute('aria-label')).not.toContain('0');
+        expect(launcher.querySelector('button')?.getAttribute('aria-label')).toBe('Open chat');
     });
 
     it('SC-UKV-2133 — форма уходит только заполненной и не во время отправки', (): void => {

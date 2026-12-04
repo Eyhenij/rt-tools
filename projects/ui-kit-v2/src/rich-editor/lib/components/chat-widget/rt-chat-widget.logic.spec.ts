@@ -39,7 +39,7 @@ describe('canSendIntake', (): void => {
 
 describe('проверки полей формы', (): void => {
     it('SC-UKV-2133 — поле ошибочно ровно тогда, когда из-за него закрыта кнопка', (): void => {
-        for (const email of ['anna@example', 'a,b@c.d', 'anna example.com', 'anna@example.com', ' anna@example.com ']) {
+        for (const email of ['anna@example', 'a,b@c.d', 'a;b@c.d', 'anna example.com', 'anna@example.com', ' anna@example.com ']) {
             const fieldValid: boolean = rtChatWidgetEmail(new FormControl<string>(email, { nonNullable: true })) === null;
             expect(fieldValid).toBe(canSendIntake(intake({ email }), OPEN));
         }

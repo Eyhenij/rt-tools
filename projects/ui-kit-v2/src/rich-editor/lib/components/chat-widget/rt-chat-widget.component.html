@@ -8,7 +8,7 @@
         [attr.inert]="open() ? null : ''"
         [attr.aria-modal]="open() && fullscreen() ? 'true' : null"
         [attr.aria-label]="titleText()"
-        (keydown.escape)="close()">
+        [cdkTrapFocus]="open() && fullscreen()">
         <header rtElem="header">
             <span rtElem="sign" aria-hidden="true">
                 <rt-icon name="comment" size="sm" />

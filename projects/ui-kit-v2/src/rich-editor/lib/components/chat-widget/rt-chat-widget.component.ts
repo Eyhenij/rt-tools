@@ -1,3 +1,4 @@
+import { CdkTrapFocus } from '@angular/cdk/a11y';
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import {
     afterNextRender,
@@ -20,7 +21,7 @@ import {
     ViewEncapsulation,
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 
 import { map } from 'rxjs';
@@ -67,6 +68,7 @@ interface IIntakeForm {
     encapsulation: ViewEncapsulation.None,
     imports: [
         // angular
+        CdkTrapFocus,
         NgTemplateOutlet,
         ReactiveFormsModule,
 
@@ -91,6 +93,7 @@ interface IIntakeForm {
         class: BEM_BLOCK,
         '[class.rt-chat-widget--open]': 'open()',
         '[class.rt-chat-widget--fullscreen]': 'fullscreen()',
+        '(keydown.escape)': 'close()',
     },
 })
 export class RtChatWidgetComponent {
@@ -124,9 +127,12 @@ export class RtChatWidgetComponent {
 
     /** Форма первого письма: её значение — источник реактивности кнопки «Отправить». */
     protected readonly intakeForm: FormGroup<IIntakeForm> = new FormGroup<IIntakeForm>({
-        name: new FormControl<string>('', { nonNullable: true, validators: [rtChatWidgetNotBlank] }),
-        email: new FormControl<string>('', { nonNullable: true, validators: [rtChatWidgetNotBlank, rtChatWidgetEmail] }),
-        message: new FormControl<string>('', { nonNullable: true, validators: [rtChatWidgetNotBlank] }),
+        name: new FormControl<string>('', { nonNullable: true, validators: [Validators.required, rtChatWidgetNotBlank] }),
+        email: new FormControl<string>('', {
+            nonNullable: true,
+            validators: [Validators.required, rtChatWidgetNotBlank, rtChatWidgetEmail],
+        }),
+        message: new FormControl<string>('', { nonNullable: true, validators: [Validators.required, rtChatWidgetNotBlank] }),
     });
 
     readonly #intake: Signal<IRtChatWidget.Intake> = toSignal(

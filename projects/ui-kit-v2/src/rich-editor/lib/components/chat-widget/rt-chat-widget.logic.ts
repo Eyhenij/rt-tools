@@ -2,13 +2,13 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 
 import { IRtChatWidget } from './rt-chat-widget.model';
 
-/** Почта в форме первого письма: одна «@», без пробелов, непустое имя и точка внутри домена. */
+/** Почта в форме первого письма: одна «@», без пробелов и разделителей, непустое имя и точка внутри домена. */
 function looksLikeEmail(email: string): boolean {
     const parts: string[] = email.split('@');
     const domain: string = parts[1] ?? '';
     const dot: number = domain.lastIndexOf('.');
 
-    const shaped: boolean = parts.length === 2 && parts[0].length > 0 && !/\s/.test(email);
+    const shaped: boolean = parts.length === 2 && parts[0].length > 0 && !/[\s,;<>()]/.test(email);
 
     return shaped && dot > 0 && dot < domain.length - 1;
 }
