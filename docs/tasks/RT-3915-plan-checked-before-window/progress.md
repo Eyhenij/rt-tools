@@ -2,17 +2,18 @@
 
 ## Where we stand
 
-- **State:** `замысел-записан`
-- **Stage:** 1 of 3 — решение о заявлениях плана
-- **Done:** план одобрен владельцем, отпечаток `080377e7`; `plan-red` записал метку, все восемь проверок красные до кода.
-- **Next step:** сценарии SC-AK-2174…SC-AK-2181, затем `plan-claims.mjs` и его набор.
+- **State:** `этап-идёт`
+- **Stage:** 2 of 3 — запись, окно, команда и ветка эпика
+- **Done:** этап 1: сценарии SC-AK-2174…SC-AK-2181, `plan-claims.mjs` и набор — 19 ok. Живой запуск: план RT-3898
+  на коммите `46253985c` — 5 ошибок, среди них шаг 1.2 и три файла без числа зацепления; план RT-3915 — 0.
+- **Next step:** `writtenPlanProblem`, `planAsk` и команда `plan-claims`.
 - **PR:** not open yet
 
 ## Steps
 
 - [x] 1.1 Сценарии SC-AK-2174…SC-AK-2181 в описании `plan-read`
-- [>] 1.2 `plan-claims.mjs:claimsFault` и `claimsOf`, набор `plan-claims.test.sh` со случаями SC-AK-2174…SC-AK-2178
-- [ ] 2.1 Отказ записи в `writtenPlanProblem`, отказ окна в `planAsk` и команда `plan-claims`, случай SC-AK-2179
+- [x] 1.2 `plan-claims.mjs:claimsFault` и `claimsOf`, набор `plan-claims.test.sh` со случаями SC-AK-2174…SC-AK-2178
+- [>] 2.1 Отказ записи в `writtenPlanProblem`, отказ окна в `planAsk` и команда `plan-claims`, случай SC-AK-2179
 - [ ] 2.2 `plan-drift.mjs:epicFault` находит задачу слияния по ключу, случай SC-AK-2180
 - [ ] 2.3 Случаи перемера получают свой номер SC-AK-2181 вместо SC-AK-2162
 - [ ] 3.1 Установка файлов из пакета и журнал пакета
