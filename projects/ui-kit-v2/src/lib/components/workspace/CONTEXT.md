@@ -23,12 +23,18 @@
 | `asideTitle`                                            | `string \| null`      | `null`          |
 | `asideContentLayout`                                    | `'default' \| 'tabs'` | `'default'`     |
 | `detailsInHeader`                                       | `boolean`             | `false`         |
+| `background`                                            | `'page' \| 'surface'` | `'page'`        |
 
 Выход: `backClicked`. API панели: `openAside()`, `closeAside()`, `toggleAside()`,
 `toggleAsideCollapsed()`, сигналы `asideOpen()`, `asideCollapsed()`, `asideOverlay()`, `asideButtonInHeader()`, `listWidth()`,
 `asideWidth()`.
 
 ## Главное, что нужно знать
+
+**Фон рабочего стола задаёт `background`.** `page` — подложка страницы, как раньше; `surface` —
+белый `bg/surface` (класс `rt-workspace--surface`). У карточек (`cards`) уже 768 по месту фон тоже
+белый, а у колонок нет рамки и скругления: блоки стоят во всю ширину. На самих 768 карточки
+остаются.
 
 **Без `storageKey` ширины не запоминаются.** С ключом они переживают пересоздание компонента:
 раскладку рабочего стола настраивают один раз, и сбрасывать её на каждом заходе было бы хуже.
