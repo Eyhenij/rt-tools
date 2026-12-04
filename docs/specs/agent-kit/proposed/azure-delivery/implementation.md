@@ -12,6 +12,10 @@ next to the file named; its name is given by the plan. The binding replaces this
 - **A move names one of the four move words, the same on both hostings.** — the same Azure form; scenario `SC-AK-2150`
 - **A move writes the state the tree names for its move word in `flow.states`, or else the first state of the category in the process order.** — the same Azure form, the field read by `projects/agent-kit/assets/checks/flow-profile.mjs:profileOf`; scenario `SC-AK-2173`
 - **`az boards work-item update --state` is a card move.** — `projects/agent-kit/assets/checks/action-of.mjs`; scenario `SC-AK-2176`
+- **The MCP call `mcp__<any server key>__wit_work_item_write` with `action: update` and an update of `/fields/System.State` is a card move.** — `projects/agent-kit/assets/checks/action-of.mjs`; scenario `SC-AK-2220`
+- **The task key of an Azure tree is `flow.key`, or else `board.taskKey` of `.claude/rt-kit/checks.json` as today.** — `projects/agent-kit/assets/checks/flow-profile.mjs:profileOf` and the Azure form next to `projects/agent-kit/assets/checks/task-new.github.mjs`; scenarios `SC-AK-2167`, `SC-AK-2222`
+- **On Azure a head with no run holds nothing unless the tree names `flow.pipeline`.** — `projects/agent-kit/assets/task-flow/measure/ci.mjs`; scenarios `SC-AK-2219`, `SC-AK-2224`
+- **Every state of the category `Resolved`, `Review approved` among them, stands in the column review, and a card there counts for the agent as work handed.** — `projects/agent-kit/assets/task-flow/source/host-azure.mjs:reads`, `projects/agent-kit/assets/task-flow/measure/pr.mjs:handed`; scenario `SC-AK-2223`
 - **`npm run task:new` creates the task as a work item of Azure Boards.** — an Azure form next to `projects/agent-kit/assets/checks/task-new.github.mjs`; scenario `SC-AK-2167`
 - **`--kind` is required on Azure and is one of the branch types.** — the same Azure form; scenario `SC-AK-2204`
 - **A creation is confirmed by the answer of the work queue helper.** — the same Azure form next to `projects/agent-kit/assets/checks/task-new-queue.github.mjs`; scenarios `SC-AK-2167`, `SC-AK-2205`

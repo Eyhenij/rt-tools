@@ -42,7 +42,7 @@ Not covered: the agreement is written before the code.
 
 ### SC-AK-2161 — a running head run holds the turn
 
-Given an Azure tree, a PR with a reviewer, and a stand-in `az pipelines runs list` that answers a run
+Given an Azure tree, an open PR, and a stand-in `az pipelines runs list` that answers a run
 `inProgress` on the head commit, a run `postponed` on it in a second tree, and a failed run on an older
 commit of the branch
 When the engine measures the turn and no background task watches the run
@@ -101,7 +101,7 @@ Not covered: the agreement is written before the code.
 
 ### SC-AK-2167 — a task is created on Azure Boards
 
-Given an Azure tree with `board.taskKey: "RT"`, `flow.area`, `flow.iteration`, `flow.assignee`, and a
+Given an Azure tree with `flow.key: "RT"`, `flow.area`, `flow.iteration`, `flow.assignee`, and a
 stand-in `az` that issues the id 7
 When `npm run task:new -- --kind fix --title 'x' --slug x` runs
 Then `az` creates a `Task` in the state a move to `backlog` writes, with the area, the iteration, the
@@ -138,7 +138,7 @@ Not covered: the agreement is written before the code.
 Given a tree with the base `develop`, the branch `fix/AB-1`, no epics, the task folder in the working
 copy, Azure DevOps through a stand-in `az`, and no file of its own besides the config
 When the work goes from an approved plan to a handed PR
-Then the stand-in `az` receives the opening with `--work-items 1` and a reviewer, the move of item 1 to
+Then the stand-in `az` receives the opening with `--work-items 1` and no reviewer, the move of item 1 to
 a `Resolved` state, and the read of the head runs; the turn is released as the end of the scenario
 
 Not covered: the agreement is written before the code.
@@ -185,7 +185,7 @@ Not covered: the agreement is written before the code.
 ### SC-AK-2185 — a wrong Azure field refuses the layout
 
 Given an Azure tree with, in turn, `flow.states: {"review": "For review"}`, `flow.states: {"in-review":
-3}`, `flow.pipeline: "ci"`, `flow.pipeline: 0`, and `flow.area: 5`
+3}`, `flow.pipeline: "ci"`, `flow.pipeline: 0`, `flow.area: 5`, `flow.key: "rt"` and `flow.key: "R2"`
 When `agent-kit sync` runs
 Then the layout refuses each time and names the field
 
@@ -253,7 +253,7 @@ Not covered: the agreement is written before the code.
 ### SC-AK-2206 — the Azure fields on a GitHub tree
 
 Given a tree on GitHub with `flow.states`, then `flow.pipeline`, `flow.workItemType`, `flow.area`,
-`flow.iteration` and `flow.assignee`
+`flow.iteration`, `flow.assignee` and `flow.key`
 When `agent-kit sync` runs
 Then the layout refuses each time and names the field as one of Azure only
 
@@ -291,5 +291,50 @@ When a background call runs `until az pipelines runs show --id 41 …; do sleep 
 end of 42 `az devops invoke --area build --resource logs` names 42
 Then the hold of 41 is lifted as watched and the hold of 42 as read; `az pipelines runs list` that names
 neither does not lift them
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2219 — a head with no run holds nothing on Azure without `flow.pipeline`
+
+Given an Azure tree without `flow.pipeline`, an open PR whose head was pushed a moment ago, and a
+stand-in `az pipelines runs list` that answers an empty list
+When the engine measures the turn
+Then no CI hold stands, and the turn is released at once
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2220 — an MCP state update of a work item is a card move
+
+Given an Azure tree
+When the parse of actions reads `mcp__ado__wit_work_item_write` with `action: update` and an update of
+`/fields/System.State`, and the same tool with an update of `/fields/System.Title` only
+Then the first gets the class `task_move` and no other class of delivery; the second gets none
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2222 — the task key falls back to the board block
+
+Given an Azure tree without `flow.key` and with `board.taskKey: "RT"` in `.claude/rt-kit/checks.json`,
+and a stand-in `az` that issues the id 7
+When `npm run task:new -- --kind fix --title 'x'` runs
+Then the command prints `fix/RT-7`; with `flow.key: "AB"` beside it, the key is `AB`
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2223 — `Review approved` is review, `Closed` is closed
+
+Given an Azure tree whose process has `Review approved` of the category `Resolved` and `Closed` of the
+category `Completed`, work item 7 in `Review approved` and work item 8 in `Closed`
+When `tools/board.mjs task 7` and `task 8` run and the engine measures the handed work of the branch of 7
+Then item 7 is open in the column review and the work counts as handed; item 8 is closed
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2224 — a fresh head waits where `flow.pipeline` is named
+
+Given an Azure tree with `flow.pipeline: 2`, an open PR whose head was pushed a moment ago, and a
+stand-in `az pipelines runs list` that answers an empty list
+When the engine measures the turn, then again after a run of pipeline 2 in progress appears on the head
+Then first the turn is held for the fresh head, then for the running run
 
 Not covered: the agreement is written before the code.

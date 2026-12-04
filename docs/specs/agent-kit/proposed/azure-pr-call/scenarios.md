@@ -51,10 +51,10 @@ Not covered: the agreement is written before the code.
 
 ### SC-AK-2156 — the leave of draft and the other updates
 
-Given an Azure tree and a draft PR 12 without a reviewer
+Given an Azure tree and a draft PR 12 that conflicts with its base and has a red run on its tip
 When `az repos pr update --id 12 --draft false` runs
-Then it is refused by the condition of the leave of draft that names the missing reviewer, and by no
-condition of a merge
+Then it is refused by the condition of the leave of draft that names the conflict, and by no condition
+of a merge
 
 Given the same PR
 When `az repos pr update --id 12 --title '[Fix] y'` runs, and `--status abandoned`
@@ -207,13 +207,13 @@ Then the PR number of each is 12
 
 Not covered: the agreement is written before the code.
 
-### SC-AK-2191 — no reviewer is asked at an opening
+### SC-AK-2191 — no reviewer is asked by a PR call on Azure
 
 Given an Azure tree on the branch `fix/RT-7` with the base merged in
-When the MCP create opens a draft into `develop` with `workItems: "7"` and no reviewer, and
-`az repos pr create --target-branch develop --work-items 7` opens a PR that is not a draft
-Then no refusal names the reviewer; a later leave of draft without a reviewer is refused and names it,
-and the engine does not count the work handed while the PR has none
+When the MCP create opens a draft into `develop` with `workItems: "7"` and no reviewer, the MCP update
+with `isDraft: false` leaves draft, and `az repos pr create --target-branch develop --work-items 7`
+opens a PR that is not a draft
+Then no refusal names the reviewer
 
 Not covered: the agreement is written before the code.
 
@@ -236,9 +236,9 @@ Not covered: the agreement is written before the code.
 
 ### SC-AK-2197 — a call that merges and leaves draft
 
-Given an Azure tree and a draft PR 12 without a reviewer whose run on the tip is red
+Given an Azure tree and a draft PR 12 that conflicts with its base and has a red run on its tip
 When `az repos pr update --id 12 --draft false --status completed` runs
-Then the refusal names both the missing reviewer and the red run
+Then the refusal names both the conflict and the red run
 
 Not covered: the agreement is written before the code.
 
@@ -279,7 +279,7 @@ Not covered: the agreement is written before the code.
 ### SC-AK-2202 — the folder refusals at the leave of draft, the merge and an added commit
 
 Given an Azure tree with `flow.taskFolder: "workcopy"` and `flow.base: "develop"`, the folder of the
-branch on disk, and a draft PR 12 into `develop` with a reviewer and a green run
+branch on disk, and a draft PR 12 into `develop` with a green run
 When `az repos pr update --id 12 --draft false`, the MCP update with `autoComplete: true`, and, after the
 folder is removed and a commit of the branch had added a file under it, the MCP create run
 Then each is refused for the folder, and the last names the commit to drop
@@ -318,10 +318,24 @@ Not covered: the agreement is written before the code.
 
 Given a sample Azure tree with a stand-in MCP call record, a stand-in `az` for the card and the runs,
 and the work at the state of a taken-apart folder
-When the agent makes the MCP create as a draft with `workItems`, then `update_reviewers` with `add`,
-then the update with `isDraft: false`
+When the agent makes the MCP create as a draft with `workItems`, then the update with `isDraft: false`,
+and sets no reviewer
 Then no call is refused, the work is handed, the head run is read, the card stands in review, and the
 turn is released
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2225 — handed on Azure without a reviewer
+
+Given an Azure tree, the branch `fix/RT-7` on the server, and an active PR of it opened by the MCP
+create, not a draft, with no reviewer
+When the engine measures the handed work
+Then the work is handed
+
+Given a GitHub tree, the same branch on the server and an open PR of it that is not a draft and has no
+reviewer
+When the engine measures the handed work
+Then the work is not handed
 
 Not covered: the agreement is written before the code.
 
@@ -358,5 +372,14 @@ Given a tree on GitHub and these calls
 When the reader takes them apart
 Then each gives the base `develop`, the head `fix/RT-7` where named, the title, the body from the
 argument or the file, the reviewer `owner` where named, and a draft, as the guards read them today
+
+Not covered: the agreement is written before the code.
+
+### SC-AK-2221 — the form of an Azure title
+
+Given an Azure tree on the branch `fix/RT-7`
+When PRs open with `--work-items 7` and the titles `Fix the menu`, `[Fix]`, `[Fix]  ` and `[Bug fix]
+the menu`
+Then the first three are refused and name the form `[<Category>] <text>`; the last is not refused
 
 Not covered: the agreement is written before the code.

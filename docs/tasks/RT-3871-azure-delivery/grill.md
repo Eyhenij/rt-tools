@@ -83,7 +83,28 @@ feat, fix, refactor, chore, release, test, docs, hotfix. В списке пак�
 владелец, агент PR не завершает.
 
 **Какой CI проверяет PR?**
-Пайплайн `Frontend-CI` (id 2); политики проверки сборки на PR нет.
+Пайплайн `Frontend-CI` (id 2), классический, без файла в репозитории. Триггер только на длинных
+ветках `develop`, `main`, `develop-2`, `main-2`; на ветках задач и на PR он не запускается, политики
+проверки сборки на PR нет.
+
+**Какие аргументы у инструмента MCP для PR?** (схема 04.12.2026)
+`action`: `create`, `update`, `update_reviewers`, `vote`. Для `create`: `repositoryId`, `project`,
+`sourceRefName`, `targetRefName`, `title`, `description` (до 4000 знаков), `workItems` (строка, номера
+через пробел), `isDraft`, `labels`; рецензента при создании не поставить. Для `update`: `pullRequestId`,
+`title`, `description`, `targetRefName`, `isDraft`, `status` (`Active` или `Abandoned`, без
+`Completed`), `autoComplete`, `mergeStrategy`, `deleteSourceBranch`, `transitionWorkItems`,
+`bypassPolicy` с `bypassReason`. Для `update_reviewers`: `reviewerAction` `add` или `remove`,
+`reviewerIds` (массив).
+
+**Чем агент двигает карточку?**
+Инструментом MCP `mcp__azure-devops__wit_work_item_write`, `action: update`, замена поля
+`/fields/System.State`. Создание — New, в работе — Active, после слияния — Review approved; Closed
+ставит только владелец. С PR карточку связывают `workItems` при создании PR и строка `Closes AB#<id>`
+в описании.
+
+**Зачем переопределение считает «Review approved» закрытым?**
+Поломки не записано: это последнее состояние, которое ставит агент. Вариант «Review approved — колонка
+review и сданная работа» дерево устраивает.
 
 **Совпадают ли `pwd` и `pwd -P`?** Да.
 

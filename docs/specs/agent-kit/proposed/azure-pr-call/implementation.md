@@ -17,8 +17,9 @@ binding replaces this list at the merge.
 - **A bypass of the merge conditions is refused.** — `projects/agent-kit/assets/hooks/git-guard-delivery-merge.sh`; scenarios `SC-AK-2189`, `SC-AK-2196`
 - **The merge author condition is silent on Azure.** — `projects/agent-kit/assets/hooks/git-guard-delivery-merge.sh`; scenario `SC-AK-2174`
 - **`update_reviewers` with `reviewerAction: add` and `az repos pr reviewer add` set a reviewer.** — the reader, `projects/agent-kit/assets/checks/action-of.mjs`; scenario `SC-AK-2188`
-- **An opening on Azure is never refused for a missing reviewer.** — `projects/agent-kit/assets/hooks/git-guard-delivery.sh`, the handed measure `projects/agent-kit/assets/task-flow/measure/pr.mjs:handed`; scenario `SC-AK-2191`
-- **The title of a PR on Azure is `[<Category>] <text>` and carries no task number.** — the default of the title check in `projects/agent-kit/assets/defaults/project.sh`; scenario `SC-AK-2157`
+- **On Azure no PR call is refused for a missing reviewer.** — `projects/agent-kit/assets/hooks/git-guard-delivery.sh`, `projects/agent-kit/assets/hooks/git-guard-delivery-draft.sh`; scenario `SC-AK-2191`
+- **On Azure the work is handed when the branch has an active PR that is not a draft and the branch is on the server; no reviewer is asked.** — `projects/agent-kit/assets/task-flow/measure/pr.mjs:handed`; scenario `SC-AK-2225`
+- **The title of a PR on Azure is `[<Category>] <text>` and carries no task number.** — the default of the title check in `projects/agent-kit/assets/defaults/project.sh`; scenarios `SC-AK-2157`, `SC-AK-2221`
 - **A PR on Azure carries exactly one linked work item, and it is the number of the branch of the call.** — `projects/agent-kit/assets/hooks/git-guard-delivery-task.sh` and a row of `projects/agent-kit/assets/checks/decision-table.json`; scenarios `SC-AK-2157`, `SC-AK-2158`, `SC-AK-2159`, `SC-AK-2215`, `SC-AK-2216`
 - **`az repos pr work-item add` is judged as a link.** — `projects/agent-kit/assets/hooks/git-guard-delivery-task.sh`; scenario `SC-AK-2211`
 - **A `gh` or `glab` PR call in an Azure tree is refused.** — `projects/agent-kit/assets/hooks/git-guard-delivery.sh`; scenario `SC-AK-2201`

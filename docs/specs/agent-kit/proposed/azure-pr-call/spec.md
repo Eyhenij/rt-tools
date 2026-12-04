@@ -89,10 +89,16 @@ Every rule below except those about GitHub is about an Azure tree.
 
 ### The opening
 
-- **An opening on Azure is never refused for a missing reviewer.** Neither by `az` nor by the MCP tool,
-  draft or not: the MCP tool sets no reviewer at the opening. The reviewer is judged at the leave of
-  draft, and the engine does not count the work handed while the PR has none. SC-AK-2191.
-- **The title of a PR on Azure is `[<Category>] <text>` and carries no task number.** SC-AK-2157.
+- **On Azure no PR call is refused for a missing reviewer.** Neither the opening by `az` or by the MCP
+  tool, draft or not, nor the leave of draft: the MCP tool sets no reviewer at the opening, and the owner
+  of the served tree reviews and completes PRs himself. SC-AK-2191.
+- **On Azure the work is handed when the branch has an active PR that is not a draft and the branch is
+  on the server; no reviewer is asked.** On GitHub the handed measure keeps its reviewer condition.
+  SC-AK-2225.
+- **The title of a PR on Azure is `[<Category>] <text>` and carries no task number.** The title starts
+  with one group of words in square brackets, and a text that is not empty follows it. A title without
+  the brackets, or with nothing after them, refuses the opening and names the form. SC-AK-2157,
+  SC-AK-2221.
 - **A PR on Azure carries exactly one linked work item, and it is the number of the branch of the call.**
   An opening without one is refused and names `--work-items <number>`. Another number, several numbers,
   an empty `workItems` or one that is not a number is refused and names what it found. SC-AK-2157,
@@ -116,8 +122,8 @@ Every rule below except those about GitHub is about an Azure tree.
 
 ### The MCP path
 
-- **A PR opened and handed through the MCP tool alone passes delivery.** A draft opening, a reviewer
-  added, the leave of draft: the work is handed, the head run is read and the card stands in review.
+- **A PR opened and handed through the MCP tool alone passes delivery.** A draft opening and the leave of
+  draft, with no reviewer: the work is handed, the head run is read and the card stands in review.
   SC-AK-2212.
 
 ## What is out of scope
@@ -197,11 +203,18 @@ Not applicable.
 - **Back to draft is judged by nothing.** It hands nothing to anybody.
 - **The merge author condition is silent on Azure.** Rejected: refusing every merge by the agent — a
   refusal with no lawful form.
-- **No reviewer is asked at an opening on Azure.** The MCP tool cannot set one there. Rejected: the
-  reviewer condition at the opening — a refusal the tool gives no way to meet.
+- **No reviewer is asked on Azure: not at the opening, not at the leave of draft, not for the work to
+  count as handed.** The MCP tool cannot set one at the opening, and the owner of the served tree reviews
+  and completes PRs himself; the tree's own measure of handed asks the branch form, the folder outside
+  the commits and the branch on the server, no reviewer. Rejected: the reviewer at the leave of draft
+  or in the handed measure — a condition the owner's process never meets, so the work would never
+  count as handed.
 - **The task number of an Azure PR comes from its one linked work item.** The law gives the task, the
   branch and the PR one number, and the Azure queue rule merges two items fixed by one edit. Rejected:
   the number in the title — the served tree titles a PR by its category.
+- **The form of an Azure title is checked, the number is not.** The PR list shows the category, and the
+  link to the task is the work item. Rejected: no title check on Azure — a title without its category
+  would pass.
 - **A `gh` or `glab` call in an Azure tree is refused.** It would reach another hosting or none.
 - **The check before a push passes the `az` form on Azure.** Rejected: the `gh` form — every guard of
   the opening would read it as a call of another hosting and refuse.
@@ -218,3 +231,5 @@ None.
   reader with the GitHub forms, the MCP table of the confirmed schema, the merge, draft and bypass forms,
   the link by `az repos pr work-item add`, the `az` form of the check before a push, the task folder
   refusals on every PR call.
+- 2026-12-04 — revised: the form of an Azure title is checked.
+- 2026-12-04 — revised: no reviewer is asked on Azure, at the leave of draft or for the handed work.

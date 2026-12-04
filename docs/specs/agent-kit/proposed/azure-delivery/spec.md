@@ -43,7 +43,7 @@ overrides, and named the way: «Всё полями rt-kit.json».
 | the pipeline whose runs count | `flow.pipeline`, a pipeline id |
 | the type of a created work item | `flow.workItemType`, `Task` by default |
 | the area, the iteration, the assignee of a created item | `flow.area`, `flow.iteration`, `flow.assignee` |
-| the task key | `board.taskKey` in `.claude/rt-kit/checks.json`, as on GitHub |
+| the task key | `flow.key`, else `board.taskKey` in `.claude/rt-kit/checks.json` |
 
 ## Rules
 
@@ -56,6 +56,10 @@ Every rule below is about an Azure tree unless it names another.
   GitHub helper. No network or no `az` answers `{"offline":true}`. A work item is open while its state
   is not of the category `Completed` or `Removed`. Every guard that calls the helper works on Azure
   without an edit of its own. SC-AK-2149.
+- **Every state of the category `Resolved`, `Review approved` among them, stands in the column review,
+  and a card there counts for the agent as work handed.** The served process moves the card to `Review
+  approved` after a merge, and only the owner moves it on; the engine has no column of its own for it. A
+  state of the category `Completed`, `Closed` among them, is closed. SC-AK-2223.
 - **On Azure the task is always numbered, it is in the queue when it exists in the project of `origin`,
   and it is assigned when it has `System.AssignedTo`.** The id is the item itself, so `numbered` is true;
   an area is not asked; any account counts as the assignee. SC-AK-2186, SC-AK-2203.
@@ -80,6 +84,10 @@ Every rule below is about an Azure tree unless it names another.
   the state, its category and the move word. SC-AK-2173.
 - **`az boards work-item update --state` is a card move.** The parse of actions gives it the class
   `task_move`, as `npm run task:move`, and nothing else judges it. SC-AK-2176.
+- **The MCP call `mcp__<any server key>__wit_work_item_write` with `action: update` and an update of
+  `/fields/System.State` is a card move.** It is classed as `task_move` and judged by nothing else. The
+  same tool without an update of the state, and the other MCP tools that write a work item, are out of
+  scope. SC-AK-2220.
 
 ### Creating a task
 
@@ -87,8 +95,10 @@ Every rule below is about an Azure tree unless it names another.
   `flow.workItemType`, `Task` without it. The state is the one a move to `backlog` writes; the area,
   the iteration and the assignee are `flow.area`, `flow.iteration` and `flow.assignee` where the tree
   names them. The body carries no line of an epic and no line of work outside one. The command prints
-  only the branch line `<kind>/<KEY>-<id>`: the kind from `--kind`, the key from `board.taskKey`, the id
+  only the branch line `<kind>/<KEY>-<id>`: the kind from `--kind`, the key from the task key, the id
   the hosting issued. SC-AK-2167.
+- **The task key of an Azure tree is `flow.key`, or else `board.taskKey` of `.claude/rt-kit/checks.json`
+  as today.** SC-AK-2167, SC-AK-2222.
 - **`--kind` is required on Azure and is one of the branch types.** Without it, or with another word,
   the command refuses before `az` is called and lists the types. SC-AK-2204.
 - **A creation is confirmed by the answer of the work queue helper.** An item the helper does not find
@@ -109,6 +119,10 @@ Every rule below is about an Azure tree unless it names another.
   such a call as the watch. A red head run is read by `az pipelines runs show --id <run>` or by
   `az devops invoke --area build --resource logs` naming the run id; the measure counts such a call after
   the end of the run as the read. No move names `gh`. SC-AK-2161, SC-AK-2162, SC-AK-2218.
+- **On Azure a head with no run holds nothing unless the tree names `flow.pipeline`.** Without the field
+  there is no wait for a fresh head: a pipeline that runs only on long branches never gives a PR head a
+  run. With the field a run is expected, and a fresh head without one holds the turn for the minutes of
+  the fresh head, as on GitHub. A run that exists is judged as above. SC-AK-2219, SC-AK-2224.
 
 ### The profile
 
@@ -123,11 +137,11 @@ Every rule below is about an Azure tree unless it names another.
   engine calls `gh` against a GitLab remote. SC-AK-2169.
 - **The Azure fields of the block `flow` are checked by the layout.** `flow.states` takes only the four
   move words as keys and strings as values; `flow.pipeline` is a positive whole number;
-  `flow.workItemType`, `flow.area`, `flow.iteration` and `flow.assignee` are strings. A wrong one refuses
-  and names the field. SC-AK-2185.
+  `flow.workItemType`, `flow.area`, `flow.iteration` and `flow.assignee` are strings; `flow.key` is
+  uppercase Latin letters only. A wrong one refuses and names the field. SC-AK-2185.
 - **On a GitHub tree the Azure fields of the block `flow` are refused by the layout.** `flow.states`,
-  `flow.pipeline`, `flow.workItemType`, `flow.area`, `flow.iteration` and `flow.assignee` are named as
-  fields of Azure only. A field read by nothing reads as set while it does nothing. SC-AK-2206.
+  `flow.pipeline`, `flow.workItemType`, `flow.area`, `flow.iteration`, `flow.assignee` and `flow.key`
+  are named as fields of Azure only. A field read by nothing reads as set while it does nothing. SC-AK-2206.
 
 ### The layout, the texts and the callers
 
@@ -267,6 +281,17 @@ Not applicable.
 - **The Azure texts are rewritten in this task.** A session of such a tree follows the text; a text that
   asks the number in the title or the queue audit makes it break the guards. Rejected: a later task.
 - **`AB#` is literal.** It is the mention syntax of Azure Boards, not the task key.
+- **A head with no run holds nothing on Azure unless `flow.pipeline` names the pipeline.** The served
+  tree's pipeline is classic, runs only on its long branches and has no PR trigger and no build
+  validation policy; a tree that names a pipeline says a run is expected. Rejected: the fresh head wait
+  of GitHub always — it would hold every push for a run that never comes; no wait ever — a tree with a
+  PR pipeline would release the turn before its run appears.
+- **The MCP state update of a work item is classed as `task_move`.** The agent of such a tree moves a
+  card through that tool as well. Rejected: classing only the `az` form — the conflict guard would miss
+  the MCP path.
+- **The task key of an Azure tree is `flow.key`, falling back to `board.taskKey`.** The owner's word:
+  «Всё полями rt-kit.json»; the fallback keeps a tree that named the key in the board block working.
+  Rejected: `board.taskKey` only — a second file for one tree.
 
 ## Open questions
 
@@ -280,3 +305,7 @@ None.
 - 2026-12-03 — revised after the spec review: split from the PR call, now `azure-pr-call`, by the
   length limit; the move words, the Azure fields of the block `flow`, the commands of the CI hold, the
   Azure texts, `task:new --kind`, the reviewed and own PRs, GitLab by `flowFault`.
+- 2026-12-04 — revised: no wait for a fresh head on Azure, the MCP state update as a card move,
+  `flow.key`, `Review approved` as handed.
+- 2026-12-04 — revised: the fresh head wait stays where `flow.pipeline` is named; `Review approved` is a
+  rule of its own.
