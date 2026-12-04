@@ -1,12 +1,12 @@
 # The chat widget
 
-**Status:** proposed · **Revision:** 2026-12-03 · **Scenario prefix:** `SC-UKV`
+**Status:** in force · **Revision:** 2026-12-04 · **Scenario prefix:** `SC-UKV`
 **Depends on:** the correspondence `rt-chat` — the widget shows its thread and reply field
 **Laws:** `frontend-application`, `reuse-first`, `mockups`
 **Procedures:** none
 
-The product agreement written before the code. It merges into the kit spec as a subdomain of its own
-by the last commit of the PR, with the same scenario numbers.
+The subdomain names the support chat widget of the kit: the launcher in the corner and the panel over
+it with the first-letter form, the conversation or the load failure.
 
 ## Why
 
@@ -134,3 +134,8 @@ Not applicable.
 ## History of changes
 
 - 2026-12-03 — proposed by the work about the chat widget.
+- 2026-12-04 — in force: the code, the showcase and the mixed look of the conversation are merged.
+
+## Scenarios
+
+The scenarios are in `scenarios.md`, what carries the rules out is in `implementation.md`.
