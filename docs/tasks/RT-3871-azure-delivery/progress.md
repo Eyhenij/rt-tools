@@ -111,7 +111,9 @@ Rewritten by every session, not appended to.
   предела 500 строк (решение шага 3.1), общие помощники чтения из `config-value.ts`;
   `projects/agent-kit/src/lib/config.ts` outgoing 0 → 2, превышение: та же причина;
   `projects/agent-kit/assets/checks/decision-table.mjs` outgoing 1 → 2, превышение: хранение ответов
-  и пул проб вынесены в `decision-probes.mjs` у предела 500 строк.
+  и пул проб вынесены в `decision-probes.mjs` у предела 500 строк;
+  `projects/agent-kit/src/bin/agent-kit.ts` outgoing 18 → 19, превышение: `ConfigError` берётся из
+  `config-value.ts`, где он объявлен, — повторный экспорт из `config.ts` снят по проверке слоёв.
   Строка списка связности `board-runs.github.mjs | board.github.mjs` снята: цикла больше нет.
 - 04.12, первый круг ревью: превышение `projects/agent-kit/tests/azure-delivery.test.sh` 536 строк при
   бюджете 480 — случаи находок круга (запуск на голове, сданный завершённый PR, выход цикла ожидания,
@@ -156,9 +158,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 5 of 6 — раскладка и тексты Azure
-- **Next step:** шаг 5.1 — замер группы `layout` (7 ok), затем 5.2 — тексты Azure
+- **State:** `этапы-кончились`
+- **Stage:** 6 of 6 — образец целиком и соглашение в спеке
+- **Next step:** правки первого круга ревью по полному пути. Роли запущены 04.12 по диффу
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the plan lies next to it.
@@ -166,22 +168,20 @@ The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the pl
 ### Uncommitted
 
 ```
- M ../../../archive/RT-3897-review-roles-once-hook.md
-R  ../proposed/azure-delivery/implementation.md -> azure-delivery/implementation.md
-RM ../proposed/azure-delivery/scenarios.md -> azure-delivery/scenarios.md
-RM ../proposed/azure-delivery/spec.md -> azure-delivery/spec.md
-R  ../proposed/azure-pr-call/implementation.md -> azure-pr-call/implementation.md
-RM ../proposed/azure-pr-call/scenarios.md -> azure-pr-call/scenarios.md
-RM ../proposed/azure-pr-call/spec.md -> azure-pr-call/spec.md
- M ../turn-guards/implementation.md
- M ../turn-guards/scenarios.md
- M ../../../tasks/RT-3871-azure-delivery/progress.md
- M ../../../../projects/agent-kit/tests/role-once-guard.test.sh
+none
 ```
 
 ### Commits over the main branch
 
 ```
+13f18a6a5 fix(rt:agent-kit): набор перед отправкой зелёный по слоям, форматтеру и покрытию спек (RT-3871)
+eda890243 docs(rt:agent-kit): холодная часть коммита в пределе длины, имя ветки release/RT-7 в списке адресов (RT-3871)
+c36a22d4a fix(rt:agent-kit): движение карточки на Azure держит проверка конфликта после второго круга ревью (RT-3871)
+a12bda3f2 chore(rt:agent-kit): графы кода и правил пересобраны (RT-3871)
+9a47b500c fix(rt:agent-kit): сдача на Azure держит красный запуск и обёртки вызова после первого круга ревью (RT-3871)
+f3e0abceb docs(rt:agent-kit): шаг 6.3 засчитан заменённой проверкой, этапы кончились (RT-3871)
+aab5343f5 fix(rt:agent-kit): наборы пакета зелёные после слияния соглашения Azure (RT-3871)
+309f5009d docs(rt:agent-kit): соглашение о сдаче на Azure влито в спеку профиля дерева (RT-3871)
 cc852679f test(rt:agent-kit): образец дерева Azure проходит сдачу через az и через MCP (RT-3871)
 b526cdc3b docs(rt:agent-kit): тексты Azure говорят то, что делают проверки (RT-3871)
 9975efa60 feat(rt:agent-kit): дерево Azure раскладывается без skip (RT-3871)
@@ -194,14 +194,6 @@ e504c0554 feat(rt:agent-kit): заведение задачи на Azure Boards 
 ae1f8cfe2 fix(rt:agent-kit): снимок таблицы решений не зависит от места копии (RT-3871)
 2fccb48a2 feat(rt:agent-kit): заголовок, карточка и сдача PR на Azure, gh в дереве Azure отказан (RT-3871)
 375ca559d feat(rt:agent-kit): инструмент MCP, слияние, черновик и обход на Azure в хуке сдачи (RT-3871)
-393c54505 refactor(rt:agent-kit): хуки сдачи читают вызов PR через один разбор (RT-3871)
-a150b2cd8 docs(rt:agent-kit): этап 1 закрыт — разбор вызова PR и классы действия (RT-3871)
-50b28c50c feat(rt:agent-kit): классы действия PR и движения карточки по записи разбора вызова (RT-3871)
-46c2e6c73 feat(rt:agent-kit): один разбор вызова PR для gh, glab, az и инструмента MCP (RT-3871)
-f25c3e1a3 docs(rt:agent-kit): шаг 1.1 — main влит в ветку, раскладка сходится (RT-3871)
-e67dda086 Merge remote-tracking branch 'origin/main' into RT-3871-azure-delivery
-edbd2e032 docs(rt:agent-kit): прогресс RT-3871 повторяет шаги одобренного плана (RT-3871)
-f58aee9f0 docs(rt:agent-kit): план RT-3871 — сдача на Azure DevOps (RT-3871)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
