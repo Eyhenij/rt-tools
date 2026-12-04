@@ -15,7 +15,9 @@
 # the role records of the session, the mark of the branch. The refusal comes from the decision table.
 #
 # FAIL-CLOSED for a window about a plan and for the exit: a missing or broken engine and a run past the
-# limit refuse them. Any other window passes in those cases: the check judged nothing about it.
+# limit refuse them.
+# FAIL-OPEN for any other window and for a missing input: the check judged nothing about it, and the
+# next branches of the dispatcher judge the call.
 
 RT_GUARD_NAME=plan-ask-guard
 RT_GUARD_RULE=task-flow

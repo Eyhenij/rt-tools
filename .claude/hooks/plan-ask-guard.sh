@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/plan-ask-guard.sh · 0aa839dd1b04 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/plan-ask-guard.sh · 43c98a3b7262 · правится надстройкой, не здесь
 # rt-hook: PreToolUse AskUserQuestion|ExitPlanMode
 # rt-hook-timeout: 120
 # Requires: checks/task-flow-script.mjs, checks/plan-commands.mjs, checks/plan-proof.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
@@ -16,7 +16,9 @@
 # the role records of the session, the mark of the branch. The refusal comes from the decision table.
 #
 # FAIL-CLOSED for a window about a plan and for the exit: a missing or broken engine and a run past the
-# limit refuse them. Any other window passes in those cases: the check judged nothing about it.
+# limit refuse them.
+# FAIL-OPEN for any other window and for a missing input: the check judged nothing about it, and the
+# next branches of the dispatcher judge the call.
 
 RT_GUARD_NAME=plan-ask-guard
 RT_GUARD_RULE=task-flow
