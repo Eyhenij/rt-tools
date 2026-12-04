@@ -14,12 +14,12 @@
 - [x] 1.2 The bindings of the new rules in the spec's implementation
 - [x] 1.3 The functions and the mode `--per-pr` in `owner-nudges.mjs`
 - [x] 1.4 The cases of the scenarios in the set
-- [>] 2.1 The script `owner:pr` in `package.json` as `node tools/owner-nudges.mjs --per-pr --harness .claude/,docs/constitution/,tools/,projects/agent-kit/,docs/specs/agent-kit/`
-- [ ] 2.2 The package built and laid out: the tree's copy of the counter carries the mode
-- [ ] 2.3 The frozen labels of the baseline in `docs/plans/agent-kit-v2-baseline-labels.tsv`, without text
-- [ ] 2.4 The labels are matched to the session records
-- [ ] 2.5 The recount in the progress: a table of the six numbers of «Baseline, step 0» for product and harness — sessions, PRs, interventions, wrong results, Esc, approved again — each row in the form `| product sessions | <old> | <new> | <reason> |`, the second word one of sessions, PRs, interventions, wrong, Esc, approved
-- [ ] 2.6 «Baseline, step 0» of the draft takes the numbers of the recount, names the command, the labels file and the cut-off of 3 December, and says the labelling by a model stays outside the command
+- [x] 2.1 The script `owner:pr` in `package.json` as `node tools/owner-nudges.mjs --per-pr --harness .claude/,docs/constitution/,tools/,projects/agent-kit/,docs/specs/agent-kit/`
+- [x] 2.2 The package built and laid out: the tree's copy of the counter carries the mode
+- [x] 2.3 The frozen labels of the baseline in `docs/plans/agent-kit-v2-baseline-labels.tsv`, without text
+- [x] 2.4 The labels are matched to the session records
+- [x] 2.5 The recount in the progress: a table of the six numbers of «Baseline, step 0» for product and harness — sessions, PRs, interventions, wrong results, Esc, approved again — each row in the form `| product sessions | <old> | <new> | <reason> |`, the second word one of sessions, PRs, interventions, wrong, Esc, approved
+- [x] 2.6 «Baseline, step 0» of the draft takes the numbers of the recount, names the command, the labels file and the cut-off of 3 December, and says the labelling by a model stays outside the command
 
 ## Decisions along the way
 
