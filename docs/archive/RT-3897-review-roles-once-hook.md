@@ -75,7 +75,7 @@ by the executor, as the brief asked.
   у всех 413 результатов запуска. В план добавлены сценарии по формам входа, роль дерева `shame`,
   единица метрики «на ветку в сессии», цена FAIL-OPEN. Affected stage of the plan: 1, 3.
 - **`projects/agent-kit/tests/fixtures/role-once-record.jsonl` — отказ от набора в нём.** — это
-  образец строк записи хоста, а не набор: сценарии SC-AK-2150…2153 несёт
+  образец строк записи хоста, а не набор: сценарии SC-AK-2227…2230 несёт
   `projects/agent-kit/tests/role-once-guard.test.sh`, который читает образец. Affected stage of the plan: 1.
 - **`projects/agent-kit/assets/checks/decision-table.json` plus 21 — превышение бюджета 20 на одну
   строку.** — в области `turn` встали два действия, `role_relaunch` и `message_role`, а не одно.

@@ -1,7 +1,7 @@
 # Delivery on Azure DevOps
 
-**Status:** proposed · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
-**Depends on:** `tree-profile` (the field `variants.host`), `tree-profile/task-folder`, `azure-pr-call`
+**Status:** in force · **Revision:** 4 December 2026 · **Scenario prefix:** `SC-AK`
+**Depends on:** `tree-profile` (the field `variants.host`), `tree-profile/task-folder`, `tree-profile/azure-pr-call`
 (the reader of a PR call, the sibling agreement), `delivery-gate`, `delivery-conflict`, `layout`
 **Laws:** `delivery`, `work-conduct`
 **Procedures:** none
@@ -107,8 +107,8 @@ Every rule below is about an Azure tree unless it names another.
 
 ### CI runs
 
-- **The head runs are read by `az pipelines runs list --branch <head branch> --top 50`, kept where the
-  source version is the head commit.** A run of another commit of the branch is not a head run. The run
+- **The head runs are read by `az pipelines runs list --top 100`, kept where the source version is the
+  head commit.** A run of another commit of the branch is not a head run. The run
   gives the shape the engine reads on GitHub: number, attempt, status, conclusion, end time.
   `notStarted`, `inProgress`, `cancelling` and `postponed` are running; `succeeded` is green; `failed`,
   `canceled` and `partiallySucceeded` are red. SC-AK-2161, SC-AK-2162.

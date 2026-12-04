@@ -1,6 +1,6 @@
 # The PR call on Azure DevOps
 
-**Status:** proposed · **Revision:** 3 December 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 4 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** `azure-delivery` (the sibling agreement), `tree-profile`, `tree-profile/task-folder`,
 `delivery-gate`, `delivery-signature`
 **Laws:** `delivery`, `work-conduct`

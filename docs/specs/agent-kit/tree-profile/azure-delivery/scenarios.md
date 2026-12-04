@@ -1,10 +1,5 @@
 # Scenarios — delivery on Azure DevOps
 
-The numbers continue the numbering of the package: SC-AK-2149 was the first free one by
-`pnpm run spec:next-id AK`, and the rest follow it across this agreement and the sibling `azure-pr-call`.
-The command reads branches, not these unsaved folders, and is asked again before the first commit.
-SC-AK-2074 and SC-AK-2076 of the tree profile change their promise with this agreement and are edited
-in that spec by the commit that changes the code.
 
 ### SC-AK-2149 — the work queue helper answers on Azure
 
@@ -15,7 +10,7 @@ Then each prints one line of JSON with the fields of the GitHub helper: the task
 in progress, the PR carries its number, state, base and reviewers, `merged` is empty; with the stand-in
 `az` failing for no network each prints `{"offline":true}`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2150 — a card is moved by its move word
 
@@ -30,7 +25,7 @@ When `npm run task:move -- 7 review` runs, `in-review` runs on a process without
 Then each refuses: the first lists the four move words, the second names `in-review` and `Resolved`,
 the third names item 8; `az` receives no update
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2160 — the body sample closes the work item
 
@@ -38,7 +33,7 @@ Given an Azure tree with the task key `RT` after `agent-kit sync`
 When the laid-out pattern `git-workflow-pr-body` is read
 Then its body sample carries the line `Closes AB#<id>` and names `<id>` as the number of the branch
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2161 — a running head run holds the turn
 
@@ -49,7 +44,7 @@ When the engine measures the turn and no background task watches the run
 Then the turn is held for the head run, the move names a loop that polls `az pipelines runs show --id
 <run>` and no `gh`, and the failed run of the older commit holds nothing
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2162 — a red head run holds until it is read
 
@@ -59,7 +54,7 @@ When the engine measures the turn, then after `az pipelines runs show --id <run>
 Then in each tree first the turn is held and the move names the read by `az`, then the hold is lifted;
 a `succeeded` head run holds nothing
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2163 — the states of a type are read with `6.0`
 
@@ -71,7 +66,7 @@ Given a stand-in `az` that fails on every read of the states
 When the engine measures the work
 Then the measure names the refusal of the client on its line `hosting:`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2164 — `release` is a branch type
 
@@ -80,7 +75,7 @@ and the number 7
 When the profile, the hooks and the engine read the branch
 Then each reads the task `RT-7` and the folder `docs/tasks/<type>/<KEY>-<n>` with the type `release`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2165 — the layout of an Azure tree needs no skip
 
@@ -89,7 +84,7 @@ When `agent-kit sync` runs
 Then the layout ends without a refusal, no resource marked silent for Azure is laid out, every resource
 with an Azure form is laid out under its common name, and the task folders module is laid out once
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2166 — a caller of a silent resource stays silent
 
@@ -97,7 +92,7 @@ Given an Azure tree laid out without the run of the main branch and the queue au
 When the session starts and the guards that call them run
 Then no line names a missing file, and no call is refused for it
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2167 — a task is created on Azure Boards
 
@@ -112,7 +107,7 @@ Given the stand-in `az` creates item 7 and the helper does not find it
 When the command ends
 Then it fails, names 7 and says not to create the task again
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2169 — GitLab is refused by the profile check
 
@@ -121,7 +116,7 @@ When `agent-kit sync` runs
 Then `flowFault` refuses before the first file and names `variants.host` with `github` and `azure`;
 `agent-kit init` still offers GitLab, and the GitLab variant files are unchanged
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2170 — a nested task folder is seen
 
@@ -131,7 +126,7 @@ When `check-work-steps.mjs` and `board-folders.mjs` run
 Then the step of `RT-7` is named as a fault, the queue audit reads the folder of `RT-7`, and `fix` is
 not read as a task folder
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2171 — a sample Azure tree passes delivery
 
@@ -141,7 +136,7 @@ When the work goes from an approved plan to a handed PR
 Then the stand-in `az` receives the opening with `--work-items 1` and no reviewer, the move of item 1 to
 a `Resolved` state, and the read of the head runs; the turn is released as the end of the scenario
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2172 — no call of `gh` in an Azure tree
 
@@ -150,7 +145,7 @@ When the scenario ends, a session starts, the push sign is taken, and the outcom
 merges are read for the metrics
 Then the record of `gh` is empty, and the two metric reads answer "nobody to ask"
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2173 — the state a move word writes
 
@@ -163,7 +158,7 @@ Given `flow.states: {"in-review": "Closed"}` and `Closed` of the category `Compl
 When work item 7 is moved to `in-review`
 Then the move refuses, names `Closed`, `Completed` and `in-review`, and `az` receives no update
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2176 — a work item state update is a card move
 
@@ -171,7 +166,7 @@ Given an Azure tree
 When the parse of actions reads `az boards work-item update --id 7 --state Active`
 Then it gives the class `task_move` and no other class of delivery
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2184 — the pipelines whose runs count
 
@@ -180,7 +175,7 @@ pipeline 2
 When the engine measures the turn
 Then the failed run holds the turn; with `flow.pipeline: 2` it holds nothing
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2185 — a wrong Azure field refuses the layout
 
@@ -189,7 +184,7 @@ Given an Azure tree with, in turn, `flow.states: {"review": "For review"}`, `flo
 When `agent-kit sync` runs
 Then the layout refuses each time and names the field
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2186 — the task answer on Azure
 
@@ -198,7 +193,7 @@ carry 7
 When `tools/board.mjs task 7` runs
 Then the answer has `numbered: true` and `onBoard: true`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2192 — the Azure PR pattern names the category title and the work item
 
@@ -206,7 +201,7 @@ Given an Azure tree after `agent-kit sync`
 When the laid-out pattern `git-workflow-pr` is read
 Then it names the title `[<Category>] <text>` and `--work-items`, and no `[<номер>]` title
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2193 — the Azure hosting rule names the base of the tree
 
@@ -214,7 +209,7 @@ Given an Azure tree after `agent-kit sync`
 When the laid-out rule `git-workflow-hosting` is read
 Then the base of a PR it names is `flow.base`, and the epic branch is named only for a tree with epics
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2194 — the Azure queue rule names no epic and no queue audit
 
@@ -223,7 +218,7 @@ When the laid-out rule `git-workflow-queue` is read
 Then its epic lines say an Azure tree has no epics, and its line about a lagging state names
 `az boards work-item show`, not the queue audit
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2203 — an unassigned item and the hint of a refusal
 
@@ -232,7 +227,7 @@ When the delivery guard judges an opening on the branch of 7, then of 9
 Then the first is refused, and its move names `az boards work-item update --id 7 --assigned-to` and not
 `npm run check:board`; the second is not refused for its assignee
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2204 — `--kind` is required on Azure
 
@@ -240,7 +235,7 @@ Given an Azure tree
 When `npm run task:new -- --title 'x'` runs, and with `--kind feature-x`
 Then each refuses before `az` is called and lists the branch types
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2205 — a refusal of `az` at the creation
 
@@ -248,7 +243,7 @@ Given an Azure tree and a stand-in `az` that refuses the creation with a two-lin
 When `npm run task:new -- --kind fix --title 'x'` runs
 Then the command fails, prints both lines, prints no branch line, and no item is created
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2206 — the Azure fields on a GitHub tree
 
@@ -257,7 +252,7 @@ Given a tree on GitHub with `flow.states`, then `flow.pipeline`, `flow.workItemT
 When `agent-kit sync` runs
 Then the layout refuses each time and names the field as one of Azure only
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2207 — a PR reviewed by its own author
 
@@ -265,7 +260,7 @@ Given an Azure tree and PR 12 whose only named reviewer is its author, and PR 13
 When `tools/board.mjs pr 12` and `pr 13` run
 Then PR 12 is reviewed and PR 13 is not
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2208 — the own conflicting PRs
 
@@ -274,7 +269,7 @@ conflicting PR of `spike-x`, and a completed conflicting PR of `fix/AB-1`
 When `tools/board.mjs conflicts` runs
 Then it names only the PR of `fix/RT-7` with its number and branch
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2213 — the rerun guard knows `az`
 
@@ -282,7 +277,7 @@ Given an Azure tree that does not set `RT_HOST_CLI`
 When the rerun guard reads the hosting client
 Then it is `az`; on a GitHub tree it stays `gh`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2218 — the watch and the read of a run on Azure
 
@@ -292,7 +287,7 @@ end of 42 `az devops invoke --area build --resource logs` names 42
 Then the hold of 41 is lifted as watched and the hold of 42 as read; `az pipelines runs list` that names
 neither does not lift them
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2219 — a head with no run holds nothing on Azure without `flow.pipeline`
 
@@ -301,7 +296,7 @@ stand-in `az pipelines runs list` that answers an empty list
 When the engine measures the turn
 Then no CI hold stands, and the turn is released at once
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2220 — an MCP state update of a work item is a card move
 
@@ -310,7 +305,7 @@ When the parse of actions reads `mcp__ado__wit_work_item_write` with `action: up
 `/fields/System.State`, and the same tool with an update of `/fields/System.Title` only
 Then the first gets the class `task_move` and no other class of delivery; the second gets none
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2222 — the task key falls back to the board block
 
@@ -319,7 +314,7 @@ and a stand-in `az` that issues the id 7
 When `npm run task:new -- --kind fix --title 'x'` runs
 Then the command prints `fix/RT-7`; with `flow.key: "AB"` beside it, the key is `AB`
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2223 — `Review approved` is review, `Closed` is closed
 
@@ -328,7 +323,7 @@ category `Completed`, work item 7 in `Review approved` and work item 8 in `Close
 When `tools/board.mjs task 7` and `task 8` run and the engine measures the handed work of the branch of 7
 Then item 7 is open in the column review and the work counts as handed; item 8 is closed
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.
 
 ### SC-AK-2224 — a fresh head waits where `flow.pipeline` is named
 
@@ -337,4 +332,4 @@ stand-in `az pipelines runs list` that answers an empty list
 When the engine measures the turn, then again after a run of pipeline 2 in progress appears on the head
 Then first the turn is held for the fresh head, then for the running run
 
-Not covered: the agreement is written before the code.
+Covered: `projects/agent-kit/tests/azure-delivery.test.sh`.

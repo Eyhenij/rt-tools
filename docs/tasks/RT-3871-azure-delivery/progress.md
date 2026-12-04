@@ -30,8 +30,8 @@ Rewritten by every session, not appended to.
 - [x] 5.1 Пометка «молчит на этом хостинге», раскладка в дереве Azure без `skip`, вложенная папка задачи
 - [x] 5.2 Тексты Azure: заголовок и тело PR, база PR, очередь без эпиков
 - [x] 5.3 Прежние наборы раскладки пакета зелёные
-- [>] 6.1 Образец дерева Azure проходит сдачу по пути `az` и по пути MCP
-- [ ] 6.2 Соглашение влито в спеку профиля дерева, каждый сценарий назван тестом, `CONFIG.md` называет поля Azure
+- [x] 6.1 Образец дерева Azure проходит сдачу по пути `az` и по пути MCP
+- [>] 6.2 Соглашение влито в спеку профиля дерева, каждый сценарий назван тестом, `CONFIG.md` называет поля Azure
 - [ ] 6.3 Разложенные копии дерева совпадают с пакетом
 
 ## Decisions along the way
@@ -72,6 +72,10 @@ Rewritten by every session, not appended to.
 - 04.12, шаг 2.3: «ветка на сервере» в мере сдачи на Azure — голова активного PR лежит в ветке
   `origin/*` (`remoteContains`), а не `ls-remote`: так меряют соседние меры, и сценарий SC-AK-2079 не
   уходит в сеть.
+- 04.12, шаг 6.2: номера SC-AK-2150…2153 заняла и задача из main про проверку одного вызова роли
+  ревью. Их сценарии получили свободные номера 2227…2230 в спеке, тесте и записи архива; номера
+  соглашения Azure остались, их уже называют план и тесты. Текст о чтении запусков исправлен по коду:
+  `--top 100` без `--branch`.
 
 ## Sessions
 
@@ -93,8 +97,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 2 of 6 — хуки сдачи на одном разборе
-- **Next step:** шаг 2.5 — разобрать 21 изменённое решение сверки со снимком e67dda086
+- **Stage:** 5 of 6 — раскладка и тексты Azure
+- **Next step:** шаг 5.1 — замер группы `layout` (7 ok), затем 5.2 — тексты Azure
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the plan lies next to it.
@@ -102,14 +106,31 @@ The progress in full — `docs/tasks/RT-3871-azure-delivery/progress.md`; the pl
 ### Uncommitted
 
 ```
- M docs/tasks/RT-3871-azure-delivery/progress.md
- M projects/agent-kit/src/lib/config.ts
-?? projects/agent-kit/tests/azure-delivery.test.sh
+ M ../../../archive/RT-3897-review-roles-once-hook.md
+R  ../proposed/azure-delivery/implementation.md -> azure-delivery/implementation.md
+RM ../proposed/azure-delivery/scenarios.md -> azure-delivery/scenarios.md
+RM ../proposed/azure-delivery/spec.md -> azure-delivery/spec.md
+R  ../proposed/azure-pr-call/implementation.md -> azure-pr-call/implementation.md
+RM ../proposed/azure-pr-call/scenarios.md -> azure-pr-call/scenarios.md
+RM ../proposed/azure-pr-call/spec.md -> azure-pr-call/spec.md
+ M ../turn-guards/implementation.md
+ M ../turn-guards/scenarios.md
+ M ../../../tasks/RT-3871-azure-delivery/progress.md
+ M ../../../../projects/agent-kit/tests/role-once-guard.test.sh
 ```
 
 ### Commits over the main branch
 
 ```
+cc852679f test(rt:agent-kit): образец дерева Azure проходит сдачу через az и через MCP (RT-3871)
+b526cdc3b docs(rt:agent-kit): тексты Azure говорят то, что делают проверки (RT-3871)
+9975efa60 feat(rt:agent-kit): дерево Azure раскладывается без skip (RT-3871)
+3f53221ea feat(rt:agent-kit): умолчания дерева Azure не зовут gh (RT-3871)
+76b827dc1 feat(rt:agent-kit): запуски CI на Azure держат ход и называют ходы через az (RT-3871)
+e504c0554 feat(rt:agent-kit): заведение задачи на Azure Boards командой пакета (RT-3871)
+1c48470a3 feat(rt:agent-kit): помощник очереди работ на Azure Boards (RT-3871)
+1d9bc92a6 feat(rt:agent-kit): профиль дерева Azure — тип release, поля flow, отказ gitlab (RT-3871)
+1ba724734 perf(rt:agent-kit): ответы проб таблицы решений хранятся по отпечатку текстов (RT-3871)
 ae1f8cfe2 fix(rt:agent-kit): снимок таблицы решений не зависит от места копии (RT-3871)
 2fccb48a2 feat(rt:agent-kit): заголовок, карточка и сдача PR на Azure, gh в дереве Azure отказан (RT-3871)
 375ca559d feat(rt:agent-kit): инструмент MCP, слияние, черновик и обход на Azure в хуке сдачи (RT-3871)
@@ -121,15 +142,6 @@ f25c3e1a3 docs(rt:agent-kit): шаг 1.1 — main влит в ветку, рас
 e67dda086 Merge remote-tracking branch 'origin/main' into RT-3871-azure-delivery
 edbd2e032 docs(rt:agent-kit): прогресс RT-3871 повторяет шаги одобренного плана (RT-3871)
 f58aee9f0 docs(rt:agent-kit): план RT-3871 — сдача на Azure DevOps (RT-3871)
-307c8a0bf docs(rt:agent-kit): соглашение о сдаче на Azure DevOps (RT-3871)
-d2a9c051a docs(rt:agent-kit): разбор RT-3871 — сдача на Azure DevOps (RT-3871)
-04e84b060 [RT-3870] Пакет правил: папка задачи живёт только в рабочей копии по полю flow.taskFolder (#3895)
-8b471ee93 test(rt:agent-kit): наборы папки в рабочей копии читают вывод без цвета (RT-3870)
-88850fa4d fix(rt:agent-kit): тексты и хук отметок в пределах длины после ревью (RT-3870)
-6abadb833 docs(rt:agent-kit): папка задачи RT-3870 разобрана в архив (RT-3870)
-61c25e736 fix(rt:agent-kit): папка в рабочей копии после второго круга ревью (RT-3870)
-f99461906 fix(rt:agent-kit): папка в рабочей копии после первого круга ревью (RT-3870)
-363e4ecb2 docs(rt:agent-kit): спека таблицы решений называет факты папки в рабочей копии (RT-3870)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
