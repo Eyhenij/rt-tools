@@ -269,7 +269,7 @@ stale="$(cd "$R" && node --input-type=module -e "
 const { runDriftCommand } = await import('$DRIFT');
 const zero = '0'.repeat(64);
 const rec = [{ agentType: 'qa-engineer', finished: true, calls: [], answer: 'PLAN-DIFF ' + zero + ' ' + zero + ' match' }];
-console.log(runDriftCommand('plan-drift-call', ['--push'], { root: process.cwd(), holds: () => true, pathFull: () => false, records: () => rec }).code);")"
+console.log(runDriftCommand('plan-drift-call', ['--push'], { root: process.cwd(), holds: () => true, pathFull: () => false, records: () => rec }).code.toString());")"
 report "SC-AK-2168 — сверка старого итога не засчитана" "$stale" 1
 
 # --- SC-AK-2169 — роль нашла правку мимо плана — отказ -----------------------------------------------
