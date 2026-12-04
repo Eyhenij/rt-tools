@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/plan-claims.mjs · aaf6764cf7ad · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/plan-claims.mjs · ed960c413cb9 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -64,15 +64,16 @@ const ROWS = [
             })
             .map(({ path, lines: limit }) => `${DECISION} gives \`${path}\` up to ${limit} lines, and the file has ${lines(path)} now: a budget below the file is no claim — raise it, or say the file «сокращается» («shrinks»)`);
     },
-    ({ text, lines, coupling }) =>
-        [...couplingNamed(rowOf(text, 'Coupling|Зацепление'), new Map(), { pairs: true })].flatMap(([path, { was }]) => {
+    // A tree without the coupling command has no count to refute a number with; a short tail names its one module.
+    ({ text, lines, coupling, paths = new Map() }) =>
+        [...(coupling.judged === false ? [] : couplingNamed(rowOf(text, 'Coupling|Зацепление'), paths, { pairs: true }))].flatMap(([path, { was }]) => {
             if (lines(path) === null && was !== 0) return [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and no such file stands on the judged tree: name the exact path, or 0 for a new file`];
             const now = lines(path) === null ? 0 : coupling(path);
             if (now === undefined) return [`${DECISION} names coupling of \`${path}\`, and the coupling command did not answer`];
             return now === null || now === was ? [] : [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and the coupling command counts ${now}`];
         }),
-    ({ text, lines, coupling }) => {
-        const named = couplingNamed(rowOf(text, 'Coupling|Зацепление'));
+    ({ text, lines, coupling, paths = new Map() }) => {
+        const named = couplingNamed(rowOf(text, 'Coupling|Зацепление'), paths);
         return codeOf(text)
             .filter((path) => !named.has(path) && (lines(path) === null || coupling(path) !== null))
             .map((path) => `${DECISION} names \`${path}\` in the footprint of code and gives it no number in the row Coupling: «\`${path}\` outgoing N → M»`);
@@ -94,7 +95,7 @@ const gitIn = (root) => (args) => spawnSync('git', args, { cwd: root, encoding: 
 /** The outgoing links of the modules on the tree of `sha`: those it changed since from `--base`, the rest by `--module` now. */
 function couplingAt(root, sha) {
     const command = join(root, process.env.RT_CHECKS_DIR || 'tools', 'check-coupling.mjs');
-    if (!existsSync(command)) return () => null;
+    if (!existsSync(command)) return Object.assign(() => null, { judged: false });
     const run = (arg) => spawnSync(process.execPath, [command, arg], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const base = run(`--base=${sha}`);
     const answered = base.status === 0 || base.status === 1;
@@ -121,5 +122,6 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         const shown = git(['show', `${sha}:${path}`]);
         return shown.status === 0 ? (shown.stdout.match(/\n/g) ?? []).length : null;
     };
-    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha) });
+    const files = (git(['ls-tree', '-r', '--name-only', sha]).stdout ?? '').split('\n').filter(Boolean);
+    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths: new Map(files.map((path) => [path, true])) });
 }

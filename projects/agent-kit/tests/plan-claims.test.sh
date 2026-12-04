@@ -156,6 +156,21 @@ for (const fault of claimsOf({ root: process.cwd(), text, sha: 'HEAD', steps: st
 " 2>&1)"
 report "claimsOf — строки берутся с коммита" "$(has "$out" 'the file has 8 now')" названо
 report "claimsOf — связи берутся у команды дерева" "$(has "$out" 'the coupling command counts 2')" названо
+of_tree() {
+    node --input-type=module -e "
+import { readFileSync } from 'node:fs';
+const { claimsOf } = await import('$CLAIMS');
+const { stepsOfPlan } = await import('$STEPS');
+const text = readFileSync('$P', 'utf8');
+for (const fault of claimsOf({ root: process.cwd(), text, sha: 'HEAD', steps: stepsOfPlan(text), expect: $EXPECT })) console.log(fault);
+" 2>&1
+}
+plan "$GOOD_BUDGET" '`a.mjs` outgoing 2 → 3' "$GOOD_CODE" >"$P"
+report "SC-AK-2176 — хвост пути одного модуля — разворачивается по дереву" "$(count "$(of_tree)")" 0
+N="$TMP/bare"
+mkdir -p "$N/src" && (cd "$N" && git init -q -b main && printf 'a\n' >src/a.mjs && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm base)
+plan "$GOOD_BUDGET" '`mail/read.mjs` outgoing 1 → 2' "$GOOD_CODE" >"$P"
+report "SC-AK-2176 — дерево без команды зацепления — Coupling не судится" "$(has "$(cd "$N" && of_tree)" 'outgoing 1 before the work')" 'не названо'
 
 # --- SC-AK-2179 — ложное заявление отказывает запись, окно и команду ---------------------------------
 # Полный план ветки задачи: форма и решение целы, бюджет `src/a.mjs` — $1.
