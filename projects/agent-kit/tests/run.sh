@@ -16,8 +16,10 @@ command -v jq >/dev/null 2>&1 || {
 # судить фикстуру, а не ввод той сессии.
 unset RT_HOOK_INPUT RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_PARSED
 
-# The system git config is not read, as on the server: on 04.12.2026 the one of the machine named
-# the first branch `main`, the server's tree had `master`, and a suite red only there passed here.
+# The system git config is not read: it belongs to the git binary, and the terminal and the pipeline
+# run different ones. On 04.12.2026 Apple git of the terminal read the Xcode file naming the first
+# branch `main`, Homebrew git of the pipeline runner named none and made `master`, and a suite red
+# only in the pipeline passed here.
 export GIT_CONFIG_NOSYSTEM=1
 
 # Where the push names its base, only the scenario files the package change reaches run: the
