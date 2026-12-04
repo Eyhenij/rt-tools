@@ -86,6 +86,15 @@ missing, or stays silent.
   The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
   changes `D` and asks the check again.
 
+### The claims of the plan
+
+- **A plan whose claim one command refutes is not written, and a window about it is refused.** A claim is
+  a number or a check the tree measures: a step check of a test suite by its exit code, a Budget «up to N»
+  below the lines of the file, a Coupling «was» other than the count, a code file of the footprint without
+  a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
+  plan commit; `plan-claims` prints the same.
+- **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
+
 ### The epic plan
 
 - **A window about a plan on the main branch is refused.** An epic plan is approved on its epic branch.
@@ -160,3 +169,4 @@ None.
 
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
+- 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.

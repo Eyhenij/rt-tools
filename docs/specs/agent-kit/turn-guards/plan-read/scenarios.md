@@ -321,3 +321,67 @@ When the turn ends after a commit with a file outside the plan, or the engine of
 Then `plan-drift-stop.sh` refuses the end of the turn and names the file or the broken check. A turn inside the plan ends silently, and the push set prints `plan-drift-call --push`
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2174 — a step check that runs a test suite by its exit code is a false claim
+
+Given a plan whose step check runs a test suite — a suite path, `pnpm test`, `nx test`, `jest` or `vitest` — and expects `exit N`
+When the claims of the plan are judged
+Then the step is named with «a test run is expected by its count of passed tests». A check `grep -q … → exit 1` and a suite check by its count pass
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2175 — a budget below the lines of the file is a false claim
+
+Given a plan whose Budget gives an existing file «up to N» and the file has more than N lines on the judged tree
+When the claims of the plan are judged
+Then the path is named with both numbers. «plus N», a new file and a file the row says «сокращается» («shrinks») pass
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2176 — a coupling «was» other than the count of the command is a false claim
+
+Given a plan whose Coupling row names `<path>` outgoing W → M, and `check-coupling.mjs` counts other than W outgoing links on the judged tree
+When the claims of the plan are judged
+Then the path is named with both numbers. A new file counts 0, and a command that does not answer refuses
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2177 — a code file of the footprint without a coupling number is a false claim
+
+Given a plan whose footprint row «Code (правится)» names a code file the coupling command reads
+When the claims of the plan are judged
+Then a file with no outgoing number in the Coupling row is named. A file the command does not read passes
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2178 — more new Modules paths than promised is a false claim
+
+Given a plan whose Modules row names paths absent on the judged tree
+When their count is above «new code files: N»
+Then the plan is refused with the paths and N
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2179 — a false claim refuses the write, the window and the command
+
+Given a plan with a false claim on the branch of its task
+When it is written, when a window about it is asked while its mark does not hold, and when `plan-claims` runs
+Then the write is refused by a text that starts with «the decision of the plan» or «the check of step», the window is refused before the proofs of the roles, and the command prints the claims and exits 1. A template still filled in and an approved plan are not judged at the write; the last edit of a template is
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2180 — an epic branch finds the task of a merge made by the button
+
+Given an epic branch with a merge whose text names the task key and no branch, `[RT-1] … (#N)`
+When the end of the turn judges the epic branch
+Then the folder `docs/tasks/RT-1-*/plan.md` added in the history of the second parent gives the plan, and a merge inside it passes; a text with no key or no such folder is refused as before
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2181 — the rerun of a step on an older progress sees the decisions of the last one
+
+Given a step whose rerun before the PR puts back the progress from before its mark
+When the effective plan is taken
+Then the revisions of the committed progress count, and a new decision of the working copy counts too
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.

@@ -181,7 +181,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -322,7 +322,7 @@ export function cleanBrokenRun() {
     return broken;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-drift-call', 'plan-diff-read'];
+const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
 const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
@@ -353,7 +353,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             console.error(`task-flow-script: the override does not build, the hook judges by the package description — ${error.message}`);
             model = buildModel(path);
         }
-        if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call'].includes(command)) {
+        if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims'].includes(command)) {
             const source = await openSources(model, dirname(path));
             const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
             const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };

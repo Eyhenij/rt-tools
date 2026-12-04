@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/plan-commands.mjs · 47dfc738560d · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/plan-commands.mjs · b1ea606d4639 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -6,6 +6,9 @@
  *   runPlanCommand(command, args, ctx) → { lines, code }
  *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
  *     plan-run <file>               the canonical run of `plan-run.mjs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
+ *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
+ *                                   the disk is read from the commit `--at` names
  *     plan-window                   the exact-form window of the current plan, as the JSON of the tool input
  *     plan-ask-call                 the hook's verdict on a window or a plan-mode exit, input on stdin: `{ refuse, text }`
  *
@@ -18,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { claimsOf } from './plan-claims.mjs';
 import { planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
@@ -167,6 +171,8 @@ export function planAsk(ctx) {
     const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
     const held = ctx.holds(branch, plan.sha);
     if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, then roles and a window' : AGAIN}`);
+    const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
+    if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
     const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);
     if (fault) return refuse(fault.text);
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
@@ -182,14 +188,18 @@ export function runPlanCommand(command, args, ctx) {
         }
         return { lines: [JSON.stringify(verdict)], code: verdict.refuse ? 0 : 1 };
     }
-    const [file] = args.filter((arg, index) => !arg.startsWith('--') && args[index - 1] !== '--part');
+    const [file] = args.filter((arg, index) => !arg.startsWith('--') && !['--part', '--at'].includes(args[index - 1]));
+    const at = args.indexOf('--at');
+    if (command === 'plan-claims' && at >= 0 && !/^[\w./~^-]+$/.test(args[at + 1] ?? '')) return { lines: ['plan-claims: --at takes a commit — plan-claims <file> --at <sha>'], code: 2 };
     if (command === 'plan-window') {
         const branch = ctx.git.branch();
         const plan = planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) ?? epicPlanOf(ctx.root, branch, ctx.plansDir);
         return plan ? { lines: [JSON.stringify(windowOf(keyOf(branch), plan.text))], code: 0 } : { lines: [`plan-window: the branch ${branch} added no plan`], code: 1 };
     }
     if (!file) return { lines: [`${command}: name the file — ${command} <file>`], code: 2 };
-    const read = textOf(file, ctx);
+    // A plan whose folder is taken apart is read from the commit `--at` names: the measure of the metric reads old plans.
+    const kept = at >= 0 && command === 'plan-claims' && spawnSync('git', ['show', `${args[at + 1]}:${file}`], { cwd: ctx.root, encoding: 'utf8' });
+    const read = textOf(file, ctx) ?? (kept?.status === 0 ? { path: file, text: effectivePlan(kept.stdout, '', []) } : null);
     if (!read) return { lines: [`${command}: no file ${file}`], code: 1 };
     if (command === 'plan-read') {
         const parts = partsOf(read.text);
@@ -200,6 +210,13 @@ export function runPlanCommand(command, args, ctx) {
     }
     if (command === 'plan-run') {
         return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir }), code: 0 };
+    }
+    if (command === 'plan-claims') {
+        const branch = ctx.git.branch();
+        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` && planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks'));
+        const sha = at >= 0 ? args[at + 1] : own ? own.sha : 'HEAD';
+        const claims = claimsOf({ root: ctx.root, text: read.text, sha, steps: ctx.steps.ofPlan(read.text), expect: ctx.expect });
+        return claims.length > 0 ? { lines: claims.map((one) => `plan-claims: ${one}`), code: 1 } : { lines: [`plan-claims: the claims hold on ${sha.slice(0, 9)}`], code: 0 };
     }
     return { lines: [`plan commands: unknown ${command}`], code: 2 };
 }
