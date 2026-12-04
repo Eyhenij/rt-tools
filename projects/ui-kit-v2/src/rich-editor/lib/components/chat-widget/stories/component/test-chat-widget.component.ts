@@ -39,6 +39,9 @@ const HEIGHT: Readonly<Record<ETestChatWidgetWidth, number>> = {
 /** Время постоянное: вычисленное на месте, оно уводило бы кадр каждый день. */
 const NOW: string = '2026-03-14T12:40:00.000Z';
 
+/** Подпись времени у реплики: в макете только время, дату потребитель не показывает. */
+const TIME: string = '12:40';
+
 const PEER: string = 'Анна Смирнова';
 
 const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [
@@ -48,7 +51,7 @@ const QUESTIONS: readonly IRtChatWidget.QuickQuestion[] = [
 
 function thread(failed: boolean): IRtChat.Message[] {
     return [
-        { id: 1, author: PEER, own: false, text: 'Добрый день! Можно заехать на час раньше?', createdAt: NOW },
+        { id: 1, author: PEER, own: false, text: 'Добрый день! Можно заехать на час раньше?', createdAt: NOW, dateLabel: TIME },
         {
             id: 2,
             author: 'Вы',
@@ -56,8 +59,9 @@ function thread(failed: boolean): IRtChat.Message[] {
             status: failed ? ERtChatMessageStatus.Failed : ERtChatMessageStatus.Read,
             text: 'Здравствуйте! Да, дом будет готов к 13:00.',
             createdAt: NOW,
+            dateLabel: TIME,
         },
-        { id: 3, author: PEER, own: false, text: 'Спасибо, отлично!', createdAt: NOW },
+        { id: 3, author: PEER, own: false, text: 'Спасибо, отлично!', createdAt: NOW, dateLabel: TIME },
     ];
 }
 
