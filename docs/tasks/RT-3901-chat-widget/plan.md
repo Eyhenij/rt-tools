@@ -113,10 +113,21 @@
 - **Readiness sign:** витрина совпадает с макетом N из N, владелец одобрил её.
 - **Verified by:** `node tools/check-kit-approval.mjs` — ответ без отказа.
 
-## What this work does not do
+### 4. Выпуск
 
-- Не вливает PR и не выпускает кит: PR в main вливает владелец, выпуск minor и публикацию библиотеки
-  Figma после слияния делает сессия выпуска — ей уходят номер PR, имя `rt-chat-widget` и ключи наборов.
+- **Steps:**
+    1. Влить PR в main
+       Check: `git log origin/main -80 --grep=RT-3901 --format=%s` → /RT-3901/
+    2. Выпустить кит версией minor запуском `gh workflow run publish-ui-kit-v2.yml -f version=minor`
+       после `node tools/check-kit-approval.mjs --publish ui-kit-v2`
+       Check: `node -e "fetch('https://cdn.jsdelivr.net/npm/@rt-tools/ui-kit-v2@latest/fesm2022/rt-tools-ui-kit-v2-rich-editor.mjs').then(r=>r.text()).then(t=>console.log(t.includes('RtChatWidgetComponent')))"` → `true`
+    3. Опубликовать библиотеку Figma; где вызов её не делает — кнопку жмёт владелец, и его ответ
+       «опубликовано» пишется в задачу дословно
+       Check: `grep -c '^- \*\*Библиотека:\*\* «' docs/tasks/RT-3901-chat-widget/progress.md` → = 1
+- **Readiness sign:** новая версия кита в npm, наборы в библиотеке Figma.
+- **Verified by:** `npm view @rt-tools/ui-kit-v2 version` — версия новее 0.56.0.
+
+## What this work does not do
 
 - Не подключает виджет у потребителя: это работа его репозитория.
 - Не меняет код точки у пункта меню: вход `unread` уже есть.
