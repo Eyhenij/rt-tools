@@ -246,7 +246,7 @@
                                 qa-dataid="chat-empty-thread"
                                 icon="comments"
                                 [title]="t().chatEmptyThread"
-                                [description]="t().chatEmptyThreadHint" />
+                                [description]="canReply() ? t().chatEmptyThreadHint : null" />
                         }
                     </div>
                 }

@@ -33,8 +33,43 @@ export const Intake: TStory = { args: { state: ETestChatWidgetState.Intake } };
 
 export const IntakeSending: TStory = { args: { state: ETestChatWidgetState.IntakeSending } };
 
-/** Первое письмо не ушло: сообщение danger под полями, поля и вопрос остаются. */
-export const IntakeFailed: TStory = { args: { state: ETestChatWidgetState.IntakeFailed } };
+type TPlay = (context: { canvasElement: HTMLElement }) => Promise<void>;
+
+/** Что человек уже набрал в форме, когда письмо не ушло. */
+const TYPED: Readonly<Record<string, string>> = {
+    'chat-widget-name': 'Анна',
+    'chat-widget-email': 'anna@example.com',
+    'chat-widget-message': 'Сколько стоит?',
+};
+
+/** Поля формы заполняются, как их заполнил бы человек: сбой письма оставляет набранное на месте. */
+const fillIntake: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement }): Promise<void> => {
+    for (const [qaId, value] of Object.entries(TYPED)) {
+        const field: HTMLInputElement | HTMLTextAreaElement | null = canvasElement.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+            `[qa-dataid="${qaId}"] input, [qa-dataid="${qaId}"] textarea`
+        );
+        if (field === null) {
+            throw new Error(`Поле ${qaId} не найдено: форма не нарисована`);
+        }
+        field.value = value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+};
+
+/** Первое письмо не ушло: сообщение danger под полями, набранный текст остаётся. */
+export const IntakeFailed: TStory = { args: { state: ETestChatWidgetState.IntakeFailed }, play: fillIntake };
+
+/** Первое письмо не ушло на планшете: окно во весь экран, поля колонкой 560. */
+export const TabletIntakeFailed: TStory = {
+    args: { state: ETestChatWidgetState.IntakeFailed, width: ETestChatWidgetWidth.Tablet },
+    play: fillIntake,
+};
+
+/** Первое письмо не ушло на телефоне: окно во весь экран. */
+export const PhoneIntakeFailed: TStory = {
+    args: { state: ETestChatWidgetState.IntakeFailed, width: ETestChatWidgetWidth.Phone },
+    play: fillIntake,
+};
 
 export const Captcha: TStory = { args: { state: ETestChatWidgetState.Captcha } };
 

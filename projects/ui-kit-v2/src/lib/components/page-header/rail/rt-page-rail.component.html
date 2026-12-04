@@ -4,12 +4,12 @@
         rtElem="burger"
         type="button"
         qa-dataid="rail-burger"
-        [attr.aria-label]="t().uiNavMenu"
+        [attr.aria-label]="burgerLabel()"
         [attr.aria-expanded]="phoneMenuOpen()"
         (click)="openPhoneMenu()">
         <rt-icon name="bars" size="md" />
         @if (menuUnread()) {
-            <span rtElem="burger-marker" role="img" qa-dataid="rail-burger-marker" [attr.aria-label]="t().uiNavUnread"></span>
+            <span rtElem="burger-marker" aria-hidden="true" qa-dataid="rail-burger-marker"></span>
         }
     </button>
 

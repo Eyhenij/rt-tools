@@ -241,6 +241,8 @@ describe('rt-page-rail', (): void => {
         ];
 
         expect(qaAll(setup(), 'rail-burger-marker')).toHaveLength(1);
+        expect(qa(setup(), 'rail-burger')?.attributes['aria-label']).toBe('Navigation menu, Unread');
+        expect(qa(setup({ items: plain }), 'rail-burger')?.attributes['aria-label']).toBe('Navigation menu');
         expect(qaAll(setup({ items: plain }), 'rail-burger-marker')).toHaveLength(0);
         expect(qaAll(setup({ items: nested }), 'rail-burger-marker')).toHaveLength(1);
     });

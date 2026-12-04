@@ -65,9 +65,10 @@ describe('RtChatComponent', (): void => {
             expect(qaAll(fixture, 'chat-message-skeleton').length).toBeGreaterThan(0);
         });
 
-        it('SC-UKV-2171 — пустая переписка рисует заглушку кита: значок, заголовок и описание', (): void => {
-            const fixture: ComponentFixture<RtChatComponent> = setup();
+        it('SC-UKV-2171 — пустая переписка рисует заглушку кита: значок, заголовок, описание только при поле ответа', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true });
             const empty: HTMLElement = qa(fixture, 'chat-empty-thread')?.nativeElement as HTMLElement;
+            const readonly: HTMLElement = qa(setup(), 'chat-empty-thread')?.nativeElement as HTMLElement;
 
             expect(empty.classList).toContain('rt-empty-state');
             expect(empty.querySelector('[qa-dataid="empty-state-icon"]')).not.toBeNull();
@@ -75,6 +76,8 @@ describe('RtChatComponent', (): void => {
             expect(empty.querySelector('[qa-dataid="empty-state-description"]')?.textContent?.trim()).toBe(
                 'Write the first message — the reply will come here.'
             );
+            expect(readonly.querySelector('[qa-dataid="empty-state-title"]')?.textContent?.trim()).toBe('No messages yet');
+            expect(readonly.querySelector('[qa-dataid="empty-state-description"]')).toBeNull();
         });
 
         it('SC-UKV-2176 — ошибка разговора без своего текста: заглушка ошибки с заголовком по умолчанию', (): void => {

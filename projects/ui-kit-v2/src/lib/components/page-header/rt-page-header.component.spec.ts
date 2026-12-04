@@ -175,6 +175,8 @@ describe('RtPageHeaderComponent', (): void => {
         ];
 
         expect(qaAll(setup(), 'header-nav-burger-marker')).toHaveLength(1);
+        expect(qa(setup(), 'header-nav-burger')?.attributes['aria-label']).toBe('Navigation menu, Unread');
+        expect(qa(setup({ items: plain }), 'header-nav-burger')?.attributes['aria-label']).toBe('Navigation menu');
         expect(qaAll(setup({ items: plain }), 'header-nav-burger-marker')).toHaveLength(0);
         expect(qaAll(setup({ items: nested }), 'header-nav-burger-marker')).toHaveLength(1);
     });
