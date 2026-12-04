@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/records.mjs · 5d4d8f44dbd5 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/source/records.mjs · 5d4d8f44dbd5 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy

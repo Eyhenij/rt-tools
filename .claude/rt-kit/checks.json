@@ -33,6 +33,7 @@
                 "name": "ui-kit-v2",
                 "roots": [
                     "apps/chat-talks-page",
+                    "apps/kit-ai-queue-page",
                     "apps/message-bus-admin",
                     "libs/message-bus-admin"
                 ]
@@ -79,6 +80,7 @@
             "apps/chat-talks-embed",
             "apps/chat-talks-page",
             "apps/chat-widget",
+            "apps/kit-ai-queue-page",
             "apps/message-bus",
             "apps/message-bus-admin"
         ]

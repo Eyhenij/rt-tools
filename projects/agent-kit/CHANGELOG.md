@@ -11,6 +11,24 @@
 - Поднимите `timeout` записи диспетчера PreToolUse в `.claude/settings.json` на 120 с: число назовёт
   `agent-kit sync --check`.
 
+# [0.44.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.43.0...rt-agent-kit%400.44.0) (2026-12-04)
+
+**Метрика выпуска:** пустые запуски role-once-guard, вниз
+
+### Bug Fixes
+
+- **rt:agent-kit:** гард документов не судит git -C и читает пути git -c commit после второго круга ревью (RT-3860) ([4e9503b](https://github.com/Eyhenij/rt-tools/commit/4e9503b88cef310101b2379418ee13879ab4a9de))
+- **rt:agent-kit:** образец записи хоста в каталоге сохранённых записей, ключ задачи через match (RT-3897) ([2d99ab5](https://github.com/Eyhenij/rt-tools/commit/2d99ab58acb6719c55cd36c92b37d7f710f628aa))
+- **rt:agent-kit:** правило «вызов в том же сообщении» снято после второго круга ревью (RT-3897) ([e73dde7](https://github.com/Eyhenij/rt-tools/commit/e73dde7af6108610db180c9e51190535487c25f9))
+- **rt:agent-kit:** разбор -F, след каталога, номер набора и рукописная передача после второго круга ревью (RT-3860) ([6da9ce1](https://github.com/Eyhenij/rt-tools/commit/6da9ce1bf6620f8016f8876ccbd8c05872b8c684))
+- **rt:agent-kit:** снятие следа, Docs-skip из файла и передача под набором после первого круга ревью (RT-3860) ([3799bb3](https://github.com/Eyhenij/rt-tools/commit/3799bb3e8cdd422b189770d6d711710c7aa03a26))
+- **rt:agent-kit:** хук держит роль и против второго вызова в том же сообщении после первого круга ревью (RT-3897) ([a2ecac2](https://github.com/Eyhenij/rt-tools/commit/a2ecac2af494c817014f4c41ffa1abb81a6ddc42))
+
+### Features
+
+- **rt:agent-kit:** сторожа передачи, набора и документов, снятие строки следа (RT-3860) ([61c066e](https://github.com/Eyhenij/rt-tools/commit/61c066e97078840f8773cb1ea5176c475dfa82d5))
+- **rt:agent-kit:** хук отказывает второй запуск роли на той же ветке и называет её экземпляр (RT-3897) ([3482129](https://github.com/Eyhenij/rt-tools/commit/3482129165a642ce489666ad01a2cc9b2e063a91))
+
 # [0.43.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.42.4...rt-agent-kit%400.43.0) (2026-12-02)
 
 **Метрика выпуска:** нет. Ремонт — проверки без node, jq, perl и за пределом пропускали действие молча, теперь запрещают и называют выход

@@ -127,6 +127,7 @@ conversations. Every application repeats the same screen, and every copy drifts 
 - **Enter sends the question and empties the composer, Shift + Enter wraps the line, and an empty or blank field sends nothing.**
 
 - **While an answer that can be stopped is written, Stop stands in place of Send and the field stays open; without it sending closes the field.**
+- **Enter with a text that is not blank emits `send` during a running answer too, and the application puts such a question into the queue.** The rules of the queue are in `docs/specs/ui-kit-v2/ai-prompt-queue/`.
 
 - **The chat passes the model, the effort, the mode and the usage to its composer, and puts the line under the composer above it when the consumer asks.**
 
