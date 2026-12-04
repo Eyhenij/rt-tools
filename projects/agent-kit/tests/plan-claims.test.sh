@@ -171,6 +171,8 @@ N="$TMP/bare"
 mkdir -p "$N/src" && (cd "$N" && git init -q -b main && printf 'a\n' >src/a.mjs && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm base)
 plan "$GOOD_BUDGET" '`mail/read.mjs` outgoing 1 → 2' "$GOOD_CODE" >"$P"
 report "SC-AK-2176 — дерево без команды зацепления — Coupling не судится" "$(has "$(cd "$N" && of_tree)" 'outgoing 1 before the work')" 'не названо'
+plan "$GOOD_BUDGET" 'no code: the tree has no coupling command' '`src/new.mjs`' >"$P"
+report "SC-AK-2176 — дерево без команды зацепления — числа для нового файла не требуются" "$(has "$(cd "$N" && of_tree)" 'gives it no number')" 'не названо'
 
 # --- SC-AK-2179 — ложное заявление отказывает запись, окно и команду ---------------------------------
 # Полный план ветки задачи: форма и решение целы, бюджет `src/a.mjs` — $1.

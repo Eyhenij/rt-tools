@@ -72,6 +72,7 @@ const ROWS = [
             return now === null || now === was ? [] : [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and the coupling command counts ${now}`];
         }),
     ({ text, lines, coupling, paths = new Map() }) => {
+        if (coupling.judged === false) return [];
         const named = couplingNamed(rowOf(text, 'Coupling|Зацепление'), paths);
         return codeOf(text)
             .filter((path) => !named.has(path) && (lines(path) === null || coupling(path) !== null))

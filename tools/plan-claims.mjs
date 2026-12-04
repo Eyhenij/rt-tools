@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/plan-claims.mjs · ed960c413cb9 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/plan-claims.mjs · 32194510d6b2 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -73,6 +73,7 @@ const ROWS = [
             return now === null || now === was ? [] : [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and the coupling command counts ${now}`];
         }),
     ({ text, lines, coupling, paths = new Map() }) => {
+        if (coupling.judged === false) return [];
         const named = couplingNamed(rowOf(text, 'Coupling|Зацепление'), paths);
         return codeOf(text)
             .filter((path) => !named.has(path) && (lines(path) === null || coupling(path) !== null))
