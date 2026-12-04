@@ -406,4 +406,32 @@ if want folder; then
     rm -rf "$T"
 fi
 
+if want mcp; then
+    no_night
+    # Работа на ветке fix/RT-7 с разобранной папкой сдаётся только инструментом MCP: черновик с
+    # карточкой, затем снятие черновика, без рецензента.
+    M="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"success\",\"draft\":true,\"reviewed\":false,\"reviewers\":[]}';" fix/RT-7)"
+    printf '{"variants":{"host":"azure"},"flow":{"branch":"type/key-number","base":"develop","epics":false}}\n' > "$M/.claude/rt-kit.json"
+    create="$(guard "$M" $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","title":"[Fix] Письмо уходит","workItems":"7","isDraft":true}')"
+    ready="$(guard "$M" $MCP '{"action":"update","pullRequestId":12,"isDraft":false}')"
+    report 'SC-AK-2212 — черновик MCP с workItems и снятие черновика без рецензента не отказаны' "$(said "$create" .) $(said "$ready" .)" 'PASS:no PASS:no'
+    # Пара пропуску: тот же черновик без workItems отказан тем же хуком.
+    report 'SC-AK-2212 — без workItems тот же вызов отказан' \
+        "$(said "$(guard "$M" $MCP '{"action":"create","sourceRefName":"refs/heads/fix/RT-7","targetRefName":"refs/heads/develop","title":"[Fix] Письмо уходит","isDraft":true}')" 'work-items 7')" 'deny:yes'
+    # Работа отдана, запуск головы прочитан, карточка в review — меры движка над чтениями Azure.
+    measured="$(node --input-type=module -e "
+        import { handed } from '$ASSETS/task-flow/measure/pr.mjs';
+        import { hold } from '$ASSETS/task-flow/measure/ci.mjs';
+        const PR = { number: 12, state: 'OPEN', draft: false, head: 'fix/RT-7', base: 'develop', headRefOid: 'abc1234', createdAt: 0 };
+        let runsRead = 0;
+        const host = { kind: () => 'azure', pulls: () => [PR], openPulls: () => [PR], remoteContains: () => true, issue: () => ({ open: true, status: 'review' }),
+            runs: () => (runsRead++, [{ id: 51, status: 'completed', conclusion: 'success', endedAt: 1 }]), pipeline: () => ({ file: '', bases: null, fresh: false }) };
+        const git = { branch: () => 'fix/RT-7', taskOf: () => 7, profile: () => ({ base: 'develop', epics: false }) };
+        const tree = { copyEpic: () => null, list: () => [], read: () => null };
+        const held = hold({ git, host, tree, session: { events: () => [], now: () => 10_000_000 } })({});
+        console.log(handed({ git, host, folder: {} })(), held, runsRead, host.issue(7).status);
+    " 2>&1)"
+    report 'SC-AK-2212 — работа отдана, запуск головы прочитан и не держит, карточка в review' "$measured" 'true false 1 review'
+fi
+
 suite_result "вызов PR на Azure DevOps${1:+: $1}"

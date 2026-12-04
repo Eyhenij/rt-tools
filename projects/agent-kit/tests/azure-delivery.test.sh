@@ -453,4 +453,46 @@ if want texts; then
         "$(has "$queue" 'has no epics') $(has "$queue" 'az boards work-item show') $(has "$queue" 'found by the queue audit, not by eye')" 'yes yes no'
 fi
 
+if want sample; then
+    # Образец дерева Azure: только конфиг, раскладка пакета, база develop, ветка fix/AB-1, без эпиков,
+    # папка задачи в рабочей копии; Azure DevOps — подставной `az`, `gh` пишет каждый вызов.
+    S="$WORK/sample"
+    mkdir -p "$S/.claude"
+    git -C "$S" init -q -b develop 2>/dev/null
+    printf '{"variants":{"host":"azure"},"flow":{"base":"develop","branch":"type/key-number","epics":false,"taskFolder":"workcopy","key":"AB"}}\n' > "$S/.claude/rt-kit.json"
+    own="$(cd "$S" && git status --porcelain | grep -c .)"
+    (cd "$S" && node "$TREE_ROOT/dist/agent-kit/bin/agent-kit.js" sync >/dev/null 2>&1)
+    sg() { git -C "$S" -c user.email=t@example.test -c user.name=t -c commit.gpgsign=false "$@"; }
+    sg add -A && sg commit -qm layout && sg remote add origin https://dev.azure.com/acme/Shop/_git/shop
+    sg update-ref refs/remotes/origin/develop HEAD
+    sg checkout -qb fix/AB-1 && printf 'x\n' > "$S/a.txt" && sg add a.txt && sg commit -qm 'fix: a'
+    sg update-ref refs/remotes/origin/fix/AB-1 HEAD
+    HEAD_OF_S="$(sg rev-parse HEAD)"
+
+    fake_az
+    mkdir -p "$WORK/sbin"
+    printf '#!/usr/bin/env bash\nprintf "%%s\\n" "$*" >> "%s/gh.calls"\nexit 1\n' "$WORK" > "$WORK/sbin/gh" && chmod +x "$WORK/sbin/gh"
+    : > "$WORK/gh.calls"
+    process 'New:Proposed' 'Active:InProgress' 'Resolved:Resolved' 'Closed:Completed'
+    item 1 Active 'Письмо уходит' dev@example.test
+    az_rule 'work-item update --id 1' '{"id":1}'
+    az_rule 'pipelines runs list' "[{\"id\":51,\"status\":\"completed\",\"result\":\"succeeded\",\"sourceVersion\":\"$HEAD_OF_S\",\"finishTime\":\"2026-12-04T10:00:00Z\"}]"
+    az_rule 'repos pr list' '[]'
+    in_s() { (cd "$S" && CLAUDE_PROJECT_DIR="$S" PATH="$WORK/sbin:$PATH" "$@"); }
+    open_call="az repos pr create --source-branch fix/AB-1 --target-branch develop --title '[Fix] Письмо уходит' --description 'Closes AB#1' --work-items 1"
+    decision="$(jq -n --arg c "$open_call" --arg d "$S" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c},cwd:$d}' \
+        | in_s bash .claude/hooks/git-guard-delivery.sh 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' 2>/dev/null)"
+    report 'SC-AK-2171 — в образце нет своих файлов, кроме конфига' "$own" 1
+    report 'SC-AK-2171 — открытие с --work-items 1 и без рецензента пропущено' "${decision:-PASS}" PASS
+    # Пара пропуску: тот же хук в том же образце отказывает чужой карточке — он работал, а не упал.
+    foreign="$(jq -n --arg c "${open_call% 1}2" --arg d "$S" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$c},cwd:$d}' \
+        | in_s bash .claude/hooks/git-guard-delivery.sh 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' 2>/dev/null)"
+    report 'SC-AK-2171 — открытие с чужой карточкой 2 в том же образце отказано' "${foreign:-PASS}" deny
+    in_s node tools/board.mjs move 1 in-review >/dev/null 2>&1
+    report 'SC-AK-2171 — карточка 1 ушла в состояние Resolved' "$(grep -c 'work-item update --id 1 --state Resolved' "$WORK/az.calls")" 1
+    runs_read="$(in_s node --input-type=module -e "import { open } from './tools/task-flow/source/host.mjs'; const h = open(); console.log(h.kind(), h.runs('$HEAD_OF_S').map((r) => r.conclusion).join(','));" 2>&1)"
+    report 'SC-AK-2171 — движок читает запуски головы через az' "$runs_read $(grep -c 'pipelines runs list' "$WORK/az.calls")" 'azure success 1'
+    report 'SC-AK-2171 — gh не позван ни разу' "$(grep -c . "$WORK/gh.calls")" 0
+fi
+
 suite_result "сдача на Azure DevOps${1:+: $1}"
