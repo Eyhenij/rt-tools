@@ -73,7 +73,7 @@ The guard has no interface: only the executor sees it — as the text of a refus
   verification in the browser and its patterns.
 - The content of the page and the conclusions about it: the guard judges the command, not the
   screen.
-- The stand of the end-to-end suite: it takes no working ports and is raised by its own command.
+- The stand of the end-to-end suite: it is raised by its own command.
 
 ## Contract
 

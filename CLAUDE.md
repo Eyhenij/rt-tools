@@ -78,7 +78,7 @@ pnpm run serve:api     # the receiver, port 3000, the local database
 pnpm run serve:admin   # the admin panel, port 4200
 
 # The end-to-end suite's stand: production builds on ports 3310 and 4310 with a seeded database
-# of their own. It takes no working ports — on it one looks at what the working database lacks
+# of their own. The database takes the working port 55432, and `E2E_DB_PORT` moves it
 pnpm run serve:stand
 
 # Run Storybook

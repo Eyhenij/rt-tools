@@ -187,6 +187,8 @@ something else.
   `test-storybook` builds the Jest command as a string, so an unquoted sample with brackets or a bar
   dropped the launch (`syntax error near unexpected token`). The sample is passed bare —
   `'components/(tag|badge)/stories/'` — and not wrapped in a second pair of quotes.
+  Jest compares it with the whole path of the file, the folder of the working copy included. In the copy
+  `rt-chat-quote` the sample `chat-quote` matched every story, and the re-take shot the whole showcase.
 - **A missing reference is not taken up silently.** The harness refuses: the
   comparison library would by default append the file and pass green, that is, the run would be green
   exactly because there was nothing to compare with.

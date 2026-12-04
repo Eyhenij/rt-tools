@@ -9,8 +9,9 @@ pnpm exec nx run message-bus-admin-e2e:e2e # raises its own stand and takes it d
 pnpm run serve:stand                       # the same stand for looking by eye: 3310 and 4310, its own seeded database
 ```
 
-The stand raises the receiver, the admin panel and the database for itself: it takes no working
-ports, and the run does not touch the data of the working database. The suite takes the admin
+The stand raises the receiver, the admin panel and the database for itself, and the run does not touch
+the data of the working database. Its database takes the working port 55432; where the port is held,
+`E2E_DB_PORT` moves it. The suite takes the admin
 panel address from `E2E_ADMIN_PORT` and the receiver one from `E2E_API_PORT`; the defaults stand
 in `apps/message-bus-admin-e2e/stand/stand.mjs`.
 
