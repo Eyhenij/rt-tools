@@ -21,8 +21,8 @@ fingerprint.
 ## Terminology
 
 - **The fingerprint (`H`)** — SHA-256 of a text with `\r` and trailing spaces removed.
-- **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress that
-  the engine executes, taken from the working file.
+- **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress and
+  the overrun items of its decisions, taken from the working file. Commit bodies stay out.
 - **The canonical reading** — the call `node <…>/task-flow-script.mjs plan-read <file> [--part N]` made by
   a role: it prints `PLAN-SHA256 <H> <path> N/K`, the part of the text and `PLAN-END <H> N/K`.
 - **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
@@ -54,9 +54,12 @@ missing, or stays silent.
 
 ### The window and the exit
 
-- **While the plan of the branch has no holding mark, any window is refused when the plan is not committed, the working plan differs from the plan commit, or the proofs for `H` are missing.**
+- **A working plan that differs from the plan commit refuses any window, with a holding mark too.**
+  After the approval a plan is not edited: a revision goes as a line of the progress.
+- **While the plan of the branch has no holding mark, any window is refused when the plan is not committed or the proofs for `H` are missing.**
 - **On a branch with a plan, a window about the plan stands only in the exact form.**
-- **The exit from the host's plan mode passes with the proofs for `H` of its plan, or when the plan is a one-line pointer to the task plan.**
+- **The exit from the host's plan mode passes only with the proofs for `H` of its plan.**
+  Roles run the commands in plan mode, so a one-line pointer gets no pass of its own.
 - **A broken engine, an empty input or the time limit refuses the windows about a plan and the exit.**
 
 ### The mark

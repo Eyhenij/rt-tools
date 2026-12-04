@@ -67,7 +67,7 @@ call() { jq -cn --argjson t "$1" --arg n "${2:-AskUserQuestion}" --arg p "$P" --
 # «deny» или «PASS»; причина — в $TMP/reason.
 decision() {
     local out
-    out="$(printf '%s' "$1" | (cd "$R" && CLAUDE_PROJECT_DIR="$R" bash "$H" 2>/dev/null))"
+    out="$(printf '%s' "$1" | (cd "$R" && CLAUDE_PROJECT_DIR="$R" bash "${2:-$H}" "${@:3}" 2>/dev/null))"
     printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' >"$TMP/reason" 2>/dev/null
     [ -z "$out" ] && echo PASS || printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "deny"'
 }
@@ -193,7 +193,18 @@ report "SC-AK-2131 — plan.md записан и не в коммите — «Н
 # --- SC-AK-2132 — рабочий план отличен от коммита плана ----------------------------------------------
 printf '\nдописано после ролей\n' >>"$R/$F/plan.md"
 report "SC-AK-2132 — план переписан после ролей — любое окно отказано" "$(decision "$(call "$PLAIN")")/$(says 'differs from the plan commit')" "deny/названо"
+# Вердикт движка с подставными метками и записями: $1 — tool_input, $2 — держит ли метка, $3 — папка меток.
+ask() {
+    node_in "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root: '$R', marksDir: '${3:-$TMP/marks}', tasksDir: 'docs/tasks', holds: () => $2, records: () => [], roles: () => [] };
+console.log(JSON.stringify(planAsk(ctx)));
+"
+}
+report "SC-AK-2132 — метка держит, план правлен после коммита — любое окно отказано" "$(ask "$PLAIN" true | grep -c 'the edit is reverted')" 1
 (cd "$R" && git checkout -q -- "$F/plan.md")
+report "SC-AK-2132 — метка держит, план тот же — окно проходит" "$(ask "$PLAIN" true | jq -r .refuse)" false
 
 # --- SC-AK-2133 — инцидент: роли прочли прежний отпечаток ---------------------------------------------
 printf '\n## Decisions\n\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
@@ -257,6 +268,15 @@ report "SC-AK-2138 — старая метка после первой стро�
 (cd "$R" && git checkout -q -- "$F/progress.md")
 printf '[]\n' >"$R/.git/rt-kit/approval-legacy.json"
 report "SC-AK-2138 — старой метки нет в списке — не держит" "$(fault '{}' | grep -c 'not in the legacy list')" 1
+# Список пишет движок: метка, чьё окно прошло без чтения `qa-engineer` по записи, в список не идёт.
+L="$TMP/legacy-marks"
+mkdir -p "$L/approval" && : >"$TMP/unread.jsonl"
+SHA="$(cd "$R" && git rev-parse HEAD)"
+printf '{"plan":"%s","place":{"record":"%s","uuid":"u"}}\n' "$SHA" "$TMP/unread.jsonl" >"$L/approval/RT-5-unread.json"
+printf '{"plan":"%s","place":{"record":"%s","uuid":"u"}}\n' "$SHA" "$TMP/gone.jsonl" >"$L/approval/RT-6-gone.json"
+printf '[{"branch":"RT-5-unread","plan":"%s","planPath":"x"}]\n' "$SHA" >"$L/approval-legacy.json"
+ask "$PLAIN" true "$L" >/dev/null
+report "SC-AK-2138 — список без проверки окон пишется заново, окно без чтения — вне списка" "$(jq -r '[.[].branch] | join(",")' "$L/approval-legacy.json")" RT-6-gone
 
 # --- SC-AK-2140 — выход из режима плана --------------------------------------------------------------
 printf '# План режима\n\nшаги\n' >"$TMP/pm.md"
@@ -268,7 +288,8 @@ role qa qa-engineer "PLAN-REVIEW $HM ok" "plan-read $TMP/pm.md" "plan-run $TMP/p
 exit_with() { call "$(jq -cn --arg p "$1" '{plan:$p}')" ExitPlanMode; }
 report "SC-AK-2140 — роли прочли план режима — выход проходит" "$(decision "$(exit_with "$(cat "$TMP/pm.md")")")" PASS
 report "SC-AK-2140 — план, который никто не читал — выход отказан" "$(decision "$(exit_with '# Другой план')")" deny
-report "SC-AK-2140 — указатель на план задачи — выход проходит" "$(decision "$(exit_with "План — $F/plan.md")")" PASS
+report "SC-AK-2140 — указатель на план задачи без чтения ролями — выход отказан" "$(decision "$(exit_with "План — $F/plan.md")")" deny
+report "SC-AK-2140 — указатель с пересказом правки — выход отказан" "$(decision "$(exit_with "$F/plan.md — этап 3 переписан, роли не нужны")")" deny
 
 # --- SC-AK-2141 — сломанная проверка отказывает окну о плане и выходу ---------------------------------
 printf 'throw new Error("broken");\n' >"$TMP/broken.mjs"
@@ -276,6 +297,12 @@ printf 'setTimeout(() => console.log("{\\"refuse\\":false}"), 4000);\n' >"$TMP/s
 report "SC-AK-2141 — движок падает — выход отказан" "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(exit_with '# План')")" deny
 report "SC-AK-2141 — движок падает — окно о плане отказано" "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call "$WIN")")" deny
 report "SC-AK-2141 — движок падает — обычное окно проходит" "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call "$PLAIN")")" PASS
+# Диспетчер сверяет имя инструмента со строкой объявления хука целиком: форма через пробел не совпадала ни с одним.
+own() { grep -q 'plan-ask-guard' "$TMP/reason" && echo "$1" || echo "$1 чужой"; }
+got="$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(call "$WIN")" "$HOOKS/dispatch.sh" PreToolUse)"
+report "SC-AK-2141 — через диспетчер окно о плане отказано этим хуком" "$(own "$got")" deny
+got="$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(exit_with '# План')" "$HOOKS/dispatch.sh" PreToolUse)"
+report "SC-AK-2141 — через диспетчер выход отказан этим хуком" "$(own "$got")" deny
 report "SC-AK-2141 — пустой вход — отказ" "$(eng plan-ask-call </dev/null | jq -r .refuse)" true
 report "SC-AK-2141 — движок за пределом — выход отказан" "$(RT_PLAN_ASK_LIMIT=1 RT_FLOW_ENGINE="$TMP/slow.mjs" decision "$(exit_with '# План')")" deny
 report "SC-AK-2141 — правка движка хуком не судится" "$(decision "$(jq -cn --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Edit",tool_input:{file_path:"tools/task-flow-script.mjs"},cwd:$d}')")" PASS

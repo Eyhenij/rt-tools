@@ -5,9 +5,10 @@
  *
  *   planHash(text)                  SHA-256 of the text without `\r` and trailing spaces
  *   LIFT                            { replacement, overrun } — a replaced step check; an overrun or a waiver
- *   effectivePlan(plan, progress, bodies)  the text the owner approves: the plan of the plan commit, then the
- *                                   replacement lines of the progress and the overrun items of the progress
- *                                   and of the own commit bodies after the plan commit
+ *   effectivePlan(plan, progress)   the text the owner approves: the plan of the plan commit, then the
+ *                                   replacement lines of the progress and the overrun items of its decisions.
+ *                                   Commit bodies stay out: a subject the engine does not execute would move
+ *                                   the fingerprint, and so would the commit that takes the folder apart
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder read by `git`,
  *                                   null where the branch added no plan
  *   currentOf(folder)               { plan, grillHash } — the same read by the history of this copy, and the
@@ -57,15 +58,15 @@ const replacements = (progress) =>
         .split('\n')
         .filter((line) => LIFT.replacement.test(line));
 
-export function effectivePlan(plan, progress, bodies = []) {
-    const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress)), ...bodies.flatMap(overrunItems)];
+export function effectivePlan(plan, progress) {
+    const revisions = [...replacements(progress), ...overrunItems(decisionsOf(progress))];
     const base = normalized(plan).replace(/\n+$/, '');
     return revisions.length === 0 ? `${base}\n` : `${base}\n\n## Revisions\n\n${revisions.join('\n')}\n`;
 }
 
 /**
  * The effective plan of a folder: the plan of the oldest commit of the branch that added it, the working
- * progress, else its last version in the history, and the bodies of the own commits after the plan commit.
+ * progress, else its last version in the history.
  */
 export function planOf(git, folder) {
     const sha = git.addedBy(`${folder}/plan.md`);
@@ -73,9 +74,7 @@ export function planOf(git, folder) {
     const plan = git.versionAt(`${folder}/plan.md`, sha) ?? '';
     const working = `${folder}/progress.md`;
     const progress = existsSync(working) ? readFileSync(working, 'utf8') : git.lastVersion(working) ?? '';
-    const own = git.commits().filter((commit) => commit.own);
-    const bodies = own.slice(own.findIndex((commit) => commit.sha === sha) + 1).map((commit) => commit.text ?? '');
-    const text = effectivePlan(plan, progress, bodies);
+    const text = effectivePlan(plan, progress);
     return { sha, text, hash: planHash(text) };
 }
 

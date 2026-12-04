@@ -68,9 +68,9 @@ Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
 ### SC-AK-2132 — a working plan that differs from the plan commit refuses any window
 
-Given a committed plan read by all roles and a working `plan.md` rewritten after them
+Given a committed plan read by all roles and a working `plan.md` rewritten after them, without a mark and with a holding one
 When the hook judges any window
-Then it is refused
+Then it is refused in both cases
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
@@ -120,7 +120,7 @@ Given a mark without `H` in the legacy list, the same mark after a replacement l
 When each is checked
 Then only the first holds
 
-Coverage: partial — `projects/agent-kit/tests/plan-proof.test.sh` checks a mark from the list, a revised one and one left out; the list does not yet leave out a mark whose window the measure counts unread.
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
 ### SC-AK-2139 — only the chosen option of the exact form gives a mark
 
@@ -130,11 +130,11 @@ Then only the first gives a mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-2140 — the exit from plan mode needs the proofs or a pointer
+### SC-AK-2140 — the exit from plan mode needs the proofs
 
 Given an exit whose plan the roles read by `plan-read`, an exit with a plan nobody read, and an exit whose plan is one line pointing to the task plan
 When the hook judges each
-Then the first and the third pass and the second is refused
+Then only the first passes
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 

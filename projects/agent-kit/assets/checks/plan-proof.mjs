@@ -61,7 +61,7 @@ export function runProof(record, hash) {
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
         if (!end) continue;
         if (/\btimeout\b/.test(end)) found = 'timeout';
-        else if (/^DIRTY\b|\bdirty\b/m.test(output)) found = 'dirty';
+        else if (/^DIRTY /m.test(output)) found = 'dirty';
         else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
         else return 'ok';
     }

@@ -296,7 +296,7 @@ export function open() {
                 .flatMap((entry) => parts(entry).filter((part) => part?.type === 'tool_use'))
                 .map((part) => ({ name: part.name, input: part.input ?? {} })),
         events: () => eventsOf(entries()),
-        roleRecords: () => roleRecords(process.env.RT_FLOW_TRANSCRIPT),
+        roleRecords: (transcript = process.env.RT_FLOW_TRANSCRIPT) => roleRecords(transcript),
         now: () => Date.now(),
         agent: () => process.env.RT_FLOW_AGENT || null,
         roleTools: (role) => {

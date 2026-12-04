@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-plan.mjs · a93cbdf841d4 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/flow-plan.mjs · 87e5634f8038 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -142,7 +142,7 @@ export function planAskInput(root, source) {
     const task = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
     return {
         input,
-        records: () => source('session').roleRecords(),
+        records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
         holds: (branch, sha) => approvalFault(source('marks').approval(branch), sha, task(branch), openRecords(root)) === null,
     };

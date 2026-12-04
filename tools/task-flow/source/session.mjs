@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/session.mjs · 003e9e20bc0e · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/source/session.mjs · febeb6f7a198 · правится надстройкой, не здесь
 /**
  * The source «source.session» of the task flow description: what this session did, read from the
  * record of the conversation the hook names in `RT_FLOW_TRANSCRIPT`, and the role it runs as, named
@@ -297,7 +297,7 @@ export function open() {
                 .flatMap((entry) => parts(entry).filter((part) => part?.type === 'tool_use'))
                 .map((part) => ({ name: part.name, input: part.input ?? {} })),
         events: () => eventsOf(entries()),
-        roleRecords: () => roleRecords(process.env.RT_FLOW_TRANSCRIPT),
+        roleRecords: (transcript = process.env.RT_FLOW_TRANSCRIPT) => roleRecords(transcript),
         now: () => Date.now(),
         agent: () => process.env.RT_FLOW_AGENT || null,
         roleTools: (role) => {

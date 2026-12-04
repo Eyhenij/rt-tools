@@ -15,7 +15,10 @@ TF_DIR="$(mktemp -d)"
 # Случаи группы: JS печатает строки `метка|получено|ожидалось`, каждая идёт в report.
 tf_run() {
     local out label got want
-    out="$(cd "$TESTS" && node --input-type=module 2>&1)"
+    # A folder outside git: a mark without fingerprints is judged by the legacy list of the copy it runs in,
+    # and the list of this working copy is no part of the case.
+    mkdir -p "$TF_DIR/run"
+    out="$(cd "$TF_DIR/run" && sed -e "s#'\./#'$TESTS/#g" -e "s#'\.\./#'$TESTS/../#g" | node --input-type=module 2>&1)"
     while IFS='|' read -r label got want; do
         [ -n "$label" ] || continue
         report "$label" "$got" "$want"

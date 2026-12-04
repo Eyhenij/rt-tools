@@ -11,7 +11,7 @@
  *     plan-ask-call                 the verdict of the hook on a window or an exit from plan mode, the hook
  *                                   input on stdin: `{ refuse, text }`
  *
- * ctx: { git, steps, expect, root, marksDir, tasksDir }; `plan-ask-call` adds { input, records(), roles(text),
+ * ctx: { git, steps, expect, root, marksDir, tasksDir }; `plan-ask-call` adds { input, records(transcript?), roles(text),
  * holds(branch, sha) }.
  */
 import { spawnSync } from 'node:child_process';
@@ -67,34 +67,35 @@ export function partsOf(text) {
 
 /** The exact-form window of a plan, as the input of the question tool. */
 export function windowOf(key, text) {
-    const yes = `Одобряю план ${key}`;
-    const no = `Не одобряю план ${key}`;
-    return {
-        questions: [
-            {
-                question: `Одобряете план ${key}?`,
-                header: 'План',
-                multiSelect: false,
-                options: [
-                    { label: yes, description: yes, preview: text },
-                    { label: no, description: no },
-                ],
-            },
-        ],
-    };
+    const [yes, no] = [`Одобряю план ${key}`, `Не одобряю план ${key}`];
+    const options = [{ label: yes, description: yes, preview: text }, { label: no, description: no }];
+    return { questions: [{ question: `Одобряете план ${key}?`, header: 'План', multiSelect: false, options }] };
 }
 
-/** The marks without fingerprints, listed once: from then on only these hold the old way. */
-function listLegacy(marksDir) {
+/**
+ * The marks without fingerprints, listed once: from then on only these hold the old way. A mark whose window
+ * passed while its record holds no canonical reading and run by `qa-engineer`, the least any path asks, stays out.
+ */
+function listLegacy({ marksDir, git, records }) {
     const list = join(marksDir, 'approval-legacy.json');
     const dir = join(marksDir, 'approval');
-    if (existsSync(list)) return;
+    try {
+        if (JSON.parse(readFileSync(list, 'utf8')).every((one) => 'place' in one)) return;
+    } catch {
+        // No list, or one written before the windows were judged: it is written anew.
+    }
+    const unread = ({ plan, planPath, place }) => {
+        if (!place?.record || !existsSync(place.record)) return false;
+        const hash = planHash(effectivePlan(git.versionAt(planPath, plan) ?? '', '', []));
+        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath }) !== null;
+    };
     const legacy = [];
     for (const name of existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.json')) : []) {
         try {
             const mark = JSON.parse(readFileSync(join(dir, name), 'utf8'));
             const branch = name.slice(0, -'.json'.length);
-            if (!mark.planSha256) legacy.push({ branch, plan: mark.plan, planPath: mark.planPath ?? `docs/tasks/${branch}/plan.md` });
+            const one = { branch, plan: mark.plan, planPath: mark.planPath ?? `docs/tasks/${branch}/plan.md`, place: mark.place ?? null };
+            if (!mark.planSha256 && !unread(one)) legacy.push(one);
         } catch {
             // A mark that does not read holds nothing.
         }
@@ -135,7 +136,7 @@ const AGAIN = 'правка — в коммит плана, затем роли'
 export function planAsk(ctx) {
     const { input, git, root } = ctx;
     if (!input?.tool_name) return refuse('plan-ask-call: empty hook input — the window and the exit are refused');
-    listLegacy(ctx.marksDir);
+    listLegacy(ctx);
     const branch = git.branch();
     const folder = folderOf(branch, ctx.tasksDir ?? 'docs/tasks');
     const key = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
@@ -143,10 +144,7 @@ export function planAsk(ctx) {
     const grill = existsSync(join(root, grillFile)) ? effectivePlan(readFileSync(join(root, grillFile), 'utf8'), '', []) : null;
     const prove = (hash, text, planFile) => planProofFault({ hash, grillHash: grill && planHash(grill), roles: ctx.roles(text), records: ctx.records(), planFile, grillFile });
     if (input.tool_name === 'ExitPlanMode') {
-        const text = String(input.tool_input?.plan ?? '');
-        const lines = text.split('\n').filter((line) => line.trim());
-        if (lines.length === 1 && lines[0].includes(`${folder}/plan.md`)) return PASS;
-        const own = effectivePlan(text, '', []);
+        const own = effectivePlan(String(input.tool_input?.plan ?? ''), '', []);
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
@@ -155,9 +153,11 @@ export function planAsk(ctx) {
     if (!plan) return existsSync(workingFile) ? refuse(`plan.md of ${branch} is written and not committed: ${AGAIN}`) : PASS;
     const window = planWindow(input.tool_input, { key, hash: plan.hash, text: plan.text });
     const exact = `a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window`;
-    if (ctx.holds(branch, plan.sha)) return window.about && !window.exact ? refuse(exact) : PASS;
     const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
-    if (existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${AGAIN}`);
+    const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
+    const held = ctx.holds(branch, plan.sha);
+    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, then roles and a window' : AGAIN}`);
+    if (held) return window.about && !window.exact ? refuse(exact) : PASS;
     const fault = prove(plan.hash, plan.text, `${folder}/plan.md`);
     if (fault) return refuse(fault.text);
     return window.about && !window.exact ? refuse(exact) : PASS;

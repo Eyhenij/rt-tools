@@ -75,8 +75,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Отказ от правки `docs/specs/agent-kit/decision-table/scenarios.md`, `projects/agent-kit/assets/checks/flow-guard-run.mjs`
   и `projects/agent-kit/tests/flow-approval.test.sh`:** соседние хуки сценариев в таблице решений не держат, строку
   проверяет её собственная проба. Записи ролей защищает путь в `task-flow-script.mjs:GUARD_SETTINGS`, а
-  `flow-approval.test.sh` зелёный без правки: случаи метки несут `plan-proof.test.sh` и
-  `task-flow-script-steps.test.sh`. Affected stage of the plan: 3.
+  `flow-approval.test.sh` зелёный без правки: случаи метки с отпечатком несёт `plan-proof.test.sh`.
+  Affected stage of the plan: 3.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 

@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/plan-proof.mjs · 8cddcdf06436 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · checks/plan-proof.mjs · 80d6d77bdc79 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -62,7 +62,7 @@ export function runProof(record, hash) {
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
         if (!end) continue;
         if (/\btimeout\b/.test(end)) found = 'timeout';
-        else if (/^DIRTY\b|\bdirty\b/m.test(output)) found = 'dirty';
+        else if (/^DIRTY /m.test(output)) found = 'dirty';
         else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
         else return 'ok';
     }
