@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/flow-plan.mjs · 5c37fed62ee2 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/flow-plan.mjs · d60a0ded05d3 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -249,7 +249,7 @@ export function writtenPlanProblem(input) {
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
     if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
     // The claims are judged on the tree the plan commit will hold: a false one never reaches the roles.
-    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root)) ?? claimsOf({ root, text: after, steps: stepsOfPlan(after) })[0] ?? null;
+    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, steps: stepsOfPlan(after) }).join('; ') || null);
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */

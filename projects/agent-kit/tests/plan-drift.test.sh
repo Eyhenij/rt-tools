@@ -244,6 +244,11 @@ report "SC-AK-2180 — слияние кнопкой мимо плана — о�
 (cd "$R" && git checkout -q RT-30-epic && git checkout -qb RT-34-nokey && printf 'y\n' >src/nokey.mjs && commit_all code &&
     git checkout -q RT-30-epic && "${G[@]}" merge -q --no-ff --no-edit RT-34-nokey -m "Слияние без ключа (#11)")
 out="$(drift "$R" true false)"
+(cd "$R" && git checkout -q RT-30-epic && git checkout -qb RT-35-utf && mkdir -p docs/tasks/RT-35-utf &&
+    plan_text RT-35 RT-35-utf | sed "s#\`src/a.mjs\`, #\`src/utf.mjs\`, #" >docs/tasks/RT-35-utf/plan.md && commit_all plan &&
+    printf 'u\n' >src/utf.mjs && commit_all code && git checkout -q RT-30-epic && "${G[@]}" merge -q --no-ff --no-edit RT-35-utf -m "Fix UTF-8 handling (RT-35) (#12)")
+utf="$(cd "$R" && git rev-parse --short=9 HEAD)"
+report "SC-AK-2180 — чужое слово вида UTF-8 перед ключом — задача найдена" "$(names "$(drift "$R" true false)" "слияние $utf")" 'не названо'
 report "SC-AK-2180 — слияние без ключа — отказ, как раньше" "$(names "$out" 'не называет задачу с планом')" названо
 
 # --- SC-AK-2166 — ветка на сервере впереди проверки --------------------------------------------------

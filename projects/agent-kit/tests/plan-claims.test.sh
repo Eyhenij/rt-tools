@@ -81,6 +81,12 @@ plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" '`bash tests/a.test.sh` → /^
 report "SC-AK-2174 — набор по числу пройденных случаев — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
 plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" '`grep -q x src/a.mjs` → exit 1' >"$P"
 report "SC-AK-2174 — grep -q с ожиданием exit 1 — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" "\`grep -q 'SC-1 ' tests/x.test.sh\` → exit 1" >"$P"
+report "SC-AK-2174 — grep -q по файлу набора — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" '`test -f tests/a.test.sh` → exit 0' >"$P"
+report "SC-AK-2174 — test -f файла набора — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" '`node --test tools/tests/a.test.mjs` → exit 1' >"$P"
+report "SC-AK-2174 — node --test набора с exit 1 — ошибка шага" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 1
 
 # --- SC-AK-2175 — бюджет ниже строк файла -------------------------------------------------------------
 plan '`src/a.mjs` up to 5 lines; new code files: 0; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" >"$P"
@@ -92,6 +98,14 @@ plan '`src/a.mjs` plus 2; new code files: 0; new dependencies: 0' "$GOOD_COUPLIN
 report "SC-AK-2175 — plus N — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
 plan '`src/a.mjs` up to 10 lines; `src/new.mjs` up to 3; new code files: 0; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" >"$P"
 report "SC-AK-2175 — новый файл в бюджете — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan '`src/a.mjs` up to 5, `src/b.mjs` up to 3 — сокращается; new code files: 0; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" >"$P"
+out="$(claims "$P" '{"src/a.mjs":8,"src/b.mjs":4}' "$LINKS")"
+report "SC-AK-2175 — «сокращается» соседа не снимает отказ" "$(has "$out" 'gives `src/a.mjs` up to 5')" названо
+report "SC-AK-2175 — «сокращается» своего пути — проход" "$(has "$out" 'src/b.mjs')" 'не названо'
+plan '`src/a.mjs` up to 5 (не сокращается: растёт); new code files: 0; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" >"$P"
+report "SC-AK-2175 — «не сокращается» — ошибка" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 1
+plan '`src/a.mjs:run` up to 5 lines; new code files: 0; new dependencies: 0' "$GOOD_COUPLING" "$GOOD_CODE" >"$P"
+report "SC-AK-2175 — путь с символом судится по файлу" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 1
 
 # --- SC-AK-2176 — число зацепления «было» расходится с командой ---------------------------------------
 plan "$GOOD_BUDGET" '`src/a.mjs` outgoing 1 → 3' "$GOOD_CODE" >"$P"
@@ -100,6 +114,8 @@ report "SC-AK-2176 — было 1 при счёте 2 — ошибка" "$(has "
 report "SC-AK-2176 — команда не ответила — ошибка" "$(has "$(claims "$P" "$LINES" '{"src/a.mjs":"none"}')" 'the coupling command did not answer')" названо
 plan "$GOOD_BUDGET" "$GOOD_COUPLING; \`src/new.mjs\` outgoing 0 → 1" "$GOOD_CODE, \`src/new.mjs\`" >"$P"
 report "SC-AK-2176 — новый файл считается с нуля — проход" "$(count "$(claims "$P" "$LINES" "$LINKS")")" 0
+plan "$GOOD_BUDGET" '`a.mjs` outgoing 2 → 3' '`src/b.mjs`' >"$P"
+report "SC-AK-2176 — неточный путь называется отсутствующим" "$(has "$(claims "$P" "$LINES" "$LINKS")" 'no such file stands on the judged tree')" названо
 
 # --- SC-AK-2177 — файл кода следа без числа зацепления ------------------------------------------------
 plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE, \`src/b.sh\`" >"$P"
@@ -212,6 +228,15 @@ report "SC-AK-2179 — отказ окна называет заявление" 
 out="$(cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-claims "docs/tasks/$B/plan.md" 2>&1; echo "exit $?")"
 report "SC-AK-2179 — команда называет заявление" "$(has "$out" 'plan-claims: the decision of the plan gives `src/a.mjs` up to 5 lines')" названо
 report "SC-AK-2179 — команда выходит с 1" "$(printf '%s' "$out" | tail -1)" 'exit 1'
+out="$(cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-claims --at HEAD "docs/tasks/$B/plan.md" 2>&1)"
+report "SC-AK-2179 — --at перед файлом — файл найден" "$(has "$out" 'up to 5 lines')" названо
+out="$(cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-claims "docs/tasks/$B/plan.md" --at 2>&1; echo "exit $?")"
+report "SC-AK-2179 — --at без значения — отказ разбора" "$(printf '%s' "$out" | tail -1)" 'exit 2'
+(cd "$R" && git rm -rq "docs/tasks/$B" && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm archive)
+out="$(cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-claims "docs/tasks/$B/plan.md" --at HEAD~1 2>&1)"
+report "SC-AK-2179 — разобранная папка читается с коммита --at" "$(has "$out" 'up to 5 lines')" названо
+full 'up to 5 lines' | sed 's/outgoing 2 → 2/outgoing 1 → 2/' >"$TMP/two.md"
+report "SC-AK-2179 — отказ записи называет все ошибки" "$(written "$TMP/two.md" | grep -o 'the decision of the plan' | wc -l | tr -d ' ')" 2
 cd - >/dev/null || exit 1
 
 suite_result "заявления плана"

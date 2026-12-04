@@ -20,7 +20,15 @@ import { namedOf as couplingNamed } from './coupling-plan.mjs';
 import { budgetsOf } from './plan-drift.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
-const SUITE = /(?:^|[\s/'"])(?:tests?|__tests__|[\w-]*e2e)\/\S+\.(?:sh|[mc]?[jt]s)\b|[._](?:test|spec|e2e)\.[mc]?[jt]s\b|\b(?:pnpm|npm|yarn)\s+(?:run\s+)?(?:-s\s+)?test\b|\bnx\s+(?:run\s+\S+:)?test\b|\bjest\b|\bvitest\b/;
+/** A suite is run, not named: a runner word before its path, or a test tool. `grep -q x a.test.sh` reads a file. */
+const SUITE_PATH = /(?:^|\/)(?:tests?|__tests__|[\w-]*e2e)\/\S+\.(?:sh|[mc]?[jt]s)$|[._](?:test|spec|e2e)\.[mc]?[jt]s$/;
+const RUNNER = /^(?:bash|sh|zsh|node(?:\s+--test)?)\s+(?:-\S+\s+)*(\S+)/;
+const TOOL = /^(?:(?:pnpm|npm|yarn|npx)\s+(?:exec\s+|run\s+)?(?:-s\s+)?(?:test\b|nx\s+(?:run\s+\S+:)?test\b|jest\b|vitest\b)|nx\s+(?:run\s+\S+:)?test\b|jest\b|vitest\b)/;
+const runsSuite = (command) =>
+    command
+        .split(/&&|\|\||;|\|/)
+        .map((part) => part.trim().replace(/^(?:\w+=\S*\s+)+/, ''))
+        .some((part) => TOOL.test(part) || SUITE_PATH.test((RUNNER.exec(part)?.[1] ?? '').replace(/^['"]|['"]$/g, '')));
 const ticked = (text) => [...text.matchAll(/`([^`]+)`/g)].map(([, one]) => one);
 const exact = (path) => path.includes('/') && !path.endsWith('/') && !path.includes('*') && !path.includes('<');
 const rowOf = (text, names) => text.split('\n').find((line) => new RegExp(`^\\|\\s*(?:${names})\\s*\\|`, 'iu').test(line)) ?? '';
@@ -40,21 +48,24 @@ function codeOf(text) {
 const ROWS = [
     ({ steps, expect }) =>
         steps
-            .filter(({ command, expected }) => command && expected && SUITE.test(command))
+            .filter(({ command, expected }) => command && expected && runsSuite(command))
             .filter(({ expected }) => Object.values(expect).some(({ pattern, compare }) => compare === 'exit' && new RegExp(pattern).test(expected.trim())))
             .map(({ number, command }) => `the check of step ${number} runs a test suite and expects its exit code: a test run is expected by its count of passed tests — ${command}`),
     ({ text, lines }) => {
         const row = rowOf(text, 'Budget|Бюджет');
+        // The words of a path run up to the next path in backticks; «не сокращается» («not shrinks») is no shrink.
+        const saidOf = (written) => row.slice(row.indexOf(`\`${written}\``) + written.length + 2).split('`')[0];
         return budgetsOf(text)
-            .filter(({ path, grows, lines: limit }) => {
+            .map((budget) => ({ ...budget, written: budget.path, path: budget.path.split(':')[0] }))
+            .filter(({ path, written, grows, lines: limit }) => {
                 const now = grows ? null : lines(path);
-                const said = row.slice(row.indexOf(`\`${path}\``)).split(/;|`\s*[,|]/)[0] ?? '';
-                return now !== null && now > limit && !/сокращ|shrink/iu.test(said);
+                return now !== null && now > limit && !/(?<!не\s)сокращ|(?<!not\s)shrink/iu.test(saidOf(written));
             })
             .map(({ path, lines: limit }) => `${DECISION} gives \`${path}\` up to ${limit} lines, and the file has ${lines(path)} now: a budget below the file is no claim — raise it, or say the file «сокращается» («shrinks»)`);
     },
     ({ text, lines, coupling }) =>
         [...couplingNamed(rowOf(text, 'Coupling|Зацепление'), new Map(), { pairs: true })].flatMap(([path, { was }]) => {
+            if (lines(path) === null && was !== 0) return [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and no such file stands on the judged tree: name the exact path, or 0 for a new file`];
             const now = lines(path) === null ? 0 : coupling(path);
             if (now === undefined) return [`${DECISION} names coupling of \`${path}\`, and the coupling command did not answer`];
             return now === null || now === was ? [] : [`${DECISION} gives \`${path}\` outgoing ${was} before the work, and the coupling command counts ${now}`];

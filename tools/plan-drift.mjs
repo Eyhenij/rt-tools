@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/plan-drift.mjs · 36823dad0ef7 · правится надстройкой, не здесь
+// rt-kit v0.44.0 · checks/plan-drift.mjs · 103730625c06 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -172,9 +172,9 @@ function epicFault(git, root) {
         if (git(['merge-base', '--is-ancestor', parents[1], 'origin/main']) !== null) continue;
         // A merge by the button names the task, `[RT-1] … (#N)`, and no branch: the folder is found by the key.
         const message = git(['log', '-1', '--format=%B', sha]) ?? '';
-        const key = message.match(/\b([A-Z]+-\d+)\b/)?.[1];
+        const keys = [...message.matchAll(/\b([A-Z]+-\d+)\b/g)].map(([, one]) => one);
         const folders = lines(git(['log', '--diff-filter=A', '--name-only', '--format=', `${from}..${parents[1]}`, '--', 'docs/tasks/*/plan.md']));
-        const branch = message.match(KEY)?.[0] ?? folders.map((file) => file.split('/')[2]).find((one) => key && one.startsWith(`${key}-`));
+        const branch = message.match(KEY)?.[0] ?? folders.map((file) => file.split('/')[2]).find((one) => keys.some((key) => one.startsWith(`${key}-`)));
         const path = branch && `docs/tasks/${branch}/plan.md`;
         const added = path && lines(git(['log', '--diff-filter=A', '--format=%H', parents[1], '--', path])).pop();
         if (!added) {
