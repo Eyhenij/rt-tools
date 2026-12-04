@@ -77,7 +77,7 @@ function submitButton(fixture: ComponentFixture<RtChatWidgetComponent>): HTMLBut
 class CaptchaHostComponent {}
 
 describe('RtChatWidgetComponent', (): void => {
-    it('SC-UKV-2110 — кнопка открывает окно, крестик закрывает, open сообщает об этом', (): void => {
+    it('SC-UKV-2131 — кнопка открывает окно, крестик закрывает, open сообщает об этом', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup();
         const changes: boolean[] = [];
         fixture.componentInstance.open.subscribe((open: boolean): number => changes.push(open));
@@ -92,7 +92,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(node(fixture, 'chat-widget-panel').hasAttribute('inert')).toBe(true);
     });
 
-    it('SC-UKV-2111 — счётчик стоит на закрытом окне и прячется на открытом и на нуле', (): void => {
+    it('SC-UKV-2132 — счётчик стоит на закрытом окне и прячется на открытом и на нуле', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ unread: 3 });
         const launcher: HTMLElement = node(fixture, 'chat-widget-launcher');
         expect(launcher.textContent).toContain('3');
@@ -105,7 +105,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(launcher.getAttribute('aria-label')).toBeNull();
     });
 
-    it('SC-UKV-2112 — форма уходит только заполненной и не во время отправки', (): void => {
+    it('SC-UKV-2133 — форма уходит только заполненной и не во время отправки', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true });
         const sent: IRtChatWidget.Intake[] = [];
         fixture.componentInstance.submitIntake.subscribe((intake: IRtChatWidget.Intake): number => sent.push(intake));
@@ -126,7 +126,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(sent).toEqual([{ name: 'Анна', email: 'anna@example.com', message: 'Сколько стоит?' }]);
     });
 
-    it('SC-UKV-2113 — вопрос в форме ложится в поле, в переписке уходит выходом ask', (): void => {
+    it('SC-UKV-2134 — вопрос в форме ложится в поле, в переписке уходит выходом ask', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, quickQuestions: QUESTIONS });
         const asked: IRtChatWidget.QuickQuestion[] = [];
         fixture.componentInstance.ask.subscribe((question: IRtChatWidget.QuickQuestion): number => asked.push(question));
@@ -143,7 +143,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(asked).toEqual([QUESTIONS[0]]);
     });
 
-    it('SC-UKV-2114 — «Попробовать снова» поднимает retry, окно остаётся открытым', (): void => {
+    it('SC-UKV-2135 — «Попробовать снова» поднимает retry, окно остаётся открытым', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, view: ERtChatWidgetView.Unavailable });
         let retries: number = 0;
         fixture.componentInstance.retry.subscribe((): number => (retries += 1));
@@ -154,7 +154,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(hostClasses(fixture)).toContain('rt-chat-widget--open');
     });
 
-    it('SC-UKV-2115 — подписи кита стоят, пока вход их не заменит', (): void => {
+    it('SC-UKV-2136 — подписи кита стоят, пока вход их не заменит', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true });
         const kitLabel: string = textOf(node(fixture, 'chat-widget-submit'));
         expect(kitLabel.length).toBeGreaterThan(0);
@@ -164,7 +164,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(textOf(qa(fixture, 'chat-widget-title'))).toBe('Помощь');
     });
 
-    it('SC-UKV-2116 — уже 640 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
+    it('SC-UKV-2137 — уже 640 открытое окно во весь экран, кнопка прячется только у открытого', (): void => {
         const narrow: NarrowObserver = new NarrowObserver();
         narrow.matches.next(true);
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({}, narrow);
@@ -179,7 +179,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(hostClasses(fixture)).not.toContain('rt-chat-widget--fullscreen');
     });
 
-    it('SC-UKV-2117 — текст сбоя проверки стоит над «Отправить», пустой прячет его', (): void => {
+    it('SC-UKV-2138 — текст сбоя проверки стоит над «Отправить», пустой прячет его', (): void => {
         const fixture: ComponentFixture<RtChatWidgetComponent> = setup({ open: true, captchaError: 'Проверка не загрузилась' });
         expect(textOf(qa(fixture, 'chat-widget-captcha-error'))).toContain('Проверка не загрузилась');
 
@@ -187,7 +187,7 @@ describe('RtChatWidgetComponent', (): void => {
         expect(qa(fixture, 'chat-widget-captcha-error')).toBeNull();
     });
 
-    it('SC-UKV-2112 — шаблон проверки потребителя встаёт в форму', (): void => {
+    it('SC-UKV-2133 — шаблон проверки потребителя встаёт в форму', (): void => {
         const fixture: ComponentFixture<CaptchaHostComponent> = createRtFixture(CaptchaHostComponent);
         expect(qaAll(fixture, 'own-captcha')).toHaveLength(1);
     });
