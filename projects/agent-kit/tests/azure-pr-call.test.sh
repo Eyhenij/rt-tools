@@ -181,4 +181,102 @@ if want github; then
         "$(bash -c "node() { echo started; }; . '$HOOKS/pr-call.sh'; rt_pr_call 'git status'; echo \"\${pr_client:-none}\"")" none
 fi
 
+# Дерево Azure на ветке задачи: `variants.host: azure`, состояние PR и задачи подставлены профилем.
+# Доводы: тело `rt_pull_state`, имя ветки, хостинг.
+az_tree() {
+    local dir
+    dir="$(fixture_repo "${2:-RT-98-ready}")"
+    mkdir -p "$dir/.claude/rt-kit"
+    printf '{"variants":{"host":"%s"}}\n' "${3:-azure}" > "$dir/.claude/rt-kit.json"
+    cat > "$dir/.claude/rt-kit/project.sh" <<EOF
+rt_pull_state() { $1 }
+rt_task_state() { printf '%s' '{"exists":true,"open":true,"onBoard":true,"assigned":true,"numbered":true}'; }
+EOF
+    printf '%s' "$dir"
+}
+# Ответ хука сдачи через `|`: решение и причина. Доводы: дерево, инструмент, аргументы JSON.
+guard() {
+    local out
+    out="$(jq -n --arg t "$2" --argjson i "$3" --arg d "$1" '{session_id:"tests",tool_name:$t,tool_input:$i,cwd:$d}' \
+        | CLAUDE_PROJECT_DIR="$1" "$HOOKS/git-guard-delivery.sh" 2>/dev/null)"
+    printf '%s|%s' "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "PASS"' 2>/dev/null)" \
+        "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // ""' 2>/dev/null)"
+}
+sh_guard() { guard "$1" Bash "$(jq -cn --arg c "$2" '{command:$c}')"; }
+# Решение и признак слов отказа: `deny:yes`, когда причина содержит образец.
+said() { local v="${1%%|*}" r="${1#*|}"; printf '%s:%s' "${v:-PASS}" "$(printf '%s' "$r" | grep -qiE "$2" && echo yes || echo no)"; }
+
+if want guards; then
+    no_night
+    RED="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"failure\",\"draft\":false,\"reviewed\":true}';")"
+    red() { said "$(sh_guard "$RED" "az repos pr update --id 12 $1")" 'is red'; }
+    report 'SC-AK-2155 — --status completed по красному запуску отказан' "$(red '--status completed')" 'deny:yes'
+    report 'SC-AK-2195 — --status Completed, --status=completed и голый --auto-complete отказаны' \
+        "$(red '--status Completed')|$(red '--status=completed')|$(red '--auto-complete')" 'deny:yes|deny:yes|deny:yes'
+    report 'SC-AK-2175 — --auto-complete true по красному запуску отказан' "$(red '--auto-complete true')" 'deny:yes'
+    report 'SC-AK-2175 — автозавершение при открытии это слияние' \
+        "$(said "$(sh_guard "$RED" 'az repos pr create -t main --title x --work-items 98 --auto-complete true')" 'is red')" 'deny:yes'
+    report 'SC-AK-2175 — MCP autoComplete это слияние' \
+        "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'is red')" 'deny:yes'
+    report 'SC-AK-2154 — инструмент MCP судится как az' \
+        "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true}')" 'is red')|$(said "$(sh_guard "$RED" 'az repos pr update --id 12 --auto-complete true')" 'is red')" 'deny:yes|deny:yes'
+    report 'SC-AK-2156 — смена заголовка и брошенный PR не слияние' \
+        "$(said "$(sh_guard "$RED" "az repos pr update --id 12 --title '[Fix] y'")" .)|$(said "$(sh_guard "$RED" 'az repos pr update --id 12 --status abandoned')" .)" 'PASS:no|PASS:no'
+    report 'SC-AK-2187 — MCP status Abandoned не судится ни слиянием, ни снятием черновика' \
+        "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"status":"Abandoned"}')" .)" 'PASS:no'
+    report 'SC-AK-2198 — возврат в черновик не судится ничем' \
+        "$(said "$(guard "$RED" $MCP '{"action":"update","pullRequestId":12,"isDraft":true}')" .)" 'PASS:no'
+    rm -rf "$RED"
+
+    MAIL="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"success\",\"draft\":false,\"reviewed\":true}';")"
+    printf 'RT_COMMIT_EMAIL=bot@example.com\n' >> "$MAIL/.claude/rt-kit/project.sh"
+    report 'SC-AK-2174 — на Azure автор слияния не спрашивается' \
+        "$(said "$(sh_guard "$MAIL" 'az repos pr update --id 12 --status completed')" 'author')" 'PASS:no'
+    GH_MAIL="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"run\":\"success\"}';" RT-98-ready github)"
+    printf 'RT_COMMIT_EMAIL=bot@example.com\n' >> "$GH_MAIL/.claude/rt-kit/project.sh"
+    report 'SC-AK-2174 — на GitHub автор слияния спрашивается как прежде' \
+        "$(said "$(sh_guard "$GH_MAIL" 'gh pr merge 12 --merge')" 'author')" 'deny:yes'
+    report 'SC-AK-2196 — --bypass-policy отказан как обход' \
+        "$(said "$(sh_guard "$MAIL" 'az repos pr update --id 12 --status completed --bypass-policy true')" 'bypass')" 'deny:yes'
+    report 'SC-AK-2189 — bypassPolicy с автозавершением отказан' \
+        "$(said "$(guard "$MAIL" $MCP '{"action":"update","pullRequestId":12,"autoComplete":true,"bypassPolicy":true}')" 'bypass')" 'deny:yes'
+    report 'SC-AK-2189 — bypassPolicy без автозавершения отказан' \
+        "$(said "$(guard "$MAIL" $MCP '{"action":"update","pullRequestId":12,"bypassPolicy":true}')" 'bypass')" 'deny:yes'
+    rm -rf "$MAIL" "$GH_MAIL"
+
+    BOTH="$(az_tree "printf '%s' '{\"exists\":true,\"number\":12,\"draft\":true,\"reviewed\":false,\"conflicting\":true,\"run\":\"failure\"}';")"
+    r="$(sh_guard "$BOTH" 'az repos pr update --id 12 --draft false')"
+    report 'SC-AK-2156 — снятие черновика на az отказано по конфликту и не по слиянию' \
+        "$(said "$r" 'conflicts')|$(said "$r" 'is red')" 'deny:yes|deny:no'
+    report 'SC-AK-2191 — на Azure снятие черновика не спрашивает рецензента' "$(said "$r" 'no review')" 'deny:no'
+    r="$(sh_guard "$BOTH" 'az repos pr update --id 12 --draft false --status completed')"
+    report 'SC-AK-2197 — слияние со снятием черновика называет конфликт и красный запуск' \
+        "$(said "$r" 'conflicts')|$(said "$r" 'is red')" 'deny:yes|deny:yes'
+    rm -rf "$BOTH"
+
+    # Хук сдачи выбирается диспетчером для инструмента MCP под любым ключом сервера.
+    line="$(sed -n 's/^# rt-hook:[[:space:]]*PreToolUse[[:space:]]*//p' "$HOOKS/git-guard-delivery.sh")"
+    picks=''
+    for t in mcp__ado__repo_pull_request_write mcp__azure-devops__repo_pull_request_write mcp__ado__wit_work_item_write mcp__ado__repo_list_pull_requests; do
+        [[ "$t" =~ ^(${line})$ ]] && picks="${picks}1" || picks="${picks}0"
+    done
+    report 'SC-AK-2209 — хук сдачи стоит на инструменте MCP под любым ключом сервера' "$picks" 1110
+    report 'SC-AK-2199 — exam-guard стоит на инструменте MCP' \
+        "$(grep -c 'mcp__\.\*__repo_pull_request_write' "$HOOKS/exam-guard.sh")" 1
+
+    # Помощники хука читают базу и черновик одинаково у `gh`, у `az` и у инструмента MCP.
+    helper() {
+        local input="${3:-}"
+        bash -c ". '$HOOKS/pr-call.sh'; . '$HOOKS/$1' 2>/dev/null; cmd=\"\$CMD\"; RT_HOOK_INPUT=\"\$IN\"; $2" \
+            _ 2>/dev/null </dev/null
+    }
+    base_of() { CMD="$1" IN="${2:-}" helper git-guard-delivery-folder.sh 'rt_delivery_open_base'; }
+    draft_of() { CMD="$1" IN="${2:-}" helper git-guard-delivery-pipeline.sh 'rt_pull_asks_draft "$cmd" && echo draft || echo ready'; }
+    IN_MCP="$(jq -cn '{tool_name:"mcp__ado__repo_pull_request_write",tool_input:{action:"create",targetRefName:"refs/heads/develop",isDraft:true}}')"
+    report 'SC-AK-2199 — база PR у gh, az и MCP читается одинаково' \
+        "$(base_of 'gh pr create -B develop -t x')|$(base_of 'az repos pr create -t develop --work-items 7')|$(base_of '' "$IN_MCP")" 'develop|develop|develop'
+    report 'SC-AK-2199 — черновик у gh, az и MCP читается одинаково, -d на az не черновик' \
+        "$(draft_of 'gh pr create -d -t x')|$(draft_of 'az repos pr create --draft -t develop')|$(draft_of '' "$IN_MCP")|$(draft_of "az repos pr create -t develop -d 'text'")" 'draft|draft|draft|ready'
+fi
+
 suite_result "вызов PR на Azure DevOps${1:+: $1}"

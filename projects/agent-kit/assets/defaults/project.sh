@@ -147,6 +147,14 @@ rt_flow_field() {
     printf '%s' "${value:-$2}"
 }
 
+# The hosting of the tree, `variants.host` of `.claude/rt-kit.json`: `github` without the field. The
+# delivery guards judge by it what a PR call of the tree is called and which conditions hold there.
+rt_tree_host() {
+    local value
+    value="$(jq -r '.variants.host // empty' "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit.json" 2>/dev/null)"
+    printf '%s' "${value:-github}"
+}
+
 # The main branch. The guard needs it to find the common ancestor and understand what the branch did
 # with the task folder and with the archive. If there is no common ancestor, there is nothing to
 # compare with — the check stays silent. The tree names it by `flow.base`; without the field — `main`.

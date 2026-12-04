@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command
+# rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command|mcp__.*__repo_pull_request_write
 # Requires: hooks/pr-call.sh, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
 # Exam guard: no edit goes through until the exam on the loaded rules has been passed this session.
 #
@@ -114,6 +114,13 @@ case "$tool" in
             [ -z "$targets" ] && exit 0
             [ "$(printf '%s\n' "$targets" | rt_exam_free_paths)" = "yes" ] && exit 0
         fi
+        ;;
+    mcp__*__repo_pull_request_write)
+        # The MCP tool of Azure DevOps leaves draft by `isDraft: false`: read by the PR call reader.
+        # shellcheck disable=SC1091
+        . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/pr-call.sh" 2>/dev/null
+        command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call '' && rt_pr_is ready && ready=1
+        [ "$ready" = 1 ] || exit 0
         ;;
     *) exit 0 ;;
 esac

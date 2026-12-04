@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-draft.sh · 20d788b3b9a8 · правится надстройкой, не здесь
+# rt-kit v0.44.0 · hooks/git-guard-delivery-draft.sh · 0b2105234e60 · правится надстройкой, не здесь
 # Leaving draft, for the delivery guard: does the PR have a review, does it conflict, and was it
 # opened by the right account.
 #
@@ -81,7 +81,9 @@ rt_delivery_draft_ready() {
                 esac
                 # The head branch of the PR goes to the folder condition below.
                 pull_head="$(printf '%s' "$pull" | jq -r '.branch // empty' 2>/dev/null)"
-                printf '%s' "$pull" | jq -e '.reviewed' >/dev/null 2>&1 \
+                # On Azure no reviewer is asked: the owner of such a tree reviews and completes PRs himself.
+                [ "$(command -v rt_tree_host >/dev/null 2>&1 && rt_tree_host)" = azure ] \
+                    || printf '%s' "$pull" | jq -e '.reviewed' >/dev/null 2>&1 \
                     || unmet pr_reviewed no "the request${pull_name} has no review: no reviewer was requested and nobody left a review. A lifted draft reads as «ready to merge», and there is nobody to merge — set a reviewer and repeat."
 
                 # A conflict arrives into a handed-over PR through someone else's merge, without
@@ -112,7 +114,8 @@ rt_delivery_draft_ready() {
         # the network tier above.
         command -v rt_delivery_ready_folder >/dev/null 2>&1 && rt_delivery_ready_folder "$pull_head"
 
-        refuse_unmet pr_ready
+        # A call that also merges is refused once, by the merge tier, with the conditions of both.
+        rt_pr_is merge || refuse_unmet pr_ready
         # The head comes from the hosting: without its answer the number may name another branch.
         [ -z "$pull_head" ] || rt_delivery_handover "$pull_head"
     fi

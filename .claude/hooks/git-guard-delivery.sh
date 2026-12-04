@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery.sh · 246af0ec44ac · правится надстройкой, не здесь
-# rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
+# rt-kit v0.44.0 · hooks/git-guard-delivery.sh · 728c027849c9 · правится надстройкой, не здесь
+# rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool|mcp__.*__repo_pull_request_write|mcp__.*__wit_work_item_write
 # rt-hook-timeout: 3600
 # Requires: hooks/pr-call.sh, hooks/git-guard-delivery-open.sh, hooks/git-guard-delivery-merged.sh, hooks/git-guard-delivery-task.sh, hooks/git-guard-delivery-folder.sh,hooks/git-guard-delivery-epic.sh, hooks/git-guard-delivery-pipeline.sh, hooks/git-guard-delivery-identity.sh, hooks/script-files.sh, hooks/git-guard-tree-assignment.sh, hooks/git-guard-delivery-conflict.sh, hooks/git-guard-delivery-rerun.sh, hooks/profile-check.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Delivery guard. PreToolUse on creating a branch, on the push and on opening a PR.
@@ -57,14 +57,18 @@ command -v jq >/dev/null 2>&1 || exit 0
 
 tool="$(rt_hook_tool)"
 sid="$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)"
+mcp_call=''
 case "$tool" in
     # The environment terminal and the universal executor put the command in the same field.
     Bash | mcp__webstorm__execute_terminal_command | mcp__webstorm__execute_tool) ;;
+    # The MCP tools of Azure DevOps carry no command: the PR call reader reads their arguments, and
+    # every tier asks it with an empty command.
+    mcp__*__repo_pull_request_write | mcp__*__wit_work_item_write) mcp_call=1 ;;
     *) exit 0 ;;
 esac
 
 cmd="$(rt_hook_cmd)"
-[ -z "$cmd" ] && exit 0
+[ -z "$cmd" ] && [ -z "$mcp_call" ] && exit 0
 
 # The universal executor passes the real command as a nested string. It is that string that has to
 # be parsed, not the wrapper.
@@ -159,7 +163,7 @@ folder_skip_re='(^|#)[[:space:]]*Task-folder-skip:[[:space:]]*[^[:space:]<"'"'"'
 # lawful value from `delivery_lawful`; a check that finds a miss records the fact with the value of
 # the miss. The facts the table reads apart from the miss — whether the task belongs to an epic,
 # whether the folder lies in the branch — are recorded by the check that learns them.
-delivery_lawful='{"own_pr_conflicting":"no","branch_is_main":"no","branch_is_task_branch":"yes","branch_has_main_tip":"yes","task_exists":"yes","task_open":"yes","task_on_board":"yes","task_assigned":"yes","task_title_numbered":"yes","task_column_taken":"yes","copy_assignment":"ok","assigned_epic_open":"yes","origin_main_fresh":"yes","worktree_email_declared":"yes","commits_signed_declared":"yes","archive_gained":"yes","draft_spec_merged":"yes","epic_folders_left":"no","pr_tip_run":"green","merge_author_declared":"yes","merge_into_main":"no","pr_base_known":"yes","pr_conflicting":"no","pr_reviewed":"yes","task_in_epic":"no","task_folder_in_branch":"no","task_folder_on_disk":"no","task_folder_added":"no","branch_pr_merged":"no","epic_branch":"one","epic_has_main_tip":"yes","branch_has_epic_tip":"yes","steps_remeasured":"yes"}'
+delivery_lawful='{"own_pr_conflicting":"no","branch_is_main":"no","branch_is_task_branch":"yes","branch_has_main_tip":"yes","task_exists":"yes","task_open":"yes","task_on_board":"yes","task_assigned":"yes","task_title_numbered":"yes","task_column_taken":"yes","copy_assignment":"ok","assigned_epic_open":"yes","origin_main_fresh":"yes","worktree_email_declared":"yes","commits_signed_declared":"yes","archive_gained":"yes","draft_spec_merged":"yes","epic_folders_left":"no","pr_tip_run":"green","merge_author_declared":"yes","merge_bypass":"no","merge_into_main":"no","pr_base_known":"yes","pr_conflicting":"no","pr_reviewed":"yes","task_in_epic":"no","task_folder_in_branch":"no","task_folder_on_disk":"no","task_folder_added":"no","branch_pr_merged":"no","epic_branch":"one","epic_has_main_tip":"yes","branch_has_epic_tip":"yes","steps_remeasured":"yes"}'
 delivery_facts='{}'
 # The class of the call when a check finds the miss in the call itself — the title, the base, the
 # body: the table keeps such a miss as the action, not as a fact. The first class found stands.
@@ -345,8 +349,11 @@ command -v rt_delivery_draft_ready >/dev/null 2>&1 && rt_delivery_draft_ready
 # `--status completed` or `--auto-complete`. The merge helper adds `pr merge` in any form outside
 # quotes: a wrapper or a subshell merges too.
 [ -f "$rt_hooks_dir/git-guard-delivery-merge.sh" ] && . "$rt_hooks_dir/git-guard-delivery-merge.sh" 2>/dev/null
-if { command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" merge && rt_pr_is merge; } \
+# A bypass of the merge conditions — `--bypass-policy true`, `bypassPolicy: true` — is judged here with
+# or without a merge: it has no lawful form.
+if { command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" merge && { rt_pr_is merge || [ "$pr_bypass" = 1 ]; }; } \
     || { command -v rt_delivery_merge_said >/dev/null 2>&1 && rt_delivery_merge_said; }; then
+    command -v rt_delivery_merge_bypass >/dev/null 2>&1 && rt_delivery_merge_bypass
     # The run on the tip goes first: the folder tier below leaves the guard early on many paths.
     command -v rt_delivery_merge_run >/dev/null 2>&1 && rt_delivery_merge_run
     command -v rt_delivery_merge_who >/dev/null 2>&1 && rt_delivery_merge_who
