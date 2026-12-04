@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/measure/epic-of.mjs · c692c166a96d · правится надстройкой, не здесь
+// rt-kit v0.44.0 · task-flow/measure/epic-of.mjs · c692c166a96d · правится надстройкой, не здесь
 /**
  * The epic of the work, for the measurers that read it. The task the branch carries names its epic
  * on the card. A branch without a task number takes the epic of the working copy from the assignment

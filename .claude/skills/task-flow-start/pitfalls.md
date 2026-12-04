@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · pitfalls/task-flow-start.md · b15f9c0abb8e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.44.0 · pitfalls/task-flow-start.md · b15f9c0abb8e · правится надстройкой, не здесь -->
 # Starting the work — cold part
 
 The pattern `task-flow-start` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.

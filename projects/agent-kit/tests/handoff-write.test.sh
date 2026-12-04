@@ -167,4 +167,47 @@ else
 fi
 rm -rf "$BARE"
 
+# SC-AK-2095, SC-AK-2096 — набор перед отправкой этой копии жив: передача уходит в запасной файл.
+MARK="$(git -C "$REPO" rev-parse --absolute-git-dir)/rt-push-ahead.pid"
+FAKE="$(mktemp -d)"
+printf 'sleep 30\n' > "$FAKE/git-guard-push-ahead.sh"
+bash "$FAKE/git-guard-push-ahead.sh" &
+SET_PID=$!
+sleep 30 &
+OTHER_PID=$!
+section_and_file() {
+    printf '%s' "$(grep -c '^## Handover of the session' "$PROGRESS" 2>/dev/null)"
+    [ -f "$HANDOFF" ] && printf ':file' || printf ':none'
+}
+printf '%s\n' "$SET_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2095 — под живым набором ход задачи не трогается, передача в запасном файле' "$(section_and_file)" '0:file'
+report 'SC-AK-2095 — запасной файл под набором несёт метку набора' "$(head -1 "$HANDOFF" 2>/dev/null)" '<!-- rt-handoff: written while a push set ran -->'
+printf 'слова владельца при закрытии сеанса\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2095 — файл закрытия сеанса под набором не теряется: его текст ниже новой передачи' \
+    "$(head -1 "$HANDOFF" | cut -c1-15):$(grep -c 'слова владельца' "$HANDOFF")" '<!-- rt-handoff:1'
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2095 — второе сжатие под тем же набором текст закрытия сеанса сохраняет' "$(grep -c 'слова владельца' "$HANDOFF")" 1
+printf '%s\n' "$OTHER_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер чужого процесса не уводит передачу из хода' "$(section_and_file)" '1:none'
+kill "$SET_PID" 2>/dev/null; wait "$SET_PID" 2>/dev/null
+printf '%s\n' "$SET_PID" > "$MARK"
+run_hook "$(compact_in)"
+report 'SC-AK-2096 — номер мёртвого набора не уводит передачу из хода' "$(section_and_file)" '1:none'
+rm -f "$MARK"
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+mkdir -p "$(dirname "$HANDOFF")"
+printf '<!-- rt-handoff: written while a push set ran -->\n\nпередача под набором\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — запись раздела в ход удаляет запасной файл набора' "$(section_and_file)" '1:none'
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+printf 'передача, записанная закрытием сеанса\n' > "$HANDOFF"
+printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" >/dev/null 2>&1
+report 'SC-AK-2096 — файл без метки набора запись раздела не удаляет' "$(section_and_file)" '1:file'
+rm -f "$HANDOFF"
+kill "$OTHER_PID" 2>/dev/null; wait "$OTHER_PID" 2>/dev/null
+rm -rf "$FAKE"
+
 suite_result "хук передачи"

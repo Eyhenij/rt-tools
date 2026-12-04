@@ -116,3 +116,9 @@ Then for every proposal:
 
 If there is nothing to propose — write so in one line. An empty review is more honest than an
 invented one.
+
+## One instance per task
+
+You are launched once per task. A later request about the same work comes to you by `SendMessage`
+with only what changed since your last answer: judge the change against what you already read, and
+do not reread the tree from scratch.

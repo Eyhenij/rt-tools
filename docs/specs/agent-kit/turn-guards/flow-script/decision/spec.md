@@ -44,6 +44,7 @@ an item of the refusal at the end of a turn.
 - **A lift names the path of a mismatch or the place of a place mismatch, whole or by its tail, or the symbol of a place as the subject of the line with no other path there.** The subject is what stands before the first dash or colon; of `Class.method` the last part lifts too. A line with outgoing numbers lifts only a mismatch of links, and any other line only the rest. A lift of a budget leaves a place and a decrease of the same file standing. A refusal of the coupling command is lifted only as the command itself lifts it.
 - **What was not read is not judged: a plan without a decision, a binary file, a command that did not answer.**
 - **A footprint path with a mask is touched by a file the mask unfolds to: one star holds no slash, two stars hold any.**
+- **A footprint path the code turned out not to need is lifted by the line that lifts a mismatch of the decision.** The line names the path whole or by its tail, a folder with its closing slash, says «отказ от», «waived», «превышение» or «overrun» and gives a reason of two words; it stands among the decisions of the progress or, once the folder is taken apart, in a commit of the branch. Without a reason it lifts nothing.
 - **The measured state and the refusal at the end of a turn name every mismatch, one line each, and how to lift it.**
 
 ## What is out of scope

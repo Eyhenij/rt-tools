@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · defaults/branch.sh · 9639baee213e · правится надстройкой, не здесь
+# rt-kit v0.44.0 · defaults/branch.sh · 9639baee213e · правится надстройкой, не здесь
 # The form of a task branch: whether a name is fit, and the task number in it.
 #
 # The package default, part of the tree profile — loaded from `project.sh`, next to which it lies. A
