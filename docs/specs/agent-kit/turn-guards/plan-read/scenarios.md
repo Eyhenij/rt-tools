@@ -164,7 +164,7 @@ Not covered: the record of the incident lies only on this machine; `projects/age
 
 ### SC-AK-2154 — a file the plan names passes
 
-Given an approved plan whose footprint names `src/a.mjs` by its exact path and whose Modules row names `src/b.mjs:run`
+Given an approved plan whose footprint names src/a.mjs by its exact path and whose Modules row names src/b.mjs:run
 When the branch changes both files and `plan-drift-call` runs
 Then the verdict is `{"refuse":false}`
 
@@ -172,9 +172,9 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2155 — a file outside the plan is refused by name
 
-Given the same plan and a branch that also changes `src/c.mjs`, which the plan names neither by path nor by a directory
+Given the same plan and a branch that also changes src/c.mjs, which the plan names neither by path nor by a directory
 When `plan-drift-call` runs
-Then it refuses and names `src/c.mjs`; a directory, a mask or a bare file name in the footprint names nothing
+Then it refuses and names src/c.mjs; a directory, a mask or a bare file name in the footprint names nothing
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -188,7 +188,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2157 — a copy laid out from the package is named by its resource
 
-Given a plan naming `projects/agent-kit/assets/hooks/x.sh` and a branch changing it and its copy `.claude/hooks/x.sh`, whose header names the resource `hooks/x.sh`
+Given a plan naming projects/agent-kit/assets/hooks/x.sh and a branch changing it and its copy .claude/hooks/x.sh, whose header names the resource hooks/x.sh
 When `plan-drift-call` runs
 Then the copy passes; a copy whose resource the plan does not name is refused
 
@@ -228,7 +228,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2162 — a file past its budget refuses
 
-Given a Budget row with `src/a.mjs` up to 10 lines and the branch growing it to 12
+Given a Budget row with src/a.mjs up to 10 lines and the branch growing it to 12
 When `plan-drift-call` runs
 Then it refuses and names the file with both numbers
 
@@ -238,7 +238,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given an approved plan and a progress line `- **Файл добавлен:** src/c.mjs — <reason>`
 When the effective plan is taken and `plan-drift-call` runs
-Then `src/c.mjs` is named, the fingerprint changes and the mark stops holding until the roles and the window
+Then src/c.mjs is named, the fingerprint changes and the mark stops holding until the roles and the window
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
