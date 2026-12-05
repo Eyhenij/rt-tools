@@ -45,6 +45,8 @@ statement: a removed statement is removed together with its line.
 - **A window about a plan on the main branch is refused.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; scenario `SC-AK-2170`
 - **On an epic branch a window about the plan stands after the roles read the epic plan, and only in the exact form.** — `projects/agent-kit/assets/checks/plan-epic.mjs:epicPlanOf`; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; scenario `SC-AK-2171`
 - **`plan-red` on an epic branch writes the approval mark of the epic plan.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2172`
+- **A task plan without the cause line and its source is not written.** — `projects/agent-kit/assets/checks/flow-decision.mjs:causeProblem` — the line and the forms of its source; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; scenarios `SC-AK-2265`, `SC-AK-2266`
+- **A window about an epic plan stands only with the cause line, and with an analysis as its source only after the roles of the path read it.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; `projects/agent-kit/assets/checks/flow-decision.mjs:causeSources` — the analyses of the source; `projects/agent-kit/assets/checks/plan-proof.mjs:analysisFault` — the reading and the line «Cause:»; scenarios `SC-AK-2267`, `SC-AK-2268`
 
 ## The measure
 
