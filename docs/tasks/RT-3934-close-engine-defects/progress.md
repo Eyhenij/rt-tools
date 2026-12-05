@@ -55,8 +55,10 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Цена:** три роли, два круга ревью результата; первый круг дал два блокера, оба закрыты. Статьи спеки
+  чтения плана не вошли: файла нет в следе, а пересмотр после работы упёрся в предел запуска плана —
+  статьи и предел ушли в RT-3947.
+- **Отменено:** строка «Файл добавлен» для `plan-read/spec.md` — вместо неё спека возвращена к базе ветки.
 
 ## Sessions
 
