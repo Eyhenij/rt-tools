@@ -43,7 +43,9 @@ npm run task:archive -- <body of the PR> --title '<title of the PR>'
 
 The command writes the record of the branch, takes the task folder off the disk and the index and
 leaves the commit to the executor. It runs after the push set is green, the body is whole and
-`goal-critic` has read it.
+`goal-critic` has read it, and it reads the green itself: the last line of the log of the run ahead is
+«the set is green», of a run without `--no-pr`, on the base as it stands, and the head and the copy differ
+from that run only inside the task folder. Anything else refuses and names the run: code 3 is no verdict.
 
 - **From the folder, word for word:** the approvals of the kit; the grill, all but what it says of the
   tree and of the rules, its head with the keys of the cargo included; the decisions of the progress and
