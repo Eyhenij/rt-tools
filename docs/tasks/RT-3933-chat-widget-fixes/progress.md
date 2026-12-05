@@ -79,6 +79,11 @@
   решения: 2170 → 2177, 2171 → 2178, 2172 → 2179, 2173 → 2180, 2174 → 2181, 2175 → 2182. Пути тестов
   прежние, свободный номер назвал `pnpm run spec:next-id`. Проверки шагов 2.2, 2.3, 2.4, 2.6 и 2.7 ищут
   прежние номера: их замена ждёт слова владельца.
+- **Проверка шага 2.2 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-chat-widget.component --testNamePattern='SC-UKV-2168|SC-UKV-2181|SC-UKV-2182' --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 3
+- **Проверка шага 2.3 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-chat.component --testNamePattern='SC-UKV-2178|SC-UKV-2176' --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 2
+- **Проверка шага 2.4 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-thread-list.states --testNamePattern=SC-UKV-2179 --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 1
+- **Проверка шага 2.6 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-page-rail.component --testNamePattern=SC-UKV-2177 --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 1
+- **Проверка шага 2.7 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-page-header.component --testNamePattern=SC-UKV-2180 --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 1
 
 - **Точка у кнопки меню берёт `section.unread`, а не зовёт `unreadOf` сама** — рейка и шапка
   получают разделы уже разложенными (`toSections`), и их `unread` посчитан `unreadOf`. Решение
@@ -130,6 +135,7 @@ none
 ### Commits over the main branch
 
 ```
+347e988a5 test(rt:ui-kit-v2): сценарии виджета чата получили свободные номера SC-UKV-2177–2182 (RT-3933)
 028a42e63 docs(rt:ui-kit-v2): второй круг ревью правок виджета чата и файлы вне плана (RT-3933)
 d917f1e8a fix(rt:ui-kit-v2): правки виджета чата после первого круга ревью (RT-3933)
 6cd662244 Merge remote-tracking branch 'origin/main' into RT-3933-chat-widget-fixes
