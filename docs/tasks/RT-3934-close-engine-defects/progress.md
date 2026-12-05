@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 4 — Диапазон и новые номера
-- **Done:** разбор и план; план прочитан тремя ролями и одобрен владельцем 05.12, метка записана
-- **Next step:** шаг 1.1 — `scenariosOf` в `flow-decision.mjs`
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — все шаги отмечены движком
+- **Done:** этапы 1–4: диапазон и новые номера, занятый номер, бюджет без наборов, пересмотр после одобрения, спеки, ловушки, журнал
+- **Next step:** живая проверка, путь ревью, первый круг ролей
 - **PR:** ещё не открыт
 
 ## Steps
@@ -40,7 +40,12 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
+- **Числа бюджета читаются только из строки «Бюджет»** — строка «Данные» этого плана цитирует пример
+  «new code files: 0», и замер конца этапов читал его как бюджет. Правка в `flow-decision.mjs:rowOf`,
+  случай в наборе `flow-design.test.sh` под SC-AK-2189. Affected stage of the plan: 2.
+- **Тело коммита этапа 3 переписано до отправки** — его слова о строках владельца движок прочёл как
+  строку пересмотра, и метка одобрения перестала держать. Ловушка записана в `pitfalls/task-flow-plan.md`.
+  Affected stage of the plan: 3.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 

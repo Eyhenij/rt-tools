@@ -42,7 +42,7 @@ statement: a removed statement is removed together with its line.
 - **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 - **A range of scenarios in the row «Input» is read whole, and the numbers after «new:» are new ones.** — `projects/agent-kit/assets/checks/flow-decision.mjs:scenariosOf`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf` — the taken numbers; scenarios `SC-AK-2187`, `SC-AK-2188`
-- **A new test suite is not a new code file of the Budget.** — `projects/agent-kit/assets/task-flow/measure/design.mjs:budgetGaps`; scenario `SC-AK-2189`
+- **A new test suite is not a new code file of the Budget, and the numbers of the Budget are read from its row only.** — `projects/agent-kit/assets/task-flow/measure/design.mjs:budgetGaps`; `projects/agent-kit/assets/checks/flow-decision.mjs:rowOf` — the numbers of the row «Budget»; scenario `SC-AK-2189`
 
 ## The epic plan
 

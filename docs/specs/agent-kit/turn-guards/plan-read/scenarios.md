@@ -446,7 +446,7 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 Given a Budget of «new code files: 1», a head that adds one code file and one test suite
 When the code of the head is compared with the decision of the plan
-Then the Budget holds; a second new code file breaks it
+Then the Budget holds; a second new code file breaks it. «new code files: 0» quoted in another row is no number of the Budget
 
 Covered: `projects/agent-kit/tests/flow-design.test.sh`.
 

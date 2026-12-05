@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-decision.mjs · 0d934b709b70 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-decision.mjs · 7af8db3b3fc2 · правится надстройкой, не здесь
 /**
  * The section «Decision» of a plan: what the plan says about the code before the code. The reading
  * and the judgement take a text alone — no file and no repository.
@@ -116,13 +116,15 @@ function rowOf(line) {
     const [name, ...cells] = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
     const text = cells.join('|').replaceAll('\\|', '|').trim();
     const tokens = [...text.matchAll(/`([^`\s]+)`/g)].map(([, token]) => token.replace(/:.*$/, ''));
+    // The numbers of the budget stand in its row only: another row may quote an example of them.
+    const budget = /^(?:бюджет|budget)/iu.test(name.replace(/[*`]/g, '').trim()) ? text : '';
     return {
         name: name.replace(/[*`]/g, '').trim(),
         text,
         symbols: symbolsOf(text),
-        limits: [...text.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
-        newFiles: NEW_FILES.test(text) ? Number(NEW_FILES.exec(text)[1]) : null,
-        newDependencies: NEW_DEPENDENCIES.test(text) ? Number(NEW_DEPENDENCIES.exec(text)[1]) : null,
+        limits: [...budget.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
+        newFiles: NEW_FILES.test(budget) ? Number(NEW_FILES.exec(budget)[1]) : null,
+        newDependencies: NEW_DEPENDENCIES.test(budget) ? Number(NEW_DEPENDENCIES.exec(budget)[1]) : null,
         suites: tokens.filter(isSuite),
         scenarios: scenariosOf(text),
     };

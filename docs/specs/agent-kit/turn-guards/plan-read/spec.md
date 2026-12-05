@@ -105,7 +105,7 @@ missing, or stays silent.
   `SC-AK-1…SC-AK-5`, `SC-AK-1...5` and `SC-AK-1 — SC-AK-5` name five numbers; a range over 100, reversed
   or with two prefixes names its two ends only. A number after «new:» that already stands as a scenario
   heading of the tree refuses the write of the plan.
-- **A new test suite is not a new code file of the Budget.**
+- **A new test suite is not a new code file of the Budget, and the numbers of the Budget are read from its row only.**
 
 ### The epic plan
 

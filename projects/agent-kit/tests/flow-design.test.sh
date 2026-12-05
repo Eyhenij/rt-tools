@@ -200,6 +200,7 @@ const suites = (label, cell, after, want) => check(`SC-AK-2189 — ${label}`, { 
 suites('новый набор при «новых файлов кода: 0»', 'новых файлов кода: 0', { 'a/tests/b.test.sh': L(1) });
 suites('набор и модуль при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1) });
 suites('два модуля и набор при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1), 'a/d.mjs': L(1) }, 'new code files 2, the budget is 1');
+check('SC-AK-2189 — пример числа в другой строке не бюджет', { text: decision({ Данные: 'ввода нет: пример «new code files: 0» в тексте', Бюджет: 'новых файлов кода: 1' }, pathsOf({}, { 'a/c.mjs': L(1) })), before: {}, after: { 'a/c.mjs': L(1) } });
 
 const [progress, OVER] = [(part, line) => ({ [`${F}/progress.md`]: `# Progress\n\n## ${part}\n\n- ${line}\n` }), '`a/b.mjs` holds 4 lines'];
 const lift = (label, line, want = 'чисто', { cell = '`a/b.mjs` до 3 строк', file = 'a/b.mjs', part = 'Decisions along the way' } = {}) => budget(label, cell, {}, { [file]: L(4), ...progress(part, line) }, want);
