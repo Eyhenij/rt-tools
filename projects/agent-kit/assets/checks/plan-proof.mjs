@@ -117,7 +117,7 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
 
 /** The roles that read the analysis an epic plan names as the source of its cause. */
 const ANALYSTS = ['product-strategist', 'goal-critic'];
-const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*\s*[^\s*`<]/m;
+const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*\s*[*`]*[^\s*`<]/m;
 
 /**
  * The roles of the path among `ANALYSTS` that did not read every analysis `{ path, hash }` the canonical

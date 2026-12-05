@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-drift.mjs · 370041df25bd · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-drift.mjs · 2a0a41196cc2 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -210,7 +210,7 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
-const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*\s*[^\s*`<]/mu;
+const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*\s*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
     const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
