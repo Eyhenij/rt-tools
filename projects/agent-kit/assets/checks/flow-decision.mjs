@@ -147,6 +147,32 @@ export function decisionRows(text) {
     return { state: 'table', reason: null, rows };
 }
 
+/** The paragraph of the cause line in the header — up to the first «##» — from the line to a blank one or the next header line. */
+function causeOf(text) {
+    const head = plainLines(text).slice(0, Math.max(0, plainLines(text).findIndex((line) => /^##\s/.test(line))) || undefined);
+    const at = head.findIndex((line) => /^\*\*(?:Причина|Cause):\*\*/iu.test(line));
+    if (at < 0) return null;
+    const end = head.findIndex((line, n) => n > at && (!line.trim() || /^(?:\*\*[^*]+:\*\*|#)/u.test(line)));
+    return head.slice(at, end < 0 ? undefined : end).join(' ').replace(/^\*\*[^*]+:\*\*\s*/u, '');
+}
+
+const PATHS = /`([^`\s<>]+\.\w+)`/g;
+/** The `.md` paths the source of the cause line names: the analyses the roles of an epic read. */
+export const causeSources = (text) => [...(causeOf(text) ?? '').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
+
+/** Why the plan header fails its cause line, or null: a source is a path on disk (`exists` answers), «#N», a task key or the owner's word in «». */
+export function causeProblem(text, exists) {
+    const cause = causeOf(text);
+    if (cause === null) return 'the plan header carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)';
+    const paths = [...cause.matchAll(PATHS)].map(([, path]) => path);
+    const lost = paths.find((path) => !exists(path));
+    if (lost) return `the cause line names \`${lost}\`, and there is no such file on disk`;
+    const word = /(?:слов[оа] владельца|owner['’]s word)\s*«[^«»<>]+»/iu.test(cause);
+    const source = paths.length > 0 || word || /(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/.test(cause.replace(/<[^<>]*>/g, ''));
+    if (isBlank(cause.split(/\s[—–]\s/)[0]) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
+    return null;
+}
+
 /** What the decision of a plan does not name, all of it; an empty list — it is complete. */
 export function decisionProblems(text) {
     const { state, reason, rows } = decisionRows(text);

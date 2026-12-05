@@ -20,8 +20,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { causeProblem, causeSources } from './flow-decision.mjs';
 import { claimsOf } from './plan-claims.mjs';
-import { planProofFault, planWindow } from './plan-proof.mjs';
+import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
@@ -157,6 +158,12 @@ export function planAsk(ctx) {
         if (!about) return PASS;
         const fault = prove(epic.hash, epic.text, epic.path);
         if (fault) return refuse(fault.text);
+        // The epic removes the cause its incident names: the line is required, and an analysis named as its source is read by the roles.
+        const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
+        if (cause) return refuse(`the epic plan: ${cause}`);
+        const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
+        const unread = analysisFault({ analyses, roles: ctx.roles(epic.text), records: ctx.records() });
+        if (unread) return refuse(unread.text);
         return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
     }
     const plan = planOf(git, folder);

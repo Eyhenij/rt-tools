@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · dac8bfa835a7 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-proof.mjs · f3aa406723a9 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -11,6 +11,8 @@
  *   verdictOf(record)                { hash, ok, blockers } from the last line of the role's answer, or null
  *   planProofFault({ hash, grillHash, roles, records })
  *                                    null when every role proves its reading, else { missing, text }
+ *   analysisFault({ analyses, roles, records })
+ *                                    null when the roles of the path read the analysis of an epic cause, else { missing, text }
  *   planWindow(input, { key, hash, text })
  *                                    { about, exact } — whether a window is about the plan, and its form
  *
@@ -111,6 +113,27 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
     if (missing.length === 0) return null;
     const text = [`not proven for ${hash.slice(0, 12)}: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n');
     return { missing, text };
+}
+
+/** The roles that read the analysis an epic plan names as the source of its cause. */
+const ANALYSTS = ['product-strategist', 'goal-critic'];
+const CAUSE_LINE = /^\s*(?:Cause|Причина):\s*\S/m;
+
+/**
+ * The roles of the path among `ANALYSTS` that did not read every analysis `{ path, hash }` the canonical
+ * way, all parts, or whose reading record does not give the cause as a line «Cause: …»: null or { missing, text }.
+ */
+export function analysisFault({ analyses, roles, records }) {
+    const missing = [];
+    for (const role of roles.filter((one) => ANALYSTS.includes(one))) {
+        for (const { path, hash } of analyses) {
+            const read = records.filter((record) => record.agentType === role).findLast((record) => readProof(record, hash)?.whole);
+            const why = !read ? `no canonical reading of the analysis ${path}` : !CAUSE_LINE.test(String(read.answer ?? '')) ? `the answer after reading ${path} gives no line «Cause: …»` : null;
+            if (why) missing.push({ role, why, prompt: `${role}: run \`node tools/task-flow-script.mjs plan-read ${path}\` over every part and give the cause in the answer as a line \`Cause: <what is broken at the root>\`` });
+        }
+    }
+    if (missing.length === 0) return null;
+    return { missing, text: [`the analysis of the epic cause is not read: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n') };
 }
 
 const APPROVAL = /одобр|утвер|соглас|принима|approve|accept/i;
