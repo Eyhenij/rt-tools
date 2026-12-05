@@ -27,6 +27,9 @@ every section and article with its reasons, what `preview.ts` gives, the gotchas
 - **A component sized by its parent gets a box of the showing, its surface too.** Re-measure the
   cell width when the component learns to shrink.
 - **A window-pinned component needs a containing-block box; a window-tall one a clipping box.**
+- **A page-sized box fills the canvas and scrolls on no axis.** Mockup size goes to
+  `snapshot.viewport`, never to the box in pixels; looked at in the panelled Storybook first. A preset
+  pair scrolls only where the canvas cannot hold both halves.
 - **The grid is drawn by the shared showing harness.**
 - **A provider the component needs stands in `preview.ts`; one screen's demo state is a story
   decorator.**

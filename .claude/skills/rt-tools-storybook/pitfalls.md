@@ -66,6 +66,15 @@ A rule under the "Law on verifiability", the section about showing a visible sta
   is not one.** Such a component counts its place from the window whatever stands above it in the
   markup, and the box it was written into stays an empty line in the frame. The box becomes a containing block by a property of its own, and the one chosen also clips — so it
   replaces the box's clipping rather than standing next to it.
+- **A box that shows a whole page fills the canvas and scrolls on no axis.** The chat widget story
+  gave its box the mockup size in pixels, 1440 by 900, under a canvas of 581 by 725 with a padding
+  of 16. The owner opened the story beside the panels and met a scroll on both axes for a widget
+  the screen had room for. The box takes `width: 100%` and `height: 100vh`, a narrower width gets
+  `max-width: 100%`, and the story declares `layout: 'fullscreen'`. The mockup size goes to
+  `parameters.snapshot.viewport`: the snapshot window sizes the box, and the reference keeps the
+  mockup width. Before a showing goes to the owner, the story is opened in the panelled Storybook
+  and the canvas is measured: `scrollWidth` equals `clientWidth`, `scrollHeight` equals
+  `clientHeight`.
 - **A component that takes its size from its parent is given one by a box of the showing, not by a
   rule on its block class.** Such a component measures by its content where nothing sizes it and
   leaves loose pieces in the frame. Where the host is declared

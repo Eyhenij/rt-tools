@@ -55,13 +55,7 @@ export type TTestChatWidgetPart = 'frame' | 'presets';
  * Кадр половины пары: окно 400 на 600 с кнопкой под ним и отступом от угла. Ширина макета в паре
  * не нужна — сравнивается окрас, а не место на странице.
  */
-const PRESET_FRAME: Readonly<{ width: number; height: number }> = { width: 480, height: 760 };
-
-const HEIGHT: Readonly<Record<ETestChatWidgetWidth, number>> = {
-    [ETestChatWidgetWidth.Desktop]: 900,
-    [ETestChatWidgetWidth.Tablet]: 1024,
-    [ETestChatWidgetWidth.Phone]: 812,
-};
+const PRESET_FRAME: Readonly<{ width: number; height: number }> = { width: 480, height: 712 };
 
 /** Время постоянное: вычисленное на месте, оно уводило бы кадр каждый день. */
 const NOW: string = '2026-03-14T12:40:00.000Z';
@@ -126,10 +120,19 @@ export class TestRtChatWidgetComponent {
 
     protected readonly questions: readonly IRtChatWidget.QuickQuestion[] = QUESTIONS;
 
-    protected readonly frameWidth: Signal<number> = computed((): number => (this.part() === 'presets' ? PRESET_FRAME.width : this.width()));
+    /**
+     * Кадр занимает холст и не шире ширины макета: холст Storybook уже 1440, и кадр в пикселях макета
+     * давал прокрутку по обеим осям. Размер снимка задаёт окно, объявленное у истории.
+     */
+    protected readonly frameWidth: Signal<string> = computed((): string => {
+        if (this.part() === 'presets') {
+            return `${PRESET_FRAME.width}px`;
+        }
+        return this.width() === ETestChatWidgetWidth.Desktop ? '100%' : `${this.width()}px`;
+    });
 
-    protected readonly frameHeight: Signal<number> = computed((): number =>
-        this.part() === 'presets' ? PRESET_FRAME.height : HEIGHT[this.width()]
+    protected readonly frameHeight: Signal<string> = computed((): string =>
+        this.part() === 'presets' ? `${PRESET_FRAME.height}px` : '100vh'
     );
 
     protected readonly open: Signal<boolean> = computed(

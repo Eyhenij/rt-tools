@@ -65,6 +65,30 @@
 
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.html` — цвет знака заглушки ошибки задаёт разметка `[color]`, а не стили.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/empty-state/rt-load-error.ts` — заголовок ошибки чата берётся отсюда; добавлен параметр ключа подписи.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-data-barlist--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-autocomplete--panel-error.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-dynamicselector--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-dynamicselector--invitation.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-dynamicselector--look.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-imageupload--options.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-imageupload--presets.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-imageupload--states.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-imageupload--themes.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-aside-aside--empty--w768.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-aside-aside--empty.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-aichatreadonly--states.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-fill--long-375.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-chat-fill--long-480.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-material-dynamic-list-datalist--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-material-dynamic-list-datalist--placeholder.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-pdfviewer--failed.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-table-dynamiclist--empty.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-table-dynamiclist--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-table-table--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-workspacedetails--error-state.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/SKILL.md` — правило витрины по приказу владельца 05.12: кадр истории занимает холст и не прокручивается.
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/implementation.md` — привязка нового правила витрины к обёртке виджета чата; без неё проверка описаний шага 4.3 отказывала.
+- **Файл добавлен:** `.claude/skills/rt-tools-storybook/pitfalls.md` — статья к тому же правилу: случай виджета чата и замер холста перед показом.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.end.spec.ts` — сюда переехал блок тестов кнопки профиля: спек шапки упирался в 500 строк.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/Overview.mdx` — страница витрины перечисляет входы, и новый вход `background` встал в её таблицу.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.model.ts` — тип `IRtWorkspace.Background` для входа фона.
@@ -156,6 +180,18 @@
 - **Что добавляет задача, взято из макета (05.12).** У сообщения о сбое первого письма значок
   `exclamation-circle`. Истории отправки и проверки «я не робот» заполняют форму, как в макете; текст
   сообщения в историях — из макета.
+- **Второй показ витрины не одобрен: прокрутка по обеим осям (05.12).** Кадр истории стоял в
+  пикселях макета, 1440 на 900, на холсте 581 на 725 с отступом 16. Теперь кадр занимает холст
+  (`width: 100%`, `height: 100vh`, узкие ширины с `max-width: 100%`), история без отступа холста,
+  а ширина макета ушла в окно снимка `snapshot.viewport`. Пара наборов — без подписи, половина
+  480 на 712: пара входит в 1440 на 900. Замер в Storybook с панелями и на 1440×900, 1280×800,
+  768×1024, 375×812: у двенадцати историй виджета прокрутки нет. У пары она остаётся там, где две
+  половины не помещаются: холст 581 в ширину, высота 800. Правило витрины записано в
+  `rt-tools-storybook`.
+- **Проверка «я не робот» в витрине во всю ширину полей (05.12).** Владелец спросил, почему область
+  уже полей. Место под проверку в ките растягивается (`display: grid`), а заглушка истории стояла
+  300 px. Теперь у неё `width: 100%` и рамка внутри ширины: 366 px, левый край 178, как у поля «Имя»
+  и сообщения об ошибке.
 
 ## Sessions
 
@@ -177,7 +213,7 @@ Put together by a hook before the compaction of the context (auto).
 
 - **State:** `этап-идёт`
 - **Stage:** 3 of 4 — Витрина
-- **Next step:** 3.5 одобрение витрины после снимков затронутых историй
+- **Next step:** 3.5 повторный показ витрины владельцу
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the plan lies next to it.
@@ -185,18 +221,14 @@ The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the
 ### Uncommitted
 
 ```
- M docs/tasks/RT-3933-chat-widget-fixes/progress.md
- M projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.scss
- M projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.html
- M projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.scss
- M projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts
-?? docs/tasks/RT-3933-chat-widget-fixes/figma-numbers.json
-?? docs/tasks/RT-3933-chat-widget-fixes/showcase-numbers.json
+none
 ```
 
 ### Commits over the main branch
 
 ```
+6412e2093 fix(rt:ui-kit-v2): витрина виджета чата сведена с макетом по каждому тексту и значку (RT-3933)
+938587b17 fix(rt:ui-kit-v2): витрина виджета чата совпала с макетом, снимки пересняты (RT-3933)
 a99ebffb2 docs(rt:ui-kit-v2): проверки шагов 2.2–2.7 ищут новые номера сценариев (RT-3933)
 347e988a5 test(rt:ui-kit-v2): сценарии виджета чата получили свободные номера SC-UKV-2177–2182 (RT-3933)
 028a42e63 docs(rt:ui-kit-v2): второй круг ревью правок виджета чата и файлы вне плана (RT-3933)
