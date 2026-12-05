@@ -209,7 +209,7 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
-const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*\s*[*`]*[^\s*`<]/mu;
+const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
     const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');

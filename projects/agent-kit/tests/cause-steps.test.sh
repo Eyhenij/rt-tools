@@ -79,6 +79,7 @@ tree "$PLAN" "$CAUSE"
 report "SC-AK-2271 — ответ ok без строки «Cause:» — окно отказано с подсказкой" "$(has "$(ask window "$(qa 'прочитано')")" 'give the cause as a line')" названо
 report "SC-AK-2271 — строка-заглушка «Cause: <…>» — окно отказано" "$(has "$(ask window "$(qa 'Cause: <what is broken at the root>')")" 'names no cause')" названо
 report "SC-AK-2271 — ответ называет причину — окно стоит" "$(ask window "$(qa 'Cause: the probe broke')")" PASS
+report "SC-AK-2271 — пустая строка «Cause:» перед вердиктом — окно отказано" "$(has "$(ask window "$(qa 'Cause:')")" 'names no cause')" названо
 report "SC-AK-2271 — причина начинается с кода — окно стоит" "$(ask window "$(qa 'Cause: `probe` broke')")" PASS
 fault() { (cd "$R" && node --input-type=module -e "const { planProofFault } = await import('$CHECKS/plan-proof.mjs'); const r = [$1]; console.log(planProofFault({ hash: '$(eng plan-read "$F/plan.md" | head -1 | cut -d' ' -f2)', grillHash: '$(eng plan-read "$F/grill.md" | head -1 | cut -d' ' -f2)', roles: [r[0].agentType], records: r, grillFile: '$F/grill.md', $2 })?.text ?? 'PASS');" 2>&1); }
 GC() { rec goal-critic "$1
@@ -107,6 +108,7 @@ console.log(diffProofFault([{ agentType: 'qa-engineer', finished: true, calls: [
 report "SC-AK-2272 — план с причиной, ответ без «Cause removed:» — отправка отказана" "$(has "$(proof 'Сверено.\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — ответ говорит, как снята причина — отправка проходит" "$(proof 'Cause removed: the probe runs — the suite\n' true)" PASS
 report "SC-AK-2272 — строка начинается с кода — отправка проходит" "$(proof 'Cause removed: `planAsk` refuses — the suite\n' true)" PASS
+report "SC-AK-2272 — пустая строка «Cause removed:» — отправка отказана" "$(has "$(proof 'Cause removed:\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — заглушка в обратных кавычках — отправка отказана" "$(has "$(proof 'Cause removed: `<how>`\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — план без строки причины — строка не требуется" "$(proof 'Сверено.\n' false)" PASS
 
