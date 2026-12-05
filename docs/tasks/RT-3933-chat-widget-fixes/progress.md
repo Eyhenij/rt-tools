@@ -92,6 +92,8 @@
 - **Файл добавлен:** `.claude/skills/rt-tools-storybook/pitfalls.md` — статья к тому же правилу: случай виджета чата и замер холста перед показом.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.end.spec.ts` — сюда переехал блок тестов кнопки профиля: спек шапки упирался в 500 строк.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/Overview.mdx` — страница витрины перечисляет входы, и новый вход `background` встал в её таблицу.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/empty-state/Overview.mdx` — в таблице входов страницы обзора не было нового входа `danger`; на этом остановилась проверка описаний кита в наборе проверок перед отправкой.
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/Overview.mdx` — в таблице входов страницы обзора не было нового входа `intakeFailed`; на этом остановилась та же проверка.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/rt-workspace.model.ts` — тип `IRtWorkspace.Background` для входа фона.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace/stories/component/test-workspace-matrix.component.ts` — история `Surface` рисует случай матрицы с наполненными зонами.
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.readonly.spec.ts` — тест ждал прежний текст пустой ленты «No messages yet.».
@@ -225,12 +227,13 @@ The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the
 ### Uncommitted
 
 ```
- M docs/tasks/RT-3933-chat-widget-fixes/progress.md
+none
 ```
 
 ### Commits over the main branch
 
 ```
+d1b6c61b6 fix(rt:ui-kit-v2): эталоны шапки телефона с точкой у кнопки меню, привязка колонки виджета без чужого сценария (RT-3933)
 4bf94029d test(rt:message-bus): сквозной тест — ошибка списка разговоров в админке нарисована заглушкой ошибки кита (RT-3933)
 8a862feca docs(rt:ui-kit-v2): описание рабочего стола не называет переменную макета путём (RT-3933)
 7924c19b3 docs(rt:agent-kit): истёкшие записи архива убраны (RT-3933)
@@ -250,7 +253,6 @@ d917f1e8a fix(rt:ui-kit-v2): правки виджета чата после п�
 41d9fa306 chore(rt:ui-kit-v2): порог веса кита после новых подписей (RT-3933)
 74f934c0e feat(rt:ui-kit-v2): точка непрочитанного у кнопки меню телефона (RT-3933)
 4e79a1602 feat(rt:ui-kit-v2): вход фона рабочего стола и плоские карточки уже 768 (RT-3933)
-1c3c272e3 feat(rt:ui-kit-v2): заглушки ошибок чата, списка и виджета, сбой первого письма и окно во весь экран уже 1080 (RT-3933)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
