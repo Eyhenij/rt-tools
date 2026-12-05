@@ -274,7 +274,7 @@ EI=RT-3886-plan-approval-after-review
 report "SC-AK-2267 — план эпика RT-3886 из истории без строки причины — окно отказано" "$(named "$(eask "$EI" '')" 'the epic plan: the plan header carries no cause line')" назван
 EA=RT-7-epic AN=docs/analysis.md EP7=docs/plans/epic7.md
 (cd "$R" && git checkout -qb "$EA" origin/main && mkdir -p docs/plans && printf '# Разбор\n\nмеханизм: окно без чтения\n' >"$AN" &&
-    printf '# Эпик\n\n**Эпик:** RT-7 · **Ветка эпика:** `RT-7-epic`\n**Причина:** окно без чтения —\n  разбор `%s`\n\n## Состав\n' "$AN" >"$EP7" && git add -A && "${G[@]}" commit -qm epic7)
+    printf '# Эпик\n\n**Эпик:** RT-7 · **Ветка эпика:** `RT-7-epic`\n**Причина:** окно без чтения, не `docs/нет.md` —\n  разбор `%s`\n\n## Состав\n' "$AN" >"$EP7" && git add -A && "${G[@]}" commit -qm epic7)
 H7="$(cd "$R" && git checkout -q "$EA" && node "$ENGINE" plan-read "$EP7" | head -1 | cut -d' ' -f2)"
 full7() { rec "$1" "${2:-Cause: окно без чтения}
 PLAN-REVIEW $H7 ok" "plan-read $EP7" "${3:-plan-read $AN}"; }

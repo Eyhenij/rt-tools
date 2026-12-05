@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-decision.mjs · e97fdb80a391 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-decision.mjs · dc9005248579 · правится надстройкой, не здесь
 /**
  * The section «Decision» of a plan: what the plan says about the code before the code. The reading
  * and the judgement take a text alone — no file and no repository.
@@ -158,8 +158,8 @@ function causeOf(text) {
 }
 
 const PATHS = /`([^`\s<>]*\/[^`\s<>:]+\.\w+)(?::[\d-]+)?`/g;
-/** The `.md` paths the source of the cause line names: the analyses the roles of an epic read. */
-export const causeSources = (text) => [...(causeOf(text) ?? '').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
+/** The `.md` paths the source of the cause line names, after its first dash: the analyses the roles of an epic read. */
+export const causeSources = (text) => [...(causeOf(text) ?? '').split(/(?:^|\s)[—–]\s/).slice(1).join(' — ').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
 
 /** Why the plan header fails its cause line, or null. The cause stands before the first dash and its source after it: a path with a folder on disk (`exists` answers), «#N», a task key or the owner's word in «». */
 export function causeProblem(text, exists) {
