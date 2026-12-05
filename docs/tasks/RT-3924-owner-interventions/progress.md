@@ -68,6 +68,10 @@
   `owner-nudges.mjs` itself grew by 16 lines. Affected stage of the plan: 1.
 - **Превышение `projects/agent-kit/tests/owner-nudges.test.sh` 175 → 320 строк, план давал плюс 110** —
   the cases of the fixes of both rounds. Affected stage of the plan: 1.
+- **Превышение спеки `docs/specs/agent-kit/turn-guards/flow-script/metric/`: 219 → 344 строк, план давал плюс 80** —
+  the rules, the contract and the scenarios of the fixes of both rounds, and the bindings moved to
+  `owner-per-pr.mjs`. Affected stage of the plan: 1.
+- **Файл добавлен:** `.claude/rt-kit/assignments.md` — the row of this copy, which the task flow asks for when the task is taken.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/spec.md` — the spec of the footprint row, named by its folder in the plan; a folder names no file for the check of the plan.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/scenarios.md` — the scenarios SC-AK-2260…2264 of step 1.1, in the same folder.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/implementation.md` — the bindings of step 1.2, in the same folder.
