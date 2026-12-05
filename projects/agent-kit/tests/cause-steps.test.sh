@@ -87,6 +87,12 @@ report "SC-AK-2271 — goal-critic о разборе с причиной — п�
 report "SC-AK-2271 — список старых меток (cause: false) — ответ без «Cause:» доказывает чтение" "$(fault "$(qa 'прочитано')" 'cause: false')" PASS
 tree "${PLAN/$CAUSE/}" "$CAUSE"
 report "SC-AK-2269 — одобренный план без строки причины не судится" "$(HOLDS=true ask window)" PASS
+# Список старых меток пишет окно: метка, чьё окно прочитал qa-engineer ответом без «Cause:», остаётся в списке.
+tree "$PLAN" "$CAUSE"
+rm -rf "$TMP/marks" && mkdir -p "$TMP/marks/approval" && : >"$TMP/old.jsonl"
+printf '{"plan":"%s","planPath":"%s/plan.md","place":{"record":"%s","uuid":"u"}}\n' "$(git -C "$R" rev-parse HEAD)" "$F" "$TMP/old.jsonl" >"$TMP/marks/approval/RT-9-old.json"
+ask window "$(qa 'прочитано')" >/dev/null
+report "SC-AK-2271 — старая метка с ответом без «Cause:» остаётся в списке старых меток" "$(jq -r '[.[].branch] | join(",")' "$TMP/marks/approval-legacy.json")" RT-9-old
 
 # --- SC-AK-2272 — ответ о сверке итога говорит, как снята причина --------------------------------------
 proof() {

@@ -67,6 +67,7 @@ Given `qa-engineer`, the only role of the path, read and ran the plan and answer
 When its answer has no line «Cause:», or the line holds a placeholder `<…>`
 Then the window is refused, and the refusal asks the role for the line
 And an answer that names the cause lets the window stand
+And an old approval mark whose window was read by an answer without the line stays in the list of old marks
 
 Covered: `projects/agent-kit/tests/cause-steps.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
 
