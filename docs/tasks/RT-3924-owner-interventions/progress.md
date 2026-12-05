@@ -71,10 +71,10 @@
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/spec.md` — the spec of the footprint row, named by its folder in the plan; a folder names no file for the check of the plan.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/scenarios.md` — the scenarios SC-AK-2260…2264 of step 1.1, in the same folder.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/metric/implementation.md` — the bindings of step 1.2, in the same folder.
-- **Файл добавлен:** `./package.json` — the script `owner:pr` of step 2.1; the plan named the file without a folder.
+- **Файл добавлен:** `package.json` — the script `owner:pr` of step 2.1; the plan named the file without a folder.
 - **Файл добавлен:** `projects/agent-kit/assets/checks/owner-per-pr.mjs` — the measure per PR moved out of `owner-nudges.mjs` by the size limit of code.
 - **Файл добавлен:** `tools/owner-per-pr.mjs` — the laid-out copy of the new module.
-- **Файл добавлен:** `./.prettierignore` — the laid-out copy hides from the formatter, as every laid-out file does.
+- **Файл добавлен:** `.prettierignore` — the laid-out copy hides from the formatter, as every laid-out file does.
 - **Файл добавлен:** `tools/doc-paths-allowlist.json` — an address of a local incident record that came with the merge of `main`, entered like the earlier ones of that directory.
 - **Отказ от одного модуля: мера на PR живёт в `projects/agent-kit/assets/checks/owner-per-pr.mjs`** —
   with both rounds `owner-nudges.mjs` grew to 688 lines past the limit of 500 for code, and the
