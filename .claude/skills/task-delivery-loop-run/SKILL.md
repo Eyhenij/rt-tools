@@ -53,10 +53,11 @@ pnpm exec nx affected -t lint typecheck test --parallel --base=origin/<base>
 RT_SUITES_BASE=origin/<base> bash tools/tests/run.sh   # the check scenarios the change reaches
 node tools/check-file-size.mjs; node tools/check-doc-paths.mjs; node tools/check-specs.mjs
 node tools/check-boolean-inputs.mjs; node tools/check-reuse.mjs; pnpm run check:unused
+node tools/verify-ui-kit-v2-docs.cjs; pnpm run check:ngdoctor   # the kit's input tables, Angular Doctor
 node tools/check-dupes.mjs   # before the commit of a round
 ```
 
-The last three lines are the quick checks of the push set: the linter after an edit does not judge
+The last four lines are the quick checks of the push set: the linter after an edit does not judge
 `tools/` and texts. They run at every stage and again before the commit of a round.
 
 End to end, the suites a change touches are the ones
@@ -67,7 +68,7 @@ test. The coverage guard judges the pushed head: a commit with the test is pushe
 
 The showcase frames have one road: `node tools/visual-gate.mjs ui-kit-v2 --affected <base>`, the stories
 the branch touched, the push set's own line. The whole set is the step of a PR into `main`. A path
-sample after the kit matches the named story files, and after `--update` re-takes them.
+sample after the kit is compared with the whole path of a story file: one that names the folder of the copy takes all; `'ui-kit-v2/.*<sample>'` does not.
 
 A heavy run goes alone and in the background: the two calls above, one after the other. The affected run outlasts a foreground call on a cold
 cache, and the showcase frames fall with ECONNRESET beside the tests of the packages.
@@ -79,10 +80,10 @@ A stand of another copy may already hold the port. Who listens is asked first; a
 the variables of the stand, not by stopping the neighbour:
 
 ```bash
-lsof -nP -iTCP:6007 -sTCP:LISTEN; lsof -nP -iTCP:3310 -sTCP:LISTEN; lsof -nP -iTCP:4310 -sTCP:LISTEN
+lsof -nP -iTCP:6007 -sTCP:LISTEN; lsof -nP -iTCP:3310 -sTCP:LISTEN; lsof -nP -iTCP:4310 -sTCP:LISTEN; lsof -nP -iTCP:55432 -sTCP:LISTEN
 pnpm run storybook:ui-kit-v2     # the showcase, port 6007
-pnpm run serve:stand             # the receiver on 3310, the admin panel on 4310;
-                                 # E2E_API_PORT and E2E_ADMIN_PORT move them
+pnpm run serve:stand             # the receiver on 3310, the admin panel on 4310, the database on 55432;
+                                 # E2E_API_PORT, E2E_ADMIN_PORT move them, E2E_DB_PORT — off another copy's database
 ```
 
 ## 4. The short plan of the light path
@@ -229,8 +230,7 @@ bash .claude/hooks/git-guard-push-ahead.sh > "${TMPDIR:-/tmp}/push-ahead-$(basen
 ```
 
 A branch whose PR would not open gets the code 3 within seconds and no step: the lines «— …» of the log name
-what to fix. A branch that is not going into a PR yet takes `--no-pr '<reason>'` after the script; the one use for
-a branch that goes into a PR stands in step 11.
+what to fix. A branch that is not going into a PR yet takes `--no-pr '<reason>'` after the script.
 
 The verdict is the code of the notice. The log says it in its last line `push ahead:`; on red the
 lines after it name the red checks, and «not judged» (101) has the changed paths or the steps without

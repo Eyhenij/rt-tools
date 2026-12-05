@@ -17,7 +17,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { namedOf as couplingNamed } from './coupling-plan.mjs';
-import { budgetsOf } from './plan-drift.mjs';
+import { budgetsOf, exact } from './plan-drift.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 /** A suite is run, not named: a runner word before its path, or a test tool. `grep -q x a.test.sh` reads a file. */
@@ -30,7 +30,8 @@ const runsSuite = (command) =>
         .map((part) => part.trim().replace(/^(?:\w+=\S*\s+)+/, ''))
         .some((part) => TOOL.test(part) || SUITE_PATH.test((RUNNER.exec(part)?.[1] ?? '').replace(/^['"]|['"]$/g, '')));
 const ticked = (text) => [...text.matchAll(/`([^`]+)`/g)].map(([, one]) => one);
-const exact = (path) => path.includes('/') && !path.endsWith('/') && !path.includes('*') && !path.includes('<');
+/** A path of the Modules row: the row carries descriptions, so a bare file name in it is no path. */
+const slashed = (path) => path.includes('/') && !path.endsWith('/') && !path.includes('*') && !path.includes('<');
 const rowOf = (text, names) => text.split('\n').find((line) => new RegExp(`^\\|\\s*(?:${names})\\s*\\|`, 'iu').test(line)) ?? '';
 const DECISION = 'the decision of the plan';
 
@@ -81,7 +82,7 @@ const ROWS = [
     ({ text, lines }) => {
         // A plan that makes no claim of new files is judged by the form check, not here.
         const promised = /(?:new code files|новых файлов кода)\s*:\s*(\d+)/iu.exec(rowOf(text, 'Budget|Бюджет'))?.[1];
-        const absent = [...new Set(ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]))].filter((path) => exact(path) && lines(path) === null);
+        const absent = [...new Set(ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]))].filter((path) => slashed(path) && lines(path) === null);
         return promised !== undefined && absent.length > Number(promised) ? [`${DECISION} names ${absent.length} new paths in Modules and promises «new code files: ${promised}»: ${absent.join(', ')}`] : [];
     },
 ];

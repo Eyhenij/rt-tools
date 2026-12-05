@@ -49,14 +49,14 @@ There is no interface: the run answers with lines of output and an exit code.
   review goes on without a merge. A card that did not answer, or that the host does not know, judges no base.
 - **A folder that cannot be taken apart holds the run, and each reason has a line of its own.** The folder that
   merely lies in the branch does not: it is taken apart after the green set. No other exit of the flow is read,
-  so a lost approval mark holds nothing.
+  so a lost approval mark holds nothing. Nor does a path of the footprint a committed decision of the progress
+  lifts with a reason: the work turned out not to need it.
 - **The folders of tasks left in the branch of an epic hold its run.** The branch of an epic is told by the
   label of its card.
 - **A branch not going into a PR yet is run with a reason.** `--no-pr '<reason>'`, one line of at least three
   characters with no `<` and no control character: nothing is asked, the reason is printed, and the observations keep a line
   without its words — they hold no free text. Without a reason, or with any other argument, the run does not
-  start. A branch that goes into a PR takes it in one case: the only line left is a path of the footprint the
-  work turned out not to need, and a tree names the place of that decision.
+  start.
 - **What cannot be judged does not hold the run.** A branch with no task number, a silent host, no engine or
   one that breaks, a description of the flow that does not build, a tree whose main branch or directory of
   tasks is not the one the engine reads, a plan that lies in the main branch already: the opening of the PR

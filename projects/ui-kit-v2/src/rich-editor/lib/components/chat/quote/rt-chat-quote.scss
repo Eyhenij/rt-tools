@@ -1,0 +1,68 @@
+// Цитата в пузыре: черта слева, имя автора и до двух строк сообщения, на которое отвечает реплика.
+@layer rt-kit.components {
+    .rt-chat-quote {
+        // Черта и имя берут цвет автора реплики
+        --rt-chat-quote-accent: var(--rt-chat-bubble-in-author);
+        --rt-chat-quote-text: var(--rt-color-text-primary);
+        --rt-chat-quote-text-muted: var(--rt-color-text-muted);
+        --rt-chat-quote-bar-width: var(--rt-border-width-medium);
+
+        display: block;
+        min-width: 0;
+
+        // Цитаты нет: пустой хост не держит зазор пузыря
+        &:empty {
+            display: none;
+        }
+
+        &__body {
+            display: flex;
+            min-width: 0;
+            flex-direction: column;
+            margin: 0;
+            border-inline-start: var(--rt-chat-quote-bar-width) solid var(--rt-chat-quote-accent);
+            font-size: var(--rt-text-xs);
+            line-height: round(1em * var(--rt-leading-snug), 1px);
+            padding-inline-start: var(--rt-space-2);
+        }
+
+        &__author {
+            overflow: hidden;
+            margin: 0;
+            color: var(--rt-chat-quote-accent);
+            font-weight: var(--rt-font-weight-semibold);
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        &__text {
+            display: -webkit-box;
+            overflow: hidden;
+            margin: 0;
+            -webkit-box-orient: vertical;
+            color: var(--rt-chat-quote-text);
+            -webkit-line-clamp: 2;
+            overflow-wrap: anywhere;
+        }
+
+        &__body--muted &__text {
+            color: var(--rt-chat-quote-text-muted);
+            font-style: italic;
+        }
+    }
+
+    .rt-chat__message--own .rt-chat-quote {
+        --rt-chat-quote-accent: var(--rt-chat-bubble-own-author);
+    }
+
+    .rt-chat--messenger .rt-chat-quote {
+        margin-block-end: var(--rt-space-1);
+    }
+
+    // На заливке цвета действия читается только белый: отозванная цитата отличается курсивом
+    .rt-chat--messenger .rt-chat__message--own .rt-chat-quote {
+        --rt-chat-quote-accent: var(--rt-color-action-on-primary);
+        --rt-chat-quote-text: var(--rt-color-action-on-primary);
+        --rt-chat-quote-text-muted: var(--rt-color-action-on-primary);
+    }
+}
