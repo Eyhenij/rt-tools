@@ -87,6 +87,7 @@
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-table-table--error-and-placeholders.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-workspacedetails--error-state.png` — эталон пересняла общая пересъёмка 938587b17: заглушки и сообщения этого кадра нарисованы правленными в задаче компонентами.
 - **Файл добавлен:** `.claude/skills/rt-tools-storybook/SKILL.md` — правило витрины по приказу владельца 05.12: кадр истории занимает холст и не прокручивается.
+- **Файл добавлен:** `apps/message-bus-admin-e2e/src/chat-section.spec.ts` — сквозной тест по слову владельца 05.12: отказ чтения списка разговоров в админке нарисован заглушкой ошибки кита.
 - **Файл добавлен:** `.claude/skills/rt-tools-storybook/implementation.md` — привязка нового правила витрины к обёртке виджета чата; без неё проверка описаний шага 4.3 отказывала.
 - **Файл добавлен:** `.claude/skills/rt-tools-storybook/pitfalls.md` — статья к тому же правилу: случай виджета чата и замер холста перед показом.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.end.spec.ts` — сюда переехал блок тестов кнопки профиля: спек шапки упирался в 500 строк.
