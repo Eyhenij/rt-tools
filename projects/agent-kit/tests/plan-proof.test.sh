@@ -28,8 +28,8 @@ tree() {
     printf '{}\n' >.claude/rt-kit.json
     git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
     git checkout -qb "$BR" && mkdir -p "$F"
-    cp "$HERE/fixtures/plan-proof/plan.md" "$F/plan.md"
-    printf '# Grill\n\n> просьба владельца\n' >"$F/grill.md"
+    awk 'NR == 2 { print "\n**Cause:** probe fixture — #1" } 1' "$HERE/fixtures/plan-proof/plan.md" >"$F/plan.md"
+    printf '# Grill\n\n> просьба владельца\n\n**Cause:** probe fixture — #1\n' >"$F/grill.md"
     printf '# Progress\n\n## Steps\n\n- [>] 1.1 The gate is a function\n- [ ] 1.2 A file that is not written yet\n' >"$F/progress.md"
     git add -A && "${G[@]}" commit -qm plan
 }
@@ -53,7 +53,7 @@ role() {
         jq -cn --arg c "node tools/task-flow-script.mjs $args" --arg i "$id-$n" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}' >>"$SUB/agent-$id.jsonl"
         jq -cn --arg o "$out" --arg i "$id-$n" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:$o}]}}' >>"$SUB/agent-$id.jsonl"
     done
-    [ -z "$verdict" ] || jq -cn --arg m "прочитано
+    [ -z "$verdict" ] || jq -cn --arg m "Cause: probe fixture
 $verdict" --arg i "$id-h" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"SubagentHandback",input:{message:$m}}]}}' >>"$SUB/agent-$id.jsonl"
 }
 all_read() {
@@ -275,14 +275,14 @@ report "SC-AK-2267 — план эпика RT-3886 из истории без с
 EA=RT-7-epic AN=docs/analysis.md EP7=docs/plans/epic7.md
 (cd "$R" && git checkout -qb "$EA" origin/main && mkdir -p docs/plans && printf '# Разбор\n\nмеханизм: окно без чтения\n' >"$AN" &&
     printf '# Эпик\n\n**Эпик:** RT-7 · **Ветка эпика:** `RT-7-epic`\n**Причина:** окно без чтения, не `docs/нет.md` —\n  разбор `%s`\n\n## Состав\n' "$AN" >"$EP7" && git add -A && "${G[@]}" commit -qm epic7)
-H7="$(cd "$R" && git checkout -q "$EA" && node "$ENGINE" plan-read "$EP7" | head -1 | cut -d' ' -f2)"
+H7="$(cd "$R" && git checkout -q "$EA" && node "$ENGINE" plan-read "$EP7" | head -1 | cut -d' ' -f2)" CZ="Cause: окно без чтения"$'\n'
 full7() { rec "$1" "${2:-Cause: окно без чтения}
 PLAN-REVIEW $H7 ok" "plan-read $EP7" "${3:-plan-read $AN}"; }
 report "SC-AK-2267 — источник — путь разбора, роли его не читали — отказ называет обе роли" \
-    "$(named "$(eask "$EA" 'product-strategist goal-critic' "$(rec product-strategist "PLAN-REVIEW $H7 ok" "plan-read $EP7"),$(rec goal-critic "PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "goal-critic — no canonical reading of the analysis $AN")" назван
+    "$(named "$(eask "$EA" 'product-strategist goal-critic' "$(rec product-strategist "${CZ}PLAN-REVIEW $H7 ok" "plan-read $EP7"),$(rec goal-critic "${CZ}PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "goal-critic — no canonical reading of the analysis $AN")" назван
 report "SC-AK-2267 — разбор прочитан через «| head» — отказ" "$(named "$(eask "$EA" 'product-strategist' "$(full7 product-strategist '' "plan-read $AN | head -2")")" 'no canonical reading of the analysis')" назван
-report "SC-AK-2267 — разбор прочитан, ответ без строки «Cause:» — отказ" "$(named "$(eask "$EA" 'product-strategist' "$(full7 product-strategist 'прочитано')")" 'gives no line «Cause: …»')" назван
-report "SC-AK-2267 — отказ даёт роли готовую команду чтения" "$(named "$(eask "$EA" 'goal-critic' "$(rec goal-critic "PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "plan-read $AN\` over every part")" назван
+report "SC-AK-2267 — разбор прочитан, ответ без строки «Cause:» — отказ" "$(named "$(eask "$EA" 'product-strategist' "$(full7 product-strategist 'прочитано')")" 'line «Cause: …»')" назван
+report "SC-AK-2267 — отказ даёт роли готовую команду чтения" "$(named "$(eask "$EA" 'goal-critic' "$(rec goal-critic "${CZ}PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "plan-read $AN\` over every part")" назван
 mv "$R/$AN" "$R/$AN.off"
 report "SC-AK-2267 — файла разбора нет — отказ называет путь" "$(named "$(eask "$EA" '' '')" "\`$AN\`, and there is no such file on disk")" назван
 mv "$R/$AN.off" "$R/$AN"
@@ -293,7 +293,7 @@ report "SC-AK-2267 — разбор правлен после чтения — �
 (cd "$R" && git checkout -q -- "$AN")
 report "SC-AK-2267 — план эпика без строки причины отказан до чтения ролями" "$(named "$(eask "$EI" 'product-strategist goal-critic')" 'carries no cause line')" назван
 (cd "$R" && git checkout -q "$EA")
-report "SC-AK-2268 — роль, выключенная деревом, разбора не читает" "$(eask "$EA" 'product-strategist qa-engineer' "$(full7 product-strategist),$(rec qa-engineer "PLAN-REVIEW $H7 ok" "plan-read $EP7" "plan-run $EP7")")" PASS
+report "SC-AK-2268 — роль, выключенная деревом, разбора не читает" "$(eask "$EA" 'product-strategist qa-engineer' "$(full7 product-strategist),$(rec qa-engineer "${CZ}PLAN-REVIEW $H7 ok" "plan-read $EP7" "plan-run $EP7")")" PASS
 report "SC-AK-2268 — источник без пути — окно как прежде" "$(eask RT-2-epic '' '')" PASS
 (cd "$R" && git checkout -q "$BR")
 
@@ -309,7 +309,7 @@ role ps product-strategist "PLAN-REVIEW $HP ok" "plan-read $F/plan.md"
 role gc goal-critic "PLAN-REVIEW $HG ok" "plan-read $F/grill.md"
 role qa qa-engineer "" "plan-read $F/plan.md" "plan-run $F/plan.md"
 report "SC-AK-2134 — ход без передачи не закончен — отказ" "$(decision "$(call "$PLAIN")")/$(says 'qa-engineer')" "deny/названо"
-jq -cn --arg m "прочитано
+jq -cn --arg m "Cause: probe fixture
 PLAN-REVIEW $HP ok" '{type:"assistant",message:{content:[{type:"tool_use",id:"qa-h",name:"SubagentHandback",input:{message:$m}}]}}' >>"$SUB/agent-qa.jsonl"
 report "SC-AK-2134 — строка вердикта из передачи того же id — проход" "$(decision "$(call "$PLAIN")")" PASS
 
@@ -378,7 +378,7 @@ ask "$PLAIN" true "$L" >/dev/null
 report "SC-AK-2138 — список без проверки окон пишется заново, окно без чтения — вне списка" "$(jq -r '[.[].branch] | join(",")' "$L/approval-legacy.json")" RT-6-gone
 
 # --- SC-AK-2140 — выход из режима плана --------------------------------------------------------------
-printf '# План режима\n\nшаги\n' >"$TMP/pm.md"
+printf '# План режима\n\n**Cause:** probe fixture — #1\n\nшаги\n' >"$TMP/pm.md"
 HM="$(hash_of "$TMP/pm.md")"
 session exit
 role ps product-strategist "PLAN-REVIEW $HM ok" "plan-read $TMP/pm.md"

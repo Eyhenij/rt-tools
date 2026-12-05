@@ -77,7 +77,7 @@ role() {
         jq -cn --arg c "node tools/task-flow-script.mjs $args" --arg i "$id-$n" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}' >>"$SUB/agent-$id.jsonl"
         jq -cn --arg o "$out" --arg i "$id-$n" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:$o}]}}' >>"$SUB/agent-$id.jsonl"
     done
-    jq -cn --arg m "прочитано
+    jq -cn --arg m "Cause: probe fixture
 $verdict" --arg i "$id-h-$RANDOM" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"SubagentHandback",input:{message:$m}}]}}' >>"$SUB/agent-$id.jsonl"
     jq -cn --arg t "$type" '{type:"assistant",message:{content:[{type:"tool_use",id:"call",name:"Agent",input:{subagent_type:$t}}]}}' >>"$P"
 }

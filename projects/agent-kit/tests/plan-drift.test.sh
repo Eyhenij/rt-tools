@@ -294,7 +294,7 @@ const [, diff, hash, part] = first[0].split(' ');
 const k = Number(part.split('/')[1]);
 const calls = [];
 for (let n = 1; n <= k; n += 1) calls.push({ command: '$3node tools/task-flow-script.mjs plan-diff-read --part ' + n, output: runDriftCommand('plan-diff-read', ['--part', String(n)], ctx).lines.join('\n') });
-const records = '$2' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: 'Сверено.\nPLAN-DIFF ' + diff + ' ' + hash + ' $2' }];
+const records = '$2' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: 'Сверено.\nCause removed: probe fixture — the run\nPLAN-DIFF ' + diff + ' ' + hash + ' $2' }];
 const out = runDriftCommand('plan-drift-call', ['--push'], { ...ctx, records: () => records });
 console.log(out.code + ' ' + out.lines.join(' | '));" 2>&1)
 }

@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Сценарии SC-AK-2269…SC-AK-2272: причину держит машина на каждом шаге хода задачи. Окно о плане задачи и выход
+# из режима плана судят строку причины плана и разбора; ответ роли о плане называет причину; ответ о сверке
+# итога с планом говорит, как причина снята.
+#
+# Дерево с главной веткой и веткой задачи строится во временной папке; записи ролей несут настоящий вывод
+# движка, как их пишет хост.
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+echo "причина на каждом шаге"
+
+TMP="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$TMP"' EXIT
+export TMPDIR="$TMP/"
+unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_FLOW_TASKS_DIR
+ENGINE="$CHECKS/task-flow-script.mjs"
+G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
+BR=RT-1-probe F="docs/tasks/RT-1-probe" R="$TMP/tree"
+CAUSE='**Cause:** the probe broke — #1'
+PLAN="# Plan
+
+$CAUSE
+
+## Stages
+
+### 1. Probe
+
+- **Steps:**
+    1. A probe
+       Check: \`true\` → exit 0
+"
+
+# Дерево: на ветке задачи план $1 и разбор $2 одним коммитом; «-» вместо разбора — разбора нет.
+tree() {
+    rm -rf "$R" && mkdir -p "$R" && cd "$R" || exit 1
+    git init -q -b main && "${G[@]}" commit -q --allow-empty -m base && git update-ref refs/remotes/origin/main HEAD
+    git checkout -qb "$BR" && mkdir -p "$F" && printf '%s' "$1" >"$F/plan.md"
+    [ "$2" = - ] || printf '# Grill\n\n> просьба\n\n%s\n' "$2" >"$F/grill.md"
+    git add -A && "${G[@]}" commit -qm plan && cd - >/dev/null || exit 1
+}
+eng() { (cd "$R" && node "$ENGINE" "$@" 2>&1); }
+# Запись роли: $1 — роль, $2 — ответ, дальше — аргументы движка.
+rec() {
+    local type="$1" answer="$2" calls='[]' a
+    shift 2
+    for a in "$@"; do calls="$(jq -c --arg c "node tools/task-flow-script.mjs $a" --arg o "$(eng $a)" '. + [{command:$c,output:$o}]' <<<"$calls")"; done
+    jq -cn --arg t "$type" --arg a "$answer" --argjson c "$calls" '{agentType:$t,finished:true,calls:$c,answer:$a}'
+}
+# Ответ гейта: $1 — инструмент (окно точной формы или выход с планом $3), $2 — записи роли qa-engineer.
+ask() {
+    local input
+    if [ "$1" = exit ]; then input="$(jq -cn --arg p "$3" '{tool_name:"ExitPlanMode",tool_input:{plan:$p}}')"; else input="$(jq -cn --argjson t "$(eng plan-window)" '{tool_name:"AskUserQuestion",tool_input:$t}')"; fi
+    (cd "$R" && node --input-type=module -e "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [${2:-}], roles: () => ['qa-engineer'] };
+console.log(planAsk(ctx).text || 'PASS');" 2>&1)
+}
+has() { case "$1" in *"$2"*) echo названо ;; *) echo "${1:-молчит}" ;; esac; }
+qa() { rec qa-engineer "$1
+PLAN-REVIEW $(eng plan-read "$F/plan.md" | head -1 | cut -d' ' -f2) ok" "plan-read $F/plan.md" "plan-run $F/plan.md"; }
+
+# --- SC-AK-2269 — окно о плане задачи и выход из режима плана судят строку причины плана ---------------
+tree "${PLAN/$CAUSE/}" "$CAUSE"
+report "SC-AK-2269 — план без строки причины — окно отказано" "$(has "$(ask window)" 'plan header carries no cause line')" названо
+report "SC-AK-2269 — план режима без строки причины — выход отказан" "$(has "$(ask exit '' '# План режима')" 'the exit from plan mode: the plan header carries no cause line')" названо
+tree "$PLAN" "$CAUSE"
+report "SC-AK-2269 — план и разбор со строкой — дальше судит чтение ролями" "$(has "$(ask window)" 'not proven for')" названо
+
+# --- SC-AK-2270 — разбор просьбы несёт строку причины -------------------------------------------------
+tree "$PLAN" 'причина не названа'
+report "SC-AK-2270 — разбор без строки причины — окно отказано" "$(has "$(ask window)" 'the grill carries no cause line')" названо
+report "SC-AK-2270 — разбор без строки причины — выход отказан" "$(has "$(ask exit '' "$PLAN")" 'the grill carries no cause line')" названо
+tree "$PLAN" -
+report "SC-AK-2270 — разбора нет — разбор не судится" "$(has "$(ask window)" 'not proven for')" названо
+
+# --- SC-AK-2271 — ответ роли о плане называет причину ---------------------------------------------------
+tree "$PLAN" "$CAUSE"
+report "SC-AK-2271 — ответ ok без строки «Cause:» — окно отказано с подсказкой" "$(has "$(ask window "$(qa 'прочитано')")" 'give the cause as a line')" названо
+report "SC-AK-2271 — строка-заглушка «Cause: <…>» — окно отказано" "$(has "$(ask window "$(qa 'Cause: <what is broken at the root>')")" 'names no cause')" названо
+report "SC-AK-2271 — ответ называет причину — окно стоит" "$(ask window "$(qa 'Cause: the probe broke')")" PASS
+
+# --- SC-AK-2272 — ответ о сверке итога говорит, как снята причина --------------------------------------
+proof() {
+    node --input-type=module -e "
+const { diffProofFault } = await import('$CHECKS/plan-drift.mjs');
+const d = 'a'.repeat(64), h = 'b'.repeat(64);
+const call = { command: 'node tools/task-flow-script.mjs plan-diff-read', output: 'DIFF-SHA256 ' + d + ' ' + h + ' 1/1\nтело\nDIFF-END ' + d + ' ' + h + ' 1/1' };
+const answer = '$1' + 'PLAN-DIFF ' + d + ' ' + h + ' match';
+console.log(diffProofFault([{ agentType: 'qa-engineer', finished: true, calls: [call], answer }], { diff: d, hash: h, cause: $2 }) ?? 'PASS');" 2>&1
+}
+report "SC-AK-2272 — план с причиной, ответ без «Cause removed:» — отправка отказана" "$(has "$(proof 'Сверено.\n' true)" 'не сказала, как снята причина')" названо
+report "SC-AK-2272 — ответ говорит, как снята причина — отправка проходит" "$(proof 'Cause removed: the probe runs — the suite\n' true)" PASS
+report "SC-AK-2272 — план без строки причины — строка не требуется" "$(proof 'Сверено.\n' false)" PASS
+
+suite_result "причина на каждом шаге"

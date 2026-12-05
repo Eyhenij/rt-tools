@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · d13a54adb37e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · b6f069b2b448 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -99,7 +99,7 @@ function listLegacy({ marksDir, git, records }) {
     const unread = ({ plan, planPath, place }) => {
         if (!place?.record || !existsSync(place.record)) return false;
         const hash = planHash(effectivePlan(git.versionAt(planPath, plan) ?? '', '', []));
-        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath }) !== null;
+        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath, cause: false }) !== null;
     };
     const legacy = [];
     for (const name of existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.json')) : []) {
@@ -147,8 +147,13 @@ export function planAsk(ctx) {
     const grillFile = `${folder}/grill.md`;
     const grill = existsSync(join(root, grillFile)) ? effectivePlan(readFileSync(join(root, grillFile), 'utf8'), '', []) : null;
     const prove = (hash, text, planFile) => planProofFault({ hash, grillHash: grill && planHash(grill), roles: ctx.roles(text), records: ctx.records(), planFile, grillFile });
+    // The cause of a task plan stands in the plan and in its grill, where a grill is there to judge.
+    const exists = (path) => existsSync(join(root, path));
+    const taskCause = (text) => causeProblem(text, exists) ?? (grill === null ? null : causeProblem(grill, exists, { whole: true }));
     if (input.tool_name === 'ExitPlanMode') {
         const own = effectivePlan(String(input.tool_input?.plan ?? ''), '', []);
+        const cause = taskCause(own);
+        if (cause) return refuse(`the exit from plan mode: ${cause}`);
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
@@ -180,6 +185,8 @@ export function planAsk(ctx) {
     if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, the roles read it, then plan-red' : AGAIN}`);
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
+    const cause = !held && taskCause(plan.text);
+    if (cause) return refuse(`${cause} — ${AGAIN}`);
     const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);
     if (fault) return refuse(fault.text);
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
