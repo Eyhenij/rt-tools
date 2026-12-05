@@ -195,6 +195,11 @@ budget('правка версии зависимости', 'новых зави�
 budget('зависимости не правились', 'новых зависимостей: 0', { 'package.json': PKG({ a: '1' }) }, { 'a/b.mjs': L(1) });
 budget('слита база с чужой зависимостью', 'новых зависимостей: 0', { 'package.json': PKG({ a: '1' }) }, [{ own: false, files: { 'package.json': PKG({ a: '1', b: '2' }) } }, { 'package.json': PKG({ a: '2', b: '2' }) }]);
 budget('слита база с чужим новым файлом', 'новых файлов кода: 0', {}, [{ own: false, files: { 'a/c.mjs': L(1) } }, { 'a/d.md': L(1) }]);
+// SC-AK-2189 — новый набор тестов не новый файл кода: бюджет считает то же, что fileGaps.
+const suites = (label, cell, after, want) => check(`SC-AK-2189 — ${label}`, { text: decision({ Бюджет: cell }, pathsOf({}, after)), before: {}, after }, want);
+suites('новый набор при «новых файлов кода: 0»', 'новых файлов кода: 0', { 'a/tests/b.test.sh': L(1) });
+suites('набор и модуль при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1) });
+suites('два модуля и набор при «новых файлов кода: 1»', 'новых файлов кода: 1', { 'a/tests/b.test.sh': L(1), 'a/c.mjs': L(1), 'a/d.mjs': L(1) }, 'new code files 2, the budget is 1');
 
 const [progress, OVER] = [(part, line) => ({ [`${F}/progress.md`]: `# Progress\n\n## ${part}\n\n- ${line}\n` }), '`a/b.mjs` holds 4 lines'];
 const lift = (label, line, want = 'чисто', { cell = '`a/b.mjs` до 3 строк', file = 'a/b.mjs', part = 'Decisions along the way' } = {}) => budget(label, cell, {}, { [file]: L(4), ...progress(part, line) }, want);
