@@ -66,7 +66,7 @@ missing, or stays silent.
 
 ### The mark
 
-- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
+- **The approval mark holds the fingerprint of the plan text, and holds only while it equals the text of the last commit of plan.md.**
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
   A typed «Одобряю» and the «Other» field give none.
 - **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.**

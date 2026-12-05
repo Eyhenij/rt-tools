@@ -23,8 +23,10 @@ This agreement brings the frozen line 0.45.x to that intent without the rest of 
 
 ## Terminology
 
-- **The plan text** — `plan.md` of the task as committed by the plan commit. The approval fingerprint
-  `H` is computed over it alone.
+- **The plan text** — `plan.md` of the newest commit of the branch that added or changed it. The
+  approval fingerprint `H` is computed over it alone.
+- **The start of the work** — the commit that added `plan.md`. `plan-red` runs the checks red on its
+  tree, and the work and the touched files are counted from it; an edit of the plan does not move it.
 - **The course of work** — the lines of the progress and of the commit texts written after the plan
   commit: replaced step checks, overruns, waived paths, added files. It is read by the steps and the
   checks of the result and never enters `H`.

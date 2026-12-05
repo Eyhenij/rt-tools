@@ -390,17 +390,6 @@ Then the first two let it pass and the third is refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
-### SC-AK-1875 — a refused approval sends to plan-red
-
-Given an approval mark whose place holds no entry
-When an edit of the engine is refused
-Then the refusal says to run plan-red and to ask the owner only when it finds none, and never to ask again
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-SC-AK-2038 — the approval waits for an agreement line both readers take — lies with the approval
-scenarios in `step-mark/scenarios.md`.
-
 ### SC-AK-1413 — a replacement of the older form is measured
 
 Given a progress that replaces the check of a step and quotes the owner in the older form

@@ -22,7 +22,7 @@ statement: a removed statement is removed together with its line.
 
 ## The mark
 
-- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; scenario `SC-AK-2137`
+- **The approval mark holds the fingerprint of the plan text, and holds only while it equals the text of the last commit of plan.md.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planTextAt`; scenario `SC-AK-2136`
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2139`
 - **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/checks/plan-commands.mjs:listLegacy` — the legacy list; scenario `SC-AK-2138`

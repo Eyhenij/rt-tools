@@ -125,15 +125,16 @@ prints a line per fixture.
 
 ### The approval
 
-- **An edit of the description and the engine needs the owner's approving answer found at the place the approval mark names.**
-- **An approval mark whose place holds no approving answer counts as no approval.** The answer must
+- **An edit of the description and the engine needs an approval mark that holds the plan text.**
+- **An approval mark is written only where its place holds an approving answer, and the record is not read again.** The answer must
   be a menu option or a typed message after the calls the plan needs that approves the plan of the
-  task by `approvalOf` — the same test `plan-red` applies when it writes the mark.
+  task by `approvalOf`; `plan-red` applies the test when it writes the mark, and later readings judge
+  the answer of the mark itself.
 - **An approval given in any working copy of the repository holds in every other.**
 - **A record outside the record directories gives no approval, the one `RT_FLOW_TRANSCRIPT` names included.**
   The variable is set by whoever calls the engine, and the agent can set it.
-- **An approval holds only for the plan commit it names.** A mark naming another commit counts as
-  none, and a plan added again after the approval loses it.
+- **An approval holds for the plan text, whatever commit carries it.** A rebase or a plan commit written again with
+  the same text keeps it; an edit of plan.md takes it off.
 - **The tree may name the plans that need no roles.** A command of its check settings,
   `planRolesCommand`, gets the path of the plan text of the plan commit, and the answer `none` lifts
   the calls of both roles. No command, a command that failed and any other answer leave both. With
@@ -151,10 +152,10 @@ prints a line per fixture.
   its end. A rebuilt plan whose checks are green on the branch is approved by one command.
 - **A worktree that cannot be made is a refusal with its reason, and no check runs.** A run on the
   current tree in its place would refuse the plan as green again.
-- **An answer that can no longer be found at its place is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record; the owner is asked only when it finds none.**
+- **An answer that can no longer be found at its place takes nothing off: the record was confirmed when the mark was written.**
   A record removed by the retention cleanup of the harness and an entry gone from a record are both
-  such cases.
-- **Exit 5 confirms the approval at its place as the guard does, and does not read the answer from the mark.**
+  such cases; the mark itself is written by the engine alone.
+- **Exit 5 judges the approval mark as the guard does: its answer, its place and the plan text.**
 - **The session records in the record directories are written by no tool call and no shell command the guard reads.**
   The guard reads them as it reads the directory of the marks: a write named in the command text is
   refused. A session record is a file ending in .jsonl; the memory and the other files of the same

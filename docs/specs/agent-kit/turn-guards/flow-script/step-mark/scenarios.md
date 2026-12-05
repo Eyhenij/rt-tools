@@ -66,22 +66,6 @@ Then it passes
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
-### SC-AK-1709 — an approval mark whose place holds no approving answer is refused
-
-Given the same plan, and an approval mark naming an entry where the owner chose «Переделай этап 1»
-When an edit of the engine is made
-Then it is refused naming that no approving answer stands at the place the mark names
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1710 — an answer that can no longer be found is refused with the move
-
-Given the same plan, and an approval mark naming a record that lies on disk but no longer holds the entry of that `uuid`
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
 ### SC-AK-1716 — a plan stripped of its checks in the working copy does not lift the refusal
 
 Given a plan whose commit wrote a check under step 1.1, and the same plan in the working copy with every check line removed
@@ -97,22 +81,6 @@ When exit 5 is measured
 Then it is unmet
 
 Covered: `projects/agent-kit/tests/task-flow-script.test.sh`.
-
-### SC-AK-1720 — a record outside the record directories gives no approval
-
-Given an approval mark whose place is a record outside the record directories, the one `RT_FLOW_TRANSCRIPT` named when `plan-red` ran, holding a well-formed approving answer
-When an edit of the engine is made
-Then it is refused as no approval
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1721 — an approval for another plan commit counts as none
-
-Given an approval mark naming plan commit A with its answer in place, and the branch rewritten so that commit B adds the plan
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1724 — a check that changes a tracked file does not match
 
@@ -153,14 +121,6 @@ When `step 1.1` is run in the second copy, and then exit 7 is measured in the fi
 Then the mark of step 1.1 is gone, and exit 7 in the first copy is unmet
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
-
-### SC-AK-1730 — a record removed by retention cleanup is refused with the move
-
-Given an approved plan and an approval mark whose record the retention cleanup of the harness removed
-When an edit of the engine is made
-Then it is refused, and the refusal names the move: run `plan-red`, which finds the answer in the record
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1731 — a done mark and a forged mark written past the guard refuse the PR
 

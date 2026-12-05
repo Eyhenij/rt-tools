@@ -106,14 +106,6 @@ Then `H` changes, the mark does not hold, and the window asks for roles and a ne
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2137 — the mark holds both fingerprints
-
-Given a mark with `planSha256`, `grillSha256` and `planPath`, then a grill edited after it
-When the mark is checked
-Then it does not hold
-
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
-
 ### SC-AK-2138 — a legacy mark holds only from the list and until the first revision
 
 Given a mark without `H` in the legacy list, the same mark after a replacement line, and a mark without `H` whose window the measure counts unread
