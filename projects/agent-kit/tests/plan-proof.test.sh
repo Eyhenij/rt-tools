@@ -287,6 +287,12 @@ mv "$R/$AN" "$R/$AN.off"
 report "SC-AK-2267 — файла разбора нет — отказ называет путь" "$(named "$(eask "$EA" '' '')" "\`$AN\`, and there is no such file on disk")" назван
 mv "$R/$AN.off" "$R/$AN"
 report "SC-AK-2268 — обе роли пути прочли разбор и назвали причину — окно стоит" "$(eask "$EA" 'product-strategist goal-critic' "$(full7 product-strategist),$(full7 goal-critic)")" PASS
+report "SC-AK-2268 — строка «**Cause:**» жирным засчитана" "$(eask "$EA" 'product-strategist' "$(full7 product-strategist '**Cause:** окно без чтения')")" PASS
+old="$(full7 product-strategist)" && printf 'дописано\n' >>"$R/$AN"
+report "SC-AK-2267 — разбор правлен после чтения — прежнее чтение не засчитано" "$(named "$(eask "$EA" 'product-strategist' "$old")" 'no canonical reading of the analysis')" назван
+(cd "$R" && git checkout -q -- "$AN")
+report "SC-AK-2267 — план эпика без строки причины отказан до чтения ролями" "$(named "$(eask "$EI" 'product-strategist goal-critic')" 'carries no cause line')" назван
+(cd "$R" && git checkout -q "$EA")
 report "SC-AK-2268 — роль, выключенная деревом, разбора не читает" "$(eask "$EA" 'product-strategist qa-engineer' "$(full7 product-strategist),$(rec qa-engineer "PLAN-REVIEW $H7 ok" "plan-read $EP7" "plan-run $EP7")")" PASS
 report "SC-AK-2268 — источник без пути — окно как прежде" "$(eask RT-2-epic '' '')" PASS
 (cd "$R" && git checkout -q "$BR")

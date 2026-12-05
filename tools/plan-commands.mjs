@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · 77a64f6392b5 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · d13a54adb37e · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -157,11 +157,11 @@ export function planAsk(ctx) {
     const epic = epicPlanOf(root, branch, ctx.plansDir);
     if (epic) {
         if (!about) return PASS;
-        const fault = prove(epic.hash, epic.text, epic.path);
-        if (fault) return refuse(fault.text);
-        // The epic removes the cause its incident names: the line is required, and an analysis named as its source is read by the roles.
+        // The epic removes the cause its incident names: the line is required before any reading, and an analysis named as its source is read by the roles.
         const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
         if (cause) return refuse(`the epic plan: ${cause}`);
+        const fault = prove(epic.hash, epic.text, epic.path);
+        if (fault) return refuse(fault.text);
         const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
         const unread = analysisFault({ analyses, roles: ctx.roles(epic.text), records: ctx.records() });
         if (unread) return refuse(unread.text);

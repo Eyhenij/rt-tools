@@ -46,16 +46,17 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - **Превышение:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — две статьи раздела плана эпика и строка
   истории: проверка спек требует статью для каждой привязки новых `causeProblem`, `causeSources`,
   `analysisFault` в компаньоне спеки. Affected stage of the plan: 3.
-- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — две статьи раздела плана эпика и
-  строка истории, без них проверка спек отказывает привязкам новых функций.
-- **Файл добавлен:** `.claude/skills/task-flow/implementation.md` — компаньон дерева называет новую статью
-  правила `task-flow`; без него раскладка пишет долг статьи без адреса.
-- **Файл добавлен:** `.claude/skills/task-flow-plan/implementation.md` — компаньон дерева называет новую статью
-  о строке причины в шапке плана.
-- **Файл добавлен:** `.claude/skills/epic-flow/implementation.md` — компаньон дерева называет новую статью об
-  эпике из инцидента.
-- **Файл добавлен:** `.claude/skills/task-delivery-loop/implementation.md` — компаньон правки правила цикла
-  задачи; страж коммита не пускает правку статьи без компаньона.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — две статьи раздела плана эпика и строка истории: без них проверка спек отказывает привязкам новых функций.
+- **Файл добавлен:** `.claude/skills/task-flow/implementation.md` — компаньон дерева называет новую статью правила `task-flow`: без него раскладка пишет долг статьи без адреса.
+- **Файл добавлен:** `.claude/skills/task-flow-plan/implementation.md` — компаньон дерева называет новую статью о строке причины в шапке плана.
+- **Файл добавлен:** `.claude/skills/epic-flow/implementation.md` — компаньон дерева называет новую статью об эпике из инцидента.
+- **Файл добавлен:** `.claude/skills/task-delivery-loop/implementation.md` — компаньон правки правила цикла задачи: страж коммита не пускает правку статьи без компаньона.
+- **Файл добавлен:** `projects/agent-kit/assets/checks/task-new-epic.github.mjs` — заготовка плана эпика несёт строку причины, иначе каждый новый эпик упирается в отказ окна (находка первого круга ревью).
+- **Файл добавлен:** `tools/task-new-epic.mjs` — разложенная копия заготовки плана эпика.
+- **Файл добавлен:** `projects/agent-kit/tests/task-new-epic.test.sh` — случай SC-AK-2267: заготовка эпика несёт строку причины.
+- **Файл добавлен:** `projects/agent-kit/assets/samples/tasks/_template/grill.md` — шаблон разбора называет причину и источник, которые план переносит в шапку (находка первого круга ревью).
+- **Файл добавлен:** `docs/tasks/_template/grill.md` — разложенная копия шаблона разбора.
+- **Отказ от правки:** `projects/agent-kit/tests/flow-step-guard-limits.test.sh` — его записи плана отказаны раньше по форме проверки, до суда строки причины, и набор зелёный без правки (38 из 38).
 
 ## Sessions
 

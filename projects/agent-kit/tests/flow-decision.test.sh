@@ -137,10 +137,12 @@ report "SC-AK-2265 — путь причины не на диске — отка
 # --- SC-AK-2266 — формы источника строки причины -------------------------------------------------
 cause() { printf '# Plan\n\n%b\n\n## Points\n' "$1" | node -e 'import(process.argv[1]).then(m => console.log(m.causeProblem(require("fs").readFileSync(0, "utf8"), (p) => p === "docs/a.md") ?? "чисто"))' "$CHECKS/flow-decision.mjs"; }
 for line in '**Причина:** сломано — `docs/a.md`' '**Причина:** сломано — #3914' '**Причина:** сломано — RT-3866' \
-    '**Cause:** broken — the owner'"'"'s word «do it»' '**Причина:** сломано — слово владельца «делай»' '**Причина:** сломано\\n  — `docs/a.md`'; do
+    '**Cause:** broken — the owner'"'"'s word «do it»' '**Причина:** сломано — слово владельца «делай»' '**Причина:** сломано\\n  — `docs/a.md`' \
+    '**Причина:** сломано — слово владельца 04.12: «чини»' '**Причина:** `window.localStorage` читается — #12' '**Причина:** сломано — `docs/a.md:3-5`'; do
     report "SC-AK-2266 — «${line}» — источник" "$(cause "$line")" чисто
 done
-for line in '**Причина:** сломано' '**Cause:** <what is broken at the root> — <source>' '**Причина:** <x> — `<путь>`' '**Причина:** сломано — «просто кавычки»'; do
+for line in '**Причина:** сломано' '**Cause:** <what is broken at the root> — <source>' '**Причина:** <x> — `<путь>`' '**Причина:** сломано — «просто кавычки»' \
+    '**Причина:** — #1' '**Причина:** хэш SHA-256 считался неверно' '**Причина:** шаг #2 падал'; do
     report "SC-AK-2266 — «${line}» — источника нет" "$(named "$(cause "$line")" 'names no source')" назван
 done
 report "SC-AK-2266 — строка после «##» шапкой не считается" "$(named "$(printf '# Plan\n\n## A\n\n**Причина:** x — #1\n' | node -e 'import(process.argv[1]).then(m => console.log(m.causeProblem(require("fs").readFileSync(0, "utf8"), () => true)))' "$CHECKS/flow-decision.mjs")" 'carries no cause line')" назван

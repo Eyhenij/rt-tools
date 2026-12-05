@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · f3aa406723a9 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-proof.mjs · 01571ae197ed · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -117,7 +117,7 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
 
 /** The roles that read the analysis an epic plan names as the source of its cause. */
 const ANALYSTS = ['product-strategist', 'goal-critic'];
-const CAUSE_LINE = /^\s*(?:Cause|Причина):\s*\S/m;
+const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*\s*[^\s*`]/m;
 
 /**
  * The roles of the path among `ANALYSTS` that did not read every analysis `{ path, hash }` the canonical

@@ -190,5 +190,5 @@ application stops responding, and the reason is found from the history.
 - **A breakage that has happened is analysed in a record that outlives the task.** The fix leaves on
   a branch, the task is closed — and the reason the application stopped remains the knowledge of one
   executor. The record names what broke, how it became visible and why the fix fixes the cause and
-  not the symptom, as the law on work conduct demands of all work; it lives in the archive, among the records of what has happened, not where things
-  die with the task.
+  not the symptom, as the law on work conduct demands of all work; it lives in the archive, among the
+  records of what has happened, not where things die with the task.

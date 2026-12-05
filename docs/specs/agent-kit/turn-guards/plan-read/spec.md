@@ -174,5 +174,5 @@ None.
 
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
-- 2026-12-05 — RT-3914: the task plan and the epic plan carry the cause line; the analysis it names is read by the roles.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
+- 2026-12-05 — RT-3914: the task plan and the epic plan carry the cause line; the analysis it names is read by the roles.

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-decision.mjs · 479193ad10b9 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-decision.mjs · e97fdb80a391 · правится надстройкой, не здесь
 /**
  * The section «Decision» of a plan: what the plan says about the code before the code. The reading
  * and the judgement take a text alone — no file and no repository.
@@ -157,20 +157,20 @@ function causeOf(text) {
     return head.slice(at, end < 0 ? undefined : end).join(' ').replace(/^\*\*[^*]+:\*\*\s*/u, '');
 }
 
-const PATHS = /`([^`\s<>]+\.\w+)`/g;
+const PATHS = /`([^`\s<>]*\/[^`\s<>:]+\.\w+)(?::[\d-]+)?`/g;
 /** The `.md` paths the source of the cause line names: the analyses the roles of an epic read. */
 export const causeSources = (text) => [...(causeOf(text) ?? '').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
 
-/** Why the plan header fails its cause line, or null: a source is a path on disk (`exists` answers), «#N», a task key or the owner's word in «». */
+/** Why the plan header fails its cause line, or null. The cause stands before the first dash and its source after it: a path with a folder on disk (`exists` answers), «#N», a task key or the owner's word in «». */
 export function causeProblem(text, exists) {
     const cause = causeOf(text);
     if (cause === null) return 'the plan header carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)';
-    const paths = [...cause.matchAll(PATHS)].map(([, path]) => path);
+    const [head, ...rest] = cause.split(/(?:^|\s)[—–]\s/);
+    const [tail, paths] = [rest.join(' — '), [...rest.join(' — ').matchAll(PATHS)].map(([, path]) => path)];
     const lost = paths.find((path) => !exists(path));
     if (lost) return `the cause line names \`${lost}\`, and there is no such file on disk`;
-    const word = /(?:слов[оа] владельца|owner['’]s word)\s*«[^«»<>]+»/iu.test(cause);
-    const source = paths.length > 0 || word || /(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/.test(cause.replace(/<[^<>]*>/g, ''));
-    if (isBlank(cause.split(/\s[—–]\s/)[0]) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
+    const source = paths.length > 0 || /(?:[Сс]лов[оа] владельца|[Oo]wner['’]s word)[^«»]{0,30}«[^«»<>]+»|(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/u.test(tail.replace(/<[^<>]*>/g, ''));
+    if (!/\p{L}{2,}/u.test(head) || isBlank(head) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
     return null;
 }
 
