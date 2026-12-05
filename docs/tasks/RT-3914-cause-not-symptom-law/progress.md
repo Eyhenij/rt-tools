@@ -40,6 +40,16 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - **Превышение:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — две статьи раздела плана эпика и строка
   истории: проверка спек требует статью для каждой привязки новых `causeProblem`, `causeSources`,
   `analysisFault` в компаньоне спеки. Affected stage of the plan: 3.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — две статьи раздела плана эпика и
+  строка истории, без них проверка спек отказывает привязкам новых функций.
+- **Файл добавлен:** `.claude/skills/task-flow/implementation.md` — компаньон дерева называет новую статью
+  правила `task-flow`; без него раскладка пишет долг статьи без адреса.
+- **Файл добавлен:** `.claude/skills/task-flow-plan/implementation.md` — компаньон дерева называет новую статью
+  о строке причины в шапке плана.
+- **Файл добавлен:** `.claude/skills/epic-flow/implementation.md` — компаньон дерева называет новую статью об
+  эпике из инцидента.
+- **Файл добавлен:** `.claude/skills/task-delivery-loop/implementation.md` — компаньон правки правила цикла
+  задачи; страж коммита не пускает правку статьи без компаньона.
 
 ## Sessions
 
