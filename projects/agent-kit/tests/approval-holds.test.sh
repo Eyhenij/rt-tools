@@ -83,6 +83,16 @@ reset_to "$BASE" && printf '    2. Второй шаг\n' >>"$R/$F/plan.md" && c
 report "SC-AK-2324 — правка plan.md закоммичена — не держит" "$(fault "$MARK" | grep -c 'plan text changed')" 1
 report "SC-AK-2324 — новая отметка на новый текст — держит" "$(fault "{ planSha256: '$(text_hash)' }")" holds
 reset_to "$BASE"
+printf '    2. Второй шаг\n' >>"$R/$F/plan.md" && commit 'docs: план v2'
+V2="{ planSha256: '$(text_hash)' }"
+in_r "${G[@]}" revert --no-edit HEAD >/dev/null 2>&1
+report "SC-AK-2324 — одобрен v2, plan.md возвращён к неодобренному v1 — не держит" "$(fault "$V2" | grep -c 'plan text changed')" 1
+reset_to "$BASE"
+mkdir -p "$R/$F/sub" && printf '    2. Второй шаг\n' >>"$R/$F/plan.md"
+report "SC-AK-2324 — правка на диске видна и из подкаталога" "$(R="$R/$F/sub" fault "$MARK" | grep -c 'commit the edit of the plan')" 1
+reset_to "$BASE" && rm -f "$R/$F/plan.md"
+report "SC-AK-2324 — plan.md удалён посреди работы, папка стоит — не держит" "$(fault "$MARK" | grep -c 'commit the edit of the plan')" 1
+reset_to "$BASE"
 mkdir -p "$R/docs/archive" && printf 'запись\n' >"$R/docs/archive/RT-1.md"
 in_r git rm -rq "$F" && commit 'docs: папка разобрана'
 report "SC-AK-2324 — папка задачи разобрана — держит" "$(fault "$MARK")" holds
@@ -119,7 +129,8 @@ report "SC-AK-2329 — старая отметка из списка после 
 rm -f "$R/$LEGACY"
 BASE="$(in_r git rev-parse HEAD)"
 printf '    2. Второй шаг\n' >>"$R/$F/plan.md"
-report "SC-AK-2329 — plan-red при правке на диске — отказ с ходом, проверки не идут" "$(red | grep -cE 'commit the edit of the plan|^1\.1 ')" 1
+OUT="$(red)"
+report "SC-AK-2329 — plan-red при правке на диске — отказ с ходом, проверки не идут" "$(printf '%s' "$OUT" | grep -c 'commit the edit of the plan')/$(printf '%s' "$OUT" | grep -c '^1\.1 ')" 1/0
 reset_to "$BASE"
 printf 'готово\n' >"$R/out.txt" && commit 'feat: шаг 1.1 сделан'
 printf '    2. Второй шаг\n       Check: `cat out.txt 2>/dev/null` → `готово`\n' >>"$R/$F/plan.md" && commit 'docs: план правлен'

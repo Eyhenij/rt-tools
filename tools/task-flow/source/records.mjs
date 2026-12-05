@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/records.mjs · 54fd1f3b8b79 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/records.mjs · 378c7ca1a8ae · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -70,7 +70,8 @@ function fingerprintFault(mark, task) {
     if (!at) return `the branch holds no plan: ${again}`;
     if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
     if (mark.planSha256 === at.hash) return null;
-    if (mark.plan && at.sameAt(mark.plan)) return null;
+    // Only a mark of the former edition is held by the text of its plan commit: a new one names the start of the work.
+    if ((!mark.planSha256 || 'grillSha256' in mark) && mark.plan && at.sameAt(mark.plan)) return null;
     return `the plan text changed after the approval: ${again}`;
 }
 

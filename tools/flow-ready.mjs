@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/flow-ready.mjs · e85540b4a246 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-ready.mjs · 57ea204be0f0 · правится надстройкой, не здесь
 /**
  * Whether the task folder of the checked-out branch can be taken apart: every step done, the
- * footprint of the plan touched, and the plan with the grill as the commit of the plan holds them.
+ * footprint of the plan touched, and plan.md as its last commit holds it.
  *
  *   node flow-ready.mjs   a line per reason the folder cannot be taken apart yet
  *

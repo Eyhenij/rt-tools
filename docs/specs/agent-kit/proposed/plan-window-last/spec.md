@@ -120,7 +120,20 @@ One mark per task branch; an epic branch has none.
 
 ## Open questions
 
-None: RT-3959 decided that a mark of the former edition holds while the plan text is the same.
+The review of RT-3959 left these for RT-3960 and RT-3961:
+
+- A window about a plan text the mark already holds still passes `plan-ask-call`, so the owner can be
+  asked twice. RT-3960: refuse it while the mark holds.
+- `plan-drift` still sends to «роли и окно» on a file outside the plan, where the line «Файл добавлен»
+  alone lifts it, and on an uncommitted edit, where the move is a commit of plan.md. RT-3961: name the
+  move the reader accepts.
+- The epic plan still needs roles and the exact window (`epicRed`, `planAsk`), and the deadlock of
+  AVLN-2420 has no owner. RT-3961.
+- The plan stage of RT-3959 itself met three deadlocks: `goal-critic` proves the reading by the
+  fingerprint of the grill, a run of `qa-engineer` sent to the background after 180 s is not counted,
+  and without `RT_FLOW_TRANSCRIPT` `plan-red` finds no session record. RT-3961.
+- A replacement of a step check still asks the owner in a window. RT-3962 decides whether the measure
+  counts such windows.
 
 ## Measure
 

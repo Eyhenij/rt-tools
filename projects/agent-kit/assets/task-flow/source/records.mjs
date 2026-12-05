@@ -69,7 +69,8 @@ function fingerprintFault(mark, task) {
     if (!at) return `the branch holds no plan: ${again}`;
     if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
     if (mark.planSha256 === at.hash) return null;
-    if (mark.plan && at.sameAt(mark.plan)) return null;
+    // Only a mark of the former edition is held by the text of its plan commit: a new one names the start of the work.
+    if ((!mark.planSha256 || 'grillSha256' in mark) && mark.plan && at.sameAt(mark.plan)) return null;
     return `the plan text changed after the approval: ${again}`;
 }
 

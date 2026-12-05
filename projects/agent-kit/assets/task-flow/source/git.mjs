@@ -21,6 +21,7 @@
  *   existsAtHead(path)  the path stands in the head commit
  *   branches(prefix)    [{ name, sha }] — the local branches whose name begins so
  *   head()              the sha of the head commit
+ *   root()              the top directory of the working copy, '' outside git
  *   filesAt(dir, sha)   [path] — the files under the directory at that commit
  *
  * Outside `open()`, the engine puts a taken-apart task folder back from this history for one run of
@@ -109,6 +110,7 @@ export function open() {
     const removedAt = (path) => removal(path)?.sha ?? null;
     return {
         branch: () => (run(['branch', '--show-current']) ?? '').trim(),
+        root: () => (run(['rev-parse', '--show-toplevel']) ?? '').trim(),
         commits,
         versionAt,
         lastVersion(path) {

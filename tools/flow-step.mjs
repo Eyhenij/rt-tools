@@ -1,12 +1,10 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · 948236fa6b1a · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · 9d053d0f92b2 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
- * The check is taken from the commit that added the plan: a plan edited later would measure what was
- * never approved. The plan, the grill and every file of the folder that is no text must still match
- * that commit: a script edited after the plan would answer what the step needs. The other texts of the
- * folder grow. A command of the work itself is
- * never a check, and an expected result in no form of `expect` is refused before anything runs. The
+ * The check is taken from the plan text, plan.md of its last commit; the approval holds that text.
+ * plan.md must match it, and every file of the folder that is no text the start of the work: a script
+ * edited after the plan would answer what the step needs. The other texts grow. A command of the work is never a check, and an expected result in no form of `expect` is refused before anything runs. The
  * command runs with a limit; past it the step does not match.
  *
  * A check is replaced only by a decision in the progress the owner allowed in the window on its edit:
@@ -130,8 +128,9 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
 }
 
 /**
- * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, and
- * `text` the plan text, plan.md of the newest commit that added or changed it.
+ * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, `text`
+ * the plan text, plan.md of the newest commit that changed it, and `fresh(progress)` — the progress without
+ * the replacement lines it held at that commit: they were written for the old text.
  */
 export function planOfBranch(git) {
     const branch = git.branch();
@@ -139,22 +138,22 @@ export function planOfBranch(git) {
     const path = `${folder}/plan.md`;
     const sha = git.addedBy(path);
     if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
-    const text = git.versionAt(path, git.lastChangedBy(path) ?? sha);
-    return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
+    const textSha = git.lastChangedBy(path) ?? sha;
+    const text = git.versionAt(path, textSha);
+    const stale = textSha === sha ? [] : String(git.versionAt(`${folder}/${PROGRESS}`, textSha) ?? '').split('\n').filter((line) => REPLACEMENT.test(line));
+    const fresh = (progress) => String(progress ?? '').split('\n').filter((line) => !stale.includes(line)).join('\n');
+    return { branch, folder, sha, text, fresh, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 
 /**
- * The files that differ from what the history holds: plan.md from the plan text, the commit of its last
- * edit; every file of the folder that is no text from the start of the work. The grill and the other
- * texts grow.
+ * The files that differ from the history: plan.md from the plan text, as the approval judges it — `\r` and
+ * trailing spaces aside; every file of the folder that is no text from the start of the work. The rest grows.
  */
 export function changedSincePlan(git, plan, read = readFile) {
     const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
-    const at = (path) => (path.endsWith('/plan.md') ? (git.lastChangedBy(path) ?? plan.sha) : plan.sha);
-    return git
-        .filesAt(plan.folder, plan.sha)
-        .filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)))
-        .filter((path) => read(path) !== git.versionAt(path, at(path)));
+    const bare = (text) => (text === null ? null : text.replace(/[ \t\r]+$/gm, ''));
+    const differs = (path) => (path.endsWith('/plan.md') ? bare(read(path)) !== bare(plan.text) : read(path) !== git.versionAt(path, plan.sha));
+    return git.filesAt(plan.folder, plan.sha).filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)) && differs(path));
 }
 
 /**
@@ -207,7 +206,7 @@ function prepareStep({ git, steps }, model, number, read) {
     const planned = steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     const progress = `${plan.folder}/${PROGRESS}`;
-    const step = { number, ...replacedCheck(read(progress) ?? git.lastVersion(progress), number, planned) };
+    const step = { number, ...replacedCheck(plan.fresh(read(progress) ?? git.lastVersion(progress)), number, planned) };
     if (step.command === null) throw new StepRefused(`step ${number} has no check line`);
     if (isWriteCommand(step.command, model.words)) throw new StepRefused(`the check of step ${number} is a command of the work: ${step.command}`);
     if (compareExpected(model.expect, step.expected, 0, '') === null) throw new StepRefused(`the expected result of step ${number} is in no form: ${step.expected}`);

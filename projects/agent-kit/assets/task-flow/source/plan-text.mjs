@@ -5,14 +5,15 @@
  *
  *   planHash(text)                  SHA-256 of the text without `\r` and trailing spaces
  *   LIFT                            { replacement, overrun } — a replaced step check; an overrun or a waiver
- *   effectivePlan(plan, progress, bodies)  the text the owner approves: the plan of the plan commit, then the
+ *   effectivePlan(plan, progress, bodies)  the text the steps and the checks of the result read: the plan text, then the
  *                                   replacement lines of the progress, the overrun items of its decisions and
  *                                   of the own commit texts after the plan commit: the coupling check lifts
  *                                   growth by those texts. The commit that takes the folder apart stays out
  *   planTextAt(git, folder)         { base, sha, text, hash, edited } — the plan text: `base` the commit that
  *                                   added plan.md (the start of the work), `sha` the newest commit that added
  *                                   or changed it, `text` plan.md of `sha`, `hash` its fingerprint, `edited`
- *                                   the working plan.md differs from it; null where the branch added no plan
+ *                                   the working plan.md, read from the root of the copy, differs from it or is
+ *                                   gone from a folder that still stands; null where the branch added no plan
  *   heldText(folder)                the same read by the history of this copy, and `sameAt(sha)` — plan.md of
  *                                   that commit is the plan text, line ends and trailing spaces aside
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder: the plan text
@@ -20,6 +21,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 
 import { open as openGit } from './git.mjs';
 
@@ -86,7 +88,8 @@ export function planTextAt(git, folder) {
     if (!base) return null;
     const sha = git.lastChangedBy(file) ?? base;
     const text = git.versionAt(file, sha) ?? '';
-    const edited = existsSync(file) && normalized(readFileSync(file, 'utf8')) !== normalized(text);
+    const full = join(git.root?.() || '', file);
+    const edited = existsSync(full) ? normalized(readFileSync(full, 'utf8')) !== normalized(text) : existsSync(dirname(full));
     return { base, sha, text, hash: planHash(effectivePlan(text, '', [])), edited };
 }
 
@@ -95,6 +98,15 @@ export function heldText(folder) {
     const at = planTextAt(git, folder);
     const sameAt = (sha) => at !== null && planHash(git.versionAt(`${folder}/plan.md`, sha) ?? '\0') === planHash(at.text);
     return at && { ...at, sameAt };
+}
+
+/**
+ * The progress without the replacement lines it already held at the commit of the last edit of the plan:
+ * an edited plan is read by its new checks, never by a replacement written for the old text.
+ */
+export function freshOf(git, at, progressPath) {
+    const stale = at.sha === at.base ? [] : String(git.versionAt(progressPath, at.sha) ?? '').split('\n').filter((line) => LIFT.replacement.test(line));
+    return (text) => (stale.length === 0 ? text : String(text ?? '').split('\n').filter((line) => !stale.includes(line)).join('\n'));
 }
 
 /**
@@ -108,8 +120,9 @@ export function planOf(git, folder) {
     const { base: sha } = at;
     const file = `${folder}/plan.md`;
     const working = `${folder}/progress.md`;
-    const last = git.lastVersion(working) ?? '';
-    const progress = existsSync(working) ? readFileSync(working, 'utf8') : last;
+    const fresh = freshOf(git, at, working);
+    const last = fresh(git.lastVersion(working) ?? '');
+    const progress = existsSync(working) ? fresh(readFileSync(working, 'utf8')) : last;
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
