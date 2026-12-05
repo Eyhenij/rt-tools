@@ -47,25 +47,6 @@ There is no interface: the owner sees one approval window, the hooks refuse or s
 - **The window opens on the full path only, once per plan text.**
 - **On the light path no window opens.** `qa-engineer` reads the plan and the red run gives the mark.
 
-### One reading of the steps
-
-- **The steps of a plan with their replacements are produced by one function.** The window, `plan-claims`,
-  `plan-run`, `flow-step` and the write check of `plan.md` call it and no other reading.
-- **Returning `plan.md` to the text of the plan commit is never refused.**
-
-### Guards do not lock each other
-
-- **A guard that demands a window does not hold the turn while another guard refuses that window.** It
-  names that guard and its move once and lets the turn end.
-- **A refusal names the form its reader accepts, character for character.** The line «Файл добавлен» is
-  read in the form the refusal prints, over several lines.
-- **Files outside the history (`git status` untracked) are not files of the branch.**
-
-### The epic plan
-
-- **An epic plan needs no window.** No measure reads its mark.
-- **The epic plan is read where `task:new --epic` puts it.**
-
 ## What is out of scope
 
 - The rest of v2: the ledger, the per-session state, the guard cut, background work, the trimmed entry.
@@ -120,20 +101,10 @@ One mark per task branch; an epic branch has none.
 
 ## Open questions
 
-The review of RT-3959 left these for RT-3960 and RT-3961:
+The review of RT-3959 left this for RT-3960:
 
 - A window about a plan text the mark already holds still passes `plan-ask-call`, so the owner can be
   asked twice. RT-3960: refuse it while the mark holds.
-- `plan-drift` still sends to «роли и окно» on a file outside the plan, where the line «Файл добавлен»
-  alone lifts it, and on an uncommitted edit, where the move is a commit of plan.md. RT-3961: name the
-  move the reader accepts.
-- The epic plan still needs roles and the exact window (`epicRed`, `planAsk`), and the deadlock of
-  AVLN-2420 has no owner. RT-3961.
-- The plan stage of RT-3959 itself met three deadlocks: `goal-critic` proves the reading by the
-  fingerprint of the grill, a run of `qa-engineer` sent to the background after 180 s is not counted,
-  and without `RT_FLOW_TRANSCRIPT` `plan-red` finds no session record. RT-3961.
-- A replacement of a step check still asks the owner in a window. RT-3962 decides whether the measure
-  counts such windows.
 
 ## Measure
 
@@ -147,3 +118,4 @@ The review of RT-3959 left these for RT-3960 and RT-3961:
 - 2026-12-05 — proposed by RT-3958.
 - 2026-12-06 — RT-3959 merged what holds an approval into `turn-guards/plan-read`; the rest stays here
   for RT-3960 and RT-3961.
+- 2026-12-06 — split: one reading of the steps, guards and the epic plan go to `proposed/plan-steps-one-reading/` (RT-3961); the order of the window stays here (RT-3960).

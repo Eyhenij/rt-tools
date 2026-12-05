@@ -473,3 +473,11 @@ When the engine measures a step
 Then the first measures the check of the last edit, the second is refused naming plan.md, and the grill refuses nothing
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/task-flow-script-archive.test.sh`.
+
+### SC-AK-2332 — a replacement line of an old check does not cover the edited check
+
+Given a replacement line committed before an edit of plan.md that changed its step, one of a step the edit did not touch, one written in the commit of the edit, and an old line repeated after it
+When the engine measures the step, the stage and the effective plan
+Then the first line is dropped and a done step is not measured again for it, and the other three act
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.

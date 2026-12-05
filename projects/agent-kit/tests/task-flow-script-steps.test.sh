@@ -402,24 +402,6 @@ report "plan: SC-AK-2331 — новая ветка с закоммиченной
     "$(tf_legacy RT-5-new)" 'ожидалось `два` · получено два · совпало code=0'
 report "plan: SC-AK-2331 — правка plan.md без коммита отказывает шаг" \
     "$(cd "$TF_DIR/legacy-RT-5-new" && printf 'x\n' >> docs/tasks/RT-5-new/plan.md && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1 | grep -c 'differs from the commit of the plan: docs/tasks/RT-5-new/plan.md')" 1
-# SC-AK-2331 — строка замены, написанная до правки плана, новый текст не перекрывает
-TF_STALE="$TF_DIR/stale"
-(
-    git -c init.defaultBranch=main init -q "$TF_STALE" && cd "$TF_STALE" || exit 1
-    "${TF_G[@]}" commit -q --allow-empty -m start && git update-ref refs/remotes/origin/main HEAD
-    git checkout -q -b RT-6-stale && mkdir -p docs/tasks/RT-6-stale
-    printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo раз` → `раз`\n' > docs/tasks/RT-6-stale/plan.md
-    printf '# Progress\n\n## Steps\n\n- [>] 1.1 Сказать\n\n## Decisions\n\n- **Check of step 1.1 replaced:** `echo три` → `три`\n' > docs/tasks/RT-6-stale/progress.md
-    git add -A && "${TF_G[@]}" commit -q -m plan
-    sed -i.bak 's/раз/два/g' docs/tasks/RT-6-stale/plan.md && rm -f docs/tasks/RT-6-stale/plan.md.bak
-    git add -A && "${TF_G[@]}" commit -q -m edit
-)
-report "plan: SC-AK-2331 — после закоммиченной правки плана прежняя строка замены не действует" \
-    "$(cd "$TF_STALE" && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1)" 'ожидалось `два` · получено два · совпало'
-printf -- '- **Check of step 1.1 replaced:** `echo четыре` → `четыре`\n' >> "$TF_STALE/docs/tasks/RT-6-stale/progress.md"
-report "plan: SC-AK-2331 — строка замены после правки плана действует" \
-    "$(cd "$TF_STALE" && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1)" 'ожидалось `четыре` · получено четыре · совпало'
-
 # --- Перемер перед PR: step --done --pr ---------------------------------------------------------
 (
     cd "$TF_DIR" || exit 1

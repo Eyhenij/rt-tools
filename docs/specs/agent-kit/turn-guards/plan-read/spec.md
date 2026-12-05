@@ -81,6 +81,9 @@ missing, or stays silent.
 - **A mark of the former edition holds while the plan text equals the text of its plan commit.**
   A mark with the fingerprint of the effective plan of its time, or a mark without one from the legacy
   list; a mark whose window the measure counts unread does not enter the list.
+- **A replacement line written for an old check of a step does not cover the check an edit of plan.md wrote.**
+  It drops only a line the progress held before the edit that changed that step. A line of an untouched
+  step stays. A line written with the edit or after it stays too, an old wording repeated included.
 
 ### The branch and its plan
 

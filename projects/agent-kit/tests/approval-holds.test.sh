@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2322…SC-AK-2330: отметку одобрения держит текст плана. Ход работы, разбор, новая
+# Сценарии SC-AK-2322…SC-AK-2330 и SC-AK-2332: отметку одобрения держит текст плана. Ход работы, разбор, новая
 # сессия и перебазирование её не снимают; снимает только правка plan.md.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке. Отметка судится тем же
@@ -145,5 +145,79 @@ report "SC-AK-2330 — planTextAt: начало работы прежнее, т�
 in_r git rm -rq "$F" && mkdir -p "$R/docs/archive" && printf 'запись\n' >"$R/docs/archive/RT-1.md" && commit 'docs: папка разобрана'
 report "SC-AK-2330 — после разбора папки текст плана — последней правки" \
     "$(node_in "$(open_git) console.log(/Второй шаг/.test((await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, '$F').text))")" true
+
+# --- SC-AK-2330 — измерители выходов 5, 6 и 8 читают текст последней правки -----------------------------
+MEAS="$(cd "$TMP" && A="$ASSETS" node --input-type=module 2>&1 <<'JS'
+const A = process.env.A;
+const { gitDouble, treeDouble, marksDouble, recordsDouble, placed } = await import(`${A}/../tests/flow-doubles.mjs`);
+const { buildModel } = await import(`${A}/checks/flow-model.mjs`);
+const steps = (await import(`${A}/task-flow/source/steps.mjs`)).open();
+const [plan, progress, footprint] = await Promise.all(['plan', 'progress', 'footprint'].map((m) => import(`${A}/task-flow/measure/${m}.mjs`)));
+const model = buildModel(`${A}/task-flow/flow.js`);
+const B = 'RT-1-x', F = `docs/tasks/${B}`;
+const run = (cap, spec) => String(cap({ git: gitDouble({ branch: B, ...spec }), tree: treeDouble(spec.tree), marks: marksDouble({ branch: B, ...spec }), records: recordsDouble(spec.answers, spec.approval), steps, design: { decisions: (t) => t } })({ words: model.words, expect: model.expect }));
+const P = (path, two, form) => `# План\n\n**Task:** RT-1 · **Branch:** ${B}\n**Behaviour:** unchanged — правка правил\n\n## След задачи\n\n| Что | Где |\n| --- | --- |\n| Rules (правится) | \`${path}\` |\n\n## Этапы\n\n### 1. Первый\n\n- **Шаги:**\n    1. Сделать раз\n       Проверка: \`echo 1\` → \`1\`\n    2. ${two}\n       Проверка: \`true\` → ${form}\n`;
+const c = (more = {}) => [{ sha: 'p', files: { [`${F}/plan.md`]: P('docs/rules/a.md', 'Сделать два', 'примерно ноль') } }, { sha: 'q', files: { [`${F}/plan.md`]: P('docs/rules/c.md', 'Сделать 2', 'exit 0'), ...more } }];
+const design = await import(`${A}/task-flow/measure/design.mjs`);
+const { open: openDesign } = await import(`${A}/task-flow/source/design.mjs`);
+const D = (place) => `# План\n\n## Решение\n\n| Часть | Что выбрано |\n| --- | --- |\n| Модули | \`a/b.mjs:${place}\` — читает |\n\n## Task footprint\n\n| What | Where |\n| --- | --- |\n| Code (правится) | \`a/b.mjs\` |\n`;
+const designed = gitDouble({ branch: B, commits: [{ sha: 'p', files: { [`${F}/plan.md`]: D('one') } }, { sha: 'q', files: { [`${F}/plan.md`]: D('two'), 'a/b.mjs': 'export function two() {\n}\n' } }] });
+console.log([
+    design.held({ git: designed, design: openDesign(), coupling: { from: () => ({ answered: false, problems: [], now: new Map() }) } })(),
+    run(plan.approved, { commits: c(), approval: placed('Одобряю план RT-1', 'p') }),
+    run(progress.mirrors, { commits: c({ [`${F}/progress.md`]: '# Ход\n\n## Шаги\n\n- [>] 1.1 Сделать раз\n- [ ] 1.2 Сделать 2\n' }) }),
+    run(footprint.touched, { commits: [...c(), { sha: 'z', files: { 'docs/rules/c.md': 'новое' } }] }),
+].join(' '));
+JS
+)"
+report "SC-AK-2330 — выход 8 и выходы 5, 6 судят решение, формы, шаги и след последней правки плана" "$MEAS" 'true true true true'
+
+# --- SC-AK-2332 — строка замены, написанная до правки плана, новый текст не перекрывает -------------------
+ST="$TMP/stale"
+(
+    git -c init.defaultBranch=main init -q "$ST" && cd "$ST" || exit 1
+    "${G[@]}" commit -q --allow-empty -m start && git update-ref refs/remotes/origin/main HEAD
+    git checkout -q -b RT-6-stale && mkdir -p docs/tasks/RT-6-stale
+    printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo раз` → `раз`\n    2. Прочесть\n       Check: `cat absent.txt 2>/dev/null` → `нет`\n' >docs/tasks/RT-6-stale/plan.md
+    printf '# Progress\n\n## Steps\n\n- [>] 1.1 Сказать\n- [ ] 1.2 Прочесть\n\n## Decisions\n\n- **Check of step 1.1 replaced:** `echo три` → `три`\n' >docs/tasks/RT-6-stale/progress.md
+    git add -A && "${G[@]}" commit -q -m plan
+    sed -i.bak 's/раз/два/g' docs/tasks/RT-6-stale/plan.md && rm -f docs/tasks/RT-6-stale/plan.md.bak
+    git add -A && "${G[@]}" commit -q -m edit
+)
+step_of() { (cd "$ST" && node "$CHECKS/task-flow-script.mjs" step "${1:-1.1}" 2>&1); }
+in_st() { (cd "$ST" && node --input-type=module -e "$(open_git) $1" 2>&1); }
+report "SC-AK-2332 — после закоммиченной правки плана прежняя строка замены не действует" "$(step_of)" 'ожидалось `два` · получено два · совпало'
+report "SC-AK-2332 — этап не мерит заново сделанный шаг, которому прежняя строка не в счёт" "$(step_of 1 | tail -1)" 'stage 1: measured 1, matched 0, left open 0'
+report "SC-AK-2332 — действующий план без прежней строки замены" \
+    "$(in_st "console.log(/echo три/.test((await import('$ASSETS/task-flow/source/plan-text.mjs')).planOf(g, 'docs/tasks/RT-6-stale').text))")" false
+cp "$ST/docs/tasks/RT-6-stale/plan.md" "$TMP/plan.keep" && sed -i.bak 's/$/  /' "$ST/docs/tasks/RT-6-stale/plan.md"
+report "SC-AK-2323 — пробелы в конце строк plan.md — не правка для проверки шагов" \
+    "$(in_st "const s = await import('$CHECKS/flow-step.mjs'); console.log(s.changedSincePlan(g, s.planOfBranch(g)).length)")" 0
+cp "$TMP/plan.keep" "$ST/docs/tasks/RT-6-stale/plan.md" && rm -f "$ST/docs/tasks/RT-6-stale/plan.md.bak"
+printf -- '- **Check of step 1.1 replaced:** `echo три` → `три`\n' >>"$ST/docs/tasks/RT-6-stale/progress.md"
+report "SC-AK-2332 — та же строка, написанная заново после правки, действует" "$(step_of)" 'ожидалось `три` · получено три · совпало'
+printf -- '- **Check of step 1.1 replaced:** `echo четыре` → `четыре`\n' >>"$ST/docs/tasks/RT-6-stale/progress.md"
+report "SC-AK-2332 — строка замены после правки плана действует" "$(step_of)" 'ожидалось `четыре` · получено четыре · совпало'
+
+# Правка одного шага не трогает замену другого; замена в коммите правки плана написана для нового текста.
+S2="$TMP/stale2"
+P2=docs/tasks/RT-6-two
+(
+    git -c init.defaultBranch=main init -q "$S2" && cd "$S2" || exit 1
+    "${G[@]}" commit -q --allow-empty -m start && git update-ref refs/remotes/origin/main HEAD
+    git checkout -q -b RT-6-two && mkdir -p "$P2"
+    printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo раз` → `раз`\n    2. Прочесть\n       Check: `cat two.txt 2>/dev/null` → `два`\n' >"$P2/plan.md"
+    printf '# Progress\n\n## Steps\n\n- [>] 1.1 Сказать\n- [ ] 1.2 Прочесть\n\n## Decisions\n\n' >"$P2/progress.md"
+    git add -A && "${G[@]}" commit -q -m plan
+    printf -- '- **Check of step 1.2 replaced:** `echo два` → `два`\n' >>"$P2/progress.md" && git add -A && "${G[@]}" commit -q -m replace
+    sed -i.bak 's/echo раз` → `раз/echo три` → `три/' "$P2/plan.md" && rm -f "$P2/plan.md.bak" && git add -A && "${G[@]}" commit -q -m edit
+)
+step2() { (cd "$S2" && node "$CHECKS/task-flow-script.mjs" step "$1" 2>&1); }
+report "SC-AK-2332 — правка проверки 1.1 не снимает замену 1.2" "$(step2 1.2)" 'ожидалось `два` · получено два · совпало'
+(
+    cd "$S2" && sed -i.bak 's/echo три` → `три/cat new.txt 2>\/dev\/null` → `ещё/' "$P2/plan.md" && rm -f "$P2/plan.md.bak"
+    printf -- '- **Check of step 1.1 replaced:** `echo ещё` → `ещё`\n' >>"$P2/progress.md" && git add -A && "${G[@]}" commit -q -m edit2
+)
+report "SC-AK-2332 — замена в одном коммите с правкой плана действует" "$(step2 1.1)" 'ожидалось `ещё` · получено ещё · совпало'
 
 suite_result "отметку держит текст плана"

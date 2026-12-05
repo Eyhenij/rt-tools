@@ -78,12 +78,24 @@
   автономный. Цена ошибки: вернуть правила в один черновик — один коммит. Отказ от плана в части
   «слияние — RT-3962». Affected stage of the plan: 3.
 
-- **Превышение: `projects/agent-kit/assets/task-flow/source/plan-text.mjs` 131 строка при бюджете 125** —
-  `freshOf` и чтение plan.md от корня копии добавлены по находкам первого круга ревью. Affected stage of
-  the plan: 1.
-- **Превышение: `projects/agent-kit/tests/task-flow-script-steps.test.sh` 509 строк при бюджете 500** —
-  два случая SC-AK-2331 об устаревшей строке замены, по находке QA первого круга. Affected stage of the
-  plan: 1.
+- **Превышение: `projects/agent-kit/assets/task-flow/source/plan-text.mjs` 149 строк при бюджете 125** —
+  `freshOf` и чтение plan.md от корня копии добавлены по находкам первого и второго круга ревью. Второй
+  круг перенёс отбор строк замены из `flow-step.mjs` в `freshOf`: теперь он считает шаги, чью проверку
+  изменила правка плана. Affected stage of the plan: 1.
+- **Файл добавлен:** `docs/specs/agent-kit/proposed/plan-window-last/spec.md` — правила окна, не сделанные здесь, для RT-3960
+- **Файл добавлен:** `docs/specs/agent-kit/proposed/plan-steps-one-reading/spec.md` — правила чтения шагов для RT-3961
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — вливание договорённости
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/implementation.md` — привязки влитых статей
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — сценарии SC-AK-2322…2331
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md` — статьи шага по тексту последней правки
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/implementation.md` — привязки тех статей
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/scenarios.md` — сценарии SC-AK-1407, SC-AK-1539
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md` — статьи метки без перечитывания записи
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/implementation.md` — их привязки
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md` — снятые сценарии
+- **Файл добавлен:** `projects/agent-kit/tests/flow-step-guard.test.sh` — случаи сверки записи переписаны
+- **Файл добавлен:** `projects/agent-kit/tests/task-flow-script-archive.test.sh` — случай разбора под рост grill.md
+- **Файл добавлен:** `docs/plans/plan-approval-once.md` — строки черновиков, признаки B3 и B4, RT-3964 в составе
 
 ## Первый круг ревью
 
@@ -127,9 +139,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** план одобрен владельцем в окне 05.12 («Одобряю план RT-3959»), отметка ещё не записана
-- **Next step:** `plan-red` с `RT_FLOW_TRANSCRIPT=~/.claude/projects/-Users-eyhenij-WebstormProjects-rt-tools/f225deb6-bf47-47f9-a3da-09451d3a828f.jsonl`;
+- **State:** `этап-идёт`
+- **Stage:** 2, шаг 2.3
+- **Next step:** шаг 2.3 — `agent-kit:sync`, разложенные копии, десять наборов зелёные
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3959-approval-holds-plan-text/progress.md`; the plan lies next to it.
@@ -137,17 +149,32 @@ The progress in full — `docs/tasks/RT-3959-approval-holds-plan-text/progress.m
 ### Uncommitted
 
 ```
- M .claude/rt-kit/assignments.md
+ M docs/plans/plan-approval-once.md
+ M docs/specs/agent-kit/proposed/plan-window-last/spec.md
  M docs/tasks/RT-3959-approval-holds-plan-text/progress.md
-?? docs/tasks/RT-3960-window-last-full-path/
-?? docs/tasks/RT-3961-one-step-reading/
-?? docs/tasks/RT-3962-plan-texts-release/
-?? docs/tasks/RT-3964-plan-claims-mechanics/
+ M projects/agent-kit/tests/approval-holds.test.sh
+ M projects/agent-kit/tests/task-flow-script-steps.test.sh
+ M projects/agent-kit/tests/task-flow-script.test.sh
+?? docs/specs/agent-kit/proposed/plan-steps-one-reading/
 ```
 
 ### Commits over the main branch
 
 ```
+69b784dc3 docs(rt:agent-kit): превышения бюджета строк после первого круга записаны (RT-3959)
+e4d1ad2a3 fix(rt:agent-kit): правки после первого круга ревью (RT-3959)
+b93a88029 docs(rt:agent-kit): правила метки одобрения влиты в plan-read, остальное — в черновик plan-window-last (RT-3959)
+fa01db32e docs(rt:agent-kit): живая проверка — отметка держится после хода работы (RT-3959)
+ba4cadfc1 refactor(rt:agent-kit): records берёт текст плана через plan-text, связи по решению (RT-3959)
+a2544750a docs(rt:agent-kit): сценарии SC-AK-2322…2331 в черновике, статьи метки по тексту плана (RT-3959)
+841abc169 chore(rt:agent-kit): разложенные копии движка после правки текста плана (RT-3959)
+c699217fc feat(rt:agent-kit): «план изменён после одобрения» — только после правки plan.md (RT-3959)
+fba589fba feat(rt:agent-kit): окно, чтение ролей и plan-red — по отпечатку текста плана (RT-3959)
+14c295d1e feat(rt:agent-kit): шаг сверяет plan.md с последней правкой, разбор растёт (RT-3959)
+2070c184b feat(rt:agent-kit): plan-red и читатели плана берут текст последней правки (RT-3959)
+9bee57517 feat(rt:agent-kit): запись сессии сверяется только при записи отметки (RT-3959)
+569dfd773 feat(rt:agent-kit): отметку одобрения держит текст плана, а не ход работы (RT-3959)
+5b9c0813e docs(rt:agent-kit): план одобрен, шаги в ходе работы, начат этап 1 (RT-3959)
 7654bf73f docs(rt:agent-kit): план RT-3959 — отметку одобрения держит текст файла плана (RT-3959)
 5eded4254 docs(rt:agent-kit): разбор этапа плана и договорённость об одном одобрении (RT-3959)
 daa97cfb3 docs: план эпика RT-3958 — точки, порядок задач и стопка веток (RT-3958)

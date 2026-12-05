@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · b710f81a774e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · a97ee5749ea4 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -17,6 +17,8 @@
  *                                   gone from a folder that still stands; null where the branch added no plan
  *   heldText(folder)                the same read by the history of this copy, and `sameAt(sha)` — plan.md of
  *                                   that commit is the plan text, line ends and trailing spaces aside
+ *   freshOf(git, at, path)          the progress without the replacement lines of a step check an edit of
+ *                                   the plan changed, written before that edit
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder: the plan text
  *                                   with the revisions of the course of work; `sha` is the start of the work
  */
@@ -25,6 +27,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { open as openGit } from './git.mjs';
+import { open as openSteps } from './steps.mjs';
 
 /** The text a fingerprint is taken of: line ends without `\r`, lines without trailing spaces. */
 const normalized = (text) =>
@@ -102,12 +105,27 @@ export function heldText(folder) {
 }
 
 /**
- * The progress without the replacement lines it already held at the commit of the last edit of the plan:
- * an edited plan is read by its new checks, never by a replacement written for the old text.
+ * The progress without the replacement lines written for an old text of a step check: for every commit
+ * that edited plan.md, the lines the progress held just before it that name a step whose check that edit
+ * changed. A line of an untouched step, or one written with or after the edit, stays.
  */
 export function freshOf(git, at, progressPath) {
-    const stale = at.sha === at.base ? [] : String(git.versionAt(progressPath, at.sha) ?? '').split('\n').filter((line) => LIFT.replacement.test(line));
-    return (text) => (stale.length === 0 ? text : String(text ?? '').split('\n').filter((line) => !stale.includes(line)).join('\n'));
+    const plan = `${dirname(progressPath)}/plan.md`;
+    const checksOf = (text) => new Map(openSteps().checks(String(text ?? '')).map((c) => [c.number, `${c.command}\0${c.expected}`]));
+    const stale = new Map();
+    for (const edit of at.sha === at.base ? [] : git.commits().filter((c) => c.modified.includes(plan))) {
+        const [was, now] = [checksOf(git.versionAt(plan, `${edit.sha}^`)), checksOf(git.versionAt(plan, edit.sha))];
+        const held = String(git.versionAt(progressPath, `${edit.sha}^`) ?? '').split('\n').filter((line) => {
+            const m = line.match(LIFT.replacement);
+            return m && was.get(m[1]) !== now.get(m[1]);
+        });
+        for (const line of new Set(held)) stale.set(line, Math.max(stale.get(line) ?? 0, held.filter((one) => one === line).length));
+    }
+    return (text) => {
+        if (stale.size === 0) return text;
+        const left = new Map(stale);
+        return String(text ?? '').split('\n').filter((line) => !(left.get(line) > 0 && left.set(line, left.get(line) - 1))).join('\n');
+    };
 }
 
 /**

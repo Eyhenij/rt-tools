@@ -82,13 +82,6 @@ out('local: SC-AK-2326 — выход 5 не перечитывает ответ
 out('local: SC-AK-1718 — метка без места — выход 5 не выполнен', run(plan.approved, { ...planned, approval: { answer: 'Одобряю план RT-1', plan: 'p' } }), 'false');
 out('local: SC-AK-1369 — проверка неизвестной формы не одобряется', run(plan.approved, { commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS).replace('→ exit 0', '→ примерно ноль') } }], approval: placed('Одобряю план RT-1', 'p') }), 'false');
 
-// SC-AK-2330 — выходы 5, 6 и 8 читают текст последней правки плана, отсчёт работы — от начала работы
-const PLAN2 = PLAN(HEAD, ['| Rules (правится) | `docs/rules/c.md` |']).replace('Сделать два', 'Сделать 2');
-const edited = (more = {}) => ({ commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS).replace('→ exit 0', '→ примерно ноль') } }, { sha: 'q', files: { [`${F}/plan.md`]: PLAN2, ...more } }] });
-out('local: SC-AK-2330 — выход 5 судит формы проверок последней правки плана', run(plan.approved, { ...edited(), approval: placed('Одобряю план RT-1', 'p') }), 'true');
-out('local: SC-AK-2330 — выход 6 сверяет ход работы с шагами последней правки', run(progress.mirrors, edited({ [`${F}/progress.md`]: PROGRESS('>', ' ').replace('Сделать два', 'Сделать 2') })), 'true');
-out('local: SC-AK-2330 — выход 8 читает след последней правки плана', run(footprint.touched, { commits: [...edited().commits, { sha: 'c', files: { 'docs/rules/c.md': 'новое' } }] }), 'true');
-
 // SC-AK-1373 — выход 6: ровно один [>]
 const mirror = (text) => ({ commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS), [`${F}/progress.md`]: text } }] });
 out('local: SC-AK-1373 — ровно один [>]', run(progress.mirrors, mirror(PROGRESS('>', ' '))), 'true');

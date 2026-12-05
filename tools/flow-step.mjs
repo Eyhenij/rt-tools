@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · 9d053d0f92b2 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · cfd69d67b6e3 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -75,7 +75,7 @@ export const revertMove = (removedBy) =>
     `fix what the step measures and measure it again; a fix that lies in the folder — a check replaced in the progress, a folder file edited after the plan — needs the folder back: \`git revert --no-edit ${removedBy}\` takes back the whole commit, the archive record too; then take the folder apart again`;
 
 /** A replacement of a step check in the progress: the template lives with the effective plan. */
-const { LIFT } = await import(pathToFileURL(source('plan-text.mjs')).href);
+const { LIFT, freshOf } = await import(pathToFileURL(source('plan-text.mjs')).href);
 const REPLACEMENT = LIFT.replacement;
 
 /** A step the engine does not measure, with the reason. */
@@ -130,7 +130,7 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
 /**
  * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, `text`
  * the plan text, plan.md of the newest commit that changed it, and `fresh(progress)` — the progress without
- * the replacement lines it held at that commit: they were written for the old text.
+ * the replacement lines written for an old check: `plan-text.mjs:freshOf`.
  */
 export function planOfBranch(git) {
     const branch = git.branch();
@@ -140,8 +140,7 @@ export function planOfBranch(git) {
     if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
     const textSha = git.lastChangedBy(path) ?? sha;
     const text = git.versionAt(path, textSha);
-    const stale = textSha === sha ? [] : String(git.versionAt(`${folder}/${PROGRESS}`, textSha) ?? '').split('\n').filter((line) => REPLACEMENT.test(line));
-    const fresh = (progress) => String(progress ?? '').split('\n').filter((line) => !stale.includes(line)).join('\n');
+    const fresh = freshOf(git, { base: sha, sha: textSha }, `${folder}/${PROGRESS}`);
     return { branch, folder, sha, text, fresh, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 

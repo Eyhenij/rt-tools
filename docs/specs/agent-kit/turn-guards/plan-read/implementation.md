@@ -26,6 +26,7 @@ statement: a removed statement is removed together with its line.
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2139`
 - **The approval mark holds while the plan text equals the text it was given for; nothing else takes it off.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:heldText`; `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed` — the record confirmed at the write; scenarios `SC-AK-2322`, `SC-AK-2323`, `SC-AK-2324`, `SC-AK-2326`, `SC-AK-2327`, `SC-AK-2328`, `SC-AK-2329`, `SC-AK-2330`, `SC-AK-2331`
 - **A mark of the former edition holds while the plan text equals the text of its plan commit.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:heldText` — `sameAt`; `projects/agent-kit/assets/checks/plan-commands.mjs:listLegacy` — the legacy list; scenarios `SC-AK-2138`, `SC-AK-2325`
+- **A replacement line written for an old check of a step does not cover the check an edit of plan.md wrote.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:freshOf`, called by `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planOf` and `projects/agent-kit/assets/checks/flow-step.mjs:planOfBranch`; scenario `SC-AK-2332`
 
 ## The branch and its plan
 
