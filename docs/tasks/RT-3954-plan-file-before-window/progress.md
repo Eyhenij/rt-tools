@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 2 — движок
-- **Done:** план одобрен 05.12 (029e3e56f54c), файл плана отдан владельцу в боковую панель до окна
-- **Next step:** суд об отдаче файла плана
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — тексты, кончились
+- **Done:** оба этапа (302e960f6, 9984cb07f); пересмотр одобрен 05.12 (4e390a3ad64b)
+- **Next step:** живая проверка и первый круг ревью
 - **PR:** ещё не открыт
 
 ## Steps
@@ -36,6 +36,11 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
   снимает проверку; SC-AK-2276 зелёный. Affected stage of the plan: 1.
 - **Отказ от правки `.claude/rt-kit/defaults/project.sh`** — разложенная копия того же файла, по той же причине.
   Affected stage of the plan: 1.
+- **Превышение связей `projects/agent-kit/tests/plan-handed.test.sh` исходящие 0 → 2** при плане 0 → 1 — набор
+  кроме `tests/lib.sh` зовёт хук `assets/hooks/plan-ask-guard.sh` с поддельным движком: SC-AK-2276 проверяет, что
+  хук без профиля передаёт движку `SendUserFile`, а пустая строка профиля — пустое имя. Affected stage of the plan: 1.
+- **Пересмотр одобрен 05.12** — роли прочли отпечаток b949d498c84c (три ok), файл отдан в боковую панель, окно
+  «Одобряю план RT-3954», `plan-red` записал метку.
 
 ## Sessions
 
@@ -43,3 +48,53 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 - разбор и план записаны после слияния RT-3953; первый круг чтения плана — 3 блокера (профиль не доходит до
   движка, отдача привязана к пути, а не к отпечатку), план переписан до окна, второй круг — ok у всех трёх ролей
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3954-plan-file-before-window
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 1 of 2 — движок
+- **Next step:** суд об отдаче файла плана
+- **PR:** ещё не открыт
+
+The progress in full — `docs/tasks/RT-3954-plan-file-before-window/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+9984cb07f docs: закон и правило о плане файлом до окна, подобласть спеки handed, журнал пакета; умолчание инструмента отдачи в хуке (RT-3954)
+302e960f6 feat: окно о плане задачи и эпика ждёт отдачи владельцу файла действующего текста плана в боковую панель (RT-3954)
+20bdf6fe4 docs: ход RT-3954 — план прочтён тремя ролями, ждёт одобрения (RT-3954)
+005c44a92 docs: план RT-3954 — окно о плане задачи и эпика ждёт отдачи файла плана в боковую панель (RT-3954)
+1f9e1c90f docs: разбор RT-3954 — план до окна одобрения отдаётся владельцу файлом в боковой панели (RT-3954)
+41578e522 Merge pull request #3955 from Eyhenij/RT-3953-cause-held-every-step
+4de212c7c docs: папка задачи RT-3953 разобрана в запись архива (RT-3953)
+e70207248 fix: пустая строка причины в ответе роли не засчитывается (RT-3953)
+6fd5efa6c fix: строка причины в ответе роли принимает код после двоеточия, закон об эпиках в спеке законов (RT-3953)
+d88a0b4fd fix: список старых меток с ответом без строки причины закреплён случаем после второго круга ревью (RT-3953)
+3da597dae fix: замок отправки проверен через отправку, признак причины читает шапку плана после первого круга ревью (RT-3953)
+5d240ce13 docs: ход RT-3953 — этапы кончились, живая проверка на задачах эпика и семи наборах (RT-3953)
+aa91978f5 docs: сценарии SC-AK-2269…SC-AK-2272 в подобласти строки причины, журнал пакета (RT-3953)
+b596e3b2f docs: семь ролей проверяют работу по строке причины, статьи об эпике в законе об эпиках, план эпика несёт строку причины (RT-3953)
+5b402c831 feat: окно плана задачи судит причину плана и разбора, ответ роли о плане и о сверке итога называет причину (RT-3953)
+80343545a docs: план RT-3953 — окно плана задачи, ответы ролей и сверка итога называют причину, закон об эпиках отдельно (RT-3953)
+7f7d23b4a docs: разбор RT-3953 — причину держит машина в разборе, окне плана задачи, лёгком пути, этапе и ревью по находкам слепого ревью RT-3914 (RT-3953)
+33370337b Merge pull request #3952 from Eyhenij/RT-3914-cause-not-symptom-law
+9fcf792af docs: запись архива RT-3914 называет второе сворачивание доводов закона (RT-3914)
+b0020350b fix: закон о ходе работы в пределе длины разложенной копии с возвращённой фразой о следующей задаче (RT-3914)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
