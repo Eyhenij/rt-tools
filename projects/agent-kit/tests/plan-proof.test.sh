@@ -219,7 +219,7 @@ report "SC-AK-2170 — главная: обычное окно проходит"
 # --- SC-AK-2171 — окно о плане эпика: точная форма и отпечаток без столбца состояния ------------------
 EP=docs/plans/epic.md
 (cd "$R" && git checkout -qb RT-2-epic origin/main && mkdir -p docs/plans &&
-    printf '# Эпик\n\n**Эпик:** RT-2 · **Ветка эпика:** `RT-2-epic`\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-3 · первая | ждёт |\n' >"$EP" &&
+    printf '# Эпик\n\n**Эпик:** RT-2 · **Ветка эпика:** `RT-2-epic`\n**Причина:** проба окна — #2\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-3 · первая | ждёт |\n' >"$EP" &&
     git add -A && "${G[@]}" commit -qm epic)
 HE="$(hash_of "$EP")"
 EWIN="$(eng plan-window)"
@@ -248,6 +248,54 @@ report "SC-AK-2172 — plan-red пишет метку плана эпика" "$(
 report "SC-AK-2172 — метка несёт отпечаток плана эпика" "$(jq -r '.planSha256 + " " + (.epic|tostring)' "$R/$(cd "$R" && git rev-parse --git-common-dir)/rt-kit/approval/RT-2-epic.json" 2>/dev/null)" "$HE true"
 (cd "$R" && git checkout -q "$BR")
 P="$P_SAVED" SUB="$SUB_SAVED"
+
+# --- SC-AK-2267, SC-AK-2268 — окно о плане эпика ждёт строки причины и чтения разбора ролями пути -----
+# Запись роли: $1 — роль, $2 — ответ, дальше — аргументы движка; «| head» в аргументе — чтение не каноническое.
+rec() {
+    local type="$1" answer="$2" calls='[]' a
+    shift 2
+    for a in "$@"; do calls="$(jq -c --arg c "node tools/task-flow-script.mjs $a" --arg o "$(eval "eng $a")" '. + [{command:$c,output:$o}]' <<<"$calls")"; done
+    jq -cn --arg t "$type" --arg a "$answer" --argjson c "$calls" '{agentType:$t,finished:true,calls:$c,answer:$a}'
+}
+# Ответ окна точной формы на ветке $1: $2 — роли пути, $3 — записи ролей.
+eask() {
+    (cd "$R" && git checkout -q "$1")
+    node_in "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $(eng plan-window) }, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [${3:-}], roles: () => '$2'.split(' ').filter(Boolean) };
+console.log(planAsk(ctx).text || 'PASS');
+"
+}
+named() { case "$1" in *"$2"*) echo назван ;; *) echo "${1:-молчит}" ;; esac; }
+EI=RT-3886-plan-approval-after-review
+(cd "$R" && git checkout -qb "$EI" origin/main && mkdir -p docs/plans && cp "$HERE/fixtures/plan-proof/epic-rt3886.md" docs/plans/plan-approval-after-review.md &&
+    git add -A && "${G[@]}" commit -qm rt3886)
+report "SC-AK-2267 — план эпика RT-3886 из истории без строки причины — окно отказано" "$(named "$(eask "$EI" '')" 'the epic plan: the plan header carries no cause line')" назван
+EA=RT-7-epic AN=docs/analysis.md EP7=docs/plans/epic7.md
+(cd "$R" && git checkout -qb "$EA" origin/main && mkdir -p docs/plans && printf '# Разбор\n\nмеханизм: окно без чтения\n' >"$AN" &&
+    printf '# Эпик\n\n**Эпик:** RT-7 · **Ветка эпика:** `RT-7-epic`\n**Причина:** окно без чтения, не `docs/нет.md` —\n  разбор `%s`\n\n## Состав\n' "$AN" >"$EP7" && git add -A && "${G[@]}" commit -qm epic7)
+H7="$(cd "$R" && git checkout -q "$EA" && node "$ENGINE" plan-read "$EP7" | head -1 | cut -d' ' -f2)"
+full7() { rec "$1" "${2:-Cause: окно без чтения}
+PLAN-REVIEW $H7 ok" "plan-read $EP7" "${3:-plan-read $AN}"; }
+report "SC-AK-2267 — источник — путь разбора, роли его не читали — отказ называет обе роли" \
+    "$(named "$(eask "$EA" 'product-strategist goal-critic' "$(rec product-strategist "PLAN-REVIEW $H7 ok" "plan-read $EP7"),$(rec goal-critic "PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "goal-critic — no canonical reading of the analysis $AN")" назван
+report "SC-AK-2267 — разбор прочитан через «| head» — отказ" "$(named "$(eask "$EA" 'product-strategist' "$(full7 product-strategist '' "plan-read $AN | head -2")")" 'no canonical reading of the analysis')" назван
+report "SC-AK-2267 — разбор прочитан, ответ без строки «Cause:» — отказ" "$(named "$(eask "$EA" 'product-strategist' "$(full7 product-strategist 'прочитано')")" 'gives no line «Cause: …»')" назван
+report "SC-AK-2267 — отказ даёт роли готовую команду чтения" "$(named "$(eask "$EA" 'goal-critic' "$(rec goal-critic "PLAN-REVIEW $H7 ok" "plan-read $EP7")")" "plan-read $AN\` over every part")" назван
+mv "$R/$AN" "$R/$AN.off"
+report "SC-AK-2267 — файла разбора нет — отказ называет путь" "$(named "$(eask "$EA" '' '')" "\`$AN\`, and there is no such file on disk")" назван
+mv "$R/$AN.off" "$R/$AN"
+report "SC-AK-2268 — обе роли пути прочли разбор и назвали причину — окно стоит" "$(eask "$EA" 'product-strategist goal-critic' "$(full7 product-strategist),$(full7 goal-critic)")" PASS
+report "SC-AK-2268 — строка «**Cause:**» жирным засчитана" "$(eask "$EA" 'product-strategist' "$(full7 product-strategist '**Cause:** окно без чтения')")" PASS
+old="$(full7 product-strategist)" && printf 'дописано\n' >>"$R/$AN"
+report "SC-AK-2267 — разбор правлен после чтения — прежнее чтение не засчитано" "$(named "$(eask "$EA" 'product-strategist' "$old")" 'no canonical reading of the analysis')" назван
+(cd "$R" && git checkout -q -- "$AN")
+report "SC-AK-2267 — план эпика без строки причины отказан до чтения ролями" "$(named "$(eask "$EI" 'product-strategist goal-critic')" 'carries no cause line')" назван
+(cd "$R" && git checkout -q "$EA")
+report "SC-AK-2268 — роль, выключенная деревом, разбора не читает" "$(eask "$EA" 'product-strategist qa-engineer' "$(full7 product-strategist),$(rec qa-engineer "PLAN-REVIEW $H7 ok" "plan-read $EP7" "plan-run $EP7")")" PASS
+report "SC-AK-2268 — источник без пути — окно как прежде" "$(eask RT-2-epic '' '')" PASS
+(cd "$R" && git checkout -q "$BR")
 
 # --- SC-AK-2133 — инцидент: роли прочли прежний отпечаток ---------------------------------------------
 printf '\n## Decisions\n\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"

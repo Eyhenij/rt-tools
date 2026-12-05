@@ -147,6 +147,32 @@ export function decisionRows(text) {
     return { state: 'table', reason: null, rows };
 }
 
+/** The paragraph of the cause line in the header — up to the first «##» — from the line to a blank one or the next header line. */
+function causeOf(text) {
+    const head = plainLines(text).slice(0, Math.max(0, plainLines(text).findIndex((line) => /^##\s/.test(line))) || undefined);
+    const at = head.findIndex((line) => /^\*\*(?:Причина|Cause):\*\*/iu.test(line));
+    if (at < 0) return null;
+    const end = head.findIndex((line, n) => n > at && (!line.trim() || /^(?:\*\*[^*]+:\*\*|#)/u.test(line)));
+    return head.slice(at, end < 0 ? undefined : end).join(' ').replace(/^\*\*[^*]+:\*\*\s*/u, '');
+}
+
+const PATHS = /`([^`\s<>]*\/[^`\s<>:]+\.\w+)(?::[\d-]+)?`/g;
+/** The `.md` paths the source of the cause line names, after its first dash: the analyses the roles of an epic read. */
+export const causeSources = (text) => [...(causeOf(text) ?? '').split(/(?:^|\s)[—–]\s/).slice(1).join(' — ').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
+
+/** Why the plan header fails its cause line, or null. The cause stands before the first dash and its source after it: a path with a folder on disk (`exists` answers), «#N», a task key or the owner's word in «». */
+export function causeProblem(text, exists) {
+    const cause = causeOf(text);
+    if (cause === null) return 'the plan header carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)';
+    const [head, ...rest] = cause.split(/(?:^|\s)[—–]\s/);
+    const [tail, paths] = [rest.join(' — '), [...rest.join(' — ').matchAll(PATHS)].map(([, path]) => path)];
+    const lost = paths.find((path) => !exists(path));
+    if (lost) return `the cause line names \`${lost}\`, and there is no such file on disk`;
+    const source = paths.length > 0 || /(?:[Сс]лов[оа] владельца|[Oo]wner['’]s word)[^«»]{0,30}«[^«»<>]+»|(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/u.test(tail.replace(/<[^<>]*>/g, ''));
+    if (!/\p{L}{2,}/u.test(head) || isBlank(head) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
+    return null;
+}
+
 /** What the decision of a plan does not name, all of it; an empty list — it is complete. */
 export function decisionProblems(text) {
     const { state, reason, rows } = decisionRows(text);

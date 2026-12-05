@@ -19,7 +19,7 @@ FD_ROWS="$(printf '%s\t%s\n' \
 # Таблица решения; у строки $1 ячейка $2, «-» — строки нет.
 fd_rows() { N="${1:-}" C="${2:-}" awk -F'\t' '{ c = $1 == ENVIRON["N"] ? ENVIRON["C"] : $2; if (c != "-") printf "| %s | %s |\n", $1, c }' <<< "$FD_ROWS"; }
 # План с разделом: $1 — строки раздела, $2 — его заголовок.
-fd_body() { printf '# Plan\n\n**Behaviour:** unchanged — probe fixture\n\n## %s\n\n%s\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Шаг\n       Check: `test -f нет` → exit 0\n' "${2:-Решение}" "$1"; }
+fd_body() { printf '# Plan\n\n**Behaviour:** unchanged — probe fixture\n**Причина:** probe fixture — #1\n\n## %s\n\n%s\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Шаг\n       Check: `test -f нет` → exit 0\n' "${2:-Решение}" "$1"; }
 fd_plan() { fd_body "$(printf '| Часть | Что выбрано |\n| --- | --- |\n%s' "$(fd_rows "$@")")"; }
 # Что названо в тексте со входа; полное решение — «чисто».
 fd() { node -e 'import(process.argv[1]).then(m => console.log(m.decisionProblems(require("fs").readFileSync(0, "utf8")).join("; ") || "чисто"))' "$CHECKS/flow-decision.mjs"; }
@@ -130,6 +130,22 @@ report "SC-AK-1973 — отказ даёт готовую строку" "$(named
 report "SC-AK-1973 — отказ говорит о решении, а не словами о задаче" "$(named "$got" "BLOCKED by flow-step-guard: $REFUSED")" назван
 report "SC-AK-1973 — полный план записывается" "$(fd_write "$(fd_plan)")" ''
 report "SC-AK-1973 — план с одной строкой записывается" "$(fd_write "$(fd_body 'Решения нет: правка двух слов')")" ''
+# --- SC-AK-2265 — запись плана без строки причины с источником отказана ---------------------------
+report "SC-AK-2265 — запись плана без строки причины отказана" "$(named "$(fd_write "$(fd_plan | grep -v '^\*\*Причина:')")" 'carries no cause line')" назван
+report "SC-AK-2265 — строка «Cause:» по-английски записывается" "$(fd_write "$(fd_plan | sed 's/^\*\*Причина:\*\*/**Cause:**/')")" ''
+report "SC-AK-2265 — путь причины не на диске — отказ с путём" "$(named "$(fd_write "$(fd_plan | sed 's/— #1/— `docs\/нет.md`/')")" '`docs/нет.md`, and there is no such file')" назван
+# --- SC-AK-2266 — формы источника строки причины -------------------------------------------------
+cause() { printf '# Plan\n\n%b\n\n## Points\n' "$1" | node -e 'import(process.argv[1]).then(m => console.log(m.causeProblem(require("fs").readFileSync(0, "utf8"), (p) => p === "docs/a.md") ?? "чисто"))' "$CHECKS/flow-decision.mjs"; }
+for line in '**Причина:** сломано — `docs/a.md`' '**Причина:** сломано — #3914' '**Причина:** сломано — RT-3866' \
+    '**Cause:** broken — the owner'"'"'s word «do it»' '**Причина:** сломано — слово владельца «делай»' '**Причина:** сломано\\n  — `docs/a.md`' \
+    '**Причина:** сломано — слово владельца 04.12: «чини»' '**Причина:** `window.localStorage` читается — #12' '**Причина:** сломано — `docs/a.md:3-5`'; do
+    report "SC-AK-2266 — «${line}» — источник" "$(cause "$line")" чисто
+done
+for line in '**Причина:** сломано' '**Cause:** <what is broken at the root> — <source>' '**Причина:** <x> — `<путь>`' '**Причина:** сломано — «просто кавычки»' \
+    '**Причина:** — #1' '**Причина:** хэш SHA-256 считался неверно' '**Причина:** шаг #2 падал'; do
+    report "SC-AK-2266 — «${line}» — источника нет" "$(named "$(cause "$line")" 'names no source')" назван
+done
+report "SC-AK-2266 — строка после «##» шапкой не считается" "$(named "$(printf '# Plan\n\n## A\n\n**Причина:** x — #1\n' | node -e 'import(process.argv[1]).then(m => console.log(m.causeProblem(require("fs").readFileSync(0, "utf8"), () => true)))' "$CHECKS/flow-decision.mjs")" 'carries no cause line')" назван
 fd_plan > "$PLAN"
 report "SC-AK-1973 — правка, которая убирает строку, отказана" "$(named "$(fd_edit '| Бюджет |' '| Цена |')" 'no row «Бюджет»')" назван
 report "SC-AK-1973 — правка полного плана проходит" "$(fd_edit 'надёжность' 'простота')" ''

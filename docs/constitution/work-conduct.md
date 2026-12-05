@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · laws/work-conduct.md · 7cb7e041a4fe · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · laws/work-conduct.md · 58106450bd94 · правится надстройкой, не здесь -->
 # Law on work conduct
 
 The law sets how work is conducted from the moment a task is set until it is closed. Work outlasts
@@ -6,6 +6,10 @@ one session and keeps its whole context and state when it passes to the next.
 
 ## Articles
 
+- **Work removes the cause of a problem, not its symptom.** A fixed symptom comes back in another
+  form and looks like progress in history. Every step — the request, the plan, the stage, the review
+  — names the cause and its source.
+- **The cause is confirmed by a run, not by plausibility.** How — the law on verifiability.
 - **Work does not start before the executor has understood what is being asked.** A gap in
   understanding does not close by itself: it surfaces in the finished change and costs a rework
   where a question would have done.
@@ -167,8 +171,7 @@ one session and keeps its whole context and state when it passes to the next.
   before every task is set by whoever finds it closer, and the epic ends where it grew tiresome.
 - **Every task of a declared epic gets its card in the work queue at once, not on the day it is
   taken up.** The epic plan holds the order for the executor; the work queue holds it for whoever
-  looks at it. An epic with one card out of ten looks there like one step of work. The card number
-  goes into the plan by the same edit: otherwise the plan answers "take the next one" with a title,
+  looks at it. The card number goes into the plan by the same edit: otherwise the plan answers "take the next one" with a title,
   and the card is created again under a new number.
 - **Taking the first task of an epic takes the epic itself into work, and the epic card says so.**
   The owner follows the epic by one card, not by its tasks; a card that stays where the epic was
@@ -235,8 +238,7 @@ one session and keeps its whole context and state when it passes to the next.
   the request to include the work in the shared tree, not after consent. After inclusion nobody is
   left to clean up: the work has moved on.
 - **A standing instruction of the execution environment is weaker than a rule of the tree.** The
-  environment describes its own default and knows nothing of the tree; the tree overrides it
-  silently — by saying otherwise. A discrepancy is resolved in favour of the tree, not of the text
+  environment describes its own default and knows nothing of the tree. A discrepancy is resolved in favour of the tree, not of the text
   worded more strictly or standing closer to the matter. It is recognised by reading both: a machine
   cannot compare the instruction with the rule.
 
@@ -248,10 +250,8 @@ one session and keeps its whole context and state when it passes to the next.
   An executor who wrote the number in alone permitted the work to themselves, and the record cannot
   tell this from the owner's permission.
 - **The assignment of an epic belongs to the working tree, not to a branch, and is declared in the
-  main branch before the first task under a new epic is created.** The record lies in a file, and
-  the file belongs to the branch where it was edited: written into the first task's branch, it is in
-  force only there. At the first branch switch the executor works by the new order while the guard
-  reads the old one, and the refusal comes at the end of the turn, with the work done and handed in.
+  main branch before the first task under a new epic is created.** Written into the first task's
+  branch, the record is in force only there, and the guard refuses the work at the end of the turn.
 - **The next task is taken from the epic plan, not from the work queue list.** The list is sorted by
   number, fresh tasks on top; it does not hold the epic's order and cannot — tasks of all epics lie
   there at once. The epic plan is opened before a task is taken and answers in one call: which task

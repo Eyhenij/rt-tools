@@ -1,9 +1,15 @@
-<!-- rt-kit v0.45.1 · samples/tasks/_template/plan.md · 95075f4a6278 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · samples/tasks/_template/plan.md · bd354c01fbd9 · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>
 **Draft:** `<path to the product agreement>`
 **Behaviour:** changes
+**Cause:** <what is broken at the root> — <source>
+
+The cause line names what the work removes, not its symptom. The source is a path in backticks to
+a file on disk — an archive record or an incident analysis — a card `#N`, a task key, or the
+owner's word in «»; a placeholder is no source. A tree that writes its plans in Russian names the
+line `**Причина:**`. A plan without it is not written, and an epic plan without it gets no window.
 
 A tree that writes the agreement straight into the domain spec names it instead of the draft:
 `**Spec:** `<path to the spec>``.

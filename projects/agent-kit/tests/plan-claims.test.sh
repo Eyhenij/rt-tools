@@ -191,6 +191,7 @@ full() {
 
 **Task:** RT-1 · **Branch:** RT-1-probe
 **Behaviour:** unchanged — набор проверяет заявления
+**Cause:** набор проверяет заявления — #1
 
 ## Decision
 

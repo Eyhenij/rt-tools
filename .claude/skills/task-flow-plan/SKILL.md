@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — the task folder, the plan, its steps and the progress. Load on any edit of a task folder and on a plan refusal. Pattern task-flow-resume.
 ---
-<!-- rt-kit v0.45.1 · rules/task-flow-plan.md · b0e06bbd7654 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · rules/task-flow-plan.md · 73aa433a4aa1 · правится надстройкой, не здесь -->
 
 # Work conduct — the folder, the plan and the progress
 
@@ -19,6 +19,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **Two requirements — two guards, and one can be lifted without losing the other.** The behaviour line lifts only the agreement.
 - **A merged agreement does not lock the branch.**
 - **The agreement is required by the edit paths, not by an appraisal of the task.** `apps/**`, `libs/**`; bypass: `**Behaviour:** unchanged — <the owner's reason>`.
+- **The plan header carries the cause and its source.** `**Cause:** <what is broken at the root> — <source>`: a path in backticks to a file on disk, `#N`, a task key, the owner's word in «»; a placeholder is no source. Written only so.
 - **A task folder is created for any work, no exceptions.**
 - **The task folder goes into the branch by a commit, not lives in one working tree.**
 - **The plan guard is the lower bound of the requirement, not its limit.**

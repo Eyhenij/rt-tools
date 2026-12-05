@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-plan.mjs · e144a6fce6b0 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · 67e2ad30f40a · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -33,7 +33,7 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
-import { decisionProblems, scenariosOf } from './flow-decision.mjs';
+import { causeProblem, decisionProblems, scenariosOf } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, replacedCheck, runCheck } from './flow-step.mjs';
@@ -250,7 +250,7 @@ export function writtenPlanProblem(input) {
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
     if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
     // The claims are judged on the tree the plan commit will hold: a false one never reaches the roles.
-    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, steps: stepsOfPlan(after) }).join('; ') || null);
+    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? causeProblem(after, (path) => existsSync(join(root, path))) ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, steps: stepsOfPlan(after) }).join('; ') || null);
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */

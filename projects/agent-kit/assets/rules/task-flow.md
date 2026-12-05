@@ -34,3 +34,5 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **A state line never stands ahead of the measured state.**
 - **A refusal by state names the mandatory action of that state.**
 - **Only a word from the list counts as a state name.**
+- **The grill names the cause and its source, the plan carries them, and every later state checks
+  its work against them.** By the law on work conduct: the work removes the cause, not its symptom.

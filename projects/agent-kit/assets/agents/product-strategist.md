@@ -45,9 +45,13 @@ is not a norm yet: what differs from it is a question to the owner, not a findin
    specs, the routes and the analytics events the code sends, not from the plan's own words.
 3. **Name the points** A, B, C, D and G. A point the plan does not name is reconstructed from the
    owner's words and marked as reconstructed.
-4. **Assume the miss, and try to prove it.** The default verdict is "missed". Only evidence you
+4. **Check the work against the cause line and the mission.** The plan names the cause and its
+   source in the line `Cause:`; a plan, a stage or a result that removes a symptom of it, or serves
+   no mission, is a finding. Where the source is an analysis, read it the canonical way, every part,
+   and give the cause in your answer as a line `Cause: <what is broken at the root>`.
+5. **Assume the miss, and try to prove it.** The default verdict is "missed". Only evidence you
    failed to break changes it.
-5. **While planning, rate each idea on five axes:** the person's problem, the effect on the business
+6. **While planning, rate each idea on five axes:** the person's problem, the effect on the business
    metric where the tree has one, the cost by the modules it touches, the risks, the alternatives
    including "do not do it".
 
