@@ -9,15 +9,15 @@
  *                                   replacement lines of the progress, the overrun items of its decisions and
  *                                   of the own commit texts after the plan commit: the coupling check lifts
  *                                   growth by those texts. The commit that takes the folder apart stays out
- *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder read by `git`,
- *                                   null where the branch added no plan
- *   currentOf(folder)               { plan, grillHash } — the same read by the history of this copy, and the
- *                                   fingerprint of the grill as it stands
+ *   planTextAt(git, folder)         { base, sha, text, hash, edited } — the plan text: `base` the commit that
+ *                                   added plan.md (the start of the work), `sha` the newest commit that added
+ *                                   or changed it, `text` plan.md of `sha`, `hash` its fingerprint, `edited`
+ *                                   the working plan.md differs from it; null where the branch added no plan
+ *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder: the plan text
+ *                                   with the revisions of the course of work; `sha` is the start of the work
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-
-import { open as openGit } from './git.mjs';
 
 /** The text a fingerprint is taken of: line ends without `\r`, lines without trailing spaces. */
 const normalized = (text) =>
@@ -72,27 +72,36 @@ export function effectivePlan(plan, progress, bodies = [], last = progress) {
 }
 
 /**
- * The effective plan of a folder: the plan of the oldest commit of the branch that added it, the working
- * progress, else its last version in the history, and the texts of the own commits after the plan commit
- * but the one that removes the plan: the record of the folder repeats the decisions already counted.
+ * The plan text of a folder: plan.md of the newest commit of the branch that added or changed it. The
+ * approval mark is held by its fingerprint; the course of work never enters it. The fingerprint is the
+ * one of an effective plan without revisions, so a mark given to a plan nobody revised still holds.
+ */
+export function planTextAt(git, folder) {
+    const file = `${folder}/plan.md`;
+    const base = git.addedBy(file);
+    if (!base) return null;
+    const sha = git.lastChangedBy(file) ?? base;
+    const text = git.versionAt(file, sha) ?? '';
+    const edited = existsSync(file) && normalized(readFileSync(file, 'utf8')) !== normalized(text);
+    return { base, sha, text, hash: planHash(effectivePlan(text, '', [])), edited };
+}
+
+/**
+ * The effective plan of a folder: the plan text, the working progress, else its last version in the
+ * history, and the texts of the own commits after the start of the work but the one that removes the
+ * plan: the record of the folder repeats the decisions already counted.
  */
 export function planOf(git, folder) {
+    const at = planTextAt(git, folder);
+    if (!at) return null;
+    const { base: sha } = at;
     const file = `${folder}/plan.md`;
-    const sha = git.addedBy(file);
-    if (!sha) return null;
-    const plan = git.versionAt(file, sha) ?? '';
     const working = `${folder}/progress.md`;
     const last = git.lastVersion(working) ?? '';
     const progress = existsSync(working) ? readFileSync(working, 'utf8') : last;
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(plan, progress, bodies, last);
+    const text = effectivePlan(at.text, progress, bodies, last);
     return { sha, text, hash: planHash(text) };
-}
-
-export function currentOf(folder) {
-    const git = openGit();
-    const grill = existsSync(`${folder}/grill.md`) ? readFileSync(`${folder}/grill.md`, 'utf8') : git.lastVersion(`${folder}/grill.md`);
-    return { plan: planOf(git, folder), grillHash: grill === null ? null : planHash(effectivePlan(grill, '', [])) };
 }

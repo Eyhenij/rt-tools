@@ -20,7 +20,8 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { approvalOf, wordOf } from './owner.mjs';
-import { currentOf } from './plan-text.mjs';
+import { open as openGit } from './git.mjs';
+import { planHash, planTextAt } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
 
 /**
@@ -48,30 +49,39 @@ export const legacyPath = (root = process.cwd()) => {
     return join(common, 'rt-kit', 'approval-legacy.json');
 };
 
+/** The texts are the same plan text: line ends and trailing spaces aside. */
+const sameText = (one, other) => one !== null && other !== null && planHash(one) === planHash(other);
+
 /**
- * Why the fingerprints of a mark do not hold: both must equal the effective plan and the grill as they
- * stand. A mark without them holds while the plan hook has not listed the marks yet, or from that list
- * until the first revision of its plan.
+ * Why the mark does not hold the plan text: only an edit of plan.md takes it off. A mark holds while
+ * plan.md is not edited on the disk and its committed text has the fingerprint of the mark. A mark of
+ * an older edition holds while the plan text equals the text of its plan commit: with a fingerprint of
+ * the effective plan of that time, or without one — from the list, or before the plan hook wrote it.
  */
 function fingerprintFault(mark, task) {
     const again = 'the roles read it again, then a window of the exact form';
-    if (mark.planSha256) {
-        if (!mark.planPath) return 'the approval mark names no path of the plan';
-        const { plan, grillHash } = currentOf(dirname(mark.planPath));
-        if (!plan || plan.hash !== mark.planSha256) return `the effective plan changed after the approval: ${again}`;
-        return mark.grillSha256 === grillHash ? null : `the grill changed after the approval: ${again}`;
+    let path = mark.planPath;
+    if (!mark.planSha256) {
+        if (existsSync(legacyPath())) {
+            let legacy = [];
+            try {
+                legacy = JSON.parse(readFileSync(legacyPath(), 'utf8'));
+            } catch {
+                legacy = [];
+            }
+            const held = (Array.isArray(legacy) ? legacy : []).find((one) => one?.plan === mark.plan && String(one?.branch ?? '').startsWith(`${task}-`));
+            if (!held) return `the approval mark has no fingerprint and is not in the legacy list: ${again}`;
+            path = held.planPath ?? `docs/tasks/${held.branch}/plan.md`;
+        } else if (!path) return null;
     }
-    if (!existsSync(legacyPath())) return null;
-    let legacy = [];
-    try {
-        legacy = JSON.parse(readFileSync(legacyPath(), 'utf8'));
-    } catch {
-        legacy = [];
-    }
-    const held = (Array.isArray(legacy) ? legacy : []).find((one) => one?.plan === mark.plan && String(one?.branch ?? '').startsWith(`${task}-`));
-    if (!held) return `the approval mark has no fingerprint and is not in the legacy list: ${again}`;
-    const revised = /\n## Revisions\n/.test(currentOf(dirname(held.planPath ?? `docs/tasks/${held.branch}/plan.md`)).plan?.text ?? '');
-    return revised ? `the plan of a legacy mark was revised: ${again}` : null;
+    if (!path) return 'the approval mark names no path of the plan';
+    const git = openGit();
+    const at = planTextAt(git, dirname(path));
+    if (!at) return `the branch holds no plan: ${again}`;
+    if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
+    if (mark.planSha256 === at.hash) return null;
+    if (mark.plan && sameText(git.versionAt(path, mark.plan), at.text)) return null;
+    return `the plan text changed after the approval: ${again}`;
 }
 
 /** The name of the record directory of a working copy. */
