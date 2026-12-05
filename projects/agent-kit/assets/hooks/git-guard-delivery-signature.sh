@@ -149,21 +149,27 @@ if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}git([[:space:]]|\$)" \
         && ! printf '%s' "$cmd" | grep -q -- '--dry-run'; } \
         || printf '%s' "$cmd" | grep -qE '(^|[[:space:]])commit([[:space:]]|$)'; }; then
     # The signature handed in one word: `env $C git commit`, or `export $C` before the commit. zsh does
-    # not split the word, the four variables never reach git, and the commit leaves signed by the copy —
-    # judged here, before the commit, and before the contribution, which is still clean. The bodies of
-    # heredocs are cut first: a commit message may quote the form. Silent where no mail is declared.
-    _pack='"?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?"?'
-    _at='(^|[;&|(]|&&|\|\|)[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
-    _git='git([[:space:]]+[^[:space:];&|]+)*[[:space:]]+commit([[:space:]]|$)'
-    _text="$(printf '%s\n' "$cmd" | { command -v rt_no_heredocs >/dev/null 2>&1 && rt_no_heredocs || cat; })"
-    _what="$(printf '%s\n' "$_text" | grep -oE "${_at}env([[:space:]]+[^[:space:];&|]+)*[[:space:]]+${_pack}([[:space:]]+[^[:space:];&|]+)*[[:space:]]+${_git}" | head -1)"
-    [ -z "$_what" ] && printf '%s\n' "$_text" | grep -qE "${RT_CMD_BOUND}${_git}" \
-        && _what="$(printf '%s\n' "$_text" | grep -oE "${_at}(export|typeset|declare)([[:space:]]+-[^[:space:]]+)*[[:space:]]+${_pack}" | head -1)"
-    if [ -n "$_what" ] && [ -n "$commit_email" ]; then
-        _login="${commit_email%%@*}"; _login="${_login##*+}"
-        refuse commit_packed_identity "$(jq -cn --arg w "$(printf '%s' "$_what" | sed -E 's/^[;&|([:space:]]+//')" \
-            --arg l "GIT_AUTHOR_NAME=\"${_login}\" GIT_AUTHOR_EMAIL=\"${commit_email}\" GIT_COMMITTER_NAME=\"${_login}\" GIT_COMMITTER_EMAIL=\"${commit_email}\" git commit …" \
-            '{what:$w, last:$l}')"
+    # not split the word, the signature variables do not reach git as written, and the commit leaves
+    # signed by the copy — judged before the commit, while the contribution is still clean. The call is
+    # the shared sign, over the text without heredoc bodies and quoted strings: a message may quote the
+    # form. Both cutters come from the delivery guard; without them, or without a mail, it is silent.
+    if [ -n "$commit_email" ] && command -v rt_bare >/dev/null 2>&1 && command -v rt_no_heredocs >/dev/null 2>&1; then
+        _var='\$\{?[A-Za-z_][A-Za-z0-9_]*\}?'
+        _commit="${RT_CMD_BOUND}git[[:space:]]+(-[^[:space:]]+([[:space:]]+[^-[:space:];&|][^[:space:];&|]*)?[[:space:]]+)*commit([[:space:]]|\$)"
+        _text="$(printf '%s\n' "$cmd" | rt_no_heredocs | sed -E "s/\"(${_var})\"/\\1/g" | rt_bare)"
+        _what="$(printf '%s\n' "$_text" | grep -oE "$_commit" \
+            | grep -E "(^|[[:space:];&|(])env([[:space:]]+(-[^[:space:]uPSC-][^[:space:]]*|--[^[:space:]]+|-[uPSC][[:space:]]*[^[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+${_var}([[:space:]]|\$)" \
+            | head -1 | sed -E 's/^(.*[[:space:];&|(])?(env[[:space:]])/\2/')"
+        [ -z "$_what" ] && printf '%s\n' "$_text" | grep -qE "$_commit" \
+            && _what="$(printf '%s\n' "$_text" | grep -oE "(^|[;&|(]|&&|\|\|)[[:space:]]*(export|typeset|declare)([[:space:]]+-[^[:space:]]+)*[[:space:]]+${_var}" \
+                | head -1 | sed -E 's/^[;&|([:space:]]+//')"
+        if [ -n "$_what" ]; then
+            _login="${commit_email%%@*}"; _login="${_login##*+}"
+            _rest="$(printf '%s\n' "$cmd" | awk '{ i = index($0, " commit"); if (i) { print substr($0, i + 7); exit } }')"
+            refuse commit_packed_identity "$(jq -cn --arg w "$_what" \
+                --arg l "GIT_AUTHOR_NAME=\"${_login}\" GIT_AUTHOR_EMAIL=\"${commit_email}\" GIT_COMMITTER_NAME=\"${_login}\" GIT_COMMITTER_EMAIL=\"${commit_email}\" git commit${_rest}" \
+                '{what:$w, last:$l}')"
+        fi
     fi
     # Two conditions of silence. A tree that has not named the mail of the machine record gets no
     # requirement: the package has no machine record of its own, and an invented one would refuse
