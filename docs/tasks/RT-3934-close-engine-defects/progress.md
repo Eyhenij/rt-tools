@@ -46,7 +46,6 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
-- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — статьи пересмотра, диапазона и бюджета стоят в спеке, их пары в `plan-read/implementation.md` из следа повторяют статью дословно
 - **Числа бюджета читаются только из строки «Бюджет»** — строка «Данные» этого плана цитирует пример
   «new code files: 0», и замер конца этапов читал его как бюджет. Правка в `flow-decision.mjs:rowOf`,
   случай в наборе `flow-design.test.sh` под SC-AK-2189. Affected stage of the plan: 2.
