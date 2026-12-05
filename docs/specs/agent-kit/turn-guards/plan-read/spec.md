@@ -77,7 +77,8 @@ missing, or stays silent.
 
 - **Every file a branch changed outside the service directories is named by its approved plan.**
   The footprint, the Modules row or a line «Файл добавлен» of the progress names it; a laid-out copy is
-  named by its resource. The end of a turn and the push refuse a file outside the plan by its name.
+  named by its resource, a file of the root by its name with an extension or a leading dot. The end of a
+  turn and the push refuse a file outside the plan by its name.
 - **A branch without a plan and with code is refused.**
 - **A file of the branch grows only within the Budget of its plan.**
 - **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
