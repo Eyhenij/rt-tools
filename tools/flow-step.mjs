@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · fade7808744e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · 948236fa6b1a · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -45,7 +45,7 @@ export const RERUN_BUDGET_MS = 1_500_000;
 
 export const PROGRESS = 'progress.md';
 /** What the owner approved: these files stay as the commit of the plan holds them. */
-const FROZEN = ['plan.md', 'grill.md'];
+const FROZEN = ['plan.md'];
 
 /** A taken-apart folder put back for one run, or null; a live, broken or stray folder on disk refuses the step. */
 export function restoreFolder(git, folder) {
@@ -130,30 +130,31 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
 }
 
 /**
- * The plan of the checked-out branch as its commit wrote it: the commit that added the plan. A branch
- * of `words.legacyBranches` takes the newest commit that changed it — its plan was approved, and
- * edited by the owner's word, before the engine existed.
+ * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, and
+ * `text` the plan text, plan.md of the newest commit that added or changed it.
  */
-export function planOfBranch(git, words = {}) {
+export function planOfBranch(git) {
     const branch = git.branch();
     const folder = `docs/tasks/${branch}`;
     const path = `${folder}/plan.md`;
-    const legacy = (words.legacyBranches ?? []).includes(branch);
-    const sha = legacy
-        ? ([...git.commits()].reverse().find((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null)
-        : git.addedBy(path);
+    const sha = git.addedBy(path);
     if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
-    const text = git.versionAt(path, sha);
+    const text = git.versionAt(path, git.lastChangedBy(path) ?? sha);
     return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 
-/** The files that differ from the commit of the plan: the plan, the grill and every file that is no text; the other texts grow. */
+/**
+ * The files that differ from what the history holds: plan.md from the plan text, the commit of its last
+ * edit; every file of the folder that is no text from the start of the work. The grill and the other
+ * texts grow.
+ */
 export function changedSincePlan(git, plan, read = readFile) {
     const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
+    const at = (path) => (path.endsWith('/plan.md') ? (git.lastChangedBy(path) ?? plan.sha) : plan.sha);
     return git
         .filesAt(plan.folder, plan.sha)
         .filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)))
-        .filter((path) => read(path) !== git.versionAt(path, plan.sha));
+        .filter((path) => read(path) !== git.versionAt(path, at(path)));
 }
 
 /**

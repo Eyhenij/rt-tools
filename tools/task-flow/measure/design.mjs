@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/measure/design.mjs · e9ad516cad6d · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/measure/design.mjs · e486e19597ed · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
@@ -241,7 +241,7 @@ function listOf(git, design, coupling) {
     const branch = git.branch();
     const folder = taskFolder(branch);
     const sha = branch ? git.addedBy(`${folder}/plan.md`) : null;
-    const plan = sha ? git.versionAt(`${folder}/plan.md`, sha) : null;
+    const plan = sha ? git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) : null;
     const { state, rows } = plan === null ? { state: 'absent', rows: [] } : design.rows(plan);
     if (state !== 'table' && state !== 'none') return [];
     const head = headOf(git, sha);
