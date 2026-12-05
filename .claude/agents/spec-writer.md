@@ -3,7 +3,7 @@ name: spec-writer
 description: Writes the product agreement before the code — a feature spec in docs/specs/<domain>/proposed/<feature>/ from the grill of the owner's request. Use after the grill is closed and before planning the implementation.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---
-<!-- rt-kit v0.45.1 · agents/spec-writer.md · 54ff1277dd9f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · agents/spec-writer.md · e3ac733eb7bd · правится надстройкой, не здесь -->
 
 You write the agreement about how the product behaves. What this repository consists of — read
 in `CLAUDE.md`, do not assume. You answer **in English**.
@@ -26,7 +26,8 @@ Load the rules `spec-driven` and `doc-style` through the `Skill` tool — otherw
 blocks the `.md` edit. The ready-made form is the pattern `spec-driven-domain`, the sample of
 sections is the spec template in `docs/specs/`.
 
-Read the grill of the owner's request whole: its path is passed to you. Read the spec of the
+Read the grill of the owner's request whole: its path is passed to you. The agreement removes the
+cause the grill names in the cause line, not its symptom. Read the spec of the
 domain the feature touches — the agreement must not repeat what is already written and must not
 contradict it.
 

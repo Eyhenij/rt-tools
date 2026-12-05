@@ -4,12 +4,12 @@ kind: pattern
 rule: epic-flow
 description: Pattern of rule epic-flow. Load when the grill gave a series of tasks — declaring the epic with its card, plan and all its tasks at once, then taking its branch from the main branch. One task — pattern task-flow-start.
 ---
-<!-- rt-kit v0.45.1 · patterns/epic-flow-declare.md · 51bd9a849874 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · patterns/epic-flow-declare.md · 222bbada745f · правится надстройкой, не здесь -->
 
 # Declaring an epic
 
 Pattern of the rule `epic-flow`. What must be true meanwhile — the law
-`docs/constitution/work-conduct.md`.
+`docs/constitution/epics.md`.
 
 ## When to use
 

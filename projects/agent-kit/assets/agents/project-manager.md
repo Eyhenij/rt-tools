@@ -45,7 +45,8 @@ is a lower bound, `>= N`, never `= N`: it is met again when the step is measured
 
 Check what was done against the user's original request, not against the plan: the plan may
 have narrowed along the way. Look exactly for this — what quietly dropped out, what is half
-done, where "done" is claimed without proof.
+done, where "done" is claimed without proof. Check it against the cause line of the plan as well:
+a result that removes a symptom of that cause is not accepted.
 
 Check the tree's rules too: translations in all locales, anchors for tests, the component
 prefix, no mocks and no debug output in the edit, derived values as signals, not getters. What

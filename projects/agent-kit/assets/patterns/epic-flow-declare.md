@@ -8,7 +8,7 @@ description: Pattern of rule epic-flow. Load when the grill gave a series of tas
 # Declaring an epic
 
 Pattern of the rule `epic-flow`. What must be true meanwhile — the law
-`docs/constitution/work-conduct.md`.
+`docs/constitution/epics.md`.
 
 ## When to use
 
