@@ -28,6 +28,12 @@
  * of the first commit that added it to the tree, or `--layout <moment>`. A turn that ended there,
  * on a branch that carries the engine, while no release case of the description released it is
  * missed.
+ *
+ *   node owner-nudges.mjs --per-pr --since … --until … [--harness <prefix,…>] [--labels <tsv>] [--extract <file>]
+ *
+ * The measure per merged PR: the sessions of the window by kind, the PRs of the history tied each to
+ * one session, the owner events per PR, and with a labels file the interventions and wrong results
+ * per PR. It prints numbers only; the texts go to the extract, a file outside the tree.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, statSync } from 'node:fs';
@@ -94,12 +100,12 @@ export function windowOf({ until, since, days }) {
     return { from: to - days * DAY, to };
 }
 
-const inWindow = (entry, window) => {
+export const inWindow = (entry, window) => {
     const at = Date.parse(entry?.timestamp ?? '');
     return at >= window.from && at < window.to;
 };
 
-const partsOf = (entry) => (Array.isArray(entry?.message?.content) ? entry.message.content : []);
+export const partsOf = (entry) => (Array.isArray(entry?.message?.content) ? entry.message.content : []);
 
 /**
  * The text the owner typed in an entry, before a turn or during one, or null: a tool result, a menu
@@ -119,7 +125,7 @@ export function callsOf(entry) {
         .filter((id) => id !== null);
 }
 
-const textOf = (content) =>
+export const textOf = (content) =>
     typeof content === 'string'
         ? content
         : Array.isArray(content)
@@ -265,15 +271,20 @@ export const deadlocksLine = (series) =>
     `deadlocks: ${series.length} series of ${SERIES}+ stop refusals at one state and step, ${series.reduce((sum, s) => sum + s.refusals, 0)} refusals`;
 
 const USAGE =
-    'usage: node owner-nudges.mjs [--typed | --refusals | --deadlocks] (--days N | --since <date>) [--until <date>] [--root <dir>] [--tree <path>] [--flow <flow.js>]\n       node owner-nudges.mjs --missed --last N [--layout <moment>] [--root <dir>] [--tree <path>] [--flow <flow.js>]';
+    'usage: node owner-nudges.mjs [--typed | --refusals | --deadlocks] (--days N | --since <date>) [--until <date>] [--root <dir>] [--tree <path>] [--flow <flow.js>]\n       node owner-nudges.mjs --missed --last N [--layout <moment>] [--root <dir>] [--tree <path>] [--flow <flow.js>]\n       node owner-nudges.mjs --per-pr (--days N | --since <date>) [--until <date>] [--harness <prefix,…>] [--labels <tsv>] [--extract <file>] [--root <dir>] [--tree <path>]';
 
 /** The arguments of the command line, or a thrown error naming what is wrong. */
 export function parseArgs(argv) {
     const args = { mode: 'nudges' };
-    const modes = { '--typed': 'typed', '--refusals': 'refusals', '--deadlocks': 'deadlocks', '--missed': 'missed' };
-    const values = { '--days': 'days', '--since': 'since', '--until': 'until', '--root': 'root', '--tree': 'tree', '--flow': 'flow', '--last': 'last', '--layout': 'layout' };
+    const modes = { '--typed': 'typed', '--refusals': 'refusals', '--deadlocks': 'deadlocks', '--missed': 'missed', '--per-pr': 'perPr' };
+    const values = {
+        '--days': 'days', '--since': 'since', '--until': 'until', '--root': 'root', '--tree': 'tree', '--flow': 'flow', '--last': 'last', '--layout': 'layout',
+        '--harness': 'harness', '--labels': 'labels', '--extract': 'extract',
+    };
     for (let index = 0; index < argv.length; index += 1) {
         const arg = argv[index];
+        // pnpm hands the separator of `pnpm run <script> -- <args>` to the script as it is.
+        if (arg === '--') continue;
         if (arg in modes) {
             if (args.mode !== 'nudges') throw new Error('one measure at a time');
             args.mode = modes[arg];
@@ -380,6 +391,11 @@ async function main() {
         return;
     }
     const copies = readCopies(root, tree, window);
+    if (args.mode === 'perPr') {
+        const { runPerPr } = await import(pathToFileURL(join(dirname(fileURLToPath(import.meta.url)), 'owner-per-pr.mjs')).href);
+        runPerPr(copies, window, args, tree);
+        return;
+    }
     if (args.mode === 'typed') console.log(typedLine(measureTyped(copies, window)));
     else if (args.mode === 'refusals') console.log(refusalsLine(measureRefusals(copies, window)));
     else if (args.mode === 'deadlocks') console.log(deadlocksLine(findDeadlocks(copies, window)));
