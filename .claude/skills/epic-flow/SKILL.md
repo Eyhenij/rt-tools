@@ -4,7 +4,7 @@ kind: rule
 law: epics
 description: Rule under epics — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
 ---
-<!-- rt-kit v0.45.1 · rules/epic-flow.md · 4b7ff6c0b268 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · rules/epic-flow.md · be5d5d1fc8a1 · правится надстройкой, не здесь -->
 
 # Epics — how it works here
 
@@ -33,7 +33,7 @@ end of a turn — `turn-conduct`.
 - **The epic branch is taken before the first task of the epic, not with it.**
 - **The epic card moves to in progress by the same turn that takes its first task.**
 - **The next task is taken from the epic plan, and the queue list is asked only where there is no
-  epic.**
+  epic.** The plan answers which task comes next and whether it moved to another epic.
 - **Which epic this working copy leads is read from the table of assignments, and the owner writes
   it.** A queue card is no order; a guard refuses work until then.
 - **An epic is not closed by a sign confirmed by reading alone.** Checked: a command and its

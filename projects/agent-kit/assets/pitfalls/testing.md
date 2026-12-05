@@ -99,6 +99,10 @@ The rule is `testing`; the articles that hold the law stand there.
   same tip an hour earlier means the search is not in the edit: a fixture's expiry date, a leap
   day, the day rolling over in universal time, the machine's time zone. A test waited two days
   and turned red by itself — the run fell four minutes after the date written in its fixture.
+- **A scenario number in the data of a test is a reference for the spec check.** The check reads every
+  `SC-…` in a test file as a scenario the spec must carry, the sample data of a fixture included. A
+  number invented for data is written with five digits, past every number the specs issue, and the
+  refusal of the check says so.
 
 ## What stood in the articles
 

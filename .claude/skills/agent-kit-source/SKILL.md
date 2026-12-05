@@ -13,6 +13,7 @@ Cold part: `pitfalls.md` — the whole text, every section and article with its 
 - **The place of an edit is held by a guard, not by memory.**
 - **A write over a non-empty override is refused by a second guard.**
 - **The build cache goes stale silently.**
+- **A package text is weighed as laid out, not as written:** `node tools/check-file-size.mjs` after `sync`.
 
 ## Pitfalls
 
@@ -30,6 +31,8 @@ Cold part: `pitfalls.md` — the whole text, every section and article with its 
   must.**
 - **A change of what a text orders is searched across the package by meaning, not by its old
   words.**
+- **A check that reads an optional command of the tree puts every row that reads it into a tree
+  without that command.**
 
 ## Names and techniques
 

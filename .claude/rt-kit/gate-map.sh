@@ -139,10 +139,18 @@ skill_for() {
                     return 0
                     ;;
 
+                # The suites of the package: the rule of the package source, and the testing rule —
+                # a scenario number in their data is read by the spec check, and their output by nx.
+                */projects/agent-kit/tests/*)
+                    printf '%s\n' 'agent-kit-source'
+                    printf '%s\n' 'testing'
+                    return 0
+                    ;;
+
                 # The executable part of the package source: the hooks, the checks, the defaults,
                 # the roles, the samples. It is edited here, and it reaches a tree only by a build
                 # and a layout.
-                */projects/agent-kit/assets/* | */projects/agent-kit/tests/*)
+                */projects/agent-kit/assets/*)
                     printf '%s\n' 'agent-kit-source'
                     return 0
                     ;;

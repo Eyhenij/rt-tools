@@ -38,7 +38,7 @@ grep -rl "<what was done>" docs/archive/   # by content
 ## The record is built, not written
 
 ```bash
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 ```
 
 The command writes the record of the branch, takes the task folder off the disk and the index and
@@ -63,7 +63,9 @@ from that run only inside the task folder. Anything else refuses and names the r
 
 What the command cannot know the executor writes into the decisions of the progress before the set,
 by the commit of the last round, and without either item it refuses: `- **Цена:** …` and
-`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». The folder
+`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». An item is
+said by a letter or a digit: a dash or an empty value is refused, so work that cost nothing beyond its plan
+writes «по плану». The folder
 goes with no files but its own; a script the commit of the plan holds leaves with it. A refusal writes
 and removes nothing.
 

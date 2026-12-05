@@ -60,6 +60,10 @@ repo "$(price '- **Цена:**')"
 refused "no price among the decisions: the item is empty" 'do not say «Цена»'
 repo "$(price '- **Цена:**\n- Другое решение.')"
 refused "no price among the decisions: an empty item before another" 'do not say «Цена»'
+repo "$(price '- **Цена:** —')"
+refused "a price given by a dash names what to write" 'work that cost nothing beyond its plan writes «по плану»'
+repo "$(price '- **Цена:** по плану')"
+report "a price written as the refusal names it is taken" "$(code_of)" 0
 repo "$(price '- **Цена:** 15 %')"
 report "a price given by a number is taken" "$(code_of)" 0
 repo "$(price '- **Цена:** <сколько>\n- **Цена:** сутки')"

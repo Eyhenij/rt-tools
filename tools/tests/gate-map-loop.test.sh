@@ -37,6 +37,8 @@ report "an epic plan edit demands the loop" "$(loop edit "$P/docs/plans/x.md")" 
 report "a spec edit stays with its rule" "$(rules edit "$P/docs/specs/core/spec.md")" "spec-driven"
 report "a component edit stays with its rule" "$(rules edit "$P/projects/ui-kit-v2/src/x.component.ts")" "component-structure"
 report "a file with no rule stays silent" "$(rules edit "$P/README.txt")" ""
+report "a suite of the package demands its source rule and testing" "$(rules edit "$P/projects/agent-kit/tests/run.sh")" "agent-kit-source testing"
+report "a hook of the package stays with its source rule" "$(rules edit "$P/projects/agent-kit/assets/hooks/x.sh")" "agent-kit-source"
 
 report "task:new demands the loop" "$(loop bash "npm run task:new -- --outside-epic x --title y")" loop
 report "task:archive demands the rule of the archive record" "$(rules bash "npm run -s task:archive -- body.md --title 'x'" | grep -c archive-record)" 1
