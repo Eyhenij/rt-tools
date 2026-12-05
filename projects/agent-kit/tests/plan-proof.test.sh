@@ -61,6 +61,8 @@ all_read() {
     role gc goal-critic "PLAN-REVIEW $HG ok" "plan-read $F/grill.md"
     role qa qa-engineer "PLAN-REVIEW $HP ok" "plan-read $F/plan.md" "plan-run $F/plan.md"
 }
+# Отдача файла плана владельцу в запись сессии: $1 — отпечаток действующего текста.
+hand() { jq -cn --arg f "$R/.claude/handoff/plan-${1:0:12}.md" '{type:"assistant",message:{content:[{type:"tool_use",id:"h",name:"SendUserFile",input:{files:[$f],display:"render"}}]}}' >>"$P"; }
 PLAIN='{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}'
 # Вход хука: $1 — tool_input, $2 — инструмент.
 call() { jq -cn --argjson t "$1" --arg n "${2:-AskUserQuestion}" --arg p "$P" --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:$n,tool_input:$t,transcript_path:$p,cwd:$d}'; }
@@ -176,6 +178,7 @@ R="$R0"
 session full
 all_read
 WIN="$(eng plan-window)"
+hand "$HP"
 report "SC-AK-2130 — точная форма — проход" "$(decision "$(call "$WIN")")" PASS
 report "SC-AK-2130 — обычное окно при доказательствах — проход" "$(decision "$(call "$PLAIN")")" PASS
 two="$(printf '%s' "$WIN" | jq -c --argjson p "$PLAIN" '.questions += $p.questions')"
@@ -238,6 +241,7 @@ P_SAVED="$P" SUB_SAVED="$SUB"
 session e1
 for r in "ps product-strategist" "gc goal-critic"; do set -- $r; role "$1" "$2" "PLAN-REVIEW $HE ok" "plan-read $EP"; done
 role qa qa-engineer "PLAN-REVIEW $HE ok" "plan-read $EP" "plan-run $EP"
+hand "$HE"
 report "SC-AK-2172 — роли прочли план эпика — окно проходит" "$(decision "$(call "$EWIN")")" PASS
 HOME_R="$TMP/recs/$(printf '%s' "$R" | tr '/.' '--')"
 mkdir -p "$HOME_R" && cp -R "$TMP/e1" "$HOME_R/e1"

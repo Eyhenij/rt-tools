@@ -146,6 +146,7 @@ export function planAskInput(root, source) {
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
+        handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
 }
 

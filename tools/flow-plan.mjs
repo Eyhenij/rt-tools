@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-plan.mjs · 67e2ad30f40a · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · 5742ea77cb16 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -147,6 +147,7 @@ export function planAskInput(root, source) {
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
+        handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
 }
 

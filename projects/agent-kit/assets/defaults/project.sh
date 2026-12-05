@@ -114,6 +114,8 @@ RT_WINDOW_MARGIN_PCT="${RT_WINDOW_MARGIN_PCT:-5}"
 # handover section live in the progress and are committed, while the file retells them and does not
 # travel into history.
 RT_HANDOFF_DIR="${RT_HANDOFF_DIR:-.claude/handoff}"
+# The host tool that opens the plan file to the owner before its approval window; empty lifts the check.
+RT_PLAN_FILE_TOOL="${RT_PLAN_FILE_TOOL-SendUserFile}"
 
 # The commands that pass after the stop threshold: the session closes with them. Refusing them would
 # take away its only way to end. A call counts by the start of the line or right after a separator —

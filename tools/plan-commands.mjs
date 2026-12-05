@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · b6f069b2b448 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · 46b003a3c6fd · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -27,6 +27,7 @@ import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
+import { handedFault } from './plan-handed.mjs';
 import { runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -150,6 +151,8 @@ export function planAsk(ctx) {
     // The cause of a task plan stands in the plan and in its grill, where a grill is there to judge.
     const exists = (path) => existsSync(join(root, path));
     const taskCause = (text) => causeProblem(text, exists) ?? (grill === null ? null : causeProblem(grill, exists, { whole: true }));
+    // The owner approves what reached them whole: the effective text, handed as a file named by its fingerprint.
+    const handed = (hash, text) => (ctx.handed ? handedFault({ ...ctx.handed, calls: ctx.handed.calls(), root, hash, text }) : null);
     if (input.tool_name === 'ExitPlanMode') {
         const own = effectivePlan(String(input.tool_input?.plan ?? ''), '', []);
         const cause = taskCause(own);
@@ -170,6 +173,8 @@ export function planAsk(ctx) {
         const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
         const unread = analysisFault({ analyses, roles: ctx.roles(epic.text), records: ctx.records() });
         if (unread) return refuse(unread.text);
+        const unhanded = handed(epic.hash, epic.text);
+        if (unhanded) return refuse(unhanded);
         return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
     }
     const plan = planOf(git, folder);
@@ -189,6 +194,8 @@ export function planAsk(ctx) {
     if (cause) return refuse(`${cause} — ${AGAIN}`);
     const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);
     if (fault) return refuse(fault.text);
+    const unhanded = window.about && !held && handed(plan.hash, plan.text);
+    if (unhanded) return refuse(unhanded);
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
 }
 
