@@ -2,15 +2,23 @@
 
 ## Where we stand
 
-- **State:** `задача-взята`
-- **Stage:** план пишется
-- **Done:** разбор, договорённость, эпик RT-3958 и четыре задачи заведены; RT-3942 перевешена в эпик
-- **Next step:** план RT-3959, чтение ролями, `plan-red`, окно одобрения
+- **State:** `замысел-записан`
+- **Stage:** 1, шаг 1.1
+- **Done:** план RT-3959 (коммит 7654bf73f, отпечаток 64fdd0a5…) одобрен владельцем в окне 05.12,
+  `plan-red` записал отметку: восемь проверок шагов красные
+- **Next step:** шаг 1.1 — `git.lastChangedBy`, `planTextAt`, `fingerprintFault` и набор `approval-holds`
 - **PR:** not open yet
 
 ## Steps
 
-Шагов ещё нет: план пишется.
+- [>] 1.1 `git.lastChangedBy` и `planTextAt` читают текст плана, `fingerprintFault` судит отметку по нему без разбора и без sha, новый набор проверяет ход работы, разбор, правку плана, старые отметки и перебазирование
+- [ ] 1.2 Сверка записи сессии и ответа уходит в момент записи `plan-red`, `approvalFault` судит только форму отметки и текст плана
+- [ ] 1.3 `plan-red` запускает проверки нового текста на дереве начала работы и отказывает при незакоммиченной правке, читатели плана берут новый текст и старое начало работы
+- [ ] 1.4 `changedSincePlan` сравнивает plan.md с текстом последней правки и не держит grill.md, второй случай SC-AK-1539 и случай SC-AK-1407 заменены случаями SC-AK-2331, сценарии SC-AK-1407 и SC-AK-1539 и привязка SC-AK-1539 в спеке `flow-script` говорят о тексте последней правки
+- [ ] 2.1 `plan-read`, `plan-window`, `plan-ask-call` и `plan-red` берут отпечаток текста плана, роли доказывают чтение текста плана при строке пересмотра в progress
+- [ ] 2.2 `plan-drift-call` пишет «план изменён после одобрения» только после правки plan.md
+- [ ] 2.3 Разложенные копии совпадают с ресурсами пакета, все наборы окна, отметки и читателей плана зелёные
+- [ ] 3.1 Черновик `plan-approval-once` получает сценарии SC-AK-2322…2331 со ссылками на наборы и термин «начало работы», `node tools/check-specs.mjs` зелёный
 
 ## Decisions along the way
 
@@ -19,9 +27,65 @@
   эпика RT-3869 о RT-3942 правится в ветке того эпика при следующем заходе в неё. Affected stage of the
   plan: нет.
 
+- **Бывший случай SC-AK-1407 становится случаем SC-AK-2331 «правка разбора шаг не отказывает»** — критик
+  цели в четвёртом круге назвал неясным, под каким номером он окажется; счёт шага 1.4 (`>= 2`) это
+  покрывает. Строка привязки SC-AK-1407 в `docs/specs/agent-kit/turn-guards/flow-script/implementation.md`
+  правится в шаге 1.4 (находка стратега). Affected stage of the plan: 1.
+- **Сам этап плана RT-3959 повторил тупик, который чинит эпик** — окно пропустил `plan-ask-guard`, а
+  `plan-red` после ответа владельца отказал: `goal-critic` должен кончать ответ строкой по отпечатку
+  разбора, а не плана; запуск `qa-engineer` в возобновлённом экземпляре не засчитан; без
+  `RT_FLOW_TRANSCRIPT` запись сессии не найдена. Это входы задачи RT-3961. Affected stage of the plan: нет.
+
+- **Пункт 2.3 плана правлен после одобрения по слову владельца «Да, правь 2.3 (Recommended)»** — запуск
+  плана ролью QA шёл ~4 мин и уходил в фон через 180 с. Теперь проверка начинается с набора
+  `approval-holds`; замер до работы — 139 с, все шаги красные, отпечаток 64fdd0a5…. Нужно новое окно.
+  Affected stage of the plan: 2.
+- **Задача RT-3964 заведена в эпик первой после RT-3959 по слову владельца «Задачей эпика первой
+  (Recommended)»** — механические находки ролей уходят в `plan-claims`. Строка плана эпика вносится в
+  ветку эпика. Affected stage of the plan: нет.
+
 ## Sessions
 
 ### 2026-12-05
 
 - Изучено 68 журналов, 148 записей приёмника, опрошено 8 сессий (ответили 6). Заведены эпик RT-3958 и
   задачи RT-3959–RT-3962, план эпика отправлен.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/plan-approval
+**Branch:** RT-3959-approval-holds-plan-text
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** план одобрен владельцем в окне 05.12 («Одобряю план RT-3959»), отметка ещё не записана
+- **Next step:** `plan-red` с `RT_FLOW_TRANSCRIPT=~/.claude/projects/-Users-eyhenij-WebstormProjects-rt-tools/f225deb6-bf47-47f9-a3da-09451d3a828f.jsonl`;
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3959-approval-holds-plan-text/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M .claude/rt-kit/assignments.md
+ M docs/tasks/RT-3959-approval-holds-plan-text/progress.md
+?? docs/tasks/RT-3960-window-last-full-path/
+?? docs/tasks/RT-3961-one-step-reading/
+?? docs/tasks/RT-3962-plan-texts-release/
+?? docs/tasks/RT-3964-plan-claims-mechanics/
+```
+
+### Commits over the main branch
+
+```
+7654bf73f docs(rt:agent-kit): план RT-3959 — отметку одобрения держит текст файла плана (RT-3959)
+5eded4254 docs(rt:agent-kit): разбор этапа плана и договорённость об одном одобрении (RT-3959)
+daa97cfb3 docs: план эпика RT-3958 — точки, порядок задач и стопка веток (RT-3958)
+b1d8af3da docs: план эпика RT-3958
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
