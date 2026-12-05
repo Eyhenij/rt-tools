@@ -85,8 +85,9 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
     let ranOut = null;
     const before = snapshot(root, marksDir);
     for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
-    // A step replaced in the progress runs its replacement: the effective text carries the line under «Revisions».
-    const revisions = String(text).split(/^## Revisions$/m)[1] ?? '';
+    // A step replaced in the progress runs its replacement: the effective text carries the line under its last «Revisions».
+    const parts = String(text).split(/^## Revisions$/m);
+    const revisions = parts.length > 1 ? parts.at(-1) : '';
     for (const step of steps.ofPlan(text).map((planned) => ({ ...planned, ...replacedCheck(revisions, planned.number, planned) }))) {
         if (!step.command) continue;
         const run = left() > 0 ? runCheck(step.command, left(), root) : { timedOut: true };

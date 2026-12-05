@@ -95,10 +95,9 @@ import { buildModel } from '$TESTS/../assets/checks/flow-model.mjs';
 import { flowPath } from '$TESTS/../assets/checks/task-flow-script.mjs';
 import { isWriteCommand } from '$TESTS/../assets/checks/flow-data.mjs';
 const { words } = buildModel(flowPath());
-const forms = ['gh pr view 1 --json state', 'gh pr checks 1', 'gh pr merge 1', 'gh pr checkout 1', 'gh pr update-branch 1', 'gh pr -R a/b merge 1', 'gh pr --repo=a/b merge 1', 'gh pr -Ra/b merge 1', 'gh pr -R \\'a b\\' merge 1'];
-console.log(forms.map((form) => (isWriteCommand(form, words) ? 'w' : 'r')).join(''));
+console.log(['gh pr view 1 --json state', 'gh pr checks 1', 'gh pr merge 1', 'gh pr checkout 1', 'gh pr update-branch 1', 'gh pr -R a/b merge 1', 'gh pr --repo=a/b merge 1', 'gh pr -Ra/b merge 1', 'gh pr -R \\'a b\\' merge 1', 'gh pr -R \"a/b\"x merge 1'].map((form) => (isWriteCommand(form, words) ? 'w' : 'r')).join(''));
 " 2>&1)"
-report "step: SC-AK-2186 — view и checks читают; merge, checkout, update-branch и merge с -R/-R слитно/--repo пишут" "$got" 'rrwwwwwww'
+report "step: SC-AK-2186 — view и checks читают; merge, checkout, update-branch и merge с -R/-R слитно/--repo пишут" "$got" 'rrwwwwwwww'
 
 # SC-AK-1407 — разбор отличается от коммита плана; прочие записи папки растут
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"

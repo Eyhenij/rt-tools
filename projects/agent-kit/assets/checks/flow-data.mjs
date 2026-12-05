@@ -99,7 +99,7 @@ export function commandHead(part) {
         .trim()
         .replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+)+/, '')
         .replace(/^git(?:\s+(?:-c|-C)\s+(?:"[^"]*"|'[^']*'|\S+))+/, 'git')
-        .replace(/^gh\s+pr(?:\s+(?:-R\s*|--repo(?:=|\s+))(?:"[^"]*"|'[^']*'|\S+))+/, 'gh pr');
+        .replace(/^gh\s+pr(?:\s+(?:-R\s*|--repo(?:=|\s+))(?:"[^"]*"|'[^']*'|[^\s"']+)+)+/, 'gh pr');
 }
 
 /** A shell command is a write command: one of its parts begins with an entry of `words.write`. */
