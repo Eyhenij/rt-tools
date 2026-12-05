@@ -102,10 +102,6 @@ missing, or stays silent.
 - **On an epic branch a window about the plan stands after the roles read the epic plan, and only in the exact form.**
   The fingerprint of the epic plan ignores the column «Состояние»: a merged task does not reopen it.
 - **`plan-red` on an epic branch writes the approval mark of the epic plan.**
-- **A task plan without the cause line and its source is not written.** The source is a path on disk, a card,
-  a task key or the owner's word; a placeholder is none.
-- **A window about an epic plan stands only with the cause line, and with an analysis as its source only after the roles of the path read it.**
-  Each role gives the cause in its answer as a line «Cause:».
 
 ### The measure
 
@@ -175,4 +171,3 @@ None.
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
-- 2026-12-05 — RT-3914: the task plan and the epic plan carry the cause line; the analysis it names is read by the roles.
