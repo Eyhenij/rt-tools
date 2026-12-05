@@ -2,39 +2,35 @@
 
 ## Where we stand
 
-Rewritten by every session, not appended to.
-
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — Запуск плана
+- **Done:** разбор, план; три роли дали `ok` на отпечаток `bbeb6412`; план одобрен владельцем 05.12, метка `plan-red` записана
+- **Next step:** этап 1, шаг 1.1
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
-- `[x]` done · `[>]` going on right now · `[ ]` not begun
-
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Предел запуска плана — 150 с
+- [ ] 1.2 Шаг, на котором кончился предел, назван одной строкой с номером шага и словом timeout
+- [ ] 1.3 Набор, на котором кончился предел, назван строкой с путём и словом timeout
+- [ ] 1.4 Запуск берёт проверку шага с заменой из хода работы
+- [ ] 1.5 Доказательство запуска называет шаг или набор предела
+- [ ] 2.1 Список `write` называет тринадцать пишущих подкоманд `gh pr` и не называет `gh pr` целиком
+- [ ] 2.2 Описание хода работы называет те же подкоманды
+- [ ] 2.3 Голова команды снимает `-R` и `--repo` после `gh pr`
+- [ ] 3.1 Сценарии SC-AK-2184 и SC-AK-2185 в наборе plan-proof
+- [ ] 3.2 Сценарий SC-AK-2186 в наборе шагов
+- [ ] 3.3 Сценарии в спеке домена
+- [ ] 3.4 Строка в журнале пакета
+- [ ] 3.5 Раскладка несёт новый предел
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Первое чтение плана ролями дало три блокера** — предел на наборе молчал, шесть пишущих подкоманд
+  `gh pr` выпадали, `-R` обходил список. План переписан до одобрения. Affected stage of the plan: 1, 2.
 
 ## Sessions
 
-### <date>
+### 2026-12-05
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
+- Разбор и план; роли: первое чтение — 3 блокера, второе — `ok` у всех трёх.
