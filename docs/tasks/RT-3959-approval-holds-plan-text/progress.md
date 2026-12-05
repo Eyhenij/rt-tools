@@ -100,6 +100,9 @@
 - **Файл добавлен:** `projects/agent-kit/tests/flow-step-guard.test.sh` — случаи сверки записи переписаны
 - **Файл добавлен:** `projects/agent-kit/tests/task-flow-script-archive.test.sh` — случай разбора под рост grill.md
 - **Файл добавлен:** `docs/plans/plan-approval-once.md` — строки черновиков, признаки B3 и B4, RT-3964 в составе
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/spec.md` — выход 8 судит решение по тексту плана, второй круг ревью
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/implementation.md` — привязка той же статьи
+- **Файл добавлен:** `projects/agent-kit/tests/flow-design.test.sh` — случай SC-AK-1974 судит последнюю правку плана
 
 ## Первый круг ревью
 
