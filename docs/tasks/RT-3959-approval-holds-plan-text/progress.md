@@ -62,6 +62,12 @@
   переиспользуются, их место заняли SC-AK-2326, SC-AK-2329, SC-AK-2323 черновика. Остальные тексты
   (статьи SC-AK-2136, SC-AK-2138, термины «The effective plan») остаются RT-3962. Отказ от плана в
   части «тексты — RT-3962». Affected stage of the plan: 3.
+- **Превышение: новых файлов кода 1 при бюджете 0** — это набор `projects/agent-kit/tests/approval-holds.test.sh`,
+  план назвал его строкой «new test files: 1»; измеритель решения считает наборы `.sh` файлами кода.
+  Affected stage of the plan: 1.
+- **`records.mjs` берёт текст плана через `plan-text.mjs:heldText`, а не через `git.mjs`** — так его
+  исходящие связи остаются 3, как в решении; `heldText` открывает историю копии и сверяет текст
+  коммита старой отметки. Affected stage of the plan: 1.
 
 ## Sessions
 

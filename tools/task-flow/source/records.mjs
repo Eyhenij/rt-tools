@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/records.mjs · 01582b3f7ed7 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/records.mjs · 54fd1f3b8b79 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -21,8 +21,7 @@ import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { approvalOf, wordOf } from './owner.mjs';
-import { open as openGit } from './git.mjs';
-import { planHash, planTextAt } from './plan-text.mjs';
+import { heldText } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
 
 /**
@@ -43,9 +42,6 @@ export const legacyPath = (root = process.cwd()) => {
     const common = spawnSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
     return join(common, 'rt-kit', 'approval-legacy.json');
 };
-
-/** The texts are the same plan text: line ends and trailing spaces aside. */
-const sameText = (one, other) => one !== null && other !== null && planHash(one) === planHash(other);
 
 /**
  * Why the mark does not hold the plan text: only an edit of plan.md takes it off. A mark holds while
@@ -70,12 +66,11 @@ function fingerprintFault(mark, task) {
         } else if (!path) return null;
     }
     if (!path) return 'the approval mark names no path of the plan';
-    const git = openGit();
-    const at = planTextAt(git, dirname(path));
+    const at = heldText(dirname(path));
     if (!at) return `the branch holds no plan: ${again}`;
     if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
     if (mark.planSha256 === at.hash) return null;
-    if (mark.plan && sameText(git.versionAt(path, mark.plan), at.text)) return null;
+    if (mark.plan && at.sameAt(mark.plan)) return null;
     return `the plan text changed after the approval: ${again}`;
 }
 

@@ -13,11 +13,15 @@
  *                                   added plan.md (the start of the work), `sha` the newest commit that added
  *                                   or changed it, `text` plan.md of `sha`, `hash` its fingerprint, `edited`
  *                                   the working plan.md differs from it; null where the branch added no plan
+ *   heldText(folder)                the same read by the history of this copy, and `sameAt(sha)` — plan.md of
+ *                                   that commit is the plan text, line ends and trailing spaces aside
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder: the plan text
  *                                   with the revisions of the course of work; `sha` is the start of the work
  */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+
+import { open as openGit } from './git.mjs';
 
 /** The text a fingerprint is taken of: line ends without `\r`, lines without trailing spaces. */
 const normalized = (text) =>
@@ -84,6 +88,13 @@ export function planTextAt(git, folder) {
     const text = git.versionAt(file, sha) ?? '';
     const edited = existsSync(file) && normalized(readFileSync(file, 'utf8')) !== normalized(text);
     return { base, sha, text, hash: planHash(effectivePlan(text, '', [])), edited };
+}
+
+export function heldText(folder) {
+    const git = openGit();
+    const at = planTextAt(git, folder);
+    const sameAt = (sha) => at !== null && planHash(git.versionAt(`${folder}/plan.md`, sha) ?? '\0') === planHash(at.text);
+    return at && { ...at, sameAt };
 }
 
 /**
