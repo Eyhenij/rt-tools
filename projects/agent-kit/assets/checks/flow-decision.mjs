@@ -17,7 +17,21 @@ const MOVED = /(?<!\p{L})(?:переезжа(?:ет|ют) в|moves? to)(?!\p{L})
 const LIMIT = /`([^`\s]+)`[^`;]*?(?<!\p{L})(до|плюс|up to|plus)\s+(\d+)/giu;
 const NEW_FILES = /(?:новых файлов кода|new code files):\s*(\d+)/iu;
 const NEW_DEPENDENCIES = /(?:новых зависимостей|new dependencies):\s*(\d+)/iu;
-const SCENARIO = /\bSC-[A-Z]{2,4}-\d+\b/g;
+/** A number, or a range «SC-X-A…SC-X-B», «SC-X-A…B», «SC-X-A–B», «SC-X-A — SC-X-B». */
+const SCENARIO = /\bSC-([A-Z]{2,4})-(\d+)(?:\s*(?:…|\.\.\.?|–)\s*(?:SC-([A-Z]{2,4})-)?|\s+—\s+SC-([A-Z]{2,4})-)(\d+)\b|\bSC-([A-Z]{2,4})-(\d+)\b/g;
+
+/** The numbers of a text, every range spelled out; a reversed one, one over 100 numbers or ends of two prefixes give the two ends. */
+export function scenariosOf(text) {
+    return [...String(text ?? '').matchAll(SCENARIO)].flatMap((m) => {
+        if (m[6]) return [`SC-${m[6]}-${m[7]}`];
+        const [prefix, from, other, to] = [m[1], Number(m[2]), m[3] ?? m[4] ?? m[1], Number(m[5])];
+        if (other !== prefix || to < from || to - from > 100) return [`SC-${prefix}-${from}`, `SC-${other}-${to}`];
+        return Array.from({ length: to - from + 1 }, (_, n) => `SC-${prefix}-${from + n}`);
+    });
+}
+
+/** The numbers a plan declares new: after «новые:» («new:»), up to «;» or the end of the cell. */
+export const newScenariosOf = (text) => [...String(text ?? '').matchAll(/(?<!\p{L})(?:новые|new)\s*:([^;|]*)/giu)].flatMap(([, part]) => scenariosOf(part));
 
 const isBlank = (text) => /^<[^<>]+>$/.test(text.trim());
 const isReason = (text) => !isBlank(text) && (text.match(/\p{L}{2,}/gu) ?? []).length >= 2;
@@ -109,7 +123,7 @@ function rowOf(line) {
         newFiles: NEW_FILES.test(text) ? Number(NEW_FILES.exec(text)[1]) : null,
         newDependencies: NEW_DEPENDENCIES.test(text) ? Number(NEW_DEPENDENCIES.exec(text)[1]) : null,
         suites: tokens.filter(isSuite),
-        scenarios: text.match(SCENARIO) ?? [],
+        scenarios: scenariosOf(text),
     };
 }
 

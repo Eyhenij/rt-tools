@@ -19,9 +19,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
-- [>] 1.1 Номера текста с развёрнутыми диапазонами
-- [ ] 1.2 Номера после слова «новые:»
-- [ ] 2.1 Занятый новый номер отказан
+- [x] 1.1 Номера текста с развёрнутыми диапазонами
+- [x] 1.2 Номера после слова «новые:»
+- [>] 2.1 Занятый новый номер отказан
 - [ ] 2.2 Занятые номера читаются из заголовков сценариев дерева
 - [ ] 2.3 Бюджет новых файлов кода не считает наборы
 - [ ] 2.4 Форма бюджета говорит, что набор не считается

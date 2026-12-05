@@ -157,4 +157,17 @@ mkdir -p "$FD/.git/rt-kit/approval" && printf '{}\n' > "$FD/.git/rt-kit/approval
 report "SC-AK-1973 — план с меткой не судится ни записью, ни plan-red" \
     "$(fd_write "$(printf '# Plan\n')" "$FD/docs/tasks/RT-5-after/plan.md")$(fd_red | grep -c "$REFUSED")" 0
 
+# --- SC-AK-2187 — диапазон в строке «Данные» читается целиком, новые номера — после «новые:» ----------
+sc() { fd_read 'Данные' "$1" 'r.scenarios.join(" ")'; }
+report "SC-AK-2187 — «A…B», «A…n», «A–n», «A — B» — все номера" \
+    "$(sc 'SC-AK-1…SC-AK-3; SC-AK-7…8; SC-AK-11–12; SC-AK-20 — SC-AK-21, `a.test.sh`')" \
+    'SC-AK-1 SC-AK-2 SC-AK-3 SC-AK-7 SC-AK-8 SC-AK-11 SC-AK-12 SC-AK-20 SC-AK-21'
+report "SC-AK-2187 — обратный, длиннее 100 и с двумя префиксами — два конца" \
+    "$(sc 'SC-AK-9…SC-AK-5; SC-AK-1…SC-AK-200; SC-AK-1…SC-KT-3, `a.test.sh`')" \
+    'SC-AK-9 SC-AK-5 SC-AK-1 SC-AK-200 SC-AK-1 SC-KT-3'
+report "SC-AK-2187 — номер и тире прозы не диапазон" "$(sc 'SC-AK-5 — сценарий 7, `a.test.sh`')" 'SC-AK-5'
+newsc() { node -e 'import(process.argv[1]).then(m => console.log(m.newScenariosOf(process.argv[2]).join(" ") || "нет"))' "$CHECKS/flow-decision.mjs" "$1"; }
+report "SC-AK-2187 — новые — после «новые:» до «;», ссылка вне" "$(newsc 'ссылка SC-AK-1; Новые: SC-AK-5…SC-AK-6, SC-AK-9; ещё SC-AK-2')" 'SC-AK-5 SC-AK-6 SC-AK-9'
+report "SC-AK-2187 — «new:» и конец ячейки" "$(newsc 'ref SC-AK-1 | new: SC-AK-4 | SC-AK-8')" 'SC-AK-4'
+
 suite_result "раздел «Решение» в плане"
