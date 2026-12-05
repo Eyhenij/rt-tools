@@ -72,6 +72,7 @@ export function gitDouble({ branch = '', commits = [], main = [], local = [] }) 
             return null;
         },
         addedBy: (path) => changes.find((c) => c.added.includes(path))?.sha ?? null,
+        lastChangedBy: (path) => changes.findLast((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null,
         everExisted: (path) => snapshots.some((s) => Object.keys(s).some((k) => inside(path, k))) || main.some((k) => inside(path, k)),
         existsAtHead: (path) => Object.keys(snapshots.at(-1) ?? {}).some((k) => inside(path, k)),
         branches: (prefix) => local.filter((b) => b.name.startsWith(prefix)),

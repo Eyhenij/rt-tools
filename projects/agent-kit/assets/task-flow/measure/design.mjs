@@ -240,7 +240,7 @@ function listOf(git, design, coupling) {
     const branch = git.branch();
     const folder = taskFolder(branch);
     const sha = branch ? git.addedBy(`${folder}/plan.md`) : null;
-    const plan = sha ? git.versionAt(`${folder}/plan.md`, sha) : null;
+    const plan = sha ? git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) : null;
     const { state, rows } = plan === null ? { state: 'absent', rows: [] } : design.rows(plan);
     if (state !== 'table' && state !== 'none') return [];
     const head = headOf(git, sha);

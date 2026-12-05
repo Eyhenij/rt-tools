@@ -129,20 +129,16 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
 }
 
 /**
- * The plan of the checked-out branch as its commit wrote it: the commit that added the plan. A branch
- * of `words.legacyBranches` takes the newest commit that changed it — its plan was approved, and
- * edited by the owner's word, before the engine existed.
+ * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, and
+ * `text` the plan text, plan.md of the newest commit that added or changed it.
  */
-export function planOfBranch(git, words = {}) {
+export function planOfBranch(git) {
     const branch = git.branch();
     const folder = `docs/tasks/${branch}`;
     const path = `${folder}/plan.md`;
-    const legacy = (words.legacyBranches ?? []).includes(branch);
-    const sha = legacy
-        ? ([...git.commits()].reverse().find((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null)
-        : git.addedBy(path);
+    const sha = git.addedBy(path);
     if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
-    const text = git.versionAt(path, sha);
+    const text = git.versionAt(path, git.lastChangedBy(path) ?? sha);
     return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 

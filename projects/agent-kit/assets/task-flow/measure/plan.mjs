@@ -17,7 +17,7 @@ export function approved({ git, marks, steps, records }) {
         const sha = git.addedBy(path);
         if (!sha) return false;
         if ((words.legacyBranches ?? []).includes(branch)) return true;
-        const checks = steps.checks(git.versionAt(path, sha) ?? '');
+        const checks = steps.checks(git.versionAt(path, git.lastChangedBy(path) ?? sha) ?? '');
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
         const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;

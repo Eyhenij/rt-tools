@@ -19,7 +19,7 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { wordOf } from './owner.mjs';
+import { approvalOf, wordOf } from './owner.mjs';
 import { open as openGit } from './git.mjs';
 import { planHash, planTextAt } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
@@ -32,6 +32,7 @@ import { linesOf } from './session.mjs';
  */
 export function approvalFault(mark, task) {
     if (!mark || typeof mark.answer !== 'string') return 'there is no approval mark';
+    if (!approvalOf({ type: 'user', message: { role: 'user', content: mark.answer } }, task)) return 'the answer of the mark approves no plan of the task';
     if (!mark.place?.record || !mark.place?.uuid) return 'the approval mark names no place of the answer';
     return fingerprintFault(mark, task);
 }

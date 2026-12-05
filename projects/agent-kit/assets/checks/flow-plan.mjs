@@ -52,7 +52,7 @@ if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/tex
 const { agreementLines } = await import(pathToFileURL(TEXT).href);
 // The effective plan and the role records lie with the sources of the engine, laid out the same way.
 const sourceOf = async (name) => import(pathToFileURL([join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path))).href);
-const { effectivePlan, planHash, planOf } = await sourceOf('plan-text.mjs');
+const { effectivePlan, planHash, planOf, planTextAt } = await sourceOf('plan-text.mjs');
 const { roleRecords } = await sourceOf('session.mjs');
 
 const AGREEMENT_FORMS =
@@ -367,17 +367,23 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         console.log(`plan-red: ${error.message}`);
         return 1;
     }
+    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
+    const at = planTextAt(git, folder);
+    if (at?.edited) {
+        console.log(`plan-red: ${folder}/plan.md is edited on the disk: commit the edit of the plan, then plan-red; no check runs, no mark`);
+        return 1;
+    }
     const problems = planProblems(plan.text, steps, model, { forms: false, decision: !marks.approval(plan.branch) && answersForDecision(plan.sha) });
     if (problems.length > 0) {
         console.log(problems.map((p) => `plan-red: ${p}`).join('\n'));
-        console.log(`plan-red: the plan is read from the commit that added it, ${plan.sha.slice(0, 9)}: the fix goes into that commit before the push`);
+        console.log(`plan-red: the plan is read from the commit of its last edit, ${(at?.sha ?? plan.sha).slice(0, 9)}: the fix is a commit of plan.md`);
         return 1;
     }
     // A mark the hook would not honour freezes the plan with no lawful move: the line is asked first.
     const agreement = agreementProblem(plan.text, foundIn(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()));
     if (agreement) {
         console.log(
-            `plan-red: no agreement line — ${agreement}. The fix goes into the plan commit ${plan.sha.slice(0, 9)}, then the roles read the plan again and the owner approves it again; no mark`
+            `plan-red: no agreement line — ${agreement}. The fix is a commit of plan.md, then the roles read the plan again and the owner approves it again; no mark`
         );
         return 1;
     }
@@ -385,9 +391,10 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     let green = false;
     const planSteps = steps.ofPlan(plan.text);
     // A plan in progress is approved again by the red output its own mark holds: its checks are green
-    // by now, and the mark of the same commit and fingerprint was written by the engine alone.
+    // by now, and the mark of the same plan text was written by the engine alone. The text is known by
+    // its fingerprint: a rebase moves the commits and keeps the text.
     const prior = marks.approval(plan.branch);
-    const same = prior && prior.plan === plan.sha && prior.fingerprint === plan.fingerprint && prior.red;
+    const same = prior?.red && (prior.planSha256 === at?.hash || (prior.plan === plan.sha && prior.fingerprint === plan.fingerprint));
     if (same && planSteps.every((step) => typeof prior.red[step.number] === 'string')) {
         for (const step of planSteps) red[step.number] = prior.red[step.number];
         console.log('plan-red: the checks were red by the mark of this plan commit; no check runs');
@@ -429,7 +436,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     }
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
     const roles = rolesOfPlan(root, plan.text);
-    const since = Number(gitOut(['show', '-s', '--format=%ct', plan.sha]).stdout.trim()) * 1000;
+    const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
     const found = approvingEntry(record, task, roles, since);
     if (found === null || !found.uuid) {
         const word = uncounted(record);
@@ -439,8 +446,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         );
         return 1;
     }
-    // The roles proved their reading, the owner chose the exact-form window: the mark holds both fingerprints.
-    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
+    // The roles proved their reading, the owner chose the exact-form window: the mark holds the plan text.
     const current = planOf(git, folder);
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
@@ -451,7 +457,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         return 1;
     }
     const answer = `Одобряю план ${task}`;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: current.hash, grillSha256: grill, planPath: `${folder}/plan.md` });
+    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: at.hash, planPath: `${folder}/plan.md` });
     console.log(`plan-red: the approval mark is written — «${answer}», fingerprint ${current.hash.slice(0, 12)}`);
     return 0;
 }

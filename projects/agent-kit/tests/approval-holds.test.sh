@@ -22,7 +22,7 @@ tree() {
     printf '{}\n' >package.json
     git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
     git checkout -qb "$BR" && mkdir -p "$F"
-    printf '# План\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Первый шаг\n' >"$F/plan.md"
+    printf '# План\n\n**Behaviour:** unchanged — probe fixture\n\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Первый шаг\n       Check: `cat out.txt 2>/dev/null` → `готово`\n' >"$F/plan.md"
     printf '# Grill\n\n> просьба владельца\n' >"$F/grill.md"
     printf '# Progress\n\n## Steps\n\n- [>] 1.1 Первый шаг\n\n## Decisions along the way\n\n' >"$F/progress.md"
     git add -A && "${G[@]}" commit -qm plan
@@ -108,5 +108,31 @@ printf '{"type":"user","uuid":"other"}\n' >"$TMP/x.jsonl"
 report "SC-AK-2326 — запись сжата, ответа в ней нет — держит" "$(fault "$MARK")" holds
 NOPLACE="{ planSha256: '$HT', place: undefined }"
 report "SC-AK-2326 — отметка без места ответа — не держит" "$(fault "$NOPLACE" | grep -c 'names no place')" 1
+
+# --- SC-AK-2329 — перебазирование и plan-red ------------------------------------------------------------
+red() { (cd "$R" && RT_FLOW_RECORDS_HOME="$TMP/records" RT_FLOW_TRANSCRIPT="$TMP/x.jsonl" node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
+in_r git checkout -q main && printf 'x\n' >"$R/main.txt" && commit 'chore: главная ушла вперёд'
+in_r git update-ref refs/remotes/origin/main HEAD && in_r git checkout -q "$BR" && in_r git rebase -q main
+report "SC-AK-2329 — ветка перебазирована, текст плана тот же — держит" "$([ "$(in_r git rev-parse HEAD)" != "$BASE" ] && fault "$MARK")" holds
+printf '[{"branch":"%s","plan":"%s","planPath":"%s/plan.md"}]\n' "$BR" "$BASE" "$F" >"$R/$LEGACY"
+report "SC-AK-2329 — старая отметка из списка после перебазирования — держит" "$(fault '{ planPath: undefined }')" holds
+rm -f "$R/$LEGACY"
+BASE="$(in_r git rev-parse HEAD)"
+printf '    2. Второй шаг\n' >>"$R/$F/plan.md"
+report "SC-AK-2329 — plan-red при правке на диске — отказ с ходом, проверки не идут" "$(red | grep -cE 'commit the edit of the plan|^1\.1 ')" 1
+reset_to "$BASE"
+printf 'готово\n' >"$R/out.txt" && commit 'feat: шаг 1.1 сделан'
+printf '    2. Второй шаг\n       Check: `cat out.txt 2>/dev/null` → `готово`\n' >>"$R/$F/plan.md" && commit 'docs: план правлен'
+report "SC-AK-2329 — plan-red после закоммиченной правки при сделанном шаге — красный на дереве начала работы" "$(red | grep -cE '^1\.[12] red')" 2
+
+# --- SC-AK-2330 — читатели плана берут новый текст и прежнее начало работы ---------------------------------
+open_git() { echo "const g = (await import('$ASSETS/task-flow/source/git.mjs')).open();"; }
+report "SC-AK-2330 — git.lastChangedBy и planOfBranch дают один коммит текста" \
+    "$(node_in "$(open_git) const { planOfBranch } = await import('$CHECKS/flow-step.mjs'); const p = planOfBranch(g); console.log(p.sha === g.addedBy('$F/plan.md') && p.text === g.versionAt('$F/plan.md', g.lastChangedBy('$F/plan.md')))")" true
+report "SC-AK-2330 — planTextAt: начало работы прежнее, текст — последней правки" \
+    "$(node_in "$(open_git) const a = (await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, '$F'); console.log(a.base === '$BASE', a.sha === '$(in_r git rev-parse HEAD)', /Второй шаг/.test(a.text), a.edited)")" 'true true true false'
+in_r git rm -rq "$F" && mkdir -p "$R/docs/archive" && printf 'запись\n' >"$R/docs/archive/RT-1.md" && commit 'docs: папка разобрана'
+report "SC-AK-2330 — после разбора папки текст плана — последней правки" \
+    "$(node_in "$(open_git) console.log(/Второй шаг/.test((await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, '$F').text))")" true
 
 suite_result "отметку держит текст плана"

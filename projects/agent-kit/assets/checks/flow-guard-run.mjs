@@ -91,8 +91,8 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         },
         read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
         committed: (path) => {
-            // The text the oldest commit of the branch that added the file wrote, or null.
-            const sha = (git(root, 'log', '--diff-filter=A', '--format=%H', 'HEAD', '--', path) ?? '').split('\n').filter(Boolean).pop();
+            // The text of the newest commit of the branch that added or changed the file, or null.
+            const sha = (git(root, 'log', '--diff-filter=AM', '--format=%H', '-1', 'HEAD', '--', path) ?? '').trim();
             return sha ? git(root, 'show', `${sha}:${path}`) : null;
         },
         stepMark: (number) => marks.step(branch, number),

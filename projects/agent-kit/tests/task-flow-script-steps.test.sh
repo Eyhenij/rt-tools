@@ -251,7 +251,7 @@ report "plan: SC-AK-1738 — проверки не гоняются, метка 
     "$(printf '%s' "$got" | grep -cE 'no check runs|approval mark is written.* code=0$|green before the work')" 2
 report "plan: SC-AK-1738 — красный вывод прежней метки сохранён, место новое" \
     "$(node -e "const m=require('$TF_APPROVAL');console.log([m.red['1.1'].startsWith('exit '), m.place.uuid].join(' '))" 2>&1)" 'true a1'
-node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';fs.writeFileSync(f,JSON.stringify(m))"
+node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';delete m.planSha256;fs.writeFileSync(f,JSON.stringify(m))"
 # Работа ушла в коммит после плана: на текущем дереве обе проверки зелёные.
 (cd "$TF_RED" && git add out.txt && "${TF_G[@]}" commit -q -m work)
 TF_TMP="$TF_DIR/plan-tmp"
@@ -347,7 +347,7 @@ report "plan: SC-AK-2038 — путь, которого нет, метки не 
 report "plan: SC-AK-2038 — строка только в разборе метки не даёт" \
     "$(tf_agree grill '' '**Spec:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
 report "plan: SC-AK-2038 — строка, исправленная в дереве после коммита плана, метки не даёт" \
-    "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|code=1')" 2
+    "$(tf_agree late '**Драфт:** `docs/specs/нет/`' '' '**Драфт:** `docs/specs/x/`' | grep -cE 'no agreement line|commit the edit of the plan|code=1')" 2
 report "plan: SC-AK-2038 — заготовка черновика выше годного спека даёт метку, как и хуку" \
     "$(tf_agree tpl "$(printf '**Draft:** `<path to the product agreement>`\n**Spec:** `docs/specs/x/`')" | grep -c 'approval mark is written')" 1
 report "plan: SC-AK-2038 — заготовка причины выше годной даёт метку, как и хуку" \
