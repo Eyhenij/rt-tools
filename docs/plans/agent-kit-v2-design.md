@@ -140,7 +140,8 @@ session; a reader that cannot read the ledger lets the call through.
 
 Three scopes, by how long the state lives:
 
-- **the tree** — the profile and the settings, committed and shared;
+- **the tree** — the profile, the settings and which of the two packages is laid out, committed and
+  shared;
 - **the task** — the plan, the epic, the phase and the approvals of the task's subjects; it lives
   with the branch and survives a new session;
 - **the session** — counters, refusals and the ledger records of this conversation.
@@ -206,7 +207,7 @@ check that showed no use over a set number of sessions — never loaded, never c
 measurement in D7, its refusals always overridden — is removed. Removal is part of the system, not
 a cleanup project. A rule or a check is removed only when both signals agree: it was never loaded
 or cited, and nothing in the code is bound to it. A guard of D3 is never removed by this count:
-that it never fired is what it is for.
+that it never fired is what it is for. Removal happens in v2 only; the frozen package keeps its texts.
 
 ### D7. The loop that measures
 
@@ -220,7 +221,8 @@ guard refusals in a row); the model labels only the rest, two runs are compared 
 owner audits a sample only when the two runs disagree. Each guard is scored by what followed its refusals: the agent fixed
 the call, the owner overrode it, or the owner had to step in; a guard the owner mostly overrides
 or a waiver taken again and again marks a rule that gets in the way of work. A change to the package is judged by that number on the next weeks of
-work, not by the number of rules it adds. The owner sets the target.
+work, not by the number of rules it adds: each step ships as a trial release of v2 laid out in this
+tree and is compared with the baseline measured on the frozen package. The owner sets the target.
 
 ## Release of v2
 
@@ -267,7 +269,7 @@ Proposed for the knowledge layer and not taken now, because none of them lowers 
 measured above: stable identifiers for the articles of laws and rules, a build that compiles the
 laid-out files and settings from typed sources, a three-way merge of the tree's additions, detectors
 of contradictions over a vocabulary of subjects and techniques, versions per article. They come back
-if, after step 5, the weekly report shows the texts of the rules as a leading cause.
+if, after step 6, the weekly report shows the texts of the rules as a leading cause.
 
 Proposed in a review of this draft and not taken, because each delays the relief or spends the
 owner's attention on the harness:
@@ -280,10 +282,10 @@ owner's attention on the harness:
 - a list of rules the owner protects from removal — D3 keeps the guards against irreversible harm,
   and a text that nothing binds and nobody loads protects nothing;
 - a table "event → source → field" for each kind of the owner's action as part of this design — it
-  belongs to the plan of step 1, where it is the first thing written.
+  belongs to the plan of step 2, where it is the first thing written.
 
 ## Open questions for the owner
 
 - The risk classes that still need a plan approval in D4.
 - Whether the role reviews stay, and with which cap on rounds.
-- The target pair of D7 after step 2.
+- The target pair of D7 after step 3.
