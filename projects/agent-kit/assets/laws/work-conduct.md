@@ -255,7 +255,8 @@ one session and keeps its whole context and state when it passes to the next.
   branch, the record is in force only there, and the guard refuses the work at the end of the turn.
 - **The next task is taken from the epic plan, not from the work queue list.** The list is sorted by
   number, fresh tasks on top; it does not hold the epic's order and cannot — tasks of all epics lie
-  there at once.
+  there at once. The epic plan is opened before a task is taken and answers in one call: which task
+  is next, and whether it moved to a neighbouring epic.
 - **An ended epic is a stop: the owner is shown what was done and is asked for the next work.** While
   the epic goes on, the next work is taken silently; once it has ended, the next step is not
   obvious to both. Work taken outside an ended epic without the owner's word leaves them sure
