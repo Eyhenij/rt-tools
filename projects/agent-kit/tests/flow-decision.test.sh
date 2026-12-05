@@ -159,15 +159,16 @@ report "SC-AK-1973 — план с меткой не судится ни зап�
 
 # --- SC-AK-2187 — диапазон в строке «Данные» читается целиком, новые номера — после «новые:» ----------
 sc() { fd_read 'Данные' "$1" 'r.scenarios.join(" ")'; }
+# Номера примеров пятизначные: проверка спек дерева не читает их ссылками на сценарии.
 report "SC-AK-2187 — «A…B», «A…n», «A–n», «A — B» — все номера" \
-    "$(sc 'SC-AK-1…SC-AK-3; SC-AK-7…8; SC-AK-11–12; SC-AK-20 — SC-AK-21, `a.test.sh`')" \
-    'SC-AK-1 SC-AK-2 SC-AK-3 SC-AK-7 SC-AK-8 SC-AK-11 SC-AK-12 SC-AK-20 SC-AK-21'
+    "$(sc 'SC-AK-90001…SC-AK-90003; SC-AK-90007…90008; SC-AK-90011–90012; SC-AK-90020 — SC-AK-90021, `a.test.sh`')" \
+    'SC-AK-90001 SC-AK-90002 SC-AK-90003 SC-AK-90007 SC-AK-90008 SC-AK-90011 SC-AK-90012 SC-AK-90020 SC-AK-90021'
 report "SC-AK-2187 — обратный, длиннее 100 и с двумя префиксами — два конца" \
-    "$(sc 'SC-AK-9…SC-AK-5; SC-AK-1…SC-AK-200; SC-AK-1…SC-KT-3, `a.test.sh`')" \
-    'SC-AK-9 SC-AK-5 SC-AK-1 SC-AK-200 SC-AK-1 SC-KT-3'
-report "SC-AK-2187 — номер и тире прозы не диапазон" "$(sc 'SC-AK-5 — сценарий 7, `a.test.sh`')" 'SC-AK-5'
+    "$(sc 'SC-AK-90009…SC-AK-90005; SC-AK-90001…SC-AK-90200; SC-AK-90001…SC-KT-90003, `a.test.sh`')" \
+    'SC-AK-90009 SC-AK-90005 SC-AK-90001 SC-AK-90200 SC-AK-90001 SC-KT-90003'
+report "SC-AK-2187 — номер и тире прозы не диапазон" "$(sc 'SC-AK-90005 — сценарий 7, `a.test.sh`')" 'SC-AK-90005'
 newsc() { node -e 'import(process.argv[1]).then(m => console.log(m.newScenariosOf(process.argv[2]).join(" ") || "нет"))' "$CHECKS/flow-decision.mjs" "$1"; }
-report "SC-AK-2187 — новые — после «новые:» до «;», ссылка вне" "$(newsc 'ссылка SC-AK-1; Новые: SC-AK-5…SC-AK-6, SC-AK-9; ещё SC-AK-2')" 'SC-AK-5 SC-AK-6 SC-AK-9'
-report "SC-AK-2187 — «new:» и конец ячейки" "$(newsc 'ref SC-AK-1 | new: SC-AK-4 | SC-AK-8')" 'SC-AK-4'
+report "SC-AK-2187 — новые — после «новые:» до «;», ссылка вне" "$(newsc 'ссылка SC-AK-90001; Новые: SC-AK-90005…SC-AK-90006, SC-AK-90009; ещё SC-AK-90002')" 'SC-AK-90005 SC-AK-90006 SC-AK-90009'
+report "SC-AK-2187 — «new:» и конец ячейки" "$(newsc 'ref SC-AK-90001 | new: SC-AK-90004 | SC-AK-90008')" 'SC-AK-90004'
 
 suite_result "раздел «Решение» в плане"

@@ -69,7 +69,13 @@ missing, or stays silent.
 - **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
   A typed «Одобряю» and the «Other» field give none.
-- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.**
+- **A replacement line of the progress changes `H`, and the mark stops holding until the roles read it.**
+- **A revision the roles read keeps the approval: `plan-red` rewrites the mark by the place of the owner's former answer.**
+  The roles read the new `H` canonically, the grill is the same, the tree has roles of the path, and every
+  replaced check is red on the tree of the plan. A line the owner decides goes to the window instead: it
+  carries the owner's word, waives a step or a stage, replaces a step of the Sign line, reads the task
+  folder, or names a Sign number or suite in an overrun.
+- **The guard of the course of work asks the owner only on the replacement of a step of the Sign line.**
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
   A mark whose window the measure counts unread does not enter the list.
 
@@ -95,6 +101,11 @@ missing, or stays silent.
   a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
   plan commit; `plan-claims` prints the same.
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
+- **A range of scenarios in the row «Input» is read whole, and the numbers after «new:» are new ones.**
+  `SC-AK-1…SC-AK-5`, `SC-AK-1...5` and `SC-AK-1 — SC-AK-5` name five numbers; a range over 100, reversed
+  or with two prefixes names its two ends only. A number after «new:» that already stands as a scenario
+  heading of the tree refuses the write of the plan.
+- **A new test suite is not a new code file of the Budget.**
 
 ### The epic plan
 
@@ -171,3 +182,4 @@ None.
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
+- 2026-12-05 — RT-3934: a revision the roles read keeps the approval; a range of scenarios is read whole.

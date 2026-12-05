@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/task-flow-resume.md · fdd800dc54e7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · pitfalls/task-flow-resume.md · 2bb8b51634f1 · правится надстройкой, не здесь -->
 # Returning to unfinished work — cold part
 
 The pattern `task-flow-resume` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -119,6 +119,8 @@ that step, which reads the record of the word instead of the dropped work:
 ```
 
 The owner allows that edit in the window. The step is then marked by the engine like any other.
+A replacement of a step outside the Sign line needs no window: the roles read the new fingerprint,
+and plan-red keeps the approval by the place of the owner's former answer.
 
 The "Where we stand" section is **rewritten**, not appended — it is the first thing the next session
 reads, and the only thing that survives trimming by size:

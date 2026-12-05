@@ -118,6 +118,8 @@ that step, which reads the record of the word instead of the dropped work:
 ```
 
 The owner allows that edit in the window. The step is then marked by the engine like any other.
+A replacement of a step outside the Sign line needs no window: the roles read the new fingerprint,
+and plan-red keeps the approval by the place of the owner's former answer.
 
 The "Where we stand" section is **rewritten**, not appended — it is the first thing the next session
 reads, and the only thing that survives trimming by size:

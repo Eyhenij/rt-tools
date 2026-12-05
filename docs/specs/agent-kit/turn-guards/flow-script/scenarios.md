@@ -417,11 +417,11 @@ Then the replacement is measured
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1745 — an edit of a replacement line goes to the owner's window
+### SC-AK-1745 — an edit of a replacement line of a Sign step goes to the owner's window
 
-Given a progress edit that adds a replacement line, one that changes it, and one that removes it
+Given a progress edit that adds a replacement line of a step the Sign line names, one that changes it, and one that removes it
 When the guard of the course of work judges each
-Then the first two get the decision `ask`, and the removal passes
+Then the first two get the decision `ask`, and the removal passes. A replacement of another step passes, and the roles read it before `plan-red`
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 

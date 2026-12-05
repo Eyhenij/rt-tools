@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · samples/tasks/_template/plan.md · 71a59ec90bd8 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · samples/tasks/_template/plan.md · 95075f4a6278 · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>
@@ -36,10 +36,10 @@ a row, a place, a number or a suite is not written and is not approved.
 | Coupling | <`path` outgoing N → M, every module of the change; or «no code: the reason»> |
 | Patterns | <Name — `path:symbol`, the problem it solves; dropped: the simpler way. The next one the same way; or «no pattern: the reason»> |
 | Terms | <the new words and where they are defined; or that there are none and why> |
-| Input | <from where, every form of it, what is refused. The scenario number, `the suite`; or «no input: the reason»> |
+| Input | <from where, every form of it, what is refused. A new scenario number after «new: SC-…», a range «SC-X-A…SC-X-B» read whole, a reference without the word; `the suite`; or «no input: the reason»> |
 | Bounds | <what does not change: contracts, old data, security> |
 | Priority | <what wins in a conflict and why> |
-| Budget | <`path` up to N lines, `path` plus N; new code files: N; new dependencies: N> |
+| Budget | <`path` up to N lines, `path` plus N; new code files: N — a new test suite is not counted; new dependencies: N> |
 
 ## Task footprint
 

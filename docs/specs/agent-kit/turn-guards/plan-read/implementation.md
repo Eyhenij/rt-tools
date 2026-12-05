@@ -24,7 +24,9 @@ statement: a removed statement is removed together with its line.
 
 - **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; scenario `SC-AK-2137`
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2139`
-- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
+- **A replacement line of the progress changes `H`, and the mark stops holding until the roles read it.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
+- **A revision the roles read keeps the approval: `plan-red` rewrites the mark by the place of the owner's former answer.** — `projects/agent-kit/assets/checks/flow-plan.mjs:revisedMark`; `projects/agent-kit/assets/checks/plan-revised.mjs:ownerRevisions` — the lines of the owner; scenarios `SC-AK-2190`, `SC-AK-2191`
+- **The guard of the course of work asks the owner only on the replacement of a step of the Sign line.** — `projects/agent-kit/assets/checks/flow-guard.mjs:judgeProgress`; `projects/agent-kit/assets/checks/plan-revised.mjs:signSteps`; scenario `SC-AK-2192`
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/checks/plan-commands.mjs:listLegacy` — the legacy list; scenario `SC-AK-2138`
 
 ## The branch and its plan
@@ -39,6 +41,8 @@ statement: a removed statement is removed together with its line.
 
 - **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
+- **A range of scenarios in the row «Input» is read whole, and the numbers after «new:» are new ones.** — `projects/agent-kit/assets/checks/flow-decision.mjs:scenariosOf`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf` — the taken numbers; scenarios `SC-AK-2187`, `SC-AK-2188`
+- **A new test suite is not a new code file of the Budget.** — `projects/agent-kit/assets/task-flow/measure/design.mjs:budgetGaps`; scenario `SC-AK-2189`
 
 ## The epic plan
 
