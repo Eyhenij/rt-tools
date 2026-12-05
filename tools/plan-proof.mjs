@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · 80d6d77bdc79 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-proof.mjs · 0ae06f9b5725 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -6,7 +6,8 @@
  *
  *   readProof(record, hash)          the parts of the canonical reading of `hash` in one role record:
  *                                    { parts: K, seen: Set<N> } or null
- *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout', 'broken' or null
+ *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout' (with the step or the
+ *                                    suite it ran out on), 'broken' or null
  *   verdictOf(record)                { hash, ok, blockers } from the last line of the role's answer, or null
  *   planProofFault({ hash, grillHash, roles, records })
  *                                    null when every role proves its reading, else { missing, text }
@@ -61,7 +62,11 @@ export function runProof(record, hash) {
         const output = String(call.output ?? '');
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
         if (!end) continue;
-        if (/\btimeout\b/.test(end)) found = 'timeout';
+        if (/\btimeout\b/.test(end)) {
+            const place = output.match(/^(?:STEP (\S+)|SUITE (\S+)) timeout$/m);
+            if (place?.[1]) found = `timeout on step ${place[1]}`;
+            else found = place?.[2] ? `timeout on suite ${place[2]}` : 'timeout';
+        }
         else if (/^DIRTY /m.test(output)) found = 'dirty';
         else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
         else return 'ok';

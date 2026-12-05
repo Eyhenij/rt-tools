@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/flow-data.mjs · a37ccc70b9e3 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-data.mjs · 3eae75eff07b · правится надстройкой, не здесь
 /**
  * The data of the task flow description: the literals of `words`, the forms of `expect` and the
  * order of the release cases. A new stop word, a new write command, a new menu option or a new form
@@ -92,13 +92,15 @@ export function saysStop(message, words) {
 
 /**
  * A part of a shell command as it is judged: the leading assignments of variables (`NAME=value`) and
- * the options of git placed before its subcommand (`-c key=value`, `-C <dir>`) are dropped.
+ * the options of git placed before its subcommand (`-c key=value`, `-C <dir>`) are dropped. So is the
+ * repository of `gh pr`: `-R <repo>`, `--repo <repo>`, `--repo=<repo>`.
  */
 export function commandHead(part) {
     return part
         .trim()
         .replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+)+/, '')
-        .replace(/^git(?:\s+(?:-c|-C)\s+(?:"[^"]*"|'[^']*'|\S+))+/, 'git');
+        .replace(/^git(?:\s+(?:-c|-C)\s+(?:"[^"]*"|'[^']*'|\S+))+/, 'git')
+        .replace(/^gh\s+pr(?:\s+(?:(?:-R|--repo)\s+\S+|--repo=\S+))+/, 'gh pr');
 }
 
 /** A shell command is a write command: one of its parts begins with an entry of `words.write`. */

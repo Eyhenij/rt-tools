@@ -5,7 +5,8 @@
  *
  *   readProof(record, hash)          the parts of the canonical reading of `hash` in one role record:
  *                                    { parts: K, seen: Set<N> } or null
- *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout', 'broken' or null
+ *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout' (with the step or the
+ *                                    suite it ran out on), 'broken' or null
  *   verdictOf(record)                { hash, ok, blockers } from the last line of the role's answer, or null
  *   planProofFault({ hash, grillHash, roles, records })
  *                                    null when every role proves its reading, else { missing, text }
@@ -60,7 +61,11 @@ export function runProof(record, hash) {
         const output = String(call.output ?? '');
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
         if (!end) continue;
-        if (/\btimeout\b/.test(end)) found = 'timeout';
+        if (/\btimeout\b/.test(end)) {
+            const place = output.match(/^(?:STEP (\S+)|SUITE (\S+)) timeout$/m);
+            if (place?.[1]) found = `timeout on step ${place[1]}`;
+            else found = place?.[2] ? `timeout on suite ${place[2]}` : 'timeout';
+        }
         else if (/^DIRTY /m.test(output)) found = 'dirty';
         else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
         else return 'ok';

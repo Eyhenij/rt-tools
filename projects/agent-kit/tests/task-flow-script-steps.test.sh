@@ -89,6 +89,17 @@ report "step: SC-AK-1406 — команда работы как проверка
 got="$(tf_step 1.5)"
 report "step: SC-AK-1406 — форма ожидаемого не распознана — отказ до запуска" "$(printf '%s' "$got" | grep -c 'is in no form: примерно ноль.* code=1')" 1
 
+# SC-AK-2186 — командой работы считаются пишущие подкоманды gh pr, а не gh pr целиком
+got="$(cd "$TF_STEP" && node --input-type=module -e "
+import { buildModel } from '$TESTS/../assets/checks/flow-model.mjs';
+import { flowPath } from '$TESTS/../assets/checks/task-flow-script.mjs';
+import { isWriteCommand } from '$TESTS/../assets/checks/flow-data.mjs';
+const { words } = buildModel(flowPath());
+const forms = ['gh pr view 1 --json state', 'gh pr checks 1', 'gh pr merge 1', 'gh pr checkout 1', 'gh pr update-branch 1', 'gh pr -R a/b merge 1', 'gh pr --repo=a/b merge 1'];
+console.log(forms.map((form) => (isWriteCommand(form, words) ? 'w' : 'r')).join(''));
+" 2>&1)"
+report "step: SC-AK-2186 — view и checks читают; merge, checkout, update-branch и merge с -R/--repo пишут" "$got" 'rrwwwww'
+
 # SC-AK-1407 — разбор отличается от коммита плана; прочие записи папки растут
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
 report "step: SC-AK-1407 — разбор правлен после плана — отказ" \
