@@ -31,15 +31,13 @@ export const CollapsedUnread: TStory = { args: { state: ETestChatWidgetState.Col
 
 export const Intake: TStory = { args: { state: ETestChatWidgetState.Intake } };
 
-export const IntakeSending: TStory = { args: { state: ETestChatWidgetState.IntakeSending } };
-
 type TPlay = (context: { canvasElement: HTMLElement }) => Promise<void>;
 
 /** Что человек уже набрал в форме, когда письмо не ушло. */
 const TYPED: Readonly<Record<string, string>> = {
     'chat-widget-name': 'Анна',
     'chat-widget-email': 'anna@example.com',
-    'chat-widget-message': 'Сколько стоит?',
+    'chat-widget-message': 'Здравствуйте! Сколько стоит подключение второго канала?',
 };
 
 /** Поля формы заполняются, как их заполнил бы человек: сбой письма оставляет набранное на месте. */
@@ -56,6 +54,9 @@ const fillIntake: TPlay = async ({ canvasElement }: { canvasElement: HTMLElement
     }
 };
 
+/** Письмо уходит: набранное остаётся в полях, кнопка ждёт ответа. */
+export const IntakeSending: TStory = { args: { state: ETestChatWidgetState.IntakeSending }, play: fillIntake };
+
 /** Первое письмо не ушло: сообщение danger под полями, набранный текст остаётся. */
 export const IntakeFailed: TStory = { args: { state: ETestChatWidgetState.IntakeFailed }, play: fillIntake };
 
@@ -71,9 +72,11 @@ export const PhoneIntakeFailed: TStory = {
     play: fillIntake,
 };
 
-export const Captcha: TStory = { args: { state: ETestChatWidgetState.Captcha } };
+/** Проверка «я не робот» под заполненной формой. */
+export const Captcha: TStory = { args: { state: ETestChatWidgetState.Captcha }, play: fillIntake };
 
-export const CaptchaFailed: TStory = { args: { state: ETestChatWidgetState.CaptchaFailed } };
+/** Проверка не загрузилась: сообщение danger под заполненной формой. */
+export const CaptchaFailed: TStory = { args: { state: ETestChatWidgetState.CaptchaFailed }, play: fillIntake };
 
 export const Loading: TStory = { args: { state: ETestChatWidgetState.Loading } };
 
