@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/check-specs.mjs · 45d6dd7c1196 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/check-specs.mjs · b2d3b9ec6fc6 · правится надстройкой, не здесь
 /**
  * The check that a domain spec has not diverged from the code.
  *
@@ -420,7 +420,7 @@ for (const scenario of byId.values()) {
 
 for (const [id, places] of references) {
     if (!byId.has(id)) {
-        const hint = 'a number invented for test data is written with five digits';
+        const hint = 'a scenario the test checks goes into the spec; a number that is only test data is written with five digits';
         report(places[0].place, `the test refers to ${id}, and \`${SPECS_DIR}\` carries no such scenario — ${hint}`);
     }
 }

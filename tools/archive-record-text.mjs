@@ -221,7 +221,7 @@ export function recordOf({ task, branch, title, date, epic, grill, progress, app
     for (const label of SAID)
         if (saidOf(along, label) === null)
             throw new Refused(
-                `the decisions of the progress do not say «${label}»: add the item \`- **${label}:** …\` said by a letter or a digit — a dash or an empty value is refused; work that cost nothing beyond its plan writes «по плану», a cancelled nothing writes «нет»`
+                `the decisions of the progress do not say «${label}»: add the item \`- **${label}:** …\` said by a letter or a digit — a dash or an empty value is refused; ${label === 'Цена' ? 'work that cost nothing beyond its plan writes «по плану»' : 'work that cancelled nothing writes «нет»'}`
             );
     const confirmed = bodySection(body, CONFIRMED);
     const left = bodySection(body, LEFT);
