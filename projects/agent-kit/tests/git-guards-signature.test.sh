@@ -112,6 +112,25 @@ RIGHT_SIG="$(sig_repo)"
 fixture_commit_as "$RIGHT_SIG" "$BOT_LOGIN" "$BOT_MAIL" src/probe.ts 'export const x = 1;' 'feat: правка'
 sig "SC-AK-180 — верная подпись пуш не задерживает" "$RIGHT_SIG" 'git push origin RT-70-signature' PASS
 sig "SC-AK-753 — верная подпись коммит не задерживает" "$RIGHT_SIG" 'git commit -m "feat: ещё"' PASS
+
+# SC-AK-2278 — подпись одним словом отбивается до коммита: вклад ещё чист, отказ — свой.
+for form in 'env $C git commit -m x' 'env "$C" git commit -m x' 'env -i $C git commit -m x' \
+    'cd . && env $C git commit -m x' 'export $C; git commit -m x'; do
+    sig "SC-AK-2278 — отбито: $form" "$RIGHT_SIG" "$form" deny
+done
+CLAUDE_PROJECT_DIR="$RIGHT_SIG" expect_reason "SC-AK-2278 — отказ называет готовую форму" \
+    git-guard-delivery.sh "$(input_cmd 'env $C git commit -m x' Bash "$RIGHT_SIG")" \
+    "GIT_AUTHOR_NAME=\"$BOT_LOGIN\" GIT_AUTHOR_EMAIL=\"424242[+]$BOT_LOGIN@"
+# SC-AK-2279 — четыре переменные словами, упоминание формы и не коммит проходят.
+sig "SC-AK-2279 — env с четырьмя переменными" "$RIGHT_SIG" \
+    "env GIT_AUTHOR_NAME=$BOT_LOGIN GIT_AUTHOR_EMAIL=$BOT_MAIL GIT_COMMITTER_NAME=$BOT_LOGIN GIT_COMMITTER_EMAIL=$BOT_MAIL git commit -m x" PASS
+sig "SC-AK-2279 — четыре переменные перед коммитом" "$RIGHT_SIG" \
+    "GIT_AUTHOR_NAME=$BOT_LOGIN GIT_AUTHOR_EMAIL=$BOT_MAIL GIT_COMMITTER_NAME=$BOT_LOGIN GIT_COMMITTER_EMAIL=$BOT_MAIL git commit -m x" PASS
+sig "SC-AK-2279 — форма в тексте сообщения" "$RIGHT_SIG" "git commit -m 'fix: env \$C git commit'" PASS
+sig "SC-AK-2279 — форма в теле heredoc" "$RIGHT_SIG" "$(printf 'git commit -F - <<%s\nenv $C git commit\n%s' "'EOF'" EOF)" PASS
+sig "SC-AK-2279 — env с переменной не у коммита" "$RIGHT_SIG" 'env $C git log -1' PASS
+printf 'RT_COMMIT_EMAIL=""\n' > "$RIGHT_SIG/.claude/rt-kit/project.sh"
+sig "SC-AK-2279 — дерево без объявленной почты молчит" "$RIGHT_SIG" 'env $C git commit -m x' PASS
 rm -rf "$RIGHT_SIG"
 
 # Коммит, назвавшийся человеком, гард не судит: чужая работа своими руками в том же дереве.

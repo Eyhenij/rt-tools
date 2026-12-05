@@ -216,6 +216,7 @@
                 "commit",
                 "commit_bad_message",
                 "commit_skip_hooks",
+                "commit_packed_identity",
                 "amend_signature",
                 "push",
                 "push_skip_hooks",
@@ -7346,6 +7347,23 @@
                 "input": "input_cmd 'gh pr merge 5 --merge' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
             },
             "text": "BLOCKED: the work is not ready for delivery. Everything unmet is named whole — so that it is fixed in one session, not one miss per round:\n\n{faults}",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "git-guard-delivery.sh",
+            "when": {
+                "rule_loaded": "yes"
+            },
+            "action": "commit_packed_identity",
+            "decision": "deny",
+            "move": "run_command",
+            "says": "GIT_AUTHOR_NAME=",
+            "probe": {
+                "setup": "T=\"$(fixture_repo_branched main RT-7-probe)\"\ncd \"$T\"\nprintf \".p/\\n.tmp/\\n.claude/\\ntools/\\n\" > .gitignore\ngit add .gitignore && git -c user.name=probe -c user.email=probe@example.com -c commit.gpgsign=false commit -q -m \"chore: ignore\"\ngit update-ref refs/remotes/origin/main main\nmkdir -p .claude/rt-kit/defaults .p .tmp/claude-skill-gate\ncp \"$DEFAULTS/gate-map.sh\" .claude/rt-kit/defaults/\nfor r in git-workflow task-flow epic-flow turn-conduct; do mkdir -p .claude/skills/$r; printf -- \"---\\nname: %s\\nkind: rule\\n---\\n\" $r > .claude/skills/$r/SKILL.md; done\nprintf '%s' '{\"exists\":true,\"open\":true,\"onBoard\":true,\"assigned\":true,\"numbered\":true,\"status\":\"In progress\"}' > .p/state\ncat > .claude/rt-kit/project.sh <<'PROFILE'\nrt_task_state() { if [ -f \"$CLAUDE_PROJECT_DIR/.p/state-$1\" ]; then cat \"$CLAUDE_PROJECT_DIR/.p/state-$1\"; else cat \"$CLAUDE_PROJECT_DIR/.p/state\"; fi; }\nrt_pull_state() { cat \"$CLAUDE_PROJECT_DIR/.p/pull\" 2>/dev/null || return 1; }\nrt_conflicting_pulls() { cat \"$CLAUDE_PROJECT_DIR/.p/conflicts\" 2>/dev/null; return 0; }\nrt_pull_merged() { cat \"$CLAUDE_PROJECT_DIR/.p/merged\" 2>/dev/null; }\nrt_report_body() { :; }\nrt_push_checks() { printf \"%s\\n\" true; }\n[ -f \"$CLAUDE_PROJECT_DIR/.p/extra.sh\" ] && . \"$CLAUDE_PROJECT_DIR/.p/extra.sh\"\nPROFILE\nexport CLAUDE_PROJECT_DIR=\"$T\" TMPDIR=\"$T/.tmp/\"\nprintf '%s\\n' git-workflow task-flow epic-flow turn-conduct > .tmp/claude-skill-gate/tests.loaded\nturn() { : > .tmp/turn.jsonl; jq -cn '{type:\"assistant\",message:{content:[{type:\"tool_use\",name:\"Skill\",input:{skill:\"git-workflow\"}}]}}' >> .tmp/turn.jsonl; [ -n \"$1\" ] && jq -cn --arg t \"EXAM: passed $1 of 5\" '{type:\"user\",message:{content:[{type:\"tool_result\",content:$t}]}}' >> .tmp/turn.jsonl; return 0; }\nturn 5\nprintf '%s\\n' \"RT_COMMIT_EMAIL='bot@example.test'\" > .p/extra.sh",
+                "input": "input_cmd 'env $C git commit -m x' Bash \"$T\" | jq --arg r \"$T/.tmp/turn.jsonl\" '. + {transcript_path: $r}'"
+            },
+            "text": "BLOCKED by git-guard-delivery: the commit hands its signature to git in one word — «{what}». zsh does not split a variable, so the four signature variables never reach git and the commit leaves under the signature of the copy; the host ascribes it to someone else, and only a rewrite of the branch history takes it back. Write the four variables out in the command itself: {last}",
             "tail": true
         },
         {

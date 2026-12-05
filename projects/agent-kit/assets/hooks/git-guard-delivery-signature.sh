@@ -148,6 +148,23 @@ if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}git([[:space:]]|\$)" \
     && { { printf '%s' "$cmd" | sed -E 's/git[[:space:]]+stash[[:space:]]+push/git stash/g' | grep -qE '(^|[[:space:]])push([[:space:]]|$)' \
         && ! printf '%s' "$cmd" | grep -q -- '--dry-run'; } \
         || printf '%s' "$cmd" | grep -qE '(^|[[:space:]])commit([[:space:]]|$)'; }; then
+    # The signature handed in one word: `env $C git commit`, or `export $C` before the commit. zsh does
+    # not split the word, the four variables never reach git, and the commit leaves signed by the copy —
+    # judged here, before the commit, and before the contribution, which is still clean. The bodies of
+    # heredocs are cut first: a commit message may quote the form. Silent where no mail is declared.
+    _pack='"?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?"?'
+    _at='(^|[;&|(]|&&|\|\|)[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*'
+    _git='git([[:space:]]+[^[:space:];&|]+)*[[:space:]]+commit([[:space:]]|$)'
+    _text="$(printf '%s\n' "$cmd" | { command -v rt_no_heredocs >/dev/null 2>&1 && rt_no_heredocs || cat; })"
+    _what="$(printf '%s\n' "$_text" | grep -oE "${_at}env([[:space:]]+[^[:space:];&|]+)*[[:space:]]+${_pack}([[:space:]]+[^[:space:];&|]+)*[[:space:]]+${_git}" | head -1)"
+    [ -z "$_what" ] && printf '%s\n' "$_text" | grep -qE "${RT_CMD_BOUND}${_git}" \
+        && _what="$(printf '%s\n' "$_text" | grep -oE "${_at}(export|typeset|declare)([[:space:]]+-[^[:space:]]+)*[[:space:]]+${_pack}" | head -1)"
+    if [ -n "$_what" ] && [ -n "$commit_email" ]; then
+        _login="${commit_email%%@*}"; _login="${_login##*+}"
+        refuse commit_packed_identity "$(jq -cn --arg w "$(printf '%s' "$_what" | sed -E 's/^[;&|([:space:]]+//')" \
+            --arg l "GIT_AUTHOR_NAME=\"${_login}\" GIT_AUTHOR_EMAIL=\"${commit_email}\" GIT_COMMITTER_NAME=\"${_login}\" GIT_COMMITTER_EMAIL=\"${commit_email}\" git commit …" \
+            '{what:$w, last:$l}')"
+    fi
     # Two conditions of silence. A tree that has not named the mail of the machine record gets no
     # requirement: the package has no machine record of its own, and an invented one would refuse
     # work in someone else's tree. No tip of the main branch — there is nothing to count the
