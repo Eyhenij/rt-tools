@@ -103,8 +103,11 @@
 - **Номера сценариев SC-UKV-2170–2175 сменились на SC-UKV-2177–2182.** После слияния main эти номера заняли
   сценарии цитаты чата (RT-3916), и `check-specs` отказывал шаг 4.3. Отказ от номеров строки «Input»
   решения: 2170 → 2177, 2171 → 2178, 2172 → 2179, 2173 → 2180, 2174 → 2181, 2175 → 2182. Пути тестов
-  прежние, свободный номер назвал `pnpm run spec:next-id`. Проверки шагов 2.2, 2.3, 2.4, 2.6 и 2.7 ищут
-  прежние номера: их замена ждёт слова владельца.
+  прежние, свободный номер назвал `pnpm run spec:next-id`. Новые номера несут наборы
+  `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-rail.component.spec.ts` (2177),
+  `projects/ui-kit-v2/src/lib/components/thread-list/rt-thread-list.states.spec.ts` (2179) и
+  `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.component.spec.ts` (2180). Проверки шагов 2.2, 2.3, 2.4, 2.6 и 2.7 ищут
+  прежние номера: их замена записана в строках «Проверка шага … заменена».
 - **Проверка шага 2.2 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-chat-widget.component --testNamePattern='SC-UKV-2168|SC-UKV-2181|SC-UKV-2182' --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 3
 - **Проверка шага 2.3 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-chat.component --testNamePattern='SC-UKV-2178|SC-UKV-2176' --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 2
 - **Проверка шага 2.4 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/ui-kit-v2 --skip-nx-cache --output-style=stream --testFile=rt-thread-list.states --testNamePattern=SC-UKV-2179 --maxWorkers=2 2>&1 | grep -Eo '[0-9]+ passed' | tail -1 | awk '{print $1}'` → >= 1
@@ -212,9 +215,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 3 of 4 — Витрина
-- **Next step:** 3.5 повторный показ витрины владельцу
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — Тексты
+- **Next step:** набор проверок перед отправкой, разбор папки, черновик PR в main
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the plan lies next to it.
@@ -222,12 +225,18 @@ The progress in full — `docs/tasks/RT-3933-chat-widget-fixes/progress.md`; the
 ### Uncommitted
 
 ```
-none
+ M docs/tasks/RT-3933-chat-widget-fixes/progress.md
 ```
 
 ### Commits over the main branch
 
 ```
+4bf94029d test(rt:message-bus): сквозной тест — ошибка списка разговоров в админке нарисована заглушкой ошибки кита (RT-3933)
+8a862feca docs(rt:ui-kit-v2): описание рабочего стола не называет переменную макета путём (RT-3933)
+7924c19b3 docs(rt:agent-kit): истёкшие записи архива убраны (RT-3933)
+6318f6a59 Merge remote-tracking branch 'origin/main' into RT-3933-chat-widget-fixes
+a668ca516 docs(rt:ui-kit-v2): витрина виджета чата одобрена, шаги этапов отмечены (RT-3933)
+37d6b0b9b fix(rt:ui-kit-v2): витрина виджета чата без прокрутки, проверка «я не робот» во всю ширину (RT-3933)
 6412e2093 fix(rt:ui-kit-v2): витрина виджета чата сведена с макетом по каждому тексту и значку (RT-3933)
 938587b17 fix(rt:ui-kit-v2): витрина виджета чата совпала с макетом, снимки пересняты (RT-3933)
 a99ebffb2 docs(rt:ui-kit-v2): проверки шагов 2.2–2.7 ищут новые номера сценариев (RT-3933)
@@ -242,10 +251,6 @@ d917f1e8a fix(rt:ui-kit-v2): правки виджета чата после п�
 74f934c0e feat(rt:ui-kit-v2): точка непрочитанного у кнопки меню телефона (RT-3933)
 4e79a1602 feat(rt:ui-kit-v2): вход фона рабочего стола и плоские карточки уже 768 (RT-3933)
 1c3c272e3 feat(rt:ui-kit-v2): заглушки ошибок чата, списка и виджета, сбой первого письма и окно во весь экран уже 1080 (RT-3933)
-8cfa4c598 feat(rt:ui-kit-v2): вид ошибки у заглушки rt-empty-state (RT-3933)
-ca538ce46 docs(rt:ui-kit-v2): одобрение макета и ход работы правок виджета чата (RT-3933)
-08030dfe7 docs(rt:ui-kit-v2): план правок виджета чата, заглушек ошибок, рабочего стола и шапки (RT-3933)
-e01e9be37 docs(rt:ui-kit-v2): уточнение задачи правок виджета чата по макету (RT-3933)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

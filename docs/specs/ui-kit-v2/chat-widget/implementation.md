@@ -21,7 +21,7 @@ tree, or the tree holds what the spec is silent about.
 - **A first letter that did not leave is said under the fields.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:intakeFailed`; scenario `SC-UKV-2168`
 - **The robot check takes the whole width of the form body.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.html:captcha`; scenario `SC-UKV-2138`
 - **Narrower than 1080 pixels the open panel takes the whole screen without rounding, and the launcher hides while the panel is open.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:FULLSCREEN_QUERY`; scenario `SC-UKV-2182`
-- **A full-screen panel keeps its body in a column.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.scss:content-max-width`; scenario `SC-UKV-2181`
+- **A full-screen panel keeps its body in a column.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.scss:content-max-width`; no scenario: the column width is measured in the showcase against the approved frame
 - **The placeholder has an error look.** — `projects/ui-kit-v2/src/lib/components/empty-state/rt-empty-state.component.ts:danger`; scenario `SC-UKV-2167`
 - **The empty thread of `rt-chat` is the kit placeholder.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.html:chatEmptyThread`; scenario `SC-UKV-2178`
 - **A conversation that did not load is said in the error look.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.ts:loadError`; scenario `SC-UKV-2176`
