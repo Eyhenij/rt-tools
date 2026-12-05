@@ -5,6 +5,13 @@ one session and keeps its whole context and state when it passes to the next.
 
 ## Articles
 
+- **Work removes the cause of a problem, not its symptom.** A fixed symptom comes back at the next
+  task in another form, and the work spent on it looks like progress in history. The cause is named
+  with its source before the work starts, and every step of the work — the request, the plan, the
+  stage, the review — says where the cause stands in it.
+- **The cause is confirmed by a run, not by plausibility.** The explanation that came first explains
+  what was observed no worse than the right one; only a run that one of the two cannot pass tells
+  them apart.
 - **Work does not start before the executor has understood what is being asked.** A gap in
   understanding does not close by itself: it surfaces in the finished change and costs a rework
   where a question would have done.

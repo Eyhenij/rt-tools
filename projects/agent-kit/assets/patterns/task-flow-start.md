@@ -42,6 +42,8 @@ The body comes as a file and is never empty: an empty task tells nothing to the 
 
 ### State `задача-взята`: the plan header
 
+The header names the cause and its source in the line `**Cause:**` of the template: what is broken at the root, and the record, the card or the owner's word that shows it. A plan without the line is not written.
+
 ### State `замысел-записан`: the first stage begins in the same turn
 
 The plan is committed — the work moves into the first stage at once, without giving up the turn.

@@ -26,6 +26,9 @@ end of a turn — `turn-conduct`.
 
 - **Work begins with the epic, and a task outside one is not taken.** Except by the owner's word
   on that work, or where the grill gave one task and the copy leads no open epic.
+- **An epic from an incident removes the cause the incident names, not its symptom.** Its plan
+  carries the cause and its source; with the analysis as the source, the roles of the path read it
+  before the owner's window.
 - **The epic branch is taken before the first task of the epic, not with it.**
 - **The epic card moves to in progress by the same turn that takes its first task.**
 - **The next task is taken from the epic plan, and the queue list is asked only where there is no
