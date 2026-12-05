@@ -5,7 +5,7 @@ A subdomain of the plan gate, `docs/specs/agent-kit/turn-guards/plan-read/`.
 ### SC-AK-2273 — the window about a task plan waits for the hand-off of its file
 
 Given the plan of the checked-out task branch, read by the roles of its path and not yet approved
-When the window of the exact form is asked without a hand-off, with `plan.md` handed, with display `attach` or without display, with a call refused or failed
+When the window of the exact form is asked without a hand-off, with `plan.md` handed, with display `attach` or without display, with a call refused or failed, with a call whose result has not come yet
 Then the window is refused, the refusal lays the hand-off file and names the call
 And a hand-off of that file — by an absolute path, from the root of the tree, or among other files — lets the window stand
 

@@ -19,7 +19,7 @@ the numbering `SC-AK` of the domain.
 ## Terminology
 
 - **The hand-off** — a call of the host tool that opens a file to the owner in the side panel: here
-  `SendUserFile` with display `render`, neither refused by a hook nor failed.
+  `SendUserFile` with display `render`, answered, neither refused by a hook nor failed.
 - **The hand-off file** — the effective text of the plan, the one the window approves, written as
   `plan-<12 characters of the fingerprint>.md` in the handover directory of the tree.
 - **The hand-off tool** — the line `RT_PLAN_FILE_TOOL` of the tree profile; without the line the guard
@@ -34,7 +34,8 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **A window about a plan not yet approved stands only after the hand-off of its file.**
   The task plan and the epic plan alike; the call names the file among its `files`, by an absolute path
   or one from the root of the tree. A call with display `attach`, without display, refused or failed is
-  no hand-off.
+  no hand-off, and so is a call whose result has not come yet: sent in one answer with the window, it
+  may still fail.
 - **The refusal lays the hand-off file and names the call that lifts it.**
   It names the path, the tool and the display, and the empty profile line for a host without the tool.
 - **An edit of the plan by any way asks for a new hand-off.**

@@ -66,6 +66,7 @@ report "SC-AK-2273 — вид attach — отказ" "$(has "$(ask "$BR" "$(hand
 report "SC-AK-2273 — без поля display — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" '')")" 'not handed')" названо
 report "SC-AK-2273 — вызов отказан хуком — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" render '{"blocked":true}')")" 'not handed')" названо
 report "SC-AK-2273 — вызов упал — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" render '{"failed":true}')")" 'not handed')" названо
+report "SC-AK-2273 — вызов без результата, в одном ответе с окном — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" | jq -c 'del(.failed)')")" 'not handed')" названо
 
 # --- SC-AK-2274 — правка плана требует новой отдачи; окно не о плане и одобренный план не судятся ------
 OLD="$FILE"
