@@ -219,5 +219,12 @@ report "SC-AK-2332 — правка проверки 1.1 не снимает з�
     printf -- '- **Check of step 1.1 replaced:** `echo ещё` → `ещё`\n' >>"$P2/progress.md" && git add -A && "${G[@]}" commit -q -m edit2
 )
 report "SC-AK-2332 — замена в одном коммите с правкой плана действует" "$(step2 1.1)" 'ожидалось `ещё` · получено ещё · совпало'
+(
+    cd "$S2" && printf -- '- **Check of step 1.1 replaced:** `echo ещё` → `ещё`\n' >>"$P2/progress.md" && git add -A && "${G[@]}" commit -q -m dup
+    sed -i.bak 's/new.txt 2>\/dev\/null` → `ещё/new.txt 2>\/dev\/null` → `пять/' "$P2/plan.md" && rm -f "$P2/plan.md.bak" && git add -A && "${G[@]}" commit -q -m expected
+)
+report "SC-AK-2332 — правка только ожидаемого снимает обе копии прежней строки" "$(step2 1.1 | grep -c 'ожидалось `пять`.*не совпало')" 1
+(cd "$S2" && sed -i.bak 's/two.txt/second.txt/' "$P2/plan.md" && rm -f "$P2/plan.md.bak" && git add -A && "${G[@]}" commit -q -m other)
+report "SC-AK-2332 — следующая правка другого шага не возвращает прежнюю строку" "$(step2 1.1 | grep -c 'ожидалось `пять`.*не совпало')" 1
 
 suite_result "отметку держит текст плана"

@@ -82,6 +82,10 @@
   `freshOf` и чтение plan.md от корня копии добавлены по находкам первого и второго круга ревью. Второй
   круг перенёс отбор строк замены из `flow-step.mjs` в `freshOf`: теперь он считает шаги, чью проверку
   изменила правка плана. Affected stage of the plan: 1.
+- **Превышение: `projects/agent-kit/assets/task-flow/source/plan-text.mjs` исходящие 1 → 2** — `freshOf`
+  сравнивает проверки шагов до и после правки плана и берёт их разбор из соседнего порта `steps.mjs` той же
+  папки. Передать разбор аргументом значило бы протянуть его через `planOf` в `plan-drift.mjs` и
+  `epic-of.mjs`, которые шагов не читают. Циклов нет. Affected stage of the plan: 1.
 - **Файл добавлен:** `docs/specs/agent-kit/proposed/plan-window-last/spec.md` — правила окна, не сделанные здесь, для RT-3960
 - **Файл добавлен:** `docs/specs/agent-kit/proposed/plan-steps-one-reading/spec.md` — правила чтения шагов для RT-3961
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — вливание договорённости

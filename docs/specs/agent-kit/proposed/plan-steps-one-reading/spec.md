@@ -117,8 +117,8 @@ The review of RT-3959 left these for RT-3961:
 - The plan stage of RT-3959 itself met three deadlocks: `goal-critic` proves the reading by the
   fingerprint of the grill, a run of `qa-engineer` sent to the background after 180 s is not counted,
   and without `RT_FLOW_TRANSCRIPT` `plan-red` finds no session record. RT-3961.
-- Lines of replacement written before an edit of the plan are dropped twice: in `flow-step.mjs:planOfBranch`
-  and in `plan-text.mjs:freshOf`. RT-3961: one reading.
+- `plan-text.mjs:freshOf` reads the step checks through the port `steps.mjs`, while the engine of the steps
+  reads them through its own `sources.steps`. RT-3961: one reading.
 - A replacement of a step check still asks the owner in a window. RT-3962 decides whether the measure
   counts such windows.
 
