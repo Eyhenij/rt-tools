@@ -136,11 +136,12 @@
   results or system entries keeps the pair with a later Esc, while after a refusal the agent either
   takes a turn or stops; a loop of links on the extract path ends with a stack trace instead of exit
   2, and nothing is written.
-- **Цена** — the plan was approved twice, because the first approval was written from a session
-  outside this copy; the checks of the plan were replaced because the plan wrote the expected results
-  in backticks; two review rounds found five errors of counting, two of them repeated from the hand
-  count.
-- **Отменено** — nothing of the plan; the frozen table of sessions went to RT-3931.
+- **Цена:** the plan was approved four times: the first approval was written from a session outside
+  this copy, then a night waited for the check of root files (RT-3939), then the plan commit took the
+  number of the test's links by the owner's word, and the comparison of the result named two more
+  lines. The checks of the plan were replaced because the plan wrote the expected results in
+  backticks; two review rounds found five errors of counting, two of them repeated from the hand count.
+- **Отменено:** nothing of the plan; the frozen table of sessions went to RT-3931.
 
 ## Recount of «Baseline, step 0»
 
