@@ -57,7 +57,8 @@ done
 [ -f "$engine" ] && command -v node >/dev/null 2>&1 || broken "the engine task-flow-script.mjs or node is missing"
 
 # The tool that hands the plan file to the owner and the handover directory come from the tree profile, read
-# in a subshell: an empty tool lifts the check of the hand-off, a profile without the line keeps the default.
+# in a subshell: an empty tool lifts the check of the hand-off, a profile without the line keeps the default
+# `SendUserFile` given here — the defaults file of the profile stands at its length limit.
 eval "$(for profile in "$here/../rt-kit/defaults/project.sh" "$here/../defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do [ -f "$profile" ] && . "$profile"; done >/dev/null 2>&1; printf 'RT_PLAN_FILE_TOOL=%q RT_HANDOFF_DIR=%q' "${RT_PLAN_FILE_TOOL-SendUserFile}" "${RT_HANDOFF_DIR:-}")"
 export RT_PLAN_FILE_TOOL RT_HANDOFF_DIR
 

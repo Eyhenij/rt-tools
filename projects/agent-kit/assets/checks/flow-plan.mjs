@@ -138,8 +138,7 @@ export function pathRoles(root, text) {
  * session, the roles of the path and whether the approval mark of the branch holds.
  */
 export function planAskInput(root, source) {
-    const text = readFileSync(0, 'utf8');
-    const input = text.trim() ? JSON.parse(text) : null;
+    const input = ((text) => (text.trim() ? JSON.parse(text) : null))(readFileSync(0, 'utf8'));
     if (input?.transcript_path) process.env.RT_FLOW_TRANSCRIPT = input.transcript_path;
     return {
         input,

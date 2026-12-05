@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · laws/work-conduct.md · a666aa033164 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · laws/work-conduct.md · 38c3916c623d · правится надстройкой, не здесь -->
 # Law on work conduct
 
 The law sets how work is conducted from the moment a task is set until it is closed. Work outlasts
@@ -128,6 +128,9 @@ one session and keeps its whole context and state when it passes to the next.
   record exists, not that every gap in it is closed. A sign of sufficiency derived from size or
   question count becomes a goal in itself — the executor fills it without coming closer to
   understanding.
+- **What the owner approves reaches the owner whole, as a file they open, before the question.** The
+  preview of a question shows a cut, and an approval of what was not read whole approves the cut. The
+  file carries the very text approved: an edit after it is handed asks for the file again.
 - **An unasked question is noticed only by the one who knows what they wanted.** It leaves no trace:
   the work looks understood up to acceptance, and there is nothing to derive the missing question
   from.
