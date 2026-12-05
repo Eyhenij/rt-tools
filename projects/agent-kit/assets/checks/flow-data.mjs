@@ -92,14 +92,14 @@ export function saysStop(message, words) {
 /**
  * A part of a shell command as it is judged: the leading assignments of variables (`NAME=value`) and
  * the options of git placed before its subcommand (`-c key=value`, `-C <dir>`) are dropped. So is the
- * repository of `gh pr`: `-R <repo>`, `--repo <repo>`, `--repo=<repo>`.
+ * repository of `gh pr`: `-R <repo>`, `-R<repo>`, `--repo <repo>`, `--repo=<repo>`.
  */
 export function commandHead(part) {
     return part
         .trim()
         .replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=(?:"[^"]*"|'[^']*'|\S*)\s+)+/, '')
         .replace(/^git(?:\s+(?:-c|-C)\s+(?:"[^"]*"|'[^']*'|\S+))+/, 'git')
-        .replace(/^gh\s+pr(?:\s+(?:(?:-R|--repo)\s+\S+|--repo=\S+))+/, 'gh pr');
+        .replace(/^gh\s+pr(?:\s+(?:-R\s*|--repo(?:=|\s+))(?:"[^"]*"|'[^']*'|\S+))+/, 'gh pr');
 }
 
 /** A shell command is a write command: one of its parts begins with an entry of `words.write`. */

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · 0ae06f9b5725 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-proof.mjs · dac8bfa835a7 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -99,7 +99,8 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         if (role === 'qa-engineer') {
             const run = mine.map((record) => runProof(record, hash)).findLast(Boolean);
             if (run !== 'ok') {
-                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: promptFor(role, hash, planFile) });
+                const short = run?.startsWith('timeout on ') && `${role}: the check of the ${run.slice(11)} outlives the limit of the run — shorten it in the plan, then run again`;
+                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: short || promptFor(role, hash, planFile) });
                 continue;
             }
         }

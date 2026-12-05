@@ -397,6 +397,14 @@ const r = (output) => runProof({ finished: true, calls: [{ command: 'node tools/
 console.log([r('STEP 1.2 timeout\nPLAN-RUN-END h 1/1 timeout'), r('SUITE a.test.sh timeout\nPLAN-RUN-END h 1/1 timeout')].join(' / '));
 ")"
 report "SC-AK-2184 — доказательство называет место предела" "$got" 'timeout on step 1.2 / timeout on suite a.test.sh'
+got="$(node_in "
+const { planProofFault } = await import('$CHECKS/plan-proof.mjs');
+const h = (await import('node:crypto')).createHash('sha256').update('x\\n').digest('hex');
+const call = (command, output) => ({ command: 'node tools/task-flow-script.mjs ' + command + ' p.md', output });
+const calls = [call('plan-read', 'PLAN-SHA256 ' + h + ' p.md 1/1\\nx\\nPLAN-END ' + h + ' 1/1'), call('plan-run', 'STEP 1.2 timeout\\nPLAN-RUN-END ' + h + ' 1/1 timeout')];
+console.log(planProofFault({ hash: h, roles: ['qa-engineer'], records: [{ agentType: 'qa-engineer', finished: true, calls }] })?.missing?.[0]?.prompt ?? '');
+")"
+report "SC-AK-2184 — подсказка при пределе велит укоротить проверку, а не повторить запуск" "$(printf '%s' "$got" | grep -c 'step 1.2 outlives the limit of the run — shorten it in the plan')" 1
 
 # --- SC-AK-2185 — запуск плана гоняет заменённую проверку шага ---------------------------------------------
 cat >"$TMP/replaced.md" <<'PLAN'
@@ -416,5 +424,7 @@ cat >"$TMP/replaced.md" <<'PLAN'
 PLAN
 run="$(eng plan-run "$TMP/replaced.md")"
 report "SC-AK-2185 — замена из хода работы — шаг зелёный по новой команде" "$(printf '%s' "$run" | grep -c '^STEP 1.1 green')" 1
+sed -i.bak '/^## Revisions$/d' "$TMP/replaced.md"
+report "SC-AK-2185 — строка замены вне раздела Revisions — шаг гоняет свою команду" "$(eng plan-run "$TMP/replaced.md" | grep -c '^STEP 1.1 red')" 1
 
 suite_result "гейт плана"

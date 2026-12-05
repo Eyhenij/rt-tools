@@ -98,7 +98,8 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         if (role === 'qa-engineer') {
             const run = mine.map((record) => runProof(record, hash)).findLast(Boolean);
             if (run !== 'ok') {
-                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: promptFor(role, hash, planFile) });
+                const short = run?.startsWith('timeout on ') && `${role}: the check of the ${run.slice(11)} outlives the limit of the run — shorten it in the plan, then run again`;
+                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: short || promptFor(role, hash, planFile) });
                 continue;
             }
         }
