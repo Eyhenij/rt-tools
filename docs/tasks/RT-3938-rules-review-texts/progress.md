@@ -61,6 +61,11 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
   than the limit 0» после раскладки; `check-doc-paths` — без расхождений; `agent-kit:check` сходится.
   Раскладка назвала строку правила доставки без адреса в компаньоне — адрес дописан в
   `.claude/skills/git-workflow-push/implementation.md`.
+- **Файл добавлен:** `.claude/skills/agent-kit-source/SKILL.md` — места 6 и 14-1 карточки, шаги 3.2 и 3.3 плана; правило дерева, строка следа `.claude/skills/` его не покрыла.
+- **Файл добавлен:** `.claude/skills/agent-kit-source/pitfalls.md` — места 6 и 14-1 карточки, шаги 3.2 и 3.3 плана; холодная часть правила дерева.
+- **Файл добавлен:** `.claude/skills/archive-record/SKILL.md` — места 5 и 14-5 карточки, шаги 3.1 и 3.4 плана; правило дерева.
+- **Файл добавлен:** `.claude/skills/epic-flow/implementation.md` — компаньон правила `epic-flow`: хук документов требует его вместе со статьёй шага 2.7.
+- **Файл добавлен:** `.claude/skills/git-workflow-push/implementation.md` — компаньон правила доставки: раскладка требует адрес новой строки шага 2.1.
 - **Цена:** статья о словах снятия целиком стоит в холодной части `task-flow-plan`, а при коммите грузится
   только жирная строка правила доставки; одиночный запуск набора под nx мимо `run.sh` снова получает цвет.
 - **Отменено:** целый вид статьи о словах снятия в `git-workflow.2.*.md` из карточки — заменён статьёй в
