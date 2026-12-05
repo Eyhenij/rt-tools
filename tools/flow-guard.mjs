@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-guard.mjs · 171263a7eb51 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-guard.mjs · 78340820bfa0 · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -456,7 +456,6 @@ function judgeProgress(call, ctx, planPath) {
     if (declared >= 0 && measured !== null && declared > measured) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
-    // Another replacement is read by the roles, and `plan-red` keeps the approval or names the owner's window.
     const replaced = replacementChanges(before, after).filter((number) => signSteps(plan ?? '').includes(number));
     if (replaced.length > 0) {
         return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the step stands in the Sign line, and the owner allows or forbids this edit in the window`;
