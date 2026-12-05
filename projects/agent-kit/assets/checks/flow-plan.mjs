@@ -52,7 +52,7 @@ if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/tex
 const { agreementLines } = await import(pathToFileURL(TEXT).href);
 // The effective plan and the role records lie with the sources of the engine, laid out the same way.
 const sourceOf = async (name) => import(pathToFileURL([join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path))).href);
-const { effectivePlan, planHash, planOf, planTextAt } = await sourceOf('plan-text.mjs');
+const { effectivePlan, planHash, planTextAt } = await sourceOf('plan-text.mjs');
 const { roleRecords } = await sourceOf('session.mjs');
 
 const AGREEMENT_FORMS =
@@ -447,7 +447,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         return 1;
     }
     // The roles proved their reading, the owner chose the exact-form window: the mark holds the plan text.
-    const current = planOf(git, folder);
+    const current = { hash: at.hash, text: effectivePlan(at.text, '', []) };
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no mark`), 1;
