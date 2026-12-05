@@ -43,6 +43,10 @@ engine, or a folder with no plan
 When the set runs ahead
 Then the run ends with 3 and names that reason; two reasons are two lines
 
+Given an untouched footprint and a decision that lifts its path with a reason
+When the set runs ahead
+Then the path holds nothing; a lift without a reason holds as before
+
 Given a folder with every step done and no approval mark on the machine
 When the set runs ahead
 Then the first step starts

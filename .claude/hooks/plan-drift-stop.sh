@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.0 · hooks/plan-drift-stop.sh · 8085097a5069 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/plan-drift-stop.sh · 8085097a5069 · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: checks/task-flow-script.mjs, checks/plan-drift.mjs, checks/plan-epic.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
