@@ -44,7 +44,7 @@ export const RERUN_BUDGET_MS = 1_500_000;
 
 export const PROGRESS = 'progress.md';
 /** What the owner approved: these files stay as the commit of the plan holds them. */
-const FROZEN = ['plan.md', 'grill.md'];
+const FROZEN = ['plan.md'];
 
 /** A taken-apart folder put back for one run, or null; a live, broken or stray folder on disk refuses the step. */
 export function restoreFolder(git, folder) {
@@ -142,13 +142,18 @@ export function planOfBranch(git) {
     return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 
-/** The files that differ from the commit of the plan: the plan, the grill and every file that is no text; the other texts grow. */
+/**
+ * The files that differ from what the history holds: plan.md from the plan text, the commit of its last
+ * edit; every file of the folder that is no text from the start of the work. The grill and the other
+ * texts grow.
+ */
 export function changedSincePlan(git, plan, read = readFile) {
     const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
+    const at = (path) => (path.endsWith('/plan.md') ? (git.lastChangedBy(path) ?? plan.sha) : plan.sha);
     return git
         .filesAt(plan.folder, plan.sha)
         .filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)))
-        .filter((path) => read(path) !== git.versionAt(path, plan.sha));
+        .filter((path) => read(path) !== git.versionAt(path, at(path)));
 }
 
 /**

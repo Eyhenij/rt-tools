@@ -130,9 +130,9 @@ Then the opening is refused naming step 1.1 and the network as the cause
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1726 — a grill changed since the plan commit refuses the step
+### SC-AK-1726 — plan.md edited on the disk since its last commit refuses the step
 
-Given a check of step 1.1 that matches, and the grill changed since the commit of the plan
+Given a check of step 1.1 that matches, and plan.md edited on the disk since its last commit
 When `step 1.1` is run
 Then the step is refused with its reason, and the progress keeps step 1.1 not done
 

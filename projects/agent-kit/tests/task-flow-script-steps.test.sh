@@ -89,10 +89,9 @@ report "step: SC-AK-1406 — команда работы как проверка
 got="$(tf_step 1.5)"
 report "step: SC-AK-1406 — форма ожидаемого не распознана — отказ до запуска" "$(printf '%s' "$got" | grep -c 'is in no form: примерно ноль.* code=1')" 1
 
-# SC-AK-1407 — разбор отличается от коммита плана; прочие записи папки растут
+# SC-AK-1407 — файл папки, который не текст, держится; записи папки и разбор растут
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
-report "step: SC-AK-1407 — разбор правлен после плана — отказ" \
-    "$(tf_step 1.1 | grep -c 'differs from the commit of the plan: docs/tasks/RT-1-x/grill.md code=1')" 1
+report "step: SC-AK-2331 — разбор правлен после плана — шаг не отказан" "$(tf_step 1.1 | grep -c '· совпало code=0')" 1
 printf 'один\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
 printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/probe.txt"
 report "step: SC-AK-1407 — файл папки, который не текст, правлен после плана — отказ" \
@@ -123,12 +122,12 @@ tf_step 1.2 >/dev/null
 report "step: SC-AK-1736 — несовпавший шаг оставляет ход работы как был" "$([ "$before" = "$(cat "$TF_PROGRESS")" ] && echo тот же || echo другой)" 'тот же'
 report "step: SC-AK-1736 — метки несовпавшего шага нет" "$(test -e "$TF_MARK/1.2.json" && echo есть || echo нет)" 'нет'
 
-# SC-AK-1726 — разбор правлен после коммита плана: step отказывает, шаг не отмечен
-printf 'два\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
+# SC-AK-1726 — plan.md правлен после коммита плана без коммита: step отказывает, шаг не отмечен
+cp "$TF_STEP/docs/tasks/RT-1-x/plan.md" "$TF_DIR/plan-1726.md" && printf 'правка\n' >> "$TF_STEP/docs/tasks/RT-1-x/plan.md"
 printf '# Ход работы\n\n## Шаги\n\n- [>] 1.1 Совпасть\n' > "$TF_PROGRESS"
-report "step: SC-AK-1726 — разбор изменён после плана — отказ" "$(tf_step 1.1 | grep -c 'differs from the commit of the plan.* code=1')" 1
+report "step: SC-AK-1726 — plan.md правлен на диске после плана — отказ" "$(tf_step 1.1 | grep -c 'differs from the commit of the plan.* code=1')" 1
 report "step: SC-AK-1726 — шаг остался неотмеченным" "$(grep -c '^- \[x\] 1.1' "$TF_PROGRESS")" 0
-printf 'один\n' > "$TF_STEP/docs/tasks/RT-1-x/grill.md"
+cp "$TF_DIR/plan-1726.md" "$TF_STEP/docs/tasks/RT-1-x/plan.md"
 
 TF_HOME="$TF_DIR/records-home"
 TF_REC="$TF_HOME/$(printf '%s' "$(cd "$TF_STEP" && pwd -P)" | sed 's#[/.]#-#g')"
@@ -399,8 +398,10 @@ tf_legacy() {
 }
 report "plan: SC-AK-1539 — ветка до движка меряет проверку последней правки плана" \
     "$(tf_legacy RT-3329-task-flow-scenario)" 'ожидалось `два` · получено два · совпало code=0'
-report "plan: SC-AK-1539 — новая ветка с правленым планом отказана" \
-    "$(tf_legacy RT-5-new | grep -c 'differs from the commit of the plan: docs/tasks/RT-5-new/plan.md code=1')" 1
+report "plan: SC-AK-2331 — новая ветка с закоммиченной правкой плана меряет проверку последней правки" \
+    "$(tf_legacy RT-5-new)" 'ожидалось `два` · получено два · совпало code=0'
+report "plan: SC-AK-2331 — правка plan.md без коммита отказывает шаг" \
+    "$(cd "$TF_DIR/legacy-RT-5-new" && printf 'x\n' >> docs/tasks/RT-5-new/plan.md && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1 | grep -c 'differs from the commit of the plan: docs/tasks/RT-5-new/plan.md')" 1
 
 # --- Перемер перед PR: step --done --pr ---------------------------------------------------------
 (
