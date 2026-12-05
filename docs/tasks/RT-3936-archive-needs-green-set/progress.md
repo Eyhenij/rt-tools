@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
-- **Stage:** 1 of 2 — отказ
-- **Done:** план одобрен 05.12 (5b92c9c8b5a6), файл плана отдан владельцу в боковую панель до окна
-- **Next step:** суд итога набора
+- **State:** `этап-идёт`
+- **Stage:** 2 of 2 — тексты
+- **Done:** этап 1 — суд итога набора, отказ записи архива, правило на `task:archive`
+- **Next step:** правило записи архива о коде 3
 - **PR:** ещё не открыт
 
 ## Steps
@@ -19,10 +19,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
-- [>] 1.1 Суд итога набора
-- [ ] 1.2 Запись архива ждёт зелёного итога
-- [ ] 1.3 Правило записи архива грузится на task:archive
-- [ ] 2.1 Правило записи архива о коде 3
+- [x] 1.1 Суд итога набора
+- [x] 1.2 Запись архива ждёт зелёного итога
+- [x] 1.3 Правило записи архива грузится на task:archive
+- [>] 2.1 Правило записи архива о коде 3
 - [ ] 2.2 Образец хода задачи о коде 3
 
 ## Decisions along the way
