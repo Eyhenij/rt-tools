@@ -238,7 +238,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given an approved plan and a progress line `- **Файл добавлен:** src/c.mjs — <reason>`
 When the effective plan is taken and `plan-drift-call` runs
-Then src/c.mjs is named, the fingerprint changes and the mark stops holding until the roles and the window
+Then src/c.mjs is named, the fingerprint changes and the mark stops holding until the roles read it and `plan-red` runs
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -425,3 +425,56 @@ When they are judged against `words.write` of the description
 Then `view` and `checks` read, and every other form is a command of the work
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+
+### SC-AK-2187 — a range of scenarios in the row «Input» is read whole
+
+Given the row «Input» with `SC-AK-1…SC-AK-5`, `SC-AK-1...5`, `SC-AK-1–5` and `SC-AK-1 — SC-AK-5`, a reversed range, a range over 100 and a range with two prefixes
+When the scenarios of the row are read
+Then each of the first four names five numbers, and the last three name their two ends only. The numbers after «new:» are read as the new ones
+
+Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
+
+### SC-AK-2188 — a taken number after «new:» refuses the write of the plan
+
+Given a tree whose spec has the heading `### SC-AK-7`, and a plan whose row «Input» says `new: SC-AK-7…SC-AK-8`
+When the claims of the plan are checked
+Then the write is refused, and the refusal names `SC-AK-7` as a scenario of the tree. `SC-AK-8` alone passes
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2189 — a new test suite is not a new code file of the Budget
+
+Given a Budget of «new code files: 1», a head that adds one code file and one test suite
+When the code of the head is compared with the decision of the plan
+Then the Budget holds; a second new code file breaks it. «new code files: 0» quoted in another row is no number of the Budget
+
+Covered: `projects/agent-kit/tests/flow-design.test.sh`.
+
+### SC-AK-2190 — a revision the roles read keeps the approval
+
+Given an approved plan, then a replacement line of a step outside the Sign line, red on the tree of the plan, or lines «превышение» about a path and «Файл добавлен»
+And «превышение» about a suite and a scenario outside the Sign line
+And, apart, a line of the owner the window approved, then a new line «превышение» about a path
+And the roles read the new `H` canonically in another session than the owner's answer
+When `plan-red` runs
+Then the mark gets the new fingerprint and keeps the place of the owner's former answer, and the measure meets the exit of the approval
+
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2191 — a line of the owner, a changed grill or a tree without roles keeps no approval
+
+Given an approved plan, then a revision that waives a step or a stage, replaces a step of the Sign line, reads the task folder, carries the owner's word or replaces a check by one green at the plan commit
+And a waiver of a bare «N.M», the owner's word with a typographic apostrophe, and «превышение» about a suite or a scenario of the Sign line
+And, apart, roles that read the former `H`, a grill changed after the approval, a tree without roles of the path
+When `plan-red` runs
+Then the mark keeps its former fingerprint, and the output names the reason and the owner's window
+
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2192 — the guard asks the owner only on the replacement of a step of the Sign line
+
+Given a progress edit that adds a replacement line of a step, in a plan whose Sign line names the step's command, and in a plan whose Sign line does not
+When the guard of the course of work judges each
+Then the first gets the decision `ask` and names the Sign line, and the second passes
+
+Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.

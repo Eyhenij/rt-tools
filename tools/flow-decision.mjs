@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-decision.mjs · 220249dbd809 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-decision.mjs · 7af8db3b3fc2 · правится надстройкой, не здесь
 /**
  * The section «Decision» of a plan: what the plan says about the code before the code. The reading
  * and the judgement take a text alone — no file and no repository.
@@ -18,7 +18,21 @@ const MOVED = /(?<!\p{L})(?:переезжа(?:ет|ют) в|moves? to)(?!\p{L})
 const LIMIT = /`([^`\s]+)`[^`;]*?(?<!\p{L})(до|плюс|up to|plus)\s+(\d+)/giu;
 const NEW_FILES = /(?:новых файлов кода|new code files):\s*(\d+)/iu;
 const NEW_DEPENDENCIES = /(?:новых зависимостей|new dependencies):\s*(\d+)/iu;
-const SCENARIO = /\bSC-[A-Z]{2,4}-\d+\b/g;
+/** A number, or a range «SC-X-A…SC-X-B», «SC-X-A…B», «SC-X-A–B», «SC-X-A — SC-X-B». */
+const SCENARIO = /\bSC-([A-Z]{2,4})-(\d+)(?:\s*(?:…|\.\.\.?|–)\s*(?:SC-([A-Z]{2,4})-)?|\s+—\s+SC-([A-Z]{2,4})-)(\d+)\b|\bSC-([A-Z]{2,4})-(\d+)\b/g;
+
+/** The numbers of a text, every range spelled out; a reversed one, one over 100 numbers or ends of two prefixes give the two ends. */
+export function scenariosOf(text) {
+    return [...String(text ?? '').matchAll(SCENARIO)].flatMap((m) => {
+        if (m[6]) return [`SC-${m[6]}-${m[7]}`];
+        const [prefix, from, other, to] = [m[1], Number(m[2]), m[3] ?? m[4] ?? m[1], Number(m[5])];
+        if (other !== prefix || to < from || to - from > 100) return [`SC-${prefix}-${from}`, `SC-${other}-${to}`];
+        return Array.from({ length: to - from + 1 }, (_, n) => `SC-${prefix}-${from + n}`);
+    });
+}
+
+/** The numbers a plan declares new: after «новые:» («new:»), up to «;» or the end of the cell. */
+export const newScenariosOf = (text) => [...String(text ?? '').matchAll(/(?<!\p{L})(?:новые|new)\s*:([^;|]*)/giu)].flatMap(([, part]) => scenariosOf(part));
 
 const isBlank = (text) => /^<[^<>]+>$/.test(text.trim());
 const isReason = (text) => !isBlank(text) && (text.match(/\p{L}{2,}/gu) ?? []).length >= 2;
@@ -102,15 +116,17 @@ function rowOf(line) {
     const [name, ...cells] = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
     const text = cells.join('|').replaceAll('\\|', '|').trim();
     const tokens = [...text.matchAll(/`([^`\s]+)`/g)].map(([, token]) => token.replace(/:.*$/, ''));
+    // The numbers of the budget stand in its row only: another row may quote an example of them.
+    const budget = /^(?:бюджет|budget)/iu.test(name.replace(/[*`]/g, '').trim()) ? text : '';
     return {
         name: name.replace(/[*`]/g, '').trim(),
         text,
         symbols: symbolsOf(text),
-        limits: [...text.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
-        newFiles: NEW_FILES.test(text) ? Number(NEW_FILES.exec(text)[1]) : null,
-        newDependencies: NEW_DEPENDENCIES.test(text) ? Number(NEW_DEPENDENCIES.exec(text)[1]) : null,
+        limits: [...budget.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
+        newFiles: NEW_FILES.test(budget) ? Number(NEW_FILES.exec(budget)[1]) : null,
+        newDependencies: NEW_DEPENDENCIES.test(budget) ? Number(NEW_DEPENDENCIES.exec(budget)[1]) : null,
         suites: tokens.filter(isSuite),
-        scenarios: text.match(SCENARIO) ?? [],
+        scenarios: scenariosOf(text),
     };
 }
 

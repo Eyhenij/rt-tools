@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · b1ea606d4639 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · e424a05d6666 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -170,7 +170,7 @@ export function planAsk(ctx) {
     const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
     const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
     const held = ctx.holds(branch, plan.sha);
-    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, then roles and a window' : AGAIN}`);
+    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, the roles read it, then plan-red' : AGAIN}`);
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
     const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);

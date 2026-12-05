@@ -24,7 +24,7 @@ statement: a removed statement is removed together with its line.
 
 - **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; scenario `SC-AK-2137`
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2139`
-- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2136`
+- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; `projects/agent-kit/assets/checks/plan-revised.mjs:ownerRevisions` — the lines that take the window; `projects/agent-kit/assets/checks/flow-plan.mjs:revisedMark` — the roles' reading of another line keeps the mark; scenarios `SC-AK-2136`, `SC-AK-2190`, `SC-AK-2191`
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/checks/plan-commands.mjs:listLegacy` — the legacy list; scenario `SC-AK-2138`
 
 ## The branch and its plan
@@ -37,7 +37,7 @@ statement: a removed statement is removed together with its line.
 
 ## The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`
+- **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf` — a number after «new:» that stands as a heading is a refuted claim; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`, `SC-AK-2188`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 
 ## The epic plan

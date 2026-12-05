@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/task-flow-plan.md · 7074574fd6d2 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · pitfalls/task-flow-plan.md · d288af2aa456 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -26,8 +26,12 @@ The traps of the course of work, this part included, stand in the cold part of `
   a check is replaced only as the item below says.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
-  expectation and the owner's word, in the form of the pattern `task-flow-resume`. Nobody reshapes the work to fit a check that measures something else, and
-  nobody marks the step by hand.
+  expectation, in the form of the pattern `task-flow-resume`. The roles read the new fingerprint, and
+  plan-red keeps the approval by the owner's former answer; a step of the Sign line, a waiver or a
+  check that reads the task folder goes to the owner's window. Nobody reshapes the work to fit a
+  check that measures something else, and nobody marks the step by hand. A commit text after the plan
+  commit that says «превышение», «отказ от», «overrun» or «waived» is a revision too: the mark stops
+  holding until the roles read it.
 - **The edit that moves the state goes alone, before the edits that need it.** Calls of one message are
   judged apart, each against the tree of that minute. Twenty refusals in a row came on edits sent in
   one message with the edit of the state line that lets them through.

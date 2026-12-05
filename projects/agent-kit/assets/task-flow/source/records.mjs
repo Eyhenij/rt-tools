@@ -58,7 +58,8 @@ function fingerprintFault(mark, task) {
     if (mark.planSha256) {
         if (!mark.planPath) return 'the approval mark names no path of the plan';
         const { plan, grillHash } = currentOf(dirname(mark.planPath));
-        if (!plan || plan.hash !== mark.planSha256) return `the effective plan changed after the approval: ${again}`;
+        // A revision the roles read keeps the owner's answer by `plan-red`; it names the window where the owner decides.
+        if (!plan || plan.hash !== mark.planSha256) return 'the effective plan changed after the approval: the roles read it again, then plan-red';
         return mark.grillSha256 === grillHash ? null : `the grill changed after the approval: ${again}`;
     }
     if (!existsSync(legacyPath())) return null;
