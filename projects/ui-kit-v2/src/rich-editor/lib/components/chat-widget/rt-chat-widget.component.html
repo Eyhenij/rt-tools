@@ -141,7 +141,9 @@
                         }
 
                         @if (intakeFailed() && !sending()) {
-                            <rt-message severity="danger" qa-dataid="chat-widget-intake-failed">{{ text().intakeFailed }}</rt-message>
+                            <rt-message #intakeError severity="danger" qa-dataid="chat-widget-intake-failed">
+                                {{ text().intakeFailed }}
+                            </rt-message>
                         }
                     </div>
 

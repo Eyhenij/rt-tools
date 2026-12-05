@@ -158,6 +158,9 @@ export class RtChatWidgetComponent {
     /** Кнопка вызова: на неё возвращается фокус после закрытия окна. */
     protected readonly launcher: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('launcher');
 
+    /** Сообщение о сбое первого письма: в окне 600 оно стоит под полями, ниже края прокрутки формы. */
+    protected readonly intakeError: Signal<ElementRef<HTMLElement> | undefined> = viewChild('intakeError', { read: ElementRef });
+
     protected readonly captcha: Signal<RtChatWidgetCaptchaDirective | undefined> = contentChild(RtChatWidgetCaptchaDirective);
 
     protected readonly View: typeof ERtChatWidgetView = ERtChatWidgetView;
@@ -279,6 +282,8 @@ export class RtChatWidgetComponent {
 
     constructor() {
         effect((): void => this.#onOpenChanged(this.open()));
+        // Появившийся сбой прокручивает форму к себе: иначе человек видит поля и не видит, что письмо не ушло.
+        effect((): void => this.intakeError()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     }
 
     protected toggle(): void {

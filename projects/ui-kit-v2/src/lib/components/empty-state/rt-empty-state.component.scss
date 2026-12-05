@@ -78,6 +78,9 @@
             color: var(--rt-empty-state-title-color);
             font-size: var(--rt-empty-state-title-size);
             font-weight: var(--rt-empty-state-title-weight);
+
+            /* Целый пиксель, как строка макета: 120% от 16 Figma округляет до 19. */
+            line-height: round(1em * var(--rt-leading-tight), 1px);
         }
 
         &__description {
@@ -88,13 +91,12 @@
             line-height: var(--rt-empty-state-description-line-height);
         }
 
-        /* Слот действия скрыт, если ничего не спроецировано (пустой div). */
+        /* Слот действия скрыт, если ничего не спроецировано (пустой div). От описания его отделяет
+           общий шаг стопки, как в макете Empty State. */
         &__action {
             &:empty {
                 display: none;
             }
-
-            margin-top: var(--rt-space-sm);
         }
 
         /* Шаг входа `radius` переназначает скругление подложки значка. */

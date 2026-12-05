@@ -27,6 +27,7 @@ export const Playground: TStory = {
 
 /** Вид ошибки: знак цвета danger на подложке danger — так рисуются сбои чата, списка и виджета. */
 export const Danger: TStory = {
+    parameters: { snapshot: { fullPage: true } },
     args: {
         icon: 'exclamation-circle',
         title: 'Список не загрузился',
