@@ -179,17 +179,12 @@ run "$t"
 report "SC-AK-1993 — what a profile prints is no condition" "$code:$(reasons)" 0:0
 rm -rf "$t"
 
-t="$(tree_of probe)"
-touch "$t/refuse"
-run "$t"
-report "SC-AK-1993 — a branch with no task number is not asked" "$code:$(started "$t")" 0:started
-rm -rf "$t"
-
-t="$(tree_of RT-7-Probe)"
-touch "$t/refuse"
-run "$t"
-report "SC-AK-1993 — a branch named not by the form of the tree is not asked" "$code:$(started "$t")" 0:started
-rm -rf "$t"
+for name in probe RT-7-Probe; do
+    t="$(tree_of "$name")"
+    touch "$t/refuse" && run "$t"
+    report "SC-AK-1993 — the branch «$name» with no task number in the form of the tree is not asked" "$code:$(started "$t")" 0:started
+    rm -rf "$t"
+done
 
 # --- SC-AK-1994 — the task folder that cannot be taken apart ------------------------------------------
 t="$(tree_of)"
@@ -202,6 +197,13 @@ t="$(tree_of)"
 folder_of "$t" x untouched
 run "$t"
 report "SC-AK-1994 — an untouched footprint is named" "$code:$(reasons):$(said 'is untouched: src/b.txt')" 3:1:yes
+lift() { put "$t" docs/tasks/RT-7-probe/progress.md "${PROGRESS/MARK/x}"$'\n\n## Decisions along the way\n\n'"- $1" && keep "$t" 'docs: lift' && run "$t"; }
+for line in '`src/b.txt` — отказ от' '`src/b.txt` — отказ от правки, исходящих 1 → 2' $'x\n\n## Sessions\n\n- `src/b.txt` — отказ от правки: код уже верен'; do
+    lift "$line"
+    report "SC-AK-1994 — a lift without a reason holds, so do a line of links and one outside the decisions" "$code:$(said 'is untouched: src/b.txt')" 3:yes
+done
+lift '`src/b.txt` — отказ от правки: код уже верен'
+report "SC-AK-1994 — a lifted path holds nothing" "$code:$(started "$t")" 0:started
 rm -rf "$t"
 
 t="$(tree_of)"
@@ -221,11 +223,7 @@ rm -rf "$t"
 
 # A step done in the progress with no green mark of the engine.
 t="$(tree_of)"
-PLAN_KEPT="$PLAN"
-PLAN="$PLAN
-"'       Check: `true` → exit 0'
-folder_of "$t" x touched
-PLAN="$PLAN_KEPT"
+PLAN="$PLAN"$'\n       Check: `true` → exit 0' folder_of "$t" x touched
 run "$t"
 report "SC-AK-1994 — a step marked past the engine is named" "$code:$(said 'with no green mark of the engine')" 3:yes
 rm -rf "$t"

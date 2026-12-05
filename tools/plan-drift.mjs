@@ -1,4 +1,4 @@
-// rt-kit v0.45.0 · checks/plan-drift.mjs · 103730625c06 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-drift.mjs · 02594046d631 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -46,8 +46,8 @@ const lines = (text) => (text ? text.split('\n').filter(Boolean) : []);
 /** The cell of a decision row by its name, English or Russian. */
 const rowOf = (text, names) => text.split('\n').find((line) => new RegExp(`^\\|\\s*(?:${names})\\s*\\|`, 'iu').test(line)) ?? '';
 const ticked = (text) => [...text.matchAll(/`([^`]+)`/g)].map(([, one]) => one);
-/** An exact path from the root: a directory, a mask and a bare file name name nothing. */
-const exact = (path) => path.includes('/') && !path.endsWith('/') && !path.includes('*') && !path.includes('<');
+/** An exact path from the root: a file of the root by its name with an extension or a leading dot; a directory, a mask and a bare word name nothing. */
+export const exact = (path) => (path.includes('/') ? !path.endsWith('/') : /^(?:[\w.-]+\.\w+|\.[\w.-]+)$/.test(path)) && !path.includes('*') && !path.includes('<');
 
 /** The paths an effective plan names: the footprint, the Modules row and the lines «Файл добавлен». */
 export function namedOf(text) {

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2154…SC-AK-2169, SC-AK-2173, SC-AK-2180, SC-AK-2181: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
+# Сценарии SC-AK-2154…SC-AK-2169, SC-AK-2173, SC-AK-2180…SC-AK-2182: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
 # назван следом или строкой Modules плана коммита плана; ветка без плана с кодом отказана; ветка эпика
 # принимает код только слиянием задачи в рамках её плана; `qa-engineer` сверяет дифф с планом.
 #
@@ -34,7 +34,7 @@ ${3:-}
 
 | What | Where |
 | --- | --- |
-| Code (правится) | \`src/a.mjs\`, \`projects/agent-kit/assets/hooks/x.sh\`, \`lib/\`, \`src/*.js\`, \`b.mjs\` |
+| Code (правится) | \`src/a.mjs\`, \`projects/agent-kit/assets/hooks/x.sh\`, \`lib/\`, \`src/*.js\`, \`b.mjs\`${FOOT:-} |
 EOF
 }
 
@@ -76,6 +76,22 @@ report "SC-AK-2155 — файл вне плана — отказ" "$(field "$out
 report "SC-AK-2155 — отказ называет файл" "$(names "$out" src/c.mjs)" названо
 report "SC-AK-2155 — каталог следа файла не называет" "$(names "$out" lib/d.mjs)" названо
 report "SC-AK-2155 — маска следа файла не называет" "$(names "$out" src/j.js)" названо
+
+# --- SC-AK-2182 — файл корня назван планом по имени ---------------------------------------------------
+R="$TMP/t20"
+(FOOT=', `package.json`, `.npmrc`, `delivery`' tree "$R" RT-20-root)
+(cd "$R" && printf '{}\n' >package.json && printf 'x\n' >.npmrc && printf 'b2\n' >src/b.mjs && commit_all root)
+out="$(drift "$R" true false)"
+report "SC-AK-2182 — package.json и .npmrc названы следом — проход" "$(field "$out" .refuse)" false
+(cd "$R" && printf 'd\n' >delivery && printf 'n\n' >index.ts && mkdir -p sub && printf 'p\n' >sub/package.json && commit_all bare)
+out="$(drift "$R" true false)"
+report "SC-AK-2182 — голое слово без расширения файла не называет" "$(names "$out" delivery)" названо
+report "SC-AK-2182 — имя корня не называет вложенный файл" "$(names "$out" sub/package.json)" названо
+R="$TMP/t21"
+(tree "$R" RT-21-root)
+(cd "$R" && printf '{}\n' >package.json && commit_all root)
+out="$(drift "$R" true false)"
+report "SC-AK-2182 — файл корня без имени в плане — отказ" "$(names "$out" 'файлы вне плана: package.json')" названо
 
 # --- SC-AK-2156 — удалённый, неотслеживаемый и переименованный файл -----------------------------------
 R="$TMP/t2"

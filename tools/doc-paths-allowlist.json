@@ -34,9 +34,17 @@
       "reason": "a file of the working copy, deliberately outside version control: each copy writes its own name there, and a fresh copy has none until the owner names it, so the address reads as dead in every copy but the named ones",
       "task": "RT-3037"
     },
+    ".claude/handoff": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
+    },
     ".claude/handoff/": {
       "reason": "a directory of the working copy, deliberately outside version control: the session-closing hook creates it on the first handover, so a fresh copy has none and the address reads as dead there",
       "task": "RT-3037"
+    },
+    ".claude/rt-kit/observations": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
     },
     ".claude/rt-kit/observations/": {
       "reason": "the line is named in order to say that the tree has none: the text warns about exactly what was taken away or not yet created",
@@ -50,9 +58,17 @@
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"
     },
+    ".claude/rt-kit/postmortems/": {
+      "reason": "a directory of the working copy, deliberately outside version control: a fresh copy has none, and the check matches the spelling whole, so the entry with the other ending does not cover this one",
+      "task": "RT-3928"
+    },
     ".claude/rt-kit/postmortems/2026-09-16-red-set-explained-away-into-a-bypass.md": {
       "reason": "an incident record of the machine: the whole directory lies outside version control by design, and the address of a record inside it reads as dead on every machine. The entry of the directory itself does not cover it — the check matches the address whole",
       "task": "RT-2162"
+    },
+    ".claude/rt-kit/postmortems/2026-12-04-epic-fixed-symptom-plan-shown-four-times.md": {
+      "reason": "an incident record of the machine: the whole directory lies outside version control by design, and the address of a record inside it reads as dead in every working copy but the one it was written in. The entry of the directory itself does not cover it — the check matches the address whole",
+      "task": "RT-3886"
     },
     ".claude/rt-kit/proposals/": {
       "reason": "the line is named in order to say that the tree has none: the text warns about exactly what was taken away or not yet created",

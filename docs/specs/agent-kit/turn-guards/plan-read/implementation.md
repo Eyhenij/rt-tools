@@ -29,7 +29,7 @@ statement: a removed statement is removed together with its line.
 
 ## The branch and its plan
 
-- **Every file a branch changed outside the service directories is named by its approved plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:namedOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT` — the line «Файл добавлен»; `projects/agent-kit/assets/hooks/plan-drift-stop.sh:rt_decide` — the refusal at the end of a turn; scenarios `SC-AK-2154`…`SC-AK-2158`, `SC-AK-2160`, `SC-AK-2161`, `SC-AK-2163`, `SC-AK-2164`, `SC-AK-2166`, `SC-AK-2167`, `SC-AK-2173`
+- **Every file a branch changed outside the service directories is named by its approved plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:namedOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT` — the line «Файл добавлен»; `projects/agent-kit/assets/hooks/plan-drift-stop.sh:rt_decide` — the refusal at the end of a turn; `projects/agent-kit/assets/checks/plan-drift.mjs:exact` — a file of the root by its name; scenarios `SC-AK-2154`…`SC-AK-2158`, `SC-AK-2160`, `SC-AK-2161`, `SC-AK-2163`, `SC-AK-2164`, `SC-AK-2166`, `SC-AK-2167`, `SC-AK-2173`, `SC-AK-2182`
 - **A branch without a plan and with code is refused.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2159`
 - **A file of the branch grows only within the Budget of its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:budgetsOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan` — the rerun of a step sees the committed revisions; scenarios `SC-AK-2162`, `SC-AK-2181`
 - **An epic branch takes code only by the merge of a task that kept to its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2165`
@@ -37,7 +37,7 @@ statement: a removed statement is removed together with its line.
 
 ## The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`
+- **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 
 ## The epic plan

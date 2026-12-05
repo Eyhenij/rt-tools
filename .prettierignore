@@ -97,6 +97,7 @@ tools/flow-*.mjs
 tools/plan-*.mjs
 tools/task-flow-script.mjs
 tools/owner-nudges.mjs
+tools/owner-per-pr.mjs
 tools/flow-forecast.mjs
 tools/decision-table.mjs
 tools/decision-table.json
