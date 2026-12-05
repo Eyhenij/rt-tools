@@ -294,7 +294,7 @@ const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
 const records = { holds: () => true, entry: () => ({ type: 'user', toolUseResult: { answers: { 'Одобряете план RT-1?': 'Одобряю план RT-1' } } }) };
 const sha = '$(cd "$R" && git rev-parse HEAD)';
 const mark = { answer: 'Одобряю план RT-1', plan: sha, place: { record: '$TMP/x.jsonl', uuid: 'u' }, ...$1 };
-console.log(approvalFault(mark, sha, 'RT-1', records) ?? 'holds');
+console.log(approvalFault(mark, 'RT-1') ?? 'holds');
 "
 }
 fresh="{ planSha256: '$HP', grillSha256: '$HG', planPath: '$F/plan.md' }"

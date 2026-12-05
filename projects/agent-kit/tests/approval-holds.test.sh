@@ -39,9 +39,8 @@ text_hash() { node_in "const g = (await import('$ASSETS/task-flow/source/git.mjs
 fault() {
     node_in "
 const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
-const records = { holds: () => true, entry: () => ({ type: 'user', toolUseResult: { answers: { 'Одобряете план RT-1?': 'Одобряю план RT-1' } } }) };
 const mark = { answer: 'Одобряю план RT-1', plan: '$BASE', place: { record: '$TMP/x.jsonl', uuid: 'u' }, planPath: '$F/plan.md', ...$1 };
-console.log(approvalFault(mark, mark.plan, 'RT-1', records) ?? 'holds');
+console.log(approvalFault(mark, 'RT-1') ?? 'holds');
 "
 }
 : >"$TMP/x.jsonl"
@@ -101,5 +100,13 @@ printf '[]\n' >"$R/$LEGACY"
 report "SC-AK-2325 — старой отметки нет в списке — не держит" "$(fault '{ planPath: undefined }' | grep -c 'not in the legacy list')" 1
 rm -f "$R/$LEGACY"
 reset_to "$BASE"
+
+# --- SC-AK-2326 — запись сессии сверяется при записи отметки, не при каждом чтении ----------------------
+GONE="{ planSha256: '$HT', place: { record: '$TMP/gone.jsonl', uuid: 'u' } }"
+report "SC-AK-2326 — запись сессии удалена — держит" "$(fault "$GONE")" holds
+printf '{"type":"user","uuid":"other"}\n' >"$TMP/x.jsonl"
+report "SC-AK-2326 — запись сжата, ответа в ней нет — держит" "$(fault "$MARK")" holds
+NOPLACE="{ planSha256: '$HT', place: undefined }"
+report "SC-AK-2326 — отметка без места ответа — не держит" "$(fault "$NOPLACE" | grep -c 'names no place')" 1
 
 suite_result "отметку держит текст плана"

@@ -96,14 +96,8 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
             return sha ? git(root, 'show', `${sha}:${path}`) : null;
         },
         stepMark: (number) => marks.step(branch, number),
-        // The approval holds when the owner's answer stands at the place the mark names, for the plan
-        // commit the mark names; the reason when it does not.
-        approvalFault: () => {
-            const plan = `${settings.tasksDir}/${branch}/plan.md`;
-            const sha = (git(root, 'log', '--diff-filter=A', '--format=%H', 'HEAD', '--', plan) ?? '').split('\n').filter(Boolean).pop() ?? null;
-            const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
-            return approvalFault(marks.approval(branch), sha, task, openRecords(root));
-        },
+        // The approval holds while the plan text is the one the mark was given for; the reason when not.
+        approvalFault: () => approvalFault(marks.approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch),
         approved() {
             return this.approvalFault() === null;
         },

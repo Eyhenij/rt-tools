@@ -273,6 +273,8 @@ report "plan: SC-AK-1750 — каталог для копии не создаё�
 rm -f "$TF_RED/out.txt"
 printf '%s\n' '{"type":"user","uuid":"a1","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_DIR/outside.jsonl"
 report "plan: SC-AK-1411 — запись вне каталогов записей метки не даёт" "$(tf_red "$TF_DIR/outside.jsonl" | grep -c 'not a session record of this repository.* code=1')" 1
+report "plan: SC-AK-2326 — записи сессии нет — plan-red метку не пишет" \
+    "$(tf_red "$TF_RED_HOME/no-such-record.jsonl" | grep -c 'code=1$')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 rm -f "$TF_APPROVAL"
 # SC-AK-1950 — план, которому роли не нужны, переписан в 10:00 с прежней датой автора; $1 — время ответа
 tf_light() {

@@ -165,7 +165,7 @@ export function recordsDouble(answers = {}, approval = null) {
         holds: (path) => (typeof path === 'string' && path.endsWith('.jsonl')) || path === RECORD,
         entry: (_path, uuid) => (uuid in all ? { type: 'user', uuid, toolUseResult: { answers: { q: all[uuid] } } } : null),
     };
-    api.approvalFault = (mark, planSha, task) => realFault(mark, planSha, task, api);
+    api.approvalFault = (mark, task) => realFault(mark, task);
     return api;
 }
 

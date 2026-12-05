@@ -9,7 +9,7 @@
  *   holds(path)        the path is a session record in one of the record directories
  *   said(quote)        a message the owner typed in any of the records holds the quote
  *   entry(path, uuid)  the entry with that uuid in a record of the record directories, or null
- *   approvalFault(mark, planSha, task)  why the approval mark does not hold here, or null
+ *   approvalFault(mark, task)  why the approval mark does not hold the plan text here, or null
  *   legacyPath(root)   the list of the marks without fingerprints that still hold
  *
  * A record outside these directories is no record of this repository: a path a caller names in
@@ -19,27 +19,20 @@ import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
-import { approvalOf, wordOf } from './owner.mjs';
+import { wordOf } from './owner.mjs';
 import { open as openGit } from './git.mjs';
 import { planHash, planTextAt } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
 
 /**
- * Why an approval mark does not hold, or null when it does: the mark names the commit of the plan
- * and the place of the answer — a session record of this repository and the uuid of its entry — and
- * the entry there approves the plan of the task by `approvalOf`, the rule `plan-red` uses too. The
- * move of every reason is the same: run `plan-red`, which finds the answer in the record; the owner
- * is asked only when it finds none.
+ * Why an approval mark does not hold, or null when it does: the mark carries the answer, names the
+ * place of the answer and the plan, and the plan text is the one it was given for. The record and the
+ * answer in it are confirmed once, when `plan-red` writes the mark: a record removed later, or a
+ * compacted one, takes nothing off.
  */
-export function approvalFault(mark, planSha, task, records) {
+export function approvalFault(mark, task) {
     if (!mark || typeof mark.answer !== 'string') return 'there is no approval mark';
     if (!mark.place?.record || !mark.place?.uuid) return 'the approval mark names no place of the answer';
-    if (mark.plan !== planSha) return 'the approval mark names another commit of the plan';
-    if (!records.holds(mark.place.record)) return 'the place of the answer is not a session record of this repository';
-    if (!existsSync(mark.place.record)) return 'the session record of the answer is gone';
-    const entry = records.entry(mark.place.record, mark.place.uuid);
-    if (!entry) return 'the session record no longer holds the entry of the answer';
-    if (!approvalOf(entry, task)) return 'the entry at the place is no approving answer of the owner';
     return fingerprintFault(mark, task);
 }
 
@@ -152,6 +145,6 @@ export function openAt(root) {
         return parse(path).find((e) => e.uuid === uuid) ?? null;
     };
     const api = { dirs, records, holds, said, entry };
-    api.approvalFault = (mark, planSha, task) => approvalFault(mark, planSha, task, api);
+    api.approvalFault = (mark, task) => approvalFault(mark, task);
     return api;
 }
