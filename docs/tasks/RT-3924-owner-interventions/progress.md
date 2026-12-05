@@ -1,78 +1,31 @@
-# RT-3924 — Вмешательства владельца на влитый PR считает команда owner:pr
+# Progress
 
-Задача RT-3924, запись от 2026-12-05. Прежний адрес: `docs/tasks/RT-3924-owner-interventions/`.
+## Where we stand
 
-## The owner request
+- **State:** `разбор-кончился`
+- **Stage:** 2 of 2 — both stages done, every step marked by the engine
+- **Done:** the measure in the package, the script `owner:pr`, the labels, the recount, the draft's baseline; the live check
+- **Next step:** two review rounds closed, `main` merged on 4 December; the push set waits for the
+  check of the branch by its plan: it cannot name a file at the root of the tree (`package.json`,
+  `.prettierignore`), the defect of RT-3939, and it refuses two edits made inside the last merge
+  (`tools/doc-paths-allowlist.json`, `tools/owner-per-pr.mjs`). After those: the roles read the lines
+  «Файл добавлен», the owner approves them in `plan-window`, the set, the folder taken apart, the PR
+- **PR:** not open yet
 
-> Да, завести задачу
+## Steps
 
-The answer to the question «Заводим задачу, чтобы перенести скрипт замера в дерево командой?». The
-measurement is step 0 of the draft `docs/plans/agent-kit-v2-design.md` («Baseline, step 0»): the
-extraction and the counting of the owner's interventions, kept as a command and run once on the
-sessions of product work, with the sessions that reworked the harness set apart.
+- [x] 1.1 The spec: terms, the label codes, rules and scenarios SC-AK-2260…2264 of the measure per merged PR
+- [x] 1.2 The bindings of the new rules in the spec's implementation
+- [x] 1.3 The functions and the mode `--per-pr` in `owner-nudges.mjs`
+- [x] 1.4 The cases of the scenarios in the set
+- [x] 2.1 The script `owner:pr` in `package.json` as `node tools/owner-nudges.mjs --per-pr --harness .claude/,docs/constitution/,tools/,projects/agent-kit/,docs/specs/agent-kit/`
+- [x] 2.2 The package built and laid out: the tree's copy of the counter carries the mode
+- [x] 2.3 The frozen labels of the baseline in `docs/plans/agent-kit-v2-baseline-labels.tsv`, without text
+- [x] 2.4 The labels are matched to the session records
+- [x] 2.5 The recount in the progress: a table of the six numbers of «Baseline, step 0» for product and harness — sessions, PRs, interventions, wrong results, Esc, approved again — each row in the form `| product sessions | <old> | <new> | <reason> |`, the second word one of sessions, PRs, interventions, wrong, Esc, approved
+- [x] 2.6 «Baseline, step 0» of the draft takes the numbers of the recount, names the command, the labels file and the cut-off of 3 December, and says the labelling by a model stays outside the command
 
-## Questions and answers
-
-Every question is closed by assumption: the owner took the recommended option in each of the last
-four menus of the session, so the decisions are not theirs to repeat (pattern `task-flow-start`, two
-answers «recommended» in a row).
-
-**Does the task change the application's behaviour**
-Question closed by assumption: no — a tool under `tools/` and one script in `package.json`.
-
-**Does it need an edit of a law or a rule**
-Question closed by assumption: no.
-
-**One task or several**
-Question closed by assumption: one.
-
-**What is not part of the task**
-Question closed by assumption: labelling by a model (the command reads labels from a file the caller
-gives), counting guard refusals (their source is unreliable today), any step of the draft after 0.
-
-**What will show that the task is closed**
-Question closed by assumption: `pnpm run session:owner` over the period from 10 November 2026 prints
-the table of the draft's «Baseline, step 0» — the same session counts, PRs, Esc and repeated
-approvals per PR — and, given the labels file, the same interventions and wrong results per PR; it
-prints no text of a message.
-
-**Is there a sample the approach is taken from**
-Question closed by assumption: `tools/session-time.mjs` — reading the journals, arguments, refusals.
-
-**Где живёт замер вмешательств владельца на влитый PR (RT-3924)?**
-Options: «Расширить owner-nudges (Recommended)» — a new mode of the package check, its reading of
-the records already exists, the measure reaches every tree with the package; «Отдельная утилита
-дерева» — `tools/owner-interventions.mjs`, faster, a third counter of the owner, this tree only.
-Answer: «Расширить owner-nudges (Recommended)». Asked after the plan's roles found
-`tools/owner-nudges.mjs` and `tools/owner-touches.mjs`, which the exploration had missed.
-
-**Считать META (владелец сам поручает работу над обвязкой) вмешательством?**
-Options: «Не вмешательство (Recommended)» — the measure is of the agent's behaviour, a new
-baseline (product 2.20); «Вмешательство» — a deferred cost of supervision, the baseline of the draft
-(product 2.32). Answer: «Не вмешательство (Recommended)».
-
-## Решения разбора
-
-- **The labels of the baseline enter the tree without text** — `sid`, `ts`, `code` only: the
-  numbers 2.3 and 0.48 rest on them, and the scratchpad they lived in is cleared by a reboot.
-- **The baseline is cut at 3 December** — the sessions of 4 December, this one included, are still
-  being written. The numbers of the draft are recounted on the cut.
-- **Labelling by a model stays outside the command** — the command extracts the records for
-  labelling and reads the labels back; running a model is not a measure of the package.
-
-- **Session kinds are told apart by the share of edits** — a session with at least 30% of its file
-  edits in the rules package, `.claude/`, the laws or the tree's checks is harness work; task
-  folders and plans count for neither side. Rejected: telling by branch name — a product epic's
-  branch can carry harness work.
-- **Merged PRs come from git history, not from the hosting** — the hosting client needs an
-  interactive sign-in on this machine. Rejected: the hosting API.
-
-## What is left unclear
-
-- Whether the period's PRs of sessions outside these journals (183 of 269) can be tied to a
-  journal at all; it does not block the baseline, which is stated over the measured part.
-
-## Решения по ходу
+## Decisions along the way
 
 - **The draft of v2 enters the tree with this branch** — it was an untracked file of the main
   checkout, and stage 2 edits it. Affected stage of the plan: 2.
@@ -213,26 +166,19 @@ then the cut-off of 3 December; then the new prefixes. In the cut-off 269 merged
 | harness Esc | 1.8 | 1.11 | the same error of the Esc after a refused call, with the join (1.36); the cut-off (1.31); the prefixes (1.11) |
 | harness approved again | 2.1 | 0.26 | the same two errors of the hand count (0.33); the cut-off (0.31); the prefixes (0.26) |
 
-## Цитаты из разбора и хода работы
+## Sessions
 
-- **Next step:** two review rounds closed, `main` merged on 4 December; the push set waits for the
-  check of the branch by its plan: it cannot name a file at the root of the tree (`package.json`,
-  `.prettierignore`), the defect of RT-3939, and it refuses two edits made inside the last merge
-  (`tools/doc-paths-allowlist.json`, `tools/owner-per-pr.mjs`). After those: the roles read the lines
-  «Файл добавлен», the owner approves them in `plan-window`, the set, the folder taken apart, the PR
+### 2026-12-04
 
-## Одобрение плана
-
-«Одобряю план RT-3924»
-
-## Чем подтверждено
-
-- `bash projects/agent-kit/tests/owner-nudges.test.sh`: 85 ok, 0 провалов, в том числе SC-AK-2260…2264.
-- Живой прогон на записях сессий дерева: строки выше. Та же команда со старыми префиксами до момента ручного подсчёта даёт 269 PR и 2.29 вмешательства на продуктовый PR — правило повторяет ручной подсчёт там, где входы те же.
-- Выгрузка в дерево (прямой путь, другой регистр, ссылка, висячая ссылка) — код 2, файл в дереве не появляется.
-- Путь ревью полный, два круга: `qa-engineer`, `goal-critic`, `product-strategist`; второй круг по риску — 3 серьёзные находки первого. Сверка итога с планом: `match`.
-- Набор перед push: зелёный («the set is green, the push passes from the marks»). Сквозной набор админки гонялся на своих портах стенда: порты из окружения сессии заняты базой другой копии.
-
-## Оставшийся шаг
-
-Ничего.
+- The task, the branch and the plan; the draft of v2 copied into the branch.
+- The plan rewritten three times before approval: the roles' two rounds, then an outside review that ran `plan-check` (five refusals) and found checks green before the work. Lesson: `plan-check` runs before the roles read a plan.
+- The plan approved again in the session of this copy after both roles read it, and `plan-red` wrote the mark.
+- Live check on the session records of the tree: `pnpm run -s owner:pr -- --since 2026-11-10 --until 2026-12-03 --labels docs/plans/agent-kit-v2-baseline-labels.tsv`
+  printed, after the fixes of round one, `product: 2 sessions, 16 PRs · per PR: Esc 0.44, refused 0.19, approved again 0.75`,
+  `harness: 9 sessions, 47 PRs · per PR: Esc 1.11, refused 0.57, approved again 0.26`,
+  `talk: 16 sessions, 7 PRs · per PR: Esc 0.29, refused 0.14, approved again 0.43`,
+  `coverage: 70 of 260 merged PRs tied to a session`,
+  `labels: 734 rows, 700 in the window, 0 without a record · product: interventions 2.06, wrong 0.44 per PR · harness: interventions 4.94, wrong 0.91 per PR`;
+  the run takes 7.8 s. The same command with the old prefixes up to the moment of the hand count gives
+  269 PRs, 25 → 24 product PRs and 2.29 interventions per product PR: the rule repeats the hand count
+  where the inputs are the same. `--extract` into the tree exits 2; the output holds no text of a message.
