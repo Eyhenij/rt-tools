@@ -78,6 +78,13 @@
   автономный. Цена ошибки: вернуть правила в один черновик — один коммит. Отказ от плана в части
   «слияние — RT-3962». Affected stage of the plan: 3.
 
+- **Превышение: `projects/agent-kit/assets/task-flow/source/plan-text.mjs` 131 строка при бюджете 125** —
+  `freshOf` и чтение plan.md от корня копии добавлены по находкам первого круга ревью. Affected stage of
+  the plan: 1.
+- **Превышение: `projects/agent-kit/tests/task-flow-script-steps.test.sh` 509 строк при бюджете 500** —
+  два случая SC-AK-2331 об устаревшей строке замены, по находке QA первого круга. Affected stage of the
+  plan: 1.
+
 ## Первый круг ревью
 
 - **goal-critic, 1 серьёзная.** Отметка держала возврат plan.md к неодобренному первому тексту
