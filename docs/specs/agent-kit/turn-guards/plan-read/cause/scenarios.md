@@ -42,3 +42,40 @@ When a window of the exact form about the epic plan is asked
 Then the window stands in each case
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2269 — a window about a task plan and the exit from plan mode judge the cause line of the plan
+
+Given a task plan without the cause line, and a plan-mode plan without it
+When a window of the exact form is asked, and plan mode is exited
+Then both are refused, and the refusal names the missing line
+And a plan and a grill that carry the line go on to the proof of the reading
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2270 — the grill of the task carries the cause line
+
+Given a task plan with the cause line and a grill without it
+When a window of the exact form is asked, and plan mode is exited
+Then both are refused, and the refusal names the grill
+And a branch with no grill goes on to the proof of the reading
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2271 — a role's answer about a plan names the cause
+
+Given `qa-engineer`, the only role of the path, read and ran the plan and answered `PLAN-REVIEW <H> ok`
+When its answer has no line «Cause:», or the line holds a placeholder `<…>`
+Then the window is refused, and the refusal asks the role for the line
+And an answer that names the cause lets the window stand
+And an old approval mark whose window was read by an answer without the line stays in the list of old marks
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2272 — the answer about the result names how the cause was removed
+
+Given `qa-engineer` read every part of the diff and answered `PLAN-DIFF <D> <H> match`
+When the plan carries the cause line and the answer has no line «Cause removed:»
+Then the push is refused, and the refusal asks the role for the line
+And an answer with the line passes, and a plan without the cause line takes none
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`, `projects/agent-kit/tests/plan-drift.test.sh`.

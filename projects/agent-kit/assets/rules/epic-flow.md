@@ -1,13 +1,13 @@
 ---
 name: epic-flow
 kind: rule
-law: work-conduct
-description: Rule under work-conduct — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
+law: epics
+description: Rule under epics — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
 ---
 
 # Epics — how it works here
 
-Rule under the law `docs/constitution/work-conduct.md`; the main branch takes the epic whole by
+Rule under the law `docs/constitution/epics.md`; the main branch takes the epic whole by
 `docs/constitution/delivery.md`. Cold part: `pitfalls.md`; paths: `implementation.md`;
 end of a turn — `turn-conduct`.
 

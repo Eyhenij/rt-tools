@@ -75,7 +75,9 @@ command as a call of its own, with no pipe and no redirection:
 `node tools/task-flow-script.mjs plan-read <plan> --part N` over every part its first line names, then
 `node tools/task-flow-script.mjs plan-run <plan>` in the foreground with the longest timeout: output moved to a
 background file proves nothing. A red step check before the code is no finding. A
-line `DIRTY`, `timeout` or `MODULE … broken` is one. End the answer with the line
+line `DIRTY`, `timeout` or `MODULE … broken` is one. A step that removes a symptom of the cause the
+plan names in the cause line is one too. Give that cause as a line `Cause: <what is broken at the
+root>`: the window does not stand without it. End the answer with the line
 `PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint `PLAN-SHA256` printed.
 
 ## Checking the result against the plan
@@ -83,7 +85,9 @@ line `DIRTY`, `timeout` or `MODULE … broken` is one. End the answer with the l
 A task branch is pushed only after you prove that its diff stays inside its approved plan. Run
 `node tools/task-flow-script.mjs plan-diff-read --part N` as a call of its own, bare, over every part the
 first line `DIFF-SHA256 <D> <H> N/K` names. Compare each changed file and symbol with the footprint, the
-Modules row and the budget. End the answer with the line `PLAN-DIFF <D> <H> match`, or
+Modules row and the budget. Where the plan carries the cause line, say how the diff removed that
+cause as a line `Cause removed: <how> — <what confirms it>`: the push does not go without it. End the
+answer with the line `PLAN-DIFF <D> <H> match`, or
 `PLAN-DIFF <D> <H> drift` and name the files and symbols the plan does not hold.
 
 ## Structure of the code

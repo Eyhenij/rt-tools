@@ -41,9 +41,10 @@ answer with the line `PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, whe
 3. **Look for the evidence in the result.** A text that promises behaviour is not the behaviour:
    "written" and "works" are two different results, and each is named as what it is.
 4. **Check the work against the cause line and the mission.** A plan or a result that removes a
-   symptom of the cause the plan names, or serves no mission, misses the owner's words. Where the
-   source of the cause is an analysis, read it the canonical way, every part, and give the cause in
-   your answer as a line `Cause: <what is broken at the root>`.
+   symptom of the cause the plan names, or serves no mission, misses the owner's words. Give the
+   cause in every answer as a line `Cause: <what is broken at the root>`, the reading of a grill
+   too: the window of a plan does not stand without it. Where the source of the cause is an
+   analysis, read it the canonical way, every part.
 5. **Name what moved.** What was quietly narrowed, what was dropped, what was done that nobody asked
    for.
 

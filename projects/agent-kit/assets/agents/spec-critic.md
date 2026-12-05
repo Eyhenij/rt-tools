@@ -28,6 +28,7 @@ spec of the domain the feature touches. You look for:
 - **A case the rule did not name:** an empty value, zero records, a refusal from an external
   party, a concurrent edit, a repeated request, a cancellation halfway.
 - **A rule that contradicts the domain spec or a law** the feature declared in its header.
+- **A rule that removes a symptom** of the cause the grill names in the cause line, not the cause.
 - **A promise nothing can check.** "Fast", "convenient", "clear" are not closed by a scenario.
 - **An unreachable "Given".** The application must be able to accept the state a scenario
   starts from. Only reading the code checks this, and it is cheaper to do before code is written

@@ -147,9 +147,9 @@ export function decisionRows(text) {
     return { state: 'table', reason: null, rows };
 }
 
-/** The paragraph of the cause line in the header — up to the first «##» — from the line to a blank one or the next header line. */
-function causeOf(text) {
-    const head = plainLines(text).slice(0, Math.max(0, plainLines(text).findIndex((line) => /^##\s/.test(line))) || undefined);
+/** The paragraph of the cause line in the header — up to the first «##», or in the whole text — from the line to a blank one or the next header line. */
+function causeOf(text, whole = false) {
+    const head = whole ? plainLines(text) : plainLines(text).slice(0, Math.max(0, plainLines(text).findIndex((line) => /^##\s/.test(line))) || undefined);
     const at = head.findIndex((line) => /^\*\*(?:Причина|Cause):\*\*/iu.test(line));
     if (at < 0) return null;
     const end = head.findIndex((line, n) => n > at && (!line.trim() || /^(?:\*\*[^*]+:\*\*|#)/u.test(line)));
@@ -161,9 +161,9 @@ const PATHS = /`([^`\s<>]*\/[^`\s<>:]+\.\w+)(?::[\d-]+)?`/g;
 export const causeSources = (text) => [...(causeOf(text) ?? '').split(/(?:^|\s)[—–]\s/).slice(1).join(' — ').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
 
 /** Why the plan header fails its cause line, or null. The cause stands before the first dash and its source after it: a path with a folder on disk (`exists` answers), «#N», a task key or the owner's word in «». */
-export function causeProblem(text, exists) {
-    const cause = causeOf(text);
-    if (cause === null) return 'the plan header carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)';
+export function causeProblem(text, exists, { whole = false } = {}) {
+    const cause = causeOf(text, whole);
+    if (cause === null) return `the ${whole ? 'grill' : 'plan header'} carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)`;
     const [head, ...rest] = cause.split(/(?:^|\s)[—–]\s/);
     const [tail, paths] = [rest.join(' — '), [...rest.join(' — ').matchAll(PATHS)].map(([, path]) => path)];
     const lost = paths.find((path) => !exists(path));

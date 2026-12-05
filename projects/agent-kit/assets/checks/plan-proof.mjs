@@ -83,9 +83,9 @@ export function verdictOf(record) {
 
 /** The prompt a refusal hands over: the role runs the canonical command and ends with the verdict line. */
 const promptFor = (role, hash, file) =>
-    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
+    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, give the cause as a line \`Cause: <what is broken at the root>\`, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
 
-export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md' }) {
+export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md', cause = true }) {
     const missing = [];
     for (const role of roles) {
         const own = role === 'goal-critic' && grillHash ? grillHash : hash;
@@ -108,6 +108,7 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         const verdict = verdictOf(read);
         if (!verdict || verdict.hash !== own) missing.push({ role, why: 'the answer ends with no verdict line of this fingerprint', prompt: promptFor(role, own, file) });
         else if (!verdict.ok) missing.push({ role, why: `the verdict names ${verdict.blockers} blockers`, prompt: `${role}: the blockers are fixed in the plan, then the role reads the new fingerprint` });
+        else if (cause && !CAUSE_LINE.test(String(read.answer ?? ''))) missing.push({ role, why: 'the answer names no cause as a line «Cause: …»', prompt: promptFor(role, own, file) });
     }
     if (missing.length === 0) return null;
     const text = [`not proven for ${hash.slice(0, 12)}: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n');
@@ -116,7 +117,7 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
 
 /** The roles that read the analysis an epic plan names as the source of its cause. */
 const ANALYSTS = ['product-strategist', 'goal-critic'];
-const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*\s*[^\s*`]/m;
+const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/m;
 
 /**
  * The roles of the path among `ANALYSTS` that did not read every analysis `{ path, hash }` the canonical

@@ -25,7 +25,8 @@ Load the rules `spec-driven` and `doc-style` through the `Skill` tool — otherw
 blocks the `.md` edit. The ready-made form is the pattern `spec-driven-domain`, the sample of
 sections is the spec template in `docs/specs/`.
 
-Read the grill of the owner's request whole: its path is passed to you. Read the spec of the
+Read the grill of the owner's request whole: its path is passed to you. The agreement removes the
+cause the grill names in the cause line, not its symptom. Read the spec of the
 domain the feature touches — the agreement must not repeat what is already written and must not
 contradict it.
 
