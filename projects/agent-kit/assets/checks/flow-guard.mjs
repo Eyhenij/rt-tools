@@ -13,6 +13,7 @@
 import { posix } from 'node:path';
 
 import { choosesSide, resolvesBlock } from './flow-merge.mjs';
+import { signSteps } from './plan-revised.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
@@ -454,9 +455,10 @@ function judgeProgress(call, ctx, planPath) {
     if (declared >= 0 && measured !== null && declared > measured) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
-    const replaced = replacementChanges(before, after);
+    // Another replacement is read by the roles, and `plan-red` keeps the approval or names the owner's window.
+    const replaced = replacementChanges(before, after).filter((number) => signSteps(plan ?? '').includes(number));
     if (replaced.length > 0) {
-        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the owner allows or forbids this edit in the window`;
+        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the step stands in the Sign line, and the owner allows or forbids this edit in the window`;
     }
     return null;
 }
