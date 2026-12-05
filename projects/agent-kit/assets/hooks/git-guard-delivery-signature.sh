@@ -158,14 +158,16 @@ if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}git([[:space:]]|\$)" \
         _commit="${RT_CMD_BOUND}git[[:space:]]+(-[^[:space:]]+([[:space:]]+[^-[:space:];&|][^[:space:];&|]*)?[[:space:]]+)*commit([[:space:]]|\$)"
         _text="$(printf '%s\n' "$cmd" | rt_no_heredocs | sed -E "s/\"(${_var})\"/\\1/g" | rt_bare)"
         _what="$(printf '%s\n' "$_text" | grep -oE "$_commit" \
-            | grep -E "(^|[[:space:];&|(])env([[:space:]]+(-[^[:space:]uPSC-][^[:space:]]*|--[^[:space:]]+|-[uPSC][[:space:]]*[^[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+${_var}([[:space:]]|\$)" \
+            | grep -E "(^|[[:space:];&|(])env([[:space:]]+(-[^[:space:]uPSC-][^[:space:]]*|--[^[:space:]]*|-[uPSC][[:space:]]*[^[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+${_var}([[:space:]]|\$)" \
             | head -1 | sed -E 's/^(.*[[:space:];&|(])?(env[[:space:]])/\2/')"
         [ -z "$_what" ] && printf '%s\n' "$_text" | grep -qE "$_commit" \
             && _what="$(printf '%s\n' "$_text" | grep -oE "(^|[;&|(]|&&|\|\|)[[:space:]]*(export|typeset|declare)([[:space:]]+-[^[:space:]]+)*[[:space:]]+${_var}" \
                 | head -1 | sed -E 's/^[;&|([:space:]]+//')"
         if [ -n "$_what" ]; then
             _login="${commit_email%%@*}"; _login="${_login##*+}"
-            _rest="$(printf '%s\n' "$cmd" | awk '{ i = index($0, " commit"); if (i) { print substr($0, i + 7); exit } }')"
+            _a='(export|typeset|declare)[[:space:]]'; case "$_what" in env*) _a='env[[:space:]]+([^[:space:];&|]+[[:space:]]+)*"?[$]' ;; esac
+            _rest="$(printf '%s\n' "$cmd" | awk -v a="(^|[[:space:];&|(])$_a" '!s { if (!match($0, a)) next; s = 1; $0 = substr($0, RSTART) }
+                match($0, /[[:space:]]commit([[:space:]]|$)/) { print substr($0, RSTART + 7); exit }')"
             refuse commit_packed_identity "$(jq -cn --arg w "$_what" \
                 --arg l "GIT_AUTHOR_NAME=\"${_login}\" GIT_AUTHOR_EMAIL=\"${commit_email}\" GIT_COMMITTER_NAME=\"${_login}\" GIT_COMMITTER_EMAIL=\"${commit_email}\" git commit${_rest}" \
                 '{what:$w, last:$l}')"

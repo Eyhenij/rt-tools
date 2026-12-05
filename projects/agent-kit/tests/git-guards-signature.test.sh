@@ -118,12 +118,15 @@ sig "SC-AK-753 — верная подпись коммит не задержи�
 for form in 'env $C git commit -m x' 'env "$C" git commit -m x' 'env -i $C git commit -m x' \
     'cd . && env $C git commit -m x' 'export $C; git commit -m x' 'nohup env $C git commit -m x' \
     'timeout 60 env $C git commit -m x' 'GH_TOKEN="a b" env $C git commit -m x' \
-    'env $C /usr/bin/git commit -m x' 'command env $C git commit -m x'; do
+    'env $C /usr/bin/git commit -m x' 'command env $C git commit -m x' 'env -i -- $C git commit -m x'; do
     sig "SC-AK-2278 — отбито: $form" "$RIGHT_SIG" "$form" deny
 done
 CLAUDE_PROJECT_DIR="$RIGHT_SIG" expect_reason "SC-AK-2278 — отказ называет готовую форму целиком" \
     git-guard-delivery.sh "$(input_cmd 'C=x; env $C git commit -m x' Bash "$RIGHT_SIG")" \
     "«env [$]C git commit ?». .*GIT_AUTHOR_NAME=\"$BOT_LOGIN\" GIT_AUTHOR_EMAIL=\"424242[+]$BOT_LOGIN@[^ ]*\" .* git commit -m x"
+CLAUDE_PROJECT_DIR="$RIGHT_SIG" expect_reason "SC-AK-2278 — готовая форма берёт хвост сложенного коммита" \
+    git-guard-delivery.sh "$(input_cmd 'git add commit.txt && env $C git commit -m x' Bash "$RIGHT_SIG")" \
+    "GIT_COMMITTER_EMAIL=\"[^\"]*\" git commit -m x"
 # SC-AK-2279 — четыре переменные словами, упоминание формы и не коммит проходят.
 sig "SC-AK-2279 — env с четырьмя переменными" "$RIGHT_SIG" \
     "env GIT_AUTHOR_NAME=$BOT_LOGIN GIT_AUTHOR_EMAIL=$BOT_MAIL GIT_COMMITTER_NAME=$BOT_LOGIN GIT_COMMITTER_EMAIL=$BOT_MAIL git commit -m x" PASS
