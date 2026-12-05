@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-revised.mjs · 532f1441ce1e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-revised.mjs · 8724efd3b9d6 · правится надстройкой, не здесь
 /**
  * Which lines of a revision of an approved plan go to the owner. A line the roles read with `ok` keeps
  * the approval, `plan-red` writes the mark anew with the owner's former answer; a line named here takes
@@ -7,16 +7,19 @@
  *
  *   signSteps(planText) → [number]  the steps whose check stands in a command of the Sign line
  *   ownerRevisions(planText, lines, folder, numbersOf) → [reason]  the lines that go to the owner
+ *   revisionLines(effectiveText) → [line]  the lines of the revisions of an effective plan; a mark keeps
+ *                                   them, and only a line it does not hold is judged again
  */
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 const SIGN = /^\s*-\s+\*\*(?:Sign|Признак):\*\*/u;
 /** The start of a replacement line: the step number and the new command; its whole form is read by `replacedCheck`. */
 const REPLACED = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`([^`]+)`/u;
-const OWNER_WORD = /(?:слово владельца|the owner's word)\s*:/iu;
-const WAIVE = /(?<!\p{L})(?:отказ от|waived?)(?!\p{L})/iu;
-const OVERRUN = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived?)(?!\p{L})/iu;
-const STEP = /(?<!\p{L})(?:шаг\p{L}*|этап\p{L}*|steps?|stages?)\s+\d+(?:\.\d+)?/iu;
+const OWNER_WORD = /(?:слово владельца|the owner['’]s word)\s*:/iu;
+const WAIVE = /(?<!\p{L})(?:отказ от|waiv(?:ed?|ing))(?!\p{L})/iu;
+const OVERRUN = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waiv(?:ed?|ing))(?!\p{L})/iu;
+// A bare «N.M» names a step too: «отказ от 2.1» waives it as «отказ от шага 2.1» does.
+const STEP = /(?<!\p{L})(?:шаг\p{L}*|этап\p{L}*|steps?|stages?)\s+\d+(?:\.\d+)?|(?<![\d.\w])\d+\.\d+(?![\d.\w])/iu;
 const SUITE = /(?:^|\/)(?:tests?|__tests__)\/\S+$|[._](?:test|spec|e2e)\.\w+$/;
 const NUMBERS = (text) => text.match(/\bSC-[A-Z]{2,4}-\d+\b/g) ?? [];
 
@@ -29,6 +32,8 @@ function signOf(planText) {
     const end = rest.findIndex((line) => !/^\s{2,}\S/.test(line));
     return [lines[at], ...rest.slice(0, end < 0 ? rest.length : end)].join(' ');
 }
+
+export const revisionLines = (text) => (String(text ?? '').split(/^## Revisions$/m).slice(1).at(-1) ?? '').split('\n').filter((line) => line.trim());
 
 /** A step stands in the Sign line when its command equals a command there, or one with a space holds the other. */
 export function signSteps(planText) {

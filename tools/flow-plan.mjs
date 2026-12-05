@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-plan.mjs · 50dfb2a445a4 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · e144a6fce6b0 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -40,7 +40,7 @@ import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, r
 import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
 import { claimsOf } from './plan-claims.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
-import { ownerRevisions } from './plan-revised.mjs';
+import { ownerRevisions, revisionLines } from './plan-revised.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
@@ -373,21 +373,21 @@ function revisedMark({ git, steps, marks }, model, plan, task, file, limitMs) {
     if (fault) return say(fault.text);
     const entry = openRecords().holds(prior.place.record) ? openRecords().entry(prior.place.record, prior.place.uuid) : null;
     if (!entry || !approvalOf(entry, task)) return say('the place of the mark holds no approving answer of the owner');
-    const revisions = current.text.split(/^## Revisions$/m).slice(1).at(-1) ?? '';
-    const owner = ownerRevisions(plan.text, revisions.split('\n').filter((line) => line.trim()), folder, scenariosOf);
+    const [lines, seen] = [revisionLines(current.text), new Set(prior.revisions ?? [])]; // the owner saw the lines of the mark
+    const [revisions, owner] = [lines.join('\n'), ownerRevisions(plan.text, lines.filter((line) => !seen.has(line)), folder, scenariosOf)];
     if (owner.length > 0) return say(`${owner.join('; ')} — the owner approves it in the window`);
     const replaced = steps.ofPlan(plan.text).map((step) => ({ number: step.number, ...replacedCheck(revisions, step.number, step) })).filter((one) => one.replaced);
     const [red, tree] = [{ ...prior.red }, replaced.length > 0 ? planTree(plan.sha) : null];
     try {
         for (const one of replaced) {
             const run = runCheck(one.command, limitMs, tree.cwd);
-            if (!run.timedOut && compareExpected(model.expect, one.expected, run.code, run.output).matched) return say(`the new check of step ${one.number} is green at the plan commit`);
+            if (!run.timedOut && (compareExpected(model.expect, one.expected, run.code, run.output)?.matched ?? true)) return say(`the new check of step ${one.number} is green at the plan commit, or its expected result is in no form`);
             red[one.number] = run.timedOut ? 'the limit ran out' : `exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`;
         }
     } finally {
         tree?.remove();
     }
-    marks.writeApproval(plan.branch, { ...prior, red, planSha256: current.hash, grillSha256: grill });
+    marks.writeApproval(plan.branch, { ...prior, red, planSha256: current.hash, grillSha256: grill, revisions: lines });
     return console.log(`plan-red: the revision keeps the approval «${prior.answer}» — fingerprint ${current.hash.slice(0, 12)}`), 0;
 }
 
@@ -488,7 +488,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         return 1;
     }
     const answer = `Одобряю план ${task}`;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: current.hash, grillSha256: grill, planPath: `${folder}/plan.md` });
+    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: current.hash, grillSha256: grill, planPath: `${folder}/plan.md`, revisions: revisionLines(current.text) });
     console.log(`plan-red: the approval mark is written — «${answer}», fingerprint ${current.hash.slice(0, 12)}`);
     return 0;
 }

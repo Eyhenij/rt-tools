@@ -453,6 +453,8 @@ Covered: `projects/agent-kit/tests/flow-design.test.sh`.
 ### SC-AK-2190 — a revision the roles read keeps the approval
 
 Given an approved plan, then a replacement line of a step outside the Sign line, red on the tree of the plan, or lines «превышение» about a path and «Файл добавлен»
+And «превышение» about a suite and a scenario outside the Sign line
+And, apart, a line of the owner the window approved, then a new line «превышение» about a path
 And the roles read the new `H` canonically in another session than the owner's answer
 When `plan-red` runs
 Then the mark gets the new fingerprint and keeps the place of the owner's former answer, and the measure meets the exit of the approval
@@ -462,6 +464,7 @@ Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
 ### SC-AK-2191 — a line of the owner, a changed grill or a tree without roles keeps no approval
 
 Given an approved plan, then a revision that waives a step or a stage, replaces a step of the Sign line, reads the task folder, carries the owner's word or replaces a check by one green at the plan commit
+And a waiver of a bare «N.M», the owner's word with a typographic apostrophe, and «превышение» about a suite or a scenario of the Sign line
 And, apart, roles that read the former `H`, a grill changed after the approval, a tree without roles of the path
 When `plan-red` runs
 Then the mark keeps its former fingerprint, and the output names the reason and the owner's window

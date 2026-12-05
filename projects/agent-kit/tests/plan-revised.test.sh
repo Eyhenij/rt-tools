@@ -30,7 +30,7 @@ plan_text() {
 
 ## Points
 
-- **Sign:** `test -f other.txt` shows the work.
+- **Sign:** `test -f other.txt` shows the work; SC-AK-90001 in `tests/sign.test.sh`.
 
 ## Decision
 
@@ -121,6 +121,10 @@ revise '- **Превышение:** `src/a.mjs` holds 9 lines, the budget is 5 �
 - **Файл добавлен:** `src/b.mjs` — помощник разбора'
 session other2 && all_read
 report "SC-AK-2190 — «превышение» о пути и «Файл добавлен» держат" "$(said "$(red)" 'the revision keeps the approval')" названо
+# Случай RT-3915: набор и номер вне строки признака снимаются ролями. Номера примеров пятизначные.
+revise '- **Превышение:** набор `tests/other.test.sh` не несёт SC-AK-90005 — номер ушёл в соседний набор'
+session other3 && all_read
+report "SC-AK-2190 — «превышение» о наборе и номере вне признака держит" "$(said "$(red)" 'the revision keeps the approval')" названо
 
 # --- SC-AK-2191 — строки владельца, разбор, роли и зелёная замена метку не держат ----------------------
 keeps_not() {
@@ -137,6 +141,21 @@ keeps_not "замена шага из строки признака — к вл�
 keeps_not "замена на чтение папки задачи — к владельцу" "- **Check of step 1.1 replaced:** \`grep -c done $F/progress.md\` → >= 1" 'reads the task folder'
 keeps_not "строка со словом владельца — к владельцу" "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»" "carries the owner's word"
 keeps_not "замена на зелёную проверку" '- **Check of step 1.1 replaced:** `true` → exit 0' 'is green at the plan commit'
+keeps_not "«превышение» о наборе и номере из признака — к владельцу" '- **Превышение:** набор `tests/sign.test.sh` не несёт SC-AK-90001 — номер ушёл' 'lifts a suite or a number of the Sign line'
+keeps_not "«отказ от 1.2» без слова «шаг» — к владельцу" '- отказ от 1.2: файл не нужен' 'waives a step or a stage'
+keeps_not "слово владельца с ’ — к владельцу" "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner’s word: «да»" "carries the owner's word"
+
+# Строку владельца одобрило окно; следующий пересмотр к ней не возвращается.
+OWNED="- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»"
+revise "$OWNED"
+session window && all_read
+jq -cn --argjson w "$(eng plan-window)" '{type:"assistant",message:{content:[{type:"tool_use",id:"w2",name:"AskUserQuestion",input:$w}]}}' >>"$P"
+jq -cn '{type:"user",uuid:"u2",toolUseResult:{answers:{"Одобряете план RT-1?":"Одобряю план RT-1"}},message:{content:[{type:"tool_result",tool_use_id:"w2",content:"ok"}]}}' >>"$P"
+report "SC-AK-2191 — строка владельца идёт в окно, окно пишет метку" "$(said "$(red)" 'the approval mark is written')" названо
+revise "$OWNED
+- **Превышение:** \`src/a.mjs\` holds 9 lines, the budget is 5 — нужен разбор входа"
+session after && all_read
+report "SC-AK-2190 — строка, одобренная окном, не держит следующий пересмотр" "$(said "$(red)" 'the revision keeps the approval')" названо
 
 # Роли не прочли новый отпечаток: читают прежний план, пересмотр — после.
 (cd "$R" && git checkout -q -- "$F")

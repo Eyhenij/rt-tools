@@ -247,7 +247,7 @@ function listOf(git, design, coupling) {
     const head = headOf(git, sha);
     const found = state === 'none' ? noneGaps(head) : [
         ...placeGaps(rows, head), ...suiteGaps(rows, head, sha), ...fileGaps(rows, head, plan, design),
-        ...budgetGaps(rows, head, sha, design),...couplingGaps(rows, head, coupling, sha, design),
+        ...budgetGaps(rows, head, sha, design), ...couplingGaps(rows, head, coupling, sha, design),
     ];
     const items = found.length > 0 ? liftsOf(git, head, design, folder) : [];
     const lifted = ({ keys, symbol, links = false }) => items.filter((item) => LINKS.test(item) === links).some((item) => keys.some((key) => lifts(item, key)) || (symbol && alone(item, symbol)));

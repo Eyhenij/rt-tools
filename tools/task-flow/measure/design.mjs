@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/measure/design.mjs · 4cbfbde10245 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/measure/design.mjs · 0ed75f8d53a5 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
@@ -248,7 +248,7 @@ function listOf(git, design, coupling) {
     const head = headOf(git, sha);
     const found = state === 'none' ? noneGaps(head) : [
         ...placeGaps(rows, head), ...suiteGaps(rows, head, sha), ...fileGaps(rows, head, plan, design),
-        ...budgetGaps(rows, head, sha, design),...couplingGaps(rows, head, coupling, sha, design),
+        ...budgetGaps(rows, head, sha, design), ...couplingGaps(rows, head, coupling, sha, design),
     ];
     const items = found.length > 0 ? liftsOf(git, head, design, folder) : [];
     const lifted = ({ keys, symbol, links = false }) => items.filter((item) => LINKS.test(item) === links).some((item) => keys.some((key) => lifts(item, key)) || (symbol && alone(item, symbol)));

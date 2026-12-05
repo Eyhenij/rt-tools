@@ -74,7 +74,8 @@ missing, or stays silent.
   The roles read the new `H` canonically, the grill is the same, the tree has roles of the path, and every
   replaced check is red on the tree of the plan. A line the owner decides goes to the window instead: it
   carries the owner's word, waives a step or a stage, replaces a step of the Sign line, reads the task
-  folder, or names a Sign number or suite in an overrun.
+  folder, or names a Sign number or suite in an overrun. A line the mark already holds, the owner saw it
+  in the window, is not asked again.
 - **The guard of the course of work asks the owner only on the replacement of a step of the Sign line.**
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
   A mark whose window the measure counts unread does not enter the list.
