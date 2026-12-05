@@ -59,6 +59,7 @@ sig "SC-AK-559 — вызов с подстановкой переменной �
     'GH_TOKEN="$TOKEN" git push origin RT-70-signature' deny
 sig "SC-AK-559 — несколько присваиваний подряд вызова не скрывают" "$WRONG_SIG" \
     'TOKEN=x GH_TOKEN="$TOKEN" git push origin RT-70-signature' deny
+sig "SC-AK-2277 — отправка через env с переменной судится как отправка" "$WRONG_SIG" 'env $T git push origin RT-70-signature' deny
 sig "SC-AK-559 — присваивание без команды за ним вызовом не считается" "$WRONG_SIG" \
     'GH_TOKEN="$TOKEN"' PASS
 sig "SC-AK-559 — упоминание команды в кавычках вызовом не становится" "$WRONG_SIG" \
@@ -112,6 +113,35 @@ RIGHT_SIG="$(sig_repo)"
 fixture_commit_as "$RIGHT_SIG" "$BOT_LOGIN" "$BOT_MAIL" src/probe.ts 'export const x = 1;' 'feat: правка'
 sig "SC-AK-180 — верная подпись пуш не задерживает" "$RIGHT_SIG" 'git push origin RT-70-signature' PASS
 sig "SC-AK-753 — верная подпись коммит не задерживает" "$RIGHT_SIG" 'git commit -m "feat: ещё"' PASS
+
+# SC-AK-2278 — подпись одним словом отбивается до коммита: вклад ещё чист, отказ — свой.
+for form in 'env $C git commit -m x' 'env "$C" git commit -m x' 'env -i $C git commit -m x' \
+    'cd . && env $C git commit -m x' 'export $C; git commit -m x' 'nohup env $C git commit -m x' \
+    'timeout 60 env $C git commit -m x' 'GH_TOKEN="a b" env $C git commit -m x' \
+    'env $C /usr/bin/git commit -m x' 'command env $C git commit -m x' 'env -i -- $C git commit -m x'; do
+    sig "SC-AK-2278 — отбито: $form" "$RIGHT_SIG" "$form" deny
+done
+CLAUDE_PROJECT_DIR="$RIGHT_SIG" expect_reason "SC-AK-2278 — отказ называет готовую форму целиком" \
+    git-guard-delivery.sh "$(input_cmd 'C=x; env $C git commit -m x' Bash "$RIGHT_SIG")" \
+    "«env [$]C git commit ?». .*GIT_AUTHOR_NAME=\"$BOT_LOGIN\" GIT_AUTHOR_EMAIL=\"424242[+]$BOT_LOGIN@[^ ]*\" .* git commit -m x"
+CLAUDE_PROJECT_DIR="$RIGHT_SIG" expect_reason "SC-AK-2278 — готовая форма берёт хвост сложенного коммита" \
+    git-guard-delivery.sh "$(input_cmd 'git add commit.txt && env $C git commit -m x' Bash "$RIGHT_SIG")" \
+    "GIT_COMMITTER_EMAIL=\"[^\"]*\" git commit -m x"
+# SC-AK-2279 — четыре переменные словами, упоминание формы и не коммит проходят.
+sig "SC-AK-2279 — env с четырьмя переменными" "$RIGHT_SIG" \
+    "env GIT_AUTHOR_NAME=$BOT_LOGIN GIT_AUTHOR_EMAIL=$BOT_MAIL GIT_COMMITTER_NAME=$BOT_LOGIN GIT_COMMITTER_EMAIL=$BOT_MAIL git commit -m x" PASS
+sig "SC-AK-2279 — четыре переменные перед коммитом" "$RIGHT_SIG" \
+    "GIT_AUTHOR_NAME=$BOT_LOGIN GIT_AUTHOR_EMAIL=$BOT_MAIL GIT_COMMITTER_NAME=$BOT_LOGIN GIT_COMMITTER_EMAIL=$BOT_MAIL git commit -m x" PASS
+sig "SC-AK-2279 — форма в тексте сообщения" "$RIGHT_SIG" "git commit -m 'fix: env \$C git commit'" PASS
+sig "SC-AK-2279 — форма в теле heredoc" "$RIGHT_SIG" "$(printf 'git commit -F - <<%s\nenv $C git commit\n%s' "'EOF'" EOF)" PASS
+sig "SC-AK-2279 — env с переменной не у коммита" "$RIGHT_SIG" 'env $C git log -1' PASS
+for form in "git commit -m 'x; env \$C git commit -m y'" "$(printf 'git commit -m "x\nenv $C git commit -m y"')" \
+    'env $C git log --grep commit' 'env -P "$PATH" git commit -m x' \
+    "for c in 'git commit -m \"(env \$C git commit -m y)\"'; do echo \"\$c\"; done"; do
+    sig "SC-AK-2279 — проходит: $form" "$RIGHT_SIG" "$form" PASS
+done
+printf 'RT_COMMIT_EMAIL=""\n' > "$RIGHT_SIG/.claude/rt-kit/project.sh"
+sig "SC-AK-2279 — дерево без объявленной почты молчит" "$RIGHT_SIG" 'env $C git commit -m x' PASS
 rm -rf "$RIGHT_SIG"
 
 # Коммит, назвавшийся человеком, гард не судит: чужая работа своими руками в том же дереве.

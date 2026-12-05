@@ -109,3 +109,22 @@ Then the guard refuses and names the form, while that form passes and words insi
 Given a tree with `RT_MAIN_MERGE_BY_OWNER=1`
 When the executor merges a request into the main branch, or by a runner, a wrapper, a subshell or a chain, or one whose base is not known
 Then the guard refuses, and without the setting the merge into the main branch is not judged
+
+### SC-AK-2278 — the signature handed in one word is refused before the commit
+
+Given a tree that declares the machine account's email, and a branch whose contribution is signed right
+When a commit runs with the signature in one word — `env $C git commit`, quoted, with flags, after a
+separator, or `export $C` before the commit
+Then the guard refuses it before the commit and names the ready form: the four signature variables written
+out in the command, with the declared login and email
+
+Covered: `projects/agent-kit/tests/git-guards-signature.test.sh`.
+
+### SC-AK-2279 — the four variables written out pass
+
+Given the same tree and branch
+When a commit carries the four variables written out, with `env` or without it, or quotes the form in its
+message or in a heredoc body, or `env $C` runs a git command that is no commit
+Then the guard lets it through; a tree that declares no email gets no demand
+
+Covered: `projects/agent-kit/tests/git-guards-signature.test.sh`.
