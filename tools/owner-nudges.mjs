@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.0 · checks/owner-nudges.mjs · 128c5697299b · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/owner-nudges.mjs · 128c5697299b · правится надстройкой, не здесь
 /**
  * The measures of the guards of the end of a turn, read from the session records of this tree.
  *

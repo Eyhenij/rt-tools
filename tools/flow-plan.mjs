@@ -1,4 +1,4 @@
-// rt-kit v0.45.0 · checks/flow-plan.mjs · d60a0ded05d3 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · d60a0ded05d3 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.

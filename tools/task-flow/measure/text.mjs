@@ -1,4 +1,4 @@
-// rt-kit v0.45.0 · task-flow/measure/text.mjs · 3e352db3d3ba · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/measure/text.mjs · 3e352db3d3ba · правится надстройкой, не здесь
 /**
  * The reading of the task folder texts shared by the measurers: the sections of the grill, the line
  * of the agreement and the rows of the task footprint. Pure functions of text: the data reaches the
