@@ -379,4 +379,52 @@ console.log(JSON.stringify(planAsk(ctx)));" 2>&1)
 report "SC-AK-2179 — метка не держится — окно отказано по заявлению" "$(claims_ask false | jq -r '.text' | grep -c 'план не держит своих заявлений')" 1
 report "SC-AK-2179 — метка держится — заявления у окна не судятся" "$(claims_ask true | jq -r '.text' | grep -c 'план не держит своих заявлений')" 0
 
+# --- SC-AK-2184 — предел запуска плана называет шаг или набор ----------------------------------------------
+mkdir -p "$R/t" && printf 'sleep 3\n' >"$R/t/slow.test.sh"
+ran_out() {
+    node_in "
+const { runPlanText, PLAN_RUN_LIMIT_MS } = await import('$CHECKS/plan-run.mjs');
+const steps = { ofPlan: () => [{ number: '1.1', command: '$1', expected: 'exit 0' }] };
+const lines = runPlanText({ text: '| Input | \`t/slow.test.sh\` |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
+console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout\$/.test(line)).join(' / ')}\`);"
+}
+report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
+report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
+rm -rf "$R/t"
+got="$(node_in "
+const { runProof } = await import('$CHECKS/plan-proof.mjs');
+const r = (output) => runProof({ finished: true, calls: [{ command: 'node tools/task-flow-script.mjs plan-run p.md', output }] }, 'h');
+console.log([r('STEP 1.2 timeout\nPLAN-RUN-END h 1/1 timeout'), r('SUITE a.test.sh timeout\nPLAN-RUN-END h 1/1 timeout')].join(' / '));
+")"
+report "SC-AK-2184 — доказательство называет место предела" "$got" 'timeout on step 1.2 / timeout on suite a.test.sh'
+got="$(node_in "
+const { planProofFault } = await import('$CHECKS/plan-proof.mjs');
+const h = (await import('node:crypto')).createHash('sha256').update('x\\n').digest('hex');
+const call = (command, output) => ({ command: 'node tools/task-flow-script.mjs ' + command + ' p.md', output });
+const calls = [call('plan-read', 'PLAN-SHA256 ' + h + ' p.md 1/1\\nx\\nPLAN-END ' + h + ' 1/1'), call('plan-run', 'STEP 1.2 timeout\\nPLAN-RUN-END ' + h + ' 1/1 timeout')];
+console.log(planProofFault({ hash: h, roles: ['qa-engineer'], records: [{ agentType: 'qa-engineer', finished: true, calls }] })?.missing?.[0]?.prompt ?? '');
+")"
+report "SC-AK-2184 — подсказка при пределе велит укоротить проверку, а не повторить запуск" "$(printf '%s' "$got" | grep -c 'step 1.2 outlives the limit of the run — shorten it in the plan')" 1
+
+# --- SC-AK-2185 — запуск плана гоняет заменённую проверку шага ---------------------------------------------
+cat >"$TMP/replaced.md" <<'PLAN'
+# Plan
+
+## Stages
+
+### 1. Run
+
+- **Steps:**
+    1. A step whose check the owner replaced
+       Check: `false` → exit 0
+
+## Revisions
+
+- **Проверка шага 1.1 заменена:** `true` → exit 0
+PLAN
+run="$(eng plan-run "$TMP/replaced.md")"
+report "SC-AK-2185 — замена из хода работы — шаг зелёный по новой команде" "$(printf '%s' "$run" | grep -c '^STEP 1.1 green')" 1
+sed -i.bak '/^## Revisions$/d' "$TMP/replaced.md"
+report "SC-AK-2185 — строка замены вне раздела Revisions — шаг гоняет свою команду" "$(eng plan-run "$TMP/replaced.md" | grep -c '^STEP 1.1 red')" 1
+
 suite_result "гейт плана"

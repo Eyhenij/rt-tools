@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-run.mjs · 2d80bdf6ff6f · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-run.mjs · 151b57a084d5 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
@@ -6,8 +6,8 @@
  *
  *   runPlanText({ text, hash, steps, expect, root, marksDir, limitMs })
  *        → the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
- *          `SUITE <path> green|red|new`, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout`
- *          when the limit ran out
+ *          `SUITE <path> green|red|new`, `STEP <n> timeout` or `SUITE <path> timeout` where the limit ran
+ *          out, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout` when it did
  *
  * Red step checks count as measured: before the code they are red by design.
  */
@@ -16,10 +16,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { compareExpected } from './flow-data.mjs';
-import { runCheck } from './flow-step.mjs';
+import { replacedCheck, runCheck } from './flow-step.mjs';
 
-/** The run of a plan holds no longer than this. */
-export const PLAN_RUN_LIMIT_MS = 540_000;
+/** The run of a plan holds no longer than this: under the 180 s after which the host sends a call to the background. */
+export const PLAN_RUN_LIMIT_MS = 150_000;
 
 /** The cells of a table row whose first cell is one of the names, or null. */
 const rowOf = (text, names) => {
@@ -83,37 +83,37 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
     const lines = [];
     const start = Date.now();
     const left = () => limitMs - (Date.now() - start);
-    let timeout = false;
+    let ranOut = null;
     const before = snapshot(root, marksDir);
     for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
-    for (const step of steps.ofPlan(text)) {
+    // A step replaced in the progress runs its replacement: the effective text carries the line under its last «Revisions».
+    const parts = String(text).split(/^## Revisions$/m);
+    const revisions = parts.length > 1 ? parts.at(-1) : '';
+    for (const step of steps.ofPlan(text).map((planned) => ({ ...planned, ...replacedCheck(revisions, planned.number, planned) }))) {
         if (!step.command) continue;
-        if (left() <= 0) {
-            timeout = true;
-            break;
-        }
-        const run = runCheck(step.command, left(), root);
+        const run = left() > 0 ? runCheck(step.command, left(), root) : { timedOut: true };
         if (run.timedOut) {
-            timeout = true;
+            ranOut = `STEP ${step.number} timeout`;
             break;
         }
         const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
     const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
-    for (const { path } of timeout ? [] : suites) {
+    for (const { path } of ranOut ? [] : suites) {
         if (!existsSync(join(root, path))) {
             lines.push(`SUITE ${path} new`);
             continue;
         }
-        const run = runCheck(`bash ${JSON.stringify(path)}`, Math.max(left(), 1), root);
+        const run = left() > 0 ? runCheck(`bash ${JSON.stringify(path)}`, left(), root) : { timedOut: true };
         if (run.timedOut) {
-            timeout = true;
+            ranOut = `SUITE ${path} timeout`;
             break;
         }
         lines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
     }
+    if (ranOut) lines.push(ranOut);
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
-    lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);
+    lines.push(`PLAN-RUN-END ${hash} 1/1${ranOut ? ' timeout' : ''}`);
     return lines;
 }

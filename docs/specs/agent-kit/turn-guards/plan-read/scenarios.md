@@ -401,3 +401,27 @@ When the claims of the plan are judged
 Then `eslint.config.mjs` without a number in the row Coupling is an error and with one passes; the bare name in Modules is no new path
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2184 — the run of a plan names where its limit ran out
+
+Given a limit under the 180 s after which the host sends a call to the background, a step whose check outlives it, and a suite of the row «Input» that outlives what is left
+When `plan-run` runs
+Then the output names the place, `STEP <n> timeout` or `SUITE <path> timeout`, before `PLAN-RUN-END <H> 1/1 timeout`. The proof of the run says `timeout on step <n>` or `timeout on suite <path>`. The refusal asks to shorten that check in the plan, not to run again
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2185 — the run of a plan takes the replaced check of a step
+
+Given an effective plan whose step check is `false`, and a replacement line for it with `true`
+When `plan-run` runs
+Then the step runs `true` and is green while the line stands under «Revisions». A line elsewhere in the text is not read, and the step runs `false`
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2186 — only the writing subcommands of `gh pr` are commands of the work
+
+Given `gh pr view`, `gh pr checks`, `gh pr merge`, `gh pr checkout` and `gh pr update-branch`. Also `gh pr merge` with `-R <repo>`, `-R<repo>`, `-R '<repo>'` or `--repo=<repo>`
+When they are judged against `words.write` of the description
+Then `view` and `checks` read, and every other form is a command of the work
+
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
