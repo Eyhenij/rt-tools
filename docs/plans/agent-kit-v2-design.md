@@ -222,6 +222,29 @@ the call, the owner overrode it, or the owner had to step in; a guard the owner 
 or a waiver taken again and again marks a rule that gets in the way of work. A change to the package is judged by that number on the next weeks of
 work, not by the number of rules it adds. The owner sets the target.
 
+## Release of v2
+
+v2 ships as a separate package, `@rt-tools/agent-kit-v2` in projects/agent-kit-v2, the way the
+second component kit stood beside the first; it is not a new major of the same package. The current
+`@rt-tools/agent-kit` is frozen on the line it stands on when work on v2 begins — 0.45.x — and takes
+critical fixes only; 0.45.0 and 0.45.1 stay.
+
+Why:
+
+- the two logics are compared side by side on the same kind of work: the baseline is measured on the
+  frozen package, each step of v2 on its own trial release;
+- a consuming tree can roll back by changing one dependency, not by reverting a release.
+
+Both packages lay out into the same paths — laws, rules, hooks, checks, agents, templates — so a tree
+carries one of them at a time. v2 brings a switch command that works both ways: it removes the
+layout of the other package and lays out its own, and keeps the tree's overrides and settings. The
+switch is the first item of the order of work after the baseline: every later step is measured on a
+trial release of v2 laid out in this tree.
+
+Each step of v2 is measured in this tree on a trial release, by `owner:pr` and against «Baseline,
+step 0». D1–D7 describe v2 only; the frozen package keeps its texts and guards. Consuming trees
+switch whole, never rule by rule: a tree that mixed the two would be measured by neither.
+
 ## Order of work
 
 Each step lands on its own and is measured before the next.
@@ -229,12 +252,14 @@ Each step lands on its own and is measured before the next.
 0. The baseline: the extraction and labelling of this document kept as a command, run once on the
    sessions that did product work, with the sessions that reworked the harness set apart. Nothing
    more of D7 is built before the first fix lands.
-1. D1 and D2: the ledger and the per-session state. Most loops and repeated questions depend on
+1. The v2 package beside the frozen one, and the switch command both ways: it removes the layout of
+   the other package and lays out its own. Every later step ships as a trial release of v2.
+2. D1 and D2: the ledger and the per-session state. Most loops and repeated questions depend on
    them, and every later step reads them.
-2. D3: guards cut to the irreversible set with the three limits; behaviour guards become records.
-3. D5: background work with status, the push set split.
-4. D4: approvals reduced to the outcome and one plan approval on risk.
-5. D6 and D7: the entry trimmed by measurement, the weekly report.
+3. D3: guards cut to the irreversible set with the three limits; behaviour guards become records.
+4. D5: background work with status, the push set split.
+5. D4: approvals reduced to the outcome and one plan approval on risk.
+6. D6 and D7: the entry trimmed by measurement, the weekly report.
 
 ## Deferred
 
