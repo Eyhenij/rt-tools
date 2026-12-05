@@ -50,10 +50,14 @@ rec() {
 ask() {
     local input
     if [ "$1" = exit ]; then input="$(jq -cn --arg p "$3" '{tool_name:"ExitPlanMode",tool_input:{plan:$p}}')"; else input="$(jq -cn --argjson t "$(eng plan-window)" '{tool_name:"AskUserQuestion",tool_input:$t}')"; fi
+    # Хук всегда передаёт вызовы сессии: проход окна идёт с отдачей файла плана, как в бою.
+    local h; h="$(eng plan-read "$F/plan.md" | head -1 | cut -d' ' -f2)"
     (cd "$R" && node --input-type=module -e "
 const { planAsk } = await import('$CHECKS/plan-commands.mjs');
 const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, records: () => [${2:-}], roles: () => ['qa-engineer'] };
+const hand = { name: 'SendUserFile', input: { files: ['.claude/handoff/plan-${h:0:12}.md'], display: 'render' }, blocked: false, failed: false };
+const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, records: () => [${2:-}], roles: () => ['qa-engineer'],
+    handed: { tool: 'SendUserFile', dir: '.claude/handoff', calls: () => [hand] } };
 console.log(planAsk(ctx).text || 'PASS');" 2>&1)
 }
 has() { case "$1" in *"$2"*) echo названо ;; *) echo "${1:-молчит}" ;; esac; }

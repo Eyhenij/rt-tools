@@ -19,6 +19,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **A merged agreement does not lock the branch.**
 - **The agreement is required by the edit paths, not by an appraisal of the task.** `apps/**`, `libs/**`; bypass: `**Behaviour:** unchanged — <the owner's reason>`.
 - **The plan header carries the cause and its source.** `**Cause:** <what is broken at the root> — <source>`: a path in backticks to a file on disk, `#N`, a task key, the owner's word in «»; a placeholder is no source. Written only so.
+- **The plan is handed to the owner as a file in the side panel before its approval window.** The effective text, named by its fingerprint; the window waits for it.
 - **A task folder is created for any work, no exceptions.**
 - **The task folder goes into the branch by a commit, not lives in one working tree.**
 - **The plan guard is the lower bound of the requirement, not its limit.**
