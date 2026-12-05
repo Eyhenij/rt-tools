@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-handed.mjs · 0791db0e1e0b · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-handed.mjs · 3188ba155fe8 · правится надстройкой, не здесь
 /**
  * Whether the owner was handed the plan they approve as a file in the side panel, not only the preview
  * of the window. The file carries the effective text, the one the window approves, and its name carries
@@ -25,7 +25,7 @@ export function handedFault({ calls, tool, dir, root, hash, text }) {
     writeFileSync(path, text);
     return (
         `the plan is not handed to the owner as a file: call ${tool} with files ["${path}"] and display "render" — ` +
-        'the owner reads the plan whole in the side panel, not the preview of the window; then the window. ' +
+        'the owner reads the plan whole in the side panel, not the preview of the window; then the window, after its result, in the next answer. ' +
         'A host without that tool lifts the check by the empty line RT_PLAN_FILE_TOOL= of the tree profile'
     );
 }

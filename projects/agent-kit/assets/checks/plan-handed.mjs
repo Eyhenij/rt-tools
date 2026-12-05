@@ -24,7 +24,7 @@ export function handedFault({ calls, tool, dir, root, hash, text }) {
     writeFileSync(path, text);
     return (
         `the plan is not handed to the owner as a file: call ${tool} with files ["${path}"] and display "render" — ` +
-        'the owner reads the plan whole in the side panel, not the preview of the window; then the window. ' +
+        'the owner reads the plan whole in the side panel, not the preview of the window; then the window, after its result, in the next answer. ' +
         'A host without that tool lifts the check by the empty line RT_PLAN_FILE_TOOL= of the tree profile'
     );
 }
