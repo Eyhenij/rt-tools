@@ -23,6 +23,8 @@ export function pushVerdictFault({ log, path, folder, git }) {
     if (verdict !== GREEN) return `the push set gave no green verdict: «${verdict ?? 'no verdict line, the set still runs'}» — code 3 is no verdict; ${again}`;
     if (lines.some((line) => line.startsWith('push ahead: the PR is not asked about')))
         return `the push set ran with --no-pr: whether the PR opens was not asked, and the folder is taken apart for the PR — ${again}`;
+    if (lines.some((line) => line.startsWith('push ahead: the question about the PR ended with the code')))
+        return `the question of the push set whether the PR opens got no answer, and the folder is taken apart for the PR — ${again}`;
     const head = lines.map((line) => line.match(HEAD)).find(Boolean);
     if (!head) return `the log names no pinned base and tree of the run: ${path} — ${again}`;
     const [, ref, base, tree] = head;

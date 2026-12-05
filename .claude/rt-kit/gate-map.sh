@@ -406,7 +406,7 @@ skill_for() {
                 printf '%s\n' 'cargo-triage-validate'
             fi
             # Taking the task folder apart waits for the green verdict of the push set: its rule is read first.
-            printf '%s' "$target" | grep -qE -e '(^|[[:space:];&|(/"'"'"'])task:archive(["'"'"']|[[:space:]]|$)' \
+            printf '%s' "$target" | grep -qE -e '(^|[[:space:];&|(/"'"'"'])task:archive(["'"'"';&|<>)`]|[[:space:]]|$)' \
                 -e 'tools/archive-record\.mjs' && printf '%s\n' 'archive-record'
             # The entry stand is one for every working copy and the pipeline runner, and a call that
             # changes it recreates the server under a neighbour's run: the stand pattern is demanded

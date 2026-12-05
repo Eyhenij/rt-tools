@@ -160,6 +160,8 @@ repo && head -1 "$RT_PUSH_AHEAD_LOG" > "$WORK/run.log" && mv "$WORK/run.log" "$R
 refused "push set: the run goes on" 'no verdict line, the set still runs'
 repo && green "push ahead: the PR is not asked about — a draft"
 refused "push set: a run with --no-pr" 'the push set ran with --no-pr'
+repo && green 'push ahead: the question about the PR ended with the code 1 — judged at the opening'; refused "push set: the PR question unanswered" 'whether the PR opens got no answer'
+repo && git -C "$R" mv docs/plans/epic.md "$F/epic.md" && commit mv; refused "push set: a move into the folder" 'outside the task folder: docs/plans/epic.md'
 repo && sed -i.bak 's/ pinned at [0-9a-f]*//' "$RT_PUSH_AHEAD_LOG" && rm "$RT_PUSH_AHEAD_LOG.bak"
 refused "push set: a base with no commit" 'the log names no pinned base and tree of the run'
 repo && sed -i.bak '1d' "$RT_PUSH_AHEAD_LOG" && rm "$RT_PUSH_AHEAD_LOG.bak"

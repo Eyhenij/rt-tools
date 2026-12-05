@@ -116,8 +116,12 @@ export function archive({ bodyPath, title, root, date }) {
         folder,
         git: {
             tree: () => git(['rev-parse', 'HEAD^{tree}'], root).trim(),
-            changed: (tree) => quiet(['diff', '--name-only', tree, 'HEAD^{tree}'])?.split('\n').filter(Boolean) ?? null,
-            dirty: () => git(['status', '--porcelain=v1', '-z', '-uall'], root).split('\0').filter(Boolean).map((entry) => entry.replace(/^.. /, '')),
+            changed: (tree) => quiet(['diff', '--no-renames', '--name-only', tree, 'HEAD^{tree}'])?.split('\n').filter(Boolean) ?? null,
+            dirty: () =>
+                git(['status', '--porcelain=v1', '-z', '-uall', '--no-renames'], root)
+                    .split('\0')
+                    .filter(Boolean)
+                    .map((entry) => entry.replace(/^.. /, '')),
             sha: (ref) => quiet(['rev-parse', '--verify', '--quiet', `${ref}^{commit}`]),
         },
     });
