@@ -1,6 +1,6 @@
-# The owner approves a plan once, and only a plan that has passed every check
+# The owner is asked last, once, and only about a plan that passed every check
 
-**Status:** proposed · **Revision:** 2026-12-05 · **Scenario prefix:** `SC-AK`
+**Status:** proposed · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Amends:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/spec.md`
 **Laws:** `work-conduct`, `verifiability`
@@ -23,13 +23,8 @@ This agreement brings the frozen line 0.45.x to that intent without the rest of 
 
 ## Terminology
 
-- **The plan text** — `plan.md` of the newest commit of the branch that added or changed it. The
-  approval fingerprint `H` is computed over it alone.
-- **The start of the work** — the commit that added `plan.md`. `plan-red` runs the checks red on its
-  tree, and the work and the touched files are counted from it; an edit of the plan does not move it.
-- **The course of work** — the lines of the progress and of the commit texts written after the plan
-  commit: replaced step checks, overruns, waived paths, added files. It is read by the steps and the
-  checks of the result and never enters `H`.
+- **The plan text**, **the start of the work**, **the course of work** — as `turn-guards/plan-read`
+  defines them. What holds an approval is merged there by RT-3959.
 - **The full path** — the answer «full» of `review-path.mjs --plan`. Everything else is the light
   path.
 
@@ -38,15 +33,6 @@ This agreement brings the frozen line 0.45.x to that intent without the rest of 
 There is no interface: the owner sees one approval window, the hooks refuse or stay silent.
 
 ## Rules
-
-### What holds an approval
-
-- **The approval mark holds while the plan text equals the text it was given for.** Nothing else
-  takes it off: not the course of work, not the grill, not a new session, not a compacted record.
-- **An edit of `plan.md` after the approval takes the mark off, and the next window asks for the new
-  text once.**
-- **A mark given before this edition holds when the plan text still equals its approved text.** The
-  fingerprint of the old effective plan is not required.
 
 ### The order before the window
 
@@ -98,8 +84,6 @@ Not applicable: a refusal is the text of the hook.
 
 ## Data
 
-- `.git/rt-kit/approval/<branch>.json` — the mark keeps `planSha256` over the plan text alone;
-  `grillSha256` is no longer compared.
 - The readiness record of `plan-red` on the full path sits next to the mark and holds the plan text
   fingerprint of the red run.
 
@@ -130,13 +114,13 @@ One mark per task branch; an epic branch has none.
 - **The window opens on the full path only.** The owner left the choice to the executor. 115 windows in
   three weeks and complaints about repeats, not about light plans; the full path already carries the
   risk signs. Rejected: risk by paths alone — almost every task here edits the rules package.
-- **Only an edit of `plan.md` takes the approval off.** The owner's answer.
+- **Only an edit of `plan.md` takes the approval off.** The owner's answer; merged into
+  `turn-guards/plan-read` by RT-3959.
 - **Roles, then `plan-red`, then the window.** The owner's answer.
 
 ## Open questions
 
-- How a branch approved before the release moves to the new fingerprint: the first engine task decides
-  whether the old mark counts when the plan text is unchanged.
+None: RT-3959 decided that a mark of the former edition holds while the plan text is the same.
 
 ## Measure
 
@@ -148,3 +132,5 @@ One mark per task branch; an epic branch has none.
 ## History of changes
 
 - 2026-12-05 — proposed by RT-3958.
+- 2026-12-06 — RT-3959 merged what holds an approval into `turn-guards/plan-read`; the rest stays here
+  for RT-3960 and RT-3961.
