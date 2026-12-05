@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-drift.mjs · a0fa813aaf26 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-drift.mjs · 370041df25bd · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -131,7 +131,7 @@ function taskFault(git, root, branch, base, ctx) {
     const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
     if (ctx.push && code.length > 0) {
-        const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/mu.test(plan.text) });
+        const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
         if (fault) faults.push(fault);
     }
     if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);

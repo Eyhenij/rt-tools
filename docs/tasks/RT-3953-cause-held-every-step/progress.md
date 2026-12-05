@@ -37,6 +37,11 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
+- **Файл добавлен:** `projects/agent-kit/assets/pitfalls/epic-flow.md` — холодная часть правила `epic-flow` называла прежний закон; статьи об эпике теперь в законе об эпиках (находка qa первого круга).
+- **Файл добавлен:** `.claude/skills/epic-flow/pitfalls.md` — разложенная копия холодной части правила `epic-flow`.
+- **Связи `projects/agent-kit/tests/cause-steps.test.sh`: исходящие 0 → 1, а не 0 → 3** — импорты модулей движка стоят строкой внутри `node -e` и в граф связей не попадают. Affected stage of the plan: 1.
+- **Признак причины на отправке читает шапку плана без учёта регистра, как `causeOf`** — находка qa первого круга: копия выражения в `plan-drift.mjs` читала весь план с учётом регистра. Импорт `causeProblem` строка «Dependencies» не допускает, поэтому выражение выровнено по шапке. Affected stage of the plan: 1.
+
 ## Sessions
 
 ### 2026-12-05

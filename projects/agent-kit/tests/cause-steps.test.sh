@@ -53,7 +53,7 @@ ask() {
     (cd "$R" && node --input-type=module -e "
 const { planAsk } = await import('$CHECKS/plan-commands.mjs');
 const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [${2:-}], roles: () => ['qa-engineer'] };
+const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, records: () => [${2:-}], roles: () => ['qa-engineer'] };
 console.log(planAsk(ctx).text || 'PASS');" 2>&1)
 }
 has() { case "$1" in *"$2"*) echo названо ;; *) echo "${1:-молчит}" ;; esac; }
@@ -79,6 +79,14 @@ tree "$PLAN" "$CAUSE"
 report "SC-AK-2271 — ответ ok без строки «Cause:» — окно отказано с подсказкой" "$(has "$(ask window "$(qa 'прочитано')")" 'give the cause as a line')" названо
 report "SC-AK-2271 — строка-заглушка «Cause: <…>» — окно отказано" "$(has "$(ask window "$(qa 'Cause: <what is broken at the root>')")" 'names no cause')" названо
 report "SC-AK-2271 — ответ называет причину — окно стоит" "$(ask window "$(qa 'Cause: the probe broke')")" PASS
+fault() { (cd "$R" && node --input-type=module -e "const { planProofFault } = await import('$CHECKS/plan-proof.mjs'); const r = [$1]; console.log(planProofFault({ hash: '$(eng plan-read "$F/plan.md" | head -1 | cut -d' ' -f2)', grillHash: '$(eng plan-read "$F/grill.md" | head -1 | cut -d' ' -f2)', roles: [r[0].agentType], records: r, grillFile: '$F/grill.md', $2 })?.text ?? 'PASS');" 2>&1); }
+GC() { rec goal-critic "$1
+PLAN-REVIEW $(eng plan-read "$F/grill.md" | head -1 | cut -d' ' -f2) ok" "plan-read $F/grill.md"; }
+report "SC-AK-2271 — goal-critic о разборе без «Cause:» — отказ" "$(has "$(fault "$(GC 'прочитано')" '')" 'goal-critic — the answer names no cause')" названо
+report "SC-AK-2271 — goal-critic о разборе с причиной — проход" "$(fault "$(GC 'Cause: the probe broke')" '')" PASS
+report "SC-AK-2271 — список старых меток (cause: false) — ответ без «Cause:» доказывает чтение" "$(fault "$(qa 'прочитано')" 'cause: false')" PASS
+tree "${PLAN/$CAUSE/}" "$CAUSE"
+report "SC-AK-2269 — одобренный план без строки причины не судится" "$(HOLDS=true ask window)" PASS
 
 # --- SC-AK-2272 — ответ о сверке итога говорит, как снята причина --------------------------------------
 proof() {
