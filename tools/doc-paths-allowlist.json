@@ -4,6 +4,10 @@
       "reason": "the changelog is gathered by the release command: the addresses in it describe the day of the record, they are not edited, and there is nothing to match them against",
       "task": "RT-362"
     },
+    "projects/agent-kit/CHANGELOG-0.41.0-0.43.0.md": {
+      "reason": "a part split off the changelog by the release command of 0.46.0: its addresses describe the day of the record, they are not edited; the check matches the allowlist by the exact name, so a split part is not covered by the line of the changelog",
+      "task": "RT-3972"
+    },
     "projects/core/CHANGELOG.md": {
       "reason": "the changelog is gathered by the release command: the addresses in it describe the day of the record, they are not edited, and there is nothing to match them against",
       "task": "RT-362"
