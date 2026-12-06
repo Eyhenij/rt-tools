@@ -292,7 +292,7 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2338 — the guard asks the owner about a new line of the owner
 
-Given an approved plan whose Sign line names a suite and the range SC-AK-90001…SC-AK-90003, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
+Given an approved plan whose Sign line names a suite and a range of three scenario numbers of the prefix, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
 And, apart, a replacement outside the Sign line, an overrun about another suite and number, and a line «Файл добавлен»
 When the guard of the course of work judges each edit
 Then each line of the first group is the owner's decision with its reason, and each of the second passes
