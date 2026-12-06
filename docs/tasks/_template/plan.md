@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · samples/tasks/_template/plan.md · bd354c01fbd9 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · samples/tasks/_template/plan.md · bd354c01fbd9 · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · 1deb1698b51c · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-proof.mjs · 1deb1698b51c · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as

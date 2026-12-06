@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/decision-table.mjs · a2d3ae055a7d · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/decision-table.mjs · a2d3ae055a7d · правится надстройкой, не здесь
 /**
  * The decision table of the package hooks: the facts of the tree and an action give «allow»,
  * «deny» or «ask». Every hook is described here by rows or by a mark, and five modes read it.

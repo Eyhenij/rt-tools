@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/task-new-epic.github.mjs · d98f3cb702b6 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/task-new-epic.github.mjs · d98f3cb702b6 · правится надстройкой, не здесь
 /**
  * The draft of the epic plan and its way to the host.
  *

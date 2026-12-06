@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/lib-layers.md · 8936955ffb28 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · pitfalls/lib-layers.md · 8936955ffb28 · правится надстройкой, не здесь -->
 # Imports between libs — how it works here — cold part
 
 What the rule `lib-layers` handed over when cut to its statements, every article whole.

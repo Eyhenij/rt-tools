@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/board-titles.github.mjs · d4bbb610db83 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/board-titles.github.mjs · d4bbb610db83 · правится надстройкой, не здесь
 /**
  * Open tasks whose titles overlap heavily.
  *

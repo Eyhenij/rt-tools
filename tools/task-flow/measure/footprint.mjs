@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/measure/footprint.mjs · be69f90c2da0 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/measure/footprint.mjs · be69f90c2da0 · правится надстройкой, не здесь
 /**
  * The measurer «measure.footprint» — exit 8: after the commit of the plan the branch changed at least
  * one file under every path of every footprint row marked «(правится)», and the directory of the

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-run.mjs · 983217622c11 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-run.mjs · 983217622c11 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during

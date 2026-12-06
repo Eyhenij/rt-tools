@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-claims.mjs · f4bc4fe446cf · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-claims.mjs · f4bc4fe446cf · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · dc1be81f9dcd · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-commands.mjs · dc1be81f9dcd · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.

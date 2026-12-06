@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · laws/work-conduct.md · 38c3916c623d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · laws/work-conduct.md · 38c3916c623d · правится надстройкой, не здесь -->
 # Law on work conduct
 
 The law sets how work is conducted from the moment a task is set until it is closed. Work outlasts

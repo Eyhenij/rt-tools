@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-revised.mjs · 8724efd3b9d6 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-revised.mjs · 8724efd3b9d6 · правится надстройкой, не здесь
 /**
  * Which lines of a revision of an approved plan go to the owner. A line the roles read with `ok` keeps
  * the approval, `plan-red` writes the mark anew with the owner's former answer; a line named here takes

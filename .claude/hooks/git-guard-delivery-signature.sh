@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/git-guard-delivery-signature.sh · d8b1272614ba · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/git-guard-delivery-signature.sh · d8b1272614ba · правится надстройкой, не здесь
 # The signature of a machine commit for the delivery guard: whose commit it is, whether it is signed
 # with the right mail and what to do if it is not.
 #

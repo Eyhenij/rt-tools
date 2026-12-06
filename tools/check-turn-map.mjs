@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/check-turn-map.mjs · ec1afb0545ea · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/check-turn-map.mjs · ec1afb0545ea · правится надстройкой, не здесь
 /**
  * The check of the turn map: its size and its completeness.
  *
