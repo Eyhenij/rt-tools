@@ -31,6 +31,9 @@ Rewritten by every session, not appended to.
 - **`projects/agent-kit/assets/checks/plan-claims.mjs` — превышение бюджета: 279 строк при обещанных 220**
   — разбор слов оболочки с кавычками и ключей `grep` занял около 60 строк. Готового разбора в пакете нет,
   а новых файлов кода план не обещал. Affected stage of the plan: 1.
+- **`projects/agent-kit/assets/checks/flow-plan.mjs` outgoing 9 → 10 — превышение** — новая связь с
+  `plan-run.mjs`: `plan-red` и `plan-run` запускают проверки плана одним `checkRunner`, иначе кеш наборов
+  стоял бы в двух местах. Первый план ветки обещал 9 → 9, одобренный — 9 → 10. Affected stage of the plan: 2.
 - **Порт номеров исключает все `plan.md` папок задач, а не только свой** — `claimsOf` не знает пути плана,
   а план другой задачи номер тоже не доказывает. Affected stage of the plan: 1.
 - **Файл добавлен:** `projects/agent-kit/tests/fixtures/plan-proof/plan.md` — план-образец набора
