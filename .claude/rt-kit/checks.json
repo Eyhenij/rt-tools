@@ -290,5 +290,6 @@
             }
         ]
     },
-    "assignmentsFile": ".claude/rt-kit/assignments.md"
+    "assignmentsFile": ".claude/rt-kit/assignments.md",
+    "planRunLimitSeconds": 170
 }
