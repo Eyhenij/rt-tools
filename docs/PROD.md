@@ -158,19 +158,28 @@ ssh message-bus 'bash /opt/message-bus/dump.sh probe /opt/message-bus/dumps/<ф�
 рядом с приёмником: через него входят все продукты, и выкатка или сбой одного продукта не должны
 уносить вход остальных.
 
-| Что             | Значение                                                                                                                     |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| где             | отдельный узел DigitalOcean, Сингапур, 2 ГБ                                                                                  |
-| ssh             | `ssh auth`, учётная запись `deploy`                                                                                          |
-| каталог выкатки | `/opt/auth`                                                                                                                  |
-| имя области     | `auth.message-bus.dev`, выдавший `https://auth.message-bus.dev/realms/rt`                                                    |
-| состав          | `deploy/auth/prod/docker-compose.prod.yml`: Keycloak, Postgres, Caddy                                                        |
-| выкатка         | workflow «Deploy Auth», запуск рукой из главной ветки; секреты `AUTH_DEPLOY_HOST`, `AUTH_DEPLOY_USER`, `AUTH_DEPLOY_SSH_KEY` |
-| дамп            | ночью, `DUMP_NAME=auth bash /opt/auth/dump.sh save`                                                                          |
+| Что             | Значение                                                                                                                                                |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| где             | машина Google `vm-auth`: проект `rent-ops-prod`, зона `europe-west3-a`, 4 ГБ                                                                            |
+| ssh             | `ssh auth`, учётная запись `deploy`; с машины владельца также `gcloud compute ssh vm-auth --zone europe-west3-a --project rent-ops-prod`                |
+| каталог выкатки | `/opt/auth`                                                                                                                                             |
+| имя области     | `auth.message-bus.dev`, выдавший `https://auth.message-bus.dev/realms/rt`                                                                               |
+| состав          | `deploy/auth/prod/docker-compose.prod.yml`: Keycloak, прокси Cloud SQL, Caddy                                                                           |
+| база            | Cloud SQL `vm-auth-db`, PostgreSQL 18, db-f1-micro: 25 соединений, 3 из них за суперпользователем, пул Keycloak — 20; ежедневная копия и откат к минуте |
+| выкатка         | workflow «Deploy Auth», запуск рукой из главной ветки; секреты `AUTH_DEPLOY_HOST`, `AUTH_DEPLOY_USER`, `AUTH_DEPLOY_SSH_KEY`, `AUTH_DEPLOY_KNOWN_HOSTS` |
+| дамп            | ночью, `DUMP_NAME=auth bash /opt/auth/dump.sh save`, через прокси Cloud SQL                                                                             |
+
+Ключ хоста `AUTH_DEPLOY_KNOWN_HOSTS` снят с самой машины через `gcloud compute ssh` и записан строкой
+на её адрес: выкатка не опрашивает ключ по сети, иначе приняла бы любой хост на пути.
+
+Копия, её проверка и возврат базы ходят в `vm-auth-db` одноразовым клиентом Postgres в сети
+контейнера прокси: `bash /opt/auth/dump.sh client <команда>`. Пароль идёт клиенту переменной
+окружения, не доводом. Состав со службой `db` эта же команда ведёт в неё.
 
 Область `rt` собирает `node tools/auth-realm-prod.mjs` из файла стенда: клиента примера в ней нет,
 адрес админки — прод, а секреты и почта — подстановки `$(env:…)`. Значения лежат только в
-`/opt/auth/.env.prod`: `POSTGRES_*`, `KC_ADMIN_USER` и `KC_ADMIN_PASSWORD`, `AUTH_HOSTS` — имена
+`/opt/auth/.env.prod`: `POSTGRES_*` — пользователь, пароль и база в `vm-auth-db`,
+`CLOUD_SQL_INSTANCE` — строка подключения экземпляра, `KC_ADMIN_USER` и `KC_ADMIN_PASSWORD`, `AUTH_HOSTS` — имена
 входа через запятую, `RT_USER_IMPORT_SECRET`, `RT_CATALOG_SYNC_SECRET`, `RT_CARGO_TOOLS_SECRET`,
 `RT_VERIFY_EMAIL`, `RT_SMTP_*`, `RT_GOOGLE_*`.
 
@@ -204,6 +213,12 @@ SCIM API и смена секретов клиентов выключены пе
 на описание и на страницу входа: это судит `ssh auth 'python3 /opt/auth/realm-check.py'`. Журнал
 наложения областей остаётся на узле в `/opt/auth/config.log`; в открытый журнал выкатки идёт строка
 версии.
+
+Выкатка считает людей по областям до перезапуска Keycloak и после наложения областей:
+`bash /opt/auth/people.sh count` и `people.sh check`. В журнале выкатки стоят строки `люди до:` и
+`люди после:` с числом областей и людей, без имён областей. Людей в любой области стало меньше,
+область пропала или до перезапуска людей ноль — выкатка красная: Keycloak на пустой базе отвечает
+на готовность и отдаёт страницы входа, и проверка областей этого не видит.
 
 С 26.8.2 административный API отвечает 401 токену без области `kc-admin-api`; по умолчанию она есть
 только у `admin-cli` и `security-admin-console`. Клиентам области `rt` её называет файл области:
@@ -326,6 +341,11 @@ ssh auth 'cd /opt/auth && python3 - --ask' < deploy/auth/prod/admin-scope.py
 базу заново. `dump.sh load` здесь не годится: он накладывает копию поверх переведённой схемы и
 перезапускает службу приёмника, которой на этом узле нет. Тема при откате остаётся той, что названа
 в выкатке: обратный запрос её не меняет.
+
+Обратный запрос не уходит раньше состава с прокси Cloud SQL: прежний состав поднял бы на узле
+пустую службу `db`, и `restore.sh` вернул бы копию в неё, а не в `vm-auth-db`. Возврат копии в
+Cloud SQL ещё не исполнялся: команда удаляет базу и создаёт её заново, а другой базы для проверки
+у экземпляра нет. Ежедневная копия экземпляра и откат к минуте остаются запасным путём.
 
 ## Перенос людей в Keycloak
 
