@@ -324,25 +324,6 @@
   - строка приказа старта у роли: хост даёт роли событие старта с признаком сессии; чтобы хук её
     узнавал, ему нужно общее чтение ввода — новая связь сверх плана. Гарды роль не отказывают, строка
     `CLAUDE.md` говорит, что роль правил не грузит; хук — в «не сделано здесь».
-- **Решение: проверки шагов, которые гоняли наборы строки «Вход», считают случаи в файле набора.**
-  `plan-run` даёт всему прогону 150 с: шаги гоняли тяжёлые наборы по несколько раз, и наборам строки
-  «Вход» оставался хвост бюджета — четыре прогона qa подряд кончились `timeout` на разных наборах,
-  каждый из которых был зелёным проверкой шага того же прогона. Зелёность набора доказывает фаза наборов
-  `plan-run`, один раз на набор; шаг доказывает, что его случаи стоят в наборе.
-- **Проверка шага 5.4 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/owner-stop-call-guard.test.sh` → >= 4
-- **Проверка шага 7.2 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/dispatch.test.sh` → >= 89
-- **Проверка шага 8.1 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/start-output.test.sh` → >= 12
-- **Проверка шага 8.2 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/task-context-load.test.sh` → >= 31
-- **Проверка шага 8.3 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/turn-entry-load.test.sh` → >= 40
-- **Проверка шага 8.4 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/start-output.test.sh` → >= 12
-- **Проверка шага 8.7 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/start-output.test.sh` → >= 12
-- **Проверка шага 9.2 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/handoff-entry-guard.test.sh` → >= 13
-- **Проверка шага 9.3 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/skill-gate-start.test.sh` → >= 31
-- **Проверка шага 9.4 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/start-output.test.sh` → >= 12
-- **Проверка шага 9.5 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/skill-gate-rearm.test.sh` → >= 29
-- **Проверка шага 9.6 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/record-count.test.sh` → >= 38
-- **Проверка шага 10.1 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/handoff-write.test.sh` → >= 24
-- **Проверка шага 10.2 заменена:** `grep -c 'SC-AK-' projects/agent-kit/tests/dispatch.test.sh` → >= 89
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
@@ -398,9 +379,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** 13 of 13 — все этапы отмечены движком; ревизия плана ждёт одобрения
-- **Next step:** на тихой машине (без чужих `plan-run`) qa-engineer повторяет `plan-run` по a0f1f14d
+- **State:** `разбор-кончился`
+- **Stage:** 13 of 13 — все этапы отмечены движком
+- **Next step:** петля доставки — путь ревью командой `review-path`, первый круг тем же экземплярам
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3965-start-context-rules-load/progress.md`; the plan lies next to it.
@@ -414,17 +395,17 @@ none
 ### Commits over the main branch
 
 ```
-9399d7941 docs(rt:agent-kit): ход работы — круги ревью закрыты, ревизия плана ждёт тихого прогона и одобрения (RT-3965)
-e538d175b test(rt:agent-kit): заголовок случая SC-AK-2372 называет ветви, а не имена, после второго круга ревью (RT-3965)
-03e28135a fix(rt:agent-kit): перезарядка снимает запись роли, гард входа пропускает роль после второго круга ревью (RT-3965)
-ba421b6f5 docs: истёкшие записи архива убраны (RT-3965)
-bbc182ddd chore(rt:agent-kit): свои хуки ветки разложены пакетом 0.46.0 после слияния (RT-3965)
-3bc94d159 Merge remote-tracking branch 'origin/main' into RT-3965-start-context-rules-load
+934c30b37 docs: истёкшие записи архива убраны (RT-3965)
+862d43d16 Merge remote-tracking branch 'origin/main' into RT-3965-start-context-rules-load
 448105bec fix(rt:agent-kit): метка сбоя записи у копии, правила начала в одном месте, потолок передачи после первого круга ревью (RT-3965)
 ee1014987 docs(rt:agent-kit): ход работы — этапы закрыты, ревизия одобрена, впереди круг ревью (RT-3965)
 85a06413e docs(rt:agent-kit): база метрики пересчитана исправленным счётчиком — 0 из 42; отказ после сжатия держит набор (RT-3965)
 6e59fd39f docs(rt:agent-kit): ловушки раскладки — словарь приходит путём и разделом, а не целиком (RT-3965)
-… and 25 more
+19b8a330e docs(rt:agent-kit): решения о связях и номерах наборов против строк «Связность» и «Ввод» плана (RT-3965)
+cfabb1b1c fix(rt:agent-kit): живая проверка — имя ветки в отказе начала и счётчик правил после сжатия (RT-3965)
+8f31ab126 docs(rt:agent-kit): договорённость влита — подобласти start-output и rule-gate-start, правки действующих спеков (RT-3965)
+61bf543a3 fix(rt:agent-kit): sync --check называет сумму потолков старта и предел (RT-3965)
+… and 21 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
