@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { APIRequestContext, APIResponse, expect, test } from '@playwright/test';
 
 import { KEYCLOAK_ORIGIN, PEOPLE, REALM } from '../stand/stand.mjs';
 
-const ROOT: string = join(__dirname, '..', '..', '..');
+/** The compose file of the stand: the suite runs as an ES module, where `__dirname` is not defined. */
+const STAND_COMPOSE: string = fileURLToPath(new URL('../../../deploy/auth/compose.yml', import.meta.url));
 
 /** The people of the realm: accounts without a link to a service client, as the rollout counts them. */
 async function people(request: APIRequestContext): Promise<string[]> {
@@ -35,7 +36,7 @@ test.describe('the people of the node', () => {
         expect(before).toEqual(expect.arrayContaining(Object.values(PEOPLE).map((person: { email: string }): string => person.email)));
 
         // The same loader the rollout runs after the restart of Keycloak.
-        execFileSync('docker', ['compose', '-f', join(ROOT, 'deploy/auth/compose.yml'), 'run', '--rm', 'keycloak-config'], {
+        execFileSync('docker', ['compose', '-f', STAND_COMPOSE, 'run', '--rm', 'keycloak-config'], {
             stdio: ['ignore', 'ignore', 'pipe'],
         });
 
