@@ -155,6 +155,32 @@ report "SC-AUTH-141: a check without the count before is refused" "$(people befo
 report "SC-AUTH-141: Keycloak looking at another base is refused" \
     "$(KC_HOST=db people before-db count | tail -1) $(said 'сверять нечего')" 'exit=1 1'
 report "SC-AUTH-141: a silent base is refused" "$(DB_CODE=1 people before-db count | tail -1) $(said 'база не отвечает')" 'exit=1 1'
+# --- the files of the extensions ----------------------------------------------------------------
+
+P="$WORK/providers"
+mkdir -p "$P/dir"
+touch "$P/dir/rt-auth-keycloak-theme.jar" "$P/dir/other-product.jar" "$P/dir/notes.txt"
+prov() { bash "$NODE_SCRIPTS/providers.sh" "$@" 2> "$P/err"; echo "exit=$?"; }
+report "SC-AUTH-143: the list names the jar files of the folder only" \
+    "$(bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" | tr '\n' ';')" 'other-product.jar;rt-auth-keycloak-theme.jar;'
+bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" > "$P/before"
+touch "$P/dir/new-product.jar"
+report "SC-AUTH-143: every listed file in place and a new one is green" "$(prov check "$P/dir" "$P/before")" 'exit=0'
+rm "$P/dir/other-product.jar"
+report "SC-AUTH-143: a listed file gone is red and named by a number" \
+    "$(prov check "$P/dir" "$P/before") $(grep -c 'пропали файлы дополнений: 1' "$P/err") $(grep -c 'other-product' "$P/err")" 'exit=1 1 0'
+report "SC-AUTH-143: a folder gone is red" "$(prov check "$P/none" "$P/before")" 'exit=1'
+report "SC-AUTH-143: no list before the sync is refused" \
+    "$(prov check "$P/dir" "$P/missing") $(grep -c 'сверять не с чем' "$P/err")" 'exit=1 1'
+# The rollout sync keeps foreign files of providers: the same filters, out/ onto a node.
+mkdir -p "$P/out/providers" "$P/node/providers"
+touch "$P/out/providers/rt-auth-keycloak-theme.jar" "$P/node/providers/other-product.jar"
+filters=()
+while IFS= read -r rule; do filters+=("--filter=$rule"); done < <(sed -n "s/^ *--filter '\(P [^']*\)' \\\\$/\1/p" "$TOOLS/../.github/workflows/deploy-auth.yml")
+rsync -a --delete "${filters[@]}" "$P/out/" "$P/node/" 2> /dev/null
+report "SC-AUTH-143: the rollout sync keeps a foreign file of providers and puts the theme" \
+    "$(ls "$P/node/providers" | tr '\n' ';')" 'other-product.jar;rt-auth-keycloak-theme.jar;'
+
 report "SC-AUTH-141: the count leaves the input of a step given through bash -s" \
     "$(printf 'bash people.sh count > /dev/null 2>&1\necho marker\n' | (cd "$WORK/people" && PEOPLE="$WORK/people/before-db" PATH="$WORK/people/bin:$PATH" bash -s))" 'marker'
 

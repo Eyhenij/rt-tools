@@ -50,6 +50,7 @@ jobs:
                   cp deploy/auth/prod/docker-compose.prod.yml deploy/auth/prod/Caddyfile deploy/auth/prod/dump.crontab deploy/dump.sh out/
                   cp deploy/auth/prod/restore.sh deploy/auth/prod/admin-scope.py deploy/auth/prod/realm-check.py out/
                   cp deploy/auth/prod/people.sh out/
+                  cp deploy/auth/prod/providers.sh out/
 
             # Ключ хоста — секрет, снятый с самой машины через `gcloud compute ssh`: опрос сети с
             # раннера принял бы любой хост на пути.
@@ -77,7 +78,7 @@ jobs:
                   AUTH_DEPLOY_USER: ${{ secrets.AUTH_DEPLOY_USER }}
               run: |
                   ssh -i ~/.ssh/deploy_key "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" \
-                      'ls -1 /opt/auth/providers 2>/dev/null | grep "\.jar$" > ~/providers-before || true'
+                      'bash -s list /opt/auth/providers > ~/providers-before' < deploy/auth/prod/providers.sh
                   rsync -az --delete \
                       --filter 'P providers/*' \
                       --filter 'P .env.prod' \
@@ -137,11 +138,7 @@ jobs:
                   [ "${code}" = 0 ] || echo 'наложение областей отказало: подробности в /opt/auth/config.log на узле'
                   bash people.sh check "${before}" < /dev/null || code=1
                   # Чужое дополнение, лежавшее в `providers` до синхронизации, лежит там и сейчас.
-                  gone="$(ls -1 providers 2>/dev/null | grep -vxF -f - ~/providers-before || true)"
-                  if [ -n "${gone}" ]; then
-                      echo "providers: пропали файлы дополнений: $(printf '%s\n' "${gone}" | wc -l)" >&2
-                      code=1
-                  fi
+                  bash providers.sh check providers ~/providers-before < /dev/null || code=1
                   exit "${code}"
                   SH
 
