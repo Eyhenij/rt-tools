@@ -340,7 +340,10 @@ function epicRed(epic, marks, record) {
     return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
 }
 
-/** Runs every check of the plan and writes the approval mark when the plan holds; returns the code. */
+/**
+ * Runs every check of the plan after the roles of the path read it and writes the ready record; with the owner's
+ * answer of an exact-form window about the same text it writes the approval mark too. Returns the code.
+ */
 export async function runPlanRed({ git, steps, marks }, model, record, limitMs = null) {
     const epic = epicPlanOf(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), gitOut(['branch', '--show-current']).stdout.trim());
     if (epic) return epicRed(epic, marks, record);
@@ -378,29 +381,37 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         );
         return 1;
     }
+    const task = taskOf(plan.branch);
+    const root = top;
+    // The roles of the path read the plan text before any check runs: a record of another repository proves nothing.
+    const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
+    const held = openRecords().holds(file);
+    const current = { hash: at.hash, text: effectivePlan(at.text, '', []) };
+    const roles = pathRoles(root, plan.text);
+    const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
+    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: held ? roleRecords(file) : [], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no ready record, no mark`), 1;
     const red = {};
     let green = false;
     const planSteps = steps.ofPlan(plan.text);
-    // A plan in progress is approved again by the red output its own mark holds: its checks are green
-    // by now, and the mark of the same plan text was written by the engine alone. The text is known by
-    // its fingerprint: a rebase moves the commits and keeps the text; a new text runs whole.
-    const prior = marks.approval(plan.branch);
-    const same = prior?.red && prior.planSha256 === at?.hash;
-    if (same && planSteps.every((step) => typeof prior.red[step.number] === 'string')) {
+    // The red output of the same plan text is taken again, from the ready record or the mark: the engine alone
+    // wrote them, and the checks of a plan in progress are green by now. A rebase keeps the text; a new text runs whole.
+    const ready = marks.ready(plan.branch);
+    const prior = [ready, marks.approval(plan.branch)].find((one) => one?.red && one.planSha256 === at?.hash && planSteps.every((step) => typeof one.red[step.number] === 'string'));
+    if (prior) {
         for (const step of planSteps) red[step.number] = prior.red[step.number];
-        console.log('plan-red: the checks were red by the mark of this plan text; no check runs');
-    }
-    if (Object.keys(red).length === 0) {
+        console.log(`plan-red: the checks were red by the ${prior === ready ? 'ready record' : 'mark'} of this plan text; no check runs`);
+    } else {
         let tree;
         try {
             tree = planTree(plan.sha);
         } catch (error) {
             if (!(error instanceof StepRefused)) throw error;
-            return console.log(`plan-red: ${error.message}; no check runs, no mark`), 1;
+            return console.log(`plan-red: ${error.message}; no check runs, no ready record`), 1;
         }
         console.log(`plan-red: the checks run ${tree.place}`);
         // The same run as `plan-run` of the role: the Input suites once, side by side, then the steps, under one limit.
-        const runner = checkRunner({ root: tree.cwd, limitMs: limitMs ?? runLimitMs(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()) });
+        const runner = checkRunner({ root: tree.cwd, limitMs: limitMs ?? runLimitMs(root) });
         try {
             await runner.suites(suitesOf(plan.text).flatMap(({ path }) => (existsSync(join(tree.cwd, path)) ? [path] : [])));
             for (const step of planSteps) {
@@ -415,38 +426,20 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
             tree.remove();
         }
         const overrun = runner.overrun();
-        if (overrun) return console.log(`plan-red: the red ${overrun}; no mark`), 1;
+        if (overrun) return console.log(`plan-red: the red ${overrun}; no ready record`), 1;
     }
-    if (green) return console.log('plan-red: a check is green before the work and measures nothing; no mark'), 1;
-    const task = taskOf(plan.branch);
-    // The record counts only when it is a session record of this repository: a file a caller names
-    // anywhere else costs as much to write as the mark itself.
-    const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
-    if (!openRecords().holds(file)) {
-        console.log(`plan-red: the record «${file}» is not a session record of this repository; no mark`);
-        return 1;
-    }
-    const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
-    const roles = pathRoles(root, plan.text);
+    if (green) return console.log('plan-red: a check is green before the work and measures nothing; no ready record'), 1;
+    // Only a session record of this repository opens the window: the ready record and the mark name it.
+    if (!held) return console.log(`plan-red: the record «${file}» is not a session record of this repository; no ready record, no mark`), 1;
+    marks.writeReady(plan.branch, { plan: plan.sha, red, planSha256: at.hash, planPath: `${folder}/plan.md` });
+    console.log(`plan-red: the ready record is written — fingerprint ${current.hash.slice(0, 12)}`);
+    // The owner's answer of an exact-form window about this text, after the calls of the roles of the path, gives the mark.
     const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
-    const found = approvingEntry(record, task, roles, since);
-    if (found === null || !found.uuid) {
-        const word = uncounted(record);
-        const after = roles.length > 0 ? `the calls of ${roles.join(' and ')}` : `the plan commit ${plan.sha.slice(0, 9)}`;
-        console.log(
-            `plan-red: no approving answer of the owner after ${after} — a menu option or a typed message with «Одобряю» naming ${task} and no condition${word ? `; the last word with «одобр», not counted: «${word}»` : ''}; ask the owner one menu question naming ${task} and its plan, never ask them to type a phrase; no mark`
-        );
-        return 1;
-    }
-    // The roles proved their reading, the owner chose the exact-form window: the mark holds the plan text.
-    const current = { hash: at.hash, text: effectivePlan(at.text, '', []) };
-    const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
-    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
-    if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no mark`), 1;
-    const exact = exactAnswer(record, task, current);
+    const exact = approvingEntry(record, task, roles, since) && exactAnswer(record, task, current);
     if (!exact) {
-        console.log(`plan-red: no chosen «Одобряю план ${task}» in a window of the exact form with the fingerprint ${current.hash.slice(0, 12)}: ask by node tools/task-flow-script.mjs plan-window; no mark`);
-        return 1;
+        const word = uncounted(record);
+        console.log(`plan-red: no approval mark yet — ask the owner once by node tools/task-flow-script.mjs plan-window, then plan-red writes the mark${word ? `; the last word with «одобр», not counted: «${word}»` : ''}`);
+        return 0;
     }
     const answer = `Одобряю план ${task}`;
     marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: at.hash, planPath: `${folder}/plan.md` });

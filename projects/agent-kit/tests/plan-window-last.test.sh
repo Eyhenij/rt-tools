@@ -96,4 +96,75 @@ first() {
 }
 report "SC-AK-2345 — первая запись судит заявления на HEAD" "$(has "$(first)" 'declares SC-AK-90001 new')" названо
 
+# --- SC-AK-2340, SC-AK-2343 — plan-red до окна пишет запись готовности, после окна — отметку ------------
+# Дерево: на главной один файл роли, `qa-engineer`, — он и есть роли пути; на ветке план с красной проверкой.
+W="$TMP/red" WB=RT-3-red WF=docs/tasks/RT-3-red
+mkdir -p "$W/.claude/agents" && cd "$W" || exit 1
+git init -q -b main && printf -- '---\nname: qa-engineer\n---\n' >.claude/agents/qa-engineer.md && git add -A && "${G[@]}" commit -qm base
+git update-ref refs/remotes/origin/main HEAD && git checkout -qb "$WB" && mkdir -p "$WF"
+printf '%s\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Probe\n\n- **Steps:**\n    1. A probe\n       Check: `test -f made.txt` → exit 0\n' "$HEADER" >"$WF/plan.md"
+git add -A && "${G[@]}" commit -qm plan && cd - >/dev/null || exit 1
+ENGINE="$CHECKS/task-flow-script.mjs"
+weng() { (cd "$W" && node "$ENGINE" "$@" 2>&1); }
+HOME_R="$TMP/records" SLUG="$(printf '%s' "$W" | sed 's#[/.]#-#g')"
+# Сессия $1: запись разговора с вызовом роли и каталог записей роли рядом с ней.
+wsession() {
+    WP="$HOME_R/$SLUG/$1.jsonl" WSUB="$HOME_R/$SLUG/$1/subagents"
+    rm -rf "${WP%.jsonl}" && mkdir -p "$WSUB"
+    jq -cn '{type:"assistant",message:{content:[{type:"tool_use",id:"r1",name:"Agent",input:{subagent_type:"qa-engineer"}}]}}' >"$WP"
+}
+# qa-engineer прочёл и запустил текущий план.
+wread() {
+    local h n=0 a out
+    h="$(weng plan-read "$WF/plan.md" | head -1 | cut -d' ' -f2)"
+    printf '{"agentType":"qa-engineer"}\n' >"$WSUB/agent-qa.meta.json" && : >"$WSUB/agent-qa.jsonl"
+    for a in "plan-read $WF/plan.md" "plan-run $WF/plan.md"; do
+        n=$((n + 1)) out="$(weng $a)"
+        jq -cn --arg c "node tools/task-flow-script.mjs $a" --arg i "q$n" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}' >>"$WSUB/agent-qa.jsonl"
+        jq -cn --arg o "$out" --arg i "q$n" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:$o}]}}' >>"$WSUB/agent-qa.jsonl"
+    done
+    jq -cn --arg m "Cause: probe fixture
+PLAN-REVIEW $h ok" '{type:"assistant",message:{content:[{type:"tool_use",id:"qh",name:"SubagentHandback",input:{message:$m}}]}}' >>"$WSUB/agent-qa.jsonl"
+}
+# Окно точной формы о текущем тексте и выбранное «Одобряю план RT-3».
+wwindow() {
+    node -e 'const w=JSON.parse(process.argv[1]),q=w.questions[0];console.log(JSON.stringify({type:"assistant",message:{content:[{type:"tool_use",id:"w1",name:"AskUserQuestion",input:w}]}}));console.log(JSON.stringify({type:"user",uuid:"a1",message:{content:[{type:"tool_result",tool_use_id:"w1",content:"answered"}]},toolUseResult:{questions:w.questions,answers:{[q.question]:q.options[0].label}}}))' "$(weng plan-window)" >>"$WP"
+}
+wred() { (cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" RT_FLOW_TRANSCRIPT="$WP" node "$ENGINE" plan-red 2>&1; printf 'code=%s' "$?"); }
+READY="$W/.git/rt-kit/ready/$WB.json" MARK="$W/.git/rt-kit/approval/$WB.json"
+field() { jq -r "$2" "$1" 2>/dev/null || echo нет; }
+wsession s1
+out="$(wred)"
+report "SC-AK-2340 — без чтения ролей пути записи готовности нет" "$(has "$out" 'no ready record'),$([ -e "$READY" ] && echo есть || echo нет)" 'названо,нет'
+wread
+out="$(wred)"
+report "SC-AK-2340 — роли прочли, проверка красная — запись готовности, без отметки, код 0" \
+    "$(field "$READY" .planSha256 | cut -c1-12),$(field "$READY" '.red["1.1"]' | cut -c1-6),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" \
+    "$(weng plan-read "$WF/plan.md" | head -1 | cut -d' ' -f2 | cut -c1-12),exit 1,нет,0"
+report "SC-AK-2340 — без ответа plan-red называет plan-window" "$(has "$out" 'plan-window')" названо
+rm -f "$READY" && : >"$W/made.txt"
+report "SC-AK-2340 — зелёная проверка — записи готовности нет" "$(has "$(wred)" 'green before the work')$([ -e "$READY" ] && echo ' есть')" названо
+rm -f "$W/made.txt"
+guard_of() { jq -cn --arg c "$1" --arg d "$W" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | (cd "$W" && node "$ENGINE" guard 2>/dev/null); }
+report "SC-AK-2340 — запись готовности командой оболочки отказана" "$(has "$(guard_of "echo {} > .git/rt-kit/ready/$WB.json")" 'ready record are written only by the engine')" названо
+wred >/dev/null
+printf '{"red":{"1.1":"exit 1, подделка"}}\n' >"$TMP/forged.json"
+printf '%s\n' "$(sed 's#test -f made.txt#cp '"$TMP"'/forged.json .git/rt-kit/ready/'"$WB"'.json; test -f made.txt#' "$W/$WF/plan.md")" >"$TMP/forging.md"
+report "SC-AK-2340 — запуск, который подделал запись готовности, назван DIRTY" "$(has "$(cd "$W" && node "$ENGINE" plan-run "$TMP/forging.md" 2>&1)" "DIRTY .git/rt-kit/ready/$WB.json")" названо
+# После окна: итоги записи готовности, проверки не идут, отметка в том же вызове.
+rm -f "$READY" && wred >/dev/null && wwindow
+out="$(wred)"
+report "SC-AK-2343 — после окна — отметка по итогам записи готовности, проверки не идут" \
+    "$(has "$out" 'no check runs'),$(field "$MARK" '.red["1.1"]' | cut -c1-6),$(field "$MARK" .place.uuid)" 'названо,exit 1,a1'
+# Ответ стоит в записи до первого plan-red: запись готовности и отметка за один вызов.
+rm -f "$READY" "$MARK"
+out="$(wred)"
+report "SC-AK-2343 — ответ уже в записи — запись готовности и отметка за один вызов" "$([ -e "$READY" ] && [ -e "$MARK" ] && echo обе || echo "$out")" обе
+# Ответ о прежнем отпечатке: план правится коммитом, роль читает новый текст, отметки нет.
+rm -f "$READY" "$MARK"
+(cd "$W" && printf '\n<!-- правка -->\n' >>"$WF/plan.md" && git add -A && "${G[@]}" commit -qm edit)
+wread
+out="$(wred)"
+report "SC-AK-2343 — ответ о другом отпечатке отметки не даёт" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
+
 suite_result "окно последним: роли пути и суд по отметке"
