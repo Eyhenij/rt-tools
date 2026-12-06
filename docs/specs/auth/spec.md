@@ -68,6 +68,16 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
 - **The database of the node is returned from a copy by one command that reads the copy first.** It
   runs on the former composition, reads the copy to its end and raises Keycloak. A load over the
   moved schema leaves a former version that answers a ready check and creates nobody.
+- **A production rollout counts the people of every realm before the restart and is red when a realm
+  has fewer after it.** Keycloak raised on an empty database answers a ready check and serves the
+  entry page, and the realm check does not see it. The count is taken from the database Keycloak
+  looks at; no people before the restart is a refusal, and the log names numbers, not realms.
+- **A production rollout keeps the files other products put in `providers` and is red when one is
+  gone.** The extensions of other products are put there by their own rollouts; a rollout that wiped
+  one left their operations answering 404 while its own checks were green.
+- **The copy, its check and the way back reach the database of the node by one client.** In a
+  composition with a database service the client goes into it, otherwise into the network of the
+  Cloud SQL proxy; the password of the database is in no argument.
 - **A person has a day to follow the letter of a reset and half an hour for a step of the sign-in.**
   The link of an address check lives six months. The pages of a message, an error and a logout lead
   back to the admin. The whole sign-in and the letter of an administrator keep their own limits. The
@@ -149,3 +159,5 @@ One realm for all admin applications, a client per application.
   the node, task RT-3791.
 - 2026-12-01 — the lifetimes of the letters and of a step of the sign-in, the address of the bus
   admin, task RT-3825.
+- 2026-12-06 — the node in Cloud SQL through the proxy, the count of people in the rollout, task
+  RT-3989.
