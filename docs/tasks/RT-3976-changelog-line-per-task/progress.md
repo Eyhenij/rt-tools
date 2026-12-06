@@ -28,11 +28,20 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - [x] 1.7 Задача с влитой главной получает строку, эпик — нет
 - [x] 1.8 Заголовок раздела читают метрика и деление журнала
 - [x] 1.9 Заголовок с хоста, а не тема слияния
-- [>] 2.1 Справка поставки без блока Unreleased
-- [ ] 2.2 Спутники правил и сбор контекста не говорят о прежнем журнале
-- [ ] 2.3 Сценарии сборщика в спеке
+- [x] 2.1 Справка поставки без блока Unreleased
+- [x] 2.2 Спутники правил и сбор контекста не говорят о прежнем журнале
+- [x] 2.3 Сценарии сборщика в спеке
 
 ## Decisions along the way
+
+- Три сценария сборщика довели `docs/specs/agent-kit/checks/scenarios.md` до 530 строк при пределе 500, а
+  проверка длины велит делить, а не вносить файл в список. Журнал выпуска уходит в свою подспеку
+  `checks/release-journal/` вместе с прежним сценарием деления журнала SC-AK-680 — так же была заведена
+  подспека `push-gate-hooks`, когда файл сценариев проверки отправки встал на пределе.
+- **Проверка шага 2.3 заменена:** `grep -cE '^### SC-AK-(680|228[234]) ' docs/specs/agent-kit/checks/release-journal/scenarios.md` → = 4
+- **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/spec.md` — правила журнала выпуска: строка на задачу, заголовок PR, что строки не даёт, ⚠, отказ хоста, вид заголовка, деление
+- **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/scenarios.md` — SC-AK-680 перенесён из сценариев проверок, SC-AK-2282…SC-AK-2284
+- **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/implementation.md` — привязка правил к `tools/changelog-release.mjs` и `tools/changelog-split.mjs`
 
 ## Sessions
 
