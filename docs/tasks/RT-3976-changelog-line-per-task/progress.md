@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 2 — план записан, ждёт чтения ролями и окна владельца
-- **Done:** разбор записан, задача #3976 заведена словом владельца, ветка от главной
-- **Next step:** чтение плана ролями, окно одобрения
+- **State:** `этап-идёт`
+- **Stage:** 1 of 2 — сборщик строки на задачу
+- **Done:** разбор записан; план прочитан тремя ролями (четыре круга) и одобрен владельцем: «Одобряю план RT-3976»
+- **Next step:** 1.1 — набор сценариев и сборщик `tools/changelog-release.mjs`
 - **PR:** ещё не открыт
 
 ## Steps
@@ -41,3 +41,38 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - RT-3972 влита владельцем (PR #3973). На вопрос о журнале владелец ответил: «почему под одно задачей куча
   строк изменений?», в окне — «Да, строка на задачу». Задача #3976 заведена вне эпика, строка назначения копии
   переписана его словами
+- Чтение плана ролями: v1 и v2 — блокеры (знак поломки, эпик по форме слияния, коммиты подъёма версии, дефис в
+  ключах); v3 — блокер qa: токен workflow по умолчанию не читает PR; v4 — права `pull-requests: read` в шести
+  workflow, три роли ok. Окно владельца: «Одобряю план RT-3976»
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3976-changelog-line-per-task
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** 0 of 2 — план записан, ждёт чтения ролями и окна владельца
+- **Next step:** чтение плана ролями, окно одобрения
+- **PR:** ещё не открыт
+
+The progress in full — `docs/tasks/RT-3976-changelog-line-per-task/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+c0103cec4 docs: план RT-3976 — раздел выпуска собирается строкой на влитую задачу (RT-3976)
+64842ec94 docs: разбор RT-3976 — журнал изменений пакета пишет строку на каждый коммит, а не на задачу (RT-3976)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
