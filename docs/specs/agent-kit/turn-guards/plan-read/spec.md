@@ -112,24 +112,13 @@ missing, or stays silent.
 
 ### The branch and its plan
 
-- **Every file a branch changed outside the service directories is named by its approved plan.**
-  The footprint, the Modules row or a line «Файл добавлен» of the progress names it; a laid-out copy is
-  named by its resource, a file of the root by its name with an extension or a leading dot. The end of a
-  turn and the push refuse a file outside the plan by its name.
-- **A branch without a plan and with code is refused.**
-- **A file of the branch grows only within the Budget of its plan.** A new test suite is no new code file.
-- **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
-  the first commit carrying the end-of-turn hook is history.
-- **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
-  The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
-  changes `D` and asks the check again.
+The files of a branch and its result against the plan are the subdomain `plan-drift`.
 
 ### The claims of the plan
 
 The claims a command refutes are the subdomain `plan-claims`.
 
 - **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
-- **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 
 ### The epic plan
 
@@ -215,5 +204,5 @@ None.
 - 2026-12-05 — RT-3954: the window about a plan waits for the hand-off of its file to the owner, subdomain `handed/`.
 - 2026-12-06 — RT-3947: the suites of a plan run side by side; an item «Файл добавлен» is read whole.
 - 2026-12-06 — RT-3977: the mark is held by the plan text; the course of work, the grill and the session
-  record no longer take it off. The claims of the plan moved into the subdomain `plan-claims`. The run
+  record no longer take it off. The claims of the plan moved into the subdomain `plan-claims`, the files of a branch against its plan into `plan-drift`. The run
   limit comes from the main branch, 150 s by default; an Input suite runs once.

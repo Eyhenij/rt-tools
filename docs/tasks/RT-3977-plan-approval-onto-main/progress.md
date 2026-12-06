@@ -56,6 +56,9 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/handed/scenarios.md` — ревью: SC-AK-2274 о правке plan.md, строка пересмотра отпечаток не меняет.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/handed/spec.md` — ревью, та же причина.
 - **Файл добавлен:** `projects/agent-kit/tests/plan-handed.test.sh` — ревью, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/spec.md` — сценарии plan-drift ушли в свой поддомен: `plan-read/scenarios.md` вырос за предел длины.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` — та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/implementation.md` — та же причина.
 
 ## Sessions
 

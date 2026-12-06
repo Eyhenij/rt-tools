@@ -35,18 +35,9 @@ statement: a removed statement is removed together with its line.
 - **The guard of the course of work asks the owner about a new line of the owner.** — `projects/agent-kit/assets/checks/flow-guard.mjs:judgeProgress`; `projects/agent-kit/assets/checks/plan-revised.mjs:ownerRevisions`; `projects/agent-kit/assets/checks/flow-decision.mjs:scenariosOf` — the ranges of the Sign line; scenarios `SC-AK-2192`, `SC-AK-2338`
 - **In the effective plan a replacement stays one line of the file, and an item «Файл добавлен» runs to the next item, blank line or heading.** — `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT`; scenario `SC-AK-2281`
 
-## The branch and its plan
-
-- **Every file a branch changed outside the service directories is named by its approved plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:namedOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:LIFT` — the line «Файл добавлен»; `projects/agent-kit/assets/hooks/plan-drift-stop.sh:rt_decide` — the refusal at the end of a turn; `projects/agent-kit/assets/checks/plan-drift.mjs:exact` — a file of the root by its name; scenarios `SC-AK-2154`…`SC-AK-2158`, `SC-AK-2160`, `SC-AK-2161`, `SC-AK-2163`, `SC-AK-2164`, `SC-AK-2166`, `SC-AK-2167`, `SC-AK-2173`, `SC-AK-2182`
-- **A branch without a plan and with code is refused.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2159`
-- **A file of the branch grows only within the Budget of its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:budgetsOf`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:effectivePlan` — the rerun of a step sees the committed revisions; `projects/agent-kit/assets/task-flow/measure/design.mjs:budgetGaps` — a new test suite is no new code file; scenarios `SC-AK-2162`, `SC-AK-2181`, `SC-AK-2189`
-- **An epic branch takes code only by the merge of a task that kept to its plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2165`
-- **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.** — `projects/agent-kit/assets/checks/plan-drift.mjs:diffProofFault`; `projects/agent-kit/assets/checks/plan-drift.mjs:diffReadOf`; `projects/agent-kit/assets/defaults/push.sh:rt_push_checks_default`; scenarios `SC-AK-2168`, `SC-AK-2169`
-
 ## The claims of the plan
 
 - **A range of scenarios in the row «Input» is read whole.** — `projects/agent-kit/assets/checks/flow-decision.mjs:scenariosOf`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf` — the numbers after «new:»; scenario `SC-AK-2187`
-- **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 
 ## The epic plan
 
