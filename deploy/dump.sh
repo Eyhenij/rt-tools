@@ -5,6 +5,10 @@
 #   bash /opt/message-bus/dump.sh save            — снять дамп в /opt/message-bus/dumps
 #   bash /opt/message-bus/dump.sh load <файл>     — загрузить дамп поверх пустого хранилища
 #   bash /opt/message-bus/dump.sh probe [<файл>]  — проверить, что дамп загружается обратно
+#   bash /opt/message-bus/dump.sh client <команда> — команда клиента Postgres в базу узла
+#
+# Тот же сценарий снимает базу общего Keycloak в `/opt/auth`. Там базы в составе нет: она — экземпляр
+# Cloud SQL за службой `cloud-sql-proxy`, и клиент ходит к ней одноразовым контейнером.
 #
 # Одна команда на каждое действие, а не четыре вызова по памяти: выгрузка, которую собирают из
 # кусков, снимается в тот день, когда её пишут, и больше никогда.
@@ -43,6 +47,40 @@ compose() {
     docker compose -f "${COMPOSE}" --env-file "${ENV_FILE}" "$@"
 }
 
+# Клиент базы, которой в составе нет. Старшая версия — версия сервера Cloud SQL: `pg_dump` моложе
+# сервера отказывает. Тот же образ поднимает одноразовую базу пробы.
+CLIENT_IMAGE='postgres:18.3-alpine'
+
+# Команда клиента Postgres в базу узла. Где база, знает только эта функция: служба `db` состава,
+# а где её нет — экземпляр Cloud SQL за `cloud-sql-proxy`. Клиент встаёт в сеть контейнера прокси
+# и ходит на его порт; пароль идёт переменной окружения, а не доводом, и в списке процессов его нет.
+# Ввод передаётся команде: `pg_restore` читает копию с него. Вызывающий без ввода даёт `< /dev/null`,
+# иначе клиент съест ввод сценария, поданного узлу через `bash -s`.
+db() {
+    local proxy
+    if compose config --services | grep -qx db; then
+        compose exec -T db "$@"
+        return
+    fi
+    proxy="$(compose ps -q cloud-sql-proxy)"
+    if [ -z "${proxy}" ]; then
+        echo 'dump: базы нет — в составе нет службы db, а прокси Cloud SQL не запущен' >&2
+        return 1
+    fi
+    PGPASSWORD="${POSTGRES_PASSWORD}" docker run --rm -i --network "container:${proxy}" \
+        -e PGPASSWORD -e PGHOST=127.0.0.1 "${CLIENT_IMAGE}" "$@"
+}
+
+# Образ одноразовой базы пробы: тот, что у боевой. Где боевая в составе — из состава: разойдясь,
+# две записи проверяли бы загрузку не в ту базу, в которую она пойдёт.
+db_image() {
+    if compose config --services | grep -qx db; then
+        compose config --images db
+    else
+        printf '%s\n' "${CLIENT_IMAGE}"
+    fi
+}
+
 # Сколько последних дампов живёт на узле. Выгрузка идёт раз в сутки, и неделя — глубина, за
 # которую промах в данных успевают заметить; семь файлов диск узла не съедают.
 KEEP_DUMPS="${KEEP_DUMPS:-7}"
@@ -57,7 +95,7 @@ save() {
     # возврата — ту, что снята последней, в том числе снятой поверх уже испорченного.
     target="${DUMPS}/${DUMP_NAME}-$(date -u +%Y%m%dT%H%M%SZ).dump"
     # Своим форматом, а не текстом: он сжат, и загрузка идёт с параллелью и без разбора SQL.
-    compose exec -T db pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --format=custom > "${target}"
+    db pg_dump -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" --format=custom < /dev/null > "${target}"
     echo "dump: снят ${target} ($(du -h "${target}" | cut -f1))" >&2
     # Старше предела — снимаются после выгрузки, а не до: неудачная выгрузка иначе оставила бы
     # на один файл меньше, не прибавив нового. Порядок по имени и есть порядок по времени.
@@ -73,12 +111,12 @@ save() {
 # перечисляются здесь: новая миграция иначе прибавила бы таблицу, которой проба не видит.
 fingerprint() {
     local tables query
-    tables=$("$@" -Atc "select tablename from pg_tables where schemaname = 'public' order by 1")
+    tables=$("$@" -Atc "select tablename from pg_tables where schemaname = 'public' order by 1" < /dev/null)
     query=$(printf '%s\n' "${tables}" | awk '
         NR > 1 { printf " union all " }
         { printf "select %c%s%c, count(*), coalesce(md5(string_agg(x::text, chr(10) order by x::text)), %c-%c) from \"%s\" x", 39, $0, 39, 39, 39, $0 }
     ')
-    "$@" -Atc "${query}"
+    "$@" -Atc "${query}" < /dev/null
 }
 
 # Имя одноразовой базы пробы. Стоит вне функции: его читает ловушка выхода, а она срабатывает,
@@ -96,9 +134,7 @@ probe() {
     fi
 
     name="${PROBE_NAME}"
-    # Образ берётся из состава прода, а не пишется здесь второй раз: разойдясь, две записи
-    # проверяли бы загрузку не в ту базу, в которую она пойдёт.
-    image=$(compose config --images db)
+    image=$(db_image)
     # Контейнер сносится вместе с томом и при отказе тоже: оставшийся от прошлой пробы он
     # занимает имя, а его том — место на узле, которому 24 ГБ.
     docker rm -f -v "${name}" >/dev/null 2>&1 || true
@@ -115,7 +151,7 @@ probe() {
     docker exec -i "${name}" pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
         --clean --if-exists --no-owner --no-privileges < "${file}"
 
-    live=$(fingerprint compose exec -T db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
+    live=$(fingerprint db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
     probe_side=$(fingerprint docker exec "${name}" psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
 
     echo "probe: дамп ${file}"
@@ -148,7 +184,7 @@ case "${1:-}" in
         fi
         # `--clean --if-exists` вместо ручной пересборки базы: загрузка идёт поверх работающего
         # хранилища, и пересоздавать базу пришлось бы, отцепив от неё приёмник.
-        compose exec -T db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
+        db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
             --clean --if-exists --no-owner --no-privileges < "${file}"
         echo "dump: загружен ${file}"
         # Приёмник перезапускается: клиент хранилища держит соединения, снятые загрузкой, и
@@ -161,8 +197,14 @@ case "${1:-}" in
         probe "${2:-}"
         ;;
 
+    # Для сценариев рядом: дорога назад и сверка людей узла входа ходят в базу этим путём.
+    client)
+        shift
+        db "$@"
+        ;;
+
     *)
-        echo 'dump: save | load <файл> | probe [<файл>]' >&2
+        echo 'dump: save | load <файл> | probe [<файл>] | client <команда>' >&2
         exit 1
         ;;
 esac

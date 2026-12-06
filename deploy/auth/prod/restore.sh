@@ -41,27 +41,34 @@ compose() {
     docker compose -f "${ROOT}/docker-compose.prod.yml" --env-file "${ENV_FILE}" "$@"
 }
 
+# Клиент базы — тот же, что у копии: база узла — экземпляр Cloud SQL за прокси, и где она, знает
+# `dump.sh`. Через прокси база удаляется и создаётся заново тем же пользователем: он состоит в роли
+# владельца базы и создаёт базы.
+db() {
+    bash "${ROOT}/dump.sh" client "$@"
+}
+
 # Отказы до остановки Keycloak ничего не меняют.
 images="$(compose config --images keycloak)"
 if ! printf '%s\n' "${images}" | grep -qE "keycloak:${version//./\\.}([-@]|$)"; then
     echo "restore: на узле состав не с Keycloak ${version}. Сперва выкати прежний состав. Ничего не изменено." >&2
     exit 1
 fi
-if ! compose exec -T db pg_isready -U "${POSTGRES_USER}" > /dev/null; then
+if ! db pg_isready -U "${POSTGRES_USER}" > /dev/null; then
     echo 'restore: база не отвечает. Ничего не изменено.' >&2
     exit 1
 fi
 # Файл читается весь, а не одно оглавление: у обрезанной копии оно цело.
-if ! compose exec -T db pg_restore -f /dev/null < "${file}"; then
+if ! db pg_restore -f /dev/null < "${file}"; then
     echo "restore: файл не читается как копия базы — ${file}. Ничего не изменено." >&2
     exit 1
 fi
 
 compose stop keycloak
 # `if exists`: прогон, оборванный между удалением и созданием, повторяется той же командой.
-compose exec -T db psql -U "${POSTGRES_USER}" -d postgres -v ON_ERROR_STOP=1 \
+db psql -U "${POSTGRES_USER}" -d postgres -v ON_ERROR_STOP=1 \
     -c "drop database if exists \"${POSTGRES_DB}\" with (force)" -c "create database \"${POSTGRES_DB}\""
-compose exec -T db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
+db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
     --no-owner --no-privileges --exit-on-error < "${file}"
 echo "restore: база загружена из ${file}"
 

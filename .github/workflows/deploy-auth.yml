@@ -3,9 +3,10 @@ name: Deploy Auth
 # Выкатка общего Keycloak на его узел. Начинается рукой, как и выкатка приёмника: Keycloak — вход
 # всех продуктов, и перезапуск посреди дня выбивает людей из всех админок разом.
 #
-# Образов своих у Keycloak нет: узел тянет готовые Keycloak, Postgres и Caddy. Отсюда едут состав,
-# конфиг дороги, тема входа и область `rt`, собранная из файла стенда. Секреты области и пароли
-# живут только в `.env.prod` на узле: файл области несёт подстановки `$(env:…)`, а не значения.
+# Образов своих у Keycloak нет: машина Google `vm-auth` тянет готовые Keycloak, прокси Cloud SQL и
+# Caddy; база — экземпляр Cloud SQL `vm-auth-db`, Postgres на машине нет. Отсюда едут состав, конфиг
+# дороги, тема входа и область `rt`, собранная из файла стенда. Секреты области и пароли живут только
+# в `.env.prod` на узле: файл области несёт подстановки `$(env:…)`, а не значения.
 #
 # Тема — файл выпуска, названный версией и суммой: сборка из исходников суммы не повторяет, а
 # выкатки продуктов сверяют файл на узле по ней. Новая тема попадает на узел правкой обеих строк.
@@ -48,17 +49,20 @@ jobs:
                   node tools/auth-realm-prod.mjs --bus-origin https://message-bus.dev > out/realm/rt.json
                   cp deploy/auth/prod/docker-compose.prod.yml deploy/auth/prod/Caddyfile deploy/auth/prod/dump.crontab deploy/dump.sh out/
                   cp deploy/auth/prod/restore.sh deploy/auth/prod/admin-scope.py deploy/auth/prod/realm-check.py out/
+                  cp deploy/auth/prod/people.sh out/
 
+            # Ключ хоста — секрет, снятый с самой машины через `gcloud compute ssh`: опрос сети с
+            # раннера принял бы любой хост на пути.
             - name: Set up SSH
               if: github.ref == 'refs/heads/main'
               env:
                   AUTH_DEPLOY_SSH_KEY: ${{ secrets.AUTH_DEPLOY_SSH_KEY }}
-                  AUTH_DEPLOY_HOST: ${{ secrets.AUTH_DEPLOY_HOST }}
+                  AUTH_DEPLOY_KNOWN_HOSTS: ${{ secrets.AUTH_DEPLOY_KNOWN_HOSTS }}
               run: |
                   mkdir -p ~/.ssh
                   printf '%s\n' "${AUTH_DEPLOY_SSH_KEY}" > ~/.ssh/deploy_key
                   chmod 600 ~/.ssh/deploy_key
-                  ssh-keyscan -H "${AUTH_DEPLOY_HOST}" >> ~/.ssh/known_hosts
+                  printf '%s\n' "${AUTH_DEPLOY_KNOWN_HOSTS}" >> ~/.ssh/known_hosts
 
             # Окружение узла, дампы и журнал защищены от удаления. Файлы областей других продуктов
             # кладут их собственные выкатки, поэтому каталог областей тоже не чистится: отсюда
@@ -98,7 +102,12 @@ jobs:
             # пересоздаёт только контейнер с изменёнными настройками: без этого Keycloak остаётся со
             # старой темой, загруженной при запуске. Образы тянутся до перезапуска; перед сменой версии
             # Keycloak останавливают ради копии, поэтому тогда образы скачивают на узел заранее
-            # (`docs/PROD.md`). Команды идут на узел вводом `bash`, поэтому `run` ввод не читает.
+            # (`docs/PROD.md`). Команды идут на узел вводом `bash`, поэтому `run` и сверка людей ввод
+            # не читают: клиент базы, читающий ввод, съел бы остаток шага.
+            #
+            # Люди считаются до перезапуска Keycloak и сверяются после наложения областей, при любом его
+            # коде: в области стало меньше людей — выкатка красная. Keycloak на пустой базе отвечает
+            # на готовность и отдаёт страницы входа, и проверка областей ниже этого не видит.
             - name: Restart stack and apply realms
               if: github.ref == 'refs/heads/main'
               env:
@@ -110,13 +119,17 @@ jobs:
                   cd /opt/auth
                   dc() { docker compose -f docker-compose.prod.yml --env-file .env.prod "$@"; }
                   dc --profile config pull
-                  dc up -d --wait db
+                  dc up -d --wait cloud-sql-proxy
+                  before="$(mktemp)"
+                  trap 'rm -f "${before}"' EXIT
+                  bash people.sh count < /dev/null > "${before}"
                   dc up -d --wait --no-deps --force-recreate keycloak
                   dc up -d --wait --remove-orphans
                   code=0
                   dc run --rm -T keycloak-config < /dev/null > config.log 2>&1 || code=$?
                   grep -o 'Using version: .*' config.log || echo 'строки версии в журнале наложения нет'
                   [ "${code}" = 0 ] || echo 'наложение областей отказало: подробности в /opt/auth/config.log на узле'
+                  bash people.sh check "${before}" < /dev/null || code=1
                   exit "${code}"
                   SH
 
