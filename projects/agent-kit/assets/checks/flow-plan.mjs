@@ -115,6 +115,13 @@ export function planAskInput(root, source) {
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
+        ready: (branch) => source('marks').ready(branch),
+        approved: (hash, text) => {
+            const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
+            const record = readRecord(input?.transcript_path);
+            const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
+            return Boolean(approvingEntry(record, taskOf(branch), pathRoles(root, text), since) && exactAnswer(record, taskOf(branch), { hash, text }));
+        },
         handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
 }

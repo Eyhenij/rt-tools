@@ -167,4 +167,40 @@ wread
 out="$(wred)"
 report "SC-AK-2343 — ответ о другом отпечатке отметки не даёт" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
 
+# --- SC-AK-2341, SC-AK-2342 — окно о плане последним: после записи готовности и до отметки ---------------
+# Вердикт хука окна: $1 — вход инструмента (пусто — окно точной формы о текущем тексте), $2 — инструмент.
+wask() {
+    jq -cn --argjson t "${1:-$(weng plan-window)}" --arg n "${2:-AskUserQuestion}" --arg p "$WP" --arg d "$W" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:$n,tool_input:$t,transcript_path:$p,cwd:$d}' |
+        (cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" node "$ENGINE" plan-ask-call 2>&1)
+}
+verdict() { printf '%s' "$1" | jq -r 'if .refuse then .text else "PASS" end' 2>/dev/null || printf '%s' "$1"; }
+HW="$(weng plan-read "$WF/plan.md" | head -1 | cut -d' ' -f2)"
+# Запись: роль вызвана и прочла текущий текст, файл плана отдан владельцу, ответа окна нет.
+wsession s2 && wread
+wask >/dev/null
+jq -cn --arg f "$W/.claude/handoff/plan-${HW:0:12}.md" '{type:"assistant",message:{content:[{type:"tool_use",id:"h",name:"SendUserFile",input:{files:[$f],display:"render"}}]}}' >>"$WP"
+jq -cn '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"h",content:"1 file delivered to user."}]}}' >>"$WP"
+rm -f "$READY" "$MARK"
+report "SC-AK-2341 — записи готовности нет — окно отказано, отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text: node tools/task-flow-script.mjs plan-red')" названо
+jq -cn --arg p "$WF/plan.md" '{plan:"x",red:{"1.1":"exit 1, "},planSha256:"другой",planPath:$p}' >"$READY"
+report "SC-AK-2341 — запись готовности другого отпечатка — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
+(wred >/dev/null)
+report "SC-AK-2341 — запись готовности текущего текста — окно стоит" "$(verdict "$(wask)")" PASS
+# Лёгкий путь: команда главной ветки отвечает none — без записи готовности окно отказано так же.
+(cd "$W" && git checkout -q main && mkdir -p .claude/rt-kit && printf '{"planRolesCommand":"echo none #"}' >.claude/rt-kit/checks.json && git add -A && "${G[@]}" commit -qm light &&
+    git update-ref refs/remotes/origin/main HEAD && git checkout -q "$WB" && "${G[@]}" merge -q --no-edit main)
+report "SC-AK-2341 — план дерева на лёгком пути" "$(node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).lightOf('$W', 'план'))")" true
+rm -f "$READY"
+report "SC-AK-2341 — лёгкий путь без записи готовности — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
+(wred >/dev/null)
+jq -cn --arg h "$HW" --arg r "$WP" --arg p "$WF/plan.md" '{answer:"Одобряю план RT-3",place:{record:$r,uuid:"u"},planSha256:$h,planPath:$p}' >"$MARK"
+report "SC-AK-2342 — отметка держит текущий текст — окно отказано" "$(has "$(verdict "$(wask)")" 'already holds this plan text')" названо
+rm -f "$MARK"
+wwindow
+report "SC-AK-2342 — одобряющий ответ окна о текущем отпечатке уже в записи — отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red')" названо
+sed -i.bak 's/"Одобряю план RT-3"}}/"Не одобряю план RT-3"}}/' "$WP" && rm -f "$WP.bak"
+report "SC-AK-2342 — после «Не одобряю» окно стоит" "$(verdict "$(wask)")" PASS
+report "SC-AK-2342 — окно не о плане стоит" "$(verdict "$(wask '{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}')")" PASS
+report "SC-AK-2342 — выход из режима плана судится как прежде" "$(has "$(verdict "$(wask '{"plan":"# План без причины"}' ExitPlanMode)")" 'the exit from plan mode')" названо
+
 suite_result "окно последним: роли пути и суд по отметке"

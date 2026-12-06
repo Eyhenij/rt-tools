@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · 0067cd2e3a16 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · 692875fe61b4 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -116,6 +116,13 @@ export function planAskInput(root, source) {
         records: (transcript) => source('session').roleRecords(transcript),
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
+        ready: (branch) => source('marks').ready(branch),
+        approved: (hash, text) => {
+            const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
+            const record = readRecord(input?.transcript_path);
+            const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
+            return Boolean(approvingEntry(record, taskOf(branch), pathRoles(root, text), since) && exactAnswer(record, taskOf(branch), { hash, text }));
+        },
         handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
 }
