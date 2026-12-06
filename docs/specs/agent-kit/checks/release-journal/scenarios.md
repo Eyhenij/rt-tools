@@ -28,10 +28,11 @@ Covered: `tools/tests/changelog-release.test.sh`.
 ### SC-AK-2283 — what is no task of the release gives no line
 
 Given a task branch that merged main into itself, an epic with a commit of its own, a task that
-changed only tests, the code graphs and the build settings, and a commit outside any task PR
+changed only tests, the code graphs and the showcase, a task that changed only the build settings,
+and a commit outside any task PR
 When the release builds its section
-Then the task gets its line by its own commits, and the foreign commit, the epic, the tests-only
-task and the direct commit give none
+Then the task and the build-settings task get their lines, and the foreign commit, the epic, the
+tests-only task and the direct commit give none
 
 Covered: `tools/tests/changelog-release.test.sh`.
 

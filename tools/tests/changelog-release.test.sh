@@ -25,7 +25,7 @@ export RT_CHANGELOG_GH="$WORK.gh"
 
 g init
 g remote add origin https://github.com/o/probe.git
-mkdir -p "$WORK/projects/probe/src" "$WORK/projects/probe/tests" "$WORK/projects/probe/rules-graph" "$WORK/docs/plans"
+mkdir -p "$WORK/projects/probe/src" "$WORK/projects/probe/tests" "$WORK/projects/probe/rules-graph" "$WORK/projects/probe/.storybook" "$WORK/docs/plans"
 printf '{ "name": "@rt-tools/probe", "version": "1.1.0" }\n' > "$WORK/projects/probe/package.json"
 printf '# Эпик\n\n**Эпик:** RT-900 · **Ветка эпика:** `RT-900-epic`\n' > "$WORK/docs/plans/epic.md"
 g add -A && g commit -m 'chore: начало'
@@ -53,8 +53,10 @@ g checkout RT-106-f && g merge --no-ff main -m "Merge branch 'main' into RT-106-
 g checkout main && g merge --no-ff RT-106-f -m '[RT-106] Шестая (#16)'
 task RT-900-epic '[RT-900] Эпик (#17)' src/epic.js 1 'feat: свой коммит эпика (RT-900)'
 task RT-107-g '[RT-107] Только тесты (#18)' tests/x.test.sh 1 'test: набор (RT-107)' graph.json 1 'chore: граф (RT-107)' \
-    rules-graph/REPORT.md 1 'chore: отчёт графа правил (RT-107)' project.json 1 'chore: сборка (RT-107)' \
-    tsconfig.lib.json 1 'chore: настройки (RT-107)'
+    rules-graph/REPORT.md 1 'chore: отчёт графа правил (RT-107)' .storybook/main.ts 1 'chore: витрина (RT-107)' \
+    tsconfig.spec.json 1 'chore: настройки тестов (RT-107)'
+# Build settings change what a consumer gets: a task that touched only them still gives a line.
+task RT-110-j '[RT-110] Цель сборки (#20)' tsconfig.lib.json 1 'build: цель сборки (RT-110)'
 task RT-108-h '[RT-108] Ломка (#19)' src/h.js 1 'feat!: ломающая (RT-108)'
 TIP="$(git -C "$WORK" rev-parse HEAD)"
 task RT-109-i 'Merge pull request #99 from o/RT-109-i' src/i.js 1 'feat: девятая (RT-109)'
@@ -71,7 +73,7 @@ report "SC-AK-2282 — две PR одного ключа — одна строк
     "$(line RT-104) $(printf '%s\n' "$OUT" | grep -c '\[#14\].*\[#15\]')" '1 1'
 report "SC-AK-2283 — ветка с влитой главной — строка по своим, коммит вне PR — нет" "$(line RT-106) $(line RT-105)" '1 0'
 report "SC-AK-2283 — эпик с собственным коммитом в пакет — строки нет" "$(line RT-900)" 0
-report "SC-AK-2283 — задача только с тестами и графом — строки нет" "$(line RT-107)" 0
+report "SC-AK-2283 — тесты, графы и витрина — строки нет, настройки сборки — строка" "$(line RT-107) $(line RT-110)" '0 1'
 report "SC-AK-2284 — ломающая правка — знак ⚠" "$(printf '%s\n' "$OUT" | grep -c '^- \*\*RT-108\*\* ⚠ Ломка (')" 1
 report "SC-AK-2284 — заголовок раздела читают метрика и деление журнала" \
     "$(printf '%s\n' "$OUT" | head -1 | grep -cE '^#{1,2} \[1\.1\.0\]\(https://github.com/o/probe/compare/rt-probe%401\.0\.0\.\.\.rt-probe%401\.1\.0\) \([0-9-]{10}\)$')" 1

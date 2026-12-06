@@ -17,8 +17,9 @@ how a release section is built and when the journal is split.
 - **A task of the release** — a merge of a task PR since the last tag of the package, whose own
   commits change the shipped files of the package.
 - **Own commits** — the commits a merge brought that carry the key of the task in the subject.
-- **Shipped files** — the files under the package path but the code graphs, tests, specs, showcase
-  stories, the build and test settings and the journal itself.
+- **Shipped files** — the files under the package path but the code graphs, tests and their settings,
+  the showcase and its stories, and the journal itself. Build settings ship: they change what a
+  consumer gets.
 - **An epic** — a key named by a «Эпик:» line of a plan in `docs/plans/`.
 
 ### What it is called in the interface

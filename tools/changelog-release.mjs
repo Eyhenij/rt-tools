@@ -14,10 +14,10 @@ import { join } from 'node:path';
 
 const RS = '\x1e';
 const FS = '\x1f';
-/** Files of the package that do not ship: code graphs, tests, specs, stories, build settings, the journal. */
+/** Files of the package that do not ship: code graphs, tests and their settings, the showcase, the journal. */
 const NOT_SHIPPED = [
-    /(^|\/)(graph\.json|project\.json|jest\.config\.[cm]?[jt]s|tsconfig[^/]*\.json|CHANGELOG[^/]*\.md)$/,
-    /(^|\/)(graphify-out|rules-graph|tests?|__tests__)\//,
+    /(^|\/)(graph\.json|jest\.config\.[cm]?[jt]s|tsconfig\.spec\.json|CHANGELOG[^/]*\.md)$/,
+    /(^|\/)(\.storybook|graphify-out|rules-graph|tests?|__tests__)\//,
     /\.(spec|test|stories)\.[cm]?[jt]sx?$/,
 ];
 const TITLED = /^\[(RT-\d+)\]\s+(.*?)\s+\(#(\d+)\)$/;
