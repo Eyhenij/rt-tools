@@ -267,6 +267,8 @@ cd - >/dev/null || exit 1
 
 # --- SC-AK-2333, SC-AK-2334 — порты вызывающих и номеров читают дерево коммита -----------------------
 Q="$TMP/ports"
+# Ненастоящие номера пишутся как SC-X@X-N: проверка спек дерева их не читает, `fake` снимает @.
+fake() { printf '%s' "$1" | tr -d @; }
 mkdir -p "$Q/src" "$Q/tests" "$Q/tools" "$Q/docs/specs/x" "$Q/docs/tasks/T" "$Q/docs/archive"
 printf 'export function run() {}\nexport function stop() {}\n' >"$Q/src/a.mjs"
 printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/b.mjs"
@@ -276,10 +278,10 @@ printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/in.mjs"
 printf "node -e \"import('../src/a.mjs').then((m) => m.run())\"\n" >"$Q/tests/a.test.sh"
 printf "// rt-kit v0.1 · checks/b.mjs\nimport { run } from '../src/a.mjs';\nrun();\n" >"$Q/tools/b.mjs"
 printf "import { run } from '../src/a.mjs';\nexport const helper = () => run();\n" >"$Q/tests/helper.mjs"
-printf '### SC-XX-1 — один\n\n### SC-XX-3 — три\n\n### SC-XX-9 — девять\n\nСценарий SC-XX-4 снят. Старый SC-XX-06.\n' >"$Q/docs/specs/x/spec.md"
-printf 'Снят SC-XX-5.\n' >"$Q/docs/archive/rec.md"
-printf 'Сценарий SC-XX-2.\n' >"$Q/docs/tasks/T/plan.md"
-printf 'Снят SC-XX-2.\n' >"$Q/docs/tasks/T/progress.md"
+printf '### SC-X@X-1 — один\n\n### SC-X@X-3 — три\n\n### SC-X@X-9 — девять\n\nСценарий SC-X@X-4 снят. Старый SC-X@X-06.\n' | tr -d @ >"$Q/docs/specs/x/spec.md"
+printf 'Снят SC-X@X-5.\n' | tr -d @ >"$Q/docs/archive/rec.md"
+printf 'Сценарий SC-X@X-2.\n' | tr -d @ >"$Q/docs/tasks/T/plan.md"
+printf 'Снят SC-X@X-2.\n' | tr -d @ >"$Q/docs/tasks/T/progress.md"
 (cd "$Q" && git init -q && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm ports)
 # Ошибки плана $1 на дереве HEAD временного репозитория.
 ported() {
@@ -320,10 +322,10 @@ caller_plan '`src/a.mjs:run` (вызовы не меняются); `src/a.mjs:st
 out="$(ported "$TMP/callers.md")"
 report "SC-AK-2333 — слова снятия после первого символа — второй назван" "$(has "$out" 'src/b.mjs'),$(has "$out" 'src/c.ts')" 'не названо,названо'
 
-cat >"$TMP/numbers.md" <<'EOF'
+tr -d @ >"$TMP/numbers.md" <<'EOF'
 # Plan
 
-Сценарии SC-XX-2, SC-XX-3, SC-XX-4 и SC-XX-10; диапазон SC-XX-7[0-9] и вызов SC-XX-8(x); снятый SC-XX-5, SC-XX-6.
+Сценарии SC-X@X-2, SC-X@X-3, SC-X@X-4 и SC-X@X-10; диапазон SC-X@X-7[0-9] и вызов SC-X@X-8(x); снятый SC-X@X-5, SC-X@X-6.
 
 ## Stages
 
@@ -331,16 +333,16 @@ cat >"$TMP/numbers.md" <<'EOF'
 
 - **Steps:**
     1. Шаг
-       Check: `grep -c 'SC-XX-0 ' a.md` → >= 1
+       Check: `grep -c 'SC-X@X-0 ' a.md` → >= 1
 EOF
 out="$(ported "$TMP/numbers.md")"
-report "SC-AK-2334 — номер, которого нет, ниже наибольшего — назван" "$(has "$out" 'names SC-XX-2,')" названо
-report "SC-AK-2334 — номер, который есть, — не назван" "$(has "$out" 'SC-XX-3,')" 'не названо'
-report "SC-AK-2334 — номер выше наибольшего — не назван" "$(has "$out" 'SC-XX-10')" 'не названо'
-report "SC-AK-2334 — номер, названный прозой спеки, — не назван" "$(has "$out" 'SC-XX-4')" 'не названо'
-report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" 'SC-XX-0'),$(has "$out" 'SC-XX-7'),$(has "$out" 'SC-XX-8')" 'не названо,не названо,не названо'
-report "SC-AK-2334 — номер, названный только архивом, — назван" "$(has "$out" 'names SC-XX-5,')" названо
-report "SC-AK-2334 — номер сравнивается как написан: SC-XX-06 не доказывает SC-XX-6" "$(has "$out" 'names SC-XX-6,')" названо
+report "SC-AK-2334 — номер, которого нет, ниже наибольшего — назван" "$(has "$out" "$(fake 'names SC-X@X-2,')")" названо
+report "SC-AK-2334 — номер, который есть, — не назван" "$(has "$out" "$(fake 'SC-X@X-3,')")" 'не названо'
+report "SC-AK-2334 — номер выше наибольшего — не назван" "$(has "$out" "$(fake 'SC-X@X-10')")" 'не названо'
+report "SC-AK-2334 — номер, названный прозой спеки, — не назван" "$(has "$out" "$(fake 'SC-X@X-4')")" 'не названо'
+report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" "$(fake 'SC-X@X-0')"),$(has "$out" "$(fake 'SC-X@X-7')"),$(has "$out" "$(fake 'SC-X@X-8')")" 'не названо,не названо,не названо'
+report "SC-AK-2334 — номер, названный только архивом, — назван" "$(has "$out" "$(fake 'names SC-X@X-5,')")" названо
+report "SC-AK-2334 — номер сравнивается как написан: 06 не доказывает 6" "$(has "$out" "$(fake 'names SC-X@X-6,')")" названо
 report "SC-AK-2334 — тексты папки задачи номер не доказывают — три ошибки" "$(count "$out")" 3
 
 # --- SC-AK-2335 — grep -c по нескольким файлам -------------------------------------------------------

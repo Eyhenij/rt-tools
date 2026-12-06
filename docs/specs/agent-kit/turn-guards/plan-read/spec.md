@@ -115,25 +115,8 @@ missing, or stays silent.
 
 ### The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** A claim is
-  a number or a check the tree measures: a step check of a test suite by its exit code, a Budget «up to N»
-  below the lines of the file, a Coupling «was» other than the count, a code file of the footprint without
-  a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
-  plan commit; `plan-claims` prints the same.
-- **A file that calls a symbol of the Modules row and is not named by the footprint refuses the plan.**
-  A caller names the symbol and imports the module of the symbol by its file name, with or without the
-  extension. Test suites, the files of a test folder and laid-out copies are no callers. «calls unchanged» or «вызовы не меняются»
-  lifts only the symbol it follows, up to the next path in backticks.
-- **A scenario number of the plan that no text of the tree names and that is below the highest of its
-  prefix refuses the plan.** A number named in prose of a spec or a rule passes, a retired one too. The
-  archive and the task folders prove no number: they list the numbers taken off. A
-  number is compared as written, so `05` does not prove `5`. A number inside backticks, or followed by a
-  digit, `[` or `(`, is not judged.
-- **A step check `grep -c` or `git grep -c` over more than one file, a mask or `-r` refuses the plan,
-  unless its output goes on into `awk` or `paste`.** It prints a count per file; only those two add the
-  counts up. The refusal names the form `cat <files> | grep -c`. The operands of `-e` and `-f`, the
-  targets of a redirection and the revisions of `git grep` before `--` are no files; a call inside
-  `bash -c '…'` is read.
+The claims a command refutes are the subdomain `plan-claims`.
+
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 
 ### The epic plan
@@ -202,8 +185,6 @@ An output longer than 24 000 bytes is cut in parts, and the proof needs all of t
 - **The proof is a canonical command, not an inference from free text.** Rejected: recognising `Read`,
   `cat -n` and partial reads — every variant is a new hole and a new scenario.
 - **The fingerprint replaces «the last write».** Clock times in the record mix zones; a hash does not.
-- **The mechanical claims are rows of the table of `plan-claims`.** A new claim is a new row. Rejected: a
-  command of its own per claim — a second refusal path at the write.
 - **The run limit is 170 s by default and read from the main branch.** Six calls of the QA role on
   RT-3959 went to the background after 180 s, each with a limit of 600 s. A branch does not raise its own
   limit.
@@ -221,5 +202,5 @@ None.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
 - 2026-12-06 — RT-3959: the mark is held by the plan text; the course of work, the grill and the session
   record no longer take it off.
-- 2026-12-06 — RT-3964: callers outside the footprint, scenario numbers no text names and `grep -c` over
-  several files are refused at the write; the run limit of 170 s; an Input suite runs once.
+- 2026-12-06 — RT-3964: the claims of the plan moved into the subdomain `plan-claims`; the run limit of
+  170 s; an Input suite runs once.

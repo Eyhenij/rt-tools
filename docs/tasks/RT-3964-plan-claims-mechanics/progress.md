@@ -61,6 +61,21 @@ Rewritten by every session, not appended to.
   берётся из `RT_ARCHIVE_DIR`, и все тексты папок задач номер не доказывают. Affected stage of the plan: 1, 2.
 - **Второй круг ревью: списано** — шаблон в кавычках, который начинается с `<` или `>`, читается как
   перенаправление: `grep -c '> ' a b` проходит. Это пропуск, не ложный отказ. Affected stage of the plan: нет.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — договорённость влита в спеку
+  домена; след называет папку, а проверка сверки ждёт файл. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/implementation.md` — привязки статей о
+  пределе запуска. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — сценарии SC-AK-2336 и
+  SC-AK-2337; файл перерос 500 строк, раздел заявлений ушёл в поддомен. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/spec.md` — поддомен заявлений
+  плана: правило длины велит делить файл, а не вносить его в список исключений. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/implementation.md` — привязки
+  статей поддомена. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/scenarios.md` — сценарии
+  SC-AK-2174…2179, 2183, 2333…2335. Affected stage of the plan: 2.
+- **Ненастоящие номера сценариев в наборе пишутся как `SC-X@X-N`** — проверка спек дерева читает
+  `SC-XX-1` как ссылку на сценарий, которого нет; `tr -d @` снимает знак в образцах. Affected stage of the
+  plan: 1.
 - **Вход для RT-3961** — предел меряет красный запуск, а он может оборваться на первой дешёвой команде.
   Зелёный запуск этого плана — 173 с. Если роль станет звать `plan-run` на ревью результата, тупик фона
   вернётся. Affected stage of the plan: нет.
