@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · e56734863166 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · b67f920c2e86 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -60,7 +60,7 @@ const replacements = (progress) =>
         .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)
         .map((item) => (LIFT.replacement.test(item.split('\n')[0]) ? item.split('\n')[0] : item))
         .filter((item) => LIFT.replacement.test(item) || LIFT.added.test(item))
-        .map((item) => (item.includes('\n') ? item.replace(/\s+/g, ' ').trim() : item));
+        .map((item) => (/\n\s*\S/.test(item) ? item.replace(/\s+/g, ' ').trim() : item.replace(/\n\s*$/, '')));
 
 /** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
 const revisionsOf = (progress, last) => {

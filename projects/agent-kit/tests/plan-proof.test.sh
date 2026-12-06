@@ -445,20 +445,20 @@ console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout
 }
 report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
 report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
-rm -rf "$R/t"
 
 # --- SC-AK-2280 — наборы строки «Вход» идут разом, в корне дерева, каждый в остатке предела ----------------
-# Набор зелёный только в корне: движок зовут из подкаталога, и папка запуска — корень, а не место вызова.
-mkdir -p "$R/t" && printf 'sleep 3\ntest -f t/a.test.sh\n' >"$R/t/a.test.sh" && cp "$R/t/a.test.sh" "$R/t/b.test.sh"
+printf 'sleep 3\ntest -f t/a.test.sh\n' >"$R/t/a.test.sh" && cp "$R/t/a.test.sh" "$R/t/b.test.sh"
 together() {
-    (cd "$R/t" && node --input-type=module -e "
-const { runPlanText } = await import('$CHECKS/plan-run.mjs');
-const start = Date.now();
-const lines = await runPlanText({ text: '| Input | \`t/a.test.sh\`, \`t/b.test.sh\` |', hash: 'h', steps: { ofPlan: () => [] }, expect: {}, root: '$R', limitMs: $1 });
-console.log(\`\${Date.now() - start < 6000} \${lines.join(' / ')}\`);" 2>&1)
+    (cd "$R/t" && node --input-type=module -e "const { runPlanText } = await import('$CHECKS/plan-run.mjs');
+const start = Date.now(), lines = await runPlanText({ text: '| Input | \`t/a.test.sh\`, \`t/b.test.sh\` |', hash: 'h', steps: { ofPlan: () => [] }, expect: {}, root: '$R', limitMs: $1 });
+console.log(\`\${Date.now() - start < $2} \${lines.join(' / ')}\`);" 2>&1)
 }
-report "SC-AK-2280 — два набора по 3 с — меньше 6 с, оба зелёные в корне" "$(together 20000)" 'true SUITE t/a.test.sh green / SUITE t/b.test.sh green / PLAN-RUN-END h 1/1'
-report "SC-AK-2280 — два набора за пределом — две строки и конец с timeout" "$(together 1000)" 'true SUITE t/a.test.sh timeout / SUITE t/b.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
+report "SC-AK-2280 — два набора по 3 с — меньше 6 с, оба зелёные в корне" "$(together 20000 6000)" 'true SUITE t/a.test.sh green / SUITE t/b.test.sh green / PLAN-RUN-END h 1/1'
+report "SC-AK-2280 — два набора за пределом — две строки и конец с timeout" "$(together 1000 2000)" 'true SUITE t/a.test.sh timeout / SUITE t/b.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
+got="$(node_in "const { runPlanText } = await import('$CHECKS/plan-run.mjs');
+console.log((await runPlanText({ text: '', hash: 'h', steps: { ofPlan: () => [{ number: '1.1', command: 'echo x timeout', expected: 'exit 0' }] }, expect: {}, root: '$R' })).at(-1));")"; report "SC-AK-2280 — вывод шага на слове timeout не ставит timeout концу" "$got" 'PLAN-RUN-END h 1/1'
+got="$(node_in "const { effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs');
+console.log(effectivePlan('# P\n', '- **Файл добавлен:** \`a.mjs\` — x  y\n').includes('x  y'));")"; report "SC-AK-2281 — однострочный «Файл добавлен» в конце хода не сжат" "$got" true
 rm -rf "$R/t"
 got="$(node_in "
 const { runProof } = await import('$CHECKS/plan-proof.mjs');

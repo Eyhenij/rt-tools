@@ -107,7 +107,7 @@ export async function runPlanText({ text, hash, steps, expect, root = process.cw
     };
     if (ranOut) lines.push(ranOut);
     else lines.push(...(await Promise.all(suites.map(suiteLine))));
-    const timedOut = lines.some((line) => / timeout$/.test(line));
+    const timedOut = lines.some((line) => /^(?:STEP|SUITE) \S+ timeout$/.test(line));
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
     lines.push(`PLAN-RUN-END ${hash} 1/1${timedOut ? ' timeout' : ''}`);
     return lines;

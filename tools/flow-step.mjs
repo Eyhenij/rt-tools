@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · 1986017e8094 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · df80e21fdbe1 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -107,16 +107,16 @@ export function runCheck(command, limitMs = STEP_LIMIT_MS, cwd = undefined) {
     return { code: timedOut ? null : out.status, output: out.stdout ?? '', errors: out.stderr ?? '', timedOut };
 }
 
-/** Runs a check without blocking: the same answer as `runCheck`, so that the checks of `--done` and the suites of a plan run side by side. */
+/** Runs a check without blocking, as `runCheck` answers: the checks of `--done` and the suites of a plan side by side; the limit kills its whole group. */
 export function runCheckAsync(command, limitMs = STEP_LIMIT_MS, cwd = undefined) {
     return new Promise((resolve) => {
-        const child = spawn('bash', ['-c', command], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
-        let output = '';
-        let errors = '';
-        let timedOut = false;
+        const child = spawn('bash', ['-c', command], { cwd, detached: true, stdio: ['ignore', 'pipe', 'pipe'] });
+        let [output, errors, timedOut] = ['', '', false];
         const timer = setTimeout(() => {
             timedOut = true;
-            child.kill('SIGKILL');
+            try {
+                process.kill(-child.pid, 'SIGKILL');
+            } catch {} // the group ended between the timer and the close
         }, limitMs);
         child.stdout.setEncoding('utf8');
         child.stdout.on('data', (chunk) => (output += chunk));

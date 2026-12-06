@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-run.mjs · c6b8a6ec1013 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-run.mjs · 983217622c11 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
@@ -108,7 +108,7 @@ export async function runPlanText({ text, hash, steps, expect, root = process.cw
     };
     if (ranOut) lines.push(ranOut);
     else lines.push(...(await Promise.all(suites.map(suiteLine))));
-    const timedOut = lines.some((line) => / timeout$/.test(line));
+    const timedOut = lines.some((line) => /^(?:STEP|SUITE) \S+ timeout$/.test(line));
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
     lines.push(`PLAN-RUN-END ${hash} 1/1${timedOut ? ' timeout' : ''}`);
     return lines;

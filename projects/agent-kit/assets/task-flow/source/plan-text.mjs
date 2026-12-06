@@ -59,7 +59,7 @@ const replacements = (progress) =>
         .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)
         .map((item) => (LIFT.replacement.test(item.split('\n')[0]) ? item.split('\n')[0] : item))
         .filter((item) => LIFT.replacement.test(item) || LIFT.added.test(item))
-        .map((item) => (item.includes('\n') ? item.replace(/\s+/g, ' ').trim() : item));
+        .map((item) => (/\n\s*\S/.test(item) ? item.replace(/\s+/g, ' ').trim() : item.replace(/\n\s*$/, '')));
 
 /** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
 const revisionsOf = (progress, last) => {
