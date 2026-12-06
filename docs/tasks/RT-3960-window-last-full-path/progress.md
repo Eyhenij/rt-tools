@@ -18,6 +18,10 @@ Rewritten by every session, not appended to.
 
 ## Decisions along the way
 
+- **Одобряющий ответ приходит в `planAsk` полем контекста.** `flow-plan.mjs:planAskInput` строит поле
+  `approved(hash)` по `approvingEntry` рядом с `ready(branch)`; `plan-commands.mjs` не импортирует
+  `flow-plan.mjs`, иначе цикл. SC-AK-2342 проверяет отказ через это поле. Находка QA четвёртого чтения.
+
 ## Sessions
 
 ### 2026-12-06
