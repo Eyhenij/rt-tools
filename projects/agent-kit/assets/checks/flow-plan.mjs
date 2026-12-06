@@ -35,9 +35,10 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 import { decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
-import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, runCheck } from './flow-step.mjs';
-import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
+import { StepRefused, approvalFault, openRecords, planOfBranch } from './flow-step.mjs';
+import { lightOf, planProofFault, planWindow, runLimitMs } from './plan-commands.mjs';
 import { claimsOf } from './plan-claims.mjs';
+import { checkRunner, suitesOf } from './plan-run.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -356,7 +357,7 @@ function epicRed(epic, marks, record) {
     return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
 }
 
-export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_LIMIT_MS) {
+export function runPlanRed({ git, steps, marks }, model, record, limitMs = null) {
     const epic = epicPlanOf(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), gitOut(['branch', '--show-current']).stdout.trim());
     if (epic) return epicRed(epic, marks, record);
     let plan;
@@ -409,9 +410,16 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
             return 1;
         }
         console.log(`plan-red: the checks run ${tree.place}`);
+        // The same run as `plan-run` of the role: the Input suites once, then the steps, in one limit.
+        const limit = limitMs ?? runLimitMs(gitOut(['rev-parse', '--show-toplevel']).stdout.trim());
+        const start = Date.now();
+        const runner = checkRunner({ root: tree.cwd, deadline: start + limit });
+        const times = [];
         try {
+            for (const { path } of suitesOf(plan.text).filter(({ path }) => existsSync(join(tree.cwd, path)))) times.push([`suite ${path}`, runner.suite(path).ms]);
             for (const step of planSteps) {
-                const run = runCheck(step.command, limitMs, tree.cwd);
+                const run = runner.step(step.command);
+                times.push([`step ${step.number}`, run.ms]);
                 const verdict = run.timedOut ? { matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
                 const line = run.timedOut ? 'the limit ran out' : `exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`;
                 red[step.number] = line;
@@ -420,6 +428,14 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
             }
         } finally {
             tree.remove();
+        }
+        const took = Date.now() - start;
+        if (took > limit) {
+            const [name, ms] = times.reduce((most, one) => (one[1] > most[1] ? one : most), ['nothing', 0]);
+            console.log(
+                `plan-red: the red run took ${Math.round(took / 1000)} s, longer than the run limit ${limit / 1000} s — the longest is ${name}, ${Math.round(ms / 1000)} s. The role's run would end in timeout: keep one large suite per plan, split the task otherwise; no mark`
+            );
+            return 1;
         }
     }
     if (green) {

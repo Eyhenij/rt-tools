@@ -353,4 +353,72 @@ grep_case 'cat | grep -c — проход' 'cat a.md b.md | grep -c x' 'не н�
 grep_case 'grep -c -e x a.md — проход' 'grep -c -e x a.md' 'не названо'
 grep_case 'с | awk — проход' "grep -c x a.md b.md | awk -F: '{s+=\$2} END {print s}'" 'не названо'
 
+# --- SC-AK-2336, SC-AK-2337 — предел запуска с главной ветки ------------------------------------------
+G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
+COUNTER="$TMP/suite-runs"
+# Дерево с главной веткой, чья настройка предела — $2, и веткой задачи, чья — 30 с; план $3 в папке задачи.
+limit_tree() {
+    local at="$TMP/$1"
+    mkdir -p "$at/.claude/rt-kit" "$at/tests" && cd "$at" || exit 1
+    git init -q -b main
+    printf '{"planRunLimitSeconds": %s}\n' "$2" >.claude/rt-kit/checks.json
+    printf 'printf x >>%q\nprintf "  ok   SC-1 один\\n  ok   SC-2 два\\n"\n[ -z "$SUITE_FAILS" ]\n' "$COUNTER" >tests/c.test.sh
+    printf '#!/usr/bin/env bash\nsleep 1\n' >tests/slow.test.sh
+    git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
+    git checkout -qb RT-1-probe && mkdir -p docs/tasks/RT-1-probe
+    printf '{"planRunLimitSeconds": 30}\n' >.claude/rt-kit/checks.json
+    printf '%s\n' "$3" >docs/tasks/RT-1-probe/plan.md
+    printf '# Grill\n\n> просьба владельца\n' >docs/tasks/RT-1-probe/grill.md
+    printf '# Progress\n\n## Steps\n\n- [>] 1.1 Шаг\n\n## Decisions along the way\n\n' >docs/tasks/RT-1-probe/progress.md
+    git add -A && "${G[@]}" commit -qm plan
+    cd - >/dev/null || exit 1
+}
+# План: $1 — строки шагов, $2 — набор строки Input; строка стоит после этапов, вне решения.
+limit_plan() {
+    printf '# План\n\n**Behaviour:** unchanged — probe fixture\n\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Этап\n\n- **Steps:**\n%s\n' "$1"
+    [ -z "$2" ] || printf '\n## Suites\n\n| Input | %s |\n' "$2"
+}
+step_line() { printf '    %s. Шаг\n       Check: `%s` → >= 1\n' "$1" "$2"; }
+limit_of() { (cd "$TMP/$1" && node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).runLimitMs(process.cwd()))" 2>&1); }
+
+limit_tree half 0.5 "$(limit_plan "$(step_line 1 'sleep 1.5; echo 1')")"
+limit_tree bad '"abc"' "$(limit_plan "$(step_line 1 'echo 1')")"
+report "SC-AK-2336 — предел с главной ветки, ветка свой не поднимает" "$(limit_of half)" 500
+report "SC-AK-2336 — нечисловой предел — 170 с" "$(limit_of bad)" 170000
+now_ms() { node -e 'console.log(Date.now())'; }
+start=$(now_ms)
+out="$(cd "$TMP/half" && node "$CHECKS/task-flow-script.mjs" plan-run docs/tasks/RT-1-probe/plan.md 2>&1)"
+took=$(( $(now_ms) - start ))
+report "SC-AK-2336 — проверка дольше предела — timeout раньше её конца" "$(printf '%s' "$out" | grep -cE '^PLAN-RUN-END [0-9a-f]+ 1/1 timeout$'),$([ "$took" -lt 1500 ] && echo быстрее || echo "$took мс")" '1,быстрее'
+
+SUITE_STEP='set -o pipefail; VERBOSE=1 bash tests/c.test.sh 2>&1 | grep -c ok'
+limit_tree once 30 "$(limit_plan "$(step_line 1 "$SUITE_STEP")
+$(step_line 2 "$SUITE_STEP")
+$(step_line 3 "$SUITE_STEP")" '`tests/c.test.sh`')"
+: >"$COUNTER"
+out="$(cd "$TMP/once" && node "$CHECKS/task-flow-script.mjs" plan-run docs/tasks/RT-1-probe/plan.md 2>&1)"
+report "SC-AK-2336 — набор Input, который читают три шага, запущен один раз" "$(wc -c <"$COUNTER" | tr -d ' '),$(printf '%s' "$out" | grep -c '^STEP 1\.[123] green')" '1,3'
+# Шаг через сохранённый вывод и тот же шаг целиком дают одну строку итога, упавший набор тоже.
+same_line() {
+    (cd "$TMP/once" && SUITE_FAILS="$1" node --input-type=module -e "
+const { checkRunner } = await import('$CHECKS/plan-run.mjs');
+const { runCheck } = await import('$CHECKS/flow-step.mjs');
+const runner = checkRunner({ root: process.cwd(), deadline: Date.now() + 30000 });
+runner.suite('tests/c.test.sh');
+const line = (run) => \`\${run.code} \${run.output.trim()}\`;
+const step = \"$SUITE_STEP\";
+console.log(line(runner.step(step)) === line(runCheck(step, 30000, process.cwd())) ? 'одна' : line(runner.step(step)) + ' / ' + line(runCheck(step, 30000, process.cwd())));
+" 2>&1)
+}
+report "SC-AK-2336 — шаг через сохранённый вывод и целиком — одна строка" "$(same_line ''),$(same_line 1)" 'одна,одна'
+
+red_in() { (cd "$TMP/$1" && RT_FLOW_RECORDS_HOME="$TMP/records" RT_FLOW_TRANSCRIPT="$TMP/x.jsonl" NO_COLOR=1 node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
+: >"$TMP/x.jsonl"
+limit_tree redslow 0.5 "$(limit_plan "$(step_line 1 'sleep 1; echo 0')")"
+out="$(red_in redslow)"
+report "SC-AK-2337 — красный запуск дольше предела — без отметки, назван шаг" "$(has "$out" 'longer than the run limit 0.5 s — the longest is step 1.1')" названо
+limit_tree suiteslow 0.5 "$(limit_plan "$(step_line 1 'echo 0')" '`tests/slow.test.sh`')"
+out="$(red_in suiteslow)"
+report "SC-AK-2337 — набор Input перешагивает предел — без отметки, назван набор" "$(has "$out" 'the longest is suite tests/slow.test.sh')" названо
+
 suite_result "заявления плана"

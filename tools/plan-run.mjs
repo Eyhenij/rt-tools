@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-run.mjs · 2d80bdf6ff6f · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-run.mjs · 93a068e04671 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
@@ -7,7 +7,7 @@
  *   runPlanText({ text, hash, steps, expect, root, marksDir, limitMs })
  *        → the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
  *          `SUITE <path> green|red|new`, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout`
- *          when the limit ran out
+ *          when the limit ran out. The Input suites run first and once, through `checkRunner`.
  *
  * Red step checks count as measured: before the code they are red by design.
  */
@@ -18,8 +18,44 @@ import { join } from 'node:path';
 import { compareExpected } from './flow-data.mjs';
 import { runCheck } from './flow-step.mjs';
 
-/** The run of a plan holds no longer than this. */
-export const PLAN_RUN_LIMIT_MS = 540_000;
+/** The run of a plan holds no longer than this: the host moves a role's call to the background after 180 s. */
+export const PLAN_RUN_LIMIT_MS = 170_000;
+
+/** A step check over a suite: `[set -o pipefail;] VERBOSE=1 bash <suite> 2>&1 | <rest>`. */
+const OVER_SUITE = /^\s*(set -o pipefail;\s*)?VERBOSE=1 bash (['"]?)([^\s'"]+)\2 2>&1 \|(?!\|)\s*([\s\S]+)$/;
+
+/**
+ * One entry of the checks of a plan for `plan-run` and `plan-red`: `suite(path)` runs an Input suite once as
+ * `VERBOSE=1 bash <suite> 2>&1` and keeps its output; `step(command)` runs a step check, and one over a kept
+ * suite runs only its rest over the kept output. Under `pipefail` the code is the rightmost non-zero one, as
+ * bash gives it. Every run carries `ms`; `deadline` is the moment the whole run ends.
+ */
+export function checkRunner({ root = process.cwd(), deadline }) {
+    const kept = new Map();
+    const left = () => Math.max(deadline - Date.now(), 1);
+    const timed = (run) => {
+        const start = Date.now();
+        return { ...run(), ms: Date.now() - start };
+    };
+    return {
+        suite(path) {
+            const run = timed(() => runCheck(`VERBOSE=1 bash ${JSON.stringify(path)} 2>&1`, left(), root));
+            if (!run.timedOut) kept.set(path, run);
+            return run;
+        },
+        step(command) {
+            const over = OVER_SUITE.exec(command);
+            const suite = over && kept.get(over[3]);
+            if (!suite) return timed(() => runCheck(command, left(), root));
+            return timed(() => {
+                const out = spawnSync('bash', ['-c', over[4]], { cwd: root, input: suite.output, encoding: 'utf8', timeout: left(), killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 });
+                const timedOut = out.error?.code === 'ETIMEDOUT';
+                const code = timedOut ? null : out.status !== 0 || !over[1] ? out.status : suite.code;
+                return { code, output: out.stdout ?? '', errors: out.stderr ?? '', timedOut };
+            });
+        },
+    };
+}
 
 /** The cells of a table row whose first cell is one of the names, or null. */
 const rowOf = (text, names) => {
@@ -79,20 +115,33 @@ function snapshot(root, marksDir) {
 
 const changed = (before, after) => [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path)).sort();
 
+/** The test suites the Input row names. */
+export const suitesOf = (text) => refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
+
 export function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
     const lines = [];
-    const start = Date.now();
-    const left = () => limitMs - (Date.now() - start);
+    const suiteLines = [];
+    const deadline = Date.now() + limitMs;
+    const runner = checkRunner({ root, deadline });
     let timeout = false;
     const before = snapshot(root, marksDir);
     for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
-    for (const step of steps.ofPlan(text)) {
-        if (!step.command) continue;
-        if (left() <= 0) {
+    // The suites first: the step checks over them read the kept output instead of a run of their own.
+    for (const { path } of suitesOf(text)) {
+        if (!existsSync(join(root, path))) {
+            suiteLines.push(`SUITE ${path} new`);
+            continue;
+        }
+        const run = runner.suite(path);
+        if (run.timedOut || Date.now() >= deadline) {
             timeout = true;
             break;
         }
-        const run = runCheck(step.command, left(), root);
+        suiteLines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
+    }
+    for (const step of timeout ? [] : steps.ofPlan(text)) {
+        if (!step.command) continue;
+        const run = Date.now() < deadline ? runner.step(step.command) : { timedOut: true };
         if (run.timedOut) {
             timeout = true;
             break;
@@ -100,19 +149,7 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
         const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
-    const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
-    for (const { path } of timeout ? [] : suites) {
-        if (!existsSync(join(root, path))) {
-            lines.push(`SUITE ${path} new`);
-            continue;
-        }
-        const run = runCheck(`bash ${JSON.stringify(path)}`, Math.max(left(), 1), root);
-        if (run.timedOut) {
-            timeout = true;
-            break;
-        }
-        lines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
-    }
+    lines.push(...suiteLines);
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
     lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);
     return lines;

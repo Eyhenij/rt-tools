@@ -14,10 +14,10 @@ Rewritten by every session, not appended to.
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Строка вызывающих символа Modules вне следа и порт `callers`
-- [ ] 1.2 Строка номеров сценариев, которых нет, и порт `scenarios`
-- [ ] 1.3 Строка формы `grep -c` по нескольким файлам
-- [ ] 2.1 `runLimitMs` с главной ветки, `checkRunner` запускает набор Input один раз, `plan-run` кончается `timeout` на пределе
+- [x] 1.1 Строка вызывающих символа Modules вне следа и порт `callers`
+- [x] 1.2 Строка номеров сценариев, которых нет, и порт `scenarios`
+- [x] 1.3 Строка формы `grep -c` по нескольким файлам
+- [>] 2.1 `runLimitMs` с главной ветки, `checkRunner` запускает набор Input один раз, `plan-run` кончается `timeout` на пределе
 - [ ] 2.2 `plan-red` идёт через `checkRunner` и не даёт отметку запуску дольше предела
 - [ ] 2.3 План эпика называет RT-3964 владельцем тупика фонового запуска, копии совпадают с пакетом, наборы записи плана зелёные
 
@@ -33,6 +33,9 @@ Rewritten by every session, not appended to.
   а новых файлов кода план не обещал. Affected stage of the plan: 1.
 - **Порт номеров исключает все `plan.md` папок задач, а не только свой** — `claimsOf` не знает пути плана,
   а план другой задачи номер тоже не доказывает. Affected stage of the plan: 1.
+- **Файл добавлен:** `projects/agent-kit/tests/fixtures/plan-proof/plan.md` — план-образец набора
+  `plan-proof` называет `plan-proof.mjs:planProofFault`, и новая строка вызывающих отказала ему. После
+  символа стоят слова «calls unchanged». Affected stage of the plan: 2.
 - **Случай стратега: шаг через `checkRunner` и через `runCheck` даёт одну строку итога** — добавляется в
   SC-AK-2336, порог шага 2.1 не меняется. Affected stage of the plan: 2.
 

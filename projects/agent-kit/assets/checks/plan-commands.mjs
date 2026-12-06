@@ -26,7 +26,7 @@ import { planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
-import { runPlanText } from './plan-run.mjs';
+import { PLAN_RUN_LIMIT_MS, runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
@@ -118,12 +118,24 @@ function listLegacy({ marksDir, git, records }) {
     writeFileSync(list, `${JSON.stringify(legacy, null, 2)}\n`);
 }
 
-/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
-export function lightOf(root, text) {
+/** The check settings of the main branch, with the git of the tree: a branch does not change its own. */
+function mainSettings(root) {
     const git = (argv) => spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
     const main = ['origin/HEAD', 'origin/main', 'main'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]).status === 0);
+    return { git, main, settings: main ? (json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}') ?? {}) : {} };
+}
+
+/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed; 170 s otherwise. */
+export function runLimitMs(root) {
+    const seconds = mainSettings(root).settings.planRunLimitSeconds;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : PLAN_RUN_LIMIT_MS;
+}
+
+/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
+export function lightOf(root, text) {
+    const { git, main, settings } = mainSettings(root);
     if (!main) return false;
-    const command = json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}')?.planRolesCommand ?? '';
+    const command = settings.planRolesCommand ?? '';
     if (typeof command !== 'string' || !command) return false;
     const named = [...command.matchAll(/[\w./-]+/g)].map(([word]) => word).filter((word) => word.includes('/') && existsSync(join(root, word)));
     if (git(['diff', '--quiet', main, '--', '.claude/rt-kit/checks.json', ...named]).status !== 0) return false;
@@ -213,7 +225,7 @@ export function runPlanCommand(command, args, ctx) {
         return { lines: [`PLAN-SHA256 ${read.hash} ${read.path} ${n}/${parts.length}`, `${parts[n - 1]}PLAN-END ${read.hash} ${n}/${parts.length}`], code: 0 };
     }
     if (command === 'plan-run') {
-        return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir }), code: 0 };
+        return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) }), code: 0 };
     }
     if (command === 'plan-claims') {
         const branch = ctx.git.branch();
