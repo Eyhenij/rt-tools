@@ -84,6 +84,8 @@ repo "$(printf '%s\n- **Цена:** не там.\n' "$(printf '%s\n' "$PROGRESS"
 refused "no price among the decisions: it stands in another section" 'do not say «Цена»'
 repo "$(printf '%s\n' "$PROGRESS" | grep -v 'Отменено')"
 refused "the decisions of the grill that were cancelled are not named" 'do not say «Отменено»'
+repo "$(printf '%s\n' "$PROGRESS" | sed 's/^- \*\*Отменено:\*\* нет\.$/- **Отменено:** —/')"
+refused "nothing cancelled given by a dash names what to write" 'work that cancelled nothing writes «нет»'
 repo
 printf 'ещё\n' >> "$R/$F/progress.md"
 refused "an edit in the folder" "edits past the commit: $F/progress.md"
