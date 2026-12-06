@@ -84,11 +84,14 @@ fresher_handoff=''
 
 # The handover comes right after «Where we stand» and keeps within its own ceiling, the map after it
 # within its own; a part past its ceiling is given by its path. The ceilings: `RT_START_HANDOFF`
-# characters for the handover (4500 by default), the rest of the ceiling of this hook for the map.
+# characters for the handover (4500 by default, never above the ceiling of this hook: the layout sums
+# the declared ceilings only), the rest of the ceiling of this hook for the map.
 # shellcheck disable=SC1091
 . "$rt_hooks_dir/start-fit.sh" 2>/dev/null || exit 0
 ceiling="$(rt_start_ceiling "${BASH_SOURCE[0]}")"
 handoff_ceiling="${RT_START_HANDOFF:-4500}"
+case "$handoff_ceiling" in '' | *[!0-9]*) handoff_ceiling=4500 ;; esac
+[ "$handoff_ceiling" -gt "$ceiling" ] && handoff_ceiling="$ceiling"
 said_note='Written by the previous session for the minute it was put together; a command of this turn outranks it.'
 part=''
 if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then

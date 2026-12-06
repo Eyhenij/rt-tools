@@ -49,6 +49,10 @@ gate "SC-AK-2372 — инструмент вне прежнего образца
 gate "SC-AK-2361 — правка отказана правилами начала раньше своей области" "$(call Edit "$(edit_of "$TASK/src/a.ts")")" deny
 gate "SC-AK-2362 — загрузка правила начала инструментом Skill проходит" "$(call Skill '{"skill":"task-flow"}')" PASS
 gate "SC-AK-2362 — чтение SKILL.md правила начала проходит" "$(call Read "$(read_of "$TASK/.claude/skills/task-delivery-loop/SKILL.md")")" PASS
+gate "SC-AK-2362 — чтение части SKILL.md правила начала загрузкой не считается" \
+    "$(call Read "$(jq -cn --arg f "$TASK/.claude/skills/task-delivery-loop/SKILL.md" '{file_path:$f,limit:1}')")" deny
+gate "SC-AK-2362 — чтение SKILL.md не с начала загрузкой не считается" \
+    "$(call Read "$(jq -cn --arg f "$TASK/.claude/skills/task-delivery-loop/SKILL.md" '{file_path:$f,offset:5}')")" deny
 for tool in TaskStop KillShell ToolSearch TaskOutput; do
     gate "SC-AK-2363 — снятие фона $tool проходит" "$(call "$tool" '{}')" PASS
 done

@@ -409,6 +409,11 @@ grep -qx testing "${TMPDIR}claude-skill-gate/tests.loaded" 2>/dev/null && got="$
 out="$(RT_GATE_CONTEXT_LIMIT=300 gate_answer "$SPEC_EDIT")"
 dc "SC-AK-1684 — чтение длинного правила инструментом Read загружает его" "${got}, ${out:-молча}" "назвал, записано, молча"
 gate_session_reset
+printf '%s' "$(jq -n --arg f "$TREE/.claude/skills/testing/SKILL.md" '{session_id:"tests",tool_name:"Read",tool_input:{file_path:$f,limit:1}}')" \
+    | "$HOOKS/skill-loaded.sh" >/dev/null 2>&1
+grep -qx testing "${TMPDIR}claude-skill-gate/tests.loaded" 2>/dev/null && got="записано" || got="нет"
+dc "SC-AK-1684 — чтение части правила инструментом Read его не загружает" "$got" "нет"
+gate_session_reset
 
 # Правило, которое шлюз не прочёл, отказано.
 printf -- '---\nname: testing\nkind: rule\n---\n' > "$TREE/.claude/skills/testing/SKILL.md"

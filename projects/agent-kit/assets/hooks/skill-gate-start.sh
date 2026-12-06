@@ -43,7 +43,8 @@ _rt_gate_start_loads() {
             for rule in $1; do [ "$name" = "$rule" ] && return 0; done
             ;;
         Read)
-            path="$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)"
+            # A read of a part of the file is no load: only a read from its start without a limit.
+            path="$(printf '%s' "$input" | jq -r 'select(.tool_input.limit == null and ((.tool_input.offset // 1) <= 1)) | .tool_input.file_path // empty' 2>/dev/null)"
             for rule in $1; do case "$path" in */"$rule"/SKILL.md) return 0 ;; esac; done
             ;;
     esac

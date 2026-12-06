@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/skill-gate-start.sh · 643a31641493 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/skill-gate-start.sh · 8f7b878cd5c1 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
 # The start requirement: on a task branch no call goes on until the rules of the beginning are loaded.
@@ -44,7 +44,8 @@ _rt_gate_start_loads() {
             for rule in $1; do [ "$name" = "$rule" ] && return 0; done
             ;;
         Read)
-            path="$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)"
+            # A read of a part of the file is no load: only a read from its start without a limit.
+            path="$(printf '%s' "$input" | jq -r 'select(.tool_input.limit == null and ((.tool_input.offset // 1) <= 1)) | .tool_input.file_path // empty' 2>/dev/null)"
             for rule in $1; do case "$path" in */"$rule"/SKILL.md) return 0 ;; esac; done
             ;;
     esac
