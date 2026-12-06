@@ -10,6 +10,13 @@ on:
             metric:
                 description: 'Метрика выпуска из отчёта: «пустые отказы git-guard-push: вниз». Выпуск без такой правки: «нет: <причина>»'
                 required: true
+            # Допубликация издания, которое уже помечено, но в реестр не ушло: версия не поднимается,
+            # метка и коммит версии не ставятся заново, публикуется ровно помеченное содержимое.
+            republish:
+                description: 'Допубликовать помеченное издание: version — версия из package.json'
+                required: false
+                type: boolean
+                default: false
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
@@ -49,7 +56,23 @@ jobs:
                   pnpm install --frozen-lockfile
                   sudo apt-get install jq
 
+            # Допубликуется ровно помеченное: версия входа равна версии в package.json, её метка стоит,
+            # пакет и входы его сборки совпадают с меткой, и в реестре этой версии ещё нет. Голова с
+            # меткой не сравнивается: хост сливает коммитом слияния, и после слияния голова — другой коммит.
+            - name: Republish check
+              if: ${{ inputs.republish }}
+              env:
+                  INPUT_VERSION: ${{ github.event.inputs.version }}
+              run: |
+                  V=$(jq -r .version projects/agent-kit/package.json)
+                  [ "$INPUT_VERSION" = "$V" ] || { echo "republish: package.json holds $V, the input says $INPUT_VERSION"; exit 1; }
+                  git rev-parse -q --verify "refs/tags/rt-agent-kit@$V" >/dev/null || { echo "republish: no tag rt-agent-kit@$V"; exit 1; }
+                  git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
+                  [ -z "$(npm view "@rt-tools/agent-kit@$V" version 2>/dev/null)" ] || { echo "republish: $V is already in the registry"; exit 1; }
+                  echo "VERSION=$V" >> $GITHUB_ENV
+
             - name: Update version
+              if: ${{ !inputs.republish }}
               env:
                   RELEASE_METRIC: ${{ github.event.inputs.metric }}
               run: |
@@ -72,6 +95,7 @@ jobs:
             # разложенной копии, и без этого шага сверка раскладки краснеет на главной ветке сразу
             # после публикации — то есть отбивает пуш у всех, пока её не догонит чужая ветка.
             - name: Lay out the new edition into the tree
+              if: ${{ !inputs.republish }}
               run: |
                   node dist/agent-kit/bin/agent-kit.js sync
                   node dist/agent-kit/bin/agent-kit.js sync --check
@@ -80,6 +104,7 @@ jobs:
             # останавливает выпуск, пока ничего никуда не ушло. Каждая правка тупика 0.39 прошла свой
             # набор, а вместе на записи одного дня их не прогнал никто, и сломанное издание ушло в npm.
             - name: Owner-waits scenario on the built edition
+              if: ${{ !inputs.republish }}
               run: |
                   RT_REPLAY_EDITION=dist/agent-kit bash projects/agent-kit/tests/owner-waits-replay.test.sh
                   RT_REPLAY_EDITION=dist/agent-kit bash projects/agent-kit/tests/turn-replay.test.sh
@@ -87,11 +112,13 @@ jobs:
             # Один коммит на подъём версии, журнал изменений и раскладку: два коммита оставили бы
             # главную ветку в промежуточном состоянии — том самом красном, ради которого шаг заведён.
             - uses: EndBug/add-and-commit@v11
+              if: ${{ !inputs.republish }}
               with:
                   default_author: github_actions
                   message: 'chore(rt:agent-kit): версия пакета поднята до ${{ env.VERSION }} [ci skip]'
 
             - name: Create git tag
+              if: ${{ !inputs.republish }}
               run: |
                   git tag "rt-agent-kit@${{ env.VERSION }}"
                   git push origin "rt-agent-kit@${{ env.VERSION }}"

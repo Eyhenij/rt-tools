@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 2 — путь допубликации в workflow выпуска
 - **Done:** план одобрен владельцем (отпечаток 2dacb712aece), plan-red записал красные шаги; секрет `NPM_TOKEN` обновлён владельцем 2026-12-06T04:04:36Z
 - **Next step:** правка `.github/workflows/publish-agent-kit.yml`, шаги 1.1–1.6
@@ -19,13 +19,13 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
-- [>] 1.1 Логический вход republish у workflow
-- [ ] 1.2 Шаг проверки идёт только при допубликации
-- [ ] 1.3 Сверка пакета и входов его сборки с меткой
-- [ ] 1.4 Шаг проверки выставляет VERSION
-- [ ] 1.5 Подъём версии, раскладка, сценарий, коммит версии и метка пропускаются при допубликации
-- [ ] 1.6 Пакет в рабочей копии совпадает с меткой 0.46.0
-- [ ] 2.1 0.46.0 в реестре
+- [x] 1.1 Логический вход republish у workflow
+- [x] 1.2 Шаг проверки идёт только при допубликации
+- [x] 1.3 Сверка пакета и входов его сборки с меткой
+- [x] 1.4 Шаг проверки выставляет VERSION
+- [x] 1.5 Подъём версии, раскладка, сценарий, коммит версии и метка пропускаются при допубликации
+- [x] 1.6 Пакет в рабочей копии совпадает с меткой 0.46.0
+- [>] 2.1 0.46.0 в реестре
 
 ## Decisions along the way
 
