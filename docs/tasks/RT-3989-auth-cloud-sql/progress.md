@@ -84,6 +84,12 @@
   выкатка другого продукта даёт ложный красный: сказано в описании прода. product-strategist 3 —
   имя темы постоянное: сказано там же. qa-engineer 5 — арифметика превышения: 13 строк.
 
+- **Четвёртое чтение, qa-engineer 1 — ссылка на `.jar` не входила в список:** входит, сценарий
+  SC-AUTH-143. qa-engineer 2 — порядок сценариев: SC-AUTH-143 стоит после SC-AUTH-142.
+  product-strategist 1 — `providers.sh` на узле: на `vm-auth` только чтением `list /opt/auth/providers`
+  назвал `rent-ops-people-ops.jar` и `rt-auth-keycloak-theme.jar`, `check` с этим списком — «файлы
+  дополнений на месте», код 0.
+
 ## Первый круг ревью
 
 - qa-engineer 1, product-strategist 4 — пустой счёт после перезапуска и пропавшая область без людей

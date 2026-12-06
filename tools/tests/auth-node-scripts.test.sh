@@ -159,10 +159,11 @@ report "SC-AUTH-141: a silent base is refused" "$(DB_CODE=1 people before-db cou
 
 P="$WORK/providers"
 mkdir -p "$P/dir"
-touch "$P/dir/rt-auth-keycloak-theme.jar" "$P/dir/other-product.jar" "$P/dir/notes.txt"
+touch "$P/dir/rt-auth-keycloak-theme.jar" "$P/dir/other-product.jar" "$P/dir/notes.txt" "$P/target.jar"
+ln -s "$P/target.jar" "$P/dir/linked-product.jar"
 prov() { bash "$NODE_SCRIPTS/providers.sh" "$@" 2> "$P/err"; echo "exit=$?"; }
-report "SC-AUTH-143: the list names the jar files of the folder only" \
-    "$(bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" | tr '\n' ';')" 'other-product.jar;rt-auth-keycloak-theme.jar;'
+report "SC-AUTH-143: the list names the jar files of the folder only, a link to one too" \
+    "$(bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" | tr '\n' ';')" 'linked-product.jar;other-product.jar;rt-auth-keycloak-theme.jar;'
 bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" > "$P/before"
 touch "$P/dir/new-product.jar"
 report "SC-AUTH-143: every listed file in place and a new one is green" "$(prov check "$P/dir" "$P/before")" 'exit=0'

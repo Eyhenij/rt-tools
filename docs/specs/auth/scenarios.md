@@ -124,14 +124,6 @@ Then the same or more people in every realm is green; fewer people in a realm, a
 people before the restart, a database silent for the wait and a client that looks elsewhere than
 Keycloak are red, and the output names numbers, not realms
 
-### SC-AUTH-143 — the rollout keeps the foreign files of providers and is red when one is gone
-
-Given the jar files of the node's `providers` listed before the sync of the rollout
-When the sync puts the theme and the files are checked after the restart
-Then a foreign file stays and the theme is put; every listed file in place is green, a new one too;
-a listed file gone or the folder gone is red and named by a number, and a check without the list is
-refused
-
 ### SC-AUTH-142 — the copy and the way back reach the database through one client
 
 Given a composition of the node with a database service or with the Cloud SQL proxy
@@ -140,3 +132,12 @@ Then the call goes into the database service where it stands, otherwise into the
 running proxy with the password in no argument, and a proxy that is not running is named and nothing
 is called; the probe loads a copy of Cloud SQL without its column parameters `pg_attver`, any other
 load error is red, and a copy of a database service loads into the probe as `load` loads it
+
+### SC-AUTH-143 — the rollout keeps the foreign files of providers and is red when one is gone
+
+Given the jar files of the node's `providers`, a link to one included, listed before the sync of the
+rollout
+When the sync puts the theme and the files are checked after the restart
+Then a foreign file stays and the theme is put; every listed file in place is green, a new one too;
+a listed file gone or the folder gone is red and named by a number, and a check without the list is
+refused

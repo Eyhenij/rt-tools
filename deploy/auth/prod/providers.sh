@@ -13,7 +13,8 @@ set -euo pipefail
 
 jars() {
     if [ -d "$1" ]; then
-        find "$1" -maxdepth 1 -type f -name '*.jar' -exec basename {} \; | LC_ALL=C sort
+        # Ссылка на файл — тоже дополнение: чужая выкатка может положить его так.
+        find "$1" -maxdepth 1 \( -type f -o -type l \) -name '*.jar' -exec basename {} \; | LC_ALL=C sort
     fi
 }
 
