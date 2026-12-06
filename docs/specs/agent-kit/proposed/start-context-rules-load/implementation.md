@@ -6,23 +6,25 @@ the code exists.
 
 - **The compaction instructions** — `projects/agent-kit/assets/hooks/handoff-write.sh`; plain text on
   that event in `projects/agent-kit/assets/hooks/answers.sh`.
-- **The order line** — a new start hook in `projects/agent-kit/assets/hooks/` with the first place.
+- **The order line** — `projects/agent-kit/assets/hooks/start-order.sh:line`, the first place of the start;
+  the rules of the beginning by `projects/agent-kit/assets/hooks/facts-start.sh:rt_start_rules`.
 - **The declared places, the byte sort and the objects** — `projects/agent-kit/assets/hooks/dispatch.sh`
   and `projects/agent-kit/assets/hooks/answers.sh`.
-- **The ceilings of the start parts** — `projects/agent-kit/assets/hooks/turn-entry-load.sh`,
+- **The ceilings of the start parts** — `projects/agent-kit/assets/hooks/start-fit.sh:rt_start_fit`, called by
+  `projects/agent-kit/assets/hooks/turn-entry-load.sh`,
   `projects/agent-kit/assets/hooks/task-context-load.sh`, `projects/agent-kit/assets/hooks/glossary-load.sh`,
   `projects/agent-kit/assets/hooks/constitution-index.sh`, `projects/agent-kit/assets/hooks/main-run-context.sh`,
   `projects/agent-kit/assets/hooks/skill-gate-rearm.sh` and `projects/agent-kit/assets/hooks/metric-send-start.sh`.
 - **The cost of the entry** — `projects/agent-kit/src/lib/cost.ts:ENTRY_HOOKS`.
 - **The start requirement** — `projects/agent-kit/assets/hooks/skill-gate.sh` and its re-arming
   `projects/agent-kit/assets/hooks/skill-gate-rearm.sh`.
-- **The shared take-down list** — today inline in `projects/agent-kit/assets/hooks/owner-stop-call-guard.sh`;
-  the plan moves it into a function of `projects/agent-kit/assets/hooks/facts.sh`.
+- **The shared take-down list** — `projects/agent-kit/assets/hooks/facts-start.sh:rt_takedown_tool`, read by
+  `projects/agent-kit/assets/hooks/owner-stop-call-guard.sh`.
 - **The reason `start`** — `projects/agent-kit/assets/checks/record-count.mjs:GATE_REASONS`.
-- **The main branch** — the chain is inline in `projects/agent-kit/assets/hooks/git-guard-main.sh`
-  today. The plan moves it into one function next to `rt_fact_default_branch` in
-  `projects/agent-kit/assets/hooks/facts.sh`.
+- **The main branch** — `projects/agent-kit/assets/hooks/facts-start.sh:rt_fact_main_branch`, read by
+  `projects/agent-kit/assets/hooks/git-guard-main.sh`.
 - **The guard of a session from a handover** — `projects/agent-kit/assets/hooks/handoff-entry-guard.sh`.
+- **The record of loaded rules, read in one place** — `projects/agent-kit/assets/hooks/gate-record.sh:rt_gate_record_has`.
 - **The tree's own line and the declared source** — the root `CLAUDE.md` of this tree and the `env`
   section of `.claude/settings.json`.
 

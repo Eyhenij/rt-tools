@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/constitution-index.sh · 1a32eeb6877b · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/constitution-index.sh · 27f95514563c · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
+# rt-start: 40 200
+# Requires: hooks/start-fit.sh
 # Entry into the laws layer. SessionStart.
 #
 # A law file by itself brings nothing into the context — it is read only when someone went for it.
@@ -41,6 +43,10 @@ an in-place edit is lost on the next \`agent-kit sync\`, and sync refuses it. Ch
 files against the package: \`agent-kit sync --check\`.
 EOF
 
+# The index keeps within the ceiling of the part; past it the session gets the directory to read.
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/start-fit.sh" 2>/dev/null || exit 0
+context="$(rt_start_fit "$(rt_start_ceiling "${BASH_SOURCE[0]}")" 'The index of the project laws' "$context" 'docs/constitution/, each law before a decision it touches')"
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$c}}' 2>/dev/null || exit 0
 
 exit 0

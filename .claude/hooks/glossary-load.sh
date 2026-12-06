@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/glossary-load.sh · ae2ff658bfac · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/glossary-load.sh · 2f796d30e5ae · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
-# SessionStart: the project glossary goes into the context in full, on every session start.
+# rt-start: 60 1000
+# Requires: hooks/start-fit.sh
+# SessionStart: the project glossary is named by its path on every session start, with its section of
+# words never written as text within the ceiling of the part.
 #
 # Memory does not hold this: the glossary is read before a text is written, while the conversation
 # with the owner goes on without reading — and a word from the left column of "Not written here"
@@ -38,12 +41,19 @@ else
 '
 fi
 
+# The whole glossary is far past the start limit of the host: it is given by its path, and only the
+# section of words that are never written comes as text — within the ceiling of the part, else by
+# path too.
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/start-fit.sh" 2>/dev/null || exit 0
+ceiling="$(rt_start_ceiling "${BASH_SOURCE[0]}")"
+banned="$(LC_ALL=C awk '/^## (Not written here|Так не пишем)$/{f=1} f&&/^## /&&!/^## (Not written here|Так не пишем)$/{exit} f' "$GLOSSARY")"
 {
-    printf 'PROJECT GLOSSARY — `docs/GLOSSARY.md`, in full below.\n\n'
-    printf 'A word from here is used in the meaning given here: in files and in replies to the owner alike.\n'
-    printf 'The "Not written here" section works the same way: its left column is neither written nor said anywhere.\n'
-    printf 'A word that is not here does not exist for the reader either: it is introduced by the same change\n'
-    printf 'that first uses it, or replaced with a word that already exists.\n'
-    printf '%s\n' "$where"
-    cat "$GLOSSARY"
+    printf 'PROJECT GLOSSARY — `docs/GLOSSARY.md`: read it before a word it may hold. A word from there is used in\n'
+    printf 'its meaning, in files and in replies alike; a word not there is introduced by the change that first uses it.\n'
+    printf '%s' "$where"
+    if [ -n "$banned" ]; then
+        head_len="$(rt_start_length "$(printf 'PROJECT GLOSSARY — x\n%s' "$where")")"
+        printf '\n%s' "$(rt_start_fit "$((ceiling - head_len - 250))" 'Its section of words never written' "$banned" 'docs/GLOSSARY.md')"
+    fi
 } | jq -Rs '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:.}}'

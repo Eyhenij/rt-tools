@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · 18639c01785b · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · fe267e6b567b · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
+# rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
 #
 # The gate remembers a loaded rule by the session id and from then on lets that area through

@@ -123,9 +123,33 @@ case "$out" in
     *'**State:** `этап-идёт`'*) report "SC-AK-909 — английский раздел «где стоим» пережил порог" да да ;;
     *) report "SC-AK-909 — английский раздел «где стоим» пережил порог" "$out" да ;;
 esac
-case "$out" in
-    *'cut for size'*) report "SC-AK-909 — запись при этом урезана" да да ;;
-    *) report "SC-AK-909 — запись при этом урезана" "$out" да ;;
-esac
+report "SC-AK-2339 — старые записи хода в старт не идут" "$(printf '%s' "$out" | grep -c 'a line of an old session')" 0
+report "SC-AK-2339 — ход работы назван путём" "$(printf '%s' "$out" | grep -c '`progress.md`')" 1
+
+# Часть контекста задачи держит свой потолок: огромные план и ход работы идут путями.
+tree="$(tree_on RT-9-huge)"
+mkdir -p "$tree/docs/tasks/RT-9-huge"
+{ printf '# План\n\n'; i=0; while [ "$i" -lt 2000 ]; do printf -- '- строка плана, которой в старте не место\n'; i=$((i + 1)); done; } > "$tree/docs/tasks/RT-9-huge/plan.md"
+printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n' > "$tree/docs/tasks/RT-9-huge/progress.md"
+printf '# Разбор\n' > "$tree/docs/tasks/RT-9-huge/grill.md"
+out="$(said "$tree")"
+report "SC-AK-2339 — часть контекста задачи в своём потолке 1000 символов" \
+    "$([ "$(printf '%s' "$out" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 1000 ] && echo да || echo нет)" да
+report "SC-AK-2339 — текста плана в старте нет" "$(printf '%s' "$out" | grep -c 'строка плана')" 0
+report "SC-AK-2339 — план, ход работы и разбор названы путями" "$(printf '%s' "$out" | grep -o '`[a-z]*\.md`' | tr '\n' ' ')" '`plan.md` `progress.md` `grill.md` '
+report "SC-AK-2339 — русский раздел «Где стоим» дан текстом" "$(printf '%s' "$out" | grep -c '^- \*\*Состояние:\*\* `этап-идёт`$')" 1
+
+# «Где стоим» сверх своего места в потолке даётся путём, а не обрезком.
+{ printf '# Ход работы\n\n## Где стоим\n\n'; i=0; while [ "$i" -lt 60 ]; do printf -- '- длинная строка раздела где стоим, переросшего потолок части\n'; i=$((i + 1)); done; } > "$tree/docs/tasks/RT-9-huge/progress.md"
+out="$(said "$tree")"
+report "SC-AK-2339 — «Где стоим» сверх потолка дан путём" "$(printf '%s' "$out" | grep -c 'does not fit its start ceiling of [0-9]* characters: read it whole — docs/tasks/RT-9-huge/progress.md')" 1
+report "SC-AK-2339 — обрезка «Где стоим» в старт не идёт" "$(printf '%s' "$out" | grep -c 'длинная строка')" 0
+
+# Перечень соседних папок у ветки без своей папки ограничен: пять имён и счёт остальных.
+tree="$(tree_on RT-10-no-folder)"
+for n in 1 2 3 4 5 6 7 8; do mkdir -p "$tree/docs/tasks/RT-10$n-other"; done
+out="$(said "$tree")"
+report "SC-AK-2339 — соседних папок названо не больше пяти" "$(printf '%s' "$out" | grep -c 'docs/tasks/RT-10[0-9]-other$')" 5
+report "SC-AK-2339 — остальные папки сосчитаны" "$(printf '%s' "$out" | grep -c '… and 3 more: ls docs/tasks')" 1
 
 suite_result "загрузка хода работы"

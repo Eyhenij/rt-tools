@@ -128,4 +128,21 @@ report 'SC-AK-446 — без обеих частей код нулевой' "$CO
 mv "$HANDOFF.off" "$HANDOFF"
 mv "$MAP.off" "$MAP"
 
+# Передача и карта держат потолки старта: передача — свой, карта — остаток потолка хука.
+rm -rf "$REPO/docs/tasks/RT-1-probe"
+chars() { printf '%s' "$1" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' '; }
+FIT_OUT="$(out_of)"
+report 'SC-AK-2339 — передача стоит раньше карты' \
+    "$(printf '%s' "$FIT_OUT" | grep -n 'Прошлый заход встал на пробе\|^TURN MAP\|turn map' | head -n 1 | grep -c 'Прошлый заход')" 1
+{ printf '# Передача\n\n'; i=0; while [ "$i" -lt 200 ]; do printf -- '- длинная строка передачи, которая переросла свой потолок\n'; i=$((i + 1)); done; } > "$HANDOFF"
+BIG_OUT="$(out_of)"
+has 'SC-AK-2339 — передача сверх потолка дана путём' "$BIG_OUT" 'does not fit its start ceiling of 4500 characters: read it whole — .claude/handoff/RT-1-probe.md'
+has 'SC-AK-2339 — обрезка передачи в старт не идёт' "$BIG_OUT" 'длинная строка передачи' 'нет'
+report 'SC-AK-2339 — вывод хука в потолке 5400 символов' "$([ "$(chars "$BIG_OUT")" -le 5400 ] && echo да || echo нет)" да
+RT_START_HANDOFF=100 SMALL_OUT="$(RT_START_HANDOFF=100 out_of)"
+has 'SC-AK-2339 — потолок передачи задаётся RT_START_HANDOFF' "$SMALL_OUT" 'ceiling of 100 characters'
+{ printf '# Turn map\n\n'; i=0; while [ "$i" -lt 300 ]; do printf -- '- строка карты сверх остатка потолка\n'; i=$((i + 1)); done; } > "$MAP"
+has 'SC-AK-2339 — карта сверх остатка потолка дана путём' "$(out_of)" 'read it whole — .claude/rt-kit/defaults/turn-map.md'
+cp "$DEFAULTS/turn-map.md" "$MAP"
+
 suite_result "хук входа в заход"

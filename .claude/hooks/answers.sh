@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/answers.sh · ce4518b97e84 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/answers.sh · d8d48af741e5 · правится надстройкой, не здесь
 # The answers of the branches of one event, gathered and given as one.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `dispatch.sh` sources it,
@@ -68,12 +68,28 @@ rt_answer_unparsed() {
     fi
 }
 
-# Prints what is kept: one answer as it is, several merged into one. Where the merge has no parser, the
-# glued output is better than silence.
+# The branches of an event in the order they answer, one path to a line. At the start of a session the
+# place a branch declares by `# rt-start: <place> <ceiling>` orders them, a branch without a place goes
+# after all with one; elsewhere, and between equal places, the name. Bytes are compared, never the
+# locale of the machine: the same tree answers in the same order everywhere.
+#   rt_answer_places <event> <directory of the branches>
+rt_answer_places() {
+    local file place
+    for file in $(grep -l '^# rt-hook:' "$2"/*.sh 2>/dev/null); do
+        place=""
+        [ "$1" = SessionStart ] && place="$(sed -nE 's/^# rt-start: ([0-9]+)( .*)?$/\1/p' "$file" | head -n 1)"
+        printf '%010d\t%s\n' "${place:-9999999999}" "$file"
+    done | LC_ALL=C sort | cut -f2-
+}
+
+# Prints what is kept: one answer as it is, several merged into one; at the start of a session even one
+# answer becomes an object with the context field. Where the merge has no parser, the glued output is
+# better than silence.
 #   rt_answer_print <event>
 rt_answer_print() {
-    local merged=""
-    [ "$rt_answer_count" -gt 1 ] && merged="$(rt_answer_merge "$1" "$rt_answer_kept")"
+    local merged="" least=2
+    [ "$1" = SessionStart ] && least=1
+    [ "$rt_answer_count" -ge "$least" ] && merged="$(rt_answer_merge "$1" "$rt_answer_kept")"
     if [ -n "$merged" ]; then
         printf '%s\n' "$merged"
     elif [ -n "$rt_answer_collected" ]; then
@@ -84,8 +100,8 @@ rt_answer_print() {
 # The answers of several branches are merged into one object. Objects printed one after another are
 # no longer one answer: the agent read them as raw text, and the laws and the handover of a session
 # start arrived cut. The texts of the context and of the system message are joined by an empty line,
-# the plain text of a branch goes into the context, the other fields are taken in the order of the
-# branches. An event without a context field keeps the text in the system message.
+# the plain text of a branch goes into the context in the place of its branch, never after the
+# objects, the other fields are taken in the order of the branches. An event without a context field keeps the text in the system message.
 #   rt_answer_merge <event> <the answers, a JSON string per line>
 rt_answer_merge() {
     local with_context=false
@@ -94,8 +110,7 @@ rt_answer_merge() {
         map(. as $s | (try ($s | fromjson) catch null) as $j
             | if ($j | type) == "object" then {obj: $j} else {text: ($s | sub("\\s+$"; ""))} end)
         | [.[] | .obj // empty] as $objs
-        | ([$objs[] | .hookSpecificOutput.additionalContext // empty]
-            + [.[] | .text // empty | select(length > 0)]) as $texts
+        | [.[] | (.obj.hookSpecificOutput.additionalContext? // .text // empty) | select(length > 0)] as $texts
         | [$objs[] | .systemMessage // empty] as $sys
         | (reduce $objs[] as $o ({};
             . * ($o | del(.systemMessage)
