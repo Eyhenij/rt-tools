@@ -11,7 +11,7 @@
  * Red step checks count as measured: before the code they are red by design.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -27,9 +27,10 @@ const SUITE_CALL = /VERBOSE=1 bash (['"]?)([^\s'"]+)\1 2>&1/g;
 /**
  * One entry of the checks of a plan for `plan-run` and `plan-red`: `suite(path)` runs an Input suite once as
  * `VERBOSE=1 bash <suite> 2>&1` and keeps its output in a file; `step(command)` runs a step check in which
- * every call of a kept suite is replaced by `{ cat <file>; (exit <code>); }`: bash itself joins the rest, so
+ * every call of a kept suite is replaced by `bash -c 'cat "$0"; exit "$1"' <file> <code>`, a plain command an
+ * assignment may stand before: bash itself joins the rest, so
  * `pipefail`, `||` and `;` give what the whole check gives. Every run carries `ms`; `deadline` is the
- * moment the whole run ends.
+ * moment the whole run ends; `dispose()` removes the kept outputs.
  */
 export function checkRunner({ root = process.cwd(), deadline }) {
     const kept = new Map();
@@ -50,9 +51,10 @@ export function checkRunner({ root = process.cwd(), deadline }) {
             return run;
         },
         step(command) {
-            const replayed = command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `{ cat ${JSON.stringify(kept.get(path).file)}; (exit ${kept.get(path).code}); }` : call));
+            const replayed = command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `bash -c 'cat "$0"; exit "$1"' ${JSON.stringify(kept.get(path).file)} ${kept.get(path).code}` : call));
             return timed(() => runCheck(replayed, left(), root));
         },
+        dispose: () => rmSync(holder, { recursive: true, force: true }),
     };
 }
 
@@ -148,6 +150,7 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
         const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
+    runner.dispose();
     lines.push(...suiteLines);
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
     lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-plan.mjs · 270e2075e053 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · c18f175d8159 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -428,6 +428,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = null)
                 if (verdict.matched) green = true;
             }
         } finally {
+            runner.dispose();
             tree.remove();
         }
         const took = Date.now() - start;

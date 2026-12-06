@@ -62,9 +62,9 @@ missing, or stays silent.
 - **`plan-run` writes nothing.** A changed file of the tree, of the step marks or of the approval marks is `dirty`.
 - **A suite of the Input row runs once per run.** `plan-run` and `plan-red` run the suites first as
   `VERBOSE=1 bash <suite> 2>&1` and keep the output. A step check of the form
-  `VERBOSE=1 bash <suite> 2>&1` of such a suite inside a step check is replaced by a replay of the kept
-  output and code, and bash runs the rest of the check: `pipefail`, `||` and `;` give what the whole check
-  gives.
+  `VERBOSE=1 bash <suite> 2>&1` of such a suite inside a step check is replaced by a plain command that
+  replays the kept output and code, and bash runs the rest of the check. `pipefail`, `||`, `;` and an
+  assignment before the call give what the whole check gives.
 - **`plan-run` stops at the run limit and ends with `timeout`.** A role gets the answer before the host
   moves its call to the background.
 - **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It times the Input
@@ -126,7 +126,7 @@ missing, or stays silent.
   lifts only the symbol it follows, up to the next path in backticks.
 - **A scenario number of the plan that no text of the tree names and that is below the highest of its
   prefix refuses the plan.** A number named in prose of a spec or a rule passes, a retired one too. The
-  archive and the plans of task folders prove no number: the archive lists the numbers taken off. A
+  archive and the task folders prove no number: they list the numbers taken off. A
   number is compared as written, so `05` does not prove `5`. A number inside backticks, or followed by a
   digit, `[` or `(`, is not judged.
 - **A step check `grep -c` or `git grep -c` over more than one file, a mask or `-r` refuses the plan,

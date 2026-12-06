@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-claims.mjs · 1eb41c58e876 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-claims.mjs · 858c38eb1da9 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -274,12 +274,12 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         return listed(['-lw', '-e', symbol]).filter((file) => importing.has(file) && !/rt-kit v/.test((git(['show', `${sha}:${file}`]).stdout ?? '').split('\n').slice(0, 3).join('\n')));
     };
     const known = new Map();
-    // The numbers any text names, as written: the plans of task folders prove no number, and the archive lists the retired ones.
+    // The numbers any text names, as written: task folders prove no number, and the archive lists the retired ones.
     const scenarios = (prefix) => {
         if (!known.has(prefix)) {
             const tasks = process.env.RT_TASKS_DIR || 'docs/tasks';
             const names = new Set();
-            const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/*/plan.md`, ':(exclude)docs/archive/']).stdout ?? '';
+            const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/`, `:(exclude)${process.env.RT_ARCHIVE_DIR || 'docs/archive'}/`]).stdout ?? '';
             for (const [, n] of out.matchAll(/SC-[A-Z]+-(\d+)/g)) names.add(n);
             known.set(prefix, names.size ? { names, highest: Math.max(...[...names].map(Number)) } : null);
         }

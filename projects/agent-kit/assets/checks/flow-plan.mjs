@@ -427,6 +427,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = null)
                 if (verdict.matched) green = true;
             }
         } finally {
+            runner.dispose();
             tree.remove();
         }
         const took = Date.now() - start;

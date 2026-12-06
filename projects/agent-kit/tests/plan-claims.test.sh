@@ -279,6 +279,7 @@ printf "import { run } from '../src/a.mjs';\nexport const helper = () => run();\
 printf '### SC-XX-1 — один\n\n### SC-XX-3 — три\n\n### SC-XX-9 — девять\n\nСценарий SC-XX-4 снят. Старый SC-XX-06.\n' >"$Q/docs/specs/x/spec.md"
 printf 'Снят SC-XX-5.\n' >"$Q/docs/archive/rec.md"
 printf 'Сценарий SC-XX-2.\n' >"$Q/docs/tasks/T/plan.md"
+printf 'Снят SC-XX-2.\n' >"$Q/docs/tasks/T/progress.md"
 (cd "$Q" && git init -q && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm ports)
 # Ошибки плана $1 на дереве HEAD временного репозитория.
 ported() {
@@ -340,7 +341,7 @@ report "SC-AK-2334 — номер, названный прозой спеки, �
 report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" 'SC-XX-0'),$(has "$out" 'SC-XX-7'),$(has "$out" 'SC-XX-8')" 'не названо,не названо,не названо'
 report "SC-AK-2334 — номер, названный только архивом, — назван" "$(has "$out" 'names SC-XX-5,')" названо
 report "SC-AK-2334 — номер сравнивается как написан: SC-XX-06 не доказывает SC-XX-6" "$(has "$out" 'names SC-XX-6,')" названо
-report "SC-AK-2334 — план папки задачи номер не доказывает — три ошибки" "$(count "$out")" 3
+report "SC-AK-2334 — тексты папки задачи номер не доказывают — три ошибки" "$(count "$out")" 3
 
 # --- SC-AK-2335 — grep -c по нескольким файлам -------------------------------------------------------
 grep_case() {
@@ -413,7 +414,7 @@ const { runCheck } = await import('$CHECKS/flow-step.mjs');
 const runner = checkRunner({ root: process.cwd(), deadline: Date.now() + 30000 });
 runner.suite('tests/c.test.sh');
 const line = (run) => \`\${run.code} \${run.output.trim()}\`;
-const forms = ['', ' || true', ' && echo after', '; echo tail'].map((tail) => \"$SUITE_STEP\" + tail);
+const forms = ['', ' || true', ' && echo after', '; echo tail'].map((tail) => \"$SUITE_STEP\" + tail).concat(\"$SUITE_STEP\".replace('VERBOSE=1', 'NO_COLOR=1 VERBOSE=1'));
 const differ = forms.filter((step) => line(runner.step(step)) !== line(runCheck(step, 30000, process.cwd())));
 console.log(differ.length === 0 ? 'одна' : differ.join(' | '));
 " 2>&1)
