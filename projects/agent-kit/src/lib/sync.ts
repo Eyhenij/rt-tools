@@ -39,6 +39,7 @@ import { IPlanned, isPending, isRefusal, planFile } from './plan.js';
 import { RETIRED } from './retired.js';
 import { mergeDocuments, parseDocument, renderDocument } from './sections.js';
 import { readStamped } from './stamp.js';
+import { IStartHook, startCeilingProblems } from './start-ceilings.js';
 import { IRenderResult, renderVars } from './vars.js';
 import { matchesVariant } from './variants.js';
 
@@ -97,6 +98,12 @@ export interface ISyncResult {
     readonly agentUnbound: readonly IAgentCheck[];
     /** Стоящие записи модельных проверок, разошедшиеся с объявлением проверки. */
     readonly agentDrifted: readonly IAgentDrift[];
+    /**
+     * Что отбивает раскладку по выводу старта: хук старта без потолка, сумма потолков сверх предела
+     * старта, предел дерева выше предела хоста. Ответ старта сверх предела хост кладёт в файл, и
+     * заход видит его голову: правила начала до него не доходят.
+     */
+    readonly start: readonly string[];
     /**
      * Выбранные ресурсы, чьи требования в дерево не поехали.
      *
@@ -379,6 +386,12 @@ export function planSync(config: IConfig, root: string, version: string, assetsD
         short: shortInSettings(bindingsOf(config, assetsDir), root),
         agentUnbound: unboundAgentChecks(agentChecksIn(config, assetsDir), root),
         agentDrifted: driftedAgents(agentChecksIn(config, assetsDir), root),
+        start: startCeilingProblems(
+            collectAssets(config, assetsDir)
+                .filter((asset: IAsset): boolean => asset.kind === HOOKS_KIND)
+                .map((asset: IAsset): IStartHook => ({ id: asset.id, text: asset.text })),
+            config.startLimit
+        ),
         broken: brokenLinks(readCatalog(assetsDir), config),
         idle: idleSkips(readCatalog(assetsDir), config),
         cutOnDisk: left.cut,
@@ -415,12 +428,10 @@ function writePlanned(root: string, entry: IPlanned, executable: ReadonlySet<str
 /** Раскладка. Отказ хотя бы по одному файлу не пишет ничего: половина разложенного хуже целого. */
 export function runSync(config: IConfig, root: string, version: string, assetsDir: string): ISyncResult {
     const result: ISyncResult = planSync(config, root, version, assetsDir);
-    if (
-        result.missing.size ||
-        result.gaps.length ||
-        result.ambiguous.length ||
-        result.planned.some((entry: IPlanned): boolean => isRefusal(entry.outcome))
-    ) {
+    const blocked: boolean = [result.missing.size, result.gaps.length, result.ambiguous.length, result.start.length].some(
+        (count: number): boolean => count > 0
+    );
+    if (blocked || result.planned.some((entry: IPlanned): boolean => isRefusal(entry.outcome))) {
         return result;
     }
 

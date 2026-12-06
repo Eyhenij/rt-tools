@@ -38,4 +38,23 @@ report "SC-AK-2366 — незаписанная запись названа ст
 report "SC-AK-2366 — отметка незаписанной записи называется один раз" \
     "$(order "$TASK" | grep -c 'could not be written')" 0
 
+# Настоящие хуки старта пакета, собранные диспетчером: порядок частей, локаль и предел.
+REAL="$(order_tree RT-3-real task-flow task-delivery-loop)"
+mkdir -p "$REAL/docs/tasks/RT-3-real" "$REAL/docs/constitution" "$REAL/.claude/rt-kit/defaults"
+cp "$ASSETS/defaults/turn-map.md" "$REAL/.claude/rt-kit/defaults/turn-map.md" 2>/dev/null
+{ printf '# План\n\n'; i=0; while [ "$i" -lt 3000 ]; do printf -- '- строка плана, которой в старте не место\n'; i=$((i + 1)); done; } > "$REAL/docs/tasks/RT-3-real/plan.md"
+printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n\n## Передача захода\n\nМЕТКА-ПЕРЕДАЧИ\n' > "$REAL/docs/tasks/RT-3-real/progress.md"
+printf '# Закон о пробе\n\nТекст.\n' > "$REAL/docs/constitution/probe.md"
+{ printf '# Glossary\n\n## Not written here\n\n| x | y |\n\n## Words\n\n'; i=0; while [ "$i" -lt 3000 ]; do printf -- '- слово словаря номер %s\n' "$i"; i=$((i + 1)); done; } > "$REAL/docs/GLOSSARY.md"
+joined() { printf '{"source":"startup","hook_event_name":"SessionStart","session_id":"start-output"}' | TMPDIR="$WORK_TMP/" LC_ALL="${1:-C}" CLAUDE_PROJECT_DIR="$REAL" RT_START_RULES=task-delivery-loop bash "$ASSETS/hooks/dispatch.sh" SessionStart 2>/dev/null | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null; }
+OUT="$(joined)"
+report "SC-AK-2380 — первой строкой стоит приказ" "$(printf '%s' "$OUT" | head -n 1 | grep -c '^First, before any other call')" 1
+report "SC-AK-2380 — части идут: приказ, «Где стоим», передача, карта, законы, словарь" \
+    "$(printf '%s' "$OUT" | grep -noE '^First, before|^WORK STATE|МЕТКА-ПЕРЕДАЧИ|^TURN MAP|turn map — the work states|PROJECT LAWS|^The index of the project laws|^PROJECT GLOSSARY' | cut -d: -f2 | sed -E 's/^(First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|PROJECT LAWS|PROJECT GLOSSARY).*/\1/; s/^(TURN MAP|The turn map).*/MAP/; s/^The index.*/PROJECT LAWS/' | tr '\n' '|')" \
+    'First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|MAP|PROJECT LAWS|PROJECT GLOSSARY|'
+report "SC-AK-2382 — порядок частей тот же при другой локали" "$(joined en_US.UTF-8 | head -c 400)" "$(printf '%s' "$OUT" | head -c 400)"
+report "SC-AK-2339 — склеенный вывод старта короче предела старта 9500" \
+    "$([ "$(printf '%s' "$OUT" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -lt 9500 ] && echo да || echo нет)" да
+rm -rf "$REAL"
+
 suite_result "вывод старта"

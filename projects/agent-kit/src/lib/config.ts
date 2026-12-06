@@ -169,6 +169,11 @@ export interface IConfig {
     readonly tree: string;
     /** Где дерево держит разборы происшествий. Путь от корня дерева. */
     readonly postmortems: string;
+    /**
+     * Предел старта дерева в символах: сумма потолков хуков старта не больше его. Нет ключа — предел
+     * хоста за вычетом запаса; поднять его выше дерево не может, только опустить.
+     */
+    readonly startLimit: number | null;
 }
 
 export const CONFIG_PATH: string = '.claude/rt-kit.json';
@@ -264,6 +269,17 @@ function textOf(value: unknown, where: string): string {
     return value.trim();
 }
 
+function countOf(value: unknown, where: string): number | null {
+    if (value === undefined || value === null) {
+        return null;
+    }
+    if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+        throw new ConfigError(`${where}: ожидается целое число больше нуля`);
+    }
+
+    return value;
+}
+
 function idList(value: unknown, where: string): readonly string[] {
     const list: unknown = value ?? [];
     if (!Array.isArray(list) || list.some((entry: unknown): boolean => typeof entry !== 'string')) {
@@ -318,6 +334,7 @@ export function parseConfig(text: string): IConfig {
         token: textOf(raw['token'], 'token'),
         tree: textOf(raw['tree'], 'tree'),
         postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        startLimit: countOf(raw['startLimit'], 'startLimit'),
     };
 }
 
