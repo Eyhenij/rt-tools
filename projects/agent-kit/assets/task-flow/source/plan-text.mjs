@@ -53,11 +53,17 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/** The replacement lines and the lines «Файл добавлен» of a progress, in their order: both revise the plan. */
+/**
+ * The replacement lines and the items «Файл добавлен» of a progress, in their order: both revise the plan.
+ * A replacement stays one line of the file, as the engine of the steps reads it; an added file runs to the
+ * next item, blank line or heading, spaces folded, as an overrun does.
+ */
 const replacements = (progress) =>
     String(progress ?? '')
-        .split('\n')
-        .filter((line) => LIFT.replacement.test(line) || LIFT.added.test(line));
+        .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)
+        .map((item) => (LIFT.replacement.test(item.split('\n')[0]) ? item.split('\n')[0] : item))
+        .filter((item) => LIFT.replacement.test(item) || LIFT.added.test(item))
+        .map((item) => (item.includes('\n') ? item.replace(/\s+/g, ' ').trim() : item));
 
 /** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
 const revisionsOf = (progress, last) => {
