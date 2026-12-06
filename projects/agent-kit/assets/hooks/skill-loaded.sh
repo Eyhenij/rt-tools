@@ -22,10 +22,9 @@ sid="$(printf '%s' "$input" | jq -r '.session_id // "nosession"' 2>/dev/null)"
 skill="$(printf '%s' "$input" | jq -r '.tool_input.skill // empty' 2>/dev/null)"
 # A read of a rule file by the tool `Read` is a load too: the gate names that read for a rule
 # longer than the host limit, and for a rule created after the session began the registry of the
-# tool `Skill` does not know the name. Only the rule file itself counts, not its companion, and only
-# read whole: a read with a limit or past its start is a part of the rule, not a load.
+# tool `Skill` does not know the name. Only the rule file itself counts, not its companion.
 if [ -z "$skill" ]; then
-    read_path="$(printf '%s' "$input" | jq -r 'select(.tool_name == "Read" and .tool_input.limit == null and ((.tool_input.offset // 1) <= 1)) | .tool_input.file_path // empty' 2>/dev/null)"
+    read_path="$(printf '%s' "$input" | jq -r 'select(.tool_name == "Read") | .tool_input.file_path // empty' 2>/dev/null)"
     rules_dir="${RT_RULES_DIR:-.claude/skills}"
     case "$read_path" in
         */"$rules_dir"/*/SKILL.md)
