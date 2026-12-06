@@ -103,6 +103,7 @@
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/spec.md` — выход 8 судит решение по тексту плана, второй круг ревью
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/implementation.md` — привязка той же статьи
 - **Файл добавлен:** `projects/agent-kit/tests/flow-design.test.sh` — случай SC-AK-1974 судит последнюю правку плана
+- **Проверка шага 3.1 заменена:** `bash -c 'node tools/check-specs.mjs >/dev/null && cat docs/specs/agent-kit/turn-guards/plan-read/scenarios.md | grep -cE "^### SC-AK-23(2[2-9]|3[01]) "'` → = 10
 
 ## Первый круг ревью
 
@@ -156,18 +157,15 @@ The progress in full — `docs/tasks/RT-3959-approval-holds-plan-text/progress.m
 ### Uncommitted
 
 ```
- M docs/plans/plan-approval-once.md
- M docs/specs/agent-kit/proposed/plan-window-last/spec.md
- M docs/tasks/RT-3959-approval-holds-plan-text/progress.md
- M projects/agent-kit/tests/approval-holds.test.sh
- M projects/agent-kit/tests/task-flow-script-steps.test.sh
- M projects/agent-kit/tests/task-flow-script.test.sh
-?? docs/specs/agent-kit/proposed/plan-steps-one-reading/
+none
 ```
 
 ### Commits over the main branch
 
 ```
+53c15a91b docs(rt:agent-kit): файлы второго круга названы в ходе работы (RT-3959)
+bf79ffd7b fix(rt:agent-kit): правки после третьего круга ревью (RT-3959)
+b440dbd95 fix(rt:agent-kit): правки после второго круга ревью (RT-3959)
 69b784dc3 docs(rt:agent-kit): превышения бюджета строк после первого круга записаны (RT-3959)
 e4d1ad2a3 fix(rt:agent-kit): правки после первого круга ревью (RT-3959)
 b93a88029 docs(rt:agent-kit): правила метки одобрения влиты в plan-read, остальное — в черновик plan-window-last (RT-3959)
@@ -185,7 +183,6 @@ fba589fba feat(rt:agent-kit): окно, чтение ролей и plan-red — 
 7654bf73f docs(rt:agent-kit): план RT-3959 — отметку одобрения держит текст файла плана (RT-3959)
 5eded4254 docs(rt:agent-kit): разбор этапа плана и договорённость об одном одобрении (RT-3959)
 daa97cfb3 docs: план эпика RT-3958 — точки, порядок задач и стопка веток (RT-3958)
-b1d8af3da docs: план эпика RT-3958
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
