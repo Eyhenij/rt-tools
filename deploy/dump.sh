@@ -111,12 +111,14 @@ save() {
 # перечисляются здесь: новая миграция иначе прибавила бы таблицу, которой проба не видит.
 fingerprint() {
     local tables query
-    tables=$("$@" -Atc "select tablename from pg_tables where schemaname = 'public' order by 1" < /dev/null)
+    # Порядок побайтовый, `collate "C"`: у Cloud SQL и у образа пробы разные правила сравнения строк,
+    # и тот же набор строк дал бы два отпечатка.
+    tables=$("$@" -Atc "select tablename from pg_tables where schemaname = 'public' order by tablename collate \"C\"" < /dev/null)
     query=$(printf '%s\n' "${tables}" | awk '
         NR > 1 { printf " union all " }
-        { printf "select %c%s%c, count(*), coalesce(md5(string_agg(x::text, chr(10) order by x::text)), %c-%c) from \"%s\" x", 39, $0, 39, 39, 39, $0 }
+        { printf "select %c%s%c, count(*), coalesce(md5(string_agg(x::text, chr(10) order by x::text collate \"C\")), %c-%c) from \"%s\" x", 39, $0, 39, 39, 39, $0 }
     ')
-    "$@" -Atc "${query}" < /dev/null
+    "$@" -Atc "${query}" < /dev/null | LC_ALL=C sort
 }
 
 # Имя одноразовой базы пробы. Стоит вне функции: его читает ловушка выхода, а она срабатывает,
@@ -147,9 +149,12 @@ probe() {
         docker exec "${name}" pg_isready -h 127.0.0.1 -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" >/dev/null 2>&1 && break
         sleep 1
     done
-    # Те же ключи, что у боевой загрузки: проба проверяет тот путь, которым пойдёт `load`.
-    docker exec -i "${name}" pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
-        --clean --if-exists --no-owner --no-privileges < "${file}"
+    # Те же ключи, что у боевой загрузки: проба проверяет тот путь, которым пойдёт `load`. Копия
+    # Cloud SQL несёт у столбцов параметр `pg_attver`, которого обычный Postgres пробы не знает:
+    # без этих строк каждая таблица отказала бы целиком, а данные в них те же.
+    docker exec -i "${name}" pg_restore --clean --if-exists --no-owner --no-privileges -f - < "${file}" |
+        sed '/^ALTER TABLE ONLY .* SET (pg_attver=[0-9]*);$/d' |
+        docker exec -i "${name}" psql -X -q -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" > /dev/null
 
     live=$(fingerprint db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
     probe_side=$(fingerprint docker exec "${name}" psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
