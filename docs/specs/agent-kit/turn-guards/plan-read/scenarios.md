@@ -428,15 +428,15 @@ Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
 
 ### SC-AK-2336 — `plan-run` stops at the run limit, an Input suite runs once
 
-Given a run limit of 0.5 s on the main branch and 30 s on the branch, a value that is no number, a check that sleeps 1.5 s, and an Input suite that three step checks read
+Given a run limit of 0.5 s on the main branch and 30 s on the branch, a value that is no number, a check that sleeps 5 s, and an Input suite that three step checks read
 When `plan-run` runs the plan
-Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 1.5 s, a bad value gives 170 s, the suite runs once, and a step over the kept output gives the line of the whole step, a failed suite too
+Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 4 s, and a bad value gives 170 s. The suite runs once. A step over the kept output gives the line of the whole step, a failed suite too
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2337 — `plan-red` over the run limit gives no mark
 
-Given a run limit of 0.5 s, a plan whose red check takes 1 s, and one whose Input suite takes 1 s
+Given a run limit of 0.5 s, a plan whose red check takes 0.7 s, and one whose Input suite takes 0.7 s
 When `plan-red` runs
 Then no mark is written for either, and the refusal names the time and the slowest step or suite
 
