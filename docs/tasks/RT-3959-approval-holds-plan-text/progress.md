@@ -103,6 +103,10 @@
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/spec.md` — выход 8 судит решение по тексту плана, второй круг ревью
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/implementation.md` — привязка той же статьи
 - **Файл добавлен:** `projects/agent-kit/tests/flow-design.test.sh` — случай SC-AK-1974 судит последнюю правку плана
+- **Файл добавлен:** `projects/agent-kit/tests/flow-decision.test.sh` — ход `plan-red` при правке решения: коммит plan.md
+- **Файл добавлен:** `projects/agent-kit/tests/push-ready.test.sh` — закоммиченная правка плана и разбора не держит разбор папки
+- **Файл добавлен:** `docs/specs/agent-kit/push-ready/spec.md` — термин «папка, которую нельзя разобрать» без правки плана в истории
+- **Файл добавлен:** `docs/specs/agent-kit/push-ready/scenarios.md` — сценарий SC-AK-1994 под тот же термин
 - **Проверка шага 3.1 заменена:** `bash -c 'node tools/check-specs.mjs >/dev/null && cat docs/specs/agent-kit/turn-guards/plan-read/scenarios.md | grep -cE "^### SC-AK-23(2[2-9]|3[01]) "'` → = 10
 
 ## Первый круг ревью
