@@ -1,6 +1,6 @@
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
- * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
+ * decision of the plan promised, the plan text: plan.md of the newest commit that added or changed it. `gaps` is the list of the
  * mismatches, `held` — that it is empty.
  *
  * Judged are the places, the suites, the new files, the outgoing links and the budget. A line of the
@@ -241,7 +241,7 @@ function listOf(git, design, coupling) {
     const branch = git.branch();
     const folder = taskFolder(branch);
     const sha = branch ? git.addedBy(`${folder}/plan.md`) : null;
-    const plan = sha ? git.versionAt(`${folder}/plan.md`, sha) : null;
+    const plan = sha ? git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) : null;
     const { state, rows } = plan === null ? { state: 'absent', rows: [] } : design.rows(plan);
     if (state !== 'table' && state !== 'none') return [];
     const head = headOf(git, sha);

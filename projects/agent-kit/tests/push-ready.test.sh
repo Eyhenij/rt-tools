@@ -210,15 +210,17 @@ t="$(tree_of)"
 folder_of "$t" x touched
 put "$t" docs/tasks/RT-7-probe/plan.md "$PLAN
 "'слово'
-keep "$t" 'docs: plan edited'
-run "$t"
-report "SC-AK-1994 — a plan edited after its commit is named" \
-    "$code:$(reasons):$(said 'differs from the commit of the plan: docs/tasks/RT-7-probe/plan.md')" 3:1:yes
 put "$t" docs/tasks/RT-7-probe/grill.md '# Разбор 2'
-put "$t" docs/tasks/RT-7-probe/progress.md "${PROGRESS/MARK/>}"
-keep "$t" 'docs: more'
+keep "$t" 'docs: plan and grill edited'
 run "$t"
-report "SC-AK-1994 — two folder reasons are two lines" "$code:$(reasons):$(said 'open steps: 1.2'):$(said 'RT-7-probe/grill.md')" 3:2:yes:yes
+report "SC-AK-1994 — a committed edit of the plan and of the grill names nothing" \
+    "$code:$(said 'differs from the commit of the plan')" 0:no
+rm -rf "$t"
+
+t="$(tree_of)"
+folder_of "$t" '>' untouched
+run "$t"
+report "SC-AK-1994 — two folder reasons are two lines" "$code:$(reasons):$(said 'open steps: 1.2'):$(said 'is untouched: src/b.txt')" 3:2:yes:yes
 rm -rf "$t"
 
 # A step done in the progress with no green mark of the engine.

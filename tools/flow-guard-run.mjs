@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-guard-run.mjs · c668a6d90b2b · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard-run.mjs · 4511e30d89d4 · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of
@@ -92,19 +92,13 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         },
         read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
         committed: (path) => {
-            // The text the oldest commit of the branch that added the file wrote, or null.
-            const sha = (git(root, 'log', '--diff-filter=A', '--format=%H', 'HEAD', '--', path) ?? '').split('\n').filter(Boolean).pop();
+            // The text of the newest commit of the branch that added or changed the file, or null.
+            const sha = (git(root, 'log', '--diff-filter=AM', '--format=%H', '-1', 'HEAD', '--', path) ?? '').trim();
             return sha ? git(root, 'show', `${sha}:${path}`) : null;
         },
         stepMark: (number) => marks.step(branch, number),
-        // The approval holds when the owner's answer stands at the place the mark names, for the plan
-        // commit the mark names; the reason when it does not.
-        approvalFault: () => {
-            const plan = `${settings.tasksDir}/${branch}/plan.md`;
-            const sha = (git(root, 'log', '--diff-filter=A', '--format=%H', 'HEAD', '--', plan) ?? '').split('\n').filter(Boolean).pop() ?? null;
-            const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
-            return approvalFault(marks.approval(branch), sha, task, openRecords(root));
-        },
+        // The approval holds while the plan text is the one the mark was given for; the reason when not.
+        approvalFault: () => approvalFault(marks.approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch),
         approved() {
             return this.approvalFault() === null;
         },

@@ -21,14 +21,23 @@ fingerprint.
 ## Terminology
 
 - **The fingerprint (`H`)** — SHA-256 of a text with `\r` and trailing spaces removed.
-- **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress and
-  the overrun items of its decisions, taken from the working file, and the overrun items of the own commit
-  texts after the plan commit: the coupling check lifts growth by them, so a commit text with such an item
-  changes `H`.
+- **The plan text** — `plan.md` of the newest commit of the branch that added or changed it. `H` of a
+  task plan is taken of it alone.
+- **The start of the work** — the commit that added `plan.md`. `plan-red` runs the checks red on its
+  tree, and the work and the touched files are counted from it; an edit of the plan does not move it.
+- **The course of work** — the lines of the progress and of the commit texts written after the start of
+  the work: replaced step checks, overruns, waived paths, added files.
+- **The effective plan** — the plan text plus the course of work: the replacement lines of the progress,
+  the overrun items of its decisions and of the own commit texts. The steps and the checks of the result
+  read it; it never enters `H`.
 - **The canonical reading** — the call `node <…>/task-flow-script.mjs plan-read <file> [--part N]` made by
   a role: it prints `PLAN-SHA256 <H> <path> N/K`, the part of the text and `PLAN-END <H> N/K`.
 - **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
-  the step checks and the suites of the Input row and ends with `PLAN-RUN-END <H>`.
+  the suites of the Input row and the step checks and ends with `PLAN-RUN-END <H>`.
+- **The run limit** — the time the canonical run and the red run of `plan-red` may take. A tree setting,
+  `planRunLimitSeconds`, read from the main branch; a fraction is allowed, 0.1 at least. It is 150 when
+  unset, zero, negative or not a number. The host moves a role's shell call to the background after 180 s, even with an
+  explicit limit of 600 s.
 - **The verdict line** — the last line of a role's answer: `PLAN-REVIEW <H> ok|blockers <N>`.
 - **The roles of the path** — `product-strategist`, `goal-critic` and `qa-engineer`, minus `rolesOff` and
   the roles without a file, both read from the main branch; a light plan has `qa-engineer` alone.
@@ -54,13 +63,23 @@ missing, or stays silent.
 - **The suites of the row «Input» run side by side in the root of the tree, each in what is left of the limit.**
   Their time is the longest of them, not the sum. A suite past the limit gets its own line `SUITE <path> timeout`,
   and the end carries `timeout`.
+- **A suite of the Input row runs once per run.** `plan-run` and `plan-red` run the suites first as
+  `VERBOSE=1 bash <suite> 2>&1` and keep the output. A step check of the form
+  `VERBOSE=1 bash <suite> 2>&1` of such a suite inside a step check is replaced by a plain command that
+  replays the kept output and code, and bash runs the rest of the check. `pipefail`, `||`, `;` and an
+  assignment before the call give what the whole check gives.
+- **`plan-run` stops at the run limit and ends with `timeout`.** A role gets the answer before the host
+  moves its call to the background.
+- **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It times the Input
+  suites and the step checks together. The refusal names the time and the suite or step that took
+  longest. The long run is not caught before the roles: the checks do not run at the write.
 - **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.**
 - **The answer of a background role is read from the hand-back record of the same agent id.**
 
 ### The window and the exit
 
-- **A working plan that differs from the plan commit refuses any window, with a holding mark too.**
-  After the approval a plan is not edited: a revision goes as a line of the progress.
+- **A working plan.md that differs from its last commit refuses any window, with a holding mark too.**
+  The edit is committed first, and an edit of the plan after the approval takes the mark off.
 - **While the plan of the branch has no holding mark, any window is refused when the plan is not committed or the proofs for `H` are missing.**
 - **On a branch with a plan, a window about the plan stands only in the exact form.**
 - **The exit from the host's plan mode passes only with the proofs for `H` of its plan.**
@@ -69,39 +88,37 @@ missing, or stays silent.
 
 ### The mark
 
-- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
+- **The approval mark holds the fingerprint of the plan text, and holds only while it equals the text of the last commit of plan.md.**
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
   A typed «Одобряю» and the «Other» field give none.
-- **A revision line of the progress changes `H`; the roles read it, the mark keeps holding.** A line of the
-  owner, the replacement of a step of the Sign line and a waiver take the window. A replacement stays one line
-  of the file; an item «Файл добавлен» runs to the next item, blank line or heading.
-- **The guard of the course of work asks the owner only on the replacement of a step of the Sign line.**
-- **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
-  A mark whose window the measure counts unread does not enter the list.
+- **The approval mark holds while the plan text equals the text it was given for; nothing else takes it off.**
+  Not the course of work, not the grill, not a rebase, not a new session, not a compacted record: the
+  record and the answer are confirmed once, when `plan-red` writes the mark. An edit of plan.md takes it
+  off, and the next window asks for the new text.
+- **A mark of the former edition holds while the plan text equals the text of its plan commit.**
+  A mark with the fingerprint of the effective plan of its time, or a mark without one from the legacy
+  list; a mark whose window the measure counts unread does not enter the list.
+- **A replacement line written for an old check of a step does not cover the check an edit of plan.md wrote.**
+  It drops only a line the progress held before the edit that changed that step. A line of an untouched
+  step stays. A line written with the edit or after it stays too, an old wording repeated included.
+- **After a committed edit of plan.md, `plan-red` runs the checks of the new text on the tree of the start of the work.**
+  The start of the work is the commit that added plan.md: there the checks of the done steps are still
+  red. The red output of the former mark is taken again only when its fingerprint equals the plan text.
+- **The guard of the course of work asks the owner about a new line of the owner.** A line with the
+  owner's word, a waived step or stage, the replacement of a check of a step of the Sign line or by one
+  that reads the task folder, and an overrun about a suite or a number of the Sign line go to the
+  owner's window on the edit. A range of numbers in the Sign line is read whole.
+- **In the effective plan a replacement stays one line of the file, and an item «Файл добавлен» runs to the next item, blank line or heading.**
 
 ### The branch and its plan
 
-- **Every file a branch changed outside the service directories is named by its approved plan.**
-  The footprint, the Modules row or a line «Файл добавлен» of the progress names it; a laid-out copy is
-  named by its resource, a file of the root by its name with an extension or a leading dot. The end of a
-  turn and the push refuse a file outside the plan by its name.
-- **A branch without a plan and with code is refused.**
-- **A file of the branch grows only within the Budget of its plan.** A new test suite is no new code file.
-- **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
-  the first commit carrying the end-of-turn hook is history.
-- **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
-  The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
-  changes `D` and asks the check again.
+The files of a branch and its result against the plan are the subdomain `plan-drift`.
 
 ### The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** A claim is
-  a number or a check the tree measures: a step check of a test suite by its exit code, a Budget «up to N»
-  below the lines of the file, a Coupling «was» other than the count, a code file of the footprint without
-  a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
-  plan commit; `plan-claims` prints the same.
+The claims a command refutes are the subdomain `plan-claims`.
+
 - **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
-- **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 
 ### The epic plan
 
@@ -136,10 +153,11 @@ Not applicable: a refusal is the text of the hook.
 
 ## Data
 
-- `.git/rt-kit/approval/<branch>.json` — the mark: `planSha256`, `grillSha256`, `planPath` next to the old
-  fields.
+- `.git/rt-kit/approval/<branch>.json` — the mark: `planSha256` of the plan text and `planPath` next to
+  the old fields; `grillSha256` is no longer written or compared.
 - `.git/rt-kit/approval-legacy.json` — the marks without `H` that still hold, written once by the first
   call of the hook.
+- `planRunLimitSeconds` in the check settings of the tree, read from the main branch.
 
 ## Screens and states
 
@@ -168,6 +186,11 @@ An output longer than 24 000 bytes is cut in parts, and the proof needs all of t
 - **The proof is a canonical command, not an inference from free text.** Rejected: recognising `Read`,
   `cat -n` and partial reads — every variant is a new hole and a new scenario.
 - **The fingerprint replaces «the last write».** Clock times in the record mix zones; a hash does not.
+- **The run limit is 150 s by default and read from the main branch.** Six calls of the QA role on
+  RT-3959 went to the background after 180 s, each with a limit of 600 s. A branch does not raise its own
+  limit.
+- **A suite of the Input row runs once, and the step checks read its output.** The suites of the package
+  cannot run one case. Rejected: a case filter in every suite — a change of a hundred suites.
 
 ## Open questions
 
@@ -180,3 +203,6 @@ None.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
 - 2026-12-05 — RT-3954: the window about a plan waits for the hand-off of its file to the owner, subdomain `handed/`.
 - 2026-12-06 — RT-3947: the suites of a plan run side by side; an item «Файл добавлен» is read whole.
+- 2026-12-06 — RT-3977: the mark is held by the plan text; the course of work, the grill and the session
+  record no longer take it off. The claims of the plan moved into the subdomain `plan-claims`, the files of a branch against its plan into `plan-drift`. The run
+  limit comes from the main branch, 150 s by default; an Input suite runs once.

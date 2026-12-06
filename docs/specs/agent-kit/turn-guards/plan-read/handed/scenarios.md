@@ -14,8 +14,9 @@ Covered: `projects/agent-kit/tests/plan-handed.test.sh`, `projects/agent-kit/tes
 ### SC-AK-2274 — an edit of the plan asks for a new hand-off
 
 Given a hand-off of the file of the plan
-When a revision line changes the effective text, or the hand-off file is rewritten
+When a commit edits plan.md, or the hand-off file is rewritten
 Then the earlier hand-off is no proof, and the refusal names the file of the new fingerprint
+And a revision line of the progress leaves the earlier hand-off standing: the plan text is plan.md alone
 And a window that is not about a plan, and a plan already approved, are not judged
 
 Covered: `projects/agent-kit/tests/plan-handed.test.sh`.

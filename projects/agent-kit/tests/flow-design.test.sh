@@ -170,7 +170,7 @@ check('SC-AK-1974 — план без раздела', { text: plan('Текст.
 check('SC-AK-1974 — раздел стоит дважды', { text: `${LOST}\n${LOST}`, after: { 'x.md': 'y\n' } });
 check('SC-AK-1974 — план чужой ветки', { text: LOST, planBranch: 'RT-2-y', after: { 'x.md': 'y\n' } });
 check('SC-AK-1974 — ветки нет', { text: LOST, branch: '', after: { 'x.md': 'y\n' } });
-check('SC-AK-1974 — судится первая версия плана', { text: LOST, after: { [`${F}/plan.md`]: plan('Текст.') } }, GONE);
+check('SC-AK-1974 — судится последняя правка плана', { text: LOST, after: { [`${F}/plan.md`]: plan('Текст.') } });
 check('SC-AK-1974 — папка разобрана', { text: LOST, after: { [`${F}/plan.md`]: null } }, GONE);
 JS
 
