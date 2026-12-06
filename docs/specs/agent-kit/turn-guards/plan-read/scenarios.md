@@ -481,3 +481,43 @@ When the engine measures the step, the stage and the effective plan
 Then the first line is dropped and a done step is not measured again for it, and the other three act
 
 Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2333 — a caller outside the footprint
+
+Given a Modules row naming `src/a.mjs:run` and `src/a.mjs:stop`, an importing caller outside the footprint and one inside it, a TypeScript caller importing `./a`, a suite, a laid-out copy, and a file with its own `run`
+When the plan is judged
+Then the caller outside the footprint and the TypeScript caller are named, the rest are not; «вызовы не меняются» after `run` lifts it and does not lift `stop`
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2334 — a scenario number no text names
+
+Given a spec naming SC-XX-1, SC-XX-3 and SC-XX-9 and retiring SC-XX-4 in prose, a task plan naming SC-XX-2, and a plan naming SC-XX-2, 3, 4, 10, 7[0-9], 8( and one inside a check
+When the plan is judged
+Then only SC-XX-2 is named
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2335 — `grep -c` over several files
+
+Given nine step checks. Six are `grep -c` over two files, over a mask, with `-r`, `git grep -c`, one inside `bash -c` and `grep -c x a b | tail -1`. Three are `cat … | grep -c`, `grep -c -e x a.md` and `grep -c … | awk`
+When the plan is judged
+Then the first six are named with the form `cat … | grep -c`, the last three pass
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2336 — `plan-run` stops at the run limit, an Input suite runs once
+
+Given a run limit of 0.5 s on the main branch and 30 s on the branch, a value that is no number, a check that sleeps 1.5 s, and an Input suite that three step checks read
+When `plan-run` runs the plan
+Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 1.5 s, a bad value gives 170 s, the suite runs once, and a step over the kept output gives the line of the whole step, a failed suite too
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2337 — `plan-red` over the run limit gives no mark
+
+Given a run limit of 0.5 s, a plan whose red check takes 1 s, and one whose Input suite takes 1 s
+When `plan-red` runs
+Then no mark is written for either, and the refusal names the time and the slowest step or suite
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.

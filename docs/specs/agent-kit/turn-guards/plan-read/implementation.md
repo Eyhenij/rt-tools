@@ -9,6 +9,9 @@ statement: a removed statement is removed together with its line.
 - **Role records cannot be written by a tool or by a shell command naming their path.** — `projects/agent-kit/assets/checks/task-flow-script.mjs:GUARD_SETTINGS` — the role records among the guarded paths; `projects/agent-kit/assets/checks/flow-guard-run.mjs:guardContext`; scenario `SC-AK-2126`
 - **`qa-engineer` proves the run only by `plan-run` ending with `PLAN-RUN-END <H>`, without `dirty` and `timeout`.** — `projects/agent-kit/assets/checks/plan-run.mjs:runPlanText`; `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; scenario `SC-AK-2127`
 - **`plan-run` writes nothing.** — `projects/agent-kit/assets/checks/plan-run.mjs:runPlanText` — the fingerprints of the files before and after; scenario `SC-AK-2127`
+- **A suite of the Input row runs once per run.** — `projects/agent-kit/assets/checks/plan-run.mjs:checkRunner` — the kept output; `projects/agent-kit/assets/checks/plan-run.mjs:suitesOf`; scenario `SC-AK-2336`
+- **`plan-run` stops at the run limit and ends with `timeout`.** — `projects/agent-kit/assets/checks/plan-commands.mjs:runLimitMs` — the limit of the main branch; `projects/agent-kit/assets/checks/plan-run.mjs:runPlanText`; scenario `SC-AK-2336`
+- **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2337`
 - **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; scenario `SC-AK-2135`
 - **The answer of a background role is read from the hand-back record of the same agent id.** — `projects/agent-kit/assets/task-flow/source/session.mjs:roleRecords`; scenario `SC-AK-2134`
 
@@ -39,6 +42,9 @@ statement: a removed statement is removed together with its line.
 ## The claims of the plan
 
 - **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`
+- **A file that calls a symbol of the Modules row and is not named by the footprint refuses the plan.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault` — the row; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf` — the port `callers`; scenario `SC-AK-2333`
+- **A scenario number of the plan that no text of the tree names and that is below the highest of its prefix refuses the plan.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault` — the row; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf` — the port `scenarios`; scenario `SC-AK-2334`
+- **A step check `grep -c` or `git grep -c` over more than one file, a mask or `-r` refuses the plan, unless its output goes on into `awk` or `paste`.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; scenario `SC-AK-2335`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 
 ## The epic plan
