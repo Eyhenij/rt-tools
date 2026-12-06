@@ -434,6 +434,10 @@
     плана, а набор перед отправкой запрещает править уточнение после коммита плана. Новой ревизии у
     плана нет, отправку это не держит; противоречие двух правил пакета — вне выхода этого плана.
   - F4 списана: раздел передачи пишет хук перед сжатием, папка уходит в архив до следующего старта.
+- **Файл добавлен:** `projects/agent-kit/assets/hooks/skill-loaded.sh` — запись правил засчитывала
+  чтение части `SKILL.md` загрузкой, и гейт начала, который читает эту запись, пропускал вызовы после
+  чтения одной строки двух правил; находка `goal-critic` на круге ревью результата.
+- **Файл добавлен:** `.claude/hooks/skill-loaded.sh` — разложенная копия того же хука.
 - **Круг ревью результата 06.12 (`product-strategist`, `goal-critic`):**
   - Исправлено: чтение части `SKILL.md` (`limit` или `offset` дальше начала) засчитывалось загрузкой
     правила — `skill-gate-start.sh` и `skill-loaded.sh` считают только чтение целиком; случаи в наборах
@@ -464,8 +468,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 13 of 13 — шаги отмечены движком, кроме условия 12.2; ревизия fd909d97 одобрена владельцем 06.12, `plan-red` записал отметку
-- **Next step:** живое сжатие 12.2 заново — сессия, у которой первый вызов после автосжатия отказан
+- **Stage:** 13 of 13 — все шаги отмечены, условие 12.2 подтверждено живым сжатием 06.12 (журнал `b7788b80`); ревизия fd909d97 одобрена владельцем 06.12, `plan-red` записал отметку
+- **Next step:** сверка `qa-engineer` с планом, набор перед отправкой, разбор папки, PR черновиком.
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3965-start-context-rules-load/progress.md`; the plan lies next to it.
@@ -473,30 +477,25 @@ The progress in full — `docs/tasks/RT-3965-start-context-rules-load/progress.m
 ### Uncommitted
 
 ```
- M .claude/rt-kit/assignments.md
  M docs/tasks/RT-3965-start-context-rules-load/progress.md
-?? docs/plans/check-evasion-blocked.md
-?? docs/tasks/RT-3981-weaker-step-check-refused/
-?? docs/tasks/RT-3982-owner-notice-on-evasion/
-?? docs/tasks/RT-3983-check-bypass-refused/
-?? docs/tasks/RT-3984-stop-refusal-one-question/
-?? docs/tasks/RT-3985-owner-order-not-delegated/
+ M tools/session-time-rules.mjs
+ M tools/tests/session-time-rules.test.sh
 ```
 
 ### Commits over the main branch
 
 ```
-72bc86e33 docs(rt:agent-kit): предел plan-run 170 с уходит отдельной задачей по слову владельца (RT-3965)
-35c8ac5d0 docs(rt:agent-kit): ревизия fd909d97 одобрена, работа на этапе 12 (RT-3965)
-6347b3663 docs(rt:agent-kit): кэш наборов живёт один прогон плана (RT-3965)
-c00e222eb docs(rt:agent-kit): предел канонического прогона плана 170 с входит в ревизию задачи (RT-3965)
-63f5610fc docs(rt:agent-kit): проверки наборов читают итог одного параллельного прогона, строка успеха 12.2 снята (RT-3965)
-823438894 docs(rt:agent-kit): строка причины в уточнении задачи по требованию окна (RT-3965)
-6d3d7a7c7 docs(rt:agent-kit): замена проверок шагов подсчётом случаев откачена (RT-3965)
-938b8970e docs(rt:agent-kit): ход работы — ревизия 5f165fb4 прочитана ролями, окно одобрения упёрлось в строку причины (RT-3965)
-9979b068b docs(rt:agent-kit): шапка плана возвращена к коммиту плана (RT-3965)
-12f486f00 docs(rt:agent-kit): проверки шагов считают случаи набора, зелёность доказывает фаза наборов plan-run (RT-3965)
-… and 36 more
+c9ea4d78c fix(rt:agent-kit): часть файла правила не загрузка, потолок передачи не выше потолка хука после круга ревью результата (RT-3965)
+c2681cd49 Merge remote-tracking branch 'origin/main' into RT-3965-start-context-rules-load
+3d57dcf2a docs(rt:agent-kit): перенос номеров сценариев назван в спеке после сверки с планом (RT-3965)
+f822bdf67 docs(rt:agent-kit): предел прогона плана владелец поднимает сам, задача снята (RT-3965)
+f6a69bdf2 docs(rt:agent-kit): цена и отменённое задачи, предел прогона плана заведён RT-3992 (RT-3965)
+6c326f28f fix(rt:agent-kit): таблица решений снова в пределе 500 строк (RT-3965)
+ea9112b2c docs(rt:agent-kit): сценарии вывода старта перенесены на свободные номера SC-AK-2391…2399 (RT-3965)
+6d394c976 Merge remote-tracking branch 'origin/main' into RT-3965-start-context-rules-load
+5dcc7fbd6 docs(rt:agent-kit): уточнение задачи возвращено к коммиту плана (RT-3965)
+282e000c7 docs(rt:agent-kit): живое сжатие 12.2 — первый вызов после автосжатия отказан требованием начала (RT-3965)
+… and 46 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

@@ -39,7 +39,9 @@ const contentOf = (record) =>
 function ruleOf(use, rules) {
     const input = use.input ?? {};
     if (use.name === 'Skill' && rules.includes(input.skill)) return input.skill;
-    if (use.name === 'Read' && typeof input.file_path === 'string') {
+    // A read of a part of the file, with a limit or past its start, is no load: the gate judges so too.
+    const whole = input.limit == null && (input.offset == null || input.offset <= 1);
+    if (use.name === 'Read' && whole && typeof input.file_path === 'string') {
         const match = input.file_path.match(/\.claude\/skills\/([^/]+)\/SKILL\.md$/);
         if (match && rules.includes(match[1])) return match[1];
     }

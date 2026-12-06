@@ -29,6 +29,8 @@ one="$(use $B s1 Skill '{"skill":"task-flow"}'),$(result s1 false)"
 report 'one rule of the two is not enough' "$(count "[[${one},${bash_ok}]]")" 'task.launch=0/1'
 read="$(use $B d1 Read '{"file_path":"/x/.claude/skills/task-flow/SKILL.md"}'),$(result d1 false),$(use $B d2 Read '{"file_path":"/x/.claude/skills/task-delivery-loop/SKILL.md"}'),$(result d2 false)"
 report 'a Read of SKILL.md counts as a load' "$(count "[[${read},${bash_ok}]]")" 'task.launch=1/1'
+part="$(use $B p1 Read '{"file_path":"/x/.claude/skills/task-flow/SKILL.md","limit":1}'),$(result p1 false),$(use $B p2 Read '{"file_path":"/x/.claude/skills/task-delivery-loop/SKILL.md","offset":5}'),$(result p2 false)"
+report 'a Read of a part of SKILL.md is no load' "$(count "[[${part},${bash_ok}]]")" 'task.launch=0/1'
 report 'a compaction is a start of its own' "$(count "[[${skills},${bash_ok},${compact},${bash_ok}]]")" 'task.launch=1/1 task.compaction=0/1'
 blob="$(printf '{"type":"api-request-blob","message":{"role":"assistant","content":[{"type":"tool_use","id":"q1","name":"Bash","input":{"command":"ls"}}]}}')"
 report 'a copy of a request after a compaction is not a call' "$(count "[[${skills},${bash_ok},${compact},${blob},${skills},${bash_ok}]]")" 'task.launch=1/1 task.compaction=1/1'
