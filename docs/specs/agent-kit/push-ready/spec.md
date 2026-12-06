@@ -22,7 +22,7 @@ the running set, which no question before it can tell.
 - **The base of the PR** — the branch the PR of this branch will go into, not the one the set is counted
   against.
 - **The folder that cannot be taken apart** — a task folder with a step not done, an untouched footprint, or a
-  plan or a grill that differs from the commit of the plan.
+  working plan.md that differs from the plan text. A committed edit of plan.md is the plan text.
 
 ### What it is called in the interface
 

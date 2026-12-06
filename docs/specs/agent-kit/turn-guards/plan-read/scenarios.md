@@ -66,7 +66,7 @@ Then it is refused with «правка — в коммит плана, зате�
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2132 — a working plan that differs from the plan commit refuses any window
+### SC-AK-2132 — a working plan that differs from its last commit refuses any window
 
 Given a committed plan read by all roles and a working `plan.md` rewritten after them, without a mark and with a holding one
 When the hook judges any window
@@ -98,27 +98,19 @@ Then only the last passes, and the refusal of the second gives a ready prompt fo
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2136 — a replacement line changes the fingerprint and the mark stops holding
+### SC-AK-2136 — the mark holds the plan text and the taking-apart of the folder
 
-Given an approved plan with a mark, then a replacement line of the progress written to the working file and not committed
-When the effective plan is taken and the mark is checked
-Then `H` changes, the mark does not hold, and the window asks for roles and a new approval
-
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
-
-### SC-AK-2137 — the mark holds both fingerprints
-
-Given a mark with `planSha256`, `grillSha256` and `planPath`, then a grill edited after it
-When the mark is checked
-Then it does not hold
+Given an approved plan with a mark of its plan text, a word of an overrun outside the section of the decisions, and the commit that takes the folder apart
+When the mark is checked and the effective plan is taken
+Then the mark holds, and the taking-apart changes no fingerprint
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2138 — a legacy mark holds only from the list and until the first revision
+### SC-AK-2138 — a legacy mark holds from the list while the plan text is the same
 
-Given a mark without `H` in the legacy list, the same mark after a replacement line, and a mark without `H` whose window the measure counts unread
+Given a mark without `H` before the list is written, the same mark in the legacy list, a mark outside the list, and a mark without `H` whose window the measure counts unread
 When each is checked
-Then only the first holds
+Then the first two hold, the third is refused naming the list, and the last does not enter the list
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
@@ -162,134 +154,6 @@ Then it reports `unread: 8 of 8`
 
 Not covered: the record of the incident lies only on this machine; `projects/agent-kit/tests/real-data/plan-ask-live.sh --count` is run by hand, and step 5.4 of RT-3887 measured `unread: 8 of 8`.
 
-### SC-AK-2154 — a file the plan names passes
-
-Given an approved plan whose footprint names src/a.mjs by its exact path and whose Modules row names src/b.mjs:run
-When the branch changes both files and `plan-drift-call` runs
-Then the verdict is `{"refuse":false}`
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2155 — a file outside the plan is refused by name
-
-Given the same plan and a branch that also changes src/c.mjs, which the plan names neither by path nor by a directory
-When `plan-drift-call` runs
-Then it refuses and names src/c.mjs; a directory or a mask in the footprint names nothing, and a bare file name names only the file of that name in the root
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2156 — a deleted, an untracked and a renamed file are judged as changed
-
-Given a branch that deletes an unnamed file, leaves an unnamed untracked file and renames a named file to an unnamed path
-When `plan-drift-call` runs
-Then it refuses and names the deleted file, the untracked file and the new name
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2157 — a copy laid out from the package is named by its resource
-
-Given a plan naming projects/agent-kit/assets/hooks/x.sh and a branch changing it and its copy .claude/hooks/x.sh, whose header names the resource hooks/x.sh
-When `plan-drift-call` runs
-Then the copy passes; a copy whose resource the plan does not name is refused
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2158 — the service directories pass
-
-Given a branch changing files under `docs/tasks/`, `docs/archive/`, `docs/plans/` and the proposals of the tree
-When `plan-drift-call` runs
-Then none of them is named
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2159 — a branch without a plan and with code is refused
-
-Given a task branch with no plan commit and a branch without a task key, each changing a file outside the documents, and the main branch doing the same
-When `plan-drift-call` runs on each
-Then the first two are refused with «план не одобрен», and the main branch is not judged
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2160 — a mark that does not hold refuses
-
-Given a plan approved for an older fingerprint and a branch whose files the plan names
-When `plan-drift-call` runs
-Then it refuses with «план изменён после одобрения: роли и окно»
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2161 — a light plan with a diff of the full path refuses
-
-Given a plan with `**Path:** лёгкий` and a branch whose diff the review path calls full
-When `plan-drift-call` runs
-Then it refuses with «роли и окно»
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2162 — a file past its budget refuses
-
-Given a Budget row with src/a.mjs up to 10 lines and the branch growing it to 12
-When `plan-drift-call` runs
-Then it refuses and names the file with both numbers
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2163 — the line «Файл добавлен» widens the footprint and asks for the roles again
-
-Given an approved plan and a progress line `- **Файл добавлен:** src/c.mjs — <reason>`
-When the effective plan is taken and `plan-drift-call` runs
-Then src/c.mjs is named, the fingerprint changes and the mark stops holding until the roles read it and `plan-red` runs
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2164 — a merge brings no file of the base, and an edit inside it stands only in a file of both sides
-
-Given a branch that merged its base, a merge that resolved a conflict in a file both sides changed, and a merge that edited a third file
-When `plan-drift-call` runs
-Then the files of the base are not judged, the resolved file passes, and the third file is refused
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2165 — the epic branch judges the tasks merged after the hook and its own commits
-
-Given an epic branch with a task merged before the first commit carrying `plan-drift-stop.sh`, the merge that carried it, a task merged after it with a file outside its plan and an own commit with code
-When `plan-drift-call` runs on the epic branch
-Then the earlier task is history, the carrying merge is judged by its task plan, the later task is refused with its key, and the own commit is refused with «код эпика приходит слиянием задачи»
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2166 — a branch on the server ahead of the check refuses
-
-Given a branch whose server copy holds a commit with a file outside the plan that the local branch no longer has
-When `plan-drift-call` runs at the end of a turn
-Then it refuses with «ветка ушла мимо проверки»
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2167 — the key `--branch` judges a named branch without checking it out
-
-Given the checked-out branch A and a branch B with a file outside its plan
-When `plan-drift-call --branch B` runs
-Then it judges B by its own plan and leaves the working copy on A
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2168 — a push without the role's check of the result against the plan refuses
-
-Given a task branch with an approved plan and a code commit, and no finished `qa-engineer` turn that read every part of `plan-diff-read` by the bare command and ended with `PLAN-DIFF <D> <H> match` for the current diff
-When `plan-drift-call --push` runs
-Then it exits 1 with «роль не сверила итог с планом» and the ready command; a check of an older diff or a command with a prefix does not count, and the matching check passes
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2169 — the role found an edit outside the plan
-
-Given a finished `qa-engineer` turn that read every part of the current diff and ended with `PLAN-DIFF <D> <H> drift`
-When `plan-drift-call --push` runs
-Then it exits 1 with «роль нашла правку мимо плана: пересмотр или откат»
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
 ### SC-AK-2170 — a window about a plan on the main branch refuses
 
 Given the checked-out main branch
@@ -314,70 +178,6 @@ Then it writes the approval mark of the branch with the epic plan fingerprint an
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2173 — the end of a turn and the push judge the branch by the same command
-
-Given a task branch with an approved plan
-When the turn ends after a commit with a file outside the plan, or the engine of the check is broken
-Then `plan-drift-stop.sh` refuses the end of the turn and names the file or the broken check. A turn inside the plan ends silently, and the push set prints `plan-drift-call --push`
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2174 — a step check that runs a test suite by its exit code is a false claim
-
-Given a plan whose step check runs a test suite — a suite path, `pnpm test`, `nx test`, `jest` or `vitest` — and expects `exit N`
-When the claims of the plan are judged
-Then the step is named with «a test run is expected by its count of passed tests». A check `grep -q … → exit 1` and a suite check by its count pass
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2175 — a budget below the lines of the file is a false claim
-
-Given a plan whose Budget gives an existing file «up to N» and the file has more than N lines on the judged tree
-When the claims of the plan are judged
-Then the path is named with both numbers. «plus N», a new file and a file the row says «сокращается» («shrinks») pass
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2176 — a coupling «was» other than the count of the command is a false claim
-
-Given a plan whose Coupling row names `<path>` outgoing W → M, and `check-coupling.mjs` counts other than W outgoing links on the judged tree
-When the claims of the plan are judged
-Then the path is named with both numbers. A new file counts 0, and a command that does not answer refuses
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2177 — a code file of the footprint without a coupling number is a false claim
-
-Given a plan whose footprint row «Code (правится)» names a code file the coupling command reads
-When the claims of the plan are judged
-Then a file with no outgoing number in the Coupling row is named. A file the command does not read passes
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2178 — more new Modules paths than promised is a false claim
-
-Given a plan whose Modules row names paths absent on the judged tree
-When their count is above «new code files: N»
-Then the plan is refused with the paths and N
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2179 — a false claim refuses the write, the window and the command
-
-Given a plan with a false claim on the branch of its task
-When it is written, when a window about it is asked while its mark does not hold, and when `plan-claims` runs
-Then the write is refused by a text that starts with «the decision of the plan» or «the check of step», the window is refused before the proofs of the roles, and the command prints the claims and exits 1. A template still filled in and an approved plan are not judged at the write; the last edit of a template is
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2180 — an epic branch finds the task of a merge made by the button
-
-Given an epic branch with a merge whose text names the task key and no branch, `[RT-1] … (#N)`
-When the end of the turn judges the epic branch
-Then the folder `docs/tasks/RT-1-*/plan.md` added in the history of the second parent gives the plan, and a merge inside it passes; a text with no key or no such folder is refused as before
-
-Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
 ### SC-AK-2181 — the rerun of a step on an older progress sees the decisions of the last one
 
 Given a step whose rerun before the PR puts back the progress from before its mark
@@ -386,21 +186,126 @@ Then the revisions of the committed progress count, and a new decision of the wo
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2182 — a file of the root is named by its name
+### SC-AK-2322 — the course of work keeps the mark
 
-Given a plan whose footprint names `package.json`, `.npmrc` and the bare word `delivery`, and a branch that changes `package.json`, `.npmrc`, `delivery` and sub/package.json
-When `plan-drift-call` runs
-Then `package.json` and `.npmrc` pass, while `delivery` and sub/package.json are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
+Given an approval mark of the plan text, then a replaced step check, an overrun and a waiver among the decisions, a line «Файл добавлен» and an overrun item in a commit text
+When the mark is judged after each
+Then it holds every time
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2323 — the grill keeps the mark
+
+Given an approval mark, then the grill edited on the disk, the edit committed, the grill gone from the disk and another grill on the disk than in the history
+When the mark is judged after each
+Then it holds every time
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2324 — only an edit of plan.md takes the mark off
+
+Given an approval mark, then plan.md edited on the disk, plan.md with trailing spaces only, the edit committed, a new mark of the new text, and the folder taken apart
+When the mark is judged after each
+Then the edit on the disk refuses with the move «commit the edit of the plan», trailing spaces hold, the committed edit refuses, the new mark holds, and the taken-apart folder holds
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2325 — a mark of the former edition holds while the text is the same
+
+Given a mark with a fingerprint of the effective plan of its time, a mark without a fingerprint in the list after a replacement line, and one outside the list
+When the mark is judged with the plan text unchanged
+Then the first two hold, and the third is refused naming the list
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2326 — the session record is confirmed when the mark is written, not on every reading
+
+Given a mark whose session record is deleted, one whose record no longer holds the answer, one without a place, and `plan-red` with no session record
+When the mark is judged, an edit of the engine is made, exit 5 is measured, and `plan-red` runs
+Then the first two hold and pass, the third is refused, and `plan-red` writes no mark
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/flow-step-guard.test.sh`, `projects/agent-kit/tests/task-flow-script.test.sh`.
+
+### SC-AK-2327 — the roles and the window read the plan text
+
+Given roles that read the plan, then a revision line in the progress and an overrun item in a commit text
+When `plan-read`, `plan-window` and `plan-ask-call` run
+Then the fingerprint is the same, the preview holds no course of work, and the reading of the roles still opens the window
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2328 — «план изменён после одобрения» only after an edit of plan.md
+
+Given an approved plan and code on the branch, then revision lines in the progress, then an edit of plan.md
+When `plan-drift-call` runs after each
+Then the first names no change of the plan, and the second names it
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2183 — a code file of the root in the footprint takes a coupling number
+### SC-AK-2329 — a rebase keeps the mark, and `plan-red` judges the plan text
 
-Given a plan whose row «Код (правится)» names `eslint.config.mjs`, and a Modules row whose description carries the bare name `plan-drift.mjs`
-When the claims of the plan are judged
-Then `eslint.config.mjs` without a number in the row Coupling is an error and with one passes; the bare name in Modules is no new path
+Given a branch rebased with the same plan text, an old mark from the list after the rebase, and plan.md edited on the disk
+When the mark is judged and `plan-red` runs
+Then the marks hold, and `plan-red` refuses the edit on the disk before any check
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2330 — the readers of the plan take the new text and the old start of the work
+
+Given a plan edited by a later commit, then the folder taken apart
+When `git.lastChangedBy`, `planOfBranch` and `planTextAt` read the plan
+Then they name one commit of the text, the start of the work stays the commit that added the plan, and after the taking-apart the text is that of the last edit
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2331 — the step reads the last edit of the plan, and the grill grows
+
+Given a new branch with a committed edit of the plan, an uncommitted edit of plan.md, and a grill edited after the plan, also in a taken-apart folder
+When the engine measures a step
+Then the first measures the check of the last edit, the second is refused naming plan.md, and the grill refuses nothing
+
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/task-flow-script-archive.test.sh`.
+
+### SC-AK-2332 — a replacement line of an old check does not cover the edited check
+
+Given a replacement line committed before an edit of plan.md that changed its step, one of a step the edit did not touch, one written in the commit of the edit, and an old line repeated after it
+When the engine measures the step, the stage and the effective plan
+Then the first line is dropped and a done step is not measured again for it, and the other three act
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2336 — `plan-run` stops at the run limit, an Input suite runs once
+
+Given a run limit of 0.5 s on the main branch and 30 s on the branch, a value that is no number, a check that sleeps 5 s, and an Input suite that three step checks read
+When `plan-run` runs the plan
+Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 4 s, and a bad value gives 150 s. The suite runs once. A step over the kept output gives the line of the whole step, a failed suite too
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2337 — `plan-red` over the run limit gives no mark
+
+Given a run limit of 0.5 s, a plan whose red check takes 0.7 s, and one whose Input suite takes 0.7 s
+When `plan-red` runs
+Then no mark is written for either, and the refusal names the time and the slowest step or suite
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2338 — the guard asks the owner about a new line of the owner
+
+Given an approved plan whose Sign line names a suite and the range SC-AK-90001…SC-AK-90003, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
+And, apart, a replacement outside the Sign line, an overrun about another suite and number, and a line «Файл добавлен»
+When the guard of the course of work judges each edit
+Then each line of the first group is the owner's decision with its reason, and each of the second passes
+
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2339 — `plan-red` after a committed edit runs on the tree of the start of the work
+
+Given a step done and committed, then a committed edit of the plan that adds a step over the same output
+When `plan-red` runs, then runs with a former mark of the same plan text, then with a mark of the former text
+Then both checks are red on the tree of the commit that added the plan; the mark of the same text gives its red output and no check runs; the mark of the former text runs the new text whole
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
 
 ### SC-AK-2184 — the run of a plan names where its limit ran out
 
@@ -434,14 +339,6 @@ Then each of the first four names five numbers, and the last three name their tw
 
 Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
 
-### SC-AK-2188 — a taken number after «new:» refuses the write of the plan
-
-Given a tree whose spec has the heading `### SC-AK-7`, and a plan whose row «Input» says `new: SC-AK-7…SC-AK-8`
-When the claims of the plan are checked
-Then the write is refused, and the refusal names `SC-AK-7` as a scenario of the tree. `SC-AK-8` alone passes
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
 ### SC-AK-2189 — a new test suite is not a new code file of the Budget
 
 Given a Budget of «new code files: 1», a head that adds one code file and one test suite
@@ -450,28 +347,7 @@ Then the Budget holds; a second new code file breaks it. «new code files: 0» q
 
 Covered: `projects/agent-kit/tests/flow-design.test.sh`.
 
-### SC-AK-2190 — a revision the roles read keeps the approval
-
-Given an approved plan, then a replacement line of a step outside the Sign line, red on the tree of the plan, or lines «превышение» about a path and «Файл добавлен»
-And «превышение» about a suite and a scenario outside the Sign line
-And, apart, a line of the owner the window approved, then a new line «превышение» about a path
-And the roles read the new `H` canonically in another session than the owner's answer
-When `plan-red` runs
-Then the mark gets the new fingerprint and keeps the place of the owner's former answer, and the measure meets the exit of the approval
-
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
-
-### SC-AK-2191 — a line of the owner, a changed grill or a tree without roles keeps no approval
-
-Given an approved plan, then a revision that waives a step or a stage, replaces a step of the Sign line, reads the task folder, carries the owner's word or replaces a check by one green at the plan commit
-And a waiver of a bare «N.M», the owner's word with a typographic apostrophe, and «превышение» about a suite or a scenario of the Sign line
-And, apart, roles that read the former `H`, a grill changed after the approval, a tree without roles of the path
-When `plan-red` runs
-Then the mark keeps its former fingerprint, and the output names the reason and the owner's window
-
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
-
-### SC-AK-2192 — the guard asks the owner only on the replacement of a step of the Sign line
+### SC-AK-2192 — the guard asks the owner on the replacement of a step of the Sign line
 
 Given a progress edit that adds a replacement line of a step, in a plan whose Sign line names the step's command, and in a plan whose Sign line does not
 When the guard of the course of work judges each

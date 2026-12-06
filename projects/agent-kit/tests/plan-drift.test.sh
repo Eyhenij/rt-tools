@@ -177,16 +177,24 @@ report "SC-AK-2162 — рост ровно на plus N — проход" "$(fiel
 out="$(drift "$R" true false)"
 report "SC-AK-2162 — рост сверх plus N — отказ" "$(names "$out" 'src/a.mjs: 4 строк, бюджет 3')" названо
 
-# --- SC-AK-2163 — строка «Файл добавлен» расширяет след и меняет отпечаток ----------------------------
+# --- SC-AK-2163 — строка «Файл добавлен» расширяет след, отметка держится ------------------------------
 R="$TMP/t9"
 (tree "$R" RT-10-probe)
 (cd "$R" && printf 'c\n' >src/c.mjs && commit_all code)
+HP="$(cd "$R" && node --input-type=module -e "const g = (await import('$ASSETS/task-flow/source/git.mjs')).open(); console.log((await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, 'docs/tasks/RT-10-probe')?.hash)")"
 before="$(cd "$R" && node --input-type=module -e "const { planHash, effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs'); const fs = await import('node:fs'); console.log(planHash(effectivePlan(fs.readFileSync('docs/tasks/RT-10-probe/plan.md','utf8'), fs.readFileSync('docs/tasks/RT-10-probe/progress.md','utf8'))))")"
 (cd "$R" && printf -- '- **Файл добавлен:** src/c.mjs — нужен для разбора\n' >>docs/tasks/RT-10-probe/progress.md)
 after="$(cd "$R" && node --input-type=module -e "const { planHash, effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs'); const fs = await import('node:fs'); console.log(planHash(effectivePlan(fs.readFileSync('docs/tasks/RT-10-probe/plan.md','utf8'), fs.readFileSync('docs/tasks/RT-10-probe/progress.md','utf8'))))")"
-report "SC-AK-2163 — строка «Файл добавлен» меняет отпечаток" "$([ "$before" != "$after" ] && echo сменился || echo тот же)" сменился
+report "SC-AK-2163 — строка «Файл добавлен» входит в действующий план" "$([ "$before" != "$after" ] && echo сменился || echo тот же)" сменился
 out="$(drift "$R" true false)"
 report "SC-AK-2163 — добавленный файл назван планом" "$(field "$out" .refuse)" false
+# Отметка на отпечаток plan.md, снятый до строки: проверка отметки движка после строки.
+: >"$TMP/x.jsonl"
+held="$(cd "$R" && node --input-type=module -e "
+const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
+const mark = { answer: 'Одобряю план RT-10', place: { record: '$TMP/x.jsonl', uuid: 'u' }, planPath: 'docs/tasks/RT-10-probe/plan.md', planSha256: '$HP' };
+console.log(approvalFault(mark, 'RT-10') === null)" 2>&1)"
+report "SC-AK-2163 — после строки отметка держится, plan-drift-call не отказывает" "$held,$(field "$(drift "$R" "$held" false)" .refuse)" true,false
 
 # --- SC-AK-2164 — слияние базы и правка внутри слияния -----------------------------------------------
 R="$TMP/t10"
@@ -355,5 +363,28 @@ last=$'## Decisions\n\n- **Превышение a.** x\n- **Файл добав�
 report "SC-AK-2181 — перемер шага на старом ходе работы видит решения последней версии" "$(rerun_hash "$older" "$last")" "$(rerun_hash "$last" "$last")"
 newer=$'## Decisions\n\n- **Превышение a.** x\n- **Превышение b.** z\n'
 report "SC-AK-2181 — новое решение рабочей копии входит в план" "$( [ "$(rerun_hash "$newer" "$older")" = "$(rerun_hash "$newer" "$newer")" ] && echo yes)" yes
+
+# --- SC-AK-2328 — «план изменён после одобрения» — только после правки plan.md ------------------------------
+# Метку судит настоящая проверка отметки: отпечаток текста плана в общей папке git.
+real_drift() {
+    (cd "$1" && node --input-type=module -e "
+const { readFileSync } = await import('node:fs');
+const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
+const { runDriftCommand } = await import('$DRIFT');
+const holds = (b) => approvalFault(JSON.parse(readFileSync('.git/rt-kit/approval/' + b + '.json', 'utf8')), b.split('-').slice(0, 2).join('-')) === null;
+console.log(runDriftCommand('plan-drift-call', [], { root: process.cwd(), holds, pathFull: () => false, records: () => [] }).lines.join('\n'));" 2>&1)
+}
+R="$TMP/t28"
+(tree "$R" RT-28-probe)
+(cd "$R" && mkdir -p .git/rt-kit/approval && node --input-type=module -e "
+const g = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const at = (await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, 'docs/tasks/RT-28-probe');
+console.log(JSON.stringify({ answer: 'Одобряю план RT-28', plan: at.base, place: { record: 'x.jsonl', uuid: 'u' }, planSha256: at.hash, planPath: 'docs/tasks/RT-28-probe/plan.md' }));" >.git/rt-kit/approval/RT-28-probe.json)
+(cd "$R" && printf -- '- **Check of step 1.1 replaced:** `test -f x` → exit 0\n- **Превышение** бюджета `src/a.mjs` — довод назван.\n' >>docs/tasks/RT-28-probe/progress.md && printf 'a2\n' >src/a.mjs && commit_all code)
+out="$(real_drift "$R")"
+report "SC-AK-2328 — строки пересмотра в progress — «план изменён» не пишется" "$(names "$out" 'план изменён после одобрения')" 'не названо'
+(cd "$R" && printf '\nправка плана\n' >>docs/tasks/RT-28-probe/plan.md && commit_all 'docs: план правлен')
+out="$(real_drift "$R")"
+report "SC-AK-2328 — правка plan.md — «план изменён после одобрения»" "$(names "$out" 'план изменён после одобрения')" названо
 
 suite_result "план и ветка"

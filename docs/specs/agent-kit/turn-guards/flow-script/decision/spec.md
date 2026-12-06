@@ -33,7 +33,8 @@ an item of the refusal at the end of a turn.
 
 ## Rules
 
-- **Exit 8 holds while the code of the head differs from the decision of the plan as the first commit of the plan wrote it.**
+- **Exit 8 holds while the code of the head differs from the decision of the plan text.** The plan text is plan.md of
+  the newest commit that added or changed it; an edit of it takes the approval off, so the approved text is judged.
 - **A place of the modules or the patterns is declared in a file its path names, and a place written to be removed is declared in none.** A comment, an import and a call declare nothing. A short path names the files of the tree that end with it and are no laid-out copy. A place after «отброшено» is not promised; «переезжает в» judges the target.
 - **A suite of an input row stands, carries a scenario number of its row and was touched by the branch or carried the number before.**
 - **A new file of code is named by the modules or by an exact path of the footprint; a suite, a laid-out copy and a text are free.**
@@ -72,7 +73,7 @@ Not applicable: a mismatch holds a state, it is no refusal of a call.
 
 ## Data
 
-The plan as its first commit wrote it, the files of the head, the own commits after the plan with
+The plan text, plan.md of the newest commit that added or changed it, the files of the head, the own commits after the plan with
 their texts, the progress at its last version, and the answer of `check-coupling.mjs --base=<revision>`
 kept in `<common directory of git>/rt-kit/coupling`.
 

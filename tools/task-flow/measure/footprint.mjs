@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/measure/footprint.mjs · be69f90c2da0 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/measure/footprint.mjs · 03f16e956e97 · правится надстройкой, не здесь
 /**
  * The measurer «measure.footprint» — exit 8: after the commit of the plan the branch changed at least
  * one file under every path of every footprint row marked «(правится)», and the directory of the
@@ -18,7 +18,7 @@ export function touched({ git, design }) {
         const folder = taskFolder(branch);
         const sha = git.addedBy(`${folder}/plan.md`);
         if (!sha) return false;
-        const plan = git.versionAt(`${folder}/plan.md`, sha) ?? '';
+        const plan = git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) ?? '';
         const commits = git.commits();
         const after = commits.slice(commits.findIndex((c) => c.sha === sha) + 1);
         const changed = after.flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);

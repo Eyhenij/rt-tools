@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gather everything needed to push a branch, open a PR and update CHANGELOG.
+# Gather everything needed to push a branch and open a PR.
 # Deterministic, single call.
 #
 # Some setups route bare git/gh through an account-selection shim that errors;
@@ -49,13 +49,11 @@ $GIT diff --name-only "$BASE...HEAD" \
     | grep '^projects/' | cut -d/ -f1,2 | sort -u || echo "none"
 
 echo
-echo "=== CHANGELOG FILES IN AFFECTED PROJECTS ==="
+echo "=== PACKAGE VERSIONS IN AFFECTED PROJECTS ==="
 for proj in $($GIT diff --name-only "$BASE...HEAD" | grep '^projects/' | cut -d/ -f1,2 | sort -u); do
-    cl="$proj/CHANGELOG.md"
-    if [ -f "$cl" ]; then
+    if [ -f "$proj/package.json" ]; then
         ver="$(grep -m1 '"version"' "$proj/package.json" 2>/dev/null | sed 's/[^0-9.]//g' || true)"
-        echo "$cl  (package version: ${ver:-?})"
-        echo "  top line: $(head -1 "$cl")"
+        echo "$proj  (package version: ${ver:-?})"
     fi
 done
 
