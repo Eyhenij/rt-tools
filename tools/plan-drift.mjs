@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-drift.mjs · f83584cb05f7 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-drift.mjs · af29dde5d724 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -125,7 +125,7 @@ function taskFault(git, root, branch, base, ctx) {
     const faults = [];
     const named = namedBy(namedOf(plan.text), root);
     const code = files.filter((file) => !documentOf(file));
-    if (code.length > 0 && !ctx.holds(branch, plan.sha)) faults.push('план изменён после одобрения: роли и окно');
+    if (code.length > 0 && !ctx.holds(branch)) faults.push('план изменён после одобрения: роли и окно');
     if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push('лёгкий план, дифф полного пути: роли и окно');
     const outside = files.filter((file) => !named(file));
     const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));

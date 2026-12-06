@@ -1,13 +1,10 @@
 /**
- * Which lines of a revision of an approved plan go to the owner. A line the roles read with `ok` keeps
- * the approval, `plan-red` writes the mark anew with the owner's former answer; a line named here takes
- * the approval back to the owner's window. The decision reads the text of the plan and the lines alone:
- * no disk, no record, no engine.
+ * Which lines of the course of work go to the owner. A line of the progress does not touch the approval:
+ * the guard of the progress asks the owner about a new line named here, and the owner allows or forbids
+ * the edit. The decision reads the text of the plan and the lines alone: no disk, no record, no engine.
  *
  *   signSteps(planText) → [number]  the steps whose check stands in a command of the Sign line
  *   ownerRevisions(planText, lines, folder, numbersOf) → [reason]  the lines that go to the owner
- *   revisionLines(effectiveText) → [line]  the lines of the revisions of an effective plan; a mark keeps
- *                                   them, and only a line it does not hold is judged again
  */
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -31,8 +28,6 @@ function signOf(planText) {
     const end = rest.findIndex((line) => !/^\s{2,}\S/.test(line));
     return [lines[at], ...rest.slice(0, end < 0 ? rest.length : end)].join(' ');
 }
-
-export const revisionLines = (text) => (String(text ?? '').split(/^## Revisions$/m).slice(1).at(-1) ?? '').split('\n').filter((line) => line.trim());
 
 /** A step stands in the Sign line when its command equals a command there, or one with a space holds the other. */
 export function signSteps(planText) {

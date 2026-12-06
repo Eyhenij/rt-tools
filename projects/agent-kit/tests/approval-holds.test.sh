@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2322…SC-AK-2332: отметку одобрения держит текст плана. Ход работы, разбор, новая
+# Сценарии SC-AK-2322…SC-AK-2332 и SC-AK-2339: отметку одобрения держит текст плана. Ход работы, разбор, новая
 # сессия и перебазирование её не снимают; снимает только правка plan.md.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке. Отметка судится тем же
@@ -131,8 +131,24 @@ printf '[{"branch":"%s","plan":"%s","planPath":"%s/plan.md"}]\n' "$BR" "$BASE" "
 report "SC-AK-2329 — старая отметка из списка после перебазирования — держит" "$(fault '{ planPath: undefined }')" holds
 rm -f "$R/$LEGACY"
 BASE="$(in_r git rev-parse HEAD)"
+red() { (cd "$R" && RT_FLOW_RECORDS_HOME="$TMP/records" RT_FLOW_TRANSCRIPT="$TMP/x.jsonl" node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
+printf '    2. Второй шаг\n' >>"$R/$F/plan.md"
+OUT="$(red)"
+report "SC-AK-2329 — plan-red при правке на диске — отказ с ходом, проверки не идут" "$(printf '%s' "$OUT" | grep -c 'commit the edit of the plan')/$(printf '%s' "$OUT" | grep -c '^1\.1 ')" 1/0
+reset_to "$BASE"
 printf 'готово\n' >"$R/out.txt" && commit 'feat: шаг 1.1 сделан'
 printf '    2. Второй шаг\n       Check: `cat out.txt 2>/dev/null` → `готово`\n' >>"$R/$F/plan.md" && commit 'docs: план правлен'
+
+# --- SC-AK-2339 — plan-red после закоммиченной правки: дерево начала работы, итоги по отпечатку -----------
+report "SC-AK-2339 — plan-red после закоммиченной правки при сделанном шаге — красный на дереве начала работы" "$(red | grep -cE '^1\.[12] red')" 2
+APPROVAL="$R/$(in_r git rev-parse --git-common-dir)/rt-kit/approval/$BR.json"
+mkdir -p "$(dirname "$APPROVAL")"
+red_mark() { printf '{"answer":"Одобряю план RT-1","planSha256":"%s","red":{"1.1":"exit 1, ","1.2":"exit 1, "}}\n' "$1" >"$APPROVAL"; }
+red_mark "$(text_hash)"
+report "SC-AK-2339 — метка того же текста — итоги прежней метки, проверки не идут" "$(red | grep -c 'red by the mark of this plan text')" 1
+red_mark "$HT"
+report "SC-AK-2339 — метка прежнего текста — новый текст запускается целиком" "$(red | grep -cE '^1\.[12] red')" 2
+rm -f "$APPROVAL"
 
 
 # --- SC-AK-2330 — читатели плана берут новый текст и прежнее начало работы ---------------------------------

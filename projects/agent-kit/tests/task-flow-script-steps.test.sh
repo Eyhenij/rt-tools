@@ -395,8 +395,7 @@ tf_legacy() {
         git checkout -q -b "$branch"
         mkdir -p "docs/tasks/$branch"
         printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo раз` → `раз`\n' > "docs/tasks/$branch/plan.md"
-        git add -A
-        "${TF_G[@]}" commit -q -m plan
+        git add -A && "${TF_G[@]}" commit -q -m plan
         printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo два` → `два`\n' > "docs/tasks/$branch/plan.md"
         git add -A
         "${TF_G[@]}" commit -q -m edit

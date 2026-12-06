@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · df08a6ed201b · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · ea782f6802b2 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -15,7 +15,7 @@
  * `approvalOf` of the engine, the same rule the mark check uses. Another answer gives no mark. A tree
  * that names `planRolesCommand` in its check settings is asked whose voices the plan needs: the command
  * gets the path of the plan text, and the answer `none` lifts the roles — the approval must then be
- * later than the plan commit. The record counts only when it
+ * later than the commit of the last edit of plan.md. The record counts only when it
  * is a session record of this repository. The mark carries the answer, the place of the answer — the
  * record and the uuid of its entry — the commit of the plan, its fingerprint and the red output of
  * every step.
@@ -34,15 +34,14 @@ import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
-import { causeProblem, decisionProblems, scenariosOf } from './flow-decision.mjs';
+import { causeProblem, decisionProblems } from './flow-decision.mjs';
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
-import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, replacedCheck, runCheck } from './flow-step.mjs';
+import { StepRefused, approvalFault, openRecords, planOfBranch } from './flow-step.mjs';
 import { lightOf, planProofFault, planWindow, runLimitMs } from './plan-commands.mjs';
 import { claimsOf } from './plan-claims.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
 import { checkRunner, suitesOf } from './plan-run.mjs';
-import { ownerRevisions, revisionLines } from './plan-revised.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
 // The rule of an approving answer lies with the engine: next to it where it is laid out, one level up in the package.
@@ -56,7 +55,7 @@ if (!TEXT) throw new Error(`flow-plan: the engine measurer task-flow/measure/tex
 const { agreementLines } = await import(pathToFileURL(TEXT).href);
 // The effective plan and the role records lie with the sources of the engine, laid out the same way.
 const sourceOf = async (name) => import(pathToFileURL([join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path))).href);
-const { effectivePlan, planHash, planOf } = await sourceOf('plan-text.mjs');
+const { effectivePlan, planHash, planTextAt } = await sourceOf('plan-text.mjs');
 const { roleRecords } = await sourceOf('session.mjs');
 
 const AGREEMENT_FORMS =
@@ -153,7 +152,8 @@ export function planAskInput(root, source) {
 }
 
 /** Whether the approval mark of a branch holds the plan text: the window and the check of the files ask it. */
-export const holdsOf = (root, source) => (branch) => approvalFault(source('marks').approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch) === null;
+export const holdsOf = (root, source) => (branch) =>
+    approvalFault(source('marks').approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch) === null;
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
 const decisionRefusal = (text) =>
@@ -358,40 +358,6 @@ function epicRed(epic, marks, record) {
     return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
 }
 
-/**
- * A revision keeps the owner's answer of the same plan commit and grill, found at the place of the mark, when the roles read the
- * new fingerprint with `ok`, no line goes to the owner and every replaced check is red at the plan commit. Null: the window decides.
- */
-function revisedMark({ git, steps, marks }, model, plan, task, file, limitMs) {
-    const [root, folder] = [gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`];
-    const [prior, current] = [marks.approval(plan.branch), planOf(git, folder)];
-    if (!prior?.place?.uuid || !prior.planSha256 || prior.plan !== plan.sha || !current || prior.planSha256 === current.hash) return null;
-    const say = (why) => (console.log(`plan-red: the revision does not keep the approval — ${why}`), null);
-    const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
-    if (prior.grillSha256 !== grill) return say('the grill changed after the approval');
-    if (pathRoles(root, plan.text).length === 0) return say('no role of the path reads it');
-    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
-    if (fault) return say(fault.text);
-    const entry = openRecords().holds(prior.place.record) ? openRecords().entry(prior.place.record, prior.place.uuid) : null;
-    if (!entry || !approvalOf(entry, task)) return say('the place of the mark holds no approving answer of the owner');
-    const [lines, seen] = [revisionLines(current.text), new Set(prior.revisions ?? [])]; // the owner saw the lines of the mark
-    const [revisions, owner] = [lines.join('\n'), ownerRevisions(plan.text, lines.filter((line) => !seen.has(line)), folder, scenariosOf)];
-    if (owner.length > 0) return say(`${owner.join('; ')} — the owner approves it in the window`);
-    const replaced = steps.ofPlan(plan.text).map((step) => ({ number: step.number, ...replacedCheck(revisions, step.number, step) })).filter((one) => one.replaced);
-    const [red, tree] = [{ ...prior.red }, replaced.length > 0 ? planTree(plan.sha) : null];
-    try {
-        for (const one of replaced) {
-            const run = runCheck(one.command, limitMs, tree.cwd);
-            if (!run.timedOut && (compareExpected(model.expect, one.expected, run.code, run.output)?.matched ?? true)) return say(`the new check of step ${one.number} is green at the plan commit, or its expected result is in no form`);
-            red[one.number] = run.timedOut ? 'the limit ran out' : `exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`;
-        }
-    } finally {
-        tree?.remove();
-    }
-    marks.writeApproval(plan.branch, { ...prior, red, planSha256: current.hash, grillSha256: grill, revisions: lines });
-    return console.log(`plan-red: the revision keeps the approval «${prior.answer}» — fingerprint ${current.hash.slice(0, 12)}`), 0;
-}
-
 /** Runs every check of the plan and writes the approval mark when the plan holds; returns the code. */
 export async function runPlanRed({ git, steps, marks }, model, record, limitMs = null) {
     const epic = epicPlanOf(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), gitOut(['branch', '--show-current']).stdout.trim());
@@ -403,17 +369,23 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         if (!(error instanceof StepRefused)) throw error;
         return console.log(`plan-red: ${error.message}`), 1;
     }
+    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
+    const at = planTextAt(git, folder);
+    if (at?.edited) {
+        console.log(`plan-red: ${folder}/plan.md is edited on the disk: commit the edit of the plan, then plan-red; no check runs, no mark`);
+        return 1;
+    }
     const problems = planProblems(plan.text, steps, model, { forms: false, decision: !marks.approval(plan.branch) && answersForDecision(plan.sha) });
     if (problems.length > 0) {
         console.log(problems.map((p) => `plan-red: ${p}`).join('\n'));
-        console.log(`plan-red: the plan is read from the commit that added it, ${plan.sha.slice(0, 9)}: the fix goes into that commit before the push`);
+        console.log(`plan-red: the plan is read from the commit of its last edit, ${(at?.sha ?? plan.sha).slice(0, 9)}: the fix is a commit of plan.md`);
         return 1;
     }
     // A mark the hook would not honour freezes the plan with no lawful move: the line is asked first.
     const agreement = agreementProblem(plan.text, foundIn(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()));
     if (agreement) {
         console.log(
-            `plan-red: no agreement line — ${agreement}. The fix goes into the plan commit ${plan.sha.slice(0, 9)}, then the roles read the plan again and the owner approves it again; no mark`
+            `plan-red: no agreement line — ${agreement}. The fix is a commit of plan.md, then the roles read the plan again and the owner approves it again; no mark`
         );
         return 1;
     }
@@ -421,12 +393,13 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     let green = false;
     const planSteps = steps.ofPlan(plan.text);
     // A plan in progress is approved again by the red output its own mark holds: its checks are green
-    // by now, and the mark of the same commit and fingerprint was written by the engine alone.
+    // by now, and the mark of the same plan text was written by the engine alone. The text is known by
+    // its fingerprint: a rebase moves the commits and keeps the text; a new text runs whole.
     const prior = marks.approval(plan.branch);
-    const same = prior && prior.plan === plan.sha && prior.fingerprint === plan.fingerprint && prior.red;
+    const same = prior?.red && prior.planSha256 === at?.hash;
     if (same && planSteps.every((step) => typeof prior.red[step.number] === 'string')) {
         for (const step of planSteps) red[step.number] = prior.red[step.number];
-        console.log('plan-red: the checks were red by the mark of this plan commit; no check runs');
+        console.log('plan-red: the checks were red by the mark of this plan text; no check runs');
     }
     if (Object.keys(red).length === 0) {
         let tree;
@@ -464,10 +437,9 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         console.log(`plan-red: the record «${file}» is not a session record of this repository; no mark`);
         return 1;
     }
-    if (revisedMark({ git, steps, marks }, model, plan, task, file, limitMs ?? STEP_LIMIT_MS) === 0) return 0;
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
     const roles = rolesOfPlan(root, plan.text);
-    const since = Number(gitOut(['show', '-s', '--format=%ct', plan.sha]).stdout.trim()) * 1000;
+    const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
     const found = approvingEntry(record, task, roles, since);
     if (found === null || !found.uuid) {
         const word = uncounted(record);
@@ -477,9 +449,8 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         );
         return 1;
     }
-    // The roles proved their reading, the owner chose the exact-form window: the mark holds both fingerprints.
-    const folder = `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${plan.branch}`;
-    const current = planOf(git, folder);
+    // The roles proved their reading, the owner chose the exact-form window: the mark holds the plan text.
+    const current = { hash: at.hash, text: effectivePlan(at.text, '', []) };
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles: pathRoles(root, plan.text), records: roleRecords(file), planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no mark`), 1;
@@ -489,7 +460,7 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         return 1;
     }
     const answer = `Одобряю план ${task}`;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: current.hash, grillSha256: grill, planPath: `${folder}/plan.md`, revisions: revisionLines(current.text) });
+    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: at.hash, planPath: `${folder}/plan.md` });
     console.log(`plan-red: the approval mark is written — «${answer}», fingerprint ${current.hash.slice(0, 12)}`);
     return 0;
 }

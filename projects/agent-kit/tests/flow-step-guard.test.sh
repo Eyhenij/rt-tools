@@ -260,7 +260,7 @@ expect_reason "window: SC-AK-2052 — отказ ночью называет с�
 - **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" '2198-01-01-ночь\.md'
 no_night
 
-# SC-AK-2192 — окно только на замену проверки шага из строки признака; другую читают роли и plan-red
+# SC-AK-2192 — окно на замену проверки шага из строки признака; замена другого шага идёт без окна
 B9=RT-9-nosign && R9="$(task_repo "$B9" nosign)" && P9="$R9/docs/tasks/$B9/progress.md"
 progress_text 'этап-идёт' '>' ' ' > "$P9"
 d "window: SC-AK-2192 — замена шага вне признака — без окна" "$(edit_input Edit "$P9" '- [ ] 1.2' '- [ ] 1.2

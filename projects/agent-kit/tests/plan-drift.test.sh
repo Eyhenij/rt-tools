@@ -356,4 +356,27 @@ report "SC-AK-2181 — перемер шага на старом ходе раб
 newer=$'## Decisions\n\n- **Превышение a.** x\n- **Превышение b.** z\n'
 report "SC-AK-2181 — новое решение рабочей копии входит в план" "$( [ "$(rerun_hash "$newer" "$older")" = "$(rerun_hash "$newer" "$newer")" ] && echo yes)" yes
 
+# --- SC-AK-2328 — «план изменён после одобрения» — только после правки plan.md ------------------------------
+# Метку судит настоящая проверка отметки: отпечаток текста плана в общей папке git.
+real_drift() {
+    (cd "$1" && node --input-type=module -e "
+const { readFileSync } = await import('node:fs');
+const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
+const { runDriftCommand } = await import('$DRIFT');
+const holds = (b) => approvalFault(JSON.parse(readFileSync('.git/rt-kit/approval/' + b + '.json', 'utf8')), b.split('-').slice(0, 2).join('-')) === null;
+console.log(runDriftCommand('plan-drift-call', [], { root: process.cwd(), holds, pathFull: () => false, records: () => [] }).lines.join('\n'));" 2>&1)
+}
+R="$TMP/t28"
+(tree "$R" RT-28-probe)
+(cd "$R" && mkdir -p .git/rt-kit/approval && node --input-type=module -e "
+const g = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const at = (await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, 'docs/tasks/RT-28-probe');
+console.log(JSON.stringify({ answer: 'Одобряю план RT-28', plan: at.base, place: { record: 'x.jsonl', uuid: 'u' }, planSha256: at.hash, planPath: 'docs/tasks/RT-28-probe/plan.md' }));" >.git/rt-kit/approval/RT-28-probe.json)
+(cd "$R" && printf -- '- **Check of step 1.1 replaced:** `test -f x` → exit 0\n- **Превышение** бюджета `src/a.mjs` — довод назван.\n' >>docs/tasks/RT-28-probe/progress.md && printf 'a2\n' >src/a.mjs && commit_all code)
+out="$(real_drift "$R")"
+report "SC-AK-2328 — строки пересмотра в progress — «план изменён» не пишется" "$(names "$out" 'план изменён после одобрения')" 'не названо'
+(cd "$R" && printf '\nправка плана\n' >>docs/tasks/RT-28-probe/plan.md && commit_all 'docs: план правлен')
+out="$(real_drift "$R")"
+report "SC-AK-2328 — правка plan.md — «план изменён после одобрения»" "$(names "$out" 'план изменён после одобрения')" названо
+
 suite_result "план и ветка"
