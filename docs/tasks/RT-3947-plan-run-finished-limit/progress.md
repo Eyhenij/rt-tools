@@ -34,6 +34,10 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 ## Decisions along the way
 
+- **Цена:** по плану — три этапа и два круга ревью; первый круг нашёл три серьёзные находки в убийстве по
+  пределу, конце запуска и склейке однострочного пункта, все исправлены в этой ветке.
+- **Отменено:** нет.
+
 ## Sessions
 
 ### 2026-12-06
@@ -59,6 +63,11 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
   дал 113 с без `timeout`. Правки упёрлись в предел 500 строк у `flow-step.mjs` и `plan-proof.test.sh`: свои
   добавления сжаты, исключений нет. Наборы: `plan-proof` 90 ok, `plan-revised` 23 ok, `flow-stage` 68 ok,
   `task-flow-script-steps` 74 ok. Второй круг — нужен (`review-path --round-two --serious 3`)
+- второй круг ревью: блокеров нет ни у одной роли, правок нет. Списано с причиной: пустой `catch` вокруг
+  убийства группы — движок работает через `bash -c` только на POSIX, своей группе приходит только ESRCH;
+  прерванный `plan-run` оставляет свои группы, как и `step --done`, — умер родитель, убить некому; путь набора
+  с пробелом — `refsOf` такой набор не запускает. Сверка итога qa — `PLAN-DIFF fb188e0e… 385e6173… match`.
+  Набор перед отправкой на голове 56b767ad1 — зелёный («push ahead: the set is green»)
 
 ## Handover of the session
 
