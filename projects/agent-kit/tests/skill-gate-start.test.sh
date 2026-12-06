@@ -85,6 +85,8 @@ for name in $(awk '/^case "\$tool" in$/ { on = 1; next } on && /^esac$/ { exit }
     bash -c '. "$0"; rt_gate_area_tool "$1"' "$HOOKS/skill-gate-start.sh" "${name//\*/x}" || outside="$outside $name"
 done
 report "SC-AK-2372 — каждая ветвь инструментов гейта стоит в списке инструментов с областью" "${outside:-none}" none
+report "SC-AK-2372 — ветви инструментов гейта прочитаны: имён не меньше четырёх" \
+    "$(awk '/^case "\$tool" in$/ { on = 1; next } on && /^esac$/ { exit } on && /^    [^ *][^ ]*\)/' "$HOOKS/skill-gate.sh" | wc -l | awk '{ print ($1 >= 4) ? "да" : "нет" }')" да
 
 fresh; : > "$WORK_TMP/claude-skill-gate"
 gate "SC-AK-2366 — незаписываемая запись пропускает вызов" "$(call Read '{"file_path":"/x/a.md"}')" PASS

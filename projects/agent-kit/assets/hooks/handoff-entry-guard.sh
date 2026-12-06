@@ -25,6 +25,7 @@ RT_GUARD_NAME=handoff-entry-guard
 rt_hook_read
 input="$RT_HOOK_INPUT"
 [ -z "$input" ] && exit 0
+[ -n "$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)" ] && exit 0   # a role loads no start rules
 command -v jq >/dev/null 2>&1 || exit 0
 
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

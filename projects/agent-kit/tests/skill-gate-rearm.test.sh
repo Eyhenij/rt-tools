@@ -40,6 +40,23 @@ start tests compact | "$HOOKS/skill-gate-rearm.sh" >/dev/null 2>&1
 if [ -f "${TMPDIR}claude-skill-gate/чужая.loaded" ]; then got="есть"; else got="нет"; fi
 report "SC-AK-1049 — запись соседней сессии цела" "$got" "есть"
 
+# Роль сжимается под признаком своей сессии: снимается запись роли, запись сессии цела.
+gate_session_load agent-kit
+: > "${TMPDIR}claude-skill-gate/a1.loaded"
+jq -n '{session_id:"tests",source:"compact",agent_id:"a1"}' | "$HOOKS/skill-gate-rearm.sh" >/dev/null 2>&1
+report "SC-AK-1049 — сжатие роли по agent_id: запись сессии цела, записи роли нет" \
+    "$([ -f "$marker" ] && echo есть || echo нет):$([ -f "${TMPDIR}claude-skill-gate/a1.loaded" ] && echo есть || echo нет)" "есть:нет"
+: > "${TMPDIR}claude-skill-gate/a2.loaded"
+jq -n '{session_id:"tests",source:"compact",transcript_path:"/x/tests/subagents/agent-a2.jsonl"}' | "$HOOKS/skill-gate-rearm.sh" >/dev/null 2>&1
+report "SC-AK-1049 — сжатие роли по журналу роли: запись сессии цела, записи роли нет" \
+    "$([ -f "$marker" ] && echo есть || echo нет):$([ -f "${TMPDIR}claude-skill-gate/a2.loaded" ] && echo есть || echo нет)" "есть:нет"
+
+REAL_RECORD="$(dirname "${BASH_SOURCE[0]}")/fixtures/real-record/2026-11-13.jsonl"
+gate_session_load agent-kit
+jq -n --arg t "$REAL_RECORD" '{session_id:"tests",source:"compact",transcript_path:$t}' | "$HOOKS/skill-gate-rearm.sh" >/dev/null 2>&1
+report "SC-AK-1049 — сохранённый журнал сессии не делает её ролью: снята запись сессии" \
+    "$([ -f "$marker" ] && echo есть || echo нет)" нет
+
 # --- SC-AK-1050. Перезарядка сказана вслух -----------------------------------------------
 
 said="$(start tests compact | "$HOOKS/skill-gate-rearm.sh" 2>/dev/null \

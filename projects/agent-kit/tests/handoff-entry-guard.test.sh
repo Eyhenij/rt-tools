@@ -80,6 +80,12 @@ loaded task-flow task-delivery-loop
 CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2378 — с обоими правилами начала вход открыт" \
     "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')")" PASS
 
+loaded
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2364 — сессия без правил начала: правка отказана" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')")" deny
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2364 — роль правил начала не грузит: её правка проходит" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')" | jq -c '. + {agent_id:"a1"}')" PASS
+
 exit_code_of() {
     printf '%s' "$2" | "$HOOKS/handoff-entry-guard.sh" >/dev/null 2>&1
     report "$1" "код:$?" "код:0"

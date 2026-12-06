@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/handoff-entry-guard.sh · 0da331b4db21 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/handoff-entry-guard.sh · 90d7c4d1e881 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-start.sh, hooks/gate-record.sh, rules/task-flow.md, hooks/deny-tail.sh, hooks/write-targets.sh
 # Handover entry guard: a session started from a handover edits no file until the work-conduct rule
@@ -26,6 +26,7 @@ RT_GUARD_NAME=handoff-entry-guard
 rt_hook_read
 input="$RT_HOOK_INPUT"
 [ -z "$input" ] && exit 0
+[ -n "$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)" ] && exit 0   # a role loads no start rules
 command -v jq >/dev/null 2>&1 || exit 0
 
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
