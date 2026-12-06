@@ -68,7 +68,10 @@
 - **Файл добавлен:** `apps/auth-example-e2e/src/people-kept.spec.ts` — сквозной сценарий
   SC-AUTH-144: guard `e2e-coverage-guard` требует тест набора входа за правку `deploy/auth/**`, а
   владелец в окне велел следовать гардам; сценарий проверяет на стенде, что повторное наложение
-  областей оставляет людей.
+  областей оставляет людей. Это требование гарда, а не проверка причины №13: что выкатка не сбросит
+  людей, проверяют признаки 1–2 на `vm-auth` и SC-AUTH-141. Файл берёт путь к составу стенда от
+  `import.meta.url`: набор исполняется как модуль ES, и `__dirname` ронял загрузку всех его
+  сценариев (находка qa-engineer при чтении пересмотра, коммит f877a8d2e).
 - **`deploy/auth/prod/providers.sh` — превышение числа новых файлов кода: 1 → 2.** Второй файл —
   тот, что выше: пунктов 6 и 7 владельца не было в плане, а смешать их со сверкой людей значило бы
   дать `people.sh` вторую обязанность.
@@ -141,3 +144,45 @@
   Keycloak, признак 3 это допускает.
 - Контейнеры до и после те же по номеру, в `/opt/auth` за время проверки ничего не записано. В
   `/opt/auth/providers` в те же минуты поменялся `rent-ops-people-ops.jar` — не этой проверкой.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools-2-mini
+**Branch:** RT-3989-auth-cloud-sql
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 3 of 3 — все шаги измерены зелёными; два круга ревью пройдены, правки второго круга в
+- **Next step:** план `3b5758b9…` прочитан ролями, одобрение сохранено `plan-red`. Guard
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3989-auth-cloud-sql/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+c1e08c30c docs: след RT-3989 — сквозной сценарий набора входа добавлен к плану (RT-3989)
+a46577e0f test(rt:auth): люди области остаются после повторного наложения областей на стенде (RT-3989)
+0b7ec71fe fix(rt:auth): ссылка на дополнение входит в список providers, порядок сценариев (RT-3989)
+df99ec943 fix(rt:auth): список и сверка чужих файлов providers в своём сценарии после третьего круга ревью (RT-3989)
+cde873d75 fix(rt:auth): чужие дополнения providers и выбор службы базы после второго круга ревью (RT-3989)
+423a21424 fix(rt:auth): проба, сверка людей и возврат базы после первого круга ревью (RT-3989)
+1fe6d1655 fix(rt:auth): проба копии Cloud SQL грузится в обычный Postgres и сверяется побайтово (RT-3989)
+393d54e98 docs: след RT-3989 — строка назначения легла до плана (RT-3989)
+5f3e6870e docs(rt:auth): описание прода и спека входа — vm-auth, Cloud SQL, сверка людей (RT-3989)
+4e9d8fbab fix(rt:auth): узел входа ходит в Cloud SQL через прокси, выкатка сверяет людей (RT-3989)
+156967014 docs: план RT-3989 — состав узла входа на Cloud SQL, сверка людей в «Deploy Auth» (RT-3989)
+1a497d137 docs: разбор RT-3989 — прогон «Deploy Auth» кладёт на узел входа состав с Postgres вместо Cloud SQL (RT-3989)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
