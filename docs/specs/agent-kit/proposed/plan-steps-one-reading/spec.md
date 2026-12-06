@@ -119,6 +119,11 @@ The review of RT-3959 left these for RT-3961:
   and without `RT_FLOW_TRANSCRIPT` `plan-red` finds no session record. RT-3961.
 - `plan-text.mjs:freshOf` reads the step checks through the port `steps.mjs`, while the engine of the steps
   reads them through its own `sources.steps`. RT-3961: one reading.
+- The reason of `flow-ready.mjs` for a changed folder still says «put each back as that commit holds it».
+  For plan.md the move is a commit of the edit. RT-3961.
+- The push check of the plan diff finds no role records for a session started outside the working copy.
+  It reads the project directory named by the copy, and a canonical read counts only without a prefix
+  such as `cd …;`. RT-3961.
 - A replacement of a step check still asks the owner in a window. RT-3962 decides whether the measure
   counts such windows.
 

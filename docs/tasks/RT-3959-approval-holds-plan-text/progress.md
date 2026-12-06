@@ -107,6 +107,11 @@
 - **Файл добавлен:** `projects/agent-kit/tests/push-ready.test.sh` — закоммиченная правка плана и разбора не держит разбор папки
 - **Файл добавлен:** `docs/specs/agent-kit/push-ready/spec.md` — термин «папка, которую нельзя разобрать» без правки плана в истории
 - **Файл добавлен:** `docs/specs/agent-kit/push-ready/scenarios.md` — сценарий SC-AK-1994 под тот же термин
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md` — статья строки договорённости читает текст плана
+- **Отказ от случая push-ready с незакоммиченной правкой plan.md** — набор перед отправкой идёт только на
+  чистой копии, такой правки там не бывает. Шаг ловит её сам: SC-AK-1726, SC-AK-2331. Affected stage of the plan: нет.
+- **Отказ от правки фразы `flow-ready.mjs`** — файла нет в следе плана, проверка хода его не пускает.
+  Фраза названа в открытых вопросах черновика RT-3961. Affected stage of the plan: нет.
 - **Проверка шага 3.1 заменена:** `bash -c 'node tools/check-specs.mjs >/dev/null && cat docs/specs/agent-kit/turn-guards/plan-read/scenarios.md | grep -cE "^### SC-AK-23(2[2-9]|3[01]) "'` → = 10
 
 ## Первый круг ревью
