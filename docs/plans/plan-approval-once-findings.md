@@ -62,3 +62,34 @@
   RT-3962.
 - Находка RT-3959 о правиле для `*/projects/agent-kit/tests/*.test.sh` в `.claude/rt-kit/gate-map.sh` всё
   ещё не внесена.
+
+## RT-3977 — перенос одобрения плана на код главной ветки
+
+Разбор `skill-curator` 06.12.2026. Ждёт слова владельца; тексты правил, которые расходятся с кодом, — вход
+RT-3962 (эпик RT-3991).
+
+Тексты правил, которые после переноса говорят не то, что делает движок:
+
+1. `projects/agent-kit/assets/pitfalls/task-flow-plan.md`: пункт «Before the approval a correction amends
+   the commit that added the plan» снять; в пунктах «A check of a whole suite…» и «A check the plan got
+   wrong…» убрать слова о потере одобрения от текста коммита. Мера: устаревших статей 3 → 0.
+2. `projects/agent-kit/assets/rules/git-workflow-push.{github,gitlab,azure}.md`: фраза «the approval stops
+   holding» о теле коммита неверна. Соседний файл `.claude/skills/git-workflow-push/implementation.md:17`
+   ссылается на `ownerRevisions`, а тело коммита читает `plan-text.mjs:effectivePlan`. Мера: 3 → 0.
+
+Предложения:
+
+3. `.claude/skills/task-delivery-loop-run/SKILL.md`, раздел 9: `qa-engineer` делает `plan-diff-read` до
+   набора, иначе набор отказывает без строки `PLAN-DIFF … match`. Файл у предела 330 строк и спорит с
+   находками RT-3964 1 и 2. Мера: отказов набора без PLAN-DIFF 1 → 0.
+4. Образец плана и его переопределение в дереве: `plan-drift` сверяет только точные пути файлов, строка
+   следа с каталогом требует «Файл добавлен» на каждый файл. Лучше — код: `plan-drift.mjs:namedOf`
+   принимает отмеченный каталог как префикс. Мера: строк «Файл добавлен» 25 → только настоящие добавления.
+5. `task-flow-resume`, образец и ловушки: раздел «Handover of the session» уходит из хода работы
+   коммитом, который переписывает «Where we stand». Лучше — код: `turn-entry-load.sh` снимает раздел после
+   чтения. Мера: ручных снятий 2 → 0.
+6. `projects/agent-kit/assets/pitfalls/epic-flow.md`: пересобранный план эпика переносит каждую связь
+   старого; задача, ждавшая невлитую ветку, называет её. Мера: находок о потерянной зависимости 1 → 0.
+7. `projects/agent-kit/assets/pitfalls/task-flow-plan.md`: чтение плана, хода работы и отметок — одной
+   простой командой; хук `flow-guard.mjs:shellGuards` считает составную команду записью. Это и дефект
+   кода. Мера: отказов на чтение 2 → 0.
