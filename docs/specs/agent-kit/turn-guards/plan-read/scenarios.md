@@ -66,7 +66,7 @@ Then it is refused with «правка — в коммит плана, зате�
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2132 — a working plan that differs from the plan commit refuses any window
+### SC-AK-2132 — a working plan that differs from its last commit refuses any window
 
 Given a committed plan read by all roles and a working `plan.md` rewritten after them, without a mark and with a holding one
 When the hook judges any window
@@ -98,27 +98,19 @@ Then only the last passes, and the refusal of the second gives a ready prompt fo
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2136 — a replacement line changes the fingerprint and the mark stops holding
+### SC-AK-2136 — the mark holds the plan text and the taking-apart of the folder
 
-Given an approved plan with a mark, then a replacement line of the progress written to the working file and not committed
-When the effective plan is taken and the mark is checked
-Then `H` changes, the mark does not hold, and the window asks for roles and a new approval
-
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
-
-### SC-AK-2137 — the mark holds both fingerprints
-
-Given a mark with `planSha256`, `grillSha256` and `planPath`, then a grill edited after it
-When the mark is checked
-Then it does not hold
+Given an approved plan with a mark of its plan text, a word of an overrun outside the section of the decisions, and the commit that takes the folder apart
+When the mark is checked and the effective plan is taken
+Then the mark holds, and the taking-apart changes no fingerprint
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2138 — a legacy mark holds only from the list and until the first revision
+### SC-AK-2138 — a legacy mark holds from the list while the plan text is the same
 
-Given a mark without `H` in the legacy list, the same mark after a replacement line, and a mark without `H` whose window the measure counts unread
+Given a mark without `H` before the list is written, the same mark in the legacy list, a mark outside the list, and a mark without `H` whose window the measure counts unread
 When each is checked
-Then only the first holds
+Then the first two hold, the third is refused naming the list, and the last does not enter the list
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
@@ -346,6 +338,127 @@ Then `package.json` and `.npmrc` pass, while `delivery` and sub/package.json are
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
+### SC-AK-2322 — the course of work keeps the mark
+
+Given an approval mark of the plan text, then a replaced step check, an overrun and a waiver among the decisions, a line «Файл добавлен» and an overrun item in a commit text
+When the mark is judged after each
+Then it holds every time
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2323 — the grill keeps the mark
+
+Given an approval mark, then the grill edited on the disk, the edit committed, the grill gone from the disk and another grill on the disk than in the history
+When the mark is judged after each
+Then it holds every time
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2324 — only an edit of plan.md takes the mark off
+
+Given an approval mark, then plan.md edited on the disk, plan.md with trailing spaces only, the edit committed, a new mark of the new text, and the folder taken apart
+When the mark is judged after each
+Then the edit on the disk refuses with the move «commit the edit of the plan», trailing spaces hold, the committed edit refuses, the new mark holds, and the taken-apart folder holds
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2325 — a mark of the former edition holds while the text is the same
+
+Given a mark with a fingerprint of the effective plan of its time, a mark without a fingerprint in the list after a replacement line, and one outside the list
+When the mark is judged with the plan text unchanged
+Then the first two hold, and the third is refused naming the list
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2326 — the session record is confirmed when the mark is written, not on every reading
+
+Given a mark whose session record is deleted, one whose record no longer holds the answer, one without a place, and `plan-red` with no session record
+When the mark is judged, an edit of the engine is made, exit 5 is measured, and `plan-red` runs
+Then the first two hold and pass, the third is refused, and `plan-red` writes no mark
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/flow-step-guard.test.sh`, `projects/agent-kit/tests/task-flow-script.test.sh`.
+
+### SC-AK-2327 — the roles and the window read the plan text
+
+Given roles that read the plan, then a revision line in the progress and an overrun item in a commit text
+When `plan-read`, `plan-window` and `plan-ask-call` run
+Then the fingerprint is the same, the preview holds no course of work, and the reading of the roles still opens the window
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2328 — «план изменён после одобрения» only after an edit of plan.md
+
+Given an approved plan and code on the branch, then revision lines in the progress, then an edit of plan.md
+When `plan-drift-call` runs after each
+Then the first names no change of the plan, and the second names it
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2329 — a rebase keeps the mark, and `plan-red` judges the plan text
+
+Given a branch rebased with the same plan text, an old mark from the list after the rebase, and plan.md edited on the disk
+When the mark is judged and `plan-red` runs
+Then the marks hold, and `plan-red` refuses the edit on the disk before any check
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/flow-step-guard.test.sh`.
+
+### SC-AK-2330 — the readers of the plan take the new text and the old start of the work
+
+Given a plan edited by a later commit, then the folder taken apart
+When `git.lastChangedBy`, `planOfBranch` and `planTextAt` read the plan
+Then they name one commit of the text, the start of the work stays the commit that added the plan, and after the taking-apart the text is that of the last edit
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2331 — the step reads the last edit of the plan, and the grill grows
+
+Given a new branch with a committed edit of the plan, an uncommitted edit of plan.md, and a grill edited after the plan, also in a taken-apart folder
+When the engine measures a step
+Then the first measures the check of the last edit, the second is refused naming plan.md, and the grill refuses nothing
+
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/task-flow-script-archive.test.sh`.
+
+### SC-AK-2332 — a replacement line of an old check does not cover the edited check
+
+Given a replacement line committed before an edit of plan.md that changed its step, one of a step the edit did not touch, one written in the commit of the edit, and an old line repeated after it
+When the engine measures the step, the stage and the effective plan
+Then the first line is dropped and a done step is not measured again for it, and the other three act
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
+### SC-AK-2336 — `plan-run` stops at the run limit, an Input suite runs once
+
+Given a run limit of 0.5 s on the main branch and 30 s on the branch, a value that is no number, a check that sleeps 5 s, and an Input suite that three step checks read
+When `plan-run` runs the plan
+Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 4 s, and a bad value gives 150 s. The suite runs once. A step over the kept output gives the line of the whole step, a failed suite too
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2337 — `plan-red` over the run limit gives no mark
+
+Given a run limit of 0.5 s, a plan whose red check takes 0.7 s, and one whose Input suite takes 0.7 s
+When `plan-red` runs
+Then no mark is written for either, and the refusal names the time and the slowest step or suite
+
+Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2338 — the guard asks the owner about a new line of the owner
+
+Given an approved plan whose Sign line names a suite and the range SC-AK-90001…SC-AK-90003, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
+And, apart, a replacement outside the Sign line, an overrun about another suite and number, and a line «Файл добавлен»
+When the guard of the course of work judges each edit
+Then each line of the first group is the owner's decision with its reason, and each of the second passes
+
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2339 — `plan-red` after a committed edit runs on the tree of the start of the work
+
+Given a step done and committed, then a committed edit of the plan that adds a step over the same output
+When `plan-red` runs, then runs with a former mark of the same plan text, then with a mark of the former text
+Then both checks are red on the tree of the commit that added the plan; the mark of the same text gives its red output and no check runs; the mark of the former text runs the new text whole
+
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
+
 ### SC-AK-2184 — the run of a plan names where its limit ran out
 
 Given a limit under the 180 s after which the host sends a call to the background, a step whose check outlives it, and a suite of the row «Input» that outlives what is left
@@ -386,28 +499,7 @@ Then the Budget holds; a second new code file breaks it. «new code files: 0» q
 
 Covered: `projects/agent-kit/tests/flow-design.test.sh`.
 
-### SC-AK-2190 — a revision the roles read keeps the approval
-
-Given an approved plan, then a replacement line of a step outside the Sign line, red on the tree of the plan, or lines «превышение» about a path and «Файл добавлен»
-And «превышение» about a suite and a scenario outside the Sign line
-And, apart, a line of the owner the window approved, then a new line «превышение» about a path
-And the roles read the new `H` canonically in another session than the owner's answer
-When `plan-red` runs
-Then the mark gets the new fingerprint and keeps the place of the owner's former answer, and the measure meets the exit of the approval
-
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
-
-### SC-AK-2191 — a line of the owner, a changed grill or a tree without roles keeps no approval
-
-Given an approved plan, then a revision that waives a step or a stage, replaces a step of the Sign line, reads the task folder, carries the owner's word or replaces a check by one green at the plan commit
-And a waiver of a bare «N.M», the owner's word with a typographic apostrophe, and «превышение» about a suite or a scenario of the Sign line
-And, apart, roles that read the former `H`, a grill changed after the approval, a tree without roles of the path
-When `plan-red` runs
-Then the mark keeps its former fingerprint, and the output names the reason and the owner's window
-
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
-
-### SC-AK-2192 — the guard asks the owner only on the replacement of a step of the Sign line
+### SC-AK-2192 — the guard asks the owner on the replacement of a step of the Sign line
 
 Given a progress edit that adds a replacement line of a step, in a plan whose Sign line names the step's command, and in a plan whose Sign line does not
 When the guard of the course of work judges each
