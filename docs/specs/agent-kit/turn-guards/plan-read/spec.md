@@ -95,11 +95,8 @@ missing, or stays silent.
 
 ### The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** A claim is
-  a number or a check the tree measures: a step check of a test suite by its exit code, a Budget «up to N»
-  below the lines of the file, a Coupling «was» other than the count, a code file of the footprint without
-  a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
-  plan commit; `plan-claims` prints the same.
+The claims a command refutes are the subdomain `plan-claims`.
+
 - **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 

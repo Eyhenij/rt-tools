@@ -322,54 +322,6 @@ Then `plan-drift-stop.sh` refuses the end of the turn and names the file or the 
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2174 — a step check that runs a test suite by its exit code is a false claim
-
-Given a plan whose step check runs a test suite — a suite path, `pnpm test`, `nx test`, `jest` or `vitest` — and expects `exit N`
-When the claims of the plan are judged
-Then the step is named with «a test run is expected by its count of passed tests». A check `grep -q … → exit 1` and a suite check by its count pass
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2175 — a budget below the lines of the file is a false claim
-
-Given a plan whose Budget gives an existing file «up to N» and the file has more than N lines on the judged tree
-When the claims of the plan are judged
-Then the path is named with both numbers. «plus N», a new file and a file the row says «сокращается» («shrinks») pass
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2176 — a coupling «was» other than the count of the command is a false claim
-
-Given a plan whose Coupling row names `<path>` outgoing W → M, and `check-coupling.mjs` counts other than W outgoing links on the judged tree
-When the claims of the plan are judged
-Then the path is named with both numbers. A new file counts 0, and a command that does not answer refuses
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2177 — a code file of the footprint without a coupling number is a false claim
-
-Given a plan whose footprint row «Code (правится)» names a code file the coupling command reads
-When the claims of the plan are judged
-Then a file with no outgoing number in the Coupling row is named. A file the command does not read passes
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2178 — more new Modules paths than promised is a false claim
-
-Given a plan whose Modules row names paths absent on the judged tree
-When their count is above «new code files: N»
-Then the plan is refused with the paths and N
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
-### SC-AK-2179 — a false claim refuses the write, the window and the command
-
-Given a plan with a false claim on the branch of its task
-When it is written, when a window about it is asked while its mark does not hold, and when `plan-claims` runs
-Then the write is refused by a text that starts with «the decision of the plan» or «the check of step», the window is refused before the proofs of the roles, and the command prints the claims and exits 1. A template still filled in and an approved plan are not judged at the write; the last edit of a template is
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
-
 ### SC-AK-2180 — an epic branch finds the task of a merge made by the button
 
 Given an epic branch with a merge whose text names the task key and no branch, `[RT-1] … (#N)`
@@ -393,14 +345,6 @@ When `plan-drift-call` runs
 Then `package.json` and `.npmrc` pass, while `delivery` and sub/package.json are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
-
-### SC-AK-2183 — a code file of the root in the footprint takes a coupling number
-
-Given a plan whose row «Код (правится)» names `eslint.config.mjs`, and a Modules row whose description carries the bare name `plan-drift.mjs`
-When the claims of the plan are judged
-Then `eslint.config.mjs` without a number in the row Coupling is an error and with one passes; the bare name in Modules is no new path
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2184 — the run of a plan names where its limit ran out
 
@@ -433,14 +377,6 @@ When the scenarios of the row are read
 Then each of the first four names five numbers, and the last three name their two ends only. The numbers after «new:» are read as the new ones
 
 Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
-
-### SC-AK-2188 — a taken number after «new:» refuses the write of the plan
-
-Given a tree whose spec has the heading `### SC-AK-7`, and a plan whose row «Input» says `new: SC-AK-7…SC-AK-8`
-When the claims of the plan are checked
-Then the write is refused, and the refusal names `SC-AK-7` as a scenario of the tree. `SC-AK-8` alone passes
-
-Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2189 — a new test suite is not a new code file of the Budget
 

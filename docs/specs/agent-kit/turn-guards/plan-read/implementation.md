@@ -39,7 +39,8 @@ statement: a removed statement is removed together with its line.
 
 ## The claims of the plan
 
-- **A plan whose claim one command refutes is not written, and a window about it is refused.** — `projects/agent-kit/assets/checks/plan-claims.mjs:claimsFault`; `projects/agent-kit/assets/checks/plan-claims.mjs:claimsOf`; `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem` — the write; `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the window; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — `plan-claims`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf` — a number after «new:» that stands as a heading is a refuted claim; scenarios `SC-AK-2174`…`SC-AK-2179`, `SC-AK-2183`, `SC-AK-2188`
+The claims a command refutes are the subdomain `plan-claims`.
+
 - **A range of scenarios in the row «Input» is read whole.** — `projects/agent-kit/assets/checks/flow-decision.mjs:scenariosOf`; `projects/agent-kit/assets/checks/flow-decision.mjs:newScenariosOf` — the numbers after «new:»; scenario `SC-AK-2187`
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.** — `projects/agent-kit/assets/checks/plan-drift.mjs:driftFault`; scenario `SC-AK-2180`
 
