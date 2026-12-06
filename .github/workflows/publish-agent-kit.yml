@@ -59,6 +59,9 @@ jobs:
             # Допубликуется ровно помеченное: версия входа равна версии в package.json, её метка стоит,
             # пакет и входы его сборки совпадают с меткой, и в реестре этой версии ещё нет. Голова с
             # меткой не сравнивается: хост сливает коммитом слияния, и после слияния голова — другой коммит.
+            # Запуск идёт с коммита, где пакет и входы сборки те же, что у метки; правка любого из них
+            # после метки отказывает, и под старой версией другое содержимое не уходит. Реестр отвечает
+            # E404 на версию, которой нет; любая другая его ошибка отказывает, а не пропускает.
             - name: Republish check
               if: ${{ inputs.republish }}
               env:
@@ -68,7 +71,11 @@ jobs:
                   [ "$INPUT_VERSION" = "$V" ] || { echo "republish: package.json holds $V, the input says $INPUT_VERSION"; exit 1; }
                   git rev-parse -q --verify "refs/tags/rt-agent-kit@$V" >/dev/null || { echo "republish: no tag rt-agent-kit@$V"; exit 1; }
                   git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
-                  [ -z "$(npm view "@rt-tools/agent-kit@$V" version 2>/dev/null)" ] || { echo "republish: $V is already in the registry"; exit 1; }
+                  if OUT=$(npm view "@rt-tools/agent-kit@$V" version 2>&1); then
+                      [ -z "$OUT" ] || { echo "republish: $V is already in the registry"; exit 1; }
+                  else
+                      printf '%s\n' "$OUT" | grep -q E404 || { echo "republish: the registry did not answer: $OUT"; exit 1; }
+                  fi
                   echo "VERSION=$V" >> $GITHUB_ENV
 
             - name: Update version
