@@ -254,7 +254,7 @@ None.
 ## History of changes
 
 - 2026-12-06 — merged from the agreement `start-context-rules-load` of RT-3965, scenario numbers
-  unchanged; the decisions of the plan replace the agreement where they differ: the map of the turn
+  SC-AK-2331…2339 moved to SC-AK-2391…2399, the main branch had issued them; the decisions of the plan replace the agreement where they differ: the map of the turn
   and the glossary within their ceilings, "Where we stand" by path over its ceiling, the ceilings by
   number.
 - 2026-12-05 — the agreement was written from the grill of the owner and revised after three reviews

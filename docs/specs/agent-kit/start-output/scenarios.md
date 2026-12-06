@@ -1,6 +1,6 @@
 # Scenarios — the start output and the compaction instructions
 
-The numbers continue the numbering of the package and did not change when the agreement merged. A
+The numbers continue the numbering of the package; nine of them moved from SC-AK-2331…2339 to SC-AK-2391…2399 when the agreement merged, because the main branch had issued the old ones. A
 scenario about the joined start output is checked through the dispatcher with the real hooks, not on
 one hook alone.
 
