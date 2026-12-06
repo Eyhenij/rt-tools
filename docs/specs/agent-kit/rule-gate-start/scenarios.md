@@ -71,9 +71,9 @@ Covered: `projects/agent-kit/tests/record-count.test.sh`.
 ### SC-AK-2362 — a load of a start rule passes
 
 Given a task branch and a session with no start rule in the record
-When the session loads `task-flow` by the rules tool, or reads the `SKILL.md` of a start rule by the
-read tool
-Then the call passes
+When the session loads `task-flow` by the rules tool, or reads the whole `SKILL.md` of a start rule
+by the read tool
+Then the call passes; a read of the `SKILL.md` with a limit or from past its start is refused
 
 Covered: `projects/agent-kit/tests/skill-gate-start.test.sh`.
 

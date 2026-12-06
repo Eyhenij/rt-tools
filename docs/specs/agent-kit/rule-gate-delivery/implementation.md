@@ -17,7 +17,7 @@ statement: a removed statement is removed together with its line.
 - **The host limit is read from `RT_GATE_CONTEXT_LIMIT`, and without it is 10 000 characters.** — `projects/agent-kit/assets/hooks/skill-gate.sh:RT_GATE_CONTEXT_LIMIT` — scenario SC-AK-1683
 - **A rule longer than the host limit is not delivered and not cut.** — `projects/agent-kit/assets/hooks/skill-gate.sh:too-long` — scenario SC-AK-1675
 - **The refusal for a rule longer than the host limit names reading its `SKILL.md` by the tool `Read`.** — `projects/agent-kit/assets/hooks/skill-gate.sh:too-long` — the refusal text of this branch; scenario SC-AK-1675
-- **A read of the file `SKILL.md` of a rule by the tool `Read` is recorded as a load of that rule.** — `projects/agent-kit/assets/hooks/skill-loaded.sh:read_path` — scenario SC-AK-1684
+- **A whole read of the file `SKILL.md` of a rule by the tool `Read` is recorded as a load of that rule.** — `projects/agent-kit/assets/hooks/skill-loaded.sh:read_path` — scenario SC-AK-1684
 - **A rule the gate could not read is refused, not let through.** — `projects/agent-kit/assets/hooks/skill-gate.sh:gate_unread` — the reason `not-read`; scenario SC-AK-1676
 - **An edit passes only when every rule it needs is in the session.** — `projects/agent-kit/assets/hooks/skill-gate.sh:need` — every unloaded rule of the call goes into one delivery or into one refusal; scenario SC-AK-1677
 - **A call whose rules do not fit the host limit together is refused, the refusal carries as many as fit in the order of the map and names the rest.** — `projects/agent-kit/assets/hooks/skill-gate.sh:gate_given` — the rules that fit under `gate_reserve` go into the reason of the refusal; scenario SC-AK-1681

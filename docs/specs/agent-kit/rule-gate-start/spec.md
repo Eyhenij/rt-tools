@@ -60,7 +60,7 @@ Not applicable: the session sees the refusal as text in its own turn.
 
 ### What passes
 
-- **A load of a start rule passes: by the rules tool, or a read of its `SKILL.md` by the read tool.**
+- **A load of a start rule passes: by the rules tool, or a whole read of its `SKILL.md` by the read tool.**
   The read is recorded as a load, as `rule-gate-delivery` says.
 - **The take-down tools pass: `TaskStop`, `KillShell`, `KillBash`, `CronDelete`, `CronList`,
   `ToolSearch` and `TaskOutput`.** Under a stop of the owner the session must be able to take its

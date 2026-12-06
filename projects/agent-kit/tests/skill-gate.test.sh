@@ -402,7 +402,7 @@ notes_now | grep -q '"ev":"gate-deny".*"res":"testing".*"why":"too-long"' && got
 dc "SC-AK-1679 — отказ «длинно» записан с причиной" "$got" "есть"
 
 # Отказ назвал чтение файла правила; это чтение и есть загрузка, и правка идёт.
-case "$(reason_of "$out")" in *'read .claude/skills/testing/SKILL.md by the tool Read'*) got="назвал" ;; *) got="нет" ;; esac
+case "$(reason_of "$out")" in *'read .claude/skills/testing/SKILL.md whole by the tool Read, with no limit or offset'*) got="назвал" ;; *) got="нет" ;; esac
 printf '%s' "$(jq -n --arg f "$TREE/.claude/skills/testing/SKILL.md" '{session_id:"tests",tool_name:"Read",tool_input:{file_path:$f}}')" \
     | "$HOOKS/skill-loaded.sh" >/dev/null 2>&1
 grep -qx testing "${TMPDIR}claude-skill-gate/tests.loaded" 2>/dev/null && got="${got}, записано"

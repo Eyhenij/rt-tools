@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/skill-gate.sh · 0a8f4a915bd3 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/skill-gate.sh · 7f702917fe81 · правится надстройкой, не здесь
 # rt-hook: PreToolUse .*
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/write-targets.sh, hooks/skill-gate-start.sh
 # The rules gate: it does not let a file be edited until the rule it falls under has been loaded.
@@ -457,7 +457,7 @@ if [ "${#given[@]}" -gt 0 ]; then
 fi
 case "$gate_why" in
     too-long)
-        reason="${reason} The rule «${req}» is longer than the host limit of ${gate_limit} characters, so the gate does not put it into the session: read ${rules_dir}/${req}/SKILL.md by the tool Read, and the read counts as a load."
+        reason="${reason} The rule «${req}» is longer than the host limit of ${gate_limit} characters, so the gate does not put it into the session: read ${rules_dir}/${req}/SKILL.md whole by the tool Read, with no limit or offset, and the read counts as a load."
         ;;
     not-read)
         reason="${reason} The gate could not read ${rules_dir}/${req}/SKILL.md, so it did not put the rule into the session."

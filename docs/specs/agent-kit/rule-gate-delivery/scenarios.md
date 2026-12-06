@@ -96,8 +96,9 @@ Covered: `projects/agent-kit/tests/skill-gate.test.sh`.
 
 Given the gate refused an edit for a rule longer than the host limit, and the rule is not known to
 the registry of the tool `Skill`
-When the session reads the file `SKILL.md` of the rule by the tool `Read`, and repeats the edit
-Then the refusal had named that read, the record holds the name of the rule, and the edit passes
+When the session reads the whole file `SKILL.md` of the rule by the tool `Read`, and repeats the edit
+Then the refusal had named that read, the record holds the name of the rule, and the edit passes;
+a read of a part of the file, with a limit, leaves the record without it
 
 Covered: `projects/agent-kit/tests/skill-gate.test.sh`.
 

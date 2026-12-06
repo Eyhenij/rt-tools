@@ -85,8 +85,9 @@ turn, as today.
 - **The refusal for a rule longer than the host limit names reading its `SKILL.md` by the tool
   `Read`.** The registry of the tool `Skill` does not know a rule created after the session began,
   and a read from the disk loads any rule the tree has.
-- **A read of the file `SKILL.md` of a rule by the tool `Read` is recorded as a load of that
+- **A whole read of the file `SKILL.md` of a rule by the tool `Read` is recorded as a load of that
   rule.** Otherwise the move the refusal names leaves the rule unloaded, and the refusal repeats.
+  A read with a limit or from past the start is a part of the rule and is not recorded.
 - **A rule the gate could not read is refused, not let through.** The delivery and the refusal for
   "not delivered" are one change: a broken delivery has no right to pass an edit without its rule.
 - **An edit passes only when every rule it needs is in the session.** A layer on top of the domain

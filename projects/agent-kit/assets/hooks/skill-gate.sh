@@ -456,7 +456,7 @@ if [ "${#given[@]}" -gt 0 ]; then
 fi
 case "$gate_why" in
     too-long)
-        reason="${reason} The rule «${req}» is longer than the host limit of ${gate_limit} characters, so the gate does not put it into the session: read ${rules_dir}/${req}/SKILL.md by the tool Read, and the read counts as a load."
+        reason="${reason} The rule «${req}» is longer than the host limit of ${gate_limit} characters, so the gate does not put it into the session: read ${rules_dir}/${req}/SKILL.md whole by the tool Read, with no limit or offset, and the read counts as a load."
         ;;
     not-read)
         reason="${reason} The gate could not read ${rules_dir}/${req}/SKILL.md, so it did not put the rule into the session."
