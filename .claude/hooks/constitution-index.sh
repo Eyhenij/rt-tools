@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/constitution-index.sh · 27f95514563c · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/constitution-index.sh · 27f95514563c · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 40 200
 # Requires: hooks/start-fit.sh

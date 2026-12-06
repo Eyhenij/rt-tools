@@ -40,6 +40,11 @@ the audit refuses over the edited file whole and lays not one other — the pric
 edited a neighbouring resource. Removing the copy the guard lets through: a removed file the
 layout puts anew, and that is how a copy the formatter rewrote is fixed.
 
+**A package text is weighed as laid out, not as written.** A laid-out copy carries the override of the
+tree, and the length limit judges the copy: a law weighed 23038 characters in the package and passed, and
+its copy with the override came to 24096 against 24000 — only the push set found it. After `pnpm run
+agent-kit:sync` the text is weighed by `node tools/check-file-size.mjs`.
+
 **A write over a non-empty override is refused by a second guard.** An override merges with the
 package resource by section, and sections are added to it by different branches: laid whole, it
 carries away those this edit did not touch, and the package text silently comes back in their
@@ -148,6 +153,13 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
   line. A file: a stale fallback left by earlier runs outranked a newer section. The scenarios of a
   release carry the releasing form, a refusal or an unrelated value, the same token where it does
   not count, and a leftover of an earlier run.
+- **A check that reads an optional command of the tree puts every row that reads it into a tree without
+  that command.** The package lands in trees that lack the coupling count or the scenario list. Whether
+  the command is there is asked once, where it is called, and every row takes the answer from there
+  rather than testing the command itself; the suite runs each such row in a tree without the command. A
+  fix that narrows one row by this answer searches the symbol of the answer for its other readers in the
+  same commit: one fix narrowed a row, its neighbour read the same count, and only the check of the fix
+  found it.
 - **A change of what a text orders is searched across the package by meaning, not by its old
   words.** One rule speaks from several resources: host variants and numbered parts, cold parts,
   the refusal text of a guard, the samples in the scenarios. The samples of «Оставшийся шаг» were

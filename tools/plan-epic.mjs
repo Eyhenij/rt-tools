@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-epic.mjs · ad5ee89a1f55 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-epic.mjs · ad5ee89a1f55 · правится надстройкой, не здесь
 /**
  * The plan of an epic branch: the plan of the epics whose branch field names the branch, and its fingerprint.
  * A task merged into the epic marks its row as done, so the column «Состояние» stays out of the fingerprint:

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/git-guard-delivery-signature.sh · 19401656f8f5 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/git-guard-delivery-signature.sh · d8b1272614ba · правится надстройкой, не здесь
 # The signature of a machine commit for the delivery guard: whose commit it is, whether it is signed
 # with the right mail and what to do if it is not.
 #
@@ -149,6 +149,31 @@ if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}git([[:space:]]|\$)" \
     && { { printf '%s' "$cmd" | sed -E 's/git[[:space:]]+stash[[:space:]]+push/git stash/g' | grep -qE '(^|[[:space:]])push([[:space:]]|$)' \
         && ! printf '%s' "$cmd" | grep -q -- '--dry-run'; } \
         || printf '%s' "$cmd" | grep -qE '(^|[[:space:]])commit([[:space:]]|$)'; }; then
+    # The signature handed in one word: `env $C git commit`, or `export $C` before the commit. zsh does
+    # not split the word, the signature variables do not reach git as written, and the commit leaves
+    # signed by the copy — judged before the commit, while the contribution is still clean. The call is
+    # the shared sign, over the text without heredoc bodies and quoted strings: a message may quote the
+    # form. Both cutters come from the delivery guard; without them, or without a mail, it is silent.
+    if [ -n "$commit_email" ] && command -v rt_bare >/dev/null 2>&1 && command -v rt_no_heredocs >/dev/null 2>&1; then
+        _var='\$\{?[A-Za-z_][A-Za-z0-9_]*\}?'
+        _commit="${RT_CMD_BOUND}git[[:space:]]+(-[^[:space:]]+([[:space:]]+[^-[:space:];&|][^[:space:];&|]*)?[[:space:]]+)*commit([[:space:]]|\$)"
+        _text="$(printf '%s\n' "$cmd" | rt_no_heredocs | sed -E "s/\"(${_var})\"/\\1/g" | rt_bare)"
+        _what="$(printf '%s\n' "$_text" | grep -oE "$_commit" \
+            | grep -E "(^|[[:space:];&|(])env([[:space:]]+(-[^[:space:]uPSC-][^[:space:]]*|--[^[:space:]]*|-[uPSC][[:space:]]*[^[:space:]]+|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+${_var}([[:space:]]|\$)" \
+            | head -1 | sed -E 's/^(.*[[:space:];&|(])?(env[[:space:]])/\2/')"
+        [ -z "$_what" ] && printf '%s\n' "$_text" | grep -qE "$_commit" \
+            && _what="$(printf '%s\n' "$_text" | grep -oE "(^|[;&|(]|&&|\|\|)[[:space:]]*(export|typeset|declare)([[:space:]]+-[^[:space:]]+)*[[:space:]]+${_var}" \
+                | head -1 | sed -E 's/^[;&|([:space:]]+//')"
+        if [ -n "$_what" ]; then
+            _login="${commit_email%%@*}"; _login="${_login##*+}"
+            _a='(export|typeset|declare)[[:space:]]'; case "$_what" in env*) _a='env[[:space:]]+([^[:space:];&|]+[[:space:]]+)*"?[$]' ;; esac
+            _rest="$(printf '%s\n' "$cmd" | awk -v a="(^|[[:space:];&|(])$_a" '!s { if (!match($0, a)) next; s = 1; $0 = substr($0, RSTART) }
+                match($0, /[[:space:]]commit([[:space:]]|$)/) { print substr($0, RSTART + 7); exit }')"
+            refuse commit_packed_identity "$(jq -cn --arg w "$_what" \
+                --arg l "GIT_AUTHOR_NAME=\"${_login}\" GIT_AUTHOR_EMAIL=\"${commit_email}\" GIT_COMMITTER_NAME=\"${_login}\" GIT_COMMITTER_EMAIL=\"${commit_email}\" git commit${_rest}" \
+                '{what:$w, last:$l}')"
+        fi
+    fi
     # Two conditions of silence. A tree that has not named the mail of the machine record gets no
     # requirement: the package has no machine record of its own, and an invented one would refuse
     # work in someone else's tree. No tip of the main branch — there is nothing to count the

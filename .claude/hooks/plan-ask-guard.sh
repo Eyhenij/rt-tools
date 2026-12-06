@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/plan-ask-guard.sh · 9e6968582c4c · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/plan-ask-guard.sh · 3922089ffb75 · правится надстройкой, не здесь
 # rt-hook: PreToolUse AskUserQuestion|ExitPlanMode
 # rt-hook-timeout: 120
-# Requires: checks/task-flow-script.mjs, checks/plan-commands.mjs, checks/plan-claims.mjs, checks/plan-proof.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
+# Requires: checks/task-flow-script.mjs, checks/plan-commands.mjs, checks/plan-handed.mjs, checks/plan-claims.mjs, checks/plan-proof.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
 # The guard of the plan window. A window to the owner and the exit from the host's plan mode open only
 # when the roles of the path proved, by the canonical commands, that they read the current fingerprint
@@ -56,6 +56,12 @@ root="${CLAUDE_PROJECT_DIR:-$(pwd)}"
     [ -f "$candidate" ] && engine="$candidate" && break
 done
 [ -f "$engine" ] && command -v node >/dev/null 2>&1 || broken "the engine task-flow-script.mjs or node is missing"
+
+# The tool that hands the plan file to the owner and the handover directory come from the tree profile, read
+# in a subshell: an empty tool lifts the check of the hand-off, a profile without the line keeps the default
+# `SendUserFile` given here — the defaults file of the profile stands at its length limit.
+eval "$(for profile in "$here/../rt-kit/defaults/project.sh" "$here/../defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/defaults/project.sh" "${CLAUDE_PROJECT_DIR:-.}/.claude/rt-kit/project.sh"; do [ -f "$profile" ] && . "$profile"; done >/dev/null 2>&1; printf 'RT_PLAN_FILE_TOOL=%q RT_HANDOFF_DIR=%q' "${RT_PLAN_FILE_TOOL-SendUserFile}" "${RT_HANDOFF_DIR:-}")"
+export RT_PLAN_FILE_TOOL RT_HANDOFF_DIR
 
 # shellcheck disable=SC1091
 . "$here/time-limit.sh" 2>/dev/null

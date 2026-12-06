@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-drift.mjs · 02594046d631 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-drift.mjs · f83584cb05f7 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -131,7 +131,7 @@ function taskFault(git, root, branch, base, ctx) {
     const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
     if (ctx.push && code.length > 0) {
-        const fault = diffProofFault(ctx.records(), diffReadOf(git, plan, from));
+        const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
         if (fault) faults.push(fault);
     }
     if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);
@@ -210,10 +210,11 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
-/** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`. */
-export function diffProofFault(records, { diff, hash }) {
+const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
+/** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
+export function diffProofFault(records, { diff, hash, cause = false }) {
     const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
-    const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
+    const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ${cause ? 'в ответе строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
     for (const record of records.filter((one) => one.agentType === 'qa-engineer' && one.finished).reverse()) {
         const seen = new Map();
         for (const call of (record.calls ?? []).filter((one) => canonical(one.command))) {
@@ -224,7 +225,8 @@ export function diffProofFault(records, { diff, hash }) {
         if (!k || seen.size !== k) continue;
         const verdict = String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
         if (!verdict || verdict[1] !== diff || verdict[2] !== hash) continue;
-        return verdict[3] === 'match' ? null : 'роль нашла правку мимо плана: пересмотр или откат';
+        if (verdict[3] !== 'match') return 'роль нашла правку мимо плана: пересмотр или откат';
+        return cause && !REMOVED.test(String(record.answer)) ? `роль не сказала, как снята причина плана — ${prompt}` : null;
     }
     return `роль не сверила итог с планом — ${prompt}`;
 }

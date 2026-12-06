@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/record-count.mjs · afe4ea8ed601 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/record-count.mjs · afe4ea8ed601 · правится надстройкой, не здесь
 /**
  * The counter of a session record: what the owner said and what the agent was refused, read from the
  * conversation record Claude Code keeps per session.

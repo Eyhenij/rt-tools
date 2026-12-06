@@ -2,7 +2,7 @@
 
 **Status:** in force · **Revision:** 2026-08-17 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
-**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `reuse-first`,
+**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `epics`, `reuse-first`,
 `observability`
 **Procedures:** none
 

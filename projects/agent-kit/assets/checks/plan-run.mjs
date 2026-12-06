@@ -4,9 +4,9 @@
  * the run is named `DIRTY`, and the run is no proof.
  *
  *   runPlanText({ text, hash, steps, expect, root, marksDir, limitMs })
- *        → the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
- *          `SUITE <path> green|red|new`, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout`
- *          when the limit ran out
+ *        → a promise of the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
+ *          `SUITE <path> green|red|new|timeout` — the suites side by side, `STEP <n> timeout` where the limit
+ *          ran out on a step, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout` when it did
  *
  * Red step checks count as measured: before the code they are red by design.
  */
@@ -15,10 +15,10 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { compareExpected } from './flow-data.mjs';
-import { runCheck } from './flow-step.mjs';
+import { replacedCheck, runCheck, runCheckAsync } from './flow-step.mjs';
 
-/** The run of a plan holds no longer than this. */
-export const PLAN_RUN_LIMIT_MS = 540_000;
+/** The run of a plan holds no longer than this: under the 180 s after which the host sends a call to the background. */
+export const PLAN_RUN_LIMIT_MS = 150_000;
 
 /** The cells of a table row whose first cell is one of the names, or null. */
 const rowOf = (text, names) => {
@@ -78,41 +78,37 @@ function snapshot(root, marksDir) {
 
 const changed = (before, after) => [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path)).sort();
 
-export function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
+export async function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
     const lines = [];
     const start = Date.now();
     const left = () => limitMs - (Date.now() - start);
-    let timeout = false;
+    let ranOut = null;
     const before = snapshot(root, marksDir);
     for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
-    for (const step of steps.ofPlan(text)) {
+    // A step replaced in the progress runs its replacement: the effective text carries the line under its last «Revisions».
+    const parts = String(text).split(/^## Revisions$/m);
+    const revisions = parts.length > 1 ? parts.at(-1) : '';
+    for (const step of steps.ofPlan(text).map((planned) => ({ ...planned, ...replacedCheck(revisions, planned.number, planned) }))) {
         if (!step.command) continue;
-        if (left() <= 0) {
-            timeout = true;
-            break;
-        }
-        const run = runCheck(step.command, left(), root);
+        const run = left() > 0 ? runCheck(step.command, left(), root) : { timedOut: true };
         if (run.timedOut) {
-            timeout = true;
+            ranOut = `STEP ${step.number} timeout`;
             break;
         }
         const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
     const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
-    for (const { path } of timeout ? [] : suites) {
-        if (!existsSync(join(root, path))) {
-            lines.push(`SUITE ${path} new`);
-            continue;
-        }
-        const run = runCheck(`bash ${JSON.stringify(path)}`, Math.max(left(), 1), root);
-        if (run.timedOut) {
-            timeout = true;
-            break;
-        }
-        lines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
-    }
+    // The suites run side by side in the root, each in what is left of the limit: their time is the longest, not the sum.
+    const suiteLine = async ({ path }) => {
+        if (!existsSync(join(root, path))) return `SUITE ${path} new`;
+        const run = left() > 0 ? await runCheckAsync(`bash ${JSON.stringify(path)}`, left(), root) : { timedOut: true };
+        return `SUITE ${path} ${run.timedOut ? 'timeout' : run.code === 0 ? 'green' : 'red'}`;
+    };
+    if (ranOut) lines.push(ranOut);
+    else lines.push(...(await Promise.all(suites.map(suiteLine))));
+    const timedOut = lines.some((line) => /^(?:STEP|SUITE) \S+ timeout$/.test(line));
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
-    lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);
+    lines.push(`PLAN-RUN-END ${hash} 1/1${timedOut ? ' timeout' : ''}`);
     return lines;
 }

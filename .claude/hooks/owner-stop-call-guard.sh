@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/owner-stop-call-guard.sh · 13d4462ce2ac · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/owner-stop-call-guard.sh · 13d4462ce2ac · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # rt-hook: PreToolUse .*
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/facts-start.sh, hooks/hook-input.sh, hooks/time-limit.sh

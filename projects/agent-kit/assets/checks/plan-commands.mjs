@@ -20,11 +20,13 @@ import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { causeProblem, causeSources } from './flow-decision.mjs';
 import { claimsOf } from './plan-claims.mjs';
-import { planProofFault, planWindow } from './plan-proof.mjs';
+import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
+import { handedFault } from './plan-handed.mjs';
 import { runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -97,7 +99,7 @@ function listLegacy({ marksDir, git, records }) {
     const unread = ({ plan, planPath, place }) => {
         if (!place?.record || !existsSync(place.record)) return false;
         const hash = planHash(effectivePlan(git.versionAt(planPath, plan) ?? '', '', []));
-        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath }) !== null;
+        return planProofFault({ hash, roles: ['qa-engineer'], records: records(place.record), planFile: planPath, cause: false }) !== null;
     };
     const legacy = [];
     for (const name of existsSync(dir) ? readdirSync(dir).filter((file) => file.endsWith('.json')) : []) {
@@ -145,8 +147,15 @@ export function planAsk(ctx) {
     const grillFile = `${folder}/grill.md`;
     const grill = existsSync(join(root, grillFile)) ? effectivePlan(readFileSync(join(root, grillFile), 'utf8'), '', []) : null;
     const prove = (hash, text, planFile) => planProofFault({ hash, grillHash: grill && planHash(grill), roles: ctx.roles(text), records: ctx.records(), planFile, grillFile });
+    // The cause of a task plan stands in the plan and in its grill, where a grill is there to judge.
+    const exists = (path) => existsSync(join(root, path));
+    const taskCause = (text) => causeProblem(text, exists) ?? (grill === null ? null : causeProblem(grill, exists, { whole: true }));
+    // The owner approves what reached them whole: the effective text, handed as a file named by its fingerprint.
+    const handed = (hash, text) => (ctx.handed ? handedFault({ ...ctx.handed, calls: ctx.handed.calls(), root, hash, text }) : null);
     if (input.tool_name === 'ExitPlanMode') {
         const own = effectivePlan(String(input.tool_input?.plan ?? ''), '', []);
+        const cause = taskCause(own);
+        if (cause) return refuse(`the exit from plan mode: ${cause}`);
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
@@ -155,8 +164,16 @@ export function planAsk(ctx) {
     const epic = epicPlanOf(root, branch, ctx.plansDir);
     if (epic) {
         if (!about) return PASS;
+        // The epic removes the cause its incident names: the line is required before any reading, and an analysis named as its source is read by the roles.
+        const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
+        if (cause) return refuse(`the epic plan: ${cause}`);
         const fault = prove(epic.hash, epic.text, epic.path);
         if (fault) return refuse(fault.text);
+        const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
+        const unread = analysisFault({ analyses, roles: ctx.roles(epic.text), records: ctx.records() });
+        if (unread) return refuse(unread.text);
+        const unhanded = handed(epic.hash, epic.text);
+        if (unhanded) return refuse(unhanded);
         return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
     }
     const plan = planOf(git, folder);
@@ -169,11 +186,15 @@ export function planAsk(ctx) {
     const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
     const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
     const held = ctx.holds(branch, plan.sha);
-    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, then roles and a window' : AGAIN}`);
+    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, the roles read it, then plan-red' : AGAIN}`);
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
+    const cause = !held && taskCause(plan.text);
+    if (cause) return refuse(`${cause} — ${AGAIN}`);
     const fault = !held && prove(plan.hash, plan.text, `${folder}/plan.md`);
     if (fault) return refuse(fault.text);
+    const unhanded = window.about && !held && handed(plan.hash, plan.text);
+    if (unhanded) return refuse(unhanded);
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
 }
 
@@ -208,7 +229,9 @@ export function runPlanCommand(command, args, ctx) {
         return { lines: [`PLAN-SHA256 ${read.hash} ${read.path} ${n}/${parts.length}`, `${parts[n - 1]}PLAN-END ${read.hash} ${n}/${parts.length}`], code: 0 };
     }
     if (command === 'plan-run') {
-        return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir }), code: 0 };
+        // The suites of the run go side by side: the answer is a promise, and the script awaits it.
+        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir });
+        return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {
         const branch = ctx.git.branch();

@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-proof.mjs · 80d6d77bdc79 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-proof.mjs · 1deb1698b51c · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -6,10 +6,13 @@
  *
  *   readProof(record, hash)          the parts of the canonical reading of `hash` in one role record:
  *                                    { parts: K, seen: Set<N> } or null
- *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout', 'broken' or null
+ *   runProof(record, hash)           the canonical run of `hash`: 'ok', 'dirty', 'timeout' (with the step or the
+ *                                    suite it ran out on), 'broken' or null
  *   verdictOf(record)                { hash, ok, blockers } from the last line of the role's answer, or null
  *   planProofFault({ hash, grillHash, roles, records })
  *                                    null when every role proves its reading, else { missing, text }
+ *   analysisFault({ analyses, roles, records })
+ *                                    null when the roles of the path read the analysis of an epic cause, else { missing, text }
  *   planWindow(input, { key, hash, text })
  *                                    { about, exact } — whether a window is about the plan, and its form
  *
@@ -61,7 +64,11 @@ export function runProof(record, hash) {
         const output = String(call.output ?? '');
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
         if (!end) continue;
-        if (/\btimeout\b/.test(end)) found = 'timeout';
+        if (/\btimeout\b/.test(end)) {
+            const place = output.match(/^(?:STEP (\S+)|SUITE (\S+)) timeout$/m);
+            if (place?.[1]) found = `timeout on step ${place[1]}`;
+            else found = place?.[2] ? `timeout on suite ${place[2]}` : 'timeout';
+        }
         else if (/^DIRTY /m.test(output)) found = 'dirty';
         else if (/^MODULE \S+ broken$/m.test(output)) found = 'broken';
         else return 'ok';
@@ -77,9 +84,9 @@ export function verdictOf(record) {
 
 /** The prompt a refusal hands over: the role runs the canonical command and ends with the verdict line. */
 const promptFor = (role, hash, file) =>
-    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
+    `${role}: run \`node tools/task-flow-script.mjs plan-read ${file}\` over every part${role === 'qa-engineer' ? ` and \`plan-run ${file}\`` : ''}, give the cause as a line \`Cause: <what is broken at the root>\`, then end the answer with \`PLAN-REVIEW ${hash} ok\` or \`PLAN-REVIEW ${hash} blockers <N>\``;
 
-export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md' }) {
+export function planProofFault({ hash, grillHash = null, roles, records, planFile = 'plan.md', grillFile = 'grill.md', cause = true }) {
     const missing = [];
     for (const role of roles) {
         const own = role === 'goal-critic' && grillHash ? grillHash : hash;
@@ -94,17 +101,40 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         if (role === 'qa-engineer') {
             const run = mine.map((record) => runProof(record, hash)).findLast(Boolean);
             if (run !== 'ok') {
-                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: promptFor(role, hash, planFile) });
+                const short = run?.startsWith('timeout on ') && `${role}: the check of the ${run.slice(11)} outlives the limit of the run — shorten it in the plan, then run again`;
+                missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: short || promptFor(role, hash, planFile) });
                 continue;
             }
         }
         const verdict = verdictOf(read);
         if (!verdict || verdict.hash !== own) missing.push({ role, why: 'the answer ends with no verdict line of this fingerprint', prompt: promptFor(role, own, file) });
         else if (!verdict.ok) missing.push({ role, why: `the verdict names ${verdict.blockers} blockers`, prompt: `${role}: the blockers are fixed in the plan, then the role reads the new fingerprint` });
+        else if (cause && !CAUSE_LINE.test(String(read.answer ?? ''))) missing.push({ role, why: 'the answer names no cause as a line «Cause: …»', prompt: promptFor(role, own, file) });
     }
     if (missing.length === 0) return null;
     const text = [`not proven for ${hash.slice(0, 12)}: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n');
     return { missing, text };
+}
+
+/** The roles that read the analysis an epic plan names as the source of its cause. */
+const ANALYSTS = ['product-strategist', 'goal-critic'];
+const CAUSE_LINE = /^[\s>*`-]*(?:Cause|Причина)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/m;
+
+/**
+ * The roles of the path among `ANALYSTS` that did not read every analysis `{ path, hash }` the canonical
+ * way, all parts, or whose reading record does not give the cause as a line «Cause: …»: null or { missing, text }.
+ */
+export function analysisFault({ analyses, roles, records }) {
+    const missing = [];
+    for (const role of roles.filter((one) => ANALYSTS.includes(one))) {
+        for (const { path, hash } of analyses) {
+            const read = records.filter((record) => record.agentType === role).findLast((record) => readProof(record, hash)?.whole);
+            const why = !read ? `no canonical reading of the analysis ${path}` : !CAUSE_LINE.test(String(read.answer ?? '')) ? `the answer after reading ${path} gives no line «Cause: …»` : null;
+            if (why) missing.push({ role, why, prompt: `${role}: run \`node tools/task-flow-script.mjs plan-read ${path}\` over every part and give the cause in the answer as a line \`Cause: <what is broken at the root>\`` });
+        }
+    }
+    if (missing.length === 0) return null;
+    return { missing, text: [`the analysis of the epic cause is not read: ${missing.map((one) => `${one.role} — ${one.why}`).join('; ')}`, ...missing.map((one) => one.prompt)].join('\n') };
 }
 
 const APPROVAL = /одобр|утвер|соглас|принима|approve|accept/i;

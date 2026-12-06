@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/turn-capped-notice.sh · 7a09b6d9de63 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/turn-capped-notice.sh · 7a09b6d9de63 · правится надстройкой, не здесь
 # rt-hook: UserPromptSubmit
 # Requires: hooks/hook-input.sh
 #

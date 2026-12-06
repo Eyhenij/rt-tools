@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-guard.mjs · 460c983330c6 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard.mjs · 78340820bfa0 · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -14,6 +14,7 @@
 import { posix } from 'node:path';
 
 import { choosesSide, resolvesBlock } from './flow-merge.mjs';
+import { signSteps } from './plan-revised.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
@@ -455,9 +456,9 @@ function judgeProgress(call, ctx, planPath) {
     if (declared >= 0 && measured !== null && declared > measured) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
-    const replaced = replacementChanges(before, after);
+    const replaced = replacementChanges(before, after).filter((number) => signSteps(plan ?? '').includes(number));
     if (replaced.length > 0) {
-        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the owner allows or forbids this edit in the window`;
+        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the step stands in the Sign line, and the owner allows or forbids this edit in the window`;
     }
     return null;
 }

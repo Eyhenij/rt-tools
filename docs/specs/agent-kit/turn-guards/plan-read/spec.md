@@ -51,6 +51,9 @@ missing, or stays silent.
 - **`qa-engineer` proves the run only by `plan-run` ending with `PLAN-RUN-END <H>`, without `dirty` and `timeout`.**
   Red step checks count: before the code they are red by design.
 - **`plan-run` writes nothing.** A changed file of the tree, of the step marks or of the approval marks is `dirty`.
+- **The suites of the row «Input» run side by side in the root of the tree, each in what is left of the limit.**
+  Their time is the longest of them, not the sum. A suite past the limit gets its own line `SUITE <path> timeout`,
+  and the end carries `timeout`.
 - **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.**
 - **The answer of a background role is read from the hand-back record of the same agent id.**
 
@@ -69,7 +72,10 @@ missing, or stays silent.
 - **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
   A typed «Одобряю» and the «Other» field give none.
-- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.**
+- **A revision line of the progress changes `H`; the roles read it, the mark keeps holding.** A line of the
+  owner, the replacement of a step of the Sign line and a waiver take the window. A replacement stays one line
+  of the file; an item «Файл добавлен» runs to the next item, blank line or heading.
+- **The guard of the course of work asks the owner only on the replacement of a step of the Sign line.**
 - **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
   A mark whose window the measure counts unread does not enter the list.
 
@@ -80,7 +86,7 @@ missing, or stays silent.
   named by its resource, a file of the root by its name with an extension or a leading dot. The end of a
   turn and the push refuse a file outside the plan by its name.
 - **A branch without a plan and with code is refused.**
-- **A file of the branch grows only within the Budget of its plan.**
+- **A file of the branch grows only within the Budget of its plan.** A new test suite is no new code file.
 - **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
   the first commit carrying the end-of-turn hook is history.
 - **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
@@ -94,6 +100,7 @@ missing, or stays silent.
   below the lines of the file, a Coupling «was» other than the count, a code file of the footprint without
   a coupling number, more new Modules paths than promised. The write is judged on HEAD, the window on the
   plan commit; `plan-claims` prints the same.
+- **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 
 ### The epic plan
@@ -171,3 +178,5 @@ None.
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
+- 2026-12-05 — RT-3954: the window about a plan waits for the hand-off of its file to the owner, subdomain `handed/`.
+- 2026-12-06 — RT-3947: the suites of a plan run side by side; an item «Файл добавлен» is read whole.
