@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/git-guard-main.sh · 286d21d6b0ee · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/git-guard-main.sh · 5808958b3f26 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
-# Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/deny-tail.sh, hooks/guard-note.sh
+# Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-start.sh, hooks/deny-tail.sh, hooks/guard-note.sh
 # Guard of the main branch. PreToolUse on a commit call.
 #
 # A commit into the main branch bypasses the branch, the PR and the review, while delivery is built
@@ -103,29 +103,11 @@ git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
 branch="$(rt_fact_branch)"
 [ -z "$branch" ] && exit 0   # a detached HEAD is not about this case
 
-# The name is read from the tree's own profile — the one the commit runs in — as the other delivery
-# guards read it. Not through the package default: that one always says `main`, and a tree on
-# `master` that named nothing would lose the guessing below. The profile is loaded in a subshell, so
-# nothing it declares leaks into the guard.
-top="$(git rev-parse --show-toplevel 2>/dev/null)"
-declared="$(
-    # shellcheck disable=SC1090,SC1091
-    [ -n "$top" ] && [ -f "$top/.claude/rt-kit/project.sh" ] \
-        && . "$top/.claude/rt-kit/project.sh" >/dev/null 2>&1 </dev/null
-    printf '%s' "${RT_MAIN_BRANCH:-}"
-)"
-
-default="$declared"
-[ -z "$default" ] && default="$(rt_fact_default_branch)"
-if [ -z "$default" ]; then
-    for candidate in main master; do
-        if git show-ref --verify --quiet "refs/remotes/origin/$candidate" 2>/dev/null; then
-            default="$candidate"
-            break
-        fi
-    done
-fi
-[ -z "$default" ] && default="main"
+# The name comes from the one chain of the package, asked in the copy the commit runs in: the
+# environment, the profile of that copy read as text, then the remote repository.
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-start.sh" 2>/dev/null
+default="$(rt_fact_main_branch "$workdir")"
 
 [ "$branch" = "$default" ] || exit 0
 
