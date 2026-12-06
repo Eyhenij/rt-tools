@@ -56,7 +56,7 @@ ask() {
 const { planAsk } = await import('$CHECKS/plan-commands.mjs');
 const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
 const hand = { name: 'SendUserFile', input: { files: ['.claude/handoff/plan-${h:0:12}.md'], display: 'render' }, blocked: false, failed: false };
-const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, records: () => [${2:-}], roles: () => ['qa-engineer'],
+const ctx = { input: $input, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, ready: () => ({ planSha256: '$h' }), records: () => [${2:-}], roles: () => ['qa-engineer'],
     handed: { tool: 'SendUserFile', dir: '.claude/handoff', calls: () => [hand] } };
 console.log(planAsk(ctx).text || 'PASS');" 2>&1)
 }
@@ -92,7 +92,7 @@ report "SC-AK-2271 — goal-critic о разборе без «Cause:» — от�
 report "SC-AK-2271 — goal-critic о разборе с причиной — проход" "$(fault "$(GC 'Cause: the probe broke')" '')" PASS
 report "SC-AK-2271 — список старых меток (cause: false) — ответ без «Cause:» доказывает чтение" "$(fault "$(qa 'прочитано')" 'cause: false')" PASS
 tree "${PLAN/$CAUSE/}" "$CAUSE"
-report "SC-AK-2269 — одобренный план без строки причины не судится" "$(HOLDS=true ask window)" PASS
+report "SC-AK-2269 — отметка держит план — окно о нём отказано, причина не судится" "$(has "$(HOLDS=true ask window)" 'already holds this plan text')" названо
 # Список старых меток пишет окно: метка, чьё окно прочитал qa-engineer ответом без «Cause:», остаётся в списке.
 tree "$PLAN" "$CAUSE"
 rm -rf "$TMP/marks" && mkdir -p "$TMP/marks/approval" && : >"$TMP/old.jsonl"

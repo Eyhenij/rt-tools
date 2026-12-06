@@ -118,7 +118,7 @@ function snapshot(root, marksDir) {
         }
     };
     // Only the marks a run could forge: the hooks of a live session write the rest of the directory.
-    if (marksDir) for (const name of ['steps', 'approval']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
+    if (marksDir) for (const name of ['steps', 'approval', 'ready']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
     const legacy = marksDir && join(marksDir, 'approval-legacy.json');
     if (legacy && existsSync(legacy)) files.set('.git/rt-kit/approval-legacy.json', `mark ${statSync(legacy).size} ${statSync(legacy).mtimeMs}`);
     return files;

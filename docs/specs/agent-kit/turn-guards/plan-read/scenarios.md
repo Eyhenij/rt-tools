@@ -117,8 +117,8 @@ Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 ### SC-AK-2139 — only the chosen option of the exact form gives a mark
 
 Given answers: the chosen «Одобряю план <key>» of an exact-form window with the current `H`; the same with an old `H`; a typed «Одобряю»; the «Other» field with «одобряю»
-When `plan-red` looks for the approval
-Then only the first gives a mark
+When `plan-red` looks for the approval after its ready record
+Then only the first gives a mark; the others leave the ready record alone
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
@@ -292,7 +292,7 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2338 — the guard asks the owner about a new line of the owner
 
-Given an approved plan whose Sign line names a suite and the range SC-AK-90001…SC-AK-90003, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
+Given an approved plan whose Sign line names a suite and a range of three scenario numbers of the prefix, and a progress edit that adds a waiver of a step or a stage, a replacement of a step of the Sign line, a replacement that reads the task folder, a line with the owner's word, or an overrun about the suite or a number inside the range
 And, apart, a replacement outside the Sign line, an overrun about another suite and number, and a line «Файл добавлен»
 When the guard of the course of work judges each edit
 Then each line of the first group is the owner's decision with its reason, and each of the second passes
@@ -370,3 +370,51 @@ When the effective plan is read
 Then the item stands in it as one line with both parts of the reason, and the replacement stands without its tail
 
 Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2340 — `plan-red` without the owner's answer writes the ready record
+
+Given a plan the roles of the path read, with red checks, and a record with no answer of the owner
+When `plan-red` runs, then runs again with a check green, without the reading, and a shell command and a plan run write the ready record
+Then the first writes the ready record with the fingerprint and the red output, no mark, code 0 and names `plan-window`; the others write none, the shell write is refused and the run is `DIRTY`
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2341 — a window without a ready record of the current text is refused
+
+Given a task plan read by the roles of the path and handed to the owner
+When the window of the exact form is asked with no ready record, with a record of another fingerprint, with one of the current text, and on the light path with none
+Then the first, the second and the fourth are refused and the refusal names `plan-red`, and the third stands
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2342 — the window is not asked twice about one text
+
+Given a task plan with a ready record of its current text
+When the window is asked while the mark holds the text, after an approving answer of an exact window about it, after «Не одобряю», and a window not about a plan and the exit from plan mode are asked
+Then the first two are refused, the second names `plan-red`, the third stands, and the last two are judged as before
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2343 — after the window `plan-red` writes the mark by the ready record
+
+Given a ready record of the current text and the owner's answer of the exact window after the calls of the roles of the path
+When `plan-red` runs; then with the answer already in the record before the first run; then with an answer about the former fingerprint
+Then the first writes the mark with the red output of the record and runs no check, the second writes the record and the mark in one call, the third writes no mark
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2344 — the roles of the path are named in one place
+
+Given a tree with the three role files on the main branch
+When the roles of the path are read with no settings, with `planRolesCommand` answering `none`, with `rolesOff`, with a role file removed, and an answer comes after two or three role calls
+Then the full path has three roles and the light path `qa-engineer`, minus `rolesOff` and the missing file, the answer counts after the three, and the names stand in one line of the engine
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2345 — a mark file that does not hold the text lifts no judgment
+
+Given a plan without a decision and a mark file of another text, then of the written text
+When plan.md is written and `plan-red` runs, and a plan declares new a scenario number the work added after the plan commit
+Then the mark of another text leaves the decision judged and the holding one does not; the number passes on the start of the work and is refused on HEAD at the first write
+
+Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.

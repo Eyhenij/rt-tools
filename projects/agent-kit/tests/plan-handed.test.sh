@@ -46,8 +46,8 @@ ask() {
     if [ "$1" = "$BR" ]; then records="$(rec)" roles="'qa-engineer'"; else records='' roles=''; fi
     (cd "$R" && node --input-type=module -e "
 const { planAsk } = await import('$CHECKS/plan-commands.mjs');
-const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $win }, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, records: () => [$records], roles: () => [$roles],
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open(), { planTextAt } = await import('$ASSETS/task-flow/source/plan-text.mjs');
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $win }, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => ${HOLDS:-false}, ready: (b) => ({ planSha256: planTextAt(git, 'docs/tasks/' + b)?.hash }), records: () => [$records], roles: () => [$roles],
     handed: { tool: '${4-SendUserFile}', dir: '.claude/handoff', calls: () => [${2:-}] } };
 console.log(planAsk(ctx).text || 'PASS');" 2>&1)
 }
@@ -82,7 +82,7 @@ printf 'другой текст\n' >"$NEW"
 report "SC-AK-2274 — файл отдачи переписан после отдачи — отказ" "$(has "$(ask "$BR" "$(hand "$NEW")")" 'not handed')" названо
 PLAIN='{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}'
 report "SC-AK-2274 — окно не о плане — не судится" "$(ask "$BR" '' "$PLAIN")" PASS
-report "SC-AK-2274 — одобренный план — не судится" "$(HOLDS=true ask "$BR")" PASS
+report "SC-AK-2274 — отметка держит план — окно о нём отказано" "$(has "$(HOLDS=true ask "$BR")" 'already holds this plan text')" названо
 
 # --- SC-AK-2275 — окно о плане эпика ждёт отдачи его файла -------------------------------------------
 HE="$(cd "$R" && git checkout -q RT-2-epic && node "$ENGINE" plan-read "$EP" | head -1 | cut -d' ' -f2)"

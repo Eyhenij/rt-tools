@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-run.mjs · 5bf7a77a8973 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-run.mjs · da5a2d55e15f · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
@@ -119,7 +119,7 @@ function snapshot(root, marksDir) {
         }
     };
     // Only the marks a run could forge: the hooks of a live session write the rest of the directory.
-    if (marksDir) for (const name of ['steps', 'approval']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
+    if (marksDir) for (const name of ['steps', 'approval', 'ready']) walk(join(marksDir, name), `.git/rt-kit/${name}/`);
     const legacy = marksDir && join(marksDir, 'approval-legacy.json');
     if (legacy && existsSync(legacy)) files.set('.git/rt-kit/approval-legacy.json', `mark ${statSync(legacy).size} ${statSync(legacy).mtimeMs}`);
     return files;
