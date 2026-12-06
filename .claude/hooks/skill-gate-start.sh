@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/skill-gate-start.sh · cfbb421088f5 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/skill-gate-start.sh · e16221fb2d08 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
 # The start requirement: on a task branch no call goes on until the rules of the beginning are loaded.
@@ -89,7 +89,7 @@ rt_gate_start() {
     done
     [ -n "$missing" ] || return 1
 
-    reason="Refused by the start requirement: on the task branch «$branch» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; the refusal comes once and again after a compaction."
+    reason="Refused by the start requirement: on the task branch «${branch}» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; the refusal comes once and again after a compaction."
     # shellcheck disable=SC1091
     . "$rt_gate_start_dir/decide.sh" 2>/dev/null
     command -v rt_decide >/dev/null 2>&1 || return 1

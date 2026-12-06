@@ -25,7 +25,10 @@ export const branchKind = (branch) => {
     return branch === 'main' || branch === 'master' ? 'main' : 'other';
 };
 
-const contentOf = (record) => (Array.isArray(record?.message?.content) ? record.message.content : []);
+// Only the records of the conversation carry calls: a copy of a request (`api-request-blob`) repeats the
+// calls before a compaction and would be read as the first call after it.
+const contentOf = (record) =>
+    (record?.type === 'assistant' || record?.type === 'user') && Array.isArray(record.message?.content) ? record.message.content : [];
 
 /** The rule of the beginning a call loads, or null. */
 function ruleOf(use, rules) {

@@ -39,6 +39,7 @@ fresh() { rm -rf "$WORK_TMP/claude-skill-gate" "$WORK_TMP/claude-skill-gate-unwr
 fresh
 gate "SC-AK-2358 — первое чтение на ветке задачи отказано" "$(call Read '{"file_path":"/x/a.md"}')" deny
 expect_reason "SC-AK-2358 — отказ называет оба правила начала" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}')" '`task-flow` and `task-delivery-loop`'
+expect_reason "SC-AK-2358 — отказ называет ветку целиком" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}')" 'task branch «RT-1-x» no call'
 gate "SC-AK-2359 — вопрос владельцу отказан так же" "$(call AskUserQuestion '{"questions":[]}')" deny
 gate "SC-AK-2359 — поиск отказан так же" "$(call Grep '{"pattern":"x"}')" deny
 gate "SC-AK-2359 — команда скрипта хода отказана так же" "$(call Bash '{"command":"node tools/task-flow-script.mjs measure"}')" deny

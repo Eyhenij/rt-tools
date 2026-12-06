@@ -30,6 +30,8 @@ report 'one rule of the two is not enough' "$(count "[[${one},${bash_ok}]]")" 't
 read="$(use $B d1 Read '{"file_path":"/x/.claude/skills/task-flow/SKILL.md"}'),$(result d1 false),$(use $B d2 Read '{"file_path":"/x/.claude/skills/task-delivery-loop/SKILL.md"}'),$(result d2 false)"
 report 'a Read of SKILL.md counts as a load' "$(count "[[${read},${bash_ok}]]")" 'task.launch=1/1'
 report 'a compaction is a start of its own' "$(count "[[${skills},${bash_ok},${compact},${bash_ok}]]")" 'task.launch=1/1 task.compaction=0/1'
+blob="$(printf '{"type":"api-request-blob","message":{"role":"assistant","content":[{"type":"tool_use","id":"q1","name":"Bash","input":{"command":"ls"}}]}}')"
+report 'a copy of a request after a compaction is not a call' "$(count "[[${skills},${bash_ok},${compact},${blob},${skills},${bash_ok}]]")" 'task.launch=1/1 task.compaction=1/1'
 main_ok="$(use main m1 Bash '{"command":"ls"}'),$(result m1 false)"
 report 'the main branch is counted apart' "$(count "[[${main_ok}]]")" 'main.launch=0/1'
 report 'a start with no call that went through is not judged' "$(count "[[${refused}]]")" 'none'
