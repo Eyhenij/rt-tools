@@ -400,7 +400,7 @@ Given a branch rebased with the same plan text, an old mark from the list after 
 When the mark is judged and `plan-red` runs
 Then the marks hold, and `plan-red` refuses the edit on the disk before any check
 
-Covered: `projects/agent-kit/tests/approval-holds.test.sh`, `projects/agent-kit/tests/flow-step-guard.test.sh`.
+Covered: `projects/agent-kit/tests/approval-holds.test.sh`.
 
 ### SC-AK-2330 — the readers of the plan take the new text and the old start of the work
 
