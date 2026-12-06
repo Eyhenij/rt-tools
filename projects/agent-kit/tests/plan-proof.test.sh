@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2124…SC-AK-2141: гейт плана. Роли доказывают чтение текущего отпечатка каноническими
+# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2280: гейт плана. Роли доказывают чтение текущего отпечатка каноническими
 # командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же
 # доказательствах.
 #
@@ -440,11 +440,25 @@ ran_out() {
     node_in "
 const { runPlanText, PLAN_RUN_LIMIT_MS } = await import('$CHECKS/plan-run.mjs');
 const steps = { ofPlan: () => [{ number: '1.1', command: '$1', expected: 'exit 0' }] };
-const lines = runPlanText({ text: '| Input | \`t/slow.test.sh\` |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
+const lines = await runPlanText({ text: '| Input | \`t/slow.test.sh\` |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
 console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout\$/.test(line)).join(' / ')}\`);"
 }
 report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
 report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
+rm -rf "$R/t"
+
+# --- SC-AK-2280 — наборы строки «Вход» идут разом, в корне дерева, каждый в остатке предела ----------------
+# Набор зелёный только в корне: движок зовут из подкаталога, и папка запуска — корень, а не место вызова.
+mkdir -p "$R/t" && printf 'sleep 3\ntest -f t/a.test.sh\n' >"$R/t/a.test.sh" && cp "$R/t/a.test.sh" "$R/t/b.test.sh"
+together() {
+    (cd "$R/t" && node --input-type=module -e "
+const { runPlanText } = await import('$CHECKS/plan-run.mjs');
+const start = Date.now();
+const lines = await runPlanText({ text: '| Input | \`t/a.test.sh\`, \`t/b.test.sh\` |', hash: 'h', steps: { ofPlan: () => [] }, expect: {}, root: '$R', limitMs: $1 });
+console.log(\`\${Date.now() - start < 6000} \${lines.join(' / ')}\`);" 2>&1)
+}
+report "SC-AK-2280 — два набора по 3 с — меньше 6 с, оба зелёные в корне" "$(together 20000)" 'true SUITE t/a.test.sh green / SUITE t/b.test.sh green / PLAN-RUN-END h 1/1'
+report "SC-AK-2280 — два набора за пределом — две строки и конец с timeout" "$(together 1000)" 'true SUITE t/a.test.sh timeout / SUITE t/b.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
 rm -rf "$R/t"
 got="$(node_in "
 const { runProof } = await import('$CHECKS/plan-proof.mjs');

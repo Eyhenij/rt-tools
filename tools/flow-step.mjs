@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · fade7808744e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · 1986017e8094 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -107,10 +107,10 @@ export function runCheck(command, limitMs = STEP_LIMIT_MS, cwd = undefined) {
     return { code: timedOut ? null : out.status, output: out.stdout ?? '', errors: out.stderr ?? '', timedOut };
 }
 
-/** Runs a check without blocking: the same answer as `runCheck`, so that the checks of `--done` run side by side. */
-export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
+/** Runs a check without blocking: the same answer as `runCheck`, so that the checks of `--done` and the suites of a plan run side by side. */
+export function runCheckAsync(command, limitMs = STEP_LIMIT_MS, cwd = undefined) {
     return new Promise((resolve) => {
-        const child = spawn('bash', ['-c', command], { stdio: ['ignore', 'pipe', 'pipe'] });
+        const child = spawn('bash', ['-c', command], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
         let output = '';
         let errors = '';
         let timedOut = false;

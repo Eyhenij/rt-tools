@@ -53,11 +53,7 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/**
- * The replacement lines and the items «Файл добавлен» of a progress, in their order: both revise the plan.
- * A replacement stays one line of the file, as the engine of the steps reads it; an added file runs to the
- * next item, blank line or heading, spaces folded, as an overrun does.
- */
+/** The revisions of a progress in their order: a replacement as one line of the file, an item «Файл добавлен» whole, folded. */
 const replacements = (progress) =>
     String(progress ?? '')
         .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)

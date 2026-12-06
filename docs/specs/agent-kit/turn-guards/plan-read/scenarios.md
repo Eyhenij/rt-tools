@@ -478,3 +478,19 @@ When the guard of the course of work judges each
 Then the first gets the decision `ask` and names the Sign line, and the second passes
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
+
+### SC-AK-2280 — the suites of the row «Input» run side by side in the root
+
+Given two suites of the row «Input» of 3 s each, green only in the root of the tree, and a run called from a subdirectory
+When the plan is run with a limit of 20 s, and apart with a limit of 1 s
+Then the first run takes under 6 s and names both suites green; the second names each suite `timeout` on a line of its own, and the end carries `timeout`
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2281 — an item «Файл добавлен» over two lines is read whole
+
+Given an approved plan, then a progress with an item «Файл добавлен» whose reason goes on the next line, and a replacement line of a step with a tail on the next line
+When the effective plan is read
+Then the item stands in it as one line with both parts of the reason, and the replacement stands without its tail
+
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
