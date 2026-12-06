@@ -145,10 +145,7 @@ export function planOfBranch(git, words = {}) {
     return { branch, folder, sha, text, fresh, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 
-/**
- * The files that differ from the history: plan.md from the plan text, as the approval judges it — `\r` and
- * trailing spaces aside; every file of the folder that is no text from the start of the work. The rest grows.
- */
+/** The changed files: plan.md against the plan text, `\r` and trailing spaces aside; a folder file that is no text against the start of the work. */
 export function changedSincePlan(git, plan, read = readFile) {
     const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
     const bare = (text) => (text === null ? null : text.replace(/[ \t\r]+$/gm, ''));

@@ -154,12 +154,14 @@ asks "«отказ от шага 1.2»" '- отказ от шага 1.2: фай�
 asks "«waived stage 1»" '- waived stage 1 — the owner moved it' 'waives a step or a stage'
 asks "замена шага из строки признака" '- **Check of step 1.2 replaced:** `test -f other-2.txt` → exit 0' 'stands in the Sign line'
 asks "замена на чтение папки задачи" "- **Check of step 1.1 replaced:** \`grep -c done $F/progress.md\` → >= 1" 'reads the task folder'
-asks "строка со словом владельца" "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»" "carries the owner's word"
+asks "строка со словом владельца" "- шаг 1.1 идёт вторым · the owner's word: «да»" "carries the owner's word"
+asks "«превышение» в две строки — читается целиком" $'- **Превышение:** номер ушёл, набор\n  `tests/sign.test.sh` его не несёт' 'lifts a suite or a number of the Sign line'
 asks "«превышение» о наборе и номере из признака" '- **Превышение:** набор `tests/sign.test.sh` не несёт SC-AK-90001 — номер ушёл' 'lifts a suite or a number of the Sign line'
 asks "«превышение» о номере внутри диапазона признака" '- **Превышение:** SC-AK-90002 ушёл в соседний набор' 'lifts a suite or a number of the Sign line'
 asks "«отказ от 1.2» без слова «шаг»" '- отказ от 1.2: файл не нужен' 'waives a step or a stage'
 report "SC-AK-2338 — замена вне признака — проходит" "$(guard_of '- **Check of step 1.1 replaced:** `test -f made-2.txt` → exit 0')" проходит
 report "SC-AK-2338 — «превышение» о наборе и номере вне признака — проходит" "$(guard_of '- **Превышение:** набор `tests/other.test.sh` не несёт SC-AK-90005 — номер ушёл')" проходит
+report "SC-AK-2338 — замена вне признака со словом владельца — проходит" "$(guard_of "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»")" проходит
 report "SC-AK-2338 — «Файл добавлен» — проходит" "$(guard_of '- **Файл добавлен:** `src/b.mjs` — помощник разбора')" проходит
 
 suite_result "пересмотр плана после одобрения"

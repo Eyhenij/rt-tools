@@ -68,15 +68,18 @@ report "SC-AK-2273 — вызов отказан хуком — отказ" "$(h
 report "SC-AK-2273 — вызов упал — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" render '{"failed":true}')")" 'not handed')" названо
 report "SC-AK-2273 — вызов без результата, в одном ответе с окном — отказ" "$(has "$(ask "$BR" "$(hand "$FILE" | jq -c 'del(.failed)')")" 'not handed')" названо
 
-# --- SC-AK-2274 — правка плана требует новой отдачи; окно не о плане и одобренный план не судятся ------
+# --- SC-AK-2274 — правка plan.md требует новой отдачи; строка пересмотра — нет ----------------------------
 OLD="$FILE"
-(cd "$R" && printf '\n## Decisions along the way\n\n- **Файл добавлен:** `x.md` — проба пересмотра.\n' >"$F/progress.md")
-H2="$(hash_of "$F/plan.md")"
-report "SC-AK-2274 — строка пересмотра меняет отпечаток — прежняя отдача не засчитана" "$(has "$(ask "$BR" "$(hand "$OLD")")" "plan-${H2:0:12}.md")" названо
-report "SC-AK-2274 — отдан файл нового отпечатка — окно стоит" "$(ask "$BR" "$(hand "$R/.claude/handoff/plan-${H2:0:12}.md")")" PASS
+(cd "$R" && printf '\n## Decisions along the way\n\n- **Файл добавлен:** `x.md` — тест пересмотра.\n' >"$F/progress.md")
+report "SC-AK-2274 — строка пересмотра не меняет отпечаток — прежняя отдача засчитана" "$(ask "$BR" "$(hand "$OLD")")" PASS
 rm -f "$R/$F/progress.md"
-printf 'другой текст\n' >"$OLD"
-report "SC-AK-2274 — файл отдачи переписан после отдачи — отказ" "$(has "$(ask "$BR" "$(hand "$OLD")")" 'not handed')" названо
+(cd "$R" && printf '\n<!-- правка плана -->\n' >>"$F/plan.md" && git add -A && "${G[@]}" commit -qm 'plan edit')
+H2="$(hash_of "$F/plan.md")"
+NEW="$R/.claude/handoff/plan-${H2:0:12}.md"
+report "SC-AK-2274 — коммит правки plan.md — прежняя отдача не засчитана" "$(has "$(ask "$BR" "$(hand "$OLD")")" "plan-${H2:0:12}.md")" названо
+report "SC-AK-2274 — отдан файл нового отпечатка — окно стоит" "$(ask "$BR" "$(hand "$NEW")")" PASS
+printf 'другой текст\n' >"$NEW"
+report "SC-AK-2274 — файл отдачи переписан после отдачи — отказ" "$(has "$(ask "$BR" "$(hand "$NEW")")" 'not handed')" названо
 PLAIN='{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}'
 report "SC-AK-2274 — окно не о плане — не судится" "$(ask "$BR" '' "$PLAIN")" PASS
 report "SC-AK-2274 — одобренный план — не судится" "$(HOLDS=true ask "$BR")" PASS

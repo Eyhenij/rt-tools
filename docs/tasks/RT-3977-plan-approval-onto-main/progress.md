@@ -37,6 +37,25 @@ Rewritten by every session, not appended to.
   of the plan: 3.
 - **Проверка «отметка без пути плана» идёт только для отметок с `planSha256`** — иначе отметки старой формы в
   наборах, которые держит Bounds, будут отказаны. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/push-ready/scenarios.md` — шаг 3.2: след плана назвал каталог, `plan-drift` берёт только пути файлов.
+- **Файл добавлен:** `docs/specs/agent-kit/push-ready/spec.md` — шаг 3.2, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/implementation.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/spec.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/implementation.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/scenarios.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/implementation.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md` — шаг 3.3, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/implementation.md` — шаг 3.2, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/implementation.md` — шаг 3.1, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/scenarios.md` — шаг 3.1, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/spec.md` — шаг 3.1, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — шаг 3.2, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — шаг 3.2, та же причина.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/handed/scenarios.md` — ревью: SC-AK-2274 о правке plan.md, строка пересмотра отпечаток не меняет.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/handed/spec.md` — ревью, та же причина.
+- **Файл добавлен:** `projects/agent-kit/tests/plan-handed.test.sh` — ревью, та же причина.
 
 ## Sessions
 

@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-claims.mjs · 572f7cd127b8 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-claims.mjs · e73b9c5bb81b · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -260,6 +260,36 @@ function couplingAt(root, sha) {
     };
 }
 
+/** The file and the text of a `git grep` match line, `<sha>:` taken off. */
+const matchOf = (line, sha) => ((rest) => (rest.includes(':') ? { file: rest.slice(0, rest.indexOf(':')), match: rest.slice(rest.indexOf(':') + 1) } : null))(line.startsWith(`${sha}:`) ? line.slice(sha.length + 1) : line);
+const nameOf = (path) => ((base) => ({ base, stem: base.replace(/\.[^.]*$/, '') }))(path.split('/').pop());
+const add = (map, key, file) => map.set(key, (map.get(key) ?? new Set()).add(file));
+
+/** The callers of every `path:symbol` of Modules by two `git grep` on `sha`: importers by file name, then symbols in them; parts of 500 files. */
+function callersAt(git, sha, pairs) {
+    const header = new Map();
+    let read;
+    const load = () => {
+        const [importers, symbols] = [new Map(), new Map()];
+        const names = [...new Set(pairs.flatMap(({ path }) => Object.values(nameOf(path))))].map((name) => name.replace(/[.[\]()*+?^$|\\{}]/g, '\\$&'));
+        const out = names.length ? git(['grep', '-oE', `(from[[:space:]]*|import\\([[:space:]]*)['"][^'"]*/(${names.join('|')})['"]`, sha, '--']).stdout ?? '' : '';
+        for (const hit of out.split('\n').map((line) => matchOf(line, sha))) if (/\/[^/'"]+['"]$/.test(hit?.match)) add(importers, /\/([^/'"]+)['"]$/.exec(hit.match)[1], hit.file);
+        const files = [...new Set([...importers.values()].flatMap((set) => [...set]))];
+        const words = [...new Set(pairs.map(({ symbol }) => symbol))].flatMap((symbol) => ['-e', symbol]);
+        for (let at = 0; at < files.length; at += 500) {
+            const part = files.slice(at, at + 500).map((file) => `:(literal)${file}`);
+            for (const hit of (git(['grep', '-owF', ...words, sha, '--', ...part]).stdout ?? '').split('\n').map((line) => matchOf(line, sha))) if (hit) add(symbols, hit.match, hit.file);
+        }
+        return { importers, symbols };
+    };
+    const laid = (file) => header.get(file) ?? header.set(file, /rt-kit v/.test((git(['show', `${sha}:${file}`]).stdout ?? '').split('\n').slice(0, 3).join('\n'))).get(file);
+    return (path, symbol) => {
+        read ??= load();
+        const importing = new Set(Object.values(nameOf(path)).flatMap((name) => [...(read.importers.get(name) ?? [])]));
+        return [...(read.symbols.get(symbol) ?? [])].sort().filter((file) => importing.has(file) && !laid(file));
+    };
+}
+
 /** The form of an expected exit code, where the caller has no model of the forms. */
 const EXIT = { exit: { pattern: '^exit (\\d+)$', compare: 'exit' } };
 
@@ -273,19 +303,12 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
     // A scenario stands as a heading of a `scenarios.md` anywhere in the tree: the numbers of a prefix are shared by its domains.
     const headings = new Set((git(['grep', '-h', '-o', '-E', '^### SC-[A-Z]{2,4}-[0-9]+', sha, '--', '*scenarios.md']).stdout ?? '').match(/SC-[A-Z]{2,4}-\d+/g) ?? []);
     const taken = (number) => headings.has(number);
-    const listed = (args) => (git(['grep', ...args, sha, '--']).stdout ?? '').split('\n').filter(Boolean).map((line) => line.slice(line.indexOf(':') + 1));
-    // A caller names the symbol and imports the module by its file name, with or without the extension; a laid copy carries the header.
-    const callers = (path, symbol) => {
-        const base = path.split('/').pop().replace(/[.[\]()*+?^$|\\{}]/g, '\\$&');
-        const stem = base.replace(/\\\.[^.]*$/, '');
-        const importing = new Set(listed(['-lE', `(from[[:space:]]*|import\\([[:space:]]*)['"][^'"]*/(${base}|${stem})['"]`]));
-        return listed(['-lw', '-e', symbol]).filter((file) => importing.has(file) && !/rt-kit v/.test((git(['show', `${sha}:${file}`]).stdout ?? '').split('\n').slice(0, 3).join('\n')));
-    };
+    const callers = callersAt(git, sha, symbolsOf(text));
     const known = new Map();
     // The numbers any text names, as written: task folders prove no number, and the archive lists the retired ones.
     const scenarios = (prefix) => {
         if (!known.has(prefix)) {
-            const tasks = process.env.RT_TASKS_DIR || 'docs/tasks';
+            const tasks = process.env.RT_FLOW_TASKS_DIR || 'docs/tasks';
             const names = new Set();
             const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/`, `:(exclude)${process.env.RT_ARCHIVE_DIR || 'docs/archive'}/`]).stdout ?? '';
             for (const [, n] of out.matchAll(/SC-[A-Z]+-(\d+)/g)) names.add(n);

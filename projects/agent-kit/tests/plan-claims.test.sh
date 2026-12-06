@@ -337,6 +337,11 @@ report "SC-AK-2333 — импорт без расширения — назван
 caller_plan '`src/a.mjs:run` (вызовы не меняются); `src/a.mjs:stop` — остановка' >"$TMP/callers.md"
 out="$(ported "$TMP/callers.md")"
 report "SC-AK-2333 — слова снятия после первого символа — второй назван" "$(has "$out" 'src/b.mjs'),$(has "$out" 'src/c.ts')" 'не названо,названо'
+# Двадцать символов двух модулей читаются тремя git grep: номера, импорты и символы, а не двумя на символ.
+caller_plan "$(for n in $(seq 1 10); do printf '`src/a.mjs:run%s` — ; `src/own.mjs:stop%s` — ; ' "$n" "$n"; done)" >"$TMP/many.md"
+rm -f "$TMP/grep-perf"
+GIT_TRACE_PERFORMANCE="$TMP/grep-perf" ported "$TMP/many.md" >/dev/null
+report "SC-AK-2333 — двадцать символов — три вызова git grep" "$(grep -c 'git command: git grep' "$TMP/grep-perf")" 3
 
 tr -d @ >"$TMP/numbers.md" <<'EOF'
 # Plan

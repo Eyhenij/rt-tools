@@ -24,7 +24,7 @@ This agreement brings the frozen line 0.45.x to that intent without the rest of 
 ## Terminology
 
 - **The plan text**, **the start of the work**, **the course of work** — as `turn-guards/plan-read`
-  defines them. What holds an approval is merged there by RT-3959.
+  defines them. What holds an approval is merged there by RT-3977, which carried RT-3959 onto `main`.
 - **The full path** — the answer «full» of `review-path.mjs --plan`. Everything else is the light
   path.
 
@@ -102,7 +102,7 @@ One mark per task branch; an epic branch has none.
   three weeks and complaints about repeats, not about light plans; the full path already carries the
   risk signs. Rejected: risk by paths alone — almost every task here edits the rules package.
 - **Only an edit of `plan.md` takes the approval off.** The owner's answer; merged into
-  `turn-guards/plan-read` by RT-3959.
+  `turn-guards/plan-read` by RT-3977.
 - **Roles, then `plan-red`, then the window.** The owner's answer.
 
 ## Open questions
@@ -137,6 +137,6 @@ The review of RT-3959 left these for RT-3961:
 ## History of changes
 
 - 2026-12-05 — proposed by RT-3958.
-- 2026-12-06 — RT-3959 merged what holds an approval into `turn-guards/plan-read`; the rest stays here
+- 2026-12-06 — RT-3977 merged what holds an approval, the work of RT-3959, into `turn-guards/plan-read`; the rest stays here
   for RT-3960 and RT-3961.
 - 2026-12-06 — split from `proposed/plan-window-last/` for RT-3961.

@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-guard.mjs · 98c4f96ff791 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard.mjs · 9e02794d9ca7 · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -16,7 +16,7 @@ import { posix } from 'node:path';
 
 import { choosesSide, resolvesBlock } from './flow-merge.mjs';
 import { scenariosOf } from './flow-decision.mjs';
-import { ownerRevisions } from './plan-revised.mjs';
+import { newItems, ownerRevisions } from './plan-revised.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
@@ -455,8 +455,7 @@ function judgeProgress(call, ctx, planPath) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
     // A line of the course of work leaves the approval as it is; a new line the owner decides goes to the owner.
-    const added = newLines(before, after, (line) => /^\s*-\s/.test(line)).map((line) => line.trim());
-    const owner = ownerRevisions(plan ?? '', added, `${ctx.tasksDir}/${ctx.branch}`, scenariosOf);
+    const owner = ownerRevisions(plan ?? '', newItems(before, after), `${ctx.tasksDir}/${ctx.branch}`, scenariosOf);
     if (owner.length > 0) return `the replacement of the check of step or the line of the course of work is the owner's decision: ${owner.join('; ')} — the owner allows or forbids this edit in the window`;
     return null;
 }
