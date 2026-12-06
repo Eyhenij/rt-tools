@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/flow-plan.mjs · 4ee7fa1bf3fc · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-plan.mjs · f1e3521549f7 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -15,7 +15,7 @@
  * `approvalOf` of the engine, the same rule the mark check uses. Another answer gives no mark. A tree
  * that names `planRolesCommand` in its check settings is asked whose voices the plan needs: the command
  * gets the path of the plan text, and the answer `none` lifts the roles — the approval must then be
- * later than the plan commit. The record counts only when it
+ * later than the commit of the last edit of plan.md. The record counts only when it
  * is a session record of this repository. The mark carries the answer, the place of the answer — the
  * record and the uuid of its entry — the commit of the plan, its fingerprint and the red output of
  * every step.
@@ -398,7 +398,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
     const same = prior?.red && (prior.planSha256 === at?.hash || (prior.plan === plan.sha && prior.fingerprint === plan.fingerprint));
     if (same && planSteps.every((step) => typeof prior.red[step.number] === 'string')) {
         for (const step of planSteps) red[step.number] = prior.red[step.number];
-        console.log('plan-red: the checks were red by the mark of this plan commit; no check runs');
+        console.log('plan-red: the checks were red by the mark of this plan text; no check runs');
     }
     if (Object.keys(red).length === 0) {
         let tree;
