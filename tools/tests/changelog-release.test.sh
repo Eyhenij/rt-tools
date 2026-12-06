@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # The scenarios of the release journal by task: one line per merged task, not one per commit.
 #
-# Covers SC-AK-2282…SC-AK-2284 of the spec `docs/specs/agent-kit/checks`.
+# Covers SC-AK-2282…SC-AK-2284 of the spec `docs/specs/agent-kit/checks/release-journal`.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the release journal by task"
 
 WORK="$(mktemp -d)"
-cleanup() { rm -rf "$WORK"; }
+cleanup() { rm -rf "$WORK" "$WORK.gh"; }
 trap cleanup EXIT
 
 export GIT_AUTHOR_NAME=probe GIT_AUTHOR_EMAIL=probe@example.invalid GIT_COMMITTER_NAME=probe GIT_COMMITTER_EMAIL=probe@example.invalid
@@ -25,7 +25,7 @@ export RT_CHANGELOG_GH="$WORK.gh"
 
 g init
 g remote add origin https://github.com/o/probe.git
-mkdir -p "$WORK/projects/probe/src" "$WORK/projects/probe/tests" "$WORK/docs/plans"
+mkdir -p "$WORK/projects/probe/src" "$WORK/projects/probe/tests" "$WORK/projects/probe/rules-graph" "$WORK/docs/plans"
 printf '{ "name": "@rt-tools/probe", "version": "1.1.0" }\n' > "$WORK/projects/probe/package.json"
 printf '# Эпик\n\n**Эпик:** RT-900 · **Ветка эпика:** `RT-900-epic`\n' > "$WORK/docs/plans/epic.md"
 g add -A && g commit -m 'chore: начало'
@@ -52,7 +52,9 @@ g checkout main && edit src/e.js 1 'fix: прямой коммит (RT-105)'
 g checkout RT-106-f && g merge --no-ff main -m "Merge branch 'main' into RT-106-f"
 g checkout main && g merge --no-ff RT-106-f -m '[RT-106] Шестая (#16)'
 task RT-900-epic '[RT-900] Эпик (#17)' src/epic.js 1 'feat: свой коммит эпика (RT-900)'
-task RT-107-g '[RT-107] Только тесты (#18)' tests/x.test.sh 1 'test: набор (RT-107)' graph.json 1 'chore: граф (RT-107)'
+task RT-107-g '[RT-107] Только тесты (#18)' tests/x.test.sh 1 'test: набор (RT-107)' graph.json 1 'chore: граф (RT-107)' \
+    rules-graph/REPORT.md 1 'chore: отчёт графа правил (RT-107)' project.json 1 'chore: сборка (RT-107)' \
+    tsconfig.lib.json 1 'chore: настройки (RT-107)'
 task RT-108-h '[RT-108] Ломка (#19)' src/h.js 1 'feat!: ломающая (RT-108)'
 TIP="$(git -C "$WORK" rev-parse HEAD)"
 task RT-109-i 'Merge pull request #99 from o/RT-109-i' src/i.js 1 'feat: девятая (RT-109)'
@@ -79,7 +81,6 @@ printf '# old\n' > "$WORK/projects/probe/CHANGELOG.md"
 (cd "$WORK" && node "$TOOLS/changelog-release.mjs" projects/probe >/dev/null 2>&1)
 CODE=$?
 report "SC-AK-2284 — хост не ответил — отказ, журнал не тронут" "$CODE $(cat "$WORK/projects/probe/CHANGELOG.md")" '1 # old'
-rm -f "$WORK.gh"
 
 suite_result "the release journal by task"
 [ "$FAILED" -eq 0 ]

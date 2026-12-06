@@ -1,22 +1,12 @@
 #!/usr/bin/env node
 /**
- * The release section of a package journal: one line per merged task, not one per commit.
- *
- * A task reaches the main branch as a merge of its PR, and one task makes many commits: the plan,
- * each stage, the fixes of each review round. A journal built from commits gave the reader the
- * kitchen of the work instead of the list of changes. Here the merges of the range are taken, and
- * a task gives a line when its own commits — the ones that carry its key in the subject — change
- * the shipped files of the package. Commits a task branch received with a merged main carry other
- * keys and are not counted. An epic, a key named by a «Эпик:» line of a plan in `docs/plans/`,
- * gives no line: its tasks already stand as lines. A commit outside a task PR gives no line.
- *
- * The title of the PR comes from the merge: the subject `[RT-N] <title> (#M)`, or the first line
- * of the body under `Merge pull request #M from …`. An empty body asks the host. No answer stops
- * the release: a line without a title is worse than a release that waits.
+ * The release section of a package journal: one line per merged task, not one per commit — a task
+ * makes many commits, and a journal of commits gave the reader the kitchen of the work. A task gives
+ * a line when its own commits (its key in the subject) change the shipped files; an epic and a commit
+ * outside a task PR give none. The PR title comes from the merge or from the host; no answer stops
+ * the release. The rules: `docs/specs/agent-kit/checks/release-journal/spec.md`.
  *
  * Usage: node tools/changelog-release.mjs [--print] [--from <ref>] [--to <ref>] <package dir>
- * Without --print the section is written on top of `<package dir>/CHANGELOG.md`. The heading keeps
- * the form `tools/release-metric.mjs` and `tools/changelog-split.mjs` read.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -24,8 +14,12 @@ import { join } from 'node:path';
 
 const RS = '\x1e';
 const FS = '\x1f';
-/** Files of the package that do not ship: the code graph, tests, specs and the journal itself. */
-const NOT_SHIPPED = [/(^|\/)graph\.json$/, /(^|\/)(tests?|__tests__)\//, /\.(spec|test)\.[cm]?[jt]sx?$/, /(^|\/)CHANGELOG[^/]*\.md$/];
+/** Files of the package that do not ship: code graphs, tests, specs, stories, build settings, the journal. */
+const NOT_SHIPPED = [
+    /(^|\/)(graph\.json|project\.json|jest\.config\.[cm]?[jt]s|tsconfig[^/]*\.json|CHANGELOG[^/]*\.md)$/,
+    /(^|\/)(graphify-out|rules-graph|tests?|__tests__)\//,
+    /\.(spec|test|stories)\.[cm]?[jt]sx?$/,
+];
 const TITLED = /^\[(RT-\d+)\]\s+(.*?)\s+\(#(\d+)\)$/;
 const MERGED_PR = /^Merge pull request #(\d+) from [^\s/]+\/(RT-\d+)(?![\d])/;
 const BREAKING = /^[a-z]+(\([^)]*\))?!:/;
@@ -40,7 +34,9 @@ function git(args) {
 
 /** The title of a PR from the host; a refusal throws, and the release stops. */
 function hostTitle(number) {
-    const run = spawnSync(process.env.RT_CHANGELOG_GH || 'gh', ['pr', 'view', String(number), '--json', 'title', '--jq', '.title'], { encoding: 'utf8' });
+    const run = spawnSync(process.env.RT_CHANGELOG_GH || 'gh', ['pr', 'view', String(number), '--json', 'title', '--jq', '.title'], {
+        encoding: 'utf8',
+    });
     const title = (run.stdout ?? '').trim();
 
     if (run.status !== 0 || title === '') {
@@ -57,7 +53,7 @@ function epicKeys(plansDir) {
     if (!existsSync(plansDir)) return keys;
 
     for (const name of readdirSync(plansDir).filter((one) => one.endsWith('.md'))) {
-        for (const match of readFileSync(join(plansDir, name), 'utf8').matchAll(/Эпик:\**\s*(RT-\d+)/gu)) keys.add(match[1]);
+        for (const match of readFileSync(join(plansDir, name), 'utf8').matchAll(/^\*\*Эпик:\*\*\s*(RT-\d+)/gmu)) keys.add(match[1]);
     }
 
     return keys;
@@ -73,7 +69,7 @@ function titleOf(merge, host) {
 
     if (!pr) return null;
 
-    const first = merge.body.split('\n').find((line) => line.trim() !== '')?.trim() ?? '';
+    const first = /^\s*(\S.*)$/m.exec(merge.body)?.[1].trim() ?? '';
     const title = first === '' ? host(Number(pr[1])) : first;
 
     return { key: pr[2], number: Number(pr[1]), title: title.replace(/^\[RT-\d+\]\s*/, '').replace(/\s*\(#\d+\)$/, '') };
@@ -81,7 +77,8 @@ function titleOf(merge, host) {
 
 /** The commits a merge brought, with their files under the package path. */
 function broughtBy(merge, from, dir) {
-    const out = git(['log', '--no-merges', `--format=${RS}%s${FS}%b${FS}`, '--name-only', `${merge.parents[0]}..${merge.parents[1]}`, `^${from}`, '--', dir]);
+    const range = `${merge.parents[0]}..${merge.parents[1]}`;
+    const out = git(['log', '--no-merges', `--format=${RS}%s${FS}%b${FS}`, '--name-only', range, `^${from}`, '--', dir]);
 
     return out
         .split(RS)
@@ -108,10 +105,12 @@ function sectionOf({ from, to, dir, epics, host, repo }) {
     for (const merge of merges) {
         const head = TITLED.exec(merge.subject)?.[1] ?? MERGED_PR.exec(merge.subject)?.[2];
 
-        if (head === undefined || epics.has(head) || merge.parents.length < 2) continue;
+        if (head === undefined || epics.has(head)) continue;
 
         const own = broughtBy(merge, from, dir).filter(
-            (commit) => new RegExp(`\\b${head}(?!\\d)`).test(commit.subject) && commit.files.some((file) => !NOT_SHIPPED.some((rule) => rule.test(file)))
+            (commit) =>
+                new RegExp(`\\b${head}(?!\\d)`).test(commit.subject) &&
+                commit.files.some((file) => !NOT_SHIPPED.some((rule) => rule.test(file)))
         );
 
         if (own.length === 0) continue;
@@ -151,7 +150,11 @@ function main(argv) {
     const name = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).name;
     const prefix = `rt-${name.replace(/^@rt-tools\//, '')}@`;
     const to = option('--to') ?? 'HEAD';
-    const from = option('--from') ?? git(['tag', '--list', `${prefix}*`, '--sort=-v:refname', '--merged', to]).split('\n')[0].trim();
+    const from =
+        option('--from') ??
+        git(['tag', '--list', `${prefix}*`, '--sort=-v:refname', '--merged', to])
+            .split('\n')[0]
+            .trim();
 
     if (from === '') {
         console.error(`changelog-release: no tag ${prefix}* before ${to}`);
@@ -160,7 +163,10 @@ function main(argv) {
     }
 
     const version = to.startsWith(prefix) ? to.slice(prefix.length) : JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')).version;
-    const repo = git(['remote', 'get-url', 'origin']).trim().replace(/\.git$/, '').replace(/^git@github\.com:/, 'https://github.com/');
+    const repo = git(['remote', 'get-url', 'origin'])
+        .trim()
+        .replace(/\.git$/, '')
+        .replace(/^git@github\.com:/, 'https://github.com/');
     const date = to.startsWith(prefix) ? git(['log', '-1', '--format=%cs', to]).trim() : new Date().toISOString().slice(0, 10);
     const level = version.endsWith('.0') ? '#' : '##';
     const compare = `${repo}/compare/${encodeURIComponent(from)}...${encodeURIComponent(`${prefix}${version}`)}`;

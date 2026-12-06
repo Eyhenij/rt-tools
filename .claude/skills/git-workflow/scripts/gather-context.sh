@@ -51,11 +51,9 @@ $GIT diff --name-only "$BASE...HEAD" \
 echo
 echo "=== PACKAGE VERSIONS IN AFFECTED PROJECTS ==="
 for proj in $($GIT diff --name-only "$BASE...HEAD" | grep '^projects/' | cut -d/ -f1,2 | sort -u); do
-    cl="$proj/CHANGELOG.md"
-    if [ -f "$cl" ]; then
+    if [ -f "$proj/package.json" ]; then
         ver="$(grep -m1 '"version"' "$proj/package.json" 2>/dev/null | sed 's/[^0-9.]//g' || true)"
-        echo "$cl  (package version: ${ver:-?})"
-        echo "  top line: $(head -1 "$cl")"
+        echo "$proj  (package version: ${ver:-?})"
     fi
 done
 
