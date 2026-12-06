@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · be2a1affad26 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · 5ade54c48e0f · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
@@ -64,11 +64,10 @@ context="The rules gate is armed anew: the compaction carried the rule texts out
 start=""
 if . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-start.sh" 2>/dev/null; then
     for name in $(rt_start_rules); do
-        [ -f "${CLAUDE_PROJECT_DIR:-.}/${RT_RULES_DIR:-.claude/skills}/$name/SKILL.md" ] || continue
         start="${start}${start:+ and }\`$name\`"
     done
 fi
-[ -n "$start" ] && context="First: load ${start} by the tool Skill — the first call after the compaction is refused until they are. ${context}"
+[ -n "$start" ] && context="First: load ${start} by the tool Skill — on a task branch the first call after the compaction is refused until they are. ${context}"
 if [ -n "$over" ]; then
     context="${context} Longer than the host limit, and so not delivered: ${over}. Load these by the tool Skill, or read their SKILL.md by the tool Read, before the first edit of their area."
 fi

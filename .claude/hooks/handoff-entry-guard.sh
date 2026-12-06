@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/handoff-entry-guard.sh · 1fe3be1d1ade · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/handoff-entry-guard.sh · 0da331b4db21 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-start.sh, hooks/gate-record.sh, rules/task-flow.md, hooks/deny-tail.sh, hooks/write-targets.sh
 # Handover entry guard: a session started from a handover edits no file until the work-conduct rule
@@ -67,7 +67,6 @@ from_handoff="$(rt_fact_from_handoff "$transcript")"
 sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 rule_loaded=yes
 for rule in $(rt_start_rules); do
-    [ "$rule" = "${RT_TASK_FLOW_RULE:-task-flow}" ] || [ -f "${CLAUDE_PROJECT_DIR:-.}/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] || continue
     rt_gate_record_has "$rule" "$sid" || rule_loaded=no
 done
 [ "$from_handoff" = yes ] && [ "$rule_loaded" = no ] || exit 0

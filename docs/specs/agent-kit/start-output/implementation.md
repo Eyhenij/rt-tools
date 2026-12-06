@@ -5,7 +5,7 @@ statement: a removed statement is removed together with its line.
 
 - **The hook before compaction writes the handover as before and answers with the compaction instructions.** — `projects/agent-kit/assets/hooks/handoff-write.sh:instructions` — called after each of the three places the handover is written; scenario SC-AK-2331
 - **The compaction instructions open with the order line.** — `projects/agent-kit/assets/hooks/handoff-write.sh:instructions` — the line «First, before any other call» is printed first; scenario SC-AK-2332
-- **The state and the next step in the instructions are cut to 300 characters each.** — `projects/agent-kit/assets/hooks/handoff-write.sh:RT_COMPACT_LINE` — 300 by default; scenario SC-AK-2332
+- **The state and the next step in the instructions are cut to 300 characters each.** — `projects/agent-kit/assets/hooks/handoff-write.sh:rt_handoff_instructions` — scenario SC-AK-2332
 - **A manual compaction gets the same instructions as an automatic one.** — `projects/agent-kit/assets/hooks/handoff-write.sh:instructions` — the text does not depend on the trigger; scenario SC-AK-2333
 - **Under a running push set the instructions name the handover file outside the tree.** — `projects/agent-kit/assets/hooks/handoff-write.sh:push_running` — under it `instructions` gets the path of `.claude/handoff/<branch>.md`; scenario SC-AK-2334
 - **On the event before compaction the dispatcher joins the answers as plain text, the order line first.** — `projects/agent-kit/assets/hooks/answers.sh:rt_answer_plain` — called by `rt_answer_print` for `PreCompact` with two answers or more; scenario SC-AK-2385

@@ -81,8 +81,8 @@ Not applicable: the session sees the refusal as text in its own turn.
 
 - **A missing record means no rule is loaded.**
 - **Where the record cannot be written the start requirement lets the call pass and leaves a mark the
-  next start names.** The observations get the fault, and the next start output gets one line about
-  it. A load that is never recorded would be refused forever, and a silent pass hides that the
+  next start names.** The mark belongs to the copy, and the next start output of that copy gets one
+  line about it. A load that is never recorded would be refused forever, and a silent pass hides that the
   requirement is off.
 - **Whether the record can be written is checked on every call.** A space freed in the middle of a
   session brings the requirement back at the next call.

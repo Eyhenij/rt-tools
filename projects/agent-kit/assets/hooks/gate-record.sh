@@ -12,9 +12,12 @@ rt_gate_record_file() {
     printf '%s/claude-skill-gate/%s.loaded' "${TMPDIR:-/tmp}" "${1:-nosession}"
 }
 
-# The mark of a record that could not be written in the session $1: the next start names it.
+# The mark of a record that could not be written in this copy: the next start of the same copy names
+# it. It lies beside the directory of records, which may be the part that cannot be written, and
+# carries the key of the copy: TMPDIR is shared by every tree of the user.
 rt_gate_unwritten_file() {
-    printf '%s/claude-skill-gate/%s.unwritten' "${TMPDIR:-/tmp}" "${1:-nosession}"
+    printf '%s/claude-skill-gate-unwritten.%s' "${TMPDIR:-/tmp}" \
+        "$(printf '%s' "${CLAUDE_PROJECT_DIR:-$PWD}" | cksum | cut -d ' ' -f 1)"
 }
 
 # Whether the rule $1 stands in the record of the session $2. Only the record is read.
@@ -25,12 +28,12 @@ rt_gate_record_has() {
 }
 
 # Whether a record of the session $1 can be written: its directory takes a file. A failure leaves
-# the mark of an unwritten record in the shared directory of marks and answers 1.
+# the mark of an unwritten record of this copy and answers 1.
 rt_gate_record_writable() {
     local dir="${TMPDIR:-/tmp}/claude-skill-gate"
     if mkdir -p "$dir" 2>/dev/null && : >>"$(rt_gate_record_file "$1")" 2>/dev/null; then
         return 0
     fi
-    : >"${TMPDIR:-/tmp}/claude-skill-gate-unwritten" 2>/dev/null
+    : >"$(rt_gate_unwritten_file)" 2>/dev/null
     return 1
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/start-order.sh · 4806c43dab99 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/start-order.sh · e5bab517e790 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 10 500
 # Requires: hooks/facts-start.sh, hooks/gate-record.sh, hooks/start-fit.sh
@@ -24,12 +24,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/start-fit.sh" 2>/dev/null || exit 0
 
 root="${CLAUDE_PROJECT_DIR:-.}"
-rules_dir="$root/${RT_RULES_DIR:-.claude/skills}"
 
 # The rules of the beginning the tree lays out, in backticks and joined by «and».
 names=""
-for rule in $(rt_start_rules); do
-    [ -f "$rules_dir/$rule/SKILL.md" ] || continue
+for rule in $(rt_start_rules "$root"); do
     names="${names:+$names and }\`$rule\`"
 done
 [ -n "$names" ] || exit 0
@@ -48,7 +46,7 @@ rt_start_order_line() {
 }
 line="$(rt_start_order_line "$names")"
 
-mark="${TMPDIR:-/tmp}/claude-skill-gate-unwritten"
+mark="$(rt_gate_unwritten_file)"
 if [ -f "$mark" ]; then
     line="$line
 At the previous start the record of loaded rules could not be written under ${TMPDIR:-/tmp}: the gate of the start judged nothing. Load the rules yourself; the owner frees the disk or fixes TMPDIR."

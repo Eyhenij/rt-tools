@@ -24,7 +24,8 @@ rt_gate_start_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$rt_gate_start_dir/gate-record.sh" 2>/dev/null || return 0 2>/dev/null
 
 # The tools that touch an area of the rules gate: an edit, a command line, a browser, a mockup. The
-# early exit of the gate and its tool branches read this one list.
+# early exit of the gate reads this list; its suite holds it equal to the tool branches of the gate, so
+# a tool added to a branch and not here fails a test instead of passing the gate unjudged.
 rt_gate_area_tool() {
     case "$1" in
         Edit | Write | MultiEdit | Bash | mcp__webstorm__create_new_file | mcp__webstorm__execute_terminal_command \
@@ -75,9 +76,7 @@ rt_gate_start() {
     [ "$branch" = "$main" ] && return 1
 
     rules=""
-    for rule in $(rt_start_rules); do
-        [ -f "$root/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] && rules="$rules $rule"
-    done
+    for rule in $(rt_start_rules "$root"); do rules="$rules $rule"; done
     [ -n "$rules" ] || return 1
     _rt_gate_start_loads "$rules" && return 1
     _rt_gate_start_progress "$branch" && return 1
@@ -88,7 +87,7 @@ rt_gate_start() {
     done
     [ -n "$missing" ] || return 1
 
-    reason="Refused by the start requirement: on the task branch «${branch}» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; the refusal comes once and again after a compaction."
+    reason="Refused by the start requirement: on the task branch «${branch}» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; every call is refused until they are loaded, and again after a compaction."
     # shellcheck disable=SC1091
     . "$rt_gate_start_dir/decide.sh" 2>/dev/null
     command -v rt_decide >/dev/null 2>&1 || return 1

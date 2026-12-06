@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/facts-start.sh · 9ab63ec417f1 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/facts-start.sh · 515a9250d1a2 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # Facts of the start of work, shared by the start hooks and the guards that judge the first calls:
 # the rules of the beginning, the name of the main branch and the tools that take down own background.
@@ -12,13 +12,15 @@
 
 # The rules of the beginning the tree lays out, in their order, each once and one to a line: the rule
 # of the task flow (`RT_TASK_FLOW_RULE`, `task-flow` by default), then those of `RT_START_RULES`,
-# separated by spaces or commas.
+# separated by spaces or commas. A rule whose SKILL.md the tree under $1 (the project directory by
+# default) does not hold is left out: no gate, line or instruction demands a rule it cannot load.
 rt_start_rules() {
-    local flow="${RT_TASK_FLOW_RULE:-task-flow}" name seen=" "
+    local flow="${RT_TASK_FLOW_RULE:-task-flow}" name seen=" " dir
+    dir="${1:-${CLAUDE_PROJECT_DIR:-.}}/${RT_RULES_DIR:-.claude/skills}"
     for name in $flow $(printf '%s' "${RT_START_RULES:-}" | tr ',' ' '); do
         case "$seen" in *" $name "*) continue ;; esac
         seen="$seen$name "
-        printf '%s\n' "$name"
+        [ -f "$dir/$name/SKILL.md" ] && printf '%s\n' "$name"
     done
 }
 

@@ -34,7 +34,9 @@ gate() { expect_decision "$1" skill-gate.sh "$2" "$3"; }
 # Ввод правки и чтения собирается jq: экранированные кавычки внутри $(…) старый bash раскрывает скобками.
 edit_of() { jq -cn --arg f "$1" '{file_path:$f,new_string:"x"}'; }
 read_of() { jq -cn --arg f "$1" '{file_path:$f}'; }
-fresh() { rm -rf "$WORK_TMP/claude-skill-gate" "$WORK_TMP/claude-skill-gate-unwritten"; }
+fresh() { rm -rf "$WORK_TMP/claude-skill-gate" "$WORK_TMP"/claude-skill-gate-unwritten.*; }
+# Отметка незаписанной записи копии задачи, по пути, который знает только gate-record.sh.
+mark_of() { bash -c '. "$0"; rt_gate_unwritten_file' "$HOOKS/gate-record.sh"; }
 
 fresh
 gate "SC-AK-2358 — первое чтение на ветке задачи отказано" "$(call Read '{"file_path":"/x/a.md"}')" deny
@@ -77,9 +79,16 @@ CLAUDE_PROJECT_DIR="$NONE" expect_reason "SC-AK-2370 — неразложенн�
 rm -rf "$NONE/.claude/skills/task-flow"
 CLAUDE_PROJECT_DIR="$NONE" gate "SC-AK-2379 — дерево без разложенных правил начала требования не получает" "$(call Read '{"file_path":"/x/a.md"}' "$NONE")" PASS
 
+# Список инструментов с областью равен ветвям инструментов гейта: каждое имя ветви — в списке.
+outside=""
+for name in $(awk '/^case "\$tool" in$/ { on = 1; next } on && /^esac$/ { exit } on && /^    [^ *][^ ]*\)/ { sub(/\).*/, ""); gsub(/\|/, " "); print }' "$HOOKS/skill-gate.sh"); do
+    bash -c '. "$0"; rt_gate_area_tool "$1"' "$HOOKS/skill-gate-start.sh" "${name//\*/x}" || outside="$outside $name"
+done
+report "SC-AK-2372 — каждая ветвь инструментов гейта стоит в списке инструментов с областью" "${outside:-none}" none
+
 fresh; : > "$WORK_TMP/claude-skill-gate"
 gate "SC-AK-2366 — незаписываемая запись пропускает вызов" "$(call Read '{"file_path":"/x/a.md"}')" PASS
-report "SC-AK-2366 — незаписываемая запись оставляет отметку" "$([ -f "$WORK_TMP/claude-skill-gate-unwritten" ] && echo да || echo нет)" да
+report "SC-AK-2366 — незаписываемая запись оставляет отметку" "$([ -f "$(mark_of)" ] && echo да || echo нет)" да
 rm -f "$WORK_TMP/claude-skill-gate"
 gate "SC-AK-2388 — запись снова пишется: требование вернулось" "$(call Read '{"file_path":"/x/a.md"}')" deny
 

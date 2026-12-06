@@ -104,10 +104,22 @@ stage="$(line_of 'Stage|Этап')"
 next_step="$(line_of 'Next step|Следующий шаг')"
 pull="$(line_of 'PR')"
 
-uncommitted="$(git status --short 2>/dev/null | head -20)"
+# The first ten lines of a list and how many are left out: the handover keeps within its start
+# ceiling while a stage holds many uncommitted files, and the rest is a command away.
+first_ten() {
+    local all count
+    all="$(cat)"
+    [ -n "$all" ] || return 0
+    count="$(printf '%s\n' "$all" | wc -l | tr -d ' ')"
+    printf '%s\n' "$all" | head -10
+    [ "$count" -gt 10 ] && printf '… and %s more\n' "$((count - 10))"
+    return 0
+}
+
+uncommitted="$(git status --short 2>/dev/null | first_ten)"
 [ -z "$uncommitted" ] && uncommitted='none'
 
-ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | head -20)"
+ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | first_ten)"
 [ -z "$ahead" ] && ahead='no commits over the main branch'
 
 target="$root/$handoff_dir/$handoff_name.md"
@@ -124,11 +136,10 @@ section='## Handover of the session'
 # and takes the tail — so the state and the next step are cut first.
 #   rt_handoff_instructions <path of the handover, from the root of the copy>
 rt_handoff_instructions() {
-    local names="" rule cut="${RT_COMPACT_LINE:-300}"
+    local names="" rule cut=300
     # shellcheck disable=SC1091
     if . "$rt_hooks_dir/facts-start.sh" 2>/dev/null; then
-        for rule in $(rt_start_rules); do
-            [ "$rule" = "${RT_TASK_FLOW_RULE:-task-flow}" ] || [ -f "$root/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] || continue
+        for rule in $(rt_start_rules "$root"); do
             names="${names}${names:+ and }\`$rule\`"
         done
     fi

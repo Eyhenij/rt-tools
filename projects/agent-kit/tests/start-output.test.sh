@@ -32,7 +32,13 @@ report "SC-AK-2338 — на главной строка говорит, что �
     "$(RT_START_RULES=task-delivery-loop order "$MAIN" | head -n 1 | grep -c '^When work starts: load the rules `task-flow` and `task-delivery-loop`')" 1
 report "SC-AK-2338 — главная из окружения: ветка задачи под этим именем — главная" \
     "$(RT_MAIN_BRANCH=RT-1-x order "$TASK" | grep -c '^When work starts')" 1
-mkdir -p "$WORK_TMP" && : > "$WORK_TMP/claude-skill-gate-unwritten"
+# Отметка незаписанной записи копии $1, по пути, который знает только gate-record.sh.
+mark_of() { TMPDIR="$WORK_TMP/" CLAUDE_PROJECT_DIR="$1" bash -c '. "$0"; rt_gate_unwritten_file' "$ASSETS/hooks/gate-record.sh"; }
+mkdir -p "$WORK_TMP" && : > "$(mark_of "$MAIN")"
+report "SC-AK-2366 — отметка другой копии строкой этой копии не названа" \
+    "$(order "$TASK" | grep -c 'could not be written')" 0
+rm -f "$(mark_of "$MAIN")"
+: > "$(mark_of "$TASK")"
 report "SC-AK-2366 — незаписанная запись названа строкой следующего старта" \
     "$(RT_START_RULES=task-delivery-loop order "$TASK" | grep -c 'could not be written')" 1
 report "SC-AK-2366 — отметка незаписанной записи называется один раз" \

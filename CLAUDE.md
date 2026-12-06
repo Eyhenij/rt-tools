@@ -1,8 +1,9 @@
 # CLAUDE.md
 
-**First action of every session in this tree, and again after every compaction:
-load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** No
-exceptions: a question, a read and a one-line edit wait for them too.
+**On a task branch, first action of the session and again after every compaction:
+load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** A
+question, a read and a one-line edit wait for them too. On the main branch they are loaded when work starts, before
+the first edit. A role the session starts does not load them.
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 

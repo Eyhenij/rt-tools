@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/start-fit.sh · cf6e2a31620f · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/start-fit.sh · 2495d4ca673a · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # A part of the start output within its ceiling, or its path.
 #
@@ -16,9 +16,18 @@ rt_start_ceiling() {
     printf '%s' "${ceiling:-0}"
 }
 
+# A UTF-8 locale the machine has, `C.UTF-8` first: under a locale it lacks `wc -m` counts bytes, and
+# a Russian part would read as twice its length.
+_rt_start_locale() {
+    local found
+    found="$(locale -a 2>/dev/null | grep -iE '^C\.utf-?8$' | head -n 1)"
+    [ -n "$found" ] || found="$(locale -a 2>/dev/null | grep -iE '\.utf-?8$' | head -n 1)"
+    printf '%s' "${found:-en_US.UTF-8}"
+}
+
 # The length of the text $1 in characters.
 rt_start_length() {
-    printf '%s' "$1" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' '
+    printf '%s' "$1" | LC_ALL="$(_rt_start_locale)" wc -m | tr -d ' '
 }
 
 # Prints the text $3 when it holds within the ceiling $1, else one line that names the part $2 and the

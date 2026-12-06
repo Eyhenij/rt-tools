@@ -170,7 +170,7 @@ rm -rf "$BARE"
 # SC-AK-2331…SC-AK-2333 — ответ хука — указания итогу сжатия: приказ первой строкой, путь передачи,
 # состояние и следующий шаг; ручное сжатие получает тот же текст; длинный ход режется в потолке.
 said_of() { printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"; rm -f "$HANDOFF"; printf '%s' "$(compact_in "$1")" | "$HOOKS/handoff-write.sh" 2>/dev/null; }
-mkdir -p "$REPO/.claude/skills/task-delivery-loop" && printf '# x\n' > "$REPO/.claude/skills/task-delivery-loop/SKILL.md"
+for rule in task-flow task-delivery-loop; do mkdir -p "$REPO/.claude/skills/$rule" && printf '# x\n' > "$REPO/.claude/skills/$rule/SKILL.md"; done
 AUTO="$(RT_START_RULES=task-delivery-loop said_of auto)"
 report 'SC-AK-2331 — указания называют путь передачи, состояние и следующий шаг' \
     "$(printf '%s' "$AUTO" | grep -c 'handover `docs/tasks/RT-1-probe/progress.md`.*state «`этап-идёт`».*next step «сценарии хука»')" 1
@@ -230,5 +230,15 @@ report 'SC-AK-2096 — файл без метки набора запись ра
 rm -f "$HANDOFF"
 kill "$OTHER_PID" 2>/dev/null; wait "$OTHER_PID" 2>/dev/null
 rm -rf "$FAKE"
+
+# Посреди этапа незакоммиченных файлов много: передача держит список в десяти строках и называет остаток.
+mkdir -p "$REPO/many" && i=0 && while [ "$i" -lt 20 ]; do : > "$REPO/many/f$i"; i=$((i + 1)); done
+git -C "$REPO" config status.showUntrackedFiles all
+run_hook "$(compact_in)"
+report 'SC-AK-2343 — двадцать незакоммиченных файлов: десять строк и строка остатка' \
+    "$(grep -c '^… and [0-9]* more$' "$PROGRESS")" 1
+report 'SC-AK-2343 — из двадцати файлов в передаче названо не больше десяти' \
+    "$([ "$(grep -c 'many/f' "$PROGRESS")" -le 10 ] && echo да || echo нет)" да
+rm -rf "$REPO/many"
 
 suite_result "хук передачи"

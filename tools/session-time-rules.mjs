@@ -13,13 +13,18 @@
  * journal. It prints nothing and keeps no text of a message.
  */
 
-export const START_RULES = ['task-flow', 'task-delivery-loop'];
+const START_RULES = ['task-flow', 'task-delivery-loop'];
 
 const KINDS = ['launch', 'compaction'];
 const BRANCHES = ['task', 'main', 'other'];
 
-/** The kind of a branch: a task branch carries a key, the main one is `main` or `master`. */
-export const branchKind = (branch) => {
+/**
+ * The kind of a branch: a task branch carries a key, the main one is `main` or `master`. The start gate
+ * judges every branch but the main one, so an epic branch without a key counts as «other» here; and the
+ * branch of a start is the one its first record names, so a session that took a task branch after it
+ * began on the main one counts as «main».
+ */
+const branchKind = (branch) => {
     if (typeof branch !== 'string' || branch === '') return 'other';
     if (/^[A-Z][A-Z0-9]*-\d+(-|$)/.test(branch)) return 'task';
     return branch === 'main' || branch === 'master' ? 'main' : 'other';

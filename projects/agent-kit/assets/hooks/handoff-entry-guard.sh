@@ -66,7 +66,6 @@ from_handoff="$(rt_fact_from_handoff "$transcript")"
 sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 rule_loaded=yes
 for rule in $(rt_start_rules); do
-    [ "$rule" = "${RT_TASK_FLOW_RULE:-task-flow}" ] || [ -f "${CLAUDE_PROJECT_DIR:-.}/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] || continue
     rt_gate_record_has "$rule" "$sid" || rule_loaded=no
 done
 [ "$from_handoff" = yes ] && [ "$rule_loaded" = no ] || exit 0
