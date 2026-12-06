@@ -74,11 +74,11 @@ Then it refuses and names the file with both numbers
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2163 — the line «Файл добавлен» widens the footprint and asks for the roles again
+### SC-AK-2163 — the line «Файл добавлен» widens the footprint
 
 Given an approved plan and a progress line `- **Файл добавлен:** src/c.mjs — <reason>`
 When the effective plan is taken and `plan-drift-call` runs
-Then src/c.mjs is named, the fingerprint changes and the mark stops holding until the roles read it and `plan-red` runs
+Then src/c.mjs is named, and the mark keeps holding: the plan text is plan.md alone
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 

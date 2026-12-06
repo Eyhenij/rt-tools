@@ -133,7 +133,7 @@ function taskFault(git, root, branch, base, ctx) {
         const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
         if (fault) faults.push(fault);
     }
-    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);
+    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы или откат`);
     if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
     for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
         if (!files.includes(path) || !existsSync(join(root, path))) continue;

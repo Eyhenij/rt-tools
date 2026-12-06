@@ -37,6 +37,10 @@ Rewritten by every session, not appended to.
   of the plan: 3.
 - **Проверка «отметка без пути плана» идёт только для отметок с `planSha256`** — иначе отметки старой формы в
   наборах, которые держит Bounds, будут отказаны. Affected stage of the plan: 2.
+- **Цена:** два круга ревью сверх плана. Первый — набор `plan-handed` (SC-AK-2274), поиск вызывающих в
+  `plan-claims` 102 с → 20 с, страж хода работы, путь RT-3942. Второй — отказ `plan-drift` за файл вне
+  плана. Плюс поддомен `plan-read/plan-drift`: файл сценариев `plan-read` вырос до 524 строк при пределе 500.
+- **Отменено:** нет.
 - **Файл добавлен:** `docs/specs/agent-kit/push-ready/scenarios.md` — шаг 3.2: след плана назвал каталог, `plan-drift` берёт только пути файлов.
 - **Файл добавлен:** `docs/specs/agent-kit/push-ready/spec.md` — шаг 3.2, та же причина.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/decision/implementation.md` — шаг 3.3, та же причина.
@@ -59,6 +63,8 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/spec.md` — сценарии plan-drift ушли в свой поддомен: `plan-read/scenarios.md` вырос за предел длины.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` — та же причина.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/implementation.md` — та же причина.
+- **Файл добавлен:** `projects/agent-kit/assets/pitfalls/task-flow-plan.md` — ревью: замена проверки идёт в окно владельца только для шага строки признака или чтения папки задачи, роли её не читают.
+- **Файл добавлен:** `.claude/skills/task-flow-plan/pitfalls.md` — разложенная копия, та же причина.
 
 ## Sessions
 
