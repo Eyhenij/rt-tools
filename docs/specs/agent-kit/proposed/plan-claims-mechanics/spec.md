@@ -21,8 +21,9 @@ words, the intent, the failure cases. The mechanics is refused before them.
 
 - **A claim of a plan**, **the footprint**, **the Modules row** — as `turn-guards/plan-read` names them.
 - **The run limit** — the time a role's call of `plan-run` may take. A tree setting,
-  `planRunLimitSeconds`, read from the main branch. It is 110 when unset, zero, negative or not a number.
-  A call of the host's shell tool with no limit of its own ends at 120 s.
+  `planRunLimitSeconds`, read from the main branch; a fraction is allowed. It is 170 when unset, zero,
+  negative or not a number. The host moves a role's shell call to the background after 180 s, even with
+  an explicit limit of 600 s.
 
 ### What it is called in the interface
 
@@ -38,13 +39,18 @@ There is no interface: the write of a plan is refused with a line `plan-claims: 
   prefix refuses the plan.** A number named in prose of any document passes, a retired one too. A number
   inside backticks, or followed by a digit, `[` or `(`, is part of a check or a pattern and is not judged.
 - **A step check `grep -c` or `git grep -c` over more than one file, a mask or `-r` refuses the plan,
-  unless its output goes on down the pipe.** It prints a count per file. The refusal names the form
-  `cat <files> | grep -c`. The operands of `-e` and `-f` are no files; a call inside `bash -c '…'` is read.
-- **`plan-run` stops at the run limit and ends with `timeout`.** A role gets the answer before the call
-  of its tool ends.
-- **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It runs the suites of
-  the Input row after the step checks, as `plan-run` does, and times both. The refusal names the time
-  and the step or suite that took longest.
+  unless its output goes on into `awk` or `paste`.** It prints a count per file; only those two add the
+  counts up. The refusal names the form `cat <files> | grep -c`. The operands of `-e` and `-f` are no
+  files; a call inside `bash -c '…'` is read.
+- **A suite of the Input row runs once per run.** `plan-run` and `plan-red` run the suites first as
+  `VERBOSE=1 bash <suite> 2>&1` and keep the output. A step check of the form
+  `[set -o pipefail;] VERBOSE=1 bash <suite> 2>&1 | <rest>` over such a suite runs only the rest over the
+  kept output; under `pipefail` a failed suite gives its own code.
+- **`plan-run` stops at the run limit and ends with `timeout`.** A role gets the answer before the host
+  moves its call to the background.
+- **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It times the Input
+  suites and the step checks together. The refusal names the time and the suite or step that took
+  longest. The long run is not caught before the roles: the checks do not run at the write.
 
 ## What is out of scope
 
@@ -107,23 +113,23 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2335 — `grep -c` over several files
 
-Given eight step checks: `grep -c` over two files, over a mask, with `-r`, `git grep -c`, one inside `bash -c`; and `cat … | grep -c`, `grep -c -e x a.md`, `grep -c … | awk`
+Given nine step checks. Six are `grep -c` over two files, over a mask, with `-r`, `git grep -c`, one inside `bash -c` and `grep -c x a b | tail -1`. Three are `cat … | grep -c`, `grep -c -e x a.md` and `grep -c … | awk`
 When the plan is judged
-Then the first five are named with the form `cat … | grep -c`, the last three pass
+Then the first six are named with the form `cat … | grep -c`, the last three pass
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2336 — `plan-run` stops at the run limit
 
-Given a run limit of 2 s on the main branch, another on the branch, a value that is no number, and a check that sleeps 5 s
+Given a run limit of 0.5 s on the main branch, 30 s on the branch, a value that is no number, a check that sleeps 1.5 s, and an Input suite that three step checks read
 When `plan-run` runs the plan
-Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 5 s by the main branch limit, and a bad value gives 110 s
+Then it ends with `PLAN-RUN-END <H> 1/1 timeout` in under 1.5 s by the main branch limit, a bad value gives 170 s, and the suite runs once
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2337 — `plan-red` over the run limit gives no mark
 
-Given a run limit of 2 s, a plan whose checks are red and take 3 s, and one whose Input suite takes 3 s
+Given a run limit of 0.5 s, a plan whose checks are red and take 1 s, and one whose Input suite takes 1 s
 When `plan-red` runs
 Then no mark is written for either, and the refusal names the time and the slowest step or suite
 
@@ -135,11 +141,15 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
   claims a command refutes. Rejected: a command of its own — a second refusal path at the write.
 - **Callers are judged by import and with a lift.** A function of the same name elsewhere is no caller; a
   body edit that keeps the call needs no footprint row. Rejected: every file naming the symbol.
-- **The limit is 110 s by default and read from the main branch.** The shell tool of the host ends a call
-  with no limit of its own at 120 s. A branch does not raise its own limit. Rejected: the old 540 s.
-- **The long run is caught before the roles, not at the write.** The checks do not run at the write. The
-  writer sees `timeout` of `plan-run` and the refusal of `plan-red` first. This task owns the deadlock;
-  RT-3961 keeps only its case.
+- **The limit is 170 s by default and read from the main branch.** The host moves a role's call to the
+  background after 180 s; six calls of the QA role on RT-3959 show it, each with a limit of 600 s. A
+  branch does not raise its own limit. Rejected: the old 540 s.
+- **A suite of the Input row runs once, and the step checks read its output.** The suites of the package
+  cannot run one case, and a step check over a suite of 80–100 s would cost that time per step.
+  Rejected: a case filter in every suite — a change of a hundred suites.
+- **The long run is refused after the roles, not at the write.** The checks do not run at the write. The
+  role sees `timeout`, and `plan-red` refuses the mark. This task owns the deadlock; RT-3961 keeps only
+  its case.
 
 ## Open questions
 
@@ -155,3 +165,5 @@ None.
 - 2026-12-06 — proposed by RT-3964.
 - 2026-12-06 — after the roles read the plan: callers by import, numbers outside checks, a limit of 110 s
   read from the main branch, `plan-red` times the Input suites.
+- 2026-12-06 — after the second reading: the limit is 170 s by the measured host limit of 180 s, an Input
+  suite runs once, `grep -c` passes only into `awk` or `paste`.
