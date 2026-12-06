@@ -226,9 +226,9 @@ silent about.
     for the former one `gh api user/314674161` answered "not found" under any token, including its
     own. So the number is checked by the answer about oneself, not by a search by number.
 
-- On a release the changelog is assembled from commit subjects: released sections are not
-  rewritten, only the unreleased one is appended to. It travels as a separate commit after the
-  branch has left for the host.
+- On a release the changelog section is built by `tools/changelog-release.mjs`: one line per merged
+  task, its key, the PR title and number, a ⚠ for a breaking edit. A PR writes nothing into the
+  changelog; released sections are not rewritten.
 - **PR cards are created by the board's built-in rule "Auto-add to project", and it is switched
   off only in the interface.** Through the API the project rules are not edited at all — neither
   `gh project` nor GraphQL changes them — so what has accumulated is removed by a call, while a

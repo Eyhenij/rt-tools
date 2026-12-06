@@ -9,7 +9,7 @@ the branch, the commit and the request are the rule `git-workflow`, and its own 
 - **In the rule** — Here
 - **a rollout** — a manual start of `deploy.yml` (the receiver and web images to the node) or `deploy-auth.yml`
 - **a package release** — a manual start of the publication workflow, one workflow per package
-- **the changelog** — `projects/<package>/CHANGELOG.md`, the section `## [Unreleased]`
+- **the changelog** — `projects/<package>/CHANGELOG.md`, a section per release built by `tools/changelog-release.mjs`
 
 ## Where it lives
 
