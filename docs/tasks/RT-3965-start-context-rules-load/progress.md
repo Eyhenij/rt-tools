@@ -2,8 +2,8 @@
 
 ## Where we stand
 
-- **State:** `задача-взята`
-- **Stage:** 13 of 13 — шаги отмечены движком, кроме условия 12.2; ревизия плана ждёт одобрения
+- **State:** `этап-идёт`
+- **Stage:** 13 of 13 — шаги отмечены движком, кроме условия 12.2; ревизия fd909d97 одобрена владельцем 06.12, `plan-red` записал отметку
 - **Done:** шаги 1.1–13.6 отмечены. Первый и второй круги ревью закрыты коммитами 448105bec,
   03e28135a, e538d175b; база `main` подлита (пакет 0.46.0). Строка «Причина» стоит в шапке плана и в
   уточнении. Отпечаток 8082cd47 прочитали три роли 06.12: `product-strategist` и `goal-critic` — ok,
@@ -419,9 +419,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `разбор-кончился`
-- **Stage:** 13 of 13 — все этапы отмечены движком
-- **Next step:** петля доставки — путь ревью командой `review-path`, первый круг тем же экземплярам
+- **State:** `задача-взята`
+- **Stage:** 13 of 13 — шаги отмечены движком, кроме условия 12.2; ревизия плана ждёт одобрения
+- **Next step:** закоммитить ревизию; те же три роли читают новый отпечаток, `qa-engineer` гоняет
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3965-start-context-rules-load/progress.md`; the plan lies next to it.
@@ -429,23 +429,29 @@ The progress in full — `docs/tasks/RT-3965-start-context-rules-load/progress.m
 ### Uncommitted
 
 ```
-none
+ M .claude/rt-kit/assignments.md
+?? docs/plans/check-evasion-blocked.md
+?? docs/tasks/RT-3981-weaker-step-check-refused/
+?? docs/tasks/RT-3982-owner-notice-on-evasion/
+?? docs/tasks/RT-3983-check-bypass-refused/
+?? docs/tasks/RT-3984-stop-refusal-one-question/
+?? docs/tasks/RT-3985-owner-order-not-delegated/
 ```
 
 ### Commits over the main branch
 
 ```
-934c30b37 docs: истёкшие записи архива убраны (RT-3965)
-862d43d16 Merge remote-tracking branch 'origin/main' into RT-3965-start-context-rules-load
-448105bec fix(rt:agent-kit): метка сбоя записи у копии, правила начала в одном месте, потолок передачи после первого круга ревью (RT-3965)
-ee1014987 docs(rt:agent-kit): ход работы — этапы закрыты, ревизия одобрена, впереди круг ревью (RT-3965)
-85a06413e docs(rt:agent-kit): база метрики пересчитана исправленным счётчиком — 0 из 42; отказ после сжатия держит набор (RT-3965)
-6e59fd39f docs(rt:agent-kit): ловушки раскладки — словарь приходит путём и разделом, а не целиком (RT-3965)
-19b8a330e docs(rt:agent-kit): решения о связях и номерах наборов против строк «Связность» и «Ввод» плана (RT-3965)
-cfabb1b1c fix(rt:agent-kit): живая проверка — имя ветки в отказе начала и счётчик правил после сжатия (RT-3965)
-8f31ab126 docs(rt:agent-kit): договорённость влита — подобласти start-output и rule-gate-start, правки действующих спеков (RT-3965)
-61bf543a3 fix(rt:agent-kit): sync --check называет сумму потолков старта и предел (RT-3965)
-… and 21 more
+6347b3663 docs(rt:agent-kit): кэш наборов живёт один прогон плана (RT-3965)
+c00e222eb docs(rt:agent-kit): предел канонического прогона плана 170 с входит в ревизию задачи (RT-3965)
+63f5610fc docs(rt:agent-kit): проверки наборов читают итог одного параллельного прогона, строка успеха 12.2 снята (RT-3965)
+823438894 docs(rt:agent-kit): строка причины в уточнении задачи по требованию окна (RT-3965)
+6d3d7a7c7 docs(rt:agent-kit): замена проверок шагов подсчётом случаев откачена (RT-3965)
+938b8970e docs(rt:agent-kit): ход работы — ревизия 5f165fb4 прочитана ролями, окно одобрения упёрлось в строку причины (RT-3965)
+9979b068b docs(rt:agent-kit): шапка плана возвращена к коммиту плана (RT-3965)
+12f486f00 docs(rt:agent-kit): проверки шагов считают случаи набора, зелёность доказывает фаза наборов plan-run (RT-3965)
+f9f728b6c docs(rt:agent-kit): строка причины в шапке плана по требованию пакета 0.46.0 (RT-3965)
+8201ea157 docs(rt:agent-kit): ход работы — круги ревью закрыты, ревизия плана ждёт тихого прогона и одобрения (RT-3965)
+… and 34 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
