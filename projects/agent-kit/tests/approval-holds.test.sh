@@ -10,7 +10,9 @@ echo "отметку держит текст плана"
 
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$TMP"' EXIT
-unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_FLOW_TASKS_DIR
+unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_FLOW_TASKS_DIR FORCE_COLOR
+# Под nx node красит console.log булевых значений, и сравнение строк ломается.
+export NO_COLOR=1
 G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
 BR=RT-1-probe
 F="docs/tasks/$BR"
