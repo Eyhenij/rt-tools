@@ -141,3 +141,9 @@ When the sync puts the theme and the files are checked after the restart
 Then a foreign file stays and the theme is put; every listed file in place is green, a new one too;
 a listed file gone or the folder gone is red and named by a number, and a check without the list is
 refused
+
+### SC-AUTH-144 — the people of a realm stay when the realms are applied again
+
+Given the stand is raised with its people
+When the realm loader runs again, as the rollout runs it after the restart of Keycloak
+Then the realm holds the same people
