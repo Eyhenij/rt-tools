@@ -38,6 +38,10 @@ Rewritten by every session, not appended to.
 - **Одобряющий ответ приходит в `planAsk` полем контекста.** `flow-plan.mjs:planAskInput` строит поле
   `approved(hash)` по `approvingEntry` рядом с `ready(branch)`; `plan-commands.mjs` не импортирует
   `flow-plan.mjs`, иначе цикл. SC-AK-2342 проверяет отказ через это поле. Находка QA четвёртого чтения.
+- **Отказ от суда причины в `plan-red`** (`projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`, строка
+  Input, SC-AK-2345). `plan-red` судит решение и заявления, когда отметка не держит текст; причину судят запись
+  plan.md и окно, как прежде. Суд причины в `plan-red` красит `approval-holds` (SC-AK-2339) и `plan-claims`
+  (SC-AK-2337): их планы без строки причины, а `approval-holds` по плану не правится. Затронут этап 1.
 
 ## Sessions
 

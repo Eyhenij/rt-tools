@@ -170,8 +170,8 @@ report "SC-AK-1973 — план, написанный до обновления,
 git -C "$FD" checkout -q -b RT-5-after && mkdir -p "$FD/docs/tasks/RT-5-after" && cp "$PLAN" "$FD/docs/tasks/RT-5-after/plan.md" && fd_commit after
 report "SC-AK-1973 — план, написанный после обновления, назван" "$(named "$(fd_red tools/task-flow-script.mjs)" "$REFUSED")" назван
 mkdir -p "$FD/.git/rt-kit/approval" && printf '{}\n' > "$FD/.git/rt-kit/approval/RT-5-after.json"
-report "SC-AK-1973 — план с меткой не судится ни записью, ни plan-red" \
-    "$(fd_write "$(printf '# Plan\n')" "$FD/docs/tasks/RT-5-after/plan.md")$(fd_red | grep -c "$REFUSED")" 0
+report "SC-AK-1973 — файл метки, которая не держит текст, суд записи и plan-red не снимает" \
+    "$(named "$(fd_write "$(printf '# Plan\n')" "$FD/docs/tasks/RT-5-after/plan.md")" "$REFUSED"),$(fd_red | grep -c "$REFUSED")" 'назван,1'
 
 # --- SC-AK-2187 — диапазон в строке «Данные» читается целиком, новые номера — после «новые:» ----------
 sc() { fd_read 'Данные' "$1" 'r.scenarios.join(" ")'; }

@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · ea782f6802b2 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · 6bab5b7eb420 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -10,12 +10,9 @@
  *
  * `plan-red` writes the approval mark of the plan of the branch when all of it holds: every check of
  * the plan, run now, does not match — a check green before the work measures nothing; the record of
- * the conversation holds calls of the roles `product-strategist` and `goal-critic`; and after the last
- * of them the owner approved the plan of the branch — a menu option or a typed message, judged by
- * `approvalOf` of the engine, the same rule the mark check uses. Another answer gives no mark. A tree
- * that names `planRolesCommand` in its check settings is asked whose voices the plan needs: the command
- * gets the path of the plan text, and the answer `none` lifts the roles — the approval must then be
- * later than the commit of the last edit of plan.md. The record counts only when it
+ * the conversation holds calls of the roles of the path, `pathRoles`; and after the last of them the
+ * owner approved the plan of the branch — a menu option or a typed message, judged by `approvalOf` of
+ * the engine, the same rule the mark check uses. Another answer gives no mark. The record counts only when it
  * is a session record of this repository. The mark carries the answer, the place of the answer — the
  * record and the uuid of its entry — the commit of the plan, its fingerprint and the red output of
  * every step.
@@ -28,7 +25,7 @@
  * The checks run as `plan-run` runs them, under the same limit: a red run past it gives no mark.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -77,36 +74,8 @@ export function agreementProblem(text, found) {
 const foundIn = (root) => (path) =>
     existsSync(path.startsWith('/') ? path : join(root, path)) || gitOut(['log', '-1', '--format=%H', '--', path], root).stdout.trim() !== '';
 
-/** The roles whose verdicts precede the approval. */
-export const ROLES = ['product-strategist', 'goal-critic'];
-
-/** The limit of the tree's command that names the roles, in milliseconds. */
-const ROLES_LIMIT_MS = 60_000;
-
-/**
- * The roles that read the plan before its approval: none where the command `planRolesCommand` of the
- * tree at `root` answers `none` for the plan text, both in every other case — no settings, no command,
- * a command that failed or ran out of time, any other answer.
- */
-export function rolesOfPlan(root, text) {
-    let holder = null;
-    try {
-        const command = JSON.parse(readFileSync(join(root, '.claude/rt-kit/checks.json'), 'utf8')).planRolesCommand;
-        if (typeof command !== 'string' || command === '') return ROLES;
-        holder = mkdtempSync(join(tmpdir(), 'rt-plan-roles-'));
-        writeFileSync(join(holder, 'plan.md'), text);
-        const run = spawnSync('sh', ['-c', `${command} "$1"`, 'sh', join(holder, 'plan.md')], { cwd: root, encoding: 'utf8', timeout: ROLES_LIMIT_MS });
-        return run.status === 0 && run.stdout.trim() === 'none' ? [] : ROLES;
-    } catch {
-        // Settings that do not read give no word about the roles, and no word is both of them.
-        return ROLES;
-    } finally {
-        if (holder) rmSync(holder, { recursive: true, force: true });
-    }
-}
-
-/** The roles of the full path that prove their reading of a plan; a light plan needs the last alone. */
-export const PATH_ROLES = ['product-strategist', 'goal-critic', 'qa-engineer'];
+/** The roles that prove their reading of a plan, by its path: the only place they are named. */
+export const PATH_ROLES = { full: ['product-strategist', 'goal-critic', 'qa-engineer'], light: ['qa-engineer'] };
 
 /** The text of a file on the main branch of the tree at `root`, or null: `origin/HEAD`, then `origin/main`, then `main`. */
 const mainText = (root, path) => {
@@ -131,7 +100,7 @@ export function pathRoles(root, text) {
     }
     const off = new Set(Array.isArray(settings.rolesOff) ? settings.rolesOff : []);
     const agents = settings.layout?.agents ?? '.claude/agents';
-    const roles = lightOf(root, text) ? ['qa-engineer'] : PATH_ROLES;
+    const roles = PATH_ROLES[lightOf(root, text) ? 'light' : 'full'];
     return roles.filter((role) => !off.has(role) && mainText(root, `${agents}/${role}.md`) !== null);
 }
 
@@ -151,9 +120,19 @@ export function planAskInput(root, source) {
     };
 }
 
+/** The task key of a branch, or the branch itself. */
+const taskOf = (branch) => branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
+/** A JSON text as a value, or null where it does not parse. */
+const json = (text) => {
+    try {
+        return JSON.parse(text);
+    } catch {
+        return null;
+    }
+};
+
 /** Whether the approval mark of a branch holds the plan text: the window and the check of the files ask it. */
-export const holdsOf = (root, source) => (branch) =>
-    approvalFault(source('marks').approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch) === null;
+export const holdsOf = (root, source) => (branch) => approvalFault(source('marks').approval(branch), taskOf(branch)) === null;
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
 const decisionRefusal = (text) =>
@@ -237,21 +216,25 @@ export function formProblems(planSteps) {
 
 /**
  * The first problem of the plan of the branch the hook input writes, or null: another file, a shell command
- * and an approved plan are not judged, and a template filled in by edits has no decision yet. The step guard asks it.
+ * and a text a holding approval mark already holds are not judged, and a template filled in by edits has no
+ * decision yet. The claims are judged on the start of the work, `git.addedBy` of plan.md, or on HEAD at the
+ * first write. The step guard asks it.
  */
-export function writtenPlanProblem(input) {
+export function writtenPlanProblem(input, git = null) {
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
     const branch = gitOut(['rev-parse', '--abbrev-ref', 'HEAD']).stdout.trim();
     const call = callOf(input, root);
     if (!call?.path || call.path !== `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`) return null;
     const common = gitOut(['rev-parse', '--path-format=absolute', '--git-common-dir']).stdout.trim();
-    if (existsSync(join(common, 'rt-kit/approval', `${branch}.json`))) return null;
     const file = join(root, call.path);
     const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
+    const mark = ((path) => (existsSync(path) ? json(readFileSync(path, 'utf8')) : null))(join(common, 'rt-kit/approval', `${branch}.json`));
+    if (mark?.planSha256 === planHash(effectivePlan(after, '', [])) && approvalFault(mark, taskOf(branch)) === null) return null;
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
     if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
-    // The claims are judged on the tree the plan commit will hold: a false one never reaches the roles.
-    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? causeProblem(after, (path) => existsSync(join(root, path))) ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, steps: stepsOfPlan(after) }).join('; ') || null);
+    // The claims are judged on the start of the work, as the window judges them: a false one never reaches the roles.
+    const sha = git?.addedBy(call.path) ?? 'HEAD';
+    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? causeProblem(after, (path) => existsSync(join(root, path))) ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, sha, steps: stepsOfPlan(after) }).join('; ') || null);
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */
@@ -280,7 +263,7 @@ const roleCalls = (entry) =>
  * round later do not hide it. With no roles to wait for, the answer counts only when it is not
  * earlier than `since`, the moment of the plan commit in milliseconds. Null when there is none.
  */
-export function approvingEntry(entries, task, roles = ROLES, since = null) {
+export function approvingEntry(entries, task, roles = PATH_ROLES.full, since = null) {
     const called = new Set();
     let found = null;
     for (const entry of entries) {
@@ -375,14 +358,21 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         console.log(`plan-red: ${folder}/plan.md is edited on the disk: commit the edit of the plan, then plan-red; no check runs, no mark`);
         return 1;
     }
-    const problems = planProblems(plan.text, steps, model, { forms: false, decision: !marks.approval(plan.branch) && answersForDecision(plan.sha) });
+    // A mark that holds the plan text lifts the judgment of its decision and claims; a mark file alone does not.
+    // The claims are judged on the start of the work, as the window and the write judge them.
+    const top = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
+    const judged = approvalFault(marks.approval(plan.branch), taskOf(plan.branch)) !== null && answersForDecision(plan.sha);
+    const problems = [
+        ...planProblems(plan.text, steps, model, { forms: false, decision: judged }),
+        ...(judged ? claimsOf({ root: top, text: plan.text, sha: plan.sha, steps: steps.ofPlan(plan.text), expect: model.expect }) : []),
+    ];
     if (problems.length > 0) {
         console.log(problems.map((p) => `plan-red: ${p}`).join('\n'));
         console.log(`plan-red: the plan is read from the commit of its last edit, ${(at?.sha ?? plan.sha).slice(0, 9)}: the fix is a commit of plan.md`);
         return 1;
     }
     // A mark the hook would not honour freezes the plan with no lawful move: the line is asked first.
-    const agreement = agreementProblem(plan.text, foundIn(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()));
+    const agreement = agreementProblem(plan.text, foundIn(top));
     if (agreement) {
         console.log(
             `plan-red: no agreement line — ${agreement}. The fix is a commit of plan.md, then the roles read the plan again and the owner approves it again; no mark`
@@ -429,7 +419,7 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         if (overrun) return console.log(`plan-red: the red ${overrun}; no mark`), 1;
     }
     if (green) return console.log('plan-red: a check is green before the work and measures nothing; no mark'), 1;
-    const task = plan.branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? plan.branch;
+    const task = taskOf(plan.branch);
     // The record counts only when it is a session record of this repository: a file a caller names
     // anywhere else costs as much to write as the mark itself.
     const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
@@ -438,7 +428,7 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
         return 1;
     }
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
-    const roles = rolesOfPlan(root, plan.text);
+    const roles = pathRoles(root, plan.text);
     const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
     const found = approvingEntry(record, task, roles, since);
     if (found === null || !found.uuid) {
@@ -467,5 +457,5 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
 
 // `node flow-plan.mjs written` with the hook input on stdin prints the problem of the plan being written.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1] && process.argv[2] === 'written') {
-    console.log(writtenPlanProblem(JSON.parse(readFileSync(0, 'utf8') || '{}')) ?? '');
+    console.log(writtenPlanProblem(JSON.parse(readFileSync(0, 'utf8') || '{}'), (await sourceOf('git.mjs')).open()) ?? '');
 }
