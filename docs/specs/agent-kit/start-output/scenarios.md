@@ -6,7 +6,7 @@ one hook alone.
 
 ## Before compaction
 
-### SC-AK-2331 — the hook before compaction instructs the summary
+### SC-AK-2391 — the hook before compaction instructs the summary
 
 Given a task branch whose progress holds the section "Where we stand" with a next step
 When the context is compacted automatically
@@ -15,7 +15,7 @@ order to load the start rules, the path of the handover, the state and the next 
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
-### SC-AK-2332 — the instructions open with the order and keep short
+### SC-AK-2392 — the instructions open with the order and keep short
 
 Given a task branch with a long next step
 When the context is compacted
@@ -24,7 +24,7 @@ next step are cut to 300 characters each
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
-### SC-AK-2333 — a manual compaction gets the same instructions
+### SC-AK-2393 — a manual compaction gets the same instructions
 
 Given a task branch
 When the context is compacted by hand
@@ -32,7 +32,7 @@ Then the answer of the hook holds the same instructions as for an automatic comp
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
-### SC-AK-2334 — under a push set the instructions name the file outside the tree
+### SC-AK-2394 — under a push set the instructions name the file outside the tree
 
 Given a running push set of the copy
 When the context is compacted
@@ -61,7 +61,7 @@ has no host that writes a summary.
 
 ## The limit and the ceilings
 
-### SC-AK-2339 — the joined start output keeps within the start limit
+### SC-AK-2399 — the joined start output keeps within the start limit
 
 Given a task branch whose plan, progress, handover and glossary together exceed the start limit
 many times
@@ -143,7 +143,7 @@ Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 
 ## The order line
 
-### SC-AK-2335 — the order line names the start rules of the tree first
+### SC-AK-2395 — the order line names the start rules of the tree first
 
 Given a tree whose `RT_START_RULES` names `task-delivery-loop`, on a task branch
 When the session is launched by any of the four launches
@@ -152,7 +152,7 @@ the first call is refused until they are loaded
 
 Covered: `projects/agent-kit/tests/start-output.test.sh`.
 
-### SC-AK-2336 — a tree that adds no start rule gets `task-flow` alone
+### SC-AK-2396 — a tree that adds no start rule gets `task-flow` alone
 
 Given a tree with no `RT_START_RULES`
 When the session is launched
@@ -160,7 +160,7 @@ Then the first line of the joined start output names `task-flow` and no other ru
 
 Covered: `projects/agent-kit/tests/start-output.test.sh`.
 
-### SC-AK-2337 — a tree with no start rule laid out gets no order line
+### SC-AK-2397 — a tree with no start rule laid out gets no order line
 
 Given a tree that lays out neither the rule of work conduct nor a rule of `RT_START_RULES`
 When the session is launched
@@ -168,7 +168,7 @@ Then the joined start output holds no order line
 
 Covered: `projects/agent-kit/tests/start-output.test.sh`.
 
-### SC-AK-2338 — on the main branch the order line says the rules are loaded when work starts
+### SC-AK-2398 — on the main branch the order line says the rules are loaded when work starts
 
 Given the main branch of a tree
 When the session is launched

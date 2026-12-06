@@ -138,9 +138,9 @@ report 'SC-AK-2343 — передача в потолке дана тексто�
 BIG_OUT="$(out_of)"
 has 'SC-AK-2344 — передача сверх потолка дана путём' "$BIG_OUT" 'does not fit its start ceiling of 4500 characters: read it whole — .claude/handoff/RT-1-probe.md'
 has 'SC-AK-2344 — обрезка передачи в старт не идёт' "$BIG_OUT" 'длинная строка передачи' 'нет'
-report 'SC-AK-2339 — вывод хука в потолке 5400 символов' "$([ "$(chars "$BIG_OUT")" -le 5400 ] && echo да || echo нет)" да
+report 'SC-AK-2399 — вывод хука в потолке 5400 символов' "$([ "$(chars "$BIG_OUT")" -le 5400 ] && echo да || echo нет)" да
 RT_START_HANDOFF=100 SMALL_OUT="$(RT_START_HANDOFF=100 out_of)"
-has 'SC-AK-2339 — потолок передачи задаётся RT_START_HANDOFF' "$SMALL_OUT" 'ceiling of 100 characters'
+has 'SC-AK-2399 — потолок передачи задаётся RT_START_HANDOFF' "$SMALL_OUT" 'ceiling of 100 characters'
 { printf '# Turn map\n\n'; i=0; while [ "$i" -lt 300 ]; do printf -- '- строка карты сверх остатка потолка\n'; i=$((i + 1)); done; } > "$MAP"
 has 'SC-AK-2352 — карта сверх остатка потолка дана путём' "$(out_of)" 'read it whole — .claude/rt-kit/defaults/turn-map.md'
 cp "$DEFAULTS/turn-map.md" "$MAP"

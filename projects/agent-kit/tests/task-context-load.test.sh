@@ -133,7 +133,7 @@ mkdir -p "$tree/docs/tasks/RT-9-huge"
 printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n' > "$tree/docs/tasks/RT-9-huge/progress.md"
 printf '# Разбор\n' > "$tree/docs/tasks/RT-9-huge/grill.md"
 out="$(said "$tree")"
-report "SC-AK-2339 — часть контекста задачи в своём потолке 1000 символов" \
+report "SC-AK-2399 — часть контекста задачи в своём потолке 1000 символов" \
     "$([ "$(printf '%s' "$out" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 1000 ] && echo да || echo нет)" да
 report "SC-AK-2350 — текста плана в старте нет" "$(printf '%s' "$out" | grep -c 'строка плана')" 0
 report "SC-AK-2350 — план, ход работы и разбор названы путями" "$(printf '%s' "$out" | grep -o '`[a-z]*\.md`' | tr '\n' ' ')" '`plan.md` `progress.md` `grill.md` '

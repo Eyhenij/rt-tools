@@ -22,15 +22,15 @@ cleanup() { rm -rf "$TASK" "$MAIN" "$BARE" "$WORK_TMP"; }
 trap cleanup EXIT
 
 for source in startup resume compact clear; do
-    report "SC-AK-2335 — на ветке задачи ($source) строка называет оба правила и отказ" \
+    report "SC-AK-2395 — на ветке задачи ($source) строка называет оба правила и отказ" \
         "$(RT_START_RULES=task-delivery-loop order "$TASK" "$source" | head -n 1 | grep -c '`task-flow` and `task-delivery-loop`.*refused')" 1
 done
-report "SC-AK-2336 — без RT_START_RULES строка называет одно task-flow" \
+report "SC-AK-2396 — без RT_START_RULES строка называет одно task-flow" \
     "$(order "$TASK" | head -n 1 | grep -o '`[a-z-]*`' | tr '\n' ' ')" '`task-flow` '
-report "SC-AK-2337 — дерево без разложенных правил начала строки не получает" "$(order "$BARE" | wc -c | tr -d ' ')" 0
-report "SC-AK-2338 — на главной строка говорит, что правила грузятся с началом работы" \
+report "SC-AK-2397 — дерево без разложенных правил начала строки не получает" "$(order "$BARE" | wc -c | tr -d ' ')" 0
+report "SC-AK-2398 — на главной строка говорит, что правила грузятся с началом работы" \
     "$(RT_START_RULES=task-delivery-loop order "$MAIN" | head -n 1 | grep -c '^When work starts: load the rules `task-flow` and `task-delivery-loop`')" 1
-report "SC-AK-2338 — главная из окружения: ветка задачи под этим именем — главная" \
+report "SC-AK-2398 — главная из окружения: ветка задачи под этим именем — главная" \
     "$(RT_MAIN_BRANCH=RT-1-x order "$TASK" | grep -c '^When work starts')" 1
 # Отметка незаписанной записи копии $1, по пути, который знает только gate-record.sh.
 mark_of() { TMPDIR="$WORK_TMP/" CLAUDE_PROJECT_DIR="$1" bash -c '. "$0"; rt_gate_unwritten_file' "$ASSETS/hooks/gate-record.sh"; }
@@ -59,7 +59,7 @@ report "SC-AK-2380 — части идут: приказ, «Где стоим»,
     "$(printf '%s' "$OUT" | grep -noE '^First, before|^WORK STATE|МЕТКА-ПЕРЕДАЧИ|^TURN MAP|turn map — the work states|PROJECT LAWS|^The index of the project laws|^PROJECT GLOSSARY' | cut -d: -f2 | sed -E 's/^(First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|PROJECT LAWS|PROJECT GLOSSARY).*/\1/; s/^(TURN MAP|The turn map).*/MAP/; s/^The index.*/PROJECT LAWS/' | tr '\n' '|')" \
     'First, before|WORK STATE|МЕТКА-ПЕРЕДАЧИ|MAP|PROJECT LAWS|PROJECT GLOSSARY|'
 report "SC-AK-2382 — порядок частей тот же при другой локали" "$(joined en_US.UTF-8 | head -c 400)" "$(printf '%s' "$OUT" | head -c 400)"
-report "SC-AK-2339 — склеенный вывод старта короче предела старта 9500" \
+report "SC-AK-2399 — склеенный вывод старта короче предела старта 9500" \
     "$([ "$(printf '%s' "$OUT" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -lt 9500 ] && echo да || echo нет)" да
 rm -rf "$REAL"
 
