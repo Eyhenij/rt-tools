@@ -435,15 +435,16 @@ report "SC-AK-2179 — метка не держится — окно отказ�
 report "SC-AK-2179 — метка держится — заявления у окна не судятся" "$(claims_ask true | jq -r '.text' | grep -c 'план не держит своих заявлений')" 0
 
 # --- SC-AK-2184 — предел запуска плана называет шаг или набор ----------------------------------------------
+# Наборы строки Input идут раньше шагов: долгий шаг проверяется планом без набора.
 mkdir -p "$R/t" && printf 'sleep 3\n' >"$R/t/slow.test.sh"
 ran_out() {
     node_in "
 const { runPlanText, PLAN_RUN_LIMIT_MS } = await import('$CHECKS/plan-run.mjs');
 const steps = { ofPlan: () => [{ number: '1.1', command: '$1', expected: 'exit 0' }] };
-const lines = await runPlanText({ text: '| Input | \`t/slow.test.sh\` |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
+const lines = await runPlanText({ text: '| Input | ${2:-\`t/slow.test.sh\`} |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
 console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout\$/.test(line)).join(' / ')}\`);"
 }
-report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
+report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3' 'нет набора')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
 report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
 
 # --- SC-AK-2280 — наборы строки «Вход» идут разом, в корне дерева, каждый в остатке предела ----------------

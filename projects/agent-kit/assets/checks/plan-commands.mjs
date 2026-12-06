@@ -4,7 +4,7 @@
  *
  *   runPlanCommand(command, args, ctx) → { lines, code }
  *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
- *     plan-run <file>               the canonical run of `plan-run.mjs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`
  *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
  *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
  *                                   the disk is read from the commit `--at` names
@@ -27,7 +27,7 @@ import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
 import { handedFault } from './plan-handed.mjs';
-import { runPlanText } from './plan-run.mjs';
+import { PLAN_RUN_LIMIT_MS, runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
@@ -113,12 +113,24 @@ function listLegacy({ marksDir, git, records }) {
     writeFileSync(list, `${JSON.stringify(legacy, null, 2)}\n`);
 }
 
-/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
-export function lightOf(root, text) {
+/** The check settings of the main branch, with the git of the tree: a branch does not change its own. */
+function mainSettings(root) {
     const git = (argv) => spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
     const main = ['origin/HEAD', 'origin/main', 'main'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]).status === 0);
+    return { git, main, settings: main ? (json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}') ?? {}) : {} };
+}
+
+/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed, 0.1 s at least; 150 s otherwise. */
+export function runLimitMs(root) {
+    const seconds = mainSettings(root).settings.planRunLimitSeconds;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.max(100, Math.round(seconds * 1000)) : PLAN_RUN_LIMIT_MS;
+}
+
+/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
+export function lightOf(root, text) {
+    const { git, main, settings } = mainSettings(root);
     if (!main) return false;
-    const command = json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}')?.planRolesCommand ?? '';
+    const command = settings.planRolesCommand ?? '';
     if (typeof command !== 'string' || !command) return false;
     const named = [...command.matchAll(/[\w./-]+/g)].map(([word]) => word).filter((word) => word.includes('/') && existsSync(join(root, word)));
     if (git(['diff', '--quiet', main, '--', '.claude/rt-kit/checks.json', ...named]).status !== 0) return false;
@@ -230,7 +242,7 @@ export function runPlanCommand(command, args, ctx) {
     }
     if (command === 'plan-run') {
         // The suites of the run go side by side: the answer is a promise, and the script awaits it.
-        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir });
+        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
         return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {
