@@ -4,37 +4,45 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — Строки plan-claims и предел запуска
+- **Done:** план одобрен владельцем, отметка записана `plan-red`
+- **Next step:** шаг 1.1 — три строки RT-3964 в `plan-claims.mjs:ROWS`
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Три строки RT-3964 в `plan-claims.mjs:ROWS` рядом со строкой занятого номера
+- [ ] 1.2 `runLimitMs` с главной ветки и `checkRunner`: наборы Input одновременно и один раз, проверки шагов читают их вывод
+- [ ] 1.3 `plan-red` идёт через `checkRunner` и отказывает красному запуску дольше предела
+- [ ] 2.1 Источник текста плана: `git.mjs:lastChangedBy`, `plan-text.mjs:planTextAt`, `records.mjs:approvalFault` по отпечатку текста, путь старых отметок без `currentOf`, набор `approval-holds`
+- [ ] 2.2 Шаг, этап, контекст стража и измерители читают последнюю правку plan.md, строки замены старой проверки сбрасываются
+- [ ] 2.3 Окно, `plan-red` и `plan-drift` судят текст плана, `plan-red` после правки идёт на дереве начала работы, `revisedMark` снят, `ownerRevisions` зовёт страж
+- [ ] 3.1 Поддомен `plan-read/plan-claims`: заголовки сценариев заявлений, SC-AK-2188 переезжает заголовком
+- [ ] 3.2 Сценарии и статьи переноса в `plan-read` и `push-ready`; SC-AK-2190 и SC-AK-2191 сняты
+- [ ] 3.3 Правила `task-flow-plan` и словарь о тексте плана, SC-AK-1721 в `flow-script/step-mark`
+- [ ] 3.4 Тексты эпика на `main`: план эпика с новым составом, разбор правил, два черновика и две записи архива
+- [ ] 3.5 Копии совпадают с пакетом, четыре набора плана кончаются без провалов
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Сценарии SC-AK-2136, SC-AK-2137 и SC-AK-2138 меняют смысл вместе с SC-AK-1721** — находка QA второго
+  чтения. Строка хода работы и правка разбора больше не снимают отметку, поэтому их случаи в
+  `plan-proof.test.sh` и заголовки в `plan-read/scenarios.md` правятся на шаге 3.2. Набор `plan-proof` держит
+  `agent-kit:hooks`. Affected stage of the plan: 2, 3.
+- **Поле ветки в плане эпика на `main` не называет ветку этой задачи** — находка QA: `plan-epic.mjs:epicPlanOf`
+  читает план под `docs/plans/` как план эпика, если его поле ветки совпадает с текущей веткой. Affected stage
+  of the plan: 3.
+- **Проверка «отметка без пути плана» идёт только для отметок с `planSha256`** — иначе отметки старой формы в
+  наборах, которые держит Bounds, будут отказаны. Affected stage of the plan: 2.
 
 ## Sessions
 
-### <date>
+### 2026-12-06
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
+- Ветка от `main`, папка и разбор — 09057217d, план — 7c18f14e7. План прочитали три роли в два круга: в
+  первом 5 блокеров, во втором все ok. Владелец одобрил план, `plan-red` записал отметку.
+- Окно сначала показывало шаблон плана: движок `main` берёт текст из коммита, который добавил plan.md.
+  Неотправленная ветка пересобрана так, что plan.md входит своим коммитом. Этот дефект и переносит этап 2.
