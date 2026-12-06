@@ -71,7 +71,9 @@ pnpm run check:kit-weight
 
 # Where the time of agent sessions goes: the journals of this working copy, or the one named by
 # `--file`; `--steps` — the steps of the task flow, `--branches <keys>` — the mean of a task,
-# `--since`, `--until`, `--by-branch`, `--json`. It prints numbers and no text of a message
+# `--since`, `--until`, `--by-branch`, `--json`; `--rules` — instead, how many starts, a launch or a
+# compaction, loaded `task-flow` and `task-delivery-loop` before the first call that went through.
+# It prints numbers and no text of a message
 pnpm run session:time
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;
