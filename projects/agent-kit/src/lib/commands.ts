@@ -630,9 +630,14 @@ const warnings: (result: ISyncResult) => string[] = (result: ISyncResult): strin
     ...strayLines(result),
 ];
 
+/** Строки отказа суммы потолков старта: сумма и предел, как их назвал `planSync`. */
+const startLines: (result: ISyncResult) => string[] = (result: ISyncResult): string[] =>
+    result.start.map((line: string): string => `  ${line}`);
+
 const describe: (result: ISyncResult) => string[] = (result: ISyncResult): string[] => [
     ...gapLines(result),
     ...ambiguousLines(result),
+    ...startLines(result),
     ...unboundLines(result),
     ...driftedLines(result),
     ...shortLines(result.short),
@@ -919,10 +924,7 @@ function layoutRefusal(result: ISyncResult): IOutcomeOfCommand | null {
     if (result.start.length) {
         return {
             code: 1,
-            lines: [
-                'раскладка не начата: вывод старта не укладывается в предел',
-                ...result.start.map((line: string): string => `  ${line}`),
-            ],
+            lines: ['раскладка не начата: вывод старта не укладывается в предел', ...startLines(result)],
         };
     }
 

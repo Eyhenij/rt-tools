@@ -81,6 +81,15 @@
   по сумме потолков старта функцией `layoutRefusal`; без неё `planSync` отказывал бы молча. Этап 8.
 - **Файл добавлен:** `projects/agent-kit/tests/hooks-kind.test.sh` — новый хук `start-order.sh` не
   читает ввод, и набор вида хуков знает его в списке `NO_INPUT`. Этап 8.
+- **Файл добавлен:** `projects/agent-kit/src/lib/commands.spec.ts` — сверка `sync --check` называет
+  сумму потолков старта и предел: находка `goal-critic` на чтении ревизии. Этап 8.
+- **Файл добавлен:** `docs/specs/agent-kit/start-output/spec.md` — подобласть, которую создаёт шаг 13.1;
+  план называет её папкой в строке «Specs (правится)».
+- **Файл добавлен:** `docs/specs/agent-kit/start-output/scenarios.md` — сценарии той же подобласти, шаг 13.1.
+- **Файл добавлен:** `docs/specs/agent-kit/start-output/implementation.md` — привязка той же подобласти, шаг 13.1.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/spec.md` — подобласть, которую создаёт шаг 13.2.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/scenarios.md` — сценарии той же подобласти, шаг 13.2.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/implementation.md` — привязка той же подобласти, шаг 13.2.
 - **Проверка шага 1.7 заменена:** `sed -nE 's/^- Замер без перезапуска: ([0-9]+)$/\1/p' docs/tasks/RT-3965-start-context-rules-load/progress.md` → >= 1
 - **Решение: порог остановки окна дерева поднимается до 60 % при автосжатии на 50 %, страж не
   правится — допущение, владелец увидит в окне одобрения.** При равных порогах страж с 40 % велит
