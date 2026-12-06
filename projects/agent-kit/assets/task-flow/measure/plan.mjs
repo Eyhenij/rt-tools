@@ -1,8 +1,8 @@
 /**
  * The measurer «measure.plan» — exit 5: a commit of the branch added the plan; every step of the
  * plan as that commit wrote it has a check line whose expected result is a form of `expect`; and
- * the approval mark lies in the common directory of git and names the commit of the plan and the
- * place of the answer, where a session record of this repository holds the owner's «Одобряю …».
+ * the approval mark lies in the common directory of git, names the place of the answer and holds the
+ * plan text: `plan-red` confirmed the owner's «Одобряю …» in the session record when it wrote it.
  * A plan of a branch of `words.legacyBranches` was approved before the engine and needs no mark.
  */
 import { taskFolder } from './text.mjs';
@@ -17,11 +17,10 @@ export function approved({ git, marks, steps, records }) {
         const sha = git.addedBy(path);
         if (!sha) return false;
         if ((words.legacyBranches ?? []).includes(branch)) return true;
-        const checks = steps.checks(git.versionAt(path, sha) ?? '');
+        const checks = steps.checks(git.versionAt(path, git.lastChangedBy(path) ?? sha) ?? '');
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
-        // The answer is confirmed at its place in the session records, as the guard confirms it.
         const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
-        return records.approvalFault(marks.approval(branch), sha, task) === null;
+        return records.approvalFault(marks.approval(branch), task) === null;
     };
 }

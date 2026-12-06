@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · 7ed26bbc7c16 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · df08a6ed201b · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -152,9 +152,8 @@ export function planAskInput(root, source) {
     };
 }
 
-/** Whether the approval mark of a branch holds for the plan commit: the window and the check of the files ask it. */
-export const holdsOf = (root, source) => (branch, sha) =>
-    approvalFault(source('marks').approval(branch), sha, branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch, openRecords(root)) === null;
+/** Whether the approval mark of a branch holds the plan text: the window and the check of the files ask it. */
+export const holdsOf = (root, source) => (branch) => approvalFault(source('marks').approval(branch), branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch) === null;
 
 /** The refusal of a plan whose decision is not complete: all it lacks in one line. An empty list — it is complete. */
 const decisionRefusal = (text) =>
