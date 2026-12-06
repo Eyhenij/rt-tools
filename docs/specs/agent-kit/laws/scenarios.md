@@ -48,7 +48,7 @@ Covered: `projects/agent-kit/tests/laws-kind.test.sh`.
 Given the laid-out directory of the laws
 When the session start prints the index
 Then every file of the directory stands in the index, and the index is assembled by no list of its
-own
+own; an index over its start ceiling is printed as the path of the directory instead
 
 Covered: `projects/agent-kit/tests/laws-kind.test.sh`.
 

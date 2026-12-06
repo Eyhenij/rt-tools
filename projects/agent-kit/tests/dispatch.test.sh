@@ -404,8 +404,8 @@ for tail_nl in '' '\n\n'; do
 done
 rm -f "$DISPATCH_DIR/a_one.sh" "$WANT_FILE" "$GOT_FILE"
 
-# Два системных сообщения соединяются пустой строкой, а простой текст встаёт после контекстов
-# объектов — порядок, записанный в правиле.
+# Два системных сообщения соединяются пустой строкой, а простой текст встаёт на место своей ветки,
+# а не за контексты объектов.
 say_branch a_sys PreToolUse '{"systemMessage":"первое"}'
 say_branch b_sys PreToolUse '{"systemMessage":"второе"}'
 report "SC-AK-1268 — два системных сообщения соединены пустой строкой" \
@@ -413,9 +413,27 @@ report "SC-AK-1268 — два системных сообщения соедин
 rm -f "$DISPATCH_DIR/a_sys.sh" "$DISPATCH_DIR/b_sys.sh"
 say_branch a_text SessionStart 'простой текст'
 say_branch b_obj SessionStart '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"контекст"}}'
-report "SC-AK-1268 — простой текст встаёт после контекстов объектов" \
-    "$(dispatch_says SessionStart "$INPUT_START" | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null)" "$(printf 'контекст\n\nпростой текст')"
+report "SC-AK-2381 — простой текст стоит на месте своей ветки, не за объектами" \
+    "$(dispatch_says SessionStart "$INPUT_START" | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null)" "$(printf 'простой текст\n\nконтекст')"
 rm -f "$DISPATCH_DIR/a_text.sh" "$DISPATCH_DIR/b_obj.sh"
+say_branch a_alone SessionStart 'один текст'
+report "SC-AK-2381 — единственный ответ старта простым текстом выходит объектом с полем контекста" \
+    "$(dispatch_says SessionStart "$INPUT_START" | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null)" 'один текст'
+rm -f "$DISPATCH_DIR/a_alone.sh"
+# Место ветки старта — строка `# rt-start: <место> <потолок>`; без места — после всех с местом.
+placed() { say_branch "$1" SessionStart "$3"; [ -n "$2" ] && sed -i.bak "2a\\
+# rt-start: $2 100
+" "$DISPATCH_DIR/$1.sh" && rm -f "$DISPATCH_DIR/$1.sh.bak"; }
+placed a_late 20 'вторая'; placed z_first 10 'первая'; placed m_none '' 'без места'
+report "SC-AK-2382 — ветви старта идут по объявленному месту, без места — последней" \
+    "$(dispatch_says SessionStart "$INPUT_START" | jq -r '.hookSpecificOutput.additionalContext' 2>/dev/null | grep -v '^$' | tr '\n' '|')" 'первая|вторая|без места|'
+rm -f "$DISPATCH_DIR/a_late.sh" "$DISPATCH_DIR/z_first.sh" "$DISPATCH_DIR/m_none.sh"
+say_branch a_low SessionStart 'строчная'; say_branch B_up SessionStart 'заглавная'
+for loc in C en_US.UTF-8; do
+    report "SC-AK-2382 — порядок по байтам имени при локали $loc" \
+        "$(printf '%s' "$INPUT_START" | LC_ALL="$loc" bash "$DISPATCH_DIR/dispatch.sh" SessionStart 2>/dev/null | jq -r '.hookSpecificOutput.additionalContext' | grep -v '^$' | tr '\n' '|')" 'заглавная|строчная|'
+done
+rm -f "$DISPATCH_DIR/a_low.sh" "$DISPATCH_DIR/B_up.sh"
 say_branch a_note Stop '{"systemMessage":"первое"}'
 say_branch b_note Stop 'второе'
 STOP_OUT="$(dispatch_says Stop '{"cwd":"/tmp"}')"
@@ -424,6 +442,15 @@ report "SC-AK-1268 — в конце хода текст уходит в сис�
 report "SC-AK-1268 — в конце хода поля контекста нет" \
     "$(printf '%s' "$STOP_OUT" | jq -r 'has("hookSpecificOutput")' 2>/dev/null)" false
 rm -f "$DISPATCH_DIR/a_note.sh" "$DISPATCH_DIR/b_note.sh"
+# Перед сжатием простой текст — указания итогу: системное сообщение до итога не доходит.
+say_branch a_other PreCompact 'второй текст'
+say_branch b_handoff PreCompact 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+PRE_OUT="$(dispatch_says PreCompact '{"cwd":"/tmp","trigger":"auto"}')"
+report "SC-AK-2385 — две ветви перед сжатием: ответ — простой текст, приказ первым" \
+    "$(printf '%s' "$PRE_OUT" | head -n 1)" 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+report "SC-AK-2385 — перед сжатием системного сообщения нет, оба текста на месте" \
+    "$(printf '%s' "$PRE_OUT" | grep -c 'systemMessage'):$(printf '%s' "$PRE_OUT" | grep -c 'второй текст')" '0:1'
+rm -f "$DISPATCH_DIR/a_other.sh" "$DISPATCH_DIR/b_handoff.sh"
 
 # --- SC-AK-1945 — защита с метками слияния называет команду восстановления --------------------------
 marked_guard() {

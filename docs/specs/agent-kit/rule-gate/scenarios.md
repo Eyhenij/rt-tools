@@ -230,7 +230,8 @@ Covered: `projects/agent-kit/tests/skill-gate-rearm.test.sh`.
 
 Given the record holds the names of the rules loaded in this session, some of them twice
 When the hook removes the record and tells the session about it
-Then the line names each rule once and asks to load in one turn those the stage touches
+Then the line names each rule once and asks to load in one turn those the stage touches; a line in a
+tree that lays out start rules opens with them
 
 Given the record is empty or missing
 When the hook tells the session about the re-arming

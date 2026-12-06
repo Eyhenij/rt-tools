@@ -99,3 +99,53 @@ describe('runSync — одноимённые ресурсы одного род�
         expect(existsSync(join(root, 'docs/constitution/access.md'))).toBe(false);
     });
 });
+
+describe('runSync — вывод старта в пределе (SC-AK-2341, SC-AK-2384)', () => {
+    let assetsDir: string;
+    let root: string;
+
+    /** Хук старта с потолком: раскладка складывает потолки и сверяет сумму с пределом старта. */
+    const startHook: (name: string, ceiling: number) => void = (name: string, ceiling: number): void => {
+        writeFileSync(
+            join(assetsDir, 'hooks', name),
+            `#!/usr/bin/env bash\n# rt-hook: SessionStart startup\n# rt-start: 10 ${ceiling}\n`,
+            'utf8'
+        );
+    };
+
+    beforeEach(() => {
+        assetsDir = assets();
+        root = mkdtempSync(join(tmpdir(), 'rt-kit-root-'));
+    });
+
+    afterEach(() => {
+        rmSync(assetsDir, { recursive: true, force: true });
+        rmSync(root, { recursive: true, force: true });
+    });
+
+    it('SC-AK-2341 — потолки в пределе: раскладка идёт', () => {
+        startHook('a-start.sh', 4000);
+        const result: ISyncResult = runSync(parseConfig('{}'), root, '0.0.0', assetsDir);
+
+        expect(result.start).toEqual([]);
+        expect(existsSync(join(root, '.claude/hooks/a-start.sh'))).toBe(true);
+    });
+
+    it('SC-AK-2341 — сумма потолков сверх предела старта: раскладка не пишет ничего', () => {
+        startHook('a-start.sh', 6000);
+        startHook('b-start.sh', 6000);
+        const result: ISyncResult = runSync(parseConfig('{}'), root, '0.0.0', assetsDir);
+
+        expect(result.start).toHaveLength(1);
+        expect(result.written).toEqual([]);
+        expect(existsSync(join(root, '.claude/hooks/a-start.sh'))).toBe(false);
+    });
+
+    it('SC-AK-2384 — startLimit дерева ниже суммы отбивает раскладку', () => {
+        startHook('a-start.sh', 3000);
+        const result: ISyncResult = runSync(parseConfig('{"startLimit":2000}'), root, '0.0.0', assetsDir);
+
+        expect(result.start[0]).toContain('startLimit дерева 2000');
+        expect(result.written).toEqual([]);
+    });
+});
