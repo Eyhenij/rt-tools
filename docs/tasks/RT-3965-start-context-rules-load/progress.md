@@ -256,6 +256,20 @@
   копии запроса `api-request-blob` за первый вызов после сжатия и давал «сжатие 0 из 4»; теперь
   читает только записи `assistant` и `user`, случай добавлен в `tools/tests/session-time-rules.test.sh`.
   Affected stage of the plan: 12.
+- **Решение: связи и номера наборов против строк «Связность» и «Ввод» плана.** Связи на деле выше
+  названных, каждая нужна; номера стоят в наборах из диапазона SC-AK-2331…SC-AK-2390, а проверка
+  читает только номера, названные поимённо.
+  - превышение: `projects/agent-kit/assets/hooks/skill-gate-start.sh` исходящие 0 → 3 при названных 2 — третья связь `decide.sh`: отказ печатается тем же `rt_decide`, что у гейта, иначе таблица решений и счёт причины `start` его не видят.
+  - превышение: `projects/agent-kit/assets/hooks/handoff-entry-guard.sh` исходящие 5 → 7 при названных 6 — седьмая связь `facts-start.sh`: гард берёт список правил начала из `rt_start_rules`, а не держит свой.
+  - превышение: `projects/agent-kit/tests/start-output.test.sh` исходящие 0 → 2 при названной 1 — набор зовёт `rt_start_order_line` из `start-order.sh` прямо, чтобы проверить строку приказа без диспетчера.
+  - отказ от поимённого номера: `projects/agent-kit/tests/task-context-load.test.sh` несёт SC-AK-2339, SC-AK-2346, SC-AK-2347, SC-AK-2349, SC-AK-2350, SC-AK-2351 из диапазона строки «Ввод».
+  - отказ от поимённого номера: `projects/agent-kit/tests/turn-entry-load.test.sh` несёт SC-AK-2339, SC-AK-2343, SC-AK-2344, SC-AK-2345, SC-AK-2352 из диапазона.
+  - отказ от поимённого номера: `projects/agent-kit/tests/skill-gate-rearm.test.sh` несёт SC-AK-2367 и SC-AK-2370 из диапазона.
+  - отказ от поимённого номера: `projects/agent-kit/tests/handoff-entry-guard.test.sh` несёт SC-AK-2378 из диапазона.
+  - отказ от поимённого номера: `projects/agent-kit/tests/record-count.test.sh` несёт SC-AK-2377 из диапазона.
+  - отказ от поимённого номера: `tools/tests/start-order-line.test.sh` несёт SC-AK-2357 из диапазона.
+  - отказ от номера сценария: `tools/tests/session-time-rules.test.sh` — счётчик `--rules` принадлежит инструменту дерева `tools/session-time.mjs`, у которого нет спека; его прежний набор `tools/tests/session-time.test.sh` тоже без номеров. Счётчик — мера метрики задачи, а не поведение пакета.
+  Affected stage of the plan: 13.
 
 <!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
 
