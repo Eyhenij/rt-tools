@@ -265,4 +265,92 @@ full 'up to 5 lines' | sed 's/outgoing 2 → 2/outgoing 1 → 2/' >"$TMP/two.md"
 report "SC-AK-2179 — отказ записи называет все ошибки" "$(written "$TMP/two.md" | grep -o 'the decision of the plan' | wc -l | tr -d ' ')" 2
 cd - >/dev/null || exit 1
 
+# --- SC-AK-2333, SC-AK-2334 — порты вызывающих и номеров читают дерево коммита -----------------------
+Q="$TMP/ports"
+mkdir -p "$Q/src" "$Q/tests" "$Q/tools" "$Q/docs/specs/x" "$Q/docs/tasks/T"
+printf 'export function run() {}\nexport function stop() {}\n' >"$Q/src/a.mjs"
+printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/b.mjs"
+printf "import { stop } from './a';\nstop();\n" >"$Q/src/c.ts"
+printf 'function run() {}\nrun();\n' >"$Q/src/own.mjs"
+printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/in.mjs"
+printf "node -e \"import('../src/a.mjs').then((m) => m.run())\"\n" >"$Q/tests/a.test.sh"
+printf "// rt-kit v0.1 · checks/b.mjs\nimport { run } from '../src/a.mjs';\nrun();\n" >"$Q/tools/b.mjs"
+printf '### SC-XX-1 — один\n\n### SC-XX-3 — три\n\n### SC-XX-9 — девять\n\nСценарий SC-XX-4 снят.\n' >"$Q/docs/specs/x/spec.md"
+printf 'Сценарий SC-XX-2.\n' >"$Q/docs/tasks/T/plan.md"
+(cd "$Q" && git init -q && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm ports)
+# Ошибки плана $1 на дереве HEAD временного репозитория.
+ported() {
+    (cd "$Q" && node --input-type=module -e "
+import { readFileSync } from 'node:fs';
+const { claimsOf } = await import('$CLAIMS');
+const { stepsOfPlan } = await import('$STEPS');
+const text = readFileSync('$1', 'utf8');
+for (const fault of claimsOf({ root: '$Q', text, sha: 'HEAD', steps: stepsOfPlan(text), expect: $EXPECT })) console.log(fault);
+" 2>&1)
+}
+caller_plan() {
+    cat <<EOF
+# Plan
+
+## Decision
+
+| Part | What is chosen |
+| --- | --- |
+| Modules | $1 |
+
+## Task footprint
+
+| What | Where |
+| --- | --- |
+| Code (правится) | \`src/a.mjs\`, \`src/in.mjs\` |
+EOF
+}
+caller_plan '`src/a.mjs:run` — запуск; `src/a.mjs:stop` — остановка' >"$TMP/callers.md"
+out="$(ported "$TMP/callers.md")"
+report "SC-AK-2333 — вызывающий вне следа — назван" "$(has "$out" '`src/b.mjs` calls it outside the footprint')" названо
+report "SC-AK-2333 — вызывающий в следе — не назван" "$(has "$out" 'src/in.mjs')" 'не названо'
+report "SC-AK-2333 — набор тестов — не назван" "$(has "$out" 'tests/a.test.sh')" 'не названо'
+report "SC-AK-2333 — одноимённая функция без импорта — не названа" "$(has "$out" 'src/own.mjs')" 'не названо'
+report "SC-AK-2333 — разложенная копия — не названа" "$(has "$out" 'tools/b.mjs')" 'не названо'
+report "SC-AK-2333 — импорт без расширения — назван" "$(has "$out" '`src/c.ts` calls it')" названо
+caller_plan '`src/a.mjs:run` (вызовы не меняются); `src/a.mjs:stop` — остановка' >"$TMP/callers.md"
+out="$(ported "$TMP/callers.md")"
+report "SC-AK-2333 — слова снятия после первого символа — второй назван" "$(has "$out" 'src/b.mjs'),$(has "$out" 'src/c.ts')" 'не названо,названо'
+
+cat >"$TMP/numbers.md" <<'EOF'
+# Plan
+
+Сценарии SC-XX-2, SC-XX-3, SC-XX-4 и SC-XX-10; диапазон SC-XX-7[0-9] и вызов SC-XX-8(x).
+
+## Stages
+
+### 1. Этап
+
+- **Steps:**
+    1. Шаг
+       Check: `grep -c 'SC-XX-6 ' a.md` → >= 1
+EOF
+out="$(ported "$TMP/numbers.md")"
+report "SC-AK-2334 — номер, которого нет, ниже наибольшего — назван" "$(has "$out" 'names SC-XX-2,')" названо
+report "SC-AK-2334 — номер, который есть, — не назван" "$(has "$out" 'SC-XX-3,')" 'не названо'
+report "SC-AK-2334 — номер выше наибольшего — не назван" "$(has "$out" 'SC-XX-10')" 'не названо'
+report "SC-AK-2334 — номер, названный прозой спеки, — не назван" "$(has "$out" 'SC-XX-4')" 'не названо'
+report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" 'SC-XX-6'),$(has "$out" 'SC-XX-7'),$(has "$out" 'SC-XX-8')" 'не названо,не названо,не названо'
+report "SC-AK-2334 — план папки задачи номер не доказывает — одна ошибка" "$(count "$out")" 1
+
+# --- SC-AK-2335 — grep -c по нескольким файлам -------------------------------------------------------
+grep_case() {
+    plan "$GOOD_BUDGET" "$GOOD_COUPLING" "$GOOD_CODE" "\`$2\` → >= 1" >"$P"
+    report "SC-AK-2335 — $1" "$(has "$(claims "$P" "$LINES" "$LINKS")" 'counts with `grep -c` over several files')" "$3"
+}
+grep_case 'два файла — отказ' 'grep -c x a.md b.md' названо
+grep_case 'маска — отказ' 'grep -c x docs/*.md' названо
+grep_case 'с -r — отказ' 'grep -rc x docs' названо
+grep_case 'git grep -c — отказ' 'git grep -c x' названо
+grep_case 'внутри bash -c — отказ' 'bash -c "grep -c x a.md b.md"' названо
+grep_case 'с | tail -1 — отказ' 'grep -c x a.md b.md | tail -1' названо
+grep_case 'cat | grep -c — проход' 'cat a.md b.md | grep -c x' 'не названо'
+grep_case 'grep -c -e x a.md — проход' 'grep -c -e x a.md' 'не названо'
+grep_case 'с | awk — проход' "grep -c x a.md b.md | awk -F: '{s+=\$2} END {print s}'" 'не названо'
+
 suite_result "заявления плана"

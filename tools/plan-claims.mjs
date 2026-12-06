@@ -1,12 +1,16 @@
-// rt-kit v0.45.1 · checks/plan-claims.mjs · c483ccd2dd02 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-claims.mjs · 7385455373e1 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
  *
- *   claimsFault({ text, steps, expect, lines, coupling }) → [fault]
- *     a step check that runs a test suite and expects its exit code; a Budget «up to N» below the lines of
+ *   claimsFault({ text, steps, expect, lines, coupling, callers, scenarios }) → [fault]
+ *     a file that calls a `path:symbol` of Modules outside the footprint; a scenario number no text names,
+ *     below the highest of its prefix; a step check `grep -c` over several files; a step check that runs a
+ *     test suite and expects its exit code; a Budget «up to N» below the lines of
  *     the file; a Coupling «was» other than the count; a code file of the footprint row «Code (правится)»
- *     without a coupling number; more absent Modules paths than «new code files: N». `lines(path)` — the
+ *     without a coupling number; more absent Modules paths than «new code files: N». `callers(path, symbol)`
+ *     — the files that import the module and name the symbol; `scenarios(prefix)` — `{ names, highest }` or
+ *     null; both default to nothing to judge. `lines(path)` — the
  *     lines on the judged tree, null for an absent file; `coupling(path)` — its outgoing links, null where
  *     the command does not read it, undefined where the command did not answer. Every fault starts with
  *     «the check of step» or «the decision of the plan»: the step guard maps both to the fix of the text.
@@ -46,8 +50,135 @@ function codeOf(text) {
         .filter((path) => exact(path) && CODE.test(path));
 }
 
+/** The `path:symbol` references of the Modules row, each with the words that follow it up to the next path. */
+function symbolsOf(text) {
+    const row = rowOf(text, 'Modules|Модули');
+    const refs = [...row.matchAll(/`([^`\s:<>*]+\/[^`\s:<>*]+):([A-Za-z_$][\w$]*)`/g)];
+    return refs.map((ref) => {
+        const rest = row.slice(ref.index + ref[0].length);
+        const next = /`[^`\s]*\/[^`\s]*`/.exec(rest);
+        return { path: ref[1], symbol: ref[2], words: next ? rest.slice(0, next.index) : rest };
+    });
+}
+
+/** The paths the footprint names, in any of its rows. */
+const footprintOf = (text) => ticked(text.split(/^## /m).find((part) => /^(?:Task footprint|След задачи)/u.test(part)) ?? '').filter((path) => path.includes('/') || path.includes('.'));
+const covers = (named, path) => named.some((one) => one === path || path.startsWith(one.endsWith('/') ? one : `${one}/`));
+const TEST_FILE = /(?:\.test\.sh|\.(?:spec|e2e)\.[\w]+)$|(?:^|\/)[\w-]*-e2e\//;
+const LIFT = /calls unchanged|вызовы не меняются/iu;
+
+/** The words of a shell command, quotes taken off; `|`, `||`, `&&` and `;` stand as operator objects. */
+function wordsOf(command) {
+    const words = [];
+    let word = null;
+    let quote = null;
+    for (let at = 0; at < command.length; at += 1) {
+        const ch = command[at];
+        if (quote) {
+            if (ch === quote) quote = null;
+            else word += ch;
+        } else if (ch === "'" || ch === '"') {
+            quote = ch;
+            word ??= '';
+        } else if (/\s/.test(ch)) {
+            if (word !== null) words.push(word);
+            word = null;
+        } else {
+            const op = /^(?:\|\||&&|\||;)/.exec(command.slice(at))?.[0];
+            if (!op) word = (word ?? '') + ch;
+            else {
+                if (word !== null) words.push(word);
+                word = null;
+                words.push({ op });
+                at += op.length - 1;
+            }
+        }
+    }
+    if (word !== null) words.push(word);
+    return words;
+}
+
+const unassigned = (stage) => stage.slice(stage.findIndex((word) => !/^[A-Za-z_]\w*=/.test(word)));
+
+/** Whether a stage is `grep -c` or `git grep -c` that reads more than one file: a count per file, not a sum. */
+function countsMany(stage) {
+    const words = unassigned(stage);
+    const git = words[0] === 'git' && words[1] === 'grep';
+    if (!git && !/^[ef]?grep$/.test(words[0] ?? '')) return false;
+    let count = false;
+    let recursive = false;
+    let pattern = false;
+    const operands = [];
+    for (let at = git ? 2 : 1; at < words.length; at += 1) {
+        const word = words[at];
+        if (word === '--') {
+            operands.push(...words.slice(at + 1));
+            break;
+        }
+        if (word.startsWith('--')) {
+            count ||= word === '--count';
+            recursive ||= /^--(?:dereference-)?recursive$/.test(word);
+            if (/^--(?:regexp|file)(?:=|$)/.test(word)) pattern = true;
+            if (/^--(?:regexp|file|max-count|after-context|before-context|context)$/.test(word)) at += 1;
+        } else if (word.startsWith('-') && word.length > 1) {
+            for (let k = 1; k < word.length; k += 1) {
+                const flag = word[k];
+                count ||= flag === 'c';
+                recursive ||= flag === 'r' || flag === 'R';
+                if (!'efmABCdD'.includes(flag)) continue;
+                pattern ||= flag === 'e' || flag === 'f';
+                if (k === word.length - 1) at += 1;
+                break;
+            }
+        } else operands.push(word);
+    }
+    const files = pattern ? operands : operands.slice(1);
+    return count && (recursive || files.length > 1 || files.some((file) => /[*?[]/.test(file)) || (git && files.length === 0));
+}
+
+/** The `grep -c` over several files in a command, `bash -c '…'` read too, whose counts no `awk` or `paste` adds up. */
+function manyCounts(command) {
+    const pipelines = [[[]]];
+    for (const word of wordsOf(command)) {
+        if (typeof word === 'string') pipelines.at(-1).at(-1).push(word);
+        else if (word.op === '|') pipelines.at(-1).push([]);
+        else pipelines.push([[]]);
+    }
+    return pipelines.some((stages) =>
+        stages.some((stage, at) => {
+            const words = unassigned(stage);
+            if (/^(?:ba|z)?sh$/.test(words[0] ?? '') && words[1] === '-c' && words[2]) return manyCounts(words[2]);
+            return countsMany(stage) && !/^(?:awk|gawk|paste)$/.test(unassigned(stages[at + 1] ?? [])[0] ?? '');
+        })
+    );
+}
+
 /** The table of the claims: each row reads the plan and the numbers of the tree and names what does not hold. */
 const ROWS = [
+    ({ text, callers = () => [] }) => {
+        const named = footprintOf(text);
+        return symbolsOf(text)
+            .filter(({ words }) => !LIFT.test(words))
+            .flatMap(({ path, symbol }) =>
+                callers(path, symbol)
+                    .filter((file) => file !== path && !TEST_FILE.test(file) && !covers(named, file))
+                    .map((file) => `${DECISION} changes \`${path}:${symbol}\`, and \`${file}\` calls it outside the footprint: name the file in the footprint, or say «вызовы не меняются» after the symbol`)
+            );
+    },
+    ({ text, scenarios = () => null }) => {
+        const prose = text.replace(/`[^`\n]*`/g, '');
+        const numbers = [...new Map([...prose.matchAll(/\bSC-([A-Z]+)-(\d+)(?![\d[(])/g)].map(([whole, prefix, n]) => [whole, { prefix, n: Number(n) }])).values()];
+        return numbers
+            .filter(({ prefix, n }) => {
+                const known = scenarios(prefix);
+                return known !== null && !known.names.has(n) && n < known.highest;
+            })
+            .map(({ prefix, n }) => `${DECISION} names SC-${prefix}-${n}, which no text of the tree names, below the highest number of the prefix: take a free number, or name the scenario that stands`);
+    },
+    ({ steps }) =>
+        steps
+            .filter(({ command }) => command && manyCounts(command))
+            .map(({ number, command }) => `the check of step ${number} counts with \`grep -c\` over several files, which prints a count per file: use the form \`cat <files> | grep -c\` — ${command}`),
     ({ steps, expect }) =>
         steps
             .filter(({ command, expected }) => command && expected && runsSuite(command))
@@ -125,5 +256,25 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         return shown.status === 0 ? (shown.stdout.match(/\n/g) ?? []).length : null;
     };
     const files = (git(['ls-tree', '-r', '--name-only', sha]).stdout ?? '').split('\n').filter(Boolean);
-    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths: new Map(files.map((path) => [path, true])) });
+    const listed = (args) => (git(['grep', ...args, sha, '--']).stdout ?? '').split('\n').filter(Boolean).map((line) => line.slice(line.indexOf(':') + 1));
+    // A caller names the symbol and imports the module by its file name, with or without the extension; a laid copy carries the header.
+    const callers = (path, symbol) => {
+        const base = path.split('/').pop().replace(/[.[\]()*+?^$|\\{}]/g, '\\$&');
+        const stem = base.replace(/\\\.[^.]*$/, '');
+        const importing = new Set(listed(['-lE', `(from[[:space:]]*|import\\([[:space:]]*)['"][^'"]*/(${base}|${stem})['"]`]));
+        return listed(['-lw', '-e', symbol]).filter((file) => importing.has(file) && !/rt-kit v/.test((git(['show', `${sha}:${file}`]).stdout ?? '').split('\n').slice(0, 3).join('\n')));
+    };
+    const known = new Map();
+    // The numbers any text names, the plans of task folders aside: a plan does not prove its own number.
+    const scenarios = (prefix) => {
+        if (!known.has(prefix)) {
+            const tasks = process.env.RT_TASKS_DIR || 'docs/tasks';
+            const names = new Set();
+            const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/*/plan.md`]).stdout ?? '';
+            for (const [, n] of out.matchAll(/SC-[A-Z]+-(\d+)/g)) names.add(Number(n));
+            known.set(prefix, names.size ? { names, highest: Math.max(...names) } : null);
+        }
+        return known.get(prefix);
+    };
+    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths: new Map(files.map((path) => [path, true])), callers, scenarios });
 }

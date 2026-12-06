@@ -28,6 +28,11 @@ Rewritten by every session, not appended to.
   `callers` сравнивает имя файла и без расширения: TypeScript импортирует `./x.component`. Код под
   `pipefail` считается как в bash, по самому правому ненулевому. Наборы `*.e2e.ts` и `apps/*-e2e/` тоже
   не вызывающие. Affected stage of the plan: 1, 2.
+- **`projects/agent-kit/assets/checks/plan-claims.mjs` — превышение бюджета: 279 строк при обещанных 220**
+  — разбор слов оболочки с кавычками и ключей `grep` занял около 60 строк. Готового разбора в пакете нет,
+  а новых файлов кода план не обещал. Affected stage of the plan: 1.
+- **Порт номеров исключает все `plan.md` папок задач, а не только свой** — `claimsOf` не знает пути плана,
+  а план другой задачи номер тоже не доказывает. Affected stage of the plan: 1.
 - **Случай стратега: шаг через `checkRunner` и через `runCheck` даёт одну строку итога** — добавляется в
   SC-AK-2336, порог шага 2.1 не меняется. Affected stage of the plan: 2.
 
