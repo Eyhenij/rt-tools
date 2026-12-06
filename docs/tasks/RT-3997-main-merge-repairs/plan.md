@@ -1,114 +1,88 @@
-# Plan
+# План
 
 **Task:** RT-3997 · **Branch:** RT-3997-main-merge-repairs
-**Draft:** `<path to the product agreement>`
+**Описание фичи:** не нужно — починка проверки и номеров сценариев после слияния, правило уже записано в спеках `turn-guards/plan-read` и `turn-guards/plan-read/plan-drift`
 **Behaviour:** changes
-**Cause:** <what is broken at the root> — <source>
+**Причина:** две задачи взяли одни номера сценариев параллельно, а `plan-drift` при отправке эпика судит влитую задачу по первому тексту её плана, а не по одобренному, — ветка эпика со свежим `main` не отправляется.
 
-The cause line names what the work removes, not its symptom. The source is a path in backticks to
-a file on disk — an archive record or an incident analysis — a card `#N`, a task key, or the
-owner's word in «»; a placeholder is no source. A tree that writes its plans in Russian names the
-line `**Причина:**`. A plan without it is not written, and an epic plan without it gets no window.
-
-A tree that writes the agreement straight into the domain spec names it instead of the draft:
-`**Spec:** `<path to the spec>``.
-
-Work that does not touch application code needs no agreement — then instead of the draft line
-stands `**Behaviour:** unchanged — <the owner's reason>`; an empty reason is not accepted.
-
-After it is written this file is not edited. A stage revision goes to `progress.md` as a decision
-along the way.
+Владелец 06.12.2026 после PR #3996: «подтяни свежий мейн во все свои рабочие ветки». Слияние `origin/main` в
+ветку эпика RT-3991 — коммит eb2936ab8, от него взята эта ветка. Починки идут здесь по правилу `git-workflow`.
 
 ## Points
 
-- **A:** <where the product stands now>
-- **This task reaches:** <the change a person will see>
-- **Sign:** <the command, the page or the number that shows it, and who sees it>
-- **Milestone G of the epic:** <the point named in the epic plan>
-- **Metric:** <only for an improvement of a rule, a hook, a check or a role: the number, the direction, the baseline — pattern `task-flow-cycle`; a repair writes «нет: <what was broken>»>
+- **A:** набор перед отправкой ветки эпика со свежим `main` красный: `check-specs` — 6 номеров SC-AK-2340…2345
+  заняты дважды (RT-3960 и RT-3965); `plan-drift-call --push` — 4 файла RT-3960 «вне плана задачи», потому что
+  `plan-drift.mjs:epicFault` читает план из коммита, который его добавил.
+- **This task reaches:** сценарии RT-3960 стоят под номерами SC-AK-2400…SC-AK-2405, номер выдан один раз;
+  `plan-drift` на ветке эпика судит влитую задачу по последней версии её плана. После слияния PR в ветку эпика
+  она несёт свежий `main` и отправляется.
+- **Sign:** `node tools/check-specs.mjs` кончается кодом 0; `bash projects/agent-kit/tests/plan-drift.test.sh`
+  — «0 провалов» со случаем SC-AK-2406. Видят исполнитель и владелец в выводе.
+- **Milestone G of the epic:** не двигает; снимает препятствие — без отправки ветки эпика веху G нечем мерить.
+- **Metric:** красных проверок набора на ветке эпика после слияния `main`: 2 → 0.
 
 ## Decision
 
-The design of the code, before the code — pattern `code-design-choose`. A row that does not apply says
-why, in two words or more. A change that adds no symbol writes one line here instead of the table:
-«No decision: the reason». Where the engine of the task flow is laid out, a plan without the section,
-a row, a place, a number or a suite is not written and is not approved.
-
 | Part | What is chosen |
 | --- | --- |
-| Modules | <`path:symbol` — its one duty, what it shows; next ones the same way> |
-| Dependencies | <who imports whom, in which direction, what must not be imported> |
-| Coupling | <`path` outgoing N → M, every module of the change; or «no code: the reason»> |
-| Patterns | <Name — `path:symbol`, the problem it solves; dropped: the simpler way. The next one the same way; or «no pattern: the reason»> |
-| Terms | <the new words and where they are defined; or that there are none and why> |
-| Input | <from where, every form of it, what is refused. A new scenario number after «new: SC-…», a range «SC-X-A…SC-X-B» read whole, a reference without the word; `the suite`; or «no input: the reason»> |
-| Bounds | <what does not change: contracts, old data, security> |
-| Priority | <what wins in a conflict and why> |
-| Budget | <`path` up to N lines, `path` plus N; new code files: N — a new test suite is not counted; new dependencies: N> |
+| Modules | `projects/agent-kit/assets/checks/plan-drift.mjs:epicFault` — план влитой задачи берётся в последней версии на стороне задачи: коммит, который последним трогал `docs/tasks/<branch>/plan.md` на `parents[1]`, а если он снял папку — его родитель; так же, как уже берётся ход работы рядом. Остальное в модуле не меняется. Номера: заголовки и привязки SC-AK-2340…2345 в `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md`, `docs/specs/agent-kit/turn-guards/plan-read/implementation.md`, `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md` и подписи случаев `projects/agent-kit/tests/plan-window-last.test.sh` получают SC-AK-2400…2405 по порядку |
+| Dependencies | `plan-drift.mjs` импортов не берёт и не получает; его читают `plan-claims.mjs` и `task-flow-script.mjs`, как сейчас. Новых связей нет |
+| Coupling | `projects/agent-kit/assets/checks/plan-drift.mjs` исходящие 0 → 0; циклов нет |
+| Patterns | паттерна нет: одна строка выбора коммита, тот же приём уже стоит строкой ниже для хода работы |
+| Terms | слов нет новых: «план задачи», «ход работы», «ветка эпика» стоят в спеке `plan-drift` |
+| Input | влитая задача, план которой правился после первого коммита: файл, добавленный правкой следа, не «вне плана» (SC-AK-2406); файл вне обеих версий плана — по-прежнему «вне плана»; задача с одним коммитом плана — как прежде (SC-AK-2180). Набор `projects/agent-kit/tests/plan-drift.test.sh`. Номера: новые: SC-AK-2400…SC-AK-2406 — 2400…2405 вместо SC-AK-2340…2345 RT-3960, 2406 — случай этой задачи; номера 2340…2345 остаются за RT-3965 |
+| Bounds | слова отказов `plan-drift`, порядок проверок эпика и судьба задач до первого коммита с хуком не меняются; спека `start-output` и номера RT-3965 не трогаются |
+| Priority | надёжность важнее краткости: одобренный план — последний текст, проверка судит по нему |
+| Budget | `projects/agent-kit/assets/checks/plan-drift.mjs` до 310; `projects/agent-kit/tests/plan-drift.test.sh` до 420; `projects/agent-kit/tests/plan-window-last.test.sh` до 240; новых файлов кода: 0; новых зависимостей: 0 |
 
 ## Task footprint
 
-<What the work touches. Filled in by exploration before the grill and confirmed by the owner. By
-this same table, at closing, one sees what of the specs, rules and patterns has gone stale: what
-is named here is read twice — before the work and after it.>
+| What | Where |
+| --- | --- |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/plan-read/implementation.md` |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md` |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/spec.md` |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` |
+| Specs (правится) | `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/implementation.md` |
+| Plans (правится) | `docs/plans/plan-approval-from-main.md` |
+| Plans (правится) | `docs/plans/plan-approval-once-findings.md` |
+| Code (правится) | `projects/agent-kit/assets/checks/plan-drift.mjs` |
+| Tests (правится) | `projects/agent-kit/tests/plan-drift.test.sh` |
+| Tests (правится) | `projects/agent-kit/tests/plan-window-last.test.sh` |
+| Laid copies (правится) | `tools/plan-drift.mjs` |
 
-| What              | Where                         |
-| ----------------- | ----------------------------- |
-| Specs (правится)  | `docs/specs/<domain>/`        |
-| Laws              | `docs/constitution/<name>.md` |
-| Rules             | `.claude/skills/<name>/`      |
-| Code (правится)   | `projects/<package>/`         |
-
-A row the work edits carries the mark «(правится)» after its name; a row read only for context
-carries none. The engine measures the end of the stages by the marked rows, and a path the code
-turned out not to need is lifted by a line of the decisions that names it, says «отказ от» or
-«превышение» and gives the reason; the file is never edited only to pass. The step guard refuses
-an edit of the description of the task flow or of its engine outside a path in backticks of a
-marked row. The plan is approved with its marks: a mark added later is a new approval.
+Копию в `tools/` пишет `pnpm run agent-kit:sync`.
 
 ## What counts as done
 
-- <a statement that can be checked>
+- `node tools/check-specs.mjs` кончается кодом 0: SC-AK-2340…2345 стоят только в `start-output`.
+- `plan-drift` на ветке эпика берёт последнюю версию плана влитой задачи; случай SC-AK-2406 в наборе.
+- `pnpm run agent-kit:check` проходит.
 
 ## Stages
 
-### 1. <name>
+### 1. Номера сценариев RT-3960
 
 - **Steps:**
-    1. <what is done first>
-       Check: `<command>` → <expected>
-    2. <what is done after it>
-       Check: `<command>` → <expected>
-- **Readiness sign:** <what must become true>
-- **Verified by:** `<command>` — <what in its output means "it matched">
+    1. Сценарии RT-3960 в спеке и в наборе — SC-AK-2400…2405
+       Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-window-last.test.sh 2>&1 | grep -cE 'ok +SC-AK-240[0-5] '` → >= 30
+    2. Номера выданы один раз
+       Check: `node tools/check-specs.mjs >/dev/null 2>&1 && grep -cE '^### SC-AK-240[0-5] ' docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` → = 6
+- **Readiness sign:** `check-specs` без расхождений.
+- **Verified by:** `node tools/check-specs.mjs >/dev/null 2>&1 && grep -cE '^### SC-AK-240[0-5] ' docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — число 6.
 
-The steps are the smallest unit of the work, and they are written here in full: the progress
-mirrors this list with its marks, and a check matches the two by number and by name. A step is
-named by what is done, not by what is thought over — a line nobody can call done is not a step.
+### 2. Последняя версия плана в plan-drift
 
-Under every step stands its check: the command in backticks, an arrow and the expected result in
-one of the forms below. The parsing takes the word «Check:» and its Russian form alike, and the
-check line is not part of the step name. Where the engine of the task flow is laid out, it runs the
-command as the commit of the plan wrote it and marks the step only when the result matches.
-
-<!-- flow:expect -->
-| Form | Expected text | It matches when |
-| --- | --- | --- |
-| `exit` | `^exit (\d+)$` | the command exits with the code of the first group; the output is not compared |
-| `line` | `` ^`(.*)`$ `` | the code is 0 and the last non-empty line of the output equals the first group |
-| `regex` | `^/(.*)/$` | the code is 0 and the last non-empty line matches the first group |
-| `number` | `^(=\|>=\|<=) ?(-?\d+)$` | the code is 0, the last non-empty line is an integer, and its comparison by the first group with the second holds |
-<!-- /flow:expect -->
-
-A command of the work itself — a commit, a push, a PR, a task or a layout — is never a check.
-
-The command is written in backticks: the turn exit guard reads it and does not let out a turn in
-which the stage is declared closed and the command was not run. An acceptance written in prose
-cannot be confirmed by anything. The command is run right here, while the plan is written, not at
-the end of the stage: its output is what names the readiness sign. A sign written by a guess is
-sometimes impossible to meet — the line the stage must put out comes from an unconfigured tree
-rather than from the work — and that is found out latest of everything that depended on it.
+- **Steps:**
+    1. Ветка эпика судит влитую задачу по последней версии её плана
+       Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-2406 '` → >= 2
+    2. Копия совпадает с пакетом, спека plan-drift называет правило
+       Check: `pnpm run agent-kit:check >/dev/null 2>&1 && grep -cE '^### SC-AK-2406 ' docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` → = 1
+- **Readiness sign:** случай SC-AK-2406 зелёный, `agent-kit:check` проходит.
+- **Verified by:** `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-2406 '` — число не меньше 2.
 
 ## What this work does not do
 
-- <neighbouring work that is not dragged in here, and where it is created>
+- Задачи эпика RT-3961, RT-3962, RT-3995 и находки разбора правил.
+- Номера сценариев RT-3965 и его спека.
