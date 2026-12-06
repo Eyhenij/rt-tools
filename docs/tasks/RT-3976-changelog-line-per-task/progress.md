@@ -42,6 +42,7 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 - **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/spec.md` — правила журнала выпуска: строка на задачу, заголовок PR, что строки не даёт, ⚠, отказ хоста, вид заголовка, деление
 - **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/scenarios.md` — SC-AK-680 перенесён из сценариев проверок, SC-AK-2282…SC-AK-2284
 - **Файл добавлен:** `docs/specs/agent-kit/checks/release-journal/implementation.md` — привязка правил к `tools/changelog-release.mjs` и `tools/changelog-split.mjs`
+- **Файл добавлен:** `tools/tests/changelog-split.test.sh` — шапка набора называет подспеку `checks/release-journal`, куда переехал его сценарий SC-AK-680 (находка qa первого круга)
 - `.claude/rt-kit/assignments.md` — отказ от правки после плана: строку назначения копии переписал коммит
   разбора 64842ec94 до коммита плана, после плана ей нечего менять.
 
