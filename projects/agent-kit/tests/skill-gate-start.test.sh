@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Сценарии требования начала: на ветке задачи первый вызов любого инструмента отказан, пока не
+# загружены правила начала, и что проходит мимо него.
+. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+
+echo "требование начала"
+
+# Дерево на ветке задачи с разложенными правилами начала и гейтом.
+start_tree() {
+    local dir rule
+    dir="$(fixture_repo "$1")"
+    shift
+    for rule in "$@"; do mkdir -p "$dir/.claude/skills/$rule" && printf '# %s\n' "$rule" > "$dir/.claude/skills/$rule/SKILL.md"; done
+    printf '%s' "$dir"
+}
+TASK="$(start_tree RT-1-x task-flow task-delivery-loop)"
+MAIN="$(start_tree main task-flow task-delivery-loop)"
+NONE="$(start_tree RT-2-y)"
+WORK_TMP="$(mktemp -d)"
+cleanup() { rm -rf "$TASK" "$MAIN" "$NONE" "$WORK_TMP"; }
+trap cleanup EXIT
+export TMPDIR="$WORK_TMP/" CLAUDE_PROJECT_DIR="$TASK" RT_START_RULES=task-delivery-loop
+unset RT_MAIN_BRANCH
+RECORD="$WORK_TMP/claude-skill-gate/s1.loaded"
+
+# Вход вызова: инструмент, его ввод, копия; сессия — s1, если не названа другая.
+call() {
+    local given="${2:-}"
+    [ -n "$given" ] || given='{}'
+    jq -cn --arg t "$1" --argjson i "$given" --arg d "${3:-$TASK}" --arg s "${4-s1}" \
+        '{session_id:$s,tool_name:$t,tool_input:$i,cwd:$d} | if .session_id == "" then del(.session_id) else . end'
+}
+gate() { expect_decision "$1" skill-gate.sh "$2" "$3"; }
+# Ввод правки и чтения собирается jq: экранированные кавычки внутри $(…) старый bash раскрывает скобками.
+edit_of() { jq -cn --arg f "$1" '{file_path:$f,new_string:"x"}'; }
+read_of() { jq -cn --arg f "$1" '{file_path:$f}'; }
+fresh() { rm -rf "$WORK_TMP/claude-skill-gate" "$WORK_TMP/claude-skill-gate-unwritten"; }
+
+fresh
+gate "SC-AK-2358 — первое чтение на ветке задачи отказано" "$(call Read '{"file_path":"/x/a.md"}')" deny
+expect_reason "SC-AK-2358 — отказ называет оба правила начала" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}')" '`task-flow` and `task-delivery-loop`'
+gate "SC-AK-2359 — вопрос владельцу отказан так же" "$(call AskUserQuestion '{"questions":[]}')" deny
+gate "SC-AK-2359 — поиск отказан так же" "$(call Grep '{"pattern":"x"}')" deny
+gate "SC-AK-2359 — команда скрипта хода отказана так же" "$(call Bash '{"command":"node tools/task-flow-script.mjs measure"}')" deny
+gate "SC-AK-2372 — инструмент вне прежнего образца гейта судится" "$(call TodoWrite '{"todos":[]}')" deny
+gate "SC-AK-2361 — правка отказана правилами начала раньше своей области" "$(call Edit "$(edit_of "$TASK/src/a.ts")")" deny
+gate "SC-AK-2362 — загрузка правила начала инструментом Skill проходит" "$(call Skill '{"skill":"task-flow"}')" PASS
+gate "SC-AK-2362 — чтение SKILL.md правила начала проходит" "$(call Read "$(read_of "$TASK/.claude/skills/task-delivery-loop/SKILL.md")")" PASS
+for tool in TaskStop KillShell ToolSearch TaskOutput; do
+    gate "SC-AK-2363 — снятие фона $tool проходит" "$(call "$tool" '{}')" PASS
+done
+expect_no_reason "SC-AK-2363 — запись хода работы своей ветки требование начала не отказывает" skill-gate.sh \
+    "$(call Edit "$(edit_of "$TASK/docs/tasks/RT-1-x/progress.md")")" 'start requirement'
+gate "SC-AK-2363 — запись плана той же папки отказана" "$(call Edit "$(edit_of "$TASK/docs/tasks/RT-1-x/plan.md")")" deny
+gate "SC-AK-2364 — вызов роли не судится" "$(call Read '{"file_path":"/x/a.md"}' | jq -c '. + {agent_id:"a1"}')" PASS
+gate "SC-AK-2365 — вызов без session_id не судится" "$(call Read '{"file_path":"/x/a.md"}' "$TASK" '')" PASS
+
+mkdir -p "$WORK_TMP/claude-skill-gate" && printf 'task-flow\n' > "$RECORD"
+expect_reason "SC-AK-2360 — с одним правилом отказ называет только другое" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}')" 'loaded — `task-delivery-loop`\.'
+printf 'task-delivery-loop\n' >> "$RECORD"
+gate "SC-AK-2371 — с обоими правилами чтение проходит" "$(call Read '{"file_path":"/x/a.md"}')" PASS
+gate "SC-AK-2368 — новая сессия начинает без записи" "$(call Read '{"file_path":"/x/a.md"}' "$TASK" s2)" deny
+: > "$RECORD"
+gate "SC-AK-2367 — запись снята перезарядкой: первый вызов снова отказан" "$(call Read '{"file_path":"/x/a.md"}')" deny
+
+gate "SC-AK-2373 — на главной ветке требование ничего не отказывает" "$(CLAUDE_PROJECT_DIR="$MAIN" call Read '{"file_path":"/x/a.md"}' "$MAIN")" PASS
+RT_MAIN_BRANCH=RT-1-x gate "SC-AK-2374 — главная из окружения: вызов проходит" "$(call Read '{"file_path":"/x/a.md"}')" PASS
+gate "SC-AK-2375 — судится ветка копии вызова: копия на главной проходит" "$(call Read '{"file_path":"/x/a.md"}' "$MAIN")" PASS
+git -C "$TASK" -c user.name=t -c user.email=t@e -c commit.gpgsign=false commit -q --allow-empty -m one 2>/dev/null
+git -C "$TASK" checkout -q --detach 2>/dev/null
+gate "SC-AK-2376 — отсоединённая голова ничего не отказывает" "$(call Read '{"file_path":"/x/a.md"}')" PASS
+git -C "$TASK" checkout -q RT-1-x 2>/dev/null
+RT_START_RULES='' expect_reason "SC-AK-2369 — без RT_START_RULES требуется одно task-flow" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}')" 'loaded — `task-flow`\.'
+mkdir -p "$NONE/.claude/skills/task-flow" && printf '# task-flow\n' > "$NONE/.claude/skills/task-flow/SKILL.md"
+CLAUDE_PROJECT_DIR="$NONE" expect_reason "SC-AK-2370 — неразложенное правило не требуется" skill-gate.sh "$(call Read '{"file_path":"/x/a.md"}' "$NONE")" 'loaded — `task-flow`\.'
+rm -rf "$NONE/.claude/skills/task-flow"
+CLAUDE_PROJECT_DIR="$NONE" gate "SC-AK-2379 — дерево без разложенных правил начала требования не получает" "$(call Read '{"file_path":"/x/a.md"}' "$NONE")" PASS
+
+fresh; : > "$WORK_TMP/claude-skill-gate"
+gate "SC-AK-2366 — незаписываемая запись пропускает вызов" "$(call Read '{"file_path":"/x/a.md"}')" PASS
+report "SC-AK-2366 — незаписываемая запись оставляет отметку" "$([ -f "$WORK_TMP/claude-skill-gate-unwritten" ] && echo да || echo нет)" да
+rm -f "$WORK_TMP/claude-skill-gate"
+gate "SC-AK-2388 — запись снова пишется: требование вернулось" "$(call Read '{"file_path":"/x/a.md"}')" deny
+
+suite_result "требование начала"

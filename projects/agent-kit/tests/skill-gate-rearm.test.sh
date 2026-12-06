@@ -114,4 +114,21 @@ report "SC-AK-1224 — без записи списка нет" "$got" "нет"
 if printf '%s' "$said" | grep -qi 'armed anew'; then got="есть"; else got="нет"; fi
 report "SC-AK-1224 — без записи перезарядка сказана" "$got" "есть"
 
+# --- SC-AK-2367. Правила начала названы первыми -------------------------------------------------
+START_TREE="$(fixture_tree)"
+mkdir -p "$START_TREE/.claude/skills/task-flow" "$START_TREE/.claude/skills/task-delivery-loop"
+printf '# x\n' > "$START_TREE/.claude/skills/task-flow/SKILL.md"
+printf '# x\n' > "$START_TREE/.claude/skills/task-delivery-loop/SKILL.md"
+said="$(start tests compact | CLAUDE_PROJECT_DIR="$START_TREE" RT_START_RULES=task-delivery-loop "$HOOKS/skill-gate-rearm.sh" 2>/dev/null \
+    | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
+if printf '%s' "$said" | grep -q '^First: load `task-flow` and `task-delivery-loop` by the tool Skill'; then got="есть"; else got="нет"; fi
+report "SC-AK-2367 — строка перезарядки называет правила начала первыми" "$got" "есть"
+report "SC-AK-2367 — строка перезарядки в потолке 600" \
+    "$([ "$(printf '%s' "$said" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 600 ] && echo да || echo нет)" да
+said="$(start tests compact | CLAUDE_PROJECT_DIR="$(fixture_tree)" "$HOOKS/skill-gate-rearm.sh" 2>/dev/null \
+    | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
+if printf '%s' "$said" | grep -q '^First: load'; then got="есть"; else got="нет"; fi
+report "SC-AK-2370 — без разложенных правил начала строка их не называет" "$got" "нет"
+rm -rf "$START_TREE"
+
 suite_result "перезарядка гейта правил"

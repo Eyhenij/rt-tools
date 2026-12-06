@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/handoff-entry-guard.sh · 9f474a48b8c0 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/handoff-entry-guard.sh · 1fe3be1d1ade · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
-# Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, rules/task-flow.md, hooks/deny-tail.sh, hooks/write-targets.sh
+# Requires: checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, hooks/facts-start.sh, hooks/gate-record.sh, rules/task-flow.md, hooks/deny-tail.sh, hooks/write-targets.sh
 # Handover entry guard: a session started from a handover edits no file until the work-conduct rule
 # is loaded.
 #
@@ -11,7 +11,7 @@
 # only in words is followed as long as someone remembers it.
 #
 # The session is recognised by the owner's first message: it names the handover path or carries its
-# text. The rule load is recognised by a call of the rules tool in the same session.
+# text. The rule load is read from the record of loaded rules of the session.
 #
 # FAIL-OPEN: no transcript, no handover in the message → pass.
 # A missing command: the dispatcher refuses first; called past it, this hook passes.
@@ -58,18 +58,18 @@ transcript="$(rt_fact_transcript "$input")"
 [ -z "$transcript" ] && exit 0
 [ -f "$transcript" ] || exit 0
 
-# The work-conduct rule has its own name in each tree, but the handover directory is shared: the
-# guard looks at both signs.
-rule="${RT_TASK_FLOW_RULE:-task-flow}"
-
-# The facts this guard judges by: the session began from a handover, and the rule of work conduct is
-# loaded — by a call of the skill or a read of its file, as the record shows.
+# The facts this guard judges by: the session began from a handover, and every rule of the beginning
+# the tree lays out stands in the record of loaded rules — the one record the rules gate reads, by
+# its one reader. A call or a read the record did not take does not count.
 from_handoff="$(rt_fact_from_handoff "$transcript")"
-rule_loaded="$(jq -s -r --arg rule "$rule" '
-    [.[] | select(.type == "assistant") | (.message.content // [])[] | select(.type == "tool_use")
-       | ((.name // "") + " " + ((.input.skill // .input.command // "") | tostring))]
-    | join("\n") | if test("Skill[[:space:]]+" + $rule + "|skills/" + $rule) then "yes" else "no" end
-' "$transcript" 2>/dev/null)"
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/facts-start.sh" 2>/dev/null && . "$rt_hooks_dir/gate-record.sh" 2>/dev/null || exit 0
+sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
+rule_loaded=yes
+for rule in $(rt_start_rules); do
+    [ "$rule" = "${RT_TASK_FLOW_RULE:-task-flow}" ] || [ -f "${CLAUDE_PROJECT_DIR:-.}/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] || continue
+    rt_gate_record_has "$rule" "$sid" || rule_loaded=no
+done
 [ "$from_handoff" = yes ] && [ "$rule_loaded" = no ] || exit 0
 
 # The decision, the move and the text come from the decision table; the action is the class of

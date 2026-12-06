@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · fe267e6b567b · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/skill-gate-rearm.sh · be2a1affad26 · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
@@ -10,6 +10,8 @@
 # agent works from a retelling instead of the rule itself.
 #
 # Removing the record makes every area load its rule again.
+#
+# Requires: hooks/facts-start.sh
 #
 # FAIL-OPEN: any error passes. The hook removes a temporary file and refuses nothing.
 
@@ -55,7 +57,18 @@ rm -f "$record" 2>/dev/null
 # the gate answers that they were not — and the session spends a turn finding out which of the two
 # is right. A turn was spent that way four times in one session. The line removes the contradiction:
 # the rule text is no longer in the context, which is why it is asked for again.
-context="The rules gate is armed anew: the compaction carried the text of the rules themselves out of the session. Every rule within the host limit comes back by itself, whole, at the next edit of its area — the gate puts it into the session. Where the rules of one edit do not fit the limit together, the gate delivers as many as fit in the order of the map and refuses the edit for the rest, naming them. The rules of the grill and of a plan are the exception: they are read by the tool Skill before the document is written, and the write without them is refused."
+context="The rules gate is armed anew: the compaction carried the rule texts out of the session. A rule within the host limit comes back by itself, whole, at the next edit of its area; where the rules of one edit do not fit the limit together, the gate delivers as many as fit in the map order and refuses the rest by name. The rules of the grill and of a plan are the exception: they are read by the tool Skill before the document is written."
+
+# The rules of the beginning go first: the start requirement refuses the first call after the
+# compaction until they are loaded, and a line that names them last is read after that call.
+start=""
+if . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-start.sh" 2>/dev/null; then
+    for name in $(rt_start_rules); do
+        [ -f "${CLAUDE_PROJECT_DIR:-.}/${RT_RULES_DIR:-.claude/skills}/$name/SKILL.md" ] || continue
+        start="${start}${start:+ and }\`$name\`"
+    done
+fi
+[ -n "$start" ] && context="First: load ${start} by the tool Skill — the first call after the compaction is refused until they are. ${context}"
 if [ -n "$over" ]; then
     context="${context} Longer than the host limit, and so not delivered: ${over}. Load these by the tool Skill, or read their SKILL.md by the tool Read, before the first edit of their area."
 fi
