@@ -238,4 +238,4 @@ None.
   record no longer take it off. The claims of the plan moved into the subdomain `plan-claims`, the files of a branch against its plan into `plan-drift`. The run
   limit comes from the main branch, 150 s by default; an Input suite runs once.
 - 2026-12-06 — RT-3960: roles, then `plan-red` with its ready record, then one window on every task; the
-  window about a text the mark holds is refused. The agreement `proposed/plan-window-last` merged here.
+  window about a text the mark holds is refused. The agreement on the window order merged here.

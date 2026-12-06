@@ -59,6 +59,10 @@ Rewritten by every session, not appended to.
   `pathRoles` строят дерево с файлами ролей сами, в `flow-approval.test.sh`.
 - **Второй круг ревью результата: находок нет.** QA повторил шесть мутаций по правкам первого круга — каждая
   роняет свой случай; `review-path.mjs --round-two --serious 0` назвал круг нужным из-за `flow-guard.mjs`.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md` — привязки
+  `rolesOfPlan` заменены на `pathRoles` и `lightOf`, добавлен `marks.mjs:ready` (шаг 3.4).
+- **Файл добавлен:** `docs/specs/agent-kit/proposed/plan-steps-one-reading/spec.md` — ссылка на снятый
+  черновик заменена словами (шаг 3.4).
 - **Файл добавлен:** `docs/plans/plan-approval-once.md` — ссылался на снятый черновик `plan-window-last`, ссылка
   заменена словами (шаг 3.4).
 
