@@ -17,7 +17,7 @@ export function touched({ git, design }) {
         const folder = taskFolder(branch);
         const sha = git.addedBy(`${folder}/plan.md`);
         if (!sha) return false;
-        const plan = git.versionAt(`${folder}/plan.md`, sha) ?? '';
+        const plan = git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) ?? '';
         const commits = git.commits();
         const after = commits.slice(commits.findIndex((c) => c.sha === sha) + 1);
         const changed = after.flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);

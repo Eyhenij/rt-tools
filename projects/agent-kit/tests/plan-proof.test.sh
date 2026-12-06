@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2280: гейт плана. Роли доказывают чтение текущего отпечатка каноническими
-# командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же
-# доказательствах.
+# командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же доказательствах.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке; записи ролей пишутся так, как их
 # пишет хост: вызов Bash с настоящим выводом движка и передача ответа.
@@ -198,7 +197,7 @@ report "SC-AK-2131 — plan.md записан и не в коммите — «Н
 
 # --- SC-AK-2132 — рабочий план отличен от коммита плана ----------------------------------------------
 printf '\nдописано после ролей\n' >>"$R/$F/plan.md"
-report "SC-AK-2132 — план переписан после ролей — любое окно отказано" "$(decision "$(call "$PLAIN")")/$(says 'differs from the plan commit')" "deny/названо"
+report "SC-AK-2132 — план переписан после ролей — любое окно отказано" "$(decision "$(call "$PLAIN")")/$(says 'differs from its last commit')" "deny/названо"
 # Вердикт движка с подставными метками и записями: $1 — tool_input, $2 — держит ли метка, $3 — папка меток.
 ask() {
     node_in "
@@ -208,7 +207,7 @@ const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root
 console.log(JSON.stringify(planAsk(ctx)));
 "
 }
-report "SC-AK-2132 — метка держит, план правлен после коммита — любое окно отказано" "$(ask "$PLAIN" true | grep -c 'the edit is reverted')" 1
+report "SC-AK-2132 — метка держит, план правлен после коммита — любое окно отказано" "$(ask "$PLAIN" true | grep -c 'differs from its last commit')" 1
 (cd "$R" && git checkout -q -- "$F/plan.md")
 report "SC-AK-2132 — метка держит, план тот же — окно проходит" "$(ask "$PLAIN" true | jq -r .refuse)" false
 # Ветка задачи без плана: окно о плане отказано, обычное окно и ветка, названная планом эпика, проходят.
@@ -306,7 +305,9 @@ report "SC-AK-2268 — источник без пути — окно как пр
 
 # --- SC-AK-2133 — инцидент: роли прочли прежний отпечаток ---------------------------------------------
 printf '\n## Decisions\n\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
-report "SC-AK-2133 — пересмотр после чтения ролями — окно отказано, роли названы" "$(decision "$(call "$PLAIN")")/$(says 'product-strategist — no canonical reading')" "deny/названо"
+report "SC-AK-2327 — строка пересмотра после чтения ролями — чтение ролей держится, окно проходит" "$(decision "$(call "$PLAIN")")" PASS
+report "SC-AK-2327 — строка пересмотра — plan-read даёт прежний отпечаток" "$(hash_of "$F/plan.md")" "$HP"
+report "SC-AK-2327 — строка пересмотра — превью plan-window без хода работы" "$(eng plan-window | jq -r '.questions[0].options[0].preview' | grep -c 'Check of step 1.2 replaced')" 0
 (cd "$R" && git checkout -q -- "$F/progress.md")
 report "SC-AK-2133 — срез до пересмотра — окно проходит" "$(decision "$(call "$PLAIN")")" PASS
 
@@ -336,32 +337,30 @@ report "SC-AK-2135 — ok текущего отпечатка — проход" 
 # --- SC-AK-2136 — тексты своих коммитов после коммита плана входят в отпечаток ---------------------------
 (cd "$R" && "${G[@]}" commit -q --allow-empty -m 'fix: x' -m 'Превышение бюджета `a.mjs`: 10 → 12 строк, причина названа.')
 H2="$(hash_of "$F/plan.md")"
-report "SC-AK-2136 — пункт превышения в тексте своего коммита меняет отпечаток" "$([ "$H2" != "$HP" ] && echo changed)" changed
+report "SC-AK-2327 — пункт превышения в тексте своего коммита отпечаток не меняет" "$H2" "$HP"
 (cd "$R" && git rm -q "$F/plan.md" && "${G[@]}" commit -qm 'docs: папка разобрана' -m 'Превышение бюджета `a.mjs` повторено записью.')
 report "SC-AK-2136 — коммит, разбирающий папку, отпечаток не меняет" "$(hash_of "$F/plan.md")" "$H2"
 (cd "$R" && git reset -q --keep HEAD~2)
 
-# --- SC-AK-2136…2138 — метка держит оба отпечатка, старая — только из списка --------------------------
+# --- SC-AK-2136…2138 — метку держит текст плана, старую — список -------------------------------------
 : >"$TMP/x.jsonl"
 fault() {
     node_in "
 const { approvalFault } = await import('$ASSETS/task-flow/source/records.mjs');
-const records = { holds: () => true, entry: () => ({ type: 'user', toolUseResult: { answers: { 'Одобряете план RT-1?': 'Одобряю план RT-1' } } }) };
-const sha = '$(cd "$R" && git rev-parse HEAD)';
-const mark = { answer: 'Одобряю план RT-1', plan: sha, place: { record: '$TMP/x.jsonl', uuid: 'u' }, ...$1 };
-console.log(approvalFault(mark, sha, 'RT-1', records) ?? 'holds');
+const mark = { answer: 'Одобряю план RT-1', plan: '$(cd "$R" && git rev-parse HEAD)', place: { record: '$TMP/x.jsonl', uuid: 'u' }, ...$1 };
+console.log(approvalFault(mark, 'RT-1') ?? 'holds');
 "
 }
 fresh="{ planSha256: '$HP', grillSha256: '$HG', planPath: '$F/plan.md' }"
 report "SC-AK-2136 — метка с текущими отпечатками держит" "$(fault "$fresh")" holds
 printf '\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
-report "SC-AK-2136 — строка замены меняет отпечаток — метка не держит" "$(fault "$fresh" | grep -c 'effective plan changed')" 1
+report "SC-AK-2322 — строка замены — метка держит" "$(fault "$fresh")" holds
 (cd "$R" && git checkout -q -- "$F/progress.md")
 printf '\n## Handover of the session\n\n- abc1234 docs: превышение бюджета записано\n' >>"$R/$F/progress.md"
 report "SC-AK-2136 — слово пересмотра вне раздела решений отпечаток не меняет" "$(fault "$fresh")" holds
 (cd "$R" && git checkout -q -- "$F/progress.md")
 printf 'правка\n' >>"$R/$F/grill.md"
-report "SC-AK-2137 — разбор правлен после метки — метка не держит" "$(fault "$fresh" | grep -c 'grill changed')" 1
+report "SC-AK-2323 — разбор правлен после метки — метка держит" "$(fault "$fresh")" holds
 (cd "$R" && git checkout -q -- "$F/grill.md")
 # Список пишет первый вызов хука; случаи выше его уже записали.
 rm -f "$R/.git/rt-kit/approval-legacy.json"
@@ -370,7 +369,7 @@ mkdir -p "$R/.git/rt-kit"
 printf '[{"branch":"%s","plan":"%s","planPath":"%s/plan.md"}]\n' "$BR" "$(cd "$R" && git rev-parse HEAD)" "$F" >"$R/.git/rt-kit/approval-legacy.json"
 report "SC-AK-2138 — старая метка из списка держит" "$(fault '{}')" holds
 printf '\n- **Check of step 1.2 replaced:** `test -f x` → exit 0\n' >>"$R/$F/progress.md"
-report "SC-AK-2138 — старая метка после первой строки пересмотра не держит" "$(fault '{}' | grep -c 'legacy mark was revised')" 1
+report "SC-AK-2325 — старая метка после первой строки пересмотра держит" "$(fault '{}')" holds
 (cd "$R" && git checkout -q -- "$F/progress.md")
 printf '[]\n' >"$R/.git/rt-kit/approval-legacy.json"
 report "SC-AK-2138 — старой метки нет в списке — не держит" "$(fault '{}' | grep -c 'not in the legacy list')" 1
@@ -435,15 +434,16 @@ report "SC-AK-2179 — метка не держится — окно отказ�
 report "SC-AK-2179 — метка держится — заявления у окна не судятся" "$(claims_ask true | jq -r '.text' | grep -c 'план не держит своих заявлений')" 0
 
 # --- SC-AK-2184 — предел запуска плана называет шаг или набор ----------------------------------------------
+# Наборы строки Input идут раньше шагов: долгий шаг проверяется планом без набора.
 mkdir -p "$R/t" && printf 'sleep 3\n' >"$R/t/slow.test.sh"
 ran_out() {
     node_in "
 const { runPlanText, PLAN_RUN_LIMIT_MS } = await import('$CHECKS/plan-run.mjs');
 const steps = { ofPlan: () => [{ number: '1.1', command: '$1', expected: 'exit 0' }] };
-const lines = await runPlanText({ text: '| Input | \`t/slow.test.sh\` |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
+const lines = await runPlanText({ text: '| Input | ${2:-\`t/slow.test.sh\`} |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
 console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout\$/.test(line)).join(' / ')}\`);"
 }
-report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
+report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3' 'нет набора')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
 report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
 
 # --- SC-AK-2280 — наборы строки «Вход» идут разом, в корне дерева, каждый в остатке предела ----------------

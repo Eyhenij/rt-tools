@@ -124,7 +124,7 @@ function taskFault(git, root, branch, base, ctx) {
     const faults = [];
     const named = namedBy(namedOf(plan.text), root);
     const code = files.filter((file) => !documentOf(file));
-    if (code.length > 0 && !ctx.holds(branch, plan.sha)) faults.push('план изменён после одобрения: роли и окно');
+    if (code.length > 0 && !ctx.holds(branch)) faults.push('план изменён после одобрения: роли и окно');
     if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push('лёгкий план, дифф полного пути: роли и окно');
     const outside = files.filter((file) => !named(file));
     const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
@@ -133,7 +133,7 @@ function taskFault(git, root, branch, base, ctx) {
         const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
         if (fault) faults.push(fault);
     }
-    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы, роли и окно, или откат`);
+    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы или откат`);
     if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
     for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
         if (!files.includes(path) || !existsSync(join(root, path))) continue;

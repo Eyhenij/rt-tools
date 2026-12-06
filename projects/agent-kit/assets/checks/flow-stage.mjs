@@ -70,7 +70,7 @@ export async function runStage(sources, model, stage, more = []) {
         // A mark of another plan says nothing about this step, and one of a check replaced since neither.
         const holds = (number, mark) => {
             const step = planned.find((s) => s.number === number);
-            return mark?.matched === true && mark.plan === plan.fingerprint && Boolean(mark.replaced) === replacedCheck(read(), number, step).replaced;
+            return mark?.matched === true && mark.plan === plan.fingerprint && Boolean(mark.replaced) === replacedCheck(plan.fresh(read()), number, step).replaced;
         };
         const green = own.filter((number) => doneNow.has(number) && holds(number, marks.step(plan.branch, number)));
         const todo = green.length === own.length ? own : own.filter((number) => !green.includes(number));

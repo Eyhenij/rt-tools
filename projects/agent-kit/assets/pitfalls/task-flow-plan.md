@@ -39,8 +39,8 @@ The traps of the course of work, this part included, stand in the cold part of `
   push set, the Input row names no such suite, and the step checks a count of its own text or symbol,
   or one scenario.
 - **A step is done inside the branch: a check that turns green only after the merge is no step.** The push
-  set refuses while a step is open, so such a step holds it for good, and replacing its check later asks
-  the roles again — and the owner's window when the check stands in the Sign line or lifts a requirement. What the merge must
+  set refuses while a step is open, so such a step holds it for good, and replacing its check later goes
+  to the owner's window when the check stands in the Sign line or reads the task folder. What the merge must
   show, the pipeline of the epic PR green, goes into «Оставшийся шаг» of the PR body.
 - **Before the approval a correction amends the commit that added the plan.** The step engine reads the
   plan of the commit that added it, and a correction committed apart is not seen. While that commit is

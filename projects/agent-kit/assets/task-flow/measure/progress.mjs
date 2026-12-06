@@ -17,7 +17,7 @@ export function mirrors({ git, steps }) {
         const folder = taskFolder(branch);
         const sha = git.addedBy(`${folder}/plan.md`);
         if (!sha) return false;
-        const planned = steps.ofPlan(git.versionAt(`${folder}/plan.md`, sha) ?? '');
+        const planned = steps.ofPlan(git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) ?? '');
         if (planned.length === 0) return false;
         const commits = git.commits();
         return commits.slice(commits.findIndex((c) => c.sha === sha)).some((c) => {

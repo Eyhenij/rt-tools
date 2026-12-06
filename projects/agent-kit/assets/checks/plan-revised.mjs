@@ -1,13 +1,11 @@
 /**
- * Which lines of a revision of an approved plan go to the owner. A line the roles read with `ok` keeps
- * the approval, `plan-red` writes the mark anew with the owner's former answer; a line named here takes
- * the approval back to the owner's window. The decision reads the text of the plan and the lines alone:
- * no disk, no record, no engine.
+ * Which lines of the course of work go to the owner. A line of the progress does not touch the approval:
+ * the guard of the progress asks the owner about a new line named here, and the owner allows or forbids
+ * the edit. The decision reads the text of the plan and the lines alone: no disk, no record, no engine.
  *
  *   signSteps(planText) → [number]  the steps whose check stands in a command of the Sign line
  *   ownerRevisions(planText, lines, folder, numbersOf) → [reason]  the lines that go to the owner
- *   revisionLines(effectiveText) → [line]  the lines of the revisions of an effective plan; a mark keeps
- *                                   them, and only a line it does not hold is judged again
+ *   newItems(before, after) → [item]  the items of a list the edit adds, each read whole
  */
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -32,8 +30,6 @@ function signOf(planText) {
     return [lines[at], ...rest.slice(0, end < 0 ? rest.length : end)].join(' ');
 }
 
-export const revisionLines = (text) => (String(text ?? '').split(/^## Revisions$/m).slice(1).at(-1) ?? '').split('\n').filter((line) => line.trim());
-
 /** A step stands in the Sign line when its command equals a command there, or one with a space holds the other. */
 export function signSteps(planText) {
     const commands = [...signOf(planText).matchAll(/`([^`]+)`/g)].map(([, one]) => one.trim());
@@ -53,14 +49,31 @@ export function ownerRevisions(planText, lines, folder, numbersOf = NUMBERS) {
     const suites = sign.split(/[\s`,;()]+/).filter((word) => SUITE.test(word)).map((word) => word.split('/').pop());
     const signed = new Set(signSteps(planText));
     return (lines ?? []).map(String).flatMap((line) => {
-        if (OWNER_WORD.test(line)) return [`«${line}» carries the owner's word`];
+        // A replacement is judged as one whatever words it carries: only a step of the Sign line or the task folder asks.
         const replaced = REPLACED.exec(line.trim());
         if (replaced) {
             if (signed.has(replaced[1])) return [`«${line}» replaces the check of step ${replaced[1]}, which stands in the Sign line`];
             return folder && replaced[2].includes(folder) ? [`«${line}» replaces a check by one that reads the task folder`] : [];
         }
+        if (OWNER_WORD.test(line)) return [`«${line}» carries the owner's word`];
         if (WAIVE.test(line) && STEP.test(line)) return [`«${line}» waives a step or a stage`];
         const touches = numbersOf(line).some((number) => numbers.has(number)) || suites.some((suite) => line.includes(suite));
         return OVERRUN.test(line) && touches ? [`«${line}» lifts a suite or a number of the Sign line`] : [];
     });
+}
+
+/** The items of a list the edit adds: a line «- » with the lines that continue it, up to the next item, a blank line or a heading. */
+export function newItems(before, after) {
+    const items = (text) =>
+        String(text ?? '')
+            .split('\n')
+            .reduce((all, line) => {
+                if (/^\s*-\s/.test(line)) all.push(line.trim());
+                else if (!line.trim() || /^\s*#/.test(line)) all.push(null);
+                else if (typeof all.at(-1) === 'string') all[all.length - 1] += ` ${line.trim()}`;
+                return all;
+            }, [])
+            .filter(Boolean);
+    const was = new Set(items(before));
+    return items(after).filter((item) => !was.has(item));
 }

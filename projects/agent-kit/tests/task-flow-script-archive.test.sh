@@ -113,12 +113,12 @@ printf '{"pid":%s,"root":"%s","folder":"docs/tasks/RT-6-arc","files":{}}\n' "$(t
 got="$(ta_engine "$TA" states 2>&1)"
 report "archive: SC-AK-1824 — папка у вершины не убирается по записи мёртвого запуска" \
     "$(ta_folder "$TA")|$(printf '%s' "$got" | grep -c 'left by a broken step run')" 'есть|0'
-# Разбор правлен после коммита плана, папка разобрана: отказ называет ход отката.
+# Разбор правлен после коммита плана, папка разобрана: разбор растёт, шаг им не отказан.
 (cd "$TA" && printf 'новое слово\n' >> docs/tasks/RT-6-arc/grill.md && git add -A && "${TA_G[@]}" commit -q -m edited \
     && git rm -q -r docs/tasks/RT-6-arc && "${TA_G[@]}" commit -q -m "apart again")
 got="$(ta_engine "$TA" step 1.1)"
-report "archive: SC-AK-1823 — правленый после плана разбор разобранной папки — отказ с ходом отката" \
-    "$(printf '%s' "$got" | grep -c "differs from the commit of the plan.*grill.md.*git revert --no-edit $(cd "$TA" && git rev-parse HEAD).* code=1")" 1
+report "archive: SC-AK-2331 — правленый после плана разбор разобранной папки шаг не отказывает" \
+    "$(printf '%s' "$got" | grep -c "differs from the commit of the plan")" 0
 
 # --- SC-AK-1824 — старт движка чистит папку мёртвого запуска и не трогает живой -------------------
 TB="$(ta_repo arc-broken "$TA_PLAN" "$TA_DONE2")"
