@@ -6,8 +6,9 @@ Rewritten by every session, not appended to.
 
 - **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — места дерева, план эпика и раскладка, кончились
-- **Done:** три этапа, 23 шага; план одобрен 06.12 («Одобряю план RT-3938», отпечаток de4bea930c4a)
-- **Next step:** первый круг ревью
+- **Done:** три этапа, 23 шага; план одобрен 06.12 («Одобряю план RT-3938», отпечаток de4bea930c4a),
+  пересмотр с пятью строками «Файл добавлен» одобрен 06.12 (отпечаток 4fb175e8c92a); первый круг ревью
+- **Next step:** второй круг ревью — `review-path --round-two --serious 2`: «нужен»
 - **PR:** ещё не открыт
 
 ## Steps
@@ -90,3 +91,53 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
 
 - после ночи владелец ответил «Готовь план RT-3938»; черновик папки снят с исключений, ветка от ветки эпика,
   разбор закоммичен, план записан по текущему дереву: ни одно из 16 мест карточки не сказано
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3938-rules-review-texts
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — места дерева, план эпика и раскладка, кончились
+- **Next step:** первый круг ревью
+- **PR:** ещё не открыт
+
+The progress in full — `docs/tasks/RT-3938-rules-review-texts/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+08d8d5163 fix(rt:agent-kit): подсказки отказов по смыслу, предел запуска плана общий с наборами, после первого круга ревью (RT-3938)
+f569c66e3 docs: ход RT-3938 — пять файлов правил дерева вне строки следа названы (RT-3938)
+34369e662 feat(rt:agent-kit): места правил из разборов сказаны там, где исполнитель их грузит (RT-3938)
+5fb862119 docs: план RT-3938 — шестнадцать мест правил там, где их грузят (RT-3938)
+1bf2d289a docs: разбор RT-3938 — пункты 2 и 3 по движку после RT-3934 и RT-3935, место статьи о словах снятия (RT-3938)
+b9a2e9e95 docs: разбор RT-3938 — шестнадцать мест правил не сказаны там, где их грузят (RT-3938)
+a41ff646b Merge pull request #3966 from Eyhenij/RT-3937-commit-env-var-guard
+cb2500fd7 docs: папка задачи RT-3937 разобрана в запись архива (RT-3937)
+c0b1574dc fix(rt:agent-kit): хвост готовой формы от найденного вызова и голое -- у env после второго круга ревью (RT-3937)
+07924b31e fix(rt:agent-kit): суд сложенной подписи на общем признаке вызова, без строк в кавычках, после первого круга ревью (RT-3937)
+740807594 feat(rt:agent-kit): подпись коммита одним словом отказана до коммита, признак вызова видит env с переменной (RT-3937)
+66034015f docs: ход RT-3937 — план одобрен, первый этап (RT-3937)
+f4c27f28a docs: план RT-3937 — гард коммита отказывает подпись через env $VAR до запуска (RT-3937)
+99e012cef docs: разбор RT-3937 — причина в признаке вызова, env с переменной гарды не видят (RT-3937)
+a7d0de273 docs: разбор RT-3937 — гард коммита отказывает подпись через env $VAR до запуска (RT-3937)
+47be235c9 [RT-3936] Папка задачи разбирается только по зелёному итогу набора перед отправкой (#3963)
+345a20cb6 docs: папка задачи RT-3936 разобрана в запись архива (RT-3936)
+d0d72dc2f docs: второй круг ревью без исправлений, набор перед отправкой зелёный (RT-3936)
+df5c3c640 fix: вопрос набора о PR без ответа и перенос файла в папку отказывают разбор после первого круга ревью (RT-3936)
+88fa1e64e docs: правило записи архива и образец хода задачи — код 3 не вердикт, разбор ждёт зелёного итога (RT-3936)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
