@@ -32,7 +32,7 @@ client() {
 # №13 поднял Keycloak на пустой базе, а люди лежали целыми в другой.
 same_base() {
     local keycloak client_side
-    keycloak="$(compose config keycloak | sed -n 's#.*KC_DB_URL: jdbc:postgresql://\([^:/]*\).*#\1#p' | head -1)"
+    keycloak="$(compose config keycloak | sed -n 's#.*KC_DB_URL: jdbc:postgresql://\([^:/]*\).*#\1#p' | sed -n 1p)"
     client_side="$(bash "${ROOT}/dump.sh" where < /dev/null)"
     if [ "${keycloak}" != "${client_side}" ]; then
         echo "people: Keycloak смотрит в «${keycloak:-?}», а счёт идёт в «${client_side}» — сверять нечего" >&2

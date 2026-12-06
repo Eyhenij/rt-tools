@@ -22,7 +22,9 @@ cat > "$WORK/node/bin/docker" <<'SH'
 #!/usr/bin/env bash
 echo "$*" >> "$CALLS"
 case "$*" in
-    *'config --services'*) printf '%s\ncloud-sql-proxy\nkeycloak\ncaddy\n' "${DB_SERVICE:-}" | grep . ;;
+    # Службы идут с паузой после первой, как у живого `docker compose`: ранний выход читающего
+    # убил бы этот вывод SIGPIPE.
+    *'config --services'*) printf '%s\ncloud-sql-proxy\n' "${DB_SERVICE:-}" | grep .; sleep 0.2; printf 'keycloak\ncaddy\n' ;;
     *'ps -q cloud-sql-proxy'*) [ -n "${NO_PROXY:-}" ] || echo proxy-id ;;
     *'config --images keycloak'*) printf 'postgres:18.3-alpine\nquay.io/keycloak/keycloak:%s\n' "${IMAGE:-26.5.5}" ;;
     *'pg_isready'*) exit "${DB_CODE:-0}" ;;

@@ -66,14 +66,20 @@ jobs:
 
             # Окружение узла, дампы и журнал защищены от удаления. Файлы областей других продуктов
             # кладут их собственные выкатки, поэтому каталог областей тоже не чистится: отсюда
-            # перезаписывается только `realm/rt.json`.
+            # перезаписывается только `realm/rt.json`. Каталог `providers` тоже держит чужие файлы:
+            # дополнения других продуктов кладут их выкатки, а прогон №13 стёр одно из них. Отсюда в
+            # нём перезаписывается только тема. Список его файлов до синхронизации ложится в домашний
+            # каталог узла, и шаг перезапуска сверяет с ним каталог после перезапуска.
             - name: Sync deploy files
               if: github.ref == 'refs/heads/main'
               env:
                   AUTH_DEPLOY_HOST: ${{ secrets.AUTH_DEPLOY_HOST }}
                   AUTH_DEPLOY_USER: ${{ secrets.AUTH_DEPLOY_USER }}
               run: |
+                  ssh -i ~/.ssh/deploy_key "${AUTH_DEPLOY_USER}@${AUTH_DEPLOY_HOST}" \
+                      'ls -1 /opt/auth/providers 2>/dev/null | grep "\.jar$" > ~/providers-before || true'
                   rsync -az --delete \
+                      --filter 'P providers/*' \
                       --filter 'P .env.prod' \
                       --filter 'P dumps/' \
                       --filter 'P dump.log' \
@@ -130,6 +136,12 @@ jobs:
                   grep -o 'Using version: .*' config.log || echo 'строки версии в журнале наложения нет'
                   [ "${code}" = 0 ] || echo 'наложение областей отказало: подробности в /opt/auth/config.log на узле'
                   bash people.sh check "${before}" < /dev/null || code=1
+                  # Чужое дополнение, лежавшее в `providers` до синхронизации, лежит там и сейчас.
+                  gone="$(ls -1 providers 2>/dev/null | grep -vxF -f - ~/providers-before || true)"
+                  if [ -n "${gone}" ]; then
+                      echo "providers: пропали файлы дополнений: $(printf '%s\n' "${gone}" | wc -l)" >&2
+                      code=1
+                  fi
                   exit "${code}"
                   SH
 

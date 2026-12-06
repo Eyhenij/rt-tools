@@ -72,6 +72,9 @@ Not applicable: the stand has no screens of its own. The entry screens belong to
   has fewer after it.** Keycloak raised on an empty database answers a ready check and serves the
   entry page, and the realm check does not see it. The count is taken from the database Keycloak
   looks at; no people before the restart is a refusal, and the log names numbers, not realms.
+- **A production rollout keeps the files other products put in `providers` and is red when one is
+  gone.** The extensions of other products are put there by their own rollouts; a rollout that wiped
+  one left their operations answering 404 while its own checks were green.
 - **The copy, its check and the way back reach the database of the node by one client.** In a
   composition with a database service the client goes into it, otherwise into the network of the
   Cloud SQL proxy; the password of the database is in no argument.

@@ -54,7 +54,9 @@ CLIENT_IMAGE='postgres:18.3-alpine'
 # Служба, за которой база узла: `db` состава, а где её нет — экземпляр Cloud SQL за прокси. Только
 # она это решает; соседи спрашивают её подкомандой `where`.
 side() {
-    if compose config --services | grep -qx db; then echo db; else echo cloud-sql-proxy; fi
+    # `grep` читает вывод до конца: `-q` вышел бы на первой строке, состав умер бы от SIGPIPE, и
+    # под `pipefail` приёмник со службой `db` получил бы ответ «прокси».
+    if compose config --services | grep -x db > /dev/null; then echo db; else echo cloud-sql-proxy; fi
 }
 
 # Команда клиента Postgres в базу узла, за службой из `side`. Клиент встаёт в сеть контейнера прокси
