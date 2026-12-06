@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 2 — план записан, ждёт чтения ролями и окна владельца
-- **Done:** разбор и план записаны; секрет `NPM_TOKEN` обновлён владельцем 2026-12-06T04:04:36Z
-- **Next step:** чтение плана ролями, окно одобрения
+- **State:** `замысел-записан`
+- **Stage:** 1 of 2 — путь допубликации в workflow выпуска
+- **Done:** план одобрен владельцем (отпечаток 2dacb712aece), plan-red записал красные шаги; секрет `NPM_TOKEN` обновлён владельцем 2026-12-06T04:04:36Z
+- **Next step:** правка `.github/workflows/publish-agent-kit.yml`, шаги 1.1–1.6
 - **PR:** ещё не открыт
 
 ## Steps
@@ -20,9 +20,11 @@ Exactly one step carries `[>]`. The numbers and the names are copied from the pl
 reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
 
 - [>] 1.1 Логический вход republish у workflow
-- [ ] 1.2 Сверка содержимого пакета с меткой
-- [ ] 1.3 Шаг проверки выставляет VERSION
-- [ ] 1.4 Подъём версии, раскладка, сценарий, коммит версии и метка пропускаются при допубликации
+- [ ] 1.2 Шаг проверки идёт только при допубликации
+- [ ] 1.3 Сверка пакета и входов его сборки с меткой
+- [ ] 1.4 Шаг проверки выставляет VERSION
+- [ ] 1.5 Подъём версии, раскладка, сценарий, коммит версии и метка пропускаются при допубликации
+- [ ] 1.6 Пакет в рабочей копии совпадает с меткой 0.46.0
 - [ ] 2.1 0.46.0 в реестре
 
 ## Decisions along the way
@@ -37,3 +39,35 @@ reworded: a check matches the two lists, and the turn exit guard counts what is 
   npm ответил `E404`, в главной остались коммит версии `8746238a0` и метка `rt-agent-kit@0.46.0`, в реестре
   0.45.1. Владелец обновил секрет `NPM_TOKEN`; задача RT-3972 заведена вне эпика по его слову, строка
   назначения копии переписана его словами
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3972-republish-tagged-edition
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** 0 of 2 — план записан, ждёт чтения ролями и окна владельца
+- **Next step:** чтение плана ролями, окно одобрения
+- **PR:** ещё не открыт
+
+The progress in full — `docs/tasks/RT-3972-republish-tagged-edition/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M projects/agent-kit/CHANGELOG.md
+```
+
+### Commits over the main branch
+
+```
+4cf7a147a docs: план RT-3972 — вход republish допубликует помеченное издание, сверяя содержимое с меткой (RT-3972)
+0f03e351d docs: разбор RT-3972 — издание agent-kit с меткой, но без публикации, нечем допубликовать (RT-3972)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
