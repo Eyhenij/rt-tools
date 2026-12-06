@@ -4,7 +4,7 @@ The record is built by a command, not copied: the copying of the grill and the `
 shows for one's own folder are not used here, the rule `archive-record` holds its inputs and refusals.
 
 ```bash
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 ```
 
 The sorting stands before it: a standing requirement is moved into the layer, and the decisions of

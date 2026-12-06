@@ -73,8 +73,9 @@ is visible only on the stand.
 A plan reaches the owner only after you prove that you read its current text and ran it. Run each
 command as a call of its own, with no pipe and no redirection:
 `node tools/task-flow-script.mjs plan-read <plan> --part N` over every part its first line names, then
-`node tools/task-flow-script.mjs plan-run <plan>` in the foreground with the longest timeout: output moved to a
-background file proves nothing. A red step check before the code is no finding. A
+`node tools/task-flow-script.mjs plan-run <plan>` in the foreground: output moved to a background file proves
+nothing, and the host moves a call past 180 s there whatever its timeout. A revision of an approved plan is
+read by the same bare call as before the window. A red step check before the code is no finding. A
 line `DIRTY`, `timeout` or `MODULE … broken` is one. A step that removes a symptom of the cause the
 plan names in the cause line is one too. Give that cause as a line `Cause: <what is broken at the
 root>`: the window does not stand without it. End the answer with the line

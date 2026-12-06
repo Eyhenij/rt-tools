@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/task-flow-plan.md · d288af2aa456 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · pitfalls/task-flow-plan.md · 0187a7c89390 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -31,7 +31,22 @@ The traps of the course of work, this part included, stand in the cold part of `
   check that reads the task folder goes to the owner's window. Nobody reshapes the work to fit a
   check that measures something else, and nobody marks the step by hand. A commit text after the plan
   commit that says «превышение», «отказ от», «overrun» or «waived» is a revision too: the mark stops
-  holding until the roles read it.
+  holding until the roles read it. Those words are written only for a real lifting; a commit body that
+  tells of the work names none of them.
+- **The checks of a plan run as one foreground call under 150 s.** `plan-run` gives that much in all to
+  the step checks and to the suites the Input row names, and prints `timeout` past it: the host moves a
+  call longer than 180 s to the background whatever its timeout, its output never reaches the call
+  result, and the window counts no run. A whole suite of hooks takes longer by itself: it stays in the
+  push set, the Input row names no such suite, and the step checks a count of its own text or symbol,
+  or one scenario.
+- **A step is done inside the branch: a check that turns green only after the merge is no step.** The push
+  set refuses while a step is open, so such a step holds it for good, and replacing its check later asks
+  the roles again — and the owner's window when the check stands in the Sign line or lifts a requirement. What the merge must
+  show, the pipeline of the epic PR green, goes into «Оставшийся шаг» of the PR body.
+- **Before the approval a correction amends the commit that added the plan.** The step engine reads the
+  plan of the commit that added it, and a correction committed apart is not seen. While that commit is
+  not pushed, the correction goes into it — by `git commit --amend`, or by `git reset --soft` and a new
+  commit; the roles then read the new fingerprint.
 - **The edit that moves the state goes alone, before the edits that need it.** Calls of one message are
   judged apart, each against the tree of that minute. Twenty refusals in a row came on edits sent in
   one message with the edit of the state line that lets them through.

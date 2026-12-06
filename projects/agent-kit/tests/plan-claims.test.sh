@@ -271,7 +271,7 @@ T2="$TMP/taken" && mkdir -p "$T2/docs/specs/x/sub" && cd "$T2" && git init -q -b
 # Номера примеров пятизначные: проверка спек дерева не читает их ссылками на сценарии.
 printf '# x\n\n### SC-AK-90007 — занят\n\nтекст SC-AK-90009\n' >docs/specs/x/sub/scenarios.md
 git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm base
-taken_of() { node --input-type=module -e "const { claimsOf } = await import('$CLAIMS'); console.log(String(claimsOf({ root: '$T2', text: process.argv[1], steps: [] }).filter((f) => f.includes('declares')).length))" "$1" 2>&1; }
+taken_of() { node --input-type=module -e "const { claimsOf } = await import('$CLAIMS'); console.log(claimsOf({ root: '$T2', text: process.argv[1], steps: [] }).filter((f) => f.includes('declares')).length)" "$1" 2>&1; }
 report "SC-AK-2188 — новый номер занят заголовком — отказ" "$(taken_of '| Input | новые: SC-AK-90007, SC-AK-90008 |')" 1
 report "SC-AK-2188 — занятый номер в диапазоне «новые:» — отказ" "$(taken_of '| Input | Новые: SC-AK-90005…SC-AK-90008 |')" 1
 report "SC-AK-2188 — занятый номер ссылкой — проходит" "$(taken_of '| Input | ссылка SC-AK-90007; новые: SC-AK-90008 |')" 0

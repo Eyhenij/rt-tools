@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/task-flow-resume.md · 2bb8b51634f1 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · pitfalls/task-flow-resume.md · 349a86cb5794 · правится надстройкой, не здесь -->
 # Returning to unfinished work — cold part
 
 The pattern `task-flow-resume` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -118,9 +118,15 @@ that step, which reads the record of the word instead of the dropped work:
 - **Check of step N.M replaced:** `grep -cF "<the owner's words>" <progress of the task>` → >= 1 · the owner's word: «<их слова>»
 ```
 
+The line ends at the expectation and its tail: the engine strips only « · the owner's word: «…»», and any
+other tail, « · <reason>» included, joins the expected output, so the step is never marked. A reason goes
+as a decision line of its own.
+
 The owner allows that edit in the window. The step is then marked by the engine like any other.
 A replacement of a step outside the Sign line needs no window: the roles read the new fingerprint,
-and plan-red keeps the approval by the place of the owner's former answer.
+and plan-red keeps the approval by the place of the owner's former answer. A revision of an approved plan
+is read by the same bare call as before the window: a read through `| head`, a redirection or a chain is
+not counted.
 
 The "Where we stand" section is **rewritten**, not appended — it is the first thing the next session
 reads, and the only thing that survives trimming by size:

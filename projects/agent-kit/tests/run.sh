@@ -22,6 +22,10 @@ unset RT_HOOK_INPUT RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_PA
 # only in the pipeline passed here.
 export GIT_CONFIG_NOSYSTEM=1
 
+# nx forces colours, and node paints a number and a stack: every suite compares plain output. A suite run alone under nx gets them back.
+unset FORCE_COLOR
+export NO_COLOR=1
+
 # Where the push names its base, only the scenario files the package change reaches run: the
 # selection and its reasons are in `select-suites.sh`. An empty answer runs every file.
 suites="$(ls *.test.sh)"

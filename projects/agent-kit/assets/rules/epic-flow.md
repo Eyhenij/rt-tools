@@ -32,7 +32,7 @@ end of a turn — `turn-conduct`.
 - **The epic branch is taken before the first task of the epic, not with it.**
 - **The epic card moves to in progress by the same turn that takes its first task.**
 - **The next task is taken from the epic plan, and the queue list is asked only where there is no
-  epic.**
+  epic.** The plan answers which task comes next and whether it moved to another epic.
 - **Which epic this working copy leads is read from the table of assignments, and the owner writes
   it.** A queue card is no order; a guard refuses work until then.
 - **An epic is not closed by a sign confirmed by reading alone.** Checked: a command and its
