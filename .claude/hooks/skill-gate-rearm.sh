@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/skill-gate-rearm.sh · 5f7202b6191b · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/skill-gate-rearm.sh · b3d83c40ca73 · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
@@ -26,7 +26,7 @@ sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 [ -z "$sid" ] && exit 0
 
 # A role compacts under its session's id, but its loads stand under its own id (`agent_id`, or its journal `subagents/agent-<id>.jsonl`): only its record is re-armed.
-agent="$(printf '%s' "$input" | jq -r '.agent_id // (.transcript_path // "" | capture("/subagents/agent-(?<a>[^/]*)\\.jsonl$").a) // empty' 2>/dev/null)"
+agent="$(printf '%s' "$input" | jq -r '.agent_id // (.transcript_path // "" | select(test("/subagents/agent-[^/]*\\.jsonl$")) | split("/") | last | ltrimstr("agent-") | rtrimstr(".jsonl")) // empty' 2>/dev/null)"
 record="${TMPDIR:-/tmp}/claude-skill-gate/${agent:-$sid}.loaded"
 
 # The names the session had loaded are read before the record is removed. The gate asks for one rule

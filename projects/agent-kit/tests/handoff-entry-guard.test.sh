@@ -8,6 +8,10 @@ TURNS="$(mktemp -d)"
 export TMPDIR="$TURNS/"
 RECORD="$TURNS/claude-skill-gate/tests.loaded"
 mkdir -p "$TURNS/claude-skill-gate"
+# Правила начала гард берёт из дерева копии: своё дерево с одним правилом, а не папка запуска набора.
+export CLAUDE_PROJECT_DIR="$TURNS/tree"
+mkdir -p "$CLAUDE_PROJECT_DIR/.claude/skills/task-flow" && printf '# task-flow\n' > "$CLAUDE_PROJECT_DIR/.claude/skills/task-flow/SKILL.md"
+unset RT_START_RULES RT_TASK_FLOW_RULE RT_RULES_DIR
 # Загрузка правила видна гарду только записью: строка вызова в журнале её не делает.
 loaded() { : > "$RECORD"; for r in "$@"; do printf '%s\n' "$r" >> "$RECORD"; done; }
 cleanup() { rm -rf "$TURNS"; }
