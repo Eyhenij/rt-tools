@@ -18,6 +18,12 @@ on:
                 type: boolean
                 default: false
 
+# Журнал выпуска спрашивает у хоста заголовок PR, а токен дерева по умолчанию PR не читает.
+# Метку и коммит версии пушит учётка шага checkout, публикацию делает NPM_TOKEN.
+permissions:
+    contents: read
+    pull-requests: read
+
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -82,6 +88,7 @@ jobs:
               if: ${{ !inputs.republish }}
               env:
                   RELEASE_METRIC: ${{ github.event.inputs.metric }}
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   node update-version-agent-kit.cjs ${{ github.event.inputs.version }}
                   pnpm run changelog:agent-kit

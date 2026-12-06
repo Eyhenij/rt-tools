@@ -2,7 +2,8 @@
 /**
  * The metric of a package release, written under the heading of the new version in the journal.
  *
- * The journal is assembled from commits, so there is no template file to fill in: the field of the
+ * The journal is built by `tools/changelog-release.mjs`, one line per merged task, so there is no
+ * template file to fill in: the field of the
  * release run is that template, and this command is what makes it binding. The release calls it right
  * after the journal is appended to, before anything is built or published, so a refusal stops the
  * release while nothing has left yet.
