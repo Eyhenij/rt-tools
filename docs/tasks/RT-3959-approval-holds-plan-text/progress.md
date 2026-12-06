@@ -172,6 +172,11 @@ none
 ### Commits over the main branch
 
 ```
+30b32e6ec docs(rt:agent-kit): статья отметки одобрения называет ход при изменённом тексте (RT-3959)
+9d99b7e1c docs(rt:agent-kit): статья строки договорённости читает текст плана (RT-3959)
+b0e2b8120 docs(rt:agent-kit): файлы наборов хуков названы в ходе работы (RT-3959)
+d7825000d fix(rt:agent-kit): наборы хуков под текст последней правки плана (RT-3959)
+33c918f49 docs(rt:agent-kit): проверка шага 3.1 считает влитые сценарии (RT-3959)
 53c15a91b docs(rt:agent-kit): файлы второго круга названы в ходе работы (RT-3959)
 bf79ffd7b fix(rt:agent-kit): правки после третьего круга ревью (RT-3959)
 b440dbd95 fix(rt:agent-kit): правки после второго круга ревью (RT-3959)
@@ -187,11 +192,6 @@ fba589fba feat(rt:agent-kit): окно, чтение ролей и plan-red — 
 14c295d1e feat(rt:agent-kit): шаг сверяет plan.md с последней правкой, разбор растёт (RT-3959)
 2070c184b feat(rt:agent-kit): plan-red и читатели плана берут текст последней правки (RT-3959)
 9bee57517 feat(rt:agent-kit): запись сессии сверяется только при записи отметки (RT-3959)
-569dfd773 feat(rt:agent-kit): отметку одобрения держит текст плана, а не ход работы (RT-3959)
-5b9c0813e docs(rt:agent-kit): план одобрен, шаги в ходе работы, начат этап 1 (RT-3959)
-7654bf73f docs(rt:agent-kit): план RT-3959 — отметку одобрения держит текст файла плана (RT-3959)
-5eded4254 docs(rt:agent-kit): разбор этапа плана и договорённость об одном одобрении (RT-3959)
-daa97cfb3 docs: план эпика RT-3958 — точки, порядок задач и стопка веток (RT-3958)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

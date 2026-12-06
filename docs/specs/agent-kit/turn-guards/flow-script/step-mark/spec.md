@@ -136,15 +136,16 @@ prints a line per fixture.
 - **An approval holds for the plan text, whatever commit carries it.** A rebase or a plan commit written again with
   the same text keeps it; an edit of plan.md takes it off.
 - **The tree may name the plans that need no roles.** A command of its check settings,
-  `planRolesCommand`, gets the path of the plan text of the plan commit, and the answer `none` lifts
-  the calls of both roles. No command, a command that failed and any other answer leave both. With
-  no roles to wait for, the approving answer must be later than the plan commit: an answer given
-  before it approved another text.
+  `planRolesCommand`, gets the path of the plan text, plan.md of its last edit, and the answer `none`
+  lifts the calls of both roles. No command, a command that failed and any other answer leave both.
+  With no roles to wait for, the approving answer must be later than the commit of the last edit of
+  plan.md: an answer given before it approved another text.
 - **An approval mark that names no place counts as no approval outside `words.legacyBranches`.** A
   mark written before this work is one such; a branch in progress asks the owner again.
-- **`plan-red` on a plan whose approval mark names the same commit and fingerprint takes the red output from that mark.**
+- **`plan-red` on a plan whose approval mark holds the same plan text takes the red output from that mark.**
   The checks of a plan in progress are green by then, and the mark already holds what they printed
-  before the work; the engine alone writes it. The new answer is confirmed at its place as usual.
+  before the work; the engine alone writes it. The same fingerprint of the plan text counts too: a
+  rebase moves the commits and keeps the text. The new answer is confirmed at its place as usual.
 - **`plan-red` runs the checks on the tree of the plan commit.** Red is a statement about that tree:
   at the plan commit with no tracked file changed the checks run in place; past it, or with an
   uncommitted edit, in a detached worktree of the plan commit under the system temporary directory,
@@ -247,8 +248,9 @@ that fixes it.
 - **The step mark** stays as the engine writes it today; exit 7 keeps reading it.
 - **The progress** gets its done marks from the engine; the agent edits the current mark and the rest.
 - **The approval mark** adds the place of the answer — the path of the record in one of the record
-  directories and the `uuid` of the entry — next to the plan commit it already carries. The answer
-  text stays in the mark for a reader; neither the guard nor exit 5 takes it from there.
+  directories and the `uuid` of the entry — next to the plan commit it already carries. The record is
+  read once, when `plan-red` writes the mark; then the guard and exit 5 judge the answer text the mark
+  carries and the fingerprint of the plan text.
 - **The expected verdicts** stay in `projects/agent-kit/tests/turn-replay.expected.json`; the judge
   never receives them.
 
