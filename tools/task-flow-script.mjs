@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.46.0 · checks/task-flow-script.mjs · 8a88cc776efc · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/task-flow-script.mjs · d61328846d1a · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -411,7 +411,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         } else if (command === 'plan-red') {
             const source = await openSources(model, dirname(path));
             const sources = { git: source('git'), steps: source('steps'), marks: source('marks') };
-            process.exit(runPlanRed(sources, model, readRecord(process.env.RT_FLOW_TRANSCRIPT)));
+            process.exit(await runPlanRed(sources, model, readRecord(process.env.RT_FLOW_TRANSCRIPT)));
         } else {
             const readers = await openReaders(model, dirname(path));
             const result = measureStates(model, readers);

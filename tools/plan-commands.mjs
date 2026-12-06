@@ -1,11 +1,12 @@
-// rt-kit v0.46.0 · checks/plan-commands.mjs · dc1be81f9dcd · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-commands.mjs · d3be128b3994 · правится надстройкой, не здесь
 /**
- * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
- * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
+ * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
+ * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
+ * file with line ends and trailing spaces normalized.
  *
  *   runPlanCommand(command, args, ctx) → { lines, code }
  *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
- *     plan-run <file>               the canonical run of `plan-run.mjs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`
  *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
  *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
  *                                   the disk is read from the commit `--at` names
@@ -13,7 +14,7 @@
  *     plan-ask-call                 the hook's verdict on a window or a plan-mode exit, input on stdin: `{ refuse, text }`
  *
  * ctx: { git, steps, expect, root, marksDir, tasksDir, plansDir }; `plan-ask-call` adds { input, records(transcript?),
- * roles(text), holds(branch, sha) }.
+ * roles(text), holds(branch) }.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,11 +29,17 @@ import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
 import { handedFault } from './plan-handed.mjs';
-import { runPlanText } from './plan-run.mjs';
+import { PLAN_RUN_LIMIT_MS, runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
-const { effectivePlan, planHash, planOf } = await import(pathToFileURL(TEXT).href);
+const { effectivePlan, planHash, planTextAt } = await import(pathToFileURL(TEXT).href);
+
+/** The plan text of a task folder: `{ sha, text, hash, edited }`, `sha` the start of the work; null without a plan. */
+const ownPlan = (git, folder) => {
+    const at = planTextAt(git, folder);
+    return at && { sha: at.base, text: effectivePlan(at.text, '', []), hash: at.hash, edited: at.edited };
+};
 
 /** The largest part of a reading, in bytes. */
 export const PART_BYTES = 24_000;
@@ -47,7 +54,7 @@ export function textOf(file, { git, root, tasksDir = 'docs/tasks' }) {
     const path = relative(root, full);
     const branch = git.branch();
     if (branch && path === `${folderOf(branch, tasksDir)}/plan.md`) {
-        const plan = planOf(git, folderOf(branch, tasksDir));
+        const plan = ownPlan(git, folderOf(branch, tasksDir));
         if (plan) return { path, text: plan.text, hash: plan.hash };
     }
     const epic = branch && epicPlanOf(root, branch);
@@ -114,12 +121,24 @@ function listLegacy({ marksDir, git, records }) {
     writeFileSync(list, `${JSON.stringify(legacy, null, 2)}\n`);
 }
 
-/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
-export function lightOf(root, text) {
+/** The check settings of the main branch, with the git of the tree: a branch does not change its own. */
+function mainSettings(root) {
     const git = (argv) => spawnSync('git', argv, { cwd: root, encoding: 'utf8' });
     const main = ['origin/HEAD', 'origin/main', 'main'].find((ref) => git(['rev-parse', '--verify', '--quiet', ref]).status === 0);
+    return { git, main, settings: main ? (json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}') ?? {}) : {} };
+}
+
+/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed, 0.1 s at least; 150 s otherwise. */
+export function runLimitMs(root) {
+    const seconds = mainSettings(root).settings.planRunLimitSeconds;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.max(100, Math.round(seconds * 1000)) : PLAN_RUN_LIMIT_MS;
+}
+
+/** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */
+export function lightOf(root, text) {
+    const { git, main, settings } = mainSettings(root);
     if (!main) return false;
-    const command = json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}')?.planRolesCommand ?? '';
+    const command = settings.planRolesCommand ?? '';
     if (typeof command !== 'string' || !command) return false;
     const named = [...command.matchAll(/[\w./-]+/g)].map(([word]) => word).filter((word) => word.includes('/') && existsSync(join(root, word)));
     if (git(['diff', '--quiet', main, '--', '.claude/rt-kit/checks.json', ...named]).status !== 0) return false;
@@ -177,17 +196,15 @@ export function planAsk(ctx) {
         if (unhanded) return refuse(unhanded);
         return planWindow(input.tool_input, { key, hash: epic.hash, text: epic.text }).exact ? PASS : refuse('a window about the epic plan stands only in the exact form: node tools/task-flow-script.mjs plan-window');
     }
-    const plan = planOf(git, folder);
+    const plan = ownPlan(git, folder);
     const workingFile = join(root, folder, 'plan.md');
     if (!plan) {
         if (existsSync(workingFile)) return refuse(`plan.md of ${branch} is written and not committed: ${AGAIN}`);
         return /^[A-Z]+-\d+-/.test(branch) && about ? refuse(`${branch} added no plan: nothing to approve — a task plan is approved on its own branch, an epic plan on the epic branch`) : PASS;
     }
     const window = planWindow(input.tool_input, { key, hash: plan.hash, text: plan.text });
-    const committed = effectivePlan(git.versionAt(`${folder}/plan.md`, plan.sha) ?? '', '', []);
-    const drift = existsSync(workingFile) && effectivePlan(readFileSync(workingFile, 'utf8'), '', []) !== committed;
-    const held = ctx.holds(branch, plan.sha);
-    if (drift) return refuse(`the working plan.md differs from the plan commit ${plan.sha.slice(0, 9)}: ${held ? 'the edit is reverted, a revision goes as a line of the progress, the roles read it, then plan-red' : AGAIN}`);
+    const held = ctx.holds(branch);
+    if (plan.edited) return refuse(`the working plan.md differs from its last commit: ${AGAIN}`);
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
     const cause = !held && taskCause(plan.text);
@@ -214,7 +231,7 @@ export function runPlanCommand(command, args, ctx) {
     if (command === 'plan-claims' && at >= 0 && !/^[\w./~^-]+$/.test(args[at + 1] ?? '')) return { lines: ['plan-claims: --at takes a commit — plan-claims <file> --at <sha>'], code: 2 };
     if (command === 'plan-window') {
         const branch = ctx.git.branch();
-        const plan = planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) ?? epicPlanOf(ctx.root, branch, ctx.plansDir);
+        const plan = ownPlan(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) ?? epicPlanOf(ctx.root, branch, ctx.plansDir);
         return plan ? { lines: [JSON.stringify(windowOf(keyOf(branch), plan.text))], code: 0 } : { lines: [`plan-window: the branch ${branch} added no plan`], code: 1 };
     }
     if (!file) return { lines: [`${command}: name the file — ${command} <file>`], code: 2 };
@@ -231,12 +248,12 @@ export function runPlanCommand(command, args, ctx) {
     }
     if (command === 'plan-run') {
         // The suites of the run go side by side: the answer is a promise, and the script awaits it.
-        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir });
+        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
         return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {
         const branch = ctx.git.branch();
-        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` && planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks'));
+        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` && ownPlan(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks'));
         const sha = at >= 0 ? args[at + 1] : own ? own.sha : 'HEAD';
         const claims = claimsOf({ root: ctx.root, text: read.text, sha, steps: ctx.steps.ofPlan(read.text), expect: ctx.expect });
         return claims.length > 0 ? { lines: claims.map((one) => `plan-claims: ${one}`), code: 1 } : { lines: [`plan-claims: the claims hold on ${sha.slice(0, 9)}`], code: 0 };

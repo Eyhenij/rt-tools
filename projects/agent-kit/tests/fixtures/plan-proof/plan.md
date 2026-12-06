@@ -6,7 +6,7 @@ A plan the canonical reading and the canonical run are measured on. Its checks a
 
 | Row | Value |
 | --- | --- |
-| Modules | `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault` — the gate; `projects/agent-kit/assets/checks/plan-fixture-absent.mjs:absent` — a new file |
+| Modules | `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault` (calls unchanged) — the gate; `projects/agent-kit/assets/checks/plan-fixture-absent.mjs:absent` — a new file |
 | Input | no input: a fixture |
 
 ## Stages
