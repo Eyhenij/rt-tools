@@ -20,7 +20,7 @@ Given the merges of PRs since the last tag of a package
 When the release builds its section
 Then each task whose own commits change the shipped files gives one line: its key, the PR title
 and number. The title comes from the subject `[RT-N] <title> (#M)`, from the first line of the
-body under `Merge pull request #M`, or from the host when the body is empty; two PRs of one key
+body under the default merge subject of the host, or from the host when the body is empty; two PRs of one key
 give one line with both numbers. A journal built from commits gave the reader six lines of one task
 
 Covered: `tools/tests/changelog-release.test.sh`.

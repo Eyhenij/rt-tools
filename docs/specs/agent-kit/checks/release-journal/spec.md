@@ -35,8 +35,8 @@ how a release section is built and when the journal is split.
 - **The release section holds one line per task of the release.** The line holds the key, the PR
   title and the PR number; two PRs of one key give one line with both numbers.
 - **The title of a line is the title of the PR.** It comes from the subject `[RT-N] <title> (#M)`,
-  from the first line of the body under `Merge pull request #M`, or from the host when the body is
-  empty.
+  from the first line of the body under the default merge subject of the host, or from the host when
+  the body is empty.
 - **An epic, a task that changed no shipped file and a commit outside a task PR give no line.**
   Commits a task branch received with a merged main carry other keys and are not counted to it.
 - **A breaking task carries ⚠.** `!` in the type or `BREAKING CHANGE` in the body of an own commit.
