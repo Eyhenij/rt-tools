@@ -4,6 +4,7 @@
 # следа без числа зацепления и лишние новые пути Modules — ошибка плана. SC-AK-2333…SC-AK-2335: вызывающий вне
 # следа, номер, который не называет ни один текст, и `grep -c` по нескольким файлам — тоже ошибка плана.
 # SC-AK-2336: предел запуска берётся с главной ветки, набор Input запускается один раз, шаги читают его вывод.
+# SC-AK-2337: красный запуск plan-red дольше предела не даёт метку и называет самый долгий набор или шаг.
 #
 # Решение судится на числах, которые подставляет набор: число строк и число связей приходят аргументом.
 # Чтение дерева git и командой зацепления проверяет отдельный случай на временном дереве.
@@ -439,6 +440,18 @@ console.log(differ.length === 0 ? 'одна' : differ.join(' | '));
 " 2>&1)
 }
 report "SC-AK-2336 — шаг через сохранённый вывод и целиком — одна строка" "$(same_line ''),$(same_line 1)" 'одна,одна'
+
+
+
+# --- SC-AK-2337 — plan-red под тем же пределом -------------------------------------------------------
+red_in() { (cd "$TMP/$1" && RT_FLOW_RECORDS_HOME="$TMP/records" RT_FLOW_TRANSCRIPT="$TMP/x.jsonl" NO_COLOR=1 node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
+: >"$TMP/x.jsonl"
+limit_tree redslow 0.5 "$(limit_plan "$(step_line 1 'sleep 0.7; echo 0')")"
+out="$(red_in redslow)"
+report "SC-AK-2337 — красный запуск дольше предела — без отметки, назван шаг" "$(has "$out" 'longer than the run limit 0.5 s — the longest is step 1.1')" названо
+limit_tree suiteslow 0.5 "$(limit_plan "$(step_line 1 'echo 0')" '`tests/slow.test.sh`')"
+out="$(red_in suiteslow)"
+report "SC-AK-2337 — набор Input перешагивает предел — без отметки, назван набор" "$(has "$out" 'the longest is suite tests/slow.test.sh')" названо
 
 
 suite_result "заявления плана"

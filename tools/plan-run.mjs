@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-run.mjs · 39e6362578d8 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-run.mjs · 5bf7a77a8973 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
@@ -9,7 +9,7 @@
  *          `SUITE <path> green|red|new|timeout` — the suites side by side, `STEP <n> timeout` where the limit
  *          ran out on a step, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout` when it did. The
  *          Input suites run first, side by side and once, through `checkRunner`; the steps read their output.
- *   checkRunner({ root, deadline }) → { suites(paths), step(command), dispose() }
+ *   checkRunner({ root, limitMs | deadline }) → { suites(paths), step(command, name), overrun(), dispose() }
  *   suitesOf(text) → the test suites of the Input row
  *
  * Red step checks count as measured: before the code they are red by design.
@@ -33,18 +33,20 @@ const SUITE_CALL = /VERBOSE=1 bash (['"]?)([^\s'"]+)\1 2>&1/g;
  * side, each once, as `VERBOSE=1 bash <suite> 2>&1`, and keeps output and code. `step(command)` runs a step check
  * in which every call of a kept suite is replaced by `bash <replay script>`: bash itself joins the rest, so
  * `pipefail`, `||` and `;` give what the whole check gives. A run carries `ms` and ends by `deadline`; the limit
- * kills its whole group. `dispose()` removes the kept outputs.
+ * kills its whole group. `overrun()` names a run past the deadline and its longest suite or step, else null;
+ * `dispose()` removes the kept outputs.
  */
-export function checkRunner({ root = process.cwd(), deadline }) {
-    const kept = new Map();
+export function checkRunner({ root = process.cwd(), limitMs = null, deadline = Date.now() + limitMs }) {
+    const [kept, times, begun] = [new Map(), [], Date.now()];
     const holder = mkdtempSync(join(tmpdir(), 'rt-plan-run-'));
     const left = () => Math.max(deadline - Date.now(), 1);
-    const timed = async (command) => {
+    const timed = async (command, name) => {
         const start = Date.now();
-        return { ...(await runCheckAsync(command, left(), root)), ms: Date.now() - start };
+        const run = { ...(await runCheckAsync(command, left(), root)), ms: Date.now() - start };
+        return times.push([name, run.ms]), run;
     };
     const suite = async (path, at) => {
-        const run = await timed(`VERBOSE=1 bash ${JSON.stringify(path)} 2>&1`);
+        const run = await timed(`VERBOSE=1 bash ${JSON.stringify(path)} 2>&1`, `suite ${path}`);
         // The replay is a script with a plain path: no quote and no dollar sign to break a quoted `bash -c` around the call.
         if (!run.timedOut && !/[\s'"$\\]/.test(holder)) {
             const file = join(holder, `${at}.out`);
@@ -57,7 +59,12 @@ export function checkRunner({ root = process.cwd(), deadline }) {
     };
     return {
         suites: (paths) => Promise.all(paths.map(suite)),
-        step: (command) => timed(command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `bash ${kept.get(path)}` : call))),
+        step: (command, name = 'a step') => timed(command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `bash ${kept.get(path)}` : call)), name),
+        overrun() {
+            const [name, ms] = times.reduce((most, one) => (one[1] > most[1] ? one : most), ['nothing', 0]);
+            const [took, limit] = [Date.now() - begun, limitMs ?? deadline - begun];
+            return took <= limit ? null : `run took ${Math.round(took / 1000)} s, longer than the run limit ${limit / 1000} s — the longest is ${name}, ${Math.round(ms / 1000)} s`;
+        },
         dispose: () => rmSync(holder, { recursive: true, force: true }),
     };
 }
@@ -141,7 +148,7 @@ export async function runPlanText({ text, hash, steps, expect, root = process.cw
         const suitesOut = suiteLines.some((line) => line.endsWith(' timeout'));
         for (const step of suitesOut ? [] : steps.ofPlan(text).map((planned) => ({ ...planned, ...replacedCheck(revisions, planned.number, planned) }))) {
             if (!step.command) continue;
-            const run = Date.now() < deadline ? await runner.step(step.command) : { timedOut: true };
+            const run = Date.now() < deadline ? await runner.step(step.command, `step ${step.number}`) : { timedOut: true };
             if (run.timedOut) {
                 ranOut = `STEP ${step.number} timeout`;
                 break;

@@ -24,6 +24,7 @@
  * or with an uncommitted edit, in a detached worktree of the plan commit under the system temporary
  * directory, with every `node_modules` of the repository linked at its place. The worktree is removed
  * after the run whatever its end; a worktree that cannot be made is a refusal, and nothing runs.
+ * The checks run as `plan-run` runs them, under the same limit: a red run past it gives no mark.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
@@ -36,9 +37,10 @@ import { causeProblem, decisionProblems, scenariosOf } from './flow-decision.mjs
 import { callOf } from './flow-guard-run.mjs';
 import { textAfter } from './flow-guard.mjs';
 import { STEP_LIMIT_MS, StepRefused, approvalFault, openRecords, planOfBranch, replacedCheck, runCheck } from './flow-step.mjs';
-import { lightOf, planProofFault, planWindow } from './plan-commands.mjs';
+import { lightOf, planProofFault, planWindow, runLimitMs } from './plan-commands.mjs';
 import { claimsOf } from './plan-claims.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
+import { checkRunner, suitesOf } from './plan-run.mjs';
 import { ownerRevisions, revisionLines } from './plan-revised.mjs';
 import { stepsOfPlan } from './work-steps-lib.mjs';
 
@@ -391,7 +393,7 @@ function revisedMark({ git, steps, marks }, model, plan, task, file, limitMs) {
 }
 
 /** Runs every check of the plan and writes the approval mark when the plan holds; returns the code. */
-export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_LIMIT_MS) {
+export async function runPlanRed({ git, steps, marks }, model, record, limitMs = null) {
     const epic = epicPlanOf(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), gitOut(['branch', '--show-current']).stdout.trim());
     if (epic) return epicRed(epic, marks, record);
     let plan;
@@ -399,8 +401,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         plan = planOfBranch(git, model.words);
     } catch (error) {
         if (!(error instanceof StepRefused)) throw error;
-        console.log(`plan-red: ${error.message}`);
-        return 1;
+        return console.log(`plan-red: ${error.message}`), 1;
     }
     const problems = planProblems(plan.text, steps, model, { forms: false, decision: !marks.approval(plan.branch) && answersForDecision(plan.sha) });
     if (problems.length > 0) {
@@ -433,27 +434,28 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
             tree = planTree(plan.sha);
         } catch (error) {
             if (!(error instanceof StepRefused)) throw error;
-            console.log(`plan-red: ${error.message}; no check runs, no mark`);
-            return 1;
+            return console.log(`plan-red: ${error.message}; no check runs, no mark`), 1;
         }
         console.log(`plan-red: the checks run ${tree.place}`);
+        // The same run as `plan-run` of the role: the Input suites once, side by side, then the steps, under one limit.
+        const runner = checkRunner({ root: tree.cwd, limitMs: limitMs ?? runLimitMs(gitOut(['rev-parse', '--show-toplevel']).stdout.trim()) });
         try {
+            await runner.suites(suitesOf(plan.text).flatMap(({ path }) => (existsSync(join(tree.cwd, path)) ? [path] : [])));
             for (const step of planSteps) {
-                const run = runCheck(step.command, limitMs, tree.cwd);
+                const run = await runner.step(step.command, `step ${step.number}`);
                 const verdict = run.timedOut ? { matched: false } : compareExpected(model.expect, step.expected, run.code, run.output);
-                const line = run.timedOut ? 'the limit ran out' : `exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`;
-                red[step.number] = line;
-                console.log(`${step.number} ${verdict.matched ? 'green before the work' : 'red'} · ${line}`);
+                red[step.number] = run.timedOut ? 'the limit ran out' : `exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`;
+                console.log(`${step.number} ${verdict.matched ? 'green before the work' : 'red'} · ${red[step.number]}`);
                 if (verdict.matched) green = true;
             }
         } finally {
+            runner.dispose();
             tree.remove();
         }
+        const overrun = runner.overrun();
+        if (overrun) return console.log(`plan-red: the red ${overrun}; no mark`), 1;
     }
-    if (green) {
-        console.log('plan-red: a check is green before the work and measures nothing; no mark');
-        return 1;
-    }
+    if (green) return console.log('plan-red: a check is green before the work and measures nothing; no mark'), 1;
     const task = plan.branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? plan.branch;
     // The record counts only when it is a session record of this repository: a file a caller names
     // anywhere else costs as much to write as the mark itself.
@@ -462,7 +464,7 @@ export function runPlanRed({ git, steps, marks }, model, record, limitMs = STEP_
         console.log(`plan-red: the record «${file}» is not a session record of this repository; no mark`);
         return 1;
     }
-    if (revisedMark({ git, steps, marks }, model, plan, task, file, limitMs) === 0) return 0;
+    if (revisedMark({ git, steps, marks }, model, plan, task, file, limitMs ?? STEP_LIMIT_MS) === 0) return 0;
     const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
     const roles = rolesOfPlan(root, plan.text);
     const since = Number(gitOut(['show', '-s', '--format=%ct', plan.sha]).stdout.trim()) * 1000;
