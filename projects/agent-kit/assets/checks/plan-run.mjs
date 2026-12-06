@@ -27,8 +27,8 @@ const SUITE_CALL = /VERBOSE=1 bash (['"]?)([^\s'"]+)\1 2>&1/g;
 /**
  * One entry of the checks of a plan for `plan-run` and `plan-red`: `suite(path)` runs an Input suite once as
  * `VERBOSE=1 bash <suite> 2>&1` and keeps its output in a file; `step(command)` runs a step check in which
- * every call of a kept suite is replaced by `bash -c 'cat "$0"; exit "$1"' <file> <code>`, a plain command an
- * assignment may stand before: bash itself joins the rest, so
+ * every call of a kept suite is replaced by `bash <replay script>`, a plain command an assignment may stand
+ * before and a quoted `bash -c` may hold: bash itself joins the rest, so
  * `pipefail`, `||` and `;` give what the whole check gives. Every run carries `ms`; `deadline` is the
  * moment the whole run ends; `dispose()` removes the kept outputs.
  */
@@ -43,15 +43,18 @@ export function checkRunner({ root = process.cwd(), deadline }) {
     return {
         suite(path) {
             const run = timed(() => runCheck(`VERBOSE=1 bash ${JSON.stringify(path)} 2>&1`, left(), root));
-            if (!run.timedOut) {
+            // The replay is a script with a plain path: no quote and no dollar sign to break a quoted `bash -c` around the call.
+            if (!run.timedOut && !/[\s'"$\\]/.test(holder)) {
                 const file = join(holder, `${kept.size}.out`);
+                const script = join(holder, `replay-${kept.size}.sh`);
                 writeFileSync(file, run.output);
-                kept.set(path, { file, code: run.code ?? 1 });
+                writeFileSync(script, `cat ${file}\nexit ${run.code ?? 1}\n`);
+                kept.set(path, script);
             }
             return run;
         },
         step(command) {
-            const replayed = command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `bash -c 'cat "$0"; exit "$1"' ${JSON.stringify(kept.get(path).file)} ${kept.get(path).code}` : call));
+            const replayed = command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `bash ${kept.get(path)}` : call));
             return timed(() => runCheck(replayed, left(), root));
         },
         dispose: () => rmSync(holder, { recursive: true, force: true }),
@@ -128,6 +131,7 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
     const before = snapshot(root, marksDir);
     for (const ref of refsOf(rowOf(text, ['Modules', 'Модули']))) lines.push(moduleLine(ref, root));
     // The suites first: the step checks over them read the kept output instead of a run of their own.
+    try {
     for (const { path } of suitesOf(text)) {
         if (!existsSync(join(root, path))) {
             suiteLines.push(`SUITE ${path} new`);
@@ -150,7 +154,9 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
         const green = compareExpected(expect, step.expected, run.code, run.output)?.matched === true;
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
-    runner.dispose();
+    } finally {
+        runner.dispose();
+    }
     lines.push(...suiteLines);
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
     lines.push(`PLAN-RUN-END ${hash} 1/1${timeout ? ' timeout' : ''}`);

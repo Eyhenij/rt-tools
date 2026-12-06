@@ -414,7 +414,7 @@ const { runCheck } = await import('$CHECKS/flow-step.mjs');
 const runner = checkRunner({ root: process.cwd(), deadline: Date.now() + 30000 });
 runner.suite('tests/c.test.sh');
 const line = (run) => \`\${run.code} \${run.output.trim()}\`;
-const forms = ['', ' || true', ' && echo after', '; echo tail'].map((tail) => \"$SUITE_STEP\" + tail).concat(\"$SUITE_STEP\".replace('VERBOSE=1', 'NO_COLOR=1 VERBOSE=1'));
+const forms = ['', ' || true', ' && echo after', '; echo tail'].map((tail) => \"$SUITE_STEP\" + tail).concat(\"$SUITE_STEP\".replace('VERBOSE=1', 'NO_COLOR=1 VERBOSE=1'), \"bash -c '$SUITE_STEP'\", 'bash -c \"' + \"$SUITE_STEP\" + '\"');
 const differ = forms.filter((step) => line(runner.step(step)) !== line(runCheck(step, 30000, process.cwd())));
 console.log(differ.length === 0 ? 'одна' : differ.join(' | '));
 " 2>&1)
