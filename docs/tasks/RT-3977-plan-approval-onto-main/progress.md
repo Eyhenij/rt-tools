@@ -14,13 +14,13 @@ Rewritten by every session, not appended to.
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Три строки RT-3964 в `plan-claims.mjs:ROWS` рядом со строкой занятого номера
-- [ ] 1.2 `runLimitMs` с главной ветки и `checkRunner`: наборы Input одновременно и один раз, проверки шагов читают их вывод
-- [ ] 1.3 `plan-red` идёт через `checkRunner` и отказывает красному запуску дольше предела
-- [ ] 2.1 Источник текста плана: `git.mjs:lastChangedBy`, `plan-text.mjs:planTextAt`, `records.mjs:approvalFault` по отпечатку текста, путь старых отметок без `currentOf`, набор `approval-holds`
-- [ ] 2.2 Шаг, этап, контекст стража и измерители читают последнюю правку plan.md, строки замены старой проверки сбрасываются
-- [ ] 2.3 Окно, `plan-red` и `plan-drift` судят текст плана, `plan-red` после правки идёт на дереве начала работы, `revisedMark` снят, `ownerRevisions` зовёт страж
-- [ ] 3.1 Поддомен `plan-read/plan-claims`: заголовки сценариев заявлений, SC-AK-2188 переезжает заголовком
+- [x] 1.1 Три строки RT-3964 в `plan-claims.mjs:ROWS` рядом со строкой занятого номера
+- [x] 1.2 `runLimitMs` с главной ветки и `checkRunner`: наборы Input одновременно и один раз, проверки шагов читают их вывод
+- [x] 1.3 `plan-red` идёт через `checkRunner` и отказывает красному запуску дольше предела
+- [x] 2.1 Источник текста плана: `git.mjs:lastChangedBy`, `plan-text.mjs:planTextAt`, `records.mjs:approvalFault` по отпечатку текста, путь старых отметок без `currentOf`, набор `approval-holds`
+- [x] 2.2 Шаг, этап, контекст стража и измерители читают последнюю правку plan.md, строки замены старой проверки сбрасываются
+- [x] 2.3 Окно, `plan-red` и `plan-drift` судят текст плана, `plan-red` после правки идёт на дереве начала работы, `revisedMark` снят, `ownerRevisions` зовёт страж
+- [>] 3.1 Поддомен `plan-read/plan-claims`: заголовки сценариев заявлений, SC-AK-2188 переезжает заголовком
 - [ ] 3.2 Сценарии и статьи переноса в `plan-read` и `push-ready`; SC-AK-2190 и SC-AK-2191 сняты
 - [ ] 3.3 Правила `task-flow-plan` и словарь о тексте плана, SC-AK-1721 в `flow-script/step-mark`
 - [ ] 3.4 Тексты эпика на `main`: план эпика с новым составом, разбор правил, два черновика и две записи архива
