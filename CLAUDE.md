@@ -1,5 +1,9 @@
 # CLAUDE.md
 
+**First action of every session in this tree, and again after every compaction:
+load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** No
+exceptions: a question, a read and a one-line edit wait for them too.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
