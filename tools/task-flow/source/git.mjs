@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/git.mjs · 27308a0a674a · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/git.mjs · 99952a538998 · правится надстройкой, не здесь
 /**
  * The source «source.git» of the task flow description: the history of the branch, read by `git`.
  *
@@ -12,6 +12,8 @@
  *   versionAt(path, sha) the text of the file at that commit, null where it is absent
  *   lastVersion(path)   the text at the head, or for a file the head lacks at `removedFrom`
  *   addedBy(path)       the sha of the oldest commit of the branch that added the file, or null
+ *   lastChangedBy(path) the sha of the newest commit of the branch that added or changed the file, or
+ *                       null: a commit that removes it, as the taking-apart of a folder does, is not one
  *   removedAt(path)     the sha of the removal of the path whose parent holds its last version, or null:
  *                       a merge counts, a copy that stood earlier in another candidate's history not
  *   removedFrom(path)   the parent of that removal, which holds the last version
@@ -20,6 +22,7 @@
  *   existsAtHead(path)  the path stands in the head commit
  *   branches(prefix)    [{ name, sha }] — the local branches whose name begins so
  *   head()              the sha of the head commit
+ *   root()              the top directory of the working copy, '' outside git
  *   filesAt(dir, sha)   [path] — the files under the directory at that commit
  *
  * Outside `open()`, the engine puts a taken-apart task folder back from this history for one run of
@@ -108,6 +111,7 @@ export function open() {
     const removedAt = (path) => removal(path)?.sha ?? null;
     return {
         branch: () => (run(['branch', '--show-current']) ?? '').trim(),
+        root: () => (run(['rev-parse', '--show-toplevel']) ?? '').trim(),
         commits,
         versionAt,
         lastVersion(path) {
@@ -119,6 +123,9 @@ export function open() {
         },
         addedBy(path) {
             return commits().find((c) => c.added.includes(path))?.sha ?? null;
+        },
+        lastChangedBy(path) {
+            return commits().findLast((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null;
         },
         removedAt,
         removedFrom: (path) => removal(path)?.parent ?? null,

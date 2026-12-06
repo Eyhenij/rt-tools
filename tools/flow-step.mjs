@@ -1,12 +1,10 @@
-// rt-kit v0.45.1 · checks/flow-step.mjs · fade7808744e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/flow-step.mjs · cfd69d67b6e3 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
- * The check is taken from the commit that added the plan: a plan edited later would measure what was
- * never approved. The plan, the grill and every file of the folder that is no text must still match
- * that commit: a script edited after the plan would answer what the step needs. The other texts of the
- * folder grow. A command of the work itself is
- * never a check, and an expected result in no form of `expect` is refused before anything runs. The
+ * The check is taken from the plan text, plan.md of its last commit; the approval holds that text.
+ * plan.md must match it, and every file of the folder that is no text the start of the work: a script
+ * edited after the plan would answer what the step needs. The other texts grow. A command of the work is never a check, and an expected result in no form of `expect` is refused before anything runs. The
  * command runs with a limit; past it the step does not match.
  *
  * A check is replaced only by a decision in the progress the owner allowed in the window on its edit:
@@ -45,7 +43,7 @@ export const RERUN_BUDGET_MS = 1_500_000;
 
 export const PROGRESS = 'progress.md';
 /** What the owner approved: these files stay as the commit of the plan holds them. */
-const FROZEN = ['plan.md', 'grill.md'];
+const FROZEN = ['plan.md'];
 
 /** A taken-apart folder put back for one run, or null; a live, broken or stray folder on disk refuses the step. */
 export function restoreFolder(git, folder) {
@@ -77,7 +75,7 @@ export const revertMove = (removedBy) =>
     `fix what the step measures and measure it again; a fix that lies in the folder — a check replaced in the progress, a folder file edited after the plan — needs the folder back: \`git revert --no-edit ${removedBy}\` takes back the whole commit, the archive record too; then take the folder apart again`;
 
 /** A replacement of a step check in the progress: the template lives with the effective plan. */
-const { LIFT } = await import(pathToFileURL(source('plan-text.mjs')).href);
+const { LIFT, freshOf } = await import(pathToFileURL(source('plan-text.mjs')).href);
 const REPLACEMENT = LIFT.replacement;
 
 /** A step the engine does not measure, with the reason. */
@@ -130,30 +128,31 @@ export function runCheckAsync(command, limitMs = STEP_LIMIT_MS) {
 }
 
 /**
- * The plan of the checked-out branch as its commit wrote it: the commit that added the plan. A branch
- * of `words.legacyBranches` takes the newest commit that changed it — its plan was approved, and
- * edited by the owner's word, before the engine existed.
+ * The plan of the checked-out branch: `sha` the start of the work, the commit that added the plan, `text`
+ * the plan text, plan.md of the newest commit that changed it, and `fresh(progress)` — the progress without
+ * the replacement lines written for an old check: `plan-text.mjs:freshOf`.
  */
-export function planOfBranch(git, words = {}) {
+export function planOfBranch(git) {
     const branch = git.branch();
     const folder = `docs/tasks/${branch}`;
     const path = `${folder}/plan.md`;
-    const legacy = (words.legacyBranches ?? []).includes(branch);
-    const sha = legacy
-        ? ([...git.commits()].reverse().find((c) => c.added.includes(path) || c.modified.includes(path))?.sha ?? null)
-        : git.addedBy(path);
+    const sha = git.addedBy(path);
     if (!sha) throw new StepRefused(`no commit of the branch added ${path}`);
-    const text = git.versionAt(path, sha);
-    return { branch, folder, sha, text, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
+    const textSha = git.lastChangedBy(path) ?? sha;
+    const text = git.versionAt(path, textSha);
+    const fresh = freshOf(git, { base: sha, sha: textSha }, `${folder}/${PROGRESS}`);
+    return { branch, folder, sha, text, fresh, fingerprint: createHash('sha256').update(text).digest('hex').slice(0, 16) };
 }
 
-/** The files that differ from the commit of the plan: the plan, the grill and every file that is no text; the other texts grow. */
+/**
+ * The files that differ from the history: plan.md from the plan text, as the approval judges it — `\r` and
+ * trailing spaces aside; every file of the folder that is no text from the start of the work. The rest grows.
+ */
 export function changedSincePlan(git, plan, read = readFile) {
     const frozen = (name) => FROZEN.includes(name) || !name.endsWith('.md');
-    return git
-        .filesAt(plan.folder, plan.sha)
-        .filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)))
-        .filter((path) => read(path) !== git.versionAt(path, plan.sha));
+    const bare = (text) => (text === null ? null : text.replace(/[ \t\r]+$/gm, ''));
+    const differs = (path) => (path.endsWith('/plan.md') ? bare(read(path)) !== bare(plan.text) : read(path) !== git.versionAt(path, plan.sha));
+    return git.filesAt(plan.folder, plan.sha).filter((path) => frozen(path.slice(path.lastIndexOf('/') + 1)) && differs(path));
 }
 
 /**
@@ -206,7 +205,7 @@ function prepareStep({ git, steps }, model, number, read) {
     const planned = steps.ofPlan(plan.text).find((s) => s.number === number);
     if (!planned) throw new StepRefused(`the plan names no step ${number}`);
     const progress = `${plan.folder}/${PROGRESS}`;
-    const step = { number, ...replacedCheck(read(progress) ?? git.lastVersion(progress), number, planned) };
+    const step = { number, ...replacedCheck(plan.fresh(read(progress) ?? git.lastVersion(progress)), number, planned) };
     if (step.command === null) throw new StepRefused(`step ${number} has no check line`);
     if (isWriteCommand(step.command, model.words)) throw new StepRefused(`the check of step ${number} is a command of the work: ${step.command}`);
     if (compareExpected(model.expect, step.expected, 0, '') === null) throw new StepRefused(`the expected result of step ${number} is in no form: ${step.expected}`);

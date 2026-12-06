@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/measure/progress.mjs · d1f867ef09ce · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/measure/progress.mjs · ceb60c56eb0d · правится надстройкой, не здесь
 /**
  * The measurer «measure.progress».
  *
@@ -18,7 +18,7 @@ export function mirrors({ git, steps }) {
         const folder = taskFolder(branch);
         const sha = git.addedBy(`${folder}/plan.md`);
         if (!sha) return false;
-        const planned = steps.ofPlan(git.versionAt(`${folder}/plan.md`, sha) ?? '');
+        const planned = steps.ofPlan(git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) ?? '');
         if (planned.length === 0) return false;
         const commits = git.commits();
         return commits.slice(commits.findIndex((c) => c.sha === sha)).some((c) => {

@@ -21,10 +21,15 @@ fingerprint.
 ## Terminology
 
 - **The fingerprint (`H`)** — SHA-256 of a text with `\r` and trailing spaces removed.
-- **The effective plan** — `plan.md` at the plan commit, plus the replacement lines of the progress and
-  the overrun items of its decisions, taken from the working file, and the overrun items of the own commit
-  texts after the plan commit: the coupling check lifts growth by them, so a commit text with such an item
-  changes `H`.
+- **The plan text** — `plan.md` of the newest commit of the branch that added or changed it. `H` of a
+  task plan is taken of it alone.
+- **The start of the work** — the commit that added `plan.md`. `plan-red` runs the checks red on its
+  tree, and the work and the touched files are counted from it; an edit of the plan does not move it.
+- **The course of work** — the lines of the progress and of the commit texts written after the start of
+  the work: replaced step checks, overruns, waived paths, added files.
+- **The effective plan** — the plan text plus the course of work: the replacement lines of the progress,
+  the overrun items of its decisions and of the own commit texts. The steps and the checks of the result
+  read it; it never enters `H`.
 - **The canonical reading** — the call `node <…>/task-flow-script.mjs plan-read <file> [--part N]` made by
   a role: it prints `PLAN-SHA256 <H> <path> N/K`, the part of the text and `PLAN-END <H> N/K`.
 - **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
@@ -56,8 +61,8 @@ missing, or stays silent.
 
 ### The window and the exit
 
-- **A working plan that differs from the plan commit refuses any window, with a holding mark too.**
-  After the approval a plan is not edited: a revision goes as a line of the progress.
+- **A working plan.md that differs from its last commit refuses any window, with a holding mark too.**
+  The edit is committed first, and an edit of the plan after the approval takes the mark off.
 - **While the plan of the branch has no holding mark, any window is refused when the plan is not committed or the proofs for `H` are missing.**
 - **On a branch with a plan, a window about the plan stands only in the exact form.**
 - **The exit from the host's plan mode passes only with the proofs for `H` of its plan.**
@@ -66,12 +71,19 @@ missing, or stays silent.
 
 ### The mark
 
-- **The approval mark holds the fingerprints of the plan and of the grill, and holds only while both equal the effective ones.**
+- **The approval mark holds the fingerprint of the plan text, and holds only while it equals the text of the last commit of plan.md.**
 - **Only the chosen approving option of an exact-form window whose preview has the current `H` gives a mark.**
   A typed «Одобряю» and the «Other» field give none.
-- **A replacement line of the progress changes `H`, and the mark stops holding until roles and a window.**
-- **A mark without `H` holds the old way only from the legacy list, and only until the first replacement line.**
-  A mark whose window the measure counts unread does not enter the list.
+- **The approval mark holds while the plan text equals the text it was given for; nothing else takes it off.**
+  Not the course of work, not the grill, not a rebase, not a new session, not a compacted record: the
+  record and the answer are confirmed once, when `plan-red` writes the mark. An edit of plan.md takes it
+  off, and the next window asks for the new text.
+- **A mark of the former edition holds while the plan text equals the text of its plan commit.**
+  A mark with the fingerprint of the effective plan of its time, or a mark without one from the legacy
+  list; a mark whose window the measure counts unread does not enter the list.
+- **A replacement line written for an old check of a step does not cover the check an edit of plan.md wrote.**
+  It drops only a line the progress held before the edit that changed that step. A line of an untouched
+  step stays. A line written with the edit or after it stays too, an old wording repeated included.
 
 ### The branch and its plan
 
@@ -129,8 +141,8 @@ Not applicable: a refusal is the text of the hook.
 
 ## Data
 
-- `.git/rt-kit/approval/<branch>.json` — the mark: `planSha256`, `grillSha256`, `planPath` next to the old
-  fields.
+- `.git/rt-kit/approval/<branch>.json` — the mark: `planSha256` of the plan text and `planPath` next to
+  the old fields; `grillSha256` is no longer written or compared.
 - `.git/rt-kit/approval-legacy.json` — the marks without `H` that still hold, written once by the first
   call of the hook.
 
@@ -171,3 +183,5 @@ None.
 - 2026-12-03 — the subdomain is written by RT-3887 after the incident of the plan of RT-3866.
 - 2026-12-04 — RT-3898: the files of a branch, its result and the epic plan are held by the approved plan.
 - 2026-12-04 — RT-3915: the claims of a plan are checked against the tree at the write and before the window.
+- 2026-12-06 — RT-3959: the mark is held by the plan text; the course of work, the grill and the session
+  record no longer take it off.

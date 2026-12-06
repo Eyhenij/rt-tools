@@ -144,7 +144,7 @@ fd_body '| Модули | `a.mjs:one` читает письмо |' > "$PLAN"
 git -C "$FD" update-ref refs/remotes/origin/main main
 fd_commit plan
 report "SC-AK-1973 — plan-check называет" "$(named "$(cd "$FD" && node "$ENGINE" plan-check "$PLAN")" "$REFUSED")" назван
-report "SC-AK-1973 — plan-red без метки называет и даёт ход" "$(named "$(fd_red)" "$REFUSED")/$(named "$(fd_red)" 'the fix goes into that commit before the push')" назван/назван
+report "SC-AK-1973 — plan-red без метки называет и даёт ход" "$(named "$(fd_red)" "$REFUSED")/$(named "$(fd_red)" 'the fix is a commit of plan.md')" назван/назван
 git -C "$FD" update-ref refs/remotes/origin/RT-3-decision HEAD
 report "SC-AK-1973 — отправленный план называется так же" "$(named "$(fd_red)" "$REFUSED")" назван
 cp -R "$CHECKS" "$FD/tools" && cp -R "$ASSETS/task-flow" "$FD/tools/task-flow"
