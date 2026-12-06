@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · 46b003a3c6fd · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · dc1be81f9dcd · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the effective plan when
  * the file is the plan of the checked-out branch, else on the file with line ends and trailing spaces normalized.
@@ -230,7 +230,9 @@ export function runPlanCommand(command, args, ctx) {
         return { lines: [`PLAN-SHA256 ${read.hash} ${read.path} ${n}/${parts.length}`, `${parts[n - 1]}PLAN-END ${read.hash} ${n}/${parts.length}`], code: 0 };
     }
     if (command === 'plan-run') {
-        return { lines: runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir }), code: 0 };
+        // The suites of the run go side by side: the answer is a promise, and the script awaits it.
+        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir });
+        return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {
         const branch = ctx.git.branch();

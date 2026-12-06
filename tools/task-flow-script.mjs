@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.45.1 · checks/task-flow-script.mjs · 3bd2ec52c29c · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/task-flow-script.mjs · 8a88cc776efc · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -360,7 +360,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };
             // The hook of the window and of the exit: its input, the role records of its session, the roles and the mark.
             if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
-            const result = runPlanCommand(command, process.argv.slice(3), ctx);
+            const result = await runPlanCommand(command, process.argv.slice(3), ctx);
             console.log(result.lines.join('\n'));
             process.exit(result.code);
         } else if (command === 'plan-drift-call' || command === 'plan-diff-read') {

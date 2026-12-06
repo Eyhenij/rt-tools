@@ -1,13 +1,13 @@
-// rt-kit v0.45.1 · checks/plan-run.mjs · 151b57a084d5 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-run.mjs · 983217622c11 · правится надстройкой, не здесь
 /**
  * The canonical run of a plan by `qa-engineer`: what the plan says about the code, measured before the
  * owner sees it. Runs in place and writes nothing; a file of the tree or of the marks that changed during
  * the run is named `DIRTY`, and the run is no proof.
  *
  *   runPlanText({ text, hash, steps, expect, root, marksDir, limitMs })
- *        → the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
- *          `SUITE <path> green|red|new`, `STEP <n> timeout` or `SUITE <path> timeout` where the limit ran
- *          out, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout` when it did
+ *        → a promise of the lines of the run: `MODULE <ref> ok|new|broken`, `STEP <n> red|green · <last line>`,
+ *          `SUITE <path> green|red|new|timeout` — the suites side by side, `STEP <n> timeout` where the limit
+ *          ran out on a step, `DIRTY <path>`, then `PLAN-RUN-END <H> 1/1`, with ` timeout` when it did
  *
  * Red step checks count as measured: before the code they are red by design.
  */
@@ -16,7 +16,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { compareExpected } from './flow-data.mjs';
-import { replacedCheck, runCheck } from './flow-step.mjs';
+import { replacedCheck, runCheck, runCheckAsync } from './flow-step.mjs';
 
 /** The run of a plan holds no longer than this: under the 180 s after which the host sends a call to the background. */
 export const PLAN_RUN_LIMIT_MS = 150_000;
@@ -79,7 +79,7 @@ function snapshot(root, marksDir) {
 
 const changed = (before, after) => [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path)).sort();
 
-export function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
+export async function runPlanText({ text, hash, steps, expect, root = process.cwd(), marksDir = null, limitMs = PLAN_RUN_LIMIT_MS }) {
     const lines = [];
     const start = Date.now();
     const left = () => limitMs - (Date.now() - start);
@@ -100,20 +100,16 @@ export function runPlanText({ text, hash, steps, expect, root = process.cwd(), m
         lines.push(`STEP ${step.number} ${green ? 'green' : 'red'} · exit ${run.code}, ${run.output.trim().split('\n').pop() ?? ''}`);
     }
     const suites = refsOf(rowOf(text, ['Input', 'Вход'])).filter(({ path }) => /\.test\.sh$/.test(path));
-    for (const { path } of ranOut ? [] : suites) {
-        if (!existsSync(join(root, path))) {
-            lines.push(`SUITE ${path} new`);
-            continue;
-        }
-        const run = left() > 0 ? runCheck(`bash ${JSON.stringify(path)}`, left(), root) : { timedOut: true };
-        if (run.timedOut) {
-            ranOut = `SUITE ${path} timeout`;
-            break;
-        }
-        lines.push(`SUITE ${path} ${run.code === 0 ? 'green' : 'red'}`);
-    }
+    // The suites run side by side in the root, each in what is left of the limit: their time is the longest, not the sum.
+    const suiteLine = async ({ path }) => {
+        if (!existsSync(join(root, path))) return `SUITE ${path} new`;
+        const run = left() > 0 ? await runCheckAsync(`bash ${JSON.stringify(path)}`, left(), root) : { timedOut: true };
+        return `SUITE ${path} ${run.timedOut ? 'timeout' : run.code === 0 ? 'green' : 'red'}`;
+    };
     if (ranOut) lines.push(ranOut);
+    else lines.push(...(await Promise.all(suites.map(suiteLine))));
+    const timedOut = lines.some((line) => /^(?:STEP|SUITE) \S+ timeout$/.test(line));
     for (const path of changed(before, snapshot(root, marksDir))) lines.push(`DIRTY ${path}`);
-    lines.push(`PLAN-RUN-END ${hash} 1/1${ranOut ? ' timeout' : ''}`);
+    lines.push(`PLAN-RUN-END ${hash} 1/1${timedOut ? ' timeout' : ''}`);
     return lines;
 }
