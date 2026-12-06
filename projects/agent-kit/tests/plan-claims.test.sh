@@ -389,13 +389,13 @@ limit_plan() {
     [ -z "$2" ] || printf '\n## Suites\n\n| Input | %s |\n' "$2"
 }
 step_line() { printf '    %s. Шаг\n       Check: `%s` → >= 1\n' "$1" "$2"; }
-limit_of() { (cd "$TMP/$1" && node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).runLimitMs(process.cwd()))" 2>&1); }
+limit_of() { (cd "$TMP/$1" && node --input-type=module -e "console.log(String((await import('$CHECKS/plan-commands.mjs')).runLimitMs(process.cwd())))" 2>&1); }
 
 limit_tree half 0.5 "$(limit_plan "$(step_line 1 'sleep 5; echo 1')")"
 limit_tree bad '"abc"' "$(limit_plan "$(step_line 1 'echo 1')")"
 report "SC-AK-2336 — предел с главной ветки, ветка свой не поднимает" "$(limit_of half)" 500
 report "SC-AK-2336 — нечисловой предел — 170 с" "$(limit_of bad)" 170000
-now_ms() { node -e 'console.log(Date.now())'; }
+now_ms() { node -e 'console.log(String(Date.now()))'; }
 start=$(now_ms)
 out="$(cd "$TMP/half" && node "$CHECKS/task-flow-script.mjs" plan-run docs/tasks/RT-1-probe/plan.md 2>&1)"
 took=$(( $(now_ms) - start ))
