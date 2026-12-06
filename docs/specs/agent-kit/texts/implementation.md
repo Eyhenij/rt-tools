@@ -11,7 +11,7 @@ whole.
 
 - **The text of a rule names no paths, domains or ports of a tree it does not belong to.** — `projects/agent-kit/tests/texts.test.sh:found_domains`
 - **The package carries the glossary as a resource, not only the hook that reads it.** — `projects/agent-kit/src/lib/config.ts:DEFAULT_LAYOUT`
-- **The preamble before the glossary names the place where a word is created, not the file it prints.** — `projects/agent-kit/assets/hooks/glossary-load.sh:where` — the line is assembled before the printing and stands between the preamble and the body of the glossary; scenario SC-AK-819
+- **The preamble before the glossary names the place where a word is created, not the file it prints.** — `projects/agent-kit/assets/hooks/glossary-load.sh:where` — the line is assembled before the printing and stands after the preamble, before the section "Not written here"; scenario SC-AK-819
 - **The preamble derives the address of the override from the header of the glossary, it does not nail it in.** — `projects/agent-kit/assets/hooks/glossary-load.sh:resource` — the identifier of the resource is taken out of the first line of the file
 - **The package carries the shared part of the glossary, the tree appends the subject part.** — `projects/agent-kit/src/lib/sections.ts:mergeDocuments`
 - **A rule and a pattern are judged as a spec, not as a file of the agent.** — `projects/agent-kit/assets/defaults/gate-map.sh:skill_for_default`

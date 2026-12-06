@@ -1,6 +1,6 @@
 # The rules gate delivers the rule
 
-**Status:** in force · **Revision:** 2026-11-18 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** `rule-gate` (picking the rule, the record of loaded rules, the re-arming),
 `rule-article` (the matching articles of a refusal), `decision-table` (the refusal text, the fact
 `rule_loaded` and the move `load_rule`), `observations` (the refusal and load counts)
@@ -129,6 +129,9 @@ turn, as today.
 - **The week sign counts as remaining rounds both the gate refusals and every refusal whose move is
   loading a rule.** A neighbouring guard that names the load is the same round, only under another
   hook name.
+- **A start refusal is counted under its own reason `start`, apart from the remaining refusals of an
+  area.** The start requirement refuses before any area is picked, see `rule-gate-start`; counted
+  among the reasons of an area, it would read as a delivery that failed.
 - **A neighbouring guard counts a rule as loaded when it is in the record or is a deliverable rule
   of the same call.** The hooks of one call run side by side, and the record of the delivery may not
   be written yet when the neighbour reads it.
@@ -238,3 +241,4 @@ None.
 - 18 November 2026 — written as the agreement of RT-3326.
 - 18 November 2026 — merged as the subdomain `rule-gate-delivery`, with its bindings.
 - 24 November 2026 — a refusal for rules that do not fit together carries those that fit.
+- 6 December 2026 — a start refusal is counted under its own reason `start` (RT-3965).

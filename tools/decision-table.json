@@ -1,4 +1,4 @@
-# rt-kit v0.46.0 · checks/decision-table.json · c29b0a7ec66b · правится надстройкой, не здесь
+# rt-kit v0.46.0 · checks/decision-table.json · 9791d1abe52b · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -617,9 +617,19 @@
             "reason": "the facts of the course of work for one edit; the work-conduct guards and the guards that name an edit of another file source it; it decides nothing"
         },
         {
+            "file": "facts-start.sh",
+            "kind": "helper",
+            "reason": "the facts of the start of work — the start rules, the main branch, the take-down tools; the gate, the start hooks and the guards source it; it decides nothing"
+        },
+        {
             "file": "flow-step-guard.sh",
             "kind": "guard",
             "asks": "own"
+        },
+        {
+            "file": "gate-record.sh",
+            "kind": "helper",
+            "reason": "the record of loaded rules read in one place; the gate, the start hooks and the guards source it; it decides nothing"
         },
         {
             "file": "git-guard-delivery-body.sh",
@@ -942,6 +952,11 @@
             "event": "SessionStart"
         },
         {
+            "file": "skill-gate-start.sh",
+            "kind": "helper",
+            "reason": "the start requirement the rules gate sources as the first line of its judgement; the refusal is decided under the row of skill-gate.sh"
+        },
+        {
             "file": "skill-gate.sh",
             "kind": "guard"
         },
@@ -974,6 +989,17 @@
         {
             "file": "sql-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "start-fit.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the start hooks source it to keep a part within its ceiling"
+        },
+        {
+            "file": "start-order.sh",
+            "kind": "helper",
+            "reason": "hooks into SessionStart and adds context or a record; it refuses nothing",
+            "event": "SessionStart"
         },
         {
             "file": "task-context-load.sh",

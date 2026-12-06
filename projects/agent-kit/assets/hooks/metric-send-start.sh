@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: SessionStart startup|resume|compact|clear
+# rt-start: 80 0
 # rt-hook: Stop
 # rt-hook: SessionEnd
 # Requires: hooks/observe.sh, hooks/hook-input.sh

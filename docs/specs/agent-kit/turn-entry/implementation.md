@@ -5,7 +5,7 @@ statement: a removed statement is removed together with its line.
 
 - **The handover of a session is written before the squeeze of the context, not by the hand of the executor.** — `projects/agent-kit/assets/hooks/handoff-write.sh:target`
 - **The hook of the handover adds nothing of its own.** — `projects/agent-kit/assets/hooks/handoff-write.sh:line_of`
-- **The keys of the progress of the work are read under two names, English and Russian.** — `projects/agent-kit/assets/hooks/handoff-write.sh:line_of` — the state, the stage and the next step; the section "where we stand" — `projects/agent-kit/assets/hooks/task-context-load.sh:LIMIT`; scenarios SC-AK-909, SC-AK-910
+- **The keys of the progress of the work are read under two names, English and Russian.** — `projects/agent-kit/assets/hooks/handoff-write.sh:line_of` — the state, the stage and the next step; the section "where we stand" — `projects/agent-kit/assets/hooks/task-context-load.sh:where`; scenarios SC-AK-909, SC-AK-910
 - **What the hook wrote is the lower bound of the handover.** — `projects/agent-kit/assets/hooks/handoff-write.sh:handoff_dir`
 - **The hook of the handover does not refuse the squeeze.** — `projects/agent-kit/assets/hooks/handoff-write.sh:trigger`
 - **While a push set of this copy runs, the handover goes to the file outside the tree.** — `projects/agent-kit/assets/hooks/handoff-write.sh:push_running` — scenarios SC-AK-2095, SC-AK-2096

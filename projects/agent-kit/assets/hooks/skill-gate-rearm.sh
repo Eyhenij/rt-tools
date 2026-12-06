@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: SessionStart compact|clear
+# rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
 #
 # The gate remembers a loaded rule by the session id and from then on lets that area through
@@ -8,6 +9,8 @@
 # agent works from a retelling instead of the rule itself.
 #
 # Removing the record makes every area load its rule again.
+#
+# Requires: hooks/facts-start.sh
 #
 # FAIL-OPEN: any error passes. The hook removes a temporary file and refuses nothing.
 
@@ -21,7 +24,9 @@ input="$RT_HOOK_INPUT"
 sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 [ -z "$sid" ] && exit 0
 
-record="${TMPDIR:-/tmp}/claude-skill-gate/${sid}.loaded"
+# A role compacts under its session's id, but its loads stand under its own id (`agent_id`, or its journal `subagents/agent-<id>.jsonl`): only its record is re-armed.
+agent="$(printf '%s' "$input" | jq -r '.agent_id // (.transcript_path // "" | select(test("/subagents/agent-[^/]*\\.jsonl$")) | split("/") | last | ltrimstr("agent-") | rtrimstr(".jsonl")) // empty' 2>/dev/null)"
+record="${TMPDIR:-/tmp}/claude-skill-gate/${agent:-$sid}.loaded"
 
 # The names the session had loaded are read before the record is removed. The gate asks for one rule
 # per refusal, and a session that does not know which rules it had loaded meets them one refusal at
@@ -53,9 +58,19 @@ rm -f "$record" 2>/dev/null
 # the gate answers that they were not — and the session spends a turn finding out which of the two
 # is right. A turn was spent that way four times in one session. The line removes the contradiction:
 # the rule text is no longer in the context, which is why it is asked for again.
-context="The rules gate is armed anew: the compaction carried the text of the rules themselves out of the session. Every rule within the host limit comes back by itself, whole, at the next edit of its area — the gate puts it into the session. Where the rules of one edit do not fit the limit together, the gate delivers as many as fit in the order of the map and refuses the edit for the rest, naming them. The rules of the grill and of a plan are the exception: they are read by the tool Skill before the document is written, and the write without them is refused."
+context="The rules gate is armed anew: the compaction took the rule texts out. A rule within the host limit comes back by itself at the next edit of its area; past the limit together the gate delivers as many as fit and refuses the rest by name. The rules of the grill and of a plan are the exception: read them by the tool Skill first."
+
+# The rules of the beginning go first: the start requirement refuses the first call after the
+# compaction until they are loaded, and a line that names them last is read after that call.
+start=""
+if [ -z "$agent" ] && . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts-start.sh" 2>/dev/null; then
+    for name in $(rt_start_rules); do
+        start="${start}${start:+ and }\`$name\`"
+    done
+fi
+[ -n "$start" ] && context="First: load ${start} by the tool Skill — on a task branch the first call is refused until then. ${context}"
 if [ -n "$over" ]; then
-    context="${context} Longer than the host limit, and so not delivered: ${over}. Load these by the tool Skill, or read their SKILL.md by the tool Read, before the first edit of their area."
+    context="${context} Over the host limit, so not delivered: ${over}. Load these by the tool Skill before the first edit of their area."
 fi
 
 jq -n --arg c "$context" '{hookSpecificOutput:{hookEventName:"SessionStart",additionalContext:$c}}' 2>/dev/null
