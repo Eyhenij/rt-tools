@@ -11,7 +11,8 @@
  * Red step checks count as measured: before the code they are red by design.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { compareExpected } from './flow-data.mjs';
@@ -20,17 +21,19 @@ import { runCheck } from './flow-step.mjs';
 /** The run of a plan holds no longer than this: the host moves a role's call to the background after 180 s. */
 export const PLAN_RUN_LIMIT_MS = 170_000;
 
-/** A step check over a suite: `[set -o pipefail;] VERBOSE=1 bash <suite> 2>&1 | <rest>`. */
-const OVER_SUITE = /^\s*(set -o pipefail;\s*)?VERBOSE=1 bash (['"]?)([^\s'"]+)\2 2>&1 \|(?!\|)\s*([\s\S]+)$/;
+/** The run of a suite inside a step check: `VERBOSE=1 bash <suite> 2>&1`. */
+const SUITE_CALL = /VERBOSE=1 bash (['"]?)([^\s'"]+)\1 2>&1/g;
 
 /**
  * One entry of the checks of a plan for `plan-run` and `plan-red`: `suite(path)` runs an Input suite once as
- * `VERBOSE=1 bash <suite> 2>&1` and keeps its output; `step(command)` runs a step check, and one over a kept
- * suite runs only its rest over the kept output. Under `pipefail` the code is the rightmost non-zero one, as
- * bash gives it. Every run carries `ms`; `deadline` is the moment the whole run ends.
+ * `VERBOSE=1 bash <suite> 2>&1` and keeps its output in a file; `step(command)` runs a step check in which
+ * every call of a kept suite is replaced by `{ cat <file>; (exit <code>); }`: bash itself joins the rest, so
+ * `pipefail`, `||` and `;` give what the whole check gives. Every run carries `ms`; `deadline` is the
+ * moment the whole run ends.
  */
 export function checkRunner({ root = process.cwd(), deadline }) {
     const kept = new Map();
+    const holder = mkdtempSync(join(tmpdir(), 'rt-plan-run-'));
     const left = () => Math.max(deadline - Date.now(), 1);
     const timed = (run) => {
         const start = Date.now();
@@ -39,19 +42,16 @@ export function checkRunner({ root = process.cwd(), deadline }) {
     return {
         suite(path) {
             const run = timed(() => runCheck(`VERBOSE=1 bash ${JSON.stringify(path)} 2>&1`, left(), root));
-            if (!run.timedOut) kept.set(path, run);
+            if (!run.timedOut) {
+                const file = join(holder, `${kept.size}.out`);
+                writeFileSync(file, run.output);
+                kept.set(path, { file, code: run.code ?? 1 });
+            }
             return run;
         },
         step(command) {
-            const over = OVER_SUITE.exec(command);
-            const suite = over && kept.get(over[3]);
-            if (!suite) return timed(() => runCheck(command, left(), root));
-            return timed(() => {
-                const out = spawnSync('bash', ['-c', over[4]], { cwd: root, input: suite.output, encoding: 'utf8', timeout: left(), killSignal: 'SIGKILL', maxBuffer: 64 * 1024 * 1024 });
-                const timedOut = out.error?.code === 'ETIMEDOUT';
-                const code = timedOut ? null : out.status !== 0 || !over[1] ? out.status : suite.code;
-                return { code, output: out.stdout ?? '', errors: out.stderr ?? '', timedOut };
-            });
+            const replayed = command.replace(SUITE_CALL, (call, quote, path) => (kept.has(path) ? `{ cat ${JSON.stringify(kept.get(path).file)}; (exit ${kept.get(path).code}); }` : call));
+            return timed(() => runCheck(replayed, left(), root));
         },
     };
 }

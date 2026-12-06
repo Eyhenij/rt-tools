@@ -125,10 +125,10 @@ function mainSettings(root) {
     return { git, main, settings: main ? (json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}') ?? {}) : {} };
 }
 
-/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed; 170 s otherwise. */
+/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed, 0.1 s at least; 170 s otherwise. */
 export function runLimitMs(root) {
     const seconds = mainSettings(root).settings.planRunLimitSeconds;
-    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : PLAN_RUN_LIMIT_MS;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.max(100, Math.round(seconds * 1000)) : PLAN_RUN_LIMIT_MS;
 }
 
 /** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */

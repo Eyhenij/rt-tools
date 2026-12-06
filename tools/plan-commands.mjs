@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-commands.mjs · f36bf3bc624e · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-commands.mjs · 5edec3d1e382 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -126,10 +126,10 @@ function mainSettings(root) {
     return { git, main, settings: main ? (json(git(['show', `${main}:.claude/rt-kit/checks.json`]).stdout || '{}') ?? {}) : {} };
 }
 
-/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed; 170 s otherwise. */
+/** The run limit of `plan-run` and `plan-red`: `planRunLimitSeconds` of the main branch, a fraction allowed, 0.1 s at least; 170 s otherwise. */
 export function runLimitMs(root) {
     const seconds = mainSettings(root).settings.planRunLimitSeconds;
-    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.round(seconds * 1000) : PLAN_RUN_LIMIT_MS;
+    return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0 ? Math.max(100, Math.round(seconds * 1000)) : PLAN_RUN_LIMIT_MS;
 }
 
 /** A light plan: `planRolesCommand` of the main branch answers `none`, and no file it names differs on the branch. */

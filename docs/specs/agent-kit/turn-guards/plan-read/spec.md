@@ -35,7 +35,7 @@ fingerprint.
 - **The canonical run** — the call `plan-run <plan>` made by `qa-engineer`: it checks the Modules row, runs
   the suites of the Input row and the step checks and ends with `PLAN-RUN-END <H>`.
 - **The run limit** — the time the canonical run and the red run of `plan-red` may take. A tree setting,
-  `planRunLimitSeconds`, read from the main branch; a fraction is allowed. It is 170 when unset, zero,
+  `planRunLimitSeconds`, read from the main branch; a fraction is allowed, 0.1 at least. It is 170 when unset, zero,
   negative or not a number. The host moves a role's shell call to the background after 180 s, even with an
   explicit limit of 600 s.
 - **The verdict line** — the last line of a role's answer: `PLAN-REVIEW <H> ok|blockers <N>`.
@@ -62,8 +62,9 @@ missing, or stays silent.
 - **`plan-run` writes nothing.** A changed file of the tree, of the step marks or of the approval marks is `dirty`.
 - **A suite of the Input row runs once per run.** `plan-run` and `plan-red` run the suites first as
   `VERBOSE=1 bash <suite> 2>&1` and keep the output. A step check of the form
-  `[set -o pipefail;] VERBOSE=1 bash <suite> 2>&1 | <rest>` over such a suite runs only the rest over the
-  kept output. Under `pipefail` the code is the rightmost non-zero one, as bash gives it.
+  `VERBOSE=1 bash <suite> 2>&1` of such a suite inside a step check is replaced by a replay of the kept
+  output and code, and bash runs the rest of the check: `pipefail`, `||` and `;` give what the whole check
+  gives.
 - **`plan-run` stops at the run limit and ends with `timeout`.** A role gets the answer before the host
   moves its call to the background.
 - **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It times the Input
@@ -121,16 +122,18 @@ missing, or stays silent.
   plan commit; `plan-claims` prints the same.
 - **A file that calls a symbol of the Modules row and is not named by the footprint refuses the plan.**
   A caller names the symbol and imports the module of the symbol by its file name, with or without the
-  extension. Test suites and laid-out copies are no callers. «calls unchanged» or «вызовы не меняются»
+  extension. Test suites, the files of a test folder and laid-out copies are no callers. «calls unchanged» or «вызовы не меняются»
   lifts only the symbol it follows, up to the next path in backticks.
 - **A scenario number of the plan that no text of the tree names and that is below the highest of its
-  prefix refuses the plan.** A number named in prose of any document passes, a retired one too; the plans
-  of task folders prove no number. A number inside backticks, or followed by a digit, `[` or `(`, is not
-  judged.
+  prefix refuses the plan.** A number named in prose of a spec or a rule passes, a retired one too. The
+  archive and the plans of task folders prove no number: the archive lists the numbers taken off. A
+  number is compared as written, so `05` does not prove `5`. A number inside backticks, or followed by a
+  digit, `[` or `(`, is not judged.
 - **A step check `grep -c` or `git grep -c` over more than one file, a mask or `-r` refuses the plan,
   unless its output goes on into `awk` or `paste`.** It prints a count per file; only those two add the
-  counts up. The refusal names the form `cat <files> | grep -c`. The operands of `-e` and `-f` are no
-  files; a call inside `bash -c '…'` is read.
+  counts up. The refusal names the form `cat <files> | grep -c`. The operands of `-e` and `-f`, the
+  targets of a redirection and the revisions of `git grep` before `--` are no files; a call inside
+  `bash -c '…'` is read.
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
 
 ### The epic plan

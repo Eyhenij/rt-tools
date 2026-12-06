@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · checks/plan-claims.mjs · 7385455373e1 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · checks/plan-claims.mjs · 1eb41c58e876 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -64,7 +64,7 @@ function symbolsOf(text) {
 /** The paths the footprint names, in any of its rows. */
 const footprintOf = (text) => ticked(text.split(/^## /m).find((part) => /^(?:Task footprint|След задачи)/u.test(part)) ?? '').filter((path) => path.includes('/') || path.includes('.'));
 const covers = (named, path) => named.some((one) => one === path || path.startsWith(one.endsWith('/') ? one : `${one}/`));
-const TEST_FILE = /(?:\.test\.sh|\.(?:spec|e2e)\.[\w]+)$|(?:^|\/)[\w-]*-e2e\//;
+const TEST_FILE = /(?:\.test\.sh|\.(?:spec|e2e)\.[\w]+)$|(?:^|\/)(?:[\w-]*-e2e|tests?|__tests__)\//;
 const LIFT = /calls unchanged|вызовы не меняются/iu;
 
 /** The words of a shell command, quotes taken off; `|`, `||`, `&&` and `;` stand as operator objects. */
@@ -77,6 +77,8 @@ function wordsOf(command) {
         if (quote) {
             if (ch === quote) quote = null;
             else word += ch;
+        } else if (ch === '\\' && at + 1 < command.length) {
+            word = (word ?? '') + command[(at += 1)];
         } else if (ch === "'" || ch === '"') {
             quote = ch;
             word ??= '';
@@ -98,6 +100,7 @@ function wordsOf(command) {
     return words;
 }
 
+const REDIRECT = /^(?:\d*|&)(?:<|>>?)/;
 const unassigned = (stage) => stage.slice(stage.findIndex((word) => !/^[A-Za-z_]\w*=/.test(word)));
 
 /** Whether a stage is `grep -c` or `git grep -c` that reads more than one file: a count per file, not a sum. */
@@ -109,13 +112,17 @@ function countsMany(stage) {
     let recursive = false;
     let pattern = false;
     const operands = [];
+    let tail = null;
     for (let at = git ? 2 : 1; at < words.length; at += 1) {
         const word = words[at];
         if (word === '--') {
-            operands.push(...words.slice(at + 1));
+            tail = words.slice(at + 1).filter((one) => !REDIRECT.test(one));
             break;
         }
-        if (word.startsWith('--')) {
+        // A redirection is no file: `2>&1`, `2>/dev/null`, `< in`, `&> out`; an operator alone takes the next word.
+        if (REDIRECT.test(word)) {
+            if (/[<>]&?$/.test(word)) at += 1;
+        } else if (word.startsWith('--')) {
             count ||= word === '--count';
             recursive ||= /^--(?:dereference-)?recursive$/.test(word);
             if (/^--(?:regexp|file)(?:=|$)/.test(word)) pattern = true;
@@ -132,7 +139,9 @@ function countsMany(stage) {
             }
         } else operands.push(word);
     }
-    const files = pattern ? operands : operands.slice(1);
+    // `git grep` before `--` takes the pattern and revisions; plain `grep` takes the pattern first.
+    const all = [...operands, ...(tail ?? [])];
+    const files = git && tail ? tail : pattern ? all : all.slice(1);
     return count && (recursive || files.length > 1 || files.some((file) => /[*?[]/.test(file)) || (git && files.length === 0));
 }
 
@@ -167,11 +176,11 @@ const ROWS = [
     },
     ({ text, scenarios = () => null }) => {
         const prose = text.replace(/`[^`\n]*`/g, '');
-        const numbers = [...new Map([...prose.matchAll(/\bSC-([A-Z]+)-(\d+)(?![\d[(])/g)].map(([whole, prefix, n]) => [whole, { prefix, n: Number(n) }])).values()];
+        const numbers = [...new Map([...prose.matchAll(/\bSC-([A-Z]+)-(\d+)(?![\d[(])/g)].map(([whole, prefix, n]) => [whole, { prefix, n }])).values()];
         return numbers
             .filter(({ prefix, n }) => {
                 const known = scenarios(prefix);
-                return known !== null && !known.names.has(n) && n < known.highest;
+                return known !== null && !known.names.has(n) && Number(n) < known.highest;
             })
             .map(({ prefix, n }) => `${DECISION} names SC-${prefix}-${n}, which no text of the tree names, below the highest number of the prefix: take a free number, or name the scenario that stands`);
     },
@@ -265,14 +274,14 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         return listed(['-lw', '-e', symbol]).filter((file) => importing.has(file) && !/rt-kit v/.test((git(['show', `${sha}:${file}`]).stdout ?? '').split('\n').slice(0, 3).join('\n')));
     };
     const known = new Map();
-    // The numbers any text names, the plans of task folders aside: a plan does not prove its own number.
+    // The numbers any text names, as written: the plans of task folders prove no number, and the archive lists the retired ones.
     const scenarios = (prefix) => {
         if (!known.has(prefix)) {
             const tasks = process.env.RT_TASKS_DIR || 'docs/tasks';
             const names = new Set();
-            const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/*/plan.md`]).stdout ?? '';
-            for (const [, n] of out.matchAll(/SC-[A-Z]+-(\d+)/g)) names.add(Number(n));
-            known.set(prefix, names.size ? { names, highest: Math.max(...names) } : null);
+            const out = git(['grep', '-hoE', `SC-${prefix}-[0-9]+`, sha, '--', '*.md', `:(exclude)${tasks}/*/plan.md`, ':(exclude)docs/archive/']).stdout ?? '';
+            for (const [, n] of out.matchAll(/SC-[A-Z]+-(\d+)/g)) names.add(n);
+            known.set(prefix, names.size ? { names, highest: Math.max(...[...names].map(Number)) } : null);
         }
         return known.get(prefix);
     };

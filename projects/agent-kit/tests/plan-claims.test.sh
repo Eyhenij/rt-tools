@@ -267,7 +267,7 @@ cd - >/dev/null || exit 1
 
 # --- SC-AK-2333, SC-AK-2334 — порты вызывающих и номеров читают дерево коммита -----------------------
 Q="$TMP/ports"
-mkdir -p "$Q/src" "$Q/tests" "$Q/tools" "$Q/docs/specs/x" "$Q/docs/tasks/T"
+mkdir -p "$Q/src" "$Q/tests" "$Q/tools" "$Q/docs/specs/x" "$Q/docs/tasks/T" "$Q/docs/archive"
 printf 'export function run() {}\nexport function stop() {}\n' >"$Q/src/a.mjs"
 printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/b.mjs"
 printf "import { stop } from './a';\nstop();\n" >"$Q/src/c.ts"
@@ -275,7 +275,9 @@ printf 'function run() {}\nrun();\n' >"$Q/src/own.mjs"
 printf "import { run } from './a.mjs';\nrun();\n" >"$Q/src/in.mjs"
 printf "node -e \"import('../src/a.mjs').then((m) => m.run())\"\n" >"$Q/tests/a.test.sh"
 printf "// rt-kit v0.1 · checks/b.mjs\nimport { run } from '../src/a.mjs';\nrun();\n" >"$Q/tools/b.mjs"
-printf '### SC-XX-1 — один\n\n### SC-XX-3 — три\n\n### SC-XX-9 — девять\n\nСценарий SC-XX-4 снят.\n' >"$Q/docs/specs/x/spec.md"
+printf "import { run } from '../src/a.mjs';\nexport const helper = () => run();\n" >"$Q/tests/helper.mjs"
+printf '### SC-XX-1 — один\n\n### SC-XX-3 — три\n\n### SC-XX-9 — девять\n\nСценарий SC-XX-4 снят. Старый SC-XX-06.\n' >"$Q/docs/specs/x/spec.md"
+printf 'Снят SC-XX-5.\n' >"$Q/docs/archive/rec.md"
 printf 'Сценарий SC-XX-2.\n' >"$Q/docs/tasks/T/plan.md"
 (cd "$Q" && git init -q && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm ports)
 # Ошибки плана $1 на дереве HEAD временного репозитория.
@@ -309,7 +311,7 @@ caller_plan '`src/a.mjs:run` — запуск; `src/a.mjs:stop` — остано
 out="$(ported "$TMP/callers.md")"
 report "SC-AK-2333 — вызывающий вне следа — назван" "$(has "$out" '`src/b.mjs` calls it outside the footprint')" названо
 report "SC-AK-2333 — вызывающий в следе — не назван" "$(has "$out" 'src/in.mjs')" 'не названо'
-report "SC-AK-2333 — набор тестов — не назван" "$(has "$out" 'tests/a.test.sh')" 'не названо'
+report "SC-AK-2333 — набор тестов и его модуль — не названы" "$(has "$out" 'tests/a.test.sh'),$(has "$out" 'tests/helper.mjs')" 'не названо,не названо'
 report "SC-AK-2333 — одноимённая функция без импорта — не названа" "$(has "$out" 'src/own.mjs')" 'не названо'
 report "SC-AK-2333 — разложенная копия — не названа" "$(has "$out" 'tools/b.mjs')" 'не названо'
 report "SC-AK-2333 — импорт без расширения — назван" "$(has "$out" '`src/c.ts` calls it')" названо
@@ -320,7 +322,7 @@ report "SC-AK-2333 — слова снятия после первого сим�
 cat >"$TMP/numbers.md" <<'EOF'
 # Plan
 
-Сценарии SC-XX-2, SC-XX-3, SC-XX-4 и SC-XX-10; диапазон SC-XX-7[0-9] и вызов SC-XX-8(x).
+Сценарии SC-XX-2, SC-XX-3, SC-XX-4 и SC-XX-10; диапазон SC-XX-7[0-9] и вызов SC-XX-8(x); снятый SC-XX-5, SC-XX-6.
 
 ## Stages
 
@@ -328,15 +330,17 @@ cat >"$TMP/numbers.md" <<'EOF'
 
 - **Steps:**
     1. Шаг
-       Check: `grep -c 'SC-XX-6 ' a.md` → >= 1
+       Check: `grep -c 'SC-XX-0 ' a.md` → >= 1
 EOF
 out="$(ported "$TMP/numbers.md")"
 report "SC-AK-2334 — номер, которого нет, ниже наибольшего — назван" "$(has "$out" 'names SC-XX-2,')" названо
 report "SC-AK-2334 — номер, который есть, — не назван" "$(has "$out" 'SC-XX-3,')" 'не названо'
 report "SC-AK-2334 — номер выше наибольшего — не назван" "$(has "$out" 'SC-XX-10')" 'не названо'
 report "SC-AK-2334 — номер, названный прозой спеки, — не назван" "$(has "$out" 'SC-XX-4')" 'не названо'
-report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" 'SC-XX-6'),$(has "$out" 'SC-XX-7'),$(has "$out" 'SC-XX-8')" 'не названо,не названо,не названо'
-report "SC-AK-2334 — план папки задачи номер не доказывает — одна ошибка" "$(count "$out")" 1
+report "SC-AK-2334 — номер в проверке и в выражении — не судится" "$(has "$out" 'SC-XX-0'),$(has "$out" 'SC-XX-7'),$(has "$out" 'SC-XX-8')" 'не названо,не названо,не названо'
+report "SC-AK-2334 — номер, названный только архивом, — назван" "$(has "$out" 'names SC-XX-5,')" названо
+report "SC-AK-2334 — номер сравнивается как написан: SC-XX-06 не доказывает SC-XX-6" "$(has "$out" 'names SC-XX-6,')" названо
+report "SC-AK-2334 — план папки задачи номер не доказывает — три ошибки" "$(count "$out")" 3
 
 # --- SC-AK-2335 — grep -c по нескольким файлам -------------------------------------------------------
 grep_case() {
@@ -351,6 +355,9 @@ grep_case 'внутри bash -c — отказ' 'bash -c "grep -c x a.md b.md"' 
 grep_case 'с | tail -1 — отказ' 'grep -c x a.md b.md | tail -1' названо
 grep_case 'cat | grep -c — проход' 'cat a.md b.md | grep -c x' 'не названо'
 grep_case 'grep -c -e x a.md — проход' 'grep -c -e x a.md' 'не названо'
+grep_case 'перенаправления — один файл, проход' 'grep -c x a.md 2>/dev/null; grep -c x a.md 2> /dev/null >out.txt; grep -c x a.md 2>&1 < /dev/null' 'не названо'
+grep_case 'git grep с ревизией и одним файлом — проход' 'git grep -c x HEAD -- a.md' 'не названо'
+grep_case 'экранированный пробел в имени — проход' 'grep -c x a\ b.md' 'не названо'
 grep_case 'с | awk — проход' "grep -c x a.md b.md | awk -F: '{s+=\$2} END {print s}'" 'не названо'
 
 # --- SC-AK-2336, SC-AK-2337 — предел запуска с главной ветки ------------------------------------------
@@ -363,7 +370,7 @@ limit_tree() {
     git init -q -b main
     printf '{"planRunLimitSeconds": %s}\n' "$2" >.claude/rt-kit/checks.json
     printf 'printf x >>%q\nprintf "  ok   SC-1 один\\n  ok   SC-2 два\\n"\n[ -z "$SUITE_FAILS" ]\n' "$COUNTER" >tests/c.test.sh
-    printf '#!/usr/bin/env bash\nsleep 1\n' >tests/slow.test.sh
+    printf '#!/usr/bin/env bash\nsleep 0.7\n' >tests/slow.test.sh
     git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
     git checkout -qb RT-1-probe && mkdir -p docs/tasks/RT-1-probe
     printf '{"planRunLimitSeconds": 30}\n' >.claude/rt-kit/checks.json
@@ -381,7 +388,7 @@ limit_plan() {
 step_line() { printf '    %s. Шаг\n       Check: `%s` → >= 1\n' "$1" "$2"; }
 limit_of() { (cd "$TMP/$1" && node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).runLimitMs(process.cwd()))" 2>&1); }
 
-limit_tree half 0.5 "$(limit_plan "$(step_line 1 'sleep 1.5; echo 1')")"
+limit_tree half 0.5 "$(limit_plan "$(step_line 1 'sleep 5; echo 1')")"
 limit_tree bad '"abc"' "$(limit_plan "$(step_line 1 'echo 1')")"
 report "SC-AK-2336 — предел с главной ветки, ветка свой не поднимает" "$(limit_of half)" 500
 report "SC-AK-2336 — нечисловой предел — 170 с" "$(limit_of bad)" 170000
@@ -389,7 +396,7 @@ now_ms() { node -e 'console.log(Date.now())'; }
 start=$(now_ms)
 out="$(cd "$TMP/half" && node "$CHECKS/task-flow-script.mjs" plan-run docs/tasks/RT-1-probe/plan.md 2>&1)"
 took=$(( $(now_ms) - start ))
-report "SC-AK-2336 — проверка дольше предела — timeout раньше её конца" "$(printf '%s' "$out" | grep -cE '^PLAN-RUN-END [0-9a-f]+ 1/1 timeout$'),$([ "$took" -lt 1500 ] && echo быстрее || echo "$took мс")" '1,быстрее'
+report "SC-AK-2336 — проверка дольше предела — timeout раньше её конца" "$(printf '%s' "$out" | grep -cE '^PLAN-RUN-END [0-9a-f]+ 1/1 timeout$'),$([ "$took" -lt 4000 ] && echo быстрее || echo "$took мс")" '1,быстрее'
 
 SUITE_STEP='set -o pipefail; VERBOSE=1 bash tests/c.test.sh 2>&1 | grep -c ok'
 limit_tree once 30 "$(limit_plan "$(step_line 1 "$SUITE_STEP")
@@ -406,15 +413,16 @@ const { runCheck } = await import('$CHECKS/flow-step.mjs');
 const runner = checkRunner({ root: process.cwd(), deadline: Date.now() + 30000 });
 runner.suite('tests/c.test.sh');
 const line = (run) => \`\${run.code} \${run.output.trim()}\`;
-const step = \"$SUITE_STEP\";
-console.log(line(runner.step(step)) === line(runCheck(step, 30000, process.cwd())) ? 'одна' : line(runner.step(step)) + ' / ' + line(runCheck(step, 30000, process.cwd())));
+const forms = ['', ' || true', ' && echo after', '; echo tail'].map((tail) => \"$SUITE_STEP\" + tail);
+const differ = forms.filter((step) => line(runner.step(step)) !== line(runCheck(step, 30000, process.cwd())));
+console.log(differ.length === 0 ? 'одна' : differ.join(' | '));
 " 2>&1)
 }
 report "SC-AK-2336 — шаг через сохранённый вывод и целиком — одна строка" "$(same_line ''),$(same_line 1)" 'одна,одна'
 
 red_in() { (cd "$TMP/$1" && RT_FLOW_RECORDS_HOME="$TMP/records" RT_FLOW_TRANSCRIPT="$TMP/x.jsonl" NO_COLOR=1 node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
 : >"$TMP/x.jsonl"
-limit_tree redslow 0.5 "$(limit_plan "$(step_line 1 'sleep 1; echo 0')")"
+limit_tree redslow 0.5 "$(limit_plan "$(step_line 1 'sleep 0.7; echo 0')")"
 out="$(red_in redslow)"
 report "SC-AK-2337 — красный запуск дольше предела — без отметки, назван шаг" "$(has "$out" 'longer than the run limit 0.5 s — the longest is step 1.1')" названо
 limit_tree suiteslow 0.5 "$(limit_plan "$(step_line 1 'echo 0')" '`tests/slow.test.sh`')"

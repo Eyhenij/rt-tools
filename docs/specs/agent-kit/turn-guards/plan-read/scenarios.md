@@ -492,9 +492,9 @@ Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
 ### SC-AK-2334 — a scenario number no text names
 
-Given a spec naming SC-XX-1, SC-XX-3 and SC-XX-9 and retiring SC-XX-4 in prose, a task plan naming SC-XX-2, and a plan naming SC-XX-2, 3, 4, 10, 7[0-9], 8( and one inside a check
+Given a spec naming SC-XX-1, 3, 9 and 06 and retiring SC-XX-4 in prose, an archive record naming SC-XX-5 and a task plan naming SC-XX-2. The plan names SC-XX-2, 3, 4, 5, 6, 10, 7[0-9], 8( and one inside a check
 When the plan is judged
-Then only SC-XX-2 is named
+Then SC-XX-2, 5 and 6 are named, the rest are not
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
 
