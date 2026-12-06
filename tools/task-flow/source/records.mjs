@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/records.mjs · 5d4d8f44dbd5 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/records.mjs · d35353145f96 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -59,7 +59,8 @@ function fingerprintFault(mark, task) {
     if (mark.planSha256) {
         if (!mark.planPath) return 'the approval mark names no path of the plan';
         const { plan, grillHash } = currentOf(dirname(mark.planPath));
-        if (!plan || plan.hash !== mark.planSha256) return `the effective plan changed after the approval: ${again}`;
+        // A revision the roles read keeps the owner's answer by `plan-red`; it names the window where the owner decides.
+        if (!plan || plan.hash !== mark.planSha256) return 'the effective plan changed after the approval: the roles read it again, then plan-red';
         return mark.grillSha256 === grillHash ? null : `the grill changed after the approval: ${again}`;
     }
     if (!existsSync(legacyPath())) return null;

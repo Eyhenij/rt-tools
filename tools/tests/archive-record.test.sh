@@ -247,6 +247,13 @@ repo() {
     printf '%s\n' '**Эпик:** RT-6' 'строка `| 1 | RT-7 — короче |` названа в тексте' > "$R/docs/plans/findings.md"
     printf '%s\n' "$BODY" > "$WORK/body.md"
     commit plan
+    green
+}
+# The log of a green run of the push set over the head as it stands, on the base origin/main.
+export RT_PUSH_AHEAD_LOG="$WORK/push-ahead.log"
+green() {
+    printf 'push ahead: base origin/main pinned at %s, tree %s, pid 1\n%s\n\npush ahead: the set is green, the push passes from the marks\n' \
+        "$(git -C "$R" rev-parse --short origin/main)" "$(git -C "$R" rev-parse --short 'HEAD^{tree}')" "${1:-+ green in 1s: node tools/check-specs.mjs}" > "$RT_PUSH_AHEAD_LOG"
 }
 commit() { (cd "$R" && git add -A && "${G[@]}" commit -q -m "$1"); }
 # The mark of the approval in the copy `$1`, the answer and the commit of the plan it names.
@@ -434,15 +441,15 @@ report "words: one item twice is taken once" "$(words $'- Владелец: «а
 
 # --- the epic -------------------------------------------------------------------------------
 repo
-git -C "$R" rm -q docs/plans/epic.md && commit plans
+git -C "$R" rm -q docs/plans/epic.md && commit plans && green
 code_of >/dev/null
 report "outside an epic: no plan names the task" "$(sed -n 3p "$R/$REC" | grep -c '^Задача RT-7, запись от')" 1
 repo
-sed 's/RT-3 /RT-4 /' "$R/docs/plans/epic.md" > "$R/docs/plans/second.md" && commit plans
+sed 's/RT-3 /RT-4 /' "$R/docs/plans/epic.md" > "$R/docs/plans/second.md" && commit plans && green
 code_of >/dev/null
 report "outside an epic: two plans name the task" "$(sed -n 3p "$R/$REC" | grep -c '^Задача RT-7, запись от')" 1
 repo
-sed -i.bak 's/| RT-7 —/| RT-71 —/' "$R/docs/plans/epic.md" && rm "$R/docs/plans/epic.md.bak" && commit plans
+sed -i.bak 's/| RT-7 —/| RT-71 —/' "$R/docs/plans/epic.md" && rm "$R/docs/plans/epic.md.bak" && commit plans && green
 code_of >/dev/null
 report "the epic by its plan: the row of another task is not the row of this one" "$(sed -n 3p "$R/$REC" | grep -c 'эпика')" 0
 

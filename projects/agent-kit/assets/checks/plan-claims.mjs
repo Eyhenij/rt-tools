@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { namedOf as couplingNamed } from './coupling-plan.mjs';
+import { newScenariosOf } from './flow-decision.mjs';
 import { budgetsOf, exact } from './plan-drift.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
@@ -85,6 +86,10 @@ const ROWS = [
         const absent = [...new Set(ticked(rowOf(text, 'Modules|Модули')).map((one) => one.split(':')[0]))].filter((path) => slashed(path) && lines(path) === null);
         return promised !== undefined && absent.length > Number(promised) ? [`${DECISION} names ${absent.length} new paths in Modules and promises «new code files: ${promised}»: ${absent.join(', ')}`] : [];
     },
+    ({ text, taken = () => false }) =>
+        newScenariosOf(rowOf(text, 'Input|Данные'))
+            .filter(taken)
+            .map((number) => `${DECISION} declares ${number} new, and it already stands as a scenario of the tree: take a free number, or name it as a reference without «новые:» («new:»)`),
 ];
 
 export function claimsFault(input) {
@@ -124,5 +129,8 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         return shown.status === 0 ? (shown.stdout.match(/\n/g) ?? []).length : null;
     };
     const files = (git(['ls-tree', '-r', '--name-only', sha]).stdout ?? '').split('\n').filter(Boolean);
-    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths: new Map(files.map((path) => [path, true])) });
+    // A scenario stands as a heading of a `scenarios.md` anywhere in the tree: the numbers of a prefix are shared by its domains.
+    const scenarios = new Set((git(['grep', '-h', '-o', '-E', '^### SC-[A-Z]{2,4}-[0-9]+', sha, '--', '*scenarios.md']).stdout ?? '').match(/SC-[A-Z]{2,4}-\d+/g) ?? []);
+    const taken = (number) => scenarios.has(number);
+    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths: new Map(files.map((path) => [path, true])), taken });
 }

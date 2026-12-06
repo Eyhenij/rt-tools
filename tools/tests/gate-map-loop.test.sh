@@ -37,8 +37,14 @@ report "an epic plan edit demands the loop" "$(loop edit "$P/docs/plans/x.md")" 
 report "a spec edit stays with its rule" "$(rules edit "$P/docs/specs/core/spec.md")" "spec-driven"
 report "a component edit stays with its rule" "$(rules edit "$P/projects/ui-kit-v2/src/x.component.ts")" "component-structure"
 report "a file with no rule stays silent" "$(rules edit "$P/README.txt")" ""
+report "a suite of the package demands its source rule and testing" "$(rules edit "$P/projects/agent-kit/tests/run.sh")" "agent-kit-source testing"
+report "a hook of the package stays with its source rule" "$(rules edit "$P/projects/agent-kit/assets/hooks/x.sh")" "agent-kit-source"
 
 report "task:new demands the loop" "$(loop bash "npm run task:new -- --outside-epic x --title y")" loop
+report "task:archive demands the rule of the archive record" "$(rules bash "npm run -s task:archive -- body.md --title 'x'" | grep -c archive-record)" 1
+report "a direct call of the record command demands it too (task:archive)" "$(rules bash "node tools/archive-record.mjs body.md --title x" | grep -c archive-record)" 1
+report "task:archive closed by a parenthesis demands it too (task:archive)" "$(rules bash "(npm run task:archive)" | grep -c archive-record)" 1
+report "a word archive in another command stays silent (task:archive)" "$(rules bash "git log --grep archive" | grep -c archive-record)" 0
 report "task:new with a flag of npm demands the loop" "$(loop bash "npm run -s task:new -- --epic-of 5 --title y")" loop
 report "checkout -b demands the loop" "$(loop bash "$G checkout -b RT-1-x origin/main")" loop
 report "checkout -q -b demands the loop" "$(loop bash "$G checkout -q -b RT-1-x origin/main")" loop

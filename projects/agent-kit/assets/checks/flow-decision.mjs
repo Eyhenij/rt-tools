@@ -17,7 +17,21 @@ const MOVED = /(?<!\p{L})(?:переезжа(?:ет|ют) в|moves? to)(?!\p{L})
 const LIMIT = /`([^`\s]+)`[^`;]*?(?<!\p{L})(до|плюс|up to|plus)\s+(\d+)/giu;
 const NEW_FILES = /(?:новых файлов кода|new code files):\s*(\d+)/iu;
 const NEW_DEPENDENCIES = /(?:новых зависимостей|new dependencies):\s*(\d+)/iu;
-const SCENARIO = /\bSC-[A-Z]{2,4}-\d+\b/g;
+/** A number, or a range «SC-X-A…SC-X-B», «SC-X-A…B», «SC-X-A–B», «SC-X-A — SC-X-B». */
+const SCENARIO = /\bSC-([A-Z]{2,4})-(\d+)(?:\s*(?:…|\.\.\.?|–)\s*(?:SC-([A-Z]{2,4})-)?|\s+—\s+SC-([A-Z]{2,4})-)(\d+)\b|\bSC-([A-Z]{2,4})-(\d+)\b/g;
+
+/** The numbers of a text, every range spelled out; a reversed one, one over 100 numbers or ends of two prefixes give the two ends. */
+export function scenariosOf(text) {
+    return [...String(text ?? '').matchAll(SCENARIO)].flatMap((m) => {
+        if (m[6]) return [`SC-${m[6]}-${m[7]}`];
+        const [prefix, from, other, to] = [m[1], Number(m[2]), m[3] ?? m[4] ?? m[1], Number(m[5])];
+        if (other !== prefix || to < from || to - from > 100) return [`SC-${prefix}-${from}`, `SC-${other}-${to}`];
+        return Array.from({ length: to - from + 1 }, (_, n) => `SC-${prefix}-${from + n}`);
+    });
+}
+
+/** The numbers a plan declares new: after «новые:» («new:»), up to «;» or the end of the cell. */
+export const newScenariosOf = (text) => [...String(text ?? '').matchAll(/(?<!\p{L})(?:новые|new)\s*:([^;|]*)/giu)].flatMap(([, part]) => scenariosOf(part));
 
 const isBlank = (text) => /^<[^<>]+>$/.test(text.trim());
 const isReason = (text) => !isBlank(text) && (text.match(/\p{L}{2,}/gu) ?? []).length >= 2;
@@ -101,15 +115,17 @@ function rowOf(line) {
     const [name, ...cells] = line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/);
     const text = cells.join('|').replaceAll('\\|', '|').trim();
     const tokens = [...text.matchAll(/`([^`\s]+)`/g)].map(([, token]) => token.replace(/:.*$/, ''));
+    // The numbers of the budget stand in its row only: another row may quote an example of them.
+    const budget = /^(?:бюджет|budget)/iu.test(name.replace(/[*`]/g, '').trim()) ? text : '';
     return {
         name: name.replace(/[*`]/g, '').trim(),
         text,
         symbols: symbolsOf(text),
-        limits: [...text.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
-        newFiles: NEW_FILES.test(text) ? Number(NEW_FILES.exec(text)[1]) : null,
-        newDependencies: NEW_DEPENDENCIES.test(text) ? Number(NEW_DEPENDENCIES.exec(text)[1]) : null,
+        limits: [...budget.matchAll(LIMIT)].map(([, path, word, lines]) => ({ path, grows: /плюс|plus/iu.test(word), lines: Number(lines) })),
+        newFiles: NEW_FILES.test(budget) ? Number(NEW_FILES.exec(budget)[1]) : null,
+        newDependencies: NEW_DEPENDENCIES.test(budget) ? Number(NEW_DEPENDENCIES.exec(budget)[1]) : null,
         suites: tokens.filter(isSuite),
-        scenarios: text.match(SCENARIO) ?? [],
+        scenarios: scenariosOf(text),
     };
 }
 
@@ -129,6 +145,32 @@ export function decisionRows(text) {
     const none = body.map((line) => NONE.exec(line)).find(Boolean);
     if (none && !rows.some(({ name }) => ROWS.some((row) => row.name.test(name)))) return { state: 'none', reason: (none[1] ?? '').trim(), rows: [] };
     return { state: 'table', reason: null, rows };
+}
+
+/** The paragraph of the cause line in the header — up to the first «##», or in the whole text — from the line to a blank one or the next header line. */
+function causeOf(text, whole = false) {
+    const head = whole ? plainLines(text) : plainLines(text).slice(0, Math.max(0, plainLines(text).findIndex((line) => /^##\s/.test(line))) || undefined);
+    const at = head.findIndex((line) => /^\*\*(?:Причина|Cause):\*\*/iu.test(line));
+    if (at < 0) return null;
+    const end = head.findIndex((line, n) => n > at && (!line.trim() || /^(?:\*\*[^*]+:\*\*|#)/u.test(line)));
+    return head.slice(at, end < 0 ? undefined : end).join(' ').replace(/^\*\*[^*]+:\*\*\s*/u, '');
+}
+
+const PATHS = /`([^`\s<>]*\/[^`\s<>:]+\.\w+)(?::[\d-]+)?`/g;
+/** The `.md` paths the source of the cause line names, after its first dash: the analyses the roles of an epic read. */
+export const causeSources = (text) => [...(causeOf(text) ?? '').split(/(?:^|\s)[—–]\s/).slice(1).join(' — ').matchAll(PATHS)].map(([, path]) => path).filter((path) => path.endsWith('.md'));
+
+/** Why the plan header fails its cause line, or null. The cause stands before the first dash and its source after it: a path with a folder on disk (`exists` answers), «#N», a task key or the owner's word in «». */
+export function causeProblem(text, exists, { whole = false } = {}) {
+    const cause = causeOf(text, whole);
+    if (cause === null) return `the ${whole ? 'grill' : 'plan header'} carries no cause line «**Причина:** <what is broken at the root> — <source>» («**Cause:**»)`;
+    const [head, ...rest] = cause.split(/(?:^|\s)[—–]\s/);
+    const [tail, paths] = [rest.join(' — '), [...rest.join(' — ').matchAll(PATHS)].map(([, path]) => path)];
+    const lost = paths.find((path) => !exists(path));
+    if (lost) return `the cause line names \`${lost}\`, and there is no such file on disk`;
+    const source = paths.length > 0 || /(?:[Сс]лов[оа] владельца|[Oo]wner['’]s word)[^«»]{0,30}«[^«»<>]+»|(?<![\w&/])#\d+\b|(?<![\w-])[A-Z]{2,}-\d+\b/u.test(tail.replace(/<[^<>]*>/g, ''));
+    if (!/\p{L}{2,}/u.test(head) || isBlank(head) || !source) return 'the cause line names no source: a path in backticks to a file on disk, «#N», a task key «RT-N», or the owner\'s word in «»; a placeholder is none';
+    return null;
 }
 
 /** What the decision of a plan does not name, all of it; an empty list — it is complete. */

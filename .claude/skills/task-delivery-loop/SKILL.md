@@ -36,6 +36,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **On the full path the second round is due by risk and reads the fixes of the first.**
   `review-path.mjs --round-two --serious <N>` answers; the answer and N go into the PR body.
 - **A light plan with a full diff is refused at the push.** The whole branch is then read by three roles.
+- **A review round checks the work against the cause and its source the plan names.** A fix that
+  removes a symptom is a finding.
 - **A finding is checked against the code before it is fixed.** A failing one is written off with
   its reason; a confirmed one, fixed in the branch.
 - **A finding about the diff is never parked in a file.** Fixed or written off. One outside the

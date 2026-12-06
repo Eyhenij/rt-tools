@@ -213,6 +213,12 @@ whoever reviews a red snapshot — and loads at that moment.
 cure (without it the next session creates the same loop again) and the consequence in the
 reference — it changes how a story is written.
 
+**What is never cut for room.** A phrase that orders something of an artifact is a requirement, not an
+argument: a plan, a commit, a check must do it. The compression is read again sentence by sentence against
+the former text, and a requirement lost on the way returns to the article. Cutting a law for its length
+limit once dropped the phrase that orders the epic plan to answer for the next task; only the check of the
+PR body found it.
+
 ## Common misses
 
 - The check of the requirement "the step is done" is placed on the call of the step itself. A

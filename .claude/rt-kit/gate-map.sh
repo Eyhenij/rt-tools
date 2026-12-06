@@ -139,10 +139,18 @@ skill_for() {
                     return 0
                     ;;
 
+                # The suites of the package: the rule of the package source, and the testing rule —
+                # a scenario number in their data is read by the spec check, and their output by nx.
+                */projects/agent-kit/tests/*)
+                    printf '%s\n' 'agent-kit-source'
+                    printf '%s\n' 'testing'
+                    return 0
+                    ;;
+
                 # The executable part of the package source: the hooks, the checks, the defaults,
                 # the roles, the samples. It is edited here, and it reaches a tree only by a build
                 # and a layout.
-                */projects/agent-kit/assets/* | */projects/agent-kit/tests/*)
+                */projects/agent-kit/assets/*)
                     printf '%s\n' 'agent-kit-source'
                     return 0
                     ;;
@@ -405,6 +413,9 @@ skill_for() {
                 printf '%s\n' 'cargo-triage'
                 printf '%s\n' 'cargo-triage-validate'
             fi
+            # Taking the task folder apart waits for the green verdict of the push set: its rule is read first.
+            printf '%s' "$target" | grep -qE -e '(^|[[:space:];&|(/"'"'"'])task:archive(["'"'"';&|<>)`]|[[:space:]]|$)' \
+                -e 'tools/archive-record\.mjs' && printf '%s\n' 'archive-record'
             # The entry stand is one for every working copy and the pipeline runner, and a call that
             # changes it recreates the server under a neighbour's run: the stand pattern is demanded
             # before such a call. A command is read where it stands: at the start of the text, after a

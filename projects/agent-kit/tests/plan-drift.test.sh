@@ -294,7 +294,7 @@ const [, diff, hash, part] = first[0].split(' ');
 const k = Number(part.split('/')[1]);
 const calls = [];
 for (let n = 1; n <= k; n += 1) calls.push({ command: '$3node tools/task-flow-script.mjs plan-diff-read --part ' + n, output: runDriftCommand('plan-diff-read', ['--part', String(n)], ctx).lines.join('\n') });
-const records = '$2' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: 'Сверено.\nPLAN-DIFF ' + diff + ' ' + hash + ' $2' }];
+const records = '$2' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: '${4-Сверено.\nCause removed: probe fixture — the run\n}PLAN-DIFF ' + diff + ' ' + hash + ' $2' }];
 const out = runDriftCommand('plan-drift-call', ['--push'], { ...ctx, records: () => records });
 console.log(out.code + ' ' + out.lines.join(' | '));" 2>&1)
 }
@@ -313,6 +313,9 @@ report "SC-AK-2168 — чтение кончается строкой конца
 report "SC-AK-2168 — роли нет — отказ отправки" "$(push_with "$R" none '' | grep -c '^1 .*роль не сверила итог с планом')" 1
 report "SC-AK-2168 — роль сверила и нашла совпадение — проход" "$(push_with "$R" match '' | cut -c1)" 0
 report "SC-AK-2168 — команда с приставкой не засчитана" "$(push_with "$R" match 'cd . && ' | grep -c 'роль не сверила итог')" 1
+RC="$TMP/t14c" && (tree "$RC" RT-16-probe '**Cause:** the probe broke — #1') && (cd "$RC" && printf 'a2\n' >src/a.mjs && commit_all code)
+report "SC-AK-2272 — план с причиной, ответ без «Cause removed:» — отказ отправки" "$(push_with "$RC" match '' 'Сверено.\n' | grep -c '^1 .*не сказала, как снята причина')" 1
+report "SC-AK-2272 — план с причиной, ответ называет снятую причину — проход" "$(push_with "$RC" match '' | cut -c1)" 0
 (cd "$R" && printf 'a3\n' >src/a.mjs && commit_all later)
 stale="$(cd "$R" && node --input-type=module -e "
 const { runDriftCommand } = await import('$DRIFT');

@@ -38,6 +38,9 @@ proposal and for the quote in the third of them.
 - An ordinary word beats a long one. A word of the rules layer is explained where it first
   stands, or replaced.
 - The main thing first: the reader quits halfway and must quit knowing it.
+- An analysis names the cause and its source: what broke at the root and the record or the run
+  that shows it. An epic taken from the analysis removes that cause, and a symptom written as the
+  cause sends it the wrong way.
 - The mechanism, not an appraisal. "Was inattentive" yields no rule; "took the answer of a
   neighbouring command for its own" does.
 

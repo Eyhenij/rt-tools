@@ -1,4 +1,4 @@
-// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · 3408bbcb16b9 · правится надстройкой, не здесь
+// rt-kit v0.45.1 · task-flow/source/plan-text.mjs · b67f920c2e86 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -54,11 +54,13 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/** The replacement lines and the lines «Файл добавлен» of a progress, in their order: both revise the plan. */
+/** The revisions of a progress in their order: a replacement as one line of the file, an item «Файл добавлен» whole, folded. */
 const replacements = (progress) =>
     String(progress ?? '')
-        .split('\n')
-        .filter((line) => LIFT.replacement.test(line) || LIFT.added.test(line));
+        .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)
+        .map((item) => (LIFT.replacement.test(item.split('\n')[0]) ? item.split('\n')[0] : item))
+        .filter((item) => LIFT.replacement.test(item) || LIFT.added.test(item))
+        .map((item) => (/\n\s*\S/.test(item) ? item.replace(/\s+/g, ' ').trim() : item.replace(/\n\s*$/, '')));
 
 /** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
 const revisionsOf = (progress, last) => {

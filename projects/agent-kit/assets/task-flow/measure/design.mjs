@@ -168,14 +168,15 @@ const dependencies = (text) => {
     }
 };
 
-function budgetGaps(rows, head, sha) {
+/** A new test suite is no new code file: the budget counts what `fileGaps` counts. */
+function budgetGaps(rows, head, sha, design) {
     const limits = rows.flatMap((row) => row.limits).flatMap(({ path, grows, lines }) =>
         head.named(path).map((file) => ({ path, grows, lines, text: head.text(file) ?? '', old: () => head.text(file, sha) ?? '' })));
     const long = limits.filter(({ text }) => !text.includes('\0')).flatMap(({ path, grows, lines, text, old }) => {
         const grown = linesOf(text) - (grows ? (old() === '' ? 0 : linesOf(old())) : 0);
         return grown > lines ? [gap(`\`${path}\` ${grows ? 'grew by' : 'holds'} ${grown} lines, the budget is ${lines}`, path)] : [];
     });
-    const files = newCode(head).length;
+    const files = newCode(head).filter((file) => !design.suites(head.added).includes(file)).length;
     const packages = head.touched.filter((file) => /(?:^|\/)package\.json$/.test(file));
     const fresh = new Set(packages.flatMap((file) => head.brought(file, dependencies))).size;
     const counted = rows.flatMap(({ newFiles, newDependencies }) => [
@@ -246,7 +247,7 @@ function listOf(git, design, coupling) {
     const head = headOf(git, sha);
     const found = state === 'none' ? noneGaps(head) : [
         ...placeGaps(rows, head), ...suiteGaps(rows, head, sha), ...fileGaps(rows, head, plan, design),
-        ...budgetGaps(rows, head, sha), ...couplingGaps(rows, head, coupling, sha, design),
+        ...budgetGaps(rows, head, sha, design), ...couplingGaps(rows, head, coupling, sha, design),
     ];
     const items = found.length > 0 ? liftsOf(git, head, design, folder) : [];
     const lifted = ({ keys, symbol, links = false }) => items.filter((item) => LINKS.test(item) === links).some((item) => keys.some((key) => lifts(item, key)) || (symbol && alone(item, symbol)));
