@@ -5,9 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `замысел-записан`
-- **Stage:** 1 — набор ролей пути и суд по держащей отметке
-- **Done:** план одобрен владельцем 06.12.2026, отметка `plan-red` о отпечатке 680f73ee435a
-- **Next step:** шаг 1.1 — `PATH_ROLES` по пути, `ROLES` и `rolesOfPlan` удалены
+- **Stage:** 2 — plan-red до окна
+- **Done:** этап 1 (коммит 0e8ec090c), шаги 1.1 и 1.2 отмечены проверкой
+- **Next step:** шаг 2.1 — запись готовности `marks.mjs:writeReady`; набор шагов красный на 13 случаях `plan-red` до шага 2.3
 - **PR:** not open yet
 
 ## Steps
@@ -16,12 +16,12 @@ Rewritten by every session, not appended to.
 
 ### 1. Набор ролей пути и суд по держащей отметке
 
-- [>] 1.1 `flow-plan.mjs:PATH_ROLES` по пути, `ROLES` и `rolesOfPlan` удалены, их читатели берут `pathRoles`
-- [ ] 1.2 Запись plan.md и `plan-red` судят решение при отметке, которая не держит текст
+- [x] 1.1 `flow-plan.mjs:PATH_ROLES` по пути, `ROLES` и `rolesOfPlan` удалены, их читатели берут `pathRoles`
+- [x] 1.2 Запись plan.md и `plan-red` судят решение при отметке, которая не держит текст
 
 ### 2. plan-red до окна
 
-- [ ] 2.1 `plan-red` без ответа пишет запись готовности, `marks.mjs:writeReady`, страж и `plan-run` берегут её
+- [>] 2.1 `plan-red` без ответа пишет запись готовности, `marks.mjs:writeReady`, страж и `plan-run` берегут её
 - [ ] 2.2 После окна `plan-red` берёт итоги записи готовности и пишет отметку по ответу владельца
 - [ ] 2.3 Случаи `plan-red` набора шагов переписаны под запись готовности
 
