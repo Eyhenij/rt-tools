@@ -51,14 +51,19 @@ compose() {
 # сервера отказывает. Тот же образ поднимает одноразовую базу пробы.
 CLIENT_IMAGE='postgres:18.3-alpine'
 
-# Команда клиента Postgres в базу узла. Где база, знает только эта функция: служба `db` состава,
-# а где её нет — экземпляр Cloud SQL за `cloud-sql-proxy`. Клиент встаёт в сеть контейнера прокси
+# Служба, за которой база узла: `db` состава, а где её нет — экземпляр Cloud SQL за прокси. Только
+# она это решает; соседи спрашивают её подкомандой `where`.
+side() {
+    if compose config --services | grep -qx db; then echo db; else echo cloud-sql-proxy; fi
+}
+
+# Команда клиента Postgres в базу узла, за службой из `side`. Клиент встаёт в сеть контейнера прокси
 # и ходит на его порт; пароль идёт переменной окружения, а не доводом, и в списке процессов его нет.
 # Ввод передаётся команде: `pg_restore` читает копию с него. Вызывающий без ввода даёт `< /dev/null`,
 # иначе клиент съест ввод сценария, поданного узлу через `bash -s`.
 db() {
     local proxy
-    if compose config --services | grep -qx db; then
+    if [ "$(side)" = db ]; then
         compose exec -T db "$@"
         return
     fi
@@ -74,7 +79,7 @@ db() {
 # Образ одноразовой базы пробы: тот, что у боевой. Где боевая в составе — из состава: разойдясь,
 # две записи проверяли бы загрузку не в ту базу, в которую она пойдёт.
 db_image() {
-    if compose config --services | grep -qx db; then
+    if [ "$(side)" = db ]; then
         compose config --images db
     else
         printf '%s\n' "${CLIENT_IMAGE}"
@@ -142,19 +147,24 @@ probe() {
     docker rm -f -v "${name}" >/dev/null 2>&1 || true
     trap 'docker rm -f -v "${PROBE_NAME}" >/dev/null 2>&1 || true' EXIT
     docker run -d --name "${name}" \
-        -e POSTGRES_USER="${POSTGRES_USER}" -e POSTGRES_PASSWORD="${POSTGRES_PASSWORD}" \
+        -e POSTGRES_USER="${POSTGRES_USER}" -e POSTGRES_PASSWORD \
         -e POSTGRES_DB="${POSTGRES_DB}" "${image}" >/dev/null
     # Готовность по TCP: сервер начальной настройки слушает только сокет и перезапускается.
     for _ in $(seq 1 30); do
         docker exec "${name}" pg_isready -h 127.0.0.1 -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" >/dev/null 2>&1 && break
         sleep 1
     done
-    # Те же ключи, что у боевой загрузки: проба проверяет тот путь, которым пойдёт `load`. Копия
-    # Cloud SQL несёт у столбцов параметр `pg_attver`, которого обычный Postgres пробы не знает:
-    # без этих строк каждая таблица отказала бы целиком, а данные в них те же.
-    docker exec -i "${name}" pg_restore --clean --if-exists --no-owner --no-privileges -f - < "${file}" |
-        sed '/^ALTER TABLE ONLY .* SET (pg_attver=[0-9]*);$/d' |
-        docker exec -i "${name}" psql -X -q -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" > /dev/null
+    # Копия службы `db` идёт тем путём, которым пойдёт `load`, с теми же ключами. Копия Cloud SQL
+    # несёт у столбцов параметр `pg_attver`, которого Postgres пробы не знает: она грузится текстом
+    # без этих строк, и любая другая ошибка загрузки останавливает пробу.
+    if [ "$(side)" = db ]; then
+        docker exec -i "${name}" pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
+            --clean --if-exists --no-owner --no-privileges < "${file}"
+    else
+        docker exec -i "${name}" pg_restore --clean --if-exists --no-owner --no-privileges -f - < "${file}" |
+            sed '/^ALTER TABLE ONLY .* SET (pg_attver=[0-9]*);$/d' |
+            docker exec -i "${name}" psql -X -q -v ON_ERROR_STOP=1 -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" > /dev/null
+    fi
 
     live=$(fingerprint db psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
     probe_side=$(fingerprint docker exec "${name}" psql -U "${POSTGRES_USER}" -d "${POSTGRES_DB}")
@@ -208,8 +218,12 @@ case "${1:-}" in
         db "$@"
         ;;
 
+    where)
+        side
+        ;;
+
     *)
-        echo 'dump: save | load <файл> | probe [<файл>] | client <команда>' >&2
+        echo 'dump: save | load <файл> | probe [<файл>] | client <команда> | where' >&2
         exit 1
         ;;
 esac

@@ -28,16 +28,12 @@ client() {
 }
 
 # Служба, куда смотрит Keycloak, — из адреса базы в его настройках; служба, куда идёт клиент, —
-# `db`, где она есть в составе, иначе прокси. Разойдясь, они сверили бы базу, которой Keycloak
-# не видит: так прогон №13 поднял Keycloak на пустой базе, а люди лежали целыми в другой.
+# ответ `dump.sh where`. Разойдясь, они сверили бы базу, которой Keycloak не видит: так прогон
+# №13 поднял Keycloak на пустой базе, а люди лежали целыми в другой.
 same_base() {
     local keycloak client_side
     keycloak="$(compose config keycloak | sed -n 's#.*KC_DB_URL: jdbc:postgresql://\([^:/]*\).*#\1#p' | head -1)"
-    if compose config --services | grep -qx db; then
-        client_side=db
-    else
-        client_side=cloud-sql-proxy
-    fi
+    client_side="$(bash "${ROOT}/dump.sh" where < /dev/null)"
     if [ "${keycloak}" != "${client_side}" ]; then
         echo "people: Keycloak смотрит в «${keycloak:-?}», а счёт идёт в «${client_side}» — сверять нечего" >&2
         return 1
@@ -106,8 +102,11 @@ case "${1:-}" in
         trap 'rm -f "${now}"' EXIT
         count > "${now}"
         echo "люди после: $(total "${now}")" >&2
-        # Область называется номером строки файла счёта, а не именем: журнал открыт.
-        fewer="$(awk -F'|' 'NR == FNR { now[$1] = $2; next } { n = ($1 in now) ? now[$1] : 0; if (n < $2) printf "  область номер %d: людей было %d, стало %d\n", FNR, $2, n }' "${now}" "${before}")"
+        # Область называется номером строки файла счёта, а не именем: журнал открыт. Нынешний счёт
+        # узнаётся по имени файла, а не по `NR == FNR`: пустой он иначе принял бы прежний за себя.
+        fewer="$(awk -F'|' 'FILENAME == ARGV[1] { now[$1] = $2; next }
+            !($1 in now) { printf "  область номер %d: пропала, людей было %d\n", FNR, $2; next }
+            now[$1] < $2 { printf "  область номер %d: людей было %d, стало %d\n", FNR, $2, now[$1] }' "${now}" "${before}")"
         if [ -n "${fewer}" ]; then
             echo 'people: людей стало меньше — прогон красный:' >&2
             printf '%s\n' "${fewer}" >&2

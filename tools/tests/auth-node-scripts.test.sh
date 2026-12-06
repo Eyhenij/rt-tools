@@ -29,6 +29,13 @@ case "$*" in
     *'pg_restore -f /dev/null'*) [ "$(cat)" = copy ] || exit 1 ;;
     *'pg_restore -U'*) cat > /dev/null; exit "${LOAD_CODE:-0}" ;;
     *'up -d --wait keycloak'*) exit "${UP_CODE:-0}" ;;
+    *'pg_restore --clean --if-exists --no-owner --no-privileges -f -'*)
+        cat > /dev/null
+        printf 'CREATE TABLE t (id int);\nALTER TABLE ONLY public.t ALTER COLUMN id SET (pg_attver=55);\nALTER TABLE ONLY public.t ADD CONSTRAINT k PRIMARY KEY (id);\n' ;;
+    *'ON_ERROR_STOP=1 -U'*) cat > "$LOADED"; exit "${LOAD_CODE:-0}" ;;
+    # Две стороны отпечатка отдают те же строки в разном порядке, как Cloud SQL и база пробы.
+    *'select tablename'*) printf 'a\nb\n' ;;
+    *'union all'*) case "$*" in *'run --rm'*) printf 'b|1|x\na|1|y\n' ;; *) printf 'a|1|y\nb|1|x\n' ;; esac ;;
 esac
 SH
 chmod +x "$WORK/node/bin/docker"
@@ -82,6 +89,20 @@ rm -rf "$WORK/node/dumps"
 CALLS="$WORK/node/calls" PATH="$WORK/node/bin:$PATH" DUMP_NAME=auth bash "$WORK/node/dump.sh" save > /dev/null 2>&1
 report "SC-AUTH-142: the nightly copy is taken through the proxy" \
     "$(ls "$WORK/node/dumps" | grep -c '^auth-.*\.dump$') $(grep -c 'network container:proxy-id .*pg_dump' "$WORK/node/calls")" '1 1'
+probe() {
+    CALLS="$WORK/node/calls"
+    : > "$CALLS"
+    : > "$WORK/node/loaded"
+    CALLS="$CALLS" LOADED="$WORK/node/loaded" PATH="$WORK/node/bin:$PATH" DUMP_NAME=auth \
+        bash "$WORK/node/dump.sh" probe < /dev/null > "$WORK/node/out" 2>&1
+    echo $?
+}
+report "SC-AUTH-142: a copy of Cloud SQL loads into the probe without pg_attver and the rest kept" \
+    "$(probe) $(grep -c pg_attver "$WORK/node/loaded") $(grep -c 'PRIMARY KEY' "$WORK/node/loaded") $(grep -c 'сошлось' "$WORK/node/out")" '0 0 1 1'
+report "SC-AUTH-142: a load error of the probe is red" "$(LOAD_CODE=3 probe) $(grep -c 'сошлось' "$WORK/node/out")" '3 0'
+report "SC-AUTH-142: the probe of a composition with a database service loads as load does" \
+    "$(DB_SERVICE=db probe) $(grep -c 'exec -i mb-dump-probe pg_restore -U' "$WORK/node/calls") $(grep -c 'ON_ERROR_STOP' "$WORK/node/calls")" '0 1 0'
+report "SC-AUTH-142: the password of the probe base is in no argument" "$(probe > /dev/null; grep -c 'hidden-password' "$WORK/node/calls")" 0
 
 # --- the count of people ------------------------------------------------------------------------
 
@@ -121,6 +142,13 @@ report "SC-AUTH-141: fewer people in one realm is red and names its number" \
     "$(people fewer check "$WORK/people/before") $(said 'область номер 2: людей было 3, стало 0') $(said 'r-beta')" 'exit=1 1 0'
 printf 'r-alpha|2\n' > "$WORK/people/gone"
 report "SC-AUTH-141: a realm gone is red" "$(people gone check "$WORK/people/before")" 'exit=1'
+printf 'r-alpha|2\nr-empty|0\n' > "$WORK/people/with-empty"
+printf 'r-alpha|2\n' > "$WORK/people/empty-gone"
+report "SC-AUTH-141: a realm gone that had no people is red" \
+    "$(people empty-gone check "$WORK/people/with-empty") $(said 'область номер 2: пропала')" 'exit=1 1'
+: > "$WORK/people/none-after"
+report "SC-AUTH-141: no realm at all after the restart is red" \
+    "$(people none-after check "$WORK/people/before") $(said 'люди после: областей 0, людей 0')" 'exit=1 1'
 report "SC-AUTH-141: a check without the count before is refused" "$(people before-db check "$WORK/people/none")" 'exit=1'
 report "SC-AUTH-141: Keycloak looking at another base is refused" \
     "$(KC_HOST=db people before-db count | tail -1) $(said 'сверять нечего')" 'exit=1 1'

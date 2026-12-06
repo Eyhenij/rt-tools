@@ -130,4 +130,5 @@ Given a composition of the node with a database service or with the Cloud SQL pr
 When the copy, its check or the way back calls the database
 Then the call goes into the database service where it stands, otherwise into the network of the
 running proxy with the password in no argument, and a proxy that is not running is named and nothing
-is called
+is called; the probe loads a copy of Cloud SQL without its column parameters `pg_attver`, any other
+load error is red, and a copy of a database service loads into the probe as `load` loads it

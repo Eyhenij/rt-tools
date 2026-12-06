@@ -54,7 +54,7 @@ if ! printf '%s\n' "${images}" | grep -qE "keycloak:${version//./\\.}([-@]|$)"; 
     echo "restore: на узле состав не с Keycloak ${version}. Сперва выкати прежний состав. Ничего не изменено." >&2
     exit 1
 fi
-if ! db pg_isready -U "${POSTGRES_USER}" > /dev/null; then
+if ! db pg_isready -U "${POSTGRES_USER}" < /dev/null > /dev/null; then
     echo 'restore: база не отвечает. Ничего не изменено.' >&2
     exit 1
 fi
@@ -67,7 +67,7 @@ fi
 compose stop keycloak
 # `if exists`: прогон, оборванный между удалением и созданием, повторяется той же командой.
 db psql -U "${POSTGRES_USER}" -d postgres -v ON_ERROR_STOP=1 \
-    -c "drop database if exists \"${POSTGRES_DB}\" with (force)" -c "create database \"${POSTGRES_DB}\""
+    -c "drop database if exists \"${POSTGRES_DB}\" with (force)" -c "create database \"${POSTGRES_DB}\"" < /dev/null
 db pg_restore -U "${POSTGRES_USER}" -d "${POSTGRES_DB}" \
     --no-owner --no-privileges --exit-on-error < "${file}"
 echo "restore: база загружена из ${file}"
