@@ -442,6 +442,15 @@ report "SC-AK-1268 — в конце хода текст уходит в сис�
 report "SC-AK-1268 — в конце хода поля контекста нет" \
     "$(printf '%s' "$STOP_OUT" | jq -r 'has("hookSpecificOutput")' 2>/dev/null)" false
 rm -f "$DISPATCH_DIR/a_note.sh" "$DISPATCH_DIR/b_note.sh"
+# Перед сжатием простой текст — указания итогу: системное сообщение до итога не доходит.
+say_branch a_other PreCompact 'второй текст'
+say_branch b_handoff PreCompact 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+PRE_OUT="$(dispatch_says PreCompact '{"cwd":"/tmp","trigger":"auto"}')"
+report "SC-AK-2385 — две ветви перед сжатием: ответ — простой текст, приказ первым" \
+    "$(printf '%s' "$PRE_OUT" | head -n 1)" 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+report "SC-AK-2385 — перед сжатием системного сообщения нет, оба текста на месте" \
+    "$(printf '%s' "$PRE_OUT" | grep -c 'systemMessage'):$(printf '%s' "$PRE_OUT" | grep -c 'второй текст')" '0:1'
+rm -f "$DISPATCH_DIR/a_other.sh" "$DISPATCH_DIR/b_handoff.sh"
 
 # --- SC-AK-1945 — защита с метками слияния называет команду восстановления --------------------------
 marked_guard() {

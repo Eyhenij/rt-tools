@@ -167,6 +167,24 @@ else
 fi
 rm -rf "$BARE"
 
+# SC-AK-2331…SC-AK-2333 — ответ хука — указания итогу сжатия: приказ первой строкой, путь передачи,
+# состояние и следующий шаг; ручное сжатие получает тот же текст; длинный ход режется в потолке.
+said_of() { printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"; rm -f "$HANDOFF"; printf '%s' "$(compact_in "$1")" | "$HOOKS/handoff-write.sh" 2>/dev/null; }
+mkdir -p "$REPO/.claude/skills/task-delivery-loop" && printf '# x\n' > "$REPO/.claude/skills/task-delivery-loop/SKILL.md"
+AUTO="$(RT_START_RULES=task-delivery-loop said_of auto)"
+report 'SC-AK-2331 — указания называют путь передачи, состояние и следующий шаг' \
+    "$(printf '%s' "$AUTO" | grep -c 'handover `docs/tasks/RT-1-probe/progress.md`.*state «`этап-идёт`».*next step «сценарии хука»')" 1
+report 'SC-AK-2332 — первая строка указаний — приказ загрузить оба правила начала' \
+    "$(printf '%s' "$AUTO" | head -n 1)" 'First, before any other call: load the rules `task-flow` and `task-delivery-loop` by the tool Skill.'
+report 'SC-AK-2333 — ручное сжатие получает те же указания' "$(RT_START_RULES=task-delivery-loop said_of manual)" "$AUTO"
+LONG="$(i=0; while [ "$i" -lt 400 ]; do printf 'шаг '; i=$((i + 1)); done)"
+printf '# Ход работы\n\n## Где стоим\n\n- **Состояние:** `этап-идёт`\n- **Следующий шаг:** %s\n' "$LONG" > "$PROGRESS"
+said="$(rm -f "$HANDOFF"; printf '%s' "$(compact_in)" | RT_START_RULES=task-delivery-loop "$HOOKS/handoff-write.sh" 2>/dev/null)"
+report 'SC-AK-2332 — длинный следующий шаг режется: указания в потолке 1000 символов' \
+    "$([ "$(printf '%s' "$said" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 1000 ] && echo да || echo нет)" да
+printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"
+rm -rf "$REPO/.claude/skills/task-delivery-loop"
+
 # SC-AK-2095, SC-AK-2096 — набор перед отправкой этой копии жив: передача уходит в запасной файл.
 MARK="$(git -C "$REPO" rev-parse --absolute-git-dir)/rt-push-ahead.pid"
 FAKE="$(mktemp -d)"
@@ -180,6 +198,9 @@ section_and_file() {
     [ -f "$HANDOFF" ] && printf ':file' || printf ':none'
 }
 printf '%s\n' "$SET_PID" > "$MARK"
+said="$(rm -f "$HANDOFF"; printf '%s\n' "$PROGRESS_TEXT" > "$PROGRESS"; printf '%s' "$(compact_in)" | "$HOOKS/handoff-write.sh" 2>/dev/null)"
+report 'SC-AK-2334 — под живым набором указания называют файл вне дерева, не ход работы' \
+    "$(printf '%s' "$said" | grep -c 'handover `.claude/handoff/RT-1-probe.md`')" 1
 run_hook "$(compact_in)"
 report 'SC-AK-2095 — под живым набором ход задачи не трогается, передача в запасном файле' "$(section_and_file)" '0:file'
 report 'SC-AK-2095 — запасной файл под набором несёт метку набора' "$(head -1 "$HANDOFF" 2>/dev/null)" '<!-- rt-handoff: written while a push set ran -->'

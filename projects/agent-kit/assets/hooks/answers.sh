@@ -81,6 +81,24 @@ rt_answer_places() {
     done | LC_ALL=C sort | cut -f2-
 }
 
+# Before a compaction the host passes plain text to the summary as its instructions, and a system
+# message reaches the session and misses the summary. So there the answers stay plain text with any
+# number of branches: the texts joined by an empty line, the order to load the rules of the beginning
+# first, and the text of an object taken from its message or context field.
+#   rt_answer_plain <the answers, a JSON string per line>
+rt_answer_plain() {
+    printf '%s' "$1" | jq -rs '
+        map(. as $s | (try ($s | fromjson) catch null) as $j
+            | if ($j | type) == "object"
+              then ($j.systemMessage // $j.hookSpecificOutput.additionalContext? // "")
+              else $s end
+            | sub("\\s+$"; ""))
+        | map(select(length > 0))
+        | (map(select(startswith("First, before any other call"))) + map(select(startswith("First, before any other call") | not)))
+        | join("\n\n")
+    ' 2>/dev/null
+}
+
 # Prints what is kept: one answer as it is, several merged into one; at the start of a session even one
 # answer becomes an object with the context field. Where the merge has no parser, the glued output is
 # better than silence.
@@ -88,7 +106,11 @@ rt_answer_places() {
 rt_answer_print() {
     local merged="" least=2
     [ "$1" = SessionStart ] && least=1
-    [ "$rt_answer_count" -ge "$least" ] && merged="$(rt_answer_merge "$1" "$rt_answer_kept")"
+    if [ "$1" = PreCompact ] && [ "$rt_answer_count" -ge 2 ]; then
+        merged="$(rt_answer_plain "$rt_answer_kept")"
+    elif [ "$rt_answer_count" -ge "$least" ]; then
+        merged="$(rt_answer_merge "$1" "$rt_answer_kept")"
+    fi
     if [ -n "$merged" ]; then
         printf '%s\n' "$merged"
     elif [ -n "$rt_answer_collected" ]; then

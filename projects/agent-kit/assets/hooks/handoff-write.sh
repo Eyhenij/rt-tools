@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreCompact .*
-# Requires: hooks/profile-check.sh
+# Requires: hooks/profile-check.sh, hooks/facts-start.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
 #
 # A session ends in two ways: the executor brings the work to a point and writes the handover
@@ -115,6 +115,32 @@ target="$root/$handoff_dir/$handoff_name.md"
 # The heading of the section in the progress: the previous handover is found by it.
 section='## Handover of the session'
 
+# The answer of the hook is the instructions for the summary of the compaction: the host passes the
+# plain text of a hook before compaction to the summary, and the summary is the first text the session
+# reads after it. It holds only what it was told to keep, so it is told three things: the order to load
+# the rules of the beginning, opening the text; the path of the handover; the state and the next step.
+# A manual compaction gets the same text: the words the owner typed after the command stay theirs, the
+# host adds these to them. The text keeps within its ceiling — the host cuts an answer past its limit
+# and takes the tail — so the state and the next step are cut first.
+#   instructions <path of the handover, from the root of the copy>
+instructions() {
+    local names="" rule cut="${RT_COMPACT_LINE:-300}"
+    # shellcheck disable=SC1091
+    if . "$rt_hooks_dir/facts-start.sh" 2>/dev/null; then
+        for rule in $(rt_start_rules); do
+            [ "$rule" = "${RT_TASK_FLOW_RULE:-task-flow}" ] || [ -f "$root/${RT_RULES_DIR:-.claude/skills}/$rule/SKILL.md" ] || continue
+            names="${names}${names:+ and }\`$rule\`"
+        done
+    fi
+    [ -n "$names" ] && printf 'First, before any other call: load the rules %s by the tool Skill.\n' "$names"
+    printf 'Instructions for the summary of this compaction: open the summary with the line above, word for word. Name the handover `%s` as the first file to read after the compaction' "$1"
+    if [ -n "$state" ]; then
+        printf '; keep the state «%s»' "${state:0:$cut}"
+        [ -n "$next_step" ] && printf ' and the next step «%s»' "${next_step:0:$cut}"
+    fi
+    printf '.\n'
+}
+
 # The handover is assembled into a temporary file: the section and the fallback path write one and
 # the same thing, and no second assembly is made for the second place.
 scratch="$(mktemp 2>/dev/null)" || exit 0
@@ -196,6 +222,7 @@ if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
         && { [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ] && rm -f "$target"; }
 
     rm -f "$scratch" "$kept"
+    instructions "$tasks_dir/$branch/progress.md"
     exit 0
 fi
 
@@ -212,9 +239,10 @@ if [ -n "$progress" ] && [ -f "$progress" ]; then
       if [ -n "$earlier" ]; then printf '\n%s\n\n%s\n' "$by_hand" "$earlier"; fi; } > "$target.rt-handoff" 2>/dev/null \
         && mv "$target.rt-handoff" "$target" 2>/dev/null || rm -f "$target.rt-handoff"
     rm -f "$scratch"
+    instructions "$handoff_dir/$handoff_name.md"
     exit 0
 fi
 
-mv "$scratch" "$target" 2>/dev/null || rm -f "$scratch"
+mv "$scratch" "$target" 2>/dev/null && instructions "$handoff_dir/$handoff_name.md" || rm -f "$scratch"
 
 exit 0
