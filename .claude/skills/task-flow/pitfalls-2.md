@@ -1,4 +1,4 @@
-<!-- rt-kit v0.45.1 · pitfalls/task-flow.2.md · 7c103846d91d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.45.1 · pitfalls/task-flow.2.md · 340905b43502 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -220,8 +220,8 @@ flowchart TD
   the two lists: a reworded name reads as a different step.
 - **Exactly one step carries the mark of going on right now, while any step is not done.** Marked on
   none, the progress says the work stands; marked on two, it says nothing at all.
-- **A word for a new notion is looked up in the tree's glossary.** It goes into the context whole
-  at session start, so "did not read it" is never a ground.
+- **A word for a new notion is looked up in the tree's glossary.** Its path comes at session start,
+  and the file is read before a word it may hold, so "did not read it" is never a ground.
 - **The task folder is created as a draft and gets its number by a command.** Until the grill ends,
   how many tasks come out is unknown, so the number never comes first.
 - **An abandoned grill is visible.** A draft older than a week is listed by the work queue audit.
