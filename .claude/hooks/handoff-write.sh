@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/handoff-write.sh · f2e71b9f122c · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/handoff-write.sh · 5ef61373c862 · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
 # Requires: hooks/profile-check.sh, hooks/facts-start.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
@@ -123,8 +123,8 @@ section='## Handover of the session'
 # A manual compaction gets the same text: the words the owner typed after the command stay theirs, the
 # host adds these to them. The text keeps within its ceiling — the host cuts an answer past its limit
 # and takes the tail — so the state and the next step are cut first.
-#   instructions <path of the handover, from the root of the copy>
-instructions() {
+#   rt_handoff_instructions <path of the handover, from the root of the copy>
+rt_handoff_instructions() {
     local names="" rule cut="${RT_COMPACT_LINE:-300}"
     # shellcheck disable=SC1091
     if . "$rt_hooks_dir/facts-start.sh" 2>/dev/null; then
@@ -223,7 +223,7 @@ if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
         && { [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ] && rm -f "$target"; }
 
     rm -f "$scratch" "$kept"
-    instructions "$tasks_dir/$branch/progress.md"
+    rt_handoff_instructions "$tasks_dir/$branch/progress.md"
     exit 0
 fi
 
@@ -240,10 +240,10 @@ if [ -n "$progress" ] && [ -f "$progress" ]; then
       if [ -n "$earlier" ]; then printf '\n%s\n\n%s\n' "$by_hand" "$earlier"; fi; } > "$target.rt-handoff" 2>/dev/null \
         && mv "$target.rt-handoff" "$target" 2>/dev/null || rm -f "$target.rt-handoff"
     rm -f "$scratch"
-    instructions "$handoff_dir/$handoff_name.md"
+    rt_handoff_instructions "$handoff_dir/$handoff_name.md"
     exit 0
 fi
 
-mv "$scratch" "$target" 2>/dev/null && instructions "$handoff_dir/$handoff_name.md" || rm -f "$scratch"
+mv "$scratch" "$target" 2>/dev/null && rt_handoff_instructions "$handoff_dir/$handoff_name.md" || rm -f "$scratch"
 
 exit 0

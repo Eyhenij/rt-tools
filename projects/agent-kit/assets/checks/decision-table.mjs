@@ -229,6 +229,10 @@ function runProbe(row, extraEnv = {}) {
         'probe_err="$(mktemp)"',
         row.probe.setup ?? '',
         `json="$(${row.probe.input})"`,
+        // A row of the rules gate speaks of the rule of an area. The start requirement refuses every
+        // call on a task branch before it, and it is held by its own suite: the copy of the probe
+        // counts as the main branch.
+        row.hook === 'skill-gate.sh' ? 'copy="$(printf \'%s\' "$json" | jq -r \'.cwd // empty\')"; export RT_MAIN_BRANCH="$(git -C "${copy:-${CLAUDE_PROJECT_DIR:-.}}" symbolic-ref --quiet --short HEAD 2>/dev/null)"' : '',
         `out="$(printf '%s' "$json" | "$HOOKS/${row.hook}" 2>"$probe_err")"; code=$?`,
         `if [ "$code" = 2 ]; then echo deny; elif [ -z "$out" ]; then echo allow; else printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // .hookSpecificOutput.decision.behavior // .decision // "allow"' | sed 's/^block$/deny/'; fi`,
         `printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // .hookSpecificOutput.decision.message // .reason // empty' 2>/dev/null | tr '\\n' ' '`,

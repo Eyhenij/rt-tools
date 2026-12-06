@@ -179,13 +179,23 @@ describe('sync', () => {
         expect(readFileSync(hook, 'utf8')).toBe(before);
     });
 
-    it('SC-AK-2341 — сверка называет сумму потолков старта и предел, который та переросла', () => {
+    it('SC-AK-2384 — сверка называет сумму потолков старта и предел, который та переросла', () => {
         start();
         sync(env, false);
         put(CONFIG_PATH, JSON.stringify({ ...JSON.parse(get(CONFIG_PATH)), startLimit: 100 }));
         const outcome: IOutcomeOfCommand = sync(env, true);
 
         expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain('startLimit дерева 100');
+    });
+
+    it('SC-AK-2384 — раскладка сверх startLimit дерева отказывает строкой с суммой и пределом', () => {
+        start();
+        put(CONFIG_PATH, JSON.stringify({ ...JSON.parse(get(CONFIG_PATH)), startLimit: 100 }));
+        const outcome: IOutcomeOfCommand = sync(env, false);
+
+        expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain('раскладка не начата: вывод старта не укладывается в предел');
         expect(said(outcome)).toContain('startLimit дерева 100');
     });
 

@@ -33,13 +33,19 @@ for rule in $(rt_start_rules); do
 done
 [ -n "$names" ] || exit 0
 
-branch="$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null)"
-main="$(rt_fact_main_branch "$root")"
-if [ -n "$branch" ] && [ "$branch" != "$main" ]; then
-    line="First, before any other call: load the rules $names by the Skill tool. On this task branch the first call is refused until they are loaded, and again after every compaction."
-else
-    line="When work starts: load the rules $names by the Skill tool before the first edit. This is the main branch; a task branch refuses the first call until they are loaded."
-fi
+# The order line for the branch of the copy: a task branch refuses the first call, the main one does not.
+#   rt_start_order_line <the rules, in backticks and joined by «and»>
+rt_start_order_line() {
+    local branch main
+    branch="$(git -C "$root" symbolic-ref --quiet --short HEAD 2>/dev/null)"
+    main="$(rt_fact_main_branch "$root")"
+    if [ -n "$branch" ] && [ "$branch" != "$main" ]; then
+        printf 'First, before any other call: load the rules %s by the Skill tool. On this task branch the first call is refused until they are loaded, and again after every compaction.' "$1"
+    else
+        printf 'When work starts: load the rules %s by the Skill tool before the first edit. This is the main branch; a task branch refuses the first call until they are loaded.' "$1"
+    fi
+}
+line="$(rt_start_order_line "$names")"
 
 mark="${TMPDIR:-/tmp}/claude-skill-gate-unwritten"
 if [ -f "$mark" ]; then

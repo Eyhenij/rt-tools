@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.45.1 · hooks/skill-gate.sh · 56b2df179110 · правится надстройкой, не здесь
+# rt-kit v0.45.1 · hooks/skill-gate.sh · 0a8f4a915bd3 · правится надстройкой, не здесь
 # rt-hook: PreToolUse .*
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/write-targets.sh, hooks/skill-gate-start.sh
 # The rules gate: it does not let a file be edited until the rule it falls under has been loaded.
@@ -45,8 +45,7 @@ tool="$(rt_hook_tool)"
 # Every call meets the start requirement first; past it only the tools of an area go on.
 # shellcheck disable=SC1091
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/skill-gate-start.sh" 2>/dev/null
-command -v rt_gate_start >/dev/null 2>&1 && rt_gate_start && exit 0
-command -v rt_gate_area_tool >/dev/null 2>&1 && ! rt_gate_area_tool "$tool" && exit 0
+command -v rt_gate_start >/dev/null 2>&1 && { rt_gate_start || ! rt_gate_area_tool "$tool"; } && exit 0
 
 # The default map is looked for next to the hook itself too: they travel together.
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

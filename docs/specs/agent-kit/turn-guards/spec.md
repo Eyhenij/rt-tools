@@ -51,7 +51,8 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 - **While the owner's stop stands, a turn no word of the owner opened does no work.** A notice of a
   task, a line of `Monitor` or a message of another session opens a turn the host starts by itself;
   in it every call is refused except the take-down of own background — `TaskStop`, `KillShell`,
-  `KillBash`, `CronDelete`, `CronList`, `ToolSearch`, `TaskOutput`. A turn the owner opened by a bare
+  `KillBash`, `CronDelete`, `CronList`, `ToolSearch`, `TaskOutput`, read from the one list the start
+  requirement reads too (`rule-gate-start`). A turn the owner opened by a bare
   stop — Esc, «стоп», `/stop`, «стоп, ничего не делай», any word that set the stop with no question and
   no word of `words.stay` — is the same; one opened by any other word of theirs carries it out, a
   question and «Стоп. Пиши инцидент» too. A word queued before the stop and delivered

@@ -90,6 +90,39 @@
 - **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/spec.md` — подобласть, которую создаёт шаг 13.2.
 - **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/scenarios.md` — сценарии той же подобласти, шаг 13.2.
 - **Файл добавлен:** `docs/specs/agent-kit/rule-gate-start/implementation.md` — привязка той же подобласти, шаг 13.2.
+- **Файл добавлен:** `docs/specs/agent-kit/delivery-tree/spec.md` — шаг 13.4: главная ветка из окружения и профиля.
+- **Файл добавлен:** `docs/specs/agent-kit/delivery-tree/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-entry/spec.md` — шаг 13.4: передача текстом в потолке и путём сверх него.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-entry/scenarios.md` — шаг 13.4, сценарии той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-entry/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/spec.md` — шаг 13.4: гард входа из передачи читает одну запись правил.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/guards/spec.md` — шаг 13.4: «Где стоим» в потолке, список снятия фона.
+- **Файл добавлен:** `docs/specs/agent-kit/guards/scenarios.md` — шаг 13.4, сценарии SC-AK-909 и SC-AK-722.
+- **Файл добавлен:** `docs/specs/agent-kit/laws/spec.md` — шаг 13.4: индекс законов в потолке, сверх него путём.
+- **Файл добавлен:** `docs/specs/agent-kit/laws/scenarios.md` — шаг 13.4, сценарий SC-AK-1005.
+- **Файл добавлен:** `docs/specs/agent-kit/texts/spec.md` — шаг 13.4: словарь больше не идёт в контекст целиком.
+- **Файл добавлен:** `docs/specs/agent-kit/texts/scenarios.md` — шаг 13.4, сценарии той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/texts/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/context-cost/spec.md` — шаг 13.4: счёт каждого хука старта открытым вопросом.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate/spec.md` — шаг 13.4: гейт судит любой инструмент на ветке задачи.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate/scenarios.md` — шаг 13.4: строка перезарядки, SC-AK-1224.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate-delivery/spec.md` — шаг 13.4: причина отказа `start`.
+- **Файл добавлен:** `docs/specs/agent-kit/rule-gate-delivery/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/dispatch/spec.md` — шаг 13.4: место ветвей старта, простой текст перед сжатием.
+- **Файл добавлен:** `docs/specs/agent-kit/dispatch/implementation.md` — шаг 13.4, привязка той же статьи.
+- **Файл добавлен:** `docs/specs/agent-kit/decision-table/spec.md` — шаг 13.5: строка хука приказа.
+- **Файл добавлен:** `docs/specs/agent-kit/spec.md` — шаги 13.1 и 13.2: домен называет две новые подобласти.
+- **Файл добавлен:** `docs/specs/agent-kit/scenarios.md` — шаги 13.1 и 13.2: указатель сценариев домена.
+- **Файл добавлен:** `projects/agent-kit/assets/checks/decision-table.mjs` — пробы строк гейта правил
+  ставят копию пробы главной веткой: требование начала отказывало им раньше правила области, и сверка
+  таблицы (SC-AK-1563) краснела на 31 строке. Требование начала держит свой набор. Этап 9.
+- **Решение: набор строки приказа дерева идёт под SC-AK-2357, а SC-AK-2386 остаётся живой проверке
+  этапа 12, как назначает строка Input плана.** Шаг 11.5 читает число случаев, номер в нём не судится.
+- **Решение: функции хуков приказа и передачи названы, как их называет строка Modules плана —
+  `rt_start_order_line` и `rt_handoff_instructions`.** Находка `qa-engineer` на чтении ревизии: без этих
+  имён сверка кода с решением плана в конце этапов не нашла бы их мест.
 - **Проверка шага 1.7 заменена:** `sed -nE 's/^- Замер без перезапуска: ([0-9]+)$/\1/p' docs/tasks/RT-3965-start-context-rules-load/progress.md` → >= 1
 - **Решение: порог остановки окна дерева поднимается до 60 % при автосжатии на 50 %, страж не
   правится — допущение, владелец увидит в окне одобрения.** При равных порогах страж с 40 % велит

@@ -1,6 +1,6 @@
 # The cost of context is counted by a command
 
-**Status:** in force · **Revision:** 8 November 2026 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 6 December 2026 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `project-documentation`
 **Procedures:** none
@@ -136,8 +136,16 @@ Not applicable: the command counts one tree — the one from whose root it was c
 - **Q-2. What counts as "the heaviest" without the argument `--rule`.** Today it is the rule with
   the largest file. The second option: the one loaded more often than the rest by the observations
   digest. It is settled when the digest has accumulated enough days.
+- **Q-3. Whether the cost of the entry counts every start hook.** Today the command runs three of
+  them: the glossary, the entry of the turn and the index of the laws. The start output has eight
+  parts under declared ceilings, see `start-output`, and the glossary prints its path and one section
+  now, not the whole file: the number the command names is lower than what a session gets. The
+  glossary is still counted by the output of its hook, as `SC-AK-616` promises.
 
 ## History of changes
+
+- 2026-12-06 — the start hooks print their parts within ceilings; whether the cost of the entry
+  counts all of them is left open as `Q-3` (RT-3965).
 
 - 2026-11-08 — the sending of the day lines reads the cost of the entry, and the command stays
   away from the network.
