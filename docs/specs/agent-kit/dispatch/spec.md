@@ -1,6 +1,6 @@
 # The dispatcher of the agent's events
 
-**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
 **Depends on:** `layout` — the record of the declaration is written by the layout
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -172,6 +172,14 @@ edit guards and the turn-closing guards.
   under nvm and does not run, no command is offered: installing it again changes nothing, and the
   refusal asks the owner to reinstall it. Another installed version that serves and does not run is
   named beside the command, with the reinstall for an install that answers it stands already.
+- **With no runnable binary of the kit, a tool call, the permission window and the end of a turn are
+  refused.** On every event the dispatcher starts `rt-kit --version` once, from
+  `.claude/rt-kit/bin/rt-kit`, which `agent-kit sync` lays. An answer that does not begin with
+  `rt-kit ` counts as no binary; a binary of another version runs, and `sync --check` names it. The refusal names the platform and the install command: `binaryInstall` of
+  `.claude/rt-kit.json`, else `npx agent-kit sync`. That command passes alone in the call, and the
+  way out of a merge passes too. On a platform outside darwin-arm64, darwin-x64, linux-x64 and
+  linux-arm64 the refusal names the four. Any other event is told what went unjudged. Scenarios
+  SC-AK-2411, SC-AK-2412 and SC-AK-2413, held by the subdomain `rust-binary`.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.
@@ -326,6 +334,9 @@ Not applicable.
   closed: the start hooks declare their places.
 
 ## History of changes
+
+- 2026-12-07 — task RT-3998: the dispatcher refuses an event with no runnable binary `rt-kit` and
+  names the install command. Scenarios SC-AK-2411, SC-AK-2412 and SC-AK-2413.
 
 - 2026-12-06 — task RT-3965: the start branches go in their declared places by bytes, every start
   answer is an object with the context field, and the answers before a compaction stay plain text.

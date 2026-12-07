@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, statSync,
 import { join } from 'node:path';
 
 import { IAsset, collectAssets } from './assets.js';
+import { BINARY_TARGET } from './binary.js';
 import { ICargoOverride } from './cargo.js';
 import { cascadeCuts, ICascadeCut, IIdleSkip } from './cascade.js';
 import { IBrokenLink, IEntryOfCatalog, IGapOfVariant, isChosen, readCatalog } from './catalog.js';
@@ -864,6 +865,15 @@ function staleOverrideLines(root: string, assetsDir: string): string[] {
     ];
 }
 
+/** Бинарник диспетчера, которого нет или чья версия не та: без него хуки отказывают событиям. */
+const binaryLines: (result: ISyncResult, install: string) => readonly string[] = (
+    result: ISyncResult,
+    install: string
+): readonly string[] =>
+    result.binary
+        ? [`  ${result.binary}`, `  без ${BINARY_TARGET} диспетчер отказывает вызовам и концу хода`, `  кладёт его \`${install}\``]
+        : [];
+
 /** Ответ `sync --check`: расхождения считаются, на диск не пишется ничего. */
 function syncCheck(config: IConfig, root: string, version: string, assetsDir: string): IOutcomeOfCommand {
     {
@@ -896,7 +906,8 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
             result.drifted.length +
             result.short.length +
             result.agentUnbound.length +
-            result.agentDrifted.filter((drift: IAgentDrift): boolean => drift.refused).length;
+            result.agentDrifted.filter((drift: IAgentDrift): boolean => drift.refused).length +
+            (result.binary ? 1 : 0);
         if (!count) {
             return {
                 code: 0,
@@ -904,7 +915,10 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
             };
         }
 
-        return { code: 1, lines: [`sync --check: расхождений ${count}`, ...describe(result)] };
+        return {
+            code: 1,
+            lines: [`sync --check: расхождений ${count}`, ...binaryLines(result, config.binaryInstall), ...describe(result)],
+        };
     }
 }
 
@@ -926,6 +940,9 @@ function layoutRefusal(result: ISyncResult): IOutcomeOfCommand | null {
             code: 1,
             lines: ['раскладка не начата: вывод старта не укладывается в предел', ...startLines(result)],
         };
+    }
+    if (result.binary) {
+        return { code: 1, lines: ['раскладка не начата: бинарник диспетчера положить не из чего', `  ${result.binary}`] };
     }
 
     return null;

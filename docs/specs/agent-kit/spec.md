@@ -94,6 +94,7 @@ subdomains are the ones the rule groups had already drawn.
 | [The publish checks](publish-checks/spec.md)                             | imports from neighbours against the published version of the neighbour, the lock after publish    |
 | [The entry into the specs by a resource name](specs-entry/spec.md)       | by the name of a resource the spec about it is found; the resources no spec speaks of             |
 | [The judgement of a proposal against the spec](proposal-verdict/spec.md) | the comparison of a proposal with the spec, the three outcomes and the trace of the comparison    |
+| [The fast binary of the kit](rust-binary/spec.md)                        | the Rust build and its pin, four platform packages, the layout and the refusal without a binary   |
 
 ## What is out of scope
 

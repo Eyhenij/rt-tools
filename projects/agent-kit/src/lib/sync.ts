@@ -9,6 +9,7 @@ import { chmodSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileS
 import { dirname, join, relative } from 'node:path';
 
 import { collectAssets, IAsset, targetOf } from './assets.js';
+import { binaryFault, ILaidBinary, layBinary } from './binary.js';
 import { ICascadeCut, IIdleSkip, cascadeCuts, idleSkips, namedButCut } from './cascade.js';
 import { brokenLinks, IBrokenLink, IEntryOfCatalog, IGapOfVariant, isExecutable, readCatalog, variantGaps } from './catalog.js';
 import {
@@ -156,6 +157,8 @@ export interface ISyncResult {
     readonly short: readonly IShortTimeout[];
     /** Что запись модельных проверок сделала с настройкой. `null` — раскладки не было. */
     readonly agentBound: IAgentBindResult | null;
+    /** Бинарник диспетчера, которого нет или чья версия не та; `null` — он на месте или диспетчер не взят. */
+    readonly binary: string | null;
 }
 
 /** Шаблон черновика компаньона — тот же, что пакет кладёт проекту в шаблоны. */
@@ -343,6 +346,10 @@ function strayOverrides(root: string, assetsDir: string): string[] {
  */
 const HOOKS_KIND: string = 'hooks';
 
+/** Бинарник нужен диспетчеру: дерево, не взявшее его, бинарника не получает и не сверяет. */
+const takesDispatcher: (config: IConfig, assetsDir: string) => boolean = (config: IConfig, assetsDir: string): boolean =>
+    collectAssets(config, assetsDir).some((asset: IAsset): boolean => asset.id === 'hooks/dispatch.sh');
+
 export function planSync(config: IConfig, root: string, version: string, assetsDir: string): ISyncResult {
     const planned: IPlanned[] = [];
     const missing: Map<string, readonly string[]> = new Map();
@@ -401,6 +408,7 @@ export function planSync(config: IConfig, root: string, version: string, assetsD
         written: [],
         bound: null,
         agentBound: null,
+        binary: takesDispatcher(config, assetsDir) ? binaryFault(root, version) : null,
     };
 }
 
@@ -431,8 +439,9 @@ export function runSync(config: IConfig, root: string, version: string, assetsDi
     const blocked: boolean = [result.missing.size, result.gaps.length, result.ambiguous.length, result.start.length].some(
         (count: number): boolean => count > 0
     );
+    // Бинарник при отказе не судится: раскладка не начата, и класть его ещё не пробовали.
     if (blocked || result.planned.some((entry: IPlanned): boolean => isRefusal(entry.outcome))) {
-        return result;
+        return { ...result, binary: null };
     }
 
     // Право на запуск переносится с файла в пакете. Без него гард отвечает отказом доступа, то
@@ -444,7 +453,12 @@ export function runSync(config: IConfig, root: string, version: string, assetsDi
             .map((asset: IAsset): string => asset.id)
     );
 
-    const written: string[] = [];
+    // Бинарник ложится до хуков: диспетчер, легший раньше него, отказывал бы каждому событию.
+    const laid: ILaidBinary = takesDispatcher(config, assetsDir) ? layBinary(root, dirname(assetsDir)) : { written: [], fault: null };
+    if (laid.fault) {
+        return { ...result, binary: laid.fault };
+    }
+    const written: string[] = [...laid.written];
     for (const entry of result.planned) {
         if (writePlanned(root, entry, executable)) {
             written.push(entry.path);
@@ -472,7 +486,7 @@ export function runSync(config: IConfig, root: string, version: string, assetsDi
     // получает её запись всё равно.
     const agentBound: IAgentBindResult = bindAgentChecks(agentChecksIn(config, assetsDir), root);
 
-    return { ...result, written, bound, agentBound };
+    return { ...result, written, bound, agentBound, binary: null };
 }
 
 export const pendingOf: (result: ISyncResult) => readonly IPlanned[] = (result: ISyncResult): readonly IPlanned[] =>

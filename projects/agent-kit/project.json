@@ -40,6 +40,13 @@
         ]
       }
     },
+    "build-native": {
+      "executor": "nx:run-commands",
+      "outputs": ["{workspaceRoot}/dist/agent-kit/native"],
+      "options": {
+        "command": "node tools/agent-kit-platforms.mjs --build"
+      }
+    },
     "lint": {
       "executor": "@nx/eslint:lint"
     },
