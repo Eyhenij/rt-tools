@@ -153,3 +153,35 @@ When `plan-drift-call` runs
 Then `package.json` and `.npmrc` pass, while `delivery` and sub/package.json are refused by name; a plan without `package.json` refuses the branch with «файлы вне плана: package.json»
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2406 — a merged task is judged by the last version of its plan
+
+Given an epic branch with a task merged by the button. Its plan was edited after the first commit, and its folder was taken apart before the merge
+When the end of the turn judges the epic branch
+Then a file the edit added to the footprint passes. A file only the first version named is refused with the task key, and a file outside both versions is refused as before
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2407 — a task branch from a merge of the main branch the server epic lacks
+
+Given an epic branch with the main branch merged into it locally and not sent, and a task branch taken from that merge
+When `plan-drift-call` judges the task branch
+Then the files of the main branch and of the epic are not the task's, and the branch passes. Its own file outside the plan is refused. An edit inside that merge, in a file only one side changed, is refused too
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2408 — a merge by the button carries a merge of the main branch
+
+Given a task branch carrying a merge of the main branch, merged into the server epic by the button
+When the end of the turn judges the epic branch
+Then the files the main branch brought are not «вне плана задачи». The task's own file outside the plan is refused with its key, and so is an edit inside the merge of the main branch
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2409 — the main branch merged straight into a task over its own commits
+
+Given a task branch with its own commit outside the plan and the main branch merged straight into it after that commit
+When `plan-drift-call` judges the task branch, and later the epic branch after the merge by the button
+Then that merge is no merge of the main branch. The own file is refused on the task branch, and in the epic while the server epic stands on the merge by the button
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.

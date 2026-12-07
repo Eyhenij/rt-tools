@@ -17,6 +17,10 @@ leaves the machine.
 - **The footprint**, **the Modules row**, **the effective plan** — as `turn-guards/plan-read` names them.
 - **The service directories** — the task folders, the archive and the other paths the tree keeps for the
   work itself rather than for its result.
+- **A merge of the main branch** — a merge whose second parent lies in the main branch on the server and
+  whose first parent lies under the epic tip before the task: the first parent of the merge by the button
+  on the epic branch, the server epic on the task branch. No commit of the task stands beneath it; the main
+  branch merged straight into a task over its own commits is none.
 
 ### What it is called in the interface
 
@@ -34,6 +38,11 @@ silent.
 - **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
   the first commit carrying the end-of-turn hook is history.
 - **An epic branch finds the task of a merge by the key of its text when the text names no branch.**
+- **A merged task is judged by the last version of its plan on the task side.** A task branch with code
+  and a plan edited after the approval is refused, so the last version is the approved one.
+- **A file a merge of the main branch brought is no file of the task.** A task branch from such a merge
+  is judged from it; a merge by the button that carries one judges only what the task changed after it.
+  An edit inside it is judged on both sides.
 - **A task branch with code is pushed only after `qa-engineer` checked the result against the plan.**
   The role reads every part of `plan-diff-read` and ends with `PLAN-DIFF <D> <H> match`; a new commit
   changes `D` and asks the check again.
@@ -90,5 +99,7 @@ None.
 
 ## History of changes
 
+- 2026-12-07 — RT-3997: a merged task is judged by the last version of its plan; a merge of the main
+  branch brings no files of the task.
 - 2026-12-06 — RT-3977: the section «The branch and its plan» of `turn-guards/plan-read` became this
   subdomain.
