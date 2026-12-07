@@ -143,6 +143,23 @@ Rewritten by every session, not appended to.
     `docs/plans/fast-kit-engine-findings.md` и ждут слова владельца;
   - выпуск (product 5) — выпуск задачи идёт после выпуска задачи 1, запуском владельца, как пишет
     план эпика: каждая задача кончается выпуском пакета; записано в «Оставшийся шаг» PR.
+- **Отказ от символа `projects/agent-kit/rust/src/probes.rs:usable`** — проверки команд в модуле
+  названы `probes.rs:starts` и `probes.rs:node`, а пригодность файлов помощников судит
+  `hook_map.rs:usable`, где строится карта.
+- **Отказ от символа `tools/check-kit-speed.mjs:main`** — у сценария нет функции `main`: строки
+  судит `tools/check-kit-speed.mjs:judge`, верхний уровень файла только разбирает доводы.
+- **Отказ от правки `docs/specs/agent-kit/rust-binary/spec.md`** — договор пробы и снятое легли в поддомен `dispatch-binary` и привязку `rust-binary/implementation.md`, статья спецификации верна как есть.
+- **Отказ от правки `projects/agent-kit/tests/hooks-kind.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/turn-exit-guard-night.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/turn-exit-guard-stop.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/turn-exit-guard-wait.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/night-permission-guard.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/night-ask-guard.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/start-output.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/record-count.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/turn-capped-notice.test.sh`** — набор прошёл на бинарнике без единой правки.
+- **Отказ от правки `projects/agent-kit/tests/plan-proof.test.sh`** — набор прошёл на бинарнике без единой правки.
 - **SC-AK-2434 гоняет проверку под пределом 3 с, а не 1 с** — в пуле `run.sh` под нагрузкой соседей
   настоящий node стартовал дольше секунды, и второе событие отказывалось по пределу. Affected stage
   of the plan: 4.
