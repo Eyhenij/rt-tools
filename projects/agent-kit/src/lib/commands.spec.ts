@@ -30,6 +30,17 @@ import { DISPATCH_PATH } from './hooks-map.js';
 import { OBSERVATIONS_DIR } from './observations.js';
 
 const VERSION: string = '0.1.0';
+
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-90004).
+const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
+beforeAll(() => {
+    writeFileSync(join(STUB_DIR, 'rt-kit'), `#!/bin/sh\necho "rt-kit ${VERSION}"\n`, { mode: 0o755 });
+    process.env['RT_KIT_BIN'] = join(STUB_DIR, 'rt-kit');
+});
+afterAll(() => {
+    delete process.env['RT_KIT_BIN'];
+    rmSync(STUB_DIR, { recursive: true, force: true });
+});
 /** Разложенный хук: право на запуск спрашивается у того, кого зовут командой. */
 const HOOK: string = ['.claude', 'hooks', 'browser-device-id.sh'].join('/');
 const LAW: string = 'docs/constitution/delivery.md';

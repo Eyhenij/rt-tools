@@ -3,7 +3,7 @@ name = "rt-kit"
 version = "0.46.0"
 edition = "2024"
 description = "The native engine of @rt-tools/agent-kit"
-license = "MIT"
+license = "Apache-2.0"
 publish = false
 
 [[bin]]

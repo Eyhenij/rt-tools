@@ -171,7 +171,11 @@ export interface IConfig {
     readonly postmortems: string;
     /** Предел старта дерева в символах, не выше предела хоста за вычетом запаса; нет ключа — он сам. */
     readonly startLimit: number | null;
+    /** Команда установки бинарника, которую называет отказ диспетчера; нет ключа — `npx agent-kit sync`. */
+    readonly binaryInstall: string;
 }
+
+export const DEFAULT_BINARY_INSTALL: string = 'npx agent-kit sync';
 
 export const CONFIG_PATH: string = '.claude/rt-kit.json';
 /** Каталог, в котором дерево держит своё при пакете: надстройки, умолчания, свою карту и профиль. */
@@ -332,6 +336,7 @@ export function parseConfig(text: string): IConfig {
         tree: textOf(raw['tree'], 'tree'),
         postmortems: textOf(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
         startLimit: countOf(raw['startLimit'], 'startLimit'),
+        binaryInstall: textOf(raw['binaryInstall'], 'binaryInstall') || DEFAULT_BINARY_INSTALL,
     };
 }
 
