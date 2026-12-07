@@ -55,6 +55,6 @@ report "SC-AK-1940 — plan-check называет форму" "$(cd "$PF" && no
 report "SC-AK-1940 — plan-red одобренного плана формы не спрашивает" \
     "$(cd "$PF" && node "$ENGINE" plan-red 2>&1 | grep -cE '^1\.1 red|a pipe without')/$(cd "$PF" && node "$ENGINE" plan-red 2>&1 | grep -c 'a pipe without')" '1/0'
 mkdir -p "$PF/.git/rt-kit/approval" && printf '{}\n' > "$PF/.git/rt-kit/approval/RT-3-forms.json"
-report "SC-AK-1940 — план с меткой одобрения при записи не судится" "$(pf_write '`cat a.txt | tail -1` → `готово`')" ''
+report "SC-AK-1940 — файл метки, которая не держит текст, суд записи не снимает" "$(named "$(pf_write '`cat a.txt | tail -1` → `готово`')" 'a pipe without')" отказ
 
 suite_result "форма проверок плана при записи"

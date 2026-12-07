@@ -180,8 +180,8 @@ Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
 ### SC-AK-1738 — a plan in progress is approved again by the red output of its own mark
 
-Given a plan whose checks are green now, and an approval mark of the same commit and fingerprint with no place
-And a record where the owner chose «Одобряю plan.md RT-2» after both roles
+Given a plan whose checks are green now, and a ready record or an approval mark of the same fingerprint with no place
+And a record where the owner chose «Одобряю plan.md RT-2» after the roles of the path
 When `plan-red` runs
 Then it runs no check and writes the mark with the place of the new answer and the old red output
 And with a mark of another commit and the work committed after the plan it runs the checks on the tree of the plan commit and writes the mark
@@ -303,11 +303,11 @@ And on a taken-apart folder the second run of a group reads the progress of its 
 
 Covered: `projects/agent-kit/tests/task-flow-script-archive.test.sh`.
 
-### SC-AK-1950 — the tree names the roles a plan needs
+### SC-AK-1950 — the path of the plan names the roles it needs
 
-Given a tree whose `planRolesCommand` answers `none`, one without the settings, one without the key, one whose command fails, answers something else or lies in settings that do not parse
+Given a tree whose main branch `planRolesCommand` answers `none`, one without the settings, one without the key, one whose command fails, answers something else or lies in settings that do not parse
 When the roles of a plan are asked, and then an answer before the plan commit, after it and with no moment is read with no roles to wait for
-Then the first tree needs no role and every other needs both, and only the answer after the commit approves
+Then the first tree needs `qa-engineer` alone and every other the three roles of the full path, and only the answer after the commit approves; the others leave the ready record alone
 
 Covered: `projects/agent-kit/tests/flow-approval.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 

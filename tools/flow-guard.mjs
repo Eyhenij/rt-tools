@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-guard.mjs · 9e02794d9ca7 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard.mjs · 7f28d423132f · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -189,7 +189,7 @@ function shellGuards(ctx) {
     const head = (source) => source.replace(/^\^|^\(\?:\^\|\/\)/, '').match(/^[\w./-]*/)[0];
     const area = (source) => (head(source).endsWith('/') ? head(source) : head(source).replace(/\/?[^/]*$/, ''));
     return [
-        [new RegExp(`rt-kit/(?:steps|approval)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/'], () => 'the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`, never by a shell command'],
+        [new RegExp(`rt-kit/(?:steps|approval|ready)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/', 'rt-kit/ready/'], () => 'the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command'],
         [/\.claude\/projects\/\S*(?:\.jsonl\b|\*)/, ['.claude/projects/'], () => 'the session records are written only by the harness, never by a shell command: an approval is read from them'],
         [new RegExp(`(?:^|[^\\w.-])(?:progress|plan)\\.md(?![\\w.-])|${escape(ctx.tasksDir)}/\\S*[*?[]`, 'i'),[`${ctx.tasksDir}/`], () => `the progress and the plan are edited ${shell}: the guard judges an edit, and a shell write passes it unseen`],
         [new RegExp(`(?:^|[^\\w.-])${escape(ctx.plansDir)}/`), [`${ctx.plansDir}/`], () => `the epic plan is edited ${shell}: «отложено» in it needs the owner's word, and a shell write passes it unseen`],
