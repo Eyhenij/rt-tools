@@ -42,4 +42,11 @@ export const RETIRED: readonly IRetired[] = [
     { id: 'patterns/pricing-quote.md', kind: 'patterns', name: 'pricing-quote', since: '0.7.0', why: AT_RULE },
     { id: 'patterns/ownership-scope-resolve.md', kind: 'patterns', name: 'ownership-scope-resolve', since: '0.7.0', why: AT_RULE },
     { id: 'patterns/ownership-session-procedure.md', kind: 'patterns', name: 'ownership-session-procedure', since: '0.7.0', why: AT_RULE },
+    {
+        id: 'hooks/answers.sh',
+        kind: 'hooks',
+        name: 'answers',
+        since: '0.47.0',
+        why: 'ответы веток собирает диспетчер в бинарнике rt-kit, оболочке файл больше не нужен',
+    },
 ];

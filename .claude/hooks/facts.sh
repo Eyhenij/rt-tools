@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/facts.sh · d9b436e5e8ff · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/facts.sh · e3eb7798e86e · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -384,7 +384,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi

@@ -688,17 +688,12 @@
         {
             "file": "time-limit.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
+            "reason": "hooks into no agent event; the entry of events and the guards that limit a call source it"
         },
         {
             "file": "binary.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher sources it and refuses an event without the binary of the kit"
-        },
-        {
-            "file": "answers.sh",
-            "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher sources it and gives the answers of the branches as one"
+            "reason": "hooks into no agent event; the entry of events sources it and refuses an event without the binary of the kit"
         },
         {
             "file": "code-writes.sh",

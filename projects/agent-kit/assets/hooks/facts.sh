@@ -383,7 +383,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi
