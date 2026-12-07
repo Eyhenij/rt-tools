@@ -36,6 +36,7 @@ Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 Given an epic plan and the session records of its tree
 When the window of the exact form about it is asked through the hook from a record with no answer
 Then an answer about the same fingerprint in another record refuses the window and names `plan-red`
+And the window from the record that holds the answer is refused too
 And an answer about another fingerprint does not refuse it as approved
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
