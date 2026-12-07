@@ -166,7 +166,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given an epic branch with the main branch merged into it locally and not sent, and a task branch taken from that merge
 When `plan-drift-call` judges the task branch
-Then the files of the main branch and of the epic are not the task's, and the branch passes. Its own file outside the plan is refused. An edit inside that merge, in a file only one side changed, is refused too
+Then the files of the main branch and of the epic are not the task's, and the branch passes. Its own file outside the plan is refused. An edit inside that merge, in a file only one side changed, is refused too. A merge of a branch the main branch does not hold is no merge of the main branch: its files stay outside the plan
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
