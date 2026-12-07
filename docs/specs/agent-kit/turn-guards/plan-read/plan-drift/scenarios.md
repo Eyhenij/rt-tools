@@ -198,7 +198,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 Given a branch with a file outside the plan
 When the end-of-turn hook runs with `stop_hook_active` true after its own refusal, then false, then `plan-drift-call --push` runs, then a new file outside the plan comes and the hook runs with `stop_hook_active` true twice
-Then the repeat of its refusal passes and stands in the journal; the first stop is refused, the push exits with 1. The new refusal is given first and released only on its repeat
+Then the repeat of its refusal passes and stands in the journal; the first stop is refused, the push exits with 1. The new refusal is given first and released only on its repeat. A clean answer forgets the last refusal, and a repeat in another session of the same repository is refused
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
