@@ -4,9 +4,9 @@
 
 - **State:** `задача-взята`
 - **Stage:** 0 из 3 — план пишется
-- **Done:** эпик RT-4016 заведён с восемью задачами; план прошёл два чтения ролями, третья версия у
-  трёх ролей; черновик кода и 19 сценариев `cost:` зелёные на копии в scratchpad
-- **Next step:** вердикты ролей по плану 95d9f09a, окно одобрения, `plan-red`, первый этап
+- **Done:** эпик RT-4016 заведён с восемью задачами; четвёртая версия плана c4589161 прочитана тремя
+  ролями — у всех `ok`; черновик кода и 22 сценария `cost:` зелёные на копии в scratchpad
+- **Next step:** план владельцу файлом, окно одобрения, `plan-red`, первый этап
 - **PR:** not open yet
 
 ## Steps
@@ -35,6 +35,18 @@
   относить ли их к шагу разбора своей задачи. Скрипт роли:
   `/private/tmp/claude-501/s/834630071013/scratchpad/product-strategist/scan.js`.
 
+- **Мелкие находки чтения v4 закрываются без пятой версии плана** — у всех трёх ролей `ok`, каждая
+  новая версия стоит трёх чтений.
+  - `qa-engineer`: отказ хука узнаётся по началу `PreToolUse:`, а не по любому `hook error`;
+    сценарии получают меню, которое отказал сам владелец, раскладку веток под `--branches` и сумму
+    шагов вместо поля `stepped` в сценарии «части складываются в итог». Это шаг 3.4, план эти
+    формы уже называет.
+  - `goal-critic`: «$4 093 на 17:56 07.12» — вывод нашего способа подсчёта, а не метода владельца;
+    29 сообщений до перехода на ветку задачи дают до +0.4 на ветку разбора и плана. Обе фразы
+    сказаны владельцу в сообщении перед окном одобрения.
+  - `product-strategist` N6: вторая цена Haiku 5.5 для запроса длиннее 100 тысяч токенов записана в
+    строку RT-4022 плана эпика: её включают до теста Haiku. У Sonnet 5.5 второй цены нет.
+
 ## Sessions
 
 ### 2026-12-07
@@ -47,3 +59,45 @@
   сообщение владельца в начале журнала терялось — найдено пробой роли, счёт переведён на записи.
 - Меню владельцу о расхождении по сообщениям не ушло: охранник окна держит вопросы до канонических
   чтений плана всеми тремя ролями.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools-2
+**Branch:** RT-4017-session-cost-meter
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** 0 из 3 — план пишется
+- **Next step:** вердикты ролей по плану 95d9f09a, окно одобрения, `plan-red`, первый этап
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4017-session-cost-meter/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+?? docs/plans/check-evasion-blocked.md
+?? docs/tasks/RT-3981-weaker-step-check-refused/
+?? docs/tasks/RT-3982-owner-notice-on-evasion/
+?? docs/tasks/RT-3983-check-bypass-refused/
+?? docs/tasks/RT-3984-stop-refusal-one-question/
+?? docs/tasks/RT-3985-owner-order-not-delegated/
+```
+
+### Commits over the main branch
+
+```
+c4a5154bf docs(rt:agent-kit): план измерителя после прогона ролью qa-engineer (RT-4017)
+32f2dec36 docs(rt:agent-kit): план измерителя после второго чтения ролями (RT-4017)
+df4c765dc docs(rt:agent-kit): план измерителя после чтения ролями (RT-4017)
+fdf2aa197 docs(rt:agent-kit): план измерителя денег сессий (RT-4017)
+42f11cbbe docs(rt:agent-kit): разбор эпика о деньгах сессий и назначение копии (RT-4017)
+8e43d8cef docs: план эпика RT-4016 — состав, ветки и точки
+ad97216b7 docs: план эпика RT-4016
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
