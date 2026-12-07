@@ -1,34 +1,62 @@
-//! The native engine of `@rt-tools/agent-kit`: for now it answers its version, the checks move in later.
+//! The native engine of `@rt-tools/agent-kit`: its version, and the dispatcher of agent events.
 
+mod answers;
+mod branch_run;
+mod command_line;
+mod dispatch;
+mod hook_map;
+mod input;
+mod probes;
+
+use std::io::{Read, Write};
+use std::path::PathBuf;
 use std::process::ExitCode;
 
-/// The answer to the arguments: the line to print and the exit code.
-fn answer(args: &[String]) -> (String, u8) {
-    match args.first().map(String::as_str) {
-        Some("--version") | Some("-V") => (format!("rt-kit {}", env!("CARGO_PKG_VERSION")), 0),
-        _ => ("usage: rt-kit --version".to_string(), 2),
-    }
+/// The words of a panic of the dispatcher: a refused call, a released turn with a journal line.
+fn on_panic(event: String, input: String) {
+    std::panic::set_hook(Box::new(move |info| {
+        let message = info.payload().downcast_ref::<&str>().map(|s| s.to_string())
+            .or_else(|| info.payload().downcast_ref::<String>().cloned()).unwrap_or_default();
+        let text = format!("the hooks judged nothing: rt-kit dispatch {} panicked — {message}.", env!("CARGO_PKG_VERSION"));
+        let said = match event.as_str() {
+            "Stop" => {
+                let line = format!("движок упал: rt-kit dispatch panicked — {message}");
+                dispatch::journal_line(&line);
+                String::new()
+            }
+            e if answers::refusing(e) => answers::refusal_answer(e, &format!("BLOCKED: {text} {}", answers::TAIL), input::fields(&input).stop_repeated()).unwrap_or_default(),
+            _ => format!("NOT JUDGED: {text}\n"),
+        };
+        print!("{said}");
+        let _ = std::io::stdout().flush();
+        std::process::exit(0);
+    }));
 }
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
-    let (line, code) = answer(&args);
-    if code == 0 { println!("{line}") } else { eprintln!("{line}") }
-    ExitCode::from(code)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::answer;
-
-    #[test]
-    fn version_names_the_package_version() {
-        assert_eq!(answer(&["--version".into()]), (format!("rt-kit {}", env!("CARGO_PKG_VERSION")), 0));
-    }
-
-    #[test]
-    fn anything_else_is_refused_with_the_usage() {
-        assert_eq!(answer(&[]).1, 2);
-        assert_eq!(answer(&["check".into()]).1, 2);
-    }
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let (out, err, code) = match words.as_slice() {
+        ["--version"] | ["-V"] => (format!("rt-kit {}\n", env!("CARGO_PKG_VERSION")), String::new(), 0),
+        // The entry asks this before it hands an event over: a binary of an earlier version refuses it.
+        ["dispatch", "--probe"] => ("rt-kit dispatch\n".to_string(), String::new(), 0),
+        ["dispatch", event] => {
+            let mut raw = Vec::new();
+            let _ = std::io::stdin().read_to_end(&mut raw);
+            let raw = String::from_utf8_lossy(&raw).into_owned();
+            let here = std::env::var("RT_KIT_HOOKS").map(PathBuf::from).unwrap_or_else(|_| PathBuf::from(".claude/hooks"));
+            let cache = dispatch::cache_dir(&here);
+            on_panic(event.to_string(), raw.clone());
+            if std::env::var_os("RT_KIT_TEST").is_some() && std::env::var_os("RT_KIT_PANIC").is_some() {
+                panic!("made to panic under RT_KIT_TEST");
+            }
+            let dispatch::Done(out, err, code) = dispatch::run(event, &here, &cache, &raw);
+            (out, err, code)
+        }
+        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event>\n".into(), 2),
+    };
+    print!("{out}");
+    eprint!("{err}");
+    let _ = std::io::stdout().flush();
+    ExitCode::from(u8::try_from(code).unwrap_or(1))
 }

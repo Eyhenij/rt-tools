@@ -106,3 +106,4 @@ screenshots/
 **/graphify-out/*
 !**/graphify-out/graph.json
 .claude/rt-kit/bin/
+.claude/rt-kit/cache/
