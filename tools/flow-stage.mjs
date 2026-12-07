@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-stage.mjs · 27019269df5e · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-stage.mjs · e1b5eb43aa84 · правится надстройкой, не здесь
 /**
  * A stage of the plan measured by one call — the engine command `step <N>`, the number of a stage.
  *
@@ -71,7 +71,7 @@ export async function runStage(sources, model, stage, more = []) {
         // A mark of another plan says nothing about this step, and one of a check replaced since neither.
         const holds = (number, mark) => {
             const step = planned.find((s) => s.number === number);
-            return mark?.matched === true && mark.plan === plan.fingerprint && Boolean(mark.replaced) === replacedCheck(read(), number, step).replaced;
+            return mark?.matched === true && mark.plan === plan.fingerprint && Boolean(mark.replaced) === replacedCheck(plan.fresh(read()), number, step).replaced;
         };
         const green = own.filter((number) => doneNow.has(number) && holds(number, marks.step(plan.branch, number)));
         const todo = green.length === own.length ? own : own.filter((number) => !green.includes(number));

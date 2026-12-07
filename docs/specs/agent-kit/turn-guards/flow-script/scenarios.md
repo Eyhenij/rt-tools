@@ -291,9 +291,9 @@ Then both are refused before anything runs, and the refusal names the command or
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1407 — the plan or the grill edited after the commit of the plan refuses the step
+### SC-AK-1407 — a file of the folder that is no text edited after the commit of the plan refuses the step
 
-Given the grill or a file of the folder that is no text changed after the commit of the plan, and then only the progress and the approvals changed
+Given a file of the folder that is no text changed after the commit of the plan, and then only the progress, the grill and the approvals changed
 When the engine measures a step
 Then the first is refused naming the file, and the other records of the folder do not refuse it
 
@@ -390,17 +390,6 @@ Then the first two let it pass and the third is refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
-### SC-AK-1875 — a refused approval sends to plan-red
-
-Given an approval mark whose place holds no entry
-When an edit of the engine is refused
-Then the refusal says to run plan-red and to ask the owner only when it finds none, and never to ask again
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-SC-AK-2038 — the approval waits for an agreement line both readers take — lies with the approval
-scenarios in `step-mark/scenarios.md`.
-
 ### SC-AK-1413 — a replacement of the older form is measured
 
 Given a progress that replaces the check of a step and quotes the owner in the older form
@@ -444,9 +433,9 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 ### SC-AK-1539 — a branch planned before the engine reads its plan from its last edit
 
-Given a plan edited by a later commit, once on a branch of the closed list of branches planned before the engine and once on another branch
+Given a plan edited by a later commit on a branch planned before the engine
 When the engine measures a step
-Then the first measures the check of the last edit, and the second is refused naming the plan
+Then it measures the check of the last edit, as on every other branch
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 

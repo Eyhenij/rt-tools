@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/dispatch.sh · 5a23319b946f · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/dispatch.sh · 4f63ad9182da · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -343,7 +343,7 @@ rt_dispatch_refused() {
     ' >/dev/null 2>&1
 }
 
-branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
+branches="$(rt_answer_places "$event" "$here")"
 [ -z "$branches" ] && [ "$rt_answer_count" -eq 0 ] && exit 0
 
 # The input and both streams of every branch are files of one directory. Without it, or with a file

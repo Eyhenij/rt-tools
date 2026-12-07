@@ -1,6 +1,6 @@
 # The edit guards
 
-**Status:** in force · **Revision:** 2026-08-23 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -79,7 +79,9 @@ the work.
   not defined.** Otherwise what is missing is visible only to whoever is editing a file at that minute.
 - **A session begun from a handover edits no files while the rule of conducting work is not loaded.**
   The handover is read by no check; it is read as an assignment and the work
-  is taken up past the rule.
+  is taken up past the rule. The load is read from the record of the rules gate alone, and every
+  start rule the tree lays out is demanded: the transcript keeps a load from before a compaction, after
+  the text of the rule left the window.
 - **The handover is recognised both by the path to it and by a word about it.** It is given as text no
   less often than as a path.
 - **A guard of an edit judges a write by a shell command on a par with one by the edit tool.** The
@@ -261,6 +263,11 @@ that got no profile function says so and refuses no work: the package has no nam
 The open questions of the domain are shared, and they live in the spec next to it.
 
 ## History of changes
+
+- 2026-12-06 — the guard of a session from a handover reads the record of the rules gate alone and
+  demands every start rule; `SC-AK-346`, a read of a rule by a command counted as a load, is removed,
+  and `SC-AK-2378` of `rule-gate-start` holds the reverse promise. The task context arrives as paths
+  with the state as text, and the list of other task folders stops at five (RT-3965).
 
 - 2026-08-17 — the subdomain was split off from the domain spec, which had outgrown the length limit.
   The rules, the scenarios and the bindings of the turn guards and of the rules gate moved here

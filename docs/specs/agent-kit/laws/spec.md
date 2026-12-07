@@ -1,6 +1,6 @@
 # The laws the package ships
 
-**Status:** in force · **Revision:** 2026-09-10 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `project-documentation`
 **Procedures:** none
@@ -61,7 +61,8 @@ a line of the index.
   all.
 - **The index of the laws is printed at the start of a session from the laid-out directory, not
   from a list.** A list would be kept fresh by hand and would fall behind by exactly one law — the
-  new one, the one the session most needs to know about.
+  new one, the one the session most needs to know about. An index over its start ceiling is printed
+  as the path of the directory of the laws, see `start-output`.
 
 ## States
 
@@ -135,6 +136,9 @@ is laid out. A dropped law stays in the package and keeps going to every other t
   rule to a rename reads exactly like a law written before the code.
 
 ## History of changes
+
+- 2026-12-06 — the index of the laws keeps within its start ceiling, by the path of the directory
+  over it (RT-3965).
 
 - 2026-09-10 — the subdomain was created: the kind of the laws the package ships, for the taking
   apart of a complaint about a law.

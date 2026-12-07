@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: SessionStart startup|resume|compact|clear
+# rt-start: 50 400
 # SessionStart: the last run of the main branch goes into the context in one line, at every start.
 #
 # A merge reads as the end of the work, and a red main branch after it lives until the owner

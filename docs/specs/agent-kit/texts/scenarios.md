@@ -296,11 +296,11 @@ Covered: `projects/agent-kit/tests/checks-glossary.test.sh`.
 ### SC-AK-819 — the preamble of the glossary leads into the source of the edit
 
 Given the glossary of the tree carries the layout header
-When the startup hook puts it into the context
+When the startup hook names it in the context
 Then the preamble names the override and does not call to edit the glossary in place
 
 Given the glossary has no header
-When the startup hook puts it into the context
+When the startup hook names it in the context
 Then the preamble calls to edit the glossary in place and names no override
 
 Covered: `projects/agent-kit/tests/checks-glossary.test.sh`.

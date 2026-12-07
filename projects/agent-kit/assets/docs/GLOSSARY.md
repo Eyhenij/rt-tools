@@ -48,7 +48,7 @@ sections through the override; they merge here by heading, and a package edit do
 - **Work queue** — the board where the state of every task is visible. It does not see branches
 - **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive
 - **Grill** — questioning the owner before the first edit. Written in the owner's words and never rewritten afterwards
-- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Not edited after it is written; the result is checked against it at acceptance
+- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Its text is plan.md of its last commit; an edit is a commit that the owner approves again. The result is checked against it at acceptance
 - **Progress** — a file of the task folder: "Where we stand", decisions along the way with reasons, session entries. The only place where done work is marked. Not called a log
 - **Work state** — the unit by which work is conducted: each has a named entry, a mandatory action and an exit. Measured by the flow script from the branch, the task folder and the host; the line in the "Where we stand" section of the progress mirrors it and never stands ahead of it
 - **Task footprint** — a section of the plan: which specs, laws, rules and parts of the code the work touches

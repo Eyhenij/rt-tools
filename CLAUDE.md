@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+**On a task branch, first action of the session and again after every compaction:
+load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** A
+question, a read and a one-line edit wait for them too. On the main branch they are loaded when work starts, before
+the first edit. A role the session starts does not load them.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
@@ -67,7 +72,9 @@ pnpm run check:kit-weight
 
 # Where the time of agent sessions goes: the journals of this working copy, or the one named by
 # `--file`; `--steps` — the steps of the task flow, `--branches <keys>` — the mean of a task,
-# `--since`, `--until`, `--by-branch`, `--json`. It prints numbers and no text of a message
+# `--since`, `--until`, `--by-branch`, `--json`; `--rules` — instead, how many starts, a launch or a
+# compaction, loaded `task-flow` and `task-delivery-loop` before the first call that went through.
+# It prints numbers and no text of a message
 pnpm run session:time
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;

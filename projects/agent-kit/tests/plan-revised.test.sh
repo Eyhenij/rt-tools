@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2190, SC-AK-2191 и SC-AK-2281: пересмотр плана после одобрения. Строку пересмотра читают роли, и
-# plan-red переписывает метку с прежним ответом владельца — в другой сессии тоже. Строки владельца,
-# изменённый разбор, дерево без ролей и зелёная замена метку не держат: решает окно владельца.
+# Сценарии SC-AK-2322, SC-AK-2338 и SC-AK-2281: ход работы после одобрения. Строка хода работы метку не снимает,
+# и plan-red её не переписывает. Новую строку, которую называет ownerRevisions, страж хода работы отдаёт
+# владельцу: диапазон номеров строки признака читается целиком.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке; записи сессий и ролей пишутся так,
 # как их пишет хост: вызов Bash с настоящим выводом движка, передача ответа, ответ окна.
@@ -30,7 +30,7 @@ plan_text() {
 
 ## Points
 
-- **Sign:** `test -f other.txt` shows the work; SC-AK-90001 in `tests/sign.test.sh`.
+- **Sign:** `test -f other.txt` shows the work; SC-AK-90001…SC-AK-90003 in `tests/sign.test.sh`.
 
 ## Decision
 
@@ -102,89 +102,66 @@ jq -cn --argjson w "$WIN" '{type:"assistant",message:{content:[{type:"tool_use",
 jq -cn '{type:"user",uuid:"u1",toolUseResult:{answers:{"Одобряете план RT-1?":"Одобряю план RT-1"}},message:{content:[{type:"tool_result",tool_use_id:"w1",content:"ok"}]}}' >>"$P"
 OWN="$P"
 first="$(red)"
-report "SC-AK-2190 — первая метка записана окном владельца" "$(said "$first" 'the approval mark is written')" названо
+report "SC-AK-2322 — первая метка записана окном владельца" "$(said "$first" 'the approval mark is written')" названо
 H0="$(mark .planSha256)"
 
 # Строка пересмотра $1 в ходе работы — от записанного хода; разбор и главная прежние.
 revise() { (cd "$R" && git checkout -q -- "$F" && printf '%s\n' "$1" >>"$F/progress.md"); }
+holds() { (cd "$R" && node "$ENGINE" measure 2>&1 | grep -c 'plan.approved.*unmet\|no approval\|changed after the approval'); }
 
-# --- SC-AK-2190 — пересмотр, прочитанный ролями в другой сессии, держит метку ------------------------
+# --- SC-AK-2322 — строки хода работы метку не снимают, plan-red её не переписывает --------------------
 revise '- **Check of step 1.1 replaced:** `test -f made-2.txt` → exit 0'
-session other && all_read
-out="$(red)"
-report "SC-AK-2190 — замена, красная на дереве плана, держит одобрение" "$(said "$out" 'the revision keeps the approval')" названо
-report "SC-AK-2190 — место ответа прежнее: запись и uuid сессии own" "$(mark '.place.record + " " + .place.uuid')" "$OWN u1"
-report "SC-AK-2190 — отпечаток метки новый" "$([ "$(mark .planSha256)" != "$H0" ] && echo новый)" новый
-report "SC-AK-2190 — замер видит метку" "$(cd "$R" && node "$ENGINE" measure 2>&1 | grep -c 'plan.approved.*unmet\|no approval\|changed after the approval')" 0
-
+report "SC-AK-2322 — замена проверки шага — метка держится" "$(holds)" 0
 revise '- **Превышение:** `src/a.mjs` holds 9 lines, the budget is 5 — нужен разбор входа
 - **Файл добавлен:** `src/b.mjs` — помощник разбора'
-session other2 && all_read
-report "SC-AK-2190 — «превышение» о пути и «Файл добавлен» держат" "$(said "$(red)" 'the revision keeps the approval')" названо
-# Случай RT-3915: набор и номер вне строки признака снимаются ролями. Номера примеров пятизначные.
-revise '- **Превышение:** набор `tests/other.test.sh` не несёт SC-AK-90005 — номер ушёл в соседний набор'
-session other3 && all_read
-report "SC-AK-2190 — «превышение» о наборе и номере вне признака держит" "$(said "$(red)" 'the revision keeps the approval')" названо
+report "SC-AK-2322 — «превышение» о пути и «Файл добавлен» — метка держится" "$(holds)" 0
+report "SC-AK-2322 — метка не переписана: отпечаток прежний" "$(mark .planSha256)" "$H0"
+report "SC-AK-2322 — новая метка без grillSha256 и revisions" "$(mark '(has("grillSha256") or has("revisions"))')" false
 
-# --- SC-AK-2281 — «Файл добавлен» на двух строках роли читают целиком, строку замены — одной строкой --
+# --- SC-AK-2281 — «Файл добавлен» на двух строках действующий план читает целиком ----------------------
 revise '- **Файл добавлен:** `src/c.mjs` — первая часть причины
   вторая часть причины
 - **Check of step 1.1 replaced:** `test -f made-3.txt` → exit 0
   хвост замены'
-read="$(eng plan-read "$F/plan.md")"
-report "SC-AK-2281 — «Файл добавлен» склеен до следующего пункта" "$(printf '%s' "$read" | grep -cF 'первая часть причины вторая часть причины')" 1
-report "SC-AK-2281 — строка замены осталась строкой файла" "$(printf '%s' "$read" | grep -c 'хвост замены')/$(printf '%s' "$read" | grep -cF 'made-3.txt')" 0/1
-
-# --- SC-AK-2191 — строки владельца, разбор, роли и зелёная замена метку не держат ----------------------
-keeps_not() {
-    local label="$1" line="$2" why="$3" before out
-    revise "$line"
-    session "n$RANDOM" && all_read
-    before="$(mark .planSha256)"
-    out="$(red)"
-    report "SC-AK-2191 — $label" "$(said "$out" "$why")/$([ "$(mark .planSha256)" = "$before" ] && echo метка-прежняя)" "названо/метка-прежняя"
-}
-keeps_not "«отказ от шага 1.2» — к владельцу" '- отказ от шага 1.2: файл не нужен' 'waives a step or a stage'
-keeps_not "«waived stage 1» — к владельцу" '- waived stage 1 — the owner moved it' 'waives a step or a stage'
-keeps_not "замена шага из строки признака — к владельцу" '- **Check of step 1.2 replaced:** `test -f other-2.txt` → exit 0' 'stands in the Sign line'
-keeps_not "замена на чтение папки задачи — к владельцу" "- **Check of step 1.1 replaced:** \`grep -c done $F/progress.md\` → >= 1" 'reads the task folder'
-keeps_not "строка со словом владельца — к владельцу" "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»" "carries the owner's word"
-keeps_not "замена на зелёную проверку" '- **Check of step 1.1 replaced:** `true` → exit 0' 'is green at the plan commit'
-keeps_not "«превышение» о наборе и номере из признака — к владельцу" '- **Превышение:** набор `tests/sign.test.sh` не несёт SC-AK-90001 — номер ушёл' 'lifts a suite or a number of the Sign line'
-keeps_not "«отказ от 1.2» без слова «шаг» — к владельцу" '- отказ от 1.2: файл не нужен' 'waives a step or a stage'
-keeps_not "слово владельца с ’ — к владельцу" "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner’s word: «да»" "carries the owner's word"
-
-# Строку владельца одобрило окно; следующий пересмотр к ней не возвращается.
-OWNED="- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»"
-revise "$OWNED"
-session window && all_read
-jq -cn --argjson w "$(eng plan-window)" '{type:"assistant",message:{content:[{type:"tool_use",id:"w2",name:"AskUserQuestion",input:$w}]}}' >>"$P"
-jq -cn '{type:"user",uuid:"u2",toolUseResult:{answers:{"Одобряете план RT-1?":"Одобряю план RT-1"}},message:{content:[{type:"tool_result",tool_use_id:"w2",content:"ok"}]}}' >>"$P"
-report "SC-AK-2191 — строка владельца идёт в окно, окно пишет метку" "$(said "$(red)" 'the approval mark is written')" названо
-revise "$OWNED
-- **Превышение:** \`src/a.mjs\` holds 9 lines, the budget is 5 — нужен разбор входа"
-session after && all_read
-report "SC-AK-2190 — строка, одобренная окном, не держит следующий пересмотр" "$(said "$(red)" 'the revision keeps the approval')" названо
-
-# Роли не прочли новый отпечаток: читают прежний план, пересмотр — после.
+effective="$(cd "$R" && node --input-type=module -e "const g = (await import('$ASSETS/task-flow/source/git.mjs')).open(); console.log((await import('$ASSETS/task-flow/source/plan-text.mjs')).planOf(g, '$F').text)" 2>&1)"
+report "SC-AK-2281 — «Файл добавлен» склеен до следующего пункта" "$(printf '%s' "$effective" | grep -cF 'первая часть причины вторая часть причины')" 1
+report "SC-AK-2281 — строка замены осталась строкой файла" "$(printf '%s' "$effective" | grep -c 'хвост замены')/$(printf '%s' "$effective" | grep -cF 'made-3.txt')" 0/1
 (cd "$R" && git checkout -q -- "$F")
-session stale && all_read
-revise '- **Check of step 1.1 replaced:** `test -f made-3.txt` → exit 0'
-before="$(mark .planSha256)" && out="$(red)"
-report "SC-AK-2191 — роли без чтения нового отпечатка" "$(said "$out" 'no canonical reading')/$([ "$(mark .planSha256)" = "$before" ] && echo метка-прежняя)" "названо/метка-прежняя"
 
-# Разбор изменён после одобрения.
-revise '- **Check of step 1.1 replaced:** `test -f made-4.txt` → exit 0'
-printf '\nещё слово\n' >>"$R/$F/grill.md"
-session grill && all_read "$(hash_of "$F/grill.md")"
-before="$(mark .planSha256)" && out="$(red)"
-report "SC-AK-2191 — разбор изменён" "$(said "$out" 'the grill changed after the approval')/$([ "$(mark .planSha256)" = "$before" ] && echo метка-прежняя)" "названо/метка-прежняя"
-
-# Дерево без ролей: главная ветка их сняла.
-(cd "$R" && git checkout -q -- "$F" && git checkout -q main && git rm -rq .claude/agents && "${G[@]}" commit -qm 'no roles' && git update-ref refs/remotes/origin/main HEAD && git checkout -q "$BR")
-revise '- **Check of step 1.1 replaced:** `test -f made-5.txt` → exit 0'
-session bare
-before="$(mark .planSha256)" && out="$(red)"
-report "SC-AK-2191 — дерево без ролей" "$(said "$out" 'no role of the path reads it')/$([ "$(mark .planSha256)" = "$before" ] && echo метка-прежняя)" "названо/метка-прежняя"
+# --- SC-AK-2338 — новую строку, которую называет ownerRevisions, страж отдаёт владельцу -------------------
+# Ответ стража на правку хода работы, которая дописывает строку $1: пусто — проходит.
+guard_of() {
+    (cd "$R" && LINE="$1" node --input-type=module -e "
+import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+const { judgeCall } = await import('$CHECKS/flow-guard.mjs');
+const path = '$F/progress.md';
+const before = readFileSync(path, 'utf8');
+const ctx = {
+    tasksDir: 'docs/tasks', branch: '$BR', marksDir: '.git/rt-kit', plansDir: 'docs/plans', protectedPaths: [], legacy: [],
+    read: (p) => readFileSync(p, 'utf8'), committed: (p) => execFileSync('git', ['show', 'HEAD:' + p], { encoding: 'utf8' }),
+    stateIndex: () => -1, measured: () => null,
+};
+console.log(judgeCall({ tool: 'Edit', path, edits: [{ oldString: before, newString: before + process.env.LINE + '\n' }] }, ctx) ?? 'проходит');
+" 2>&1)
+}
+asks() {
+    local out
+    out="$(guard_of "$2")"
+    report "SC-AK-2338 — $1" "$(printf '%s' "$out" | grep -qF "$3" && printf '%s' "$out" | grep -qF "is the owner's decision" && echo владельцу || echo "$out")" владельцу
+}
+asks "«отказ от шага 1.2»" '- отказ от шага 1.2: файл не нужен' 'waives a step or a stage'
+asks "«waived stage 1»" '- waived stage 1 — the owner moved it' 'waives a step or a stage'
+asks "замена шага из строки признака" '- **Check of step 1.2 replaced:** `test -f other-2.txt` → exit 0' 'stands in the Sign line'
+asks "замена на чтение папки задачи" "- **Check of step 1.1 replaced:** \`grep -c done $F/progress.md\` → >= 1" 'reads the task folder'
+asks "строка со словом владельца" "- шаг 1.1 идёт вторым · the owner's word: «да»" "carries the owner's word"
+asks "«превышение» в две строки — читается целиком" $'- **Превышение:** номер ушёл, набор\n  `tests/sign.test.sh` его не несёт' 'lifts a suite or a number of the Sign line'
+asks "«превышение» о наборе и номере из признака" '- **Превышение:** набор `tests/sign.test.sh` не несёт SC-AK-90001 — номер ушёл' 'lifts a suite or a number of the Sign line'
+asks "«превышение» о номере внутри диапазона признака" '- **Превышение:** SC-AK-90002 ушёл в соседний набор' 'lifts a suite or a number of the Sign line'
+asks "«отказ от 1.2» без слова «шаг»" '- отказ от 1.2: файл не нужен' 'waives a step or a stage'
+report "SC-AK-2338 — замена вне признака — проходит" "$(guard_of '- **Check of step 1.1 replaced:** `test -f made-2.txt` → exit 0')" проходит
+report "SC-AK-2338 — «превышение» о наборе и номере вне признака — проходит" "$(guard_of '- **Превышение:** набор `tests/other.test.sh` не несёт SC-AK-90005 — номер ушёл')" проходит
+report "SC-AK-2338 — замена вне признака со словом владельца — проходит" "$(guard_of "- **Check of step 1.1 replaced:** \`test -f m.txt\` → exit 0 · the owner's word: «да»")" проходит
+report "SC-AK-2338 — «Файл добавлен» — проходит" "$(guard_of '- **Файл добавлен:** `src/b.mjs` — помощник разбора')" проходит
 
 suite_result "пересмотр плана после одобрения"
