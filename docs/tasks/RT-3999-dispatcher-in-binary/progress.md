@@ -4,14 +4,14 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этапы-кончились`
-- **Stage:** 7 of 7 — тексты
-- **Done:** все семь этапов отмечены замером. Набор `dispatch-binary` — 44 проверки, 0 провалов;
-  все наборы хуков пакета зелёные (`run.sh`). Накладные расходы диспетчера на этом дереве —
-  0,016 с при пороге 0,02 с (было около 0,6 с), событие без веток — 0,010 с; `--count` — 0 процессов
-  одного диспетчера, две проверки команд входа в сессию напечатаны отдельно. Договорённость влита
-  поддоменом `dispatch-binary`, привязки спецификации диспетчера переведены на код бинарника.
-- **Next step:** первый круг ревью — роли qa-engineer, goal-critic, product-strategist по диффу ветки
+- **State:** `разбор-кончился`
+- **Stage:** 7 of 7 — тексты; оба круга ревью закрыты
+- **Done:** все семь этапов отмечены замером. Первый круг ревью исправлен (`d17313576`), второй —
+  (`0b4544502`): набор `dispatch-binary` — 47 проверок, 0 провалов; `cargo test` — 38 passed; все
+  наборы хуков пакета зелёные. Накладные расходы диспетчера — 0,016–0,017 с при пороге 0,02 с, событие
+  без веток — 0,010 с; `--count` — 0. Шаг CI «Rust for the binary of the kit» объявлен исключением
+  набора пуша; тело PR написано и прочитано goal-critic.
+- **Next step:** зелёный набор перед отправкой, затем `task:archive` и пуш
 - **PR:** not open yet
 
 ## Steps
@@ -179,6 +179,12 @@ Rewritten by every session, not appended to.
   настоящий node стартовал дольше секунды, и второе событие отказывалось по пределу. Affected stage
   of the plan: 4.
 
+- **Цена:** два круга ревью вместо одного: второй нашёл ещё пять форм `git push` мимо ветки, и сверка
+  строки команды переписана целиком; набор перед отправкой запускался трижды — после следа, после
+  первого круга и после объявления шага Rust в CI.
+- **Отменено:** сверка строки команды по списку глобальных флагов git из первого круга — заменена
+  сверкой «сомнение зовёт ветку» после второго круга.
+
 ## Sessions
 
 ### 2026-12-07
@@ -195,9 +201,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 7 — ветки, ответы и проверки команд
-- **Next step:** 4.1 — набор `dispatch-binary.test.sh` на сценарии SC-AK-2415…SC-AK-2452
+- **State:** `этапы-кончились`
+- **Stage:** 7 of 7 — тексты
+- **Next step:** первый круг ревью — роли qa-engineer, goal-critic, product-strategist по диффу ветки
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3999-dispatcher-in-binary/progress.md`; the plan lies next to it.
@@ -205,33 +211,23 @@ The progress in full — `docs/tasks/RT-3999-dispatcher-in-binary/progress.md`; 
 ### Uncommitted
 
 ```
- M .claude/rt-kit/project.sh
- M .github/workflows/ci.yml
- M package.json
- M projects/agent-kit/assets/checks/decision-table.json
-D  projects/agent-kit/assets/hooks/answers.sh
- M projects/agent-kit/assets/hooks/facts.sh
- M projects/agent-kit/assets/hooks/time-limit.sh
- M projects/agent-kit/src/lib/retired.spec.ts
- M projects/agent-kit/src/lib/retired.ts
- M projects/agent-kit/tests/binary.test.sh
-… and 9 more
+none
 ```
 
 ### Commits over the main branch
 
 ```
+0b4544502 fix(rt:agent-kit): строка команды ветки после второго круга ревью (RT-3999)
+a7a4a2ce1 docs(rt:agent-kit): ход работы снимает нетронутые пути следа с причиной (RT-3999)
+7c904e681 chore(rt:agent-kit): истёкшие записи архива сняты (RT-3999)
+d17313576 fix(rt:agent-kit): диспетчер в бинарнике после первого круга ревью (RT-3999)
+089e2cb23 fix(rt:agent-kit): main.rs и probes.rs в бюджете плана, файлы вне следа названы в ходе работы (RT-3999)
+d082a2016 feat(rt:agent-kit): замер скорости кита, Rust в CI, договорённость влита поддоменом dispatch-binary (RT-3999)
+350d5ad93 feat(rt:agent-kit): ответы и проверки команд в бинарнике, answers.sh снят, тонкий вход разложен в дерево (RT-3999)
 bb2cbcfef feat(rt:agent-kit): диспетчер событий в бинарнике rt-kit, тонкий вход, карта веток и строка команды (RT-3999)
 6f622e6c1 docs(rt:agent-kit): план RT-3999 — проверки шагов не зелёные без работы и укладываются в лимит прогона (RT-3999)
 14ddac818 docs(rt:agent-kit): план RT-3999 после первого круга ролей — честный признак, раскладка в дерево, сборка бинарника в первом этапе (RT-3999)
-7b8f13246 docs(rt:agent-kit): план RT-3999 — диспетчер в бинарнике, карта веток, строка команды, замер скорости (RT-3999)
-7f1244b75 docs(rt:agent-kit): разбор RT-3999 и договорённость о диспетчере в бинарнике; находки разбора правил RT-3998 (RT-3999)
-dd0fa7742 [RT-3998] Rust в сборке пакета: бинарник rt-kit, раскладка, отказ без него, выпуск под четыре платформы (#4015)
-a4bbb318f docs(rt:agent-kit): папка задачи RT-3998 разобрана в запись архива (RT-3998)
-588aa4f6e docs(rt:agent-kit): передача сессии RT-3998 по текущей ветке (RT-3998)
-eddb32f27 fix(rt:agent-kit): сценарий SC-AK-2333 считает вызовы git grep при любом git в PATH (RT-3998)
-c60b169ac docs(rt:agent-kit): ход работы RT-3998 называет цену и отменённое, состояние по замеру (RT-3998)
-… and 22 more
+… and 29 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
