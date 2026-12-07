@@ -5,6 +5,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/projects/agent-kit/rust/target
 
 # Node
 node_modules

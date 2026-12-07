@@ -1,0 +1,20 @@
+[package]
+name = "rt-kit"
+version = "0.46.0"
+edition = "2024"
+description = "The native engine of @rt-tools/agent-kit"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "rt-kit"
+path = "src/main.rs"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

@@ -4,18 +4,19 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план ждёт ролей и одобрения
-- **Done:** гриль, договорённость `docs/specs/agent-kit/proposed/rust-binary/spec.md`, план
-- **Next step:** роли читают план, затем окно одобрения, затем шаг 1.1
+- **State:** `этап-идёт`
+- **Stage:** 2 of 5 — сборка и раскладка бинарника
+- **Done:** план одобрен 07.12 (отпечаток bdf15ef2634f); этап 1 — Rust 1.100.1 на машине, крейт
+  `projects/agent-kit/rust/` отвечает `rt-kit 0.46.0`, `cargo test` — 2 passed
+- **Next step:** шаг 2.1 — цель nx `build-native`
 - **PR:** not open yet
 
 ## Steps
 
-- [>] 1.1 Rust поставлен на эту машину: `brew install rustup`, затем `rustup-init -y --no-modify-path` и версия из `rust-toolchain.toml` с целями `aarch64-apple-darwin` и `x86_64-apple-darwin`
-- [ ] 1.2 Крейт `projects/agent-kit/rust/` с `rust-toolchain.toml` в корне отвечает версией пакета
-- [ ] 1.3 `cargo test` крейта зелёный
-- [ ] 2.1 Цель nx `build-native` кладёт бинарник своей платформы в `dist/agent-kit/native/rt-kit`, `build:agent-kit` зовёт её после `nx build`
+- [x] 1.1 Rust поставлен на эту машину: `brew install rustup`, затем `rustup-init -y --no-modify-path` и версия из `rust-toolchain.toml` с целями `aarch64-apple-darwin` и `x86_64-apple-darwin`
+- [x] 1.2 Крейт `projects/agent-kit/rust/` с `rust-toolchain.toml` в корне отвечает версией пакета
+- [x] 1.3 `cargo test` крейта зелёный
+- [>] 2.1 Цель nx `build-native` кладёт бинарник своей платформы в `dist/agent-kit/native/rt-kit`, `build:agent-kit` зовёт её после `nx build`
 - [ ] 2.2 `binary.ts` кладёт бинарник и строку `.gitignore`, `sync` зовёт его до записи хуков, `sync --check` называет недостающий бинарник
 - [ ] 3.1 `binary.sh` отказывает событию без бинарника, пропускает команду установки и выход из слияния, на чужой платформе называет четыре
 - [ ] 3.2 Обвязка наборов даёт фикстурам заглушку бинарника без `cargo`, и наборы диспетчера остаются зелёными
@@ -35,9 +36,16 @@ Rewritten by every session, not appended to.
   общий счёт проверки 5.2. Сборка бинарника вынесена в цель `build-native`, фикстуры получают заглушку.
   Affected stage of the plan: 2, 3, 5.
 
+- **`rustup-init` взят из самого `rustup`** — формула Homebrew `rustup` 1.29.3 больше не ставит
+  `rustup-init`, а её `rustup` — обёртка-скрипт; настоящий бинарник
+  `/opt/homebrew/Cellar/rustup/1.29.3/libexec/bin/rustup`, запущенный по ссылке с именем `rustup-init`,
+  работает установщиком и кладёт Rust в `~/.cargo/bin`. Закреплена версия 1.100.1. Affected stage of
+  the plan: нет.
+
 ## Sessions
 
 ### 2026-12-07
 
 - План эпика одобрен, копия назначена на RT-3988, заведены карточки RT-3998 … RT-4012.
 - Главная влита в ветку эпика (`ab3aa5bf0`), конфликт в назначениях копий разобран.
+- План RT-3998 прочли три роли (второй круг — ok), владелец одобрил его, plan-red записал отметку.
