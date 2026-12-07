@@ -11,7 +11,7 @@ Then it prints `RT_HOOK_TOOL=Bash`, `RT_HOOK_CMD=printf 'x'`, `RT_HOOK_FILE=/w/a
 `RT_HOOK_CWD=/w`, an empty `RT_HOOK_SOURCE`, `RT_HOOK_PARSED=1` and `RT_HOOK_INPUT` equal to the
 input byte for byte
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2416 — a large input reaches the branch by its stream only
 
@@ -19,7 +19,7 @@ Given an input of 30 001 characters
 When it comes to the entry as a tool call
 Then the branch gets the whole input on its stream, and `RT_HOOK_INPUT` and `RT_HOOK_CMD` are not set
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2417 — a branch added after the map was built is called on the next event
 
@@ -27,7 +27,7 @@ Given the map is built and stored
 When a `*.sh` file declaring the event is put into the hooks directory and the event comes
 Then the new branch is called on that event
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2418 — an edited declaration acts on the next event
 
@@ -35,7 +35,7 @@ Given a stored map and a branch declared on `Edit`
 When its declaration line is changed to `Write` and a `Write` call comes
 Then the branch is called, and on an `Edit` call it is not
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2419 — a removed branch is not called
 
@@ -43,7 +43,7 @@ Given a stored map that holds a branch
 When its file is removed and the event comes
 Then the event is judged by the other branches with no word about the removed one
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2420 — a broken map is rebuilt
 
@@ -51,7 +51,7 @@ Given the stored map is cut in half, or written by another version
 When the event comes
 Then the branches called and the answer are the same as with no map at all
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2421 — the map is replaced by a rename
 
@@ -59,7 +59,7 @@ Given a reader that reads the stored map in a loop
 When twenty events rebuild a stale map at once
 Then every read parses, and each event calls exactly the branches the directory declares
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2422 — a branch with a command line is not called on another command
 
@@ -67,7 +67,7 @@ Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `ls`
 Then the branch is not started
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2423 — a branch with a command line is called on its command inside a chain
 
@@ -75,7 +75,7 @@ Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `cd x && git   push origin`
 Then the branch is called
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2424 — a branch without a command line is called on any command
 
@@ -83,7 +83,7 @@ Given a branch with no `# rt-hook-command:` line, declared on `Bash`
 When a tool call runs `ls`
 Then the branch is called
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2425 — a command whose file changed is probed again
 
@@ -91,7 +91,7 @@ Given an event passed with the probe of node stored
 When the node of `PATH` is replaced by a file that runs no code and a tool call comes
 Then the call is refused with the words of today's refusal about node
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2426 — a binary that does not answer the probe is refused as no binary
 
@@ -99,7 +99,7 @@ Given `RT_KIT_BIN` names a stub that answers `--version` and nothing else
 When a tool call comes to the entry
 Then it is refused with the platform and the install command, and no branch is called
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2427 — the measurement is red on a loaded machine
 
@@ -107,15 +107,16 @@ Given `RT_KIT_TEST` set, `RT_KIT_LOAD=12` and `RT_KIT_CORES=10`
 When `pnpm run check:kit-speed` runs
 Then it exits non-zero, names the load 12 and the 10 cores, and judges no time
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2428 — the dispatcher alone starts no node, `jq` or `sed`
 
 Given stand-in programs first in `PATH`, branches that start nothing, and a stored map and probes
 When `check:kit-speed --count` runs a tool call, the end of a turn and a session start
-Then the stand-ins record no start, and the command exits 0
+Then the stand-ins record no start besides the probes the session start runs anew, which the
+command prints apart, and the command exits 0
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2429 — the command does not rewrite its thresholds
 
@@ -123,7 +124,7 @@ Given the threshold file with the rows of the epic table
 When `pnpm run check:kit-speed` runs with any of its arguments
 Then the file is byte for byte the same
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2430 — the input limit counts code points
 
@@ -131,7 +132,7 @@ Given an input of 30 000 characters, every one a two-byte letter
 When it comes to the entry as a tool call
 Then the branch gets `RT_HOOK_INPUT` set
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2431 — the command line ignores other events and tools
 
@@ -139,7 +140,7 @@ Given a branch declared on `Edit` and `Stop` with `# rt-hook-command: git push`
 When an `Edit` call and the end of a turn come
 Then the branch is called on both
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2432 — a whole-word command does not match a longer word
 
@@ -147,7 +148,7 @@ Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `git pushx`
 Then the branch is not started
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2433 — a panic of the binary refuses the call and releases the turn with a line
 
@@ -156,7 +157,7 @@ When a tool call comes, and then the end of a turn
 Then the call is refused naming `rt-kit dispatch` and the message, and the turn is released with
 «движок упал: rt-kit dispatch panicked» in the journal
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2434 — a probe past its limit is not stored
 
@@ -164,7 +165,7 @@ Given a node that hangs past the probe limit on one event
 When the next tool call comes with a node that answers at the same path
 Then node is probed again and the call is judged
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2435 — a session start probes anew
 
@@ -172,7 +173,7 @@ Given stored probes
 When a session start comes
 Then node, `jq` and perl are each started once by the probe
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2436 — a branch exiting with 127 drops the stored node
 
@@ -180,7 +181,7 @@ Given a stored node probe and a branch that exits with 127
 When the next tool call comes
 Then node is probed again
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2437 — a branch put back with its old change time is caught
 
@@ -188,7 +189,7 @@ Given a stored map and a branch declared on `Edit`
 When the file is replaced by one declared on `Write` with the same size and change time
 Then a `Write` call calls the branch
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2438 — a file that is not `*.sh` is not a branch
 
@@ -196,7 +197,7 @@ Given a file `zz.txt` with a `# rt-hook: PreToolUse` line
 When a tool call comes
 Then it is not called
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2439 — an invalid call sample calls nothing
 
@@ -204,7 +205,7 @@ Given a branch with `# rt-hook: PreToolUse (Bash`
 When a `Bash` call comes
 Then the branch is not called, and the call is judged by the others
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2440 — a copy that cannot write the cache judges the same
 
@@ -212,7 +213,7 @@ Given `.claude/rt-kit/cache/` cannot be written
 When the same tool call comes twice
 Then both answers equal those of a copy with a writable cache
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2441 — a row asked and not measured is red
 
@@ -220,7 +221,7 @@ Given no recorded run of the package hook suite
 When `check:kit-speed --row` names that row
 Then the row prints as not measured and the command exits non-zero
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2442 — the count ignores the load
 
@@ -228,7 +229,7 @@ Given `RT_KIT_TEST` set, `RT_KIT_LOAD=12` and `RT_KIT_CORES=10`
 When `check:kit-speed --count` runs over the dispatcher alone
 Then it exits 0 with the count 0
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2443 — the speed log holds every branch
 
@@ -236,7 +237,7 @@ Given `RT_KIT_SPEED_LOG` names a file and an event calls two branches
 When the event runs
 Then the file holds a start and an exit time for each of the two
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2444 — a suite row reads the last recorded run
 
@@ -244,7 +245,7 @@ Given a recorded run of the tree hook suite of 35 s with its time stamp
 When `check:kit-speed --row` names that row
 Then the row prints 35 s with the time stamp against 40 s, and no suite is started
 
-Not covered: the command is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2445 — `sync` names the retired `answers.sh`
 
@@ -252,7 +253,7 @@ Given a consumer tree with `.claude/hooks/answers.sh` laid by an earlier version
 When `agent-kit sync` runs
 Then it names `answers.sh` as retired once and leaves the file to the tree
 
-Not covered: the retirement is not written yet.
+Covered: `projects/agent-kit/src/lib/retired.spec.ts`, `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2446 — an unusable `binary.sh` is refused as today
 
@@ -260,7 +261,7 @@ Given `binary.sh` is missing next to the entry
 When a tool call comes
 Then it is refused with today's words about the file `binary.sh` next to the dispatcher
 
-Not covered: the entry is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2447 — trailing line breaks of a single answer fold into one
 
@@ -268,7 +269,7 @@ Given the one branch of a completed call prints a text and three line breaks
 When the event runs
 Then the answer ends with one line break
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2448 — git is started at most once per event
 
@@ -276,7 +277,7 @@ Given a stand-in `git` first in `PATH` that counts its starts
 When a tool call, the end of a turn and a session start come
 Then each event started git at most once
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2449 — the nvm node reaches the branches
 
@@ -284,7 +285,7 @@ Given the node of `PATH` does not serve the pin and nvm holds one that does
 When a branch prints `command -v node`
 Then it prints the node under nvm
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2450 — the locale reaches the branches
 
@@ -292,7 +293,7 @@ Given an empty locale and a machine that has `C.UTF-8`
 When a branch prints `LC_ALL`
 Then it prints `C.UTF-8`
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2451 — a failed branch refuses the end of a helper's turn
 
@@ -300,7 +301,7 @@ Given a branch on `SubagentStop` that exits with 1 and prints `broken`
 When the end of a helper's turn comes
 Then it is refused with `broken` and the code 1, and the journal gets no line
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
 ### SC-AK-2452 — `time-limit.sh` without a function branches source is refused
 
@@ -308,4 +309,4 @@ Given `time-limit.sh` with no `rt_limited`
 When a tool call comes
 Then it is refused with today's words about the file `time-limit.sh` next to the dispatcher
 
-Not covered: the binary is not written yet.
+Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.

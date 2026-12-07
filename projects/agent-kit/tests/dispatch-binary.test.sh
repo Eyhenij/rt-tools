@@ -219,11 +219,13 @@ run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-swap"
 report "SC-AK-2425 — node, сменивший файл, проверен заново: отказ словами о node" "$first|$(called)|$(has 'runs no script')" 'judge||есть'
 
 with_node hang "[ -e '$TMP/hang' ] && exec sleep 30; exec '$NODE' \"\$@\""
+# Предел 3 с, а не 1: набор идёт в пуле по числу ядер, и под нагрузкой соседей настоящий node
+# стартует дольше секунды — второе событие тогда отказано по пределу, а не судит вызов.
 touch "$TMP/hang"
-run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=1
-hung="$(called)|$(has 'did not answer within 1 s')"
+run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=3
+hung="$(called)|$(has 'did not answer within 3 s')"
 rm -f "$TMP/hang"
-run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=1
+run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=3
 report "SC-AK-2434 — проверка за пределом не запомнена: node проверен снова" "$hung/$(called) $code" '|есть/judge 0'
 
 with_node count

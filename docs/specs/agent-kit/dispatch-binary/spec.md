@@ -1,9 +1,8 @@
 # The dispatcher runs in the binary and spends no more than 0.02 s of its own on an event
 
-**Status:** proposed · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
-**Amends:** `docs/specs/agent-kit/dispatch/spec.md`, `docs/specs/agent-kit/rust-binary/spec.md`
-**Merges into:** a new subdomain `dispatch-binary` of `agent-kit`; the section of the amendment merges
-into the dispatch spec — with all the rules there it would pass the length limit
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
+**Depends on:** `dispatch` — the answers and refusals of the dispatcher; `rust-binary` — the binary,
+its build and its layout
 **Laws:** `verifiability`, `work-conduct`, `delivery`
 **Procedures:** none
 
@@ -72,7 +71,7 @@ lines of `pnpm run check:kit-speed`.
 ### What stays word for word
 
 - **Every answer, refusal, limit, journal line and exit code of the dispatcher stays as the domain spec
-  `dispatch` states it, except what the amendment below retires.** The scenarios of the dispatcher and
+  `dispatch` states it, except what left with the shell dispatcher below.** The scenarios of the dispatcher and
   of the suites named under the measure pass on the binary with their expected answers unedited.
 - **The refusals come in today's order.** No event or an empty input — exit 0. Then the way out of a
   merge passes when anything below would refuse. Then: probes that spent the record, naming its
@@ -176,8 +175,9 @@ lines of `pnpm run check:kit-speed`.
 - **`--count` only counts the node, `jq` and `sed` processes of an event, through stand-in programs in
   `PATH`, and ignores the load.**
 - **The push set runs `check:kit-speed --count` over the dispatcher alone, with the threshold 0.** The
-  event goes over branches that start nothing, with the map and probes stored. The count over the
-  tree's own branches is printed against the epic row as the sign of the milestone and holds no push.
+  event goes over branches that start nothing, with the map and probes stored. The probes a session
+  start runs anew are what SC-AK-2435 asks, not an overhead: the command prints their number apart
+  and does not judge it. The count over the tree's own branches is printed against the epic row as the sign of the milestone and holds no push.
   `check:all` does not call the command.
 
 ### The suites
@@ -186,7 +186,7 @@ lines of `pnpm run check:kit-speed`.
   `${CARGO:-$HOME/.cargo/bin/cargo}` and names it by `RT_KIT_BIN`; a fixture that needs a stub sets its
   own. The pipeline of a request gets Rust from this task.
 
-### The amendment of the dispatch spec: what retires
+### What left with the shell dispatcher
 
 - **The shell body of the dispatcher and `answers.sh` leave the package.** The refusal over an
   unusable `answers.sh` is removed. `answers.sh` joins the list of retired names: `sync` names it once
@@ -199,18 +199,9 @@ lines of `pnpm run check:kit-speed`.
   and is still checked: a `time-limit.sh` without one of them is refused with today's words.
 - **The refusals about a `jq` that hangs on the input or on the answer of a branch are removed.** The
   binary runs no `jq` of its own.
-- **The scenarios keep their numbers and lose these clauses, with their test titles:**
-  - SC-AK-2042 — «a limiter that lacks a function the dispatcher calls, or a missing file of the
-    answers»; titles «нет файла ответов: запрет называет файл», «файл ответов обрезан: запрет называет
-    файл»;
-  - SC-AK-2067 — «a jq that hangs only on the input», «with no file of the facts the parse of the
-    input still runs under the limit of a probe», «a jq that hangs on the answer of a branch refuses
-    the call, naming jq and the branch»;
-  - SC-AK-2070 — «a file next to the dispatcher is lost or of another version» for `answers.sh` and the
-    retired functions, and «jq hangs on an answer»; titles «прежний answers.sh запрещает окно»,
-    «зависший jq на ответе запрещает окно».
-  No scenario is wholly retired, so no number is left empty.
-- **The domain spec's «There is no data kept» becomes the data below.**
+- **The scenarios SC-AK-2042, SC-AK-2067 and SC-AK-2070 of the domain spec keep their numbers and
+  lost the clauses about `answers.sh`, the retired functions and a hung `jq`, with their test
+  titles.** No scenario is wholly retired, so no number is left empty.
 
 ## What is out of scope
 
@@ -227,7 +218,8 @@ lines of `pnpm run check:kit-speed`.
 
 ## Contract
 
-- `rt-kit dispatch --probe` — reads no input, prints `rt-kit <version>` and exits 0.
+- `rt-kit dispatch --probe` — reads no input, prints `rt-kit dispatch` and exits 0. The binary of
+  task 1 refuses this call, so the entry tells it from a dispatcher.
 - `rt-kit dispatch <event>` — the input on the stream; the answer and the exit code are the ones the
   domain spec `dispatch` names for the dispatcher.
 - `RT_KIT_BIN` — names the binary the entry and the measurement use instead of the laid one.
@@ -298,8 +290,9 @@ one machine each keep their own.
 - **The push set judges the processes of the dispatcher alone** — the owner's word of 07.12. A count
   over the whole event is red until task 11 and would hold every push.
 - **The refusals over files and functions only the shell dispatcher used are removed, not kept in the
-  binary** — the owner's word of 07.12. The `jq` refusals go by the same reason: the grill put the
-  parse of the input into the binary.
+  binary.** The refusal over `answers.sh` goes by the owner's word of 07.12; the refusals over the
+  retired functions of `time-limit.sh` and over a hung `jq` are the executor's decision by the same
+  reason: the grill put the parse of the input and the joining of the answers into the binary.
 - **`--row`, `--count` and the read suite rows.** The command stays red until the milestone over the
   whole table, so a task asks its own row; the suites take minutes and are not rerun by a measurement.
 
@@ -323,6 +316,8 @@ The scenarios SC-AK-2415 to SC-AK-2452 lie in `scenarios.md` next to it.
 
 ## History of changes
 
+- 2026-12-07 — in force with RT-3999: merged as the subdomain `dispatch-binary`; the probe answers
+  `rt-kit dispatch`; the count of `--count` prints the probes of a session start apart.
 - 2026-12-07 — proposed by RT-3999; revised after the review: the probe of the entry, the panic, the
   probe store, the environment, the map sign, the command line, the measurement flags, the suites and
   the amendment of the dispatch spec.
