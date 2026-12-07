@@ -92,7 +92,7 @@
     4. Локальная ветка эпика со слиянием main проходит plan-drift
        Check: `set -o pipefail; node tools/task-flow-script.mjs plan-drift-call --branch RT-3991-plan-approval-from-main | grep -c '"refuse":false'` → = 1
     5. Ветка задачи не судится по файлам эпика и main
-       Check: `set -o pipefail; node tools/task-flow-script.mjs plan-drift-call | grep -c '"refuse":false'` → = 1
+       Check: `set -o pipefail; node tools/task-flow-script.mjs plan-drift-call --branch RT-3997-main-merge-repairs | grep -c '"refuse":false'` → = 1
 - **Readiness sign:** случаи SC-AK-2406…2409 зелёные, `agent-kit:check` проходит, ветка эпика и ветка задачи
   проходят `plan-drift` вживую.
 - **Verified by:** `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-2406 '` — число не меньше 2.
