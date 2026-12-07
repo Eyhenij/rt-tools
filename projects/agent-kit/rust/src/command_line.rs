@@ -11,48 +11,29 @@ fn fold(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// A character that continues a word: `git push` is not found in `git pushx` or `git push-all`.
-fn word(c: char) -> bool {
-    c.is_alphanumeric() || c == '_' || c == '-'
+/// The words of a command text: the marks of the shell — chains, subshells, quotes, substitutions,
+/// redirections — and the backslash of an escaped blank split words like a blank.
+fn words(text: &str) -> Vec<&str> {
+    text.split(|c: char| c.is_whitespace() || ";&|()`\"'${}<>\\".contains(c)).filter(|w| !w.is_empty()).collect()
 }
 
-/// Whether the command text calls the branch: with no commands always; else when one of them
-/// stands in the text as whole words, anywhere — in a chain, a subshell or a quoted string.
+/// Whether the command text calls the branch: with no commands always; else when, for one of them,
+/// a word names its program — by itself or as the last part of a path — and the rest of its words
+/// follow later as whole words, one after another. Whatever stands between, as the options of git
+/// before its subcommand, does not hide it: a doubt about the parts of a call calls the branch.
 pub fn runs(text: &str, commands: &[String]) -> bool {
     if commands.is_empty() {
         return true;
     }
-    let text = fold(text);
-    let bare = without_git_options(&text);
+    let said = words(text);
     commands.iter().any(|command| {
-        [&text, &bare].iter().any(|text| {
-            text.match_indices(command.as_str()).any(|(at, found)| {
-                let before = text[..at].chars().next_back();
-                let after = text[at + found.len()..].chars().next();
-                !before.is_some_and(word) && !after.is_some_and(word)
-            })
+        let parts: Vec<&str> = command.split(' ').collect();
+        let (program, rest) = parts.split_first().map_or(("", &[][..]), |(p, r)| (*p, r));
+        said.iter().enumerate().any(|(at, w)| {
+            let named = *w == program || w.rsplit('/').next() == Some(program);
+            named && (rest.is_empty() || said[at + 1..].windows(rest.len()).any(|seq| seq == rest))
         })
     })
-}
-
-/// The text with the global options of git dropped between `git` and its subcommand: `git -C x push`,
-/// `git -c k=v push` and `git --no-pager push` all call `git push`. An option that takes the next
-/// word takes it along.
-fn without_git_options(text: &str) -> String {
-    let mut out: Vec<&str> = Vec::new();
-    let mut words = text.split(' ').peekable();
-    while let Some(w) = words.next() {
-        out.push(w);
-        if w.trim_start_matches(['(', '`', '"', '\'', '$', '{']) != "git" {
-            continue;
-        }
-        while let Some(option) = words.next_if(|o| o.starts_with('-')) {
-            if ["-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path", "--config-env"].contains(&option) {
-                words.next();
-            }
-        }
-    }
-    out.join(" ")
 }
 
 #[cfg(test)]

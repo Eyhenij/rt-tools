@@ -186,11 +186,12 @@ report "SC-AK-2424 — ветка без строки команды позва�
 run_ev PreToolUse "$(bash_input 'cd x && git   push origin')" PATH="$PATH_REAL"
 report "SC-AK-2423 — своя команда внутри цепочки зовёт ветку" "$(called)" 'any push'
 pushes=''
-for cmd in 'git -C . push origin x' 'git -c core.x=y push' 'git --no-pager push'; do
+for cmd in 'git -C . push origin x' 'git -c core.x=y push' 'git --no-pager push' 'git -C my\ dir push' \
+    'git -C "my dir" push' '/usr/bin/git -C . push' 'cd x;git -C . push' 'cd x&&git -C . push'; do
     run_ev PreToolUse "$(bash_input "$cmd")" PATH="$PATH_REAL"
     pushes="$pushes$(called | grep -c push)"
 done
-report "SC-AK-2423 — глобальные флаги git не прячут команду" "$pushes" 111
+report "SC-AK-2423 — флаги, путь к git и знаки оболочки не прячут команду" "$pushes" 11111111
 run_ev PreToolUse "$(bash_input 'git pushx')" PATH="$PATH_REAL"
 report "SC-AK-2432 — слово длиннее команды ветку не зовёт" "$(called)" 'any'
 clear_branches

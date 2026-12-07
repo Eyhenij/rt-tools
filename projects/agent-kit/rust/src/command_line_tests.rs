@@ -26,6 +26,15 @@ fn the_global_options_of_git_do_not_hide_the_command() {
     assert!(runs("git -c core.x=y push", &push()));
     assert!(runs("git --no-pager push", &push()));
     assert!(runs("cd x && git -C /a/b --git-dir=.g push", &push()));
+    assert!(runs("git -C my\\ dir push", &push()));
+    assert!(runs("git -C \"my dir\" push", &push()));
+    assert!(runs("/usr/bin/git -C . push", &push()));
+    assert!(runs("cd x;git -C . push", &push()));
+    assert!(runs("cd x&&git -C . push", &push()));
+    assert!(runs("true;git -c a=b push", &push()));
+    assert!(runs("git \\\n  push origin", &push()));
+    assert!(runs("git \"push\" origin", &push()));
+    assert!(runs("git --attr-source HEAD push", &push()));
     assert!(!runs("git -C . pushx", &push()));
     assert!(!runs("git -C . status", &push()));
 }

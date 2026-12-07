@@ -154,9 +154,10 @@ lines of `pnpm run check:kit-speed`.
 - **A branch with the line is skipped only when none of its commands appears anywhere in the command
   text.** The text and the command are compared with runs of whitespace folded to one space, as a
   sequence of whole words: `git push` appears in `cd x && git   push origin`, not in `git pushx`.
-  A command that appears anywhere, in a chain, a subshell or a quoted string, calls the branch. The
-  global options of git between `git` and its subcommand are skipped: `git -C x push`,
-  `git -c k=v push` and `git --no-pager push` all call a branch of `git push`.
+  A command that appears anywhere, in a chain, a subshell or a quoted string, calls the branch. Its
+  program is found by its name or the last part of a path, and the rest of its words may stand
+  anywhere after it: `git -C "my dir" push`, `/usr/bin/git -c k=v push` and `cd x;git push` all call
+  a branch of `git push`.
 - **A branch without the line is called on any command, as today.** Several lines of one file add up,
   and a line naming no command counts as no line.
 

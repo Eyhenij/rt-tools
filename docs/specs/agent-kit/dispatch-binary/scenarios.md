@@ -72,8 +72,8 @@ Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 ### SC-AK-2423 — a branch with a command line is called on its command inside a chain
 
 Given a branch on `Bash` with `# rt-hook-command: git push`
-When a tool call runs `cd x && git   push origin`, `git -C . push origin x`, `git -c core.x=y push`
-or `git --no-pager push`
+When a tool call runs `cd x && git   push origin`, `git -C . push origin x`, `git -c core.x=y push`,
+`git --no-pager push`, `git -C "my dir" push`, `/usr/bin/git -C . push` or `cd x;git -C . push`
 Then the branch is called each time
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
