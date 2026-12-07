@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · a211dc5b7821 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · ef8152f4c3b1 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -117,11 +117,11 @@ export function planAskInput(root, source) {
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
         ready: (branch) => source('marks').ready(branch),
-        approved: (hash, text) => {
+        approved: (hash, text, epic = false) => {
             const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
-            const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
+            const since = epic ? null : Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
             const own = { file: input?.transcript_path, entries: readRecord(input?.transcript_path) };
-            return Boolean(answerAcross(own, { root, task: taskOf(branch), roles: pathRoles(root, text), since, current: { hash, text } }));
+            return Boolean(answerAcross(own, { root, task: taskOf(branch), roles: epic ? null : pathRoles(root, text), since, current: { hash, text } }));
         },
         handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
@@ -346,9 +346,10 @@ function exactAnswer(record, task, { hash, text }) {
 /**
  * The session record where the owner chose the exact window about this text after the calls of the roles of the
  * path: the own record first, then the others of the tree that hold the answer. Both conditions judge one record.
+ * Roles `null` judge the exact window alone, as the mark of an epic plan is judged.
  */
 export function answerAcross(own, { root, task, roles, since, current }) {
-    const judged = (entries) => (approvingEntry(entries, task, roles, since) ? exactAnswer(entries, task, current) : null);
+    const judged = (entries) => (roles === null || approvingEntry(entries, task, roles, since) ? exactAnswer(entries, task, current) : null);
     const mine = judged(own.entries);
     if (mine) return { record: own.file, uuid: mine.uuid };
     const records = openRecords(root);
@@ -359,13 +360,19 @@ export function answerAcross(own, { root, task, roles, since, current }) {
     return null;
 }
 
-/** The mark of an epic plan: the roles read its fingerprint and the owner chose the exact window on the epic branch. */
+/**
+ * The mark of an epic plan: the owner chose the exact window on the epic branch, in this session record or another
+ * of the tree, and the roles read its fingerprint — the readings of both records count.
+ */
 function epicRed(epic, marks, record) {
     const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
-    const fault = openRecords().holds(file) ? planProofFault({ hash: epic.hash, roles: pathRoles(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), epic.text), records: roleRecords(file), planFile: epic.path })?.text : `the record «${file}» is not a session record of this repository`;
-    const exact = !fault && exactAnswer(record, epic.key, epic);
-    if (!exact) return console.log(`plan-red: ${fault || `no chosen «Одобряю план ${epic.key}» in a window of the exact form: node tools/task-flow-script.mjs plan-window`}; no mark`), 1;
-    marks.writeApproval(epic.branch, { answer: `Одобряю план ${epic.key}`, plan: epic.sha, place: { record: file, uuid: exact.uuid }, planSha256: epic.hash, planPath: epic.path, epic: true });
+    const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
+    const held = openRecords().holds(file);
+    const found = answerAcross({ file: held ? file : null, entries: held ? record : [] }, { root, task: epic.key, roles: null, current: epic });
+    const elsewhere = found && found.record !== file ? roleRecords(found.record) : [];
+    const fault = held || found ? planProofFault({ hash: epic.hash, roles: pathRoles(root, epic.text), records: [...(held ? roleRecords(file) : []), ...elsewhere], planFile: epic.path })?.text : `the record «${file}» is not a session record of this repository`;
+    if (fault || !found) return console.log(`plan-red: ${fault || `no chosen «Одобряю план ${epic.key}» in a window of the exact form: node tools/task-flow-script.mjs plan-window`}; no mark`), 1;
+    marks.writeApproval(epic.branch, { answer: `Одобряю план ${epic.key}`, plan: epic.sha, place: { record: found.record, uuid: found.uuid }, planSha256: epic.hash, planPath: epic.path, epic: true });
     return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
 }
 

@@ -20,3 +20,23 @@ And with the answer in one record and the reading of the role in the own record 
 And with no answer anywhere the ready record stands, there is no mark, and the move is `plan-window`
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2424 — plan-red on the epic branch writes the mark by the answer of another session
+
+Given an epic plan and the session records of its tree
+When `plan-red` runs on the epic branch from a record with no answer, or with no session record at all
+Then an answer about the epic plan fingerprint in another record, with the readings of the roles in it or in the own record, writes the mark, and its place names the record of the answer
+And with the answer in another record and the readings in neither there is no mark
+And with no answer anywhere there is no mark, and the move is `plan-window`
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2425 — the window about an epic plan answered in another session is refused
+
+Given an epic plan and the session records of its tree
+When the window of the exact form about it is asked through the hook from a record with no answer
+Then an answer about the same fingerprint in another record refuses the window and names `plan-red`
+And the window from the record that holds the answer is refused too
+And an answer about another fingerprint does not refuse it as approved
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.

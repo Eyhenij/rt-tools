@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-commands.mjs · 8ab426454370 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-commands.mjs · eb6afdd594b8 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -189,6 +189,7 @@ export function planAsk(ctx) {
         // The epic removes the cause its incident names: the line is required before any reading, and an analysis named as its source is read by the roles.
         const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
         if (cause) return refuse(`the epic plan: ${cause}`);
+        if (ctx.approved?.(epic.hash, epic.text, true)) return refuse('the owner already approved this epic plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
         const fault = prove(epic.hash, epic.text, epic.path);
         if (fault) return refuse(fault.text);
         const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
