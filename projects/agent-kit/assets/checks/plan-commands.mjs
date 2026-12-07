@@ -188,6 +188,7 @@ export function planAsk(ctx) {
         // The epic removes the cause its incident names: the line is required before any reading, and an analysis named as its source is read by the roles.
         const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
         if (cause) return refuse(`the epic plan: ${cause}`);
+        if (ctx.approved?.(epic.hash, epic.text, true)) return refuse('the owner already approved this epic plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
         const fault = prove(epic.hash, epic.text, epic.path);
         if (fault) return refuse(fault.text);
         const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));

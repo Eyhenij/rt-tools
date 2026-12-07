@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2410…2421: гейт плана; запуск плана — `plan-proof-run.test.sh`. Роли доказывают чтение текущего отпечатка каноническими
+# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2410…2421, SC-AK-2424, SC-AK-2425: гейт плана; запуск плана — `plan-proof-run.test.sh`. Роли доказывают чтение текущего отпечатка каноническими
 # командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же доказательствах.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке; записи ролей пишутся так, как их
@@ -186,6 +186,49 @@ report "SC-AK-2172 — plan-red пишет метку плана эпика" "$(
 report "SC-AK-2172 — метка несёт отпечаток плана эпика" "$(jq -r '.planSha256 + " " + (.epic|tostring)' "$R/$(cd "$R" && git rev-parse --git-common-dir)/rt-kit/approval/RT-2-epic.json" 2>/dev/null)" "$HE true"
 (cd "$R" && git checkout -q "$BR")
 P="$P_SAVED" SUB="$SUB_SAVED"
+
+# --- SC-AK-2424, SC-AK-2425 — ответ окна плана эпика в записи другой сессии ---------------------------
+# Своё дерево и свой каталог записей: ответ SC-AK-2172 сюда не попадает.
+R_SAVED="$R" R="$TMP/xtree" XS="$TMP/recs-x" XP=docs/plans/epic8.md
+(tree "$R")
+(cd "$R" && git checkout -qb RT-8-epic origin/main && mkdir -p docs/plans &&
+    printf '# Эпик\n\n**Эпик:** RT-8 · **Ветка эпика:** `RT-8-epic`\n**Причина:** проба поиска ответа — #8\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-9 · первая | ждёт |\n' >"$XP" &&
+    git add -A && "${G[@]}" commit -qm epic8)
+X8="$(hash_of "$XP")" XW="$(eng plan-window)" XM="$R/.git/rt-kit/approval/RT-8-epic.json"
+XH="$XS/$(printf '%s' "$R" | tr '/.' '--')"
+# Запись $1 дерева; второй аргумент «читает» — роли пути прочли план эпика.
+xs() {
+    P="$XH/$1.jsonl" SUB="$XH/$1/subagents" && rm -rf "$XH/$1" && mkdir -p "$SUB" && : >"$P"
+    [ -z "$2" ] && return
+    role ps product-strategist "PLAN-REVIEW $X8 ok" "plan-read $XP"
+    role gc goal-critic "PLAN-REVIEW $X8 ok" "plan-read $XP"
+    role qa qa-engineer "PLAN-REVIEW $X8 ok" "plan-read $XP" "plan-run $XP"
+}
+# Ответ «Одобряю план RT-8» в записи $P на окно $1.
+xanswer() {
+    jq -cn --argjson w "$1" '{type:"assistant",message:{content:[{type:"tool_use",id:"x1",name:"AskUserQuestion",input:$w}]}}' >>"$P"
+    jq -cn '{type:"user",uuid:"xu",toolUseResult:{answers:{"Одобряете план RT-8?":"Одобряю план RT-8"}},message:{content:[{type:"tool_result",tool_use_id:"x1",content:"ok"}]}}' >>"$P"
+}
+xred() { rm -f "$XM"; (cd "$R" && RT_FLOW_RECORDS_HOME="$XS" RT_FLOW_TRANSCRIPT="$1" node "$ENGINE" plan-red 2>&1); }
+xplace() { jq -r '.place.record' "$XM" 2>/dev/null || echo нет; }
+# Окно плана эпика из записи $1 через сам хук: «одобрено» — отказ называет plan-red.
+xwin() {
+    local v
+    P="$XH/$1.jsonl" v="$(RT_FLOW_RECORDS_HOME="$XS" decision "$(call "$XW")")"
+    grep -qF 'already approved this epic plan text in a window: node tools/task-flow-script.mjs plan-red' "$TMP/reason" && echo одобрено || echo "$v"
+}
+xs b1 читает && xs a1 читает && xs o1
+report "SC-AK-2424 — ответа нет нигде — отметки нет, ход назван plan-window" "$(xred "$XH/b1.jsonl" | grep -c 'node tools/task-flow-script.mjs plan-window')/$(xplace)" "1/нет"
+P="$XH/a1.jsonl" && xanswer "$XW"
+report "SC-AK-2424 — ответ и чтения в записи другой сессии — отметка по той записи" "$(xred "$XH/o1.jsonl" >/dev/null; xplace)" "$XH/a1.jsonl"
+report "SC-AK-2424 — своей записи нет — отметка по записи другой сессии" "$(xred '' >/dev/null; xplace)" "$XH/a1.jsonl"
+report "SC-AK-2425 — окно о тексте с ответом в записи другой сессии отказано, называет plan-red" "$(xwin o1)" одобрено
+rm -rf "$XH/a1" "$XH/a1.jsonl" && xs a2 && xanswer "$XW"
+report "SC-AK-2424 — ответ в записи другой сессии, чтений нет ни в одной — отметки нет" "$(xred "$XH/o1.jsonl" >/dev/null; xplace)" нет
+report "SC-AK-2424 — чтения в своей записи, ответ в записи другой сессии — отметка" "$(xred "$XH/b1.jsonl" >/dev/null; xplace)" "$XH/a2.jsonl"
+rm -rf "$XH/a2" "$XH/a2.jsonl" && xs z1 && xanswer "$(printf '%s' "$XW" | jq -c '.questions[0].options[0].preview = "# Другой план\n"')"
+report "SC-AK-2425 — ответ о другом отпечатке — окно этим не отказано" "$(xwin o1)" deny
+R="$R_SAVED" P="$P_SAVED" SUB="$SUB_SAVED"
 
 # --- SC-AK-2267, SC-AK-2268 — окно о плане эпика ждёт строки причины и чтения разбора ролями пути -----
 # Запись роли: $1 — роль, $2 — ответ, дальше — аргументы движка; «| head» в аргументе — чтение не каноническое.
