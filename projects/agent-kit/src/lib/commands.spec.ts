@@ -23,6 +23,7 @@ import {
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+import { BINARY_TARGET } from './binary.js';
 import { IEntryOfCatalog, readCatalog } from './catalog.js';
 import { adopt, doctor, IEnvironment, init, IOutcomeOfCommand, KEPT_SUFFIX, list, stats, sync } from './commands.js';
 import { CONFIG_PATH, OVERRIDES_DIR } from './config.js';
@@ -460,6 +461,21 @@ describe('sync --check', () => {
         fillCompanions();
 
         expect(sync(env, true).code).toBe(0);
+    });
+
+    it('SC-AK-90004 — sync кладёт бинарник до хуков, а sync --check называет пропавший', () => {
+        start();
+        const laid: IOutcomeOfCommand = sync(env, false);
+        fillCompanions();
+        rmSync(join(root, BINARY_TARGET));
+
+        const outcome: IOutcomeOfCommand = sync(env, true);
+
+        expect(laid.lines.findIndex((line: string): boolean => line.includes(BINARY_TARGET))).toBeLessThan(
+            laid.lines.findIndex((line: string): boolean => line.includes(DISPATCH_PATH))
+        );
+        expect(outcome.code).toBe(1);
+        expect(said(outcome)).toContain(`бинарника ${BINARY_TARGET} нет`);
     });
 
     // Расхождение говорит, что разложенное разошлось с редакцией; дырка без значения — что

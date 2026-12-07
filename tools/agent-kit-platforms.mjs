@@ -12,7 +12,7 @@
  * `--check-workflow <file>` and `--check-versions` read the release: four platforms published before the
  * main package, and the version of the crate equal to the version of the package.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { chmodSync, copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -89,12 +89,10 @@ function verifyHost() {
         mkdirSync(app);
         writeFileSync(join(app, 'package.json'), '{"name":"rt-kit-verify","private":true}\n');
         run('npm', ['install', '--silent', '--no-audit', '--no-fund', '--offline', ...tarballs], app);
-        const lib = join(app, 'node_modules/@rt-tools/agent-kit/lib/binary.js');
-        const found = run(
-            'node',
-            ['--input-type=module', '-e', `import { packageBinary } from ${JSON.stringify(lib)}; console.log(packageBinary() ?? '')`],
-            app
-        ).trim();
+        const installed = join(app, 'node_modules/@rt-tools/agent-kit');
+        const lib = join(installed, 'lib/binary.js');
+        const probe = `import { packageBinary } from ${JSON.stringify(lib)}; console.log(packageBinary(${JSON.stringify(installed)}) ?? '')`;
+        const found = run('node', ['--input-type=module', '-e', probe], app).trim();
         if (!found || existsSync(join(app, 'node_modules/@rt-tools/agent-kit/native')))
             fail(`the installed package found no binary of its platform package: «${found}»`);
         process.stdout.write(run(found, ['--version']));
@@ -124,8 +122,17 @@ function checkVersions() {
     console.log(`versions: package ${pkg}, crate ${crate}`);
 }
 
+/** Publishes the four platform packages; one already in the registry under this version is skipped (a republish). */
 function publish(dir) {
-    for (const platform of Object.keys(PLATFORMS)) run('npm', ['publish', '--access', 'public', join(dir, platform)]);
+    for (const platform of Object.keys(PLATFORMS)) {
+        const { name, version } = json(join(dir, platform, 'package.json'));
+        // The registry answers E404 on a name or a version it has not; any other error refuses, not passes.
+        const view = spawnSync('npm', ['view', `${name}@${version}`, 'version'], { encoding: 'utf8' });
+        if (view.status !== 0 && !/E404/.test(view.stderr))
+            fail(`the registry did not answer on ${name}@${version}: ${view.stderr.trim()}`);
+        if (view.stdout.trim() === version) console.log(`${name}@${version} is in the registry already`);
+        else run('npm', ['publish', '--access', 'public', join(dir, platform)]);
+    }
 }
 
 if (args.includes('--build')) build();
