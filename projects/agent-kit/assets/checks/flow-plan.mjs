@@ -233,10 +233,12 @@ export function writtenPlanProblem(input, git = null) {
     if (!call?.path || call.path !== `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`) return null;
     const common = gitOut(['rev-parse', '--path-format=absolute', '--git-common-dir']).stdout.trim();
     const file = join(root, call.path);
-    const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
-    // A return to plan.md of the last plan commit is never refused: that text is the one the roles and the owner read.
+    const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const after = textAfter(call, before);
+    // A return of an edited plan.md to the last plan commit is never refused: that text is the one the roles and the owner read.
     const last = git && (git.lastChangedBy(call.path) ?? git.addedBy(call.path));
-    if (last && planHash(effectivePlan(git.versionAt(call.path, last) ?? '\0', '', [])) === planHash(effectivePlan(after, '', []))) return null;
+    const held = last && planHash(effectivePlan(git.versionAt(call.path, last) ?? '\0', '', []));
+    if (held && held === planHash(effectivePlan(after, '', [])) && held !== planHash(effectivePlan(before ?? '', '', []))) return null;
     const mark = ((path) => (existsSync(path) ? json(readFileSync(path, 'utf8')) : null))(join(common, 'rt-kit/approval', `${branch}.json`));
     if (mark?.planSha256 === planHash(effectivePlan(after, '', [])) && approvalFault(mark, taskOf(branch)) === null) return null;
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
