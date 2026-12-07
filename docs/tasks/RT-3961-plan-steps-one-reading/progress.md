@@ -14,7 +14,7 @@ Rewritten by every session, not appended to.
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [ ] 1.1 Строку замены читает одна функция целиком во всех читателях
+- [>] 1.1 Строку замены читает одна функция целиком во всех читателях
 - [ ] 1.2 plan-run на плане ветки исполняет замену, отпечаток один
 - [ ] 1.3 Возврат plan.md к тексту коммита плана проходит инструментом правки
 - [ ] 1.4 Возврат plan.md к коммиту проходит командой оболочки
@@ -37,3 +37,42 @@ Rewritten by every session, not appended to.
 
 - Ветка взята от ветки эпика RT-4005; карточки RT-3961 и RT-4005 переведены в работу. Из карточки #3961 сняты
   ключи задач другого дерева.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/plan-approval
+**Branch:** RT-3961-plan-steps-one-reading
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** план написан, ждёт чтения ролями, `plan-red` и окна
+- **Next step:** роли читают план, затем `plan-red`, затем окно одобрения
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3961-plan-steps-one-reading/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+7a157aa51 docs(rt:agent-kit): план задачи после второго чтения ролями (RT-3961)
+c4c5a0449 docs(rt:agent-kit): план задачи после первого чтения ролями — признак B1 целиком (RT-3961)
+352271f55 docs(rt:agent-kit): план задачи — одно чтение строки замены и проверки без тупиков (RT-3961)
+e137449ce docs(rt:agent-kit): разбор называет договорённость задачи (RT-3961)
+07e19f685 docs(rt:agent-kit): договорённость об одном чтении шагов сужена до задачи (RT-3961)
+8ca4ce844 docs(rt:agent-kit): разбор задачи — одно чтение шагов плана и проверки без тупиков (RT-3961)
+15242e7d8 docs(rt:agent-kit): план эпика RT-4005 заполнен, строка копии называет RT-4005
+28f0d455b Merge remote-tracking branch 'origin/main' into RT-4005-plan-approval-finish
+8b11d5ffc docs: план эпика RT-4005
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
