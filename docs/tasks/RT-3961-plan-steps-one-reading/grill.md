@@ -60,6 +60,8 @@
 
 **Tasks of the grill:** 1
 
+**Draft:** `docs/specs/agent-kit/proposed/plan-steps-one-reading/`
+
 ## Questions and answers
 
 Вопросов владельцу нет: «Что будет» карточки #3961 и правила договорённости отвечают на каждый пункт, а
