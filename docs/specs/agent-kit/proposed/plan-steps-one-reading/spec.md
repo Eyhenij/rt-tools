@@ -37,7 +37,8 @@ There is no interface: the owner sees one approval window, the hooks refuse or s
 ### One reading of the steps
 
 - **The steps of a plan with their replacements are produced by one function.** The window, `plan-claims`,
-  `plan-run`, `flow-step` and the write check of `plan.md` call it and no other reading.
+  `plan-run`, `flow-step` and the write check of `plan.md` call it and no other reading. A replacement line
+  is read whole, over several lines, by the same expression in every reader.
 - **Returning `plan.md` to the text of the plan commit is never refused.**
 
 ### Guards do not lock each other
@@ -48,14 +49,11 @@ There is no interface: the owner sees one approval window, the hooks refuse or s
   read in the form the refusal prints, over several lines.
 - **Files outside the history (`git status` untracked) are not files of the branch.**
 
-### The epic plan
-
-- **An epic plan needs no window.** No measure reads its mark.
-- **The epic plan is read where `task:new --epic` puts it.**
-
 ## What is out of scope
 
 - The rest of v2: the ledger, the per-session state, the guard cut, background work, the trimmed entry.
+- The epic plan: whether it needs a window and where it is read. It has no line on the task card and no
+  sign in the epic plan; it goes to a task of its own.
 - Whether a role's findings are right.
 - The review rounds of the result and the push set.
 
@@ -98,9 +96,10 @@ One mark per task branch; an epic branch has none.
 
 ## Decisions
 
-- **The window opens on the full path only.** The owner left the choice to the executor. 115 windows in
-  three weeks and complaints about repeats, not about light plans; the full path already carries the
-  risk signs. Rejected: risk by paths alone — almost every task here edits the rules package.
+- **The window opens on every task, once per plan text.** Decided by RT-3960 and merged into
+  `turn-guards/plan-read`; the earlier choice «full path only» is withdrawn.
+- **An untracked file is no file of the branch.** The card of RT-3961 names it a deadlock; SC-AK-2156 changes
+  with it. Rejected: keep judging it — a draft left on the disk holds the turn.
 - **Only an edit of `plan.md` takes the approval off.** The owner's answer; merged into
   `turn-guards/plan-read` by RT-3977.
 - **Roles, then `plan-red`, then the window.** The owner's answer.
@@ -141,3 +140,5 @@ The review of RT-3959 left these for RT-3961:
   for RT-3960 and RT-3961.
 - 2026-12-06 — split from the agreement on the window order for RT-3961; that agreement merged into
   `turn-guards/plan-read` with RT-3960.
+- 2026-12-07 — RT-3961: the window decision follows RT-3960, the epic plan goes out of scope, a replacement
+  line is read whole by one expression, an untracked file is no file of the branch.
