@@ -41,16 +41,22 @@ There is no interface: the guard of the window and `plan-red` answer the agent.
   The readings of the roles count from the record of the answer and the own record together: for each role
   either will do. The place of the mark names the record of the answer. Without an answer in another record
   the own record is required, and the refusal without it names `RT_FLOW_TRANSCRIPT`, as before.
+- **The answer about an epic plan is looked for the same way, judged by the window alone.**
+  An epic plan has no ready record, so the search runs at every window about it. The order «the roles called
+  before the answer» is not judged for it: the exact window about the current fingerprint and the readings of
+  the roles are. The window about an answered epic plan text is refused and names `plan-red`; `plan-red` on
+  the epic branch writes the mark by the answer of any record, with the readings of both records.
 
 ## What is out of scope
 
-The epic plan: its answer is still looked for in the own record — card RT-4026. A working copy removed before
-the next session gives no records: an answer given there is not found, and the window is asked again.
+A working copy removed before the next session gives no records: an answer given there is not found, and the
+window is asked again.
 
 ## Contract
 
 The guard of the plan window refuses with the text «the owner already approved this plan text in a window:
-node tools/task-flow-script.mjs plan-red writes the mark by that answer». `plan-red` writes the approval mark
+node tools/task-flow-script.mjs plan-red writes the mark by that answer», about an epic plan «the owner
+already approved this epic plan text in a window: …» with the same move. `plan-red` writes the approval mark
 with `place.record` of the record of the answer.
 
 ### Refusal codes
@@ -68,7 +74,7 @@ There are no screens.
 ## Cross-cutting requirements
 
 The search costs one `grep -lF` over the records of the tree; it runs only while the ready record holds the
-text and the own record has no answer. Measured on 7 December 2026 over 38 records, 1.2 GB: about 3.3 s of
+text and the own record has no answer; for an epic plan, at every window about it — one window per epic. Measured on 7 December 2026 over 38 records, 1.2 GB: about 3.3 s of
 processor time; 3.4–5 s of wall time at a load of 47–61, up to 18 s at 57–71 beside running suites. The
 limit of the window hook is 75 s.
 
@@ -101,3 +107,4 @@ None.
 ## History of changes
 
 - 2026-12-07 — RT-3995: the answer of the window is looked for in every session record of the tree.
+- 2026-12-07 — RT-4026: the same search for the epic plan.
