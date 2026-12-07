@@ -24,7 +24,7 @@
 | Part | What is chosen |
 | --- | --- |
 | Modules | `projects/agent-kit/rust/src/main.rs:main` — отвечает `rt-kit <версия>` на `--version`; `projects/agent-kit/src/lib/binary.ts:layBinary` — кладёт бинарник своей платформы в дерево и строку в `.gitignore`; `projects/agent-kit/src/lib/binary.ts:binaryFault` — называет бинарник, которого нет или чья версия не та; `projects/agent-kit/assets/hooks/binary.sh:rt_binary_unmet` — отказ события без бинарника; `tools/agent-kit-platforms.mjs:assemble` — собирает платформенные пакеты и проверяет чистую установку |
-| Dependencies | `sync.ts` и `commands.ts` импортируют `binary.ts`; `binary.ts` берёт только встроенные модули node; `dispatch.sh` подключает `binary.sh`; набор `binary.test.sh` подключает `lib.sh`; ни бинарник, ни `binary.sh` не зовут node |
+| Dependencies | `sync.ts` и `commands.ts` импортируют `binary.ts`; `binary.ts` берёт только встроенные модули node; `dispatch.sh` подключает `binary.sh`; набор `binary.test.sh` подключает `lib.sh`; ни бинарник, ни `binary.sh` не зовут node. Сборка бинарника — своя цель nx `build-native` (`cargo` из `${CARGO:-$HOME/.cargo/bin/cargo}`); цель `build` остаётся `tsc` без `cargo`, поэтому CI заявок на раннере `Yauhenis-MacBook-Pro` и `check:all` идут без Rust, а фикстуры наборов получают из `lib.sh` заглушку `rt-kit`, отвечающую версией пакета. Выпуск собирает матрицей: `macos-14` — darwin-arm64 и darwin-x64 (цель `x86_64-apple-darwin`), `ubuntu-latest` — linux-x64, `ubuntu-24.04-arm` — linux-arm64 |
 | Coupling | `projects/agent-kit/src/lib/sync.ts` исходящие 16 → 17; `projects/agent-kit/src/lib/commands.ts` исходящие 23 → 24; `projects/agent-kit/src/lib/binary.ts` исходящие 0 → 0; `projects/agent-kit/src/lib/config.ts` исходящие 0 → 0; `projects/agent-kit/assets/hooks/dispatch.sh` исходящие 5 → 6; `projects/agent-kit/assets/hooks/binary.sh` исходящие 0 → 0; `projects/agent-kit/tests/lib.sh` исходящие 1 → 1; `projects/agent-kit/tests/binary.test.sh` исходящие 0 → 1; `tools/agent-kit-platforms.mjs` исходящие 0 → 0 |
 | Patterns | паттерна нет: две простые функции — найти файл и скопировать его, плюс одна функция отказа в оболочке рядом с отказом без node |
 | Terms | бинарник, платформа, платформенный пакет, команда установки — определены в `docs/specs/agent-kit/proposed/rust-binary/spec.md` |
@@ -40,7 +40,7 @@
 | Specs (правится)  | `docs/specs/agent-kit/proposed/rust-binary/spec.md`, `docs/specs/agent-kit/dispatch/spec.md` |
 | Laws              | `docs/constitution/verifiability.md`, `docs/constitution/delivery.md` |
 | Rules             | `.claude/skills/package-release/` |
-| Code (правится)   | `projects/agent-kit/rust/`, `projects/agent-kit/src/lib/binary.ts`, `projects/agent-kit/src/lib/sync.ts`, `projects/agent-kit/src/lib/commands.ts`, `projects/agent-kit/src/lib/config.ts`, `projects/agent-kit/assets/hooks/dispatch.sh`, `projects/agent-kit/assets/hooks/binary.sh`, `projects/agent-kit/tests/lib.sh`, `projects/agent-kit/tests/binary.test.sh`, `projects/agent-kit/project.json`, `projects/agent-kit/README.md`, `tools/agent-kit-platforms.mjs`, `tools/doc-paths-allowlist.json`, `.github/workflows/publish-agent-kit.yml`, `update-version-agent-kit.cjs`, `rust-toolchain.toml`, `.gitignore`, `.claude/rt-kit.json` |
+| Code (правится)   | `projects/agent-kit/rust/`, `projects/agent-kit/src/lib/binary.ts`, `projects/agent-kit/src/lib/sync.ts`, `projects/agent-kit/src/lib/commands.ts`, `projects/agent-kit/src/lib/config.ts`, `projects/agent-kit/assets/hooks/dispatch.sh`, `projects/agent-kit/assets/hooks/binary.sh`, `projects/agent-kit/tests/lib.sh`, `projects/agent-kit/tests/binary.test.sh`, `projects/agent-kit/project.json`, `projects/agent-kit/README.md`, `tools/agent-kit-platforms.mjs`, `package.json`, `.github/workflows/publish-agent-kit.yml`, `update-version-agent-kit.cjs`, `rust-toolchain.toml`, `.gitignore`, `.claude/rt-kit.json` |
 
 ## What counts as done
 
@@ -69,7 +69,7 @@
 ### 2. Сборка и раскладка бинарника
 
 - **Steps:**
-    1. `nx build` пакета кладёт бинарник своей платформы в `dist/agent-kit/native/rt-kit`
+    1. Цель nx `build-native` кладёт бинарник своей платформы в `dist/agent-kit/native/rt-kit`, `build:agent-kit` зовёт её после `nx build`
        Check: `bash -c 'pnpm run -s build:agent-kit >/dev/null 2>&1 && dist/agent-kit/native/rt-kit --version'` → `rt-kit 0.46.0`
     2. `binary.ts` кладёт бинарник и строку `.gitignore`, `sync` зовёт его до записи хуков, `sync --check` называет недостающий бинарник
        Check: `bash -c 'pnpm exec nx test @rt-tools/agent-kit --testFile=projects/agent-kit/src/lib/binary.spec.ts 2>&1 | grep -oE "Tests: +[0-9]+ passed" | grep -oE "[0-9]+"'` → >= 6
@@ -81,8 +81,8 @@
 - **Steps:**
     1. `binary.sh` отказывает событию без бинарника, пропускает команду установки и выход из слияния, на чужой платформе называет четыре
        Check: `bash -c 'bash projects/agent-kit/tests/binary.test.sh | tail -1'` → /: ([5-9]|[1-9]\d+) ok, 0 провалов$/
-    2. Обвязка наборов кладёт бинарник фикстурам, и наборы диспетчера остаются зелёными
-       Check: `bash -c 'cd projects/agent-kit/tests && bash dispatch.test.sh >/dev/null && bash hooks-silent-pass.test.sh >/dev/null && bash turn-exit-guard.test.sh | tail -1'` → /: [1-9]\d* ok, 0 провалов$/
+    2. Обвязка наборов даёт фикстурам заглушку бинарника без `cargo`, и наборы диспетчера остаются зелёными
+       Check: `bash -c '. projects/agent-kit/tests/lib.sh >/dev/null 2>&1; "$RT_KIT_BIN" --version && cd projects/agent-kit/tests && bash dispatch.test.sh >/dev/null && bash hooks-silent-pass.test.sh >/dev/null && bash turn-exit-guard.test.sh >/dev/null && echo suites-green'` → `suites-green`
 - **Readiness sign:** без бинарника событие отказано с названной командой установки; с ним наборы прежние.
 - **Verified by:** `bash projects/agent-kit/tests/binary.test.sh` — последняя строка без провалов.
 
@@ -104,12 +104,13 @@
     1. Это дерево называет свою команду установки и раскладывает бинарник
        Check: `bash -c 'pnpm run -s agent-kit:sync >/dev/null 2>&1; .claude/rt-kit/bin/rt-kit --version'` → `rt-kit 0.46.0`
     2. README пакета и спецификация диспетчера говорят о бинарнике
-       Check: `bash -c 'cat projects/agent-kit/README.md docs/specs/agent-kit/dispatch/spec.md | grep -c "rt-kit --version"'` → >= 2
+       Check: `bash -c 'grep -l "rt-kit --version" projects/agent-kit/README.md docs/specs/agent-kit/dispatch/spec.md | wc -l | tr -d " "'` → `2`
 - **Readiness sign:** в этом дереве бинарник лежит, хуки работают, тексты описывают новое.
 - **Verified by:** `.claude/rt-kit/bin/rt-kit --version` — `rt-kit 0.46.0`.
 
 ## What this work does not do
 
 - Не переносит в бинарник ни одной проверки: это задачи RT-3999 … RT-4012 эпика.
-- Не ставит Rust в CI заявок (`ci.yml`): раннер свой у владельца, бинарник там нужен с задачи 2.
+- Не ставит Rust в CI заявок (`ci.yml`): там идут `nx build` без `cargo` и наборы на заглушке бинарника;
+  настоящий бинарник раннеру нужен с задачи 2, когда диспетчер переходит в него.
 - Не поддерживает Windows и платформы, кроме четырёх.
