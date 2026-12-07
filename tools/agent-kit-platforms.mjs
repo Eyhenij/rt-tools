@@ -46,7 +46,8 @@ function build() {
     chmodSync(join(out, 'rt-kit'), 0o755);
 }
 
-function platformPackage(platform, binary, out) {
+/** Assembles the platform package `@rt-tools/agent-kit-<platform>` from one binary into `out`. */
+function assemble(platform, binary, out) {
     const spec = PLATFORMS[platform] ?? fail(`platform «${platform}» is none of ${Object.keys(PLATFORMS).join(', ')}`);
     const main = json(join(ROOT, 'projects/agent-kit/package.json'));
     mkdirSync(join(out, 'bin'), { recursive: true });
@@ -81,7 +82,7 @@ function verifyHost() {
     try {
         const mainDir = join(work, 'main');
         cpSync(DIST, mainDir, { recursive: true });
-        platformPackage(platform, join(DIST, 'native/rt-kit'), join(work, 'platform'));
+        assemble(platform, join(DIST, 'native/rt-kit'), join(work, 'platform'));
         manifest(mainDir);
         const pack = (dir) => join(work, run('npm', ['pack', '--silent', '--pack-destination', work], dir).trim().split('\n').pop());
         const tarballs = [pack(mainDir), pack(join(work, 'platform'))];
@@ -136,7 +137,7 @@ function publish(dir) {
 }
 
 if (args.includes('--build')) build();
-else if (args.includes('--package')) platformPackage(opt('--package'), resolve(opt('--binary')), resolve(opt('--out')));
+else if (args.includes('--package')) assemble(opt('--package'), resolve(opt('--binary')), resolve(opt('--out')));
 else if (args.includes('--manifest')) manifest();
 else if (args.includes('--host') && args.includes('--verify')) verifyHost();
 else if (args.includes('--check-workflow')) checkWorkflow(resolve(opt('--check-workflow')));

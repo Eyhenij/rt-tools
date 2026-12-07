@@ -20,7 +20,7 @@ HANG="sleep 12.3$$" LEFT="sleep 12.5$$"
 # Каталог хуков из диспетчера и его соседей; ветки кладёт сам случай.
 kit() {
     mkdir -p "$TMP/$1"
-    for f in dispatch hook-input utf8 time-limit facts answers deny-tail roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
+    for f in dispatch hook-input utf8 time-limit facts answers deny-tail binary roles; do cp "$HOOKS/$f.sh" "$TMP/$1/" 2>/dev/null; done
 }
 # Ветка: $1 — каталог, $2 — имя, $3 — объявление события, $4 — тело, дальше строки шапки.
 branch() {

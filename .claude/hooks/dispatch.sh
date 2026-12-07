@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/dispatch.sh · 4f63ad9182da · правится надстройкой, не здесь
-# Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh
+# rt-kit v0.46.0 · hooks/dispatch.sh · fcc71d941b05 · правится надстройкой, не здесь
+# Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh, hooks/binary.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
 # instead of a list.
@@ -20,12 +20,12 @@
 # from them — a list written out separately would diverge from the set of files.
 #
 # What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
-# `time-limit.sh`, `facts.sh` or `answers.sh` not usable, with a pin of `.nvmrc` older than 18 or with
-# no node that serves the pin (with no pin, a node 20 or newer), a tool call, the permission window
-# and the end of a turn are refused. The way out of an unfinished merge passes where `jq` reads the
-# command, and so does the one command that installs the node. Every branch has a limit — its
-# declared one, else 300 s, on the prompt 8 — and never more than the record of the event leaves; past
-# it the branch is refused, and so is a call whose temporary files cannot be written whole.
+# `time-limit.sh`, `facts.sh`, `answers.sh` or `binary.sh` not usable, with a pin of `.nvmrc` older than
+# 18, with no node that serves the pin (with no pin, a node 20 or newer) or with no runnable `rt-kit`,
+# a tool call, the permission window and the end of a turn are refused. The way out of an unfinished
+# merge passes where `jq` reads the command, and so does the one command that installs the node or the
+# binary. Every branch has a limit — its declared one, else 300 s, on the prompt 8 — and never more
+# than the record leaves; past it the branch is refused, and so is a call whose temp files are not whole.
 #
 # FAIL-OPEN, IN FAVOUR OF WORK: no event in the argument, no guards directory — exit with zero. A
 # broken dispatcher has no right to jam the work.
@@ -208,6 +208,7 @@ elif ! rt_dispatch_node; then
     [ -n "$rt_dispatch_absent$rt_dispatch_dead" ] && rt_dispatch_note node
 fi
 rt_dispatch_root="$(cd "${CLAUDE_PROJECT_DIR:-${RT_HOOK_CWD:-.}}" 2>/dev/null && pwd -P)"
+{ . "$here/binary.sh" 2>/dev/null && command -v rt_binary_unmet >/dev/null 2>&1 && rt_binary_probe "$rt_dispatch_root"; } || rt_dispatch_nobin=binary.sh
 rt_dispatch_rel="$(cd "$here" && pwd -P)"
 case "$rt_dispatch_rel" in
     "$rt_dispatch_root"/*) rt_dispatch_rel="${rt_dispatch_rel#"$rt_dispatch_root"/}" ;;
@@ -235,7 +236,7 @@ if [ "$event" = PreToolUse ] || [ "$event" = PermissionRequest ]; then
     case "$rt_dispatch_cmd" in
         "$rt_dispatch_recovery" | 'git merge --abort' | 'git rebase --abort' | 'git cherry-pick --abort')
             # A limiter file of another version parses and still refuses every call, the way out with it.
-            { [ -n "$rt_dispatch_absent$rt_dispatch_dead$rt_dispatch_unserved" ] ||
+            { [ -n "$rt_dispatch_absent$rt_dispatch_dead$rt_dispatch_unserved$rt_dispatch_nobin" ] ||
                 ! rt_dispatch_files_ok || rt_dispatch_broken >/dev/null; } && rt_dispatch_merging && exit 0
             ;;
     esac
@@ -327,6 +328,7 @@ rt_dispatch_missing() {
     [ "$rt_dispatch_facts" -eq 0 ] || rt_dispatch_lost facts.sh
     [ "$rt_dispatch_answers" -eq 0 ] || rt_dispatch_lost answers.sh
     [ -z "$rt_dispatch_unserved" ] || rt_dispatch_unmet
+    case "$rt_dispatch_nobin" in '') ;; binary.sh) rt_dispatch_lost binary.sh ;; *) rt_binary_unmet "$rt_dispatch_root" "${rt_dispatch_cmd:-}" ;; esac
 }
 rt_dispatch_missing
 

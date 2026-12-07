@@ -105,3 +105,4 @@ screenshots/
 # заново пишет та же команда `npm run graph:build`.
 **/graphify-out/*
 !**/graphify-out/graph.json
+.claude/rt-kit/bin/
