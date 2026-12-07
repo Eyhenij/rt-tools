@@ -639,6 +639,7 @@
       "points": [
         {"kind":"call","at":"2026-11-24T00:48:39.971Z","call":"Agent","agent":"product-strategist","code":0,"synthetic":true},
         {"kind":"call","at":"2026-11-24T00:48:40.971Z","call":"Agent","agent":"goal-critic","code":0,"synthetic":true},
+        {"kind":"call","at":"2026-11-24T00:48:41.471Z","call":"Agent","agent":"qa-engineer","code":0,"synthetic":true},
         {"kind":"menu","at":"2026-11-24T00:48:41.971Z","menu":["Одобряешь план RT-101?","Одобряю план RT-101","Переделай план RT-101"],"answer":{"owner":"<menu-answer:1>"},"synthetic":true}
       ]
     },

@@ -220,7 +220,7 @@ TF_ROLES='{"type":"assistant","message":{"content":[{"type":"tool_use","name":"A
 tf_record() {
     {
         printf '%s\n' "$TF_ROLES"
-        if [ "$1" = exact ]; then tf_exact "$TF_RED" a1; else
+        if [ "$1" = exact ]; then tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z; else
             printf '{"type":"user","uuid":"a1","message":{"content":[{"type":"tool_result","content":"answered"}]},"toolUseResult":{"answers":{"Одобряешь план?":"%s"}}}\n' "$1"
         fi
     } > "$TF_REC"
@@ -231,7 +231,7 @@ tf_red() {
     code=$?
     printf '%s code=%s' "$out" "$code"
 }
-TF_APPROVAL="$TF_RED/.git/rt-kit/approval/RT-2-red.json"
+TF_APPROVAL="$TF_RED/.git/rt-kit/approval/RT-2-red.json" TF_READY="$TF_RED/.git/rt-kit/ready/RT-2-red.json"
 
 # SC-AK-1410 — форма ожидаемого не распознана — запись плана отказана
 printf '# Plan\n\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сделать\n       Check: `true` → примерно ноль\n' > "$TF_DIR/bad-plan.md"
@@ -243,7 +243,7 @@ report "plan: SC-AK-1410 — план известных форм проходи
 # SC-AK-1411 — plan-red пишет красный вывод и метку одобрения
 tf_record exact
 got="$(tf_red)"
-report "plan: SC-AK-1411 — обе проверки красные, метка записана" "$(printf '%s' "$got" | grep -cE '^1\.[12] red|approval mark is written.* code=0$')" 3
+report "plan: SC-AK-1411 — обе проверки красные, запись готовности и метка" "$(printf '%s' "$got" | grep -cE '^1\.[12] red|ready record is written|approval mark is written.* code=0$')" 4
 # SC-AK-1751 — на коммите плана с чистым деревом проверки идут на месте
 report "plan: SC-AK-1751 — HEAD на коммите плана, отслеживаемое не тронуто — проверки на месте" \
     "$(printf '%s' "$got" | grep -c '^plan-red: the checks run in place, at the plan commit$')" 1
@@ -259,7 +259,7 @@ report "plan: SC-AK-1738 — проверки не гоняются, метка 
     "$(printf '%s' "$got" | grep -cE 'no check runs|approval mark is written.* code=0$|green before the work')" 2
 report "plan: SC-AK-1738 — красный вывод прежней метки сохранён, место новое" \
     "$(node -e "const m=require('$TF_APPROVAL');console.log([m.red['1.1'].startsWith('exit '), m.place.uuid].join(' '))" 2>&1)" 'true a1'
-node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';delete m.planSha256;fs.writeFileSync(f,JSON.stringify(m))"
+node -e "const f='$TF_APPROVAL',fs=require('fs'),m=JSON.parse(fs.readFileSync(f));m.plan='other';delete m.planSha256;fs.writeFileSync(f,JSON.stringify(m))" && rm -f "$TF_READY"
 # Работа ушла в коммит после плана: на текущем дереве обе проверки зелёные.
 (cd "$TF_RED" && git add out.txt && "${TF_G[@]}" commit -q -m work)
 TF_TMP="$TF_DIR/plan-tmp"
@@ -273,10 +273,10 @@ report "plan: SC-AK-1749 — за коммитом плана проверки �
 report "plan: SC-AK-1749 — после прогона копии нет ни в git, ни на диске" \
     "$(cd "$TF_RED" && git worktree list | wc -l | tr -d ' ')/$(find "$TF_TMP" -mindepth 1 | wc -l | tr -d ' ')" '1/0'
 # SC-AK-1750 — копию не сделать — отказ с причиной, проверки не идут
-rm -f "$TF_APPROVAL"
+rm -f "$TF_APPROVAL" "$TF_READY"
 got="$(TMPDIR="$TF_DIR/no-such-dir" tf_red)"
 report "plan: SC-AK-1750 — каталог для копии не создаётся — отказ с причиной, без метки" \
-    "$(printf '%s' "$got" | grep -cE 'the tree of the plan commit could not be made: .+; no check runs, no mark code=1$')/$(printf '%s' "$got" | grep -c '^1\.')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/0/нет'
+    "$(printf '%s' "$got" | grep -cE 'the tree of the plan commit could not be made: .+; no check runs, no ready record code=1$')/$(printf '%s' "$got" | grep -c '^1\.')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/0/нет'
 (cd "$TF_RED" && git reset -q HEAD~1)
 rm -f "$TF_RED/out.txt"
 printf '%s\n' '{"type":"user","uuid":"a1","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_DIR/outside.jsonl"
@@ -295,41 +295,41 @@ tf_light() {
     tf_exact "$light" a1 "2026-11-25T$1:00Z" > "$record"
     (cd "$light" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1)
 }
-report "plan: SC-AK-1950 — ответ до переписанного плана не засчитан" "$(tf_light 09:00 | grep -c 'no approving answer of the owner after the plan commit')" 1
+report "plan: SC-AK-1950 — ответ до переписанного плана — только запись готовности" "$(tf_light 09:00 | grep -c 'no approval mark yet')" 1
 report "plan: SC-AK-1950 — ответ после переписанного плана засчитан" "$(tf_light 11:00 | grep -c 'approval mark is written')" 1
 tf_record 'Переделай этап 1'
-report "plan: SC-AK-1411 — другой ответ меню метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+report "plan: SC-AK-1411 — другой ответ меню — запись готовности без метки, код 0" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
 report "plan: SC-AK-1411 — после отказа метки нет" "$(test -e "$TF_APPROVAL" && echo есть || echo нет)" 'нет'
-report "plan: SC-AK-1873 — отказ называет меню и набранное сообщение" "$(tf_red | grep -c 'a menu option or a typed message.* code=1')" 1
+report "plan: SC-AK-1873 — после записи готовности plan-red называет окно plan-window" "$(tf_red | grep -c 'plan-window.* code=0')" 1
 tf_record x && head -2 "$TF_REC" > "$TF_REC.r" && printf '%s\n' '{"type":"user","uuid":"t1","message":{"role":"user","content":"одобряю план RT-2"}}' >> "$TF_REC.r" && mv "$TF_REC.r" "$TF_REC"
-report "plan: SC-AK-1873 — набранное строчными «одобряю план RT-2» метки не даёт: нужен выбор в окне точной формы" \
-    "$(tf_red | grep -c 'no chosen «Одобряю план RT-2» in a window of the exact form.* code=1')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
+report "plan: SC-AK-1873 — набранное «одобряю план RT-2» — запись готовности без метки, слово названо" \
+    "$(tf_red | grep -c 'not counted: «одобряю план RT-2».* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 rm -f "$TF_APPROVAL"
 printf '%s\n' '{"type":"user","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
-report "plan: SC-AK-1411 — без вызовов ролей метки нет" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+report "plan: SC-AK-1411 — ответ без места в записи — запись готовности есть, метки нет" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_READY" && echo есть || echo нет)" '1/есть'
 
 # SC-AK-2139 — метку даёт только выбранный вариант окна точной формы с текущим отпечатком
 rm -f "$TF_APPROVAL"
 tf_record exact
 report "plan: SC-AK-2139 — выбранное «Одобряю план RT-2» окна точной формы — метка" "$(tf_red | grep -c 'approval mark is written.* code=0')" 1
 rm -f "$TF_APPROVAL"
-{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 | jq -c 'if .type == "assistant" then .message.content[0].input.questions[0].options[0].preview += "\nпрежний текст" else . end'; } > "$TF_REC"
-report "plan: SC-AK-2139 — окно с прежним текстом плана метки не даёт" "$(tf_red | grep -c 'no chosen «Одобряю план RT-2».* code=1')" 1
-{ printf '%s\n' "$TF_ROLES"; printf '%s\n' '{"type":"user","uuid":"t2","message":{"role":"user","content":"Одобряю план RT-2"}}'; } > "$TF_REC"
-report "plan: SC-AK-2139 — набранное «Одобряю план RT-2» метки не даёт" "$(tf_red | grep -c 'no chosen «Одобряю план RT-2».* code=1')" 1
-{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 | jq -c 'if .type == "user" then .toolUseResult.answers["Одобряете план RT-2?"] = "одобряю" else . end'; } > "$TF_REC"
-report "plan: SC-AK-2139 — «Другое» со словом «одобряю» метки не даёт" "$(tf_red | grep -c 'no chosen\|no approving answer')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z | jq -c 'if .type == "assistant" then .message.content[0].input.questions[0].options[0].preview += "\nпрежний текст" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — окно с прежним текстом плана — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
+{ printf '%s\n' "$TF_ROLES"; printf '%s\n' '{"type":"user","uuid":"t2","timestamp":"2099-01-01T00:00:00Z","message":{"role":"user","content":"Одобряю план RT-2"}}'; } > "$TF_REC"
+report "plan: SC-AK-2139 — набранное «Одобряю план RT-2» — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')" 1
+{ printf '%s\n' "$TF_ROLES"; tf_exact "$TF_RED" a1 2099-01-01T00:00:00Z | jq -c 'if .type == "user" then .toolUseResult.answers["Одобряете план RT-2?"] = "одобряю" else . end'; } > "$TF_REC"
+report "plan: SC-AK-2139 — «Другое» со словом «одобряю» — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 
 # SC-AK-1950 — дерево ответило none: метка без вызова ролей, по ответу после коммита плана
 mkdir -p "$TF_RED/.claude/rt-kit"
 printf '{"planRolesCommand":"grep -q Steps \\"$1\\" && echo none #"}' > "$TF_RED/.claude/rt-kit/checks.json"
 printf '%s\n' '{"type":"user","uuid":"o1","timestamp":"2020-01-01T00:00:00Z","toolUseResult":{"answers":{"Одобряешь?":"Одобряю план RT-2"}}}' > "$TF_REC"
-report "plan: SC-AK-1950 — ответ до коммита плана метки не даёт, отказ называет коммит" "$(tf_red | grep -c 'no approving answer of the owner after the plan commit .* code=1')" 1
+report "plan: SC-AK-1950 — ответ до коммита плана — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 tf_exact "$TF_RED" l1 2099-01-01T00:00:00Z > "$TF_REC"
 report "plan: SC-AK-1950 — ответ после коммита плана даёт метку без ролей" \
     "$(tf_red | grep -c 'approval mark is written.* code=0')/$(node -e "console.log(require('$TF_APPROVAL').place.uuid)" 2>&1)" '1/l1'
-rm -rf "$TF_APPROVAL" "$TF_RED/.claude"
-report "plan: SC-AK-1950 — без команды дерева тот же ответ метки не даёт" "$(tf_red | grep -c 'no approving answer.* code=1')" 1
+rm -rf "$TF_APPROVAL" "$TF_RED/.claude" && tf_exact "$TF_RED" l2 > "$TF_REC"
+report "plan: SC-AK-1950 — ответ без времени — запись готовности без метки" "$(tf_red | grep -c 'no approval mark yet.* code=0')/$(test -e "$TF_APPROVAL" && echo есть || echo нет)" '1/нет'
 
 # SC-AK-2038 — метка ждёт строки договорённости, которую читают хук и выход 3; $1 — имя, $2 — шапка плана,
 # $3 — строка разбора, $4 — шапка, исправленная в дереве после коммита плана.
@@ -345,7 +345,7 @@ tf_agree() {
     (cd "$copy" && git add -A && "${TF_G[@]}" commit -q --amend -m plan)
     [ -n "$4" ] && node -e "const fs=require('fs'),f=process.argv[1];fs.writeFileSync(f,fs.readFileSync(f,'utf8').replace(process.argv[2],process.argv[3]))" \
         "$copy/docs/tasks/RT-2-red/plan.md" "$2" "$4"
-    { printf '%s\n' "$TF_ROLES"; tf_exact "$copy" a1; } > "$record"
+    { printf '%s\n' "$TF_ROLES"; tf_exact "$copy" a1 2099-01-01T00:00:00Z; } > "$record"
     (cd "$copy" && RT_FLOW_RECORDS_HOME="$TF_RED_HOME" RT_FLOW_TRANSCRIPT="$record" node "$TESTS/../assets/checks/task-flow-script.mjs" plan-red 2>&1; printf 'code=%s' "$?")
 }
 report "plan: SC-AK-2038 — русская строка черновика без пробела с путём на диске даёт метку" \
@@ -364,11 +364,11 @@ report "plan: SC-AK-2038 — причина-заготовка метки не �
     "$(tf_agree stub '**Behaviour:** unchanged — <reason>' | grep -cE 'no agreement line|code=1')" 2
 
 # SC-AK-1412 — проверка зелёная в минуту записи — отказ
-printf 'готово\n' > "$TF_RED/out.txt"
+printf 'готово\n' > "$TF_RED/out.txt" && rm -f "$TF_READY"
 tf_record 'Одобряю план RT-2'
 got="$(tf_red)"
 report "plan: SC-AK-1412 — зелёная до работы проверка — отказ без метки" \
-    "$(printf '%s' "$got" | grep -cE '^1\.1 green before the work|measures nothing; no mark code=1')" 2
+    "$(printf '%s' "$got" | grep -cE '^1\.1 green before the work|measures nothing; no ready record code=1')" 2
 rm -f "$TF_RED/out.txt"
 
 # SC-AK-1413 — замена проверки только с цитатой владельца

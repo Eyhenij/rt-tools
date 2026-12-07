@@ -41,6 +41,10 @@ fingerprint.
 - **The verdict line** — the last line of a role's answer: `PLAN-REVIEW <H> ok|blockers <N>`.
 - **The roles of the path** — `product-strategist`, `goal-critic` and `qa-engineer`, minus `rolesOff` and
   the roles without a file, both read from the main branch; a light plan has `qa-engineer` alone.
+- **The light path** — the answer `none` of the command `planRolesCommand` of the main branch for the plan
+  text («лёгкий путь»). Any other answer and any failure is the full path.
+- **The ready record** — `.git/rt-kit/ready/<branch>.json` («запись готовности»): the fingerprint of the
+  plan text of a red run of `plan-red` and its red output. Only the engine writes it.
 - **The exact-form window** — one question `Одобряете план <key>?`, header `План`, options
   `Одобряю план <key>` and `Не одобряю план <key>`, the approving option's `preview` being the effective
   plan.
@@ -85,6 +89,28 @@ missing, or stays silent.
 - **The exit from the host's plan mode passes only with the proofs for `H` of its plan.**
   Roles run the commands in plan mode, so a one-line pointer gets no pass of its own.
 - **A broken engine, an empty input or the time limit refuses the windows about a plan and the exit.**
+
+### The order before the window
+
+The window is the last step of the plan stage: on every task, once for a plan text.
+
+- **`plan-red` needs no answer of the owner: after the roles of the path read the plan and every check ran red, it writes the ready record.**
+  A plan the roles did not read, or a check green before the work, gets no record. A shell command does
+  not write it, and a run of the plan that touches it is `dirty`. Without an answer `plan-red` ends with
+  code 0 and names `plan-window`.
+- **A window about a task plan without a ready record of the current plan text is refused, and the refusal names `plan-red`.**
+  A record of another fingerprint counts as none; the light path is judged the same way.
+- **A window about a plan text the approval mark holds is refused, and so is one after an approving answer of an exact-form window about the current text.**
+  The second refusal names `plan-red`, which writes the mark by that answer. After «Не одобряю» the
+  window stands. A window that is not about a plan and the exit from plan mode are judged as before.
+- **After the window `plan-red` takes the red output of the ready record and writes the mark by the owner's answer.**
+  The answer counts after the calls of the roles of the path; an answer about another fingerprint gives
+  no mark. An answer already in the record gives the ready record and the mark in one call.
+- **The roles of the path are named in one place: three on the full path, `qa-engineer` alone on the light path.**
+  The window, `plan-red` and the approving answer ask the same function.
+- **The write of plan.md and `plan-red` judge the decision and the claims while no mark holds the text.**
+  A mark file alone lifts nothing. The claims are judged on the start of the work, on HEAD at the first
+  write; the write judges the cause too.
 
 ### The mark
 
@@ -157,6 +183,7 @@ Not applicable: a refusal is the text of the hook.
   the old fields; `grillSha256` is no longer written or compared.
 - `.git/rt-kit/approval-legacy.json` — the marks without `H` that still hold, written once by the first
   call of the hook.
+- `.git/rt-kit/ready/<branch>.json` — the ready record: `plan`, `red`, `planSha256` and `planPath`.
 - `planRunLimitSeconds` in the check settings of the tree, read from the main branch.
 
 ## Screens and states
@@ -183,6 +210,10 @@ An output longer than 24 000 bytes is cut in parts, and the proof needs all of t
 
 ## Decisions
 
+- **The window opens on every task, once for a plan text.** The owner's answer of 06.12.2026, «На каждой
+  задаче, один раз». Rejected: no window on the light path — a plan would get a mark nobody approved.
+- **The ready record lies next to the mark, not inside it.** Rejected: a field of the mark file — the
+  readers of the mark would take it for an approval.
 - **The proof is a canonical command, not an inference from free text.** Rejected: recognising `Read`,
   `cat -n` and partial reads — every variant is a new hole and a new scenario.
 - **The fingerprint replaces «the last write».** Clock times in the record mix zones; a hash does not.
@@ -206,3 +237,5 @@ None.
 - 2026-12-06 — RT-3977: the mark is held by the plan text; the course of work, the grill and the session
   record no longer take it off. The claims of the plan moved into the subdomain `plan-claims`, the files of a branch against its plan into `plan-drift`. The run
   limit comes from the main branch, 150 s by default; an Input suite runs once.
+- 2026-12-06 — RT-3960: roles, then `plan-red` with its ready record, then one window on every task; the
+  window about a text the mark holds is refused. The agreement on the window order merged here.

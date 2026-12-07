@@ -139,4 +139,5 @@ The review of RT-3959 left these for RT-3961:
 - 2026-12-05 — proposed by RT-3958.
 - 2026-12-06 — RT-3977 merged what holds an approval, the work of RT-3959, into `turn-guards/plan-read`; the rest stays here
   for RT-3960 and RT-3961.
-- 2026-12-06 — split from `proposed/plan-window-last/` for RT-3961.
+- 2026-12-06 — split from the agreement on the window order for RT-3961; that agreement merged into
+  `turn-guards/plan-read` with RT-3960.

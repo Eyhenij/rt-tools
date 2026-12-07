@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2154…SC-AK-2169, SC-AK-2173, SC-AK-2180…SC-AK-2182: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
+# Сценарии SC-AK-2154…SC-AK-2169, SC-AK-2173, SC-AK-2180…SC-AK-2182, SC-AK-2406…SC-AK-2409: файлы ветки у одобренного плана. Каждый файл ветки вне служебных каталогов
 # назван следом или строкой Modules плана коммита плана; ветка без плана с кодом отказана; ветка эпика
 # принимает код только слиянием задачи в рамках её плана; `qa-engineer` сверяет дифф с планом.
 #
@@ -274,6 +274,75 @@ out="$(drift "$R" true false)"
 utf="$(cd "$R" && git rev-parse --short=9 HEAD)"
 report "SC-AK-2180 — чужое слово вида UTF-8 перед ключом — задача найдена" "$(names "$(drift "$R" true false)" "слияние $utf")" 'не названо'
 report "SC-AK-2180 — слияние без ключа — отказ, как раньше" "$(names "$out" 'не называет задачу с планом')" названо
+
+# Ветка эпика $2 в дереве $1 с хуком, влитым задачей $3: дальше её слияния судятся.
+hooked_epic() {
+    mkdir -p "$1/src" && cd "$1" && git init -q -b main && printf 'a\n' >src/a.mjs && commit_all base && git update-ref refs/remotes/origin/main HEAD
+    git checkout -qb "$2" && mkdir -p docs/plans .claude/hooks "docs/tasks/$3" && printf '# Эпик\n\n**Ветка эпика:** `%s`\n' "$2" >docs/plans/e.md && commit_all epic
+    git checkout -qb "$3" && plan_text "${3%%-[a-z]*}" "$3" | sed "s#\`src/a.mjs\`, #\`.claude/hooks/plan-drift-stop.sh\`, #" >"docs/tasks/$3/plan.md" && commit_all plan
+    printf 'h\n' >.claude/hooks/plan-drift-stop.sh && commit_all code && git checkout -q "$2" && "${G[@]}" merge -q --no-ff --no-edit "$3" -m "[${3%%-[a-z]*}] Хук (#19)"
+}
+# Ветка задачи $1 от вершины $2, след называет $3, дальше — файлы правки.
+side() {
+    local b="$1" from="$2" named="$3"
+    shift 3
+    git checkout -q -b "$b" "$from" && mkdir -p "docs/tasks/$b"
+    plan_text "${b%%-[a-z]*}" "$b" | sed "s#\`src/a.mjs\`, #\`$named\`, #" >"docs/tasks/$b/plan.md" && commit_all plan
+    for f in "$@"; do printf '%s\n' "$b" >"$f"; done
+    commit_all code
+}
+
+# --- SC-AK-2406 — влитая задача судится по последней версии плана, папка снята до слияния -----------
+R="$TMP/t41"
+(
+    hooked_epic "$R" RT-60-epic RT-62-hook
+    git checkout -qb RT-61-late && mkdir -p docs/tasks/RT-61-late
+    plan_text RT-61 RT-61-late | sed "s#\`src/a.mjs\`, #\`src/p.mjs\`, \`src/r.mjs\`, #" >docs/tasks/RT-61-late/plan.md && commit_all plan
+    plan_text RT-61 RT-61-late | sed "s#\`src/a.mjs\`, #\`src/p.mjs\`, \`src/q.mjs\`, #" >docs/tasks/RT-61-late/plan.md && commit_all plan2
+    printf 'p\n' >src/p.mjs && printf 'q\n' >src/q.mjs && printf 'r\n' >src/r.mjs && printf 's\n' >src/s.mjs && commit_all code && git rm -rq docs/tasks/RT-61-late && commit_all archive
+    git checkout -q RT-60-epic && "${G[@]}" merge -q --no-ff --no-edit RT-61-late -m "[RT-61] Поздний план (#30)"
+)
+out="$(drift "$R" true false)"
+report "SC-AK-2406 — файл, добавленный правкой следа, не вне плана" "$(names "$out" src/q.mjs)" 'не названо'
+report "SC-AK-2406 — файл только первой версии плана — вне плана" "$(names "$out" 'RT-61: src/r.mjs')" названо
+report "SC-AK-2406 — файл вне обеих версий плана — вне плана, как прежде" "$(names "$out" src/s.mjs)" названо
+
+# --- SC-AK-2407 — ветка задачи от слияния main, которого нет в ветке эпика на сервере ----------------
+R="$TMP/t40"
+(
+    hooked_epic "$R" RT-50-epic RT-56-hook && git update-ref refs/remotes/origin/RT-50-epic HEAD
+    git checkout -q main && printf 'm\n' >src/m.mjs && commit_all main2 && git update-ref refs/remotes/origin/main HEAD
+    git checkout -q RT-50-epic && "${G[@]}" merge -q --no-ff --no-edit main -m "Merge main into RT-50-epic"
+    side RT-51-fix RT-50-epic src/fix.mjs src/fix.mjs
+)
+report "SC-AK-2407 — файлы main и эпика не судятся планом задачи — проход" "$(field "$(drift "$R" true false)" .refuse)" false
+(cd "$R" && side RT-52-bad RT-50-epic src/ok.mjs src/ok.mjs src/bad.mjs)
+report "SC-AK-2407 — свой файл вне плана — отказ" "$(names "$(drift "$R" true false)" src/bad.mjs)" названо
+(cd "$R" && git checkout -q -b RT-53-base origin/RT-50-epic && { "${G[@]}" merge -q --no-commit main >/dev/null 2>&1 || true; } &&
+    printf 'e\n' >src/evil.mjs && git add -A && "${G[@]}" commit -qm evil-merge --no-edit && side RT-53-evil RT-53-base src/ev.mjs src/ev.mjs)
+report "SC-AK-2407 — правка внутри слияния main — отказ" "$(names "$(drift "$R" true false)" src/evil.mjs)" названо
+(cd "$R" && git checkout -q -b RT-55-feat origin/RT-50-epic && printf 'o\n' >src/other.mjs && commit_all feat &&
+    git checkout -q -b RT-55-base origin/RT-50-epic && "${G[@]}" merge -q --no-ff --no-edit RT-55-feat -m "Merge RT-55-feat" &&
+    side RT-55-other RT-55-base src/o5.mjs src/o5.mjs)
+report "SC-AK-2407 — слияние ветки, которой нет в main, — не слияние main, её файл вне плана" "$(names "$(drift "$R" true false)" src/other.mjs)" названо
+
+# --- SC-AK-2408 — слияние кнопкой ветки задачи, несущей слияние main --------------------------------
+(cd "$R" && git checkout -q -B RT-50-epic origin/RT-50-epic &&
+    for b in RT-51-fix RT-52-bad RT-53-evil; do "${G[@]}" merge -q --no-ff --no-edit "$b" -m "[${b%%-[a-z]*}] Задача (#20)" || exit 1; done &&
+    git update-ref refs/remotes/origin/RT-50-epic HEAD)
+out="$(drift "$R" true false)"
+report "SC-AK-2408 — файлы main в слиянии кнопкой не вне плана задачи" "$(names "$out" src/m.mjs)" 'не названо'
+report "SC-AK-2408 — задача в плане — проход" "$(names "$out" RT-51)" 'не названо'
+report "SC-AK-2408 — свой файл вне плана — отказ с ключом" "$(names "$out" 'RT-52: src/bad.mjs')" названо
+report "SC-AK-2408 — правка внутри слияния main — отказ" "$(names "$out" src/evil.mjs)" названо
+
+# --- SC-AK-2409 — main прямо в ветку задачи поверх своего коммита — не слияние main ------------------
+(cd "$R" && git checkout -q main && printf 'm3\n' >src/m3.mjs && commit_all main3 && git update-ref refs/remotes/origin/main HEAD &&
+    side RT-54-sneak RT-50-epic src/ok4.mjs src/ok4.mjs src/sneak.mjs && "${G[@]}" merge -q --no-edit main >/dev/null)
+report "SC-AK-2409 — свой файл под слиянием main на ветке задачи — отказ" "$(names "$(drift "$R" true false)" src/sneak.mjs)" названо
+(cd "$R" && git checkout -q RT-50-epic && "${G[@]}" merge -q --no-ff --no-edit RT-54-sneak -m "[RT-54] Задача (#24)" &&
+    git update-ref refs/remotes/origin/RT-50-epic HEAD)
+report "SC-AK-2409 — после кнопки, ветка эпика на сервере на слиянии — отказ с ключом" "$(names "$(drift "$R" true false)" 'src/sneak.mjs')" названо
 
 # --- SC-AK-2166 — ветка на сервере впереди проверки --------------------------------------------------
 R="$TMP/t12"

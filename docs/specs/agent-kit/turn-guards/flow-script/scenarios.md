@@ -326,9 +326,9 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 ### SC-AK-1411 — the approval mark carries the red output and the place of the answer
 
-Given a plan whose checks are red and a record of this repository with both roles called and then the menu answer «Одобряю план RT-2»
-When the approval is asked, then with a record outside the record directories, then with the answer «Переделай этап 1», then with no role called
-Then the first writes the mark with the answer, its place and the red output of every step, and the other three write none
+Given a plan whose checks are red and a record of this repository with the exact window answered «Одобряю план RT-2»
+When `plan-red` runs, then with a record outside the record directories, then with the answer «Переделай этап 1», then with an answer that has no place
+Then the first writes the ready record and the mark with the answer, its place and the red output of every step; the second writes neither, the last two write the ready record and no mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
@@ -374,11 +374,11 @@ Then the first seven and the «UTF-8» answer approve, and the others approve no
 
 Covered: `projects/agent-kit/tests/flow-approval.test.sh`.
 
-### SC-AK-1873 — plan-red refuses a typed approval and takes the latest one after both roles
+### SC-AK-1873 — plan-red takes no typed approval and takes the latest one after the roles of the path
 
-Given a plan with red checks, both roles called and then no approving answer, a typed «одобряю план RT-2», an approval with the roles called again after it, and an approval before the roles
+Given a plan with red checks, the roles called and then no approving answer, a typed «одобряю план RT-2», an approval with the roles called again after it, and an approval before the roles
 When the approval is asked
-Then the first refusal names a menu option and a typed message. The typed answer writes no mark, and its refusal names the exact-form window. The review roles do not hide the approval, and the one before the roles is not counted
+Then the first writes the ready record and names `plan-window`. The typed answer writes no mark, and the line quotes it. The review roles do not hide the approval, and the one before the roles is not counted
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/flow-approval.test.sh`.
 
