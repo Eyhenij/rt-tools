@@ -229,4 +229,45 @@ report "SC-AK-2403 — ответ раньше вызова роли пути �
 rm -f "$MARK"
 report "SC-AK-2404 — ответ раньше вызова роли пути — окно не отказано как одобренное" "$(verdict "$(wask)")" PASS
 
+# --- SC-AK-2422, SC-AK-2423 — ответ окна в записи другой сессии ------------------------------------------
+# Своё дерево и свой каталог записей: ответы этих сессий не видят случаи выше.
+W="$TMP/across" WB=RT-5-across WF=docs/tasks/RT-5-across
+mkdir -p "$W/.claude/agents" && cd "$W" || exit 1
+git init -q -b main && printf -- '---\nname: qa-engineer\n---\n' >.claude/agents/qa-engineer.md && git add -A && "${G[@]}" commit -qm base
+git update-ref refs/remotes/origin/main HEAD && git checkout -qb "$WB" && mkdir -p "$WF"
+printf '%s\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Probe\n\n- **Steps:**\n    1. A probe\n       Check: `test -f made.txt` → exit 0\n' "$HEADER" >"$WF/plan.md"
+git add -A && "${G[@]}" commit -qm plan && cd - >/dev/null || exit 1
+HOME_R="$TMP/records-across" SLUG="$(printf '%s' "$W" | sed 's#[/.]#-#g')"
+READY="$W/.git/rt-kit/ready/$WB.json" MARK="$W/.git/rt-kit/approval/$WB.json"
+approved_in() { verdict "$(WP="$HOME_R/$SLUG/$1.jsonl" wask)" | grep -c 'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red'; }
+# Сессия a1: роль прочла план, запись готовности, ответа ещё нет; сессия b1 — пустая запись.
+wsession a1 && wread && A1="$WP"
+out="$(wred)"
+report "SC-AK-2423 — ответа нет нигде — запись готовности есть, отметки нет, ход назван plan-window" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),$(has "$out" 'plan-window')" 'запись,нет,названо'
+mkdir -p "$HOME_R/$SLUG" && : >"$HOME_R/$SLUG/b1.jsonl"
+# Ответ о другом тексте плана: окно в записи o1 не точной формы о текущем отпечатке.
+wsession o1 && wwindow && sed -i.bak 's/A probe/B probe/g' "$WP" && rm -f "$WP.bak"
+report "SC-AK-2422 — ответ о другом отпечатке в записи другой сессии — окно этим не отказано" "$(approved_in b1)" 0
+# Ответ раньше вызова роли пути в записи p1.
+WP="$HOME_R/$SLUG/p1.jsonl" && : >"$WP" && wwindow
+jq -cn '{type:"assistant",message:{content:[{type:"tool_use",id:"r1",name:"Agent",input:{subagent_type:"qa-engineer"}}]}}' >>"$WP"
+report "SC-AK-2422 — ответ раньше вызова роли в записи другой сессии — не засчитан" "$(approved_in b1)" 0
+# Ответ в записи a1 после роли: окно из пустой записи b1 отказано сразу и называет plan-red.
+WP="$A1" && wwindow
+report "SC-AK-2422 — ответ в записи другой сессии — окно отказано, называет plan-red" "$(approved_in b1)" 1
+WP="$HOME_R/$SLUG/b1.jsonl"
+out="$(wred)"
+report "SC-AK-2423 — своя запись без ролей и ответа — отметка по записи a1, проверки не идут" "$(field "$MARK" .place.record),$(has "$out" 'no check runs')" "$A1,названо"
+rm -f "$MARK"
+(cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" RT_FLOW_TRANSCRIPT= node "$ENGINE" plan-red >/dev/null 2>&1)
+report "SC-AK-2423 — без своей записи — отметка по записи другой сессии" "$(field "$MARK" .place.record)" "$A1"
+# Чтения ролей двух записей вместе: в a2 роль вызвана и ответ дан без чтения, в b2 роль прочла текущий текст.
+rm -rf "$A1" "${A1%.jsonl}" "$MARK"
+wsession a2 && wwindow && A2="$WP"
+WP="$HOME_R/$SLUG/b1.jsonl"
+report "SC-AK-2423 — чтения нет ни в записи ответа, ни в своей — отметки нет" "$(wred >/dev/null; [ -e "$MARK" ] && echo метка || echo нет)" нет
+wsession b2 && wread
+wred >/dev/null
+report "SC-AK-2423 — чтение роли в своей записи, ответ в записи другой сессии — отметка" "$(field "$MARK" .place.record)" "$A2"
+
 suite_result "окно последним: роли пути и суд по отметке"
