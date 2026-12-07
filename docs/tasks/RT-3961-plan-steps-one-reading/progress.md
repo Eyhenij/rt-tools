@@ -41,6 +41,8 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/agent-kit/tests/task-flow-script-rerun.test.sh` — случаи перемера перед PR вынесены из набора шагов по пределу длины
 - **Файл добавлен:** `projects/agent-kit/tests/task-flow-script.test.sh` — подключает вынесенный набор перемера
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md` — строки «Covered» вынесенных случаев перемера
+- **Два плана прошлых эпиков** (`docs/plans/plan-approval-from-main.md`, `docs/plans/plan-approval-once.md`) называли
+  снятую папку договорённости; ссылка заменена местом, куда договорённость влита. Без этого `check-doc-paths` красный.
 - **Неотслеживаемые файлы в `check-coupling`** (`coupling-read.mjs:ownPaths`) — вне решения плана, которое назвало
   `plan-drift.mjs:changesOf`; вынесено в «Open questions» спеки `plan-drift`.
 
