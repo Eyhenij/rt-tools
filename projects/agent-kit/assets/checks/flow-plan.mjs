@@ -118,7 +118,7 @@ export function planAskInput(root, source) {
         ready: (branch) => source('marks').ready(branch),
         approved: (hash, text, epic = false) => {
             const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
-            const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
+            const since = epic ? null : Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
             const own = { file: input?.transcript_path, entries: readRecord(input?.transcript_path) };
             return Boolean(answerAcross(own, { root, task: taskOf(branch), roles: epic ? null : pathRoles(root, text), since, current: { hash, text } }));
         },

@@ -226,8 +226,10 @@ report "SC-AK-2425 — окно о тексте с ответом в запис�
 rm -rf "$XH/a1" "$XH/a1.jsonl" && xs a2 && xanswer "$XW"
 report "SC-AK-2424 — ответ в записи другой сессии, чтений нет ни в одной — отметки нет" "$(xred "$XH/o1.jsonl" >/dev/null; xplace)" нет
 report "SC-AK-2424 — чтения в своей записи, ответ в записи другой сессии — отметка" "$(xred "$XH/b1.jsonl" >/dev/null; xplace)" "$XH/a2.jsonl"
-rm -rf "$XH/a2" "$XH/a2.jsonl" && xs z1 && xanswer "$(printf '%s' "$XW" | jq -c '.questions[0].options[0].preview = "# Другой план\n"')"
-report "SC-AK-2425 — ответ о другом отпечатке — окно этим не отказано" "$(xwin o1)" deny
+rm -rf "$XH/a2" "$XH/a2.jsonl" && xs s1 читает && xanswer "$XW"
+report "SC-AK-2425 — окно в той же сессии после ответа отказано, называет plan-red" "$(xwin s1)" одобрено
+rm -rf "$XH/s1" "$XH/s1.jsonl" && xs z1 && xanswer "$(printf '%s' "$XW" | jq -c '.questions[0].options[0].preview = "# Другой план\n"')"
+report "SC-AK-2425 — ответ о другом отпечатке — окно этим не отказано, ждёт чтения ролями" "$(xwin o1)/$(says 'product-strategist')" deny/названо
 R="$R_SAVED" P="$P_SAVED" SUB="$SUB_SAVED"
 
 # --- SC-AK-2267, SC-AK-2268 — окно о плане эпика ждёт строки причины и чтения разбора ролями пути -----
