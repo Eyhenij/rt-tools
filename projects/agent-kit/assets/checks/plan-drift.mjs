@@ -97,13 +97,26 @@ function mergeEdits(git, merge) {
     return lines(git(['diff-tree', '--cc', '--name-only', '--no-commit-id', merge])).filter((file) => !sides.every((side) => side.has(file)));
 }
 
-/** The base the branch is judged against: the main branch or the epic branch it was taken from, the closest one. */
+/** The merge of the main branch: the oldest first-parent commit of `tip` above `floor`, a merge with its second parent in the main branch
+ * on the server and its first under `floor`, the epic tip before the task — no task commit beneath; `main` merged over task commits is none. */
+function mainMergeOf(git, tip, floor) {
+    // Only the oldest commit of the chain can have its first parent under `floor`: every other first parent is in the range.
+    const sha = lines(git(['rev-list', '--first-parent', `${floor}..${tip}`])).pop();
+    const [first, second] = sha ? (git(['rev-list', '--parents', '-n', '1', sha]) ?? '').split(' ').slice(1) : [];
+    return second && git(['merge-base', '--is-ancestor', second, 'origin/main']) !== null && git(['merge-base', '--is-ancestor', first, floor]) !== null ? sha : null;
+}
+
+/** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */
 function baseOf(git, root, branch) {
     const plans = join(root, 'docs/plans');
     const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
     const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
-    return { base: candidates.sort((a, b) => ahead(a) - ahead(b))[0] ?? null, epic: epics.includes(branch) };
+    const sorted = candidates.sort((a, b) => ahead(a) - ahead(b));
+    const floor = sorted.find((ref) => ref !== 'origin/main');
+    const merge = floor ? mainMergeOf(git, 'HEAD', floor) : null;
+    const base = merge && ahead(merge) < ahead(sorted[0]) ? merge : (sorted[0] ?? null);
+    return { base, epic: epics.includes(branch), merge: base === merge ? merge : null };
 }
 
 /** The verdict on a task branch or a branch without a key. */
@@ -113,7 +126,7 @@ function fromOf(git, base) {
     return git(['merge-base', merged ? `${merged}^1` : base, 'HEAD']);
 }
 
-function taskFault(git, root, branch, base, ctx) {
+function taskFault(git, root, branch, base, ctx, merge = null) {
     const from = fromOf(git, base);
     const files = changesOf(git, from, 'HEAD').filter((file) => !service(file));
     const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
@@ -127,7 +140,8 @@ function taskFault(git, root, branch, base, ctx) {
     if (code.length > 0 && !ctx.holds(branch)) faults.push('план изменён после одобрения: роли и окно');
     if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push('лёгкий план, дифф полного пути: роли и окно');
     const outside = files.filter((file) => !named(file));
-    const merges = lines(git(['rev-list', '--merges', `${from}..HEAD`])).flatMap((merge) => mergeEdits(git, merge)).filter((file) => !service(file));
+    // The merge of the main branch the branch is judged from is its base, out of the range: its own edits are judged too.
+    const merges = [...(merge ? [merge] : []), ...lines(git(['rev-list', '--merges', `${from}..HEAD`]))].flatMap((one) => mergeEdits(git, one)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
     if (ctx.push && code.length > 0) {
         const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
@@ -180,14 +194,20 @@ function epicFault(git, root) {
             faults.push(`слияние ${sha.slice(0, 9)} не называет задачу с планом`);
             continue;
         }
-        // The folder of the task leaves before the merge: its progress is its last version on the task side.
-        const log = `docs/tasks/${branch}/progress.md`;
-        const touched = git(['log', '-1', '--format=%H', parents[1], '--', log]);
-        const progress = touched ? (git(['show', `${touched}:${log}`]) ?? git(['show', `${touched}^:${log}`]) ?? '') : '';
-        const named = namedBy(namedOf(effectivePlan(git(['show', `${added}:${path}`]) ?? '', progress, [])), root);
-        const out = files.filter((file) => !named(file));
+        // The folder of the task leaves before the merge: its plan and its progress are their last versions on the task side.
+        const last = (file) => {
+            const touched = git(['log', '-1', '--format=%H', parents[1], '--', file]);
+            return touched ? (git(['show', `${touched}:${file}`]) ?? git(['show', `${touched}^:${file}`]) ?? '') : '';
+        };
+        const named = namedBy(namedOf(effectivePlan(last(path), last(`docs/tasks/${branch}/progress.md`), [])), root);
+        // A merge of the main branch on the task side brought the main branch: only what the task changed after it is the task's.
+        const below = mainMergeOf(git, parents[1], `${sha}^1`);
+        const own = below ? new Set(lines(git(['diff', '--name-only', below, parents[1]]))) : null;
+        const inner = below ? mergeEdits(git, below).filter((file) => !service(file)) : [];
+        if (inner.length > 0) faults.push(`правка внутри слияния ${below.slice(0, 9)}: ${inner.join(', ')}`);
+        const out = files.filter((file) => (!own || own.has(file)) && !named(file));
         if (out.length > 0) faults.push(`${branch.match(KEY)[1]}: ${out.join(', ')} — вне плана задачи`);
-        outside.push(...out, ...edits);
+        outside.push(...out, ...edits, ...inner);
     }
     return { faults, outside };
 }
@@ -235,9 +255,9 @@ export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
     const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
     if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
-    const { base, epic } = baseOf(git, ctx.root, branch);
+    const { base, epic, merge } = baseOf(git, ctx.root, branch);
     if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
-    const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx);
+    const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx, merge);
     const { faults, outside } = Array.isArray(found) ? { faults: found, outside: [] } : found;
     return { refuse: faults.length > 0, text: faults.join('; '), outside };
 }

@@ -24,6 +24,15 @@ statement: a removed statement is removed together with its line.
 - **The exit from the host's plan mode passes only with the proofs for `H` of its plan.** — `projects/agent-kit/assets/checks/plan-proof.mjs:planProofFault`; `projects/agent-kit/assets/hooks/plan-ask-guard.sh`; scenario `SC-AK-2140`
 - **A broken engine, an empty input or the time limit refuses the windows about a plan and the exit.** — `projects/agent-kit/assets/hooks/plan-ask-guard.sh:broken`; `projects/agent-kit/assets/checks/plan-commands.mjs:runPlanCommand` — an empty input; scenario `SC-AK-2141`
 
+## The order before the window
+
+- **`plan-red` needs no answer of the owner: after the roles of the path read the plan and every check ran red, it writes the ready record.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; `projects/agent-kit/assets/task-flow/source/marks.mjs:writeReady`; `projects/agent-kit/assets/checks/flow-guard.mjs:shellGuards` — no shell write into the directory of ready records; `projects/agent-kit/assets/checks/plan-run.mjs:snapshot` — the ready records among the guarded marks; scenario `SC-AK-2400`
+- **A window about a task plan without a ready record of the current plan text is refused, and the refusal names `plan-red`.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; `projects/agent-kit/assets/checks/flow-plan.mjs:planAskInput` — `ready(branch)`; `projects/agent-kit/assets/task-flow/source/marks.mjs:ready`; scenario `SC-AK-2401`
+- **A window about a plan text the approval mark holds is refused, and so is one after an approving answer of an exact-form window about the current text.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk`; `projects/agent-kit/assets/checks/flow-plan.mjs:planAskInput` — `approved(hash, text)`; scenario `SC-AK-2402`
+- **After the window `plan-red` takes the red output of the ready record and writes the mark by the owner's answer.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; `projects/agent-kit/assets/checks/flow-plan.mjs:approvingEntry`; scenario `SC-AK-2403`
+- **The roles of the path are named in one place: three on the full path, `qa-engineer` alone on the light path.** — `projects/agent-kit/assets/checks/flow-plan.mjs:PATH_ROLES`; `projects/agent-kit/assets/checks/flow-plan.mjs:pathRoles`; `projects/agent-kit/assets/checks/plan-commands.mjs:lightOf`; scenario `SC-AK-2404`
+- **The write of plan.md and `plan-red` judge the decision and the claims while no mark holds the text.** — `projects/agent-kit/assets/checks/flow-plan.mjs:writtenPlanProblem`; `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed`; scenario `SC-AK-2405`
+
 ## The mark
 
 - **The approval mark holds the fingerprint of the plan text, and holds only while it equals the text of the last commit of plan.md.** — `projects/agent-kit/assets/task-flow/source/records.mjs:approvalFault`; `projects/agent-kit/assets/task-flow/source/plan-text.mjs:planTextAt`; scenario `SC-AK-2136`
