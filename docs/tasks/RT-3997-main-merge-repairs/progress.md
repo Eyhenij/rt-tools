@@ -10,8 +10,12 @@ Rewritten by every session, not appended to.
 - **Done:** разбор и план записаны (1643d813e, 1f36aa40d); первое чтение внесено 5277217a1; второе чтение
   07.12: `goal-critic` blockers 2, стратег blockers 2, QA blockers 1 — ветку задачи и слияние кнопкой
   `plan-drift` судит по файлам `main` и эпика, номера выбраны рукой; внесено коммитом третьей версии плана
-- **Next step:** шаг 1.1 — `epicFault` берёт последнюю версию плана влитой задачи, случай SC-AK-2406
-  в `plan-drift.test.sh`
+- **Live check, 07.12:** `plan-drift-call --branch RT-3991-plan-approval-from-main` — отказ по 4 файлам
+  RT-3960 → `refuse:false`; `plan-drift-call --branch RT-3997-main-merge-repairs` — отказ по 31 файлу →
+  `refuse:false`; `check-specs` — 6 двойных номеров → код 0; `plan-drift.test.sh` — 63 ok → 74 ok, на старом
+  коде 5 провалов новых случаев.
+- **Next step:** первый круг ревью результата тремя ролями; затем перенос RT-3961, RT-3962, RT-3995, RT-3942
+  в новый эпик (слово владельца 07.12) и правка плана эпика, набор, `task:archive`, PR в ветку эпика
 - **PR:** not open yet
 
 ## Steps
