@@ -448,6 +448,7 @@ report 'cost: a model without a price is named and left out' "$(printf '%s' "$OU
 report 'cost: a message, one that opens a journal and answers to a menu and a plan are the owner' "$(printf '%s' "$OUT" | field 'cost.steps.plan.owner + " " + j.cost.steps.code.owner')" '2 2'
 report 'cost: a branch off the course with its price' "$(printf '%s' "$OUT" | field 'cost.offCourse.map((b) => b.branch + " " + b.total + " " + b.lacks).join(", ")')" 'RT-3-loose 20 rounds'
 report 'cost: a branch with no task stands apart' "$(printf '%s' "$OUT" | field 'cost.outsideTasks')" 4
+report 'cost: the mean of a branch of the whole course, its money and the owner' "$(printf '%s' "$OUT" | field 'cost.perTask.total + " " + j.cost.perTask.owner + " " + j.cost.pricesChecked')" '52.2 4 2026-11-03'
 report 'cost: the parts add up to the whole' "$(printf '%s' "$OUT" | field 'cost && Math.round((Object.values(j.cost.steps).reduce((a, s) => a + s.total, 0) + j.cost.offCourse.reduce((a, b) => a + b.total, 0) + j.cost.withoutTime.total + j.cost.outsideTasks) * 100) / 100')" 76.2
 report 'cost: the money and the owner of a named task' "$(run --cost --branches RT-2 --file "$WORK/money.jsonl" | field 'cost.tasks["RT-2"].total + " " + j.cost.tasks["RT-2"].owner')" '52.2 4'
 report 'cost: a named task leaves the layout of every branch as it is' "$(run --cost --branches RT-2 --file "$WORK/money.jsonl" | field 'cost.steps.plan.total + " " + j.cost.offCourse.map((b) => b.branch + " " + b.total).join(", ") + " " + j.cost.outsideTasks')" '37.2 RT-3-loose 20 4'
@@ -487,7 +488,7 @@ printf '{"agentType":"qa-engineer"}' > "$P/$ENC/s1/subagents/agent-a.meta.json"
 cp "$WORK/copy-c6.jsonl" "$P/$ENC/s1/subagents/agent-b.jsonl"
 OUT="$(cd "$TREE" && HOME="$WORK/home" run --copies --cost)"
 report 'cost: the journals of every copy and its subagents' "$(printf '%s' "$OUT" | field 'cost.copies + " " + j.cost.journals + " " + j.cost.total')" '4 6 24'
-report 'cost: a branch with answers of subagents alone has no time' "$(printf '%s' "$OUT" | field 'cost.withoutTime.branches + " " + j.cost.withoutTime.total')" '1 4'
+report 'cost: a branch with answers of subagents alone has no time' "$(printf '%s' "$OUT" | field 'cost.withoutTime.branches + " " + j.cost.withoutTime.list.map((b) => b.branch + " " + b.total).join(", ")')" '1 RT-9-gone 4'
 report 'cost: the shares of the main session, review and other roles' "$(printf '%s' "$OUT" | field 'cost.roles.main.share + " " + j.cost.roles.review.share + " " + j.cost.roles.other.share')" '0.667 0.167 0.167'
 report 'cost: without --copies the own copy and its subagents are read' "$(cd "$TREE" && HOME="$WORK/home" run --cost | field 'cost.copies + " " + j.cost.journals + " " + j.cost.total')" '1 3 12'
 OUT="$(cd "$TREE" && HOME="$WORK/home" node "$TOOLS/session-time.mjs" --copies --cost 2>&1)"

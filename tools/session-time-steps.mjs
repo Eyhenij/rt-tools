@@ -159,14 +159,14 @@ export function stepsOf({ gaps, calls, ends, from, to, takes }) {
     return { rows, singles, left, open };
 }
 
-const median = (values) => {
+export const median = (values) => {
     const sorted = [...values].sort((a, b) => a - b);
     const middle = sorted.length >> 1;
     if (sorted.length === 0) return 0;
     return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-const sum = (values) => values.reduce((a, b) => a + b, 0);
+export const sum = (values) => values.reduce((a, b) => a + b, 0);
 const tenth = (value) => Math.round(value * 10) / 10;
 
 /** The median of every step over the rows and the mean minutes of its categories. */

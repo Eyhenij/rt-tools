@@ -16,21 +16,25 @@
  * stand only in the journals of subagents has no time to be judged by and is summed apart; a branch with
  * no task key — the main branch, a detached head, the working tree of a subagent — stands apart too.
  */
-import { priceOf } from './session-cost-prices.mjs';
-import { REVIEW_ROLES, STEPS, stepAt } from './session-time-steps.mjs';
+import { PRICES_CHECKED, priceOf } from './session-cost-prices.mjs';
+import { REVIEW_ROLES, STEPS, median, stepAt, sum } from './session-time-steps.mjs';
 
 const MILLION = 1e6;
 const KINDS = ['input', 'write', 'read', 'output'];
 const TASK = /^[A-Z][A-Z0-9]*-\d+(?:-|$)/;
-
-const sum = (values) => values.reduce((a, b) => a + b, 0);
 const cents = (value) => Math.round(value * 100) / 100;
-const median = (values) => {
-    const sorted = [...values].sort((a, b) => a - b);
-    const middle = sorted.length >> 1;
-    if (sorted.length === 0) return 0;
-    return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
-};
+
+/**
+ * Whether a record answers a menu with a refusal by the hook before the call: the owner never saw that
+ * menu and said nothing. A hook after the call ran when the owner had already answered, and the owner's
+ * own rejection is his word.
+ */
+export function refusedMenu(record) {
+    const result = record.type === 'user' && Array.isArray(record.message?.content) ? record.message.content[0] : null;
+    return result?.type === 'tool_result' && result.is_error && /PreToolUse:\S* hook error/.test(JSON.stringify(result.content ?? ''))
+        ? result.tool_use_id
+        : null;
+}
 
 /** The tokens of one answer by kind; a write without its split goes whole to the five-minute lifetime. */
 function tokensOf(usage) {
@@ -58,7 +62,13 @@ export function costOf(usage, model) {
 export function callOfRecord(record) {
     const message = record.message;
     if (record.type !== 'assistant' || !message?.usage || !message.id || !record.timestamp) return null;
-    return { id: message.id, at: Date.parse(record.timestamp), branch: record.gitBranch || '—', model: message.model, usage: message.usage };
+    return {
+        id: message.id,
+        at: Date.parse(record.timestamp),
+        branch: record.gitBranch || '—',
+        model: message.model,
+        usage: message.usage,
+    };
 }
 
 /** Money by kind, the count of answers and their tokens by kind: what a later task measures per answer. */
@@ -130,30 +140,38 @@ export function costReport({ calls, from, to, rows, off, owner, journals, copies
             const money = perRow.reduce((into, row) => merge(into, row.steps[i]), bucket());
             const middle = cents(median(perRow.map((row) => row.steps[i].total)));
             return [key, { ...shown(money, all.total), owner: sum(perRow.map((row) => row.asks[i])), median: middle }];
-        }),
+        })
     );
 
     // The rest: a branch of a task off the course with what it lacked, a branch with no task apart.
     const full = new Set(rows.map(({ branch }) => branch));
     const lacked = new Map(off.map(({ branch, lacks }) => [branch, lacks]));
     const offCourse = [];
-    const withoutTime = { branches: 0, total: 0 };
+    const withoutTime = { branches: 0, total: 0, list: [] };
     let outsideTasks = 0;
     for (const branch of byBranch.keys()) {
         if (full.has(branch)) continue;
         const money = moneyOf(branch).total;
         if (!TASK.test(branch)) outsideTasks += money;
-        else if (lacked.has(branch)) offCourse.push({ branch, lacks: lacked.get(branch), total: cents(money), owner: asksOf(branch).length });
-        else {
-            // A branch whose answers stand only in the journals of subagents: the journal of its session is gone.
-            withoutTime.branches += 1;
-            withoutTime.total += money;
-        }
+        else if (lacked.has(branch))
+            offCourse.push({ branch, lacks: lacked.get(branch), total: cents(money), owner: asksOf(branch).length });
+        // A branch whose answers stand only in the journals of subagents: the journal of its session is gone.
+        else withoutTime.list.push({ branch, total: cents(money), owner: asksOf(branch).length });
     }
-    withoutTime.total = cents(withoutTime.total);
-    offCourse.sort((a, b) => b.total - a.total);
-    const perBranch = Object.fromEntries([...byBranch.keys()].map((branch) => [branch, { total: cents(moneyOf(branch).total), owner: asksOf(branch).length }]));
+    withoutTime.branches = withoutTime.list.length;
+    withoutTime.total = cents(sum(withoutTime.list.map(({ total }) => total)));
+    for (const list of [offCourse, withoutTime.list]) list.sort((a, b) => b.total - a.total);
+    // The mean of a branch of the whole course: the «before» a milestone of the epic is judged against.
+    const stepped = sum(rows.map(({ branch }) => moneyOf(branch).total));
+    const perTask = {
+        total: rows.length ? cents(stepped / rows.length) : 0,
+        owner: rows.length ? Math.round((sum(perRow.map((row) => sum(row.asks))) / rows.length) * 10) / 10 : 0,
+    };
+    const perBranch = Object.fromEntries(
+        [...byBranch.keys()].map((branch) => [branch, { total: cents(moneyOf(branch).total), owner: asksOf(branch).length }])
+    );
     return {
+        pricesChecked: PRICES_CHECKED,
         copies,
         journals,
         ...shown(all, all.total),
@@ -165,7 +183,8 @@ export function costReport({ calls, from, to, rows, off, owner, journals, copies
             byRole: Object.fromEntries(Object.entries(byRole).map(([role, money]) => [role, shown(money, all.total)])),
         },
         branches: rows.length,
-        stepped: cents(sum(rows.map(({ branch }) => moneyOf(branch).total))),
+        stepped: cents(stepped),
+        perTask,
         steps,
         offCourse,
         withoutTime,
