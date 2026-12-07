@@ -70,18 +70,7 @@ const keysOf = (value) => {
 };
 
 function parseArgs(argv) {
-    const args = {
-        files: [],
-        since: null,
-        until: null,
-        branches: null,
-        byBranch: false,
-        steps: false,
-        rules: false,
-        json: false,
-        copies: false,
-        cost: false,
-    };
+    const args = { files: [], since: null, until: null, branches: null, byBranch: false, steps: false, rules: false, json: false };
     for (let i = 0; i < argv.length; i += 1) {
         const name = argv[i];
         if (name === '--') continue;
@@ -212,17 +201,8 @@ async function readAnswers(file, role) {
 
 /** One session has one clock: the gaps are counted inside each journal, then taken together. */
 async function readAll(files) {
-    const store = {
-        calls: new Map(),
-        notices: new Map(),
-        reports: new Map(),
-        agents: new Map(),
-        seen: new Set(),
-        answers: [],
-        asks: [],
-        refused: new Set(),
-        broken: 0,
-    };
+    const store = { calls: new Map(), notices: new Map(), reports: new Map(), agents: new Map(), seen: new Set(), broken: 0 };
+    Object.assign(store, { answers: [], asks: [], refused: new Set() });
     const journals = [];
     for (const file of files) {
         try {
@@ -287,42 +267,36 @@ function printSteps({ oneRound, left, open, ...full }) {
     if (open > 0) console.log(`Запусков ревью без найденного конца: ${open}`);
 }
 
-const KIND_LABELS = [
-    ['input', 'ввод'],
-    ['write', 'запись в кэш'],
-    ['read', 'чтение кэша'],
-    ['output', 'вывод'],
-];
+const KIND_LABELS = Object.entries({ input: 'ввод', write: 'запись в кэш', read: 'чтение кэша', output: 'вывод' });
 const dollars = (value) => `$${value.toFixed(2)}`;
 const percent = (share) => `${Math.round(share * 100)}%`;
 
 function printCost(cost) {
     const kinds = KIND_LABELS.map(([key, label]) => `${label} ${dollars(cost[key])} ${percent(cost.total ? cost[key] / cost.total : 0)}`);
-    console.log(
-        `Деньги ${dollars(cost.total)} за ${cost.calls} вызовов из ${cost.journals} журналов: ${kinds.join(', ')}; цены от ${cost.pricesChecked}`
-    );
+    const head = `Деньги ${dollars(cost.total)} за ${cost.calls} вызовов из ${cost.journals} журналов`;
+    console.log(`${head}: ${kinds.join(', ')}; цены от ${cost.pricesChecked}`);
     const { main, review, other } = cost.roles;
     console.log(`  главная сессия ${percent(main.share)}, роли ревью ${percent(review.share)}, прочие субагенты ${percent(other.share)}`);
     const roles = Object.entries(cost.roles.byRole).sort((a, b) => b[1].total - a[1].total);
     console.log(`  по ролям: ${roles.map(([role, { share }]) => `${role} ${percent(share)}`).join(', ')}`);
-    if (cost.tasks)
-        console.log(`  на задачу (${Object.keys(cost.tasks).length}): ${dollars(cost.mean.total)}, сообщений владельца ${cost.mean.owner}`);
+    const named = cost.tasks ? `  на задачу (${Object.keys(cost.tasks).length}): ${dollars(cost.mean.total)}` : null;
+    if (named) console.log(`${named}, сообщений владельца ${cost.mean.owner}`);
     const unpriced = Object.entries(cost.unpriced).filter(([model]) => model !== '<synthetic>');
     if (unpriced.length > 0) console.log(`  без цены: ${unpriced.map(([model, count]) => `${model} ${count}`).join(', ')}`);
+    const mean = `на ветку ${dollars(cost.branchMean.total)} и ${cost.branchMean.owner} сообщения владельца`;
     console.log(
-        `Деньги по шагам, ветки полного хода (${cost.branches}), всего ${dollars(cost.stepped)}, на ветку ${dollars(cost.perTask.total)} и ${cost.perTask.owner} сообщения владельца; справа — медиана на ветку и сообщения владельца`
+        `Деньги по шагам, ветки полного хода (${cost.branches}), всего ${dollars(cost.stepped)}, ${mean}; справа — медиана на ветку`
     );
     for (const [key, label] of STEPS) {
         const step = cost.steps[key];
         const parts = KIND_LABELS.map(([kind, name]) => `${name} ${dollars(step[kind])}`).join(', ');
-        console.log(
-            `  ${pad(label, 34)} ${dollars(step.total).padStart(9)}  ${parts}; медиана ${dollars(step.median)}, владелец ${step.owner}`
-        );
+        const tail = `медиана ${dollars(step.median)}, владелец ${step.owner}`;
+        console.log(`  ${pad(label, 34)} ${dollars(step.total).padStart(9)}  ${parts}; ${tail}`);
     }
     const offTotal = cost.offCourse.reduce((sum, { total }) => sum + total, 0);
-    console.log(
-        `Вне полного хода: веток задач ${cost.offCourse.length}, ${dollars(offTotal)} ${percent(cost.total ? offTotal / cost.total : 0)}; ветки задач без журнала времени (${cost.withoutTime.branches}) ${dollars(cost.withoutTime.total)}; вне задач ${dollars(cost.outsideTasks)}`
-    );
+    const offLine = `Вне полного хода: веток задач ${cost.offCourse.length}, ${dollars(offTotal)} ${percent(cost.total ? offTotal / cost.total : 0)}`;
+    const timeless = `ветки задач без журнала времени (${cost.withoutTime.branches}) ${dollars(cost.withoutTime.total)}`;
+    console.log(`${offLine}; ${timeless}; вне задач ${dollars(cost.outsideTasks)}`);
     const withoutTime = cost.withoutTime.list.map((row) => ({ ...row, lacks: 'time' }));
     for (const { branch, lacks, total, owner } of [...cost.offCourse, ...withoutTime]) {
         const why = lacks === 'oneRound' ? 'один круг' : lacks === 'time' ? 'без журнала времени' : `без ${LACKS[lacks]}`;
@@ -381,22 +355,8 @@ const takes = (branch) => !args.branches || args.branches.some((key) => isOf(bra
 const rows = args.steps || args.cost ? stepsOf({ gaps, calls: store.calls, ends: endsOf(store), from, to, takes }) : null;
 const steps = args.steps ? stepsReport(rows) : null;
 const stepped = args.cost && args.branches ? stepsOf({ gaps, calls: store.calls, ends: endsOf(store), from, to, takes: () => true }) : rows;
-const cost = args.cost
-    ? await costOfPeriod({
-          stepped,
-          store,
-          subagents,
-          journals: files.length + subagents.length,
-          copies: copies.dirs,
-          from,
-          to,
-          branches: args.branches,
-      })
-    : null;
-if (args.json)
-    console.log(
-        JSON.stringify({ ...report, broken: store.broken, branches: Object.fromEntries(byBranch), steps, means, ...(cost ? { cost } : {}) })
-    );
+const cost = args.cost ? await costOfPeriod({ stepped, store, subagents, files, copies, from, to, branches: args.branches }) : undefined;
+if (args.json) console.log(JSON.stringify({ ...report, broken: store.broken, branches: Object.fromEntries(byBranch), steps, means, cost }));
 else {
     printReport(report, byBranch, store.broken);
     if (steps) printSteps(steps);
@@ -408,33 +368,24 @@ else {
  * The money of the period: the answers of the main journals and of the subagents, laid by the rows of the
  * steps of every branch — the named tasks only pick what `tasks` prints.
  */
-async function costOfPeriod({ stepped: { rows: full, singles, left }, store, subagents, journals, copies, from, to, branches }) {
+async function costOfPeriod({ stepped: { rows: full, singles, left }, store, subagents, files, copies, from, to, branches }) {
     const answers = [...store.answers];
     for (const { file, role } of subagents) answers.push(...(await readAnswers(file, role)));
     const off = [...singles.map(({ branch }) => ({ branch, lacks: 'oneRound' })), ...left.map(({ branch, lacks }) => ({ branch, lacks }))];
     // Every message of the owner and every answer of theirs in a menu or to a plan, each by its own record: a
     // message that opens a journal ends no gap and would be lost to a count of gaps.
-    const menus = [...store.calls].filter(
-        ([id, { name, at, done }]) => (name === 'AskUserQuestion' || name === 'ExitPlanMode') && done > at && !store.refused.has(id)
-    );
-    const owner = [...store.asks, ...menus.map(([, { branch, done }]) => ({ branch: branch ?? '—', to: done }))].filter(
-        (ask) => ask.to >= from && ask.to <= to
-    );
-    const cost = costReport({ calls: answers, from, to, rows: full, off, owner, journals, copies });
-    const { perBranch, ...report } = cost;
+    const menu = (name) => name === 'AskUserQuestion' || name === 'ExitPlanMode';
+    const menus = [...store.calls].filter(([id, call]) => menu(call.name) && call.done > call.at && !store.refused.has(id));
+    const asks = [...store.asks, ...menus.map(([, call]) => ({ branch: call.branch ?? '—', to: call.done }))];
+    const owner = asks.filter((ask) => ask.to >= from && ask.to <= to);
+    const journals = files.length + subagents.length;
+    const { perBranch, ...report } = costReport({ calls: answers, from, to, rows: full, off, owner, journals, copies: copies.dirs });
     if (!branches) return report;
     // The money and the messages of the owner of every named task: the mean is what the milestone of an epic is judged by.
+    const sumOf = (own, pick) => own.reduce((a, [, b]) => a + pick(b), 0);
+    const tally = (own) => ({ total: Math.round(sumOf(own, (b) => b.total) * 100) / 100, owner: sumOf(own, (b) => b.owner) });
     const tasks = Object.fromEntries(
-        branches.map((key) => {
-            const own = Object.entries(perBranch).filter(([branch]) => isOf(branch, key));
-            return [
-                key,
-                {
-                    total: Math.round(own.reduce((a, [, b]) => a + b.total, 0) * 100) / 100,
-                    owner: own.reduce((a, [, b]) => a + b.owner, 0),
-                },
-            ];
-        })
+        branches.map((key) => [key, tally(Object.entries(perBranch).filter(([branch]) => isOf(branch, key)))])
     );
     const mean = (pick) => Math.round((Object.values(tasks).reduce((a, task) => a + pick(task), 0) / branches.length) * 100) / 100;
     return { ...report, tasks, mean: { total: mean((task) => task.total), owner: mean((task) => task.owner) } };

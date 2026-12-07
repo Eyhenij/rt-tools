@@ -163,7 +163,7 @@ export function costReport({ calls, from, to, rows, off, owner, journals, copies
     for (const list of [offCourse, withoutTime.list]) list.sort((a, b) => b.total - a.total);
     // The mean of a branch of the whole course: the «before» a milestone of the epic is judged against.
     const stepped = sum(rows.map(({ branch }) => moneyOf(branch).total));
-    const perTask = {
+    const branchMean = {
         total: rows.length ? cents(stepped / rows.length) : 0,
         owner: rows.length ? Math.round((sum(perRow.map((row) => sum(row.asks))) / rows.length) * 10) / 10 : 0,
     };
@@ -184,7 +184,7 @@ export function costReport({ calls, from, to, rows, off, owner, journals, copies
         },
         branches: rows.length,
         stepped: cents(stepped),
-        perTask,
+        branchMean,
         steps,
         offCourse,
         withoutTime,
