@@ -313,7 +313,7 @@ Given a limit under the 180 s after which the host sends a call to the backgroun
 When `plan-run` runs
 Then the output names the place, `STEP <n> timeout` or `SUITE <path> timeout`, before `PLAN-RUN-END <H> 1/1 timeout`. The proof of the run says `timeout on step <n>` or `timeout on suite <path>`. The refusal asks to shorten that check in the plan, not to run again
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2185 — the run of a plan takes the replaced check of a step
 
@@ -321,7 +321,7 @@ Given an effective plan whose step check is `false`, and a replacement line for 
 When `plan-run` runs
 Then the step runs `true` and is green while the line stands under «Revisions». A line elsewhere in the text is not read, and the step runs `false`
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2186 — only the writing subcommands of `gh pr` are commands of the work
 
@@ -361,7 +361,7 @@ Given two suites of the row «Input» of 3 s each, green only in the root of the
 When the plan is run with a limit of 20 s, and apart with a limit of 1 s
 Then the first run takes under 6 s and names both suites green; the second names each suite `timeout` on a line of its own, and the end carries `timeout`
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2281 — an item «Файл добавлен» over two lines is read whole
 
@@ -369,7 +369,7 @@ Given an approved plan, then a progress with an item «Файл добавлен
 When the effective plan is read
 Then the item stands in it as one line with both parts of the reason, and the replacement stands as one line with its tail
 
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`, `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2400 — `plan-red` without the owner's answer writes the ready record
 

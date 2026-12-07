@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-guard.mjs · 5f679eebf50a · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard.mjs · 17f33333a4de · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -179,9 +179,6 @@ const inArea = (path, area, up) => {
     return path.startsWith('/') ? dir.includes('/') && tails(path).some(here) : here(path) || (up && (path === '.' || dir.startsWith(`${path}/`)));
 };
 
-/** The form of a shell command that puts plan.md back from the head commit, the arguments of git before the path; `checkout --` is a discard to `git-guard-discard`. */
-const RETURNS = [['restore', '--source=HEAD', '--staged', '--worktree']];
-
 /** The guarded files of a shell command: the sign of their name in a text, their directories, the reason. */
 function shellGuards(ctx) {
     const marks = posix.normalize(ctx.marksDir);
@@ -253,8 +250,8 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         pipeline = `${unit.piped ? `${pipeline} ` : ''}${args.join(' ')} ${unit.stdin ?? ''}`;
         if (name === 'cd' || name === 'pushd' || name === 'popd') cwds[unit.depth] = name === 'popd' || operands[0] === '-' ? null : at(operands[0] ?? '~');
         if (name === 'git' && args.includes('-C')) base = at(args[args.indexOf('-C') + 1] ?? '');
-        // plan.md of the own folder put back from the head commit passes: no redirect, no GIT_* variable of another repository.
-        if (name === 'git' && unit.redirects.length === 0 && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && RETURNS.some((form) => form.join(' ') === args.slice(0, -1).join(' ')) && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
+        // plan.md of the own folder put back from the head commit passes, with no redirect and no GIT_* variable; `checkout --` is a discard to `git-guard-discard`.
+        if (name === 'git' && unit.redirects.length === 0 && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && args.slice(0, -1).join(' ') === 'restore --source=HEAD --staged --worktree' && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
         const flag = (sign) => args.some((arg) => sign.test(arg));
         // A runner: the script inline, from a here-document, a pipe or a file this command wrote.
         const runsWritten = written.has(at(words[0] ?? '') ?? '');

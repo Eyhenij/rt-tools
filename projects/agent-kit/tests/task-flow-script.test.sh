@@ -487,7 +487,7 @@ console.log(String(open().approval('RT-1-x')));
 report "local: SC-AK-1371 — метка не JSON читается отсутствующей" "$got" 'null'
 
 # --- Шаг плана, одобрение, фоновые задачи, прогноз, шаг после разбора папки и влитая база ---------
-. "$TESTS/task-flow-script-steps.test.sh"
+. "$TESTS/task-flow-script-steps.test.sh" && . "$TESTS/task-flow-script-rerun.test.sh"
 . "$TESTS/task-flow-script-recheck.test.sh"
 . "$TESTS/task-flow-script-node.test.sh"
 . "$TESTS/task-flow-script-session.test.sh"

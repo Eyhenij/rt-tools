@@ -36,6 +36,11 @@ Rewritten by every session, not appended to.
   Форму `git checkout HEAD --` проверка отбрасывания правок (`git-guard-discard`) отказывает всегда, потому что
   правлен сам plan.md; пропуск её там — правка другой проверки вне следа плана. Возврат по-прежнему никогда не
   отказан: инструментом правки и этой формой. Находка `goal-critic` первого круга.
+- **Файл добавлен:** `projects/agent-kit/tests/plan-proof-lib.sh` — набор `plan-proof` перерос предел 500 строк, его пролог стал общим для двух наборов
+- **Файл добавлен:** `projects/agent-kit/tests/plan-proof-run.test.sh` — случаи запуска плана SC-AK-2184, 2185, 2280 вынесены из `plan-proof` по пределу длины
+- **Файл добавлен:** `projects/agent-kit/tests/task-flow-script-rerun.test.sh` — случаи перемера перед PR вынесены из набора шагов по пределу длины
+- **Файл добавлен:** `projects/agent-kit/tests/task-flow-script.test.sh` — подключает вынесенный набор перемера
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/step-mark/scenarios.md` — строки «Covered» вынесенных случаев перемера
 - **Неотслеживаемые файлы в `check-coupling`** (`coupling-read.mjs:ownPaths`) — вне решения плана, которое назвало
   `plan-drift.mjs:changesOf`; вынесено в «Open questions» спеки `plan-drift`.
 
