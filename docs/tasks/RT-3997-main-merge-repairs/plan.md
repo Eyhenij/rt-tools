@@ -12,15 +12,23 @@
 
 - **A:** набор перед отправкой ветки эпика со свежим `main` красный: `check-specs` — 6 номеров SC-AK-2340…2345
   заняты дважды (RT-3960 и RT-3965); `plan-drift-call --push` — 4 файла RT-3960 «вне плана задачи», потому что
-  `plan-drift.mjs:epicFault` читает план из коммита, который его добавил.
+  `plan-drift.mjs:epicFault` читает план из коммита, который его добавил. Путь правила `git-workflow` — слияние
+  `main` в ветку эпика, починки в ветке задачи от этой вершины — `plan-drift` тоже не пропускает: ветке задачи
+  он отказывает по 31 файлу RT-3960 (база — `origin/main`, на сервере ветки эпика слияния нет), а слияние PR
+  кнопкой принесёт в ветку эпика файлы `main` как файлы задачи.
 - **This task reaches:** сценарии RT-3960 стоят под номерами SC-AK-2400…SC-AK-2405, номер выдан один раз;
-  `plan-drift` на ветке эпика судит влитую задачу по последней версии её плана. После слияния PR в ветку эпика
-  она несёт свежий `main` и отправляется. Заодно снят источник ложных отказов `plan-drift` при отправке любой
-  ветки эпика, задача которой правила план до одобрения.
-- **Sign:** после слияния PR и отправки ветки эпика `git fetch -q && git merge-base --is-ancestor origin/main
-  origin/RT-3991-plan-approval-from-main` кончается кодом 0 — ветка эпика на сервере несёт свежий `main`. До
-  этого: `node tools/check-specs.mjs` — код 0; `bash projects/agent-kit/tests/plan-drift.test.sh` — «0
-  провалов» со случаем SC-AK-2406. Видят исполнитель и владелец.
+  `plan-drift` на ветке эпика судит влитую задачу по последней версии её плана; файл, пришедший слиянием
+  `main`, не считается файлом задачи — ни на ветке задачи, ни в слиянии кнопкой. PR в ветку эпика вливается
+  кнопкой и приносит туда свежий `main` вместе с починками. Заодно снят источник ложных отказов `plan-drift` при
+  каждом подтягивании `main` в ветку эпика и при отправке ветки эпика, задача которой правила план до одобрения.
+- **Sign:** после слияния PR `git fetch -q && git merge-base --is-ancestor 06f4af67e
+  origin/RT-3991-plan-approval-from-main` кончается кодом 0 — ветка эпика на сервере несёт `main` этого
+  слияния; `git fetch -q origin RT-3991-plan-approval-from-main:RT-3991-plan-approval-from-main && node
+  tools/task-flow-script.mjs plan-drift-call --branch RT-3991-plan-approval-from-main` печатает
+  `"refuse":false`, `node tools/check-specs.mjs` на её вершине — код 0. До этого: `plan-drift-call --branch`
+  по локальной ветке эпика печатает `"refuse":false` (сейчас — отказ по четырём файлам RT-3960) и
+  `bash projects/agent-kit/tests/plan-drift.test.sh` — «0 провалов» со случаями SC-AK-2406…2408. Видят
+  исполнитель и владелец.
 - **Milestone G of the epic:** не двигает; снимает препятствие — без отправки ветки эпика веху G нечем мерить.
 - **Metric:** красных проверок набора на ветке эпика после слияния `main`: 2 → 0.
 
@@ -28,15 +36,15 @@
 
 | Part | What is chosen |
 | --- | --- |
-| Modules | `projects/agent-kit/assets/checks/plan-drift.mjs:epicFault` — план влитой задачи берётся в последней версии на стороне задачи: коммит, который последним трогал `docs/tasks/<branch>/plan.md` на `parents[1]`, а если он снял папку — его родитель; так же, как уже берётся ход работы рядом. Остальное в модуле не меняется. Перенумерация — заголовки и привязки SC-AK-2340…2345 в `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md`, `docs/specs/agent-kit/turn-guards/plan-read/implementation.md`, `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md` и подписи случаев `projects/agent-kit/tests/plan-window-last.test.sh` получают SC-AK-2400…2405 по порядку, и запись архива `docs/archive/RT-3960-window-last-full-path.md` тоже; шапка `projects/agent-kit/tests/plan-drift.test.sh` называет SC-AK-2406. Последняя версия плана — не всегда одобренная: план, правленный после одобрения без нового кода, `plan-drift` на ветке задачи не судит. Это предел, он записывается в спеку `plan-drift` строкой «What is not here». Планы эпика (`docs/plans/plan-approval-from-main.md`, `docs/plans/plan-approval-once-findings.md`) получили первым коммитом ветки слово владельца о вехе G «Оставить на задачу», строки RT-3960 и RT-3997 состава и разбор правил по RT-3960: в ветку эпика своих правок не коммитят |
-| Dependencies | `plan-drift.mjs` импортов не берёт и не получает; его читают `plan-claims.mjs` и `task-flow-script.mjs`, как сейчас. Новых связей нет |
+| Modules | `projects/agent-kit/assets/checks/plan-drift.mjs:epicFault` — план влитой задачи берётся в последней версии на стороне задачи: коммит, который последним трогал `docs/tasks/<branch>/plan.md` на `parents[1]`, а если он снял папку — его родитель; так же, как уже берётся ход работы рядом. Там же файлы слияния задачи кнопкой сужаются до правленных на стороне задачи после последнего слияния `main` в ней: слияние `main` — коммит первой родительской цепочки, второй родитель которого — предок `origin/main`. `projects/agent-kit/assets/checks/plan-drift.mjs:baseOf` — то же слияние `main` на первой родительской цепочке ветки задачи поверх ветки эпика с сервера становится её базой, если оно ближе: ветка задачи от непосланного слияния судится от него. Остальное в модуле не меняется. Перенумерация — заголовки и привязки SC-AK-2340…2345 в `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md`, `docs/specs/agent-kit/turn-guards/plan-read/implementation.md`, `docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md` и подписи случаев `projects/agent-kit/tests/plan-window-last.test.sh` получают SC-AK-2400…2405 по порядку, и запись архива `docs/archive/RT-3960-window-last-full-path.md` тоже — с признанием, что номера в ней выданы второй раз и прежние принадлежат RT-3965 (правило `archive-record`: запись правится вместе с признанием ошибки); шапка `projects/agent-kit/tests/plan-drift.test.sh` называет SC-AK-2406…2408. Спека `plan-drift` получает правило «файл, пришедший слиянием `main`, — не файл задачи» и слово «слияние `main`» в Terminology. Последняя версия плана на стороне задачи и есть одобренная: ветке задачи с кодом и планом, правленным после одобрения, `plan-drift.mjs:taskFault` отказывает на каждом конце хода и при отправке (`ctx.holds`), так что такой план до слияния не доходит. Планы эпика (`docs/plans/plan-approval-from-main.md`, `docs/plans/plan-approval-once-findings.md`) получили первым коммитом ветки слово владельца о вехе G «Оставить на задачу», строки RT-3960 и RT-3997 состава и разбор правил по RT-3960: в ветку эпика своих правок не коммитят |
+| Dependencies | `plan-drift.mjs` новых импортов не берёт: как сейчас, он грузит динамически `task-flow/source/plan-text.mjs` и `task-flow/source/git.mjs`, а читают его `plan-claims.mjs` и `task-flow-script.mjs`. Новых связей нет |
 | Coupling | `projects/agent-kit/assets/checks/plan-drift.mjs` исходящие 0 → 0; циклов нет |
-| Patterns | паттерна нет: одна строка выбора коммита, тот же приём уже стоит строкой ниже для хода работы |
-| Terms | слов нет новых: «план задачи», «ход работы», «ветка эпика» стоят в спеке `plan-drift` |
-| Input | влитая задача, план которой правился после первого коммита: файл, добавленный правкой следа, не «вне плана» (SC-AK-2406); файл вне обеих версий плана — по-прежнему «вне плана»; задача с одним коммитом плана — как прежде (SC-AK-2180). Набор `projects/agent-kit/tests/plan-drift.test.sh`. Сценарии RT-3960 сменяют номера, прежние остаются за RT-3965; 2406 — случай этой задачи. Номера: новые: SC-AK-2400…SC-AK-2406 |
-| Bounds | слова отказов `plan-drift`, порядок проверок эпика и судьба задач до первого коммита с хуком не меняются; спека `start-output` и номера RT-3965 не трогаются |
-| Priority | надёжность важнее краткости: одобренный план — последний текст, проверка судит по нему |
-| Budget | `projects/agent-kit/assets/checks/plan-drift.mjs` до 310; `projects/agent-kit/tests/plan-drift.test.sh` до 420; `projects/agent-kit/tests/plan-window-last.test.sh` до 240; новых файлов кода: 0; новых зависимостей: 0 |
+| Patterns | паттерна нет: выбор коммита плана — одна строка, тот же приём уже стоит строкой ниже для хода работы; поиск слияния `main` — одна функция, которую зовут `baseOf` и `epicFault` |
+| Terms | новое слово одно — «слияние `main`»: коммит, второй родитель которого — предок `origin/main`; встаёт в Terminology спеки `plan-drift`. «План задачи», «ход работы», «ветка эпика» там уже стоят |
+| Input | влитая задача, план которой правился после первого коммита, а папка снята до слияния, как у RT-3960 (d49647548): файл, добавленный правкой следа, не «вне плана» (SC-AK-2406); файл вне обеих версий плана — по-прежнему «вне плана»; файл, названный только первой версией и снятый последней, теперь «вне плана»; задача с одним коммитом плана — как прежде (SC-AK-2180). Ветка задачи от слияния `main`, которого нет в ветке эпика на сервере: файлы `main` и эпика не её, свой файл вне плана — отказ (SC-AK-2407). Слияние кнопкой ветки задачи, несущей слияние `main`: файлы `main` не «вне плана задачи», свой файл вне плана — отказ (SC-AK-2408). Набор `projects/agent-kit/tests/plan-drift.test.sh`. Сценарии RT-3960 сменяют номера, прежние остаются за RT-3965; 2406…2408 — случаи этой задачи. Номера свободны во всех ветках: 07.12 `git grep -E '^### SC-AK-240[0-9]'` по всем `refs/heads` и `refs/remotes/origin` не нашёл ни одного заголовка. `pnpm run spec:next-id` для выбора не годится: он отвечает SC-AK-90004, приняв за номер пример SC-AK-90003 из текста `plan-read/scenarios.md` в `main`. Номера: новые: SC-AK-2400…SC-AK-2408 |
+| Bounds | слова отказов `plan-drift`, порядок проверок эпика и судьба задач до первого коммита с хуком не меняются; меняется одно: файл, названный только первой версией плана влитой задачи, теперь вне плана. Спека `start-output` и номера RT-3965 не трогаются |
+| Priority | надёжность важнее краткости: последний текст плана на стороне задачи — ближайшее к одобренному, что знает история, проверка судит по нему; файл `main` не судится планом задачи, свой файл задачи судится всегда |
+| Budget | `projects/agent-kit/assets/checks/plan-drift.mjs` до 325; `projects/agent-kit/tests/plan-drift.test.sh` до 490; `projects/agent-kit/tests/plan-window-last.test.sh` до 240; новых файлов кода: 0; новых зависимостей: 0 |
 
 ## Task footprint
 
@@ -60,11 +68,15 @@
 
 ## What counts as done
 
-- `node tools/check-specs.mjs` кончается кодом 0: SC-AK-2340…2345 стоят только в `start-output`.
-- `plan-drift` на ветке эпика берёт последнюю версию плана влитой задачи; случай SC-AK-2406 в наборе.
+- `node tools/check-specs.mjs` кончается кодом 0: в пяти файлах RT-3960 номеров SC-AK-2340…2345 нет, они
+  остаются только у RT-3965.
+- `plan-drift` на ветке эпика берёт последнюю версию плана влитой задачи, а файлы слияния `main` не судит
+  планом задачи; случаи SC-AK-2406…2408 в наборе; `plan-drift-call --branch RT-3991-plan-approval-from-main`
+  печатает `"refuse":false`, `plan-drift-call` на ветке задачи не называет файлов RT-3960.
 - `pnpm run agent-kit:check` проходит.
-- После слияния PR ветка эпика отправлена:
-  `git merge-base --is-ancestor origin/main origin/RT-3991-plan-approval-from-main` — код 0.
+- После слияния PR кнопкой ветка эпика на сервере несёт `main` этого слияния:
+  `git merge-base --is-ancestor 06f4af67e origin/RT-3991-plan-approval-from-main` — код 0, и
+  `plan-drift-call --branch` по ней, подтянутой с сервера, — `"refuse":false`.
 
 ## Stages
 
@@ -72,26 +84,35 @@
 
 - **Steps:**
     1. Сценарии RT-3960 в спеке и в наборе — SC-AK-2400…2405
-       Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-window-last.test.sh 2>&1 | grep -cE 'ok +SC-AK-240[0-5] '` → >= 30
+       Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-window-last.test.sh 2>&1 | grep -cE 'ok +SC-AK-240[0-5] '` → = 38
     2. Номера выданы один раз
-       Check: `node tools/check-specs.mjs >/dev/null 2>&1 && grep -cE '^### SC-AK-240[0-5] ' docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` → = 6
-- **Readiness sign:** `check-specs` без расхождений.
+       Check: `node tools/check-specs.mjs >/dev/null 2>&1 && ! grep -qE 'SC-AK-234[0-5]' docs/specs/agent-kit/turn-guards/plan-read/scenarios.md docs/specs/agent-kit/turn-guards/plan-read/implementation.md docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md projects/agent-kit/tests/plan-window-last.test.sh && echo clean` → `clean`
+- **Readiness sign:** `check-specs` без расхождений, в четырёх файлах RT-3960 старых номеров нет.
 - **Verified by:** `node tools/check-specs.mjs >/dev/null 2>&1 && grep -cE '^### SC-AK-240[0-5] ' docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — число 6.
 
-### 2. Последняя версия плана в plan-drift
+### 2. Последняя версия плана и слияние main в plan-drift
 
 - **Steps:**
     1. Ветка эпика судит влитую задачу по последней версии её плана
        Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-2406 '` → >= 2
-    2. Копия совпадает с пакетом, спека plan-drift называет правило
-       Check: `pnpm run agent-kit:check >/dev/null 2>&1 && grep -cE '^### SC-AK-2406 ' docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` → = 1
-- **Readiness sign:** случай SC-AK-2406 зелёный, `agent-kit:check` проходит.
+    2. Файл, пришедший слиянием main, не файл задачи — на ветке задачи и в слиянии кнопкой
+       Check: `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-240[78] '` → >= 4
+    3. Копия совпадает с пакетом, спека plan-drift называет правило
+       Check: `pnpm run agent-kit:check >/dev/null 2>&1 && grep -cE '^### SC-AK-240[6-8] ' docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` → = 3
+    4. Локальная ветка эпика со слиянием main проходит plan-drift
+       Check: `set -o pipefail; node tools/task-flow-script.mjs plan-drift-call --branch RT-3991-plan-approval-from-main | grep -c '"refuse":false'` → = 1
+    5. Ветка задачи не судится по файлам эпика и main
+       Check: `set -o pipefail; node tools/task-flow-script.mjs plan-drift-call | grep -cvE 'flow-guard\.mjs|plan-handed\.test\.sh'` → = 1
+- **Readiness sign:** случаи SC-AK-2406…2408 зелёные, `agent-kit:check` проходит, ветка эпика и ветка задачи
+  проходят `plan-drift` вживую.
 - **Verified by:** `set -o pipefail; VERBOSE=1 bash projects/agent-kit/tests/plan-drift.test.sh 2>&1 | grep -cE 'ok +SC-AK-2406 '` — число не меньше 2.
 
 ## What this work does not do
 
 - Задачи эпика RT-3961, RT-3962, RT-3995 и находки разбора правил.
 - Номера сценариев RT-3965 и его спека.
-- Ветка `RT-3942-workcopy-plan-window`: не своя, стоит в копии `.claude/worktrees/RT-3871` на базе
-  `RT-3869-tree-profile` со своей сессией.
-- Суд плана, правленного после одобрения без нового кода, — предел, записан в спеке `plan-drift`.
+- Ветка `RT-3942-workcopy-plan-window`: задача этого эпика, но её ведёт своя сессия в копии
+  `.claude/worktrees/RT-3871` на базе `RT-3869-tree-profile`. Свежий `main` она получит через RT-3869, не этой
+  задачей; эта копия её не трогает.
+- Выдача свободного номера `spec:next-id`: он принимает за номер пример из текста сценария и отвечает
+  SC-AK-90004. Это своя задача после этой; здесь номера проверены по всем веткам рукой.
