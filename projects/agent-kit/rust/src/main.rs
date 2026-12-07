@@ -8,9 +8,7 @@ mod hook_map;
 mod input;
 mod probes;
 
-use std::io::{Read, Write};
-use std::path::PathBuf;
-use std::process::ExitCode;
+use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
 
 /// The words of a panic of the dispatcher: a refused call, a released turn with a journal line.
 fn on_panic(event: String, input: String) {

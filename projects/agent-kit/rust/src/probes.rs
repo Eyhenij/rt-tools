@@ -1,13 +1,8 @@
 //! The probes of node, `jq`, perl and the locale, and the store that keeps what passed between events.
 
 use serde_json::{Value, json};
-use std::io::Read;
-use std::os::unix::fs::MetadataExt;
-use std::os::unix::process::CommandExt;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::sync::mpsc;
-use std::time::Duration;
+use std::{io::Read, path::{Path, PathBuf}, process::{Command, Stdio}, sync::mpsc, time::Duration};
+use std::os::unix::{fs::MetadataExt, process::CommandExt};
 
 unsafe extern "C" {
     fn kill(pid: i32, sig: i32) -> i32;

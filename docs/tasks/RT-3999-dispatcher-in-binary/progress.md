@@ -93,6 +93,20 @@ Rewritten by every session, not appended to.
   `answers.sh`; имя `answers.sh` осталось в спецификациях только как снятое; строка `check:kit-speed`
   перевела `project.sh` за предел 500 строк, и абзац комментария ужат на строку. Affected stage of the
   plan: 7.
+- **Файл добавлен:** `projects/agent-kit/assets/hooks/facts.sh` — звал снятую `rt_probe_run`, теперь `rt_limited`.
+- **Файл добавлен:** `.claude/hooks/facts.sh` — разложенная копия той же правки.
+- **Файл добавлен:** `projects/agent-kit/src/lib/retired.spec.ts` — спек SC-AK-2445: sync называет снятый `answers.sh` один раз.
+- **Файл добавлен:** `projects/agent-kit/rust/src/input_tests.rs` — модульные тесты `input.rs`, вынесены из модуля ради его бюджета.
+- **Файл добавлен:** `projects/agent-kit/rust/src/hook_map_tests.rs` — модульные тесты `hook_map.rs`, вынесены ради бюджета.
+- **Файл добавлен:** `projects/agent-kit/rust/src/command_line_tests.rs` — модульные тесты `command_line.rs`, вынесены ради бюджета.
+- **Файл добавлен:** `projects/agent-kit/rust/src/branch_run_tests.rs` — модульные тесты `branch_run.rs`, вынесены ради бюджета.
+- **Файл добавлен:** `projects/agent-kit/rust/src/answers_tests.rs` — модульные тесты `answers.rs`, вынесены ради бюджета.
+- **Файл добавлен:** `projects/agent-kit/rust/src/probes_tests.rs` — модульные тесты `probes.rs`, вынесены ради бюджета.
+- **Файл добавлен:** `docs/specs/agent-kit/start-output/implementation.md` — привязки вели в снятый `answers.sh`.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/implementation.md` — привязки вели в снятые функции оболочки.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/guard/implementation.md` — привязки вели в снятое тело диспетчера.
+- **Файл добавлен:** `.claude/skills/testing/implementation.md` — привязка вела в снятую `rt_dispatch_missing`.
+- **Файл добавлен:** `tools/doc-paths-allowlist.json` — снятый `answers.sh` и файл фикстуры `zz.txt` названы как имена без файла.
 - **SC-AK-2434 гоняет проверку под пределом 3 с, а не 1 с** — в пуле `run.sh` под нагрузкой соседей
   настоящий node стартовал дольше секунды, и второе событие отказывалось по пределу. Affected stage
   of the plan: 4.
