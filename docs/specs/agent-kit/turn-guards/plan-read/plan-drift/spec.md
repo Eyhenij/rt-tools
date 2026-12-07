@@ -51,6 +51,9 @@ silent.
 
 - The approval of the plan and its mark: `turn-guards/plan-read`.
 - The push of another machine without the push set.
+- A task branch that merged the main branch twice, the second time over its own commits: the files of the
+  second merge are judged as the task's. The error is a false refusal, never a pass; the main branch goes
+  into the epic branch, not into a task.
 
 ## Contract
 

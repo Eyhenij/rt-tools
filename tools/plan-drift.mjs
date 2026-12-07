@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-drift.mjs · 6e505a53dc08 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-drift.mjs · e3220627ea40 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -101,11 +101,10 @@ function mergeEdits(git, merge) {
 /** The merge of the main branch: the newest first-parent merge of `tip` above `floor` with its second parent in the main branch on
  * the server and its first under `floor`, the epic tip before the task — no task commit beneath; `main` merged over task commits is none. */
 function mainMergeOf(git, tip, floor) {
-    for (const sha of lines(git(['rev-list', '--first-parent', '--merges', `${floor}..${tip}`]))) {
-        const [first, second] = (git(['rev-list', '--parents', '-n', '1', sha]) ?? '').split(' ').slice(1);
-        if (git(['merge-base', '--is-ancestor', second, 'origin/main']) !== null && git(['merge-base', '--is-ancestor', first, floor]) !== null) return sha;
-    }
-    return null;
+    // Only the oldest commit of the chain can have its first parent under `floor`: every other first parent is in the range.
+    const sha = lines(git(['rev-list', '--first-parent', `${floor}..${tip}`])).pop();
+    const [first, second] = sha ? (git(['rev-list', '--parents', '-n', '1', sha]) ?? '').split(' ').slice(1) : [];
+    return second && git(['merge-base', '--is-ancestor', second, 'origin/main']) !== null && git(['merge-base', '--is-ancestor', first, floor]) !== null ? sha : null;
 }
 
 /** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */

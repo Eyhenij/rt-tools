@@ -293,21 +293,22 @@ side() {
 }
 
 # --- SC-AK-2406 — влитая задача судится по последней версии плана, папка снята до слияния -----------
-R="$TMP/t14"
+R="$TMP/t41"
 (
     hooked_epic "$R" RT-60-epic RT-62-hook
     git checkout -qb RT-61-late && mkdir -p docs/tasks/RT-61-late
     plan_text RT-61 RT-61-late | sed "s#\`src/a.mjs\`, #\`src/p.mjs\`, \`src/r.mjs\`, #" >docs/tasks/RT-61-late/plan.md && commit_all plan
     plan_text RT-61 RT-61-late | sed "s#\`src/a.mjs\`, #\`src/p.mjs\`, \`src/q.mjs\`, #" >docs/tasks/RT-61-late/plan.md && commit_all plan2
-    printf 'p\n' >src/p.mjs && printf 'q\n' >src/q.mjs && printf 'r\n' >src/r.mjs && commit_all code && git rm -rq docs/tasks/RT-61-late && commit_all archive
+    printf 'p\n' >src/p.mjs && printf 'q\n' >src/q.mjs && printf 'r\n' >src/r.mjs && printf 's\n' >src/s.mjs && commit_all code && git rm -rq docs/tasks/RT-61-late && commit_all archive
     git checkout -q RT-60-epic && "${G[@]}" merge -q --no-ff --no-edit RT-61-late -m "[RT-61] Поздний план (#30)"
 )
 out="$(drift "$R" true false)"
 report "SC-AK-2406 — файл, добавленный правкой следа, не вне плана" "$(names "$out" src/q.mjs)" 'не названо'
 report "SC-AK-2406 — файл только первой версии плана — вне плана" "$(names "$out" 'RT-61: src/r.mjs')" названо
+report "SC-AK-2406 — файл вне обеих версий плана — вне плана, как прежде" "$(names "$out" src/s.mjs)" названо
 
 # --- SC-AK-2407 — ветка задачи от слияния main, которого нет в ветке эпика на сервере ----------------
-R="$TMP/t13"
+R="$TMP/t40"
 (
     hooked_epic "$R" RT-50-epic RT-56-hook && git update-ref refs/remotes/origin/RT-50-epic HEAD
     git checkout -q main && printf 'm\n' >src/m.mjs && commit_all main2 && git update-ref refs/remotes/origin/main HEAD
