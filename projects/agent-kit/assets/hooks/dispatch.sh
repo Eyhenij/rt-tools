@@ -15,9 +15,7 @@
 # output of the guard, and the remaining branches are not called.
 #
 # What it does not do. It judges nothing itself and replaces no guard. The event and the call pattern
-# are carried by the guard itself, by the `# rt-hook:` line in its header, and the map is assembled
-# from them — a list written out separately would diverge from the set of files.
-#
+# are carried by the `# rt-hook:` line of the guard, and the map is assembled from them.
 # What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
 # `time-limit.sh`, `facts.sh`, `answers.sh` or `binary.sh` not usable, with a pin of `.nvmrc` older than
 # 18, with no node that serves the pin (with no pin, a node 20 or newer) or with no runnable `rt-kit`,

@@ -179,7 +179,7 @@ edit guards and the turn-closing guards.
   `.claude/rt-kit.json`, else `npx agent-kit sync`. That command passes alone in the call, and the
   way out of a merge passes too. On a platform outside darwin-arm64, darwin-x64, linux-x64 and
   linux-arm64 the refusal names the four. Any other event is told what went unjudged. Scenarios
-  SC-AK-90005, SC-AK-90006 and SC-AK-90007, held by the subdomain `rust-binary`.
+  SC-AK-2401, SC-AK-2402 and SC-AK-2403, held by the subdomain `rust-binary`.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.
@@ -336,7 +336,7 @@ Not applicable.
 ## History of changes
 
 - 2026-12-07 — task RT-3998: the dispatcher refuses an event with no runnable binary `rt-kit` and
-  names the install command. Scenarios SC-AK-90005, SC-AK-90006 and SC-AK-90007.
+  names the install command. Scenarios SC-AK-2401, SC-AK-2402 and SC-AK-2403.
 
 - 2026-12-06 — task RT-3965: the start branches go in their declared places by bytes, every start
   answer is an object with the context field, and the answers before a compaction stay plain text.

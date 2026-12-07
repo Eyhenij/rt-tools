@@ -1,7 +1,7 @@
 # The kit carries a fast binary, and the hooks refuse an event without it
 
-**Status:** proposed · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
-**Amends:** `docs/specs/agent-kit/dispatch/spec.md`
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
+**Depends on:** `dispatch` — the refusal stands in the dispatcher; `layout` — `sync` lays the binary
 **Laws:** `verifiability`, `delivery`
 **Procedures:** none
 
@@ -115,18 +115,6 @@ One binary per working copy; several copies on one machine each hold their own.
 - Whether the npm key may create the four new names in the `@rt-tools` scope: the first release of the
   task shows it, and a refusal stops the release before the main package.
 
-## Scenarios
-
-- **SC-AK-90004** — `sync` lays the binary of the platform and the `.gitignore` line, and a repeated
-  `sync` adds no second line.
-- **SC-AK-90005** — with no binary, a tool call, the permission window and the end of a turn are refused
-  with the platform and the install command.
-- **SC-AK-90006** — the install command alone in the call passes the refusal; the way out of a merge
-  passes too; any other command is refused.
-- **SC-AK-90007** — on a platform outside the four the refusal names the four.
-- **SC-AK-90008** — a clean install of the built package gives a binary whose `--version` answers the
-  version of the package.
-
 ## Measure
 
 - The release of the task: `npm view @rt-tools/agent-kit-<platform> version` answers the new version
@@ -134,4 +122,9 @@ One binary per working copy; several copies on one machine each hold their own.
 
 ## History of changes
 
-- 2026-12-07 — proposed by RT-3998.
+- 2026-12-07 — task RT-3998: the binary `rt-kit` answers its version, `sync` lays it, the dispatcher
+  refuses without it, and the release publishes four platform packages before the main one.
+
+## Scenarios
+
+The scenarios lie in `scenarios.md` next to it.

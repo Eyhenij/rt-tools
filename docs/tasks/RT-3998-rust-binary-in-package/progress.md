@@ -58,6 +58,14 @@ Rewritten by every session, not appended to.
 - **Наборы, копирующие диспетчер, получили `binary.sh` в свой список файлов.** Семь наборов кладут в
   фикстуру поимённый список файлов рядом с диспетчером; без `binary.sh` диспетчер отказывал по
   пропавшему файлу. Affected stage of the plan: 3.
+- **Отказ от номеров SC-AK-90004…SC-AK-90008: сценарии носят SC-AK-2400…SC-AK-2404.** Шаблон
+  заголовка сценария (`tools/spec-common.mjs:SCENARIO_HEADING`) берёт номер до четырёх цифр, и
+  пятизначные заголовки проверка спецификаций читает простым текстом. Пятизначный номер выдал
+  `pnpm run spec:next-id SC-AK`: он считает занятыми и строки фикстур `SC-AK-90001…90003` в наборах
+  `plan-revised.test.sh` и `flow-decision.test.sh`. Номера 2400…2404 не стоят ни на одной ветке; связь
+  та же: 90004 → 2400, 90005 → 2401, 90006 → 2402, 90007 → 2403, 90008 → 2404. Наборы те же:
+  `projects/agent-kit/tests/binary.test.sh`, `projects/agent-kit/src/lib/binary.spec.ts`. Сбой выдачи
+  номеров — отдельная задача. Affected stage of the plan: 2, 3.
 
 ## Sessions
 

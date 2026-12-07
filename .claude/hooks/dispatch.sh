@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/dispatch.sh · fcc71d941b05 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/dispatch.sh · 89067fb3214c · правится надстройкой, не здесь
 # Requires: hooks/time-limit.sh, hooks/facts.sh, hooks/answers.sh, hooks/deny-tail.sh, hooks/binary.sh
 # The dispatcher of agent events. NOT a guard: it has no `rt-hook:` declaration — on the contrary,
 # it reads such declarations in the others. In the agent settings it stands alone on an event
@@ -16,9 +16,7 @@
 # output of the guard, and the remaining branches are not called.
 #
 # What it does not do. It judges nothing itself and replaces no guard. The event and the call pattern
-# are carried by the guard itself, by the `# rt-hook:` line in its header, and the map is assembled
-# from them — a list written out separately would diverge from the set of files.
-#
+# are carried by the `# rt-hook:` line of the guard, and the map is assembled from them.
 # What it refuses. With a command of the hooks not found or running no code — node, jq, perl — with
 # `time-limit.sh`, `facts.sh`, `answers.sh` or `binary.sh` not usable, with a pin of `.nvmrc` older than
 # 18, with no node that serves the pin (with no pin, a node 20 or newer) or with no runnable `rt-kit`,
