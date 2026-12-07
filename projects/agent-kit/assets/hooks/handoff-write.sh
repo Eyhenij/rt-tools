@@ -29,9 +29,10 @@
 # An executor who closes the session by the rule writes over it — his handover is fuller, because he
 # knows what is not on disk.
 #
-# FAIL-OPEN: no parser, empty input, not a repository, no handover directory — the hook exits with
-# zero and stays silent. It never refuses the compaction: a stopped compaction leaves the session
-# without room.
+# FAIL-OPEN: empty input, not a repository, no handover directory — the hook exits with zero and
+# stays silent. It never refuses the compaction: a stopped compaction leaves the session without
+# room.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/hook-input.sh" 2>/dev/null || true

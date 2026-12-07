@@ -11,7 +11,8 @@
 #
 # A versioned template: the git hooks directory of the working copy is not versioned, so the tree
 # wires the file to git itself — by its hooks manager, or by hand. The hook stays where the layout
-# put it, next to `push-set.sh`, and git calls it through a line that names it:
+# put it, next to `push-set.sh`, and git calls it through a line that names it (a copy elsewhere
+# finds its helpers in `.claude/hooks` of the tree):
 #   printf '#!/bin/sh\nexec bash .claude/hooks/pre-push.sh "$@"\n' > .git/hooks/pre-push
 #   chmod +x .git/hooks/pre-push
 #
@@ -33,6 +34,10 @@
 #
 # The pipeline is its own gate: under `CI` the hook passes. A hooks manager installs the hook on
 # the runner too, and the pipeline's own pushes would wait for the whole set there.
+#
+# It judges with the node `.nvmrc` pins, put first in PATH, and with `jq`. Without either of them or
+# without `facts.sh` the push is refused with the way out, and a refusal holds with no decider. A pin
+# older than 18, or one no node serves, refuses a push with checks to run before the first of them.
 #
 # FAIL-OPEN: not a repository, no file `push-set.sh`, no profile or no `rt_push_checks`, an empty
 # set, under `CI` — pass.
@@ -63,16 +68,42 @@ done
 
 [ "$sends" -eq 0 ] && exit 0
 
-if [ -n "$foreign" ]; then
-    # shellcheck disable=SC1091
-    . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/decide.sh" 2>/dev/null
-    # The decision and the words come from the decision table; the exit code is its answer.
-    command -v rt_decide >/dev/null 2>&1 || exit 0
-    rt_decide pre-push.sh push '{"push_sends_tip":"no"}' "$(jq -cn --arg f "$foreign" '{foreign:$f}')" git
-    exit $?
+# The helpers lie next to the hook where the layout put it; a copy elsewhere finds them there too.
+hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+[ -f "$hooks_dir/facts.sh" ] || hooks_dir="$repo_root/.claude/hooks"
+
+# shellcheck disable=SC1091
+. "$hooks_dir/facts.sh" 2>/dev/null
+if ! command -v rt_hook_needs >/dev/null 2>&1; then
+    printf '%s\n' "pre-push: refused — no file facts.sh of this version next to the hook or in .claude/hooks: put the files of the package back by agent-kit sync. No step of the set ran." >&2
+    exit 1
+fi
+if ! rt_hook_needs "$repo_root"; then
+    printf 'pre-push: refused — %s. No step of the set ran.\n' "$rt_hook_missing" >&2
+    exit 1
 fi
 
-hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The decision and the words of a refusal come from the decision table, the exit code is its answer.
+# With no decider the line given here is printed, and the push is refused all the same.
+rt_push_refuse() {
+    local line="$1" code=0
+    shift
+    # shellcheck disable=SC1091
+    . "$hooks_dir/decide.sh" 2>/dev/null
+    if command -v rt_decide >/dev/null 2>&1; then
+        rt_decide pre-push.sh push "$@" git
+        code=$?
+        [ "$code" -ne 0 ] && exit "$code"
+    fi
+    printf 'pre-push: refused — %s\n' "$line" >&2
+    exit 1
+}
+
+if [ -n "$foreign" ]; then
+    rt_push_refuse "the push sends a commit the working copy does not stand on:
+${foreign}" '{"push_sends_tip":"no"}' "$(jq -cn --arg f "$foreign" '{foreign:$f}')"
+fi
+
 # shellcheck disable=SC1091
 if ! . "$hooks_dir/push-set.sh" 2>/dev/null; then
     printf '%s\n' "pre-push: no file push-set.sh next to the hook in ${hooks_dir} — no check ran. The hook is called where the layout put it, not copied away from it." >&2
@@ -101,17 +132,8 @@ total="$(rt_push_checks "$base" | grep -c .)"
 # and the push stops before the line that counts the steps.
 node_line="$(rt_node_pin_mismatch "$repo_root")"
 if [ -n "$node_line" ]; then
-    # shellcheck disable=SC1091
-    . "$hooks_dir/decide.sh" 2>/dev/null
-    if command -v rt_decide >/dev/null 2>&1; then
-        rt_decide pre-push.sh push '{"push_sends_tip":"yes","push_node_pinned":"no"}' "$(jq -cn --arg l "$node_line" '{node_line:$l}')" git
-        code=$?
-        [ "$code" -ne 0 ] && exit "$code"
-    fi
-    # The decider needs a node, and a client that starts git with no node in PATH reaches none: the
-    # line is printed here, and the push stops all the same.
-    printf 'pre-push: refused — %s. No step of the set ran.\n' "$node_line" >&2
-    exit 1
+    rt_push_refuse "$node_line. No step of the set ran." \
+        '{"push_sends_tip":"yes","push_node_pinned":"no"}' "$(jq -cn --arg l "$node_line" '{node_line:$l}')"
 fi
 
 printf 'pre-push: running the checks before the push, %s of them\n' "$total" >&2
@@ -138,10 +160,8 @@ held_line=""
 [ -n "$rt_push_set_held" ] && held_line="
 Not started after the red ones — heavy, and the push is refused anyway:
 ${rt_push_set_held}"
-# shellcheck disable=SC1091
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/decide.sh" 2>/dev/null
-command -v rt_decide >/dev/null 2>&1 || exit 0
-rt_decide pre-push.sh push '{"push_sends_tip":"yes","push_checks_green":"no"}' \
-    "$(jq -cn --arg n "$(printf '%s\n' "$rt_push_set_failed" | grep -c .)" --arg f "$rt_push_set_failed" --arg h "$held_line" --arg o "$rt_push_set_output" \
-        '{red_count:$n, failed:$f, held_line:$h, tail_out:$o}')" git
-exit $?
+red_count="$(printf '%s\n' "$rt_push_set_failed" | grep -c .)"
+rt_push_refuse "red checks: ${red_count}
+${rt_push_set_failed}${held_line}" '{"push_sends_tip":"yes","push_checks_green":"no"}' \
+    "$(jq -cn --arg n "$red_count" --arg f "$rt_push_set_failed" --arg h "$held_line" --arg o "$rt_push_set_output" \
+        '{red_count:$n, failed:$f, held_line:$h, tail_out:$o}')"

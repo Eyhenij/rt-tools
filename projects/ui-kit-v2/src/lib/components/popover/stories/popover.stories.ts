@@ -52,7 +52,9 @@ export const Playground: TStory = {
  * директива слушает `mouseenter` на своём хосте.
  */
 export const HoverTrigger: TStory = {
-    parameters: { snapshot: { fullPage: true } },
+    // Панель, открытая наведением, названа: без этого обвязка отпускает уход указателя, и под
+    // нагрузкой полного прогона панель гасла до кадра
+    parameters: { snapshot: { fullPage: true, overlay: '.rt-popover-panel' } },
     args: {
         ...Playground.args,
         trigger: 'hover',

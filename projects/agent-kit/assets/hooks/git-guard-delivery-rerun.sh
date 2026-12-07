@@ -8,7 +8,8 @@
 # is measured once more, whatever mark lies on disk, and a step that does not match keeps the PR
 # closed. The engine puts a taken-apart task folder back from the history for the run.
 #
-# FAIL-OPEN: no node, no engine, a branch with no plan or a plan with no checks — nothing is judged.
+# FAIL-OPEN: no engine, a branch with no plan or a plan with no checks — nothing is judged.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 #
 # Requires: hooks/facts.sh
 

@@ -7,7 +7,7 @@ echo "диспетчер событий"
 
 # Фикстура — свой каталог гардов: набор судит механику диспетчера, а не карту этого дерева.
 DISPATCH_DIR="$(mktemp -d)"
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" "$DISPATCH_DIR/" 2>/dev/null
 
 # Ветка с объявлением: имя файла, событие, образец вызова и код возврата.
 branch() {
@@ -56,7 +56,7 @@ report "SC-AK-523 — образец сверяется с именем цели
 # Гард, печатающий отказ в поток ошибок, приходил строкой о сломанном файле — при целом файле и
 # понятном тексте, которого никто не видел. За один заход так пропало два отказа подряд.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" "$DISPATCH_DIR/" 2>/dev/null
 {
     printf '#!/usr/bin/env bash\n'
     printf '# rt-hook: PreToolUse .*\n'
@@ -132,7 +132,7 @@ rm -f "$DISPATCH_DIR/noisy_ok2.sh"
 # именем не совпадала ни разу: через диспетчер не вызывался ни один хук входа — заход начинался
 # без свода законов, без словаря и без состояния работы, с нулевым кодом и пустым выводом.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" "$DISPATCH_DIR/" 2>/dev/null
 branch on_start SessionStart 'startup|resume|compact|clear' 0
 branch on_clear SessionStart 'clear' 0
 INPUT_START='{"source":"startup","cwd":"/tmp"}'
@@ -154,7 +154,7 @@ report "SC-AK-856 — имя инструмента проверяется пр�
 # Ветка, вышедшая ненулём и не сказавшая ничего, снаружи неотличима от отказа по делу, а
 # починить нечего: вывод ошибок веток диспетчер глушит, и какой файл сломан, не знает никто.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" "$DISPATCH_DIR/" 2>/dev/null
 {
     printf '#!/usr/bin/env bash\n'
     printf '# rt-hook: PreToolUse .*\n'
@@ -344,13 +344,15 @@ READ_OUT="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL
 report "SC-AK-701 — ход без записи отбоя не получает" \
     "$(printf '%s' "$READ_OUT" | grep -cE '"decision": ?"block"')" 0
 
-# --- SC-AK-1438, SC-AK-1464 — ветка Stop, вышедшая за предел, пишет исход и отпускает ход ----------
+# --- SC-AK-1438, SC-AK-1464 — ветка Stop за пределом: первый конец хода запрещён, повторный отпущен -
 JOURNAL="$REAL_REPO/.git/rt-kit/turn-exit.log"
 rm -f "$JOURNAL" "$REAL_REPO/.git/rt-kit/turn-exit.read"
 printf '#!/usr/bin/env bash\n# rt-hook: Stop\n# rt-hook-timeout: 1\nsleep 5\n' > "$DISPATCH_DIR/zz_slow_stop.sh"
-SLOW_CODE="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop >/dev/null 2>&1; printf '%s' "$?")"
-report "end: SC-AK-1438 — dispatch.sh не дождался ветки Stop — ход отпущен" "$SLOW_CODE" 0
-report "end: SC-AK-1438 — dispatch.sh не вызвал движок — тот же исход" "$(grep -c 'движок упал: zz_slow_stop.sh' "$JOURNAL" 2>/dev/null)" 1
+SLOW_OUT="$(printf '%s' "$(real_input "$READ_TURN")" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop 2>/dev/null)"
+report "end: SC-AK-1438 — dispatch.sh не дождался ветки Stop — конец хода запрещён" \
+    "$(printf '%s' "$SLOW_OUT" | jq -r 'select(.decision == "block") | .reason' 2>/dev/null | grep -c 'zz_slow_stop.sh ran past its limit of 1 s')" 1
+SLOW_CODE="$(printf '%s' "$(real_input "$READ_TURN" | jq -c '.stop_hook_active = true')" | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" Stop >/dev/null 2>&1; printf '%s' "$?")"
+report "end: SC-AK-1438 — повторная остановка за пределом отпущена с записью" "$SLOW_CODE $(grep -c 'движок упал: the repeated stop is released' "$JOURNAL" 2>/dev/null)" '0 1'
 rm -f "$DISPATCH_DIR/zz_slow_stop.sh"
 NEXT="$(jq -n --arg d "$REAL_REPO" '{session_id:"tests",prompt:"дальше",cwd:$d}' | CLAUDE_PROJECT_DIR="$REAL_REPO" bash "$DISPATCH_DIR/dispatch.sh" UserPromptSubmit 2>/dev/null)"
 report "end: SC-AK-1464 — после сбоя движка следующий ход начинается строкой о сбое" "$(printf '%s' "$NEXT" | grep -c 'released by a failure of the exit check')" 1
@@ -365,7 +367,7 @@ rm -rf "$REAL_REPO"
 # Два объекта подряд — уже не один JSON: агент читал их сырым текстом, и законы со сменой дел
 # приходили в сессию обрезанными.
 rm -f "$DISPATCH_DIR"/*.sh 2>/dev/null
-cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$DISPATCH_DIR/" 2>/dev/null
+cp "$ASSETS/hooks/dispatch.sh" "$ASSETS/hooks/hook-input.sh" "$ASSETS/hooks/utf8.sh" "$ASSETS/hooks/time-limit.sh" "$ASSETS/hooks/facts.sh" "$ASSETS/hooks/answers.sh" "$DISPATCH_DIR/" 2>/dev/null
 say_branch() {
     {
         printf '#!/usr/bin/env bash\n'

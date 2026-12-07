@@ -101,7 +101,7 @@ interface IAsideHeaderBadgeCase {
                                     asideHeaderContent
                                     placeholder="Поиск по туристам"
                                     ariaLabel="Поиск по туристам"
-                                    iconLeft="search" />
+                                    startGlyph="search" />
                             }
                         </rt-aside-header>
                     </ng-template>

@@ -18,14 +18,14 @@ import { IButton, TRtRadius } from '../../../../models';
             rtButton
             aria-label="Кнопка витрины"
             [label]="label"
-            [icon]="icon"
+            [glyph]="icon"
             [iconPos]="iconPos"
             [theme]="theme"
             [appearance]="appearance"
             [size]="size"
             [radius]="radius"
             [loading]="loading"
-            [loadingIcon]="loadingIcon"
+            [loadingGlyph]="loadingIcon"
             [loadingLabel]="loadingLabel"></button>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

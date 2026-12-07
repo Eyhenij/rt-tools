@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/epic-stop-guard.sh · a138197ec7ab · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/epic-stop-guard.sh · 5ef3f1eebeb4 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: hooks/observe.sh, hooks/epic-over.sh, checks/epic-table.github.mjs
 # Guard of the stop at the end of an epic. PreToolUse on a call that takes new work.
@@ -27,9 +27,10 @@
 # of its own would diverge from the printed table in silence: it would ask about work the table
 # itself calls unfinished.
 #
-# FAIL-OPEN: no `jq`, no `node`, no command, an epic that cannot be asked, any error of its own —
-# the call is ALLOWED. A guard that jams the work when the network is gone is switched off on the
-# first day, and the price of a miss here is one turn of the owner's attention.
+# FAIL-OPEN: no command, an epic that cannot be asked, any error of its own — the call is
+# ALLOWED. A guard that jams the work when the network is gone is switched off on the first day, and
+# the price of a miss here is one turn of the owner's attention.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=epic-stop-guard
 RT_GUARD_RULE=turn-conduct

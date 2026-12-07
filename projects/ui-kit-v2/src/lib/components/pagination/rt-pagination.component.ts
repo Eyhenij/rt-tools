@@ -18,6 +18,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import { IPageModel } from '@rt-tools/utils';
 
 import { RT_KIT_LABELS, TRtKitLabelMap, TRtKitLabelParams, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -78,15 +79,41 @@ export class RtPaginationComponent {
 
     protected readonly isLast: Signal<boolean> = computed((): boolean => this.pageModel().pageNumber >= this.lastPage());
 
+    /** Значок места `prevIcon`: новый вход `prevGlyph` побеждает старый. */
+    protected readonly prevPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.prevIcon(), this.prevGlyph(), false)
+    );
+
+    /** Значок места `nextIcon`: новый вход `nextGlyph` побеждает старый. */
+    protected readonly nextPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.nextIcon(), this.nextGlyph(), false)
+    );
+
     public readonly pageModel: InputSignal<IPageModel> = input.required<IPageModel>();
 
     public readonly perPageOptions: InputSignal<ReadonlyArray<number>> = input<ReadonlyArray<number>>([20, 50, 100]);
 
-    /** Значок стрелки «назад»: вид первого кита рисует стрелку, а не шеврон. */
+    /**
+     * Значок стрелки «назад»: вид первого кита рисует стрелку, а не шеврон.
+     *
+     * @deprecated Задайте `prevGlyph`; вход `prevIcon` снимается задачей RT-3836.
+     */
     public readonly prevIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('chevron-left');
 
-    /** Значок стрелки «вперёд». */
+    /**
+     * Значок стрелки «вперёд».
+     *
+     * @deprecated Задайте `nextGlyph`; вход `nextIcon` снимается задачей RT-3836.
+     */
     public readonly nextIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('chevron-right');
+
+    /** Значок стрелки «назад» строкой: рисуется по стратегии глифов и побеждает `prevIcon`. */
+    public readonly prevGlyph: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок стрелки «вперёд» строкой: рисуется по стратегии глифов и побеждает `nextIcon`. */
+    public readonly nextGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Счёт номеров: список под материальным набором просит семь мест первого кита. */
     public readonly numbering: InputSignal<IRtPagination.Numbering> = input<IRtPagination.Numbering>('neighbours');

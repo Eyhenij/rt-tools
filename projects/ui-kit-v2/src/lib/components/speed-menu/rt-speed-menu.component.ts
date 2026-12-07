@@ -66,6 +66,13 @@ export class RtSpeedMenuComponent {
 
     protected readonly isOpen: Signal<boolean> = computed((): boolean => this.popover()?.isOpen() ?? false);
 
+    /**
+     * Значок закрытой кнопки: новый вход `glyph`, а без него — `icon` как есть. Пустой `glyph` значок
+     * не снимает; пустой `icon`, как и до нового входа, даёт кнопку без значка.
+     */
+    // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+    protected readonly triggerGlyph: Signal<string | null> = computed((): string | null => this.glyph() || this.icon());
+
     /** Своё имя кнопки важнее умолчания: приложение знает, что за действия в меню. */
     protected readonly triggerLabel: Signal<string> = computed((): string => this.label() || this.#t_uiActions());
 
@@ -87,8 +94,15 @@ export class RtSpeedMenuComponent {
     /** Действия меню в порядке чтения: сверху вниз в столбце, от начала к концу в ряду. */
     public readonly actions: InputSignal<readonly IRtSpeedMenu.Action[]> = input.required<readonly IRtSpeedMenu.Action[]>();
 
-    /** Значок кнопки меню: имя кита или Material. Открытая кнопка показывает крест. */
+    /**
+     * Значок кнопки меню: имя кита или Material. Открытая кнопка показывает крест.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок кнопки меню строкой, побеждает `icon`. Открытая кнопка показывает крест. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Доступное имя кнопки меню. Пусто — подпись кита «Действия». */
     public readonly label: InputSignal<string> = input<string>('');

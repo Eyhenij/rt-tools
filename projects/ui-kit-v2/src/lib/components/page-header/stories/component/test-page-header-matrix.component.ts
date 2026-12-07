@@ -145,8 +145,8 @@ interface IPageHeaderUserCase {
                         </ng-template>
                         <ng-template rtCompactRight>
                             <span class="app-page-header-matrix__actions">
-                                <rt-icon-button icon="search" ariaLabel="Поиск" size="sm" />
-                                <rt-icon-button icon="filter" ariaLabel="Отбор" size="sm" />
+                                <rt-icon-button glyph="search" ariaLabel="Поиск" size="sm" />
+                                <rt-icon-button glyph="filter" ariaLabel="Отбор" size="sm" />
                             </span>
                         </ng-template>
                     </rt-page-header>

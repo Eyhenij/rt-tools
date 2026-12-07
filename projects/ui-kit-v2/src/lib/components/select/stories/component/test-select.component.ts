@@ -16,7 +16,7 @@ import { IRtSelect } from '../../rt-select.model';
             ariaLabel="Город"
             [options]="options"
             [placeholder]="placeholder"
-            [iconLeft]="iconLeft"
+            [startGlyph]="iconLeft"
             [filter]="filter"
             [filterPlaceholder]="filterPlaceholder"
             [sheet]="sheet" />

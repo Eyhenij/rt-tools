@@ -24,7 +24,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 
-import { RtAiPromptInputComponent, rtLoadErrorView, IRtIcon, IRtLoadError, IRtServiceLogo } from '@rt-tools/ui-kit-v2';
+import {
+    RtAiPromptInputComponent,
+    rtLoadErrorView,
+    IRtIcon,
+    IRtLoadError,
+    IRtServiceLogo,
+    IRtIconPlace,
+    rtIconPlace,
+} from '@rt-tools/ui-kit-v2';
 import { RT_KIT_LABELS, RT_KIT_LOCALE, rtKitLabel, TRtKitLabelKey, TRtKitLabelMap } from '@rt-tools/ui-kit-v2';
 import { RtChatMessageActionsDirective, RtChatMessageButtonsDirective } from './rt-chat-message-actions.directive';
 import {
@@ -200,6 +208,11 @@ export class RtChatComponent {
     protected readonly composerToolSlots: Signal<readonly RtChatComposerToolsDirective[]> = contentChildren(RtChatComposerToolsDirective);
     protected readonly footerSlots: Signal<readonly RtChatFooterDirective[]> = contentChildren(RtChatFooterDirective);
 
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph(), false)
+    );
+
     /** История сообщений (consumer уже смаппил из доменной модели). */
     public readonly messages: InputSignal<readonly IRtChat.Message[]> = input<readonly IRtChat.Message[]>([]);
 
@@ -250,11 +263,13 @@ export class RtChatComponent {
     /** Заголовок заглушки без переписки; пустой не показывается. */
     public readonly emptyTitle: InputSignal<string> = input<string>('');
 
-    /** Иконка заглушки без переписки. */
+    /** Иконка заглушки без переписки. @deprecated Задайте `emptyGlyph`; снимается задачей RT-3836. */
     public readonly emptyIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('comments');
 
     /** Ошибка загрузки переписки: не null — вместо ленты и поля ответа стоит ошибка. */
     public readonly error: InputSignal<string | null> = input<string | null>(null);
+    /** Значок пустого чата строкой, побеждает `emptyIcon`. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Подсказка под заголовком ошибки; пустая — подпись кита. */
     public readonly errorDescription: InputSignal<string> = input<string>('');

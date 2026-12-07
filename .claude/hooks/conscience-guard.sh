@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/conscience-guard.sh · e1437bdfaa82 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/conscience-guard.sh · 6e799c2ca234 · правится надстройкой, не здесь
 # rt-hook: Stop
-# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/night-call.sh
+# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh, hooks/night-call.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
 # not end until the repeat has been dealt with or named to the owner.
 #
@@ -20,8 +20,11 @@
 #
 # While the night runs, the closing words of the refusal are the night ones: nothing is asked of the owner.
 #
-# FAIL-OPEN: no `jq`, no turn record, the role stays silent or answers out of form — the turn is
-# ALLOWED. A broken conscience has no right to jam the conversation.
+# An engine that outlives its limit is refused: it judged nothing.
+#
+# FAIL-OPEN: no turn record, the role stays silent or answers out of form — the turn is ALLOWED. A
+# broken conscience has no right to jam the conversation.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.
@@ -144,10 +147,21 @@ detail="$(printf '%s\n' "$found" | tail -n +2)"
 
 # The owner's stop stands — a stop word or Esc with no working order after it: the turn ends, and
 # the finding waits for the owner's next word. The engine judges the record, as the exit check does.
+# The engine runs under `time-limit.sh`, its whole group ended past `RT_CONSCIENCE_LIMIT` seconds.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/time-limit.sh" 2>/dev/null
+command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_limit_of() { printf '%s' "$3"; }; }
 for engine in "${RT_FLOW_ENGINE:-}" "$rt_hooks_dir/../checks/task-flow-script.mjs" "${CLAUDE_PROJECT_DIR:-.}/tools/task-flow-script.mjs"; do [ -f "$engine" ] && break; done
-if [ -f "$engine" ] && command -v node >/dev/null 2>&1 \
-    && printf '%s' "$input" | perl -e 'alarm shift; exec @ARGV' 30 node "$engine" stop >/dev/null 2>&1; then
-    exit 0
+if [ -f "$engine" ] && command -v node >/dev/null 2>&1; then
+    limit="$(rt_limit_of Stop RT_CONSCIENCE_LIMIT 30)"
+    printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
+    case $? in
+        0) exit 0 ;;
+        124)
+            rt_limit_refused Stop conscience-guard.sh "$limit" RT_CONSCIENCE_LIMIT "$input"
+            exit 0
+            ;;
+    esac
 fi
 
 # The decision and the words come from the decision table; the hook names what the conscience found.

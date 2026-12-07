@@ -15,8 +15,9 @@
 # The session end counts once more: the refusal of the last stop hook is written into the record after
 # the stop hooks of that turn have run.
 #
-# FAIL-OPEN: no input, no parser, no record, no node, no counter — exit with zero and no output. This
-# hook never refuses and never adds to the context.
+# FAIL-OPEN: no input, no record, no counter — exit with zero and no output. This hook never
+# refuses and never adds to the context.
+# A missing command: the dispatcher says so and calls no hook.
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$here/hook-input.sh" 2>/dev/null || exit 0

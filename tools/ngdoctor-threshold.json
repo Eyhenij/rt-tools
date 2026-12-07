@@ -3,8 +3,8 @@
   "rules": {
     "angular-doctor/component-file-set-mismatch": 2,
     "angular-doctor/file-hyphen-case": 23,
-    "angular-doctor/filename-class-mismatch": 530,
-    "angular-doctor/missing-spec-file": 539,
+    "angular-doctor/filename-class-mismatch": 531,
+    "angular-doctor/missing-spec-file": 542,
     "angular-doctor/prefer-ng-optimized-image": 11,
     "angular-doctor/prefer-signal-forms": 101,
     "angular-doctor/project-layout": 4,

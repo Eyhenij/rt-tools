@@ -334,6 +334,20 @@ said="$(CLAUDE_PROJECT_DIR="$NODELESS" input_cmd 'git push origin RT-90-hook' Ba
 report "SC-AK-1847 — not installed: the guard refuses by one line" \
     "$(printf '%s\n' "$said" | grep -c "^deny BLOCKED: $node_line; PATH gives .* — nvm install 99.0.0. No step of the push set ran")" 1
 
+# --- SC-AK-2051 — a pin older than 18 refuses the push, whatever node serves it --------------------
+fixture_commit "$NODELESS" .nvmrc 14.21.3 'chore: old pin'
+old_line='node v14.21.3 is pinned in .nvmrc, and the checks of the hooks do not run on a node older than 18 — raise the pin to 18 or newer'
+said="$(cd "$NODELESS" && RT_RAN="$NO_NVM/ran" NVM_DIR="$NO_NVM" env -u CI git push origin RT-90-hook 2>&1)"
+code=$?
+report "SC-AK-2051 — пин 14: git-хук отправки запрещает до первого шага и называет выход" \
+    "$code $(printf '%s\n' "$said" | grep -cF "pre-push: refused — $old_line. No step of the set ran: do what the line names and push again.") $([ -e "$NO_NVM/ran" ] && echo ran || echo none)" \
+    "1 1 none"
+said="$(CLAUDE_PROJECT_DIR="$NODELESS" input_cmd 'git push origin RT-90-hook' Bash "$NODELESS" \
+    | CLAUDE_PROJECT_DIR="$NODELESS" NVM_DIR="$NO_NVM" "$HOOKS/git-guard-push-tests.sh" 2>/dev/null \
+    | jq -r '.hookSpecificOutput | "\(.permissionDecision) \(.permissionDecisionReason)"' 2>/dev/null)"
+report "SC-AK-2051 — пин 14: проверка отправки в сессии запрещает той же строкой" \
+    "$(printf '%s\n' "$said" | grep -cF "deny BLOCKED: $old_line. No step of the push set ran, and an empty set would read as a green one. Do what the line names and push again.")" 1
+
 git -C "$SHARED" worktree remove --force "$SECOND" 2>/dev/null
 rm -rf "$RED" "$GREEN" "$MARKED" "$GUARD_GREEN" "$GUARD_RED" "$OTHER" "$MANY" "$DELETE" "$PIPE" "$BARE_TREE" \
     "$LAYERED" "$ROOTED" "$ELSEWHERE" "$HEAVY" "$SKIPPED" "$KNIFE" "$DIRTY" "$CLEAN" "$SHARED" "${SECOND%/second}" \

@@ -29,8 +29,9 @@
 # the model is recorded there without a mark about an extended window, and a session on a wide
 # window is indistinguishable from a session on a narrow one.
 #
-# FAIL-OPEN: no window size, no session record, no parser, a broken parse — the work is ALLOWED
-# (exit 0). A broken guard has no right to jam the work.
+# FAIL-OPEN: no window size, no session record, a broken parse — the work is ALLOWED (exit 0). A
+# broken guard has no right to jam the work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the guard.
 RT_GUARD_NAME=window-fill-guard

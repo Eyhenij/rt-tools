@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/rule-source-guard.sh · b6dc18175f0d · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/rule-source-guard.sh · ac780d595238 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__create_new_file|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: hooks/profile-check.sh, hooks/deny-tail.sh, hooks/write-targets.sh, hooks/guard-note.sh
 # Guard of the place of the edit: the rules layer is fixed where it is broken, not where it is seen.
@@ -19,8 +19,9 @@
 # <digest>`. The resource from it is the address: `<sources>/<resource>` in the package tree,
 # `.claude/rt-kit/overrides/<resource>` at a consumer.
 #
-# FAIL-OPEN: no `jq`, broken input, a foreign tool, no file, no header in it, not a git repository —
-# the edit is ALLOWED. A broken guard has no right to jam work.
+# FAIL-OPEN: broken input, a foreign tool, no file, no header in it, not a git repository — the
+# edit is ALLOWED. A broken guard has no right to jam work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

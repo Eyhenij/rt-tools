@@ -13,9 +13,10 @@
 # worked the whole day on it: a branch, a task folder, a plan, a written agreement — the owner
 # stopped that, not a check, and said plainly they had never given that epic into work.
 #
-# FAIL-OPEN: no `jq`, no `node`, no reading command, an unreadable table — the call is ALLOWED. A
-# guard that jams the work when a file is missing is switched off on the first day, and the price of
-# a miss here is one turn of the owner's attention.
+# FAIL-OPEN: no reading command, an unreadable table — the call is ALLOWED. A guard that jams the
+# work when a file is missing is switched off on the first day, and the price of a miss here is one
+# turn of the owner's attention.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

@@ -30,6 +30,8 @@ import {
     IBindResult,
     IHookBinding,
     IMatcherDrift,
+    IShortTimeout,
+    shortInSettings,
     unboundHooks,
 } from './hooks-map.js';
 import { byText } from './order.js';
@@ -143,6 +145,8 @@ export interface ISyncResult {
      * и сверка на диск не пишут вовсе.
      */
     readonly bound: IBindResult | null;
+    /** Записи диспетчера в настройке с пределом меньше нужного: сверка считает их расхождением. */
+    readonly short: readonly IShortTimeout[];
     /** Что запись модельных проверок сделала с настройкой. `null` — раскладки не было. */
     readonly agentBound: IAgentBindResult | null;
 }
@@ -372,6 +376,7 @@ export function planSync(config: IConfig, root: string, version: string, assetsD
         ambiguous: ambiguousNames(readCatalog(assetsDir)),
         unbound: unboundHooks(bindingsOf(config, assetsDir), root),
         drifted: driftedMatchers(bindingsOf(config, assetsDir), root),
+        short: shortInSettings(bindingsOf(config, assetsDir), root),
         agentUnbound: unboundAgentChecks(agentChecksIn(config, assetsDir), root),
         agentDrifted: driftedAgents(agentChecksIn(config, assetsDir), root),
         broken: brokenLinks(readCatalog(assetsDir), config),

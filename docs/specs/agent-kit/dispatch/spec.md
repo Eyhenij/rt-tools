@@ -1,6 +1,6 @@
 # The dispatcher of the agent's events
 
-**Status:** in force · **Revision:** 2026-11-20 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AK`
 **Depends on:** `layout` — the record of the declaration is written by the layout
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -89,16 +89,87 @@ edit guards and the turn-closing guards.
   is not punished by an edit. The argument the package formerly wrote nothing there by — the silent
   loss of what did not match when merging foreign JSON — is removed by construction: there are as
   many events as lines, and there is nothing to replace at the write.
-- **A new record of the dispatcher carries the largest time limit its guards declare.** The agent
-  kills a hook without a limit field at its own limit, and a killed guard gives no decision: the call
-  passes as if the guard were silent. A standing record with a smaller limit is not rewritten — the
-  layout names it, and the tree adds the field.
-- **A branch that declares a time limit is stopped at it.** The agent's own limit covers the whole
-  dispatcher, and one slow branch would spend it for all the branches after it.
-- **On the event of a stop a branch that failed or ran past its limit releases the turn and writes
-  «движок упал» to the journal.** A stop nobody decided is written, never taken for a verdict.
+- **A new record of the dispatcher carries the declared limits of its guards and the app's own
+  limit above them.** The app ends a hook at the limit of its record. An ended hook gives no
+  decision: the call passes as if the guards were silent. The guards of an event run one after
+  another in one hook, so their declared limits add up. The app's default is left to the rest.
+  Without a declared limit the record has no field. A standing record with a smaller limit is not
+  rewritten. The layout names it with the number and the place, and the check of the layout refuses.
+- **Every branch runs under a limit and is refused past it.** The app's limit covers the whole
+  dispatcher, and one slow branch would spend it for all the branches after it. The limit is the one
+  the branch declares; with none or zero it is 300 s, on the prompt of the owner 8. The variable
+  `RT_HOOK_LIMIT_<NAME>`, named after the file, raises it. Past the limit the branch ends with
+  everything it started, with the code 124. A tool call, its permission window, the end of a turn and
+  the end of a helper's turn are refused, naming the branch and the variable. Every other event is told in one answer, and
+  the branches after it run; on a session start, a prompt and a completed call the words go into the
+  context. The delivery guard declares 3600 s: on the opening of a PR it measures every done step of
+  the plan again, and those checks take tens of minutes. Under the default no such PR opens.
+- **The record of the event bounds every limit.** The dispatcher reads the smallest `timeout` of its
+  commands for the event in `.claude/settings.json` and `.claude/settings.local.json` of the project.
+  A command with no field counts as the app's default: 600 s, on the prompt 30. Each file is read
+  apart: one that does not parse or names no command leaves the entry of the other in force, and with
+  no entry read the default stands. A tenth of the record is kept back, from 3 to 20 s, so the refusal
+  is written before the app ends the dispatcher. The probes made after the record is read share what
+  is left before that part. A branch with nothing left is not started and counts as past its limit. A
+  refusal of a limit cut this way names the `timeout` field instead of the variable. Probes that spent
+  all that was left and got no answer are refused the same way: the refusal names the field and no
+  command, since a probe never started says nothing about its command.
+- **The input and the streams of a branch are files.** A process the branch left behind does not hold
+  the dispatcher, and it lives on after an ordinary exit. With no temporary file, or with the input
+  written in part, no branch runs: the refused events are refused, the others are told. After
+  each branch the directory must still take four bytes for a character of its answer and 4 KB more:
+  an answer cut by a full disk is refused the same way. The refusal names the directory of temporary
+  files, which the owner frees or fixes in their terminal.
+- **The refused events are a tool call, its permission window and the end of a turn.** The window of
+  `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
+  failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
+  temporary file and with a hung jq. There any non-zero code of a branch refuses the window, while a
+  call is refused by the code 2 alone. The host reads only its decision with the code 0 there, so the
+  dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
+  limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
+  a merge and the install of node pass the window as they pass the call.
+- **Without a working command of the hooks, the limiter or the facts, a tool call, its permission
+  window and the end of a turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
+  what that code asks for: a command found that does not is refused like a missing one. Every probe
+  has a limit: 10 s, on the prompt 8; `RT_HOOK_LIMIT_PROBE` raises it to 30, there to 8, and the
+  record bounds the probes after it is read. Perl is probed under a limiter of the shell itself, the
+  others under perl once it has answered. With no working perl, node is only looked for. With no
+  facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
+  no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
+  the limit of a probe: a jq that hangs there is refused. The answer of a branch is read under the
+  same limit: a jq that hangs on it refuses the refused events, naming jq and the branch, and on
+  the others it is told. The node of PATH is probed once, and the refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
+  their own: present, loading to their last line and of this version — every function the dispatcher
+  calls from the limiter is there. The refusal names the
+  command and its path, who restores it in their own terminal, and the whole PATH it saw. It ends
+  with the two moves of every refusal. Events that cannot be refused get the words about the miss as
+  a message, and no branch is called. A repeated end of a turn is released with a line in the
+  journal. The way out of an unfinished merge passes, also while node, perl or a file is unusable.
+  With no jq the command of the call is not read, and nothing passes.
+- **A node that does not serve the tree is replaced from nvm, and with none the action is
+  refused.** The pin of `.nvmrc` at the strict root judges the node of PATH: the root of the
+  session, with none named the tree of the hooks. With no pin there a node of 20 or newer serves; an
+  alias is not a pin. A node that does not serve gives way to one under nvm that serves and runs. With
+  no pin the pins of the hooks and of the copy of the call help to find it, and then the highest node
+  of nvm of 20 or newer. A pin of another root never refuses. The refusal names the pin or the
+  floor, what PATH gives, where nvm was searched and two ways out.
+- **A pin older than 18 is refused.** The checks of the hooks do not run on such a node, and a branch
+  whose engine fails lets the action through. The refusal asks the owner to raise the pin and offers
+  no command. The git hooks refuse such a pin too: the commit message hook outside `CI`, the push
+  before its first step.
+- **One command installs the node and passes while it is refused.** It is the line of the refusal,
+  `source "${NVM_DIR:-$HOME/.nvm}/nvm.sh" --no-use && nvm install <version>`, alone in the call.
+  Without the key, loading nvm with no default version ends with the code 3. It passes only when jq
+  and perl run and nvm is installed where it looks. When the very version the line installs stands
+  under nvm and does not run, no command is offered: installing it again changes nothing, and the
+  refusal asks the owner to reinstall it. Another installed version that serves and does not run is
+  named beside the command, with the reinstall for an install that answers it stands already.
+- **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
+  journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
+  stop after an expired limit is written the same way.
 - **The next prompt of the owner starts with the failure the journal holds, once.** A turn released
-  by a failure reads to the executor the same as one released by the scenario, unless it is told.
+  by a failure reads to the executor the same as one released by the scenario, unless it is told. A
+  prompt answered by a message about a missing command leaves the failure unread.
 - **A guard called directly works as before.** It asks the environment for the fields and parses the
   input itself when there is no environment. Otherwise the scenario suites would check not the guard
   but the dispatcher.
@@ -113,7 +184,7 @@ edit guards and the turn-closing guards.
   checks the giving out of the output and does not check that the real guard is called at all.
 - **A broken dispatcher does not jam the work.** No event as an argument, an empty or unparsable input
   — an exit with zero: this is the same rule of refusing in favour of the work the guards themselves
-  live by.
+  live by. An unusable command, node or file of the dispatcher is not such a breakage.
 - **A branch that left with a non-zero code and said nothing is named by name.** Such an outcome is
   indistinguishable from a refusal on the merits from outside, and there is nothing to fix it with:
   the dispatcher mutes the error output of the branches, and nobody knows which file is broken. The
@@ -167,6 +238,21 @@ edit guards and the turn-closing guards.
 ## What is out of scope
 
 - What each guard judges: those are the neighbouring subdomains.
+- The calls of git by the dispatcher itself have no limit: git is not a command of the hooks.
+- The calls of jq that gather the answers, word the dispatcher's own lines and merge them have no
+  limit. A refusal of a branch or of the dispatcher does not go through them. A jq that answers under
+  a limit and hangs there holds the dispatcher until the app ends it: the words are lost, and the
+  branches left are not run.
+- The app ending the dispatcher at the limit of its record is not turned into a refusal. A record of
+  the dispatcher in the settings of the user is not read.
+- The end of a session: the app ends its hooks on a budget of its own, a second and a half by
+  default, and the limit of a branch is longer than that.
+- With no limiter file the probe of perl and the parse of the input run under no limit: that is two
+  failures at once, the file and a command that hangs.
+- A branch that exits with a code other than 0 and 2 on a tool call does not refuse it.
+- A hook wired past the dispatcher: it runs under no limit of a branch, and on a command that runs no
+  code it passes.
+- A node of volta, fnm or a package manager: it is not searched, and the owner adds it to PATH.
 - The order of the branches inside an event: it is derived from the file names and does not count as a
   separate agreement.
 - Merging guards into one file: what changes is the entry point, not the construction.
@@ -177,7 +263,8 @@ edit guards and the turn-closing guards.
 
 The dispatcher is called with the name of the event as an argument and gets the input as a stream. The
 answer is the exit code of the branch that first returned a non-zero one, and its output; not one
-branch refused — zero.
+branch refused — zero. Its own refusals — an unusable command or node, an expired limit, no
+temporary file — go as a decision in the output with the code zero.
 
 ### What it is called in the interface
 
@@ -185,13 +272,14 @@ Not applicable: the harness of the agent has no screens.
 
 ### Refusal codes
 
-Not applicable: the exit code belongs to the branch, the dispatcher does not rewrite it and creates
-none of its own.
+Not applicable: the dispatcher names no codes. The exit code of a branch is not rewritten. The one
+code of the dispatcher's own is 2, for a refusal without the limiter that writes the decision.
 
 ## Data
 
-There is no data of its own. The fields of the input travel to the branches by the environment: the
-tool name, the command line, the edit path, the working directory and the input whole.
+There is no data kept. The fields of the input travel to the branches by the environment: the tool
+name, the command line, the edit path, the working directory and the input whole. The input and the
+streams of the branches are files of one temporary directory, removed when the dispatcher exits.
 
 ## Screens and states
 
@@ -201,7 +289,8 @@ There are no screens: this is the harness of the agent.
 
 ### Locales
 
-The text of a refusal belongs to the branch; the dispatcher writes no text of its own.
+The text of a refusal belongs to the branch. The dispatcher's own refusals are in the language of
+the rules layer.
 
 ### SEO
 
@@ -229,6 +318,20 @@ Not applicable.
 
 ## History of changes
 
+- 2026-12-01 — task RT-3832: the dispatcher refused the permission window of nothing but a branch
+  that said so, and past a limit or with a broken neighbour it opened. Scenario SC-AK-2070.
+- 2026-12-01 — task RT-3797: a branch without a declared limit, a hung probe of perl and a hung parse
+  of the input ran until the app ended the dispatcher, and the action passed. Every one has a limit
+  inside the record of the event now. Scenarios SC-AK-2065, SC-AK-2066 and SC-AK-2067.
+- 2026-12-01 — task RT-3797: under the default limit the delivery guard refused the opening of a PR
+  whose steps take longer than 300 s. It declares its own limit. Scenario SC-AK-2068.
+- 2026-12-01 — task RT-3796: a command that is found and runs no code, and a node that did not serve
+  the pin, passed in silence. They are refused now, and one command installs the node. A pin older
+  than 18 is refused by the owner's word. Scenarios SC-AK-2063, SC-AK-2064, SC-AK-2049, SC-AK-2050
+  and SC-AK-2051.
+- 2026-11-30 — task RT-3780: a missing command, a missing limiter and an expired limit of a branch
+  passed in silence. They are refused now, and the record of an event has room for the refusal.
+  Scenarios SC-AK-2061, SC-AK-2062, SC-AK-2042 and SC-AK-2060.
 - 2026-11-22 — task RT-3423: a model check with no file of its own or with a refused read lets the call through.
 - 2026-11-20 — the layout writes the records of the model checks from the declaration in the file of each check: the rules and the scenarios SC-AK-1766 to SC-AK-1774.
 - 2026-11-15 — the scenario of the line about a failure at the start of the next turn left for the

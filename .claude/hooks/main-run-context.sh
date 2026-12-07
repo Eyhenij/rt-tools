@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/main-run-context.sh · 30dbfb4ff1e0 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/main-run-context.sh · ae3bf408ca22 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # SessionStart: the last run of the main branch goes into the context in one line, at every start.
 #
@@ -12,9 +12,10 @@
 # audit uses. It goes to the hosting, and that costs a second at every start; the alternative is a
 # day and a half of a red main branch nobody saw.
 #
-# FAIL-OPEN: no `jq`, no `node`, not a git repository, no laid-out reading — we exit silently. The
-# session matters more than the line. What the reading itself could not do it says by its own line:
-# no pipeline file, a pipeline asleep on a push, no network.
+# FAIL-OPEN: not a git repository, no laid-out reading — we exit silently. The session matters more
+# than the line. What the reading itself could not do it says by its own line: no pipeline file, a
+# pipeline asleep on a push, no network.
+# A missing command: the dispatcher says so and calls no hook.
 
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/utf8.sh" 2>/dev/null || true
 

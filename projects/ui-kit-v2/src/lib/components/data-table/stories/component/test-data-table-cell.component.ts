@@ -46,8 +46,8 @@ import { ITestDataTableRow } from './test-data-table.rows';
             [isSelectorsColumnDisabled]="selectorsDisabled()">
             @if (withRowActions()) {
                 <ng-template rtDataTableRowActions>
-                    <rt-menu-item label="Открыть" icon="ico-eye" />
-                    <rt-menu-item label="Удалить" icon="ico-trash" />
+                    <rt-menu-item label="Открыть" glyph="ico-eye" />
+                    <rt-menu-item label="Удалить" glyph="ico-trash" />
                 </ng-template>
             }
         </rt-data-table>

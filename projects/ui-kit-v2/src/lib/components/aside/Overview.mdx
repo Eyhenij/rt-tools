@@ -98,7 +98,7 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 **Пустое содержимое.** Показать нечего — вход `empty`: тело панели вместо содержимого показывает
 заглушку `rt-empty-state` по центру, значок `inbox` и подпись кита `uiEmptyTitle` («No data», в
 витрине «Нет данных»). Шапка, блок ошибки и подвал остаются. Значок, заголовок и пояснение меняют
-`emptyIcon`, `emptyTitle` и `emptyDescription`; целиком свою заглушку ставит
+`emptyGlyph`, `emptyTitle` и `emptyDescription`; целиком свою заглушку ставит
 `<ng-template rtAsideEmpty>`. У панели с вкладками пуста вкладка, а не панель: там вход `empty`
 ставится на `rtTab`, и полоса вкладок остаётся на месте. Приложение на другом языке добавляет
 `rtKit.uiEmptyTitle` в свой словарь, иначе виден английский текст.
@@ -134,20 +134,21 @@ ref.afterClosed().subscribe((result?: ITour): void => …);
 
 ## Входы
 
-| вход               | тип                    | умолчание               |
-| ------------------ | ---------------------- | ----------------------- |
-| `size`             | `'sm' \| 'md' \| 'lg'` | `'md'`                  |
-| `contentLayout`    | `'default' \| 'tabs'`  | `'default'`             |
-| `width`            | `string \| null`       | `null`                  |
-| `ariaLabel`        | `string \| null`       | `null`                  |
-| `requestError`     | `unknown`              | `null`                  |
-| `trapFocus`        | `boolean`              | `false`                 |
-| `modal`            | `boolean`              | `false`                 |
-| `pending`          | `boolean`              | `false`                 |
-| `empty`            | `boolean`              | `false`                 |
-| `emptyIcon`        | `IRtIcon.Name \| null` | `'inbox'`               |
-| `emptyTitle`       | `string \| null`       | `null` → `uiEmptyTitle` |
-| `emptyDescription` | `string \| null`       | `null`                  |
+| вход               | тип                                                                               | умолчание               |
+| ------------------ | --------------------------------------------------------------------------------- | ----------------------- |
+| `size`             | `'sm' \| 'md' \| 'lg'`                                                            | `'md'`                  |
+| `contentLayout`    | `'default' \| 'tabs'`                                                             | `'default'`             |
+| `width`            | `string \| null`                                                                  | `null`                  |
+| `ariaLabel`        | `string \| null`                                                                  | `null`                  |
+| `requestError`     | `unknown`                                                                         | `null`                  |
+| `trapFocus`        | `boolean`                                                                         | `false`                 |
+| `modal`            | `boolean`                                                                         | `false`                 |
+| `pending`          | `boolean`                                                                         | `false`                 |
+| `empty`            | `boolean`                                                                         | `false`                 |
+| `emptyGlyph`       | `string \| null`                                                                  | `null`                  |
+| `emptyIcon`        | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `'inbox'`               |
+| `emptyTitle`       | `string \| null`                                                                  | `null` → `uiEmptyTitle` |
+| `emptyDescription` | `string \| null`                                                                  | `null`                  |
 
 ## Выходы
 

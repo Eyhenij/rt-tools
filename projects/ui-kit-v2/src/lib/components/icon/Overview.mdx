@@ -9,11 +9,11 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 `provideRtIcons()` объявляет наборы значков и сам не грузит ничего.
 
 ```html
-<rt-icon name="check" />
-<rt-icon name="alarm-clock" size="lg" color="warning" />
-<rt-icon name="arrow-right" [rotate]="180" />
+<rt-icon glyph="check" />
+<rt-icon glyph="alarm-clock" size="lg" color="warning" />
+<rt-icon glyph="arrow-right" [rotate]="180" />
 <rt-icon glyph="arrow-left" />
-<rt-icon name="spinner" spin [size]="14" />
+<rt-icon glyph="spinner" spin [size]="14" />
 ```
 
 ## Когда применять
@@ -117,7 +117,7 @@ Symbols толщиной 700 — контурный и залитый, как и
 
 | вход            | тип                                                                                                                                                            | умолчание   |
 | --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `name`          | `IRtIcon.Name \| null` — литеральный union из `rt-icon-names.ts`; побеждает `glyph`                                                                            | `null`      |
+| `name`          | `IRtIcon.Name \| null` — побеждает `glyph`; устарел: задайте `glyph`, снимается задачей RT-3836                                                                | `null`      |
 | `glyph`         | `string \| null` — имя кита рисуется рисунком, любое другое — лигатурой шрифта                                                                                 | `null`      |
 | `glyphStrategy` | `'map-first' \| 'font' \| null` — способ рисовать `glyph` у этого значка; `null` — настройка `provideRtIcons`                                                  | `null`      |
 | `size`          | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl' \| '4xl' \| number` — ступень берёт свойство `--rt-icon-step-*`, число — пиксели                       | `'md'`      |

@@ -32,8 +32,9 @@
 # out of the refusal at all. Sending cargo to the intake was locked by the same hole: the intake
 # address lives in the same settings.
 #
-# FAIL-OPEN: no jq, no turn record, a foreign tool → pass. A broken guard must not get in the
-# way of work.
+# FAIL-OPEN: no turn record, a foreign tool → pass. A broken guard must not get in the way of
+# work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in observations: the refusal is written by the shared deny tail, not by the guard.
 RT_GUARD_NAME=exam-guard

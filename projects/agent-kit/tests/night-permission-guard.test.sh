@@ -9,7 +9,7 @@
 
 echo "окно разрешения ночью"
 
-H="$ASSETS/hooks/night-permission-guard.sh"
+H="$HOOKS/night-permission-guard.sh"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$TMP"' EXIT
 export TMPDIR="$TMP/"
@@ -53,9 +53,9 @@ case_of 'правка другого файла ночью отказана' "$(
 case_of 'правка настроек ночью отказана' "$(decision "$(window Write "$TMP/.claude/settings.json")")" deny
 
 # Диспетчер: отказ доходит и тогда, когда после проверки отвечает ещё одна ветка того же события.
-got="$(decision "$(window)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)"; grep -q 'night-permission-guard' "$TMP/reason" || got="$got чужой"
+got="$(decision "$(window)" "$HOOKS/dispatch.sh" PermissionRequest)"; grep -q 'night-permission-guard' "$TMP/reason" || got="$got чужой"
 case_of 'отказ через диспетчер' "$got" deny
-mkdir -p "$TMP/assets"; cp -R "$ASSETS/hooks" "$ASSETS/checks" "$ASSETS/task-flow" "$ASSETS/defaults" "$TMP/assets/"
+mkdir -p "$TMP/assets"; cp -R "$HOOKS" "$HOOKS/../checks" "$HOOKS/../task-flow" "$HOOKS/../defaults" "$TMP/assets/"
 printf '#!/usr/bin/env bash\n# rt-hook: PermissionRequest\nprintf %s\n' "'{\"systemMessage\":\"вторая ветка\"}'" >"$TMP/assets/hooks/zz-note.sh"
 got="$(decision "$(window)" "$TMP/assets/hooks/dispatch.sh" PermissionRequest)"
 case_of 'отказ доходит при двух ветках' "$got" deny
@@ -64,20 +64,26 @@ case_of 'отказ доходит при двух ветках' "$got" deny
 head -c 600000 /dev/zero | tr '\0' a >"$TMP/big.txt"
 big() { jq -cn --arg p "$P" --arg d "$TMP" --arg f "$TMP/big.out" --rawfile c "$TMP/big.txt" '{session_id:"s",hook_event_name:"PermissionRequest",tool_name:"Write",tool_input:{file_path:$f,content:$c},transcript_path:$p,cwd:$d}'; }
 case_of 'большое содержимое вызова ночью отказано' "$(decision "$(big)")" deny
-case_of 'большое содержимое через диспетчер отказано' "$(decision "$(big)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+case_of 'большое содержимое через диспетчер отказано' "$(decision "$(big)" "$HOOKS/dispatch.sh" PermissionRequest)" deny
 # Команду диспетчер клал в окружение второй раз, а вход за мегабайт не проходил в него и один.
 long_command() { jq -cn --arg p "$P" --arg d "$TMP" --rawfile c "$TMP/big.txt" '{session_id:"s",hook_event_name:"PermissionRequest",tool_name:"Bash",tool_input:{command:$c},transcript_path:$p,cwd:$d}'; }
-case_of 'большая команда через диспетчер отказана' "$(decision "$(long_command)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+case_of 'большая команда через диспетчер отказана' "$(decision "$(long_command)" "$HOOKS/dispatch.sh" PermissionRequest)" deny
 head -c 1500000 /dev/zero | tr '\0' a >"$TMP/big.txt"
-case_of 'содержимое за мегабайт через диспетчер отказано' "$(decision "$(big)" "$ASSETS/hooks/dispatch.sh" PermissionRequest)" deny
+case_of 'содержимое за мегабайт через диспетчер отказано' "$(decision "$(big)" "$HOOKS/dispatch.sh" PermissionRequest)" deny
 
 by_words; said "$ORDER"; case_of 'ночь по словам отказывает' "$(decision "$(window)")" deny
 by_words; case_of 'ночь по словам без записи оставляет окно' "$(decision "$(window)")" PASS
 printf 'process.exit(3);\n' >"$TMP/broken.mjs"
 by_moment; case_of 'сломанный движок оставляет окно' "$(RT_FLOW_ENGINE="$TMP/broken.mjs" decision "$(window)")" PASS
-printf "setTimeout(() => console.log('{\"refuse\":true,\"list\":\"x\",\"end\":\"y\"}'), 3000);\n" >"$TMP/slow.mjs"
-case_of 'долгий движок оставляет окно' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_NIGHT_CALL_LIMIT=1 decision "$(window)")" PASS
 fresh; case_of 'окно разрешения днём не трогается' "$(decision "$(window)")" PASS
+
+# SC-AK-2069 — движок ночи за пределом запрещает окно. Заглушка сама отвечает «день».
+limit_case() { report "SC-AK-2069 — $1" "$2" "$3"; }
+printf "setTimeout(() => console.log('{\"refuse\":false}'), 3000);\n" >"$TMP/slow-day.mjs"
+fresh
+limit_case 'окно разрешения за пределом движка запрещено' "$(RT_FLOW_ENGINE="$TMP/slow-day.mjs" RT_NIGHT_CALL_LIMIT=1 decision "$(window)")" deny
+got="$(grep -qF 'ran past its limit of 1 s' "$TMP/reason" && echo да || echo нет) $(grep -qF 'RT_NIGHT_CALL_LIMIT' "$TMP/reason" && echo да || echo нет)"
+limit_case 'отказ окна называет переменную предела' "$got" 'да да'
 
 got="$(grep -c 'allow' "$TMP/answers")"; case_of 'проверка ничего не разрешает' "$got" 0
 

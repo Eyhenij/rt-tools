@@ -16,7 +16,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, rtAnnounceChange, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
 import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtToggleSwitch } from './rt-toggle-switch.model';
 
@@ -110,8 +110,20 @@ export class RtToggleSwitchComponent extends RtFieldControl<boolean> {
         on: this.isOn(),
         disabled: this.isDisabled(),
         invalid: this.invalid(),
-        withIcons: this.iconOff() !== null || this.iconOn() !== null,
+        withIcons: this.offPlace() !== null || this.onPlace() !== null,
     }));
+
+    /** Значок места `iconOff`: новый вход `offGlyph` побеждает старый. */
+    protected readonly offPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconOff(), this.offGlyph())
+    );
+
+    /** Значок места `iconOn`: новый вход `onGlyph` побеждает старый. */
+    protected readonly onPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconOn(), this.onGlyph())
+    );
 
     public readonly inputId: InputSignal<string | null> = input<string | null>(null);
 
@@ -123,11 +135,25 @@ export class RtToggleSwitchComponent extends RtFieldControl<boolean> {
     /** Размерный тир трека. */
     public readonly size: InputSignal<IRtToggleSwitch.Size> = input<IRtToggleSwitch.Size>('sm');
 
-    /** Иконка выключенного состояния — в начальной половине трека. Пусто — без иконки. */
+    /**
+     * Иконка выключенного состояния — в начальной половине трека. Пусто — без иконки.
+     *
+     * @deprecated Задайте `offGlyph`; вход `iconOff` снимается задачей RT-3836.
+     */
     public readonly iconOff: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
-    /** Иконка включённого состояния — в конечной половине трека. Пусто — без иконки. */
+    /**
+     * Иконка включённого состояния — в конечной половине трека. Пусто — без иконки.
+     *
+     * @deprecated Задайте `onGlyph`; вход `iconOn` снимается задачей RT-3836.
+     */
     public readonly iconOn: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок выключенного состояния строкой: побеждает `iconOff`; пустая строка снимает значок. */
+    public readonly offGlyph: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок включённого состояния строкой: побеждает `iconOn`; пустая строка снимает значок. */
+    public readonly onGlyph: InputSignal<string | null> = input<string | null>(null);
 
     constructor() {
         super();

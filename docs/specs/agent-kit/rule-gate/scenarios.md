@@ -61,7 +61,7 @@ Covered: `projects/agent-kit/tests/skill-gate.test.sh`.
 
 ### SC-AK-102 — a layer without a parser of the input lets the edit go
 
-Given there is nothing to parse the input with
+Given there is nothing to parse the input with, and the gate is called past the dispatcher
 When the gate calls the layers
 Then the edit passes, and the gate ends with a zero code
 

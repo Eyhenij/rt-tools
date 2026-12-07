@@ -198,7 +198,7 @@ interface IAsidePropertiesCase {
                                                 <rt-aside
                                                     size="sm"
                                                     ariaLabel="События"
-                                                    emptyIcon="calendar"
+                                                    emptyGlyph="calendar"
                                                     emptyTitle="Событий пока нет"
                                                     emptyDescription="Они появятся после первой брони"
                                                     [empty]="true">

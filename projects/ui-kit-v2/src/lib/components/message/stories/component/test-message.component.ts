@@ -15,7 +15,7 @@ import { IRtIcon } from '../../../../models';
     template: `
         <app-story-presets fill caption="Сообщение в обоих наборах">
             <ng-template>
-                <rt-message [severity]="severity" [icon]="icon" [hideIcon]="hideIcon" [closable]="closable" />
+                <rt-message [severity]="severity" [glyph]="icon" [hideIcon]="hideIcon" [closable]="closable" />
             </ng-template>
         </app-story-presets>
     `,

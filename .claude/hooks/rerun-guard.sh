@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/rerun-guard.sh · 15f31f31941d · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/rerun-guard.sh · 58c068e79e5b · правится надстройкой, не здесь
 # rt-hook: PreToolUse Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: hooks/deny-tail.sh
 # Guard of the rerun: a fallen run is not rerun until its log has been read.
@@ -17,9 +17,10 @@
 # the command is the same as in the rerun. The number is compared, because a read log of a
 # neighbouring run says nothing about ours, and in the list of runs they stand next to each other.
 #
-# FAIL-OPEN: no `jq`, no turn record, no run number named in the command, the call does not look
-# like a rerun — pass. Without a number the guard does not undertake to judge: a rerun of the last
-# fallen run is called without one too, and guessing which run is meant would mean refusing blindly.
+# FAIL-OPEN: no turn record, no run number named in the command, the call does not look like a
+# rerun — pass. Without a number the guard does not undertake to judge: a rerun of the last fallen
+# run is called without one too, and guessing which run is meant would mean refusing blindly.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

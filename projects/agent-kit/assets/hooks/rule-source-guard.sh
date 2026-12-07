@@ -18,8 +18,9 @@
 # <digest>`. The resource from it is the address: `<sources>/<resource>` in the package tree,
 # `.claude/rt-kit/overrides/<resource>` at a consumer.
 #
-# FAIL-OPEN: no `jq`, broken input, a foreign tool, no file, no header in it, not a git repository —
-# the edit is ALLOWED. A broken guard has no right to jam work.
+# FAIL-OPEN: broken input, a foreign tool, no file, no header in it, not a git repository — the
+# edit is ALLOWED. A broken guard has no right to jam work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

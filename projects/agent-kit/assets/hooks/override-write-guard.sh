@@ -17,8 +17,9 @@
 # redirection, `tee` without appending, a copy over the top. Appending to the end — `>>`, `tee -a` —
 # and an in-place edit pass: they carry nothing away.
 #
-# FAIL-OPEN: no `jq`, broken input, a foreign tool, no file, an empty file — the edit is ALLOWED. A
-# broken guard has no right to jam work.
+# FAIL-OPEN: broken input, a foreign tool, no file, an empty file — the edit is ALLOWED. A broken
+# guard has no right to jam work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

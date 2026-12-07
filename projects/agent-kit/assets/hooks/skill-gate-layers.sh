@@ -15,8 +15,9 @@
 # appends rule names to `$req`. As a separate process the layers would return the same thing
 # through the disk.
 #
-# FAIL-OPEN: nothing to parse the input with — the layer is silent. Parsing the input is side
-# work here, and its breakage has no right to stop the edit.
+# FAIL-OPEN: input that does not parse — the layer is silent. Parsing the input is side work here,
+# and its breakage has no right to stop the edit.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 #
 # The layers do not know the tree's addresses: where its backend, showcase and end-to-end tests
 # are is said by the tree itself — by the function `skill_layer_skip <rule> <target>` in its gate

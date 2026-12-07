@@ -11,7 +11,7 @@ import { IRtIcon } from '../../../../models';
 @Component({
     selector: 'app-empty-state',
     template: `
-        <rt-empty-state [icon]="icon" [title]="title" [description]="description" />
+        <rt-empty-state [glyph]="icon" [title]="title" [description]="description" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [

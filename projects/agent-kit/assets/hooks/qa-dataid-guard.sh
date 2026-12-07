@@ -23,7 +23,8 @@
 #   RT_QA_COMPONENT_RE — by which name a tag is recognised as a component of this tree;
 #   rt_qa_decorative   — tag names a test does not click.
 #
-# FAIL-OPEN: no parser, broken input, someone else's tool — pass.
+# FAIL-OPEN: broken input, someone else's tool — pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is written by the shared deny tail, not by the
 # guard itself.

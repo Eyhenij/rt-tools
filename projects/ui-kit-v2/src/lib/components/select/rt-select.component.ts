@@ -27,7 +27,7 @@ import { RT_KIT_LABELS, TRtKitLabelMap, rtKitLabel } from '@rt-tools/ui-kit-v2/c
 import { rtNotchWidth, RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { IRtInput } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
@@ -111,7 +111,7 @@ function nextPanelId(): number {
         '[class.rt-select--appearance--fill]': "appearance() === 'fill'",
         '[class.rt-select--size--sm]': "size() === 'sm'",
         '[class.rt-select--size--lg]': "size() === 'lg'",
-        '[class.rt-select--with-icon-left]': '!!iconLeft()',
+        '[class.rt-select--with-icon-left]': '!!startPlace()',
         '[class.rt-select--floating]': '!!floatingLabel()',
         '[style.--rt-select-notch-width]': "notchWidth() + 'px'",
         '[class.rt-select--filled]': 'hasValue()',
@@ -221,6 +221,12 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
         isDisabled: this.isDisabled(),
     }));
 
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
+    );
+
     /** Вид рамки: `outline` — рамка со всех сторон, `fill` — залитое поле с чертой снизу. */
     public override readonly fieldLabelInside: boolean = true;
     public readonly appearance: InputSignal<IRtInput.Appearance> = input<IRtInput.Appearance>('outline');
@@ -231,7 +237,11 @@ export class RtSelectComponent<TValue> extends RtFormControlBase<TValue | null> 
 
     public readonly placeholder: InputSignal<string> = input<string>('');
 
+    /** @deprecated Задайте `startGlyph`; вход `iconLeft` снимается задачей RT-3836. */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /**
      * Видимая подпись на рамке. Пока ничего не выбрано и список закрыт, лежит на месте подсказки;

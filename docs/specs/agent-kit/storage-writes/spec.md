@@ -68,8 +68,9 @@ turn.
   down right after the check.
 - **The marker lowers a refusal to a question and never lifts it.** The last word stays with the
   owner; what the guard owes is not to let the query through in silence.
-- **Everything the guard could not parse passes.** No input parser, a missing helper, a foreign
-  tool, an empty input: a broken check has no right to jam the work.
+- **Everything the guard could not parse passes.** A missing helper, a foreign tool, an empty input:
+  a broken check has no right to jam the work. With no input parser the dispatcher refuses the call
+  before the guard is called (`docs/specs/agent-kit/dispatch/spec.md`).
 
 ## What is out of scope
 
@@ -113,7 +114,8 @@ Not applicable: there are no screens.
 ## Cross-cutting requirements
 
 The guard lets the action through when it is itself broken. Its parsing lives in four helpers next
-to it, and a missing one ends the call with a pass on a par with a missing input parser.
+to it, and a missing one ends the call with a pass. A missing input parser passes only when the
+guard is called past the dispatcher.
 
 ### Locales
 

@@ -29,7 +29,7 @@ import { RT_KIT_LABELS, TRtKitLabelMap, TRtKitLabelParams, rtKitLabel, RtSlotOut
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
@@ -243,6 +243,12 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         })
     );
 
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
+    );
+
     public readonly displayText: Signal<string> = computed((): string =>
         this.value()
             .map((v: TValue): string => this.labelOf(v))
@@ -263,8 +269,11 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
     /** Пусто — берётся переведённая подпись по умолчанию */
     public readonly filterPlaceholder: InputSignal<string> = input<string>('');
 
-    /** Иконка слева в указателе — та же, что у `rt-select`: перед подсказкой или чипами. */
+    /** Иконка слева в указателе, как у `rt-select`. @deprecated Задайте `startGlyph`; снимается задачей RT-3836. */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /**
      * Вид: `list` — флажки в списке и чипы в поле; `toggles` — переключатели справа в строках,
@@ -370,9 +379,8 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
     }
 
     /**
-     * Лист переключается сам. Ветка выбирает все свои включённые листья или снимает их, когда
-     * выбраны все; своё значение ветки в выбор не пишется.
-     */
+     * Лист переключается сам. Ветка выбирает свои включённые листья или снимает их, когда выбраны
+     * все; своё значение ветки в выбор не пишется. */
     protected toggleOption(opt: IRtSelect.Option<TValue>): void {
         if (opt.disabled || this.isDisabled()) {
             return;

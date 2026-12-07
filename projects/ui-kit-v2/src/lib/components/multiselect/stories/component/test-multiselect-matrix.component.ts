@@ -126,7 +126,7 @@ function invalid(): FormControl<readonly string[] | null> {
                                 <rt-multiselect
                                     ariaLabel="Иконка слева"
                                     placeholder="Выберите города"
-                                    [iconLeft]="withIcon ? 'ico-search' : null"
+                                    [startGlyph]="withIcon ? 'ico-search' : null"
                                     [options]="options" />
                             </ng-template>
                         </app-story-row>

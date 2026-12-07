@@ -295,13 +295,13 @@ Covered: `projects/agent-kit/tests/flow-decision.test.sh`.
 
 ### SC-AK-2021 — the guard judges a call on a machine without `timeout`
 
-Given a machine whose commands hold no `timeout`: only `gtimeout`, only perl, or none of the three
+Given a machine with only `gtimeout`, only perl, several of the three limiters, or none of them
 When an edit marks a step done by hand, an edit leaves the marks as they are, or a plan with a
 hidden check is written
 Then the hand mark is refused with the command of the step, the plain edit passes, and the plan write
 is refused with the pipe named; `gtimeout` is called with the limit 60, perl with a process group of
-its own and 60 for both calls of the engine, with `timeout` beside them only `timeout` is called,
-with `gtimeout` and perl both only `gtimeout`, a limiter without the exec bit is passed over, and
+its own and 60 for both calls of the engine, with perl beside `timeout` or `gtimeout` only perl is
+called, with `timeout` beside `gtimeout` only `timeout`, a limiter without the exec bit is passed over, and
 with none of them the engine runs without a limit
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
@@ -316,3 +316,31 @@ QUIT, and the file of the child does not appear; a call that ends by itself hand
 and a command that does not exist gives 127
 
 Covered: `projects/agent-kit/tests/flow-step-guard-limits.test.sh`.
+
+### SC-AK-2045 — a hook past its limit ends the engine with everything it started
+
+Given an engine that starts a child and hangs, a machine with perl alone, one with `timeout` alone
+and one with both
+When the exit check, the conscience guard, the monitor guard, the guard of calls after the owner's
+stop or a branch of the dispatcher calls it under a limit of three seconds
+Then the hook comes back before the child writes, the file of the child does not appear and the
+refusal of a branch names its limit; with perl beside `timeout` a call deaf to
+TERM ends past the limit, under a nested limit, on a TERM sent to the group of the hook and on that
+TERM under a nested limit; after a KILL sent to the group of the hook the direct call ends by its own
+alarm, and what it had started stays; a hook with no limiter file beside it calls the engine without
+a limit and does not fail, while the dispatcher without it refuses the call
+
+Covered: `projects/agent-kit/tests/hooks-time-limit.test.sh`.
+
+### SC-AK-2043 — a call whose engine outlived the limit is refused and names the variable
+
+Given an engine that hangs under one of the five hooks that limit it, or under a branch of the
+dispatcher with a declared limit
+When the limit passes
+Then a tool call and the end of a turn are refused with the hook, the limit and the variable
+And the owner's input gets the same words
+And a repeated end of a turn is released with a line in the journal
+And a variable that is not a positive number is read as the default
+And a number above the room of the event is cut
+
+Covered: `projects/agent-kit/tests/hooks-silent-pass.test.sh`.

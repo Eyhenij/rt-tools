@@ -121,10 +121,10 @@ flowchart TD
   against skipped tests would forbid all of them at once. The reason is
   written next to the disabling line, and a targeted `eslint-disable` stays for what is forbidden
   for good reason.
-- **A guard lets the action through when it is itself broken.** No input parser, empty input,
-  wrong directory, any error of its own — the guard exits zero and lets through: a broken check
-  has no right to jam the work. This is declared by the `FAIL-OPEN` line in the guard's own
-  header, next to the list of cases, and a new case is added there when it is found.
+- **A guard lets the action through when it is itself broken.** Empty input, wrong directory,
+  any error of its own — the guard exits zero and lets through: a broken check has no right to jam
+  the work. This is declared by the `FAIL-OPEN` line in the guard's own header, next to the list of
+  cases, and a new case is added there when it is found. A missing command or limit is refused.
 - **A guard that did not recognise the call is as silent as a working one.** A zero exit comes in
   two kinds: the guard broke and let through on purpose — declared in its header — or it did not
   recognise its business in the command and never reached the check. From outside they are

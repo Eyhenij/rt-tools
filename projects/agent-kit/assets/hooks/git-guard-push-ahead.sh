@@ -4,7 +4,7 @@
 #
 # NOT a guard: it has no `rt-hook:` declaration and is called by hand or by the agent —
 # `bash .claude/hooks/git-guard-push-ahead.sh`, in the background. The guard cannot run a step
-# longer than its hook limit, and a guard cut by the limit lets the call through with no verdict;
+# longer than its hook limit: past it the dispatcher refuses the call with no verdict on the push;
 # here no limit cuts the run.
 #
 # The base, the profile and the marks are the guard's own — the helper `git-guard-push-marks.sh`

@@ -130,7 +130,7 @@ fresh; put 'не JSON {'
 case_of 'неразборная запись' "$(mon "tail -f $L")" PASS
 fresh; bg b1 "bash set.sh > $L 2>&1"
 printf '%s\n' "import { writeFileSync } from 'node:fs'; writeFileSync('$TMP/asked', 'x'); setTimeout(() => {}, 5000);" >"$TMP/slow.mjs"
-case_of 'движок дольше предела' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_MONITOR_CALL_LIMIT=1 mon "tail -f $L")" PASS
+case_of 'движок дольше предела — вызов отказан' "$(RT_FLOW_ENGINE="$TMP/slow.mjs" RT_MONITOR_CALL_LIMIT=1 mon "tail -f $L")" deny
 printf '%s\n' 'throw new Error("broken");' >"$TMP/broken.mjs"
 case_of 'упавший движок' "$(RT_FLOW_ENGINE="$TMP/broken.mjs" mon "tail -f $L")" PASS
 rm -f "$TMP/asked"

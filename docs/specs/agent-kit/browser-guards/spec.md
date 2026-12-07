@@ -111,8 +111,10 @@ Not applicable: there are no screens.
 
 ## Cross-cutting requirements
 
-The guard lets the action through when it is itself broken: no input parser, empty input, an
-unconfigured tree — the call is allowed. A broken check has no right to jam the work.
+The guard lets the action through when it is itself broken: empty input, an unconfigured tree — the
+call is allowed. A broken check has no right to jam the work. A machine with no input parser is
+different: the dispatcher refuses the call before the guard is called
+(`docs/specs/agent-kit/dispatch/spec.md`). Called past the dispatcher, the guard passes.
 
 ### Locales
 

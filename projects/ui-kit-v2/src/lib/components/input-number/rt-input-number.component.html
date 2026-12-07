@@ -7,8 +7,8 @@
             {{ displayText() || '—' }}
         </span>
     } @else {
-        @if (iconLeft(); as left) {
-            <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
+        @if (startPlace(); as left) {
+            <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left.name" [glyph]="left.glyph" />
         }
         @if (prefix(); as pfx) {
             <span rtElem="prefix" qa-dataid="input-number-prefix" aria-hidden="true">{{ pfx }}</span>

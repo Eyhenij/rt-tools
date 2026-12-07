@@ -119,7 +119,7 @@ function invalid(): FormControl<string | null> {
                                 <rt-select
                                     ariaLabel="Иконка слева"
                                     placeholder="Выберите город"
-                                    [iconLeft]="withIcon ? 'ico-search' : null"
+                                    [startGlyph]="withIcon ? 'ico-search' : null"
                                     [options]="options" />
                             </ng-template>
                         </app-story-row>

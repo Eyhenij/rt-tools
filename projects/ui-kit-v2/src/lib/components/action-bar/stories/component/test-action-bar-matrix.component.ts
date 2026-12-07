@@ -99,7 +99,7 @@ function config(selected: number, total: number, actions: readonly IRtActionBar.
                             <ng-template let-item>
                                 <!-- Обёртка без коробки: ячейка ряда отдаёт ширину полосе, а свойства предка наследуются. -->
                                 <div style="display: contents" [style]="item.ancestorStyle ?? {}">
-                                    <rt-action-bar [config]="fullConfig" [style]="item.style" [closeIcon]="item.closeIcon ?? 'close'" />
+                                    <rt-action-bar [config]="fullConfig" [style]="item.style" [closeGlyph]="item.closeIcon ?? 'close'" />
                                 </div>
                             </ng-template>
                         </app-story-row>

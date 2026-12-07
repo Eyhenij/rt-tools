@@ -1,4 +1,4 @@
-// rt-kit v0.42.4 · task-flow/measure/owner.mjs · 69a315a7fc51 · правится надстройкой, не здесь
+// rt-kit v0.43.0 · task-flow/measure/owner.mjs · 69a315a7fc51 · правится надстройкой, не здесь
 /**
  * The measurer «measure.owner» — what the owner's words say about the turn: a stop that stands, an
  * interrupt, or a push to go on.

@@ -26,9 +26,10 @@
 # of its own would diverge from the printed table in silence: it would ask about work the table
 # itself calls unfinished.
 #
-# FAIL-OPEN: no `jq`, no `node`, no command, an epic that cannot be asked, any error of its own —
-# the call is ALLOWED. A guard that jams the work when the network is gone is switched off on the
-# first day, and the price of a miss here is one turn of the owner's attention.
+# FAIL-OPEN: no command, an epic that cannot be asked, any error of its own — the call is
+# ALLOWED. A guard that jams the work when the network is gone is switched off on the first day, and
+# the price of a miss here is one turn of the owner's attention.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 RT_GUARD_NAME=epic-stop-guard
 RT_GUARD_RULE=turn-conduct

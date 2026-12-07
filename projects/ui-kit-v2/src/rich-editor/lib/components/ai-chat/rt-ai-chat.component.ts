@@ -264,8 +264,10 @@ export class RtAiChatComponent {
         transform: booleanAttribute,
     });
 
-    /** Значки декоративных строк-превью пустого списка бесед, по строке на значок. */
+    /** @deprecated Задайте `emptyPreviewGlyphs`; вход `emptyPreviewIcons` снимается задачей RT-3836. */
     public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(PREVIEW_ICONS);
+    /** Глифы строк-превью пустого списка бесед; побеждают `emptyPreviewIcons`. */
+    public readonly emptyPreviewGlyphs: InputSignal<readonly string[] | null> = input<readonly string[] | null>(null);
 
     /** Кнопка «Full screen» в шапке. */
     public readonly fullScreenable: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {

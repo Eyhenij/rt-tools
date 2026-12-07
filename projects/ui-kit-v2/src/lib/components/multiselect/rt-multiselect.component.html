@@ -33,8 +33,14 @@
         @if (triggerTpl(); as tpl) {
             <ng-container [ngTemplateOutlet]="tpl.templateRef" [ngTemplateOutletContext]="{ $implicit: triggerState() }" />
         } @else {
-            @if (iconLeft(); as left) {
-                <rt-icon rtElem="icon-left" qa-dataid="multiselect-icon-left" size="sm" color="muted" [name]="left" />
+            @if (startPlace(); as left) {
+                <rt-icon
+                    rtElem="icon-left"
+                    qa-dataid="multiselect-icon-left"
+                    size="sm"
+                    color="muted"
+                    [name]="left.name"
+                    [glyph]="left.glyph" />
             }
             @if (look() === 'toggles') {
                 <span rtElem="summary" qa-dataid="multiselect-summary" [rtMod]="{ empty: summary().state === 'none' }">

@@ -36,6 +36,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel, RtSlotOutletDirective } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService, carryThemeScope, materialPresetClassesOf } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import {
@@ -197,8 +198,21 @@ export class RtMenuComponent {
             : [POSITION_BELOW_START, POSITION_ABOVE_START, POSITION_BELOW_END, POSITION_ABOVE_END]
     );
 
-    /** Иконка триггера. Default `ellipsis-h` («…» — три точки в конце строки). */
+    /** Значок триггера: новый вход `glyph`, а без него — `icon`. Пустой `glyph` значок не снимает. */
+    protected readonly triggerIcon: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.icon(), this.glyph(), false)
+    );
+
+    /**
+     * Иконка триггера. Default `ellipsis-h` («…» — три точки в конце строки).
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('ellipsis-h');
+
+    /** Значок триггера строкой: рисуется по стратегии глифов приложения и побеждает `icon`. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     /** ARIA-метка триггера (icon-only кнопка) + текст tooltip'а. */
     /** Пусто — берётся переведённая подпись по умолчанию */

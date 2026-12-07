@@ -42,7 +42,8 @@
         qa-dataid="action-bar-close"
         variant="ghost"
         size="sm"
-        [icon]="closeIcon()"
+        [icon]="closePlace()?.name ?? null"
+        [glyph]="closePlace()?.glyph ?? null"
         [ariaLabel]="closeLabel()"
         (clicked)="onClose()" />
 

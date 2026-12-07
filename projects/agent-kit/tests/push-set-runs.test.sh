@@ -91,7 +91,8 @@ node_box="$(mktemp -d)"
 trap 'rm -rf "$tree" "$set_tree" "$node_box"' EXIT
 fake_node() {
     mkdir -p "$1"
-    printf '#!/bin/sh\necho v%s\n' "$2" >"$1/node"
+    # `-e` is the probe of `rt_command_starts`: the node answers it as one that runs code.
+    printf '#!/bin/sh\n[ "$1" = -e ] && echo "rt %s" && exit 0\necho v%s\n' "$2" "$2" >"$1/node"
     chmod +x "$1/node"
 }
 fake_node "$node_box/other" 20.11.0

@@ -38,10 +38,11 @@
 # with an explanation of why addressing by identifier does not fit lowers the refusal to a
 # question. The last word stays with the owner — the guard only does not let it through silently.
 #
-# FAIL-OPEN: no parser, broken input, foreign tool — pass. Without `perl` there is nothing to cut
-# commit message text out with, so in that case commands that work with history are passed
-# entirely — otherwise the words "drop" and "update" in a commit description would read as a
-# query. A query is never delivered inside such a command, so the concession costs nothing.
+# FAIL-OPEN: broken input, foreign tool — pass. A missing command: the dispatcher refuses first.
+# Called past it with `perl` not found, there is nothing to cut commit message text out with, so
+# commands that work with history are passed entirely — otherwise the words "drop" and "update" in
+# a commit description would read as a query. A query is never delivered inside such a command, so
+# the concession costs nothing.
 
 # Own name in the observations: the refusal is written by the shared refusal tail, not by the
 # guard itself.

@@ -440,17 +440,17 @@ rm -f "$JOURNAL"
 RT_FLOW_ENGINE="$BROKEN" expect_stop "end: SC-AK-1436 — движок упал — ход отпущен" \
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" PASS
 report "end: SC-AK-1436 — движок упал — исход «движок упал» в журнале" "$(grep -c 'движок упал' "$JOURNAL" 2>/dev/null)" "1"
-RT_FLOW_ENGINE="$SLOW" RT_FLOW_VERDICT_LIMIT=1 expect_stop "end: SC-AK-1437 — движок вышел за предел — ход отпущен" \
-    "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" PASS
-report "end: SC-AK-1437 — движок вышел за предел — тот же исход" "$(grep -c 'движок упал' "$JOURNAL" 2>/dev/null)" "2"
+RT_FLOW_ENGINE="$SLOW" RT_FLOW_VERDICT_LIMIT=1 expect_stop "end: SC-AK-1437 — движок вышел за предел — конец хода запрещён" \
+    "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" BLOCK
+report "end: SC-AK-1437 — запрет по пределу ход не отпускает и сбоем не пишется" "$(grep -c 'движок упал' "$JOURNAL" 2>/dev/null)" "1"
 RT_FLOW_ENGINE="$TURNS/none.mjs" expect_stop "end: SC-AK-1438 — движок не вызван — ход отпущен" \
     "$(input_stop "$(transcript "$(say 'делай')" "$(edited)")")" PASS
-report "end: SC-AK-1438 — движок не вызван — тот же исход" "$(grep -c 'движок упал' "$JOURNAL" 2>/dev/null)" "3"
+report "end: SC-AK-1438 — движок не вызван — тот же исход" "$(grep -c 'движок упал' "$JOURNAL" 2>/dev/null)" "2"
 
 # Следующий ход начинается строкой о сбое: диспетчер на UserPromptSubmit читает журнал один раз.
 # Диспетчер зовётся из своего каталога, без соседних хуков: его ветки здесь не нужны.
 DISPATCH_ONLY="$(mktemp -d)"
-cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$DISPATCH_ONLY/" 2>/dev/null
+cp "$HOOKS/dispatch.sh" "$HOOKS/hook-input.sh" "$HOOKS/utf8.sh" "$HOOKS/time-limit.sh" "$HOOKS/facts.sh" "$HOOKS/answers.sh" "$DISPATCH_ONLY/" 2>/dev/null
 next_prompt() { jq -n --arg d "$REPO" '{session_id:"tests",prompt:"дальше",cwd:$d}' | CLAUDE_PROJECT_DIR="$REPO" bash "$DISPATCH_ONLY/dispatch.sh" UserPromptSubmit 2>/dev/null; }
 report "end: SC-AK-1464 — после сбоя движка следующий ход начинается строкой о сбое" "$(next_prompt | grep -c 'released by a failure of the exit check')" "1"
 report "end: SC-AK-1464 — строка о сбое приходит один раз" "$(next_prompt | grep -c 'released by a failure of the exit check')" "0"

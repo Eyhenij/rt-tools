@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.42.4 · hooks/prose-style-guard.sh · 769564ace395 · правится надстройкой, не здесь
+# rt-kit v0.43.0 · hooks/prose-style-guard.sh · e34a5fb6bb58 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash|mcp__webstorm__execute_terminal_command|mcp__webstorm__execute_tool
 # Requires: checks/check-prose-style.mjs, hooks/deny-tail.sh, hooks/write-targets.sh
 # Prose guard: officialese and words that are not written in this tree do not reach the file.
@@ -17,7 +17,8 @@
 # went past the wording convention whole. The path is taken by the shared parse of write targets,
 # and the new text is the body of the command — the written text stands inside it.
 #
-# FAIL-OPEN: no node, no check, a foreign tool, not `.md` → pass.
+# FAIL-OPEN: no check, a foreign tool, not `.md` → pass.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Its own name in the observations: the refusal is recorded by the shared deny tail, not by the
 # guard itself.

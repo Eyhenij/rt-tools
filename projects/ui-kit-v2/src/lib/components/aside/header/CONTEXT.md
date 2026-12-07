@@ -4,7 +4,7 @@
 
 ```html
 <rt-aside-header title="Запись 7" (dismiss)="onClose()">
-    <rt-icon-button asideActions icon="undo" ariaLabel="Сбросить" (clicked)="reset()" />
+    <rt-icon-button asideActions glyph="undo" ariaLabel="Сбросить" (clicked)="reset()" />
 </rt-aside-header>
 ```
 

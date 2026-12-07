@@ -17,8 +17,9 @@
 # the folder, the work state and the agreement are facts the guards themselves hand to the decision
 # table, and the decision comes from there.
 #
-# FAIL-OPEN: no jq, not a git repository, broken input, a foreign tool, no profile function →
-# the answer is "nothing to judge". Broken parsing must not get in the way of work.
+# FAIL-OPEN: not a git repository, broken input, a foreign tool, no profile function → the answer
+# is "nothing to judge". A command that does not parse must not get in the way of work.
+# A missing command: the dispatcher refuses first; called past it, this hook passes.
 
 # Parsing the call. Returns 0 and sets the variables if the edit touches application code in a
 # branch with history; otherwise a non-zero code, and the guard exits silently.

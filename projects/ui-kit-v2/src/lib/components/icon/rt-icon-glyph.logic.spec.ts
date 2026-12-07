@@ -1,4 +1,4 @@
-import { isKitIconName, kitNameOf, resolveIconGlyph } from './rt-icon-glyph.logic';
+import { RT_ICON_NO_FONT_SIGN, isKitIconName, kitNameOf, resolveIconGlyph } from './rt-icon-glyph.logic';
 
 /** Имя Material, которого нет в наборе кита. */
 const FOREIGN: string = 'arrow_back';
@@ -31,6 +31,15 @@ describe('resolveIconGlyph', (): void => {
     it('SC-UKV-774 — по способу font имя кита, которое шрифт не нарисует, рисуется рисунком кита', (): void => {
         expect(resolveIconGlyph(null, 'ico-plus', 'font')).toEqual({ kind: 'kit', name: 'ico-plus' });
         expect(resolveIconGlyph(null, 'docBox', 'font')).toEqual({ kind: 'kit', name: 'docBox' });
+    });
+
+    it('SC-UKV-2120 — по способу font каждое из 31 имени без знака в шрифте рисуется рисунком кита', (): void => {
+        expect(RT_ICON_NO_FONT_SIGN.size).toBe(31);
+        for (const name of RT_ICON_NO_FONT_SIGN) {
+            expect(isKitIconName(name)).toBe(true);
+            expect(resolveIconGlyph(null, name, 'font')).toEqual({ kind: 'kit', name });
+        }
+        expect(resolveIconGlyph(null, 'info', 'font')).toEqual({ kind: 'font', glyph: 'info' });
     });
 
     it('без имени и без значения glyph значку нечего рисовать', (): void => {

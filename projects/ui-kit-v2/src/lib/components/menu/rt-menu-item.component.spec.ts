@@ -6,6 +6,7 @@ import { createRtFixture, el } from '../../../testing/rt-kit-testing';
 import { RtMenuItemComponent } from './rt-menu-item.component';
 import { RtMenuContentDirective } from './rt-menu-content.directive';
 import { RtMenuComponent } from './rt-menu.component';
+import { RT_ICON_GLYPH_STRATEGY } from '../icon/rt-icon-font.service';
 
 /** Страница, куда ведёт пункт-ссылка: самой разметки у неё нет. */
 @Component({ selector: 'rt-user-page', template: '', changeDetection: ChangeDetectionStrategy.OnPush })
@@ -164,5 +165,18 @@ describe('RtMenuItemComponent — пункт-ссылка', (): void => {
 
         expect(plain.getAttribute('role')).toBe('menuitem');
         expect(plain.querySelector('a')).toBeNull();
+    });
+});
+
+describe('RtMenuItemComponent — glyph под стратегией font', (): void => {
+    it('SC-UKV-2117 — пункт меню рисует имя кита рисунком кита под font, как до задачи', (): void => {
+        const fixture: ComponentFixture<RtMenuItemComponent> = createRtFixture(
+            RtMenuItemComponent,
+            { label: 'Найти', glyph: 'search' },
+            { providers: [{ provide: RT_ICON_GLYPH_STRATEGY, useValue: 'font' }] }
+        );
+
+        expect(el(fixture, 'use')?.attributes['href']).toBe('#rt-icon-search');
+        expect((fixture.nativeElement as HTMLElement).querySelector('.rt-icon__glyph')).toBeNull();
     });
 });
