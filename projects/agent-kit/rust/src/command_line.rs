@@ -19,8 +19,9 @@ fn words(text: &str) -> Vec<&str> {
 
 /// Whether the command text calls the branch: with no commands always; else when, for one of them,
 /// a word names its program — by itself or as the last part of a path — and the rest of its words
-/// follow later as whole words, one after another. Whatever stands between, as the options of git
-/// before its subcommand, does not hide it: a doubt about the parts of a call calls the branch.
+/// follow later as whole words, in their order. Whatever stands between, as the options of git
+/// before its subcommand or of `gh pr` before `create`, does not hide it: a doubt about the parts of
+/// a call calls the branch.
 pub fn runs(text: &str, commands: &[String]) -> bool {
     if commands.is_empty() {
         return true;
@@ -31,7 +32,8 @@ pub fn runs(text: &str, commands: &[String]) -> bool {
         let (program, rest) = parts.split_first().map_or(("", &[][..]), |(p, r)| (*p, r));
         said.iter().enumerate().any(|(at, w)| {
             let named = *w == program || w.rsplit('/').next() == Some(program);
-            named && (rest.is_empty() || said[at + 1..].windows(rest.len()).any(|seq| seq == rest))
+            let mut after = said[at + 1..].iter();
+            named && rest.iter().all(|part| after.any(|w| w == part))
         })
     })
 }

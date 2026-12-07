@@ -148,6 +148,11 @@ Rewritten by every session, not appended to.
   подкоманде в кавычках и `--attr-source` (goal-critic, qa 1'). Сверка теперь не разбирает флаги
   git: программа находится по имени или концу пути, остальные слова команды — где угодно после неё,
   знаки оболочки и кавычки делят слова; сомнение зовёт ветку. SC-AK-2423 и модульный тест.
+- **Сверка qa после второго круга — исправлено в ветке:** команда из трёх слов с флагом внутри,
+  `gh pr -R o/r create`, проходила мимо ветки `gh pr create`: остальные слова искались подряд. Теперь
+  они ищутся по порядку, с чем угодно между ними; `gh create pr` и `gh pr list` ветку не зовут.
+  Модульный тест `several_commands_are_split_by_a_comma_and_a_space`; `cargo test` — 38 passed,
+  `dispatch-binary.test.sh` — 47 ok.
 - **Второй круг ревью — списано с причиной:**
   - git дважды на событие, когда node из `PATH` не подходит и событие пишет журнал (qa) — редкий
     путь отказа, второй запуск идёт только при неподходящем node;
@@ -202,9 +207,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этапы-кончились`
-- **Stage:** 7 of 7 — тексты
-- **Next step:** первый круг ревью — роли qa-engineer, goal-critic, product-strategist по диффу ветки
+- **State:** `разбор-кончился`
+- **Stage:** 7 of 7 — тексты; оба круга ревью закрыты
+- **Next step:** зелёный набор перед отправкой, затем `task:archive` и пуш
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3999-dispatcher-in-binary/progress.md`; the plan lies next to it.
@@ -218,6 +223,8 @@ none
 ### Commits over the main branch
 
 ```
+e32a0944c docs(rt:agent-kit): checks.json назван в ходе работы (RT-3999)
+56af2294e chore(rt:agent-kit): шаг Rust в CI объявлен исключением набора пуша, цена и отменённое в ходе работы (RT-3999)
 0b4544502 fix(rt:agent-kit): строка команды ветки после второго круга ревью (RT-3999)
 a7a4a2ce1 docs(rt:agent-kit): ход работы снимает нетронутые пути следа с причиной (RT-3999)
 7c904e681 chore(rt:agent-kit): истёкшие записи архива сняты (RT-3999)
@@ -226,9 +233,7 @@ d17313576 fix(rt:agent-kit): диспетчер в бинарнике после
 d082a2016 feat(rt:agent-kit): замер скорости кита, Rust в CI, договорённость влита поддоменом dispatch-binary (RT-3999)
 350d5ad93 feat(rt:agent-kit): ответы и проверки команд в бинарнике, answers.sh снят, тонкий вход разложен в дерево (RT-3999)
 bb2cbcfef feat(rt:agent-kit): диспетчер событий в бинарнике rt-kit, тонкий вход, карта веток и строка команды (RT-3999)
-6f622e6c1 docs(rt:agent-kit): план RT-3999 — проверки шагов не зелёные без работы и укладываются в лимит прогона (RT-3999)
-14ddac818 docs(rt:agent-kit): план RT-3999 после первого круга ролей — честный признак, раскладка в дерево, сборка бинарника в первом этапе (RT-3999)
-… and 29 more
+… and 31 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

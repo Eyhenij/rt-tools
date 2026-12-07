@@ -56,4 +56,7 @@ fn several_commands_are_split_by_a_comma_and_a_space() {
     let commands = parse("git push, gh pr   create");
     assert_eq!(commands, vec!["git push".to_string(), "gh pr create".to_string()]);
     assert!(runs("gh pr create --draft", &commands));
+    assert!(runs("gh pr -R o/r create", &commands));
+    assert!(!runs("gh create pr", &commands));
+    assert!(!runs("gh pr list", &commands));
 }
