@@ -1,11 +1,11 @@
-// rt-kit v0.46.0 · task-flow/source/plan-text.mjs · 13b4be1ee41d · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/plan-text.mjs · 9e1a1908aae8 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
  * design take them through their ports.
  *
  *   planHash(text)                  SHA-256 of the text without `\r` and trailing spaces
- *   LIFT                            { replacement, overrun } — a replaced step check; an overrun or a waiver
+ *   LIFT                            { overrun, added } — an overrun or a waiver; a file added to the footprint
  *   effectivePlan(plan, progress, bodies)  the text the steps and the checks of the result read: the plan text, then the
  *                                   replacement lines of the progress, the overrun items of its decisions and
  *                                   of the own commit texts after the plan commit: the coupling check lifts
@@ -17,8 +17,9 @@
  *                                   gone from a folder that still stands; null where the branch added no plan
  *   heldText(folder)                the same read by the history of this copy, and `sameAt(sha)` — plan.md of
  *                                   that commit is the plan text, line ends and trailing spaces aside
- *   freshOf(git, at, path)          the progress without the replacement lines of a step check an edit of
- *                                   the plan changed, written before that edit
+ *   freshOf(git, at, path)          the progress without the replacement items of a step check an edit of
+ *                                   the plan changed, written before that edit; an item is read whole by
+ *                                   `replacementsOf` of the port of the steps
  *   planOf(git, folder)             { sha, text, hash } — the effective plan of a task folder: the plan text
  *                                   with the revisions of the course of work; `sha` is the start of the work
  */
@@ -40,8 +41,6 @@ const normalized = (text) =>
 export const planHash = (text) => createHash('sha256').update(normalized(text)).digest('hex');
 
 export const LIFT = {
-    replacement:
-        /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner's word):\s+«.+»)?\s*$/u,
     overrun: /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waived)(?!\p{L})/iu,
     added: /^-\s+\*\*(?:Файл добавлен|File added):\*\*\s+`?([^`\s]+)`?\s+—\s+\S/u,
 };
@@ -63,13 +62,15 @@ const decisionsOf = (progress) =>
         .filter((part) => /^## .*(?:decision|решени)/iu.test(part))
         .join('\n');
 
-/** The revisions of a progress in their order: a replacement as one line of the file, an item «Файл добавлен» whole, folded. */
+/** The revisions of a progress in their order: a replacement and an item «Файл добавлен», each read whole and folded. */
 const replacements = (progress) =>
     String(progress ?? '')
         .split(/\n\s*\n|\n(?=\s*[-*]\s|#)/)
-        .map((item) => (LIFT.replacement.test(item.split('\n')[0]) ? item.split('\n')[0] : item))
-        .filter((item) => LIFT.replacement.test(item) || LIFT.added.test(item))
-        .map((item) => (/\n\s*\S/.test(item) ? item.replace(/\s+/g, ' ').trim() : item.replace(/\n\s*$/, '')));
+        .flatMap((item) => {
+            const [replaced] = openSteps().replacementsOf(item);
+            if (replaced) return [replaced.line];
+            return LIFT.added.test(item) ? [/\n\s*\S/.test(item) ? item.replace(/\s+/g, ' ').trim() : item.replace(/\n\s*$/, '')] : [];
+        });
 
 /** The revisions of a progress; an older progress put back for a rerun of a step takes those of `last`, the one committed. */
 const revisionsOf = (progress, last) => {
@@ -117,16 +118,17 @@ export function freshOf(git, at, progressPath) {
     const stale = new Map();
     for (const edit of at.sha === at.base ? [] : git.commits().filter((c) => c.modified.includes(plan))) {
         const [was, now] = [checksOf(git.versionAt(plan, `${edit.sha}^`)), checksOf(git.versionAt(plan, edit.sha))];
-        const held = String(git.versionAt(progressPath, `${edit.sha}^`) ?? '').split('\n').filter((line) => {
-            const m = line.match(LIFT.replacement);
-            return m && was.get(m[1]) !== now.get(m[1]);
-        });
-        for (const line of new Set(held)) stale.set(line, Math.max(stale.get(line) ?? 0, held.filter((one) => one === line).length));
+        const held = openSteps()
+            .replacementsOf(git.versionAt(progressPath, `${edit.sha}^`))
+            .filter((one) => was.get(one.number) !== now.get(one.number))
+            .map((one) => one.raw);
+        for (const raw of new Set(held)) stale.set(raw, Math.max(stale.get(raw) ?? 0, held.filter((one) => one === raw).length));
     }
     return (text) => {
         if (stale.size === 0) return text;
-        const left = new Map(stale);
-        return String(text ?? '').split('\n').filter((line) => !(left.get(line) > 0 && left.set(line, left.get(line) - 1))).join('\n');
+        let left = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
+        for (const [raw, count] of stale) for (let n = 0; n < count && left.includes(`\n${raw}\n`); n += 1) left = left.replace(`\n${raw}\n`, '\n');
+        return left.slice(1, -1);
     };
 }
 

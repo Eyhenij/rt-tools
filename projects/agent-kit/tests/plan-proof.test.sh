@@ -1,82 +1,12 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2280: гейт плана. Роли доказывают чтение текущего отпечатка каноническими
+# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2410…2421: гейт плана; запуск плана — `plan-proof-run.test.sh`. Роли доказывают чтение текущего отпечатка каноническими
 # командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же доказательствах.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке; записи ролей пишутся так, как их
 # пишет хост: вызов Bash с настоящим выводом движка и передача ответа.
-. "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/plan-proof-lib.sh"
 
 echo "гейт плана"
-
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TMP="$(cd "$(mktemp -d)" && pwd -P)"
-trap 'rm -rf "$TMP"' EXIT
-export TMPDIR="$TMP/"
-unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_PLAN_ASK_LIMIT RT_FLOW_TASKS_DIR
-ENGINE="$CHECKS/task-flow-script.mjs"
-H="$HOOKS/plan-ask-guard.sh"
-G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
-BR=RT-1-probe
-F="docs/tasks/$BR"
-
-# Дерево: на главной три роли, на ветке задачи план, разбор и ход работы.
-tree() {
-    mkdir -p "$1/.claude/agents" && cd "$1" || exit 1
-    git init -q -b main
-    for r in product-strategist goal-critic qa-engineer; do printf -- '---\nname: %s\n---\n' "$r" >"$1/.claude/agents/$r.md"; done
-    printf '{}\n' >.claude/rt-kit.json
-    git add -A && "${G[@]}" commit -qm base && git update-ref refs/remotes/origin/main HEAD
-    git checkout -qb "$BR" && mkdir -p "$F"
-    awk 'NR == 2 { print "\n**Cause:** probe fixture — #1" } 1' "$HERE/fixtures/plan-proof/plan.md" >"$F/plan.md"
-    printf '# Grill\n\n> просьба владельца\n\n**Cause:** probe fixture — #1\n' >"$F/grill.md"
-    printf '# Progress\n\n## Steps\n\n- [>] 1.1 The gate is a function\n- [ ] 1.2 A file that is not written yet\n' >"$F/progress.md"
-    git add -A && "${G[@]}" commit -qm plan
-}
-R="$TMP/tree"
-(tree "$R")
-eng() { (cd "$R" && node "$ENGINE" "$@" 2>&1); }
-hash_of() { eng plan-read "$1" | head -1 | cut -d' ' -f2; }
-HP="$(hash_of "$F/plan.md")"
-HG="$(hash_of "$F/grill.md")"
-
-# Сессия: запись разговора и каталог записей ролей рядом с ней.
-session() { P="$TMP/$1.jsonl"; SUB="$TMP/$1/subagents"; rm -rf "$TMP/$1"; mkdir -p "$SUB"; : >"$P"; }
-# Ход роли: $1 — id, $2 — роль, $3 — последняя строка ответа (пусто — хода без передачи), дальше — аргументы движка.
-role() {
-    local id="$1" type="$2" verdict="$3" n=0 args out
-    shift 3
-    printf '{"agentType":"%s"}\n' "$type" >"$SUB/agent-$id.meta.json"
-    for args in "$@"; do
-        n=$((n + 1))
-        out="$(cd "$R" && eval "node \"$ENGINE\" $args" 2>&1)"
-        jq -cn --arg c "node tools/task-flow-script.mjs $args" --arg i "$id-$n" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"Bash",input:{command:$c}}]}}' >>"$SUB/agent-$id.jsonl"
-        jq -cn --arg o "$out" --arg i "$id-$n" '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$i,content:$o}]}}' >>"$SUB/agent-$id.jsonl"
-    done
-    [ -z "$verdict" ] || jq -cn --arg m "Cause: probe fixture
-$verdict" --arg i "$id-h" '{type:"assistant",message:{content:[{type:"tool_use",id:$i,name:"SubagentHandback",input:{message:$m}}]}}' >>"$SUB/agent-$id.jsonl"
-}
-all_read() {
-    role ps product-strategist "PLAN-REVIEW $HP ok" "plan-read $F/plan.md"
-    role gc goal-critic "PLAN-REVIEW $HG ok" "plan-read $F/grill.md"
-    role qa qa-engineer "PLAN-REVIEW $HP ok" "plan-read $F/plan.md" "plan-run $F/plan.md"
-}
-# Отдача файла плана владельцу в запись сессии: $1 — отпечаток действующего текста.
-hand() {
-    jq -cn --arg f "$R/.claude/handoff/plan-${1:0:12}.md" '{type:"assistant",message:{content:[{type:"tool_use",id:"h",name:"SendUserFile",input:{files:[$f],display:"render"}}]}}' >>"$P"
-    jq -cn '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"h",content:"1 file delivered to user."}]}}' >>"$P"
-}
-PLAIN='{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}'
-# Вход хука: $1 — tool_input, $2 — инструмент.
-call() { jq -cn --argjson t "$1" --arg n "${2:-AskUserQuestion}" --arg p "$P" --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:$n,tool_input:$t,transcript_path:$p,cwd:$d}'; }
-# «deny» или «PASS»; причина — в $TMP/reason.
-decision() {
-    local out
-    out="$(printf '%s' "$1" | (cd "$R" && CLAUDE_PROJECT_DIR="$R" bash "${2:-$H}" "${@:3}" 2>/dev/null))"
-    printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecisionReason // empty' >"$TMP/reason" 2>/dev/null
-    [ -z "$out" ] && echo PASS || printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "deny"'
-}
-says() { grep -qF -- "$1" "$TMP/reason" && echo названо || echo 'не названо'; }
-node_in() { (cd "$R" && node --input-type=module -e "$1" 2>&1); }
 
 # --- SC-AK-2124 — чтение печатает отпечаток и каждую часть ---------------------------------------------
 node -e 'const l=[];for(let i=0;i<180;i++)l.push("строка "+i+" "+"x".repeat(40)+(i%3?"  ":""));require("fs").writeFileSync(process.argv[1],l.join("\r\n"))' "$TMP/small.md"
@@ -182,6 +112,7 @@ all_read
 WIN="$(eng plan-window)"
 hand "$HP" && mkdir -p "$R/.git/rt-kit/ready" && jq -cn --arg h "$HP" '{planSha256:$h}' >"$R/.git/rt-kit/ready/$BR.json"
 report "SC-AK-2130 — точная форма после записи готовности — проход" "$(decision "$(call "$WIN")")" PASS
+report "SC-AK-2421 — окно плана задачи после отдачи файла проходит (RT-3954)" "$(decision "$(call "$WIN")")" PASS
 report "SC-AK-2130 — обычное окно при доказательствах — проход" "$(decision "$(call "$PLAIN")")" PASS
 two="$(printf '%s' "$WIN" | jq -c --argjson p "$PLAIN" '.questions += $p.questions')"
 report "SC-AK-2130 — два вопроса — отказ" "$(decision "$(call "$two")")" deny
@@ -245,6 +176,7 @@ for r in "ps product-strategist" "gc goal-critic"; do set -- $r; role "$1" "$2" 
 role qa qa-engineer "PLAN-REVIEW $HE ok" "plan-read $EP" "plan-run $EP"
 hand "$HE"
 report "SC-AK-2172 — роли прочли план эпика — окно проходит" "$(decision "$(call "$EWIN")")" PASS
+report "SC-AK-2421 — окно плана эпика после чтения ролями и отдачи файла проходит" "$(decision "$(call "$EWIN")")" PASS
 HOME_R="$TMP/recs/$(printf '%s' "$R" | tr '/.' '--')"
 mkdir -p "$HOME_R" && cp -R "$TMP/e1" "$HOME_R/e1"
 jq -cn --argjson w "$EWIN" '{type:"assistant",message:{content:[{type:"tool_use",id:"w1",name:"AskUserQuestion",input:$w}]}}' >"$HOME_R/e1.jsonl"
@@ -433,67 +365,61 @@ console.log(JSON.stringify(planAsk(ctx)));" 2>&1)
 report "SC-AK-2179 — метка не держится — окно отказано по заявлению" "$(claims_ask false | jq -r '.text' | grep -c 'план не держит своих заявлений')" 1
 report "SC-AK-2179 — метка держится — заявления у окна не судятся" "$(claims_ask true | jq -r '.text' | grep -c 'план не держит своих заявлений')" 0
 
-# --- SC-AK-2184 — предел запуска плана называет шаг или набор ----------------------------------------------
-# Наборы строки Input идут раньше шагов: долгий шаг проверяется планом без набора.
-mkdir -p "$R/t" && printf 'sleep 3\n' >"$R/t/slow.test.sh"
-ran_out() {
-    node_in "
-const { runPlanText, PLAN_RUN_LIMIT_MS } = await import('$CHECKS/plan-run.mjs');
-const steps = { ofPlan: () => [{ number: '1.1', command: '$1', expected: 'exit 0' }] };
-const lines = await runPlanText({ text: '| Input | ${2:-\`t/slow.test.sh\`} |', hash: 'h', steps, expect: {}, root: '$R', limitMs: 1000 });
-console.log(\`\${PLAN_RUN_LIMIT_MS < 180000} \${lines.filter((line) => / timeout\$/.test(line)).join(' / ')}\`);"
-}
-report "SC-AK-2184 — долгая проверка шага — строка шага и конец с timeout" "$(ran_out 'sleep 3' 'нет набора')" 'true STEP 1.1 timeout / PLAN-RUN-END h 1/1 timeout'
-report "SC-AK-2184 — долгий набор строки «Вход» — строка набора и конец с timeout" "$(ran_out 'true')" 'true SUITE t/slow.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
+# --- SC-AK-2411 — plan-run на плане ветки исполняет замену хода работы, отпечаток один -------------------
+R11="$TMP/t2411"
+(tree "$R11")
+printf '\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `true`\n  → exit 0\n' >>"$R11/$F/progress.md"
+(cd "$R11" && git add -A && "${G[@]}" commit -qm replaced)
+run11="$(cd "$R11" && node "$ENGINE" plan-run "$F/plan.md" 2>&1)"
+read11="$(cd "$R11" && node "$ENGINE" plan-read "$F/plan.md" 2>&1)"
+report "SC-AK-2411 — замена из хода работы исполнена, шаг зелёный" "$(printf '%s' "$run11" | grep -c '^STEP 1.2 green')" 1
+report "SC-AK-2411 — PLAN-RUN-END и plan-read дают один отпечаток" \
+    "$(printf '%s' "$run11" | tail -1 | cut -d' ' -f2)" "$(printf '%s' "$read11" | head -1 | cut -d' ' -f2)"
+report "SC-AK-2411 — plan-read без раздела Revisions" "$(printf '%s' "$read11" | grep -c '^## Revisions')" 0
 
-# --- SC-AK-2280 — наборы строки «Вход» идут разом, в корне дерева, каждый в остатке предела ----------------
-printf 'sleep 3\ntest -f t/a.test.sh\n' >"$R/t/a.test.sh" && cp "$R/t/a.test.sh" "$R/t/b.test.sh"
-together() {
-    (cd "$R/t" && node --input-type=module -e "const { runPlanText } = await import('$CHECKS/plan-run.mjs');
-const start = Date.now(), lines = await runPlanText({ text: '| Input | \`t/a.test.sh\`, \`t/b.test.sh\` |', hash: 'h', steps: { ofPlan: () => [] }, expect: {}, root: '$R', limitMs: $1 });
-console.log(\`\${Date.now() - start < $2} \${lines.join(' / ')}\`);" 2>&1)
-}
-report "SC-AK-2280 — два набора по 3 с — меньше 6 с, оба зелёные в корне" "$(together 20000 6000)" 'true SUITE t/a.test.sh green / SUITE t/b.test.sh green / PLAN-RUN-END h 1/1'
-report "SC-AK-2280 — два набора за пределом — две строки и конец с timeout" "$(together 1000 2000)" 'true SUITE t/a.test.sh timeout / SUITE t/b.test.sh timeout / PLAN-RUN-END h 1/1 timeout'
-got="$(node_in "const { runPlanText } = await import('$CHECKS/plan-run.mjs');
-console.log((await runPlanText({ text: '', hash: 'h', steps: { ofPlan: () => [{ number: '1.1', command: 'echo x timeout', expected: 'exit 0' }] }, expect: {}, root: '$R' })).at(-1));")"; report "SC-AK-2280 — вывод шага на слове timeout не ставит timeout концу" "$got" 'PLAN-RUN-END h 1/1'
-got="$(node_in "const { effectivePlan } = await import('$ASSETS/task-flow/source/plan-text.mjs');
-console.log(effectivePlan('# P\n', '- **Файл добавлен:** \`a.mjs\` — x  y\n').includes('x  y'));")"; report "SC-AK-2281 — однострочный «Файл добавлен» в конце хода не сжат" "$got" true
-rm -rf "$R/t"
-got="$(node_in "
-const { runProof } = await import('$CHECKS/plan-proof.mjs');
-const r = (output) => runProof({ finished: true, calls: [{ command: 'node tools/task-flow-script.mjs plan-run p.md', output }] }, 'h');
-console.log([r('STEP 1.2 timeout\nPLAN-RUN-END h 1/1 timeout'), r('SUITE a.test.sh timeout\nPLAN-RUN-END h 1/1 timeout')].join(' / '));
-")"
-report "SC-AK-2184 — доказательство называет место предела" "$got" 'timeout on step 1.2 / timeout on suite a.test.sh'
-got="$(node_in "
+# --- SC-AK-2418 — goal-critic с отпечатком плана получает ход к чтению разбора ------------------------------
+(cd "$R" && git checkout -q "$BR")
+session s2418
+role ps product-strategist "PLAN-REVIEW $HP ok" "plan-read $F/plan.md"
+role gc goal-critic "PLAN-REVIEW $HP ok" "plan-read $F/plan.md"
+role qa qa-engineer "PLAN-REVIEW $HP ok" "plan-read $F/plan.md" "plan-run $F/plan.md"
+hand "$HP"
+report "SC-AK-2418 — отпечаток плана у goal-critic — отказ называет чтение разбора" \
+    "$(decision "$(call "$(eng plan-window)")")/$(says "goal-critic: run \`node tools/task-flow-script.mjs plan-read $F/grill.md\`")" "deny/названо"
+role gc2 goal-critic "PLAN-REVIEW $HG ok" "plan-read $F/grill.md"
+report "SC-AK-2418 — goal-critic прочёл разбор — окно проходит" "$(decision "$(call "$(eng plan-window)")")" PASS
+
+# --- SC-AK-2419 — прогон qa-engineer дольше предела или ушедший в фон получает ход ---------------------------
+qa_fault() {
+    RUN="$1" READ="$(eng plan-read "$F/plan.md")" node_in "
 const { planProofFault } = await import('$CHECKS/plan-proof.mjs');
-const h = (await import('node:crypto')).createHash('sha256').update('x\\n').digest('hex');
-const call = (command, output) => ({ command: 'node tools/task-flow-script.mjs ' + command + ' p.md', output });
-const calls = [call('plan-read', 'PLAN-SHA256 ' + h + ' p.md 1/1\\nx\\nPLAN-END ' + h + ' 1/1'), call('plan-run', 'STEP 1.2 timeout\\nPLAN-RUN-END ' + h + ' 1/1 timeout')];
-console.log(planProofFault({ hash: h, roles: ['qa-engineer'], records: [{ agentType: 'qa-engineer', finished: true, calls }] })?.missing?.[0]?.prompt ?? '');
-")"
-report "SC-AK-2184 — подсказка при пределе велит укоротить проверку, а не повторить запуск" "$(printf '%s' "$got" | grep -c 'step 1.2 outlives the limit of the run — shorten it in the plan')" 1
+const rec = { agentType: 'qa-engineer', finished: true, answer: 'Cause: x\nPLAN-REVIEW $HP ok', calls: [
+  { command: 'node tools/task-flow-script.mjs plan-read $F/plan.md', output: process.env.READ },
+  { command: 'node tools/task-flow-script.mjs plan-run $F/plan.md', output: process.env.RUN }] };
+console.log(planProofFault({ hash: '$HP', roles: ['qa-engineer'], records: [rec], planFile: '$F/plan.md' })?.text ?? 'нет отказа');
+"
+}
+report "SC-AK-2419 — шаг дольше предела — отказ называет сокращение проверки" "$(qa_fault "STEP 1.2 timeout
+PLAN-RUN-END $HP 1/1 timeout" | grep -c 'outlives the limit of the run — shorten it')" 1
+report "SC-AK-2419 — прогон ушёл в фон без PLAN-RUN-END — отказ называет ход" "$(qa_fault 'Command running in background with ID: b1' | grep -c 'in the foreground with an explicit time limit')" 1
+report "SC-AK-2419 — обрезанный вывод без признака фона ход фона не получает" "$(qa_fault 'STEP 1.1 green' | grep -c 'in the foreground')" 0
+report "SC-AK-2419 — прогон в пределе засчитан" "$(qa_fault "STEP 1.1 green
+PLAN-RUN-END $HP 1/1")" 'нет отказа'
 
-# --- SC-AK-2185 — запуск плана гоняет заменённую проверку шага ---------------------------------------------
-cat >"$TMP/replaced.md" <<'PLAN'
-# Plan
-
-## Stages
-
-### 1. Run
-
-- **Steps:**
-    1. A step whose check the owner replaced
-       Check: `false` → exit 0
-
-## Revisions
-
-- **Проверка шага 1.1 заменена:** `true` → exit 0
-PLAN
-run="$(eng plan-run "$TMP/replaced.md")"
-report "SC-AK-2185 — замена из хода работы — шаг зелёный по новой команде" "$(printf '%s' "$run" | grep -c '^STEP 1.1 green')" 1
-sed -i.bak '/^## Revisions$/d' "$TMP/replaced.md"
-report "SC-AK-2185 — строка замены вне раздела Revisions — шаг гоняет свою команду" "$(eng plan-run "$TMP/replaced.md" | grep -c '^STEP 1.1 red')" 1
+# --- SC-AK-2420 — plan-red без записи сессии называет ход, с записью идёт дальше ----------------------------
+R0="$R" HP0="$HP"
+R="$TMP/t2420"
+(tree "$R" && awk '/^## Decision$/ { print "**Behaviour:** unchanged — probe fixture\n\n## Decision\n\nNo decision: probe fixture\n"; skip = 1; next } /^## Stages$/ { skip = 0 } !skip' "$F/plan.md" >"$F/plan.new" &&
+    mv "$F/plan.new" "$F/plan.md" && git add -A && "${G[@]}" commit -qm 'plan without decision')
+HP="$(hash_of "$F/plan.md")"
+session s2420
+all_read
+hand "$HP"
+report "SC-AK-2420 — plan-red без RT_FLOW_TRANSCRIPT — отказ называет ход" "$(cd "$R" && env -u RT_FLOW_TRANSCRIPT node "$ENGINE" plan-red 2>&1 | grep -c 'RT_FLOW_TRANSCRIPT=<the .jsonl of this session')" 1
+HOME_S="$TMP/recs/$(printf '%s' "$R" | tr '/.' '--')"
+mkdir -p "$HOME_S" && rm -rf "$HOME_S/s2420" && cp -R "$TMP/s2420" "$HOME_S/s2420" && cp "$P" "$HOME_S/s2420.jsonl"
+report "SC-AK-2420 — plan-red с записью сессии — чтения ролей засчитаны" \
+    "$(cd "$R" && RT_FLOW_RECORDS_HOME="$TMP/recs" RT_FLOW_TRANSCRIPT="$HOME_S/s2420.jsonl" node "$ENGINE" plan-red 2>&1 | grep -cE 'no session record|not proven')" 0
+R="$R0" HP="$HP0"
 
 suite_result "гейт плана"

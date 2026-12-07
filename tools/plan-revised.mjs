@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-revised.mjs · 69a3a583fa9f · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-revised.mjs · 923c57963490 · правится надстройкой, не здесь
 /**
  * Which lines of the course of work go to the owner. A line of the progress does not touch the approval:
  * the guard of the progress asks the owner about a new line named here, and the owner allows or forbids
@@ -8,11 +8,9 @@
  *   ownerRevisions(planText, lines, folder, numbersOf) → [reason]  the lines that go to the owner
  *   newItems(before, after) → [item]  the items of a list the edit adds, each read whole
  */
-import { stepsOfPlan } from './work-steps-lib.mjs';
+import { replacementsOf, stepsOfPlan } from './work-steps-lib.mjs';
 
 const SIGN = /^\s*-\s+\*\*(?:Sign|Признак):\*\*/u;
-/** The start of a replacement line: the step number and the new command; its whole form is read by `replacedCheck`. */
-const REPLACED = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`([^`]+)`/u;
 const OWNER_WORD = /(?:слово владельца|the owner['’]s word)\s*:/iu;
 const WAIVE = /(?<!\p{L})(?:отказ от|waiv(?:ed?|ing))(?!\p{L})/iu;
 const OVERRUN = /(?<!\p{L})(?:превышени[ея]|отказ от|overruns?|waiv(?:ed?|ing))(?!\p{L})/iu;
@@ -51,10 +49,10 @@ export function ownerRevisions(planText, lines, folder, numbersOf = NUMBERS) {
     const signed = new Set(signSteps(planText));
     return (lines ?? []).map(String).flatMap((line) => {
         // A replacement is judged as one whatever words it carries: only a step of the Sign line or the task folder asks.
-        const replaced = REPLACED.exec(line.trim());
+        const [replaced] = replacementsOf(line.trim());
         if (replaced) {
-            if (signed.has(replaced[1])) return [`«${line}» replaces the check of step ${replaced[1]}, which stands in the Sign line`];
-            return folder && replaced[2].includes(folder) ? [`«${line}» replaces a check by one that reads the task folder`] : [];
+            if (signed.has(replaced.number)) return [`«${line}» replaces the check of step ${replaced.number}, which stands in the Sign line`];
+            return folder && replaced.command.includes(folder) ? [`«${line}» replaces a check by one that reads the task folder`] : [];
         }
         if (OWNER_WORD.test(line)) return [`«${line}» carries the owner's word`];
         if (WAIVE.test(line) && STEP.test(line)) return [`«${line}» waives a step or a stage`];

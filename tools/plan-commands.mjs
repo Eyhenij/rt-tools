@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-commands.mjs · d77fe96e1935 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-commands.mjs · b12261e28bb1 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -6,7 +6,9 @@
  *
  *   runPlanCommand(command, args, ctx) → { lines, code }
  *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
- *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`;
+ *                                   the plan of the branch runs with the replacements of its course of work, `H` is
+ *                                   the fingerprint of the plan text all the same
  *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
  *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
  *                                   the disk is read from the commit `--at` names
@@ -33,7 +35,7 @@ import { PLAN_RUN_LIMIT_MS, runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
-const { effectivePlan, planHash, planTextAt } = await import(pathToFileURL(TEXT).href);
+const { effectivePlan, planHash, planOf, planTextAt } = await import(pathToFileURL(TEXT).href);
 
 /** The plan text of a task folder: `{ sha, text, hash, edited }`, `sha` the start of the work; null without a plan. */
 const ownPlan = (git, folder) => {
@@ -252,7 +254,10 @@ export function runPlanCommand(command, args, ctx) {
     }
     if (command === 'plan-run') {
         // The suites of the run go side by side: the answer is a promise, and the script awaits it.
-        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
+        // The plan of the branch runs with the replacements of its course of work; the fingerprint stays the plan text's.
+        const branch = ctx.git.branch();
+        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` ? planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) : null;
+        const run = runPlanText({ text: own?.text ?? read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
         return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {

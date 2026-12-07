@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-plan.mjs · 692875fe61b4 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-plan.mjs · 8a7ae91b048e · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -234,7 +234,12 @@ export function writtenPlanProblem(input, git = null) {
     if (!call?.path || call.path !== `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`) return null;
     const common = gitOut(['rev-parse', '--path-format=absolute', '--git-common-dir']).stdout.trim();
     const file = join(root, call.path);
-    const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
+    const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const after = textAfter(call, before);
+    // A return of an edited plan.md to the last plan commit is never refused: that text is the one the roles and the owner read.
+    const last = git && (git.lastChangedBy(call.path) ?? git.addedBy(call.path));
+    const held = last && planHash(effectivePlan(git.versionAt(call.path, last) ?? '\0', '', []));
+    if (held && held === planHash(effectivePlan(after, '', [])) && held !== planHash(effectivePlan(before ?? '', '', []))) return null;
     const mark = ((path) => (existsSync(path) ? json(readFileSync(path, 'utf8')) : null))(join(common, 'rt-kit/approval', `${branch}.json`));
     if (mark?.planSha256 === planHash(effectivePlan(after, '', [])) && approvalFault(mark, taskOf(branch)) === null) return null;
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
@@ -398,6 +403,8 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     const roles = pathRoles(root, plan.text);
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: held ? roleRecords(file) : [], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    // The role readings are read from the session record: without one the move is to name it.
+    if (fault && !held) return console.log(`plan-red: no session record of this repository in RT_FLOW_TRANSCRIPT («${file}»), and the role readings are read from it — RT_FLOW_TRANSCRIPT=<the .jsonl of this session under ~/.claude/projects/> node tools/task-flow-script.mjs plan-red; no ready record, no mark`), 1;
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no ready record, no mark`), 1;
     const red = {};
     let green = false;

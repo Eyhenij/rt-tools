@@ -1,4 +1,4 @@
-# rt-kit v0.46.0 · checks/decision-table.json · 9791d1abe52b · правится надстройкой, не здесь
+# rt-kit v0.46.0 · checks/decision-table.json · eef4c62edea5 · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -9283,12 +9283,12 @@
             "action": "plan_drift",
             "decision": "deny",
             "move": "say_in_words",
-            "says": "the edit outside the plan is reverted by a commit of the branch",
+            "says": "its edit is reverted by a commit of the branch",
             "probe": {
                 "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"Stop\",cwd:env.T,stop_hook_active:false}'"
             },
-            "text": "BLOCKED by plan-drift-stop: {why} The lawful move: the edit outside the plan is reverted by a commit of the branch, or the progress gets a line «Файл добавлен: `<path>` — <reason>», the roles read the revised plan and the owner approves it in the window of node tools/task-flow-script.mjs plan-window. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
+            "text": "BLOCKED by plan-drift-stop: {why} The lawful move is the one named for each fault above: a file outside the plan takes the line of the progress in the form printed there, or its edit is reverted by a commit of the branch; the window is due only where the refusal names it. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {

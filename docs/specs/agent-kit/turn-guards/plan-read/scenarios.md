@@ -313,7 +313,7 @@ Given a limit under the 180 s after which the host sends a call to the backgroun
 When `plan-run` runs
 Then the output names the place, `STEP <n> timeout` or `SUITE <path> timeout`, before `PLAN-RUN-END <H> 1/1 timeout`. The proof of the run says `timeout on step <n>` or `timeout on suite <path>`. The refusal asks to shorten that check in the plan, not to run again
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2185 — the run of a plan takes the replaced check of a step
 
@@ -321,7 +321,7 @@ Given an effective plan whose step check is `false`, and a replacement line for 
 When `plan-run` runs
 Then the step runs `true` and is green while the line stands under «Revisions». A line elsewhere in the text is not read, and the step runs `false`
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2186 — only the writing subcommands of `gh pr` are commands of the work
 
@@ -361,15 +361,15 @@ Given two suites of the row «Input» of 3 s each, green only in the root of the
 When the plan is run with a limit of 20 s, and apart with a limit of 1 s
 Then the first run takes under 6 s and names both suites green; the second names each suite `timeout` on a line of its own, and the end carries `timeout`
 
-Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+Covered: `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2281 — an item «Файл добавлен» over two lines is read whole
 
 Given an approved plan, then a progress with an item «Файл добавлен» whose reason goes on the next line, and a replacement line of a step with a tail on the next line
 When the effective plan is read
-Then the item stands in it as one line with both parts of the reason, and the replacement stands without its tail
+Then the item stands in it as one line with both parts of the reason, and the replacement stands as one line with its tail
 
-Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
+Covered: `projects/agent-kit/tests/plan-revised.test.sh`, `projects/agent-kit/tests/plan-proof-run.test.sh`.
 
 ### SC-AK-2400 — `plan-red` without the owner's answer writes the ready record
 
@@ -418,3 +418,68 @@ When plan.md is written and `plan-red` runs, and a plan declares new a scenario 
 Then the mark of another text leaves the decision judged and the holding one does not; the number passes on the start of the work and is refused on HEAD at the first write
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
+
+### SC-AK-2410 — one function reads a replacement line whole
+
+Given a progress with a replacement of a step check over two lines, and a line without the arrow
+When `step` measures the step, the rerun takes the replacements of the last progress, and the guard of the course of work judges the new item
+Then the two-line replacement is measured and kept as one line, and the guard judges it whole. The line without the arrow is no replacement: the step runs the check of the plan
+
+Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/plan-revised.test.sh`.
+
+### SC-AK-2411 — `plan-run` of the branch plan runs the replacement, one fingerprint
+
+Given a branch plan whose progress replaces a red check over two lines
+When `plan-run` and `plan-read` read the plan of the branch
+Then the replaced step is green, `PLAN-RUN-END` and `plan-read` give one fingerprint, and `plan-read` has no section «Revisions»
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2412 — a write of plan.md equal to its plan commit passes on an edited disk
+
+Given a committed plan whose checks the write would refuse, and plan.md edited on the disk
+When plan.md is written with the text of its plan commit, then with another text
+Then the first write passes and the other is judged as before
+
+Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
+
+### SC-AK-2417 — plan.md of the own folder returns to the commit by a shell command
+
+Given a task branch with a plan
+When a shell command runs `git restore --source=HEAD --staged --worktree <folder>/plan.md`, on a clean and on an edited plan.md
+And another runs it without `--source`, from another commit, for another folder, with a redirect, with a `GIT_*` variable, or as `git checkout HEAD --`, or writes into plan.md
+Then the first passes the step guard and the guard of discarded edits, and the rest are refused
+
+Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
+
+### SC-AK-2418 — `goal-critic` with the plan fingerprint gets the move to read the grill
+
+Given the roles of the full path, `goal-critic` among them with a reading and a verdict of the plan fingerprint, and the file handed to the owner
+When the exact window opens, then after `goal-critic` read the grill
+Then the first window is refused and the refusal names `plan-read` of the grill; the second passes
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2419 — a run past the limit or in the background gets its move
+
+Given a reading of `qa-engineer` and a run ending with `timeout` on a step, a run with no `PLAN-RUN-END`, and a run within the limit
+When the proofs are judged
+Then the first refusal names the shortening of the check, the second a run in the foreground with an explicit limit, and the third run counts
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2420 — `plan-red` without a session record names the move
+
+Given a plan the roles of the path read and its file handed over
+When `plan-red` runs without `RT_FLOW_TRANSCRIPT`, then with the session record
+Then the first refusal names `RT_FLOW_TRANSCRIPT` and the command; with the record the readings count
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2421 — the window after the hand-off and the window of an epic plan stand
+
+Given a task plan read by the roles, its file handed over and a ready record, and an epic plan read by its roles with its file handed over
+When the exact window of each opens
+Then both pass
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
