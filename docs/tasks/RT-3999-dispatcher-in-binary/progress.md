@@ -64,12 +64,12 @@ Rewritten by every session, not appended to.
 - **В ключ запомненной проверки входят каталог nvm и предел проверки** — без каталога nvm смена
   `NVM_DIR` брала запомненный узел прежнего каталога (SC-AK-2064), без предела проверка под 8 с
   считалась ответом и под 1 с (SC-AK-2067). Affected stage of the plan: 4.
-- **Превышение бюджета: `projects/agent-kit/rust/src/dispatch.rs` 481 строка против «до 300»,
-  `projects/agent-kit/rust/src/probes.rs` 253 против «до 250», `projects/agent-kit/rust/src/main.rs`
-  62 против «до 60»** — ход одного события (проверки команд, путь выхода из слияния, ветки, ответ)
-  читается сверху вниз одной функцией над одним `Event`; вынос журнала и отказа о node в свои модули
-  добавил бы два файла кода сверх восьми и передачу `Event` между модулями. Affected stage of the
-  plan: 2, 4.
+- **Превышение бюджета: `projects/agent-kit/rust/src/dispatch.rs` 413 строк против «до 300»** —
+  после первого круга ревью журнал ушёл в `journal.rs`, сверка образца вызова — в `hook_map.rs`;
+  `main.rs` (60) и `probes.rs` (249) в бюджете. Остаток — ход одного события (проверки команд, путь
+  выхода из слияния, ветки, ответ) и отказ о node над одним `Event`: отказ о node уходит в
+  `answers.rs` только вместе с `Event`, а `answers.rs` стоит на 243 строках из 250. Affected stage of
+  the plan: 2, 4.
 - **Вне следа задачи правлены `projects/agent-kit/src/lib/retired.spec.ts`,
   `projects/agent-kit/assets/hooks/facts.sh` и наборы `binary`, `browser-guard-drivers`, `dispatch`,
   `hooks-branch-limit`, `hooks-broken-command`, `hooks-silent-pass`, `hooks-time-limit`,
@@ -107,6 +107,42 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/flow-script/guard/implementation.md` — привязки вели в снятое тело диспетчера.
 - **Файл добавлен:** `.claude/skills/testing/implementation.md` — привязка вела в снятую `rt_dispatch_missing`.
 - **Файл добавлен:** `tools/doc-paths-allowlist.json` — снятый `answers.sh` и файл фикстуры `zz.txt` названы как имена без файла.
+- **Файл добавлен:** `projects/agent-kit/rust/src/journal.rs` — журнал конца хода вынесен из `dispatch.rs` по находке qa-engineer о двух обязанностях модуля.
+- **Файл добавлен:** `projects/agent-kit/assets/hooks/binary.sh` — снята мёртвая `rt_binary_probe`, заголовок говорит о пробе `rt-kit dispatch --probe`.
+- **Файл добавлен:** `.claude/hooks/binary.sh` — разложенная копия той же правки.
+- **Файл добавлен:** `docs/specs/agent-kit/rust-binary/implementation.md` — привязка вела в снятую `rt_binary_probe`.
+- **Превышение: `projects/agent-kit/assets/hooks/dispatch.sh` исходящие 6 → 3** против «6 → 2» плана —
+  вход подключает `binary.sh`, а для отказа без бинарника ещё `time-limit.sh` и `deny-tail.sh`: отказ
+  пишет ответ в форме события; `utf8.sh` вход не подключает, строка зависимостей плана в этом неверна.
+  Affected stage of the plan: 1.
+- **Превышение: новых файлов кода 9 против «8»** — восемь модулей крейта с `journal.rs` и
+  `tools/check-kit-speed.mjs`; файлы `*_tests.rs` — модульные тесты, их бюджет не считает. Affected
+  stage of the plan: 4.
+- **Первый круг ревью (qa-engineer, goal-critic, product-strategist) — исправлено в ветке:**
+  - ветка со строкой `git push` пропускалась на `git -C . push`, `git -c k=v push`, `git --no-pager push`
+    (qa 1, goal-critic 1) — глобальные флаги git пропускаются, SC-AK-2423 и модульный тест;
+  - git шёл дважды на событие (qa 2, product 6) — верхушка дерева спрашивается только для node, который
+    не подходит, три головы слияния — одним `git cat-file --batch-check`; SC-AK-2448 расширен на
+    упавшую ветку конца хода и подсказку владельца;
+  - временный каталог события был открыт другим (qa 3) — права 0700, модульный тест;
+  - подложенная карта в общем `/tmp` исполнила бы любой файл (qa 4) — хранилище читается и пишется,
+    только если каталог свой и закрыт, новое правило договорённости и модульный тест;
+  - `--count` выносил проверки команд на любом событии (product, дополнение) — отдельно только на
+    входе в сессию, проверки помечает переменная `RT_KIT_PROBE` (goal-critic 3), случай без хранилища
+    в SC-AK-2428;
+  - две обязанности `dispatch.rs` (qa 7) — журнал в `journal.rs`, образец вызова в `hook_map.rs`;
+  - мёртвые `rt_binary_probe` и `rt_node_newest_dir`, проверка `facts.sh` по функции, которую никто не
+    зовёт (qa 8, 9) — функции сняты, проверка зовёт `rt_node_pin_mismatch` хуков git;
+  - строки бюджета и связности (qa 5, 6, goal-critic 4) — записаны превышения выше.
+- **Первый круг ревью — списано с причиной:**
+  - время запуска ветки входит в ветку, а не в накладные расходы (goal-critic 2) — вторая строка судит
+    тем же порогом событие без веток целиком;
+  - логика пина node и в `facts.sh`, и в `probes.rs` (qa 9) — `facts.sh` служит хукам git, которые
+    идут мимо диспетчера; копия оболочки снимается задачей, переносящей эти хуки;
+  - строки плана эпика о признаке вехи G (product 1–4, 8) — вне условий выхода задачи 2, записаны в
+    `docs/plans/fast-kit-engine-findings.md` и ждут слова владельца;
+  - выпуск (product 5) — выпуск задачи идёт после выпуска задачи 1, запуском владельца, как пишет
+    план эпика: каждая задача кончается выпуском пакета; записано в «Оставшийся шаг» PR.
 - **SC-AK-2434 гоняет проверку под пределом 3 с, а не 1 с** — в пуле `run.sh` под нагрузкой соседей
   настоящий node стартовал дольше секунды, и второе событие отказывалось по пределу. Affected stage
   of the plan: 4.

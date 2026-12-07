@@ -3,8 +3,9 @@
 
 use crate::command_line;
 use serde_json::{Value, json};
+use std::ffi::{CString, c_char, c_void};
 use std::fs;
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
@@ -97,7 +98,7 @@ fn build(dir: &Path) -> Map {
     Map {
         branches,
         limiter_ok: usable(&dir.join("time-limit.sh"), &limiter),
-        facts_ok: usable(&dir.join("facts.sh"), &["rt_command_starts", "rt_node_newest_dir"]),
+        facts_ok: usable(&dir.join("facts.sh"), &["rt_command_starts", "rt_node_pin_mismatch"]),
         tail_ok: usable(&dir.join("deny-tail.sh"), &["rt_deny_tail"]),
     }
 }
@@ -139,7 +140,8 @@ fn from_json(value: &Value, dir: &Path, sign: &[Value]) -> Option<Map> {
 pub fn replace(path: &Path, text: &str) {
     // The store directory alone is made: a missing directory above it, `TMPDIR` among them, stays missing.
     let Some(parent) = path.parent() else { return };
-    if fs::create_dir(parent).is_err() && !parent.is_dir() {
+    let _ = fs::DirBuilder::new().mode(0o700).create(parent);
+    if !private(parent) {
         return;
     }
     let part = parent.join(format!(".{}.{}", path.file_name().unwrap_or_default().to_string_lossy(), std::process::id()));
@@ -148,11 +150,51 @@ pub fn replace(path: &Path, text: &str) {
     }
 }
 
+unsafe extern "C" {
+    fn getuid() -> u32;
+    fn regcomp(re: *mut RegexT, pattern: *const c_char, flags: i32) -> i32;
+    fn regexec(re: *const RegexT, text: *const c_char, n: usize, m: *mut c_void, flags: i32) -> i32;
+    fn regfree(re: *mut RegexT);
+}
+
+#[repr(C)]
+struct RegexT([u64; 32]);
+
+/// Whether a call sample, a POSIX extended expression, matches the whole subject, as `[[ =~ ]]` of
+/// bash does; a sample that is not an expression matches nothing.
+pub fn matches(sample: &str, subject: &str) -> bool {
+    let (Ok(p), Ok(s)) = (CString::new(format!("^({sample})$")), CString::new(subject)) else { return false };
+    let mut re = RegexT([0; 32]);
+    // SAFETY: the buffer outsizes `regex_t` of both C libraries, and it is freed once compiled.
+    unsafe {
+        if regcomp(&mut re, p.as_ptr(), 1) != 0 {
+            return false;
+        }
+        let found = regexec(&re, s.as_ptr(), 0, std::ptr::null_mut(), 0) == 0;
+        regfree(&mut re);
+        found
+    }
+}
+
+/// A store directory is trusted only when it is the user's own and closed to others: a map names
+/// the files the binary runs. One of the user's own left open is closed.
+pub fn private(dir: &Path) -> bool {
+    let Ok(meta) = fs::symlink_metadata(dir) else { return false };
+    // SAFETY: `getuid` takes nothing and cannot fail.
+    if !meta.is_dir() || meta.uid() != unsafe { getuid() } {
+        return false;
+    }
+    meta.mode() & 0o077 == 0 || fs::set_permissions(dir, fs::Permissions::from_mode(0o700)).is_ok()
+}
+
 /// The map of the directory: the stored one while the sign holds, else built anew and stored. A
 /// store that cannot be read or written leaves the map built in memory.
 pub fn load(dir: &Path, cache: &Path) -> Map {
     let file = cache.join("map.json");
     let Some(sign) = sign(dir) else { return build(dir) };
+    if cache.exists() && !private(cache) {
+        return build(dir);
+    }
     let stored = fs::read(&file).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok());
     if let Some(map) = stored.and_then(|v| from_json(&v, dir, &sign)) {
         return map;

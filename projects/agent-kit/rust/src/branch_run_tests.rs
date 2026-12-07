@@ -70,3 +70,11 @@ fn no_room_and_no_temporary_directory_are_seen() {
     drop(made);
     assert!(!path.exists());
 }
+
+#[test]
+fn the_scratch_directory_is_closed_to_other_users() {
+    use std::os::unix::fs::PermissionsExt;
+    let base = scratch("closed");
+    let made = Scratch::make(base.to_str().unwrap()).unwrap();
+    assert_eq!(fs::metadata(&made.0).unwrap().permissions().mode() & 0o777, 0o700);
+}

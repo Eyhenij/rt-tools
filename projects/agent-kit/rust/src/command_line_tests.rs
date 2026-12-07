@@ -21,6 +21,16 @@ fn a_longer_word_is_not_the_command() {
 }
 
 #[test]
+fn the_global_options_of_git_do_not_hide_the_command() {
+    assert!(runs("git -C . push origin x", &push()));
+    assert!(runs("git -c core.x=y push", &push()));
+    assert!(runs("git --no-pager push", &push()));
+    assert!(runs("cd x && git -C /a/b --git-dir=.g push", &push()));
+    assert!(!runs("git -C . pushx", &push()));
+    assert!(!runs("git -C . status", &push()));
+}
+
+#[test]
 fn a_subshell_and_a_quoted_string_call_the_branch() {
     assert!(runs("(git push)", &push()));
     assert!(runs("bash -c 'git\tpush'", &push()));

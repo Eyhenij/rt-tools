@@ -3,9 +3,8 @@
 
 use crate::answers::{self, Answers, say};
 use crate::branch_run::{self, Scratch};
-use crate::{command_line, hook_map, input, probes};
+use crate::{command_line, hook_map, input, journal, probes};
 use serde_json::Value;
-use std::ffi::{CString, c_char, c_void};
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
@@ -16,45 +15,6 @@ type Step<T = ()> = Result<T, Done>;
 
 fn var(name: &str) -> Option<String> {
     std::env::var(name).ok().filter(|v| !v.is_empty())
-}
-
-#[repr(C)]
-struct RegexT([u64; 32]);
-unsafe extern "C" {
-    fn regcomp(re: *mut RegexT, pattern: *const c_char, flags: i32) -> i32;
-    fn regexec(re: *const RegexT, text: *const c_char, n: usize, m: *mut c_void, flags: i32) -> i32;
-    fn regfree(re: *mut RegexT);
-}
-
-/// Whether a call sample, a POSIX extended expression, matches the whole subject, as `[[ =~ ]]` of
-/// bash does; a sample that is not an expression matches nothing.
-fn matches(sample: &str, subject: &str) -> bool {
-    let (Ok(p), Ok(s)) = (CString::new(format!("^({sample})$")), CString::new(subject)) else { return false };
-    let mut re = RegexT([0; 32]);
-    // SAFETY: the buffer outsizes `regex_t` of both C libraries, and it is freed once compiled.
-    unsafe {
-        if regcomp(&mut re, p.as_ptr(), 1) != 0 {
-            return false;
-        }
-        let found = regexec(&re, s.as_ptr(), 0, std::ptr::null_mut(), 0) == 0;
-        regfree(&mut re);
-        found
-    }
-}
-
-/// The time now in UTC, as `date -u +%Y-%m-%dT%H:%M:%SZ` writes it.
-fn utc_now() -> String {
-    let secs = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs() as i64);
-    let (days, rest) = (secs.div_euclid(86_400), secs.rem_euclid(86_400));
-    let z = days + 719_468;
-    let era = z.div_euclid(146_097);
-    let doe = z - era * 146_097;
-    let yoe = (doe - doe / 1460 + doe / 36_524 - doe / 146_096) / 365;
-    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-    let mp = (5 * doy + 2) / 153;
-    let (d, m) = (doy - (153 * mp + 2) / 5 + 1, if mp < 10 { mp + 3 } else { mp - 9 });
-    let y = yoe + era * 400 + i64::from(m <= 2);
-    format!("{y:04}-{m:02}-{d:02}T{:02}:{:02}:{:02}Z", rest / 3600, rest / 60 % 60, rest % 60)
 }
 
 /// The smallest `timeout` of the dispatcher entries of the event in the settings of the project;
@@ -83,29 +43,6 @@ fn record_room(record: i64, elapsed: i64) -> i64 {
 fn whole(value: Option<String>, default: u64, ceiling: u64) -> u64 {
     let v = value.filter(|v| v.chars().all(|c| c.is_ascii_digit())).and_then(|v| v.trim_start_matches('0').parse().ok()).unwrap_or(0);
     if v > 0 { v.min(ceiling) } else { default.min(ceiling) }
-}
-
-/// The journal of the turn exit in the common directory of git: the one call of git of an event.
-fn journal_file() -> Option<PathBuf> {
-    let top = PathBuf::from(var("RT_HOOK_CWD").or_else(|| var("CLAUDE_PROJECT_DIR")).unwrap_or_else(|| ".".into()));
-    let out = Command::new("git").arg("-C").arg(&top).args(["rev-parse", "--git-common-dir"]).stderr(Stdio::null()).output().ok();
-    let common = out.filter(|o| o.status.success()).map(|o| String::from_utf8_lossy(&o.stdout).trim_end_matches('\n').to_string());
-    common.filter(|c| !c.is_empty()).map(|c| top.join(c).join("rt-kit/turn-exit.log"))
-}
-
-fn write_line(file: &Path, line: &str) {
-    use std::io::Write;
-    if file.parent().is_some_and(|d| std::fs::create_dir_all(d).is_ok()) {
-        let open = std::fs::OpenOptions::new().create(true).append(true).open(file);
-        let _ = open.and_then(|mut f| writeln!(f, "{}\t{line}", utc_now()));
-    }
-}
-
-/// A line of the journal written from outside an event: the panic of the dispatcher.
-pub fn journal_line(line: &str) {
-    if let Some(file) = journal_file() {
-        write_line(&file, line);
-    }
 }
 
 /// The store of the map: `.claude/rt-kit/cache/` of a tree, or, for hooks that stand outside a
@@ -146,12 +83,12 @@ impl Event {
     }
 
     fn journal_file(&mut self) -> Option<PathBuf> {
-        self.journal.get_or_insert_with(journal_file).clone()
+        self.journal.get_or_insert_with(journal::file).clone()
     }
 
     fn journal(&mut self, line: &str) {
         if let Some(file) = self.journal_file() {
-            write_line(&file, line);
+            journal::write(&file, line);
         }
     }
 
@@ -182,11 +119,17 @@ impl Event {
     }
 
     /// Whether a merge, a rebase or a cherry-pick goes on in the repository of the hooks.
+    /// One start of git asks the three heads: a head that stands is answered by its object.
     fn merging(&self) -> bool {
-        ["MERGE_HEAD", "REBASE_HEAD", "CHERRY_PICK_HEAD"].iter().any(|head| {
-            Command::new("git").arg("-C").arg(&self.here).args(["rev-parse", "-q", "--verify", head])
-                .stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
-        })
+        use std::io::Write;
+        let child = Command::new("git").arg("-C").arg(&self.here).args(["cat-file", "--batch-check"])
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn();
+        let Ok(mut child) = child else { return false };
+        if let Some(mut stdin) = child.stdin.take() {
+            let _ = stdin.write_all(b"MERGE_HEAD\nREBASE_HEAD\nCHERRY_PICK_HEAD\n");
+        }
+        let out = child.wait_with_output().map(|o| String::from_utf8_lossy(&o.stdout).into_owned()).unwrap_or_default();
+        out.lines().any(|l| !l.is_empty() && !l.ends_with(" missing"))
     }
 
     fn parses(file: &Path) -> bool {
@@ -276,11 +219,11 @@ fn dispatch(name: &str, here: &Path, cache: &Path, raw: &str) -> Step {
         let probe = probe_limit.unwrap_or(10);
         let (started, deadline) = (ev.started, deadline.unwrap_or(0));
         let left = move || probe.min((deadline - started.elapsed().as_secs() as i64).max(0) as u64);
-        let mut roots = vec![here.join("../..")];
-        if probes::pin(&strict).is_none() {
+        let roots = || {
             let top = Command::new("git").arg("-C").arg(var("RT_HOOK_CWD").unwrap_or_else(|| ".".into())).args(["rev-parse", "--show-toplevel"]).stderr(Stdio::null()).output();
-            roots.extend(top.ok().filter(|o| o.status.success()).map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim_end())));
-        }
+            let top = top.ok().filter(|o| o.status.success()).map(|o| PathBuf::from(String::from_utf8_lossy(&o.stdout).trim_end()));
+            std::iter::once(here.join("../..")).chain(top).collect()
+        };
         match probes::node(&strict, &roots, "20", (&left, probe), &path, &mut store) {
             Ok(Some(dir)) => path = format!("{}:{path}", dir.display()),
             Ok(None) => {}
@@ -358,7 +301,7 @@ fn dispatch(name: &str, here: &Path, cache: &Path, raw: &str) -> Step {
     let called: Vec<_> = branches.iter().filter(|b| b.declarations.iter().any(|d| {
         let (event, rest) = d.split_once(' ').unwrap_or((d, ""));
         let sample = rest.trim_start();
-        event == name && (sample.is_empty() || sample == "*" || sample == ".*" || matches(sample, &subject))
+        event == name && (sample.is_empty() || sample == "*" || sample == ".*" || hook_map::matches(sample, &subject))
     })).filter(|b| !bash_call || command_line::runs(&text, &b.commands)).collect();
     for (number, branch) in called.into_iter().enumerate() {
         let file = branch.path.file_name().map(|f| f.to_string_lossy().into_owned()).unwrap_or_default();
@@ -464,18 +407,7 @@ fn unmet(ev: &mut Event, strict: &Path, (code, have): (i32, String), limit: u64,
 
 /// The lines of the journal of the turn exit written since the last prompt, said at this one.
 fn journal_read(ev: &mut Event, answers: &mut Answers) {
-    let Some(file) = ev.journal_file() else { return };
-    let Ok(text) = std::fs::read_to_string(&file) else { return };
-    let mark = file.with_extension("read");
-    let seen: usize = std::fs::read_to_string(&mark).ok().and_then(|s| s.trim().parse().ok()).unwrap_or(0);
-    let total = text.matches('\n').count();
-    if total <= seen {
-        return;
-    }
-    let lines: Vec<&str> = text.lines().skip(seen).filter(|l| l.contains("движок упал")).map(|l| l.split_once('\t').map_or(l, |(_, r)| r)).collect();
-    let fresh = lines[lines.len().saturating_sub(3)..].join("\n");
-    let _ = std::fs::write(&mark, format!("{total}\n"));
-    if !fresh.is_empty() {
+    if let Some(fresh) = ev.journal_file().and_then(|file| journal::unread(&file)) {
         answers.say(&ev.name, &format!("The previous turn was released by a failure of the exit check, not by the scenario: {fresh}. Measure the branch first — node tools/task-flow-script.mjs measure."));
     }
 }

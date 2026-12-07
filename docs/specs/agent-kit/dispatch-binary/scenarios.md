@@ -72,8 +72,9 @@ Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 ### SC-AK-2423 — a branch with a command line is called on its command inside a chain
 
 Given a branch on `Bash` with `# rt-hook-command: git push`
-When a tool call runs `cd x && git   push origin`
-Then the branch is called
+When a tool call runs `cd x && git   push origin`, `git -C . push origin x`, `git -c core.x=y push`
+or `git --no-pager push`
+Then the branch is called each time
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
@@ -274,8 +275,9 @@ Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 ### SC-AK-2448 — git is started at most once per event
 
 Given a stand-in `git` first in `PATH` that counts its starts
-When a tool call, the end of a turn and a session start come
-Then each event started git at most once
+And a branch of the end of a turn that exits with 3
+When a tool call, the end of a turn, a session start and a prompt of the owner come
+Then each event started git at most once, and the failed branch is written to the journal
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 

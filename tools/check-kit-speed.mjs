@@ -68,25 +68,36 @@ function standIns(dir, log) {
     for (const name of ['node', 'jq', 'sed']) {
         const real = (process.env.PATH ?? '').split(delimiter).map((d) => join(d, name)).find((p) => existsSync(p));
         if (!real) continue;
-        writeFileSync(join(dir, name), `#!/bin/sh\nprintf '%s\\t%s\\n' "${name}" "$*" >>'${log}'\nexec '${real}' "$@"\n`);
+        writeFileSync(join(dir, name), `#!/bin/sh\nprintf '%s\\t%s\\t%s\\n' "${name}" "\${RT_KIT_PROBE:-}" "$*" >>'${log}'\nexec '${real}' "$@"\n`);
         chmodSync(join(dir, name), 0o755);
     }
     return `${dir}${delimiter}${process.env.PATH}`;
 }
 
-/** The starts the stand-ins recorded over the events, the probes of the commands apart. */
+/**
+ * The starts the stand-ins recorded over the events. Only a session start probes the commands anew, so
+ * only its probes are printed apart; a probe on any other event is a start the stored probes failed to spare.
+ */
 function countOver(entry, cwd, events, warm) {
     const dir = mkdtempSync(join(tmpdir(), 'kit-count-'));
     const log = join(dir, 'starts.log');
-    const path = standIns(join(dir, "bin"), log);
-    const env = { PATH: path, CLAUDE_PROJECT_DIR: cwd, RT_KIT_BIN: process.env.RT_KIT_BIN || join(ROOT, ".claude/rt-kit/bin/rt-kit") };
+    const path = standIns(join(dir, 'bin'), log);
+    const env = { PATH: path, CLAUDE_PROJECT_DIR: cwd, RT_KIT_BIN: process.env.RT_KIT_BIN || join(ROOT, '.claude/rt-kit/bin/rt-kit') };
     runOnce(entry, warm, cwd, env);
-    rmSync(log, { force: true });
-    for (const event of events) runOnce(entry, event, cwd, env);
-    const starts = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+    // The binary marks its probes by `RT_KIT_PROBE`; the stand-in writes the mark in the second field.
+    const probe = (line) => line.split('\t')[1] === '1';
+    let counted = 0;
+    let probes = 0;
+    for (const event of events) {
+        rmSync(log, { force: true });
+        runOnce(entry, event, cwd, env);
+        const starts = existsSync(log) ? readFileSync(log, 'utf8').split('\n').filter(Boolean) : [];
+        const apart = event === 'SessionStart' ? starts.filter(probe).length : 0;
+        probes += apart;
+        counted += starts.length - apart;
+    }
     rmSync(dir, { recursive: true, force: true });
-    const probe = (line) => /\trt |"rt |'rt |"rt \\/.test(line) || line.includes('process.stdout.write("rt ');
-    return { counted: starts.filter((l) => !probe(l)).length, probes: starts.filter(probe).length };
+    return { counted, probes };
 }
 
 /** A copy of the entry of this tree with branches that start nothing: the dispatcher alone. */

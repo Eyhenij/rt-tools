@@ -41,7 +41,6 @@
 #   rt_node_installed                the versions of nvm with an executable node, the highest first
 #   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
-#   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
 #   rt_node_pin_mismatch [root]      one line when the pin is too old, or when no installed node
 #                                    serves it and the node of PATH does not either; empty otherwise
 #   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
@@ -428,16 +427,6 @@ rt_node_pinned_dir() {
     rt_node_installed | while IFS= read -r version; do
         rt_node_serves "$version" "$pin" && rt_command_starts "$base/v$version/bin/node" >/dev/null &&
             printf '%s' "$base/v$version/bin" && break
-    done || true
-    return 0
-}
-
-# The bin directory of the highest node under nvm that runs code and is not lower than $1.
-rt_node_newest_dir() {
-    local base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node" version
-    rt_node_installed | while IFS= read -r version; do
-        rt_node_at_least "$version" "$1" || break
-        rt_command_starts "$base/v$version/bin/node" >/dev/null && printf '%s' "$base/v$version/bin" && break
     done || true
     return 0
 }

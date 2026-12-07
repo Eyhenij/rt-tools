@@ -6,6 +6,7 @@ mod command_line;
 mod dispatch;
 mod hook_map;
 mod input;
+mod journal;
 mod probes;
 
 use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
@@ -18,8 +19,7 @@ fn on_panic(event: String, input: String) {
         let text = format!("the hooks judged nothing: rt-kit dispatch {} panicked — {message}.", env!("CARGO_PKG_VERSION"));
         let said = match event.as_str() {
             "Stop" => {
-                let line = format!("движок упал: rt-kit dispatch panicked — {message}");
-                dispatch::journal_line(&line);
+                journal::line(&format!("движок упал: rt-kit dispatch panicked — {message}"));
                 String::new()
             }
             e if answers::refusing(e) => answers::refusal_answer(e, &format!("BLOCKED: {text} {}", answers::TAIL), input::fields(&input).stop_repeated()).unwrap_or_default(),

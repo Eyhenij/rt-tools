@@ -100,7 +100,8 @@ lines of `pnpm run check:kit-speed`.
 - **The streams of a branch are files in a temporary directory of the event, removed on exit.** After
   each branch the directory must still take four bytes for a character of its answer and 4 KB more.
   With no temporary directory, or an answer cut by a full disk, the action is refused with today's
-  words about `TMPDIR`. A process a branch left behind does not hold the dispatcher.
+  words about `TMPDIR`. A process a branch left behind does not hold the dispatcher. Only the user
+  reads the directory, as `mktemp -d` gave: the input holds commands and file text.
 - **A single answer keeps its text and its trailing line breaks fold into one,** as today; several
   answers join into one object by the rules of the domain spec.
 - **The dispatcher asks git at most once per event and reads `.git` only through git.** The
@@ -142,6 +143,9 @@ lines of `pnpm run check:kit-speed`.
   once never let an event read a half-written map.
 - **A map or probe store that cannot be written does not stop the event.** The event is dispatched
   from what was built in memory, and the next event builds it again.
+- **A store directory is trusted only when it is the user's own and closed to others.** The map names
+  the files the binary runs, and a map planted in a shared temporary directory would run any file.
+  A directory of the user's own left open is closed; one of another user is never read or written.
 
 ### The command line of a branch
 
@@ -150,7 +154,9 @@ lines of `pnpm run check:kit-speed`.
 - **A branch with the line is skipped only when none of its commands appears anywhere in the command
   text.** The text and the command are compared with runs of whitespace folded to one space, as a
   sequence of whole words: `git push` appears in `cd x && git   push origin`, not in `git pushx`.
-  A command that appears anywhere, in a chain, a subshell or a quoted string, calls the branch.
+  A command that appears anywhere, in a chain, a subshell or a quoted string, calls the branch. The
+  global options of git between `git` and its subcommand are skipped: `git -C x push`,
+  `git -c k=v push` and `git --no-pager push` all call a branch of `git push`.
 - **A branch without the line is called on any command, as today.** Several lines of one file add up,
   and a line naming no command counts as no line.
 

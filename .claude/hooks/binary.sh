@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/binary.sh · 223235ea842d · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/binary.sh · 6142d2b1c70f · правится надстройкой, не здесь
 # The binary of the kit for the dispatcher. NOT a guard: it has no `rt-hook:` declaration and hooks
-# into no agent event. The dispatcher sources it and calls `rt_binary_probe`, then `rt_binary_unmet`.
+# into no agent event. The entry sources it and, with no binary that answers `rt-kit dispatch --probe`,
+# calls `rt_binary_unmet`.
 #
 # Why it exists. The checks of the kit move into one binary, `rt-kit`, built from the Rust sources of
 # the package: the start of node alone takes the whole budget of an event. `agent-kit sync` lays the
@@ -35,15 +36,6 @@ rt_binary_install() {
     [ -f "$config" ] &&
         found="$(LC_ALL=C sed -n 's/.*"binaryInstall"[[:space:]]*:[[:space:]]*"\([^"\\]*\)".*/\1/p' "$config" 2>/dev/null | head -n 1)"
     printf '%s' "${found:-npx agent-kit sync}"
-}
-
-# Sets `rt_dispatch_nobin` to the path of a binary that is missing or does not run; empty — it runs.
-# $1 — the root of the tree.
-rt_binary_probe() {
-    local path="${RT_KIT_BIN:-$1/.claude/rt-kit/bin/rt-kit}" said=""
-    rt_dispatch_nobin=""
-    [ -x "$path" ] && said="$("$path" --version 2>/dev/null)"
-    case "$said" in "rt-kit "*) ;; *) rt_dispatch_nobin="$path" ;; esac
 }
 
 # The refusal of an event with no runnable binary; the install command alone in the call passes.

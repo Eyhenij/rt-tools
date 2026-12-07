@@ -2,7 +2,7 @@
 //! event: a pipe would hold the dispatcher until the last process a branch started closed it.
 
 use std::fs::{self, File};
-use std::os::unix::process::ExitStatusExt;
+use std::os::unix::{fs::DirBuilderExt, process::ExitStatusExt};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc;
@@ -84,7 +84,8 @@ impl Scratch {
         let base = if base.is_empty() { "/tmp" } else { base };
         for n in 0..100u32 {
             let dir = Path::new(base).join(format!("rt-dispatch.{}.{n}", std::process::id()));
-            if fs::create_dir(&dir).is_ok() {
+            // Only its owner reads it, as `mktemp -d` gave: the input of the event holds commands and file text.
+            if fs::DirBuilder::new().mode(0o700).create(&dir).is_ok() {
                 return Some(Scratch(dir));
             }
         }

@@ -22,7 +22,8 @@ pub fn which(name: &str, path: &str) -> Option<PathBuf> {
 /// past the limit) and what it printed.
 pub fn limited(program: &Path, args: &[&str], limit: u64, path: &str) -> (i32, String) {
     let mut command = Command::new(program);
-    command.args(args).env("PATH", path).stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).process_group(0);
+    // `RT_KIT_PROBE` marks the start as a probe for the count of `check:kit-speed`.
+    command.args(args).env("PATH", path).env("RT_KIT_PROBE", "1").stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::null()).process_group(0);
     let Ok(mut child) = command.spawn() else { return (127, String::new()) };
     let group = child.id() as i32;
     let mut out = child.stdout.take();
@@ -144,8 +145,9 @@ pub fn newest_dir(floor: &str, limit: Limit, path: &str) -> Option<PathBuf> {
 
 /// The node of the event: `Ok` with the nvm directory to put first in `PATH`, or `None` when the
 /// node of `PATH` serves; `Err` with the code and the answer of the node of `PATH` when none serves.
-/// The pin of the strict root judges; with none, the floor, and the pins of the other roots help.
-pub fn node(strict: &Path, roots: &[PathBuf], floor: &str, (limit, probe): (Limit, u64), path: &str, store: &mut Store) -> Result<Option<PathBuf>, (i32, String)> {
+/// The pin of the strict root judges; with none, the floor, and the pins of the other roots help:
+/// they are asked only when the node of `PATH` does not serve, as one of them costs a start of git.
+pub fn node(strict: &Path, roots: &dyn Fn() -> Vec<PathBuf>, floor: &str, (limit, probe): (Limit, u64), path: &str, store: &mut Store) -> Result<Option<PathBuf>, (i32, String)> {
     let pinned = pin(strict);
     if pin_old(pinned.as_deref()) {
         return Err((1, String::new()));
@@ -163,7 +165,7 @@ pub fn node(strict: &Path, roots: &[PathBuf], floor: &str, (limit, probe): (Limi
     let chosen = match &said {
         Ok(have) if fits(have) => None,
         _ if pinned.is_some() => Some(pinned_dir(strict, limit, path).ok_or(())),
-        _ => Some(roots.iter().filter_map(|r| pinned_dir(r, limit, path))
+        _ => Some(roots().iter().filter_map(|r| pinned_dir(r, limit, path))
             .find(|d| d.parent().and_then(|v| v.file_name()).and_then(|v| v.to_string_lossy().strip_prefix('v').map(|v| at_least(v, floor))).unwrap_or(false))
             .or_else(|| newest_dir(floor, limit, path)).ok_or(())),
     };
@@ -215,7 +217,7 @@ impl Store {
     /// starts empty.
     pub fn load(cache: &Path, fresh: bool) -> Store {
         let file = cache.join("probes.json");
-        let stored = if fresh { None } else { std::fs::read(&file).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) };
+        let stored = if fresh || !crate::hook_map::private(cache) { None } else { std::fs::read(&file).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) };
         let entries = stored.filter(|v| v["version"] == VERSION).and_then(|v| v["entries"].as_object().cloned()).unwrap_or_default();
         Store { file, entries, changed: fresh }
     }

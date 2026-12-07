@@ -102,3 +102,13 @@ fn the_start_orders_by_place_and_other_events_by_name() {
     assert_eq!(order("SessionStart"), vec!["c.sh", "b.sh", "a.sh"]);
     assert_eq!(order("PreToolUse"), vec!["a.sh", "b.sh", "c.sh"]);
 }
+
+#[test]
+fn an_open_store_of_the_user_is_closed_and_trusted() {
+    use std::os::unix::fs::PermissionsExt;
+    let (_, cache) = dirs("private");
+    fs::set_permissions(&cache, fs::Permissions::from_mode(0o755)).unwrap();
+    assert!(private(&cache));
+    assert_eq!(fs::metadata(&cache).unwrap().permissions().mode() & 0o777, 0o700);
+    assert!(!private(&cache.join("absent")));
+}

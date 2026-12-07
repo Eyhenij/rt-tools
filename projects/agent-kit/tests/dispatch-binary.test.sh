@@ -185,6 +185,12 @@ report "SC-AK-2422 — ветка со строкой команды не поз
 report "SC-AK-2424 — ветка без строки команды позвана на любой" "$(called | grep -c any)" 1
 run_ev PreToolUse "$(bash_input 'cd x && git   push origin')" PATH="$PATH_REAL"
 report "SC-AK-2423 — своя команда внутри цепочки зовёт ветку" "$(called)" 'any push'
+pushes=''
+for cmd in 'git -C . push origin x' 'git -c core.x=y push' 'git --no-pager push'; do
+    run_ev PreToolUse "$(bash_input "$cmd")" PATH="$PATH_REAL"
+    pushes="$pushes$(called | grep -c push)"
+done
+report "SC-AK-2423 — глобальные флаги git не прячут команду" "$pushes" 111
 run_ev PreToolUse "$(bash_input 'git pushx')" PATH="$PATH_REAL"
 report "SC-AK-2432 — слово длиннее команды ветку не зовёт" "$(called)" 'any'
 clear_branches
@@ -308,20 +314,29 @@ report "SC-AK-2447 — ответ кончается одним переводо
 
 # --- SC-AK-2448 — git не чаще раза на событие -------------------------------------------------------
 clear_branches
-branch judge '' 'PreToolUse .*' 'Stop' 'SessionStart startup'
+# Ветка конца хода падает: диспетчер пишет журнал, а на подсказке владельца его читает — тот же git
+# не должен идти вторым запуском рядом с вопросом о верхушке дерева или о слиянии.
+branch judge '' 'PreToolUse .*' 'SessionStart startup' 'UserPromptSubmit'
+branch stopfail 'exit 3' 'Stop'
 GLOG="$TMP/git-starts"
 with_node git
 rm -f "$TMP/bin-git/git"
 stand_in "$TMP/bin-git" git "$GLOG" "$(command -v git)"
 gits=''
-for ev in PreToolUse Stop SessionStart; do
-    case "$ev" in PreToolUse) in="$(bash_input ls)" ;; Stop) in="$(stop_input)" ;; *) in="$(start_input)" ;; esac
+for ev in PreToolUse Stop SessionStart UserPromptSubmit; do
+    case "$ev" in
+        PreToolUse) in="$(bash_input ls)" ;;
+        Stop) in="$(stop_input)" ;;
+        UserPromptSubmit) in="$("$JQ" -cn --arg w "$REPO" '{session_id:"s",prompt:"дальше",cwd:$w}')" ;;
+        *) in="$(start_input)" ;;
+    esac
     rm -f "$GLOG"
     run_ev "$ev" "$in" PATH="$TMP/bin-git"
     n="$(cat "$GLOG" 2>/dev/null | wc -l | tr -d ' ')"
     gits="$gits $ev:$([ "${n:-0}" -le 1 ] && echo не-больше-раза || echo "$n")"
 done
-report "SC-AK-2448 — git запущен не больше раза на событие" "$gits" ' PreToolUse:не-больше-раза Stop:не-больше-раза SessionStart:не-больше-раза'
+report "SC-AK-2448 — git запущен не больше раза на событие" "$gits" ' PreToolUse:не-больше-раза Stop:не-больше-раза SessionStart:не-больше-раза UserPromptSubmit:не-больше-раза'
+report "SC-AK-2448 — упавшая ветка конца хода записана в журнал" "$(grep -c 'движок упал: stopfail.sh exited 3' "$REPO/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
 
 # --- SC-AK-2449 — node под nvm доходит до ветки -----------------------------------------------------
 clear_branches
@@ -369,6 +384,13 @@ report "SC-AK-2427 — нагруженная машина: красно, наг
     "$scode $(printf '%s' "$said" | grep -c 'load 12 on 10 cores') $(printf '%s' "$said" | grep -cE '[0-9]\.[0-9]{3} s')" '1 4 0'
 speed "$NODE" "$SPEED" --count
 report "SC-AK-2428 — один диспетчер не запускает node, jq и sed" "$scode $(printf '%s' "$said" | grep -o '^count: [0-9]*')" '0 count: 0'
+# Хранилище проверок, которое не пишется, — тот же отказ запоминания, ради которого задача: проверки
+# команд на вызове и конце хода счёт считает, отдельно печатает только проверки входа в сессию.
+printf '#!/bin/sh\nd="$RT_KIT_HOOKS/../rt-kit"\n[ -n "$RT_KIT_HOOKS" ] && { rm -rf "$d/cache"; chmod a-w "$d"; }\nexec "%s" "$@"\n' "$RT_KIT_BIN" >"$TMP/no-store"
+chmod +x "$TMP/no-store"
+speed RT_KIT_BIN="$TMP/no-store" "$NODE" "$SPEED" --count
+report "SC-AK-2428 — проверки без хранилища на вызове и конце хода посчитаны" \
+    "$scode $(printf '%s' "$said" | grep -cE '^count: [1-9]')" '1 1'
 speed RT_KIT_LOAD=12 RT_KIT_CORES=10 "$NODE" "$SPEED" --count
 report "SC-AK-2442 — счёт не смотрит нагрузку" "$scode $(printf '%s' "$said" | grep -o '^count: [0-9]*')" '0 count: 0'
 speed "$NODE" "$SPEED" --row suites-package
