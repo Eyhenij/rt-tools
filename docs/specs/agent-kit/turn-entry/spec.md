@@ -1,6 +1,6 @@
 # The handover of a session and the entry into a new one
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Procedures:** none
 **Laws:** `work-conduct`, `verifiability`
@@ -43,7 +43,8 @@ session.
 - **The handover of a session is written before the squeeze of the context, not by the hand of the
   executor.** The squeeze comes at times when there is nobody to remind: at night or in the middle of
   a long turn. Without the record at that minute the session loses the handover whole — there is
-  nobody left to write it, and after the squeeze there is nothing to retell.
+  nobody left to write it, and after the squeeze there is nothing to retell. The same hook answers
+  with the instructions for the summary of the squeeze; the subdomain `start-output` names them.
 - **The hook of the handover adds nothing of its own.** The state and the next step it takes from the
   progress of the work, the branch and the uncommitted from the tree. Work outside a task folder gets
   a handover without a state: an invented state is worse than a missing one.
@@ -54,8 +55,8 @@ session.
 - **The keys of the progress of the work are read under two names, English and Russian.** The section
   "where we stand", the state, the stage and the next step stand in the samples of the package in
   English, and in the folders of the tree before the translation in Russian. The handover is gathered
-  from both the same, and a progress of the work that outgrew the threshold is cut by the section
-  under either of the two names.
+  from both the same, and the section "where we stand" is found at the start under either of the two
+  names.
 - **While a push set of this copy runs, the handover goes to the file outside the tree.** A section
   written into the progress under the set makes the copy dirty, and the set ends not judged. The set
   is known by the number of its process in the git directory and by the command of that process: a
@@ -69,7 +70,9 @@ session.
   be lost to a session that ends with no squeeze, and the stale section would come back.
 - **The handover of the past session arrives in the context at the launch, it is not put into the
   chat by hand.** Written by the hook and read by nobody, it equals one not written: the next session
-  knows nothing of it and starts from an empty place.
+  knows nothing of it and starts from an empty place. It arrives as text within its ceiling and as its
+  path over it; the ceiling and the place in the start output are named by the subdomain
+  `start-output`.
 - **The handover is taken by the name of the current branch.** There are as many handovers in the
   directory as there were branches; a foreign one served as one's own describes work that is not in
   this tree.
@@ -78,7 +81,8 @@ session.
   session into a review of the hook.
 - **The map of the turn arrives in the context at the same launch as the handover.** A session that
   knows the task and does not know the order goes to read the rule whole — that is, pays with the
-  window for what is already written down.
+  window for what is already written down. The map arrives as text within the rest of the ceiling of
+  its hook and as its path over it.
 - **The exits of a turn and the line about the boundary of a state are read under two names: English
   and Russian.** The map of the package is written in English, and the rule and the law are
   translated by tasks of their own; a tree with a Russian map of its own is not left without the
@@ -210,13 +214,14 @@ from the root of the current tree.
 
 ## Open questions
 
-- **Q-1. The limit of the size of the handover served.** A handover is sometimes long, and the window
-  after a squeeze is narrow. The number is assigned by the plan and checked by a scenario; diverged
-  from the expectation of the owner, it is edited in one place.
 - **Q-2. The lifetime of the file of the handover.** A handover outlives the branch, and nobody
   cleans the directory.
 
 ## History of changes
+
+- 2026-12-06 — the handover and the map arrive within their start ceilings, by path over them; the
+  hook before the squeeze answers with the instructions for the summary. `Q-1` is closed: the ceiling
+  of the handover is 4 500 characters, named by the subdomain `start-output`.
 
 - 2026-11-24 — the map names the owner's stop word as an end of a turn again, next to Esc.
 - 2026-11-22 — the second end of a turn in the map is the owner's interrupt by Esc, «the owner

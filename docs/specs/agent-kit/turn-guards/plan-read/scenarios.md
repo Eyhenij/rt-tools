@@ -371,7 +371,7 @@ Then the item stands in it as one line with both parts of the reason, and the re
 
 Covered: `projects/agent-kit/tests/plan-revised.test.sh`.
 
-### SC-AK-2340 — `plan-red` without the owner's answer writes the ready record
+### SC-AK-2400 — `plan-red` without the owner's answer writes the ready record
 
 Given a plan the roles of the path read, with red checks, and a record with no answer of the owner
 When `plan-red` runs, then runs again with a check green, without the reading, and a shell command and a plan run write the ready record
@@ -379,7 +379,7 @@ Then the first writes the ready record with the fingerprint and the red output, 
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
 
-### SC-AK-2341 — a window without a ready record of the current text is refused
+### SC-AK-2401 — a window without a ready record of the current text is refused
 
 Given a task plan read by the roles of the path and handed to the owner
 When the window of the exact form is asked with no ready record, with a record of another fingerprint, with one of the current text, and on the light path with none
@@ -387,7 +387,7 @@ Then the first, the second and the fourth are refused and the refusal names `pla
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh`.
 
-### SC-AK-2342 — the window is not asked twice about one text
+### SC-AK-2402 — the window is not asked twice about one text
 
 Given a task plan with a ready record of its current text
 When the window is asked while the mark holds the text, after an approving answer of an exact window about it, after «Не одобряю», and a window not about a plan and the exit from plan mode are asked
@@ -395,7 +395,7 @@ Then the first two are refused, the second names `plan-red`, the third stands, a
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
 
-### SC-AK-2343 — after the window `plan-red` writes the mark by the ready record
+### SC-AK-2403 — after the window `plan-red` writes the mark by the ready record
 
 Given a ready record of the current text and the owner's answer of the exact window after the calls of the roles of the path
 When `plan-red` runs; then with the answer already in the record before the first run; then with an answer about the former fingerprint
@@ -403,7 +403,7 @@ Then the first writes the mark with the red output of the record and runs no che
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
 
-### SC-AK-2344 — the roles of the path are named in one place
+### SC-AK-2404 — the roles of the path are named in one place
 
 Given a tree with the three role files on the main branch
 When the roles of the path are read with no settings, with `planRolesCommand` answering `none`, with `rolesOff`, with a role file removed, and an answer comes after two or three role calls
@@ -411,7 +411,7 @@ Then the full path has three roles and the light path `qa-engineer`, minus `role
 
 Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
 
-### SC-AK-2345 — a mark file that does not hold the text lifts no judgment
+### SC-AK-2405 — a mark file that does not hold the text lifts no judgment
 
 Given a plan without a decision and a mark file of another text, then of the written text
 When plan.md is written and `plan-red` runs, and a plan declares new a scenario number the work added after the plan commit

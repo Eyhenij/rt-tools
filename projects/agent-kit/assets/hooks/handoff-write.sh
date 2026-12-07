@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreCompact .*
-# Requires: hooks/profile-check.sh
+# Requires: hooks/profile-check.sh, hooks/facts-start.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
 #
 # A session ends in two ways: the executor brings the work to a point and writes the handover
@@ -104,16 +104,53 @@ stage="$(line_of 'Stage|Этап')"
 next_step="$(line_of 'Next step|Следующий шаг')"
 pull="$(line_of 'PR')"
 
-uncommitted="$(git status --short 2>/dev/null | head -20)"
+# The first ten lines of a list and how many are left out: the handover keeps within its start
+# ceiling while a stage holds many uncommitted files, and the rest is a command away.
+first_ten() {
+    local all count
+    all="$(cat)"
+    [ -n "$all" ] || return 0
+    count="$(printf '%s\n' "$all" | wc -l | tr -d ' ')"
+    printf '%s\n' "$all" | head -10
+    [ "$count" -gt 10 ] && printf '… and %s more\n' "$((count - 10))"
+    return 0
+}
+
+uncommitted="$(git status --short 2>/dev/null | first_ten)"
 [ -z "$uncommitted" ] && uncommitted='none'
 
-ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | head -20)"
+ahead="$(git log --oneline origin/main..HEAD 2>/dev/null | first_ten)"
 [ -z "$ahead" ] && ahead='no commits over the main branch'
 
 target="$root/$handoff_dir/$handoff_name.md"
 
 # The heading of the section in the progress: the previous handover is found by it.
 section='## Handover of the session'
+
+# The answer of the hook is the instructions for the summary of the compaction: the host passes the
+# plain text of a hook before compaction to the summary, and the summary is the first text the session
+# reads after it. It holds only what it was told to keep, so it is told three things: the order to load
+# the rules of the beginning, opening the text; the path of the handover; the state and the next step.
+# A manual compaction gets the same text: the words the owner typed after the command stay theirs, the
+# host adds these to them. The text keeps within its ceiling — the host cuts an answer past its limit
+# and takes the tail — so the state and the next step are cut first.
+#   rt_handoff_instructions <path of the handover, from the root of the copy>
+rt_handoff_instructions() {
+    local names="" rule cut=300
+    # shellcheck disable=SC1091
+    if . "$rt_hooks_dir/facts-start.sh" 2>/dev/null; then
+        for rule in $(rt_start_rules "$root"); do
+            names="${names}${names:+ and }\`$rule\`"
+        done
+    fi
+    [ -n "$names" ] && printf 'First, before any other call: load the rules %s by the tool Skill.\n' "$names"
+    printf 'Instructions for the summary of this compaction: open the summary with the line above, word for word. Name the handover `%s` as the first file to read after the compaction' "$1"
+    if [ -n "$state" ]; then
+        printf '; keep the state «%s»' "${state:0:$cut}"
+        [ -n "$next_step" ] && printf ' and the next step «%s»' "${next_step:0:$cut}"
+    fi
+    printf '.\n'
+}
 
 # The handover is assembled into a temporary file: the section and the fallback path write one and
 # the same thing, and no second assembly is made for the second place.
@@ -196,6 +233,7 @@ if [ -n "$progress" ] && [ -f "$progress" ] && ! push_running; then
         && { [ "$(head -1 "$target" 2>/dev/null)" = "$under_set" ] && rm -f "$target"; }
 
     rm -f "$scratch" "$kept"
+    rt_handoff_instructions "$tasks_dir/$branch/progress.md"
     exit 0
 fi
 
@@ -212,9 +250,10 @@ if [ -n "$progress" ] && [ -f "$progress" ]; then
       if [ -n "$earlier" ]; then printf '\n%s\n\n%s\n' "$by_hand" "$earlier"; fi; } > "$target.rt-handoff" 2>/dev/null \
         && mv "$target.rt-handoff" "$target" 2>/dev/null || rm -f "$target.rt-handoff"
     rm -f "$scratch"
+    rt_handoff_instructions "$handoff_dir/$handoff_name.md"
     exit 0
 fi
 
-mv "$scratch" "$target" 2>/dev/null || rm -f "$scratch"
+mv "$scratch" "$target" 2>/dev/null && rt_handoff_instructions "$handoff_dir/$handoff_name.md" || rm -f "$scratch"
 
 exit 0

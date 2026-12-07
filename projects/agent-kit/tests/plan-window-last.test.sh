@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2344 и SC-AK-2345: роли пути названы в одном месте, `PATH_ROLES`, а запись plan.md и
+# Сценарии SC-AK-2404 и SC-AK-2405: роли пути названы в одном месте, `PATH_ROLES`, а запись plan.md и
 # `plan-red` пропускают суд решения, причины и заявлений только при отметке, которая держит текст.
 # Заявления судятся на коммите начала работы, на первой записи — на HEAD.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -13,7 +13,7 @@ unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_FLOW_TASKS_DIR
 FLOW_PLAN="$CHECKS/flow-plan.mjs"
 G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
 
-# --- SC-AK-2344 — набор ролей пути: полный, лёгкий, минус rolesOff и роли без файла ------------------
+# --- SC-AK-2404 — набор ролей пути: полный, лёгкий, минус rolesOff и роли без файла ------------------
 P="$TMP/paths"
 mkdir -p "$P/.claude/rt-kit" "$P/.claude/agents" && (cd "$P" && git init -q -b main)
 for r in product-strategist goal-critic qa-engineer; do printf '# %s\n' "$r" >"$P/.claude/agents/$r.md"; done
@@ -25,11 +25,11 @@ roles_of() {
     (cd "$P" && git add -A && "${G[@]}" commit -qm s --allow-empty)
     node --input-type=module -e "console.log((await import('$FLOW_PLAN')).pathRoles('$P', 'план').join(' ') || 'никто')" 2>&1
 }
-report "SC-AK-2344 — полный путь — три роли" "$(roles_of '')" 'product-strategist goal-critic qa-engineer'
-report "SC-AK-2344 — лёгкий путь — qa-engineer" "$(roles_of '{"planRolesCommand":"echo none #"}')" 'qa-engineer'
-report "SC-AK-2344 — rolesOff главной ветки снимает роль" "$(roles_of '' '{"rolesOff":["goal-critic"]}')" 'product-strategist qa-engineer'
+report "SC-AK-2404 — полный путь — три роли" "$(roles_of '')" 'product-strategist goal-critic qa-engineer'
+report "SC-AK-2404 — лёгкий путь — qa-engineer" "$(roles_of '{"planRolesCommand":"echo none #"}')" 'qa-engineer'
+report "SC-AK-2404 — rolesOff главной ветки снимает роль" "$(roles_of '' '{"rolesOff":["goal-critic"]}')" 'product-strategist qa-engineer'
 (cd "$P" && git rm -q .claude/agents/product-strategist.md)
-report "SC-AK-2344 — роль без файла снята" "$(roles_of '')" 'goal-critic qa-engineer'
+report "SC-AK-2404 — роль без файла снята" "$(roles_of '')" 'goal-critic qa-engineer'
 # Ответ после вызовов ролей $1 (буквы p, g, q) — его uuid или «нет».
 answer_after() {
     node --input-type=module -e "
@@ -39,11 +39,11 @@ const names = { p: 'product-strategist', g: 'goal-critic', q: 'qa-engineer' };
 const answer = { type: 'user', uuid: 'a1', toolUseResult: { answers: { 'Одобряете план RT-1?': 'Одобряю план RT-1' } } };
 console.log(approvingEntry([...process.argv[1].split('').map((c) => role(names[c])), answer], 'RT-1')?.uuid ?? 'нет');" "$1" 2>&1
 }
-report "SC-AK-2344 — ответ после трёх ролей полного пути засчитан" "$(answer_after pgq)" a1
-report "SC-AK-2344 — ответ без qa-engineer не засчитан" "$(answer_after pg)" нет
-report "SC-AK-2344 — имена ролей пути стоят в одной строке движка" "$(grep -c "'goal-critic'" "$FLOW_PLAN")" 1
+report "SC-AK-2404 — ответ после трёх ролей полного пути засчитан" "$(answer_after pgq)" a1
+report "SC-AK-2404 — ответ без qa-engineer не засчитан" "$(answer_after pg)" нет
+report "SC-AK-2404 — имена ролей пути стоят в одной строке движка" "$(grep -c "'goal-critic'" "$FLOW_PLAN")" 1
 
-# --- SC-AK-2345 — запись plan.md и plan-red судят текст, который отметка не держит ---------------------
+# --- SC-AK-2405 — запись plan.md и plan-red судят текст, который отметка не держит ---------------------
 R="$TMP/tree" BR=RT-1-probe F=docs/tasks/RT-1-probe
 HEADER='# Plan
 
@@ -76,37 +76,37 @@ written() {
 }
 has() { case "$1" in *"$2"*) echo названо ;; *) echo "${1:-молчит}" ;; esac; }
 mark "$(hash_of 'другой текст')"
-report "SC-AK-2345 — отметка другого текста — запись судит решение" "$(has "$(written "$BARE")" 'the section «Решение» («Decision») is not there')" названо
+report "SC-AK-2405 — отметка другого текста — запись судит решение" "$(has "$(written "$BARE")" 'the section «Решение» («Decision») is not there')" названо
 mark "$(hash_of "$BARE")"
-report "SC-AK-2345 — отметка держит записываемый текст — запись не судится" "$(written "$BARE")" ''
+report "SC-AK-2405 — отметка держит записываемый текст — запись не судится" "$(written "$BARE")" ''
 jq -cn --arg h "$(hash_of "$BARE")" --arg p "$F/plan.md" '{planSha256:$h,planPath:$p}' >"$R/.git/rt-kit/approval/$BR.json"
-report "SC-AK-2345 — файл отметки с отпечатком текста, без ответа и места — запись судит решение" "$(has "$(written "$BARE")" 'the section «Решение» («Decision») is not there')" названо
+report "SC-AK-2405 — файл отметки с отпечатком текста, без ответа и места — запись судит решение" "$(has "$(written "$BARE")" 'the section «Решение» («Decision») is not there')" названо
 red() { (cd "$R" && node "$CHECKS/task-flow-script.mjs" plan-red 2>&1); }
 mark "$(hash_of 'другой текст')"
-report "SC-AK-2345 — отметка не держит текст — plan-red судит решение" "$(has "$(red)" 'the section «Решение» («Decision») is not there')" названо
+report "SC-AK-2405 — отметка не держит текст — plan-red судит решение" "$(has "$(red)" 'the section «Решение» («Decision») is not there')" названо
 mark "$(hash_of "$BARE")"
-report "SC-AK-2345 — держащая отметка — plan-red решение не судит" "$(red | grep -c 'the section «Решение»')" 0
+report "SC-AK-2405 — держащая отметка — plan-red решение не судит" "$(red | grep -c 'the section «Решение»')" 0
 # Номер, который работа записала заголовком после коммита плана, на коммите начала работы свободен.
 rm -f "$R/.git/rt-kit/approval/$BR.json"
 mkdir -p "$R/docs/specs/x" && printf '### SC-AK-90001 — проба\n' >"$R/docs/specs/x/scenarios.md"
 (cd "$R" && git add -A && "${G[@]}" commit -qm work)
-report "SC-AK-2345 — заявления судятся на коммите начала работы" "$(written "$CLAIMED")" ''
+report "SC-AK-2405 — заявления судятся на коммите начала работы" "$(written "$CLAIMED")" ''
 (cd "$R" && git checkout -q -b RT-2-first main && mkdir -p docs/specs/x && printf '### SC-AK-90001 — проба\n' >docs/specs/x/scenarios.md && git add -A && "${G[@]}" commit -qm work)
 first() {
     jq -cn --arg f "$R/docs/tasks/RT-2-first/plan.md" --arg c "$CLAIMED" --arg d "$R" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Write",tool_input:{file_path:$f,content:$c},cwd:$d}' |
         (cd "$R" && node "$FLOW_PLAN" written 2>&1)
 }
-report "SC-AK-2345 — первая запись судит заявления на HEAD" "$(has "$(first)" 'declares SC-AK-90001 new')" названо
+report "SC-AK-2405 — первая запись судит заявления на HEAD" "$(has "$(first)" 'declares SC-AK-90001 new')" названо
 # plan-red судит заявления на коммите начала работы: SC-AK-90004 там уже есть, SC-AK-90005 работа записала позже.
 C=docs/tasks/RT-4-claims
 (cd "$R" && git checkout -q -b RT-4-claims main && mkdir -p "$C" docs/specs/y && printf '### SC-AK-90004 — проба\n' >docs/specs/y/scenarios.md &&
     printf '%s' "$BARE" >"$C/plan.md" && git add -A && "${G[@]}" commit -qm plan && printf '### SC-AK-90005 — проба\n' >>docs/specs/y/scenarios.md && git add -A && "${G[@]}" commit -qm work)
 jq -cn --arg h "$(hash_of 'другой текст')" --arg r "$TMP/x.jsonl" --arg p "$C/plan.md" '{answer:"Одобряю план RT-4",place:{record:$r,uuid:"u"},planSha256:$h,planPath:$p}' >"$R/.git/rt-kit/approval/RT-4-claims.json"
 claimed() { printf '%s' "${CLAIMED/SC-AK-90001/$1}" >"$R/$C/plan.md" && (cd "$R" && git add -A && "${G[@]}" commit -qm "claims $1") && red; }
-report "SC-AK-2345 — отметка не держит текст — plan-red отказывает ложному заявлению" "$(has "$(claimed SC-AK-90004)" 'declares SC-AK-90004 new')" названо
-report "SC-AK-2345 — plan-red судит заявления на коммите начала работы, не на HEAD" "$(claimed SC-AK-90005 | grep -c 'declares SC-AK-90005')" 0
+report "SC-AK-2405 — отметка не держит текст — plan-red отказывает ложному заявлению" "$(has "$(claimed SC-AK-90004)" 'declares SC-AK-90004 new')" названо
+report "SC-AK-2405 — plan-red судит заявления на коммите начала работы, не на HEAD" "$(claimed SC-AK-90005 | grep -c 'declares SC-AK-90005')" 0
 
-# --- SC-AK-2340, SC-AK-2343 — plan-red до окна пишет запись готовности, после окна — отметку ------------
+# --- SC-AK-2400, SC-AK-2403 — plan-red до окна пишет запись готовности, после окна — отметку ------------
 # Дерево: на главной один файл роли, `qa-engineer`, — он и есть роли пути; на ветке план с красной проверкой.
 W="$TMP/red" WB=RT-3-red WF=docs/tasks/RT-3-red
 mkdir -p "$W/.claude/agents" && cd "$W" || exit 1
@@ -145,43 +145,43 @@ READY="$W/.git/rt-kit/ready/$WB.json" MARK="$W/.git/rt-kit/approval/$WB.json"
 field() { jq -r "$2" "$1" 2>/dev/null || echo нет; }
 wsession s1
 out="$(wred)"
-report "SC-AK-2340 — без чтения ролей пути записи готовности нет" "$(has "$out" 'no ready record'),$([ -e "$READY" ] && echo есть || echo нет)" 'названо,нет'
+report "SC-AK-2400 — без чтения ролей пути записи готовности нет" "$(has "$out" 'no ready record'),$([ -e "$READY" ] && echo есть || echo нет)" 'названо,нет'
 wread
 out="$(wred)"
-report "SC-AK-2340 — роли прочли, проверка красная — запись готовности, без отметки, код 0" \
+report "SC-AK-2400 — роли прочли, проверка красная — запись готовности, без отметки, код 0" \
     "$(field "$READY" .planSha256 | cut -c1-12),$(field "$READY" '.red["1.1"]' | cut -c1-6),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" \
     "$(weng plan-read "$WF/plan.md" | head -1 | cut -d' ' -f2 | cut -c1-12),exit 1,нет,0"
-report "SC-AK-2340 — без ответа plan-red называет plan-window" "$(has "$out" 'plan-window')" названо
+report "SC-AK-2400 — без ответа plan-red называет plan-window" "$(has "$out" 'plan-window')" названо
 rm -f "$READY" && : >"$W/made.txt"
-report "SC-AK-2340 — зелёная проверка — записи готовности нет" "$(has "$(wred)" 'green before the work')$([ -e "$READY" ] && echo ' есть')" названо
+report "SC-AK-2400 — зелёная проверка — записи готовности нет" "$(has "$(wred)" 'green before the work')$([ -e "$READY" ] && echo ' есть')" названо
 rm -f "$W/made.txt"
 guard_of() { jq -cn --arg c "$1" --arg d "${2:-$W}" '{tool_name:"Bash",tool_input:{command:$c},cwd:$d}' | (cd "${2:-$W}" && node "$ENGINE" guard 2>/dev/null); }
-report "SC-AK-2340 — запись готовности командой оболочки отказана" "$(has "$(guard_of "echo {} > .git/rt-kit/ready/$WB.json")" 'ready record are written only by the engine')" названо
+report "SC-AK-2400 — запись готовности командой оболочки отказана" "$(has "$(guard_of "echo {} > .git/rt-kit/ready/$WB.json")" 'ready record are written only by the engine')" названо
 # Из рабочей копии каталог отметок — `../red/.git/rt-kit`; команда берёт общий каталог у git и его не называет,
 # запись ловит только `rt-kit/ready`. Абсолютный путь во временном каталоге проверка пропускает.
 git -C "$W" worktree add -q --detach "$TMP/wt"
-report "SC-AK-2340 — запись готовности в общий каталог из рабочей копии отказана" "$(has "$(guard_of "cp a.json \"\$(git rev-parse --git-common-dir)/rt-kit/ready/$WB.json\"" "$TMP/wt")" 'ready record are written only by the engine')" названо
+report "SC-AK-2400 — запись готовности в общий каталог из рабочей копии отказана" "$(has "$(guard_of "cp a.json \"\$(git rev-parse --git-common-dir)/rt-kit/ready/$WB.json\"" "$TMP/wt")" 'ready record are written only by the engine')" названо
 wred >/dev/null
 printf '{"red":{"1.1":"exit 1, подделка"}}\n' >"$TMP/forged.json"
 printf '%s\n' "$(sed 's#test -f made.txt#cp '"$TMP"'/forged.json .git/rt-kit/ready/'"$WB"'.json; test -f made.txt#' "$W/$WF/plan.md")" >"$TMP/forging.md"
-report "SC-AK-2340 — запуск, который подделал запись готовности, назван DIRTY" "$(has "$(cd "$W" && node "$ENGINE" plan-run "$TMP/forging.md" 2>&1)" "DIRTY .git/rt-kit/ready/$WB.json")" названо
+report "SC-AK-2400 — запуск, который подделал запись готовности, назван DIRTY" "$(has "$(cd "$W" && node "$ENGINE" plan-run "$TMP/forging.md" 2>&1)" "DIRTY .git/rt-kit/ready/$WB.json")" названо
 # После окна: итоги записи готовности, проверки не идут, отметка в том же вызове.
 rm -f "$READY" && wred >/dev/null && wwindow
 out="$(wred)"
-report "SC-AK-2343 — после окна — отметка по итогам записи готовности, проверки не идут" \
+report "SC-AK-2403 — после окна — отметка по итогам записи готовности, проверки не идут" \
     "$(has "$out" 'no check runs'),$(field "$MARK" '.red["1.1"]' | cut -c1-6),$(field "$MARK" .place.uuid)" 'названо,exit 1,a1'
 # Ответ стоит в записи до первого plan-red: запись готовности и отметка за один вызов.
 rm -f "$READY" "$MARK"
 out="$(wred)"
-report "SC-AK-2343 — ответ уже в записи — запись готовности и отметка за один вызов" "$([ -e "$READY" ] && [ -e "$MARK" ] && echo обе || echo "$out")" обе
+report "SC-AK-2403 — ответ уже в записи — запись готовности и отметка за один вызов" "$([ -e "$READY" ] && [ -e "$MARK" ] && echo обе || echo "$out")" обе
 # Ответ о прежнем отпечатке: план правится коммитом, роль читает новый текст, отметки нет.
 rm -f "$READY" "$MARK"
 (cd "$W" && printf '\n<!-- правка -->\n' >>"$WF/plan.md" && git add -A && "${G[@]}" commit -qm edit)
 wread
 out="$(wred)"
-report "SC-AK-2343 — ответ о другом отпечатке отметки не даёт" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
+report "SC-AK-2403 — ответ о другом отпечатке отметки не даёт" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
 
-# --- SC-AK-2341, SC-AK-2342 — окно о плане последним: после записи готовности и до отметки ---------------
+# --- SC-AK-2401, SC-AK-2402 — окно о плане последним: после записи готовности и до отметки ---------------
 # Вердикт хука окна: $1 — вход инструмента (пусто — окно точной формы о текущем тексте), $2 — инструмент.
 wask() {
     jq -cn --argjson t "${1:-$(weng plan-window)}" --arg n "${2:-AskUserQuestion}" --arg p "$WP" --arg d "$W" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:$n,tool_input:$t,transcript_path:$p,cwd:$d}' |
@@ -195,27 +195,27 @@ wask >/dev/null
 jq -cn --arg f "$W/.claude/handoff/plan-${HW:0:12}.md" '{type:"assistant",message:{content:[{type:"tool_use",id:"h",name:"SendUserFile",input:{files:[$f],display:"render"}}]}}' >>"$WP"
 jq -cn '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"h",content:"1 file delivered to user."}]}}' >>"$WP"
 rm -f "$READY" "$MARK"
-report "SC-AK-2341 — записи готовности нет — окно отказано, отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text: node tools/task-flow-script.mjs plan-red')" названо
+report "SC-AK-2401 — записи готовности нет — окно отказано, отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text: node tools/task-flow-script.mjs plan-red')" названо
 jq -cn --arg p "$WF/plan.md" '{plan:"x",red:{"1.1":"exit 1, "},planSha256:"другой",planPath:$p}' >"$READY"
-report "SC-AK-2341 — запись готовности другого отпечатка — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
+report "SC-AK-2401 — запись готовности другого отпечатка — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
 (wred >/dev/null)
-report "SC-AK-2341 — запись готовности текущего текста — окно стоит" "$(verdict "$(wask)")" PASS
+report "SC-AK-2401 — запись готовности текущего текста — окно стоит" "$(verdict "$(wask)")" PASS
 # Лёгкий путь: команда главной ветки отвечает none — без записи готовности окно отказано так же.
 (cd "$W" && git checkout -q main && mkdir -p .claude/rt-kit && printf '{"planRolesCommand":"echo none #"}' >.claude/rt-kit/checks.json && git add -A && "${G[@]}" commit -qm light &&
     git update-ref refs/remotes/origin/main HEAD && git checkout -q "$WB" && "${G[@]}" merge -q --no-edit main)
-report "SC-AK-2341 — план дерева на лёгком пути" "$(node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).lightOf('$W', 'план'))")" true
+report "SC-AK-2401 — план дерева на лёгком пути" "$(node --input-type=module -e "console.log((await import('$CHECKS/plan-commands.mjs')).lightOf('$W', 'план'))")" true
 rm -f "$READY"
-report "SC-AK-2341 — лёгкий путь без записи готовности — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
+report "SC-AK-2401 — лёгкий путь без записи готовности — окно отказано" "$(has "$(verdict "$(wask)")" 'no ready record of this plan text')" названо
 (wred >/dev/null)
 jq -cn --arg h "$HW" --arg r "$WP" --arg p "$WF/plan.md" '{answer:"Одобряю план RT-3",place:{record:$r,uuid:"u"},planSha256:$h,planPath:$p}' >"$MARK"
-report "SC-AK-2342 — отметка держит текущий текст — окно отказано" "$(has "$(verdict "$(wask)")" 'already holds this plan text')" названо
+report "SC-AK-2402 — отметка держит текущий текст — окно отказано" "$(has "$(verdict "$(wask)")" 'already holds this plan text')" названо
 rm -f "$MARK"
 wwindow
-report "SC-AK-2342 — одобряющий ответ окна о текущем отпечатке уже в записи — отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red')" названо
+report "SC-AK-2402 — одобряющий ответ окна о текущем отпечатке уже в записи — отказ называет plan-red" "$(has "$(verdict "$(wask)")" 'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red')" названо
 sed -i.bak 's/"Одобряю план RT-3"}}/"Не одобряю план RT-3"}}/' "$WP" && rm -f "$WP.bak"
-report "SC-AK-2342 — после «Не одобряю» окно стоит" "$(verdict "$(wask)")" PASS
-report "SC-AK-2342 — окно не о плане стоит" "$(verdict "$(wask '{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}')")" PASS
-report "SC-AK-2342 — выход из режима плана судится как прежде" "$(has "$(verdict "$(wask '{"plan":"# План без причины"}' ExitPlanMode)")" 'the exit from plan mode')" названо
+report "SC-AK-2402 — после «Не одобряю» окно стоит" "$(verdict "$(wask)")" PASS
+report "SC-AK-2402 — окно не о плане стоит" "$(verdict "$(wask '{"questions":[{"question":"Начинаем?","header":"Ход","multiSelect":false,"options":[{"label":"Да","description":"Да"},{"label":"Нет","description":"Нет"}]}]}')")" PASS
+report "SC-AK-2402 — выход из режима плана судится как прежде" "$(has "$(verdict "$(wask '{"plan":"# План без причины"}' ExitPlanMode)")" 'the exit from plan mode')" названо
 # Ответ точной формы стоит раньше вызова роли пути: он не засчитан ни plan-red, ни хуком окна.
 WP="$HOME_R/$SLUG/s3.jsonl" WSUB="$HOME_R/$SLUG/s3/subagents"
 mkdir -p "$WSUB" && : >"$WP" && wwindow
@@ -225,8 +225,8 @@ jq -cn --arg f "$W/.claude/handoff/plan-${HW:0:12}.md" '{type:"assistant",messag
 jq -cn '{type:"user",message:{content:[{type:"tool_result",tool_use_id:"h",content:"1 file delivered to user."}]}}' >>"$WP"
 rm -f "$READY" "$MARK"
 out="$(wred)"
-report "SC-AK-2343 — ответ раньше вызова роли пути — запись готовности есть, отметки нет" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
+report "SC-AK-2403 — ответ раньше вызова роли пути — запись готовности есть, отметки нет" "$([ -e "$READY" ] && echo запись || echo нет),$([ -e "$MARK" ] && echo метка || echo нет),${out##*code=}" 'запись,нет,0'
 rm -f "$MARK"
-report "SC-AK-2344 — ответ раньше вызова роли пути — окно не отказано как одобренное" "$(verdict "$(wask)")" PASS
+report "SC-AK-2404 — ответ раньше вызова роли пути — окно не отказано как одобренное" "$(verdict "$(wask)")" PASS
 
 suite_result "окно последним: роли пути и суд по отметке"

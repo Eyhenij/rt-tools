@@ -176,4 +176,4 @@ None.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.
 - 2026-12-06 — task RT-3960: the write of a plan is judged while no mark holds its text; a mark file alone
-  lifts nothing; scenario SC-AK-2345.
+  lifts nothing; scenario SC-AK-2405.
