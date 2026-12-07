@@ -163,6 +163,10 @@ The files of a branch and its result against the plan are the subdomain `plan-dr
 
 The claims a command refutes are the subdomain `plan-claims`.
 
+### The answer of the window
+
+The answer of the window, looked for in every session record of the tree, is the subdomain `plan-read/answer`.
+
 - **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
 
 ### The epic plan
@@ -268,3 +272,5 @@ Left by RT-3961 without a sign in its epic plan:
 - 2026-12-07 — RT-3961: one function reads a replacement whole; `plan-run` sees the replacements; plan.md
   returns to its commit by the edit tool and one shell form; the deadlocks of the plan stage name their
   moves. The agreement on one reading of the steps merged here and into `plan-drift`.
+- 2026-12-07 — RT-3995: the answer of the window is looked for in every session record of the tree,
+  subdomain `answer/`.

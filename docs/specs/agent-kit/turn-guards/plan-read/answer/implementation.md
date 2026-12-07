@@ -1,0 +1,11 @@
+# Binding — the answer of the plan window is seen by the next session
+
+A statement of the spec and the place where it is carried out. The link goes by the text of the
+statement: a removed statement is removed together with its line.
+
+## Rules
+
+- **Once the ready record holds the plan text, the answer is looked for in every session record of the tree.** — `projects/agent-kit/assets/checks/flow-plan.mjs:answerAcross` — the own record, then the others; `projects/agent-kit/assets/task-flow/source/records.mjs:openAt` — `holding` and `read`; scenarios `SC-AK-2422`, `SC-AK-2423`
+- **The answer and the calls of the roles before it are judged in one record.** — `projects/agent-kit/assets/checks/flow-plan.mjs:answerAcross`; scenario `SC-AK-2422`
+- **The window about a text the owner already answered is refused at once and names `plan-red`.** — `projects/agent-kit/assets/checks/plan-commands.mjs:planAsk` — the check after the mark; `projects/agent-kit/assets/checks/flow-plan.mjs:planAskInput` — the field `approved`; scenario `SC-AK-2422`
+- **`plan-red` writes the mark by the answer found in another record.** — `projects/agent-kit/assets/checks/flow-plan.mjs:runPlanRed` — the readings of two records and the place of the mark; scenario `SC-AK-2423`

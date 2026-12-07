@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/source/records.mjs · d2c14a3270ed · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/records.mjs · 9bdb81ed22c3 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -117,7 +117,9 @@ export function open() {
 
 /** The same for the working copy at `root`: the guard reads the tree of the call, not its own. */
 export function openAt(root) {
-    const dirs = () => copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir));
+    // The record directories are asked of git once per opening: a search over many records reads them for each.
+    let known = null;
+    const dirs = () => (known ??= copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir)));
     const records = () =>
         dirs().flatMap((dir) =>
             readdirSync(dir)
@@ -130,19 +132,21 @@ export function openAt(root) {
         // Directly in a record directory: a subagent record one level down is no session record.
         return dirs().some((dir) => full.startsWith(`${dir}/`) && !full.slice(dir.length + 1).includes('/'));
     };
-    const said = (quote) => {
-        const files = records();
-        if (!quote || files.length === 0) return false;
-        // The text is searched first, the entries are read only in the records that hold it.
+    // The session records that hold a text, but `skip`: it is searched first, the entries are read only where it stands.
+    const holding = (quote, skip = null) => {
+        const files = records().filter((file) => !skip || real(file) !== real(skip));
+        if (!quote || files.length === 0) return [];
         const out = spawnSync('grep', ['-lF', '--', quote, ...files], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-        const hits = (out.stdout ?? '').split('\n').filter(Boolean);
-        return hits.some((file) => parse(file).some((entry) => (wordOf(entry) ?? '').includes(quote)));
+        return (out.stdout ?? '').split('\n').filter(Boolean);
     };
+    const said = (quote) => holding(quote).some((file) => parse(file).some((entry) => (wordOf(entry) ?? '').includes(quote)));
+    // The entries of a session record, read by pieces: a record longer than one string of the runtime is read too.
+    const read = (path) => (holds(path) && existsSync(path) ? parse(path) : []);
     const entry = (path, uuid) => {
         if (!holds(path) || !existsSync(path)) return null;
         return parse(path).find((e) => e.uuid === uuid) ?? null;
     };
-    const api = { dirs, records, holds, said, entry };
+    const api = { dirs, records, holds, holding, said, read, entry };
     api.approvalFault = (mark, task) => approvalFault(mark, task);
     return api;
 }

@@ -208,6 +208,8 @@ export function planAsk(ctx) {
     if (plan.edited) return refuse(`the working plan.md differs from its last commit: ${AGAIN}`);
     // The window is the last step of the plan, asked once for a text: after the red run, before the mark.
     if (window.about && held) return refuse('the approval mark already holds this plan text: no window is asked again');
+    // An answer about this text in any session record of the tree: plan-red writes the mark, the roles are not asked again.
+    if (window.about && ctx.ready?.(branch)?.planSha256 === plan.hash && ctx.approved?.(plan.hash, plan.text)) return refuse('the owner already approved this plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
     const cause = !held && taskCause(plan.text);
@@ -217,7 +219,6 @@ export function planAsk(ctx) {
     const unhanded = window.about && !held && handed(plan.hash, plan.text);
     if (unhanded) return refuse(unhanded);
     if (window.about && ctx.ready?.(branch)?.planSha256 !== plan.hash) return refuse('no ready record of this plan text: node tools/task-flow-script.mjs plan-red reads the roles and runs the checks red first');
-    if (window.about && ctx.approved?.(plan.hash, plan.text)) return refuse('the owner already approved this plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
 }
 
