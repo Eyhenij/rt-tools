@@ -32,22 +32,7 @@ import { RtIconComponent } from '../../rt-icon.component';
         RtInputComponent,
         RtEmptyStateComponent,
     ],
-    template: `
-        <div [style.display]="'flex'" [style.flexWrap]="'wrap'" [style.alignItems]="'center'" [style.gap]="'1rem'">
-            <rt-icon size="lg" glyph="history" />
-            <rt-icon-button ariaLabel="История" glyph="history" />
-            <button rtButton type="button" glyph="history" label="История"></button>
-            <rt-tag value="История" glyph="history" />
-        </div>
-        <div [style.display]="'grid'" [style.gap]="'1rem'" [style.width]="width">
-            <rt-select ariaLabel="Выбор" placeholder="Выберите" startGlyph="history" [options]="[]" />
-            <rt-multiselect ariaLabel="Несколько" placeholder="Выберите" startGlyph="history" [options]="[]" />
-            <rt-autocomplete ariaLabel="Поиск" placeholder="Найдите" startGlyph="history" />
-            <rt-input-number ariaLabel="Число" placeholder="0" startGlyph="history" />
-            <rt-input ariaLabel="Поле" placeholder="Введите" startGlyph="history" />
-        </div>
-        <rt-empty-state title="Пусто" glyph="history" />
-    `,
+    templateUrl: './test-icon-one-glyph-places.component.html',
 })
 export class TestRtIconOneGlyphPlacesComponent {
     protected readonly width: string = STORY_FIELD_WIDTH;

@@ -291,10 +291,8 @@ export const appConfig: ApplicationConfig = {
 `endGlyph` у поля, `emptyGlyph` у пустого состояния, `emptyPreviewGlyphs` у строк-превью. Строка
 рисуется по стратегии значка: по `map-first` имя кита — рисунком кита, другое имя — шрифтом
 Material. По `font` шрифт рисует всё, кроме имён, которых в нём нет: имён с дефисом или заглавной
-буквой и 31 строчного имени без знака (`at`, `bell`, `bot`, `briefcase`, `building`, `burger`,
-`calendar`, `clock`, `clone`, `comments`, `desktop`, `file`, `groupen`, `hashtag`, `heart`, `images`,
-`microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`, `stock`,
-`tags`, `telegram`, `ticket`, `unlock`, `users`, `video`). Старые входы `icon`, `iconLeft`,
+буквой и 31 строчного имени без знака; эти имена перечислены в журнале изменений, в разделе о
+смене вида под `font`. Старые входы `icon`, `iconLeft`,
 `emptyIcon` и другие устарели и снимаются задачей RT-3836; таблица перехода — в журнале изменений.
 
 До RT-3836 действуют два исключения. У входов-глифов, которые были раньше (`glyph` у `rt-icon`,

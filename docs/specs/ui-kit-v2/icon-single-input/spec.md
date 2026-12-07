@@ -109,10 +109,8 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`,
   `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`,
   `stop`, `tablet`, `wallet`, `warning`, `wifi`. Under `font` these draw the ligature, as today.
-  The other 31 have no sign: `at`, `bell`, `bot`, `briefcase`, `building`, `burger`, `calendar`,
-  `clock`, `clone`, `comments`, `desktop`, `file`, `groupen`, `hashtag`, `heart`, `images`,
-  `microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`,
-  `stock`, `tags`, `telegram`, `ticket`, `unlock`, `users`, `video`. Under `font` these draw the kit
+  The other 31 have no sign; the kit changelog lists them in its note on the look under `font`, the
+  code keeps them in one set. Under `font` these draw the kit
   drawing. Today a glyph of such a name under `font` draws its letters as text in place of an icon.
   The signs were read from the codepoints list of the font Material Symbols Outlined.
 - **The place look of a button hides the new input too.** A place that removes the icon of the
