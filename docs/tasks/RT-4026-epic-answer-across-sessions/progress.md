@@ -17,7 +17,7 @@ Rewritten by every session, not appended to.
 - [>] 1.1 plan-red ветки эпика пишет отметку по ответу из записи другой сессии
 - [ ] 1.2 Окно плана эпика о тексте с ответом в записи другой сессии отказано
 - [ ] 2.1 Подспек plan-read/answer держит план эпика в правилах
-- [ ] 2.2 План эпика называет порядок и задачу правил
+- [ ] 2.2 План эпика называет точку RT-4026 и задачу правил
 - [ ] 2.3 Копии движка несут поиск для плана эпика
 
 ## Decisions along the way
@@ -30,3 +30,53 @@ Rewritten by every session, not appended to.
 ### 2026-12-07
 
 - Ветка взята от `RT-4005-plan-approval-finish` после слияния PR #4027 (RT-3995); карточка #4026 в работе.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools/.claude/worktrees/plan-approval
+**Branch:** RT-4026-epic-answer-across-sessions
+
+### Where we stand at the minute of the compaction
+
+- **State:** `договорённость-записана`
+- **Stage:** план написан, ждёт чтения ролями, `plan-red` и окна; движок ветки меряет `задача-взята`, хуки — движок главной копии, он меряет ниже
+- **Next step:** роли читают план, затем `plan-red`, затем окно одобрения
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4026-epic-answer-across-sessions/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+6db40522e docs(rt:agent-kit): ход работы задачи (RT-4026)
+4354f4789 docs(rt:agent-kit): разбор и план — ответ окна плана эпика виден следующей сессии (RT-4026)
+27ac3335e [RT-3995] Ответ на окно одобрения плана виден следующей сессии (#4027)
+e639c09c6 docs(rt:agent-kit): запись архива поиска ответа окна, папка задачи разобрана (RT-3995)
+50a253ff2 docs(rt:agent-kit): ход работы называет второй круг, цену и отменённое (RT-3995)
+23c834f6b fix(rt:agent-kit): правки после первого круга ревью (RT-3995)
+71301c420 docs(rt:agent-kit): подспек plan-read/answer, признак B2 и строка RT-4026 в плане эпика (RT-3995)
+ed6f73565 feat(rt:agent-kit): ответ окна одобрения ищется во всех записях сессий дерева (RT-3995)
+65319c373 docs(rt:agent-kit): план задачи после plan-red — форма ожидания и связи records.mjs (RT-3995)
+2268480f6 docs(rt:agent-kit): план задачи после третьего чтения ролями (RT-3995)
+c63f649fe docs(rt:agent-kit): план задачи после второго чтения ролями (RT-3995)
+317e5e902 docs(rt:agent-kit): план задачи после первого чтения ролями (RT-3995)
+f42f3e26e docs(rt:agent-kit): план задачи — ответ окна ищется во всех записях сессий (RT-3995)
+4983266ae docs(rt:agent-kit): разбор задачи — ответ окна одобрения виден следующей сессии (RT-3995)
+f8d7c2583 [RT-3961] Проверки читают шаги плана одним способом и не запирают друг друга (#4025)
+4a2ecd00b docs(rt:agent-kit): запись архива одного чтения шагов, папка задачи разобрана (RT-3961)
+745e3818f docs(rt:agent-kit): ход работы называет отменённое (RT-3961)
+aa4327555 docs(rt:agent-kit): ход работы называет цену задачи (RT-3961)
+cd8033a2f docs(rt:agent-kit): передача сессии в ходе работы обновлена (RT-3961)
+610d05be5 fix(rt:agent-kit): возврат plan.md пропускается только с правленого диска (RT-3961)
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
