@@ -116,7 +116,9 @@ export function open() {
 
 /** The same for the working copy at `root`: the guard reads the tree of the call, not its own. */
 export function openAt(root) {
-    const dirs = () => copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir));
+    // The record directories are asked of git once per opening: a search over many records reads them for each.
+    let known = null;
+    const dirs = () => (known ??= copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir)));
     const records = () =>
         dirs().flatMap((dir) =>
             readdirSync(dir)

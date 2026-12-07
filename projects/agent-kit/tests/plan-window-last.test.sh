@@ -239,7 +239,12 @@ printf '%s\n## Decision\n\nNo decision: probe fixture\n\n## Stages\n\n### 1. Pro
 git add -A && "${G[@]}" commit -qm plan && cd - >/dev/null || exit 1
 HOME_R="$TMP/records-across" SLUG="$(printf '%s' "$W" | sed 's#[/.]#-#g')"
 READY="$W/.git/rt-kit/ready/$WB.json" MARK="$W/.git/rt-kit/approval/$WB.json"
-approved_in() { verdict "$(WP="$HOME_R/$SLUG/$1.jsonl" wask)" | grep -c 'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red'; }
+# Как окно из записи $1 судит ответ: одобрено — отказ называет plan-red; роли — ответа нет, окно ждёт чтения ролями.
+approved_in() {
+    local v
+    v="$(verdict "$(WP="$HOME_R/$SLUG/$1.jsonl" wask)")"
+    case "$v" in *'already approved this plan text in a window: node tools/task-flow-script.mjs plan-red'*) echo одобрено ;; *'not proven'*) echo роли ;; *) echo "$v" ;; esac
+}
 # Сессия a1: роль прочла план, запись готовности, ответа ещё нет; сессия b1 — пустая запись.
 wsession a1 && wread && A1="$WP"
 out="$(wred)"
@@ -247,14 +252,14 @@ report "SC-AK-2423 — ответа нет нигде — запись гото�
 mkdir -p "$HOME_R/$SLUG" && : >"$HOME_R/$SLUG/b1.jsonl"
 # Ответ о другом тексте плана: окно в записи o1 не точной формы о текущем отпечатке.
 wsession o1 && wwindow && sed -i.bak 's/A probe/B probe/g' "$WP" && rm -f "$WP.bak"
-report "SC-AK-2422 — ответ о другом отпечатке в записи другой сессии — окно этим не отказано" "$(approved_in b1)" 0
+report "SC-AK-2422 — ответ о другом отпечатке в записи другой сессии — окно ждёт чтения ролями" "$(approved_in b1)" роли
 # Ответ раньше вызова роли пути в записи p1.
 WP="$HOME_R/$SLUG/p1.jsonl" && : >"$WP" && wwindow
 jq -cn '{type:"assistant",message:{content:[{type:"tool_use",id:"r1",name:"Agent",input:{subagent_type:"qa-engineer"}}]}}' >>"$WP"
-report "SC-AK-2422 — ответ раньше вызова роли в записи другой сессии — не засчитан" "$(approved_in b1)" 0
+report "SC-AK-2422 — ответ раньше вызова роли в записи другой сессии — не засчитан, окно ждёт чтения ролями" "$(approved_in b1)" роли
 # Ответ в записи a1 после роли: окно из пустой записи b1 отказано сразу и называет plan-red.
 WP="$A1" && wwindow
-report "SC-AK-2422 — ответ в записи другой сессии — окно отказано, называет plan-red" "$(approved_in b1)" 1
+report "SC-AK-2422 — ответ в записи другой сессии — окно отказано, называет plan-red" "$(approved_in b1)" одобрено
 WP="$HOME_R/$SLUG/b1.jsonl"
 out="$(wred)"
 report "SC-AK-2423 — своя запись без ролей и ответа — отметка по записи a1, проверки не идут" "$(field "$MARK" .place.record),$(has "$out" 'no check runs')" "$A1,названо"

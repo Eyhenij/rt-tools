@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/source/records.mjs · 1a8c28ee3ae4 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/records.mjs · 9bdb81ed22c3 · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -117,7 +117,9 @@ export function open() {
 
 /** The same for the working copy at `root`: the guard reads the tree of the call, not its own. */
 export function openAt(root) {
-    const dirs = () => copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir));
+    // The record directories are asked of git once per opening: a search over many records reads them for each.
+    let known = null;
+    const dirs = () => (known ??= copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir)));
     const records = () =>
         dirs().flatMap((dir) =>
             readdirSync(dir)

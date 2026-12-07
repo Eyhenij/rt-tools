@@ -68,7 +68,9 @@ There are no screens.
 ## Cross-cutting requirements
 
 The search costs one `grep -lF` over the records of the tree; it runs only while the ready record holds the
-text and the own record has no answer. Measured on 7 December 2026: 38–68 records, 1.2–1.5 GB, 3–4 s.
+text and the own record has no answer. Measured on 7 December 2026 over 38 records, 1.2 GB: about 3.3 s of
+processor time; 3.4–5 s of wall time at a load of 47–61, up to 18 s at 57–71 beside running suites. The
+limit of the window hook is 75 s.
 
 ### Locales
 

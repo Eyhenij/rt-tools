@@ -120,7 +120,7 @@ export function planAskInput(root, source) {
             const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
             const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
             const own = { file: input?.transcript_path, entries: readRecord(input?.transcript_path) };
-            return Boolean(answerAcross(own, { task: taskOf(branch), roles: pathRoles(root, text), since, current: { hash, text } }));
+            return Boolean(answerAcross(own, { root, task: taskOf(branch), roles: pathRoles(root, text), since, current: { hash, text } }));
         },
         handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
@@ -346,11 +346,11 @@ function exactAnswer(record, task, { hash, text }) {
  * The session record where the owner chose the exact window about this text after the calls of the roles of the
  * path: the own record first, then the others of the tree that hold the answer. Both conditions judge one record.
  */
-export function answerAcross(own, { task, roles, since, current }) {
+export function answerAcross(own, { root, task, roles, since, current }) {
     const judged = (entries) => (approvingEntry(entries, task, roles, since) ? exactAnswer(entries, task, current) : null);
     const mine = judged(own.entries);
     if (mine) return { record: own.file, uuid: mine.uuid };
-    const records = openRecords();
+    const records = openRecords(root);
     for (const file of records.holding(`Одобряю план ${task}`, own.file)) {
         const found = judged(records.read(file));
         if (found) return { record: file, uuid: found.uuid };
@@ -419,7 +419,7 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     // An answer given in another session about this text, once the ready record holds it: the role readings of that record count too.
     const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
-    const found = marks.ready(plan.branch)?.planSha256 === at.hash ? answerAcross({ file: held ? file : null, entries: held ? record : [] }, { task, roles, since, current }) : null;
+    const found = marks.ready(plan.branch)?.planSha256 === at.hash ? answerAcross({ file: held ? file : null, entries: held ? record : [] }, { root, task, roles, since, current }) : null;
     const elsewhere = found && found.record !== file ? roleRecords(found.record) : [];
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: [...(held ? roleRecords(file) : []), ...elsewhere], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
     // The role readings are read from the session record: without one the move is to name it.
