@@ -1,6 +1,6 @@
 # The files of a branch against its plan
 
-**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
 **Depends on:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md`
 **Laws:** `work-conduct`, `verifiability`
 **Procedures:** none
@@ -33,6 +33,14 @@ silent.
   The footprint, the Modules row or a line «Файл добавлен» of the progress names it; a laid-out copy is
   named by its resource, a file of the root by its name with an extension or a leading dot. The end of a
   turn and the push refuse a file outside the plan by its name.
+- **A file outside the history is no file of the branch.** An untracked file is not judged; a file added
+  to the index and a tracked file with an uncommitted edit are.
+- **A refusal names the move its reader accepts.** A file outside the plan is refused with the line of the
+  progress in the form the plan reads, `- **Файл добавлен:** \`<путь>\` — <причина>`. The window and
+  `plan-ask-guard` with its move are named only where the mark does not hold the plan text; a light plan
+  with a full diff names the edit of plan.md to the full path first.
+- **A repeated stop of the turn is released and written to the journal.** The first stop is refused, the
+  push stays refused by the same check.
 - **A branch without a plan and with code is refused.**
 - **A file of the branch grows only within the Budget of its plan.** A new test suite is no new code file.
 - **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
@@ -102,6 +110,8 @@ None.
 
 ## History of changes
 
+- 2026-12-07 — RT-3961: a file outside the history is no file of the branch; the refusal names the form of
+  the line «Файл добавлен» and the window only where the mark does not hold; a repeated stop is released.
 - 2026-12-07 — RT-3997: a merged task is judged by the last version of its plan; a merge of the main
   branch brings no files of the task.
 - 2026-12-06 — RT-3977: the section «The branch and its plan» of `turn-guards/plan-read` became this

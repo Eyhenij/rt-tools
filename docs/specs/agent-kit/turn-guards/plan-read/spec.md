@@ -1,6 +1,6 @@
 # A plan reaches the owner only after the roles read its last text
 
-**Status:** in force · **Revision:** 2026-12-03 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
 **Depends on:** `docs/specs/agent-kit/turn-guards/flow-script/spec.md`,
 `docs/specs/agent-kit/turn-guards/flow-script/step-mark/spec.md`
 **Laws:** `work-conduct`, `verifiability`
@@ -77,6 +77,14 @@ missing, or stays silent.
 - **`plan-red` gives no mark to a plan whose red run is longer than the run limit.** It times the Input
   suites and the step checks together. The refusal names the time and the suite or step that took
   longest. The long run is not caught before the roles: the checks do not run at the write.
+- **A run with no end line is refused with its move.** A run sent to the background or cut gives no
+  `PLAN-RUN-END`: the refusal names a run in the foreground with an explicit time limit of the call, or
+  shorter checks. A step past the limit is refused with the move to shorten its check.
+- **`goal-critic` proves the reading by the fingerprint of the grill.** A reading of the plan fingerprint
+  is refused, and the refusal names `plan-read` of the grill.
+- **`plan-run` of the branch plan runs the replacements of its course of work under the fingerprint of the plan text.**
+  `plan-read`, the window and `plan-claims` read the plan text without the course of work: only plan.md
+  holds the approval.
 - **A verdict line with blockers above zero refuses the window, and the refusal gives a ready prompt for the role.**
 - **The answer of a background role is read from the hand-back record of the same agent id.**
 
@@ -98,6 +106,10 @@ The window is the last step of the plan stage: on every task, once for a plan te
   A plan the roles did not read, or a check green before the work, gets no record. A shell command does
   not write it, and a run of the plan that touches it is `dirty`. Without an answer `plan-red` ends with
   code 0 and names `plan-window`.
+- **`plan-red` without a session record names it.** Where the roles of the path must prove a reading and
+  `RT_FLOW_TRANSCRIPT` names no session record of the repository, the refusal names the variable and the
+  command.
+- **The window of a task after the hand-off of its file and the window of an epic plan after the reading of its roles stand.**
 - **A window about a task plan without a ready record of the current plan text is refused, and the refusal names `plan-red`.**
   A record of another fingerprint counts as none; the light path is judged the same way.
 - **A window about a plan text the approval mark holds is refused, and so is one after an approving answer of an exact-form window about the current text.**
@@ -134,7 +146,13 @@ The window is the last step of the plan stage: on every task, once for a plan te
   owner's word, a waived step or stage, the replacement of a check of a step of the Sign line or by one
   that reads the task folder, and an overrun about a suite or a number of the Sign line go to the
   owner's window on the edit. A range of numbers in the Sign line is read whole.
-- **In the effective plan a replacement stays one line of the file, and an item «Файл добавлен» runs to the next item, blank line or heading.**
+- **A replacement of a step check is read whole by one function, and an item «Файл добавлен» runs to the next item, blank line or heading.**
+  The step, the rerun, `plan-run`, `freshOf` and the guard of the course of work read a replacement over
+  as many lines as it takes; a line without the arrow is no replacement.
+- **Returning plan.md to the text of its last plan commit is never refused.** The write by the edit tool
+  passes first; a shell command passes in two forms only, `git checkout HEAD -- <own folder>/plan.md` and
+  `git restore --source=HEAD --staged --worktree <own folder>/plan.md`. Another commit, the index, the
+  folder of another branch and a shell write into plan.md stay refused.
 
 ### The branch and its plan
 
@@ -225,7 +243,14 @@ An output longer than 24 000 bytes is cut in parts, and the proof needs all of t
 
 ## Open questions
 
-None.
+Left by RT-3961 without a sign in its epic plan:
+
+- The reason of `flow-ready.mjs` for a changed folder says «put each back as that commit holds it»; for
+  plan.md the move is a commit of the edit.
+- `plan-drift` names no move for an uncommitted edit of plan.md, where the move is its commit.
+- The push check of the plan diff finds no role records for a session started outside the working copy:
+  it reads the project directory named by the copy, and a reading counts only without a prefix such as
+  `cd …;`.
 
 ## History of changes
 
@@ -239,3 +264,6 @@ None.
   limit comes from the main branch, 150 s by default; an Input suite runs once.
 - 2026-12-06 — RT-3960: roles, then `plan-red` with its ready record, then one window on every task; the
   window about a text the mark holds is refused. The agreement on the window order merged here.
+- 2026-12-07 — RT-3961: one function reads a replacement whole; `plan-run` sees the replacements; plan.md
+  returns to its commit by the edit tool and two shell forms; the deadlocks of the plan stage name their
+  moves. The agreement on one reading of the steps merged here and into `plan-drift`.
