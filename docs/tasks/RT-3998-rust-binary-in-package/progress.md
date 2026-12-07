@@ -4,37 +4,36 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `задача-взята`
+- **Stage:** 0 of 5 — план ждёт ролей и одобрения
+- **Done:** гриль, договорённость `docs/specs/agent-kit/proposed/rust-binary/spec.md`, план
+- **Next step:** роли читают план, затем окно одобрения, затем шаг 1.1
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
-- `[x]` done · `[>]` going on right now · `[ ]` not begun
-
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Rust поставлен на эту машину: `brew install rustup`, затем `rustup-init -y --no-modify-path` и версия из `rust-toolchain.toml` с целями `aarch64-apple-darwin` и `x86_64-apple-darwin`
+- [ ] 1.2 Крейт `projects/agent-kit/rust/` с `rust-toolchain.toml` в корне отвечает версией пакета
+- [ ] 1.3 `cargo test` крейта зелёный
+- [ ] 2.1 `nx build` пакета кладёт бинарник своей платформы в `dist/agent-kit/native/rt-kit`
+- [ ] 2.2 `binary.ts` кладёт бинарник и строку `.gitignore`, `sync` зовёт его до записи хуков, `sync --check` называет недостающий бинарник
+- [ ] 3.1 `binary.sh` отказывает событию без бинарника, пропускает команду установки и выход из слияния, на чужой платформе называет четыре
+- [ ] 3.2 Обвязка наборов кладёт бинарник фикстурам, и наборы диспетчера остаются зелёными
+- [ ] 4.1 `tools/agent-kit-platforms.mjs` собирает платформенный пакет и проверяет чистую установку здесь
+- [ ] 4.2 Выпуск собирает четыре бинарника, проверяет чистую установку на linux-x64 и публикует платформенные пакеты раньше главного
+- [ ] 4.3 Поднятие версии выпуска поднимает и версию крейта
+- [ ] 5.1 Это дерево называет свою команду установки и раскладывает бинарник
+- [ ] 5.2 README пакета и спецификация диспетчера говорят о бинарнике
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Строка допуска `github.mjs` для проверки адресов идёт в этой задаче** — план эпика называет семейство
+  модулей `*.github.mjs` голым именем, проверка адресов отбивает отправку ветки эпика, а код в ветку
+  эпика приходит только слиянием задачи. Affected stage of the plan: 5.
 
 ## Sessions
 
-### <date>
+### 2026-12-07
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
+- План эпика одобрен, копия назначена на RT-3988, заведены карточки RT-3998 … RT-4012.
+- Главная влита в ветку эпика (`ab3aa5bf0`), конфликт в назначениях копий разобран.
