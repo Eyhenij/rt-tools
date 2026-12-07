@@ -400,6 +400,8 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     const roles = pathRoles(root, plan.text);
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
     const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: held ? roleRecords(file) : [], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    // The role readings are read from the session record: without one the move is to name it.
+    if (fault && !held) return console.log(`plan-red: no session record of this repository in RT_FLOW_TRANSCRIPT («${file}»), and the role readings are read from it — RT_FLOW_TRANSCRIPT=<the .jsonl of this session under ~/.claude/projects/> node tools/task-flow-script.mjs plan-red; no ready record, no mark`), 1;
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no ready record, no mark`), 1;
     const red = {};
     let green = false;
