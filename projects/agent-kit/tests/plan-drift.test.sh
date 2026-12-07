@@ -77,6 +77,14 @@ report "SC-AK-2155 — отказ называет файл" "$(names "$out" src
 report "SC-AK-2155 — каталог следа файла не называет" "$(names "$out" lib/d.mjs)" названо
 report "SC-AK-2155 — маска следа файла не называет" "$(names "$out" src/j.js)" названо
 
+# --- SC-AK-2413 — отказ печатает форму, которую читает план; при держащей отметке окна не шлёт -----------
+form="$(printf '%s' "$out" | tail -1 | jq -r .text | sed -n 's/.*«\(- \*\*Файл добавлен:\*\* `<путь>` — <причина>\)».*/\1/p')"
+report "SC-AK-2413 — отказ о файле вне плана печатает форму строки" "$(printf '%s' "$form" | grep -c 'Файл добавлен')" 1
+report "SC-AK-2413 — при держащей отметке отказ не шлёт к окну" "$(names "$out" 'plan-window')" 'не названо'
+(cd "$R" && for f in src/c.mjs lib/d.mjs src/j.js; do printf '%s\n' "$form" | sed "s#<путь>#$f#; s#<причина>#помощник разбора#" >>docs/tasks/RT-1-probe/progress.md; done && commit_all added)
+out="$(drift "$R" true false)"
+report "SC-AK-2413 — строка в напечатанной форме снимает отказ" "$(field "$out" .refuse)" false
+
 # --- SC-AK-2182 — файл корня назван планом по имени ---------------------------------------------------
 R="$TMP/t20"
 (FOOT=', `package.json`, `.npmrc`, `delivery`' tree "$R" RT-20-root)
@@ -99,8 +107,19 @@ R="$TMP/t2"
 (cd "$R" && git rm -q src/old.mjs && git mv src/a.mjs src/z.mjs && commit_all moves && mkdir -p tmp && printf 'u\n' >tmp/u.mjs)
 out="$(drift "$R" true false)"
 report "SC-AK-2156 — удалённый файл назван" "$(names "$out" src/old.mjs)" названо
-report "SC-AK-2156 — неотслеживаемый файл назван" "$(names "$out" tmp/u.mjs)" названо
 report "SC-AK-2156 — новое имя переименования названо" "$(names "$out" src/z.mjs)" названо
+
+# --- SC-AK-2415 — файл вне истории не файл ветки; добавленный в индекс и отслеживаемый названы -----------
+report "SC-AK-2415 — неотслеживаемый файл вне плана не назван" "$(names "$out" tmp/u.mjs)" 'не названо'
+(cd "$R" && printf 'i\n' >tmp/i.mjs && git add tmp/i.mjs && printf 'b2\n' >src/b.mjs)
+out="$(drift "$R" true false)"
+report "SC-AK-2415 — добавленный в индекс без коммита назван" "$(names "$out" tmp/i.mjs)" названо
+report "SC-AK-2415 — правка отслеживаемого без коммита судится по плану" "$(names "$out" src/b.mjs)" 'не названо'
+R="$TMP/t2u"
+(tree "$R" RT-22-probe)
+(cd "$R" && mkdir -p tmp && printf 'u\n' >tmp/draft.mjs)
+out="$(drift "$R" true false)"
+report "SC-AK-2415 — черновик вне истории ветку не держит" "$(field "$out" .refuse)" false
 
 # --- SC-AK-2157 — копия из пакета названа своим ресурсом ---------------------------------------------
 R="$TMP/t3"
@@ -142,7 +161,9 @@ R="$TMP/t6"
 (tree "$R" RT-7-probe)
 (cd "$R" && printf 'a2\n' >src/a.mjs && commit_all code)
 out="$(drift "$R" false false)"
-report "SC-AK-2160 — метка не держится — отказ" "$(names "$out" 'план изменён после одобрения: роли и окно')" названо
+report "SC-AK-2160 — метка не держится — отказ" "$(names "$out" 'план изменён после одобрения: роли пути читают')" названо
+report "SC-AK-2413 — метка не держится — отказ называет окно и plan-ask-guard с его ходом" \
+    "$(names "$out" 'plan-window')/$(names "$out" 'plan-ask-guard пропускает окно только после этих чтений')" 'названо/названо'
 R="$TMP/t6b"
 (tree "$R" RT-17-probe)
 (cd "$R" && printf 'r\n' >README.md && commit_all readme)
@@ -154,7 +175,9 @@ R="$TMP/t7"
 (tree "$R" RT-8-probe '**Path:** лёгкий')
 (cd "$R" && printf 'a2\n' >src/a.mjs && commit_all code)
 out="$(drift "$R" true true)"
-report "SC-AK-2161 — лёгкий план, дифф полного пути — отказ" "$(names "$out" 'роли и окно')" названо
+report "SC-AK-2161 — лёгкий план, дифф полного пути — отказ" "$(names "$out" 'лёгкий план, дифф полного пути')" названо
+report "SC-AK-2416 — первым ходом названа правка plan.md на полный путь" \
+    "$(printf '%s' "$out" | tail -1 | jq -r .text | grep -c 'полного пути: сначала правка plan.md на полный путь и её коммит, затем роли')" 1
 out="$(drift "$R" true false)"
 report "SC-AK-2161 — лёгкий план, лёгкий дифф — проход" "$(field "$out" .refuse)" false
 
@@ -420,6 +443,13 @@ report "SC-AK-2173 — ход в плане — хук молчит" "$(stop_hoo
 (cd "$R" && printf 'c\n' >src/c.mjs && commit_all more)
 report "SC-AK-2173 — файл вне плана — конец хода отказан с именем" "$(stop_hook | jq -r '.decision + " " + (.reason | contains("src/c.mjs") | tostring)')" 'block true'
 printf 'throw new Error("broken");\n' >"$TMP/eng/broken.mjs"
+
+# --- SC-AK-2414 — повтор остановки отпущен и записан в журнал, первая остановка и отправка отказаны -------
+again_hook() { jq -n --arg d "$R" '{session_id:"s",hook_event_name:"Stop",cwd:$d,stop_hook_active:true}' | CLAUDE_PROJECT_DIR="$R" RT_FLOW_ENGINE="$TMP/eng/engine.mjs" bash "$HOOKS/plan-drift-stop.sh" 2>/dev/null; }
+report "SC-AK-2414 — повтор остановки отпущен" "$(again_hook)" ''
+report "SC-AK-2414 — отпущенный повтор записан в журнал с именем файла" "$(grep -c 'plan-drift-stop: the repeated stop is released.*src/c.mjs' "$R/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
+report "SC-AK-2414 — первая остановка по-прежнему отказана" "$(stop_hook | jq -r .decision)" block
+report "SC-AK-2414 — отправка по-прежнему отказана" "$(cd "$R" && node "$TMP/eng/engine.mjs" plan-drift-call --push >/dev/null 2>&1; echo $?)" 1
 report "SC-AK-2173 — сломанный движок — конец хода отказан" "$(jq -n --arg d "$R" '{session_id:"s",hook_event_name:"Stop",cwd:$d}' | CLAUDE_PROJECT_DIR="$R" RT_FLOW_ENGINE="$TMP/eng/broken.mjs" bash "$HOOKS/plan-drift-stop.sh" 2>/dev/null | jq -r '.reason | contains("gave no verdict")')" true
 report "SC-AK-2173 — набор перед отправкой зовёт plan-drift-call --push" \
     "$(mkdir -p "$TMP/pr/tools" && : >"$TMP/pr/tools/plan-drift.mjs" && : >"$TMP/pr/tools/task-flow-script.mjs" && CLAUDE_PROJECT_DIR="$TMP/pr" RT_CHECKS_DIR=tools bash -c ". '$ASSETS/defaults/push.sh'; rt_runner() { echo pnpm; }; rt_push_checks_default" 2>/dev/null | grep -c 'plan-drift-call --push')" 1
