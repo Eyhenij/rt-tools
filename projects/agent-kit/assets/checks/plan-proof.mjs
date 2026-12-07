@@ -62,9 +62,9 @@ export function runProof(record, hash) {
         if (!canonical(call.command, 'plan-run')) continue;
         const output = String(call.output ?? '');
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
-        // A run with no end line went to the background or was cut: its result never reached the role.
+        // A run the host moved to the background has no end line: its result never reached the role.
         if (!end) {
-            found ??= /PLAN-RUN-END/.test(output) ? null : 'background';
+            found ??= !/PLAN-RUN-END/.test(output) && /\bbackground\b/i.test(output) ? 'background' : null;
             continue;
         }
         if (/\btimeout\b/.test(end)) {

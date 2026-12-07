@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/source/plan-text.mjs · 2a0c2edd4b60 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/plan-text.mjs · 9e1a1908aae8 · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -126,7 +126,7 @@ export function freshOf(git, at, progressPath) {
     }
     return (text) => {
         if (stale.size === 0) return text;
-        let left = `\n${String(text ?? '')}\n`;
+        let left = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
         for (const [raw, count] of stale) for (let n = 0; n < count && left.includes(`\n${raw}\n`); n += 1) left = left.replace(`\n${raw}\n`, '\n');
         return left.slice(1, -1);
     };

@@ -450,6 +450,9 @@ report "SC-AK-2414 — повтор остановки отпущен" "$(again_
 report "SC-AK-2414 — отпущенный повтор записан в журнал с именем файла" "$(grep -c 'plan-drift-stop: the repeated stop is released.*src/c.mjs' "$R/.git/rt-kit/turn-exit.log" 2>/dev/null)" 1
 report "SC-AK-2414 — первая остановка по-прежнему отказана" "$(stop_hook | jq -r .decision)" block
 report "SC-AK-2414 — отправка по-прежнему отказана" "$(cd "$R" && node "$TMP/eng/engine.mjs" plan-drift-call --push >/dev/null 2>&1; echo $?)" 1
+(cd "$R" && printf 'e\n' >src/e.mjs && commit_all other)
+report "SC-AK-2414 — повтор после остановки соседним хуком: свой новый отказ дан, не отпущен" "$(again_hook | jq -r '.decision + " " + (.reason | contains("src/e.mjs") | tostring)')" 'block true'
+report "SC-AK-2414 — повтор того же нового отказа отпущен" "$(again_hook)" ''
 report "SC-AK-2173 — сломанный движок — конец хода отказан" "$(jq -n --arg d "$R" '{session_id:"s",hook_event_name:"Stop",cwd:$d}' | CLAUDE_PROJECT_DIR="$R" RT_FLOW_ENGINE="$TMP/eng/broken.mjs" bash "$HOOKS/plan-drift-stop.sh" 2>/dev/null | jq -r '.reason | contains("gave no verdict")')" true
 report "SC-AK-2173 — набор перед отправкой зовёт plan-drift-call --push" \
     "$(mkdir -p "$TMP/pr/tools" && : >"$TMP/pr/tools/plan-drift.mjs" && : >"$TMP/pr/tools/task-flow-script.mjs" && CLAUDE_PROJECT_DIR="$TMP/pr" RT_CHECKS_DIR=tools bash -c ". '$ASSETS/defaults/push.sh'; rt_runner() { echo pnpm; }; rt_push_checks_default" 2>/dev/null | grep -c 'plan-drift-call --push')" 1

@@ -150,9 +150,10 @@ The window is the last step of the plan stage: on every task, once for a plan te
   The step, the rerun, `plan-run`, `freshOf` and the guard of the course of work read a replacement over
   as many lines as it takes; a line without the arrow is no replacement.
 - **Returning plan.md to the text of its last plan commit is never refused.** The write by the edit tool
-  passes first; a shell command passes in two forms only, `git checkout HEAD -- <own folder>/plan.md` and
-  `git restore --source=HEAD --staged --worktree <own folder>/plan.md`. Another commit, the index, the
-  folder of another branch and a shell write into plan.md stay refused.
+  passes first; a shell command passes in one form only, `git restore --source=HEAD --staged --worktree
+  <own folder>/plan.md`, with no redirect and no `GIT_*` variable. `git checkout HEAD --` stays refused:
+  the guard of discarded edits judges it a discard. Another commit, the index, the folder of another
+  branch and a shell write into plan.md stay refused.
 
 ### The branch and its plan
 
@@ -265,5 +266,5 @@ Left by RT-3961 without a sign in its epic plan:
 - 2026-12-06 — RT-3960: roles, then `plan-red` with its ready record, then one window on every task; the
   window about a text the mark holds is refused. The agreement on the window order merged here.
 - 2026-12-07 — RT-3961: one function reads a replacement whole; `plan-run` sees the replacements; plan.md
-  returns to its commit by the edit tool and two shell forms; the deadlocks of the plan stage name their
+  returns to its commit by the edit tool and one shell form; the deadlocks of the plan stage name their
   moves. The agreement on one reading of the steps merged here and into `plan-drift`.

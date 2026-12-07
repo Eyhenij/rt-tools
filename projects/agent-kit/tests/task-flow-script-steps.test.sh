@@ -169,6 +169,17 @@ const text = withReplacements('- [ ] 1.2 Не совпасть\n', '- **Check of
 const got = replacedCheck(text, '1.2', { command: 'echo два', expected: 'три' });
 console.log([got.command, got.expected, got.replaced, text.split('\n').filter((l) => l.includes('replaced')).length].join(' '));
 " 2>&1)" 'echo три `три` true 1'
+report "fresh: SC-AK-2410 — freshOf снимает устаревшую замену на двух строках, и с CRLF тоже" "$(node --input-type=module -e "
+import { freshOf } from '$TESTS/../assets/task-flow/source/plan-text.mjs';
+const plan = (check) => '## Stages\n\n### 1. A\n\n- **Steps:**\n    1. Step\n       Check: \`' + check + '\` → exit 0\n';
+const stale = '- **Check of step 1.1 replaced:** \`echo old\`\n  → exit 0';
+const v = { 'f/plan.md@e^': plan('true'), 'f/plan.md@e': plan('false'), 'f/progress.md@e^': stale + '\n' };
+const edit = Object.fromEntries([['sha', 'e'], ['modified', ['f/plan.md']]]);
+const git = Object.fromEntries([['commits', () => [edit]], ['versionAt', (p, s) => v[p + '@' + s] ?? null]]);
+const fresh = freshOf(git, Object.fromEntries([['sha', 'e'], ['base', 'b']]), 'f/progress.md');
+const text = '# P\n\n' + stale + '\n- **Check of step 1.1 replaced:** \`echo new\` → exit 0\n';
+console.log([fresh(text), fresh(text.replace(/\n/g, '\r\n'))].map((t) => (t.includes('old') ? 'осталась' : 'снята') + '/' + (t.includes('new') ? 'новая' : 'нет')).join(' '));
+" 2>&1)" 'снята/новая снята/новая'
 report "progress: SC-AK-2410 — пересмотр хода работы судит замену на двух строках целиком" "$(node --input-type=module -e "
 import { newItems, ownerRevisions } from '$TESTS/../assets/checks/plan-revised.mjs';
 const lines = (text) => ownerRevisions('', newItems('', text), 'docs/tasks/RT-1-x').length;

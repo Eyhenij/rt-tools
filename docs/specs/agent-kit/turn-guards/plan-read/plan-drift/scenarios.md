@@ -197,8 +197,8 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 ### SC-AK-2414 — a repeated stop is released and written to the journal
 
 Given a branch with a file outside the plan
-When the end-of-turn hook runs with `stop_hook_active` true, then false, and `plan-drift-call --push` runs
-Then the repeated stop passes and its refusal stands in the journal of the turn exit; the first stop is refused and the push exits with 1
+When the end-of-turn hook runs with `stop_hook_active` true after its own refusal, then false, then `plan-drift-call --push` runs, then a new file outside the plan comes and the hook runs with `stop_hook_active` true twice
+Then the repeat of its refusal passes and stands in the journal; the first stop is refused, the push exits with 1. The new refusal is given first and released only on its repeat
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 

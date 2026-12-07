@@ -535,6 +535,7 @@ console.log(planProofFault({ hash: '$HP', roles: ['qa-engineer'], records: [rec]
 report "SC-AK-2419 — шаг дольше предела — отказ называет сокращение проверки" "$(qa_fault "STEP 1.2 timeout
 PLAN-RUN-END $HP 1/1 timeout" | grep -c 'outlives the limit of the run — shorten it')" 1
 report "SC-AK-2419 — прогон ушёл в фон без PLAN-RUN-END — отказ называет ход" "$(qa_fault 'Command running in background with ID: b1' | grep -c 'in the foreground with an explicit time limit')" 1
+report "SC-AK-2419 — обрезанный вывод без признака фона ход фона не получает" "$(qa_fault 'STEP 1.1 green' | grep -c 'in the foreground')" 0
 report "SC-AK-2419 — прогон в пределе засчитан" "$(qa_fault "STEP 1.1 green
 PLAN-RUN-END $HP 1/1")" 'нет отказа'
 

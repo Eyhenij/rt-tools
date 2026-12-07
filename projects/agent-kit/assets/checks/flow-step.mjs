@@ -170,7 +170,7 @@ export function replacedCheck(progressText, number, step) {
  * version no longer carries stays away, and a step replaced twice keeps the later line.
  */
 export function withReplacements(text, latest) {
-    let kept = `\n${text ?? ''}\n`;
+    let kept = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
     for (const { raw } of replacementsOf(text)) kept = kept.replace(`\n${raw}\n`, '\n');
     kept = kept.slice(1, -1);
     const added = [...new Map(replacementsOf(latest).map((one) => [one.number, one.line])).values()];

@@ -39,8 +39,9 @@ silent.
   progress in the form the plan reads, `- **Файл добавлен:** \`<путь>\` — <причина>`. The window and
   `plan-ask-guard` with its move are named only where the mark does not hold the plan text; a light plan
   with a full diff names the edit of plan.md to the full path first.
-- **A repeated stop of the turn is released and written to the journal.** The first stop is refused, the
-  push stays refused by the same check.
+- **A repeated stop of the turn is released and written to the journal.** Only a repeat of the refusal
+  this hook gave last is released; after a stop another hook held, its own new refusal is given first.
+  The push stays refused by the same check.
 - **A branch without a plan and with code is refused.**
 - **A file of the branch grows only within the Budget of its plan.** A new test suite is no new code file.
 - **An epic branch takes code only by the merge of a task that kept to its plan.** A task merged before
@@ -106,7 +107,8 @@ Every file of the branch is judged by itself.
 
 ## Open questions
 
-None.
+- `check-coupling` still reads untracked files as files of the branch (`coupling-read.mjs:ownPaths`): a
+  draft left on the disk counts in the growth of links. RT-3961 changed `plan-drift` only.
 
 ## History of changes
 

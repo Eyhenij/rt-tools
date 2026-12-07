@@ -178,8 +178,8 @@ const inArea = (path, area, up) => {
     return path.startsWith('/') ? dir.includes('/') && tails(path).some(here) : here(path) || (up && (path === '.' || dir.startsWith(`${path}/`)));
 };
 
-/** The two forms of a shell command that put plan.md back from the head commit: the arguments of git before the path. */
-const RETURNS = [['checkout', 'HEAD', '--'], ['restore', '--source=HEAD', '--staged', '--worktree']];
+/** The form of a shell command that puts plan.md back from the head commit, the arguments of git before the path; `checkout --` is a discard to `git-guard-discard`. */
+const RETURNS = [['restore', '--source=HEAD', '--staged', '--worktree']];
 
 /** The guarded files of a shell command: the sign of their name in a text, their directories, the reason. */
 function shellGuards(ctx) {
@@ -252,9 +252,9 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         pipeline = `${unit.piped ? `${pipeline} ` : ''}${args.join(' ')} ${unit.stdin ?? ''}`;
         if (name === 'cd' || name === 'pushd' || name === 'popd') cwds[unit.depth] = name === 'popd' || operands[0] === '-' ? null : at(operands[0] ?? '~');
         if (name === 'git' && args.includes('-C')) base = at(args[args.indexOf('-C') + 1] ?? '');
-        // plan.md of the own folder put back as the plan commit holds it, from the commit and never from the index, passes.
-        if (name === 'git' && RETURNS.some((form) => form.join(' ') === args.slice(0, -1).join(' ')) && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
-        const flag =(sign) => args.some((arg) => sign.test(arg));
+        // plan.md of the own folder put back from the head commit passes: no redirect, no GIT_* variable of another repository.
+        if (name === 'git' && unit.redirects.length === 0 && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && RETURNS.some((form) => form.join(' ') === args.slice(0, -1).join(' ')) && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
+        const flag = (sign) => args.some((arg) => sign.test(arg));
         // A runner: the script inline, from a here-document, a pipe or a file this command wrote.
         const runsWritten = written.has(at(words[0] ?? '') ?? '');
         const shellRunner = /^(?:bash|sh|zsh|source|\.|eval)$/.test(name) || runsWritten;

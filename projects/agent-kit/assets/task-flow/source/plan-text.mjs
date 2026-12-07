@@ -125,7 +125,7 @@ export function freshOf(git, at, progressPath) {
     }
     return (text) => {
         if (stale.size === 0) return text;
-        let left = `\n${String(text ?? '')}\n`;
+        let left = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
         for (const [raw, count] of stale) for (let n = 0; n < count && left.includes(`\n${raw}\n`); n += 1) left = left.replace(`\n${raw}\n`, '\n');
         return left.slice(1, -1);
     };

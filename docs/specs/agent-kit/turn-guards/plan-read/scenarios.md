@@ -446,9 +446,9 @@ Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
 ### SC-AK-2417 — plan.md of the own folder returns to the commit by a shell command
 
 Given a task branch with a plan
-When a shell command runs `git checkout HEAD -- <folder>/plan.md` or `git restore --source=HEAD --staged --worktree <folder>/plan.md`
-And another runs `git restore` without `--source`, a checkout of another commit, a return of another folder, or a write into plan.md
-Then the first two pass and the rest are refused
+When a shell command runs `git restore --source=HEAD --staged --worktree <folder>/plan.md`, on a clean and on an edited plan.md
+And another runs it without `--source`, from another commit, for another folder, with a redirect, with a `GIT_*` variable, or as `git checkout HEAD --`, or writes into plan.md
+Then the first passes the step guard and the guard of discarded edits, and the rest are refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 

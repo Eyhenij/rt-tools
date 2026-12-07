@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/plan-drift-stop.sh · fffe6467f536 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/plan-drift-stop.sh · a7a4de751fbc · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: checks/task-flow-script.mjs, checks/plan-drift.mjs, checks/plan-epic.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
@@ -52,12 +52,16 @@ printf '%s' "$answer" | jq -e '.refuse | type == "boolean"' >/dev/null 2>&1 ||
     answer="$(jq -cn '{refuse: true, text: "plan-drift-call gave no verdict: the check of the branch judged nothing."}')"
 printf '%s' "$answer" | jq -e '.refuse == true' >/dev/null 2>&1 || exit 0
 
-# A repeated stop is released and written to the journal, as `rt_refusal_answer` does: the first stop was
-# refused already, and a hold past it locks the turn with no move left. The push stays refused.
-if printf '%s' "$input" | jq -e '.stop_hook_active == true' >/dev/null 2>&1; then
+# A repeated stop with the refusal this hook gave last is released and written to the journal, as
+# `rt_refusal_answer` does: a hold past it locks the turn with no move left. Another refusal is given
+# first. The push stays refused.
+common="$(git -C "$root" rev-parse --path-format=absolute --git-common-dir 2>/dev/null)"
+key="$(printf '%s' "$answer" | jq -r '.text' | cksum | cut -d' ' -f1)"
+if [ -n "$common" ] && printf '%s' "$input" | jq -e '.stop_hook_active == true' >/dev/null 2>&1 && [ "$(cat "$common/rt-kit/plan-drift-stop.last" 2>/dev/null)" = "$key" ]; then
     command -v rt_refusal_journal >/dev/null 2>&1 && rt_refusal_journal "plan-drift-stop: the repeated stop is released — $(printf '%s' "$answer" | jq -r '.text')"
     exit 0
 fi
+[ -n "$common" ] && mkdir -p "$common/rt-kit" && printf '%s' "$key" >"$common/rt-kit/plan-drift-stop.last"
 command -v rt_decide >/dev/null 2>&1 || exit 0
 rt_decide plan-drift-stop.sh plan_drift '{}' "$(printf '%s' "$answer" | jq -c '{why: .text}')" Stop "$input"
 exit 0

@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-step.mjs · 15599f57781c · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-step.mjs · 2e6c4be8752e · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -171,7 +171,7 @@ export function replacedCheck(progressText, number, step) {
  * version no longer carries stays away, and a step replaced twice keeps the later line.
  */
 export function withReplacements(text, latest) {
-    let kept = `\n${text ?? ''}\n`;
+    let kept = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
     for (const { raw } of replacementsOf(text)) kept = kept.replace(`\n${raw}\n`, '\n');
     kept = kept.slice(1, -1);
     const added = [...new Map(replacementsOf(latest).map((one) => [one.number, one.line])).values()];
