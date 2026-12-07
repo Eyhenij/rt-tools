@@ -62,7 +62,7 @@
     1. Бинарник отвечает на `rt-kit dispatch --probe` и ловит свою панику
        Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo run -q --manifest-path projects/agent-kit/rust/Cargo.toml -- dispatch --probe'` → `rt-kit dispatch`
     2. `dispatch.sh` — тонкий вход: проба бинарника, затем передача события; без бинарника прежний отказ
-       Check: `bash -c 'wc -l < projects/agent-kit/assets/hooks/dispatch.sh | tr -d " "'` → <= 80
+       Check: `bash -c 'f=projects/agent-kit/assets/hooks/dispatch.sh; test "$(wc -l < $f)" -le 80 && grep -cE "exec .* dispatch" $f'` → >= 1
     3. `tests/lib.sh` собирает бинарник `cargo` один раз на прогон и называет его `RT_KIT_BIN`
        Check: `bash -c '. projects/agent-kit/tests/lib.sh >/dev/null 2>&1; "$RT_KIT_BIN" dispatch --probe'` → `rt-kit dispatch`
 - **Readiness sign:** вход передаёт событие бинарнику, отказ без бинарника прежний; наборы с этого этапа идут на настоящем бинарнике.
@@ -72,9 +72,9 @@
 
 - **Steps:**
     1. Поля ввода, `LC_ALL`, `PATH` с node из nvm и `RT_LIMIT_GRACE` доходят до ветки
-       Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml input 2>&1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 4
+       Check: `bash -c 'out=$(PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml input:: 2>&1) || exit 1; printf "%s\n" "$out" | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 4
     2. Потоки веток — файлы во временном каталоге с проверкой места; без `TMPDIR` отказ прежний
-       Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml branch_run 2>&1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 3
+       Check: `bash -c 'out=$(PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml branch_run:: 2>&1) || exit 1; printf "%s\n" "$out" | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 3
 - **Readiness sign:** ветка получает то же окружение и тот же ввод, что от диспетчера на оболочке.
 - **Verified by:** `cargo test` крейта — без провалов.
 
@@ -82,9 +82,9 @@
 
 - **Steps:**
     1. Карта в `.claude/rt-kit/cache/` с признаком каталога и заменой переименованием; раскладка пишет строку `.gitignore`
-       Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml hook_map 2>&1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 6
+       Check: `bash -c 'out=$(PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml hook_map:: 2>&1) || exit 1; grep -q "^\.claude/rt-kit/cache/" .gitignore || exit 1; printf "%s\n" "$out" | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 6
     2. `# rt-hook-command:` отсекает ветку на чужой команде PreToolUse и PermissionRequest на Bash
-       Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml command_line 2>&1 | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 5
+       Check: `bash -c 'out=$(PATH="$HOME/.cargo/bin:$PATH" cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml command_line:: 2>&1) || exit 1; printf "%s\n" "$out" | grep -oE "[0-9]+ passed" | grep -oE "[0-9]+" | tail -1'` → >= 5
 - **Readiness sign:** ветка, добавленная после сборки карты, зовётся на следующем событии; ветка с
   `git push` не стартует на `ls`.
 - **Verified by:** `cargo test` крейта — без провалов.
@@ -95,9 +95,9 @@
     1. Лимиты, ответы и отказы бинарника слово в слово, проверки node, `jq` и perl запоминаются по ключу договорённости
        Check: `bash -c 'n=$(grep -oE "SC-AK-24(1[5-9]|[2-4][0-9]|5[0-2])" projects/agent-kit/tests/dispatch-binary.test.sh | sort -u | wc -l | tr -d " "); bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && echo "$n"'` → `38`
     2. `answers.sh` и функции `time-limit.sh` одного диспетчера уходят из пакета, раскладка называет `answers.sh` снятым
-       Check: `bash -c 'test ! -e projects/agent-kit/assets/hooks/answers.sh && echo gone'` → `gone`
+       Check: `bash -c 'test ! -e projects/agent-kit/assets/hooks/answers.sh && grep -q "answers\.sh" projects/agent-kit/src/lib/retired.ts && echo gone'` → `gone`
     3. Раскладка кладёт тонкий вход в это дерево, `.claude/hooks/answers.sh` уходит из дерева
-       Check: `bash -c 'pnpm run -s agent-kit:sync >/dev/null 2>&1; test ! -e .claude/hooks/answers.sh && grep -c "rt-kit" .claude/hooks/dispatch.sh'` → >= 1
+       Check: `bash -c 'test ! -e .claude/hooks/answers.sh && test "$(wc -l < .claude/hooks/dispatch.sh)" -le 81 && grep -cE "exec .* dispatch" .claude/hooks/dispatch.sh'` → >= 1
 - **Readiness sign:** набор договорённости зелёный, в пакете нет второго диспетчера.
 - **Verified by:** `bash projects/agent-kit/tests/dispatch-binary.test.sh` — без провалов.
 
@@ -105,14 +105,14 @@
 
 - **Steps:**
     1. CI заявок ставит Rust, и наборы диспетчера зелёные на бинарнике
-       Check: `bash -c 'cd projects/agent-kit/tests && for s in dispatch hooks-silent-pass hooks-time-limit hooks-broken-command hooks-branch-limit hooks-kind binary turn-exit-guard turn-exit-guard-foreign turn-exit-guard-night turn-exit-guard-stop turn-exit-guard-wait browser-guard-drivers night-permission-guard night-ask-guard start-output record-count turn-capped-notice plan-proof; do bash $s.test.sh >/dev/null || exit 1; done; grep -q rust-toolchain ../../../.github/workflows/ci.yml && echo suites-green'` → `suites-green`
+       Check: `bash -c 'grep -q rust-toolchain .github/workflows/ci.yml && bash projects/agent-kit/tests/dispatch.test.sh | tail -1'` → /: \d+ ok, 0 провалов$/
 - **Readiness sign:** наборы диспетчера идут на бинарнике без правки ожидаемых ответов.
-- **Verified by:** `RT_SUITES_BASE=origin/RT-3988-fast-kit-engine pnpm exec nx affected -t test-hooks` — зелёный.
+- **Verified by:** все девятнадцать наборов из следа, прогнанные в фоне по одному, — каждый кончается строкой «0 провалов»; затем `RT_SUITES_BASE=origin/RT-3988-fast-kit-engine pnpm exec nx affected -t test-hooks` — зелёный.
 
 ### 6. Замер скорости
 
 - **Steps:**
-    1. `pnpm run check:kit-speed` с файлом порогов таблицы эпика, `--row` и `--count`; строка накладных расходов печатает и полное время события без единой ветки
+    1. `pnpm run check:kit-speed` с файлом порогов таблицы эпика, `--row` и `--count`; строка накладных расходов печатает и судит тем же порогом полное время события без единой ветки
        Check: `bash -c 'pnpm run -s check:kit-speed -- --count | tail -1'` → /^count: 0 /
     2. `--count` стоит в наборе перед отправкой, строка накладных расходов не больше 0,02 с
        Check: `bash -c 'pnpm run -s check:kit-speed -- --row overhead >/dev/null && grep -q "check:kit-speed -- --count" .claude/rt-kit/project.sh && echo green'` → `green`
