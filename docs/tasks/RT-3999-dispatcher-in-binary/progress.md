@@ -223,6 +223,8 @@ none
 ### Commits over the main branch
 
 ```
+9ee5f6dd8 fix(rt:agent-kit): слова строки команды ветки ищутся по порядку, не подряд (RT-3999)
+18911317b docs(rt:agent-kit): привязка шага Rust к его строке в ci.yml (RT-3999)
 e32a0944c docs(rt:agent-kit): checks.json назван в ходе работы (RT-3999)
 56af2294e chore(rt:agent-kit): шаг Rust в CI объявлен исключением набора пуша, цена и отменённое в ходе работы (RT-3999)
 0b4544502 fix(rt:agent-kit): строка команды ветки после второго круга ревью (RT-3999)
@@ -231,9 +233,7 @@ a7a4a2ce1 docs(rt:agent-kit): ход работы снимает нетрону�
 d17313576 fix(rt:agent-kit): диспетчер в бинарнике после первого круга ревью (RT-3999)
 089e2cb23 fix(rt:agent-kit): main.rs и probes.rs в бюджете плана, файлы вне следа названы в ходе работы (RT-3999)
 d082a2016 feat(rt:agent-kit): замер скорости кита, Rust в CI, договорённость влита поддоменом dispatch-binary (RT-3999)
-350d5ad93 feat(rt:agent-kit): ответы и проверки команд в бинарнике, answers.sh снят, тонкий вход разложен в дерево (RT-3999)
-bb2cbcfef feat(rt:agent-kit): диспетчер событий в бинарнике rt-kit, тонкий вход, карта веток и строка команды (RT-3999)
-… and 31 more
+… and 33 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
