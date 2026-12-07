@@ -81,7 +81,7 @@ Put together by a hook before the compaction of the context (auto).
 
 - **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — витрина, приложения и тексты
-- **Next step:** первый круг ревью: `qa-engineer`, `goal-critic`, `product-strategist`
+- **Next step:** второй круг ревью рядом с набором перед отправкой
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3084-icon-single-input/progress.md`; the plan lies next to it.
@@ -89,31 +89,14 @@ The progress in full — `docs/tasks/RT-3084-icon-single-input/progress.md`; the
 ### Uncommitted
 
 ```
- M ../../../../../../../../docs/plans/ui-kit-v2-foundations.md
- M ../../../../../../CHANGELOG.md
- M ../../../../../../README.md
- M ../../../badge/Overview.mdx
- M ../../../button/Overview.mdx
- M ../../../data-table/Overview.mdx
- M test-dynamic-selector-matrix.component.html
- M test-dynamic-selector.component.html
- M ../../../empty-state/Overview.mdx
- M ../../../expansion-panel/Overview.mdx
- M ../../../icon-button/Overview.mdx
- M ../../../icon/Overview.mdx
- M ../../../input/Overview.mdx
- M ../../../menu/Overview.mdx
- M ../../../menu/rt-menu-item.component.ts
- M ../../../speed-menu/Overview.mdx
- M ../../../tabs/Overview.mdx
- M ../../../thread-list/rt-thread-list.component.html
- M ../../../thread-list/rt-thread-list.model.ts
- M ../../../toggle-button-group/Overview.mdx
+none
 ```
 
 ### Commits over the main branch
 
 ```
+4c521975c fix(rt:ui-kit-v2): правки после второго круга ревью (RT-3084)
+8915a1c03 fix(rt:ui-kit-v2): правки после первого круга ревью (RT-3084)
 0302ae214 docs(rt:ui-kit-v2): задача RT-3872 о значках в данных в плане эпика (RT-3084)
 af0f78e3c docs(rt:ui-kit-v2): этапы задачи об одном входе значка закончены (RT-3084)
 70bdd7f69 docs(rt:ui-kit-v2): решения о связях и новых файлах в ходе задачи (RT-3084)
@@ -132,8 +115,6 @@ bef997158 feat(rt:ui-kit-v2): вход glyph у меню, тега, сообще
 3f17d0da1 docs(rt:ui-kit-v2): договорённость об одном входе иконки (RT-3084)
 4be49cec1 docs(rt:ui-kit-v2): разбор задачи об одном входе иконки (RT-3084)
 7b3d80519 Merge remote-tracking branch 'origin/main' into RT-2863-ui-kit-v2-foundations
-0960d829c [RT-2882] Тесты полей выбора и бокового меню ищут элементы по qa-dataid и роли (#3841)
-baa8f7e90 docs: папка задачи RT-2882 разобрана в запись архива (RT-2882)
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
