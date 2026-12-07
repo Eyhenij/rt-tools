@@ -74,8 +74,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `задача-взята`
-- **Stage:** план написан, ждёт чтения ролями, `plan-red` и окна
-- **Next step:** роли читают план, затем `plan-red`, затем окно одобрения
+- **Stage:** этапы 1–4 кончились, движок ветки меряет `этапы-кончились`; идёт ревью результата
+- **Next step:** второй круг ревью и набор перед отправкой, затем разбор папки и PR в ветку эпика
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3961-plan-steps-one-reading/progress.md`; the plan lies next to it.
@@ -89,6 +89,18 @@ none
 ### Commits over the main branch
 
 ```
+4efcbc9b9 docs(rt:agent-kit): ход работы называет правку двух планов эпиков (RT-3961)
+5dfbc7359 fix(rt:agent-kit): наборы гейта плана и шагов разделены по пределу длины (RT-3961)
+214cf435c fix(rt:agent-kit): правки после второго круга ревью (RT-3961)
+e4eb73ef3 fix(rt:agent-kit): правки после первого круга ревью (RT-3961)
+f8cc9ed85 docs(rt:agent-kit): живая проверка и файл вне следа в ходе работы (RT-3961)
+e527aad98 docs(rt:agent-kit): договорённость об одном чтении шагов влита в plan-read и plan-drift (RT-3961)
+2d67822aa chore(rt:agent-kit): копии движка разложены из пакета (RT-3961)
+4363c8b06 feat(rt:agent-kit): тупики этапа плана воспроизведены набором (RT-3961)
+0fc309070 feat(rt:agent-kit): отказы plan-drift без тупиков (RT-3961)
+d32c05ff2 feat(rt:agent-kit): plan-run видит замены, возврат plan.md к коммиту плана проходит (RT-3961)
+59cb32def feat(rt:agent-kit): строку замены проверки шага читает одна функция (RT-3961)
+df4047ff3 docs(rt:agent-kit): план одобрен, начат этап 1 (RT-3961)
 7a157aa51 docs(rt:agent-kit): план задачи после второго чтения ролями (RT-3961)
 c4c5a0449 docs(rt:agent-kit): план задачи после первого чтения ролями — признак B1 целиком (RT-3961)
 352271f55 docs(rt:agent-kit): план задачи — одно чтение строки замены и проверки без тупиков (RT-3961)
@@ -97,7 +109,6 @@ e137449ce docs(rt:agent-kit): разбор называет договорённ
 8ca4ce844 docs(rt:agent-kit): разбор задачи — одно чтение шагов плана и проверки без тупиков (RT-3961)
 15242e7d8 docs(rt:agent-kit): план эпика RT-4005 заполнен, строка копии называет RT-4005
 28f0d455b Merge remote-tracking branch 'origin/main' into RT-4005-plan-approval-finish
-8b11d5ffc docs: план эпика RT-4005
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
