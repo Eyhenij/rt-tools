@@ -67,7 +67,7 @@ Rewritten by every session, not appended to.
   90007 → 2413, 90008 → 2414. Наборы те же: `projects/agent-kit/tests/binary.test.sh`,
   `projects/agent-kit/src/lib/binary.spec.ts`. Сбой выдачи номеров — отдельная задача. Affected
   stage of the plan: 2, 3.
-- **`tools/agent-kit-platforms.mjs` 189 строк — превышение бюджета «до 150».** По находке первого
+- **`tools/agent-kit-platforms.mjs` 190 строк — превышение бюджета «до 150».** По находке первого
   круга (goal-critic, product-strategist) копия дерева без `cargo` запиралась: отказ называл
   `pnpm run agent-kit:sync`, а эта команда сама требовала `cargo`. Функция `published` берёт бинарник
   той же версии из реестра, а без него отказ называет установку Rust. Разделить файл на два значит
@@ -90,7 +90,9 @@ Rewritten by every session, not appended to.
   бинарник, собранный не из кода ветки. Исправлено в `tools/agent-kit-platforms.mjs`: бинарник реестра
   берётся, только если крейт и `rust-toolchain.toml` совпадают с тегом версии; ответ реестра «нет
   такого пакета» отличается от «реестр не ответил»; подмена печатается строкой; временная папка
-  удаляется в `finally`. Списано: установщик `rustup` на раннере без закреплённой версии — версию Rust
+  удаляется в `finally`. При чтении пересмотренного плана qa-engineer нашёл ещё два места: сверка шла
+  с коммитом, а не с рабочим деревом, и неудачная распаковка падала трассой — сверка теперь с рабочим
+  деревом, распаковка без бинарника даёт отказ с установкой Rust. Списано: установщик `rustup` на раннере без закреплённой версии — версию Rust
   всё равно задаёт `rust-toolchain.toml`. Affected stage of the plan: 4.
 - **Файл добавлен:** `CLAUDE.md` — строка о Rust над `pnpm run agent-kit:sync` (находка первого круга).
 - **Файл добавлен:** `docs/specs/agent-kit/dispatch/implementation.md` — привязка нового правила к `binary.sh`.

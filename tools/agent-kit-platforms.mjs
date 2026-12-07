@@ -44,7 +44,7 @@ const fail = (text) => {
 function published(platform, dest) {
     const { version } = json(join(ROOT, 'projects/agent-kit/package.json'));
     const tag = `rt-agent-kit@${version}`;
-    const same = spawnSync('git', ['diff', '--quiet', tag, 'HEAD', '--', 'projects/agent-kit/rust', 'rust-toolchain.toml'], { cwd: ROOT });
+    const same = spawnSync('git', ['diff', '--quiet', tag, '--', 'projects/agent-kit/rust', 'rust-toolchain.toml'], { cwd: ROOT });
     if (same.status !== 0) return `the crate differs from ${tag} or the tag is missing, so the published binary is not this one`;
     const work = mkdtempSync(join(tmpdir(), 'rt-kit-published-'));
     try {
@@ -55,7 +55,8 @@ function published(platform, dest) {
             return /E404/.test(got.stderr)
                 ? `the registry has no @rt-tools/agent-kit-${platform}@${version}`
                 : `the registry did not answer: ${got.stderr.trim()}`;
-        spawnSync('tar', ['-xzf', join(work, got.stdout.trim().split('\n').pop()), '-C', work]);
+        const tar = spawnSync('tar', ['-xzf', join(work, got.stdout.trim().split('\n').pop()), '-C', work]);
+        if (tar.status !== 0 || !existsSync(join(work, 'package/bin/rt-kit'))) return `the package of ${platform} holds no bin/rt-kit`;
         copyFileSync(join(work, 'package/bin/rt-kit'), dest);
         console.log(
             `agent-kit-platforms: no cargo — rt-kit taken from @rt-tools/agent-kit-${platform}@${version}, the crate is as ${tag} holds it`
