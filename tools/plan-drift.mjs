@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-drift.mjs · e3220627ea40 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-drift.mjs · e5f49e035284 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -98,8 +98,8 @@ function mergeEdits(git, merge) {
     return lines(git(['diff-tree', '--cc', '--name-only', '--no-commit-id', merge])).filter((file) => !sides.every((side) => side.has(file)));
 }
 
-/** The merge of the main branch: the newest first-parent merge of `tip` above `floor` with its second parent in the main branch on
- * the server and its first under `floor`, the epic tip before the task — no task commit beneath; `main` merged over task commits is none. */
+/** The merge of the main branch: the oldest first-parent commit of `tip` above `floor`, a merge with its second parent in the main branch
+ * on the server and its first under `floor`, the epic tip before the task — no task commit beneath; `main` merged over task commits is none. */
 function mainMergeOf(git, tip, floor) {
     // Only the oldest commit of the chain can have its first parent under `floor`: every other first parent is in the range.
     const sha = lines(git(['rev-list', '--first-parent', `${floor}..${tip}`])).pop();

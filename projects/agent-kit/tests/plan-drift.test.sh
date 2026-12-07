@@ -321,6 +321,10 @@ report "SC-AK-2407 — свой файл вне плана — отказ" "$(na
 (cd "$R" && git checkout -q -b RT-53-base origin/RT-50-epic && { "${G[@]}" merge -q --no-commit main >/dev/null 2>&1 || true; } &&
     printf 'e\n' >src/evil.mjs && git add -A && "${G[@]}" commit -qm evil-merge --no-edit && side RT-53-evil RT-53-base src/ev.mjs src/ev.mjs)
 report "SC-AK-2407 — правка внутри слияния main — отказ" "$(names "$(drift "$R" true false)" src/evil.mjs)" названо
+(cd "$R" && git checkout -q -b RT-55-feat origin/RT-50-epic && printf 'o\n' >src/other.mjs && commit_all feat &&
+    git checkout -q -b RT-55-base origin/RT-50-epic && "${G[@]}" merge -q --no-ff --no-edit RT-55-feat -m "Merge RT-55-feat" &&
+    side RT-55-other RT-55-base src/o5.mjs src/o5.mjs)
+report "SC-AK-2407 — слияние ветки, которой нет в main, — не слияние main, её файл вне плана" "$(names "$(drift "$R" true false)" src/other.mjs)" названо
 
 # --- SC-AK-2408 — слияние кнопкой ветки задачи, несущей слияние main --------------------------------
 (cd "$R" && git checkout -q -B RT-50-epic origin/RT-50-epic &&
