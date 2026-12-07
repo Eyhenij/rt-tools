@@ -9,7 +9,7 @@
 
 - **A:** событие PreToolUse, на которое не стоит ни одна узкая ветка, — 0,60…1,12 с (замер 07.12, пять
   запусков); диспетчер на оболочке читает 113 заголовков через `sed` и ввод через `jq`.
-- **This task reaches:** события агента в этом дереве и у потребителя проводит `rt-kit dispatch`;
+- **This task reaches:** события агента в этом дереве проводит `rt-kit dispatch`;
   накладные расходы диспетчера на событие — не больше 0,02 с; ветка со строкой `# rt-hook-command:`
   не стартует на чужой команде.
 - **Sign:** `pnpm run check:kit-speed -- --row overhead` — строка накладных расходов зелёная
@@ -28,18 +28,18 @@
 | Patterns | Strategy — `projects/agent-kit/rust/src/answers.rs:Answers`: исход ветки (отказ, подсказка, лимит, падение) по событию решает таблица строк, а не цепочка условий в цикле; отвергнуто: ветвление в цикле, как в `dispatch.sh` |
 | Terms | карта веток, признак каталога, строка команды ветки, хранилище проверок — в договорённости `docs/specs/agent-kit/proposed/dispatcher-in-binary/spec.md` |
 | Input | из агента: ввод события JSON — разобран, пустой или из одних переводов строки — выход 0, больше 30 000 кодовых точек — без `RT_HOOK_INPUT` и `RT_HOOK_CMD`; из каталога хуков: файлы `*.sh` со строкой `# rt-hook:`, битый шаблон вызова — ветка не зовётся, файл не `*.sh` — не в карте; из хранилища: карта своей версии — берётся, битая или чужая — пересобирается, каталог без записи — карта в памяти. Сценарии договорённости SC-AK-2415…SC-AK-2452; `projects/agent-kit/tests/dispatch-binary.test.sh` |
-| Bounds | ни один ответ, отказ, лимит, строка журнала и код выхода не меняются, кроме снятых владельцем 07.12 пунктов о `answers.sh`, о функциях `time-limit.sh` одного диспетчера и о зависшем `jq`; настройки агента не меняются; бинарник не читает `.git` руками и зовёт git не больше раза на событие; пакет не держит второго диспетчера на оболочке |
-| Priority | надёжность над скоростью: ответы слово в слово важнее последних миллисекунд, порог 0,02 с — второе |
+| Bounds | ни один ответ, отказ, лимит, строка журнала и код выхода не меняются, кроме пункта о `answers.sh`, снятого владельцем 07.12, и пунктов о функциях `time-limit.sh` одного диспетчера и о зависшем `jq`, которые снимает исполнитель: бинарник не зовёт ни этих функций, ни `jq`; настройки агента не меняются; бинарник не читает `.git` руками и зовёт git не больше раза на событие; пакет не держит второго диспетчера на оболочке |
+| Priority | надёжность над скоростью в устройстве: ответы слово в слово важнее последних миллисекунд; порог 0,02 с из карточки при этом не уступается — задача не сдаётся с красной строкой накладных расходов |
 | Budget | `projects/agent-kit/rust/src/dispatch.rs` до 300 строк; `projects/agent-kit/rust/src/input.rs` до 120 строк; `projects/agent-kit/rust/src/hook_map.rs` до 250 строк; `projects/agent-kit/rust/src/command_line.rs` до 120 строк; `projects/agent-kit/rust/src/branch_run.rs` до 250 строк; `projects/agent-kit/rust/src/answers.rs` до 250 строк; `projects/agent-kit/rust/src/probes.rs` до 250 строк; `projects/agent-kit/rust/src/main.rs` до 60 строк; `projects/agent-kit/assets/hooks/dispatch.sh` сокращается до 80 строк; `projects/agent-kit/assets/hooks/time-limit.sh` сокращается до 150 строк; `projects/agent-kit/src/lib/binary.ts` до 130 строк; `projects/agent-kit/tests/lib.sh` плюс 20; `tools/check-kit-speed.mjs` до 250 строк; new code files: 8; new dependencies: 1 |
 
 ## Task footprint
 
 | What              | Where                         |
 | ----------------- | ----------------------------- |
-| Specs (правится)  | `docs/specs/agent-kit/proposed/dispatcher-in-binary/spec.md`, `docs/specs/agent-kit/proposed/dispatcher-in-binary/scenarios.md`, `docs/specs/agent-kit/dispatch/spec.md`, `docs/specs/agent-kit/dispatch/scenarios.md`, `docs/specs/agent-kit/dispatch/implementation.md`, `docs/specs/agent-kit/dispatch-binary/spec.md`, `docs/specs/agent-kit/dispatch-binary/scenarios.md`, `docs/specs/agent-kit/dispatch-binary/implementation.md`, `docs/specs/agent-kit/spec.md` |
+| Specs (правится)  | `docs/specs/agent-kit/rust-binary/spec.md`, `docs/specs/agent-kit/proposed/dispatcher-in-binary/spec.md`, `docs/specs/agent-kit/proposed/dispatcher-in-binary/scenarios.md`, `docs/specs/agent-kit/dispatch/spec.md`, `docs/specs/agent-kit/dispatch/scenarios.md`, `docs/specs/agent-kit/dispatch/implementation.md`, `docs/specs/agent-kit/dispatch-binary/spec.md`, `docs/specs/agent-kit/dispatch-binary/scenarios.md`, `docs/specs/agent-kit/dispatch-binary/implementation.md`, `docs/specs/agent-kit/spec.md` |
 | Laws              | `docs/constitution/verifiability.md`, `docs/constitution/delivery.md` |
 | Rules             | `.claude/skills/agent-kit-source/` |
-| Code (правится)   | `projects/agent-kit/rust/src/main.rs`, `projects/agent-kit/rust/src/dispatch.rs`, `projects/agent-kit/rust/src/input.rs`, `projects/agent-kit/rust/src/hook_map.rs`, `projects/agent-kit/rust/src/command_line.rs`, `projects/agent-kit/rust/src/branch_run.rs`, `projects/agent-kit/rust/src/answers.rs`, `projects/agent-kit/rust/src/probes.rs`, `projects/agent-kit/rust/Cargo.toml`, `projects/agent-kit/rust/Cargo.lock`, `projects/agent-kit/assets/hooks/dispatch.sh`, `projects/agent-kit/assets/hooks/time-limit.sh`, `projects/agent-kit/assets/hooks/answers.sh`, `projects/agent-kit/assets/checks/decision-table.json`, `projects/agent-kit/src/lib/binary.ts`, `projects/agent-kit/src/lib/binary.spec.ts`, `projects/agent-kit/src/lib/retired.ts`, `projects/agent-kit/tests/lib.sh`, `projects/agent-kit/tests/dispatch-binary.test.sh`, `projects/agent-kit/README.md`, `tools/check-kit-speed.mjs`, `tools/kit-speed-threshold.json`, `tools/decision-table.json`, `package.json`, `.github/workflows/ci.yml`, `.claude/rt-kit/project.sh`, `.gitignore` |
+| Code (правится)   | `projects/agent-kit/rust/src/main.rs`, `projects/agent-kit/rust/src/dispatch.rs`, `projects/agent-kit/rust/src/input.rs`, `projects/agent-kit/rust/src/hook_map.rs`, `projects/agent-kit/rust/src/command_line.rs`, `projects/agent-kit/rust/src/branch_run.rs`, `projects/agent-kit/rust/src/answers.rs`, `projects/agent-kit/rust/src/probes.rs`, `projects/agent-kit/rust/Cargo.toml`, `projects/agent-kit/rust/Cargo.lock`, `projects/agent-kit/assets/hooks/dispatch.sh`, `projects/agent-kit/assets/hooks/time-limit.sh`, `projects/agent-kit/assets/hooks/answers.sh`, `projects/agent-kit/assets/checks/decision-table.json`, `projects/agent-kit/src/lib/binary.ts`, `projects/agent-kit/src/lib/binary.spec.ts`, `projects/agent-kit/src/lib/retired.ts`, `projects/agent-kit/tests/lib.sh`, `projects/agent-kit/tests/dispatch-binary.test.sh`, `projects/agent-kit/README.md`, `tools/check-kit-speed.mjs`, `tools/kit-speed-threshold.json`, `tools/decision-table.json`, `package.json`, `.github/workflows/ci.yml`, `.claude/rt-kit/project.sh`, `.claude/hooks/dispatch.sh`, `.claude/hooks/answers.sh`, `.claude/hooks/time-limit.sh`, `.gitignore` |
 | Suites (правится) | `projects/agent-kit/tests/dispatch.test.sh`, `projects/agent-kit/tests/hooks-silent-pass.test.sh`, `projects/agent-kit/tests/hooks-time-limit.test.sh`, `projects/agent-kit/tests/hooks-broken-command.test.sh`, `projects/agent-kit/tests/hooks-branch-limit.test.sh`, `projects/agent-kit/tests/hooks-kind.test.sh`, `projects/agent-kit/tests/binary.test.sh`, `projects/agent-kit/tests/turn-exit-guard.test.sh`, `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`, `projects/agent-kit/tests/turn-exit-guard-night.test.sh`, `projects/agent-kit/tests/turn-exit-guard-stop.test.sh`, `projects/agent-kit/tests/turn-exit-guard-wait.test.sh`, `projects/agent-kit/tests/browser-guard-drivers.test.sh`, `projects/agent-kit/tests/night-permission-guard.test.sh`, `projects/agent-kit/tests/night-ask-guard.test.sh`, `projects/agent-kit/tests/start-output.test.sh`, `projects/agent-kit/tests/record-count.test.sh`, `projects/agent-kit/tests/turn-capped-notice.test.sh`, `projects/agent-kit/tests/plan-proof.test.sh` |
 
 Наборы правятся только в списках файлов фикстур и в снятых владельцем пунктах; ожидаемые ответы
@@ -63,7 +63,9 @@
        Check: `bash -c 'PATH="$HOME/.cargo/bin:$PATH" cargo run -q --manifest-path projects/agent-kit/rust/Cargo.toml -- dispatch --probe'` → `rt-kit dispatch`
     2. `dispatch.sh` — тонкий вход: проба бинарника, затем передача события; без бинарника прежний отказ
        Check: `bash -c 'wc -l < projects/agent-kit/assets/hooks/dispatch.sh | tr -d " "'` → <= 80
-- **Readiness sign:** вход передаёт событие бинарнику, отказ без бинарника прежний.
+    3. `tests/lib.sh` собирает бинарник `cargo` один раз на прогон и называет его `RT_KIT_BIN`
+       Check: `bash -c '. projects/agent-kit/tests/lib.sh >/dev/null 2>&1; "$RT_KIT_BIN" dispatch --probe'` → `rt-kit dispatch`
+- **Readiness sign:** вход передаёт событие бинарнику, отказ без бинарника прежний; наборы с этого этапа идут на настоящем бинарнике.
 - **Verified by:** `bash projects/agent-kit/tests/binary.test.sh` — последняя строка без провалов.
 
 ### 2. Ввод, окружение и потоки веток
@@ -91,29 +93,29 @@
 
 - **Steps:**
     1. Лимиты, ответы и отказы бинарника слово в слово, проверки node, `jq` и perl запоминаются по ключу договорённости
-       Check: `bash -c 'bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1'` → /: ([3-9]\d|\d{3,}) ok, 0 провалов$/
+       Check: `bash -c 'n=$(grep -oE "SC-AK-24(1[5-9]|[2-4][0-9]|5[0-2])" projects/agent-kit/tests/dispatch-binary.test.sh | sort -u | wc -l | tr -d " "); bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && echo "$n"'` → `38`
     2. `answers.sh` и функции `time-limit.sh` одного диспетчера уходят из пакета, раскладка называет `answers.sh` снятым
        Check: `bash -c 'test ! -e projects/agent-kit/assets/hooks/answers.sh && echo gone'` → `gone`
+    3. Раскладка кладёт тонкий вход в это дерево, `.claude/hooks/answers.sh` уходит из дерева
+       Check: `bash -c 'pnpm run -s agent-kit:sync >/dev/null 2>&1; test ! -e .claude/hooks/answers.sh && grep -c "rt-kit" .claude/hooks/dispatch.sh'` → >= 1
 - **Readiness sign:** набор договорённости зелёный, в пакете нет второго диспетчера.
 - **Verified by:** `bash projects/agent-kit/tests/dispatch-binary.test.sh` — без провалов.
 
 ### 5. Наборы на настоящем бинарнике
 
 - **Steps:**
-    1. `tests/lib.sh` собирает бинарник `cargo` один раз на прогон и называет его `RT_KIT_BIN`
-       Check: `bash -c '. projects/agent-kit/tests/lib.sh >/dev/null 2>&1; "$RT_KIT_BIN" dispatch --probe'` → `rt-kit dispatch`
-    2. CI заявок ставит Rust, и наборы диспетчера зелёные на бинарнике
-       Check: `bash -c 'cd projects/agent-kit/tests && for s in dispatch hooks-silent-pass hooks-time-limit hooks-broken-command hooks-branch-limit turn-exit-guard; do bash $s.test.sh >/dev/null || exit 1; done; grep -q rust-toolchain ../../../.github/workflows/ci.yml && echo suites-green'` → `suites-green`
+    1. CI заявок ставит Rust, и наборы диспетчера зелёные на бинарнике
+       Check: `bash -c 'cd projects/agent-kit/tests && for s in dispatch hooks-silent-pass hooks-time-limit hooks-broken-command hooks-branch-limit hooks-kind binary turn-exit-guard turn-exit-guard-foreign turn-exit-guard-night turn-exit-guard-stop turn-exit-guard-wait browser-guard-drivers night-permission-guard night-ask-guard start-output record-count turn-capped-notice plan-proof; do bash $s.test.sh >/dev/null || exit 1; done; grep -q rust-toolchain ../../../.github/workflows/ci.yml && echo suites-green'` → `suites-green`
 - **Readiness sign:** наборы диспетчера идут на бинарнике без правки ожидаемых ответов.
 - **Verified by:** `RT_SUITES_BASE=origin/RT-3988-fast-kit-engine pnpm exec nx affected -t test-hooks` — зелёный.
 
 ### 6. Замер скорости
 
 - **Steps:**
-    1. `pnpm run check:kit-speed` с файлом порогов таблицы эпика, `--row` и `--count`
+    1. `pnpm run check:kit-speed` с файлом порогов таблицы эпика, `--row` и `--count`; строка накладных расходов печатает и полное время события без единой ветки
        Check: `bash -c 'pnpm run -s check:kit-speed -- --count | tail -1'` → /^count: 0 /
     2. `--count` стоит в наборе перед отправкой, строка накладных расходов не больше 0,02 с
-       Check: `bash -c 'pnpm run -s check:kit-speed -- --row overhead | tail -1'` → /^overhead: 0\.0[0-2]\d* s/
+       Check: `bash -c 'pnpm run -s check:kit-speed -- --row overhead >/dev/null && grep -q "check:kit-speed -- --count" .claude/rt-kit/project.sh && echo green'` → `green`
 - **Readiness sign:** признак задачи зелёный на этой машине.
 - **Verified by:** `pnpm run check:kit-speed -- --row overhead` — строка не выше порога.
 
@@ -130,3 +132,7 @@
 - Не переносит в бинарник ни одной ветки: это задачи RT-4000 … RT-4008.
 - Не меряет время наборов тестов хуков: строки 120 с и 40 с печатаются «не измерено» до задачи 13.
 - Не ловит бинарник, убитый извне: после передачи события его код выхода видеть некому.
+- Не выпускает пакет. Выпуск — отдельное решение и отдельный запуск владельца (правило
+  `agent-kit-source`); выпуск задачи 1 ещё не запускался. До выпуска с платформенными пакетами
+  тонкий `dispatch.sh` у потребителя отказал бы каждому событию, поэтому выпуск этой задачи идёт не
+  раньше выпуска задачи 1; это вписано в «Оставшийся шаг» PR.
