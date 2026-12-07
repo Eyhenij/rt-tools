@@ -137,9 +137,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
+- **State:** `разбор-кончился`
 - **Stage:** 5 of 5 — это дерево и тексты
-- **Next step:** шаг 5.1 — `binaryInstall` этого дерева и раскладка
+- **Next step:** набор перед отправкой, затем свёртка папки командой `task:archive` и PR в ветку эпика
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-3998-rust-binary-in-package/progress.md`; the plan lies next to it.
@@ -147,23 +147,23 @@ The progress in full — `docs/tasks/RT-3998-rust-binary-in-package/progress.md`
 ### Uncommitted
 
 ```
- M tools/agent-kit-platforms.mjs
+none
 ```
 
 ### Commits over the main branch
 
 ```
+eddb32f27 fix(rt:agent-kit): сценарий SC-AK-2333 считает вызовы git grep при любом git в PATH (RT-3998)
+c60b169ac docs(rt:agent-kit): ход работы RT-3998 называет цену и отменённое, состояние по замеру (RT-3998)
+8c17f8747 chore(rt:agent-kit): истёкшие записи архива сняты (RT-3998)
+48731921d Merge remote-tracking branch 'origin/RT-3988-fast-kit-engine' into RT-3998-rust-binary-in-package
+b7fbc9663 Merge remote-tracking branch 'origin/main' into RT-3988-fast-kit-engine
+28e616100 fix(rt:agent-kit): binary.sh исполняемый и отмечен помощником в таблице решений хуков (RT-3998)
+effa29db1 fix(rt:agent-kit): сверка бинарника реестра с рабочим деревом и отказ при пустом пакете после второго круга ревью (RT-3998)
+8785d5400 fix(rt:agent-kit): копия без Rust берёт из реестра только бинарник своего крейта после второго круга ревью (RT-3998)
 e77694d89 fix(rt:agent-kit): копия без Rust не запирается, выпуск и наборы надёжнее после первого круга ревью (RT-3998)
 37dd02dc9 docs(rt:agent-kit): договорённость о бинарнике кита влита поддоменом rust-binary (RT-3998)
-f0f75954e feat(rt:agent-kit): это дерево раскладывает бинарник и называет свою команду установки (RT-3998)
-c8707cf28 feat(rt:agent-kit): диспетчер отказывает без бинарника, выпуск собирает четыре платформенных пакета (RT-3998)
-9c7c35203 feat(rt:agent-kit): сборка бинарника своей целью и его раскладка в дерево командой sync (RT-3998)
-a4e6a7bd1 feat(rt:agent-kit): крейт rt-kit отвечает версией пакета, Rust закреплён в rust-toolchain.toml (RT-3998)
-acd3d7afe docs: план RT-3998 после первого круга ролей — сборка бинарника своей целью, заглушка в наборах, матрица выпуска (RT-3998)
-b8e97069c Merge branch 'RT-3988-fast-kit-engine' into RT-3998-rust-binary-in-package
-3e02a58fe docs: точное имя модулей GitHub движка в плане эпика RT-3988 (RT-3988)
-ee372a3cb docs: прогресс RT-3998 — шаги плана и решение о допуске адреса (RT-3998)
-… and 6 more
+… and 14 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
