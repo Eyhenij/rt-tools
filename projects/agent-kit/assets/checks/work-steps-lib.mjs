@@ -40,6 +40,38 @@ const PROGRESS_STEP = /^-\s+\[([x>\s])\]\s+(\d+)\.(\d+)\s+(.+?)\s*$/;
  */
 const BLANK_NAME = /^<.+>$/;
 
+/**
+ * A replacement of a step check in the progress, read on its item folded into one line: the step, the
+ * new command, an arrow and the expected result, then an optional quote of the owner's word. A line
+ * without the arrow is no replacement.
+ */
+const REPLACEMENT =
+    /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner['’]s word):\s+«.+»)?\s*$/u;
+
+/** The items of a list: a line «- » with the indented lines that continue it, up to a blank line, a heading or the next item. */
+function itemsOf(text) {
+    const items = [];
+    let open = null;
+    for (const line of String(text ?? '').replace(/\r/g, '').split('\n')) {
+        if (/^-\s/.test(line)) items.push((open = [line]));
+        else if (open && /^\s+\S/.test(line) && !/^\s*[-*]\s/.test(line)) open.push(line);
+        else open = null;
+    }
+    return items;
+}
+
+/**
+ * The replacements of step checks in a progress, in their order: each item read whole, over as many
+ * lines as it takes. `line` is the item folded into one line, `raw` its lines as the text holds them.
+ */
+export function replacementsOf(text) {
+    return itemsOf(text).flatMap((lines) => {
+        const line = lines.map((one) => one.trim()).join(' ').replace(/\s+/g, ' ');
+        const m = line.match(REPLACEMENT);
+        return m ? [{ number: m[1], command: m[2], expected: m[3], line, raw: lines.join('\n') }] : [];
+    });
+}
+
 /** The mark of a step that is done. */
 export const DONE = 'x';
 /** The mark of the step going on right now. */

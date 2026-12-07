@@ -156,6 +156,25 @@ tf_step 1.2 >/dev/null
 report "step: SC-AK-1794 — две замены шага — отметку решает поздняя" "$(grep -c '^- \[x\] 1.2' "$TF_PROGRESS")" 0
 printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n' > "$TF_PROGRESS"
 
+# SC-AK-2410 — строку замены читает одна функция целиком: шаг, перемер, пересмотр хода работы
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `echo три`\n  → `три`\n' > "$TF_PROGRESS"
+report "step: SC-AK-2410 — замена на двух строках — шаг меряет её" "$(tf_step 1.2 | grep -c 'ожидалось `три` · получено три · совпало code=0')" 1
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `echo три`\n' > "$TF_PROGRESS"
+report "step: SC-AK-2410 — строка без стрелки — не замена, шаг меряет проверку плана" "$(tf_step 1.2 | grep -c 'ожидалось `три` · получено два · не совпало code=1')" 1
+printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n' > "$TF_PROGRESS"
+rm -f "$TF_MARK/1.2.json"
+report "pr: SC-AK-2410 — перемер берёт замену на двух строках из последнего хода работы" "$(cd "$TF_STEP" && node --input-type=module -e "
+import { replacedCheck, withReplacements } from '$TESTS/../assets/checks/flow-step.mjs';
+const text = withReplacements('- [ ] 1.2 Не совпасть\n', '- **Check of step 1.2 replaced:** \`echo три\`\n  → \`три\`\n');
+const got = replacedCheck(text, '1.2', { command: 'echo два', expected: 'три' });
+console.log([got.command, got.expected, got.replaced, text.split('\n').filter((l) => l.includes('replaced')).length].join(' '));
+" 2>&1)" 'echo три `три` true 1'
+report "progress: SC-AK-2410 — пересмотр хода работы судит замену на двух строках целиком" "$(node --input-type=module -e "
+import { newItems, ownerRevisions } from '$TESTS/../assets/checks/plan-revised.mjs';
+const lines = (text) => ownerRevisions('', newItems('', text), 'docs/tasks/RT-1-x').length;
+console.log(lines('- **Check of step 1.2 replaced:** \`cat docs/tasks/RT-1-x/a\`\n  → exit 0\n'), lines('- **Check of step 1.2 replaced:** \`cat docs/tasks/RT-1-x/a\`\n'));
+" 2>&1)" '1 0'
+
 # SC-AK-1506 — форма ожидаемого, добавленная в описание, принимается step без правки движка
 mkdir -p "$TF_DIR/kit"
 cp -R "$TESTS/../assets/task-flow" "$TF_DIR/kit/task-flow"
