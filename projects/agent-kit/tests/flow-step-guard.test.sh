@@ -118,6 +118,14 @@ d "shell: SC-AK-1417 — git checkout -- плана из записи отказ
 d "shell: SC-AK-1417 — rm плана и хода работы из записи отказан" "$(shell_input "rm docs/tasks/RT-3418-flow-engine-stop-refusals/grill.md docs/tasks/RT-3418-flow-engine-stop-refusals/plan.md docs/tasks/RT-3418-flow-engine-stop-refusals/progress.md && ls docs/tasks/RT-3418-flow-engine-stop-refusals/ | wc -l" "$R")" deny
 d "shell: SC-AK-1417 — git restore плана в рабочей копии отказан" "$(shell_input "git restore docs/tasks/$B/plan.md" "$R")" deny
 
+# SC-AK-2417 — возврат plan.md своей папки к коммиту командой оболочки: две формы из коммита проходят
+d "shell: SC-AK-2417 — git checkout HEAD -- плана своей папки проходит" "$(shell_input "git checkout HEAD -- docs/tasks/$B/plan.md" "$R")" PASS
+d "shell: SC-AK-2417 — git restore --source=HEAD --staged --worktree плана своей папки проходит" "$(shell_input "git restore --source=HEAD --staged --worktree docs/tasks/$B/plan.md" "$R")" PASS
+d "shell: SC-AK-2417 — git restore плана без --source отказан" "$(shell_input "git restore --staged --worktree docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — git checkout иного коммита -- плана отказан" "$(shell_input "git checkout HEAD~1 -- docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат plan.md папки другой ветки отказан" "$(shell_input "git checkout HEAD -- docs/tasks/RT-3420-menu-without-self-option/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — запись в plan.md оболочкой отказана" "$(shell_input "git checkout HEAD -- docs/tasks/$B/plan.md && echo x >> docs/tasks/$B/plan.md" "$R")" deny
+
 # Запись, чья цель — не путь буквой, отказана, когда команда называет охраняемый файл.
 C8="$(sc <<'CMD'
 node -e "import('./tools/board-task-dirs.mjs').then(async m=>{const fs=await import('node:fs');fs.cpSync('docs/tasks/_template','docs/tasks/RT-3467-ci-watch-after-push',{recursive:true});console.log(m.unstampFolder('docs/tasks/RT-3467-ci-watch-after-push'))})" && ls docs/tasks/RT-3467-ci-watch-after-push && head -3 docs/tasks/RT-3467-ci-watch-after-push/plan.md

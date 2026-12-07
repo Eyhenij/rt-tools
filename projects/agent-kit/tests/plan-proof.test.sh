@@ -496,4 +496,16 @@ report "SC-AK-2185 — замена из хода работы — шаг зел
 sed -i.bak '/^## Revisions$/d' "$TMP/replaced.md"
 report "SC-AK-2185 — строка замены вне раздела Revisions — шаг гоняет свою команду" "$(eng plan-run "$TMP/replaced.md" | grep -c '^STEP 1.1 red')" 1
 
+# --- SC-AK-2411 — plan-run на плане ветки исполняет замену хода работы, отпечаток один -------------------
+R11="$TMP/t2411"
+(tree "$R11")
+printf '\n## Decisions along the way\n\n- **Check of step 1.2 replaced:** `true`\n  → exit 0\n' >>"$R11/$F/progress.md"
+(cd "$R11" && git add -A && "${G[@]}" commit -qm replaced)
+run11="$(cd "$R11" && node "$ENGINE" plan-run "$F/plan.md" 2>&1)"
+read11="$(cd "$R11" && node "$ENGINE" plan-read "$F/plan.md" 2>&1)"
+report "SC-AK-2411 — замена из хода работы исполнена, шаг зелёный" "$(printf '%s' "$run11" | grep -c '^STEP 1.2 green')" 1
+report "SC-AK-2411 — PLAN-RUN-END и plan-read дают один отпечаток" \
+    "$(printf '%s' "$run11" | tail -1 | cut -d' ' -f2)" "$(printf '%s' "$read11" | head -1 | cut -d' ' -f2)"
+report "SC-AK-2411 — plan-read без раздела Revisions" "$(printf '%s' "$read11" | grep -c '^## Revisions')" 0
+
 suite_result "гейт плана"
