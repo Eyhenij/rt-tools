@@ -57,11 +57,11 @@
 
 - **Steps:**
     1. Спека шторки выбора ищет кнопку сброса по `qa-dataid`, а не по классу
-       Check: `grep -c 'rt-popover-sheet \[qa-dataid="multiselect-sheet-reset"\]' projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts` → 0
+       Check: `grep -q 'rt-popover-sheet \[qa-dataid="multiselect-sheet-reset"\]' projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts` → exit 1
     2. Типы aside в файле модели
        Check: `grep -c "TRtAsideSize" projects/ui-kit-v2/src/lib/components/aside/rt-aside.model.ts` → >= 1
     3. Вложения ответа чата в своём классе
-       Check: `grep -c "class RtChatReplyFiles" projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-reply-files.ts` → 1
+       Check: `grep -c "class RtChatReplyFiles" projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat-reply-files.ts` → >= 1
     4. Значки превью чата с ассистентом в модели
        Check: `grep -c "RT_AI_CHAT_PREVIEW_ICONS" projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.model.ts` → >= 1
     5. Отметка строки мультивыбора в логике переключателей
