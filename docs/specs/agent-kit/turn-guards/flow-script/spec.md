@@ -64,7 +64,7 @@ There is no interface: the description is read by the engine and by the executor
 - **A check runs with a limit of 540 seconds, and past it the step does not match.**
 - **The command for the done steps measures again every step the progress marks done.**
 - **A plan may be written only when every step carries a check of a known form that is no command of the work, and a form added to the description is known at once.**
-- **The approval mark is written when every check is red, the roles read the current fingerprint and the owner chose the approving option of the exact-form window.** The mark names the place of that answer and the fingerprint of the plan text. The proofs, the roles of the path and the exact form are the subdomain `plan-read/`; a typed message approves nothing. A missing mark sends the session to `plan-red`, which finds the answer in the record; the owner is asked only when it finds none. A changed plan text needs its commit, the roles and a new window.
+- **The approval mark is written when every check is red, the roles read the current fingerprint and the owner chose the approving option of the exact-form window.** The mark names the place of that answer and the fingerprint of the plan text. The proofs, the roles of the path and the exact form are the subdomain `plan-read/`; a typed message approves nothing. `plan-red` runs before the window and needs no answer: it writes the ready record, and the window comes after it, once for a plan text. With the owner's answer in the record it writes the mark in the same call. A changed plan text needs its commit, the roles, `plan-red` and a new window.
 - **The approval mark and the write of a plan wait for an agreement line in the plan that the code-edit hook and exit 3 both read.** The two readers take one set of forms, in English and in Russian, with or without spaces. A reason has three signs or more and is no placeholder. `plan-red` reads the plan text, plan.md of its last edit, and the path the hook takes: the first draft line, else the spec line. The path is found on disk or in the history. A line only in the grill, a missing path and a line fixed only on disk give no mark. The refusal names the forms and the way out: the fix is a commit of plan.md, the roles read the plan again, and the owner approves it again.
 - **A check is replaced only by a decision in the progress; the replacement of a step of the Sign line, or one that reads the task folder, goes to the owner's window on its edit.**
 - **A row of the epic plan is never marked «шаг владельца»: the step is the executor's.** The edit is refused and names the deferral by the owner's word. A row that still carries the old mark is read as an ordinary row, and an edit that takes the mark off passes.
@@ -103,7 +103,7 @@ and the exits read up to it; `measure --json` prints the same as one object with
 step and prints `ожидалось … · получено … · совпало` with code 0, or `… · не совпало` with code 1;
 a refused step prints `step: <reason>` with code 1. `step --done` prints the same for every done
 step, each line led by its number, and `step <N>` measures a whole stage of the plan. `plan-check <plan.md>` names every unfit check with code 1, and
-`plan-red` writes the approval mark with code 0 or names what is missing with code 1; it reads the
+`plan-red` writes the ready record, and the approval mark when the answer stands, with code 0, or names what is missing with code 1; it reads the
 record of the conversation the hook names in `RT_FLOW_TRANSCRIPT`. A description that does not build is named with its reason and code 1. A measurer gets
 its data through its ports and the data of the description; a source reads git, the working copy,
 the hosting, the marks and the messages of the owner.
@@ -178,3 +178,4 @@ None.
   released.
 - 2026-11-25 — exit 8 also holds while the code differs from the decision of the plan: the subdomain
   `decision/`.
+- 2026-12-06 — RT-3960: `plan-red` writes the ready record before the window, the mark after it.

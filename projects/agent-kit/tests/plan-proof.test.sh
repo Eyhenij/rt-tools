@@ -170,8 +170,8 @@ R0="$R"
 R="$L"
 session light-session
 report "SC-AK-2129 — лёгкий план, никто не читал — отказ называет qa-engineer" "$(decision "$(call "$PLAIN")")/$(says 'qa-engineer — no canonical reading')" "deny/названо"
-role qa qa-engineer "PLAN-REVIEW $HP ok" "plan-read $F/plan.md" "plan-run $F/plan.md"
-report "SC-AK-2129 — лёгкий план прочитан qa-engineer — проход" "$(decision "$(call "$PLAIN")")" PASS
+role qa qa-engineer "PLAN-REVIEW $HP ok" "plan-read $F/plan.md" "plan-run $F/plan.md" && hand "$HP"
+report "SC-AK-2129 — лёгкий план прочитан qa-engineer, записи готовности нет — окно о плане отказано" "$(decision "$(call "$(eng plan-window)")")/$(says 'no ready record of this plan text')" "deny/названо"
 (cd "$L" && printf 'echo none # тронут\n' >tools/roles.sh && git add -A && "${G[@]}" commit -qm roles)
 report "SC-AK-2129 — ветка правит команду лёгкого пути — план полный" "$(decision "$(call "$PLAIN")")/$(says 'product-strategist')" "deny/названо"
 R="$R0"
@@ -180,8 +180,8 @@ R="$R0"
 session full
 all_read
 WIN="$(eng plan-window)"
-hand "$HP"
-report "SC-AK-2130 — точная форма — проход" "$(decision "$(call "$WIN")")" PASS
+hand "$HP" && mkdir -p "$R/.git/rt-kit/ready" && jq -cn --arg h "$HP" '{planSha256:$h}' >"$R/.git/rt-kit/ready/$BR.json"
+report "SC-AK-2130 — точная форма после записи готовности — проход" "$(decision "$(call "$WIN")")" PASS
 report "SC-AK-2130 — обычное окно при доказательствах — проход" "$(decision "$(call "$PLAIN")")" PASS
 two="$(printf '%s' "$WIN" | jq -c --argjson p "$PLAIN" '.questions += $p.questions')"
 report "SC-AK-2130 — два вопроса — отказ" "$(decision "$(call "$two")")" deny
@@ -213,7 +213,7 @@ report "SC-AK-2132 — метка держит, план тот же — окн�
 # Ветка задачи без плана: окно о плане отказано, обычное окно и ветка, названная планом эпика, проходят.
 (cd "$R" && git checkout -qb RT-2-bare origin/main)
 report "SC-AK-2131 — ветка задачи без плана — окно одобрения отказано: nothing to approve" "$(ask "$WIN" false | grep -c 'nothing to approve')" 1
-report "SC-AK-2131 — ветка задачи без плана — обычное окно проходит" "$(ask "$PLAIN" false | jq -r .refuse)" false
+report "SC-AK-2131 — ветка задачи без плана — обычное окно проходит без записи готовности" "$(ask "$PLAIN" false | jq -r .refuse)" false
 (cd "$R" && git checkout -q "$BR")
 
 # --- SC-AK-2170 — окно о плане на главной отказано ---------------------------------------------------

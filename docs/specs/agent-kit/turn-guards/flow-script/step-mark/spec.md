@@ -135,16 +135,15 @@ prints a line per fixture.
   The variable is set by whoever calls the engine, and the agent can set it.
 - **An approval holds for the plan text, whatever commit carries it.** A rebase or a plan commit written again with
   the same text keeps it; an edit of plan.md takes it off.
-- **The tree may name the plans that need no roles.** A command of its check settings,
-  `planRolesCommand`, gets the path of the plan text, plan.md of its last edit, and the answer `none`
-  lifts the calls of both roles. No command, a command that failed and any other answer leave both.
-  With no roles to wait for, the approving answer must be later than the commit of the last edit of
-  plan.md: an answer given before it approved another text.
+- **The roles a plan needs are the roles of its path.** They are read from the main branch: the three of
+  the full path, or `qa-engineer` alone where `planRolesCommand` answers `none` for the plan text, minus
+  `rolesOff` and the roles without a file. With no roles left to wait for, the approving answer must be
+  later than the commit of the last edit of plan.md: an answer given before it approved another text.
 - **An approval mark that names no place counts as no approval outside `words.legacyBranches`.** A
   mark written before this work is one such; a branch in progress asks the owner again.
-- **`plan-red` on a plan whose approval mark holds the same plan text takes the red output from that mark.**
-  The checks of a plan in progress are green by then, and the mark already holds what they printed
-  before the work; the engine alone writes it. The same fingerprint of the plan text counts too: a
+- **`plan-red` on a plan whose ready record or approval mark holds the same plan text takes the red output from it.**
+  The checks of a plan in progress are green by then, and the record or the mark already holds what they
+  printed before the work; the engine alone writes them. The same fingerprint of the plan text counts too: a
   rebase moves the commits and keeps the text. The new answer is confirmed at its place as usual.
 - **`plan-red` runs the checks on the tree of the plan commit.** Red is a statement about that tree:
   at the plan commit with no tracked file changed the checks run in place; past it, or with an
@@ -222,8 +221,8 @@ The hook of the course of work stays as the subdomain `guard/` describes it. Its
 edit that marks a step done, and a write into the session records; the first maps to the action
 `mark_step_done` of the decision table with the move `node tools/task-flow-script.mjs step <N.M>`,
 the second to the action `write_marks`. A refusal of the approval maps to `edit_flow_description` with
-the move: run `plan-red`, which finds the answer in the record; the owner is asked only when it
-finds none.
+the move: run `plan-red`, which writes the ready record and, with the owner's answer of the exact window
+in the record, the mark; the owner is asked once by `plan-window` only when the answer is not there.
 
 The command `step <N.M>` keeps its output and codes; on a match it also writes the progress. The
 command `step <N>` prints a line per step of the stage, led by its number, and then
@@ -310,3 +309,5 @@ None.
   past the plan commit: a plan commit rebuilt after the approval is approved again by one command.
 - 2026-11-25 — the tree may name the plans that need no roles by `planRolesCommand`.
 - 2026-11-25 — `step <N>` measures and marks a whole stage.
+- 2026-12-06 — RT-3960: the roles a plan needs are the roles of its path; `plan-red` takes the red output
+  of its ready record too.
