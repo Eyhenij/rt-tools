@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-step.mjs · ca877ad8215b · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-step.mjs · 15599f57781c · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -25,6 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
+import { replacementsOf } from './work-steps-lib.mjs';
 
 // The sources of the description lie next to the engine where it is laid out, one level up in the package.
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -75,9 +76,7 @@ export function progressOfStep(versions, latest, number) {
 export const revertMove = (removedBy) =>
     `fix what the step measures and measure it again; a fix that lies in the folder — a check replaced in the progress, a folder file edited after the plan — needs the folder back: \`git revert --no-edit ${removedBy}\` takes back the whole commit, the archive record too; then take the folder apart again`;
 
-/** A replacement of a step check in the progress: the template lives with the effective plan. */
-const { LIFT, freshOf } = await import(pathToFileURL(source('plan-text.mjs')).href);
-const REPLACEMENT = LIFT.replacement;
+const { freshOf } = await import(pathToFileURL(source('plan-text.mjs')).href);
 
 /** A step the engine does not measure, with the reason. */
 export class StepRefused extends Error {
@@ -161,12 +160,8 @@ export function changedSincePlan(git, plan, read = readFile) {
  * for one step the later wins, here and in the rerun alike.
  */
 export function replacedCheck(progressText, number, step) {
-    let last = null;
-    for (const line of (progressText ?? '').split('\n')) {
-        const m = line.match(REPLACEMENT);
-        if (m && m[1] === number) last = { command: m[2], expected: m[3], replaced: true };
-    }
-    return last ?? { command: step.command, expected: step.expected, replaced: false };
+    const last = replacementsOf(progressText).filter((one) => one.number === number).at(-1);
+    return last ? { command: last.command, expected: last.expected, replaced: true } : { command: step.command, expected: step.expected, replaced: false };
 }
 
 /**
@@ -176,13 +171,12 @@ export function replacedCheck(progressText, number, step) {
  * version no longer carries stays away, and a step replaced twice keeps the later line.
  */
 export function withReplacements(text, latest) {
-    const isReplacement = (line) => REPLACEMENT.test(line);
-    const kept = (text ?? '').split('\n').filter((line) => !isReplacement(line));
-    const lastOfStep = new Map();
-    for (const line of (latest ?? '').split('\n')) if (isReplacement(line)) lastOfStep.set(line.match(REPLACEMENT)[1], line);
-    const added = [...lastOfStep.values()];
-    if (added.length === 0) return kept.join('\n');
-    return `${kept.join('\n').replace(/\n*$/, '\n')}\n${added.join('\n')}\n`;
+    let kept = `\n${text ?? ''}\n`;
+    for (const { raw } of replacementsOf(text)) kept = kept.replace(`\n${raw}\n`, '\n');
+    kept = kept.slice(1, -1);
+    const added = [...new Map(replacementsOf(latest).map((one) => [one.number, one.line])).values()];
+    if (added.length === 0) return kept;
+    return `${kept.replace(/\n*$/, '\n')}\n${added.join('\n')}\n`;
 }
 
 /** The signs of a failed network in what a check printed. */

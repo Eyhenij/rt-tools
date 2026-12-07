@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-proof.mjs · 1deb1698b51c · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-proof.mjs · 8bc4d91f1f54 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -63,7 +63,11 @@ export function runProof(record, hash) {
         if (!canonical(call.command, 'plan-run')) continue;
         const output = String(call.output ?? '');
         const end = output.split('\n').find((line) => line.startsWith(`PLAN-RUN-END ${hash}`));
-        if (!end) continue;
+        // A run with no end line went to the background or was cut: its result never reached the role.
+        if (!end) {
+            found ??= /PLAN-RUN-END/.test(output) ? null : 'background';
+            continue;
+        }
         if (/\btimeout\b/.test(end)) {
             const place = output.match(/^(?:STEP (\S+)|SUITE (\S+)) timeout$/m);
             if (place?.[1]) found = `timeout on step ${place[1]}`;
@@ -101,7 +105,9 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         if (role === 'qa-engineer') {
             const run = mine.map((record) => runProof(record, hash)).findLast(Boolean);
             if (run !== 'ok') {
-                const short = run?.startsWith('timeout on ') && `${role}: the check of the ${run.slice(11)} outlives the limit of the run — shorten it in the plan, then run again`;
+                const short =
+                    (run?.startsWith('timeout on ') && `${role}: the check of the ${run.slice(11)} outlives the limit of the run — shorten it in the plan, then run again`) ||
+                    (run === 'background' && `${role}: the run gave no PLAN-RUN-END line — run \`plan-run ${planFile}\` in the foreground with an explicit time limit of the call, or shorten the checks of the plan`);
                 missing.push({ role, why: run ? `the run is ${run}` : 'no canonical run of this fingerprint', prompt: short || promptFor(role, hash, planFile) });
                 continue;
             }
