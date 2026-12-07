@@ -38,31 +38,49 @@ const fail = (text) => {
 /**
  * A machine without cargo takes the binary of its platform from the registry, the same version: a copy of
  * the tree without Rust would otherwise refuse every event and could not run the command that lays it.
+ * Only while the crate and its pin are as the version's tag holds them: otherwise the hooks would run the
+ * checks of the release, not of the branch. Copies to `dest`; answers why it did not, or null.
  */
-function published(platform) {
+function published(platform, dest) {
     const { version } = json(join(ROOT, 'projects/agent-kit/package.json'));
+    const tag = `rt-agent-kit@${version}`;
+    const same = spawnSync('git', ['diff', '--quiet', tag, 'HEAD', '--', 'projects/agent-kit/rust', 'rust-toolchain.toml'], { cwd: ROOT });
+    if (same.status !== 0) return `the crate differs from ${tag} or the tag is missing, so the published binary is not this one`;
     const work = mkdtempSync(join(tmpdir(), 'rt-kit-published-'));
-    const got = spawnSync('npm', ['pack', '--silent', `@rt-tools/agent-kit-${platform}@${version}`, '--pack-destination', work], {
-        encoding: 'utf8',
-    });
-    const tarball = got.status === 0 ? join(work, got.stdout.trim().split('\n').pop()) : '';
-    return tarball && spawnSync('tar', ['-xzf', tarball, '-C', work]).status === 0 ? join(work, 'package/bin/rt-kit') : null;
+    try {
+        const got = spawnSync('npm', ['pack', '--silent', `@rt-tools/agent-kit-${platform}@${version}`, '--pack-destination', work], {
+            encoding: 'utf8',
+        });
+        if (got.status !== 0)
+            return /E404/.test(got.stderr)
+                ? `the registry has no @rt-tools/agent-kit-${platform}@${version}`
+                : `the registry did not answer: ${got.stderr.trim()}`;
+        spawnSync('tar', ['-xzf', join(work, got.stdout.trim().split('\n').pop()), '-C', work]);
+        copyFileSync(join(work, 'package/bin/rt-kit'), dest);
+        console.log(
+            `agent-kit-platforms: no cargo — rt-kit taken from @rt-tools/agent-kit-${platform}@${version}, the crate is as ${tag} holds it`
+        );
+        return null;
+    } finally {
+        rmSync(work, { recursive: true, force: true });
+    }
 }
 
 function build() {
     const target = opt('--target');
     const cargo = process.env.CARGO || join(homedir(), '.cargo/bin/cargo');
-    const host = `${process.platform}-${process.arch}`;
-    const fallback = existsSync(cargo) || target ? null : published(host);
-    if (!existsSync(cargo) && !fallback)
-        fail(
-            `no cargo at ${cargo}, and the registry has no @rt-tools/agent-kit-${host} of this version: install Rust in your own terminal — rustup (https://rustup.rs), the version comes from rust-toolchain.toml`
-        );
-    if (!fallback)
-        run(cargo, ['build', '--release', '--manifest-path', join(CRATE, 'Cargo.toml'), ...(target ? ['--target', target] : [])]);
     const out = resolve(opt('--out') || join(DIST, 'native'));
     mkdirSync(out, { recursive: true });
-    copyFileSync(fallback ?? join(CRATE, 'target', target ?? '', 'release/rt-kit'), join(out, 'rt-kit'));
+    if (!existsSync(cargo)) {
+        const why = target ? 'a target build takes cargo' : published(`${process.platform}-${process.arch}`, join(out, 'rt-kit'));
+        if (why)
+            fail(
+                `no cargo at ${cargo}, and ${why}: install Rust in your own terminal — rustup (https://rustup.rs), the version comes from rust-toolchain.toml`
+            );
+    } else {
+        run(cargo, ['build', '--release', '--manifest-path', join(CRATE, 'Cargo.toml'), ...(target ? ['--target', target] : [])]);
+        copyFileSync(join(CRATE, 'target', target ?? '', 'release/rt-kit'), join(out, 'rt-kit'));
+    }
     chmodSync(join(out, 'rt-kit'), 0o755);
 }
 

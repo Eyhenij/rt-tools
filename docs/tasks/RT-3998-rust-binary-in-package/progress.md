@@ -50,7 +50,7 @@ Rewritten by every session, not appended to.
   ни в одном виде. Тот же набор с той же настройкой `projects/agent-kit/jest.config.ts` через jest даёт
   строку без цвета: `7 passed`. Affected stage of the plan: 2.
 - **Check of step 2.2 replaced:** `bash -c 'pnpm exec jest -c projects/agent-kit/jest.config.ts projects/agent-kit/src/lib/binary.spec.ts 2>&1 | grep -oE "Tests: +[0-9]+ passed" | grep -oE "[0-9]+"'` → >= 6
-- **`projects/agent-kit/src/lib/sync.ts` — превышение: плюс 14 строк при бюджете плюс 10.** Поле
+- **`projects/agent-kit/src/lib/sync.ts` 479 → 493 строк — превышение бюджета «плюс 10».** Поле
   `binary` результата с пояснением, функция `takesDispatcher` (бинарник кладётся и сверяется только у
   дерева, взявшего диспетчер), раскладка бинарника до хуков с отказом и сброс поля на раннем отказе.
   Ужать до десяти можно только снятием пояснений, а в этом файле поясняется каждое поле. Affected stage
@@ -67,7 +67,7 @@ Rewritten by every session, not appended to.
   90007 → 2413, 90008 → 2414. Наборы те же: `projects/agent-kit/tests/binary.test.sh`,
   `projects/agent-kit/src/lib/binary.spec.ts`. Сбой выдачи номеров — отдельная задача. Affected
   stage of the plan: 2, 3.
-- **`tools/agent-kit-platforms.mjs` — превышение: 171 строка при бюджете до 150.** По находке первого
+- **`tools/agent-kit-platforms.mjs` 189 строк — превышение бюджета «до 150».** По находке первого
   круга (goal-critic, product-strategist) копия дерева без `cargo` запиралась: отказ называл
   `pnpm run agent-kit:sync`, а эта команда сама требовала `cargo`. Функция `published` берёт бинарник
   той же версии из реестра, а без него отказ называет установку Rust. Разделить файл на два значит
@@ -83,6 +83,34 @@ Rewritten by every session, not appended to.
   раскладку собранного пакета, и переименование валит шаг выпуска громко. Не проверено до выпуска:
   сборка musl на раннерах, права ключа npm на четыре имени, раскладка через pnpm у потребителя.
   Affected stage of the plan: нет.
+- **`projects/agent-kit/src/lib/commands.ts` 1569 → 1586 строк — превышение бюджета «плюс 14».** Три
+  строки сверх: `sync --check` называет команду установки из `binaryInstall` (находка первого круга), и
+  отказ раскладки без бинарника печатает причину отдельной строкой. Affected stage of the plan: 2.
+- **Второй круг ревью: три роли, одна находка на всех.** Копия без `cargo` могла взять из реестра
+  бинарник, собранный не из кода ветки. Исправлено в `tools/agent-kit-platforms.mjs`: бинарник реестра
+  берётся, только если крейт и `rust-toolchain.toml` совпадают с тегом версии; ответ реестра «нет
+  такого пакета» отличается от «реестр не ответил»; подмена печатается строкой; временная папка
+  удаляется в `finally`. Списано: установщик `rustup` на раннере без закреплённой версии — версию Rust
+  всё равно задаёт `rust-toolchain.toml`. Affected stage of the plan: 4.
+- **Файл добавлен:** `CLAUDE.md` — строка о Rust над `pnpm run agent-kit:sync` (находка первого круга).
+- **Файл добавлен:** `docs/specs/agent-kit/dispatch/implementation.md` — привязка нового правила к `binary.sh`.
+- **Файл добавлен:** `docs/specs/agent-kit/rust-binary/spec.md` — договорённость влита поддоменом.
+- **Файл добавлен:** `docs/specs/agent-kit/rust-binary/scenarios.md` — сценарии SC-AK-2410…2414.
+- **Файл добавлен:** `docs/specs/agent-kit/rust-binary/implementation.md` — привязки поддомена к коду.
+- **Файл добавлен:** `docs/specs/agent-kit/spec.md` — строка поддомена в таблице домена.
+- **Файл добавлен:** `projects/agent-kit/rust/Cargo.toml` — манифест крейта, шаг 1.2.
+- **Файл добавлен:** `projects/agent-kit/rust/Cargo.lock` — замок крейта, его версию поднимает выпуск.
+- **Файл добавлен:** `projects/agent-kit/src/lib/binary.spec.ts` — набор шага 2.2.
+- **Файл добавлен:** `projects/agent-kit/src/lib/commands.spec.ts` — проверка раскладки и `sync --check`, заглушка бинарника.
+- **Файл добавлен:** `projects/agent-kit/src/lib/sync.spec.ts` — заглушка бинарника `RT_KIT_BIN`.
+- **Файл добавлен:** `projects/agent-kit/src/lib/hooks-map-timeout.spec.ts` — заглушка бинарника `RT_KIT_BIN`.
+- **Файл добавлен:** `projects/agent-kit/tests/dispatch.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/browser-guard-drivers.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/hooks-branch-limit.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/hooks-broken-command.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/hooks-silent-pass.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/hooks-time-limit.test.sh` — `binary.sh` в списке файлов фикстуры.
+- **Файл добавлен:** `projects/agent-kit/tests/turn-exit-guard.test.sh` — `binary.sh` в списке файлов фикстуры.
 
 ## Sessions
 
@@ -91,3 +119,44 @@ Rewritten by every session, not appended to.
 - План эпика одобрен, копия назначена на RT-3988, заведены карточки RT-3998 … RT-4012.
 - Главная влита в ветку эпика (`ab3aa5bf0`), конфликт в назначениях копий разобран.
 - План RT-3998 прочли три роли (второй круг — ok), владелец одобрил его, plan-red записал отметку.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-3998-rust-binary-in-package
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 5 of 5 — это дерево и тексты
+- **Next step:** шаг 5.1 — `binaryInstall` этого дерева и раскладка
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-3998-rust-binary-in-package/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M tools/agent-kit-platforms.mjs
+```
+
+### Commits over the main branch
+
+```
+e77694d89 fix(rt:agent-kit): копия без Rust не запирается, выпуск и наборы надёжнее после первого круга ревью (RT-3998)
+37dd02dc9 docs(rt:agent-kit): договорённость о бинарнике кита влита поддоменом rust-binary (RT-3998)
+f0f75954e feat(rt:agent-kit): это дерево раскладывает бинарник и называет свою команду установки (RT-3998)
+c8707cf28 feat(rt:agent-kit): диспетчер отказывает без бинарника, выпуск собирает четыре платформенных пакета (RT-3998)
+9c7c35203 feat(rt:agent-kit): сборка бинарника своей целью и его раскладка в дерево командой sync (RT-3998)
+a4e6a7bd1 feat(rt:agent-kit): крейт rt-kit отвечает версией пакета, Rust закреплён в rust-toolchain.toml (RT-3998)
+acd3d7afe docs: план RT-3998 после первого круга ролей — сборка бинарника своей целью, заглушка в наборах, матрица выпуска (RT-3998)
+b8e97069c Merge branch 'RT-3988-fast-kit-engine' into RT-3998-rust-binary-in-package
+3e02a58fe docs: точное имя модулей GitHub движка в плане эпика RT-3988 (RT-3988)
+ee372a3cb docs: прогресс RT-3998 — шаги плана и решение о допуске адреса (RT-3998)
+… and 6 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
