@@ -53,7 +53,7 @@ export function packageBinary(packageDir: string, platform: string | null = plat
 }
 
 /** Что бинарник отвечает на `--version`; `null` — не запустился. */
-export function versionOf(path: string): string | null {
+function versionOf(path: string): string | null {
     const answer: { status: number | null; stdout: string } = spawnSync(path, ['--version'], { encoding: 'utf8', timeout: 5000 });
 
     return answer.status === 0 ? answer.stdout.trim() : null;

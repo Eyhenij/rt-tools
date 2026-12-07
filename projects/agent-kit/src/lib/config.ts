@@ -175,7 +175,7 @@ export interface IConfig {
     readonly binaryInstall: string;
 }
 
-export const DEFAULT_BINARY_INSTALL: string = 'npx agent-kit sync';
+const DEFAULT_BINARY_INSTALL: string = 'npx agent-kit sync';
 
 export const CONFIG_PATH: string = '.claude/rt-kit.json';
 /** Каталог, в котором дерево держит своё при пакете: надстройки, умолчания, свою карту и профиль. */

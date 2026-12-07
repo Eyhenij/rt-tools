@@ -55,9 +55,14 @@ jobs:
               if: ${{ !inputs.republish }}
               run: node update-version-agent-kit.cjs ${{ github.event.inputs.version }}
 
-            # Версия Rust берётся из rust-toolchain.toml; цель платформы ставится к ней.
+            # Версия Rust берётся из rust-toolchain.toml; цель платформы ставится к ней. Образу без rustup
+            # (партнёрский arm64) он ставится здесь же, без цепочки по умолчанию.
             - name: Build rt-kit for ${{ matrix.platform }}
               run: |
+                  if ! command -v rustup >/dev/null; then
+                      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+                      export PATH="$HOME/.cargo/bin:$PATH"
+                  fi
                   rustup show active-toolchain || rustup toolchain install
                   rustup target add ${{ matrix.target }}
                   node tools/agent-kit-platforms.mjs --build --target ${{ matrix.target }} --out native/${{ matrix.platform }}
@@ -122,7 +127,7 @@ jobs:
                   V=$(jq -r .version projects/agent-kit/package.json)
                   [ "$INPUT_VERSION" = "$V" ] || { echo "republish: package.json holds $V, the input says $INPUT_VERSION"; exit 1; }
                   git rev-parse -q --verify "refs/tags/rt-agent-kit@$V" >/dev/null || { echo "republish: no tag rt-agent-kit@$V"; exit 1; }
-                  git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
+                  git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml rust-toolchain.toml tools/agent-kit-platforms.mjs || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
                   if OUT=$(npm view "@rt-tools/agent-kit@$V" version 2>&1); then
                       [ -z "$OUT" ] || { echo "republish: $V is already in the registry"; exit 1; }
                   else

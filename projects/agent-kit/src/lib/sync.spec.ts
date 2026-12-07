@@ -6,7 +6,7 @@ import { parseConfig } from './config.js';
 import { IAmbiguousName } from './integrity.js';
 import { ISyncResult, runSync } from './sync.js';
 
-// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2400).
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2410).
 const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
 beforeAll(() => {
     writeFileSync(join(STUB_DIR, 'rt-kit'), '#!/bin/sh\necho "rt-kit 0.0.0"\n', { mode: 0o755 });

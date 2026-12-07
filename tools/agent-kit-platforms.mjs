@@ -35,14 +35,34 @@ const fail = (text) => {
     process.exit(1);
 };
 
+/**
+ * A machine without cargo takes the binary of its platform from the registry, the same version: a copy of
+ * the tree without Rust would otherwise refuse every event and could not run the command that lays it.
+ */
+function published(platform) {
+    const { version } = json(join(ROOT, 'projects/agent-kit/package.json'));
+    const work = mkdtempSync(join(tmpdir(), 'rt-kit-published-'));
+    const got = spawnSync('npm', ['pack', '--silent', `@rt-tools/agent-kit-${platform}@${version}`, '--pack-destination', work], {
+        encoding: 'utf8',
+    });
+    const tarball = got.status === 0 ? join(work, got.stdout.trim().split('\n').pop()) : '';
+    return tarball && spawnSync('tar', ['-xzf', tarball, '-C', work]).status === 0 ? join(work, 'package/bin/rt-kit') : null;
+}
+
 function build() {
     const target = opt('--target');
     const cargo = process.env.CARGO || join(homedir(), '.cargo/bin/cargo');
-    if (!existsSync(cargo)) fail(`no cargo at ${cargo}: install Rust by rustup, or name cargo in CARGO`);
-    run(cargo, ['build', '--release', '--manifest-path', join(CRATE, 'Cargo.toml'), ...(target ? ['--target', target] : [])]);
+    const host = `${process.platform}-${process.arch}`;
+    const fallback = existsSync(cargo) || target ? null : published(host);
+    if (!existsSync(cargo) && !fallback)
+        fail(
+            `no cargo at ${cargo}, and the registry has no @rt-tools/agent-kit-${host} of this version: install Rust in your own terminal — rustup (https://rustup.rs), the version comes from rust-toolchain.toml`
+        );
+    if (!fallback)
+        run(cargo, ['build', '--release', '--manifest-path', join(CRATE, 'Cargo.toml'), ...(target ? ['--target', target] : [])]);
     const out = resolve(opt('--out') || join(DIST, 'native'));
     mkdirSync(out, { recursive: true });
-    copyFileSync(join(CRATE, 'target', target ?? '', 'release/rt-kit'), join(out, 'rt-kit'));
+    copyFileSync(fallback ?? join(CRATE, 'target', target ?? '', 'release/rt-kit'), join(out, 'rt-kit'));
     chmodSync(join(out, 'rt-kit'), 0o755);
 }
 
@@ -93,7 +113,9 @@ function verifyHost() {
         const installed = join(app, 'node_modules/@rt-tools/agent-kit');
         const lib = join(installed, 'lib/binary.js');
         const probe = `import { packageBinary } from ${JSON.stringify(lib)}; console.log(packageBinary(${JSON.stringify(installed)}) ?? '')`;
-        const found = run('node', ['--input-type=module', '-e', probe], app).trim();
+        // The stub of the suites, `RT_KIT_BIN`, would stand for the platform package: the probe runs without it.
+        const env = { ...process.env, RT_KIT_BIN: '' };
+        const found = execFileSync('node', ['--input-type=module', '-e', probe], { cwd: app, env, encoding: 'utf8' }).trim();
         if (!found || existsSync(join(app, 'node_modules/@rt-tools/agent-kit/native')))
             fail(`the installed package found no binary of its platform package: «${found}»`);
         process.stdout.write(run(found, ['--version']));

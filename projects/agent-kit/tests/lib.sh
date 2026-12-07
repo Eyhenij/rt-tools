@@ -34,9 +34,9 @@ export RT_KIT_TEST=1
 rt_kit_version="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$ASSETS/../package.json" | head -n 1)"
 RT_KIT_BIN="${TMPDIR:-/tmp}/rt-kit-stub-$rt_kit_version/rt-kit"
 if [ ! -x "$RT_KIT_BIN" ]; then
+    # Через временный файл и перенос: набор рядом не исполнит заглушку, записанную наполовину.
     mkdir -p "${RT_KIT_BIN%/rt-kit}"
-    printf '#!/bin/sh\necho "rt-kit %s"\n' "$rt_kit_version" >"$RT_KIT_BIN"
-    chmod +x "$RT_KIT_BIN"
+    printf '#!/bin/sh\necho "rt-kit %s"\n' "$rt_kit_version" >"$RT_KIT_BIN.$$" && chmod +x "$RT_KIT_BIN.$$" && mv -f "$RT_KIT_BIN.$$" "$RT_KIT_BIN"
 fi
 export RT_KIT_BIN
 unset rt_kit_version

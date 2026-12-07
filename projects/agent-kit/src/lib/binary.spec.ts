@@ -43,7 +43,7 @@ describe('бинарник диспетчера', () => {
         }
     });
 
-    it('SC-AK-2400 — sync кладёт бинарник платформы и строку .gitignore, повтор второй строки не дописывает', () => {
+    it('SC-AK-2410 — sync кладёт бинарник платформы и строку .gitignore, повтор второй строки не дописывает', () => {
         binaryAt(join(work, 'node_modules/@rt-tools/agent-kit-linux-x64/bin/rt-kit'), VERSION);
         writeFileSync(join(work, 'node_modules/@rt-tools/agent-kit-linux-x64/package.json'), '{"name":"@rt-tools/agent-kit-linux-x64"}\n');
         writeFileSync(join(root, '.gitignore'), 'node_modules');
@@ -57,13 +57,13 @@ describe('бинарник диспетчера', () => {
         expect(binaryFault(root, VERSION)).toBeNull();
     });
 
-    it('SC-AK-2400 — без платформенного пакета берётся собранный рядом native/rt-kit', () => {
+    it('SC-AK-2410 — без платформенного пакета берётся собранный рядом native/rt-kit', () => {
         const native: string = binaryAt(join(pkg, 'native/rt-kit'), VERSION);
 
         expect(packageBinary(pkg, 'darwin-arm64')).toBe(native);
     });
 
-    it('SC-AK-2400 — платформенный пакет идёт раньше собранного рядом', () => {
+    it('SC-AK-2410 — платформенный пакет идёт раньше собранного рядом', () => {
         binaryAt(join(pkg, 'native/rt-kit'), VERSION);
         const platform: string = binaryAt(join(work, 'node_modules/@rt-tools/agent-kit-darwin-x64/bin/rt-kit'), VERSION);
         writeFileSync(
@@ -74,7 +74,7 @@ describe('бинарник диспетчера', () => {
         expect(packageBinary(pkg, 'darwin-x64')).toBe(platform);
     });
 
-    it('SC-AK-2400 — бинарника нигде нет: раскладка отказывает, называет пакет и ничего не пишет', () => {
+    it('SC-AK-2410 — бинарника нигде нет: раскладка отказывает, называет пакет и ничего не пишет', () => {
         const laid: ILaidBinary = layBinary(root, pkg, 'linux-arm64');
 
         expect(laid.written).toEqual([]);
@@ -82,13 +82,13 @@ describe('бинарник диспетчера', () => {
         expect(binaryFault(root, VERSION)).toContain(`бинарника ${BINARY_TARGET} нет`);
     });
 
-    it('SC-AK-2400 — sync --check называет бинарник с чужой версией', () => {
+    it('SC-AK-2410 — sync --check называет бинарник с чужой версией', () => {
         binaryAt(join(root, BINARY_TARGET), '0.45.0');
 
         expect(binaryFault(root, VERSION)).toBe(`бинарник ${BINARY_TARGET} отвечает «rt-kit 0.45.0», а пакет — v${VERSION}`);
     });
 
-    it('SC-AK-2403 — на платформе вне четырёх отказ называет четыре', () => {
+    it('SC-AK-2413 — на платформе вне четырёх отказ называет четыре', () => {
         expect(platformOf('win32', 'x64')).toBeNull();
         expect(platformOf('linux', 'arm64')).toBe('linux-arm64');
         const laid: ILaidBinary = layBinary(root, pkg, null);
@@ -99,7 +99,7 @@ describe('бинарник диспетчера', () => {
         }
     });
 
-    it('SC-AK-2400 — заглушка наборов из RT_KIT_BIN идёт раньше пакета', () => {
+    it('SC-AK-2410 — заглушка наборов из RT_KIT_BIN идёт раньше пакета', () => {
         binaryAt(join(pkg, 'native/rt-kit'), VERSION);
         process.env['RT_KIT_BIN'] = binaryAt(join(work, 'stub/rt-kit'), VERSION);
 

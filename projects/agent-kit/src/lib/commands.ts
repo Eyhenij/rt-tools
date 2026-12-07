@@ -866,8 +866,13 @@ function staleOverrideLines(root: string, assetsDir: string): string[] {
 }
 
 /** Бинарник диспетчера, которого нет или чья версия не та: без него хуки отказывают событиям. */
-const binaryLines: (result: ISyncResult) => readonly string[] = (result: ISyncResult): readonly string[] =>
-    result.binary ? [`  ${result.binary}`, `  без ${BINARY_TARGET} диспетчер отказывает вызовам и концу хода`] : [];
+const binaryLines: (result: ISyncResult, install: string) => readonly string[] = (
+    result: ISyncResult,
+    install: string
+): readonly string[] =>
+    result.binary
+        ? [`  ${result.binary}`, `  без ${BINARY_TARGET} диспетчер отказывает вызовам и концу хода`, `  кладёт его \`${install}\``]
+        : [];
 
 /** Ответ `sync --check`: расхождения считаются, на диск не пишется ничего. */
 function syncCheck(config: IConfig, root: string, version: string, assetsDir: string): IOutcomeOfCommand {
@@ -910,7 +915,10 @@ function syncCheck(config: IConfig, root: string, version: string, assetsDir: st
             };
         }
 
-        return { code: 1, lines: [`sync --check: расхождений ${count}`, ...binaryLines(result), ...describe(result)] };
+        return {
+            code: 1,
+            lines: [`sync --check: расхождений ${count}`, ...binaryLines(result, config.binaryInstall), ...describe(result)],
+        };
     }
 }
 
@@ -934,7 +942,7 @@ function layoutRefusal(result: ISyncResult): IOutcomeOfCommand | null {
         };
     }
     if (result.binary) {
-        return { code: 1, lines: ['раскладка не начата: бинарник диспетчера положить не из чего', ...binaryLines(result)] };
+        return { code: 1, lines: ['раскладка не начата: бинарник диспетчера положить не из чего', `  ${result.binary}`] };
     }
 
     return null;
