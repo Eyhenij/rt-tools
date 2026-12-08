@@ -1,7 +1,7 @@
 {
   "name": "deploy",
   "$schema": "../node_modules/nx/schemas/project-schema.json",
-  "projectType": "application",
+  "projectType": "library",
   "tags": ["scope:deploy"],
   "implicitDependencies": ["message-bus", "message-bus-admin", "chat-widget", "message-bus-schema"],
   "targets": {

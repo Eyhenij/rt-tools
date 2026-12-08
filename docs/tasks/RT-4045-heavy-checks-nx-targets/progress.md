@@ -139,6 +139,7 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `docs/plans/delivery-speed-findings.md` — путь перенесённого скрипта выбора историй
 - **Файл добавлен:** `docs/plans/field-selection-change-findings.md` — путь перенесённого скрипта браузера снимков
 - **Файл добавлен:** `tools/tests/run.sh` — база, которую копия не читает, запускает все сценарии дерева
+- **Файл добавлен:** `apps/message-bus-admin-e2e/src/metrics-intake.spec.ts` — сквозной тест приёмника берёт версию формата груза по новому псевдониму
 
 - **Цель `lint-styles` — строкой `"lint-styles": {}` в `project.json` десяти проектов со стилями, команда в
   `targetDefaults` файла `nx.json`** — плагин nx был бы третьим новым файлом кода сверх бюджета. Файлы

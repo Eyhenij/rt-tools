@@ -1,7 +1,7 @@
 {
   "name": "visual-tests",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "projectType": "application",
+  "projectType": "library",
   "tags": ["scope:tools"],
   "implicitDependencies": ["@rt-tools/ui-kit-v2", "shot-browser"],
   "targets": {
