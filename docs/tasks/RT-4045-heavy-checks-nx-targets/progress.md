@@ -174,6 +174,21 @@ Rewritten by every session, not appended to.
   `RT_AFFECTED_BASE`, а без неё `RT_SUITES_BASE` набора; строка `nx affected -t test-hooks` набора исключает
   `@rt/workspace`: сценарии дерева уже идут строкой `tools/tests/run.sh`. База, которую копия не читает, в
   `tools/tests/run.sh` запускает все сценарии, а не ни одного. Affected stage of the plan: 2.
+- `prisma/schema-drift.sh:main` — отказ от места `main`: скрипт оболочки без функций, его тело и есть вход. Affected stage of the plan: 1.
+- `apps/message-bus-admin-e2e/e2e-specs.sh:main` — отказ от места `main`: скрипт оболочки без функций, его тело и есть вход. Affected stage of the plan: 1.
+- **Превышение: новых файлов кода 13 при бюджете 2** — 12 файлов перенесены из `tools/` и 1 из `projects/agent-kit/src/lib/`; в них правлены только пути к корню и к соседним файлам (git: сходство 95–100%), а git видит их как новые пути. Affected stage of the plan: 1.
+- `projects/agent-kit/src/lib/cargo/cargo.ts` — превышение следа: перенос `src/lib/cargo.ts` в проект `agent-kit-cargo` без правок.
+- `tools/shot/shot-browser-name.mjs` — превышение следа: перенос из `tools/` в проект `shot-browser` без правок.
+- `tools/shot/shot-browser.mjs` — превышение следа: перенос из `tools/` в проект `shot-browser`, правлен только путь к корню.
+- `tools/shot/shot-forward.mjs` — превышение следа: перенос из `tools/` в проект `shot-browser` без правок.
+- `tools/visual/affected-stories.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/serve-static.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/showcase-probe.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/snapshot-icon-probe.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/snapshot-window-probe.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/story-graph.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/visual-gate.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
+- `tools/visual/visual-snapshots-v2.mjs` — превышение следа: перенос из `tools/` в проект `visual-tests`, правлены только пути.
 
 ## Sessions
 
