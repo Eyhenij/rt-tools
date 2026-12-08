@@ -130,7 +130,7 @@
     1. Раскладка кладёт в это дерево хуки и бинарник, который отвечает пробам `decide`, `stop` и `guard`; в разложенном дереве решатель и `guard` не запускают node
        Check: `bash -c 'grep -q "rt_kit_bin decide" .claude/hooks/decide.sh && test "$(.claude/rt-kit/bin/rt-kit decide --probe)" = "rt-kit decide" || exit 1; VERBOSE=1 bash projects/agent-kit/tests/decide-binary.test.sh 2>&1 | grep -cE "^  ok +SC-AK-2493 "'` → >= 1
     2. Замер дерева: счёт запусков на событиях упал, числа строк bash, edit и stop до и после записаны в ход работы
-       Check: `bash -c 'node tools/check-kit-speed.mjs --row count 2>&1 | grep -oE "^count: [0-9]+" | grep -oE "[0-9]+$"'` → <= 150
+       Check: `bash -c 'test "$(.claude/rt-kit/bin/rt-kit decide --probe 2>/dev/null)" = "rt-kit decide" || exit 1; node tools/check-kit-speed.mjs --row count 2>&1 | grep -oE "^count: [0-9]+" | grep -oE "[0-9]+$"'` → <= 150
     3. Договорённость влита: решатель — поддомен `decide-binary`, `stop` и `guard` — спецификации `turn-guards` и `turn-guards/flow-script/guard`, каждая в пределе 330 строк; строки задач 3 и 10 плана эпика и карточки #4000 и #4008 переносят `verdict` и числа окна в RT-4008
        Check: `bash -c 'test -f docs/specs/agent-kit/decide-binary/spec.md && test ! -e docs/specs/agent-kit/proposed/decide-in-binary || exit 1; for f in docs/specs/agent-kit/turn-guards/spec.md docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md docs/specs/agent-kit/decision-table/spec.md docs/specs/agent-kit/decide-binary/spec.md; do test "$(wc -l < $f)" -le 330 || exit 1; done; grep -E "RT-4008" docs/plans/fast-kit-engine.md | grep -c verdict'` → >= 1
 - **Readiness sign:** дерево работает на новом бинарнике, счёт запусков на событиях упал, черновик
