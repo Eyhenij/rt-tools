@@ -38,7 +38,7 @@
 
 - **Steps:**
     1. Версия крейта и lock-файла равна версии пакета
-       Check: `bash -c 'node tools/agent-kit-platforms.mjs --check-versions 2>&1 | grep -c "versions: package 0.47.0, crate 0.47.0"'` → = 1
+       Check: `bash -c 'node tools/agent-kit-platforms.mjs --check-versions 2>&1 | grep -c "^versions: package 0.47.0, crate 0.47.0$"'` → = 1
     2. Бинарник и хуки разложены из пакета 0.47.0
        Check: `bash -c 'pnpm run -s agent-kit:check 2>&1 | grep -c "разложенное сходится с пакетом v0.47.0"'` → = 1
 - **Readiness sign:** обе проверки отвечают, как названо.
