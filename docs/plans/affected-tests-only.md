@@ -39,33 +39,42 @@
   `test-hooks` у `@rt/workspace`; выбор разделов сквозных тестов админки — внутри её `e2e`. `prisma/` и `deploy/`
   принадлежат проектам своих шагов. Скрипты снимков — свой проект, у него цель `visual`, и кит от него не зависит.
   `cargo` пакета правил — отдельный проект nx, и приёмник зависит только от него. Признак — `nx show projects
-  --affected --files=<файл> -t <цели>`: `projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts`
-  с `-t visual` даёт `@rt-tools/ui-kit-v2`; `prisma/schema.prisma` с `-t schema-drift image` даёт `message-bus`;
-  `deploy/message-bus.Dockerfile` с `-t image` даёт `message-bus`; `tools/visual-gate.mjs` с `-t visual` даёт
-  проект снимков, а с `-t e2e` пуст; `projects/agent-kit/assets/rules/task-flow.md` и
-  `projects/agent-kit/assets/checks/flow-guard.mjs` с `-t e2e image visual schema-drift` пусты.
-- **B2 (RT-4046):** набор перед отправкой и CI зовут одну команду `pnpm run check:affected -- --base=<база>`. Она
-  берёт изменённые файлы от базы и отбрасывает тексты: `docs/`, `*.md`, `*.mdx`. Текст, который пакет собирает в
-  себя (`CONTEXT.md` кита, правила агента), поднимает только `build verify` своего проекта, не зависимые.
-  Остальное идёт в `nx affected --files=…` со списком целей `lint typecheck test build verify test-hooks visual
-  e2e image schema-drift lint-styles`. Одна переменная базы доходит до всех целей, которые выбирают файлы сами:
-  снимков, разделов сквозных тестов админки, сценариев хуков и сценариев дерева. Карта `rt_push_touched`, признак
-  `docs_only` и отдельные тяжёлые шаги CI уходят; в CI база — база PR. Признак: на паре `997bfa3d0^1..997bfa3d0`
-  команда с `--dry-run` печатает один и тот же список задач в наборе перед отправкой и в шаге CI, в нём нет
-  `visual`, `e2e`, `image`, `schema-drift`, а сценарии хуков печатают «only the scenario files that reach the
-  change» с числом меньше 203; правка `projects/ui-kit-v2/README.md`, `projects/ui-kit-v2/docs/Colors.mdx` или
-  `projects/ui-kit-v2/src/lib/components/CONTEXT.md` не даёт ни одной задачи `e2e` и `image`; правка одной
-  истории кита печатает у снимков «1 из N».
-- **B3 (RT-4047):** полный набор — `nx run-many` всех целей — идёт раз в ночь по расписанию на `main` и по кнопке;
+  --affected --files=<файл>` с одним флагом `-t` на каждую цель (nx читает слово после `-t` как одну цель, а
+  следующие слова — как имена проектов): `projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts`
+  с `-t visual` даёт `@rt-tools/ui-kit-v2`; `prisma/schema.prisma` с `-t schema-drift` и с `-t image` даёт
+  `message-bus`; `deploy/message-bus.Dockerfile` с `-t image` даёт `message-bus`; `tools/visual-gate.mjs` с
+  `-t visual` даёт проект снимков; `projects/agent-kit/assets/checks/flow-guard.mjs` с `-t e2e` — сегодня
+  `message-bus-admin-e2e` — после задачи пуст, и так же пуст с `-t image`, `-t visual`, `-t schema-drift`.
+- **B2 (RT-4046):** набор перед отправкой и CI зовут одну новую команду `pnpm run test:affected -- --base=<база>`
+  (имя `check:affected` уже занято другой строкой `package.json`, она уходит в новую). Команда берёт изменённые
+  файлы от базы и отбрасывает тексты: `docs/`, `*.md`, `*.mdx`. Текст, который пакет собирает в себя, поднимает
+  только свой проект: `CONTEXT.md` кита — `build verify` кита; правила агента — `build verify test-hooks` пакета
+  правил, потому что 7 его сценариев читают `assets/rules`. Остальное идёт в `nx affected --files=…` со списком
+  целей `lint typecheck test build verify test-hooks visual e2e image schema-drift lint-styles`. Одна переменная
+  базы доходит до всех целей, которые выбирают файлы сами: снимков, разделов сквозных тестов админки, сценариев
+  хуков и сценариев дерева. Выбор сценариев хуков (`projects/agent-kit/tests/select-suites.sh`) берёт для
+  `assets/checks/` и `assets/rules/` сценарии, которые называют изменённый файл, как сегодня для `assets/hooks/`.
+  Карта `rt_push_touched`, признак `docs_only` и отдельные тяжёлые шаги CI уходят; в CI база — база PR. Признак:
+  `pnpm run test:affected -- --base=997bfa3d0^1 --head=997bfa3d0 --graph=stdout` печатает один и тот же список
+  задач в наборе перед отправкой и в шаге CI, в нём нет `visual`, `e2e`, `image`, `schema-drift`; на той же паре
+  `git diff --name-only 997bfa3d0^1 997bfa3d0 | (cd projects/agent-kit/tests && bash ./select-suites.sh) | wc -l`
+  больше 0 и меньше 203 (сегодня 0, то есть все 203); для `projects/ui-kit-v2/README.md`,
+  `projects/ui-kit-v2/docs/Colors.mdx` и `projects/ui-kit-v2/src/lib/components/CONTEXT.md` список задач
+  `--graph=stdout` не содержит `e2e` и `image`; настоящий запуск на правке одной истории кита печатает у снимков
+  «снять: 1 из N».
+- **B3 (RT-4047):** полный набор — `nx run-many` тех же целей, что в B2, без базы (без `serve`, `storybook`,
+  `nx-release-publish` и `local-registry`) — идёт раз в ночь по расписанию на `main` и по кнопке;
   красная ночь открывает карточку на доске. Раннер — Mac владельца: сон машины включён (`pmset -g`: sleep 1), не
   спит он, пока его держат приложения; 14 из 200 последних запусков CI шли между 00:00 и 06:00. Признак: запуск
   по расписанию с итогом success и запуск по кнопке; проверочный красный запуск по кнопке открыл карточку.
 - **G (веха эпика):** после слияния эпика PR в `main`, правящий только пакет правил, тексты или проверки дерева,
   проходит CI без снимков, сквозных тестов, стендов и образов, а сценарии хуков идут только затронутые: время
   работы ниже точки A не меньше чем на 1018 с (снимки, сквозные, стенд и образы) минус время сценариев дерева,
-  которые впервые входят в CI, — его RT-4045 мерит командой `time RT_SUITES_BASE=997bfa3d0^1 bash
-  tools/tests/run.sh` и пишет в эту строку. Ночной запуск зелёный две ночи подряд. Признак:
-  `gh run view <запуск>` — шаги и время такого PR; `gh run list` ночного запуска — два success подряд.
+  которые впервые входят в CI, — его RT-4045 мерит в копии на коммите 997bfa3d0 командой `time
+  RT_SUITES_BASE=997bfa3d0^1 bash tools/tests/run.sh` и пишет число секунд в эту строку до своего PR. Ночной
+  запуск зелёный две ночи подряд; запуск, который не начался до 06:00, — пропущенная ночь, а не красная, и счёт
+  двух ночей начинается заново. Признак: `gh run view <запуск>` — шаги и время такого PR; `gh run list` ночного
+  запуска — два success подряд со временем начала до 06:00.
 
 ## Как стоят ветки
 
