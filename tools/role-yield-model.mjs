@@ -6,7 +6,7 @@
 import { costOf } from './session-cost.mjs';
 
 const REPORT = /^(?:SubagentHandback|StructuredOutput)$/;
-const NOISE = /^(?:\[SYSTEM NOTIFICATION|<task-notification>|<system-reminder>)/;
+const NOISE = /^(?:\[SYSTEM NOTIFICATION|<task-notification>|<system-reminder>|\[handback-send-enforce\])/;
 const COORDINATOR = /^The coordinator sent a message while you were working: /;
 const ASKS_PLAN = /plan-read|PLAN-REVIEW|\bplan v\d|план v\d|\bplan\b.{0,60}\bis revised/i;
 const ASKS_PLAN_EARLY =
@@ -15,7 +15,8 @@ const EARLY_UNTIL = Date.parse('2026-12-03T00:00Z');
 const OPENS_ROUND = /\b(?:Review )?round (?:one|two|three|four|\d)\b|(?:перв|втор|трет|четвёрт)\S* круг ревью/i;
 const ORDINALS = { первого: 1, второго: 2, третьего: 3, четвёртого: 4, пятого: 5, шестого: 6 };
 const ROUND = /после (?:(\S+) )?круга ревью/;
-const SKIPPED = /sources|источники|checked|проверено|гипотезы|hypotheses/i;
+const SKIPPED = /sources|источники|checked|проверено|гипотезы|hypotheses|выдержал|не смог сломать|could not break|held up/i;
+const LIST = /^(?:[-*+]|\d+[.)])\s+/;
 const POSITIVE = new Set(['да', 'ok', 'fine', 'достигнута', 'выполнено', 'met', 'reached']);
 const PLACE = /((?:\/|\.{0,2}[A-Za-z0-9_@-])[A-Za-z0-9_.@/-]*\.[A-Za-z0-9]+):(\d+)(?:[-–](\d+))?/g;
 const CODE = /^(?:apps|libs|projects|tools|\.claude)\//;
@@ -51,8 +52,12 @@ export function callsOf(records, role) {
         const mark = handback ? `t${handback.id ?? message.id}` : `m${message.id}`;
         if (reply === null || reported.has(mark)) continue;
         reported.add(mark);
+        // A reply after a report with no prompt between — the role woke on a notice — adds to the same call.
+        const last = call.launchedAt === null ? calls.at(-1) : null;
+        if (last) last.reply += `\n${reply}`;
+        if (last) last.answers.push(...call.answers.values());
         const done = { ...call, launchedAt: call.launchedAt ?? at, answers: [...call.answers.values()] };
-        calls.push({ ...done, role, model: message.model ?? '?', branch: record.gitBranch || '—', at, reply });
+        if (!last) calls.push({ ...done, role, model: message.model ?? '?', branch: record.gitBranch || '—', at, reply });
         call = { prompt: '', launchedAt: null, answers: new Map() };
     }
     return calls;
@@ -81,7 +86,12 @@ export function findingsOf(reply, copy) {
     let item = null;
     for (let i = 0; i < lines.length; i += 1) {
         const line = lines[i];
-        const heading = /^#{1,6}\s+(.*)$/.exec(line)?.[1] ?? /^\*\*([^*]+)\*\*:?\s*$/.exec(line)?.[1];
+        // «**2. Средняя. …**» is a finding whose own list follows it; a short line before a list names a section.
+        const numbered = /^\*\*\d+[.)]\s/.test(line);
+        const section = /^[^\s|#*+\d-].{0,118}[:.]\s*$/.test(line) && LIST.test(lines.slice(i + 1).find((one) => one.trim()) ?? '');
+        const heading = numbered
+            ? undefined
+            : (/^#{1,6}\s+(.*)$/.exec(line)?.[1] ?? /^\*\*([^*]+)\*\*:?\s*$/.exec(line)?.[1] ?? (section ? line : undefined));
         if (heading !== undefined) {
             [skipped, item] = [SKIPPED.test(heading), null];
             continue;
@@ -94,13 +104,14 @@ export function findingsOf(reply, copy) {
             if (!POSITIVE.has(last)) findings.push({ places: placesOf(line, copy) });
             continue;
         }
-        if (/^(?:[-*+]|\d+[.)])\s+/.test(line)) {
-            item = skipped ? null : { places: placesOf(line, copy) };
+        if (item?.bold && line.trim() && !numbered) item.places.push(...placesOf(line, copy));
+        else if (numbered || LIST.test(line)) {
+            item = skipped ? null : { places: placesOf(line, copy), bold: numbered };
             if (item) findings.push(item);
         } else if (/^\s+\S/.test(line) && item) item.places.push(...placesOf(line, copy));
         else if (line.trim()) item = null;
     }
-    return findings;
+    return findings.map(({ places }) => ({ places }));
 }
 
 /** The commits of `git log --no-merges -U0 --format=%x00%H%x09%ct%x09%s`: keys, round, files and hunks. */
@@ -171,6 +182,16 @@ const isPlan = (call, bound) =>
         !/plan-diff-read/.test(call.prompt) &&
         !OPENS_ROUND.test(call.prompt.split(/(?<=[.!?])\s|\n/)[0]));
 
+/** A bare file name a finding names, as the one file of that name the commits of its round edit. */
+function resolved(findings, commits) {
+    const files = [...new Set(commits.flatMap((commit) => commit.files.map((file) => file.path)))];
+    const whole = (path) => {
+        const found = path.includes('/') ? [] : files.filter((file) => file === path || file.endsWith(`/${path}`));
+        return found.length === 1 ? found[0] : path;
+    };
+    return findings.map((finding) => ({ places: finding.places.map((place) => ({ ...place, path: whole(place.path) })) }));
+}
+
 function stageOf(call, branch) {
     if (!branch) return 'без ключа';
     if (isPlan(call, branch.bound)) return 'план';
@@ -187,7 +208,8 @@ export function yieldOf({ calls, commits, copy }) {
         const branch = key ? branchOf(key, commits, own) : null;
         const judged = own.map((call) => {
             const round = stageOf(call, branch);
-            const findings = typeof round === 'number' ? findingsOf(call.reply, copy) : [];
+            const own = typeof round === 'number' ? branch.rounds.filter((commit) => commit.round === round) : null;
+            const findings = own ? resolved(findingsOf(call.reply, copy), own) : [];
             return { call, round, findings };
         });
         for (const { call, round, findings } of judged) {

@@ -73,7 +73,9 @@ function optionsOf(argv) {
 
 /** The subagent journals of the projects --match takes, each with its role. */
 function* journalsOf({ root, match }) {
-    const projects = readdirSync(root).filter((one) => one.includes(match));
+    // The copies of the tree and their worktrees; a probe started from a scratchpad holds the name too and is no copy.
+    const copy = new RegExp(`^${match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(-\\d+)?(--claude-worktrees-.+)?$`);
+    const projects = readdirSync(root).filter((one) => copy.test(one));
     if (projects.length === 0) fail(`no project under «${root}» holds «${match}»`);
     for (const project of projects) {
         for (const session of readdirSync(join(root, project))) {
