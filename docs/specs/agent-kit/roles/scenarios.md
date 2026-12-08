@@ -109,5 +109,6 @@ When the section «Findings frame» of every role is read
 Then every role outside the list carries it, and no role of the list does
 And its text is the same in every role
 And it keeps the line a reply format puts first or last and the line `Cause:` in place
+And it keeps another form a reply format asks for — ready text, questions, tasks
 
 Covered: `projects/agent-kit/tests/roles-kind.test.sh`.

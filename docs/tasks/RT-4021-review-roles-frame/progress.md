@@ -82,6 +82,46 @@
   `.meta.json` поля `model` нет, их строки «без модели» — смесь моделей. Порог живой проверки этой
   задачи — символы `claude-opus-5-5`: `qa-engineer` 3 349, `goal-critic` 4 597, `product-strategist`
   4 492.
+- **Модель вызова берётся из журнала (`message.model`), а не из `.meta.json`; таблица точки A выше
+  заменена этой** — в старых `.meta.json` поля нет, 546 вызовов попали в «без модели». Находка
+  `qa-engineer` первого круга. Тот же прогон, строка `all` не изменилась (1 009 · 8 480 · 5 708):
+
+  | Роль | Модель | Вызовов | Токены | Символы |
+  | --- | --- | --- | --- | --- |
+  | goal-critic | claude-opus-5-5 | 336 | 8 083 | 5 955 |
+  | goal-critic | claude-sonnet-5-5 | 56 | 6 281 | 4 945 |
+  | goal-critic | claude-fable-5-2 | 18 | 12 801 | 8 403 |
+  | product-strategist | claude-opus-5-5 | 307 | 10 395 | 6 175 |
+  | product-strategist | claude-sonnet-5-5 | 49 | 5 730 | 5 090 |
+  | product-strategist | claude-fable-5-2 | 22 | 16 881 | 9 201 |
+  | qa-engineer | claude-opus-5-5 | 188 | 6 909 | 4 676 |
+  | qa-engineer | claude-sonnet-5-5 | 27 | 7 916 | 5 532 |
+  | qa-engineer | claude-fable-5-2 | 6 | 28 820 | 10 073 |
+
+  «После» сравнивается со строками `claude-opus-5-5`: `qa-engineer` 4 676 символов, `goal-critic`
+  5 955, `product-strategist` 6 175; строка `all` — только проверка повторяемости замера.
+- **Живая проверка: рамка доходит до нового запуска роли, экземпляры ревью этой задачи её не несут** —
+  три экземпляра запущены 00:28–00:41 UTC, до коммита рамки 4fde60599 (01:05 UTC): в их
+  `.prefix.json` строк «Findings frame» 0, а в разложенных `.claude/agents/*.md` раздел стоит в 11
+  ролях. Их ответы первого круга (`--since 2026-12-08T01:14Z`: 4 вызова, медианы 9 776 токенов и
+  5 730 символов) — ещё «до». Второй запуск роли на ветке запрещён `role-once-guard.sh` по слову
+  владельца; «после» — первые запуски трёх ролей в следующей задаче эпика, командой
+  `node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --since 2026-12-08T01:05Z`.
+- **`--since`/`--until` принимают момент `YYYY-MM-DDTHH:MMZ`, несуществующий день отказан, `--match`
+  по умолчанию режет путь копии на `/.claude/worktrees/`, пустой отбор проектов отказан** — находки
+  `qa-engineer`, `goal-critic` и `product-strategist` первого круга. Affected stage of the plan: 3.
+- `tools/role-output.mjs` 120 → 128 строк, превышение: модель из журнала, момент времени, отказ на
+  несуществующий день и на пустой отбор проектов, путь копии из worktree — находки первого круга
+- **Проверка шага 3.2 заменена:** `bash tools/tests/role-output.test.sh` → `role output: 14 ok, 0 failures`
+- **Рамка сохраняет форму ответа, которую требует формат роли** — готовый текст `skill-curator`,
+  вопросы `strict-teacher`, задачи `project-manager`; рамка связывает только находки среди них.
+  Фраза — во всех 11 ролях, в спеке и в сценарии SC-AK-2460; четвёртая проверка набора ролей ищет
+  её. Находка `qa-engineer` первого круга. Affected stage of the plan: 1, 2.
+- **Файл добавлен:** `docs/plans/session-cost-findings.md` — находки ревью правил RT-4017, по правилу
+  едут ветвью следующей задачи; в ветке эпика файла нет
+- **Первая строка `conscience` живьём не проверена** — роль запускается охраной совести на каждом ходе,
+  её первая строка читается охраной каждый ход; неверная строка дала бы отказ, которого нет. Находка
+  `goal-critic` первого круга, списана.
 
 ## Sessions
 
@@ -89,3 +129,50 @@
 
 - Разбор: три ответа владельца; план — четыре версии, чтения ролей: `goal-critic` пять,
   `product-strategist` три, `qa-engineer` два; одобрен «Одобряю план RT-4021».
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools-2
+**Branch:** RT-4021-review-roles-frame
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — Замер вывода ролей в дереве
+- **Next step:** закрытие этапов, живая проверка и первый круг ревью
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4021-review-roles-frame/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M tools/role-output.mjs
+?? docs/plans/check-evasion-blocked.md
+?? docs/tasks/RT-3981-weaker-step-check-refused/
+?? docs/tasks/RT-3982-owner-notice-on-evasion/
+?? docs/tasks/RT-3983-check-bypass-refused/
+?? docs/tasks/RT-3984-stop-refusal-one-question/
+?? docs/tasks/RT-3985-owner-order-not-delegated/
+```
+
+### Commits over the main branch
+
+```
+496bb8d1e docs(rt:agent-kit): ход работы RT-4021 — файлы следа по одному пути
+6a2334150 docs(rt:agent-kit): ход работы RT-4021 — этапы кончились, отказ от номера в наборе дерева
+60ce42589 feat(rt:agent-kit): замер вывода ролей на вызов в дереве (RT-4021)
+4fde60599 feat(rt:agent-kit): роли, отдающие находки, несут одну рамку находок (RT-4021)
+4ae31bd15 docs(rt:agent-kit): ход работы RT-4021 — план одобрен, шаги трёх этапов
+c65955e16 docs(rt:agent-kit): план RT-4021 v4 — замер копий дерева в закрытом окне
+e2bc07144 docs(rt:agent-kit): разбор RT-4021 после чтения плана v3
+23fe6b3c7 docs(rt:agent-kit): план RT-4021 v3 — замер вывода ролей в дереве
+853724c99 docs(rt:agent-kit): план RT-4021 v2 — ограничители владельца и поле выпуска
+f16623270 docs(rt:agent-kit): разбор и план RT-4021 — рамка находок в ролях
+… and 3 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.

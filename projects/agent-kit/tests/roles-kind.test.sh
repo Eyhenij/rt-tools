@@ -159,7 +159,7 @@ done
 report "SC-AK-2460 — рамка стоит в каждой роли, отдающей находки" "$without_frame" 0
 report "SC-AK-2460 — текст рамки один во всех ролях" "$other_text" 0
 report "SC-AK-2460 — пишущие роли рамки не несут" "$writer_framed" 0
-report "SC-AK-2460 — рамка держит на месте первую или последнюю строку и Cause:" \
-    "$(printf '%s\n' "$canon" | grep -c 'first or last') $(printf '%s\n' "$canon" | grep -c '`Cause:`')" "1 1"
+report "SC-AK-2460 — рамка держит на месте первую или последнюю строку, Cause: и другую форму ответа" \
+    "$(printf '%s\n' "$canon" | grep -c 'first or last') $(printf '%s\n' "$canon" | grep -c '`Cause:`') $(printf '%s\n' "$canon" | grep -c 'asks for another form')" "1 1 1"
 
 suite_result "проверки: роли, навыки, заготовки и объявления"

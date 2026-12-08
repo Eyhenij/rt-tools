@@ -72,10 +72,11 @@ copied, a declaration is read by the layout.
 - **A role that returns findings carries one and the same findings frame.** The section «Findings
   frame» names the form of a finding — where it is, what is wrong, the failure scenario and the
   severity — forbids retelling the plan, the diff and the code, and keeps in place the line a reply
-  format puts first or last and the line `Cause:`, which machines read. A role that returns a written
-  text instead of findings is named in a list and carries no frame. Without the frame a role spends
-  its output on a retelling that changes no line of code, and the price of the output is the
-  dearest of the review.
+  format puts first or last and the line `Cause:`, which machines read. Another form a reply format
+  asks for — ready text, questions, tasks — stands, and the frame binds the findings among it. A role
+  that returns a written text instead of findings is named in a list and carries no frame. Without
+  the frame a role spends its output on a retelling that changes no line of code, and the price of
+  the output is the dearest of the review.
 
 ## What is out of scope
 

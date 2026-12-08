@@ -7,11 +7,13 @@
  * `message.id`; the reply is the input of the report call as JSON, or the text that ended the turn —
  * the form point A of the frame was measured in. No text of a message is printed.
  *
- *   node tools/role-output.mjs [--roles a,b] [--since YYYY-MM-DD] [--until YYYY-MM-DD] [--match text] [--root dir]
+ *   node tools/role-output.mjs [--roles a,b] [--since <moment>] [--until <moment>] [--match text] [--root dir]
  *
- * Days are UTC, --since included, --until not; read are the directories of --root (`~/.claude/projects`)
- * whose name holds --match, by default the copies of this tree. A line per role and model, then
- * `all\t<calls>\t<median tokens>\t<median characters>` over every call. A wrong option: code 2. */
+ * A moment is a UTC day `YYYY-MM-DD` or `YYYY-MM-DDTHH:MMZ`, --since included, --until not. Read are the
+ * directories of --root (`~/.claude/projects`) whose name holds --match, by default the copies of this
+ * tree, a worktree too. The model is the journal's own. A line per role and model, then
+ * `all\t<calls>\t<median tokens>\t<median characters>` over every call. A wrong option, an impossible
+ * day or no project to read: code 2. */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -33,15 +35,16 @@ function parse(text) {
 }
 
 function optionsOf(argv) {
-    const match = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..', 'rt-tools').replace(/[^A-Za-z0-9]/g, '-');
+    const tree = resolve(dirname(fileURLToPath(import.meta.url)), '..').split('/.claude/worktrees/')[0];
+    const match = resolve(tree, '..', 'rt-tools').replace(/[^A-Za-z0-9]/g, '-');
     const options = { roles: null, since: -Infinity, until: Infinity, match, root: join(homedir(), '.claude', 'projects') };
     for (let i = 0; i < argv.length; i += 2) {
         const [flag, value] = [argv[i], argv[i + 1]];
         if (value === undefined) fail(`${flag} takes a value`);
         if (flag === '--roles') options.roles = new Set(value.split(','));
         else if (flag === '--since' || flag === '--until') {
-            const at = /^\d{4}-\d{2}-\d{2}$/.test(value) ? Date.parse(`${value}T00:00:00Z`) : NaN;
-            if (Number.isNaN(at)) fail(`${flag} takes a day YYYY-MM-DD, not «${value}»`);
+            const at = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}Z)?$/.test(value) ? Date.parse(value.length === 10 ? `${value}T00:00Z` : value) : NaN;
+            if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== value.slice(0, 10)) fail(`${flag} takes a moment YYYY-MM-DD[THH:MMZ], not «${value}»`);
             options[flag.slice(2)] = at;
         } else if (flag === '--match') options.match = value;
         else if (flag === '--root') options.root = value;
@@ -55,10 +58,12 @@ function callsOf(text) {
     const seen = new Set();
     const calls = [];
     let out = 0;
+    let model = null;
     for (const line of text.split('\n')) {
         const record = parse(line);
         if (record?.type !== 'assistant') continue;
         const message = record.message ?? {};
+        model = message.model ?? model;
         if (message.id && !seen.has(message.id)) {
             seen.add(message.id);
             out += message.usage?.output_tokens ?? 0;
@@ -68,7 +73,7 @@ function callsOf(text) {
         const said = parts.map((part) => (part.type === 'text' ? part.text : '')).join('');
         const reply = handback ? JSON.stringify(handback) : message.stop_reason === 'end_turn' && said ? said : null;
         if (reply === null) continue;
-        calls.push({ at: Date.parse(record.timestamp), out, chars: reply.length });
+        calls.push({ at: Date.parse(record.timestamp), out, chars: reply.length, model });
         out = 0;
     }
     return calls;
@@ -76,7 +81,9 @@ function callsOf(text) {
 
 /** The subagent journals of the projects --match takes, each with its role and model. */
 function* journalsOf({ root, match }) {
-    for (const project of readdirSync(root).filter((name) => name.includes(match))) {
+    const projects = readdirSync(root).filter((name) => name.includes(match));
+    if (projects.length === 0) fail(`no project under «${root}» holds «${match}»`);
+    for (const project of projects) {
         for (const session of readdirSync(join(root, project))) {
             const dir = join(root, project, session, 'subagents');
             if (!existsSync(dir)) continue;
@@ -113,8 +120,9 @@ if (!existsSync(options.root)) fail(`no journals under «${options.root}»`);
 const groups = new Map();
 for (const { role, model, file } of journalsOf(options)) {
     if (options.roles && !options.roles.has(role)) continue;
-    const calls = callsOf(readFileSync(file, 'utf8')).filter(({ at }) => at >= options.since && at < options.until);
-    const key = `${role}\t${model}`;
-    if (calls.length > 0) groups.set(key, [...(groups.get(key) ?? []), ...calls]);
+    for (const call of callsOf(readFileSync(file, 'utf8')).filter(({ at }) => at >= options.since && at < options.until)) {
+        const key = `${role}\t${call.model ?? model}`;
+        groups.set(key, [...(groups.get(key) ?? []), call]);
+    }
 }
 process.stdout.write(`${report(groups).join('\n')}\n`);
