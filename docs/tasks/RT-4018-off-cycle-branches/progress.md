@@ -60,3 +60,49 @@
   без `qa-engineer`; доказательства RT-3871, RT-3455, RT-3918, RT-3612) и `goal-critic` (то же о
   журнале, RT-3591 в нём, ветки эпиков, список веток в таблице причин). Все подтверждённые находки
   исправлены коммитом круга; файл находок RT-4021 назван в теле PR.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools-2
+**Branch:** RT-4018-off-cycle-branches
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — Причины и решения
+- **Next step:** набор перед пушем, тело PR, разбор папки, PR в ветку эпика
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4018-off-cycle-branches/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+?? docs/plans/check-evasion-blocked.md
+?? docs/tasks/RT-3981-weaker-step-check-refused/
+?? docs/tasks/RT-3982-owner-notice-on-evasion/
+?? docs/tasks/RT-3983-check-bypass-refused/
+?? docs/tasks/RT-3984-stop-refusal-one-question/
+?? docs/tasks/RT-3985-owner-order-not-delegated/
+```
+
+### Commits over the main branch
+
+```
+413023faa docs: убрана просроченная запись архива
+bb6b9b5b3 docs(rt:agent-kit): находки ревью правил RT-4021 — шапка после слияния #4036 (RT-4018)
+d44463f9b Merge remote-tracking branch 'origin/RT-4016-session-cost' into RT-4018-off-cycle-branches
+680291e90 docs(rt:agent-kit): причины веток вне полного хода после первого круга ревью (RT-4018)
+3564199dc docs(rt:agent-kit): причины 21 ветки вне полного хода и решения по ним (RT-4018)
+d9af5d1e5 docs(rt:agent-kit): ход работы RT-4018 — план одобрен, шаги двух этапов
+b807df38e docs(rt:agent-kit): ход работы RT-4018 — план прочитан, ждёт одобрения
+2005588c6 docs(rt:agent-kit): проверки RT-4018 — прочерки, даты и часы вне окна, пустые сообщения отклоняются
+c30508ae0 docs(rt:agent-kit): план RT-4018 v2 — проверки шагов сверяют каждую строку со снимком измерителя
+304c5b132 docs(rt:agent-kit): план RT-4018 — причины 20 веток вне полного хода
+… and 37 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
