@@ -176,6 +176,8 @@ Rewritten by every session, not appended to.
   `RT_AFFECTED_BASE`, а без неё `RT_SUITES_BASE` набора; строка `nx affected -t test-hooks` набора исключает
   `@rt/workspace`: сценарии дерева уже идут строкой `tools/tests/run.sh`. База, которую копия не читает, в
   `tools/tests/run.sh` запускает все сценарии, а не ни одного. Affected stage of the plan: 2.
+- **Цена:** сверх плана — новый псевдоним формата груза и 17 импортов приёмника; два круга ревью; пять запусков набора перед отправкой (форматтер, тип проектов для Angular Doctor, сценарий набора пакета, повторные сверки с планом).
+- **Отменено:** строки Bounds и Dependencies плана о пути импорта `@rt-tools/agent-kit/cargo`; отдельный шаг CI «Auth stand» и два шага сборки образов.
 - `prisma/schema-drift.sh:main` — отказ от места `main`: скрипт оболочки без функций, его тело и есть вход. Affected stage of the plan: 1.
 - `apps/message-bus-admin-e2e/e2e-specs.sh:main` — отказ от места `main`: скрипт оболочки без функций, его тело и есть вход. Affected stage of the plan: 1.
 - **Превышение: новых файлов кода 13 при бюджете 2** — 12 файлов перенесены из `tools/` и 1 из `projects/agent-kit/src/lib/`; в них правлены только пути к корню и к соседним файлам (git: сходство 95–100%), а git видит их как новые пути. Affected stage of the plan: 1.
