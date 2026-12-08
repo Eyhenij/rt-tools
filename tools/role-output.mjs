@@ -43,8 +43,11 @@ function optionsOf(argv) {
         if (value === undefined) fail(`${flag} takes a value`);
         if (flag === '--roles') options.roles = new Set(value.split(','));
         else if (flag === '--since' || flag === '--until') {
-            const at = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}Z)?$/.test(value) ? Date.parse(value.length === 10 ? `${value}T00:00Z` : value) : NaN;
-            if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== value.slice(0, 10)) fail(`${flag} takes a moment YYYY-MM-DD[THH:MMZ], not «${value}»`);
+            const at = /^\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}Z)?$/.test(value)
+                ? Date.parse(value.length === 10 ? `${value}T00:00Z` : value)
+                : NaN;
+            if (Number.isNaN(at) || new Date(at).toISOString().slice(0, 10) !== value.slice(0, 10))
+                fail(`${flag} takes a moment YYYY-MM-DD[THH:MMZ], not «${value}»`);
             options[flag.slice(2)] = at;
         } else if (flag === '--match') options.match = value;
         else if (flag === '--root') options.root = value;
