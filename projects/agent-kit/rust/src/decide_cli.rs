@@ -160,8 +160,9 @@ fn call(args: &[&str], stdin: &str) -> Option<(String, i32)> {
     if let Some((a, b)) = action.split_once('>') { base = Some(b.to_string()); action = a.to_string(); }
     let night = std::env::var("RT_DECIDE_NIGHT").ok().and_then(|n| given(&n));
     let checks = places::checks_dir(hooks);
-    let table = Table::load(&places::table(&checks), true)?;
     let flip = (std::env::var("RT_KIT_TEST").as_deref() == Ok("1")).then(|| std::env::var("RT_DECISION_FLIP").ok()).flatten();
+    // The states are read only for the mutation sweep: a decision needs the rows alone.
+    let table = Table::load(&places::table(&checks), flip.is_some())?;
     let decider = Decider::new(&table, &checks);
     let shared = |branch: Option<String>| {
         let mut s = Map::new();

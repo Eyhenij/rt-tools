@@ -48,3 +48,29 @@ rt_binary_unmet() {
     case "$event" in PreToolUse | PermissionRequest) [ "$2" = "$install" ] && exit 0 ;; esac
     rt_dispatch_refuse "the hooks judged nothing: no runnable binary of the kit for $platform at $rt_dispatch_nobin. Run this command alone in one call, then repeat the action: \`$install\`."
 }
+
+# The binary a hook asks a subcommand of: `rt_kit_bin <subcommand>` sets `rt_kit_found` to it and
+# `rt_kit_marker` to its probe marker, and returns 0; with none that answers it returns 1, and the
+# caller runs its node program as before. The first runnable of `RT_KIT_BIN`, the binary laid beside
+# the hooks and the one under `CLAUDE_PROJECT_DIR` is the binary. It serves only when it answers
+# `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`; the answer is kept in a marker per binary
+# path and subcommand under the cache of the hooks' root, trusted while newer than the binary. A
+# caller whose binary answers by its usage line removes the marker and runs node. No program but the
+# binary is started here: the path of the hooks comes from the name of this file.
+rt_kit_bin() {
+    local sub="$1" here="${BASH_SOURCE[0]%/*}" bin cache
+    [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+    rt_kit_found='' rt_kit_marker=''
+    for bin in "${RT_KIT_BIN:-}" "$here/../rt-kit/bin/rt-kit" "${CLAUDE_PROJECT_DIR:+$CLAUDE_PROJECT_DIR/.claude/rt-kit/bin/rt-kit}"; do
+        [ -n "$bin" ] && [ -f "$bin" ] && [ -x "$bin" ] && break
+        bin=''
+    done
+    [ -n "$bin" ] || return 1
+    case "$here" in */.claude/hooks) cache="$here/../rt-kit/cache" ;; *) cache="${TMPDIR:-/tmp}" ;; esac
+    rt_kit_marker="${cache%/}/rt-kit-probe-$sub-${bin//\//%}"
+    if ! [ "$rt_kit_marker" -nt "$bin" ]; then
+        [ "$("$bin" "$sub" --probe 2>/dev/null)" = "rt-kit $sub" ] || return 1
+        { [ -d "$cache" ] || mkdir -p "$cache"; } 2>/dev/null && : >"$rt_kit_marker" 2>/dev/null
+    fi
+    rt_kit_found="$bin"
+}
