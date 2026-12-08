@@ -215,10 +215,10 @@ Covered: `projects/agent-kit/tests/push-over-budget.test.sh`.
 ### SC-AK-1352 — a hook change runs only the scenario files that reach it
 
 Given the package scenario files and hooks as they lie in the tree
-When a change touches one hook, the defaults or one scenario file
-Then the files that name the hook, or a hook that sources it, run, and a file that reaches neither
-does not. A change of the defaults runs their scenarios and the files of hooks that load them. A
-change of the harness, the runner, the selection or a check runs every file
+When a change touches one hook, the defaults, one scenario file or another file of the assets
+Then the files naming the hook or a hook sourcing it run, the defaults run theirs and those of hooks
+loading them; an asset runs the files naming it or a hook or check naming it, a text also those reading
+its directory, nobody naming it — none. The harness, runner, selection or a source run all
 
 Covered: `projects/agent-kit/tests/select-suites.test.sh`.
 

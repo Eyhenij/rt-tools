@@ -15,7 +15,7 @@
     "e2e": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "pnpm run serve:auth && pnpm run check:auth-stand && cd apps/auth-example-e2e && npx playwright test"
+        "command": "node node_modules/.pnpm/playwright@*/node_modules/playwright/cli.js install chromium && pnpm run serve:auth && pnpm run check:auth-stand && cd apps/auth-example-e2e && npx playwright test"
       }
     },
     "typecheck": {

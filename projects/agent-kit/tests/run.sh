@@ -31,7 +31,11 @@ export NO_COLOR=1
 suites="$(ls *.test.sh)"
 if [ -n "${RT_SUITES_BASE:-}" ]; then
     picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...HEAD" -- .. 2>/dev/null | bash ./select-suites.sh)"
-    if [ -n "$picked" ]; then
+    # `none`: the change reaches no scenario, as a file of the assets nobody names.
+    if [ "$picked" = none ]; then
+        echo "no scenario file reaches the change against $RT_SUITES_BASE"
+        exit 0
+    elif [ -n "$picked" ]; then
         suites="$picked"
         echo "only the scenario files that reach the change against $RT_SUITES_BASE: $(printf '%s\n' $suites | grep -c .) of $(ls *.test.sh | grep -c .)"
     fi

@@ -118,9 +118,12 @@ There is no interface: the guard answers with a refusal text, the run ahead with
   while the set holds steps the change did not need. The limit is the tree's measurement of a whole
   set, and the refusal asks the executor to find out why before the next push. Such a run leaves
   no marks, so the same code does not pass on a second push by marks.
-- **A change of hooks, defaults and scenario files runs only the scenario files that reach it.** A
-  file reaches a hook by naming it or a hook that sources it, and the defaults by naming them or a
-  hook that loads them. A change of the harness, the runner or any other package path runs all.
+- **A change of hooks, defaults, scenario files and other assets runs only the scenario files that
+  reach it.** A file reaches a hook by naming it or a hook that sources it, and the defaults by naming
+  them or a hook that loads them. Another file of the assets, or a shared file of the scenarios, is
+  reached by naming it or a hook or a check that names it; a text of the assets also by reading its
+  directory. A file nobody names reaches no scenario. A change of the harness, the runner, the
+  selection or a source of the package runs all.
 - **A step runs only when the change reaches what the step reads.** What a step reads is a record
   of its own calls: the files whose content it opens, the paths whose existence it probes, the
   directories it walks. An edit reaches a step through a file it read or a file of a kind it read
