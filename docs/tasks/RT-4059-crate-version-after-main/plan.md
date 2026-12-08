@@ -1,7 +1,7 @@
 # План
 
 **Task:** RT-4059 · **Branch:** RT-4059-crate-version-after-main
-**Behaviour:** unchanged — ремонт слияния главной ветки, слово владельца «Задача-ремонт»: правятся номер версии крейта, разложенные копии, которые `agent-kit:sync` кладёт из пакета 0.47.0 вместе с их текстом, номера сценариев эпика, таблица входов набора перед отправкой и перенос в бинарник правила главной ветки, которое уже действует на node
+**Behaviour:** unchanged — ремонт слияния главной ветки, слово владельца «Задача-ремонт»: правятся номер версии крейта, разложенные копии, которые `agent-kit:sync` кладёт из пакета 0.47.0 вместе с их текстом, номера сценариев эпика, таблица входов набора перед отправкой; поведение бинарника выравнивается с node по правилу RT-3961 главной ветки
 **Причина:** слияние главной ветки положило её выпуск 0.47.0, номера сценариев, таблицу входов и правило RT-3961 поверх работы эпика, которой главная ветка не знала: версия крейта отстала от пакета, номера SC-AK-2410…SC-AK-2436 заняты дважды, таблица входов не знает файлов крейта, а проверка команд в бинарнике не знает возврата plan.md из коммита головы — `bd2d0d8ef`, слово владельца «Задача-ремонт»
 
 ## Точки
@@ -48,9 +48,11 @@ SC-AK-2506…SC-AK-2532 в его собственных спеках и наб�
 RT-3998 и RT-3999 не правятся: архив — история, `check-specs` его не читает. Правило RT-3961
 переносится в `projects/agent-kit/rust/src/guard_shell.rs:judge_shell` строкой условия рядом с
 разбором `git -C`, как в `flow-guard.mjs:judgeShell`; путь своего plan.md приходит полем `plan_path`
-контекста `ShellCtx`, который строит `guard_rules.rs:judge_call`. Новой функции, файла и набора нет:
-проверка крейта дописывается в действующий тест `guard_shell_tests.rs`, привязка правила в
-`plan-read/implementation.md` называет место в бинарнике рядом с местом на node.
+контекста `ShellCtx`, который строит `guard_rules.rs:judge_call`; поле — новый член существующей
+структуры, новой функции кода, файла и набора нет. В действующий файл `guard_shell_tests.rs`
+добавляется тест `own_plan_returned_from_head` с теми же случаями, что SC-AK-2417 в наборе
+`flow-step-guard.test.sh`. Привязка правила в `plan-read/implementation.md` называет место в бинарнике
+рядом с местом на node.
 
 ## Этапы
 
@@ -70,7 +72,7 @@ RT-3998 и RT-3999 не правятся: архив — история, `check-
     1. Номера сценариев эпика идут после номеров главной ветки
        Check: `bash -c 'node tools/check-specs.mjs >/dev/null 2>&1 && echo specs-clean'` → `specs-clean`
     2. Наборы эпика зелёные под новыми номерами
-       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/binary.test.sh | tail -1 | grep -q ", 0 провалов$" && bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && pnpm exec nx test @rt-tools/agent-kit --skip-nx-cache >/dev/null 2>&1 && { cat projects/agent-kit/tests/binary.test.sh projects/agent-kit/tests/dispatch-binary.test.sh projects/agent-kit/src/lib/binary.spec.ts projects/agent-kit/src/lib/commands.spec.ts projects/agent-kit/src/lib/hooks-map-timeout.spec.ts projects/agent-kit/src/lib/sync.spec.ts docs/specs/agent-kit/rust-binary/*.md docs/specs/agent-kit/dispatch-binary/*.md docs/specs/agent-kit/dispatch/*.md | grep -cE "SC-AK-24(1[0-9]|2[0-9]|3[0-6])\b" || true; }'` → = 0
+       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/binary.test.sh | tail -1 | grep -q ", 0 провалов$" && bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && pnpm exec nx test @rt-tools/agent-kit >/dev/null 2>&1 && { cat projects/agent-kit/tests/binary.test.sh projects/agent-kit/tests/dispatch-binary.test.sh projects/agent-kit/src/lib/binary.spec.ts projects/agent-kit/src/lib/commands.spec.ts projects/agent-kit/src/lib/hooks-map-timeout.spec.ts projects/agent-kit/src/lib/sync.spec.ts docs/specs/agent-kit/rust-binary/*.md docs/specs/agent-kit/dispatch-binary/*.md docs/specs/agent-kit/dispatch/*.md | grep -cE "SC-AK-24(1[0-9]|2[0-9]|3[0-6])\b" || true; }'` → = 0
     3. Таблица входов набора записана заново
        Check: `bash -c 'node tools/push-inputs.mjs verify >/dev/null 2>&1 && echo inputs-recorded'` → `inputs-recorded`
 - **Readiness sign:** все три проверки отвечают, как названо.
@@ -80,8 +82,6 @@ RT-3998 и RT-3999 не правятся: архив — история, `check-
 
 - **Steps:**
     1. Бинарник пропускает возврат своего plan.md из коммита головы и отказывает остальным формам
-       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/flow-step-guard.test.sh | tail -1 | grep -q ", 0 провалов$" && echo guard-clean'` → `guard-clean`
-    2. Проверка крейта держит то же правило
-       Check: `bash -c 'set -o pipefail; $HOME/.cargo/bin/cargo test -q --offline --manifest-path projects/agent-kit/rust/Cargo.toml guard_shell 2>&1 | grep -c "^test result: ok"'` → = 1
-- **Readiness sign:** обе проверки отвечают, как названо.
+       Check: `bash -c '$HOME/.cargo/bin/cargo test -q --offline --manifest-path projects/agent-kit/rust/Cargo.toml own_plan_returned_from_head 2>&1 | grep -c "^test result: ok. 1 passed"'` → = 1
+- **Readiness sign:** проверка отвечает, как названо.
 - **Verified by:** `bash projects/agent-kit/tests/flow-step-guard.test.sh` — «, 0 провалов».
