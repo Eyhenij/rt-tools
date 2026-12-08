@@ -4,11 +4,12 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план ждёт окна владельца
-- **Done:** разбор записан, владелец выбрал «Без verdict»; договорённость исправлена по 21 находке
-  критика; план прочитан тремя ролями за три чтения, последнее — «ok» у всех (`566b879a2`).
-- **Next step:** окно одобрения плана; после одобрения — `plan-red` и этап 1
+- **State:** `этап-идёт`
+- **Stage:** 1 of 5 — решатель в крейте и сверка
+- **Done:** разбор записан, владелец выбрал «Без verdict»; план прочитан тремя ролями, последнее
+  чтение — «ok» у всех на `8c9d5bf60`; владелец одобрил план 08.12 («Одобряю план RT-4000»),
+  `plan-red` записал отметку одобрения, все 16 шагов красные до работы.
+- **Next step:** шаг 1.1 — `decide_table.rs` и `decide_walk.rs` с их случаями `cargo test`
 - **PR:** not open yet
 
 ## Steps
@@ -38,3 +39,44 @@ Rewritten by every session, not appended to.
 
 - RT-3999 влита в ветку эпика (`8bb4c210c`, PR #4030) по слову владельца «Влей сам»; ветка RT-4000
   отведена от неё.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-4000-decide-in-binary
+
+### Where we stand at the minute of the compaction
+
+- **State:** `задача-взята`
+- **Stage:** 0 of 5 — план ждёт окна владельца
+- **Next step:** окно одобрения плана; после одобрения — `plan-red` и этап 1
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+8c9d5bf60 docs(rt:agent-kit): шаг 5.2 плана RT-4000 меряет дерево только с разложенным бинарником (RT-4000)
+566b879a2 docs(rt:agent-kit): план RT-4000 после второго чтения ролей (RT-4000)
+b87700686 docs(rt:agent-kit): план RT-4000 после первого чтения ролей (RT-4000)
+336be24b3 docs(rt:agent-kit): разбор, договорённость и план RT-4000 (RT-4000)
+8bb4c210c Merge pull request #4030 from Eyhenij/RT-3999-dispatcher-in-binary
+2ad1aca19 docs(rt:agent-kit): папка задачи разобрана в запись архива (RT-3999)
+0843dc520 docs(rt:agent-kit): передача сессии обновлена (RT-3999)
+9ee5f6dd8 fix(rt:agent-kit): слова строки команды ветки ищутся по порядку, не подряд (RT-3999)
+18911317b docs(rt:agent-kit): привязка шага Rust к его строке в ci.yml (RT-3999)
+e32a0944c docs(rt:agent-kit): checks.json назван в ходе работы (RT-3999)
+… and 40 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
