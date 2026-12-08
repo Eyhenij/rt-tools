@@ -45,7 +45,7 @@ whole.
 - **A refusal about an unavailable database names what to raise it with.** — `projects/agent-kit/assets/checks/check-schema-drift.mjs:unavailable` — the refusal calls the pattern `git-workflow-migration` with the commands of a one-off container
 - **An empty name in the setting is asked about apart from a non-existent file.** — `projects/agent-kit/assets/checks/check-schema-drift.mjs:main` — an unset schema name answers with a line of its own and with zero; scenario `SC-AK-549`
 - **A cheap check is not split by subject and is called at any composition of an edit.** — `.claude/rt-kit/project.sh:rt_push_checks` — the checks of the styling layer stand in the common list, not among the heavy steps; scenario `SC-AK-673`
-- **A heavy step of the set is called by its own subject, not by the sign "the branch touched code".** — `.claude/rt-kit/project.sh:rt_push_touched` — the subjects are declared by paths, the unfamiliar and the common raise the whole set; scenario `SC-AK-569`
+- **A heavy step of the set is called by its own subject, not by the sign "the branch touched code".** — `tools/test-affected.mjs:affectedProjects` — the projects both answers of the graph name; `.claude/rt-kit/project.sh:rt_push_checks` names the command with the push base; scenario `SC-AK-569`
 - **A sign names its own scope.** — `projects/agent-kit/assets/hooks/reuse-first-guard.sh:scope`
 - **An empty field of a sign does not slide into the neighbouring one.** — `projects/agent-kit/assets/hooks/reuse-first-guard.sh:cancel`
 - **A guard that got not a single sign says so.** — `projects/agent-kit/assets/hooks/reuse-first-guard.sh:signals_seen`

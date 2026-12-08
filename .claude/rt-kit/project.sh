@@ -213,8 +213,6 @@ node tools/check-kit-approval.mjs
 EOF
     # The review path is judged from the base of this push: a branch of a chain, from the previous one.
     printf '%s\n' "node tools/review-path.mjs --check${1:+ --base $1}"
-    # The tree's check scenarios run only the files the change reaches; the selection is there.
-    printf '%s\n' "${1:+RT_SUITES_BASE=$1 }bash tools/tests/run.sh"
 
     # The root's own `test-hooks` is this same run, so the `nx affected` line below excludes the root.
     # The guard scenarios run here by `nx affected -t test-hooks` below, not by a run file, so the
@@ -222,79 +220,13 @@ EOF
     rt_push_checks_default "$1" \
         | grep -vE 'agent-kit sync --check|nx (run-many|affected) -t lint test build|stylelint "\*\*/\*\.scss"|tools/check-(specs|dupes|push-gate)\.mjs|guard scenarios:'
 
-    # A branch of texts alone runs no step of the builder — the why is in `project-texts.sh`.
-    # The builder counts what is touched from the push base, as the package lines do: without it nx
-    # takes `main`, and every branch of an epic reran all the guard scenarios the epic touched.
-    { [ -n "$1" ] && command -v rt_push_texts_only >/dev/null 2>&1 && rt_push_texts_only "$1"; } || {
-        local against=''
-        [ -n "$1" ] && against=" --base=$1"
-        printf '%s\n' \
-            "pnpm exec nx affected -t lint typecheck test build --parallel$against" \
-            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks --exclude=@rt/workspace$against"
-        # The styles linter reads style files and its config only; a branch touching neither skips it.
-        { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qE '\.(scss|css)$|stylelint|^package\.json$|^pnpm-lock\.yaml$'; } || printf '%s\n' 'pnpm run lint:styles'
-        # `verify` lives in the packages built without a framework; texts, hooks, the rules package and tools reach none of them, except the loading check itself.
-        { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qvE '^(docs|\.claude|projects/agent-kit|tools)/|\.md$|^\.prettierignore$' && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -q '^tools/verify-package\.cjs$'; } || printf '%s\n' "pnpm exec nx affected -t verify --parallel$against"
-    }
     printf '%s\n' 'node tools/check-push-gate.mjs'
 
-    # The heavy steps go by their own subject rather than by the sign "the branch touched code".
-    #
-    # Before, the sign was all or nothing: a branch counted as textual when every touched file was
-    # either `.md` or under `docs/`, and everything else pulled the full set. The argument next to
-    # it was right — err towards a needless run — but between "run everything" and "run nothing" a
-    # third is missed: run what the branch touched.
-    #
-    # That cost twice. Pushing a commit with one line in a markdown table raised the stand, took two
-    # showcases and built two images — the owner refused such a push three times in a session,
-    # taking it for a hung one. Later a branch that fixed one sign in the agent's hooks paid the
-    # same way and was **refused** by an unstable snapshot of somebody else's button: an edit of a
-    # guard stood because of a frame of a component it never touched.
-    #
-    # Every step has a subject of its own, and it is declared by paths. A branch that touched none
-    # of a subject's paths does not pay for it. The sign errs towards the former side at that: a
-    # path that fell into no subject, and the tree's shared base, raise the whole set — the unknown
-    # reads as "it could have touched anything". An empty base means there is nothing to compare
-    # against: everything is run, and the completeness matching calls the function with that same
-    # empty base — it sees the list whole.
-    e2e='pnpm exec nx run message-bus-admin-e2e:e2e'
-    # A branch shoots the stories it touched; with no base the whole set, the one the pipeline runs.
-    shot_v2="node tools/visual/visual-gate.mjs ui-kit-v2${1:+ --affected $1}"
-    img='pnpm exec nx run deploy:image'
-    auth_e2e='pnpm exec nx run auth-example-e2e:e2e'
-
-    if [ -z "$1" ] || ! rt_push_touched "$1" >/dev/null 2>&1; then
-        printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
-
-        return 0
-    fi
-
-    _touched="$(rt_push_touched "$1")"
-
-    case " $_touched " in
-        *' everything '*)
-            printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
-
-            return 0
-            ;;
-    esac
-
-    # The receiver pays for the specs of the sections it touched; a kit-two edit, for the whole suite.
-    case " $_touched " in *' kit2 '*) ;; *) e2e="$(rt_admin_e2e_step "$1" 2>/dev/null || printf '%s' "$e2e")" ;; esac
-
-    # Шаги собираются в строку и печатаются без повторов: сквозной набор админки зовут два
-    # предмета сразу — приёмник и второй кит, — а тронуты они бывают вместе. Напечатанный дважды,
-    # он и прогонялся бы дважды: четыре лишние минуты на каждой такой отправке.
-    {
-        case " $_touched " in *' receiver '*) printf '%s\n%s\n' "$e2e" "$img" ;; esac
-        case " $_touched " in *' show2 '*) printf '%s\n' "$shot_v2" ;; esac
-    # A kit edit changes every admin screen: its styles are one line of the admin root sheet, and
-    # unmatched admin frames once held every branch of an epic (RT-2257). No images: the suite builds.
-        case " $_touched " in *' kit2 '*) printf '%s\n%s\n' "$shot_v2" "$e2e" ;; esac
-    # The entry module: the suite of the example; its target raises the stand and checks it first. The second kit draws the
-    # entry screens of the theme and the example admin, so its edit raises them too.
-        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n' "$auth_e2e" ;; esac
-    } | awk '!seen[$0]++'
+    # Lint, types, tests, build, the styles, the tree's and the package's scenarios, the migrations,
+    # the end-to-end suites, the images and the snapshots: one command over the projects the change
+    # reaches, the same the pipeline calls (`tools/test-affected.mjs`). A branch of texts alone runs
+    # none of them; a push with no base compares with `origin/main`.
+    printf '%s\n' "pnpm run test:affected${1:+ -- --base=$1}"
 }
 
 # Which subjects the branch touched. It prints the subject words separated by spaces; `everything`

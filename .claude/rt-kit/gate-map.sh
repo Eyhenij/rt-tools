@@ -437,7 +437,7 @@ skill_for() {
             composed='docker([[:space:]]+|-)compose[^;&|]*'
             # A command named by itself, wherever it stands in the call.
             if printf '%s' "$called" | grep -qE \
-                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)'"$end" \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand|test:affected)'"$end" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+run'"$flags$quote$e2es"':e2e' \
                 -e "$head($pm)?$bin"'nx[[:space:]]+e2e'"$flags$e2es" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]](-t|--targets?)([[:space:]]+|=)'"$quote"'([a-z0-9:-]+(,|[[:space:]]+))*e2e([[:space:],;&|)<>"'"'"']|$)' \
