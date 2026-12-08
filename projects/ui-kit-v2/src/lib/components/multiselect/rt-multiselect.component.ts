@@ -25,14 +25,14 @@ import {
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RT_KIT_LABELS, TRtKitLabelMap, TRtKitLabelParams, rtKitLabel, RtSlotOutletDirective } from '@rt-tools/ui-kit-v2/core';
+import { RT_KIT_LABELS, TRtKitLabelMap, rtKitLabel, RtSlotOutletDirective } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtPopover } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { RtOptionList } from '@rt-tools/ui-kit-v2/core';
@@ -55,7 +55,8 @@ import { RtToggleSwitchComponent } from '@rt-tools/ui-kit-v2/toggle-switch';
 import { RtCheckboxComponent } from '@rt-tools/ui-kit-v2/checkbox';
 import { rtMultiselectOpenKey } from './rt-multiselect-keys.logic';
 import { RtMultiselectLabelPipe } from './rt-multiselect-label.pipe';
-import { IRtMultiselectSummary, TRtMultiselectLook, rtMultiselectKnownCount } from './rt-multiselect-toggles.logic';
+import { RtMultiselectSheet } from './rt-multiselect-sheet';
+import { IRtMultiselectSummary, rtMultiselectRowCheck, TRtMultiselectLook } from './rt-multiselect-toggles.logic';
 import { RtMultiselectTogglesView } from './rt-multiselect-toggles.view';
 
 const BEM_BLOCK: string = 'rt-multiselect';
@@ -106,9 +107,10 @@ function nextPanelId(): number {
         // Алиас базового токена — для contentChild(RtFormControlBase) в rt-field.
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtMultiselectComponent) },
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtRadiusDirective, inputs: ['radius'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: {
         class: BEM_BLOCK,
@@ -145,20 +147,21 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
 
     protected readonly popover: Signal<RtPopoverDirective> = viewChild.required(RtPopoverDirective);
 
-    /** Список открыт в нижней шторке: под ним стоит подвал «Выбрано · Сбросить · Готово». */
+    /** Список открыт в нижней шторке: «Готово» в подвале, у списка над ней «Выбрано: N». */
     protected readonly openedInSheet: Signal<boolean> = computed((): boolean => this.popover().shownInSheet());
 
     /** Список рисуется карточками: он открыт в шторке, и вход `sheetCards` их не выключил. */
     protected readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.openedInSheet());
 
-    /** «Выбрано: N» в подвале шторки — подпись с подстановкой, потому берётся вызовом. */
-    protected readonly selectedLabel: Signal<string> = rtKitLabel(
-        'uiSelectedCount',
-        computed((): TRtKitLabelParams => ({ count: rtMultiselectKnownCount(this.options(), this.value()) }))
-    );
+    /** Отметки шторки до «Готово», «Показать все», «Сбросить» и «Выбрано: N»; вне шторки нажатие пишет сразу. */
+    protected readonly marks: RtMultiselectSheet<TValue> = new RtMultiselectSheet<TValue>({
+        options: (): ReadonlyArray<IRtSelect.Option<TValue>> => this.options(),
+        value: (): ReadonlyArray<TValue> => this.value(),
+        active: (): boolean => this.isOpen() && this.openedInSheet(),
+    });
 
-    /** Есть ли что сбрасывать: отключённые и неизвестные значения «Сбросить» не снимает. */
-    protected readonly canReset: Signal<boolean> = this.#toggles.canReset;
+    /** Сброс для своей шапки шторки: её шаблон получает его как `reset`. */
+    protected readonly resetRequest: () => void = this.resetChoice.bind(this);
 
     protected readonly summary: Signal<IRtMultiselectSummary> = this.#toggles.summary;
 
@@ -180,7 +183,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
 
     /** Флажок каждой строки: у листа — выбран ли он, у ветки — выведен из её включённых листьев. */
     protected readonly rowChecks: Signal<ReadonlyArray<IRtSelect.TBranchState>> = computed((): ReadonlyArray<IRtSelect.TBranchState> =>
-        this.rows().map((row: IRtSelect.Row<TValue>): IRtSelect.TBranchState => this.#checkOf(row))
+        this.rows().map((row: IRtSelect.Row<TValue>): IRtSelect.TBranchState => rtMultiselectRowCheck(row, this.marks.marked()))
     );
 
     /**
@@ -354,10 +357,6 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         return rtTreeFind(this.options(), value)?.label ?? String(value);
     }
 
-    protected isSelected(value: TValue): boolean {
-        return this.value().includes(value);
-    }
-
     protected onOpened(): void {
         this.openBranches.set(rtTreeOpenFor(this.options(), this.value()));
     }
@@ -386,7 +385,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
             return;
         }
         const leaves: ReadonlyArray<TValue> = rtTreeLeaves(opt);
-        const current: ReadonlyArray<TValue> = this.value();
+        const current: ReadonlyArray<TValue> = this.marks.marked();
         const clearing: boolean = rtTreeBranchState(opt, current) === 'all';
         const next: ReadonlyArray<TValue> = clearing
             ? current.filter((v: TValue): boolean => !leaves.includes(v))
@@ -394,15 +393,12 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         this.#commit(next);
     }
 
-    /**
-     * «Сбросить» в подвале шторки снимает весь выбор и оставляет шторку открытой: человек выбирает
-     * заново. Крестик поля не годится — он возвращает фокус в поле под шторкой.
-     */
+    /** «Сбросить» в шапке шторки снимает отметки и оставляет шторку открытой; пишет «Готово». */
     protected resetChoice(): void {
-        if (this.isDisabled() || !this.canReset()) {
+        if (this.isDisabled() || !this.marks.canReset()) {
             return;
         }
-        this.#commit(this.#toggles.resetNext());
+        this.#commit(this.marks.resetNext());
     }
 
     /** «Показать все»: включено всё — снимает всё, иначе включает всё, что можно включить. */
@@ -410,7 +406,7 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         if (this.isDisabled()) {
             return;
         }
-        this.#commit(this.#toggles.toggleAllNext());
+        this.#commit(this.marks.toggleAllNext());
     }
 
     /** Пробел на строке «Показать все» переключает, а не прокручивает шторку. */
@@ -419,9 +415,13 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         this.toggleAll();
     }
 
-    /** «Готово» в подвале шторки: выбор уже записан по каждому нажатию, кнопка только закрывает. */
-    protected closeSheet(): void {
+    /** «Готово» шторки и «Применить» её вопроса: пишет отметки и закрывает; равные значению — только закрывает. */
+    protected applySheet(): void {
+        const taken: ReadonlyArray<TValue> | null = this.isDisabled() ? null : this.marks.take();
         this.popover().close();
+        if (taken !== null) {
+            this.#commit(taken);
+        }
     }
 
     protected removeChip(value: TValue, event: MouseEvent): void {
@@ -448,8 +448,12 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
         this.#handleOpenKeydown(event);
     }
 
-    /** Правка человека: значение поля, форма и событие получают один и тот же массив. */
+    /** Правка человека: в шторке — отметки, иначе значение поля, форма и событие получают один массив. */
     #commit(next: ReadonlyArray<TValue>): void {
+        if (this.marks.active()) {
+            this.marks.mark(next);
+            return;
+        }
         const value: ReadonlyArray<TValue> = [...next];
         this.value.set(value);
         this.emitChange(value);
@@ -459,16 +463,9 @@ export class RtMultiselectComponent<TValue> extends RtFormControlBase<ReadonlyAr
     #handleOpenKeydown(event: KeyboardEvent): void {
         rtMultiselectOpenKey(event, this.optionList, {
             choose: (): void => this.#toggleActive(),
-            close: (): void => this.popover().close(),
+            close: (): void => this.popover().closeByEscape(),
             side: (key: string): void => this.#sideKey(key),
         });
-    }
-
-    #checkOf(row: IRtSelect.Row<TValue>): IRtSelect.TBranchState {
-        if (row.branch) {
-            return rtTreeBranchState(row.option, this.value());
-        }
-        return this.value().includes(row.option.value) ? 'all' : 'none';
     }
 
     #sideKey(key: string): void {

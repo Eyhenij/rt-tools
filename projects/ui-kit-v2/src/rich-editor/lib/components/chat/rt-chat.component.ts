@@ -47,7 +47,8 @@ import { RT_CHAT_IMPORTS } from './rt-chat.imports';
 import { RtMessageComposerComponent } from '../message-composer/rt-message-composer.component';
 import { IRtMessageComposer } from '../message-composer/rt-message-composer.model';
 import { TRtRichEditorToolbar } from '../rich-editor/rt-rich-editor.component';
-import { pickedFiles, rtChatCanSend, withAppendedFiles, withoutFileAt } from './rt-chat-files.logic';
+import { rtChatCanSend } from './rt-chat-files.logic';
+import { RtChatReplyFiles } from './rt-chat-reply-files';
 import { rtChatDayLabels } from './rt-chat-days.logic';
 import { IRtChatReplyFields, rtChatReadDraft, rtChatSyncReplyDisabled, rtChatWriteDraft } from './rt-chat-reply.logic';
 import { RtChatThreadFollow } from './rt-chat-thread.logic';
@@ -100,7 +101,7 @@ export class RtChatComponent {
 
     /** Поле ответа того вида, который сейчас стоит: черновик читается и пишется через него. */
     readonly #replyFields: Signal<IRtChatReplyFields> = computed((): IRtChatReplyFields => ({
-        messenger: this.messenger(),
+        messenger: this.promptReply(),
         rich: this.richComposer(),
         prompt: this.promptInput(),
         composer: this.messageComposer(),
@@ -160,6 +161,8 @@ export class RtChatComponent {
         files: new FormControl<File[]>([], { nonNullable: true }),
     });
 
+    readonly #replyFiles: RtChatReplyFiles = new RtChatReplyFiles(this.replyForm.controls.files);
+
     /** Композер заблокирован при загрузке/рефреше треда или отправке in-flight. */
     protected readonly composerDisabled: Signal<boolean> = computed((): boolean => this.loading() || this.fetching() || this.sending());
 
@@ -167,6 +170,9 @@ export class RtChatComponent {
     protected readonly canSend: Signal<boolean> = computed((): boolean =>
         rtChatCanSend(this.composerDisabled(), this.#formValue(), this.attachments())
     );
+
+    /** Поле ответа вида мессенджера: его ставит сам вид мессенджера или вход `promptComposer` */
+    protected readonly promptReply: Signal<boolean> = computed((): boolean => this.messenger() || this.promptComposer());
 
     /** Подписи дней над первым сообщением каждого дня — только в виде мессенджера */
     protected readonly dayLabels: Signal<ReadonlyMap<number | string, string>> = computed((): ReadonlyMap<number | string, string> =>
@@ -190,7 +196,7 @@ export class RtChatComponent {
     );
 
     /** Файлы drop для rich-композера; классический композер принимает drop в свой `replyForm` */
-    protected readonly droppedFiles: WritableSignal<File[] | null> = signal<File[] | null>(null);
+    protected readonly droppedFiles: WritableSignal<File[] | null> = this.#replyFiles.dropped;
 
     /** Шаблон действий у реплики `<ng-template rtChatMessageActions>`; не объявлен — кнопки нет */
     protected readonly messageActions: Signal<RtChatMessageActionsDirective | undefined> = contentChild(RtChatMessageActionsDirective);
@@ -324,6 +330,14 @@ export class RtChatComponent {
         transform: booleanAttribute,
     });
 
+    /**
+     * Поле ответа вида мессенджера (большое поле, скрепка и круглая кнопка внутри рамки) при обычных
+     * пузырях: подпись автора, свой пузырь серый, время с датой. С `messenger` ничего не меняет.
+     */
+    public readonly promptComposer: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
     public readonly showRefresh: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
@@ -451,20 +465,9 @@ export class RtChatComponent {
         }
     }
 
-    /**
-     * Файлы выброшены в обёртку чата: в rich-режиме отдаём массив композеру через
-     * input, в классическом — добавляем к уже выбранным в собственном `replyForm`.
-     */
+    /** Файлы выброшены в обёртку чата: rich-поле и поле мессенджера берут их сами, классическое — в `replyForm`. */
     protected onFilesDropped(files: File[]): void {
-        if (files.length === 0) {
-            return;
-        }
-        if (this.richComposer() || this.messenger()) {
-            // Новый массив на каждый drop — effect композера видит каждое перетаскивание.
-            this.droppedFiles.set([...files]);
-            return;
-        }
-        this.replyForm.controls.files.setValue(withAppendedFiles(this.replyForm.controls.files.value, files));
+        this.#replyFiles.drop(files, this.richComposer() || this.promptReply());
     }
 
     protected openFilePicker(): void {
@@ -472,14 +475,11 @@ export class RtChatComponent {
     }
 
     protected onFilesPicked(event: Event): void {
-        const inputEl: HTMLInputElement = event.target as HTMLInputElement;
-        this.onFilesDropped(pickedFiles(inputEl.files));
-        // Сброс значения: без него повторный выбор того же файла не даёт `change`.
-        inputEl.value = '';
+        this.#replyFiles.pick(event, this.richComposer() || this.promptReply());
     }
 
     protected removeFile(index: number): void {
-        this.replyForm.controls.files.setValue(withoutFileAt(this.replyForm.controls.files.value, index));
+        this.#replyFiles.remove(index);
     }
 
     /** Признак «читатель у нижнего края» обновляется по прокрутке: на нём стоит автопрокрутка. */

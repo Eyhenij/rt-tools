@@ -11,7 +11,8 @@ import { RtTabDirective } from '../../../tabs/rt-tab.directive';
 import { RtTabsComponent } from '../../../tabs/rt-tabs.component';
 import { RtAsideEmptyDirective } from '../../rt-aside-empty.directive';
 import { RtAsideContentDirective } from '../../rt-aside-content.directive';
-import { TRtAsideContentLayout, TRtAsideSize, RtAsideComponent } from '../../rt-aside.component';
+import { RtAsideComponent } from '../../rt-aside.component';
+import { TRtAsideContentLayout, TRtAsideSize } from '../../rt-aside.model';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TAsideMatrixPart = 'size' | 'width' | 'layout' | 'error' | 'pending' | 'empty' | 'properties' | 'presets' | 'themes';
