@@ -134,7 +134,8 @@ function fieldsOf(body: readonly string[]): IField[] {
 function headerOnlyFields(override: string): IField[] | null {
     const lines: string[] = override.split(/\r?\n/);
     const own: ReturnType<typeof headerOf> = headerOf(lines);
-    if (isFence(lines[0]) && !own) {
+    const loose: string[] = lines.slice(1).filter((line: string): boolean => line.trim() !== '');
+    if (isFence(lines[0]) && !own && loose.every((line: string): boolean => FIELD_START.test(line))) {
         throw new Error('an override header opens with --- and is never closed');
     }
     if (!own || lines.slice(own.end + 1).some((line: string): boolean => line.trim() !== '')) {
@@ -142,7 +143,7 @@ function headerOnlyFields(override: string): IField[] | null {
     }
     const fields: IField[] = fieldsOf(own.body).filter((field: IField): boolean => field.key !== '');
     const empty: string[] = fields
-        .filter((field: IField): boolean => field.lines.length === 1 && /:\s*$/.test(field.lines[0]))
+        .filter((field: IField): boolean => field.lines.length === 1 && /^[A-Za-z][\w-]*:\s*$/.test(field.lines[0]))
         .map((field: IField): string => field.key);
     if (empty.length > 0) {
         throw new Error(`an override header field has no value: ${empty.join(', ')}`);

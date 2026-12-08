@@ -126,6 +126,11 @@ describe('mergeDocuments — шапка надстройки', () => {
 
     it('поле без значения — отказ с его именем', () => {
         expect((): string => preambleWith('---\nmodel:\n---\n')).toThrow('an override header field has no value: model');
+        expect(preambleWith('---\ndescription: Для:\n---\n')).toContain('description: Для:');
+    });
+
+    it('вступление с текстом после черты без закрытия замещает вступление пакета, как раньше', () => {
+        expect(preambleWith('---\nСвой текст.\n')).toBe('---\nСвой текст.');
     });
 
     it('разделы надстройки с шапкой сливаются как раньше', () => {
