@@ -110,6 +110,8 @@ export namespace IRtAiChat {
         readonly section?: string;
         /** Имя значка кита; без него — `link`. */
         readonly icon?: string;
+        /** Значок строкой: имя кита или Material; сильнее `icon`. */
+        readonly glyph?: string;
         /** Исход открытия; без него карточка статуса не показывает. */
         readonly state?: `${ERtLinkState}`;
         /** Причина отказа; рисуется только при `failed`. */
@@ -123,6 +125,8 @@ export namespace IRtAiChat {
         readonly detail?: string;
         /** Имя значка кита; без него или с чужим именем — `file`. */
         readonly icon?: string;
+        /** Значок строкой: имя кита или Material; сильнее `icon`. */
+        readonly glyph?: string;
         /** Адрес, который открывает приложение; без него строка не нажимается. */
         readonly url?: string;
     }

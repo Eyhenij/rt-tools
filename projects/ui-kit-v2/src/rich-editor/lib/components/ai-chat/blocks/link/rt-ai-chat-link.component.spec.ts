@@ -206,6 +206,14 @@ describe('RtAiChatLinkComponent', (): void => {
         expect(drawn).toEqual(['#rt-icon-chart-bar', '#rt-icon-link', '#rt-icon-link', '#rt-icon-link']);
     });
 
+    it('SC-UKV-2236 — строка значка из ответа доходит до значка карточки раньше имени', (): void => {
+        const fixture: ComponentFixture<RtAiChatLinkComponent> = setup({ icon: 'link', glyph: 'pets' });
+        const icon: Element | null = (fixture.nativeElement as HTMLElement).querySelector('.rt-ai-chat-link__icon-box rt-icon');
+
+        expect(icon?.querySelector('.rt-icon__glyph')?.textContent?.trim()).toBe('pets');
+        expect(iconOf((fixture.nativeElement as HTMLElement).querySelector('.rt-ai-chat-link__icon-box'))).toBeNull();
+    });
+
     it('SC-UKV-1487, SC-UKV-1497 — карточка рисует название и раздел, раздел без текста не рисуется', (): void => {
         const fixture: ComponentFixture<RtAiChatLinkComponent> = setup({ section: 'Отчёты · Продажи' });
 

@@ -147,7 +147,8 @@ and to the icon fields of the kit settings.
   default and is read as optional. Given, it beats the token of severity kit names; without it the
   token of names draws, replaced or not, as before.
 - **A link block and a sources block of the assistant chat take `glyph` from the answer.** A value that
-  is not a string counts as not given, and the old field with its default draws.
+  is not a string, or a string of spaces only, counts as not given, and the old field with its
+  default draws: a model that writes an empty field does not mean to hide the icon.
 - **The dynamic selector and input read their icons in one order.** The input glyph, the old input,
   the settings glyph `invitationButtonGlyph` or `clearGlyph`, then the settings kit name.
 - **Every old icon field carries the deprecation mark that names its glyph field and task RT-3872.**

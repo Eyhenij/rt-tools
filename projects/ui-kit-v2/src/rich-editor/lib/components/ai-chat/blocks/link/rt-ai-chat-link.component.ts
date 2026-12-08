@@ -18,12 +18,14 @@ import { BlockDirective, ElemDirective } from '@rt-tools/core';
 import {
     ERtLinkState,
     IRtIcon,
+    IRtIconPlace,
     IRtLinkData,
     IRtTag,
     isKitIconName,
     RT_KIT_LABELS,
     RtButtonDirective,
     RtIconComponent,
+    rtIconPlace,
     RtTagComponent,
     TRtKitLabelKey,
     TRtKitLabelMap,
@@ -97,13 +99,14 @@ export class RtAiChatLinkComponent {
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
     /**
-     * Имя значка карточки. Имя пишет модель, а `rt-icon` идёт за рисунком по имени: имя, которого
-     * в наборе кита нет, заменяется значком `link`, и запроса по чужому имени нет.
+     * Значок карточки. Строка `glyph` сильнее имени и рисуется по стратегии значка. Имя пишет модель,
+     * а `rt-icon` идёт за рисунком по имени: имя, которого в наборе кита нет, заменяется значком
+     * `link`, и запроса по чужому имени нет.
      */
-    protected readonly icon: Signal<IRtIcon.Name> = computed((): IRtIcon.Name => {
+    protected readonly icon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         const name: string = this.data().icon;
 
-        return isKitIconName(name) ? name : FALLBACK_ICON;
+        return rtIconPlace(isKitIconName(name) ? name : FALLBACK_ICON, this.data().glyph);
     });
 
     /** Причина отказа: рисуется только при отказе, что бы ни пришло во входе. */
