@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/source/records.mjs · 9bdb81ed22c3 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/records.mjs · 8ae207980f2c · правится надстройкой, не здесь
 /**
  * The record directories of this repository: the directories where the harness keeps the session
  * records of every working copy, one per copy. The harness names a directory by the path of its copy
@@ -12,6 +12,7 @@
  *   entry(path, uuid)  the entry with that uuid in a record of the record directories, or null
  *   approvalFault(mark, task)  why the approval mark does not hold the plan text here, or null
  *   legacyPath(root)   the list of the marks without fingerprints that still hold
+ *   treeRecords(root)  every session record of the tree, of removed copies too: { files, read(path) }
  *
  * A record outside these directories is no record of this repository: a path a caller names in
  * `RT_FLOW_TRANSCRIPT` counts only when it lies in one of them.
@@ -110,6 +111,22 @@ const parse = (file) => {
     }
     return entries;
 };
+
+/**
+ * Every session record of the tree for a count over days. A copy the tree removed leaves its record
+ * directory, and `git worktree list` no longer names it. Its directory is the main copy's own name,
+ * or that name followed by `--claude-worktrees-` for a copy under `.claude/worktrees`; a clone named
+ * `<main>-2` is another tree. A live copy outside the main copy is taken by its own name.
+ */
+export function treeRecords(root) {
+    const [main, ...rest] = copies(root);
+    const own = encodeCopy(main);
+    const live = new Set(rest.map(encodeCopy));
+    const names = existsSync(home()) ? readdirSync(home()) : [];
+    const dirs = names.filter((name) => name === own || name.startsWith(`${own}--claude-worktrees-`) || live.has(name)).map((name) => join(home(), name));
+    const files = dirs.flatMap((dir) => readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => join(dir, name)));
+    return { files, read: (path) => (files.includes(path) ? parse(path) : []) };
+}
 
 export function open() {
     return openAt(process.cwd());

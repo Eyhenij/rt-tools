@@ -46,6 +46,9 @@ There is no interface: the guard of the window and `plan-red` answer the agent.
   before the answer» is not judged for it: the exact window about the current fingerprint and the readings of
   the roles are. The window about an answered epic plan text is refused and names `plan-red`; `plan-red` on
   the epic branch writes the mark by the answer of any record, with the readings of both records.
+- **The epic plan is found in the plans directory the tree settings name.**
+  The key `plansDir` of the check settings, `docs/plans` without it; the variable `RT_FLOW_PLANS_DIR` stands first.
+  The window, `plan-red` and the measure of the epic read the same directory.
 
 ## What is out of scope
 
@@ -108,3 +111,4 @@ None.
 
 - 2026-12-07 — RT-3995: the answer of the window is looked for in every session record of the tree.
 - 2026-12-07 — RT-4026: the same search for the epic plan.
+- 2026-12-08 — RT-3962: the epic plan is found in the plans directory of the tree settings.

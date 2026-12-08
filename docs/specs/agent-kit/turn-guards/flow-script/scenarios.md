@@ -484,3 +484,11 @@ Then it matches and writes its mark, and the folder is gone after the run
 And the rerun before a PR matches both done steps after each of them
 
 Covered: `projects/agent-kit/tests/task-flow-script-merge.test.sh`.
+
+### SC-AK-2434 — the measure of the epic finds the plan in the plans directory of the tree settings
+
+Given a tree whose settings name a plans directory other than the default and an epic plan there naming the branch `RT-12-epic`
+When the measure asks which task the branch carries
+Then the branch reads as the epic branch, with no task; without the setting the plan is not found and the branch reads as task 12
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.

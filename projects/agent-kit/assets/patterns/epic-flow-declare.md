@@ -21,7 +21,9 @@ The grill ended with one task — no epic is declared for it, pattern `task-flow
 matters — the epic is declared here, before the first of them, and twice. As a card in the work
 queue with the epic label, and as a plan next to it. The plan names the cause and its source in a
 `**Cause:**` line before its first window: an epic from an incident names the analysis by its path,
-and the roles of the path read it canonically before the owner sees the plan.
+and the roles of the path read it canonically before the owner sees the plan. The owner approves the
+epic plan by the same window as a task plan, `plan-window` with the epic key, and plan-red marks the
+answer: a plan edited after the mark asks the window again.
 
 ```bash
 npm run task:new -- --epic --title '<Возможность, которая разрабатывается>' --slug <slug> < тело.md

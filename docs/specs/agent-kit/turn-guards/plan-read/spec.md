@@ -166,6 +166,8 @@ The claims a command refutes are the subdomain `plan-claims`.
 ### The answer of the window
 
 The answer of the window, looked for in every session record of the tree, is the subdomain `plan-read/answer`.
+The count of the windows and of the `plan-drift-stop` series over the records is the subdomain
+`plan-read/window-count`.
 
 - **A range of scenarios in the row «Input» is read whole.** The numbers after «new:» are the new ones.
 

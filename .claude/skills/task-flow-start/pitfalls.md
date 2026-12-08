@@ -1,4 +1,4 @@
-<!-- rt-kit v0.46.0 · pitfalls/task-flow-start.md · 1e914fe93a2d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · pitfalls/task-flow-start.md · d96804c12c59 · правится надстройкой, не здесь -->
 # Starting the work — cold part
 
 The pattern `task-flow-start` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -259,8 +259,9 @@ The Code line names what an edit drags along, not only the file it edits: an art
 its `implementation.md` when the documents guard pairs them, and a scenarios file that outgrows the length
 limit drags along a subarea of its spec. Four of the five revisions of one plan were such companions.
 
-**Next move:** under the header the task footprint and the stages are written, the plan is
-committed, and in the same turn the first stage begins.
+**Next move:** under the header the task footprint and the stages are written and the plan is
+committed; the roles read it, then plan-red and the window, and plan-red again marks the answer. Only
+with the mark does the first stage begin, in the same turn.
 
 ### State `замысел-записан`: the first stage begins in the same turn
 

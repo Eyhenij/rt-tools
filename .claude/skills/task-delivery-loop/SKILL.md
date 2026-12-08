@@ -25,9 +25,10 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **Every task goes through the loop.** Texts, configs, hooks and an epic's first task too.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`: up
   to 150 lines of code without its signs — the light path, anything else — the full one. `--plan`
-  before the code, the diff before round one; the plan of the light path is short and read by no role.
+  before the code, the diff before round one; the plan of the light path is short and read by `qa-engineer` alone.
 - **Every change is checked live before the first review round.** The task's subject is
-  reproduced and measured; numbers in the progress.
+  reproduced and measured; numbers in the progress. A change of texts is checked live by the fast checks
+  of the set: `check-file-size`, `check-specs`, `check-doc-paths`, and the package text after `agent-kit:sync`.
 - **Every change is read by one review round before the push.** Its readers get the whole branch
   diff against its base and their inputs, never the executor's conclusions.
 - **A role is launched once per task, and every later round goes to the same instance.** By

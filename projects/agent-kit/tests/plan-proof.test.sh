@@ -467,4 +467,28 @@ report "SC-AK-2420 — plan-red с записью сессии — чтения 
     "$(cd "$R" && RT_FLOW_RECORDS_HOME="$TMP/recs" RT_FLOW_TRANSCRIPT="$HOME_S/s2420.jsonl" node "$ENGINE" plan-red 2>&1 | grep -cE 'no session record|not proven')" 0
 R="$R0" HP="$HP0"
 
+# --- SC-AK-2433 — окно плана эпика находит план в каталоге из настройки дерева ----------------------------
+R0="$R" R="$TMP/t2433" SP=docs/epics/epic12.md
+(tree "$R" && git checkout -qb RT-12-epic origin/main && mkdir -p docs/epics .claude/rt-kit &&
+    printf '{ "plansDir": "docs/epics" }\n' >.claude/rt-kit/checks.json &&
+    printf '# Эпик\n\n**Эпик:** RT-12 · **Ветка эпика:** `RT-12-epic`\n**Причина:** проба каталога — #12\n\n| # | Задача | Состояние |\n| --- | --- | --- |\n| 1 | RT-13 · первая | ждёт |\n' >"$SP" &&
+    git add -A && "${G[@]}" commit -qm epic12)
+report "SC-AK-2433 — plan-window ветки эпика находит план в каталоге настройки" "$(eng plan-window | jq -r '.questions[0].question' 2>/dev/null)" 'Одобряете план RT-12?'
+report "SC-AK-2433 — переменная RT_FLOW_PLANS_DIR стоит первой" \
+    "$(cd "$R" && RT_FLOW_PLANS_DIR=docs/none node "$ENGINE" plan-window 2>&1)" 'plan-window: the branch RT-12-epic added no plan'
+R="$R0"
+
+# --- SC-AK-2434 — замер эпика находит план в каталоге из настройки дерева --------------------------------
+work_task() {
+    node --input-type=module -e "
+const { workTask } = await import('$ASSETS/task-flow/measure/epic-of.mjs');
+const files = { '.claude/rt-kit/checks.json': process.env.CFG === 'none' ? null : process.env.CFG, 'docs/epics/e.md': '**Эпик:** RT-12 · **Ветка эпика:** \`RT-12-epic\`' };
+const tree = { read: (path) => files[path] ?? null, list: (dir) => (dir === 'docs/epics' ? ['e.md'] : []) };
+console.log(workTask({ git: { branch: () => 'RT-12-epic' }, tree }));
+" 2>&1
+}
+report "SC-AK-2434 — ветка эпика из каталога настройки — не ветка задачи" "$(CFG='{ "plansDir": "docs/epics" }' work_task)" null
+report "SC-AK-2434 — без файла настройки план в docs/plans не найден — ветка читается задачей" "$(CFG=none work_task)" 12
+report "SC-AK-2434 — сломанная настройка читается как её отсутствие" "$(CFG='' work_task)" 12
+
 suite_result "гейт плана"

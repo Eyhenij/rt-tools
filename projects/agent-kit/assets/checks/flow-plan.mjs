@@ -10,8 +10,8 @@
  * `plan-red` writes the approval mark of the plan of the branch when all of it holds: every check of
  * the plan, run now, does not match — a check green before the work measures nothing; the record of
  * the conversation holds calls of the roles of the path, `pathRoles`; and after the last of them the
- * owner approved the plan of the branch — a menu option or a typed message, judged by `approvalOf` of
- * the engine, the same rule the mark check uses. Another answer gives no mark. The record counts only when it
+ * owner chose «Одобряю план» in the window of the exact form about this text, `exactAnswer`, the answer
+ * judged by `approvalOf` of the engine as the mark check judges it. Another answer gives no mark. The record counts only when it
  * is a session record of this repository. The mark carries the answer, the place of the answer — the
  * record and the uuid of its entry — the commit of the plan, its fingerprint and the red output of
  * every step.
@@ -269,8 +269,8 @@ const roleCalls = (entry) =>
         : [];
 
 /**
- * The latest approving answer of the owner with `roles` called before it: a menu option or a typed
- * message that approves the plan of the task by `approvalOf`. The roles called again in a review
+ * The latest approving answer of the owner with `roles` called before it: an answer that approves the
+ * plan of the task by `approvalOf`; the mark takes it only beside the window, `exactAnswer`. The roles called again in a review
  * round later do not hide it. With no roles to wait for, the answer counts only when it is not
  * earlier than `since`, the moment of the plan commit in milliseconds. Null when there is none.
  */

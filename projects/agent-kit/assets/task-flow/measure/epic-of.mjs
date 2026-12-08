@@ -6,17 +6,25 @@
  */
 import { findEpicPlan, taskOfBranch } from './epic-text.mjs';
 
-/** The plans directory of the tree. */
-export const PLANS = 'docs/plans';
+/** The plans directory the settings of the tree name, `docs/plans` without them. */
+const plansOf = (tree) => {
+    try {
+        return JSON.parse(tree.read('.claude/rt-kit/checks.json') ?? '{}').plansDir || 'docs/plans';
+    } catch {
+        return 'docs/plans';
+    }
+};
 
-const planOf = (tree, number) =>
-    findEpicPlan(
+const planOf = (tree, number) => {
+    const plans = plansOf(tree);
+    return findEpicPlan(
         tree
-            .list(PLANS)
+            .list(plans)
             .filter((name) => name.endsWith('.md'))
-            .map((name) => tree.read(`${PLANS}/${name}`) ?? ''),
+            .map((name) => tree.read(`${plans}/${name}`) ?? ''),
         number,
     );
+};
 
 /** The epic of the copy is alive: its card is not closed and its PR into the main branch is not merged. */
 const alive = (host, plan) => {

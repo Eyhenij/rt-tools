@@ -7,7 +7,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$TMP"' EXIT
 export TMPDIR="$TMP/"
-unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_PLAN_ASK_LIMIT RT_FLOW_TASKS_DIR
+unset RT_FLOW_ENGINE RT_FLOW_TRANSCRIPT RT_PLAN_ASK_LIMIT RT_FLOW_TASKS_DIR RT_FLOW_PLANS_DIR
 ENGINE="$CHECKS/task-flow-script.mjs"
 H="$HOOKS/plan-ask-guard.sh"
 G=(git -c user.name=t -c user.email=t@t -c commit.gpgsign=false)
