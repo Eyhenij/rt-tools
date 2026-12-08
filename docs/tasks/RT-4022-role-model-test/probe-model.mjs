@@ -3,7 +3,8 @@
  * The model the host gave a role at its last probe launch: `<role> <model>` per role.
  *
  * A probe is a launch of the role with the description «model probe». The host writes the
- * model it picked into the `meta.json` of the subagent journal; the last probe of each role by
+ * model it picked into the `meta.json` of the subagent journal, and whether the launch named it;
+ * the last probe of each role by
  * the file time wins. The journals of every copy of this tree are read.
  *
  *   node docs/tasks/RT-4022-role-model-test/probe-model.mjs
@@ -41,12 +42,14 @@ for (const copy of list(projects).filter((name) => name.startsWith(prefix.replac
             const at = statSync(path).mtimeMs;
             const seen = last.get(meta.agentType);
             if (!seen || seen.at < at) {
-                last.set(meta.agentType, { at, model: meta.model ?? 'unknown' });
+                last.set(meta.agentType, { at, model: meta.model ?? 'unknown', named: meta.modelNotNamed !== true });
             }
         }
     }
 }
 
-for (const [role, { model }] of [...last].sort(([a], [b]) => a.localeCompare(b))) {
-    console.log(`${role} ${model}`);
+// A launch that named the model itself shows the caller's choice, not the role's header: it is
+// marked `named`, and the line no longer reads as the role's own model.
+for (const [role, { model, named }] of [...last].sort(([a], [b]) => a.localeCompare(b))) {
+    console.log(named ? `${role} ${model} named` : `${role} ${model}`);
 }
