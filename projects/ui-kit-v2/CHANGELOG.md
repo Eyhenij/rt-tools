@@ -26,7 +26,7 @@
 | ------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------ |
 | `rt-icon`                                                                                        | `name`                 | `glyph`                  |
 | `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item`                                    | `icon`                 | `glyph`                  |
-| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`                                       | `icon`                 | `glyph`                  |
+| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rt-kbd`                             | `icon`                 | `glyph`                  |
 | `[rtButton]`, `rt-speed-menu`                                                                    | `icon`                 | `glyph`                  |
 | `[rtButton]`                                                                                     | `loadingIcon`          | `loadingGlyph`           |
 | `rt-image-upload`                                                                                | `chooseIcon`           | `chooseGlyph`            |

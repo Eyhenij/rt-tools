@@ -108,3 +108,8 @@ Then its icon refers to the kit symbol `users`, and no text stands in it
 Given a select with a label
 When it gets `startGlyph="history"` and no `iconLeft`
 Then its host carries the mark of a field with a start icon, as with `iconLeft="history"`
+### SC-UKV-2220 — the key sign takes its icon by `glyph`
+
+Given the application draws glyphs by the strategy `map-first`, and a key sign with a key name and `icon="enter"`
+When it gets `glyph="pets"`
+Then it draws the ligature `pets` in place of the key name and of the kit drawing `enter`

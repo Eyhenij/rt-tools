@@ -7,7 +7,7 @@ covered by is said in `scenarios.md`.
 A rule without a line and a line without a rule is a divergence: the spec promises what is not in the
 tree, or the tree holds what the spec is silent about.
 
-- **Every icon place of a component takes a glyph by an input of type `string` named from `glyph`.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.logic.ts:rtIconPlace` — one decision of a place for every component, given the old input and the new one; scenario `SC-UKV-2205`
+- **Every icon place of a component takes a glyph by an input of type `string` named from `glyph`.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.logic.ts:rtIconPlace` — one decision of a place for every component, given the old input and the new one; scenarios `SC-UKV-2205`, `SC-UKV-2220`
 - **A glyph from the new input draws by the strategy of the icon.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph.logic.ts:resolveIconGlyph` — the place hands its glyph to the icon, and the icon resolves it by its strategy; scenarios `SC-UKV-2202`, `SC-UKV-2203`, `SC-UKV-2212`
 - **An old input draws exactly as before until task RT-3836 removes it.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.logic.ts:rtIconPlace` — the old input reaches the icon as a kit name, and the kit name wins in the resolver; scenario `SC-UKV-2204`
 - **A new input added by this work wins over the old input of its place.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.logic.ts:rtIconPlace` — the glyph is looked at before the old input; scenarios `SC-UKV-2206`, `SC-UKV-2214`, `SC-UKV-2217`

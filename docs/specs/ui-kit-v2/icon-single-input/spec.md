@@ -151,7 +151,7 @@ gets the deprecation mark.
 | ------------------------------------------------------------------------ | ----------------------- | -------------------------- |
 | rt-icon                                                                  | `name`                  | `glyph` (exists)           |
 | rt-icon-button, rt-empty-state, rt-tab, rt-menu-item                     | `icon`                  | `glyph` (exists)           |
-| rt-menu, rt-tag, rt-message, rt-notifications-bell                       | `icon`                  | `glyph`                    |
+| rt-menu, rt-tag, rt-message, rt-notifications-bell, rt-kbd               | `icon`                  | `glyph`                    |
 | rtButton                                                                 | `icon` (untyped)        | `glyph`                    |
 | rtButton                                                                 | `loadingIcon` (untyped) | `loadingGlyph`             |
 | rt-speed-menu                                                            | `icon` (untyped)        | `glyph`                    |

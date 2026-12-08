@@ -41,7 +41,7 @@
 <button rtButton label="Отмена" theme="secondary" size="sm" aria-keyshortcuts="Escape">
     <rt-kbd key="Esc" />
 </button>
-<button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd icon="enter" /></button>
+<button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd glyph="enter" /></button>
 ```
 
 **Класс выводится только на отличие от умолчания.** `theme="primary"`, `appearance="filled"` и
