@@ -1,9 +1,9 @@
 # Findings of the epic about the time and money of agent sessions — RT-4021
 
-The findings of the rules review of RT-4021 lie here, next to the plan `docs/plans/session-cost.md`,
-apart from the findings file of RT-4017: that file comes into the epic branch by PR #4036 of RT-4021,
-and one file added by two branches would collide. The owner reads them when the epic is over; the
-two files merge into one then.
+The findings of the rules review of RT-4021 lie here, next to the plan `docs/plans/session-cost.md`.
+They were written while `docs/plans/session-cost-findings.md` was still only in the branch of RT-4021,
+so they took a file of their own. The owner reads both when the epic is over; the two files merge
+into one then.
 
 ## RT-4021 — the findings frame of the roles
 
