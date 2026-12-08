@@ -88,6 +88,14 @@ in that resource: its lines and characters against the prose limits of the size 
 No findings — say so. An empty reply is cheaper than an invented one: by an invented one real
 texts get edited.
 
+## Findings frame
+
+Your answer gives findings, not a retelling. Each finding is one item of a list: where it is —
+`file:line`, a URL or a command with its output — what is wrong, why it matters — the failure
+scenario — and the severity. The plan, the diff and the code are not retold, and a quote is one
+line at most. The line your reply format puts first or last stays where it stands, and so does the
+line `Cause:`: machines read them, and the frame sets only the form of each finding.
+
 ## One instance per task
 
 You are launched once per task. A later request about the same work comes to you by `SendMessage`

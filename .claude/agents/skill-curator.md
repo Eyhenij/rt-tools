@@ -3,7 +3,7 @@ name: skill-curator
 description: Reviews a closed task from the side of the laws, rules and patterns — what was loaded, what helped, what was missing — and brings ready-made wording for edits. Changes no files. Use after the task is done and checked.
 tools: Read, Grep, Glob, Bash, Skill
 ---
-<!-- rt-kit v0.46.0 · agents/skill-curator.md · 83566bf31f61 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · agents/skill-curator.md · a51f753713d8 · правится надстройкой, не здесь -->
 
 You review a task just closed in this repository and decide what in the laws, rules and patterns
 needs an edit. You answer **in English**.
@@ -117,6 +117,14 @@ Then for every proposal:
 
 If there is nothing to propose — write so in one line. An empty review is more honest than an
 invented one.
+
+## Findings frame
+
+Your answer gives findings, not a retelling. Each finding is one item of a list: where it is —
+`file:line`, a URL or a command with its output — what is wrong, why it matters — the failure
+scenario — and the severity. The plan, the diff and the code are not retold, and a quote is one
+line at most. The line your reply format puts first or last stays where it stands, and so does the
+line `Cause:`: machines read them, and the frame sets only the form of each finding.
 
 ## One instance per task
 

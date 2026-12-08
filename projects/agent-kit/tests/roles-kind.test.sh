@@ -139,4 +139,27 @@ report "SC-AK-1970 — разбор не строкой отказан" "$(lens_
 launches="$(grep -c 'Workflow(name: "feature".*base: ' "$ASSETS/pitfalls/task-flow-resume.md") $(grep -c '{ task, grill, base }' "$ASSETS/../README.md")"
 report "SC-AK-1970 — строки запуска в ловушке и README передают базу" "$launches" "1 1"
 
+# --- SC-AK-2460 — роль, отдающая находки, несёт одну и ту же рамку ------------------------------
+# Пишущие роли отдают готовый текст, а не находки; по инструментам их не отличить, поэтому список.
+WRITERS=" prose-editor cargo-writer spec-writer "
+frame_of() {
+    awk '/^## Findings frame$/ { on = 1; next } /^## / { on = 0 } on' "$1"
+}
+canon="$(frame_of "$AGENTS/qa-engineer.md")"
+without_frame=0
+other_text=0
+writer_framed=0
+for role in "$AGENTS"/*.md; do
+    body="$(frame_of "$role")"
+    case "$WRITERS" in
+        *" $(basename "$role" .md) "*) [ -n "$body" ] && writer_framed=$((writer_framed + 1)) ;;
+        *) if [ -z "$body" ]; then without_frame=$((without_frame + 1)); elif [ "$body" != "$canon" ]; then other_text=$((other_text + 1)); fi ;;
+    esac
+done
+report "SC-AK-2460 — рамка стоит в каждой роли, отдающей находки" "$without_frame" 0
+report "SC-AK-2460 — текст рамки один во всех ролях" "$other_text" 0
+report "SC-AK-2460 — пишущие роли рамки не несут" "$writer_framed" 0
+report "SC-AK-2460 — рамка держит на месте первую или последнюю строку и Cause:" \
+    "$(printf '%s\n' "$canon" | grep -c 'first or last') $(printf '%s\n' "$canon" | grep -c '`Cause:`')" "1 1"
+
 suite_result "проверки: роли, навыки, заготовки и объявления"

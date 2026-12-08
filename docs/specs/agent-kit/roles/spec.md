@@ -1,6 +1,6 @@
 # The roles, the skills, the blanks and the declarations the package ships
 
-**Status:** in force · **Revision:** 2026-11-25 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-08 · **Scenario prefix:** `SC-AK`
 **Depends on:** `docs/specs/agent-kit/rules/spec.md`
 **Laws:** `project-documentation`
 **Procedures:** none
@@ -69,6 +69,13 @@ copied, a declaration is read by the layout.
   and «Bounds»; the pipeline gives it the path of the plan and the coupling command with a base it
   is passed, and refuses a call without one. Without them the role judges only breakage, and a
   module with two duties stays a note.
+- **A role that returns findings carries one and the same findings frame.** The section «Findings
+  frame» names the form of a finding — where it is, what is wrong, the failure scenario and the
+  severity — forbids retelling the plan, the diff and the code, and keeps in place the line a reply
+  format puts first or last and the line `Cause:`, which machines read. A role that returns a written
+  text instead of findings is named in a list and carries no frame. Without the frame a role spends
+  its output on a retelling that changes no line of code, and the price of the output is the
+  dearest of the review.
 
 ## What is out of scope
 
@@ -136,3 +143,4 @@ a key in its settings, and that removes the call, not the file.
 
 - 2026-09-10 — the subdomain was created: the last four kinds of the package, and after it the
   measure of the uncovered shows zero.
+- 2026-12-08 — the findings frame of the roles that return findings, scenario SC-AK-2460.

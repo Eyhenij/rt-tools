@@ -101,3 +101,13 @@ And with the coupling command against the base it was passed
 And a call without a base is refused, and the launch lines of the pitfall and the README pass one
 
 Covered: `projects/agent-kit/tests/roles-kind.test.sh`.
+
+### SC-AK-2460 — a role that returns findings carries one and the same findings frame
+
+Given the roles of the package and the list of the roles that return a written text
+When the section «Findings frame» of every role is read
+Then every role outside the list carries it, and no role of the list does
+And its text is the same in every role
+And it keeps the line a reply format puts first or last and the line `Cause:` in place
+
+Covered: `projects/agent-kit/tests/roles-kind.test.sh`.
