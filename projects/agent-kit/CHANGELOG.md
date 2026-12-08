@@ -1,3 +1,17 @@
+# [0.47.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.46.0...rt-agent-kit%400.47.0) (2026-12-08)
+
+**Метрика выпуска:** отказов проверок plan-ask-guard, вниз
+
+- **RT-3960** Окно одобрения плана — последним, после ролей и красных проверок, один раз на текст ([#3996](https://github.com/Eyhenij/rt-tools/pull/3996))
+- **RT-3961** Проверки читают шаги плана одним способом и не запирают друг друга ([#4025](https://github.com/Eyhenij/rt-tools/pull/4025))
+- **RT-3962** Тексты правил этапа плана сходятся с кодом, команда счёта окон для вехи эпика ([#4037](https://github.com/Eyhenij/rt-tools/pull/4037))
+- **RT-3965** Правила начала загружаются в начале сессии и после сжатия ([#3994](https://github.com/Eyhenij/rt-tools/pull/3994))
+- **RT-3977** Одобрение держит текст файла плана, заявления плана и предел запуска на main ([#3990](https://github.com/Eyhenij/rt-tools/pull/3990))
+- **RT-3995** Ответ на окно одобрения плана виден следующей сессии ([#4027](https://github.com/Eyhenij/rt-tools/pull/4027))
+- **RT-3997** Ветка эпика со свежим main: plan-drift судит по последней версии плана и не берёт файлы слияния main ([#4013](https://github.com/Eyhenij/rt-tools/pull/4013))
+- **RT-4026** Ответ на окно плана эпика виден следующей сессии ([#4031](https://github.com/Eyhenij/rt-tools/pull/4031))
+- **RT-4028** Тексты правил о ловушках этапа плана и отправки сходятся с командами ([#4035](https://github.com/Eyhenij/rt-tools/pull/4035))
+
 # [0.46.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.45.1...rt-agent-kit%400.46.0) (2026-12-06)
 
 **Метрика выпуска:** принято с первого раза plan-ask-guard, вверх

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/gate-record.sh · 5356c56858f4 · правится надстройкой, не здесь
+# rt-kit v0.47.0 · hooks/gate-record.sh · 5356c56858f4 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # The record of the rules a session loaded, read in one place: its path, whether a rule stands in it,
 # and the mark left when the record could not be written.

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.46.0 · pitfalls/git-workflow.2.github.md · 30fe865eac1f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.47.0 · pitfalls/git-workflow.2.github.md · 30fe865eac1f · правится надстройкой, не здесь -->
 # Delivery — cold part, second file
 
 The sections the rule `git-workflow` handed over when it was cut to its statements and split in

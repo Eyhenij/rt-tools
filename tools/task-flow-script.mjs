@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.46.0 · checks/task-flow-script.mjs · c4c240a1c7b0 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/task-flow-script.mjs · c4c240a1c7b0 · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
