@@ -76,8 +76,9 @@ There is no interface: the agent gets the same refusals, questions and turn hold
   this order:** `RT_KIT_BIN`; else `<hooks dir>/../rt-kit/bin/rt-kit`, the laid tree; else
   `${CLAUDE_PROJECT_DIR}/.claude/rt-kit/bin/rt-kit`, the root of the dispatcher.
 - **A binary is used only when it answers `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`.**
-  The answer is kept in a marker under `.claude/rt-kit/cache/`, trusted while it is newer than the
-  binary; a replaced binary is probed again.
+  The answer is kept in a marker per binary path and subcommand under the cache of the hooks' root,
+  trusted while newer than the binary; a binary that answers the subcommand by its usage line runs
+  today's node program and drops the marker.
 - **With no binary that answers, the caller runs today's node program exactly as today:** `decide.mjs`,
   `task-flow-script.mjs stop`, `task-flow-script.mjs guard`. A missing binary is never a silent pass.
 
@@ -326,5 +327,4 @@ SC-AK-2013, SC-AK-2055.
 
 ## History of changes
 
-- 2026-12-08 — proposed by RT-4000; revised after the review: the lookup and probe of the binary, the
-  hand-offs, the failure output, the environment, the byte form and the lasting parity.
+- 2026-12-08 — proposed by RT-4000; revised after review: lookup, probe, hand-offs, failure, parity.

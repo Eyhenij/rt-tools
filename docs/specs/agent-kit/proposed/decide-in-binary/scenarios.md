@@ -414,3 +414,14 @@ Then the second decision starts the binary once, with no probe, and the first de
 replacement probes again
 
 Not covered: the lookup comes with this task.
+
+### SC-AK-2502 — a stale marker never makes a silent pass
+
+Given a marker written for one binary, and `RT_KIT_BIN` naming another binary without `decide`
+whose file is older than the marker, or the first binary replaced by one without `decide` with its
+older time kept
+When a hook that refuses calls `rt_decide`
+Then the old binary answers by its usage line, the decision is taken by today's node program with
+the same refusal, and the marker is dropped
+
+Not covered: the lookup comes with this task.
