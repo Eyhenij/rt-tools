@@ -77,6 +77,11 @@ pnpm run check:kit-weight
 # It prints numbers and no text of a message
 pnpm run session:time
 
+# The output of the roles per call — tokens of output and characters of the reply — by role and model,
+# over the subagent journals of this tree's copies: the measure of the findings frame before and after.
+# Days are UTC, --until not included; the last line is `all`. It prints numbers and no text of a message
+node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --since 2026-11-10 --until 2026-12-08
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.
