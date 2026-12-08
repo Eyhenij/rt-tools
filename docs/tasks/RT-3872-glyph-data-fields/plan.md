@@ -81,9 +81,9 @@
     1. Боковое меню: `glyph` у пункта и у кнопки пункта; строка уходит в свой шаблон так же, как имя; предупреждение о значке вне набора читает то же поле, что и рисование: сначала `glyph`, затем `icon`
        Check: `grep -c "glyph" projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.model.ts` → >= 2
     2. Быстрое меню, кнопка с меню, навигация по разделам; обязательные поля получают `TRtIconBy`
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.model.ts projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.model.ts projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts | wc -l` → = 3
     3. Шапка страницы, её группы и полоса страницы
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.html` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.html | wc -l` → = 3
 - **Readiness sign:** строка в пункте меню и навигации побеждает старое поле, пункт задаётся одной строкой.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data side-menu speed-menu split-button section-nav page-header` — зелёные.
 
@@ -91,9 +91,9 @@
 
 - **Steps:**
     1. Полоса действий и группа переключателей: `glyph` побеждает
-       Check: `grep -L "rtIconPlace" projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.component.html projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.component.html` → no output
+       Check: `set -o pipefail; grep -l "rtIconPlace" projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.component.html projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.component.html | wc -l` → = 2
     2. Фильтр, действия деталей рабочей области, метки шапки шторки
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/filter-control/rt-filter-control.model.ts projects/ui-kit-v2/src/lib/components/workspace-details/rt-workspace-details.model.ts projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.model.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/lib/components/filter-control/rt-filter-control.model.ts projects/ui-kit-v2/src/lib/components/workspace-details/rt-workspace-details.model.ts projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.model.ts | wc -l` → = 3
 - **Readiness sign:** строка варианта и действия побеждает старое поле.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data action-bar toggle-button-group filter-control workspace-details aside` — зелёные.
 
@@ -103,7 +103,7 @@
     1. Уведомление и тост: `glyph` рядом с `icon`; токен строк важности `RT_TOAST_SEVERITY_GLYPHS` объявлен без значения по умолчанию, читается как необязательный и, когда задан, сильнее токена имён
        Check: `grep -c "RT_TOAST_SEVERITY_GLYPHS" projects/ui-kit-v2/src/lib/components/toast/rt-toaster.model.ts` → >= 1
     2. Логотип сервиса и дата сообщения чата (`dateGlyph`)
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.model.ts projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.model.ts projects/ui-kit-v2/src/lib/platform/notification.model.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.model.ts projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.model.ts projects/ui-kit-v2/src/lib/platform/notification.model.ts | wc -l` → = 3
 - **Readiness sign:** строка тоста, логотипа и даты побеждает старое поле; тост без токена строк рисует как прежде.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data toast service-logo chat` — зелёные.
 
@@ -111,9 +111,9 @@
 
 - **Steps:**
     1. Модель, разбор и схемы ссылки и источников получают `glyph`
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/util/link.schema.ts projects/ui-kit-v2/src/lib/util/sources.schema.ts projects/ui-kit-v2/src/lib/util/link-data.ts projects/ui-kit-v2/src/lib/util/sources-data.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.model.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/lib/util/link.schema.ts projects/ui-kit-v2/src/lib/util/sources.schema.ts projects/ui-kit-v2/src/lib/util/link-data.ts projects/ui-kit-v2/src/lib/util/sources-data.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.model.ts | wc -l` → = 5
     2. Блоки ссылки и источников рисуют строку раньше имени по умолчанию
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/rt-ai-chat-sources.component.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/rt-ai-chat-sources.component.ts | wc -l` → = 2
 - **Readiness sign:** блок с `glyph` доходит до значка, блок без него рисуется как прежде.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data link-data sources-data ai-chat` — зелёные.
 
@@ -129,9 +129,9 @@
 
 - **Steps:**
     1. Старые поля и токен имён помечены устаревшими с именем замены; истории и витрина кита задают значок строкой
-       Check: `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 rt-icon-glyph-data` → зелёный
+       Check: `set -o pipefail; grep -rl "@deprecated" projects/ui-kit-v2/src/lib/components --include=*.model.ts | xargs grep -l "glyph" | wc -l` → >= 12
     2. Меню админки, действия чата админки и дата сообщения примера записей задают значок строкой
-       Check: `grep -L "glyph" libs/message-bus-admin/common/container/feature/src/lib/admin-container.component.ts libs/message-bus-admin/chat/util/src/lib/chat-workspace.logic.ts apps/auth-example-admin/src/app/records/records.page.ts` → no output
+       Check: `set -o pipefail; grep -l "glyph" libs/message-bus-admin/common/container/feature/src/lib/admin-container.component.ts libs/message-bus-admin/chat/util/src/lib/chat-workspace.logic.ts apps/auth-example-admin/src/app/records/records.page.ts | wc -l` → = 3
     3. Журнал кита называет пары, переименования, переворот порядка и смену типа чтения `icon`
        Check: `grep -c "RT-3872" projects/ui-kit-v2/CHANGELOG.md` → >= 1
     4. План эпика называет срок снятия полей RT-3872
