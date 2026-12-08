@@ -49,13 +49,18 @@ function folderFiles(root, folder) {
     if (loose.length > 0) throw new Refused(`the folder holds untracked files: ${loose.join(', ')}`);
     const edited = named(() => true);
     if (edited.length > 0) throw new Refused(`the folder holds edits past the commit: ${edited.join(', ')}`);
-    const planned = git(['log', '--diff-filter=A', '--format=%H', '--', `${folder}/plan.md`], root)
+    const plans = git(['log', '--diff-filter=AM', '--format=%H', '--', `${folder}/plan.md`], root)
         .trim()
-        .split('\n')
-        .at(-1);
+        .split('\n');
+    const planned = plans.at(-1);
     const foreign = files.filter((path) => !OWN.includes(path.slice(folder.length + 1)));
-    // A script of the plan is frozen by the engine and cannot leave by a commit of its own.
-    const ofPlan = (path) => !path.endsWith('.md') && answers(['cat-file', '-e', `${planned}:${path}`], root);
+    // A script of the plan is frozen by the engine and cannot leave by a commit of its own: the first
+    // commit of the plan holds it, or a later commit of the plan adds it together with the new version.
+    const broughtBy = (sha, path) =>
+        git(['diff-tree', '--no-commit-id', '-r', '--name-only', '--diff-filter=A', sha, '--', path], root).trim() === path;
+    const ofPlan = (path) =>
+        !path.endsWith('.md') &&
+        (answers(['cat-file', '-e', `${planned}:${path}`], root) || plans.slice(0, -1).some((sha) => broughtBy(sha, path)));
     const left = foreign.filter((path) => !ofPlan(path));
     if (left.length > 0) throw new Refused(`the folder holds files the record does not take: ${left.join(', ')}`);
     return { files, scripts: foreign, planned };
