@@ -26,7 +26,7 @@ function kitDrawings(fixture: ComponentFixture<unknown>): string[] {
 }
 
 describe('Места иконки чатов — один вход', (): void => {
-    it('SC-UKV-2106 — новый вход заглушки чата рисует по стратегии', (): void => {
+    it('SC-UKV-2205 — новый вход заглушки чата рисует по стратегии', (): void => {
         const fixture: ComponentFixture<RtChatComponent> = createRtFixture(
             RtChatComponent,
             { hasThread: false, emptyGlyph: 'pets' },
@@ -36,7 +36,7 @@ describe('Места иконки чатов — один вход', (): void =>
         expect(ligatures(fixture)).toContain('pets');
     });
 
-    it('SC-UKV-2107 — у заглушки чата новый вход побеждает старый', (): void => {
+    it('SC-UKV-2206 — у заглушки чата новый вход побеждает старый', (): void => {
         const fixture: ComponentFixture<RtChatComponent> = createRtFixture(
             RtChatComponent,
             { hasThread: false, emptyIcon: 'star', emptyGlyph: 'pets' },
@@ -47,7 +47,7 @@ describe('Места иконки чатов — один вход', (): void =>
         expect(kitDrawings(fixture)).not.toContain('#rt-icon-star');
     });
 
-    it('SC-UKV-2106 — новый вход строк-превью чата с ассистентом рисует по стратегии', (): void => {
+    it('SC-UKV-2205 — новый вход строк-превью чата с ассистентом рисует по стратегии', (): void => {
         const fixture: ComponentFixture<RtAiChatComponent> = createRtFixture(
             RtAiChatComponent,
             { threads: [], fullScreen: true, emptyPreviewGlyphs: ['pets'] },
@@ -57,7 +57,7 @@ describe('Места иконки чатов — один вход', (): void =>
         expect(ligatures(fixture)).toContain('pets');
     });
 
-    it('SC-UKV-2107 — у строк-превью чата с ассистентом новый вход побеждает старый', (): void => {
+    it('SC-UKV-2206 — у строк-превью чата с ассистентом новый вход побеждает старый', (): void => {
         const fixture: ComponentFixture<RtAiChatComponent> = createRtFixture(
             RtAiChatComponent,
             { threads: [], fullScreen: true, emptyPreviewIcons: ['star'], emptyPreviewGlyphs: ['pets'] },

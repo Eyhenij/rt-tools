@@ -211,7 +211,7 @@ function error<T>(fixture: ComponentFixture<T>): string | null {
 }
 
 describe('Состояние поля выбора в rt-field', (): void => {
-    it('SC-UKV-2087 — непоставленная галочка согласия даёт звёздочку сразу и ошибку после касания', (): void => {
+    it('SC-UKV-2199 — непоставленная галочка согласия даёт звёздочку сразу и ошибку после касания', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
 
         expect(qa(fixture, 'field-required')).not.toBeNull();
@@ -224,7 +224,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(qa(fixture, 'field-hint')).toBeNull();
     });
 
-    it('SC-UKV-2088 — нетронутое поле не краснеет', (): void => {
+    it('SC-UKV-2200 — нетронутое поле не краснеет', (): void => {
         const fixture: ComponentFixture<AllHostComponent> = createRtFixture(AllHostComponent);
 
         expect(error(fixture)).toBeNull();
@@ -340,14 +340,14 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(error(fixture)).toBeNull();
     });
 
-    it('SC-UKV-2071 — валидатор, который принимает снятую галочку, звёздочки не даёт', (): void => {
+    it('SC-UKV-2183 — валидатор, который принимает снятую галочку, звёздочки не даёт', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
         put(fixture, fixture.componentInstance.control, new FormControl<unknown>(false, Validators.required));
 
         expect(qa(fixture, 'field-required')).toBeNull();
     });
 
-    it('SC-UKV-2072 — знак негодности стоит по роли', (): void => {
+    it('SC-UKV-2184 — знак негодности стоит по роли', (): void => {
         const fixture: ComponentFixture<AllHostComponent> = createRtFixture(AllHostComponent);
         touch(fixture, fixture.componentInstance.control, fixture.componentInstance.count);
 
@@ -357,7 +357,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(roles).toEqual(['checkbox', 'switch', 'radiogroup']);
     });
 
-    it('SC-UKV-2073 — прежний контрол после смены и после ухода поля ничего не показывает', (): void => {
+    it('SC-UKV-2185 — прежний контрол после смены и после ухода поля ничего не показывает', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
         const { control, drawn }: ConsentHostComponent = fixture.componentInstance;
         const old: FormControl<unknown> = control();
@@ -375,7 +375,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect((): void => control().setValue(true)).not.toThrow();
     });
 
-    it('SC-UKV-2074 — состояние сигнальной формы доходит до поля', (): void => {
+    it('SC-UKV-2186 — состояние сигнальной формы доходит до поля', (): void => {
         const fixture: ComponentFixture<SignalStateHostComponent> = createRtFixture(SignalStateHostComponent);
         expect(qa(fixture, 'field-required')).not.toBeNull();
         expect(error(fixture)).toBeNull();
@@ -387,7 +387,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(reds(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2075 — вход включают и снимают на открытой странице', (): void => {
+    it('SC-UKV-2187 — вход включают и снимают на открытой странице', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
         const { control, shown }: ConsentHostComponent = fixture.componentInstance;
         put(fixture, shown, false);
@@ -404,7 +404,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(control().pristine).toBe(true);
     });
 
-    it('SC-UKV-2076 — переключение входа в форму не пишет', (): void => {
+    it('SC-UKV-2188 — переключение входа в форму не пишет', (): void => {
         const fixture: ComponentFixture<AllHostComponent> = createRtFixture(AllHostComponent);
         const { control, count, shown }: AllHostComponent = fixture.componentInstance;
         put(fixture, shown, false);
@@ -414,7 +414,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect([control, count].every((it: FormControl<unknown>): boolean => it.pristine && it.untouched)).toBe(true);
     });
 
-    it('SC-UKV-2078 — поле, появившееся на тронутом контроле, говорит сразу', (): void => {
+    it('SC-UKV-2190 — поле, появившееся на тронутом контроле, говорит сразу', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent, {}, { skipInitialDetect: true });
         const { control, drawn }: ConsentHostComponent = fixture.componentInstance;
         drawn.set(false);
@@ -425,7 +425,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(error(fixture)).not.toBeNull();
     });
 
-    it('SC-UKV-2079 — поле выбора отвечает ближайшему полю, и из обёртки тоже', (): void => {
+    it('SC-UKV-2191 — поле выбора отвечает ближайшему полю, и из обёртки тоже', (): void => {
         const fixture: ComponentFixture<NestedHostComponent> = createRtFixture(NestedHostComponent);
         touch(fixture, fixture.componentInstance.inner);
         expect(error(fixture)).toBeNull();
@@ -436,13 +436,13 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(reds(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2080 — счётчик и радиокнопка обязательны обычным валидатором', (): void => {
+    it('SC-UKV-2192 — счётчик и радиокнопка обязательны обычным валидатором', (): void => {
         const fixture: ComponentFixture<RequiredHostComponent> = createRtFixture(RequiredHostComponent);
 
         expect(els(fixture, '[qa-dataid="field-required"]').length).toBe(2);
     });
 
-    it('SC-UKV-2081 — счётчик молчит о числе, которого человек не видит', (): void => {
+    it('SC-UKV-2193 — счётчик молчит о числе, которого человек не видит', (): void => {
         const fixture: ComponentFixture<CountHostComponent> = createRtFixture(CountHostComponent);
         touch(fixture, fixture.componentInstance.control);
         expect(textOf(qa(fixture, 'counter-value'))).toBe('1');
@@ -454,7 +454,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(error(fixture)).not.toBeNull();
     });
 
-    it('SC-UKV-2082 — поле ввода появилось и ушло', (): void => {
+    it('SC-UKV-2194 — поле ввода появилось и ушло', (): void => {
         const fixture: ComponentFixture<SeveralHostComponent> = createRtFixture(SeveralHostComponent);
         const { first, text, inputDrawn }: SeveralHostComponent = fixture.componentInstance;
         touch(fixture, first, text);
@@ -467,7 +467,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         expect(error(fixture)).toBe('первая');
     });
 
-    it('SC-UKV-2083 — режим чтения, загрузка и скрытая звёздочка прежние', (): void => {
+    it('SC-UKV-2195 — режим чтения, загрузка и скрытая звёздочка прежние', (): void => {
         const fixture: ComponentFixture<ConsentHostComponent> = createRtFixture(ConsentHostComponent);
         const { reading, loading, unmarked }: ConsentHostComponent = fixture.componentInstance;
 
@@ -488,7 +488,7 @@ describe('Состояние поля выбора в rt-field', (): void => {
         ['toggle-switch', '--on .rt-toggle-switch__track', '--invalid .rt-toggle-switch__track'],
         ['radio-button', '--checked .rt-radio-button__indicator', '--invalid .rt-radio-button__indicator'],
         ['radio-button', '--card.rt-radio-button--checked', '--card.rt-radio-button--invalid'],
-    ])('SC-UKV-2084 — красный вид %s стоит ниже правила %s', (name: string, look: string, red: string): void => {
+    ])('SC-UKV-2196 — красный вид %s стоит ниже правила %s', (name: string, look: string, red: string): void => {
         const css: string = sass.compile(join(__dirname, `../${name}/rt-${name}.component.scss`)).css;
         const at: (part: string) => number = (part: string): number => css.lastIndexOf(`rt-${name} .rt-${name}${part}`);
 

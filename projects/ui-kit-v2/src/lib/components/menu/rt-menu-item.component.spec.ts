@@ -169,7 +169,7 @@ describe('RtMenuItemComponent — пункт-ссылка', (): void => {
 });
 
 describe('RtMenuItemComponent — glyph под стратегией font', (): void => {
-    it('SC-UKV-2117 — пункт меню рисует имя кита рисунком кита под font, как до задачи', (): void => {
+    it('SC-UKV-2215 — пункт меню рисует имя кита рисунком кита под font, как до задачи', (): void => {
         const fixture: ComponentFixture<RtMenuItemComponent> = createRtFixture(
             RtMenuItemComponent,
             { label: 'Найти', glyph: 'search' },

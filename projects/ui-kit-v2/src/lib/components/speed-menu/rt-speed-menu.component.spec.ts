@@ -80,14 +80,14 @@ describe('RtSpeedMenuComponent', (): void => {
         expect(trigger(byDefault).textContent).toContain('zoom_in');
     });
 
-    it('SC-UKV-2105 — старый пустой icon, как и прежде, даёт кнопку без значка', (): void => {
+    it('SC-UKV-2204 — старый пустой icon, как и прежде, даёт кнопку без значка', (): void => {
         const fixture: ComponentFixture<RtSpeedMenuComponent> = setup({ icon: '' });
 
         expect(trigger(fixture).querySelector('use')).toBeNull();
         expect(triggerIcon(fixture)).toBe('');
     });
 
-    it('SC-UKV-2118 — пустой glyph значок кнопки не снимает: рисуется bars', (): void => {
+    it('SC-UKV-2216 — пустой glyph значок кнопки не снимает: рисуется bars', (): void => {
         const fixture: ComponentFixture<RtSpeedMenuComponent> = setup({ glyph: '' });
 
         expect(trigger(fixture).querySelector('use')?.getAttribute('href')).toBe('#rt-icon-bars');

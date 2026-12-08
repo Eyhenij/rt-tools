@@ -1,6 +1,6 @@
 # Scenarios — the shared types of the kit
 
-### SC-UKV-2091 — an old import builds as before
+### SC-UKV-2201 — an old import builds as before
 
 Given an application that takes a shared type or a name of the table from the root or from `core`
 When the kit is built with the types moved

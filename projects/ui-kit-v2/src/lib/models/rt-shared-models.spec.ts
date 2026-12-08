@@ -109,12 +109,12 @@ const filters: TRtDataTableFilters<IRow> & TRootDataTableFilters<IRow> = [];
 const sameLook: TSame<tableModel.IRtDataTable.Look, TRtDataTableLook> = true;
 
 describe('Общие типы кита', (): void => {
-    it.each(RUNTIME_NAMES)('SC-UKV-2091 — корень пакета и вход core отдают %s, как до переезда типов', (name: string): void => {
+    it.each(RUNTIME_NAMES)('SC-UKV-2201 — корень пакета и вход core отдают %s, как до переезда типов', (name: string): void => {
         expect(Reflect.get(core, name)).toBeDefined();
         expect(Reflect.get(root, name)).toBe(Reflect.get(core, name));
     });
 
-    it('SC-UKV-2091 — прежние имена типов собираются из корня пакета и прежних входов', (): void => {
+    it('SC-UKV-2201 — прежние имена типов собираются из корня пакета и прежних входов', (): void => {
         expect([appearance, inputSize, radius, iconName, placement, labelCase, look, filters]).toEqual([
             'filled',
             'md',
@@ -127,7 +127,7 @@ describe('Общие типы кита', (): void => {
         ]);
     });
 
-    it('SC-UKV-2091 — значения перечислений таблицы прежние: ими записаны колонки в настройках людей', (): void => {
+    it('SC-UKV-2201 — значения перечислений таблицы прежние: ими записаны колонки в настройках людей', (): void => {
         expect(root.ERtDataTableColumnType).toEqual({
             DATE: 'date',
             PERCENT: 'percent',

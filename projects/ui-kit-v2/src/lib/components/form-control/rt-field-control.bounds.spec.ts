@@ -240,7 +240,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(qa(fixture, 'field-required')).not.toBeNull();
     });
 
-    it('SC-UKV-2085 — знак негодности, поставленный приложением, группа не снимает', (): void => {
+    it('SC-UKV-2197 — знак негодности, поставленный приложением, группа не снимает', (): void => {
         const fixture: ComponentFixture<PlainHostComponent> = createRtFixture(PlainHostComponent);
         expect([ariaOf(fixture, 'fixed'), ariaOf(fixture, 'live')]).toEqual(['true', 'true']);
 
@@ -249,7 +249,7 @@ describe('Границы основы полей выбора', (): void => {
         expect([ariaOf(fixture, 'fixed'), ariaOf(fixture, 'live')]).toEqual(['true', null]);
     });
 
-    it('SC-UKV-2085 — знак приложения возвращается, когда ошибка под входом ушла', (): void => {
+    it('SC-UKV-2197 — знак приложения возвращается, когда ошибка под входом ушла', (): void => {
         const fixture: ComponentFixture<PlainHostComponent> = createRtFixture(PlainHostComponent);
         const { pick, shown }: PlainHostComponent = fixture.componentInstance;
         shown.set(true);
@@ -263,7 +263,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(ariaOf(fixture, 'held')).toBe('true');
     });
 
-    it('SC-UKV-2086 — исключение при снятии состояния слежения не обрывает', async (): Promise<void> => {
+    it('SC-UKV-2198 — исключение при снятии состояния слежения не обрывает', async (): Promise<void> => {
         const fixture: ComponentFixture<ThrowHostComponent> = createRtFixture(ThrowHostComponent);
         const { control, tick }: ThrowHostComponent = fixture.componentInstance;
         jest.useFakeTimers();
@@ -285,7 +285,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(watchers(fixture.componentInstance.held)).toBe(true);
     });
 
-    it('SC-UKV-2073 — прежний контрол после смены и после ухода поля никто не слушает', (): void => {
+    it('SC-UKV-2185 — прежний контрол после смены и после ухода поля никто не слушает', (): void => {
         const fixture: ComponentFixture<OutsideHostComponent> = createRtFixture(OutsideHostComponent);
         const { held, other, current, drawn }: OutsideHostComponent = fixture.componentInstance;
         current.set(other);
@@ -297,7 +297,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(watchers(other)).toBe(false);
     });
 
-    it('SC-UKV-2078 — валидатор директивы виден сразу и после смены контрола', async (): Promise<void> => {
+    it('SC-UKV-2190 — валидатор директивы виден сразу и после смены контрола', async (): Promise<void> => {
         const fixture: ComponentFixture<DirectiveHostComponent> = createRtFixture(DirectiveHostComponent);
         await fixture.whenStable();
         fixture.detectChanges();
@@ -312,7 +312,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2087 — шаблонная форма показывает ошибку после нажатия', async (): Promise<void> => {
+    it('SC-UKV-2199 — шаблонная форма показывает ошибку после нажатия', async (): Promise<void> => {
         const fixture: ComponentFixture<DirectiveHostComponent> = createRtFixture(DirectiveHostComponent);
         fixture.componentInstance.group.set(new FormGroup({ agree: new FormControl<unknown>(true) }));
         await fixture.whenStable();
@@ -326,7 +326,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2088 — правка без касания показывает ошибку', (): void => {
+    it('SC-UKV-2200 — правка без касания показывает ошибку', (): void => {
         const fixture: ComponentFixture<NumberHostComponent> = createRtFixture(NumberHostComponent);
         fixture.componentInstance.control.markAsDirty();
         fixture.detectChanges();
@@ -334,7 +334,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2079 — контрол обёртки приложения флажку внутри не достаётся', (): void => {
+    it('SC-UKV-2191 — контрол обёртки приложения флажку внутри не достаётся', (): void => {
         const fixture: ComponentFixture<WrappedHostComponent> = createRtFixture(WrappedHostComponent);
         fixture.componentInstance.control.markAsTouched();
         fixture.detectChanges();
@@ -343,7 +343,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(qa(fixture, 'field-required')).toBeNull();
     });
 
-    it('SC-UKV-2080 — пустой обязательный счётчик говорит об ошибке', (): void => {
+    it('SC-UKV-2192 — пустой обязательный счётчик говорит об ошибке', (): void => {
         const fixture: ComponentFixture<NumberHostComponent> = createRtFixture(NumberHostComponent, {}, { skipInitialDetect: true });
         const { control, low }: NumberHostComponent = fixture.componentInstance;
         low.set(3);
@@ -361,7 +361,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(0);
     });
 
-    it('SC-UKV-2081 — число, сохранённое строкой, счётчик за другое не считает', (): void => {
+    it('SC-UKV-2193 — число, сохранённое строкой, счётчик за другое не считает', (): void => {
         const fixture: ComponentFixture<NumberHostComponent> = createRtFixture(NumberHostComponent);
         fixture.componentInstance.control.setValue('5');
         fixture.componentInstance.control.markAsTouched();
@@ -370,7 +370,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(errorCount(fixture)).toBe(1);
     });
 
-    it('SC-UKV-2071 — переключатель обязателен только по requiredTrue', (): void => {
+    it('SC-UKV-2183 — переключатель обязателен только по requiredTrue', (): void => {
         const fixture: ComponentFixture<NumberHostComponent> = createRtFixture(NumberHostComponent);
         expect(els(fixture, '[qa-dataid="field-required"]').length).toBe(1);
 
@@ -380,7 +380,7 @@ describe('Границы основы полей выбора', (): void => {
         expect(els(fixture, '[qa-dataid="field-required"]').length).toBe(2);
     });
 
-    it('SC-UKV-2074 — состояние сигнальной формы доходит до поля переключателя и счётчика', (): void => {
+    it('SC-UKV-2186 — состояние сигнальной формы доходит до поля переключателя и счётчика', (): void => {
         const fixture: ComponentFixture<SignalHostComponent> = createRtFixture(SignalHostComponent);
         const { fields, model }: SignalHostComponent = fixture.componentInstance;
         expect(els(fixture, '[qa-dataid="field-required"]').length).toBe(1);

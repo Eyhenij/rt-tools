@@ -46,7 +46,7 @@ describe('RtActionBarHolderComponent', (): void => {
         expect((qa(fixture, 'action-bar-close')?.componentInstance as { icon: () => unknown }).icon()).toBe('times-circle');
     });
 
-    it('SC-UKV-2106 — держатель передаёт полосе новый вход крестика, и тот рисует лигатуру', (): void => {
+    it('SC-UKV-2205 — держатель передаёт полосе новый вход крестика, и тот рисует лигатуру', (): void => {
         const fixture: ComponentFixture<RtActionBarHolderComponent> = setup();
 
         fixture.componentRef.setInput('closeIcon', 'times-circle');
