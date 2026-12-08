@@ -1,4 +1,4 @@
-import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtPageHeader } from './rt-page-header.model';
 
 /** Чем пункт отрисуется: панелью, ссылкой или кнопкой. */
@@ -13,7 +13,8 @@ export namespace IRtPageHeaderView {
     export interface Entry {
         readonly id: string;
         readonly label: string;
-        readonly icon: IRtIcon.Name | null;
+        /** Значок пункта: строка `glyph` сильнее имени `icon`; `null` — значка нет. */
+        readonly icon: IRtIconPlace | null;
         readonly route: string;
         readonly routerLinkActiveExact: boolean;
         readonly disabled: boolean;
@@ -24,7 +25,8 @@ export namespace IRtPageHeaderView {
     export interface Group {
         readonly id: string;
         readonly label: string;
-        readonly icon: IRtIcon.Name | null;
+        /** Значок пункта: строка `glyph` сильнее имени `icon`; `null` — значка нет. */
+        readonly icon: IRtIconPlace | null;
         readonly items: ReadonlyArray<Entry>;
     }
 
@@ -107,7 +109,7 @@ export function toEntry(item: IRtPageHeader.Item): IRtPageHeaderView.Entry {
     return {
         id: item.id,
         label: item.label,
-        icon: item.icon ?? null,
+        icon: rtIconPlace(item.icon, item.glyph),
         route: item.route ?? '',
         routerLinkActiveExact: item.routerLinkActiveExact === true,
         disabled: item.disabled === true,
@@ -120,7 +122,7 @@ function toGroup(group: IRtPageHeader.Group): IRtPageHeaderView.Group {
     return {
         id: group.id,
         label: group.label ?? '',
-        icon: group.icon ?? null,
+        icon: rtIconPlace(group.icon, group.glyph),
         items: group.items.map(toEntry),
     };
 }

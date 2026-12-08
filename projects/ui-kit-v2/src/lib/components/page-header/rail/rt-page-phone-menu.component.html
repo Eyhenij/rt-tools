@@ -63,9 +63,9 @@
     </ng-template>
 
     <ng-template #icon let-entry>
-        @if (entry.icon; as name) {
+        @if (entry.icon; as place) {
             <span rtElem="icon">
-                <rt-icon [name]="name" [size]="20" />
+                <rt-icon [name]="place.name" [glyph]="place.glyph" [size]="20" />
                 @if (entry.unread) {
                     <span rtElem="marker" role="img" qa-dataid="phone-menu-marker" [attr.aria-label]="t().uiNavUnread"></span>
                 }

@@ -2,6 +2,8 @@ import { Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
+import { RtPageBarComponent } from '../page-header/bar/rt-page-bar.component';
+import { RtPageActionsComponent } from '../page-header/rail/rt-page-actions.component';
 import { RtSectionNavComponent } from '../section-nav/rt-section-nav.component';
 import { RtSpeedMenuComponent } from '../speed-menu/rt-speed-menu.component';
 import { RT_ICON_GLYPH_STRATEGY } from './rt-icon-font.service';
@@ -30,6 +32,37 @@ describe('поля-строки значков в данных кита', (): vo
         );
 
         expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: null, ligature: 'pets' });
+    });
+
+    it('SC-UKV-2222 — поле-строка действия полосы страницы побеждает его имя кита', (): void => {
+        const fixture: ComponentFixture<RtPageBarComponent> = createRtFixture(
+            RtPageBarComponent,
+            { pageTitle: 'Отчёты', actions: [{ id: 'find', label: 'Найти', icon: 'search', glyph: 'pets' }] },
+            { providers: FONT }
+        );
+
+        expect(drawn(document.querySelector('[qa-dataid="page-bar-action"]'))).toEqual({ kit: null, ligature: 'pets' });
+        expect(fixture.componentInstance.actions()).toHaveLength(1);
+    });
+
+    it('SC-UKV-2223 — строка пункта шапки с именем кита рисуется по стратегии значка', (): void => {
+        const fixture: ComponentFixture<RtPageActionsComponent> = createRtFixture(
+            RtPageActionsComponent,
+            { items: [{ id: 'find', label: 'Найти', glyph: 'search' }] },
+            { providers: FONT }
+        );
+
+        expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: null, ligature: 'search' });
+    });
+
+    it('SC-UKV-2224 — пункт шапки без строки рисует имя кита, как прежде', (): void => {
+        const fixture: ComponentFixture<RtPageActionsComponent> = createRtFixture(
+            RtPageActionsComponent,
+            { items: [{ id: 'find', label: 'Найти', icon: 'search' }] },
+            { providers: FONT }
+        );
+
+        expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: 'search', ligature: null });
     });
 
     it('SC-UKV-2234 — действие быстрого меню с именем Material в icon рисуется как прежде', (): void => {

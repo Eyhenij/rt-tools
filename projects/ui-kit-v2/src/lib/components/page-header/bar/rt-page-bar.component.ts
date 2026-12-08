@@ -33,6 +33,7 @@ import { BreakpointsService, RT_KIT_LABELS, rtFieldValues, rtSameFieldValues, TR
 
 import { RtBottomSheetComponent, RtSheetMoreDirective } from '@rt-tools/ui-kit-v2/bottom-sheet';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { RtIconPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtMenuComponent, RtMenuContentDirective, RtMenuItemComponent } from '@rt-tools/ui-kit-v2/menu';
 import { RT_POPOVER_SHEET, RtPopoverDirective } from '@rt-tools/ui-kit-v2/popover';
@@ -59,6 +60,7 @@ const BEM_BLOCK: string = 'rt-page-bar';
         RtSheetMoreDirective,
         RtButtonDirective,
         RtIconButtonComponent,
+        RtIconPlacePipe,
         RtMenuComponent,
         RtMenuContentDirective,
         RtMenuItemComponent,

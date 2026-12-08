@@ -1,11 +1,14 @@
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 
 export namespace IRtPageBar {
-    /** Действие страницы: кнопка с иконкой в ряду, строка меню в узком виде. */
-    export interface Action {
+    /**
+     * Действие страницы: кнопка с иконкой в ряду, строка меню в узком виде. Иконка задаётся
+     * именем кита `icon` или строкой `glyph`; строка сильнее.
+     */
+    export type Action = TRtIconBy<IRtIcon.Name> & {
         readonly id: string;
         readonly label: string;
-        readonly icon: IRtIcon.Name;
         readonly disabled?: boolean;
-    }
+    };
 }
