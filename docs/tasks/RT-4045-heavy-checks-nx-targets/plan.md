@@ -137,7 +137,7 @@
     5. Формат груза — проект `agent-kit-cargo`, приёмник зависит только от него, файл пакета правил вне него не задевает тяжёлых целей
        Check: `set -o pipefail; for t in e2e image visual schema-drift; do pnpm exec nx show projects --affected --files=projects/agent-kit/src/lib/snapshot.ts -t $t --json 2>/dev/null; done | paste -sd' ' -` → `[] [] [] []`
     6. Экспорт cargo пакета после сборки ведёт на существующий файл
-       Check: `pnpm exec nx build @rt-tools/agent-kit >/dev/null 2>&1 && node -e "import('./dist/agent-kit/lib/cargo.js').then(()=>console.log('ok'))"` → `ok`
+       Check: `test -f projects/agent-kit/src/lib/cargo/cargo.ts && pnpm exec nx build @rt-tools/agent-kit >/dev/null 2>&1 && node -e "import('./dist/agent-kit/lib/cargo.js').then(()=>console.log('ok'))"` → `ok`
     7. Тема входа и `auth-import` поднимают сквозные тесты входа, виджет — сквозные тесты админки
        Check: `set -o pipefail; for f in projects/auth-keycloak-theme/package.json projects/auth-import/package.json apps/chat-widget/src/main.ts; do pnpm exec nx show projects --affected --files=$f -t e2e --json 2>/dev/null; done | paste -sd' ' -` → `["auth-example-e2e"] ["auth-example-e2e"] ["message-bus-admin-e2e"]`
     8. Сценарии дерева поднимаются от перенесённых скриптов
@@ -176,7 +176,7 @@
     2. Время сценариев дерева на паре `997bfa3d0^1..997bfa3d0` и отступления этой задачи записаны в план эпика
        Check: `grep -cE 'сценарии дерева идут [0-9]+ с' docs/plans/affected-tests-only.md` → >= 1
     3. Перенесённые скрипты и их сценарии зелёные
-       Check: `set -o pipefail; for s in visual-gate affected-stories showcase-probe shot-forward auth-stand-fresh; do bash tools/tests/$s.test.sh >/dev/null 2>&1 || echo "red $s"; done | wc -l | tr -d ' '` → = 0
+       Check: `set -o pipefail; test -f tools/visual/visual-gate.mjs && test -f tools/shot/shot-browser.mjs && test -f apps/auth-example-e2e/stand/auth-stand-check.mjs && for s in visual-gate affected-stories showcase-probe shot-forward auth-stand-fresh; do bash tools/tests/$s.test.sh >/dev/null 2>&1 || echo "red $s"; done | wc -l | tr -d ' '` → = 0
     4. Линтер пакета правил, формата груза и приёмника зелёный, исключение правила границ пропускает переадресацию
        Check: `NX_TUI=false pnpm exec nx run-many -t lint -p @rt-tools/agent-kit agent-kit-cargo message-bus --outputStyle=static >/dev/null 2>&1 && echo ok` → `ok`
     5. Проверка неиспользуемого видит перенесённые скрипты как точки входа
