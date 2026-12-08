@@ -90,9 +90,14 @@ missing, or stays silent.
 
 ### The window and the exit
 
-- **A working plan.md that differs from its last commit refuses any window, with a holding mark too.**
+- **The menu of a stuck step passes whatever the state of the plan.**
+  The exit check ends a stuck turn only with that menu, so a refusal here locks the session. The
+  form is narrow: one question, the two options of the menu with the key of the branch, no preview,
+  no approval word in the question, its header or the descriptions, a question up to 400 characters
+  and a description up to 160. Its answer writes no approval mark.
+- **A working plan.md that differs from its last commit refuses any other window, with a holding mark too.**
   The edit is committed first, and an edit of the plan after the approval takes the mark off.
-- **While the plan of the branch has no holding mark, any window is refused when the plan is not committed or the proofs for `H` are missing.**
+- **While the plan of the branch has no holding mark, any other window is refused when the plan is not committed or the proofs for `H` are missing.**
 - **On a branch with a plan, a window about the plan stands only in the exact form.**
 - **The exit from the host's plan mode passes only with the proofs for `H` of its plan.**
   Roles run the commands in plan mode, so a one-line pointer gets no pass of its own.
