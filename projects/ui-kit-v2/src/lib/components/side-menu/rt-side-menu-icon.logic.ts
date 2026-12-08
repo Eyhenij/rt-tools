@@ -1,4 +1,4 @@
-import { kitNameOf } from '@rt-tools/ui-kit-v2/icon';
+import { kitNameOf, rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { IRtSideMenu } from './rt-side-menu.model';
 
@@ -11,6 +11,14 @@ export function sideMenuIconName(icon: string | undefined): IRtIcon.Name | null 
 }
 
 /**
+ * Строка значка пункта или его кнопки: сначала `glyph`, затем `icon`; пустая `glyph` снимает
+ * значок. Её же рисует меню и её же читает предупреждение о значке вне набора.
+ */
+export function rtSideMenuItemGlyph(item: { readonly icon?: string; readonly glyph?: string } | undefined): string | null {
+    return rtGlyphPlace(item?.icon, item?.glyph);
+}
+
+/**
  * Имена значков меню, о которых оно должно предупредить: это не имена кита. И значок
  * пункта, и значок кнопки строки закрывает свой шаблон меню.
  * Без предупреждения такой значок пуст, и пропуск не заметен. Обходит пункты на любую глубину;
@@ -20,11 +28,10 @@ export function unpairedSideMenuIcons(items: ReadonlyArray<IRtSideMenu.Item>, ha
     const found: Set<string> = new Set<string>();
     const walk: (list: ReadonlyArray<IRtSideMenu.Item>) => void = (list: ReadonlyArray<IRtSideMenu.Item>): void => {
         for (const item of list) {
-            if (!hasOwnIcon && item.icon && sideMenuIconName(item.icon) === null) {
-                found.add(item.icon);
-            }
-            if (!hasOwnIcon && item.iconButton?.icon && sideMenuIconName(item.iconButton.icon) === null) {
-                found.add(item.iconButton.icon);
+            for (const glyph of [rtSideMenuItemGlyph(item), rtSideMenuItemGlyph(item.iconButton)]) {
+                if (!hasOwnIcon && glyph && sideMenuIconName(glyph) === null) {
+                    found.add(glyph);
+                }
             }
             walk(item.submenu ?? []);
         }

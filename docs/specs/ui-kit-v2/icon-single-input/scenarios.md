@@ -154,18 +154,18 @@ Then the option draws the ligature `pets`
 ### SC-UKV-2228 — a side menu item hands its glyph to its icon template
 
 Given a side menu with its own icon template
-When an item gets `glyph: 'pets'` and `icon: 'search'`
-Then the template gets `pets` as the icon of the item
+When an item gets `glyph: 'rocket_launch'` and `icon: 'search'`
+Then the template gets `rocket_launch` as the icon of the item
 ### SC-UKV-2229 — the side menu warning reads the glyph field first
 
-Given a side menu item with `glyph: 'search'` and `icon: 'no-such-icon'`
-When the menu draws the item
-Then no warning about an icon outside the set is written
+Given a side menu without its own icon template
+When an item gets `glyph: 'cog'` and `icon: 'no-such-icon'`
+Then no warning about `no-such-icon` is written, and the item refers to the kit symbol `cog`
 ### SC-UKV-2230 — a favourite button glyph of the side menu beats its kit name
 
 Given the side menu settings with `icons: { remove: 'trash' }`
 When they also get `glyphs: { remove: 'delete' }`
-Then the remove button of a favourite draws the ligature `delete`
+Then the remove button of a favourite takes the glyph `delete` in place of the kit name `trash`
 ### SC-UKV-2231 — a toast with `icon: null` and no glyph draws no icon
 
 Given a toast of the severity `error`
