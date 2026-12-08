@@ -100,6 +100,32 @@ describe('runSync — одноимённые ресурсы одного род�
     });
 });
 
+describe('runSync — надстройка из одной шапки', () => {
+    let assetsDir: string;
+    let root: string;
+
+    beforeEach(() => {
+        assetsDir = mkdtempSync(join(tmpdir(), 'rt-kit-assets-'));
+        root = mkdtempSync(join(tmpdir(), 'rt-kit-root-'));
+        mkdirSync(join(assetsDir, 'laws'), { recursive: true });
+        mkdirSync(join(root, '.claude/rt-kit/overrides/laws'), { recursive: true });
+        writeFileSync(join(assetsDir, 'laws', 'access.md'), '# Law on access\n\n## Articles\n', 'utf8');
+        writeFileSync(join(root, '.claude/rt-kit/overrides/laws/access.md'), '---\nmodel: x\n---\n', 'utf8');
+    });
+
+    afterEach(() => {
+        rmSync(assetsDir, { recursive: true, force: true });
+        rmSync(root, { recursive: true, force: true });
+    });
+
+    it('шапка над ресурсом без шапки: раскладка отказывает с путём надстройки и не пишет файла', () => {
+        expect((): ISyncResult => runSync(parseConfig('{}'), root, '0.0.0', assetsDir)).toThrow(
+            '.claude/rt-kit/overrides/laws/access.md: a header-only override over a resource without a header: model'
+        );
+        expect(existsSync(join(root, 'docs/constitution/access.md'))).toBe(false);
+    });
+});
+
 describe('runSync — вывод старта в пределе (SC-AK-2341, SC-AK-2384)', () => {
     let assetsDir: string;
     let root: string;

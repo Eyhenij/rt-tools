@@ -179,8 +179,15 @@ const read: (path: string) => string | null = (path: string): string | null => (
  */
 export function mergedBody(asset: IAsset, root: string): string {
     const override: string | null = read(join(root, OVERRIDES_DIR, asset.id));
-
-    return override ? renderDocument(mergeDocuments(parseDocument(asset.text), parseDocument(override))) : asset.text;
+    if (!override) {
+        return asset.text;
+    }
+    try {
+        return renderDocument(mergeDocuments(parseDocument(asset.text), parseDocument(override)));
+    } catch (error: unknown) {
+        // Отказ слияния называет ресурс: без него владелец надстройки не найдёт, какой файл чинить.
+        throw new Error(`${join(OVERRIDES_DIR, asset.id)}: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    }
 }
 
 function renderAsset(asset: IAsset, config: IConfig, root: string): IRenderResult {
