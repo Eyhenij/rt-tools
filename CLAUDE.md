@@ -77,6 +77,13 @@ pnpm run check:kit-weight
 # It prints numbers and no text of a message
 pnpm run session:time
 
+# The money of the same sessions: `--copies` reads the journals of every copy of the tree and of their
+# subagents, `--cost` prices every answer by its model once by its id — the total by kind of token, the
+# money of each step with the owner's messages, the share of the main session and of the review roles,
+# the branches of tasks off the full course with their price. The prices sit in one table with the day
+# they were checked, `tools/session-cost-prices.mjs`
+pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.
