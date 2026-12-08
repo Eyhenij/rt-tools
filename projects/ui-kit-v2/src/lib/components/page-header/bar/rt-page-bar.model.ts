@@ -7,7 +7,7 @@ export namespace IRtPageBar {
      * именем кита `icon` или строкой `glyph`; строка сильнее.
      * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
      */
-    export type Action = TRtIconBy<IRtIcon.Name> & {
+    export type Action = Readonly<TRtIconBy<IRtIcon.Name>> & {
         readonly id: string;
         readonly label: string;
         readonly disabled?: boolean;

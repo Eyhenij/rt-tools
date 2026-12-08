@@ -214,6 +214,14 @@ describe('RtAiChatLinkComponent', (): void => {
         expect(iconOf((fixture.nativeElement as HTMLElement).querySelector('.rt-ai-chat-link__icon-box'))).toBeNull();
     });
 
+    it('SC-UKV-2236 — строка из ответа вне набора кита и не вида лигатуры не берётся, рисуется замена link', (): void => {
+        const fixture: ComponentFixture<RtAiChatLinkComponent> = setup({ icon: 'no-such-icon', glyph: 'no-such-icon-name' });
+        const box: Element | null = (fixture.nativeElement as HTMLElement).querySelector('.rt-ai-chat-link__icon-box');
+
+        expect(iconOf(box)).toBe('#rt-icon-link');
+        expect(box?.querySelector('.rt-icon__glyph')).toBeNull();
+    });
+
     it('SC-UKV-1487, SC-UKV-1497 — карточка рисует название и раздел, раздел без текста не рисуется', (): void => {
         const fixture: ComponentFixture<RtAiChatLinkComponent> = setup({ section: 'Отчёты · Продажи' });
 

@@ -26,6 +26,7 @@ import {
     RtButtonDirective,
     RtIconComponent,
     rtIconPlace,
+    rtModelGlyph,
     RtTagComponent,
     TRtKitLabelKey,
     TRtKitLabelMap,
@@ -99,14 +100,15 @@ export class RtAiChatLinkComponent {
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
     /**
-     * Значок карточки. Строка `glyph` сильнее имени и рисуется по стратегии значка. Имя пишет модель,
+     * Значок карточки. Строка `glyph` сильнее имени и рисуется по стратегии значка, если это имя кита
+     * или имя вида лигатуры Material; иная строка не берётся (`rtModelGlyph`). Имя пишет модель,
      * а `rt-icon` идёт за рисунком по имени: имя, которого в наборе кита нет, заменяется значком
      * `link`, и запроса по чужому имени нет.
      */
     protected readonly icon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         const name: string = this.data().icon;
 
-        return rtIconPlace(isKitIconName(name) ? name : FALLBACK_ICON, this.data().glyph);
+        return rtIconPlace(isKitIconName(name) ? name : FALLBACK_ICON, rtModelGlyph(this.data().glyph));
     });
 
     /** Причина отказа: рисуется только при отказе, что бы ни пришло во входе. */

@@ -25,6 +25,7 @@ import {
     RtExpansionPanelContentDirective,
     RtIconComponent,
     rtIconPlace,
+    rtModelGlyph,
     TRtKitLabelMap,
 } from '@rt-tools/ui-kit-v2';
 
@@ -85,13 +86,14 @@ export class RtAiChatSourcesComponent {
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
     /**
-     * Строки списка. Строка `glyph` сильнее имени и рисуется по стратегии значка. Имя значка пишет модель, а `rt-icon` идёт за рисунком по имени: имя, которого
+     * Строки списка. Строка `glyph` сильнее имени и рисуется по стратегии значка, если это имя кита или
+     * имя вида лигатуры Material; иная строка не берётся (`rtModelGlyph`). Имя значка пишет модель, а `rt-icon` идёт за рисунком по имени: имя, которого
      * в наборе кита нет, заменяется значком `file`, и запроса по чужому имени нет.
      */
     protected readonly rows: Signal<readonly IRow[]> = computed((): readonly IRow[] =>
         this.data().items.map((item: IRtSourceItem, index: number): IRow => ({
             item,
-            icon: rtIconPlace(isKitIconName(item.icon) ? item.icon : FALLBACK_ICON, item.glyph),
+            icon: rtIconPlace(isKitIconName(item.icon) ? item.icon : FALLBACK_ICON, rtModelGlyph(item.glyph)),
             titleId: `${this.#idBase}-title-${index}`,
             detailId: item.detail === null ? null : `${this.#idBase}-detail-${index}`,
         }))

@@ -234,6 +234,20 @@ describe('RtChatComponent', (): void => {
             expect(icon.name()).toBeNull();
         });
 
+        it('SC-UKV-2235 — пустая строка значка даты своего сообщения снимает значок', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({
+                messenger: true,
+                messages: [message({ own: true, status: ERtChatMessageStatus.Sent, dateGlyph: '' })],
+            });
+
+            expect(fixture.debugElement.query(By.css('[qa-dataid="chat-message-status"] rt-icon'))).toBeNull();
+            expect(
+                setup({ messenger: true, messages: [message({ own: true, status: ERtChatMessageStatus.Sent })] }).debugElement.query(
+                    By.css('[qa-dataid="chat-message-status"] rt-icon')
+                )
+            ).not.toBeNull();
+        });
+
         it('SC-UKV-1164 — значок не закрывает ошибку отправки', (): void => {
             const fixture: ComponentFixture<RtChatComponent> = setup({
                 messages: [message({ own: true, status: ERtChatMessageStatus.Failed, dateIcon: 'clock' })],

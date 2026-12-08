@@ -221,9 +221,10 @@
                                                     <span rtElem="status-caption" qa-dataid="chat-message-undelivered">
                                                         {{ t().chatStatusUndelivered }}
                                                     </span>
-                                                } @else {
+                                                } @else if (m.dateGlyph !== '') {
                                                     <!-- Часы, пока сообщение в пути; дальше двойной чек, цвет которого
-                                                         (серый/синий) различает доставлено и прочитано. -->
+                                                         (серый/синий) различает доставлено и прочитано. Пустая строка
+                                                         dateGlyph снимает значок, как у чужого сообщения. -->
                                                     @let statusPlace = m.dateIcon | rtIconPlace: m.dateGlyph;
                                                     <rt-icon
                                                         rtElem="status-icon"

@@ -20,7 +20,7 @@ export namespace IRtServiceLogo {
      * `icon` или строкой `glyph`; строка сильнее.
      * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
      */
-    export type IconItem = TRtIconBy<IRtIcon.Name> & {
+    export type IconItem = Readonly<TRtIconBy<IRtIcon.Name>> & {
         /** Имя службы — его читает экранный диктор. */
         readonly label: string;
     };

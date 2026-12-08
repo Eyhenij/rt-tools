@@ -130,7 +130,8 @@ and to the icon fields of the kit settings.
   field that names no icon, has no pair: the test of the icon fields lists them as exceptions.
 - **A glyph field wins over the old field of its item and draws by the strategy of the icon.** An
   item without it draws its old field exactly as before, so data saved by an application draws the
-  same after the update.
+  same after the update. A menu item keeps its own rule until RT-3836: the narrow menu of the page bar
+  and the nested list of the action bar draw a glyph field only when it names a kit icon.
 - **An empty glyph field hides the icon of its item.** On a toast and a notification `icon: null`
   without a glyph hides it too, and with neither field given the icon of the severity draws.
 - **An item whose old icon field was required is given by either field.** Its type is the union of
@@ -148,9 +149,13 @@ and to the icon fields of the kit settings.
   token of names draws, replaced or not, as before.
 - **A link block and a sources block of the assistant chat take `glyph` from the answer.** A value that
   is not a string, or a string of spaces only, counts as not given, and the old field with its
-  default draws: a model that writes an empty field does not mean to hide the icon.
+  default draws: a model that writes an empty field does not mean to hide the icon. A glyph that is
+  neither a kit name nor shaped as a Material ligature counts as not given too: the font would print
+  an invented name as letters.
 - **The dynamic selector and input read their icons in one order.** The input glyph, the old input,
-  the settings glyph `invitationButtonGlyph` or `clearGlyph`, then the settings kit name.
+  the settings glyph `invitationButtonGlyph` or `clearGlyph`, then the settings kit name. The settings
+  glyph comes in only while the application leaves the old input unbound: a name bound there, even
+  one equal to the default, and a bound `null` both beat the settings.
 - **Every old icon field carries the deprecation mark that names its glyph field and task RT-3872.**
   It is removed no earlier than the next minor version after the release that carries RT-3872.
 

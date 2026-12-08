@@ -11,10 +11,11 @@ export function sideMenuIconName(icon: string | null | undefined): IRtIcon.Name 
 }
 
 /**
- * Строка значка пункта или его кнопки: сначала `glyph`, затем `icon`; пустая `glyph` снимает
- * значок. Её же рисует меню и её же читает предупреждение о значке вне набора.
+ * Строка значка пункта или его кнопки для предупреждения о значке вне набора: сначала `glyph`,
+ * затем `icon`; пустая `glyph` снимает значок. Шаблоны меню берут ту же строку трубой
+ * `rtGlyphPlace`, а здесь её зовёт функция `rtGlyphPlace` той же логики места.
  */
-export function rtSideMenuItemGlyph(item: { readonly icon?: string; readonly glyph?: string } | undefined): string | null {
+function rtSideMenuItemGlyph(item: { readonly icon?: string; readonly glyph?: string } | undefined): string | null {
     return rtGlyphPlace(item?.icon, item?.glyph);
 }
 

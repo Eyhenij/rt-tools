@@ -131,6 +131,14 @@ describe('RtSideMenuSubItemComponent', (): void => {
         expect(button.glyph()).toBeNull();
     });
 
+    it('SC-UKV-2230 — строка значка перетаскивания из настроек сильнее имени кита той же кнопки', (): void => {
+        const { fixture } = setup(['all'], { icons: { drag: 'ico-copy' }, glyphs: { drag: 'drag_indicator' } });
+        const handle: RtIconButtonComponent = qaAll(fixture, 'side-menu-favorite-handle')[0].injector.get(RtIconButtonComponent);
+
+        expect(handle.glyph()).toBe('drag_indicator');
+        expect(handle.icon()).toBeNull();
+    });
+
     it('SC-UKV-2098 — «убрать» снимает строку, и фокус уходит на следующую', (): void => {
         const { fixture, navigate, pressed } = setup(['all', 'sales', 'stock']);
 

@@ -104,6 +104,7 @@ export namespace INotification {
         | 'duration'
         | 'progress'
         | 'icon'
+        | 'glyph'
         | 'onDismiss'
         | 'progressValue'
         | 'details'

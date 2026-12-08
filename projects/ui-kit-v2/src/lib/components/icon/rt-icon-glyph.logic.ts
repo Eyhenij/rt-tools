@@ -11,6 +11,14 @@ export function isKitIconName(name: string): name is IRtIcon.Name {
     return KIT_NAMES.has(name);
 }
 
+/**
+ * Строка значка, которую прислала модель: имя кита или имя вида лигатуры Material. Иное — `null`,
+ * и место берёт старое поле со своей заменой: чужое имя с дефисом шрифт напечатал бы буквами.
+ */
+export function rtModelGlyph(glyph: string | null): string | null {
+    return glyph !== null && (isKitIconName(glyph) || LIGATURE_NAME.test(glyph)) ? glyph : null;
+}
+
 /** Значение `glyph`, равное имени кита; `null` — такого рисунка в ките нет. */
 export function kitNameOf(glyph: string | null | undefined): IRtIcon.Name | null {
     return glyph && isKitIconName(glyph) ? glyph : null;
