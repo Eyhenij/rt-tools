@@ -54,7 +54,7 @@ rt_json_inner() {
 # and the answer in the form of the event, with U+001F where the closing words go. Returns 3 when the
 # binary answers by its usage line: the caller then runs node.
 rt_decide_bin() {
-    local here="${BASH_SOURCE[0]%/*}" out code head rest body tail transcript wp
+    local here="${BASH_SOURCE[0]%/*}" out code head rest body tail wp
     [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
     _rt_decide_ask() {
         out="$(printf '%s' "$_input" | "$rt_kit_found" decide "$here" "$_hook" "$_action" "$_facts" "$_params" "$_event" "$@" 2>/dev/null)"
@@ -71,8 +71,7 @@ rt_decide_bin() {
     if [ "$_window" = yes ]; then
         # shellcheck disable=SC1091
         command -v rt_fact_window_params >/dev/null 2>&1 || . "$here/facts.sh" 2>/dev/null
-        transcript="$(printf '%s' "$_input" | jq -r '.transcript_path // empty' 2>/dev/null)"
-        wp="$(rt_fact_window_params "$transcript")"
+        wp="$(rt_fact_window_params "$(printf '%s' "$_input" | jq -r '.transcript_path // empty' 2>/dev/null)")"
         [ -n "$wp" ] && _rt_decide_ask --window "$wp"
     fi
     if [ "$_event" = PreToolUse ] && [ "$_decision" = ask ]; then

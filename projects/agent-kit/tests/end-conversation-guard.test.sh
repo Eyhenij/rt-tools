@@ -34,8 +34,9 @@ NOJQ="$(mktemp -d)"
 for bin in bash grep printf cat sed head tr dirname; do
     p="$(command -v "$bin")"; [ -n "$p" ] && ln -s "$p" "$NOJQ/$bin"
 done
+# Без бинарника решатель — программа на node, которой нужен jq; бинарник решает и без jq.
 report "SC-AK-1121 — без jq вызов проходит" \
-    "$(call EndConversation | PATH="$NOJQ" bash "$HOOKS/end-conversation-guard.sh" 2>/dev/null | grep -c 'deny')" 0
+    "$(call EndConversation | RT_KIT_BIN=/nonexistent/rt-kit CLAUDE_PROJECT_DIR=/nonexistent PATH="$NOJQ" bash "$HOOKS/end-conversation-guard.sh" 2>/dev/null | grep -c 'deny')" 0
 report "SC-AK-1121 — без jq другой инструмент проходит" \
     "$(call Bash | PATH="$NOJQ" bash "$HOOKS/end-conversation-guard.sh" 2>/dev/null | grep -c 'deny')" 0
 rm -rf "$NOJQ"
