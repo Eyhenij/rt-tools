@@ -37,6 +37,23 @@
 - **`--match` по умолчанию привязан к началу имени каталога копии** — подстрока `rt-tools` захватила
   бы и пробные каталоги scratchpad (`-private-tmp-…-rt-tools-…`). Находка `qa-engineer`. Affected stage
   of the plan: 3.
+- **Файлы, которые след плана назвал папкой, по одному пути** — след назвал папки
+  `projects/agent-kit/assets/agents/` и `docs/specs/agent-kit/roles/`, а проверка дрейфа сверяет
+  точные пути; разложенные копии `.claude/agents/*` она находит по ресурсу пакета. `CLAUDE.md` — строка
+  команды замера в списке команд, след плана её не назвал. Affected stage of the plan: 1, 2, 3.
+- **Файл добавлен:** `projects/agent-kit/assets/agents/goal-critic.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/product-strategist.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/skill-curator.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/spec-critic.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/rules-reviewer.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/project-manager.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/business-analyst.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/conscience.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `projects/agent-kit/assets/agents/strict-teacher.md` — раздел рамки, шаг 2.1; след назвал папку
+- **Файл добавлен:** `docs/specs/agent-kit/roles/spec.md` — утверждение о рамке, шаг 1.1; след назвал папку
+- **Файл добавлен:** `docs/specs/agent-kit/roles/scenarios.md` — сценарий SC-AK-2460, шаг 1.1; след назвал папку
+- **Файл добавлен:** `docs/specs/agent-kit/roles/implementation.md` — привязка утверждения, шаг 1.1; след назвал папку
+- **Файл добавлен:** `CLAUDE.md` — команда замера в списке команд, тексты дерева в лад с работой
 - **`tools/tests/role-output.test.sh` — отказ от номера SC-AK-2460** — номер принадлежит рамке ролей в
   наборе пакета `roles-kind.test.sh`; набор дерева проверяет скрипт замера, а наборы `tools/tests`
   идут без номеров сценариев, как строка «Данные» плана и говорит («номера нет»). Проверка решения
