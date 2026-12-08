@@ -155,6 +155,32 @@ address.
   `tools/epic-table.mjs` prints «запуск на вершине». **Metric:** refusals on the word per task, down
   to 0.
 
+## RT-4022 — the model of the review roles
+
+- **A role edit reaches only sessions started after the layout.** The host reads role definitions at
+  session start; the probe in the same session showed the old model, and round two went to the old
+  instances. **Address:** package — a section «Role header: one field, not a copy» in
+  `agent-kit-extend`: a lone `---` block merges by field; the check of a role edit runs in a new
+  session and reads the model from the journal metadata. **Metric:** model probes per role edit, down
+  to 1.
+- **A move the host takes only from the owner's own message is asked in one line, not by a menu.**
+  An answer in the question window starts no session; the exit guard asked four menus in a row.
+  **Address:** package — an article in `task-flow-owner` after «A refusal by an external limiter…»,
+  with the same exception in `flow-verdict.mjs` and `ask-judge.md`. **Metric:** menus per such move,
+  down to 0.
+- **A step whose evidence lives outside the branch is proved by a copy in the task folder.** The
+  probe session was deleted with its journals, and step 2.2 went red. **Address:** package — an
+  article in `task-flow-plan` after the article on checks taken from a run. **Metric:** steps re-run
+  after a lost source, down to 0.
+- **A finding against a rule the owner worded is never fixed by rewording it.** Round one replaced
+  «growth of any limiter» by a noise band; round two reverted it. **Address:** tree —
+  `task-delivery-loop` after the article on checking a finding. **Metric:** reverted fixes of a round
+  per task, down to 0.
+- **A throwaway repository of a suite copies every tree file the code under test calls.** The profile
+  called a new script, one suite lacked it, and the first fix hid the gap in the profile.
+  **Address:** package — the cold part of `testing`. **Metric:** suites red on a missing fixture
+  file at the push, down to 0.
+
 ## Left unresolved
 
 - **The drafts of RT-3980 in the copy rt-tools-2** — the owner decides where they go before the next
