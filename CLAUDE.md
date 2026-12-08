@@ -84,6 +84,12 @@ pnpm run session:time
 # they were checked, `tools/session-cost-prices.mjs`
 pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
 
+# The output of the roles per call — tokens of output and characters of the reply — by role and the
+# model of the journal, over the subagent journals of this tree's copies, a worktree too: the measure of
+# the findings frame before and after. A moment is a UTC day or `YYYY-MM-DDTHH:MMZ`, --until not
+# included; the last line is `all`. It prints numbers and no text of a message
+node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --since 2026-11-10 --until 2026-12-08
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.
