@@ -69,7 +69,7 @@ rt_kit_bin() {
     case "$here" in */.claude/hooks) cache="$here/../rt-kit/cache" ;; *) cache="${TMPDIR:-/tmp}" ;; esac
     rt_kit_marker="${cache%/}/rt-kit-probe-$sub-${bin//\//%}"
     if ! [ "$rt_kit_marker" -nt "$bin" ]; then
-        [ "$("$bin" "$sub" --probe 2>/dev/null)" = "rt-kit $sub" ] || return 1
+        [ "$("$bin" "$sub" --probe 2>/dev/null)" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
         { [ -d "$cache" ] || mkdir -p "$cache"; } 2>/dev/null && : >"$rt_kit_marker" 2>/dev/null
     fi
     rt_kit_found="$bin"

@@ -107,5 +107,197 @@ read -r diverged total <<<"$(compare "$TMP/bans.jsonl" "$R/checks")"
 dirty="$("$RT_KIT_BIN" decide --each --table "$R/checks/decision-table.json" --checks "$R/checks" <"$TMP/bans.jsonl" | grep -c '"action":"write_dirty_md"')"
 report "SC-AK-2486 the bans of this tree give the same classes" "$diverged of $total diverge, $dirty dirty" "0 of $total diverge, 17 dirty"
 
+# --- Вызов решателя из хука ------------------------------------------------------------------------
+# NEW — хуки и проверки пакета сейчас, OLD — они же на коммите начала 8bb4c210c: прежний decide.sh
+# зовёт decide.mjs на node. Записи наблюдений нет ни там, ни там: её сценарий — SC-AK-2481.
+START=8bb4c210c
+mkdir -p "$TMP/new" "$TMP/old" "$TMP/work"
+cp -R "$ASSETS/hooks" "$ASSETS/checks" "$TMP/new/"
+git -C "$ROOT_GIT" archive "$START" projects/agent-kit/assets/hooks projects/agent-kit/assets/checks | tar -x -C "$TMP/old"
+mv "$TMP/old/projects/agent-kit/assets/hooks" "$TMP/old/projects/agent-kit/assets/checks" "$TMP/old/"
+rm -f "$TMP/new/hooks/observe.sh" "$TMP/old/hooks/observe.sh"
+NEW="$TMP/new/hooks" OLD="$TMP/old/hooks"
+git init -q "$TMP/work"
+git -C "$TMP/work" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q --allow-empty -m base
+
+# Подставные программы: пишут своё имя в $STARTS и запускают настоящую.
+STAND="$TMP/stand" STARTS="$TMP/starts"
+mkdir -p "$STAND"
+for p in node jq sed git; do
+    printf '#!/bin/bash\nprintf "%%s\\n" %s >>"%s"\nexec "%s" "$@"\n' "$p" "$STARTS" "$(command -v "$p")" >"$STAND/$p"
+    chmod +x "$STAND/$p"
+done
+
+# rt_decide из каталога хуков $1 с доводами дальше; $out, $err, $code, $starts — node, jq и sed, $gits.
+dec() {
+    local dir="$1"
+    shift
+    : >"$STARTS"
+    out="$(cd "$TMP/work" && CLAUDE_PROJECT_DIR="${DEC_ROOT:-$TMP/work}" PATH="$STAND:$PATH" bash -c '. "$0/utf8.sh" 2>/dev/null; . "$0/decide.sh"; rt_decide "$@"' "$dir" "$@" 2>"$TMP/err")"
+    code=$?
+    err="$(cat "$TMP/err")"
+    starts="$(grep -cE '^(node|jq|sed)$' "$STARTS")"
+    gits="$(grep -c '^git$' "$STARTS")"
+}
+# Тот же вызов на NEW и на OLD: «same», когда вывод, поток ошибок и код совпали байт в байт.
+both() {
+    dec "$OLD" "$@"
+    local o="$out" e="$err" c="$code"
+    dec "$NEW" "$@"
+    [ "$out" = "$o" ] && [ "$err" = "$e" ] && [ "$code" = "$c" ] && same=same || same="differs: $(printf '%s' "$out$err" | head -c 160) | $(printf '%s' "$o$e" | head -c 160)"
+}
+row() { node -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const r=t.rows.find((r)=>eval(process.argv[2])); process.stdout.write(JSON.stringify(r?.[process.argv[3]] ?? null))' "$TMP/new/checks/decision-table.json" "$1" "$2"; }
+MAIN_DENY="$(row 'r.hook==="git-guard-main.sh"&&r.action==="commit"&&r.decision==="deny"' when)"
+
+dec "$NEW" git-guard-main.sh commit '{"rule_loaded":"yes","branch_is_main":"no"}'
+report "SC-AK-2453 an allowed call starts no node, jq or sed" "$code|$out|$starts|$((gits <= 1))" "0||0|1"
+
+both git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2454 a refusal before a call is today's answer" "$same|$code|$starts" "same|1|0"
+BIN_DENY="$out"
+
+both conscience-guard.sh end_turn "$(row 'r.hook==="conscience-guard.sh"&&r.decision==="deny"' when)" '{}' Stop
+report "SC-AK-2455 a refusal at the end of a turn takes the block form" "$same|$code|${out:0:12}" 'same|1|{"decision":'
+
+both epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PermissionRequest
+ask_said="$same|$code|$out"
+both git-guard-main.sh commit "$MAIN_DENY" '{}' PermissionRequest
+report "SC-AK-2456 the permission window gets only a refusal" "$ask_said|$same|$code|$(printf '%s' "$out" | grep -c '"behavior":"deny"')" "same|1||same|1|1"
+
+both pre-push.sh push '{"push_sends_tip":"no"}' '{}' git
+report "SC-AK-2457 a hook of git gets the bare text and the code 2" "$same|$code|${#out}|$((${#err} > 0))" "same|2|0|1"
+
+EDIT_XYZ="$(jq -cn '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Edit",tool_input:{file_path:"/w/a.xyz",old_string:"",new_string:"x"},cwd:"/w"}')"
+both task-flow-guard.sh '?edit_code' '{"rule_loaded":"yes","branch":"other","window_over_stop":"no"}' '{}' PreToolUse "$EDIT_XYZ"
+report "SC-AK-2458 a call no class fits is judged by the hook's own action" "$same|$code" "same|1"
+
+# Класс и действие делегирующего хука: факты строки действия, которым не подходит ни одна строка класса.
+read -r DH DC DA DF <<<"$(node -e '
+const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));
+const vals=(v)=>[v].flat(); const fits=(r,f)=>Object.entries(r.when??{}).every(([k,v])=>f[k]!==undefined&&vals(f[k]).every((x)=>vals(v).includes(x)));
+for (const b of t.rows.filter((r)=>r.hook==="git-guard-delivery.sh"&&r.decision==="deny"))
+  for (const a of new Set(t.rows.filter((r)=>r.hook===b.hook&&r.action!==b.action).map((r)=>r.action)))
+    if (!t.rows.some((r)=>r.hook===b.hook&&r.action===a&&fits(r,b.when??{}))) { console.log(b.hook, a, b.action, JSON.stringify(b.when??{})); process.exit(0); }
+' "$TMP/new/checks/decision-table.json")"
+both "$DH" "$DC>$DA" "$DF"
+report "SC-AK-2459 a class with no fitting row falls back to the base action" "$same|$code" "same|1"
+
+cp "$TMP/new/checks/decision-table.json" "$TMP/edited.json"
+RT_DECISION_TABLE="$TMP/edited.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+node -e 'const f=process.argv[1],t=JSON.parse(require("fs").readFileSync(f,"utf8")); for (const r of t.rows) if (r.hook==="git-guard-main.sh"&&r.action==="commit") r.text="EDITED "+r.text; require("fs").writeFileSync(f,JSON.stringify(t))' "$TMP/edited.json"
+RT_DECISION_TABLE="$TMP/edited.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2460 an edit of the table acts on the next decision" "$(printf '%s' "$out" | grep -c 'EDITED Refused')" 1
+
+printf 'not json' >"$TMP/broken.json"
+RT_DECISION_TABLE="$TMP/broken.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2461 a table that does not parse lets the action through" "$code|$out" "0|"
+
+RT_KIT_BIN="$TMP/missing" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2462 with no binary the decider of today answers" "$([ "$out" = "$BIN_DENY" ] && echo same)|$code|$((starts > 0))" "same|1|1"
+
+FLIP="$(node -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); const r=t.rows.find((r)=>r.hook==="git-guard-main.sh"&&r.action==="commit"&&r.decision==="deny"); process.stdout.write(`${r.area}|${r.hook}|${r.action}|${JSON.stringify(Object.fromEntries(Object.entries(r.when??{}).sort()))}`)' "$TMP/new/checks/decision-table.json")"
+RT_DECISION_FLIP="$FLIP" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+flipped="$code"
+RT_KIT_TEST='' RT_DECISION_FLIP="$FLIP" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2463 the flip of a row acts only under the harness" "$flipped|$code" "0|1"
+
+printf 'console.log(JSON.stringify({refuse:true,list:"L.md",end:"утро"}));\n' >"$TMP/night-engine.mjs"
+RT_FLOW_ENGINE="$TMP/night-engine.mjs" both epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PreToolUse
+report "SC-AK-2464 a question before a call is a refusal while the night runs" "$same|$(printf '%s' "$out" | grep -c '"permissionDecision":"deny"')" "same|1"
+
+EXIT_F="$(row 'r.hook==="turn-exit-guard.sh"&&r.decision==="deny"&&r.tail' when)"
+RT_DECIDE_NIGHT='{"list":"L.md","end":"утро"}' both turn-exit-guard.sh end_turn "$EXIT_F" '{"reason":"x"}' Stop
+report "SC-AK-2465 a given night asks no engine" "$same|$starts|$(printf '%s' "$out" | grep -c 'L.md')" "same|0|1"
+
+# SC-AK-2474 — запись разговора за порогом: числа окна те же, что называл decide.sh коммита начала.
+jq -cn '{type:"assistant",message:{usage:{input_tokens:150000,cache_read_input_tokens:20000,cache_creation_input_tokens:0,output_tokens:10}}}' >"$TMP/full.jsonl"
+FULL_IN="$(jq -cn --arg p "$TMP/full.jsonl" '{session_id:"s",tool_name:"Bash",tool_input:{command:"ls"},transcript_path:$p}')"
+both window-fill-guard.sh work_call '{"window_over_stop":"yes","rule_loaded":"yes"}' '{}' PreToolUse "$FULL_IN"
+report "SC-AK-2474 a refusal past the stop threshold names the window" "$same|$code" "same|1"
+
+# SC-AK-2475 и SC-AK-2482 — разложенное дерево: таблица в tools/ с шапкой, бинарник рядом с хуками.
+LT="$TMP/laid"
+mkdir -p "$LT/.claude/rt-kit/bin" "$LT/tools"
+cp -R "$NEW" "$LT/.claude/hooks"
+cp "$TMP/new/checks/"*.mjs "$LT/tools/"
+{ printf '# rt-kit v0.0.0 · checks/decision-table.json · 000000000000\n'; node -e 'const t=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); for (const r of t.rows) if (r.hook==="git-guard-main.sh"&&r.action==="commit") r.text="LAID "+r.text; process.stdout.write(JSON.stringify(t))' "$TMP/new/checks/decision-table.json"; } >"$LT/tools/decision-table.json"
+DEC_ROOT="$LT" dec "$LT/.claude/hooks" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2475 the laid table is found in the tree's checks directory" "$(printf '%s' "$out" | grep -c 'LAID Refused')" 1
+cp "$RT_KIT_BIN" "$LT/.claude/rt-kit/bin/rt-kit"
+RT_KIT_BIN='' DEC_ROOT="$LT" dec "$LT/.claude/hooks" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2482 the binary is found in the laid tree" "$(printf '%s' "$out" | grep -c 'LAID Refused')|$starts|$(ls "$LT/.claude/rt-kit/cache" 2>/dev/null | grep -c 'probe-decide-.*rt-kit%bin%rt-kit$')" "1|0|1"
+
+git -C "$TMP/work" checkout -q --detach
+BRANCH_ROW="$(row '/\{branch\}/.test(r.text??"")&&r.hook==="task-flow-guard.sh"' when)"
+both task-flow-guard.sh edit_code "$BRANCH_ROW" '{}' PreToolUse '{"cwd":"/nonexistent/dir"}'
+report "SC-AK-2476 the shared params take their defaults" "$same|$(printf '%s' "$out" | grep -c '{branch}')" "same|0"
+git -C "$TMP/work" checkout -q -
+
+both git-guard-main.sh commit "$MAIN_DENY" '{}' stderr
+report "SC-AK-2477 the event stderr takes the error stream and the code 2" "$same|$code|${#out}" "same|2|0"
+both git-guard-main.sh commit "$MAIN_DENY" '{}' SubagentStop
+report "SC-AK-2478 the end of a helper's turn takes the block form" "$same|$code|${out:0:12}" 'same|1|{"decision":'
+
+RT_KIT_PANIC=1 dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2479 a panic of the decider lets the action through" "$code|$out" "0|"
+
+# SC-AK-2481 — запись отказа и вопроса: наблюдения те же, что писал decide.sh коммита начала.
+notes() {
+    local dir="$1" root="$TMP/notes-$2"
+    mkdir -p "$root"
+    cp "$ASSETS/hooks/observe.sh" "$dir/" 2>/dev/null || git -C "$ROOT_GIT" show "$START:projects/agent-kit/assets/hooks/observe.sh" >"$dir/observe.sh"
+    DEC_ROOT="$root" dec "$dir" git-guard-main.sh commit "$MAIN_DENY" '{}' PreToolUse '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"git commit"}}'
+    DEC_ROOT="$root" dec "$dir" epic-stop-guard.sh task_new '{"epic_over":"yes"}' '{}' PreToolUse '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"x"}}'
+    rm -f "$dir/observe.sh"
+    find "$root" -type f -name '*.jsonl' -exec cat {} + 2>/dev/null | jq -c 'del(.t, .v)' 2>/dev/null | sort
+}
+old_notes="$(notes "$OLD" old)"
+new_notes="$(notes "$NEW" new)"
+report "SC-AK-2481 a refusal and a question are recorded as today" "$([ "$old_notes" = "$new_notes" ] && echo same)|$(printf '%s' "$new_notes" | grep -cE 'guard-(deny|ask)')" "same|2"
+
+# SC-AK-2483 и SC-AK-2502 — бинарник задачи 2: на `decide` он отвечает строкой использования.
+printf '#!/bin/sh\n[ "$1 $2" = "dispatch --probe" ] && { echo "rt-kit dispatch"; exit 0; }\necho "usage: rt-kit dispatch <event>" >&2\nexit 2\n' >"$TMP/old-bin"
+chmod +x "$TMP/old-bin"
+RT_KIT_BIN="$TMP/old-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2483 a binary that does not answer the probe is not used" "$([ "$out" = "$BIN_DENY" ] && echo same)|$((starts > 0))" "same|1"
+
+bad_input="$(RT_DECIDE_NIGHT='{not' dec "$NEW" git-guard-main.sh commit "$MAIN_DENY" '{}' PreToolUse '{oops'; printf '%s' "$out")"
+dec "$NEW" git-guard-main.sh commit '{facts'
+report "SC-AK-2488 an input that is not JSON does not drop the query" "$([ "$bad_input" = "$BIN_DENY" ] && echo same)|$code|$out" "same|0|"
+
+both git-guard-main.sh commit "$MAIN_DENY" '{}' Notification
+report "SC-AK-2489 an unlisted event takes the form before a call with its own name" "$same|$(printf '%s' "$out" | grep -c '"hookEventName":"Notification"')" "same|1"
+
+dec "$NEW" git-guard-main.sh commit "$MAIN_DENY" '{params'
+report "SC-AK-2496 params that are not JSON let the action through" "$code|$out" "0|"
+
+with_arg="$(dec "$NEW" task-flow-guard.sh '?edit_code' '{"rule_loaded":"yes","branch":"other","window_over_stop":"no"}' '{}' PreToolUse "$EDIT_XYZ"; printf '%s' "$out")"
+RT_HOOK_INPUT="$EDIT_XYZ" dec "$NEW" task-flow-guard.sh '?edit_code' '{"rule_loaded":"yes","branch":"other","window_over_stop":"no"}' '{}' PreToolUse
+report "SC-AK-2500 the input of the decider falls back to RT_HOOK_INPUT" "$([ "$out" = "$with_arg" ] && [ -n "$out" ] && echo same)" same
+
+# SC-AK-2501 — проба раз на бинарник: обёртка считает свои запуски с доводами.
+COUNTED="$TMP/counted-bin" CALLS="$TMP/calls"
+printf '#!/bin/sh\nprintf "%%s\\n" "$1 $2" >>"%s"\nexec "%s" "$@"\n' "$CALLS" "$RT_KIT_BIN" >"$COUNTED"
+chmod +x "$COUNTED"
+# Метка верит бинарнику, который старше её: время файла считается до секунды.
+touch -t 202001010000 "$COUNTED"
+: >"$CALLS"
+for i in 1 2; do TMPDIR="$TMP/m1/" RT_KIT_BIN="$COUNTED" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"; done
+first="$(grep -c -- '--probe' "$CALLS")|$(wc -l <"$CALLS" | tr -d ' ')"
+sleep 1; touch "$COUNTED"; : >"$CALLS"
+TMPDIR="$TMP/m1/" RT_KIT_BIN="$COUNTED" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2501 the probe is asked once per binary" "$first|$(grep -c -- '--probe' "$CALLS")" "1|3|1"
+
+# SC-AK-2502 — метка новее бинарника, который заменён бинарником задачи 2 с прежним временем.
+mkdir -p "$TMP/m2"
+STALE="$TMP/stale-bin"
+cp "$RT_KIT_BIN" "$STALE"
+touch -t 202001010000 "$STALE"
+TMPDIR="$TMP/m2/" RT_KIT_BIN="$STALE" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+had="$(ls "$TMP/m2" | grep -c probe-decide)"
+touch -r "$STALE" "$TMP/old-bin"; cp -p "$TMP/old-bin" "$STALE"
+TMPDIR="$TMP/m2/" RT_KIT_BIN="$STALE" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2502 a stale marker never makes a silent pass" "$had|$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m2" | grep -c probe-decide)" "1|same|0"
+
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]
