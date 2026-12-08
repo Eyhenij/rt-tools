@@ -2,10 +2,10 @@
 
 ## Where we stand
 
-- **State:** `этап-идёт`
-- **Stage:** 3 of 4 — знак клавиши
-- **Done:** этап 1 — слияние `7ca438d77` с делением четырёх файлов; eslint чист, jest 146 наборов, 1183 теста зелёные. Этап 2 — 37 номеров эпика перенесены, `check-specs` exit 0, jest 21 набор, 402 теста зелёные
-- **Next step:** вход `glyph` у `rt-kbd` и тест SC-UKV-2220
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — пороги
+- **Done:** этап 1 — слияние `5aefc30d1` главной в эпик, деление четырёх файлов коммитом `6143ac775`. Этап 2 — 37 номеров эпика перенесены, `check-specs` exit 0. Этап 3 — `rt-kbd` берёт `glyph`, тест SC-UKV-2220. Этап 4 — пороги пересчитаны. Живая проверка: jest кита 519 наборов, 5413 тестов зелёные; eslint всего кита после поправки `2408aa960` чист
+- **Next step:** окно одобрения пересмотренного плана, затем набор перед отправкой и разбор папки
 - **PR:** not open yet
 
 ## Steps
@@ -62,8 +62,16 @@
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/pagination/rt-pagination.component.spec.ts` — заголовки тестов с перенесёнными номерами сценариев (шаг 2.1)
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.component.spec.ts` — заголовки тестов с перенесёнными номерами сценариев (шаг 2.1)
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/table/rt-table.component.spec.ts` — заголовки тестов с перенесёнными номерами сценариев (шаг 2.1)
-- **Файл добавлен:** `projects/ui-kit-v2/src/lib/models/rt-button.model.ts` — правки главной в модели, которую эпик перенёс в `models/` (шаг 1.6)
-- **Файл добавлен:** `projects/ui-kit-v2/src/lib/models/rt-icon-names.ts` — правки главной в модели, которую эпик перенёс в `models/` (шаг 1.6)
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/models/rt-button.model.ts` — правки главной в модели, которую эпик перенёс в `models/`, коммитом после слияния `6143ac775`
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/models/rt-icon-names.ts` — правки главной в модели, которую эпик перенёс в `models/`, коммитом после слияния `6143ac775`
+- **Находка живой проверки — eslint всего кита, 23 ошибки слияния:** код шторки из главной узнавал кнопку со значком по устаревшему `icon`, и кнопка на `glyph` в шторке оставалась с подписью; тест отметки в шторке выбора из главной искал узлы по CSS-классам. Признак готовности плана «набор перед отправкой зелёный» требует поправки здесь: коммит `2408aa960`, тест SC-UKV-2091 дополнен кнопкой на `glyph` и краснеет на прежнем коде.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/footer/rt-aside-footer.component.ts` — значок кнопки подвала считается и по `glyph` (находка живой проверки)
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.component.ts` — значок кнопки шапки считается и по `glyph` (находка живой проверки)
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header-sheet-actions-look.spec.ts` — кнопка на `glyph` в тесте SC-UKV-2091 (находка живой проверки)
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet-pick.spec.ts` — поиск узлов по тегу, `qa-dataid` и `aria-selected` вместо классов (находка живой проверки)
+- `projects/ui-kit-v2/src/lib/components/aside/footer/rt-aside-footer.component.ts` outgoing 5 → 6 — превышение: импорт `rtGlyphPlace` из входа значка, чтобы считать значок кнопки так же, как она его рисует.
+- `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.component.ts` outgoing 12 → 13 — превышение: импорт `rtGlyphPlace` из входа значка, чтобы считать значок кнопки так же, как она его рисует.
+- `projects/ui-kit-v2/src/lib/components/button/kbd/rt-kbd.component.ts` outgoing 0 → 3 — превышение: файл пришёл из главной, в эпике его не было; вход `glyph` добавил `rtIconPlace` из того же входа значка, новых связей не прибавил.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/models/rt-shared-models.spec.ts` — заголовки тестов с перенесёнными номерами сценариев (шаг 2.1)
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.component.html` — правки главной после коммита слияния (шаг 1.4)
 - **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.component.ts` — правки главной и деление файла до 500 строк после коммита слияния (шаг 1.4)
