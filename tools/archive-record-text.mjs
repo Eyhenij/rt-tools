@@ -227,7 +227,7 @@ export function recordOf({ task, branch, title, date, epic, grill, progress, app
     const left = bodySection(body, LEFT);
     if (confirmed === null) missing.push(`the body holds no section «${CONFIRMED[0]}»`);
     if (left === null) missing.push(`the body holds no section «${LEFT[0]}»`);
-    if (missing.length > 0) throw new Refused(missing.join('; '));
+    if (missing.length > 0) throw new Refused(missing.map((item, at) => `${at + 1}. ${item}`).join('\n'));
     const of = epic === null ? '' : ` эпика ${epic}`;
     const parts = [`# ${task} — ${title}`, `Задача ${task}${of}, запись от ${date}. Прежний адрес: \`docs/tasks/${branch}/\`.`];
     const add = (name, text) => text && parts.push(`## ${name}`, text);

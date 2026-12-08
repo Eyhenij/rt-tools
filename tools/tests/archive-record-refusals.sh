@@ -187,5 +187,6 @@ report "push set: a commit inside the folder after the green run passes" "$(code
 # Every missing item in one refusal: one at a time costs a commit and a call per item.
 BODY="$(without "$(printf '%s\n' "$FULL" | sed '/^## Чем подтверждено/,/^Closes #7$/d')" '## Оставшийся шаг')"
 repo "$(printf '%s\n' "$PROGRESS" | grep -v 'Цена:' | grep -v 'Отменено:')"
-report "all the missing items in one refusal" "$(code_of) $(said | grep -oE '«(Цена|Отменено|Чем подтверждено|Оставшийся шаг)»' | sort -u | wc -l | tr -d ' ')" '1 4'
+refused "all the missing items in one refusal" '«Цена»'
+report "all the missing items in one refusal, a numbered line each" "$(said | grep -cE '(^|: )[1-4]\. .*«(Цена|Отменено|Чем подтверждено|Оставшийся шаг)»')" 4
 BODY="$FULL"

@@ -62,7 +62,8 @@ from that run only inside the task folder. Anything else refuses and names the r
   goes into «Оставшийся шаг»: nothing else of the body reaches the record.
 
 What the command cannot know the executor writes into the decisions of the progress before the set,
-by the commit of the last round, and without either item it refuses: `- **Цена:** …` and
+by the commit of the last round, and without either item it refuses, naming in the same refusal every missing
+section of the body: `- **Цена:** …` and
 `- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». An item is
 said by a letter or a digit: a dash or an empty value is refused, so work that cost nothing beyond its plan
 writes «по плану». The folder

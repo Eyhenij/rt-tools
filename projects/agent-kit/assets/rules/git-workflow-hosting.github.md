@@ -30,7 +30,7 @@ Rule under the law `docs/constitution/delivery.md`, for a tree on GitHub. Cold p
 - **The host client's active account is chosen per machine, not per tree; the machine account is substituted per call, never made active.**
 - **The PR author cannot be its reviewer.**
 - **The host client call goes from the tree, and a command chain does not check the outcome.**
-- **PR labels, assignee and reviewer are set by `gh api` calls, not by `gh pr edit`:** reviewer — the repository owner, assignee — the machine account, labels — as on the task. At the opening they are flags of the same opening call, which the delivery guard reads; `gh api` is for a PR already open.
+- **PR fields go as flags of the opening call, later by `gh api`, not `gh pr edit`:** reviewer — the repository owner, assignee — the machine account, labels — as on the task. The delivery guard reads the reviewer flag of the opening call.
 - **The machine commit's email is copied from the companion, not typed from memory.**
 - **The identity of the machine account is confirmed by the host's answer:** asked with the token, login and number come together.
 - **Every commit of the branch's contribution is signed by the machine account, and the push set checks it.**
