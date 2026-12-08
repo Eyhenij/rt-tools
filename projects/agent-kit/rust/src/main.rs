@@ -15,6 +15,8 @@ mod hook_map;
 mod input;
 mod js_regex;
 mod journal;
+mod owner_stop;
+mod owner_words;
 mod places;
 mod probes;
 mod prose;
