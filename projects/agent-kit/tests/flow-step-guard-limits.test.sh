@@ -106,7 +106,8 @@ report "guard: SC-AK-2021 — timeout, gtimeout и perl: отметка толь
 PATH="$K7"
 d "guard: SC-AK-2021 — timeout и gtimeout без perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — timeout и gtimeout без perl: отметка только у timeout" "$(grep -q '^timeout 60 node ' "${K7%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K7%/bin}/mark" && echo да || echo нет)" да
+# Под пределом судит бинарник `rt-kit guard`, а без него — движок на node.
+report "guard: SC-AK-2021 — timeout и gtimeout без perl: отметка только у timeout" "$(grep -qE '^timeout 60 (node |[^ ]*rt-kit guard )' "${K7%/bin}/mark" 2>/dev/null && ! grep -q '^gtimeout ' "${K7%/bin}/mark" && echo да || echo нет)" да
 
 # Предел срабатывает на деле: файл ограничителя подключается сам, с одним perl в PATH. Потомок вызова
 # пишет свой файл через 3 с; после снятия по пределу 1 с набор ждёт ещё 3 с и файла не находит.

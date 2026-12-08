@@ -398,5 +398,19 @@ moved="$(jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_na
 stubbed() { (cd "$G" && printf '%s' "$1" | RT_FLOW_ENGINE="$TMP/stub-engine.mjs" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null); }
 report "SC-AK-2490 the guard honours RT_FLOW_ENGINE on a hand-off" "$(stubbed "$moved")|$(stubbed "$(mark_done)" | grep -c '^step 1.1 is marked done')" 'stub|1'
 
+# SC-AK-2493 — разложенное дерево: описание в tools/task-flow/ с шапками, `guard` и решатель без node.
+cp -R "$TMP/new/task-flow" "$LT/tools/"
+find "$LT/tools/task-flow" -name '*.js' -o -name '*.mjs' | while IFS= read -r f; do
+    { printf '// rt-kit v0.0.0 · %s · 000000000000\n' "${f#"$LT/tools/"}"; cat "$f"; } >"$f.laid" && mv "$f.laid" "$f"
+done
+cp -R "$G/.git" "$G/docs" "$LT/"
+laid_done="$(mark_done | sed "s|$G|$LT|g")"
+: >"$STARTS"
+hooked="$(cd "$LT" && printf '%s' "$laid_done" | RT_KIT_BIN='' CLAUDE_PROJECT_DIR="$LT" PATH="$STAND:$PATH" bash "$LT/.claude/hooks/flow-step-guard.sh" 2>/dev/null)"
+guard_starts="$(grep -c '^node$' "$STARTS")"
+RT_KIT_BIN='' DEC_ROOT="$LT" dec "$LT/.claude/hooks" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2493 a laid tree decides and guards without node" \
+    "$(printf '%s' "$hooked" | grep -cF "$reason")|$guard_starts|$(printf '%s' "$out" | grep -c 'LAID Refused')|$starts" "1|0|1|0"
+
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]

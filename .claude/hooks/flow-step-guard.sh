@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/flow-step-guard.sh · 3450e7ddd2b5 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/flow-step-guard.sh · 9400b0f5cdc4 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
-# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh
+# Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh, hooks/binary.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
 #
 # The progress used to say what was done, and the guards believed the line. Now a step is done when
@@ -26,7 +26,6 @@ RT_GUARD_NAME=flow-step-guard
 RT_GUARD_RULE=task-flow
 
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-command -v node >/dev/null 2>&1 || exit 0
 
 input="${RT_HOOK_INPUT:-$(cat 2>/dev/null)}"
 [ -n "$input" ] || exit 0
@@ -65,10 +64,24 @@ late() {
     exit 0
 }
 
-verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$engine" guard 2>/dev/null)" || late $?
+# The binary judges without node and hands the engine only what it must not judge itself, the engine
+# `RT_FLOW_ENGINE` names included; with no binary that answers, the engine runs on node as before.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/binary.sh" 2>/dev/null
+verdict=''
+if command -v rt_kit_bin >/dev/null 2>&1 && rt_kit_bin guard; then
+    verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" "$rt_kit_found" guard "$engine" 2>/dev/null)"
+    code=$?
+    [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; rt_kit_found=''; }
+    [ "$code" -eq 0 ] || [ "$code" -eq 2 ] || late "$code"
+fi
+if [ -z "$rt_kit_found" ]; then
+    command -v node >/dev/null 2>&1 || exit 0
+    verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$engine" guard 2>/dev/null)" || late $?
+fi
 # A plan is judged when it is written: a check that is a pipe without `pipefail` or counts an absence by
 # `grep -c` measures nothing, and the decision names its rows. An approved plan is not asked again.
-[ -n "$verdict" ] || case "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)" in
+[ -n "$verdict" ] || ! command -v node >/dev/null 2>&1 || case "$(printf '%s' "$input" | jq -r '.tool_input.file_path // empty' 2>/dev/null)" in
     */plan.md) verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" node "$(dirname "$engine")/flow-plan.mjs" written 2>/dev/null)" || late $? ;;
 esac
 [ -n "$verdict" ] || exit 0

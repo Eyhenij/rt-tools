@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/conscience-guard.sh · 6e799c2ca234 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/conscience-guard.sh · cb74a86162b2 · правится надстройкой, не здесь
 # rt-hook: Stop
-# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh, hooks/night-call.sh
+# Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh, hooks/night-call.sh, hooks/binary.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
 # not end until the repeat has been dealt with or named to the owner.
 #
@@ -152,9 +152,22 @@ detail="$(printf '%s\n' "$found" | tail -n +2)"
 . "$rt_hooks_dir/time-limit.sh" 2>/dev/null
 command -v rt_limited >/dev/null 2>&1 || { rt_limited() { shift; "$@"; }; rt_limit_of() { printf '%s' "$3"; }; }
 for engine in "${RT_FLOW_ENGINE:-}" "$rt_hooks_dir/../checks/task-flow-script.mjs" "${CLAUDE_PROJECT_DIR:-.}/tools/task-flow-script.mjs"; do [ -f "$engine" ] && break; done
-if [ -f "$engine" ] && command -v node >/dev/null 2>&1; then
+# The binary judges the stop without node; `RT_FLOW_ENGINE` names the engine run on node instead.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/binary.sh" 2>/dev/null
+asked=''
+if [ -f "$engine" ] && [ -z "${RT_FLOW_ENGINE:-}" ] && command -v rt_kit_bin >/dev/null 2>&1 && rt_kit_bin stop; then
+    asked="$rt_kit_found"
+elif [ -f "$engine" ] && command -v node >/dev/null 2>&1; then
+    asked=node
+fi
+if [ -n "$asked" ]; then
     limit="$(rt_limit_of Stop RT_CONSCIENCE_LIMIT 30)"
-    printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
+    if [ "$asked" = node ]; then
+        printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
+    else
+        printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
+    fi
     case $? in
         0) exit 0 ;;
         124)
