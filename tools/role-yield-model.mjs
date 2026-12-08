@@ -15,7 +15,8 @@ const EARLY_UNTIL = Date.parse('2026-12-03T00:00Z');
 const OPENS_ROUND = /\b(?:Review )?round (?:one|two|three|four|\d)\b|(?:перв|втор|трет|четвёрт)\S* круг ревью/i;
 const ORDINALS = { первого: 1, второго: 2, третьего: 3, четвёртого: 4, пятого: 5, шестого: 6 };
 const ROUND = /после (?:(\S+) )?круга ревью/;
-const SKIPPED = /sources|источники|checked|проверено|гипотезы|hypotheses|выдержал|не смог сломать|could not break|held up/i;
+const SKIPPED =
+    /sources|источники|checked|проверено|гипотез|hypothes|допущени|assumptions|выдержал|не смог сломать|could not break|held up/i;
 const LIST = /^(?:[-*+]|\d+[.)])\s+/;
 const POSITIVE = new Set(['да', 'ok', 'fine', 'достигнута', 'выполнено', 'met', 'reached']);
 const PLACE = /((?:\/|\.{0,2}[A-Za-z0-9_@-])[A-Za-z0-9_.@/-]*\.[A-Za-z0-9]+):(\d+)(?:[-–](\d+))?/g;
@@ -54,7 +55,8 @@ export function callsOf(records, role) {
         reported.add(mark);
         // A reply after a report with no prompt between — the role woke on a notice — adds to the same call.
         const last = call.launchedAt === null ? calls.at(-1) : null;
-        if (last) last.reply += `\n${reply}`;
+        // The same report sent again after a reminder is not a second answer.
+        if (last && !last.reply.includes(reply.slice(0, 200))) last.reply += `\n${reply}`;
         if (last) last.answers.push(...call.answers.values());
         const done = { ...call, launchedAt: call.launchedAt ?? at, answers: [...call.answers.values()] };
         if (!last) calls.push({ ...done, role, model: message.model ?? '?', branch: record.gitBranch || '—', at, reply });
@@ -83,6 +85,7 @@ export function findingsOf(reply, copy) {
     const lines = reply.split('\n');
     const findings = [];
     let skipped = false;
+    let held = false;
     let item = null;
     for (let i = 0; i < lines.length; i += 1) {
         const line = lines[i];
@@ -93,7 +96,9 @@ export function findingsOf(reply, copy) {
             ? undefined
             : (/^#{1,6}\s+(.*)$/.exec(line)?.[1] ?? /^\*\*([^*]+)\*\*:?\s*$/.exec(line)?.[1] ?? (section ? line : undefined));
         if (heading !== undefined) {
-            [skipped, item] = [SKIPPED.test(heading), null];
+            // A short line inside a section a heading skipped names its part and keeps it skipped.
+            if (heading !== line) held = SKIPPED.test(heading);
+            [skipped, item] = [SKIPPED.test(heading) || (heading === line && held), null];
             continue;
         }
         if (/^\|/.test(line)) {
