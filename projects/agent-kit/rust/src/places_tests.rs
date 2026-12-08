@@ -1,20 +1,23 @@
 use super::*;
 
-/// The git of a test asks its own temporary repository: `GIT_DIR` and its kin, set by a hook of git or
-/// a guard the run goes under, would point it at the tree the run started in.
-fn no_git_env() {
-    static ONCE: std::sync::Once = std::sync::Once::new();
-    ONCE.call_once(|| {
-        for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX"] {
-            // SAFETY: the tests of this module set no variable, and every one of them removes these
-            // names through this one call before it starts git.
-            unsafe { std::env::remove_var(name) };
-        }
-    });
+/// Runs `body` in a child of the test binary with no `GIT_DIR` and its kin: set by a hook of git or a
+/// guard the run goes under, they would point the git of a test at the tree the run started in. The
+/// environment of this process is never written, so the git of the tests on other threads is untouched.
+fn without_git_env(test: &str, body: impl FnOnce()) {
+    if std::env::var_os("RT_PLACES_CHILD").is_some() {
+        return body();
+    }
+    let mut child = Command::new(std::env::current_exe().unwrap());
+    child.args(["--exact", &format!("places::tests::{test}"), "--test-threads=1"]).env("RT_PLACES_CHILD", "1");
+    for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX"] {
+        child.env_remove(name);
+    }
+    let out = child.output().unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    assert!(out.status.success() && said.contains("1 passed"), "{said}");
 }
 
 fn dir(name: &str) -> PathBuf {
-    no_git_env();
     let d = std::env::temp_dir().join(format!("rt-kit-places-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
@@ -46,30 +49,34 @@ fn the_tree_bans_need_a_pattern_and_a_fix() {
 
 #[test]
 fn the_branch_of_a_directory_outside_git_is_empty() {
-    assert_eq!(branch(&dir("nogit")), "");
+    without_git_env("the_branch_of_a_directory_outside_git_is_empty", || assert_eq!(branch(&dir("nogit")), ""));
 }
 
 #[test]
 fn the_branch_is_read_by_git() {
-    let repo = dir("git");
-    let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
-    git(&["init", "-q", "-b", "RT-1-x"]);
-    assert_eq!(branch(&repo), "RT-1-x");
+    without_git_env("the_branch_is_read_by_git", || {
+        let repo = dir("git");
+        let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
+        git(&["init", "-q", "-b", "RT-1-x"]);
+        assert_eq!(branch(&repo), "RT-1-x");
+    });
 }
 
 #[test]
 fn the_places_come_from_one_rev_parse() {
-    assert!(Places::at(&dir("noplaces")).is_none());
-    let repo = dir("places");
-    let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
-    git(&["init", "-q", "-b", "RT-1-x"]);
-    let real = std::fs::canonicalize(&repo).unwrap();
-    // No commit yet: `--abbrev-ref HEAD` fails, and the branch is empty.
-    let unborn = Places::at(&repo).unwrap();
-    assert_eq!((PathBuf::from(&unborn.root), unborn.git_dir.clone(), unborn.branch.as_str()), (real.clone(), real.join(".git"), ""));
-    git(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"]);
-    std::fs::create_dir_all(repo.join("sub")).unwrap();
-    let inner = Places::at(&repo.join("sub")).unwrap();
-    assert_eq!((PathBuf::from(&inner.root), inner.branch.as_str()), (real.clone(), "RT-1-x"));
-    assert_eq!(std::fs::canonicalize(&inner.common).unwrap(), real.join(".git"));
+    without_git_env("the_places_come_from_one_rev_parse", || {
+        assert!(Places::at(&dir("noplaces")).is_none());
+        let repo = dir("places");
+        let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
+        git(&["init", "-q", "-b", "RT-1-x"]);
+        let real = std::fs::canonicalize(&repo).unwrap();
+        // No commit yet: `--abbrev-ref HEAD` fails, and the branch is empty.
+        let unborn = Places::at(&repo).unwrap();
+        assert_eq!((PathBuf::from(&unborn.root), unborn.git_dir.clone(), unborn.branch.as_str()), (real.clone(), real.join(".git"), ""));
+        git(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"]);
+        std::fs::create_dir_all(repo.join("sub")).unwrap();
+        let inner = Places::at(&repo.join("sub")).unwrap();
+        assert_eq!((PathBuf::from(&inner.root), inner.branch.as_str()), (real.clone(), "RT-1-x"));
+        assert_eq!(std::fs::canonicalize(&inner.common).unwrap(), real.join(".git"));
+    });
 }
