@@ -163,8 +163,7 @@ RT_ARCHIVE_PRUNE_CMD='node tools/archive-prune.mjs --apply'
 # neither by this set nor by the pipeline. The completeness of the set is judged by
 # `check-push-gate`, and it judges by the names of the pipeline steps — it will not miss a check
 # that is not in the pipeline either, and the loss is silent on both sides. Enumerated as lines, the
-# six names would close today's hole and leave tomorrow's: a check the package creates in its next
-# edition would again not reach the tree, and the miss would be the very same.
+# six names would close today's hole and leave tomorrow's: a check of the next package edition.
 #
 # What one's own line already covers is filtered out, and every kind is named by name — otherwise
 # the set would run one thing twice:
@@ -202,6 +201,7 @@ node tools/check-boolean-inputs.mjs
 pnpm run check:ngdoctor
 pnpm run check:unused
 pnpm run check:kit-weight
+pnpm run check:kit-speed -- --count
 node tools/check-tokens-styles.mjs
 node tools/check-cascade-layer.mjs
 node tools/check-format-ignore.mjs

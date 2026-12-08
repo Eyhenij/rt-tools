@@ -40,6 +40,7 @@
     "ngdoctor": "angular-doctor",
     "spec:next-id": "node tools/spec-next-id.mjs",
     "specs:for": "node tools/specs-for.mjs",
+    "check:kit-speed": "node tools/check-kit-speed.mjs",
     "check:docs": "node tools/check-doc-paths.mjs",
     "check:glossary": "node tools/check-glossary.mjs",
     "check:dupes": "node tools/check-dupes.mjs",

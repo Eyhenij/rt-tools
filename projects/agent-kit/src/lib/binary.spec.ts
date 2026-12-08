@@ -5,7 +5,17 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { BINARY_IGNORE, BINARY_TARGET, binaryFault, ILaidBinary, layBinary, packageBinary, platformOf, PLATFORMS } from './binary.js';
+import {
+    BINARY_IGNORE,
+    BINARY_TARGET,
+    binaryFault,
+    CACHE_IGNORE,
+    ILaidBinary,
+    layBinary,
+    packageBinary,
+    platformOf,
+    PLATFORMS,
+} from './binary.js';
 
 const VERSION: string = '0.46.0';
 
@@ -53,7 +63,7 @@ describe('бинарник диспетчера', () => {
 
         expect(first).toEqual({ written: [BINARY_TARGET, '.gitignore'], fault: null });
         expect(second).toEqual({ written: [], fault: null });
-        expect(readFileSync(join(root, '.gitignore'), 'utf8')).toBe(`node_modules\n${BINARY_IGNORE}\n`);
+        expect(readFileSync(join(root, '.gitignore'), 'utf8')).toBe(`node_modules\n${BINARY_IGNORE}\n${CACHE_IGNORE}\n`);
         expect(binaryFault(root, VERSION)).toBeNull();
     });
 

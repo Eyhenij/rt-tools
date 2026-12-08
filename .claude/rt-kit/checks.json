@@ -104,6 +104,9 @@
             "Maven for the Keycloak theme": {
                 "skip": "подъём окружения задания: Maven для сборки темы Keycloak; на своей машине он уже стоит"
             },
+            "Rust for the binary of the kit": {
+                "skip": "подъём окружения задания: Rust для сборки бинарника кита; на своей машине его ставит rustup по rust-toolchain.toml"
+            },
             "Fetch main branch": {
                 "skip": "гард пуша подтягивает главную ветку сам, перед подсчётом базы"
             },

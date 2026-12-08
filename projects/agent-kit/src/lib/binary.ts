@@ -16,6 +16,9 @@ export const BINARY_TARGET: string = '.claude/rt-kit/bin/rt-kit';
 /** Строка `.gitignore`: бинарник одной платформы в историю не попадает. */
 export const BINARY_IGNORE: string = '.claude/rt-kit/bin/';
 
+/** Строка `.gitignore`: карта веток и запомненные проверки диспетчера — не история, их потеря стоит одной пересборки. */
+export const CACHE_IGNORE: string = '.claude/rt-kit/cache/';
+
 export const PLATFORMS: readonly string[] = ['darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'];
 
 /** Платформа машины из четырёх поддержанных; `null` — машина ни одна из них. */
@@ -75,14 +78,19 @@ export interface ILaidBinary {
     readonly fault: string | null;
 }
 
-/** Строка `.gitignore` дописывается один раз; `true` — дописана сейчас. */
+/** Строки `.gitignore` дописываются по одному разу; `true` — дописана хоть одна сейчас. */
 function ignoreBinary(root: string): boolean {
     const file: string = join(root, '.gitignore');
     const text: string = existsSync(file) ? readFileSync(file, 'utf8') : '';
-    if (text.split('\n').some((line: string): boolean => [BINARY_IGNORE, `/${BINARY_IGNORE}`].includes(line.trim()))) {
+    const lines: string[] = text.split('\n').map((line: string): string => line.trim());
+    const missing: string[] = [BINARY_IGNORE, CACHE_IGNORE].filter(
+        (want: string): boolean => !lines.includes(want) && !lines.includes(`/${want}`)
+    );
+    if (missing.length === 0) {
         return false;
     }
-    writeFileSync(file, `${text}${text && !text.endsWith('\n') ? '\n' : ''}${BINARY_IGNORE}\n`, 'utf8');
+    const added: string = missing.map((line: string): string => line + '\n').join('');
+    writeFileSync(file, `${text}${text && !text.endsWith('\n') ? '\n' : ''}${added}`, 'utf8');
 
     return true;
 }

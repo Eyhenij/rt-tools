@@ -93,6 +93,18 @@ jobs:
             - name: Install dependencies
               run: pnpm install --frozen-lockfile
 
+            # Наборы хуков пакета гоняют настоящий бинарник rt-kit: `tests/lib.sh` собирает его cargo.
+            # Версия Rust — из rust-toolchain.toml; образу без rustup он ставится здесь же.
+            - name: Rust for the binary of the kit
+              run: |
+                  if ! command -v rustup >/dev/null; then
+                      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+                      echo "$HOME/.cargo/bin" >>"$GITHUB_PATH"
+                      export PATH="$HOME/.cargo/bin:$PATH"
+                  fi
+                  rustup show active-toolchain || rustup toolchain install
+                  cargo --version
+
             - name: Fetch main branch
               run: git fetch origin main
 

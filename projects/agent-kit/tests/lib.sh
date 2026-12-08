@@ -28,18 +28,17 @@ unset rt_name
 # должна дойти до сети.
 export RT_KIT_TEST=1
 
-# Бинарник диспетчера — заглушка, отвечающая версией пакета: без него диспетчер отказывает каждому
-# событию, а собирать настоящий наборам нечем — `cargo` в CI заявок нет. Набор, судящий отказ без
-# бинарника, снимает переменную сам.
-rt_kit_version="$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$ASSETS/../package.json" | head -n 1)"
-RT_KIT_BIN="${TMPDIR:-/tmp}/rt-kit-stub-$rt_kit_version/rt-kit"
-if [ ! -x "$RT_KIT_BIN" ]; then
-    # Через временный файл и перенос: набор рядом не исполнит заглушку, записанную наполовину.
-    mkdir -p "${RT_KIT_BIN%/rt-kit}"
-    printf '#!/bin/sh\necho "rt-kit %s"\n' "$rt_kit_version" >"$RT_KIT_BIN.$$" && chmod +x "$RT_KIT_BIN.$$" && mv -f "$RT_KIT_BIN.$$" "$RT_KIT_BIN"
+# Бинарник диспетчера — настоящий, собранный из исходников пакета: вход передаёт ему событие, и
+# заглушка не провела бы ни одной ветки. `cargo` собирает его раз на прогон, повторная сборка без
+# правок занимает доли секунды. Набор, судящий отказ без бинарника или заглушку, ставит свою сам.
+rt_kit_cargo="${CARGO:-$HOME/.cargo/bin/cargo}"
+[ -x "$rt_kit_cargo" ] || rt_kit_cargo="$(command -v cargo 2>/dev/null)"
+RT_KIT_BIN="$ASSETS/../rust/target/debug/rt-kit"
+if [ -z "$rt_kit_cargo" ] || ! "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2; then
+    echo "бинарник кита не собран: нужен cargo (rustup), версия — rust-toolchain.toml" >&2
 fi
 export RT_KIT_BIN
-unset rt_kit_version
+unset rt_kit_cargo
 
 # Адрес хранилища снимается с окружения по той же причине, и цена промаха здесь выше. Набор
 # бывает запущен из-под крючка отправки, а тот выставляет `GIT_DIR` на настоящее дерево: вызовы
