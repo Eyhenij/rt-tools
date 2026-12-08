@@ -4,6 +4,7 @@ mod action_of;
 mod answers;
 mod branch_run;
 mod command_line;
+mod decide_cli;
 mod decide_table;
 mod decide_walk;
 mod dispatch;
@@ -11,6 +12,7 @@ mod hook_map;
 mod input;
 mod js_regex;
 mod journal;
+mod places;
 mod probes;
 mod prose;
 
@@ -56,7 +58,13 @@ fn main() -> ExitCode {
             let dispatch::Done(out, err, code) = dispatch::run(event, &here, &cache, &raw);
             (out, err, code)
         }
-        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event>\n".into(), 2),
+        ["decide", rest @ ..] => {
+            let mut raw = String::new();
+            if rest.first() != Some(&"--probe") { let _ = std::io::stdin().read_to_string(&mut raw); }
+            let decide_cli::Said(out, err, code) = decide_cli::run(rest, &raw);
+            (out, err, code)
+        }
+        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event> | rt-kit decide --probe\n".into(), 2),
     };
     print!("{out}");
     eprint!("{err}");

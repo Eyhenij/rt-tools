@@ -20,7 +20,7 @@ pub struct Content<'a> { pub wants: &'a dyn Fn(&str) -> bool, pub dirty: &'a dyn
 fn shell_classes(c: &str) -> Vec<&'static str> {
     let mut out = Vec::new();
     let has = |p: &'static str| test(p, c);
-    let mut when = |p: &'static str, class: &'static str, out: &mut Vec<&'static str>| if has(p) { out.push(class); };
+    let when = |p: &'static str, class: &'static str, out: &mut Vec<&'static str>| if has(p) { out.push(class); };
     when(r"\bgh\s+run\s+rerun\b", "rerun_run", &mut out);
     when(r"\bgit\s+(reset\s+--hard|checkout\s+--\s|clean\s+-[a-z]*f|restore\b)", "discard", &mut out);
     if has(r"\bgit\s+add\s+[^;&|]*docs\/tasks\/") && has(r"\bgit\s+commit\b") { out.push("commit_folder"); }
