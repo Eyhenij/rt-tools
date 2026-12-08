@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/plan-proof.mjs · 035757343bf2 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-proof.mjs · 002b0be7f5ce · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -145,6 +145,29 @@ export function analysisFault({ analyses, roles, records }) {
 
 const APPROVAL = /одобр|утвер|соглас|принима|approve|accept/i;
 const PLAN = /план|plan/i;
+
+/**
+ * A window stands in the form of the menu of a stuck step: one question, not multi-select, exactly the two
+ * options named, no preview, no approval word in the question, its header or a description, the question up
+ * to 400 characters and a description up to 160. The word «план» is not judged: the real menus carry it.
+ */
+export function stuckMenu(input, options) {
+    const questions = input?.questions ?? [];
+    const [question] = questions;
+    const given = question?.options ?? [];
+    const labels = given.map((option) => option.label);
+    const texts = [question?.question ?? '', question?.header ?? '', ...given.map((option) => option.description ?? '')];
+    return (
+        questions.length === 1 &&
+        question.multiSelect !== true &&
+        (options ?? []).length === 2 &&
+        labels.length === 2 &&
+        options.every((label) => labels.includes(label)) &&
+        given.every((option) => !option.preview && [...(option.description ?? '')].length <= 160) &&
+        [...(question.question ?? '')].length <= 400 &&
+        !texts.some((text) => APPROVAL.test(text))
+    );
+}
 
 /**
  * A window is about the plan when an option label carries an approval word and the question, a label or

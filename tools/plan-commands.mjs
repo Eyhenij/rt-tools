@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/plan-commands.mjs · eb6afdd594b8 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-commands.mjs · e046fdc17209 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { causeProblem, causeSources } from './flow-decision.mjs';
 import { claimsOf } from './plan-claims.mjs';
-import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
+import { analysisFault, planProofFault, planWindow, stuckMenu } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
@@ -181,6 +181,8 @@ export function planAsk(ctx) {
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
+    // The exit check ends a stuck turn only with this menu: whatever the state of the plan, it passes.
+    if (stuckMenu(input.tool_input, ctx.menu?.(key))) return PASS;
     const about = planWindow(input.tool_input, { key, hash: '' }).about;
     if (branch === (ctx.mainBranch ?? 'main')) return about ? refuse(`a plan is not approved on ${branch}: an epic plan on its epic branch, a task plan on its task branch`) : PASS;
     const epic = epicPlanOf(root, branch, ctx.plansDir);

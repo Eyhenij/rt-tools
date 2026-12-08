@@ -146,6 +146,29 @@ const APPROVAL = /одобр|утвер|соглас|принима|approve|acce
 const PLAN = /план|plan/i;
 
 /**
+ * A window stands in the form of the menu of a stuck step: one question, not multi-select, exactly the two
+ * options named, no preview, no approval word in the question, its header or a description, the question up
+ * to 400 characters and a description up to 160. The word «план» is not judged: the real menus carry it.
+ */
+export function stuckMenu(input, options) {
+    const questions = input?.questions ?? [];
+    const [question] = questions;
+    const given = question?.options ?? [];
+    const labels = given.map((option) => option.label);
+    const texts = [question?.question ?? '', question?.header ?? '', ...given.map((option) => option.description ?? '')];
+    return (
+        questions.length === 1 &&
+        question.multiSelect !== true &&
+        (options ?? []).length === 2 &&
+        labels.length === 2 &&
+        options.every((label) => labels.includes(label)) &&
+        given.every((option) => !option.preview && [...(option.description ?? '')].length <= 160) &&
+        [...(question.question ?? '')].length <= 400 &&
+        !texts.some((text) => APPROVAL.test(text))
+    );
+}
+
+/**
  * A window is about the plan when an option label carries an approval word and the question, a label or
  * a preview names the plan; the description is not read. The exact form: one question «Одобряете план
  * <key>?», header «План», two options «Одобряю план <key>» and «Не одобряю план <key>», descriptions empty
