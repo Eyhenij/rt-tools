@@ -436,6 +436,14 @@ Then it prints `flow sync: 6 views match`, then refuses the view of the override
 
 Covered: `projects/agent-kit/tests/flow-language-sync.test.sh`, also run by `projects/agent-kit/tests/flow-language.test.sh`.
 
+### SC-AK-2435 — the hand copy of the actions in the facts hook equals the description
+
+Given the facts hook, which keeps the actions of the states without code as a copy of its own
+When every state of the package description is put to it
+Then it names the action of seven states, and each equals the action of the state in the description
+
+Covered: `projects/agent-kit/tests/flow-language-sync.test.sh`, also run by `projects/agent-kit/tests/flow-language.test.sh`.
+
 ### SC-AK-1849 — the stop words and what holds the turn after them are taken from `words`
 
 Given a description whose `words` set `stop`, `stopExcept` and `holdAfter`

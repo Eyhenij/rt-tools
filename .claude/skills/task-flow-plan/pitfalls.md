@@ -1,4 +1,4 @@
-<!-- rt-kit v0.46.0 · pitfalls/task-flow-plan.md · dcdc88382801 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · pitfalls/task-flow-plan.md · e0d7776e1b91 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -21,8 +21,8 @@ The traps of the course of work, this part included, stand in the cold part of `
   and the spec, size and duplicate checks are green there, because they were green before the task.
   Such a check is joined by `&&` to a count of the step's own text or symbol, and the count is what
   is red. The refusal comes before the approval mark, so the plan is not approved yet and its commit
-  is amended; an amended plan is a plan the owner did not read, and the owner is asked again — on the
-  full path `plan-red` takes an answer given before the amend and does not ask. Once the mark stands,
+  is amended; an amended plan is a plan the owner did not read, and the owner is asked again: the
+  answer about the former text is not counted, the window asks about the new one. Once the mark stands,
   a check is replaced only as the item below says.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
