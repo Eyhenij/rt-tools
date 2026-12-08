@@ -318,7 +318,6 @@ jobs:
             - name: Affected
               run: pnpm run test:affected -- --base=origin/main --head=HEAD
 
-
             # Расхождения снимков витрины, если шаг «Affected» упал на цели `visual`.
             - name: Upload visual diffs (ui-kit-v2)
               if: failure()

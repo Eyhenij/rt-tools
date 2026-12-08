@@ -17,6 +17,11 @@ export LC_ALL=C.UTF-8
 # named none, and git made `master`).
 export GIT_CONFIG_NOSYSTEM=1
 
+# nx forces colours, and node paints a value it prints: every set compares plain output. The sets
+# run under nx as the target `test-hooks` of the root, and twenty-five scenarios failed on colour.
+unset FORCE_COLOR
+export NO_COLOR=1
+
 # A push from a linked working copy gives the hook `GIT_DIR` of the shared repository: a set that
 # makes a repository of its own would write its settings there.
 unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES

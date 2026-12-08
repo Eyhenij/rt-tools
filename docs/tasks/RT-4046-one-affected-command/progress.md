@@ -7,7 +7,7 @@ Rewritten by every session, not appended to.
 - **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — все 27 шагов совпали
 - **Done:** этап 1 — `tools/test-affected.mjs`, сценарий 11 ok; этап 2 — браузер в целях, выбор сценариев пакета по файлу `assets/`, 18 ok, на паре `997bfa3d0^1..997bfa3d0` — 164 из 203; этап 3 — набор называет одну строку `pnpm run test:affected`, CI — один шаг «Affected», `check-push-gate` 31/22/9
-- **Next step:** живая проверка `test:affected` на правке текста и на правке одной истории кита, затем первый круг ревью
+- **Next step:** первый круг ревью: qa-engineer, goal-critic, product-strategist по диффу ветки
 - **PR:** not open yet
 
 ## Steps
@@ -45,6 +45,14 @@ Rewritten by every session, not appended to.
 ## Decisions along the way
 
 - **Общий файл сценариев пакета (`tests/*.sh`, кроме `run.sh`, `lib.sh`, `select-suites.sh`) берёт сценарии, которые его называют** — правка обвязки 997bfa3d0 несла `tests/plan-proof-lib.sh`, и без этого шаг 2.2 отвечал «все». Спек `docs/specs/agent-kit/push-gate-ahead/` (SC-AK-1352) правится вместе с выбором. Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/agent-kit/push-gate-ahead/spec.md` — статья выбора сценариев пакета (SC-AK-1352) называет файлы `assets/` и ответ `none`.
+- **Файл добавлен:** `docs/specs/agent-kit/push-gate-ahead/scenarios.md` — сценарий SC-AK-1352 описывает новый выбор.
+- **Файл добавлен:** `docs/specs/agent-kit/push-gate-ahead/implementation.md` — привязка статьи называет ответ `none` в `run.sh`.
+- **Файл добавлен:** `docs/specs/agent-kit/checks/spec.md` — статья о тяжёлых шагах по предмету теперь говорит о проектах графа и одной команде.
+- **Файл добавлен:** `docs/specs/agent-kit/checks/scenarios.md` — сценарий SC-AK-569 судит одну строку команды при любом составе правки.
+- **Файл добавлен:** `docs/specs/agent-kit/checks/implementation.md` — привязка SC-AK-569 ведёт в `tools/test-affected.mjs:affectedProjects`.
+- **Файл добавлен:** `.claude/skills/testing/implementation.md` — компаньон называл `rt_admin_e2e_step` и шаг CI «E2E admin», которых больше нет.
+- **Файл добавлен:** `tools/tests/run.sh` — сценарии дерева теперь идут целью `test-hooks` под nx, nx включает цвет, и 25 сценариев падали на цветном выводе node; `unset FORCE_COLOR` и `NO_COLOR=1`, как в `projects/agent-kit/tests/run.sh`. Найдено живой проверкой.
 - **Превышение бюджета `.claude/rt-kit/project.sh`: минус 68 строк при бюджете минус 20** — вместе со строками ушла длинная история выбора тяжёлых шагов по предмету: её место заняла одна строка команды. Affected stage of the plan: 3.
 - **`.claude/rt-kit/project-texts.sh` теряет `rt_push_texts_only` и `rt_push_text_path`, минус 40 строк** — их звал только `rt_push_checks`; тексты отбрасывает `tools/test-affected.mjs:codePaths`. Affected stage of the plan: 3.
 - **Шаг CI «Migrations against a clean database» уходит в шаг «Affected»** — проверка миграций — цель `message-bus:schema-drift`, `prisma/schema-drift.sh` сам задаёт свой `DATABASE_URL`. Affected stage of the plan: 3.
@@ -56,6 +64,9 @@ Rewritten by every session, not appended to.
 
 - Ветка задачи взята от ветки эпика на c919e2c26, карточка #4046 переведена в «In progress».
 - План прошёл четыре версии; qa-engineer и product-strategist — `PLAN-REVIEW 2736a4a6… ok`, владелец одобрил.
+- Живая проверка, правка текста: `pnpm run test:affected -- --base=017a29f4d^ --head=017a29f4d` (коммит одного progress) — «только тексты: целей нет», код 0, 0 с.
+- Живая проверка, правка одной истории кита (`accordion-matrix.stories.ts`, вторая копия от d56a62529, проба-коммит): `node tools/test-affected.mjs --base=HEAD~1` — код 0, 683 с. Лёгкие цели 202 задачи (180 из кэша) 150 с; сквозные входа и админки 350 с; `deploy:image` 111 с; снимки 70 с — «снять: 1 из 329», кадров 5. По графу nx история кита поднимает кит и всех, кто от него зависит: админку, вход, образы.
+- Первый прогон живой проверки нашёл дефект: `@rt/workspace:test-hooks` под nx — 25 сценариев дерева падали на цветном выводе node; исправлено в `tools/tests/run.sh`, повтор 179 с зелёный. Второй прогон упал на порту базы стенда 55462 (его держит стенд основной копии) — во второй копии задан `E2E_DB_PORT=55469`, это свойство двух копий на одной машине, не кода.
 
 ## Handover of the session
 
