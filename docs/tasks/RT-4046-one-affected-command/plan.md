@@ -47,12 +47,12 @@
 | Part | What is chosen |
 | --- | --- |
 | Modules | `tools/test-affected.mjs:codePaths` — отбрасывает тексты; `tools/test-affected.mjs:affectedProjects` — пересечение проектов `nx show projects --affected` по базе с вершиной и по списку файлов без текстов; `tools/test-affected.mjs:affectedCommands` — строит вызов `nx run-many` лёгких целей параллельно и по одному вызову на тяжёлую цель в порядке `schema-drift`, `e2e`, `image`, `visual`; `tools/test-affected.mjs:main` — читает изменённые файлы `git diff --no-renames` от базы, отказывает на базе, которую копия не читает, передаёт целям `RT_AFFECTED_BASE`, `RT_AFFECTED_HEAD`, `RT_SUITES_BASE`; `projects/agent-kit/tests/select-suites.sh:rt_select_suites` — для пути пакета под assets берёт сценарии по имени файла через хуки и проверки, которые его называют; `projects/agent-kit/tests/run.sh` читает ответ `none`; `.claude/rt-kit/project.sh:rt_push_checks` — одна строка `pnpm run test:affected` с базой вместо тяжёлых строк, строк `nx affected`, стилей и сценариев дерева; `.claude/rt-kit/project-texts.sh:rt_push_check_unread` — пути, которые эта строка не читает; `.claude/rt-kit/project-heavy.sh:rt_push_check_heavy` и `rt_push_subject` знают строку, `rt_admin_e2e_step` уходит |
-| Dependencies | `tools/test-affected.mjs` зовёт `git` и `nx` процессами и не импортирует модулей дерева; набор перед отправкой и шаг CI зовут его через `package.json`; база набора — база отправки (ветка эпика или предыдущая ветка цепочки), база CI — `origin/main`; цели `visual` и `e2e` входа ставят браузер сами, база стенда админки поднимается его `stand/up.mjs`; шаг CI «Докер без помощника ключей» идёт всегда и без демона предупреждает, а не падает |
+| Dependencies | `tools/test-affected.mjs` зовёт `git` и `nx` процессами и не импортирует модулей дерева; набор перед отправкой и шаг CI зовут его через `package.json`; база набора — база отправки (ветка эпика или предыдущая ветка цепочки), база CI — `origin/main`; цель `visual` ставит браузер сама, перед вызовом `e2e` его ставит `tools/test-affected.mjs:affectedCommands`, база стенда админки поднимается его `stand/up.mjs`; шаг CI «Докер без помощника ключей» идёт всегда и без демона предупреждает, а не падает |
 | Coupling | `tools/test-affected.mjs` входящие 0 → 0, исходящие 0 → 0; `projects/agent-kit/tests/select-suites.sh` исходящие 0 → 0; `projects/agent-kit/tests/run.sh` исходящие 1 → 1; циклов нет; импортов мимо входа нет |
 | Patterns | Strategy — `tools/test-affected.mjs:affectedCommands`; цели — таблица строк, новая цель — строка без новой ветки кода; dropped: ветвление по путям, как в `rt_push_touched` |
 | Terms | «затронутый», «цель», «проект» — слова nx; «тексты» — пути, которые отбрасывает `codePaths`; «набор перед отправкой» есть в глоссарии; новых слов нет |
 | Input | из git: список изменённых файлов от базы до вершины — только `docs/README.md` → «только тексты: целей нет»; `prisma/schema.prisma` → `message-bus:schema-drift`; правка скрипта в корневом `package.json` → тяжёлых целей нет; база `no-such-ref` → отказ с кодом 1 и словами «is not readable». no number: сценарии дерева в `tools/tests` не нумеруются; `tools/tests/test-affected.test.sh` |
-| Bounds | цели nx и их проекты из RT-4045 не меняются, кроме команд `visual` и `e2e` входа; лёгкие проверки набора и CI (`check-*`, Angular Doctor 11 с, вес кита 7 с, неиспользуемое 7 с, Java и Maven темы 1 с) остаются своими строками и шагами на каждом PR; `rt_push_touched` и проверка покрытия сквозными тестами не меняются; `push-inputs` и разложенные файлы пакета не меняются |
+| Bounds | цели nx и их проекты из RT-4045 не меняются, кроме команды `visual`; настройки запуска сквозных наборов не меняются; лёгкие проверки набора и CI (`check-*`, Angular Doctor 11 с, вес кита 7 с, неиспользуемое 7 с, Java и Maven темы 1 с) остаются своими строками и шагами на каждом PR; `rt_push_touched` и проверка покрытия сквозными тестами не меняются; `push-inputs` и разложенные файлы пакета не меняются |
 | Priority | надёжность важнее скорости: база, которую копия не читает, — отказ, а не пустой зелёный итог; тяжёлые цели идут по одной, сквозные тесты раньше снимков |
 | Budget | `tools/test-affected.mjs` до 160; `projects/agent-kit/tests/select-suites.sh` плюс 40; `.claude/rt-kit/project.sh` минус 20; новых файлов кода: 1; новых зависимостей: 0 |
 
@@ -64,7 +64,6 @@
 | Code (правится) | `projects/agent-kit/tests/select-suites.sh` |
 | Code (правится) | `projects/agent-kit/tests/run.sh` |
 | Config (правится) | `package.json` |
-| Config (правится) | `apps/auth-example-e2e/project.json` |
 | Config (правится) | `tools/visual/project.json` |
 | CI (правится) | `.github/workflows/ci.yml` |
 | Config (правится) | `.claude/rt-kit/project.sh` |
@@ -128,8 +127,8 @@
 ### 2. Цели готовят себя, сценарии пакета — по файлу
 
 - **Steps:**
-    1. Цели `visual` и `e2e` входа ставят браузер сами
-       Check: `set -o pipefail; cat tools/visual/project.json apps/auth-example-e2e/project.json | grep -c 'install chromium'` → = 2
+    1. Цель `visual` ставит браузер сама, вызов `e2e` команда ставит браузер перед собой
+       Check: `set -o pipefail; cat tools/visual/project.json tools/test-affected.mjs | grep -c 'install chromium'` → = 2
     2. Выбор сценариев пакета на паре `997bfa3d0^1..997bfa3d0` берёт часть, а не все
        Check: `set -o pipefail; n=$(git diff --name-only 997bfa3d0^1 997bfa3d0 | (cd projects/agent-kit/tests && bash ./select-suites.sh) | grep -vx none | wc -l); [ "$n" -gt 0 ] && [ "$n" -lt 203 ] && echo ok` → `ok`
     3. Общая настройка проверок берёт сценарии через проверки, которые её называют
