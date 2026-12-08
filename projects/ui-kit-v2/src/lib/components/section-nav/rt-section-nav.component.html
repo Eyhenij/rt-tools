@@ -9,7 +9,10 @@
             [attr.aria-current]="item.active ? 'page' : null"
             [rtMod]="{ active: item.active }"
             (click)="onSelect(item)">
-            <rt-icon rtElem="icon" size="lg" [name]="item.icon" />
+            @let place = item.icon | rtIconPlace: item.glyph;
+            @if (place) {
+                <rt-icon rtElem="icon" size="lg" [name]="place.name" [glyph]="place.glyph" />
+            }
             <span rtElem="label">{{ item.label }}</span>
         </button>
     }

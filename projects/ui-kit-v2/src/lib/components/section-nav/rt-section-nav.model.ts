@@ -1,10 +1,11 @@
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 
 export namespace IRtSectionNav {
-    export interface Item {
+    /** Пункт навигации: значок задаётся именем кита `icon` или строкой `glyph`; строка сильнее. */
+    export type Item = TRtIconBy<IRtIcon.Name> & {
         id: string;
-        icon: IRtIcon.Name;
         label: string;
         active: boolean;
-    }
+    };
 }

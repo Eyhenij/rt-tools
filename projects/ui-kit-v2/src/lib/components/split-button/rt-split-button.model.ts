@@ -12,6 +12,8 @@ export namespace IRtSplitButton {
         label: string;
         /** Опциональная иконка слева от подписи. */
         icon?: string;
+        /** Значок пункта строкой; сильнее `icon`, пустая строка снимает значок. */
+        glyph?: string;
         /** Пункт заблокирован (не кликабелен). */
         disabled?: boolean;
     }
