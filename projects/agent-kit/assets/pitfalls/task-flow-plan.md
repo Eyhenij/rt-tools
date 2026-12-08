@@ -46,6 +46,9 @@ The traps of the course of work, this part included, stand in the cold part of `
   plan of the commit that added it, and a correction committed apart is not seen. While that commit is
   not pushed, the correction goes into it — by `git commit --amend`, or by `git reset --soft` and a new
   commit; the roles then read the new fingerprint.
+- **Before the roles read a plan, `plan-check` and `plan-claims` are run over it.** The first names every
+  check whose expected output has an unknown form, the second every claim and module link the code does
+  not hold; a plan the roles read with such a fault is read again by all of them after the fix.
 - **The edit that moves the state goes alone, before the edits that need it.** Calls of one message are
   judged apart, each against the tree of that minute. Twenty refusals in a row came on edits sent in
   one message with the edit of the state line that lets them through.

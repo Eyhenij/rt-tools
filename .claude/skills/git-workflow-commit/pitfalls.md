@@ -1,4 +1,4 @@
-<!-- rt-kit v0.46.0 · pitfalls/git-workflow-commit.github.md · 768cc3652274 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · pitfalls/git-workflow-commit.github.md · af38d965bc38 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
@@ -68,8 +68,10 @@ npm run task:new -- --epic-of <номер эпика> --title 'Письма вл
     --label bug --label area:api --slug mail-owner-silence < описание.md
 ```
 
-The body is read from standard input, `--slug` is optional and goes only into the hint with the
-branch name. The epic is named by `--epic-of`, and the command writes the line about it into the
+The body is read from standard input, `--slug` is optional and goes into the hint with the
+branch name; without a draft of that slug the command also assembles the task folder from the sample in
+the copy it runs in — a call from a copy of another branch leaves the folder there, and it is moved into
+the task branch by hand. The epic is named by `--epic-of`, and the command writes the line about it into the
 body itself and prints the branch line from the branch of the epic. Where the grill gave one task,
 `--single` takes it from the main branch; other work outside an epic goes by `--outside-epic '<слово
 владельца>'`. Without one of the three the call is refused before the card is created. The epic itself
