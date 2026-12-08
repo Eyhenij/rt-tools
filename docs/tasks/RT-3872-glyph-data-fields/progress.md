@@ -3,9 +3,9 @@
 ## Where we stand
 
 - **State:** `этап-идёт`
-- **Stage:** 1 of 8 — Договорённость в спеке
-- **Done:** разбор с тремя ответами владельца, план прочитан тремя ролями и одобрен: «Одобряю план RT-3872»
-- **Next step:** правило о поле-строке, таблица пар и сценарии SC-UKV-2221…2238 в спеке места значка
+- **Stage:** 8 of 8 — Пометки, потребители, журнал и пороги
+- **Done:** шаги 1.1–8.4: поля-строки во всех данных и настройках кита, метки устаревания, витрина и приложения на строке, журнал и план эпика
+- **Next step:** 8.5 — порог веса кита пересчитан
 - **PR:** not open yet
 
 ## Steps
@@ -34,6 +34,141 @@
 
 - **Без вида:** «Одобряю план RT-3872». Поля-строки не меняют вид кита; исключение — пункт полосы действий и группы переключателей с обоими полями, его одобрил владелец ответом 3 разбора.
 - **Ветка задачи взята от ветки эпика с главной, влитой локально (`bd389e9e5`):** главная ушла на 80 коммитов (правила и хуки, кит не тронут), слияние без конфликтов; без него сторож не давал отвести ветку от эпика. Слияние уходит на хост вместе с PR задачи.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts` outgoing 0 → 2, превышение: трубы читают логику места и Angular. Число стоит в одобренной редакции плана 0cc4451c6106, первая редакция его не несла.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.ts` outgoing 10 → 11, превышение: компонент берёт трубу места из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.model.ts` outgoing 1 → 2, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts` outgoing 1 → 2, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.model.ts` outgoing 1 → 2, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.model.ts` outgoing 1 → 2, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.component.ts` outgoing 7 → 8, превышение: компонент берёт трубу места из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts` outgoing 1 → 2, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Связи:** `projects/ui-kit-v2/src/lib/components/workspace-details/rt-workspace-details.model.ts` outgoing 5 → 6, превышение: модель берёт тип `TRtIconBy` из входа значка. Число стоит в одобренной редакции плана 0cc4451c6106.
+- **Тесты рядом с компонентами:** сценарии меню, чата и блоков ссылки и источников лежат рядом со своими компонентами, а не в наборе `rt-icon-glyph-data.spec.ts`. Там уже стоят стенды этих компонентов.
+- **Пустая строка от модели:** в блоках ссылки и источников чата пустой `glyph` из ответа считается незаданным. Модель шлёт пустую строку вместо пропуска, и снимать значок по ней нельзя. Правило в описании уточнено.
+- **Строка настроек выбора из списка:** она берётся, пока старый вход держит своё умолчание. Явный `null` на старом входе при пустом умолчании и заданной строке настроек значок не снимает.
+- **Шапка страницы:** её логика импортирует вход значка вместо `core`, вид пункта и группы несёт готовое место `IRtIconPlace`.
+- **Файл добавлен:** `apps/auth-example-admin/src/app/records/records.page.ts` — потребитель дерева задаёт значок строкой, шаг 8.2
+- **Файл добавлен:** `docs/specs/ui-kit-v2/icon-single-input/implementation.md` — договорённость о полях-строках, шаг 1.1
+- **Файл добавлен:** `docs/specs/ui-kit-v2/icon-single-input/scenarios.md` — договорённость о полях-строках, шаг 1.1
+- **Файл добавлен:** `docs/specs/ui-kit-v2/icon-single-input/spec.md` — договорённость о полях-строках, шаг 1.1
+- **Файл добавлен:** `libs/message-bus-admin/chat/util/src/lib/chat-workspace.logic.ts` — потребитель дерева задаёт значок строкой, шаг 8.2
+- **Файл добавлен:** `libs/message-bus-admin/common/container/feature/src/lib/admin-container.component.ts` — потребитель дерева задаёт значок строкой, шаг 8.2
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/CONTEXT.md` — описание компонента, его назвал сторож документов в коммите кода
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/stories/component/test-action-bar-holder.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/stories/component/test-action-bar-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/stories/component/test-action-bar-sheet.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/action-bar/stories/component/test-action-bar.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/header/rt-aside-header.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/card/stories/component/test-card-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-defaults.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/filter-control/rt-filter-control.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/filter-control/stories/component/test-filter-control-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/index.ts` — вход значка отдаёт трубы, шаг 2.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-field-walk.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph-data.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.logic.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/mobile/rt-page-header-mobile.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-actions.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-actions.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-phone-menu.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-rail.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.logic.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.logic.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header-end.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header-sheet.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header-vertical.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header-vertical.data.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/page-header/stories/component/test-page-header.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/section-nav/stories/component/test-section-nav-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/section-nav/stories/section-nav.stories.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-block/stories/component/test-service-block-panel.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-logo/CONTEXT.md` — описание компонента, его назвал сторож документов в коммите кода
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/service-logo/stories/component/story-placeholder-marks.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/favorites/rt-side-menu-favorites.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.component.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.logic.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-settings.service.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/stories/component/side-menu-favorites-story-data.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/stories/component/side-menu-story-data.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/stories/side-menu-favorites.stories.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/side-menu/sub-item/rt-side-menu-sub-item.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/speed-menu/stories/component/test-speed-menu.data.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/split-button/stories/component/test-split-button-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/split-button/stories/component/test-split-button-sheet.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/split-button/stories/component/test-split-button.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/CONTEXT.md` — описание компонента, его назвал сторож документов в коммите кода
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/rt-toast.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/rt-toast.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/rt-toaster.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/rt-toaster.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/stories/component/test-toast-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toggle-button-group/stories/component/test-toggle-button-group-forms.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toggle-button-group/stories/component/toggle-button-group-cases.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/rt-workspace-details.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/rt-workspace-details.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/workspace-details/stories/component/test-workspace-details-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/config/rt-kit-config.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/platform/notification.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/link-data.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/link-data.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/link.schema.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/link.schema.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/sources-data.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/sources-data.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/sources.schema.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/sources.schema.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/stories/component/ai-chat-link.fixture.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/rt-ai-chat-blocks.link.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/rt-ai-chat-sources.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/rt-ai-chat-sources.component.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/stories/component/ai-chat-sources.fixture.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.html` — шаблон берёт место значка из строки и старого поля
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.spec.ts` — сценарий или прежний тест под новое поле
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.imports.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.model.ts` — поле-строка рядом со старым полем или его чтение
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-matrix.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-page.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/component/test-chat-scheduled.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/showcase/stories/component/test-radius-surfaces.component.ts` — витрина задаёт значок строкой, шаг 8.1
+- **Файл добавлен:** `projects/ui-kit-v2/src/showcase/templates/app-nav.items.ts` — витрина задаёт значок строкой, шаг 8.1
 
 ## Sessions
 
@@ -50,7 +185,7 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 8 — Договорённость в спеке
 - **Next step:** правило о поле-строке, таблица пар и сценарии SC-UKV-2221…2238 в спеке места значка
 - **PR:** not open yet
@@ -66,17 +201,17 @@ none
 ### Commits over the main branch
 
 ```
-4190692f7 docs(rt:ui-kit-v2): ход значков-строк повторяет шаги плана дословно (RT-3872)
-d8f531bd1 docs(rt:ui-kit-v2): ход значков-строк и одобрение плана (RT-3872)
-ce08d9940 docs(rt:ui-kit-v2): разбор значков-строк называет причину (RT-3872)
-9676fb0d8 docs(rt:ui-kit-v2): план значков-строк по чтению qa — связи по замеру, обход полей своим набором, значки избранного меню, пороги (RT-3872)
-11af2cb3e docs(rt:ui-kit-v2): проверки шагов плана значков-строк в формах движка (RT-3872)
-dcfa34a31 docs(rt:ui-kit-v2): план значков-строк — тип чтения icon и предупреждение бокового меню (RT-3872)
-77938acb3 docs(rt:ui-kit-v2): план значков-строк — тип пункта с прежним типом поля, токен строк тоста без значения по умолчанию (RT-3872)
-5911144e5 docs(rt:ui-kit-v2): план значков-строк по второму чтению ролей — тест сам находит поля, токен строк тоста, тип пункта, витрина (RT-3872)
-cb564b703 docs(rt:ui-kit-v2): план значков-строк по замечаниям ролей — объединение для обязательных полей, таблица пар, приложения, срок снятия (RT-3872)
-8fe3a2627 docs(rt:ui-kit-v2): план значков-строк в данных и настройках кита (RT-3872)
-… and 105 more
+771ac10e8 docs(rt:ui-kit-v2): правила полей-строк значков привязаны к коду (RT-3872)
+96c333ad2 feat(rt:ui-kit-v2): старые поля значка помечены устаревшими, витрина и приложения задают значок строкой, журнал и план эпика (RT-3872)
+7b59014c3 feat(rt:ui-kit-v2): настройки выбора из списка берут значки приглашения и очистки строкой (RT-3872)
+d823acd8a feat(rt:ui-kit-v2): блоки ссылки и источников чата с ассистентом берут значок строкой из ответа (RT-3872)
+9b52a12aa feat(rt:ui-kit-v2): логотип сервиса и дата сообщения чата берут значок строкой (RT-3872)
+82259f98b feat(rt:ui-kit-v2): тост и уведомление берут значок строкой, токен строк severity (RT-3872)
+437f6859e feat(rt:ui-kit-v2): фильтр, действия деталей рабочей области и метки шапки шторки берут значок строкой (RT-3872)
+8c1a2f415 feat(rt:ui-kit-v2): у полосы действий и группы переключателей строка значка сильнее имени (RT-3872)
+8790972fd feat(rt:ui-kit-v2): шапка страницы, её группы и полоса страницы берут значок строкой (RT-3872)
+3f7bd3fbc feat(rt:ui-kit-v2): быстрое меню, кнопка с меню и навигация по разделам берут значок строкой (RT-3872)
+… and 118 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
