@@ -151,6 +151,12 @@ impl JsRegex {
         let c = self.re.captures(text)?;
         Some(c.iter().map(|g| g.map(|m| m.as_str().to_string())).collect())
     }
+
+    /// The groups of every match, as `text.matchAll(re)` gives them; only for an exact expression.
+    pub fn all_captures(&self, text: &str) -> Option<Vec<Vec<Option<String>>>> {
+        if !self.exact { return None; }
+        Some(self.re.captures_iter(text).map(|c| c.iter().map(|g| g.map(|m| m.as_str().to_string())).collect()).collect())
+    }
 }
 
 #[cfg(test)]

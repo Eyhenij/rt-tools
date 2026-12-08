@@ -23,8 +23,8 @@ Rewritten by every session, not appended to.
 - [x] 2.1 Подкоманда `decide`: ввод со входного потока, параметры с ленивым git, признак окна, форма и код по событию, проба
 - [x] 2.2 `rt_decide` спрашивает бинарник через `rt_kit_bin` с запомненной пробой; запись, хвост отказа, ночь и окно остаются в оболочке; без бинарника — прежний путь
 - [x] 2.3 Сценарии вызова решателя зелёные, подставные программы не видят node, `jq` и `sed`, проба спрашивается раз на бинарник
-- [>] 3.1 Язык описания, надстройка и сборка: принять, отказать или передать движку, как `buildModel`
-- [ ] 3.2 Слова владельца из записи разговора и его остановка
+- [x] 3.1 Язык описания, надстройка и сборка: принять, отказать или передать движку, как `buildModel`
+- [>] 3.2 Слова владельца из записи разговора и его остановка
 - [ ] 3.3 `rt-kit stop` с передачей движку; `conscience-guard.sh` спрашивает его через `rt_kit_bin`, `RT_FLOW_ENGINE` по-прежнему зовёт заглушку на node; через хук node не запускается
 - [ ] 4.1 Шаги плана и хода, отметка одобрения и отпечаток плана
 - [ ] 4.2 Решения о правке и о команде оболочки, разрешение блока слияния
@@ -48,6 +48,12 @@ Rewritten by every session, not appended to.
   возврата пустого ответа не дал ни разу. Вероятная причина — первые запуски свежесобранного бинарника,
   которые macOS проверяет (то же, что повесило набор в RT-3999). Проверяется прогоном набора отправки;
   отказ пустого ответа бинарника пропускает вызов по правилу fail-open договорённости.
+- **`flow_model` проверяет выражения `words.nudge` и `expect` на сборку, читая заглядывания как
+  группы.** Выражение `nudge` пакета держит заглядывания в середине, которых крейт `regex` не знает;
+  сборке модели нужно лишь знать, что выражение компилируется, а ошибкой может быть только тело
+  заглядывания. Выражение, которое и так не собирается, передаётся движку на node. Различие с node
+  возможно только на выражении, которое JS отвергает, а крейт принимает: такую надстройку отвергнет
+  движок при следующем вызове на node.
 
 ## Sessions
 
@@ -70,9 +76,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 5 — план ждёт окна владельца
-- **Next step:** окно одобрения плана; после одобрения — `plan-red` и этап 1
+- **State:** `этап-идёт`
+- **Stage:** 3 of 5 — описание хода работы и `stop`
+- **Next step:** шаг 3.1 — язык описания хода работы, надстройка и сборка модели в крейте, как
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the plan lies next to it.
@@ -80,23 +86,24 @@ The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the 
 ### Uncommitted
 
 ```
-none
+?? ../../rust/src/flow_override.rs
+?? ../../rust/src/flow_syntax.rs
 ```
 
 ### Commits over the main branch
 
 ```
+5ddd1d3e1 test(rt:agent-kit): сценарии вызова решателя через бинарник (RT-4000)
+90f80cf31 feat(rt:agent-kit): rt_decide спрашивает бинарник (RT-4000)
+eb40f5dac feat(rt:agent-kit): обычный режим rt-kit decide (RT-4000)
+22132a4ea test(rt:agent-kit): сверка решателя на коммите начала (RT-4000)
+60ae25dda feat(rt:agent-kit): rt-kit decide --each и сверка с живым decide.mjs (RT-4000)
+929f291ee feat(rt:agent-kit): классы вызова, проза и выражения JS в крейте (RT-4000)
+b9505c658 feat(rt:agent-kit): таблица и обход решателя в крейте (RT-4000)
+3f61a9bef docs(rt:agent-kit): план RT-4000 одобрен, этап 1 начат (RT-4000)
 8c9d5bf60 docs(rt:agent-kit): шаг 5.2 плана RT-4000 меряет дерево только с разложенным бинарником (RT-4000)
 566b879a2 docs(rt:agent-kit): план RT-4000 после второго чтения ролей (RT-4000)
-b87700686 docs(rt:agent-kit): план RT-4000 после первого чтения ролей (RT-4000)
-336be24b3 docs(rt:agent-kit): разбор, договорённость и план RT-4000 (RT-4000)
-8bb4c210c Merge pull request #4030 from Eyhenij/RT-3999-dispatcher-in-binary
-2ad1aca19 docs(rt:agent-kit): папка задачи разобрана в запись архива (RT-3999)
-0843dc520 docs(rt:agent-kit): передача сессии обновлена (RT-3999)
-9ee5f6dd8 fix(rt:agent-kit): слова строки команды ветки ищутся по порядку, не подряд (RT-3999)
-18911317b docs(rt:agent-kit): привязка шага Rust к его строке в ci.yml (RT-3999)
-e32a0944c docs(rt:agent-kit): checks.json назван в ходе работы (RT-3999)
-… and 40 more
+… and 48 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
