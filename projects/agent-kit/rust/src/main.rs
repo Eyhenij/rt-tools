@@ -1,4 +1,4 @@
-//! The native engine of `@rt-tools/agent-kit`: its version, and the dispatcher of agent events.
+//! The native engine of `@rt-tools/agent-kit`: its version, the event dispatcher, the decider, `stop` and `guard`.
 
 mod action_of;
 mod answers;
