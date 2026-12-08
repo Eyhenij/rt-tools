@@ -287,7 +287,7 @@ EOF
     # предмета сразу — приёмник и второй кит, — а тронуты они бывают вместе. Напечатанный дважды,
     # он и прогонялся бы дважды: четыре лишние минуты на каждой такой отправке.
     {
-        case " $_touched " in *' receiver '*) printf '%s\n%s\n' "$e2e" "$img_api"; { [ ! -f tools/web-image-needed.sh ] || bash tools/web-image-needed.sh "$1"; } && printf '%s\n' "$img_web" ;; esac
+        case " $_touched " in *' receiver '*) printf '%s\n%s\n' "$e2e" "$img_api"; bash tools/web-image-needed.sh "$1" && printf '%s\n' "$img_web" ;; esac
         case " $_touched " in *' show2 '*) printf '%s\n' "$shot_v2" ;; esac
     # A kit edit changes every admin screen: its styles are one line of the admin root sheet, and
     # unmatched admin frames once held every branch of an epic (RT-2257). No images: the suite builds.

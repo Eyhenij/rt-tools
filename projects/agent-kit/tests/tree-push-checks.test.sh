@@ -25,8 +25,10 @@ probe_repo() {
     git -C "$dir" config user.email probe@example.invalid
     git -C "$dir" config user.name probe
     git -C "$dir" config commit.gpgsign false
-    mkdir -p "$dir/seed"
+    mkdir -p "$dir/seed" "$dir/tools"
     printf 'x\n' > "$dir/seed/base.txt"
+    # Профиль спрашивает этот скрипт, нужен ли образ админки: без него ответа нет вовсе.
+    cp "$root/tools/web-image-needed.sh" "$dir/tools/"
     git -C "$dir" add -A >/dev/null 2>&1
     git -C "$dir" commit -qm 'основание' >/dev/null 2>&1
     git -C "$dir" checkout -qb probe
@@ -113,7 +115,8 @@ probe 'тест компонента второго кита' 'projects/ui-kit-v
 probe 'история второго кита' 'projects/ui-kit-v2/src/lib/components/a/stories/a.stories.ts' 'кит2'
 probe 'витрина второго кита' 'projects/ui-kit-v2/src/showcase/grid.component.ts projects/ui-kit-v2/.storybook/preview.ts' 'кит2'
 probe 'история и код кита' 'projects/ui-kit-v2/src/a.stories.ts projects/ui-kit-v2/src/lib/a.ts' 'кит2 сквозной'
-probe 'приёмник' 'apps/message-bus/src/probe.ts' 'образ-админки образ-приёмника сквозной'
+# Образ админки приёмник не читает: правка одного приёмника его не собирает (`tools/web-image-needed.sh`).
+probe 'приёмник' 'apps/message-bus/src/probe.ts' 'образ-приёмника сквозной'
 probe 'админка' 'apps/message-bus-admin/src/probe.ts' 'образ-админки образ-приёмника сквозной'
 probe 'выкатка' 'deploy/probe.yml' 'образ-админки образ-приёмника сквозной'
 probe 'схема базы' 'prisma/schema.prisma' 'образ-админки образ-приёмника сквозной'
