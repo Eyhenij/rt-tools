@@ -156,10 +156,10 @@
        Check: `set -o pipefail; sed -n '/name: Докер без помощника ключей/,/name: Hook scenarios/p' .github/workflows/ci.yml | awk '/exit 1/{n++} END{print n+0}'` → = 0
     4. Сверка набора с CI зелёная и называет шаг «Affected»
        Check: `grep -q '"Affected"' .claude/rt-kit/checks.json && node tools/check-push-gate.mjs >/dev/null 2>&1 && echo ok` → `ok`
-    5. Сценарий тяжёлых шагов набора дерева зелёный
-       Check: `set -o pipefail; bash tools/tests/push-heavy-subjects.test.sh 2>&1 | tail -1` → /, 0 failures$/
-    6. Сценарий набора пакета по предмету правки зелёный
-       Check: `set -o pipefail; bash projects/agent-kit/tests/tree-push-checks.test.sh 2>&1 | tail -1` → /, 0 расхождений$/
+    5. Сценарий тяжёлых шагов набора дерева знает строку `test:affected` и зелёный
+       Check: `set -o pipefail; grep -q 'test:affected' tools/tests/push-heavy-subjects.test.sh && bash tools/tests/push-heavy-subjects.test.sh 2>&1 | tail -1` → /, 0 failures$/
+    6. Сценарий набора пакета по предмету правки знает строку `test:affected` и зелёный
+       Check: `set -o pipefail; grep -q 'test:affected' projects/agent-kit/tests/tree-push-checks.test.sh && bash projects/agent-kit/tests/tree-push-checks.test.sh 2>&1 | tail -1` → /, 0 расхождений$/
     7. Отметка строки переживает коммит папки задачи
        Check: `set -o pipefail; bash -c '. .claude/rt-kit/project-texts.sh; rt_push_check_unread "pnpm run test:affected -- --base=x"' | grep -c 'docs/tasks'` → >= 1
     8. Строка тяжёлая для набора, и карта правил зовёт на неё правило стенда
