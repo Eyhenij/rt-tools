@@ -108,6 +108,26 @@ describe('mergeDocuments — шапка надстройки', () => {
         );
     });
 
+    it('шапка с концами строк CRLF и пробелом после ограды сливается по полям', () => {
+        const expected: string = '---\nname: critic\ndescription: Судит.\ntools: Read\nmodel: x\n---\n\nТы судишь работу.';
+
+        expect(preambleWith('---\r\nmodel: x\r\n---\r\n')).toBe(expected);
+        expect(preambleWith('--- \nmodel: x\n---\n')).toBe(expected);
+    });
+
+    it('незакрытая шапка надстройки — отказ, а не замещение', () => {
+        expect((): string => preambleWith('---\nmodel: x\n')).toThrow('an override header opens with --- and is never closed');
+    });
+
+    it('строки без ключа в шапке надстройки полей не дают', () => {
+        expect(preambleWith('---\n\n---\n')).toBe(role.preamble);
+        expect(preambleWith('---\n# заметка\nmodel: x\n---\n')).toContain('tools: Read\nmodel: x\n---');
+    });
+
+    it('поле без значения — отказ с его именем', () => {
+        expect((): string => preambleWith('---\nmodel:\n---\n')).toThrow('an override header field has no value: model');
+    });
+
     it('разделы надстройки с шапкой сливаются как раньше', () => {
         const merged: IDocument = mergeDocuments(role, doc('---\nmodel: x\n---\n\n## Правила\n\n- Своё.\n'));
 

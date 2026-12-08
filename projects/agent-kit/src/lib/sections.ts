@@ -105,13 +105,17 @@ interface IField {
     readonly lines: string[];
 }
 
+/** Ограда шапки: `---`, хвостовые пробелы и `\r` редактора её не ломают. */
+const isFence: (line: string | undefined) => boolean = (line: string | undefined): boolean => line?.trimEnd() === HEADER_FENCE;
+
 /** Шапка `---` в начале строк: её строки и номер закрывающей, или null — шапки нет. */
 function headerOf(lines: readonly string[]): { readonly body: readonly string[]; readonly end: number } | null {
-    const end: number = lines[0] === HEADER_FENCE ? lines.indexOf(HEADER_FENCE, 1) : -1;
+    const end: number = isFence(lines[0]) ? lines.findIndex((line: string, at: number): boolean => at > 0 && isFence(line)) : -1;
 
     return end > 0 ? { body: lines.slice(1, end), end } : null;
 }
 
+/** Поля шапки по порядку; строки до первого ключа — пустые и комментарии — идут полем с пустым ключом. */
 function fieldsOf(body: readonly string[]): IField[] {
     const fields: IField[] = [];
     for (const line of body) {
@@ -126,6 +130,27 @@ function fieldsOf(body: readonly string[]): IField[] {
     return fields;
 }
 
+/** Поля вступления надстройки, которое — одна шапка, или null — вступление с текстом; шапку, которую не понять, — отказ. */
+function headerOnlyFields(override: string): IField[] | null {
+    const lines: string[] = override.split(/\r?\n/);
+    const own: ReturnType<typeof headerOf> = headerOf(lines);
+    if (isFence(lines[0]) && !own) {
+        throw new Error('an override header opens with --- and is never closed');
+    }
+    if (!own || lines.slice(own.end + 1).some((line: string): boolean => line.trim() !== '')) {
+        return null;
+    }
+    const fields: IField[] = fieldsOf(own.body).filter((field: IField): boolean => field.key !== '');
+    const empty: string[] = fields
+        .filter((field: IField): boolean => field.lines.length === 1 && /:\s*$/.test(field.lines[0]))
+        .map((field: IField): string => field.key);
+    if (empty.length > 0) {
+        throw new Error(`an override header field has no value: ${empty.join(', ')}`);
+    }
+
+    return fields;
+}
+
 /**
  * Вступление пакета с наложенным вступлением надстройки.
  *
@@ -133,20 +158,19 @@ function fieldsOf(body: readonly string[]): IField[] {
  * ресурса: копия молча расходится с пакетом. Поэтому вступление из одной шапки сливается с шапкой
  * пакета по полям: одноимённое замещается на месте, новое дописывается в конец шапки, шапка без
  * полей ничего не трогает. Вступление с текстом замещает вступление пакета целиком, как раньше.
- * Шапка над ресурсом без шапки — отказ: поле некуда положить, а терять его молча нельзя.
+ * Отказ, а не молчание, и там, где шапку надстройки не понять: она не закрыта, у поля нет значения,
+ * у ресурса нет шапки. Замещение целиком стёрло бы имя роли, и раскладка осталась бы зелёной.
  */
-export function mergedPreamble(base: string, override: string): string {
-    const lines: string[] = override.split('\n');
-    const own: ReturnType<typeof headerOf> = headerOf(lines);
-    if (!own || lines.slice(own.end + 1).some((line: string): boolean => line.trim() !== '')) {
+function mergedPreamble(base: string, override: string): string {
+    const fields: IField[] | null = headerOnlyFields(override);
+    if (!fields) {
         return override || base;
     }
-    const fields: IField[] = fieldsOf(own.body);
     if (fields.length === 0) {
         return base;
     }
 
-    const baseLines: string[] = base.split('\n');
+    const baseLines: string[] = base.split(/\r?\n/);
     const theirs: ReturnType<typeof headerOf> = headerOf(baseLines);
     if (!theirs) {
         const keys: string = fields.map((field: IField): string => field.key).join(', ');
