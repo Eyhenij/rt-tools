@@ -154,7 +154,9 @@ report "SC-AK-2461 — превью, выбор нескольких, два в�
 report "SC-AK-2461 — «согласны» и «принимает путь» в вопросе — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].question = "Согласны отложить RT-1? Свободное поле принимает путь."')")")" PASS
 report "SC-AK-2461 — слово одобрения в описании — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].description = "Принимаю и откладываю"')")")" PASS
 report "SC-AK-2461 — вопрос длиннее 400 знаков — отказ называет условие" "$(form '.questions[0].question += ("x" * 400)' 'a question up to 400 characters')" названо
+report "SC-AK-2461 — «(Recommended)» в хвосте метки — проход; метка в „“ с точкой — отказ называет условие" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].label += " (Recommended)"')")")/$(form '.questions[0].options[0].label = "“Отложить RT-1.”"' 'the options exactly «отложить RT-1»')" PASS/названо
 P="$P0" SUB="$SUB0"
+report "SC-AK-2461 — меню сломанной формы при держащей метке — проход прежним путём" "$(ask "$(printf '%s' "$M2" | jq -c '.questions[0].question += ("x" * 400)')" true | jq -r .refuse)" false
 
 # --- SC-AK-2170 — окно о плане на главной отказано ---------------------------------------------------
 (cd "$R" && git checkout -q main)

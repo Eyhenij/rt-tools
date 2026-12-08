@@ -147,16 +147,16 @@ const PLAN = /план|plan/i;
 
 /**
  * The menu of a stuck step: null when the window does not carry the two options named, read without case,
- * quotes and extra spaces; '' when it
- * stands in the form — one question, not multi-select, no preview, the question up to 400 characters and a
+ * quotes, end marks and extra spaces, a « (Recommended)» tail allowed; '' when it stands in the form — one question, not multi-select, no preview, the question up to 400 characters and a
  * description up to 160 — else the refusal that names the broken clauses. Its words are not judged: the
  * options are fixed and its answer writes no approval mark.
  */
 export function stuckMenu(input, options) {
     const questions = input?.questions ?? [];
     const given = questions[0]?.options ?? [];
-    const loose = (label) => String(label ?? '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-    const labels = given.map((option) => option.label);
+    const loose = (label) => String(label ?? '').replace(/[«»"“”„']/g, '').replace(/[.!?]+\s*$/, '').replace(/\s+/g, ' ').trim().toLowerCase();
+    // The recommended mark the host asks of a first option is part of the exact form.
+    const labels = given.map((option) => String(option.label ?? '').replace(/ \(Recommended\)$/, ''));
     if ((options ?? []).length !== 2 || labels.length !== 2 || !options.every((label) => labels.map(loose).includes(loose(label)))) return null;
     const broken = [
         !options.every((label) => labels.includes(label)) && `the options exactly ${options.map((label) => `«${label}»`).join(', ')}`,
@@ -166,7 +166,7 @@ export function stuckMenu(input, options) {
         [...(questions[0].question ?? '')].length > 400 && 'a question up to 400 characters',
         given.some((option) => [...(option.description ?? '')].length > 160) && 'descriptions up to 160 characters',
     ].filter(Boolean);
-    return broken.length === 0 ? '' : `the menu of a stuck step stands with ${broken.join(', ')}`;
+    return broken.length === 0 ? '' : `the menu of a stuck step needs ${broken.join(', ')}`;
 }
 
 /**

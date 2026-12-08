@@ -94,8 +94,9 @@ missing, or stays silent.
   The exit check ends a stuck turn only with that menu, so a refusal here locks the session. The
   form is narrow: one question, the two options of the menu with the key of the branch, no preview,
   no multi-select, a question up to 400 characters and a description up to 160. Its words are not
-  judged: the options are fixed and its answer writes no approval mark. A window with the two options
-  in a broken form, read without case, quotes and extra spaces, takes the path of any other window,
+  judged: the options are fixed and its answer writes no approval mark. A label may end in
+  « (Recommended)», the mark the host asks of a first option. A window with the two options in a
+  broken form, read without case, quotes, end marks and extra spaces, takes the path of any other window,
   and a refusal there names the broken clause.
 - **A working plan.md that differs from its last commit refuses any other window, with a holding mark too.**
   The edit is committed first, and an edit of the plan after the approval takes the mark off.
