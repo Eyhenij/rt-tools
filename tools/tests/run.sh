@@ -37,7 +37,7 @@ if [ -n "${RT_SUITES_BASE:-}" ] && ! git rev-parse -q --verify "$RT_SUITES_BASE^
     RT_SUITES_BASE=''
 fi
 if [ -n "${RT_SUITES_BASE:-}" ]; then
-    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...HEAD" 2>/dev/null | bash ./select.sh)"
+    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...${RT_AFFECTED_HEAD:-HEAD}" 2>/dev/null | bash ./select.sh)"
     case "$picked" in
         all) ;;
         '')

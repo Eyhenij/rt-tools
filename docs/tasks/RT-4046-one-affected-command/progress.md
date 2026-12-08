@@ -54,7 +54,7 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `.claude/skills/testing/implementation.md` — компаньон называл `rt_admin_e2e_step` и шаг CI «E2E admin», которых больше нет.
 - **Файл добавлен:** `tools/tests/run.sh` — сценарии дерева теперь идут целью `test-hooks` под nx, nx включает цвет, и 25 сценариев падали на цветном выводе node; `unset FORCE_COLOR` и `NO_COLOR=1`, как в `projects/agent-kit/tests/run.sh`. Найдено живой проверкой.
 - **Первый круг ревью, исправлено:** вход `tools/test-affected.mjs` сравнивает URL настоящего пути — в пути с пробелом или через ссылку команда молча выходила зелёной (product-strategist 1, qa-engineer 1); выбор сценариев пакета на правке `assets/task-flow/` берёт сценарии, которые зовут поток (`task-flow-script`, `task-flow/`): поток грузит измерители по ключу, правка `measure/footprint.mjs` брала 1 сценарий, теперь 60 (qa-engineer 2); `run.sh` пакета берёт `RT_AFFECTED_HEAD` (product-strategist 4); устаревший комментарий `project.sh` (qa-engineer 4); цена правки истории кита записана в отступления плана эпика (goal-critic 1, qa-engineer 3, product-strategist 2).
-- **Шаг 2.4 сегодня отвечает 6, а не 7** — переписанный `projects/agent-kit/tests/tree-push-checks.test.sh` больше не называет `assets/rules`: его пробы сборщика ушли вместе с выбором по предмету. Выбор берёт ровно сценарии, читающие `assets/rules`; сценарий выбора сверяет это число с `grep`, а не с константой. Affected stage of the plan: 2.
+- **Второй круг ревью, исправлено:** шаг 2.4 отвечал 6 вместо 7 — переписанный `projects/agent-kit/tests/tree-push-checks.test.sh` перестал называть `assets/rules`; добавлена проба «правило внутри пакета», шаг снова 7 (qa-engineer 1); `tools/tests/run.sh` берёт `RT_AFFECTED_HEAD`, как `run.sh` пакета (qa-engineer 2); у шага CI «Affected» предел 90 минут — зависшая цель не держит единственный раннер шесть часов (goal-critic 1). product-strategist находок не назвал.
 - **Первый круг ревью, списано:** предел времени шага «Affected» (goal-critic 4) — план решил: под одним шагом действует предел задания; спеки и правила дерева гонят `@rt/workspace:test-hooks` (goal-critic 2) — сценарии дерева читают спеки и правила, это записано в плане («тексты» вне `.claude/` и `docs/specs/`); выбор внутри целей (goal-critic 3) — ответ владельца о затронутых историях и сценариях, назван в PR; экспорты `tools/test-affected.mjs` читает сценарий через `node -e`, передачу переменных целям подтвердил живой прогон — снимки взяли 1 из 329 по базе (qa-engineer 5); диагностика базы стенда и параллельные сценарии (qa-engineer 6, 7) — смотреть первый прогон CI эпика; след и блок передачи (qa-engineer 8, 9) — след назван строками выше, блок передачи пишет хук.
 - **Цена:** одна команда по графу nx гонит на правке истории кита всё, что от кита зависит, — 683 с вместо прежних ~70 с одних снимков; зато правка текстов, обвязки и корневых настроек не гонит ни одной тяжёлой цели, а набор и CI выбирают одно и то же. Живая проверка нашла цвет под nx в сценариях дерева — исправлено до ревью.
 - **Отменено:** признак `docs_only` и шаг CI «Состав правки»; карта `rt_push_touched` как выбор шагов набора (осталась для проверки покрытия сквозными тестами); `rt_admin_e2e_step`, `rt_push_texts_only`, `rt_push_text_path`; команда `check:affected`; отдельные шаги CI «Test, Lint, Typecheck, Build», «Hook suites», «Stylelint», «E2E admin», «E2E auth», «Visual tests», «Verify built packages», «Build images», «Migrations against a clean database» — их заменил шаг «Affected»; из B2 плана эпика — `--graph=stdout` и сборка кита на правке `CONTEXT.md`.
@@ -82,9 +82,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `договорённость-записана`
-- **Stage:** 0 of 0 — план не написан
-- **Next step:** разбор, затем план
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — все 27 шагов совпали
+- **Next step:** второй круг ревью по правкам первого (4f282864b) рядом с набором перед отправкой
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4046-one-affected-command/progress.md`; the plan lies next to it.
@@ -92,23 +92,25 @@ The progress in full — `docs/tasks/RT-4046-one-affected-command/progress.md`; 
 ### Uncommitted
 
 ```
-none
+ M .github/workflows/ci.yml
+ M projects/agent-kit/tests/tree-push-checks.test.sh
+ M tools/tests/run.sh
 ```
 
 ### Commits over the main branch
 
 ```
+c4d90d78e docs(rt:message-bus): цена и отменённое RT-4046 в ходе работы
+d51fa0a5d docs(rt:message-bus): записи архива старше недели убраны
+4f282864b fix(rt:message-bus): одна команда test:affected после первого круга ревью (RT-4046)
+dcbac2dca fix(rt:message-bus): сценарии дерева под nx без цвета, живая проверка test:affected (RT-4046)
+d56a62529 feat(rt:message-bus): набор перед отправкой и CI зовут одну команду test:affected (RT-4046)
+5fc951a14 feat(rt:message-bus): цели ставят браузер сами, сценарии пакета выбираются по файлу assets (RT-4046)
+364572f31 feat(rt:message-bus): одна команда test:affected — затронутые проекты по пересечению двух ответов nx (RT-4046)
+017a29f4d docs(rt:message-bus): ход задачи RT-4046 — план одобрен, шаги в progress
+01790d935 docs(rt:message-bus): план задачи RT-4046 — признаки 3.5 и 3.6 красные до работы
 65cc13e21 docs(rt:message-bus): план задачи RT-4046 — признаки по второму чтению ролей
-acda8e8b1 docs(rt:message-bus): план задачи RT-4046 по замечаниям ролей
-d62902bb1 docs(rt:message-bus): план задачи RT-4046 — одна команда test:affected
-72dd86c6c docs(rt:message-bus): разбор задачи RT-4046 — одна команда test:affected
-c919e2c26 [RT-4045] Тяжёлые проверки стали целями nx своих проектов (#4055)
-de51481d0 docs(rt:message-bus): папка задачи RT-4045 разобрана в запись архива
-c399aa398 docs(rt:message-bus): цена и отменённое RT-4045 в ходе работы
-2b2d53302 test(rt:message-bus): сценарий набора по предмету правки знает цель образов и новые пути снимков (RT-4045)
-60c058138 style(rt:message-bus): строка выбора историй уложена форматтером после переноса (RT-4045)
-457b2a83d build(rt:message-bus): проекты образов, стенда входа и снимков — не приложения Angular (RT-4045)
-… and 18 more
+… and 27 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

@@ -97,6 +97,7 @@ command_probe() {
 
 command_probe 'SC-AK-569 — только тексты' 'docs/x.md README.md'
 command_probe 'SC-AK-569 — обвязка агента' '.claude/hooks/probe.sh projects/agent-kit/assets/hooks/probe.sh'
+command_probe 'SC-AK-569 — правило внутри пакета' 'projects/agent-kit/assets/rules/x.md'
 command_probe 'SC-AK-569 — второй кит' 'projects/ui-kit-v2/src/lib/probe.ts'
 command_probe 'SC-AK-569 — приёмник' 'apps/message-bus/src/probe.ts'
 command_probe 'SC-AK-569 — схема базы' 'prisma/schema.prisma'
