@@ -36,6 +36,9 @@ Rewritten by every session, not appended to.
   (RT-3961, `d32c05ff2`, `e4eb73ef3`) научила проверку команд на node пропускать
   `git restore --source=HEAD --staged --worktree` своего plan.md, а Rust-порт проверки из RT-4000 этого
   не знает. Четвёртый след того же слияния, внутри причины плана; план получил этап 3.
+- **Не сделано здесь:** тест сверки Rust-порта с движком на node `parity_with_the_engine` в
+  `projects/agent-kit/rust/src/guard_shell_tests.rs` помечен ignored, поэтому расхождение RT-3961 не
+  поймал обычный прогон крейта; находка qa на плане, вне выхода этой задачи — уходит в эпик RT-4054.
 - **Цена:** два окна одобрения плана вместо одного: лёгкие проверки набора перед отправкой я не
   прогнал до первого окна, и этап 2 пришёл ревизией.
 - **Отменено:** правка записей архива RT-3998 и RT-3999 — архив история, их ссылки на
@@ -588,9 +591,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этапы-кончились`
-- **Stage:** 2 of 2 — номера сценариев и таблица входов после слияния
-- **Next step:** круг ревью (qa-engineer, goal-critic, product-strategist), набор перед отправкой, разбор папки, PR в ветку эпика.
+- **State:** `задача-взята`
+- **Stage:** 3 of 3 — правило RT-3961 в бинарнике
+- **Next step:** ревизия плана с этапом 3 (правило RT-3961 в бинарнике): роли читают, окно одобрения,
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.md`; the plan lies next to it.
@@ -598,12 +601,15 @@ The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.m
 ### Uncommitted
 
 ```
-none
+ M docs/tasks/RT-4059-crate-version-after-main/progress.md
 ```
 
 ### Commits over the main branch
 
 ```
+2e78b5899 docs(rt:agent-kit): шаг этапа 3 меряет новый тест крейта и укладывается в предел прогона (RT-4059)
+32dd8433f docs(rt:agent-kit): причина ремонта называет и правило RT-3961 в бинарнике (RT-4059)
+0006e1dce docs(rt:agent-kit): план ремонта получил этап правила RT-3961 в бинарнике (RT-4059)
 8ec2cd21e docs(rt:agent-kit): первый круг ревью без находок, цена и отменённое (RT-4059)
 171d0b96d fix(rt:agent-kit): номера сценариев эпика после номеров главной ветки, таблица входов набора (RT-4059)
 49e848024 docs(rt:agent-kit): проверка шага 2.2 ловит забытый старый номер сценария (RT-4059)
@@ -611,10 +617,7 @@ none
 bf5333ed2 docs(rt:agent-kit): план ремонта получил этап номеров сценариев и таблицы входов (RT-4059)
 01e4b4151 fix(rt:agent-kit): версия крейта 0.47.0 и раскладка после слияния главной ветки (RT-4059)
 3e1aca831 docs(rt:agent-kit): план одобрен, первый шаг идёт (RT-4059)
-e496c37a1 docs(rt:agent-kit): проверка шага 1.1 ловит отставший lock-файл (RT-4059)
-8269a3537 docs(rt:agent-kit): план ремонта версии крейта называет PR эпика и выпуск после него (RT-4059)
-ccdb55b46 docs(rt:agent-kit): ход работы ремонта версии крейта (RT-4059)
-… and 101 more
+… and 104 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
