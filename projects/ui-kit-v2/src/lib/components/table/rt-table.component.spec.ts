@@ -284,7 +284,7 @@ describe('RtTableComponent', (): void => {
             expect(textOf(qa(fixture, 'empty-state-title'))).toBe('Туров пока нет');
         });
 
-        it('SC-UKV-2116 — пустая таблица с emptyGlyph="" не рисует значка', (): void => {
+        it('SC-UKV-2214 — пустая таблица с emptyGlyph="" не рисует значка', (): void => {
             const fixture: ComponentFixture<TableHostComponent> = setup();
             fixture.componentInstance.rows.set([]);
             fixture.componentInstance.emptyGlyph.set('');

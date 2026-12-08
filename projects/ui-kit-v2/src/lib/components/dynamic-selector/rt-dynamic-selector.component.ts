@@ -24,12 +24,12 @@ import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
-import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { rtKitLabel, TRtKitLabelParams } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import { RtFormControlBase } from '@rt-tools/ui-kit-v2/form-control';
 import { IButton, IRtInput } from '@rt-tools/ui-kit-v2/core';
-import { RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
+import { RT_SHEET_TEMPLATES_VIEW, RtPopoverDirective, RtSheetTemplatesDirective } from '@rt-tools/ui-kit-v2/popover';
 import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
 import { RtDynamicSelectorListComponent } from './list/rt-dynamic-selector-list.component';
 import { RtDynamicSelectorPopupComponent } from './popup/rt-dynamic-selector-popup.component';
@@ -83,9 +83,10 @@ const BEM_BLOCK: string = 'rt-dynamic-selector';
         { provide: RtFormControlBase, useExisting: forwardRef(() => RtDynamicSelectorComponent) },
         RtDynamicSelectorPartsService,
     ],
+    viewProviders: [RT_SHEET_TEMPLATES_VIEW],
     hostDirectives: [
         { directive: RtDynamicSelectorLoadStateDirective, inputs: ['error', 'errorDescription'], outputs: ['retry'] },
-        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate'] },
+        { directive: RtSheetTemplatesDirective, inputs: ['sheetHeaderTemplate', 'sheetFooterTemplate', 'sheetMoreTemplate'] },
     ],
     host: { class: BEM_BLOCK },
 })
@@ -97,16 +98,24 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtDynami
     /* Умолчания входов считаются из настроек кита при объявлении: вход в разметке перебивает их. */
     readonly #defaults: IRtDynamicSelectorDefaults = rtDynamicSelectorDefaults();
     readonly #applyKitLabel: Signal<string> = rtKitLabel('dynamicSelectorApply');
+    readonly #markedCount: Signal<string> = rtKitLabel(
+        'uiSelectedCount',
+        computed((): TRtKitLabelParams => ({ count: this.#parts.ticked().length }))
+    );
 
     protected readonly addLabel: Signal<string> = rtKitLabel('dynamicSelectorAdd');
     protected readonly nothingToChooseLabel: Signal<string> = rtKitLabel('dynamicSelectorNothingToChoose');
-    /** Подпись «Применить» в шапке шторки — та же, что у кнопки окна выбора. */
+    /** Подпись «Применить» в подвале шторки — та же, что у кнопки окна выбора. */
     protected readonly applyText: Signal<string> = computed((): string =>
         dynamicLabelCase(this.applyLabel() || this.#applyKitLabel(), this.applyLabelCase())
     );
     /** Ключи, отмеченные в открытом окне и ещё не применённые: с ними шторка спрашивает перед закрытием. */
     protected readonly pendingKeys: Signal<unknown[]> = this.#parts.ticked;
     protected readonly sheetUnsaved: Signal<boolean> = computed((): boolean => this.pendingKeys().length > 0);
+    /** «Выбрано: N» над «Применить» в подвале шторки — только у выбора нескольких. */
+    protected readonly sheetInfo: Signal<string | null> = computed((): string | null =>
+        this.mode() === 'single' ? null : this.#markedCount()
+    );
 
     /** Всплывающий выбор открывается от нажатой кнопки добавления: у полосы и у приглашения — свой. */
     protected readonly popovers: Signal<readonly RtPopoverDirective[]> = viewChildren(RtPopoverDirective);
@@ -181,7 +190,7 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtDynami
     });
     /** Окно рисует карточки: оно открыто в шторке, и вход `sheetCards` их не выключил. Читает окно выбора. */
     public readonly cards: Signal<boolean> = computed((): boolean => this.sheetCards() && this.inSheet());
-    /** Окно выбора открыто в нижней шторке. Читает окно выбора: его кнопки уходят в шапку шторки. */
+    /** Окно выбора открыто в нижней шторке. Читает окно выбора: его кнопки уходят в подвал шторки. */
     public readonly inSheet: Signal<boolean> = computed((): boolean =>
         this.popovers().some((popover: RtPopoverDirective): boolean => popover.shownInSheet())
     );
@@ -317,6 +326,9 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtDynami
 
     protected onApplied(keys: unknown[]): void {
         this.#closePopup();
+        if (this.isDisabled()) {
+            return;
+        }
         this.#change(
             this.mode() === 'single'
                 ? keys.slice(0, 1)
@@ -324,7 +336,7 @@ export class RtDynamicSelectorComponent<TEntity extends object> extends RtDynami
         );
     }
 
-    /** «Применить» в шапке шторки и ответ «Применить» на её вопрос: уходят отметки открытого окна. */
+    /** «Применить» в подвале шторки и ответ «Применить» на её вопрос: уходят отметки открытого окна. */
     protected onSheetApply(): void {
         if (this.pendingKeys().length > 0) {
             this.onApplied([...this.pendingKeys()]);

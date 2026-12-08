@@ -7,6 +7,7 @@ import {
     ERtSectionSpan,
     ERtTableColumn,
     IRtAiRunStatus,
+    IRtIcon,
     IRtKpiItem,
     IRtLinkData,
     IRtSourcesData,
@@ -15,6 +16,9 @@ import {
     IRtTimeline,
     TRtTableValue,
 } from '@rt-tools/ui-kit-v2';
+
+/** Значки строк-превью пустого списка бесед по умолчанию: беседы идут с ассистентом. */
+export const RT_AI_CHAT_PREVIEW_ICONS: readonly IRtIcon.Name[] = ['sparkle', 'bot', 'sparkle'];
 
 export namespace IRtAiChat {
     /** Кто написал сообщение. */
@@ -207,6 +211,14 @@ export namespace IRtAiChat {
         readonly text: string;
         /** Время под пузырём вопроса; пусто — не рисуется. */
         readonly time?: string;
+        /** Вопрос не дошёл до ответа: строка сбоя под пузырём. Ставит и снимает приложение. */
+        readonly failure?: QuestionFailure;
+    }
+
+    /** Сбой вопроса: текст причины и можно ли спросить ещё раз. */
+    export interface QuestionFailure {
+        readonly message: string;
+        readonly retryable?: boolean;
     }
 
     /** Ответ ассистента: ход работы и блоки по порядку. Пустой список рисует только ход работы. */

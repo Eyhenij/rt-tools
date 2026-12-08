@@ -103,13 +103,6 @@ the guard refuses the edit
 
 Covered: `projects/agent-kit/tests/handoff-entry-guard.test.sh`.
 
-### SC-AK-346 — reading a rule as a file counts on a par with loading
-
-Given the rule was read by a command, not by the rules tool When a file is edited Then the guard stays
-silent: the path to the rule is the same
-
-Covered: `projects/agent-kit/tests/handoff-entry-guard.test.sh`.
-
 ### SC-AK-929 — a write by a shell command is judged on a par with an edit
 
 Given a session begun from a handover writes a file by a shell command without a loaded rule When the
@@ -202,15 +195,15 @@ Covered: `projects/agent-kit/tests/task-flow-guard.test.sh`.
 ### SC-AK-721 — the task folder is found by the name of the branch
 
 Given the tasks directory holds a folder named by the name of the current branch When the session
-starts Then the course of the work travels into the context: the plan and the state arrive before the
-first reply
+starts Then the course of the work travels into the context: the paths of the plan, the progress and
+the grill and the state arrive before the first reply
 
 ### SC-AK-722 — a folder under another name is named by name
 
 Given there is no folder by the name of the branch, and the tasks directory holds a folder under
 another name When the session starts Then the refusal stays a refusal and in addition names the folder
 found: the stages of one task go as separate branches at a shared folder, and by the name of the branch
-it is not found
+it is not found. The list stops at five folders and names how many more there are
 
 ### SC-AK-723 — an empty tasks directory is not listed
 
@@ -219,11 +212,12 @@ word: there is nothing to name
 
 Covered: `projects/agent-kit/tests/task-context-load.test.sh`.
 
-### SC-AK-909 — the English "where we stand" section survives the size threshold
+### SC-AK-909 — the English "where we stand" section arrives at the start
 
-Given the course of the work outgrew the size threshold, and the section is headed "## Where we stand"
-When the session starts Then the state from that section arrives in the context, and the rest of the
-record is trimmed: on a large folder the state itself would otherwise leave the session
+Given a long course of the work whose section is headed "## Where we stand" When the session starts
+Then the state from that section arrives in the context as text, and the rest of the record arrives
+as the path of the progress: the size threshold is removed, and the plan and the progress are always
+given by path
 
 Covered: `projects/agent-kit/tests/task-context-load.test.sh`.
 
@@ -369,6 +363,25 @@ Given a file with the layout header goes into a commit, and the profile names a 
 When the documents guard checks the commit
 Then it lets it through: such a file has one author in a consumer tree — the package, and the document
 about it lies there too. The same file without the header still demands a pair
+
+Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
+
+### SC-AK-2099 — a bypass line in the file of the body lets the commit through
+
+Given a commit that lacks its document, and a file of the body with `Docs-skip: <reason>` at the
+start of a line
+When the commit is made with `-F` and a relative path, with `--file=` and a full path, with the
+path in quotes, with `git -c <setting>` before `commit`, or as the first of two chained commits
+Then the documents guard lets it through
+
+Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
+
+### SC-AK-2100 — a file without the line, the standard input and a missing file are refused as before
+
+Given the same commit
+When the file of the body names the line only in the middle of a line, the body comes by `-F -`, the
+file does not exist, or `-F <file>` stands only inside a body of `-m`, `-am` or `-m"…"`
+Then the documents guard refuses it
 
 Covered: `projects/agent-kit/tests/docs-guard.test.sh`.
 

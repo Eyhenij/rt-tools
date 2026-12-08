@@ -342,7 +342,7 @@ rt_dispatch_refused() {
     ' >/dev/null 2>&1
 }
 
-branches="$(grep -l '^# rt-hook:' "$here"/*.sh 2>/dev/null | sort)"
+branches="$(rt_answer_places "$event" "$here")"
 [ -z "$branches" ] && [ "$rt_answer_count" -eq 0 ] && exit 0
 
 # The input and both streams of every branch are files of one directory. Without it, or with a file

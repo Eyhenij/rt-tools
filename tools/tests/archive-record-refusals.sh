@@ -12,7 +12,7 @@ refused "no section in the body: what confirms it" '«Чем подтвержд�
 BODY="$(without "$FULL" '## Оставшийся шаг')"
 repo
 refused "no section in the body: the step left" '«Оставшийся шаг»'
-BODY="$(printf '%s\n' "$FULL" | grep -v '^Слить PR')"
+BODY="$(printf '%s\n' "$FULL" | grep -v '^Секрет завести')"
 repo
 refused "no section in the body: only the footer in it" '«Оставшийся шаг»'
 BODY="$(printf '%s\n' "$FULL" | sed 's/^Closes #7/Closes #99/')"
@@ -60,6 +60,10 @@ repo "$(price '- **Цена:**')"
 refused "no price among the decisions: the item is empty" 'do not say «Цена»'
 repo "$(price '- **Цена:**\n- Другое решение.')"
 refused "no price among the decisions: an empty item before another" 'do not say «Цена»'
+repo "$(price '- **Цена:** —')"
+refused "a price given by a dash names what to write" 'work that cost nothing beyond its plan writes «по плану»'
+repo "$(price '- **Цена:** по плану')"
+report "a price written as the refusal names it is taken" "$(code_of)" 0
 repo "$(price '- **Цена:** 15 %')"
 report "a price given by a number is taken" "$(code_of)" 0
 repo "$(price '- **Цена:** <сколько>\n- **Цена:** сутки')"
@@ -80,6 +84,8 @@ repo "$(printf '%s\n- **Цена:** не там.\n' "$(printf '%s\n' "$PROGRESS"
 refused "no price among the decisions: it stands in another section" 'do not say «Цена»'
 repo "$(printf '%s\n' "$PROGRESS" | grep -v 'Отменено')"
 refused "the decisions of the grill that were cancelled are not named" 'do not say «Отменено»'
+repo "$(printf '%s\n' "$PROGRESS" | sed 's/^- \*\*Отменено:\*\* нет\.$/- **Отменено:** —/')"
+refused "nothing cancelled given by a dash names what to write" 'work that cancelled nothing writes «нет»'
 repo
 printf 'ещё\n' >> "$R/$F/progress.md"
 refused "an edit in the folder" "edits past the commit: $F/progress.md"
@@ -91,7 +97,7 @@ repo
 printf 'черновик\n' > "$R/$F/draft.md"
 refused "an untracked file in the folder" "untracked files: $F/draft.md"
 repo
-printf '*.log\n' > "$R/.gitignore" && commit ignore
+printf '*.log\n' > "$R/.gitignore" && commit ignore && green
 printf 'лог\n' > "$R/$F/run.log"
 refused "an untracked file in the folder: an ignored one" "untracked files: $F/run.log"
 repo
@@ -117,7 +123,7 @@ mkdir -p "$R/docs/archive" && printf 'есть\n' > "$R/$REC" && commit record &
 refused "the record already stands: in the commit" 'the record already stands'
 # A folder git cannot remove and a record git does not take leave the copy as it was.
 repo
-mkdir -p "$R/docs/archive" && printf 'a\n' > "$R/docs/archive/a.md" && commit archive && chmod 555 "$R/$F"
+mkdir -p "$R/docs/archive" && printf 'a\n' > "$R/docs/archive/a.md" && commit archive && green && chmod 555 "$R/$F"
 refused "the folder cannot be removed" 'the folder could not be taken out, everything is put back'
 chmod 755 "$R/$F"
 # git removes what it can and answers with success: the script in a closed directory stays.
@@ -127,7 +133,7 @@ chmod 555 "$R/$F/roles"
 refused "a script of the folder cannot be removed" 'the folder could not be taken out, everything is put back'
 chmod 755 "$R/$F/roles"
 repo
-mkdir -p "$R/docs/archive" && printf 'a\n' > "$R/docs/archive/a.md" && commit archive && printf 'docs/archive/\n' > "$R/.gitignore" && commit ignore
+mkdir -p "$R/docs/archive" && printf 'a\n' > "$R/docs/archive/a.md" && commit archive && printf 'docs/archive/\n' > "$R/.gitignore" && commit ignore && green
 refused "the record is ignored by the tree" 'the folder could not be taken out, everything is put back'
 
 # A text the plan came with is not frozen: it is carried over or removed first.
@@ -141,3 +147,40 @@ repo
 (cd "$R" && git reset -q --soft HEAD~1 && printf 'echo 1\n' > "$F/probe.sh" && git add -A && "${G[@]}" commit -q -m plan)
 mkdir "$R/$F/roles"
 report "a foreign file in the folder: a script of the commit of the plan leaves with it" "$(code_of) $(said | grep -c "the commit of the plan holds it: $F/probe.sh") $(test -e "$R/$F" && echo stands)" '0 1 '
+
+# --- the verdict of the push set ----------------------------------------------------------------
+# The folder leaves only on «the set is green» of a run without --no-pr, on the base as it stands, for
+# the head and the copy that differ from the run only inside the task folder. A later line is the verdict.
+ran() { green "$2"; printf '%s\n' "$1" >> "$RT_PUSH_AHEAD_LOG"; }
+repo && rm "$RT_PUSH_AHEAD_LOG"
+refused "push set: no log" 'no log of the push set'
+repo && ran 'push ahead: not ready for a PR — no step started; fix the lines above and run the set again'
+refused "push set: code 3 is no verdict" 'code 3 is no verdict'
+repo && ran 'push ahead: red —'
+refused "push set: red" 'the push set gave no green verdict: «push ahead: red —»'
+repo && ran 'push ahead: not judged — the copy changed under it; run the set again'
+refused "push set: not judged" 'gave no green verdict: «push ahead: not judged'
+repo && ran 'push ahead: stopped by SIGTERM — the steps before it keep their marks'
+refused "push set: stopped" 'gave no green verdict: «push ahead: stopped by'
+repo && head -1 "$RT_PUSH_AHEAD_LOG" > "$WORK/run.log" && mv "$WORK/run.log" "$RT_PUSH_AHEAD_LOG"
+refused "push set: the run goes on" 'no verdict line, the set still runs'
+repo && green "push ahead: the PR is not asked about — a draft"
+refused "push set: a run with --no-pr" 'the push set ran with --no-pr'
+repo && green 'push ahead: the question about the PR ended with the code 1 — judged at the opening'; refused "push set: the PR question unanswered" 'whether the PR opens got no answer'
+repo && git -C "$R" mv docs/plans/epic.md "$F/epic.md" && commit mv; refused "push set: a move into the folder" 'outside the task folder: docs/plans/epic.md'
+repo && sed -i.bak 's/ pinned at [0-9a-f]*//' "$RT_PUSH_AHEAD_LOG" && rm "$RT_PUSH_AHEAD_LOG.bak"
+refused "push set: a base with no commit" 'the log names no pinned base and tree of the run'
+repo && sed -i.bak '1d' "$RT_PUSH_AHEAD_LOG" && rm "$RT_PUSH_AHEAD_LOG.bak"
+refused "push set: a log with no tree line" 'the log names no pinned base and tree of the run'
+repo && git -C "$R" update-ref refs/remotes/origin/main HEAD
+refused "push set: the base moved since the green run" 'the base origin/main moved since the green run'
+repo && printf 'x\n' > "$R/other.txt" && commit other
+refused "push set: the head differs outside the folder" 'the head differs from the green run outside the task folder: other.txt'
+repo && sed -i.bak 's/, tree [0-9a-f]*,/, tree 0000000,/' "$RT_PUSH_AHEAD_LOG" && rm "$RT_PUSH_AHEAD_LOG.bak"
+refused "push set: the tree of the run is not in the copy" 'is not in this copy'
+repo && printf 'x\n' > "$R/other.txt"
+refused "push set: an untracked file outside the folder" 'edits outside the task folder are not committed and the set did not judge them: other.txt'
+repo && printf 'y\n' >> "$R/docs/plans/epic.md"
+refused "push set: an edit outside the folder" 'edits outside the task folder are not committed and the set did not judge them: docs/plans/epic.md'
+repo && printf '%s\n' "${PROGRESS}" '- **Записано после зелёного:** итог круга.' > "$R/$F/progress.md" && commit round
+report "push set: a commit inside the folder after the green run passes" "$(code_of)" 0

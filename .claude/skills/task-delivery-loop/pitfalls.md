@@ -46,8 +46,15 @@ The table in `implementation.md` next to it.
 - **Every change is checked live before the first review round.** What the task is about is
   reproduced and measured; the numbers go into the progress.
 - **Every change is read by one review round before the push.** The round reads the whole diff of
-  the branch against its base, by fresh readers, who get the diff and their inputs and never the
+  the branch against its base, by readers who get the diff and their inputs and never the
   executor's conclusions. On the light path these are `qa-engineer` and `goal-critic`.
+- **A role is launched once per task, and every later round goes to the same instance.** On
+  3 December 2026 one plan of RT-3887 cost 176 launches of roles, 168 of them repeats on the same
+  branch: every round started each role anew, each new instance read the tree from scratch and found
+  new trifles. The owner forbade it. The second round, a reading of a revised plan and a question about
+  a finding go to the instance by `SendMessage` to its id, with only what changed since its last
+  answer. `role-once-guard.sh` refuses a second launch of a role with a file in the agents directory on
+  the same branch while the host can continue the first — a finished one too — and names its id.
 - **On the full path the second round is due by risk and reads the fixes of the first.** It is due on
   a serious finding of the first round and on a change of the kit, of the guards and checks or of
   security. A serious finding is `blocker` or `major` of `qa-engineer`, a line «не выполнено» or
@@ -134,7 +141,7 @@ The table in `implementation.md` next to it.
    that the frame of a round beside the set forbids — a build, `nx`, snapshots, the browser — and gives
    their output to `product-strategist`; the rest of the signs the role runs itself. A sign that is the set
    stays «не запущен» in the table of the role: the executor adds its output after the green under the
-   table, as their own line. Fresh subagents read the fixes since the tip of round one; step 8
+   table, as their own line. The instances of round one read the fixes since its tip, by `SendMessage`; step 8
    repeats, and after its commit the copy is made ready again: the texts the fixes touched, the base if it
    moved. The last live check runs on the code that ships.
 10. **Show a screen to the owner before the closing steps.** A kit or admin change of look: the address,
@@ -143,8 +150,8 @@ The table in `implementation.md` next to it.
 11. **Bring the set to green.** It starts only where a PR would open: the code 3 with «not ready for a PR»
     names an end-to-end test, a moved base or a folder that cannot be taken apart yet — an open step, an
     untouched footprint, an edited plan. Each is fixed, not bypassed; `--no-pr '<reason>'` is for a branch
-    that is not going into a PR. One more use: the only line left is a path of the footprint the work turned
-    out not to need, and a decision in the progress says why. A round without fixes — the run beside it is the one; with fixes, where
+    that is not going into a PR. A path of the footprint the work turned out not to need is lifted by a decision
+    in the progress: «отказ от», the path and the reason. A round without fixes — the run beside it is the one; with fixes, where
     the set waited for the round and where no second round is due, it runs now, in the background. A red
     is fixed here, while the folder still stands.
 12. **Then write the body of the PR whole, take the folder apart by the last commit and push.** The body is

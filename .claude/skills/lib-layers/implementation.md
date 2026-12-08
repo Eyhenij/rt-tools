@@ -65,8 +65,9 @@ silent about.
   from the receiver lib: a symbol is imported where it is declared, and the permission for that
   subpath is written out as a line in the root linter config.
 - Removing or renaming an export, narrowing a type and removing a public styling token are a
-  breaking edit for a published package: the version is bumped, the unreleased section of the
-  changelog is appended, and this is named in the PR description.
+  breaking edit for a published package: the version is bumped, the commit carries `!` or
+  `BREAKING CHANGE` so the changelog line of the task gets its ⚠, and the PR description names
+  the move for a consumer.
 
 ## What this is checked by
 

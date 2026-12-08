@@ -14,16 +14,22 @@
         }
         @if (filtersTemplate()) {
             <rt-icon-button
+                #filterTrigger
                 rtElem="filter-trigger"
                 qa-dataid="thread-list-filter"
                 icon="filter"
                 variant="secondary"
                 rtPopoverAlign="end"
                 [ariaLabel]="t().uiFilters"
-                [indicator]="filtersActive()"
+                [indicator]="filtersIndicator() && filtersActive()"
                 [rtPopover]="filtersPanel"
                 [rtPopoverSheet]="sheet()"
-                [rtPopoverSheetTitle]="t().uiFilters" />
+                [rtPopoverSheetTitle]="t().uiFilters"
+                [rtPopoverSheetPrimary]="applyTpl"
+                [rtPopoverSheetAction]="resetTpl"
+                [rtPopoverSheetUnsaved]="filtersSheet.marked()"
+                (rtPopoverSheetApply)="onApply()"
+                (rtPopoverClosed)="onFiltersClosed()" />
         }
     </header>
 
@@ -63,9 +69,33 @@
     </ng-template>
 
     <ng-template #filtersPanel>
-        <div rtElem="filters-panel" qa-dataid="thread-list-filters-panel">
+        <div #filtersPanelBox rtElem="filters-panel" qa-dataid="thread-list-filters-panel" (input)="onPanelEdit()" (change)="onPanelEdit()">
             <ng-container [ngTemplateOutlet]="filtersTemplate()?.templateRef ?? null" />
         </div>
+    </ng-template>
+
+    <!-- Главное действие шторки отборов: пишет отметки один раз и закрывает шторку. -->
+    <ng-template #applyTpl>
+        <button
+            #applyButton
+            rtButton
+            type="button"
+            qa-dataid="thread-list-filters-apply"
+            [label]="t().uiApply"
+            [attr.aria-label]="t().uiApply"
+            (click)="onApply()"></button>
+    </ng-template>
+
+    <!-- «Сбросить» значком в шапке шторки, как «×»: снимает отметки, ничего не пишет. -->
+    <ng-template #resetTpl>
+        <rt-icon-button
+            variant="secondary"
+            radius="full"
+            icon="ico-reset"
+            qa-dataid="thread-list-filters-reset"
+            [ariaLabel]="t().uiReset"
+            [disabled]="!canReset()"
+            (clicked)="onReset()" />
     </ng-template>
 
     <ng-template #errorView>

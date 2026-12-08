@@ -257,7 +257,7 @@ describe('Поля выбора в форме', (): void => {
             ['обычное', USUAL],
             ['пустое', EMPTY],
             ['вне границ', OUT_OF_BOUNDS],
-        ])('SC-UKV-2076 — %s значение форма не меняет', async (__: string, saved: TSaved): Promise<void> => {
+        ])('SC-UKV-2188 — %s значение форма не меняет', async (__: string, saved: TSaved): Promise<void> => {
             const fixture: ComponentFixture<IFormHost> = createRtFixture(host, {}, { skipInitialDetect: true });
             fixture.componentInstance.put(saved);
             fixture.detectChanges();
@@ -269,7 +269,7 @@ describe('Поля выбора в форме', (): void => {
         });
     });
 
-    it('SC-UKV-2076 — сигнальную форму открытие не меняет', (): void => {
+    it('SC-UKV-2188 — сигнальную форму открытие не меняет', (): void => {
         const fixture: ComponentFixture<SignalFormHostComponent> = createRtFixture(
             SignalFormHostComponent,
             {},
@@ -288,7 +288,7 @@ describe('Поля выбора в форме', (): void => {
         ['переключатель', PRESS.on, ['value', 'change', 'touched']],
         ['счётчик', PRESS.count, ['value', 'touched']],
         ['радиокнопка', 'rt-radio-button [role="radio"]', ['value', 'change', 'checkedChange', 'touched']],
-    ])('SC-UKV-2077 — порядок вызовов: %s', (_: string, selector: string, order: string[]): void => {
+    ])('SC-UKV-2189 — порядок вызовов: %s', (_: string, selector: string, order: string[]): void => {
         const fixture: ComponentFixture<OrderHostComponent> = createRtFixture(OrderHostComponent);
         const { control, log }: OrderHostComponent = fixture.componentInstance;
         (control as AbstractControl).events.subscribe((event: ControlEvent): void => {
@@ -305,7 +305,7 @@ describe('Поля выбора в форме', (): void => {
         expect(log).toEqual(order);
     });
 
-    it('SC-UKV-2077 — нажатие на выбранную радиокнопку касается, значения не шлёт', (): void => {
+    it('SC-UKV-2189 — нажатие на выбранную радиокнопку касается, значения не шлёт', (): void => {
         const fixture: ComponentFixture<FormControlHostComponent> = createRtFixture(FormControlHostComponent);
         fixture.componentInstance.group.controls.pick.setValue('b');
         const values: unknown[] = [];

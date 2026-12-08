@@ -1,0 +1,14 @@
+<ng-container rtBlock="queue-page">
+    <rt-ai-chat
+        qa-dataid="queue-page-chat"
+        title="Ассистент"
+        placeholder="Спросите что-нибудь"
+        queueLabel="В очереди"
+        [closable]="false"
+        [messages]="messages()"
+        [queue]="queue()"
+        [sending]="sending()"
+        (send)="onSend($event)"
+        (queueRemove)="onQueueRemove($event)"
+        (queueEdit)="onQueueEdit($event)" />
+</ng-container>

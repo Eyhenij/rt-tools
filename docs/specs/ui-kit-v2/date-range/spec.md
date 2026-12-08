@@ -47,7 +47,13 @@ months, presets and a summary of the chosen days.
   A click into the text does not open it: the person may be typing.
 
 - **The panel shows two months side by side, and paging moves both by a month.** The first month is
-  the month of the start, or of today when the field is empty.
+  the month of the start, or of today when the field is empty. In a window narrower than 860px the
+  popup shows one month and pages by one: two months (814px) do not fit there.
+
+- **The popup panel stays inside the window.** The popover is pushed in from the edge of the window
+  and, in a window lower than the panel, shrinks to the free height and scrolls. It stands under the
+  field by its end edge, or by its start edge when the end does not fit. Opening puts the focus on
+  the day the arrows move from; closing returns a focus left without a place to the button.
 
 - **The first click picks the start, and the second picks the end.** Until the second click the days
   between the start and the day under the pointer are marked as the future range. A second click on
@@ -70,10 +76,13 @@ months, presets and a summary of the chosen days.
   and a week, PageUp and PageDown by a month, Home and End to the edges of the week; Enter picks the
   start and then the end, as a click does.
 
-- **On a phone the panel opens in the kit's bottom sheet with one month.** The presets stand
-  on top in one row that scrolls round, the days are 44px under a finger, and the summary shows the number of
-  days. The phone sign is the breakpoints service's, as elsewhere in the kit; the input `sheet`
-  switches the sheet off.
+- **In a window up to 600px the panel opens in the kit's bottom sheet with one month.** The presets
+  stand on top in one row that scrolls round, the days are 44px under a finger, and the summary
+  shows the number of days. The threshold is the field's own, not the 480px of the other kit
+  fields, by the owner's choice: below 600px the popup with one month (510px) would cover almost
+  the whole window. The input
+  `sheet` switches the sheet off; so does the token `RT_POPOVER_SHEET` set to `false`, and then in a
+  window narrower than 520px the popup with one month does not fit the window.
 
 - **In the period panel the month title of each calendar is a button that opens the month grid.**
   The month grid shows four months in a row with the year and paging by year in the header.
@@ -139,8 +148,9 @@ Not applicable: the kit is not indexed.
 
 ### Mobile layout
 
-On a narrow screen the panel opens in the bottom sheet with one month, the presets in a row that
-scrolls sideways, days of 44px and the day count in the footer. The panel keeps 20px at the sides.
+In a window up to 600px the panel opens in the bottom sheet with one month, the presets in a row
+that scrolls sideways, days of 44px and the day count in the footer. The panel keeps 20px at the
+sides. From 601px to 859px the popup shows one month, from 860px two.
 
 ### Several objects
 
@@ -165,3 +175,5 @@ None.
 - 2026-09-30 — written by the task RT-2373 of the epic RT-2370, which gives the kit a range field.
 - 2026-11-04 — the task RT-2895 adds the month and year grids and the 20px side padding in the
   bottom sheet.
+- 2026-12-02 — the task RT-3813 keeps the popup inside the window: one month below 860px, the sheet
+  up to 600px, the height fitted to a low window and the focus held by the field.

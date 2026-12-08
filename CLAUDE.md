@@ -1,5 +1,10 @@
 # CLAUDE.md
 
+**On a task branch, first action of the session and again after every compaction:
+load the rules `task-flow` and `task-delivery-loop` by the Skill tool before any other call.** A
+question, a read and a one-line edit wait for them too. On the main branch they are loaded when work starts, before
+the first edit. A role the session starts does not load them.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
@@ -67,7 +72,9 @@ pnpm run check:kit-weight
 
 # Where the time of agent sessions goes: the journals of this working copy, or the one named by
 # `--file`; `--steps` — the steps of the task flow, `--branches <keys>` — the mean of a task,
-# `--since`, `--until`, `--by-branch`, `--json`. It prints numbers and no text of a message
+# `--since`, `--until`, `--by-branch`, `--json`; `--rules` — instead, how many starts, a launch or a
+# compaction, loaded `task-flow` and `task-delivery-loop` before the first call that went through.
+# It prints numbers and no text of a message
 pnpm run session:time
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;
@@ -78,7 +85,7 @@ pnpm run serve:api     # the receiver, port 3000, the local database
 pnpm run serve:admin   # the admin panel, port 4200
 
 # The end-to-end suite's stand: production builds on ports 3310 and 4310 with a seeded database
-# of their own. It takes no working ports — on it one looks at what the working database lacks
+# of their own. It lies in the container of `serve:db`; `E2E_DB_PORT` is for a port another copy holds
 pnpm run serve:stand
 
 # Run Storybook
@@ -89,7 +96,7 @@ pnpm run graph
 
 # The archive record of the branch from its task folder and the body of the PR; the folder leaves the
 # disk and the index. Its inputs and refusals — the rule archive-record
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 
 # Rebuild the code graphs: the root one and one per directory under projects/, apps/ and libs/.
 # Only graph.json goes into history; how a session reads them is the pattern task-flow-graph

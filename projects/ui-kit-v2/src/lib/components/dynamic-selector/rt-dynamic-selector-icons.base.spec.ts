@@ -47,7 +47,7 @@ function clearButton<T>(fixture: ComponentFixture<T>): RtIconButtonComponent | u
 }
 
 describe('RtDynamicSelectorIconsBase — новые входы значков', (): void => {
-    it('SC-UKV-2110 — глиф на входе побеждает имя кита из настроек', (): void => {
+    it('SC-UKV-2209 — глиф на входе побеждает имя кита из настроек', (): void => {
         const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
             SelectorHostComponent,
             {},
@@ -60,7 +60,7 @@ describe('RtDynamicSelectorIconsBase — новые входы значков', 
         expect(clearButton(fixture)?.icon()).toBeNull();
     });
 
-    it('SC-UKV-2108 — без нового входа очистка рисует имя кита из настроек', (): void => {
+    it('SC-UKV-2207 — без нового входа очистка рисует имя кита из настроек', (): void => {
         const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
             SelectorHostComponent,
             {},
@@ -76,7 +76,7 @@ describe('RtDynamicSelectorIconsBase — новые входы значков', 
         expect(clearButton(fixture)?.glyph()).toBeNull();
     });
 
-    it('SC-UKV-2110 — входы значков остаются членами класса динамического поля', (): void => {
+    it('SC-UKV-2209 — входы значков остаются членами класса динамического поля', (): void => {
         const fixture: ComponentFixture<InputHostComponent> = createRtFixture(InputHostComponent, {}, { providers: [provideRouter([])] });
         const input: RtDynamicInputComponent = fixture.debugElement.children[0].componentInstance as RtDynamicInputComponent;
 
@@ -85,7 +85,7 @@ describe('RtDynamicSelectorIconsBase — новые входы значков', 
         expect(input.invitationButtonGlyph()).toBe('');
     });
 
-    it('SC-UKV-2116 — кнопка приглашения с invitationButtonGlyph="" не рисует значка', (): void => {
+    it('SC-UKV-2214 — кнопка приглашения с invitationButtonGlyph="" не рисует значка', (): void => {
         const fixture: ComponentFixture<InputHostComponent> = createRtFixture(InputHostComponent, {}, { providers: [provideRouter([])] });
         const button: HTMLElement | undefined = qa(fixture, 'dynamic-input-invitation-add')?.nativeElement as HTMLElement | undefined;
 

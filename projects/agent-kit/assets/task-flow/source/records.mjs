@@ -9,35 +9,69 @@
  *   holds(path)        the path is a session record in one of the record directories
  *   said(quote)        a message the owner typed in any of the records holds the quote
  *   entry(path, uuid)  the entry with that uuid in a record of the record directories, or null
- *   approvalFault(mark, planSha, task)  why the approval mark does not hold here, or null
+ *   approvalFault(mark, task)  why the approval mark does not hold the plan text here, or null
+ *   legacyPath(root)   the list of the marks without fingerprints that still hold
  *
  * A record outside these directories is no record of this repository: a path a caller names in
  * `RT_FLOW_TRANSCRIPT` counts only when it lies in one of them.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readdirSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 import { approvalOf, wordOf } from './owner.mjs';
+import { heldText } from './plan-text.mjs';
 import { linesOf } from './session.mjs';
 
 /**
- * Why an approval mark does not hold, or null when it does: the mark names the commit of the plan
- * and the place of the answer — a session record of this repository and the uuid of its entry — and
- * the entry there approves the plan of the task by `approvalOf`, the rule `plan-red` uses too. The
- * move of every reason is the same: run `plan-red`, which finds the answer in the record; the owner
- * is asked only when it finds none.
+ * Why an approval mark does not hold, or null when it does: the mark carries the answer, names the
+ * place of the answer and the plan, and the plan text is the one it was given for. The record and the
+ * answer in it are confirmed once, when `plan-red` writes the mark: a record removed later, or a
+ * compacted one, takes nothing off.
  */
-export function approvalFault(mark, planSha, task, records) {
+export function approvalFault(mark, task) {
     if (!mark || typeof mark.answer !== 'string') return 'there is no approval mark';
+    if (!approvalOf({ type: 'user', message: { role: 'user', content: mark.answer } }, task)) return 'the answer of the mark approves no plan of the task';
     if (!mark.place?.record || !mark.place?.uuid) return 'the approval mark names no place of the answer';
-    if (mark.plan !== planSha) return 'the approval mark names another commit of the plan';
-    if (!records.holds(mark.place.record)) return 'the place of the answer is not a session record of this repository';
-    if (!existsSync(mark.place.record)) return 'the session record of the answer is gone';
-    const entry = records.entry(mark.place.record, mark.place.uuid);
-    if (!entry) return 'the session record no longer holds the entry of the answer';
-    if (!approvalOf(entry, task)) return 'the entry at the place is no approving answer of the owner';
-    return null;
+    return fingerprintFault(mark, task);
+}
+
+/** The list of the marks without fingerprints that still hold: written once, by the first call of the plan hook. */
+export const legacyPath = (root = process.cwd()) => {
+    const common = spawnSync('git', ['-C', root, 'rev-parse', '--path-format=absolute', '--git-common-dir'], { encoding: 'utf8' }).stdout.trim();
+    return join(common, 'rt-kit', 'approval-legacy.json');
+};
+
+/**
+ * Why the mark does not hold the plan text: only an edit of plan.md takes it off. A mark holds while
+ * plan.md is not edited on the disk and its committed text has the fingerprint of the mark. A mark of
+ * an older edition holds while the plan text equals the text of its plan commit: with a fingerprint of
+ * the effective plan of that time, or without one — from the list, or before the plan hook wrote it.
+ */
+function fingerprintFault(mark, task) {
+    const again = 'the roles read it again, then a window of the exact form';
+    let path = mark.planPath;
+    if (!mark.planSha256) {
+        // A mark without a fingerprint holds while the plan hook has not listed the marks yet, or from that list.
+        if (!existsSync(legacyPath())) return null;
+        let legacy = [];
+        try {
+            legacy = JSON.parse(readFileSync(legacyPath(), 'utf8'));
+        } catch {
+            legacy = [];
+        }
+        const held = (Array.isArray(legacy) ? legacy : []).find((one) => one?.plan === mark.plan && String(one?.branch ?? '').startsWith(`${task}-`));
+        if (!held) return `the approval mark has no fingerprint and is not in the legacy list: ${again}`;
+        path = held.planPath ?? `docs/tasks/${held.branch}/plan.md`;
+    }
+    if (!path) return 'the approval mark names no path of the plan';
+    const at = heldText(dirname(path));
+    if (!at) return `the branch holds no plan: ${again}`;
+    if (at.edited) return `plan.md is edited after the approval: commit the edit of the plan, then ${again}`;
+    if (mark.planSha256 === at.hash) return null;
+    // Only a mark of the former edition is held by the text of its plan commit: a new one names the start of the work.
+    if ((!mark.planSha256 || 'grillSha256' in mark) && mark.plan && at.sameAt(mark.plan)) return null;
+    return `the plan text changed after the approval: ${again}`;
 }
 
 /** The name of the record directory of a working copy. */
@@ -108,6 +142,6 @@ export function openAt(root) {
         return parse(path).find((e) => e.uuid === uuid) ?? null;
     };
     const api = { dirs, records, holds, said, entry };
-    api.approvalFault = (mark, planSha, task) => approvalFault(mark, planSha, task, api);
+    api.approvalFault = (mark, task) => approvalFault(mark, task);
     return api;
 }

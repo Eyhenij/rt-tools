@@ -323,4 +323,18 @@ report "SC-AK-1983 — a table of processes that failed once does not stop the s
     "$([ "$(wc -l <"$BOX/asked")" -ge 3 ] && echo asked):$(alive half):$code:$([ "$took" -lt 10 ] && echo soon || echo "late ($took)")" asked:gone:143:soon
 rm -rf "$t"
 
+# --- SC-AK-2098 — the number of the run lies in the git directory while the set runs ------------------
+t="$(tree_of "test -s \"\$(git rev-parse --absolute-git-dir)/rt-push-ahead.pid\" && touch $BOX/seen-pid # seen")"
+run "$t"
+report "SC-AK-2098 — a step of the run sees the number of the run" "$code:$([ -e "$BOX/seen-pid" ] && echo seen || echo absent)" 0:seen
+report "SC-AK-2098 — a green run leaves no number" "$([ -e "$t/.git/rt-push-ahead.pid" ] && echo left || echo gone)" gone
+echo x >>"$t/docs/a.md"
+run "$t"
+report "SC-AK-2098 — a run that did not start leaves no number" "$code:$([ -e "$t/.git/rt-push-ahead.pid" ] && echo left || echo gone)" 3:gone
+rm -rf "$t"
+t="$(tree_of "touch $BOX/ready; sleep 30 # long")"
+stopped "$t" TERM 2
+report "SC-AK-2098 — a stopped run leaves no number" "$code:$([ -e "$t/.git/rt-push-ahead.pid" ] && echo left || echo gone)" 143:gone
+rm -rf "$t"
+
 suite_result "the run ahead and its copy"

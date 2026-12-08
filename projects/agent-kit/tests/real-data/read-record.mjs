@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { buildModel } from '../../assets/checks/flow-model.mjs';
-import { approvingAnswer, readRecord, ROLES } from '../../assets/checks/flow-plan.mjs';
+import { approvingAnswer, PATH_ROLES, readRecord } from '../../assets/checks/flow-plan.mjs';
 import { findDeadlocks, measureNudges, measureRefusals, measureTyped } from '../../assets/checks/owner-nudges.mjs';
 import { open, wordOf } from '../../assets/task-flow/source/owner.mjs';
 import { open as openSession } from '../../assets/task-flow/source/session.mjs';
@@ -60,7 +60,7 @@ export function readings(entries, from, to) {
         rmSync(dir, { recursive: true, force: true });
     }
 
-    for (const role of ROLES) {
+    for (const role of PATH_ROLES.full) {
         const calls = entries.flatMap((entry) =>
             entry.type === 'assistant' && Array.isArray(entry.message?.content)
                 ? entry.message.content.filter(

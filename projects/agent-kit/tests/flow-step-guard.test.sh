@@ -260,6 +260,16 @@ expect_reason "window: SC-AK-2052 — отказ ночью называет с�
 - **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" '2198-01-01-ночь\.md'
 no_night
 
+# SC-AK-2192 — окно на замену проверки шага из строки признака; замена другого шага идёт без окна
+B9=RT-9-nosign && R9="$(task_repo "$B9" nosign)" && P9="$R9/docs/tasks/$B9/progress.md"
+progress_text 'этап-идёт' '>' ' ' > "$P9"
+d "window: SC-AK-2192 — замена шага вне признака — без окна" "$(edit_input Edit "$P9" '- [ ] 1.2' '- [ ] 1.2
+
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R9")" PASS
+d "window: SC-AK-2192 — замена шага из признака — окно" "$(edit_input Edit "$P" '- [ ] 1.2' '- [ ] 1.2
+
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" ask
+
 # --- protect: описание task flow и его надстройка ---------------------------------------------
 # Надстройка фикстуры не собирается: `nudge` в описании — образец строкой, а здесь список. Движок
 # с ней не строит модель, и страж судит по описанию пакета — так случаи ниже заодно показывают,
@@ -342,28 +352,22 @@ d "protect: SC-AK-1874 — одобрение вторым ответом окн
 jq -cn '{type:"user",uuid:"a1",message:{role:"user",content:"одобряю план RT-9"}}' > "$(records_dir "$R5")/session.jsonl"
 d "protect: SC-AK-1874 — набранное строчными одобрение пропускает правку движка" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 jq -cn '{type:"user",uuid:"a1",toolUseResult:{answers:{"Одобряешь?":"Одобряю plan.md RT-7"}}}' > "$(records_dir "$R5")/session.jsonl"
-d "protect: SC-AK-1874 — «plan.md» с номером другой задачи — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
+d "protect: SC-AK-2326 — на месте ответа «plan.md» другой задачи — запись не перечитывается, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5" 'Переделай этап 1'
-d "protect: SC-AK-1709 — на месте не одобряющий ответ — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1709 — отказ называет, что на месте нет одобрения" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'no approving answer of the owner'
+d "protect: SC-AK-2326 — на месте не одобряющий ответ — запись не перечитывается, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5" '' a2
-d "protect: SC-AK-1710 — запись без записи с этим uuid — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1710 — отказ называет ход: plan-red" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
-# SC-AK-1875 — отказ велит запустить plan-red и не велит переспрашивать владельца
-expect_reason "protect: SC-AK-1875 — отказ ведёт к plan-red, владельца спрашивают, только если ответа нет" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'ask the owner only when it finds none'
-expect_no_reason "protect: SC-AK-1875 — в отказе нет совета переспросить" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'ask the owner again'
+d "protect: SC-AK-2326 — в записи нет записи с этим uuid — проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5"
 rm -f "$(records_dir "$R5")/session.jsonl"
-d "protect: SC-AK-1730 — запись, снятая очисткой хозяина, — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1730 — отказ называет ход" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
+d "protect: SC-AK-2326 — запись, снятая очисткой хозяина, отметку не снимает" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 OUTSIDE="$(mktemp -d)"
 TMPS+=("$OUTSIDE")
 approve "$R5" "$B5" '' a1 "$OUTSIDE/session.jsonl"
-d "protect: SC-AK-1720 — запись вне каталогов записей одобрения не даёт" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
+d "protect: SC-AK-2326 — место ответа вне каталогов записей: запись сверена при записи отметки, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 # Метка без места — как до этой работы: вне закрытого списка не одобрение.
 printf '{"answer":"Одобряю план RT-9"}\n' > "$R5/.git/rt-kit/approval/$B5.json"
@@ -372,8 +376,7 @@ d "protect: SC-AK-1728 — метка без места вне закрытог�
 # Ветка переписана: план добавляет другой коммит, метка называет прежний.
 approve "$R5" "$B5"
 git -C "$R5" -c user.name=t -c user.email=t@t commit -q --amend -m 'docs: план заново'
-d "protect: SC-AK-1721 — одобрение другого коммита плана — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1721 — отказ называет ход" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
+d "protect: SC-AK-1721 — коммит плана переписан с тем же текстом — проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 # Одобрение дано в другой рабочей копии: его запись лежит в каталоге записей той копии.
 approve "$R5" "$B5"

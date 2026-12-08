@@ -13,4 +13,16 @@ export namespace IRtAiPromptInput {
 
     /** Кнопка строки действий, которую нажали: что она открывает, решает приложение. */
     export type Control = 'model' | 'effort' | 'mode';
+
+    /** Вопрос в очереди: идентификатор приложения и текст. */
+    export interface QueueItem {
+        readonly id: string;
+        readonly text: string;
+    }
+
+    /** Правка вопроса очереди: идентификатор и новый текст, обрезанный по краям. */
+    export interface QueueEdit {
+        readonly id: string;
+        readonly text: string;
+    }
 }

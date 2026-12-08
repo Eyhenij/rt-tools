@@ -65,6 +65,10 @@ for tool in Edit Write; do case_of "$tool в ходе от уведомлени�
 for tool in TaskStop KillShell KillBash CronDelete CronList ToolSearch TaskOutput; do
     case_of "$tool в ходе от уведомления — снятие проходит" "$(pre "$tool")" PASS
 done
+# Список снятия один — rt_takedown_tool в facts-start.sh: гард читает его, а обычный вызов в нём не стоит.
+takedown() { bash -c '. "$1/hooks/facts-start.sh"; rt_takedown_tool "$2" && echo снятие || echo вызов' _ "$ASSETS" "$1"; }
+report 'SC-AK-2387 — TaskStop стоит в общем списке снятия' "$(takedown TaskStop)" снятие
+report 'SC-AK-2387 — Bash в списке снятия не стоит' "$(takedown Bash)" вызов
 
 # --- ход открыт голой остановкой ------------------------------------------------------------------
 fresh; typed 'делай задачу'; typed 'стоп'; ups 'стоп' >/dev/null

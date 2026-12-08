@@ -33,7 +33,8 @@ an item of the refusal at the end of a turn.
 
 ## Rules
 
-- **Exit 8 holds while the code of the head differs from the decision of the plan as the first commit of the plan wrote it.**
+- **Exit 8 holds while the code of the head differs from the decision of the plan text.** The plan text is plan.md of
+  the newest commit that added or changed it; an edit of it takes the approval off, so the approved text is judged.
 - **A place of the modules or the patterns is declared in a file its path names, and a place written to be removed is declared in none.** A comment, an import and a call declare nothing. A short path names the files of the tree that end with it and are no laid-out copy. A place after «отброшено» is not promised; «переезжает в» judges the target.
 - **A suite of an input row stands, carries a scenario number of its row and was touched by the branch or carried the number before.**
 - **A new file of code is named by the modules or by an exact path of the footprint; a suite, a laid-out copy and a text are free.**
@@ -44,6 +45,7 @@ an item of the refusal at the end of a turn.
 - **A lift names the path of a mismatch or the place of a place mismatch, whole or by its tail, or the symbol of a place as the subject of the line with no other path there.** The subject is what stands before the first dash or colon; of `Class.method` the last part lifts too. A line with outgoing numbers lifts only a mismatch of links, and any other line only the rest. A lift of a budget leaves a place and a decrease of the same file standing. A refusal of the coupling command is lifted only as the command itself lifts it.
 - **What was not read is not judged: a plan without a decision, a binary file, a command that did not answer.**
 - **A footprint path with a mask is touched by a file the mask unfolds to: one star holds no slash, two stars hold any.**
+- **A footprint path the code turned out not to need is lifted by the line that lifts a mismatch of the decision.** The line names the path whole or by its tail, a folder with its closing slash, says «отказ от», «waived», «превышение» or «overrun» and gives a reason of two words; it stands among the decisions of the progress or, once the folder is taken apart, in a commit of the branch. Without a reason it lifts nothing.
 - **The measured state and the refusal at the end of a turn name every mismatch, one line each, and how to lift it.**
 
 ## What is out of scope
@@ -71,7 +73,7 @@ Not applicable: a mismatch holds a state, it is no refusal of a call.
 
 ## Data
 
-The plan as its first commit wrote it, the files of the head, the own commits after the plan with
+The plan text, plan.md of the newest commit that added or changed it, the files of the head, the own commits after the plan with
 their texts, the progress at its last version, and the answer of `check-coupling.mjs --base=<revision>`
 kept in `<common directory of git>/rt-kit/coupling`.
 

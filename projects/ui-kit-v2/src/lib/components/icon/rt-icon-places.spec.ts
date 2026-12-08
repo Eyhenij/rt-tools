@@ -385,7 +385,7 @@ describe('Места иконки — один вход', (): void => {
         document.getElementById(RT_ICON_SPRITE_ID)?.remove();
     });
 
-    it('SC-UKV-2105 — старый вход под стратегией font рисует рисунок кита', (): void => {
+    it('SC-UKV-2204 — старый вход под стратегией font рисует рисунок кита', (): void => {
         const select: ComponentFixture<RtSelectComponent<string>> = mount(
             RtSelectComponent<string>,
             { options: [], iconLeft: 'search' },
@@ -395,13 +395,13 @@ describe('Места иконки — один вход', (): void => {
         expect(drawn(select)).toEqual({ kit: 'search', ligature: null });
     });
 
-    it('SC-UKV-2115 — строчное имя кита со знаком в шрифте под font рисуется лигатурой', (): void => {
+    it('SC-UKV-2213 — строчное имя кита со знаком в шрифте под font рисуется лигатурой', (): void => {
         const button: ComponentFixture<RtIconButtonComponent> = mount(RtIconButtonComponent, { glyph: 'info', ariaLabel: 'i' }, FONT);
 
         expect(drawn(button)).toEqual({ kit: null, ligature: 'info' });
     });
 
-    it('SC-UKV-2119 — у прежнего входа-глифа имя кита по-прежнему побеждает', (): void => {
+    it('SC-UKV-2217 — у прежнего входа-глифа имя кита по-прежнему побеждает', (): void => {
         const button: ComponentFixture<RtIconButtonComponent> = mount(RtIconButtonComponent, {
             icon: 'search',
             glyph: 'pets',
@@ -411,13 +411,13 @@ describe('Места иконки — один вход', (): void => {
         expect(drawn(button)).toEqual({ kit: 'search', ligature: null });
     });
 
-    it('SC-UKV-2120 — имя кита без знака в шрифте под font рисуется рисунком кита', (): void => {
+    it('SC-UKV-2218 — имя кита без знака в шрифте под font рисуется рисунком кита', (): void => {
         const button: ComponentFixture<RtIconButtonComponent> = mount(RtIconButtonComponent, { glyph: 'users', ariaLabel: 'i' }, FONT);
 
         expect(drawn(button)).toEqual({ kit: 'users', ligature: null });
     });
 
-    it('SC-UKV-2103 — значок начала выбора и кнопка-значок с history рисуют один рисунок по map-first', (): void => {
+    it('SC-UKV-2202 — значок начала выбора и кнопка-значок с history рисуют один рисунок по map-first', (): void => {
         const select: ComponentFixture<RtSelectComponent<string>> = mount(
             RtSelectComponent<string>,
             { options: [], startGlyph: 'history' },
@@ -433,7 +433,7 @@ describe('Места иконки — один вход', (): void => {
         expect(drawn(select).kit).not.toBeNull();
     });
 
-    it('SC-UKV-2104 — значок начала выбора и кнопка-значок с history рисуют одну лигатуру по font', (): void => {
+    it('SC-UKV-2203 — значок начала выбора и кнопка-значок с history рисуют одну лигатуру по font', (): void => {
         const select: ComponentFixture<RtSelectComponent<string>> = mount(
             RtSelectComponent<string>,
             { options: [], startGlyph: 'history' },
@@ -445,13 +445,13 @@ describe('Места иконки — один вход', (): void => {
         expect(drawn(button)).toEqual({ kit: null, ligature: 'history' });
     });
 
-    it('SC-UKV-2114 — имя кита с дефисом без пары под font у поля остаётся рисунком', (): void => {
+    it('SC-UKV-2212 — имя кита с дефисом без пары под font у поля остаётся рисунком', (): void => {
         const field: ComponentFixture<RtInputComponent> = mount(RtInputComponent, { startGlyph: 'calendar-2' }, FONT);
 
         expect(drawn(field)).toEqual({ kit: 'calendar-2', ligature: null });
     });
 
-    it('SC-UKV-2121 — выбор только со значком начала строкой несёт метку поля со значком', (): void => {
+    it('SC-UKV-2219 — выбор только со значком начала строкой несёт метку поля со значком', (): void => {
         const select: ComponentFixture<RtSelectComponent<string>> = mount(RtSelectComponent<string>, {
             options: [],
             floatingLabel: 'Город',
@@ -463,12 +463,12 @@ describe('Места иконки — один вход', (): void => {
         expect(host.querySelector('.rt-select__icon-left')).not.toBeNull();
     });
 
-    it.each(PLACES)('SC-UKV-2106 — новый вход места $place рисует по стратегии', (entry: IPlaceCase): void => {
+    it.each(PLACES)('SC-UKV-2205 — новый вход места $place рисует по стратегии', (entry: IPlaceCase): void => {
         expect(ligatures(mountPlace(entry, bind(entry.glyph, 'pets')), entry.within)).toContain('pets');
     });
 
     it.each(PLACES.filter((entry: IPlaceCase): boolean => entry.old !== null))(
-        'SC-UKV-2107 — у места $place новый вход побеждает старый',
+        'SC-UKV-2206 — у места $place новый вход побеждает старый',
         (entry: IPlaceCase): void => {
             const inputs: string = `${bind(entry.old ?? '', 'star')} ${bind(entry.glyph, 'pets')}`;
             const fixture: ComponentFixture<unknown> = mountPlace(entry, inputs);
@@ -478,7 +478,7 @@ describe('Места иконки — один вход', (): void => {
         }
     );
 
-    it('SC-UKV-2108 — пустая таблица без нового входа рисует значок кита inbox', (): void => {
+    it('SC-UKV-2207 — пустая таблица без нового входа рисует значок кита inbox', (): void => {
         const table: IPlaceCase = PLACES.find((entry: IPlaceCase): boolean => entry.place === 'rt-table') as IPlaceCase;
         const empty: HTMLElement | null = (mountPlace(table, '', FONT).nativeElement as HTMLElement).querySelector('rt-empty-state');
 
@@ -486,7 +486,7 @@ describe('Места иконки — один вход', (): void => {
         expect(empty?.querySelector('.rt-icon__glyph')).toBeNull();
     });
 
-    it.each(OLD_INPUTS)('SC-UKV-2109 — старый вход %s · %s помечен устаревшим', (file: string, old: string, glyph: string): void => {
+    it.each(OLD_INPUTS)('SC-UKV-2208 — старый вход %s · %s помечен устаревшим', (file: string, old: string, glyph: string): void => {
         const doc: string = docOf(file, old);
 
         expect(doc).toContain('@deprecated');

@@ -126,6 +126,7 @@
                                             {{ t().chatMessageDeleted }}
                                         </p>
                                     } @else {
+                                        <rt-chat-quote [quote]="m.quote" />
                                         @if (m.delta) {
                                             <rt-delta-view rtElem="message-text" qa-dataid="chat-message-text" [delta]="m.delta" />
                                         } @else {
@@ -259,7 +260,7 @@
                 <div rtElem="composer-bar" qa-dataid="chat-composer-bar">
                     <ng-container [rtSlotOutlet]="composerBarSlots()" />
                 </div>
-                @if (messenger()) {
+                @if (promptReply()) {
                     <!-- Поле ответа мессенджера: одна рамка, скрепка и кнопки потребителя внутри неё слева -->
                     <input
                         #composerFileEl

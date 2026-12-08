@@ -7,6 +7,10 @@
  *   node tools/session-time.mjs --since 2026-11-21 --until 2026-11-24
  *   node tools/session-time.mjs --by-branch --steps --json
  *
+ * `--rules` prints instead the share of starts — a launch or a compaction — in which the rules of the
+ * beginning were loaded before the first call that went through; what counts is said in
+ * `session-time-rules.mjs`.
+ *
  * `--branches RT-1,RT-2` prints the mean active minutes of these tasks, and the mean of every category:
  * it is the number the milestone of the epic is judged by. A task is all the branches that start with
  * its key. With `--steps` it also leaves only these branches in the steps. A task cut by the period is
@@ -34,6 +38,7 @@ import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
 import { CATEGORIES, OWNER, activeOf, eventOf, gapsOf, measure, reportOf } from './session-time-model.mjs';
+import { rulesLines, rulesOf } from './session-time-rules.mjs';
 import { LACKS, STEPS, endsOf, noteEnds, stepsOf, stepsReport } from './session-time-steps.mjs';
 
 const fail = (message) => {
@@ -57,12 +62,13 @@ const keysOf = (value) => {
 };
 
 function parseArgs(argv) {
-    const args = { files: [], since: null, until: null, branches: null, byBranch: false, steps: false, json: false };
+    const args = { files: [], since: null, until: null, branches: null, byBranch: false, steps: false, rules: false, json: false };
     for (let i = 0; i < argv.length; i += 1) {
         const name = argv[i];
         if (name === '--') continue;
         if (name === '--by-branch') args.byBranch = true;
         else if (name === '--steps') args.steps = true;
+        else if (name === '--rules') args.rules = true;
         else if (name === '--json') args.json = true;
         else {
             const value = argv[(i += 1)] ?? '';
@@ -209,6 +215,21 @@ const files = ordered(args.files.length > 0 ? args.files : ownJournals());
 if (files.length === 0) fail('no journal found for this working copy: name one by --file');
 const from = args.since ? Date.parse(`${args.since}T00:00:00`) : -Infinity;
 const to = args.until ? Date.parse(`${args.until}T23:59:59.999`) : Infinity;
+
+if (args.rules) {
+    const journals = [];
+    for (const file of files) {
+        const records = [];
+        for await (const line of createInterface({ input: createReadStream(file, 'utf8'), crlfDelay: Infinity })) {
+            const record = line.trim() === '' ? null : parsed(line);
+            if (record && typeof record === 'object') records.push(record);
+        }
+        journals.push(records);
+    }
+    const table = rulesOf(journals);
+    console.log(args.json ? JSON.stringify(table) : rulesLines(table).join('\n'));
+    process.exit(0);
+}
 
 const { all, store } = await readAll(files);
 const gaps = all.filter((gap) => gap.to >= from && gap.to <= to);

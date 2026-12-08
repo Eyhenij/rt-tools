@@ -138,3 +138,13 @@ Then the sign recognises it, together with the runner's own flags and arguments;
 list — a print of the line or a foreign command — is not counted as a call
 
 Covered: `projects/agent-kit/tests/cmd-bound.test.sh`.
+
+### SC-AK-2277 — a variable word after a runner does not hide the call
+
+Given the command runs git through `env` with a variable word — `$C`, `"$C"`, `${C}`, with flags or after a
+separator
+When a guard asks whether the call stands in the line
+Then the sign recognises it as the same call; `$=C`, a command substitution and a print of the form are not
+counted as a call
+
+Covered: `projects/agent-kit/tests/cmd-bound.test.sh`.

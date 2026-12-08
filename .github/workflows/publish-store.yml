@@ -8,6 +8,12 @@ on:
                 required: true
                 default: 'patch'
 
+# Журнал выпуска спрашивает у хоста заголовок PR, а токен дерева по умолчанию PR не читает.
+# Метку и коммит версии пушит учётка шага checkout, публикацию делает NPM_TOKEN.
+permissions:
+    contents: read
+    pull-requests: read
+
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
     cancel-in-progress: true
@@ -47,6 +53,8 @@ jobs:
                   sudo apt-get install jq
 
             - name: Update version
+              env:
+                  GH_TOKEN: ${{ github.token }}
               run: |
                   node update-version-store.cjs ${{ github.event.inputs.version }}
                   pnpm run changelog:store

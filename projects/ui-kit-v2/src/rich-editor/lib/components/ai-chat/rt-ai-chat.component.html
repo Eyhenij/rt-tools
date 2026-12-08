@@ -2,8 +2,8 @@
     @if (isThreadColumn()) {
         <aside rtElem="thread-column" qa-dataid="ai-chat-thread-column" [attr.aria-label]="t().aiThreads">
             <div rtElem="column-head">
-                <span rtElem="column-title" [rtMod]="{ readonly: readonly() }">{{ t().aiThreads }}</span>
-                <ng-container [ngTemplateOutlet]="readonly() ? null : newThreadButton" />
+                <span rtElem="column-title" [rtMod]="{ readonly: locked() }">{{ t().aiThreads }}</span>
+                <ng-container [ngTemplateOutlet]="locked() ? null : newThreadButton" />
             </div>
             <ng-container [ngTemplateOutlet]="threadList" />
         </aside>
@@ -23,15 +23,15 @@
                     (clicked)="onToggleThreads()" />
             }
 
-            <div rtElem="heading" [rtMod]="{ readonly: readonly() }">
-                <span rtElem="title" qa-dataid="ai-chat-title" [rtMod]="{ readonly: readonly() }">
+            <div rtElem="heading" [rtMod]="{ readonly: locked() }">
+                <span rtElem="title" qa-dataid="ai-chat-title" [rtMod]="{ readonly: readonlySign() }">
                     <span rtElem="title-name">
                         @if (!isThreadPage()) {
                             <rt-icon name="sparkle" size="sm" color="primary" aria-hidden="true" />
                         }
                         {{ isThreadPage() ? t().aiThreads : titleText() }}
                     </span>
-                    <ng-container [ngTemplateOutlet]="readonly() ? readonlyTag : null" />
+                    <ng-container [ngTemplateOutlet]="readonlySign() ? readonlyTag : null" />
                 </span>
                 @if (!isThreadPage() && subtitle()) {
                     <span rtElem="subtitle" qa-dataid="ai-chat-subtitle">{{ subtitle() }}</span>
@@ -61,7 +61,7 @@
                         (clicked)="onToggleThreads()" />
                 }
                 @if (!isThreadColumn()) {
-                    <ng-container [ngTemplateOutlet]="readonly() ? null : newThreadButton" />
+                    <ng-container [ngTemplateOutlet]="locked() ? null : newThreadButton" />
                 }
                 @if (closable()) {
                     <rt-icon-button
@@ -109,6 +109,9 @@
                                     <span rtElem="time">{{ message.time }}</span>
                                 }
                             </div>
+                            <ng-container
+                                [ngTemplateOutlet]="message.failure && !unavailable() ? failureLine : null"
+                                [ngTemplateOutletContext]="{ $implicit: message }" />
                             @if (copyable() && message.text) {
                                 <div rtElem="question-actions" qa-dataid="ai-chat-question-actions">
                                     <rt-ai-chat-copy [text]="message.text" />
@@ -121,7 +124,7 @@
                             [message]="message"
                             [copyable]="copyable()"
                             [sending]="sending()"
-                            [readonly]="readonly()"
+                            [readonly]="readonlySign()"
                             [extra]="extraTemplate()?.templateRef ?? null"
                             [expanded]="openRuns().has(message.id)"
                             (expandedChange)="onToggleRun(message.id, $event)"
@@ -159,8 +162,9 @@
                 <p rtElem="disclaimer" qa-dataid="ai-chat-disclaimer" [rtMod]="{ above: true }">{{ disclaimerText() }}</p>
             }
 
-            <ng-container [ngTemplateOutlet]="readonly() ? null : composerField" />
-            <ng-container [ngTemplateOutlet]="readonly() ? readonlyNotice : null" />
+            <ng-container [ngTemplateOutlet]="locked() ? null : composerField" />
+            <ng-container [ngTemplateOutlet]="readonlySign() ? readonlyNotice : null" />
+            <ng-container [ngTemplateOutlet]="unavailable() ? unavailableNoticeField : null" />
 
             @if (disclaimerText() && !disclaimerAbove()) {
                 <p rtElem="disclaimer" qa-dataid="ai-chat-disclaimer">{{ disclaimerText() }}</p>
@@ -170,6 +174,16 @@
 </ng-container>
 
 <!-- Подпись автора вынесена в заготовку: ветка в пузыре подняла бы сложность шаблона за предел. -->
+<!-- Строка сбоя через шаблон, а не ветку: ветка в ленте переводит шаблон за предел сложности -->
+<ng-template #failureLine let-message>
+    <rt-ai-chat-failure
+        qa-dataid="ai-chat-question-failure"
+        [failure]="message.failure"
+        [disabled]="sending()"
+        [readonly]="readonly()"
+        (retried)="questionRetry.emit(message.id)" />
+</ng-template>
+
 <ng-template #authorLabel>
     <ng-container rtBlock="rt-ai-chat">
         <span rtElem="author">{{ t().aiYou }}</span>
@@ -194,10 +208,14 @@
             [usage]="usage()"
             [usageHint]="usageHint()"
             [sending]="sending()"
+            [queue]="queue()"
+            [queueLabel]="queueLabel()"
             [(text)]="draft"
             (submitted)="onSubmitted($event)"
             (stopped)="onStop()"
-            (controlPicked)="controlPicked.emit($event)" />
+            (controlPicked)="controlPicked.emit($event)"
+            (queueRemove)="queueRemove.emit($event)"
+            (queueEdit)="queueEdit.emit($event)" />
     </ng-container>
 </ng-template>
 
@@ -205,6 +223,14 @@
     <ng-container rtBlock="rt-ai-chat">
         <div rtElem="readonly-notice" qa-dataid="ai-chat-readonly-notice">
             <rt-message severity="info" live="status">{{ t().aiReadOnlyNotice }}</rt-message>
+        </div>
+    </ng-container>
+</ng-template>
+
+<ng-template #unavailableNoticeField>
+    <ng-container rtBlock="rt-ai-chat">
+        <div rtElem="unavailable-notice" qa-dataid="ai-chat-unavailable-notice">
+            <rt-message severity="warning" icon="warning" live="status">{{ unavailableNotice() }}</rt-message>
         </div>
     </ng-container>
 </ng-template>

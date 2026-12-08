@@ -73,23 +73,22 @@
                     <span sheetHeader rtElem="sheet-title" qa-dataid="date-picker-sheet-title">{{ sheetTitle() }}</span>
                 }
                 <!--
-                    Время и дата со временем уходят значением по кнопке: она стоит справа в шапке шторки,
-                    и набранное без неё шторка перед закрытием спрашивает. Дата без времени выбирается
-                    касанием дня, кнопки у неё нет.
+                    Значение уходит по кнопке на всю ширину подвала шторки, касание дня его только
+                    отмечает; выбранное и не применённое шторка перед закрытием спрашивает. Над кнопкой
+                    стоит отмеченное, у времени — время барабана.
                 -->
-                @if (type() !== 'date') {
-                    <button
-                        sheetAction
-                        rtButton
-                        type="button"
-                        size="sm"
-                        appearance="filled"
-                        qa-dataid="date-picker-sheet-apply"
-                        [label]="type() === 'time' ? t().uiDone : t().uiApply"
-                        [attr.aria-label]="type() === 'time' ? t().uiDone : t().uiApply"
-                        [disabled]="!(sheetPanel()?.canApply() ?? false)"
-                        (click)="sheetPanel()?.apply()"></button>
+                @if (sheetPanel()?.sheetInfo(); as info) {
+                    <span sheetInfo qa-dataid="date-picker-sheet-info" aria-live="polite">{{ info }}</span>
                 }
+                <button
+                    sheetPrimary
+                    rtButton
+                    type="button"
+                    qa-dataid="date-picker-sheet-apply"
+                    [label]="type() === 'time' ? t().uiDone : t().uiApply"
+                    [attr.aria-label]="type() === 'time' ? t().uiDone : t().uiApply"
+                    [disabled]="!(sheetPanel()?.canApply() ?? false)"
+                    (click)="sheetPanel()?.apply()"></button>
                 @if (sheetOpen()) {
                     <rt-date-panel
                         #sheetPanel

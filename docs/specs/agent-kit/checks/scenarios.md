@@ -266,17 +266,6 @@ came together, three skips by the skip code and two broken cases refusing with c
 line of its own. Before the edit all six returned zero, and the check stood in the gate set without
 ever checking a thing.
 
-### SC-AK-680 — the release journal is split by the move that grows it
-
-Given the release journal outgrew the length limit of a document
-When a new edition is released
-Then the old releases leave into a separate file by the same commit that raised the edition:
-measured at the push, the journal stopped the push of the whole tree — and not for whoever grew it.
-The journal is counted formatted, and the split writes it formatted: the split of 0.23.1 counted
-500 unformatted lines, and the formatter made them 501
-
-Covered: `tools/tests/changelog-split.test.sh`.
-
 ### SC-AK-678 — a check declares a skip by the exit code, not by a line of output
 
 Given the check has nothing to look at: there is no subject, the address is not set, the address is

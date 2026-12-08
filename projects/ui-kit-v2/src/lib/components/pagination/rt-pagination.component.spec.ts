@@ -220,7 +220,7 @@ describe('RtPaginationComponent', (): void => {
         expect(textOf(qa(fixture, 'pagination-range'))).toBe('21–40 of 60');
     });
 
-    it('SC-UKV-2118 — кнопка «назад» с prevGlyph="" ссылается на символ chevron-left', (): void => {
+    it('SC-UKV-2216 — кнопка «назад» с prevGlyph="" ссылается на символ chevron-left', (): void => {
         const fixture: ComponentFixture<RtPaginationComponent> = setup({
             pageModel: page({ pageNumber: 2, totalCount: 60 }),
             prevGlyph: '',

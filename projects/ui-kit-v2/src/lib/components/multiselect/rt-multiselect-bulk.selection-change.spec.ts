@@ -86,12 +86,17 @@ describe('Мультиселект — selectionChange на «Показать �
         expect(events[1]).toBe(formValues[1]);
     });
 
-    it('SC-UKV-1709 — «Сбросить» в подвале шторки даёт событие, отключённое значение остаётся', (): void => {
+    it('SC-UKV-1709 — «Сбросить» в шапке шторки и «Готово» дают событие, отключённое значение остаётся', (): void => {
         const { fixture, events, formValues }: ISetup = setup(true, ['msk', 'msq'], 'list');
         (qa(fixture, 'multiselect-trigger')?.nativeElement as HTMLElement).click();
         settle(fixture);
 
-        click('[qa-dataid="multiselect-sheet-reset"]');
+        click('[qa-dataid="multiselect-sheet-reset"] button');
+        settle(fixture);
+
+        expect(events).toEqual([]);
+
+        click('[qa-dataid="multiselect-sheet-done"]');
         settle(fixture);
 
         expect(events).toEqual([['msq']]);

@@ -1,6 +1,6 @@
 # The dispatcher of the agent's events
 
-**Status:** in force · **Revision:** 2026-12-01 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** `layout` — the record of the declaration is written by the layout
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -73,11 +73,19 @@ edit guards and the turn-closing guards.
 - **The answers of several branches reach the agent as one object.** Objects printed one after
   another are no longer one answer, and the agent reads them as raw text: the laws and the handover
   of a session start arrived cut. The texts of the context and of the system message are joined by an
-  empty line, the plain text of a branch goes into the context after the contexts of the objects,
-  and the other fields are taken in the order of the branches. An answer that parses but is not an
-  object — `null`, an array, `true` — is taken as plain text. An event without a context field keeps
-  the text in the system message. A single answer is given out as it is, with its trailing line
-  breaks folded into one; where the agent has no parser, the answers are glued as before.
+  empty line, the plain text of a branch goes into the context in the place of its branch, never
+  after the objects, and the other fields are taken in the order of the branches. An answer that
+  parses but is not an object — `null`, an array, `true` — is taken as plain text. An event without a
+  context field keeps the text in the system message. A single answer is given out as it is, with its
+  trailing line breaks folded into one, except at the start, where even one answer becomes an object
+  with the context field; where the agent has no parser, the answers are glued as before.
+- **Before a compaction the answers of the branches stay plain text, the order line first.** The
+  host passes plain text to the summary as its instructions, and a system message reaches the session
+  and misses the summary; see `start-output`.
+- **At the start the branches go in the order of their declared places, and elsewhere by file name;
+  names are compared by bytes.** A branch declares its place by `# rt-start: <place> <ceiling>`, and
+  one with no place goes after every one with a place. The byte order keeps one tree answering in one
+  order on every machine, whatever its locale.
 - **What is laid out and needs a record in the setting of the agent reaches it.** A guard is called
   not by a file but by a record, and one laid out without it is indistinguishable from a working one
   from outside: the file lies there, it is committed, the audit is green — and the call its body is
@@ -253,8 +261,8 @@ edit guards and the turn-closing guards.
 - A hook wired past the dispatcher: it runs under no limit of a branch, and on a command that runs no
   code it passes.
 - A node of volta, fnm or a package manager: it is not searched, and the owner adds it to PATH.
-- The order of the branches inside an event: it is derived from the file names and does not count as a
-  separate agreement.
+- The order of the branches inside an event other than the start: it is derived from the file names
+  and does not count as a separate agreement.
 - Merging guards into one file: what changes is the entry point, not the construction.
 - Returning into the setting a record the tree took out of it: the layout says what is missing and does
   not restore what was removed by the decision of the tree.
@@ -312,11 +320,16 @@ Not applicable.
 
 ## Open questions
 
-- `Q-D-1` — the order of the branches inside an event is derived from the file names. While there are
-  few branches this is unnoticeable; whether a declared order will be needed the first case will show,
-  when it matters to two branches which comes first.
+- `Q-D-1` — the order of the branches inside an event other than the start is derived from the file
+  names. While there are few branches this is unnoticeable; whether a declared order will be needed
+  the first case will show, when it matters to two branches which comes first. For the start it is
+  closed: the start hooks declare their places.
 
 ## History of changes
+
+- 2026-12-06 — task RT-3965: the start branches go in their declared places by bytes, every start
+  answer is an object with the context field, and the answers before a compaction stay plain text.
+  Scenarios SC-AK-2381, SC-AK-2382 and SC-AK-2385, held by the subdomain `start-output`.
 
 - 2026-12-01 — task RT-3832: the dispatcher refused the permission window of nothing but a branch
   that said so, and past a limit or with a broken neighbour it opened. Scenario SC-AK-2070.

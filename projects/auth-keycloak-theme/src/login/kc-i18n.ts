@@ -4,8 +4,11 @@ import { i18nBuilder } from 'keycloakify/login/i18n/noJsx';
 /**
  * The page texts are the Keycloak messages themselves, so the screen says what the realm mails say.
  * The theme adds words of its own only where Keycloak has none: the password requirements, which it
- * names only as refusals, the password placeholders, the provider row of the registration and the
- * Russian refusal for a password equal to the address. The Keycloakify build puts these messages
+ * names only as refusals, the password placeholders of the sign-in, the registration and the new
+ * password, the provider row of the registration and the Russian refusal for a password equal to the
+ * address. One text replaces a Keycloak message on its page: the logout page says that leaving signs
+ * out of every application of the browser, which Keycloak's question does not say; the message itself
+ * stays as it is for the pages the theme does not draw. The Keycloakify build puts these messages
  * into the theme bundle of the server too, so a refusal Keycloak renders reads them.
  *
  * Every locale the theme ships carries the full set. A locale left out takes the English set of the
@@ -28,6 +31,8 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: 'Enter the password',
             rtPasswordConfirmPlaceholder: 'Repeat the password',
             rtRegisterProviders: 'Or sign up with',
+            rtPasswordNewPlaceholder: 'Enter a new password',
+            rtLogoutConfirmText: 'You will be signed out of every application in this browser.',
             invalidPasswordNotEmailMessage: 'Invalid password: must not be equal to the email.',
             registerTitle: 'Register',
         },
@@ -44,6 +49,8 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: 'Введите пароль',
             rtPasswordConfirmPlaceholder: 'Повторите пароль',
             rtRegisterProviders: 'Или зарегистрируйтесь через',
+            rtPasswordNewPlaceholder: 'Введите новый пароль',
+            rtLogoutConfirmText: 'Вы выйдете из аккаунта во всех приложениях в этом браузере.',
             invalidPasswordNotEmailMessage: 'Некорректный пароль: пароль не должен совпадать с почтой.',
             registerTitle: 'Регистрация',
         },
@@ -60,6 +67,8 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: 'Passwort eingeben',
             rtPasswordConfirmPlaceholder: 'Passwort wiederholen',
             rtRegisterProviders: 'Oder registrieren mit',
+            rtPasswordNewPlaceholder: 'Neues Passwort',
+            rtLogoutConfirmText: 'Sie werden in diesem Browser von allen Anwendungen abgemeldet.',
             invalidPasswordNotEmailMessage: 'Ungültiges Passwort: darf nicht identisch mit der E-Mail-Adresse sein.',
             registerTitle: 'Registrierung',
         },
@@ -78,6 +87,9 @@ const { getI18n } = i18nBuilder
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             rtPasswordConfirmPlaceholder: 'กรอกรหัสผ่านอีกครั้ง',
             rtRegisterProviders: 'หรือลงทะเบียนด้วย',
+            // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
+            rtPasswordNewPlaceholder: 'กรอกรหัสผ่านใหม่',
+            rtLogoutConfirmText: 'คุณจะออกจากระบบทุกแอปพลิเคชันในเบราว์เซอร์นี้',
             invalidPasswordNotEmailMessage: 'รหัสผ่านไม่ถูกต้อง: ต้องไม่เหมือนกับอีเมล',
             registerTitle: 'ลงทะเบียน',
         },
@@ -94,6 +106,8 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: '输入密码',
             rtPasswordConfirmPlaceholder: '再次输入密码',
             rtRegisterProviders: '或通过以下方式注册',
+            rtPasswordNewPlaceholder: '输入新密码',
+            rtLogoutConfirmText: '您将在此浏览器中退出所有应用的账号。',
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             invalidPasswordNotEmailMessage: '无效的密码：不能与电子邮箱地址相同。',
             registerTitle: '注册',
@@ -111,6 +125,8 @@ const { getI18n } = i18nBuilder
             rtPasswordPlaceholder: '輸入密碼',
             rtPasswordConfirmPlaceholder: '再次輸入密碼',
             rtRegisterProviders: '或透過以下方式註冊',
+            rtPasswordNewPlaceholder: '輸入新密碼',
+            rtLogoutConfirmText: '您將在此瀏覽器中登出所有應用程式的帳號。',
             // eslint-disable-next-line sonarjs/no-hardcoded-passwords -- a text, not a password: the script puts no spaces between words
             invalidPasswordNotEmailMessage: '無效的密碼：不可與電子信箱相同。',
             registerTitle: '註冊',

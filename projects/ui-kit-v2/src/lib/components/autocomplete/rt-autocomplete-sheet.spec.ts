@@ -35,6 +35,12 @@ function tapField(fixture: ComponentFixture<RtAutocompleteComponent<string>>): v
     settle(fixture);
 }
 
+/** «Применить» в подвале шторки: касание подсказки только отмечает, пишет эта кнопка. */
+function applySheet<T>(fixture: ComponentFixture<T>): void {
+    document.querySelector<HTMLElement>('.rt-popover-sheet [qa-dataid="autocomplete-sheet-apply"]')?.click();
+    settle(fixture);
+}
+
 function sheetSearch(): HTMLInputElement | null {
     return document.querySelector<HTMLInputElement>('[qa-dataid="autocomplete-sheet-search"] input');
 }
@@ -88,6 +94,7 @@ describe('Автокомплит в нижней шторке', (): void => {
 
         (document.querySelectorAll('.rt-popover-sheet [qa-dataid="autocomplete-option"]')[2] as HTMLElement).click();
         settle(fixture);
+        applySheet(fixture);
 
         expect(chosen).toBe('Груновка');
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
@@ -123,6 +130,7 @@ describe('Автокомплит в нижней шторке', (): void => {
 
         (document.querySelectorAll('.rt-popover-sheet [qa-dataid="autocomplete-option"]')[0] as HTMLElement).click();
         settle(fixture);
+        applySheet(fixture);
 
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
         expect(touched).toHaveBeenCalled();
@@ -145,6 +153,7 @@ describe('Автокомплит в нижней шторке', (): void => {
 
         search.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
         settle(fixture);
+        applySheet(fixture);
 
         expect(chosen).toBe('Грузино-Имеретинская обл.');
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();

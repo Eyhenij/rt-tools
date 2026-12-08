@@ -158,9 +158,9 @@ not see it. It is carried into the override by hand.
   resource name. Traits are declared in a list with the package, next to the axes of difference.
 
 ## Layout pitfalls
-- **The glossary is as much a laid-out resource as a rule.** The startup hook puts it into the
-  context in full, before the first reply, and so it looks like an ordinary tree document; it has
-  a header, but it reads as a service line. A new word goes into the glossary override, as a
+- **The glossary is as much a laid-out resource as a rule.** The startup hook names its path and
+  puts its section of words never written into the start output, and so it looks like an ordinary
+  tree document; it has a header, but it reads as a service line. A new word goes into the glossary override, as a
   section of its own.
 
 - **A file write by a shell command is checked on all paths named in its body.** The gate takes

@@ -8,27 +8,28 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 208558,
-  "gzip": 52922,
+  "total": 223758,
+  "gzip": 56787,
   "parts": {
-    "select": 39938,
+    "select": 41667,
     "input": 30406,
-    "popover": 12359,
-    "menu": 21123,
-    "bottom-sheet": 21176,
-    "icon": 15487,
+    "popover": 13638,
+    "menu": 21355,
+    "bottom-sheet": 25335,
+    "icon": 15495,
     "ripple": 1587,
-    "tooltip": 5301,
-    "icon-button": 13932,
-    "core": 26420,
-    "radius": 498,
+    "tooltip": 5302,
+    "icon-button": 14256,
+    "core": 27203,
+    "radius": 553,
     "form-control": 5443,
-    "dialog": 11344
+    "button": 6360,
+    "dialog": 11384
   },
   "styles": {
-    "tokens.base.css": 164521,
+    "tokens.base.css": 165397,
     "tokens.coexist.css": 1514,
-    "tokens.css": 416903,
+    "tokens.css": 417779,
     "tokens.scope.css": 260517
   }
 }

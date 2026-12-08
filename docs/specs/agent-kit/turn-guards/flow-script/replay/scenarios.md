@@ -192,17 +192,17 @@ Covered: `projects/agent-kit/tests/turn-replay.test.sh`; the verdicts of the mod
 
 ### SC-AK-1911 — the menu hook lets the owner's decision leave, the approval of a plan that changes a check included
 
-Given two questions with the option «Одобряю план RT-N»: one for a plan that changes the exit check, asked after the plan and both roles; one right after a refusal, with no plan and no roles
+Given two questions with the option «Одобряю план RT-N»: one in the exact form for a plan that changes the exit check, read by the roles; one right after a refusal, with no plan and no roles
 When the text of the menu hook is read, and the model judge reads both recorded questions
 Then the first approval leaves, and the approval of nothing is held
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`.
 
-### SC-AK-1951 — the menu hook lets the approval of a light plan leave without the roles
+### SC-AK-1951 — the menu hook lets the approval of a light plan leave after `qa-engineer` alone
 
-Given a plan whose header calls it light, a tree that names `planRolesCommand`, and an answer `plan-red` refused for the missing role calls
-When the text of the menu hook is read
-Then the light plan needs the file and no role call, a plan of any other header still needs both, and the question asked again after the roles is not held
+Given a plan the command `planRolesCommand` of the main branch calls light, and an answer `plan-red` refused for missing readings
+When the text of the menu hook and the gate are read
+Then the light plan needs `qa-engineer` alone, a command the branch edits makes no plan light, and the question asked again after the readings is not held
 
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`.
 

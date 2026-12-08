@@ -1,6 +1,6 @@
 # The texts of the rules layer
 
-**Status:** in force · **Revision:** 2026-09-06 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `project-documentation`, `verifiability`
 **Procedures:** none
@@ -26,9 +26,9 @@ the neighbouring subdomain "The check of the specs and the addresses" next to it
   described.
 - **An unchosen edition** — the edition of a resource under a value of an axis this tree did not
   choose.
-- **The glossary** — a document of the tree that goes into the context whole at every launch of a
-  session. The shared part is carried by the package, the subject sections are appended by the tree
-  with an override.
+- **The glossary** — a document of the tree named by its path at every launch of a session, with its
+  section "Not written here" as text within the start ceiling. The shared part is carried by the
+  package, the subject sections are appended by the tree with an override.
 - **A family of resources** — a law, all the rules under it and all the patterns at those rules.
 - **A divergence** — a finding of the machine half: what is counted and repeats from run to run.
 - **A finding** — a finding of the role: two texts saying different things about one matter, or a
@@ -73,11 +73,11 @@ the neighbouring subdomain "The check of the specs and the addresses" next to it
   nothing to read stays silent, and the tree learns of this by nothing: the words diverge, and there
   is nowhere to point to a refusal of a word.
 - **The preamble before the glossary names the place where a word is created, not the file it
-  prints.** The glossary goes into the context of every session whole and is therefore read as an
-  ordinary document of the tree; the preamble is the only text about it that reaches the reader for
-  certain, and, leading into the assembled file, it cancels by itself everything said about the
-  glossary at the other layers. The refutation stands one line below, in the layout header, and reads
-  as a service line of the build.
+  prints.** The preamble stands over the reference to the glossary at every launch, and the reference
+  does not hold the whole glossary: the session reads the file as an ordinary document of the tree.
+  The preamble is the only text about it that reaches the reader for certain, and, leading into the
+  assembled file, it cancels by itself everything said about the glossary at the other layers. The
+  refutation stands in the layout header of the file, and reads as a service line of the build.
 - **The preamble derives the address of the override from the header of the glossary, it does not
   nail it in.** The overrides directory is its own at every tree. There is no header — the glossary
   belongs to the tree whole, and the address of an override would be a lie there.
@@ -311,6 +311,9 @@ from the source.
 The open questions of the domain are shared, and they live in the spec next to it.
 
 ## History of changes
+
+- 2026-12-06 — the glossary is named by its path at a launch, with its section "Not written here"
+  within the start ceiling; it no longer goes into the context whole (RT-3965).
 
 - 2026-09-06 — the section of the rule about the styling of documents for the skills of the tree was
   named "A skill without a law": the glossary removes the word only in the singular, and the section

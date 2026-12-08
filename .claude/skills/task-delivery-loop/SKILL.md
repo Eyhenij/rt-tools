@@ -28,11 +28,16 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
   before the code, the diff before round one; the plan of the light path is short and read by no role.
 - **Every change is checked live before the first review round.** The task's subject is
   reproduced and measured; numbers in the progress.
-- **Every change is read by one review round before the push.** Fresh readers get the whole branch
+- **Every change is read by one review round before the push.** Its readers get the whole branch
   diff against its base and their inputs, never the executor's conclusions.
+- **A role is launched once per task, and every later round goes to the same instance.** By
+  `SendMessage` to its id, with only what changed: the diff of the fixes, never the whole context
+  again. `role-once-guard.sh` refuses a second launch on the same branch and names the instance.
 - **On the full path the second round is due by risk and reads the fixes of the first.**
   `review-path.mjs --round-two --serious <N>` answers; the answer and N go into the PR body.
 - **A light plan with a full diff is refused at the push.** The whole branch is then read by three roles.
+- **A review round checks the work against the cause and its source the plan names.** A fix that
+  removes a symptom is a finding.
 - **A finding is checked against the code before it is fixed.** A failing one is written off with
   its reason; a confirmed one, fixed in the branch.
 - **A finding about the diff is never parked in a file.** Fixed or written off. One outside the
@@ -52,8 +57,9 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## Duties of the steps
 
-- A PR into `main` is a draft, into an epic branch ready.
-- `goal-critic` never gets the plan.
+- A PR into `main` is a draft, into an epic branch or the previous branch of a chain ready.
+- `goal-critic` never gets the plan as evidence: on the round of the result it judges by the owner's
+  words, even where the same instance read the plan before the approval.
 - On the light path the executor fills «Точки» with the output of the signs: the demand of
   `task-flow-close` and `git-workflow-pr-body` for `product-strategist` is lifted there. Beside the set
   the role takes from the executor the signs its frame forbids: step 9.

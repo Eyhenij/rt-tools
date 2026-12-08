@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · checks/flow-guard.mjs · 460c983330c6 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/flow-guard.mjs · 7f28d423132f · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -7,19 +7,21 @@
  * epic plan, the marks, the session records, the description or the engine; «отложено» set or lifted,
  * or an edit of the tree override, without the owner's last word naming the task or the key; an edit
  * of the description or the engine outside a task whose approved plan names the path in a footprint
- * row marked «(правится)». A replacement line of the progress is the owner's decision; «шаг владельца»
+ * row marked «(правится)». A new line of the progress `plan-revised.mjs:ownerRevisions` names is the
+ * owner's decision; «шаг владельца»
  * on a row is refused. A plan with no check line, and a legacy branch, keep their done marks. The
  * decisions are pure: the context brings the files, the marks, the owner's last word and the state.
  */
 import { posix } from 'node:path';
 
 import { choosesSide, resolvesBlock } from './flow-merge.mjs';
+import { scenariosOf } from './flow-decision.mjs';
+import { newItems, ownerRevisions } from './plan-revised.mjs';
 import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
 /** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
 const [DEFERRED, OWNER_STEP] = ['отложено', 'шаг владельца'];
-/** The opening of a replacement line of the progress; the mark of an edited footprint row; the state line. */
-const REPLACEMENT_START = /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*/u;
+/** The mark of an edited footprint row; the state line. */
 const EDITED_ROW = '(правится)';
 const STATE_LINE = /^-\s+\*\*(?:State|Состояние):\*\*\s+`([^`]+)`/mu;
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -187,7 +189,7 @@ function shellGuards(ctx) {
     const head = (source) => source.replace(/^\^|^\(\?:\^\|\/\)/, '').match(/^[\w./-]*/)[0];
     const area = (source) => (head(source).endsWith('/') ? head(source) : head(source).replace(/\/?[^/]*$/, ''));
     return [
-        [new RegExp(`rt-kit/(?:steps|approval)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/'], () => 'the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`, never by a shell command'],
+        [new RegExp(`rt-kit/(?:steps|approval|ready)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/', 'rt-kit/ready/'], () => 'the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command'],
         [/\.claude\/projects\/\S*(?:\.jsonl\b|\*)/, ['.claude/projects/'], () => 'the session records are written only by the harness, never by a shell command: an approval is read from them'],
         [new RegExp(`(?:^|[^\\w.-])(?:progress|plan)\\.md(?![\\w.-])|${escape(ctx.tasksDir)}/\\S*[*?[]`, 'i'),[`${ctx.tasksDir}/`], () => `the progress and the plan are edited ${shell}: the guard judges an edit, and a shell write passes it unseen`],
         [new RegExp(`(?:^|[^\\w.-])${escape(ctx.plansDir)}/`), [`${ctx.plansDir}/`], () => `the epic plan is edited ${shell}: «отложено» in it needs the owner's word, and a shell write passes it unseen`],
@@ -386,9 +388,6 @@ export function deferChanges(before, after, key) {
 /** The lines of the text after the edit that match the sign and did not stand in the text before. */
 const newLines = (before, after, sign) => ((was) => (after ?? '').split('\n').filter((line) => sign(line) && !was.has(line.trim())))(new Set((before ?? '').split('\n').map((line) => line.trim())));
 
-/** The step numbers whose replacement line the edit adds or changes; dropping one needs no owner's word. */
-export const replacementChanges = (before, after) => [...new Set(newLines(before, after, (line) => REPLACEMENT_START.test(line)).map((line) => line.match(REPLACEMENT_START)[1]))];
-
 /** The tasks of the epic plan rows the edit marks «шаг владельца» (refused: the step is the executor's). */
 export function ownerRowChanges(before, after, key) {
     const marked = (text) => new RegExp(`\\|\\s*${OWNER_STEP}[^|]*\\|?\\s*$`, 'u').test(text);
@@ -455,10 +454,9 @@ function judgeProgress(call, ctx, planPath) {
     if (declared >= 0 && measured !== null && declared > measured) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
-    const replaced = replacementChanges(before, after);
-    if (replaced.length > 0) {
-        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the owner allows or forbids this edit in the window`;
-    }
+    // A line of the course of work leaves the approval as it is; a new line the owner decides goes to the owner.
+    const owner = ownerRevisions(plan ?? '', newItems(before, after), `${ctx.tasksDir}/${ctx.branch}`, scenariosOf);
+    if (owner.length > 0) return `the replacement of the check of step or the line of the course of work is the owner's decision: ${owner.join('; ')} — the owner allows or forbids this edit in the window`;
     return null;
 }
 
