@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — the work states. Load at the start of any work, on any edit of a task folder and on return to unfinished work. Its parts: task-flow-plan, -owner, -handover. Patterns task-flow-start, -graph.
 ---
-<!-- rt-kit v0.43.0 · rules/task-flow.md · 563b13096c3d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · rules/task-flow.md · c52bda032242 · правится надстройкой, не здесь -->
 
 # Work conduct — the states
 
@@ -35,6 +35,8 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **A state line never stands ahead of the measured state.**
 - **A refusal by state names the mandatory action of that state.**
 - **Only a word from the list counts as a state name.**
+- **The grill names the cause and its source, the plan carries them, and every later state checks
+  its work against them.** By the law on work conduct: the work removes the cause, not its symptom.
 
 ## Every task goes through the delivery loop
 

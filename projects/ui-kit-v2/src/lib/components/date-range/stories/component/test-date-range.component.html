@@ -1,1 +1,10 @@
-<rt-date-range ariaLabel="Период" [min]="min" [max]="max" />
+@if (fieldsToTheRight) {
+    <!-- Как в строке отборов: кнопка панели стоит не у правого края окна. -->
+    <div class="app-date-range__row">
+        <rt-date-range class="app-date-range__period" ariaLabel="Период" [min]="min" [max]="max" />
+        <rt-input class="app-date-range__side" ariaLabel="Статус" placeholder="Статус" />
+        <rt-input class="app-date-range__side" ariaLabel="Ответственный" placeholder="Ответственный" />
+    </div>
+} @else {
+    <rt-date-range ariaLabel="Период" [min]="min" [max]="max" />
+}

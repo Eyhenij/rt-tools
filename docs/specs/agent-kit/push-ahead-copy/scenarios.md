@@ -93,3 +93,12 @@ When the run is sent `TERM`
 Then the step is gone, and the run ends without waiting for it to finish
 
 Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
+
+### SC-AK-2098 — the number of the running set stands while it runs and is gone after any exit
+
+Given a copy and a set run ahead of its push
+When the set runs, and then ends with 0, with 3 red checks or by `TERM`
+Then while it runs the git directory holds its number, and after each of the three exits the file is
+gone
+
+Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.

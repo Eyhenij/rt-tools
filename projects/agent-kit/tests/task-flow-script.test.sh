@@ -15,7 +15,7 @@ TF_DIR="$(mktemp -d)"
 # Случаи группы: JS печатает строки `метка|получено|ожидалось`, каждая идёт в report.
 tf_run() {
     local out label got want
-    out="$(cd "$TESTS" && node --input-type=module 2>&1)"
+    out="$(mkdir -p "$TF_DIR/run" && cd "$TF_DIR/run" && sed -e "s#'\./#'$TESTS/#g" -e "s#'\.\./#'$TESTS/../#g" | node --input-type=module 2>&1)" # outside git: the legacy list of this copy stays out of the case
     while IFS='|' read -r label got want; do
         [ -n "$label" ] || continue
         report "$label" "$got" "$want"
@@ -39,7 +39,7 @@ const data = { words: model.words, expect: model.expect };
 const steps = openSteps();
 const B = 'RT-1-x';
 const F = `docs/tasks/${B}`;
-const run = (cap, spec) => String(cap({ git: gitDouble({ branch: B, ...spec }), tree: treeDouble(spec.tree), marks: marksDouble({ branch: B, ...spec }), records: recordsDouble(spec.answers, spec.approval), steps })(data));
+const run = (cap, spec) => String(cap({ git: gitDouble({ branch: B, ...spec }), tree: treeDouble(spec.tree), marks: marksDouble({ branch: B, ...spec }), records: recordsDouble(spec.answers, spec.approval), steps, design: { decisions: (text) => text } })(data));
 const out = (label, got, want) => console.log(`${label}|${got}|${want}`);
 
 const GRILL = '# Разбор\n\n## Просьба владельца\n\n> сделай сценарий\n\n## Вопросы и ответы\n\n**Как?**\nСкриптом.\n';
@@ -78,7 +78,7 @@ const planned = { commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, RO
 out('local: SC-AK-1369 — метка одобрения есть', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p') }), 'true');
 out('local: SC-AK-1370 — метки нет — выход 5 не выполнен', run(plan.approved, planned), 'false');
 out('local: SC-AK-1372 — ответ «переделай» метку не даёт', run(plan.approved, { ...planned, approval: placed('Переделай этап 2', 'p') }), 'false');
-out('local: SC-AK-1718 — выход 5 подтверждает ответ на месте, не текст метки', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p'), answers: { a1: 'Переделай этап 1' } }), 'false');
+out('local: SC-AK-2326 — выход 5 не перечитывает ответ на месте: его сверил plan-red', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p'), answers: { a1: 'Переделай этап 1' } }), 'true');
 out('local: SC-AK-1718 — метка без места — выход 5 не выполнен', run(plan.approved, { ...planned, approval: { answer: 'Одобряю план RT-1', plan: 'p' } }), 'false');
 out('local: SC-AK-1369 — проверка неизвестной формы не одобряется', run(plan.approved, { commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS).replace('→ exit 0', '→ примерно ноль') } }], approval: placed('Одобряю план RT-1', 'p') }), 'false');
 
@@ -104,6 +104,14 @@ const BARE = ['| Code (правится) | `projects/kit/` — новый: `flow
 out('local: SC-AK-1557 — голое имя в строке следа находится в любом месте пути', run(footprint.touched, after(BARE, { 'projects/kit/flow.js': 'a', 'tools/kit/measure/a.mjs': 'b' })), 'true');
 out('local: SC-AK-1557 — путь без корня находится отрезком', run(footprint.touched, after(['| Tests (правится) | `fixtures/turn-replay/` |'], { 'projects/kit/tests/fixtures/turn-replay/a.json': 'a' })), 'true');
 out('local: SC-AK-1557 — голое имя без правки — не выход', run(footprint.touched, after(BARE, { 'projects/kit/flow.js': 'a' })), 'false');
+// SC-AK-2093, SC-AK-2094 — путь, не понадобившийся коду, снимается строкой решений или своего коммита
+const waived = (line, own = null, rows = ROWS) => ({ commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, rows), [`${F}/progress.md`]: `# Ход\n\n- ${line}\n` } },
+    { sha: 'c', files: { 'docs/laws/b.md': 'новое', ...(own === null ? {} : { [`${F}/progress.md`]: null }) }, text: own ?? '' }] });
+out('local: SC-AK-2093 — строка «отказ от» с путём и причиной снимает строку следа', run(footprint.touched, waived('`docs/rules/a.md` отказ от — коду правило не понадобилось')), 'true');
+out('local: SC-AK-2093 — waived и путь хвостом снимают так же', run(footprint.touched, waived('`a.md` waived — the code never needed the rule')), 'true');
+out('local: SC-AK-2093 — после разбора папки снимает текст своего коммита', run(footprint.touched, waived('нет', '`docs/rules/a.md` отказ от — коду правило не понадобилось')), 'true');
+out('local: SC-AK-2094 — слово снятия без причины не снимает', run(footprint.touched, waived('`docs/rules/a.md` отказ от')), 'false');
+out('local: SC-AK-2094 — не снимают строка о другом пути, слово kit — каталог, строка связей — путь', `${run(footprint.touched, waived('`docs/rules/c.md` отказ от — коду правило не понадобилось'))}:${run(footprint.touched, waived('`docs/rules/a.md` отказ от — правило про kit не понадобилось', null, ['| Code (правится) | `projects/kit/` |']))}:${run(footprint.touched, waived('`docs/rules/a.md` превышение: исходящих 3 → 4, связь нужна коду'))}`, 'false:false:false');
 out('local: SC-AK-1377 — план без пометок, Rules без правок — выход', run(footprint.touched, after(['| Rules | `docs/rules/a.md` |'], { 'x.md': 'y' })), 'true');
 const mask = (path, file) => run(footprint.touched, after([`| Code (правится) | \`${path}\` |`], { [file]: 'a' }));
 out('SC-AK-1977 — «*» в следе: файл в каталоге тронул путь', mask('tools/*.mjs', 'tools/a.mjs'), 'true');

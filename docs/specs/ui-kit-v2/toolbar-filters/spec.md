@@ -119,7 +119,7 @@ Not applicable.
 | Narrow, filter off | the filter button last in the row of buttons, no dot                                 |
 | Narrow, filter on  | the same button with the dot in the icon corner, the dot whole                       |
 | Panel open         | the aside at full width: header, the fields one under another, footer of two buttons |
-| Panel on a phone   | the full-height sheet: «Применить» on the right of the header, «Сбросить» in footer  |
+| Panel on a phone   | the full-height sheet: «Применить» at the full width of the footer, «Сбросить» as the reset icon in the header |
 
 ## Cross-cutting requirements
 

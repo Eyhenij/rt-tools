@@ -3,6 +3,12 @@
 **Task:** <KEY>-<number> · **Branch:** <branch>
 **Draft:** `<path to the product agreement>`
 **Behaviour:** changes
+**Cause:** <what is broken at the root> — <source>
+
+The cause line names what the work removes, not its symptom. The source is a path in backticks to
+a file on disk — an archive record or an incident analysis — a card `#N`, a task key, or the
+owner's word in «»; a placeholder is no source. A tree that writes its plans in Russian names the
+line `**Причина:**`. A plan without it is not written, and an epic plan without it gets no window.
 
 A tree that writes the agreement straight into the domain spec names it instead of the draft:
 `**Spec:** `<path to the spec>``.
@@ -35,10 +41,10 @@ a row, a place, a number or a suite is not written and is not approved.
 | Coupling | <`path` outgoing N → M, every module of the change; or «no code: the reason»> |
 | Patterns | <Name — `path:symbol`, the problem it solves; dropped: the simpler way. The next one the same way; or «no pattern: the reason»> |
 | Terms | <the new words and where they are defined; or that there are none and why> |
-| Input | <from where, every form of it, what is refused. The scenario number, `the suite`; or «no input: the reason»> |
+| Input | <from where, every form of it, what is refused. A new scenario number after «new: SC-…», a range «SC-X-A…SC-X-B» read whole, a reference without the word; `the suite`; or «no input: the reason»> |
 | Bounds | <what does not change: contracts, old data, security> |
 | Priority | <what wins in a conflict and why> |
-| Budget | <`path` up to N lines, `path` plus N; new code files: N; new dependencies: N> |
+| Budget | <`path` up to N lines, `path` plus N; new code files: N — a new test suite is not counted; new dependencies: N> |
 
 ## Task footprint
 
@@ -56,7 +62,9 @@ what is named here is read twice — before the work and after it.>
 A row the work edits carries the mark «(правится)» after its name; a row read only for context
 carries none. Where the engine of the task flow is laid out, it measures the end of the stages by
 the marked rows: after the commit of the plan the branch changes at least one file under every
-path of every marked row. A plan with no marked row is judged only by its agreement directory under
+path of every marked row, and a path the code turned out not to need is lifted by a line of the
+decisions that names it, says «отказ от» or «превышение» and gives the reason — the same line that
+lifts a mismatch of the decision; the file is never edited only to pass. A plan with no marked row is judged only by its agreement directory under
 `proposed/`.
 
 ## What counts as done

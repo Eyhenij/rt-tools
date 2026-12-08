@@ -1,4 +1,4 @@
-<!-- rt-kit v0.43.0 · laws/delivery.md · 8d546780f5fc · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · laws/delivery.md · b8618d783592 · правится надстройкой, не здесь -->
 # Law on delivery
 
 How a change reaches the running application. The law covers both the history of changes and what
@@ -191,5 +191,5 @@ application stops responding, and the reason is found from the history.
 - **A breakage that has happened is analysed in a record that outlives the task.** The fix leaves on
   a branch, the task is closed — and the reason the application stopped remains the knowledge of one
   executor. The record names what broke, how it became visible and why the fix fixes the cause and
-  not the symptom; it lives in the archive, among the records of what has happened, not where things
-  die with the task.
+  not the symptom, as the law on work conduct demands of all work; it lives in the archive, among the
+  records of what has happened, not where things die with the task.

@@ -13,8 +13,8 @@ trap '[ -n "${SERVER:-}" ] && { kill "$SERVER" && wait "$SERVER"; } 2>/dev/null;
 # --- the way back of the database ---------------------------------------------------------------
 
 mkdir -p "$WORK/node/bin"
-cp "$NODE_SCRIPTS/restore.sh" "$WORK/node/"
-printf 'POSTGRES_USER=kc\nPOSTGRES_DB=kc\n' > "$WORK/node/.env.prod"
+cp "$NODE_SCRIPTS/restore.sh" "$NODE_SCRIPTS/people.sh" "$NODE_SCRIPTS/../../dump.sh" "$WORK/node/"
+printf 'POSTGRES_USER=kc\nPOSTGRES_DB=kc\nPOSTGRES_PASSWORD=hidden-password\n' > "$WORK/node/.env.prod"
 printf 'copy' > "$WORK/node/good.dump"
 printf 'text' > "$WORK/node/broken.dump"
 : > "$WORK/node/empty.dump"
@@ -22,11 +22,22 @@ cat > "$WORK/node/bin/docker" <<'SH'
 #!/usr/bin/env bash
 echo "$*" >> "$CALLS"
 case "$*" in
+    # Службы идут с паузой после первой, как у живого `docker compose`: ранний выход читающего
+    # убил бы этот вывод SIGPIPE.
+    *'config --services'*) printf '%s\ncloud-sql-proxy\n' "${DB_SERVICE:-}" | grep .; sleep 0.2; printf 'keycloak\ncaddy\n' ;;
+    *'ps -q cloud-sql-proxy'*) [ -n "${NO_PROXY:-}" ] || echo proxy-id ;;
     *'config --images keycloak'*) printf 'postgres:18.3-alpine\nquay.io/keycloak/keycloak:%s\n' "${IMAGE:-26.5.5}" ;;
     *'pg_isready'*) exit "${DB_CODE:-0}" ;;
     *'pg_restore -f /dev/null'*) [ "$(cat)" = copy ] || exit 1 ;;
     *'pg_restore -U'*) cat > /dev/null; exit "${LOAD_CODE:-0}" ;;
     *'up -d --wait keycloak'*) exit "${UP_CODE:-0}" ;;
+    *'pg_restore --clean --if-exists --no-owner --no-privileges -f -'*)
+        cat > /dev/null
+        printf 'CREATE TABLE t (id int);\nALTER TABLE ONLY public.t ALTER COLUMN id SET (pg_attver=55);\nALTER TABLE ONLY public.t ADD CONSTRAINT k PRIMARY KEY (id);\n' ;;
+    *'ON_ERROR_STOP=1 -U'*) cat > "$LOADED"; exit "${LOAD_CODE:-0}" ;;
+    # Две стороны отпечатка отдают те же строки в разном порядке, как Cloud SQL и база пробы.
+    *'select tablename'*) printf 'a\nb\n' ;;
+    *'union all'*) case "$*" in *'run --rm'*) printf 'b|1|x\na|1|y\n' ;; *) printf 'a|1|y\nb|1|x\n' ;; esac ;;
 esac
 SH
 chmod +x "$WORK/node/bin/docker"
@@ -39,7 +50,7 @@ restore() {
 }
 copy() { restore "$WORK/node/$1.dump" --to 26.5.5 --yes; }
 steps() {
-    sed -E 's/.*(config --images|pg_isready|pg_restore -f|stop keycloak|drop database if exists|pg_restore -U|up -d --wait keycloak).*/\1/' "$WORK/node/calls" | tr '\n' ';'
+    grep -vE 'config --services|ps -q' "$WORK/node/calls" | sed -E 's/.*(config --images|pg_isready|pg_restore -f|stop keycloak|drop database if exists|pg_restore -U|up -d --wait keycloak).*/\1/' | tr '\n' ';'
 }
 whole='config --images;pg_isready;pg_restore -f;'
 
@@ -59,6 +70,120 @@ report "SC-AUTH-130: a failed load raises no Keycloak and is not called a succes
     "$(LOAD_CODE=1 copy good) $(grep -c 'up -d' "$WORK/node/calls") $(grep -c 'база загружена' "$WORK/node/out")" '1 0 0'
 report "SC-AUTH-130: a Keycloak that did not start is not called started" \
     "$(UP_CODE=1 copy good) $(grep -c 'запущен' "$WORK/node/out")" '1 0'
+
+# --- the client of the node database ------------------------------------------------------------
+
+copy good > /dev/null
+report "SC-AUTH-142: without a database service the way back goes through the proxy" \
+    "$(grep -c 'run --rm -i --network container:proxy-id' "$WORK/node/calls") $(grep -c 'exec -T db' "$WORK/node/calls")" '4 0'
+report "SC-AUTH-142: the password of the database is in no argument" "$(grep -c 'hidden-password' "$WORK/node/calls")" 0
+client() {
+    CALLS="$WORK/node/calls"
+    : > "$CALLS"
+    CALLS="$CALLS" PATH="$WORK/node/bin:$PATH" bash "$WORK/node/dump.sh" client "$@" < /dev/null > "$WORK/node/out" 2>&1
+    echo $?
+}
+report "SC-AUTH-142: a composition with a database service goes into it" \
+    "$(DB_SERVICE=db client pg_isready) $(grep -c 'exec -T db pg_isready' "$WORK/node/calls") $(grep -c 'run --rm' "$WORK/node/calls")" '0 1 0'
+report "SC-AUTH-142: a proxy that is not running is named and nothing is called" \
+    "$(NO_PROXY=1 client pg_isready) $(grep -c 'прокси Cloud SQL не запущен' "$WORK/node/out") $(grep -c 'run --rm' "$WORK/node/calls")" '1 1 0'
+rm -rf "$WORK/node/dumps"
+CALLS="$WORK/node/calls" PATH="$WORK/node/bin:$PATH" DUMP_NAME=auth bash "$WORK/node/dump.sh" save > /dev/null 2>&1
+report "SC-AUTH-142: the nightly copy is taken through the proxy" \
+    "$(ls "$WORK/node/dumps" | grep -c '^auth-.*\.dump$') $(grep -c 'network container:proxy-id .*pg_dump' "$WORK/node/calls")" '1 1'
+probe() {
+    CALLS="$WORK/node/calls"
+    : > "$CALLS"
+    : > "$WORK/node/loaded"
+    CALLS="$CALLS" LOADED="$WORK/node/loaded" PATH="$WORK/node/bin:$PATH" DUMP_NAME=auth \
+        bash "$WORK/node/dump.sh" probe < /dev/null > "$WORK/node/out" 2>&1
+    echo $?
+}
+report "SC-AUTH-142: a copy of Cloud SQL loads into the probe without pg_attver and the rest kept" \
+    "$(probe) $(grep -c pg_attver "$WORK/node/loaded") $(grep -c 'PRIMARY KEY' "$WORK/node/loaded") $(grep -c 'сошлось' "$WORK/node/out")" '0 0 1 1'
+report "SC-AUTH-142: a load error of the probe is red" "$(LOAD_CODE=3 probe) $(grep -c 'сошлось' "$WORK/node/out")" '3 0'
+report "SC-AUTH-142: the probe of a composition with a database service loads as load does" \
+    "$(DB_SERVICE=db probe) $(grep -c 'exec -i mb-dump-probe pg_restore -U' "$WORK/node/calls") $(grep -c 'ON_ERROR_STOP' "$WORK/node/calls")" '0 1 0'
+report "SC-AUTH-142: the password of the probe base is in no argument" "$(probe > /dev/null; grep -c 'hidden-password' "$WORK/node/calls")" 0
+
+# --- the count of people ------------------------------------------------------------------------
+
+mkdir -p "$WORK/people/bin"
+cp "$WORK/node/people.sh" "$WORK/node/dump.sh" "$WORK/node/.env.prod" "$WORK/people/"
+# A client call of this docker reads its input whole, as `docker run -i` does: a count that leaves
+# the input open eats the rest of a step given to the node through `bash -s`.
+cat > "$WORK/people/bin/docker" <<'SH'
+#!/usr/bin/env bash
+case "$*" in *'run --rm -i'*) cat > /dev/null ;; esac
+case "$*" in
+    *'config --services'*) printf 'cloud-sql-proxy\nkeycloak\ncaddy\n' ;;
+    *'ps -q cloud-sql-proxy'*) echo proxy-id ;;
+    *'config keycloak'*) printf '      KC_DB_URL: jdbc:postgresql://%s:5432/kc\n' "${KC_HOST:-cloud-sql-proxy}" ;;
+    *'pg_isready'*) exit "${DB_CODE:-0}" ;;
+    *'psql'*) cat "$PEOPLE" ;;
+esac
+SH
+chmod +x "$WORK/people/bin/docker"
+printf 'r-alpha|2\nr-beta|3\n' > "$WORK/people/before-db"
+people() {
+    PEOPLE="$WORK/people/$1" PEOPLE_WAIT=2 PATH="$WORK/people/bin:$PATH" bash "$WORK/people/people.sh" "${@:2}" 2> "$WORK/people/err"
+    echo "exit=$?"
+}
+said() { grep -c -- "$1" "$WORK/people/err"; }
+
+report "SC-AUTH-141: the count writes a line per realm and names only the numbers" \
+    "$(people before-db count | tr '\n' ';') $(said 'люди до: областей 2, людей 5')" 'r-alpha|2;r-beta|3;exit=0; 1'
+printf 'r-alpha|0\nr-beta|0\n' > "$WORK/people/zero"
+report "SC-AUTH-141: no people before the restart is a refusal" "$(people zero count | tail -1) $(said 'людей до перезапуска ноль')" 'exit=1 1'
+people before-db count | grep '|' > "$WORK/people/before"
+report "SC-AUTH-141: the same people after the restart is green" "$(people before-db check "$WORK/people/before")" 'exit=0'
+printf 'r-alpha|2\nr-beta|4\nr-new|0\n' > "$WORK/people/more"
+report "SC-AUTH-141: more people and a new realm are green" "$(people more check "$WORK/people/before")" 'exit=0'
+printf 'r-alpha|2\nr-beta|0\n' > "$WORK/people/fewer"
+report "SC-AUTH-141: fewer people in one realm is red and names its number" \
+    "$(people fewer check "$WORK/people/before") $(said 'область номер 2: людей было 3, стало 0') $(said 'r-beta')" 'exit=1 1 0'
+printf 'r-alpha|2\n' > "$WORK/people/gone"
+report "SC-AUTH-141: a realm gone is red" "$(people gone check "$WORK/people/before")" 'exit=1'
+printf 'r-alpha|2\nr-empty|0\n' > "$WORK/people/with-empty"
+printf 'r-alpha|2\n' > "$WORK/people/empty-gone"
+report "SC-AUTH-141: a realm gone that had no people is red" \
+    "$(people empty-gone check "$WORK/people/with-empty") $(said 'область номер 2: пропала')" 'exit=1 1'
+: > "$WORK/people/none-after"
+report "SC-AUTH-141: no realm at all after the restart is red" \
+    "$(people none-after check "$WORK/people/before") $(said 'люди после: областей 0, людей 0')" 'exit=1 1'
+report "SC-AUTH-141: a check without the count before is refused" "$(people before-db check "$WORK/people/none")" 'exit=1'
+report "SC-AUTH-141: Keycloak looking at another base is refused" \
+    "$(KC_HOST=db people before-db count | tail -1) $(said 'сверять нечего')" 'exit=1 1'
+report "SC-AUTH-141: a silent base is refused" "$(DB_CODE=1 people before-db count | tail -1) $(said 'база не отвечает')" 'exit=1 1'
+# --- the files of the extensions ----------------------------------------------------------------
+
+P="$WORK/providers"
+mkdir -p "$P/dir"
+touch "$P/dir/rt-auth-keycloak-theme.jar" "$P/dir/other-product.jar" "$P/dir/notes.txt" "$P/target.jar"
+ln -s "$P/target.jar" "$P/dir/linked-product.jar"
+prov() { bash "$NODE_SCRIPTS/providers.sh" "$@" 2> "$P/err"; echo "exit=$?"; }
+report "SC-AUTH-143: the list names the jar files of the folder only, a link to one too" \
+    "$(bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" | tr '\n' ';')" 'linked-product.jar;other-product.jar;rt-auth-keycloak-theme.jar;'
+bash "$NODE_SCRIPTS/providers.sh" list "$P/dir" > "$P/before"
+touch "$P/dir/new-product.jar"
+report "SC-AUTH-143: every listed file in place and a new one is green" "$(prov check "$P/dir" "$P/before")" 'exit=0'
+rm "$P/dir/other-product.jar"
+report "SC-AUTH-143: a listed file gone is red and named by a number" \
+    "$(prov check "$P/dir" "$P/before") $(grep -c 'пропали файлы дополнений: 1' "$P/err") $(grep -c 'other-product' "$P/err")" 'exit=1 1 0'
+report "SC-AUTH-143: a folder gone is red" "$(prov check "$P/none" "$P/before")" 'exit=1'
+report "SC-AUTH-143: no list before the sync is refused" \
+    "$(prov check "$P/dir" "$P/missing") $(grep -c 'сверять не с чем' "$P/err")" 'exit=1 1'
+# The rollout sync keeps foreign files of providers: the same filters, out/ onto a node.
+mkdir -p "$P/out/providers" "$P/node/providers"
+touch "$P/out/providers/rt-auth-keycloak-theme.jar" "$P/node/providers/other-product.jar"
+filters=()
+while IFS= read -r rule; do filters+=("--filter=$rule"); done < <(sed -n "s/^ *--filter '\(P [^']*\)' \\\\$/\1/p" "$TOOLS/../.github/workflows/deploy-auth.yml")
+rsync -a --delete "${filters[@]}" "$P/out/" "$P/node/" 2> /dev/null
+report "SC-AUTH-143: the rollout sync keeps a foreign file of providers and puts the theme" \
+    "$(ls "$P/node/providers" | tr '\n' ';')" 'other-product.jar;rt-auth-keycloak-theme.jar;'
+
+report "SC-AUTH-141: the count leaves the input of a step given through bash -s" \
+    "$(printf 'bash people.sh count > /dev/null 2>&1\necho marker\n' | (cd "$WORK/people" && PEOPLE="$WORK/people/before-db" PATH="$WORK/people/bin:$PATH" bash -s))" 'marker'
 
 # --- the small Keycloak ------------------------------------------------------------------------
 

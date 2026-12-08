@@ -91,10 +91,12 @@ rt_hook_field() {
 # at the start of the line, did not see it. One push with `timeout` before it went past the whole
 # gate set — the branch left with two red checks, and the pipeline caught them a minute later. The
 # list is closed: any word before the call would count `echo git push` as a push.
+# A variable word — `$NAME`, `${NAME}`, bare or in double quotes — is a runner argument too: `env $C git
+# commit` hid the commit from every guard, and zsh, which does not split `$C`, sent it unsigned.
 #
 # This is declared in a SINGLE place, not as a literal in every guard: having diverged, the copies
 # are fixed one at a time and say nothing about the rest staying blind.
-RT_CMD_RUNNER='((timeout|nohup|time|command|nice|stdbuf|sudo|env|caffeinate|setsid|ionice)([[:space:]]+(-[^[:space:]]+|[0-9]+(\.[0-9]+)?[smhd]?|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*))*[[:space:]]+)*'
+RT_CMD_RUNNER='((timeout|nohup|time|command|nice|stdbuf|sudo|env|caffeinate|setsid|ionice)([[:space:]]+(-[^[:space:]]+|[0-9]+(\.[0-9]+)?[smhd]?|[A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*|"?\$\{?[A-Za-z_][A-Za-z0-9_]*\}?"?))*[[:space:]]+)*'
 RT_CMD_BOUND='(^|[;&|(]|&&|\|\|)[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=([^[:space:]]*|\$\([^)]*\)|"[^"]*"|'"'"'[^'"'"']*'"'"')[[:space:]]+)*'"$RT_CMD_RUNNER"'([^[:space:]]*/)?'
 
 # The fields that all guards ask for.

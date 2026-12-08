@@ -47,7 +47,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
 ### SC-UKV-1673 — a choice in the select closes the sheet
 
 Given the list of a select open in the bottom sheet
-When an option is chosen
+When an option is tapped and the apply button is pressed
 Then the value of the select is the option, and the bottom sheet is closed
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`; on the admin
@@ -56,8 +56,8 @@ panel's state filter by `apps/message-bus-admin-e2e/src/list-state-filter-sheet.
 ### SC-UKV-1674 — choices in the multiselect keep the sheet open
 
 Given the list of a multiselect open in the bottom sheet
-When two options are chosen one after another
-Then both are in the value, and the bottom sheet is still open
+When two options are tapped one after another
+Then both are marked, the bottom sheet is still open, and the done button writes both
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
 
@@ -81,22 +81,22 @@ Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
 
 Given a multiselect with two values chosen, open in the bottom sheet
 When the sheet is drawn
-Then its footer says «Selected: 2» and carries a reset, and the done button stands in the header
+Then «Selected: 2» stands above the done button of the footer, and the reset stands in the header
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
 
-### SC-UKV-1678 — the reset in the footer takes the whole choice off and keeps the sheet open
+### SC-UKV-1678 — the reset in the header takes the marks off and keeps the sheet open
 
 Given a multiselect with two values chosen, open in the bottom sheet
-When the reset in the footer is pressed
-Then the choice is empty, the multiselect reports it, and the sheet stays open
+When the reset in the header is pressed
+Then the marks are off and the sheet stays open; the done button writes the empty choice
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
 
-### SC-UKV-1679 — the done button in the header closes the sheet
+### SC-UKV-1679 — the done button in the footer closes the sheet
 
 Given a multiselect open in the bottom sheet
-When the done button in the header is pressed
+When the done button in the footer is pressed
 Then the bottom sheet is closed, and the choice made stays
 
 Covered: `projects/ui-kit-v2/src/lib/components/select/rt-select-sheet.spec.ts`.
@@ -137,7 +137,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-she
 ### SC-UKV-1684 — a suggestion chosen in the sheet sets the value and closes the sheet
 
 Given the autocomplete open in the bottom sheet
-When a suggestion is pressed
+When a suggestion is tapped and the apply button is pressed
 Then the autocomplete reports that value, and the bottom sheet is closed
 
 Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet.spec.ts`.
@@ -340,7 +340,7 @@ Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-she
 
 Given an autocomplete open in the sheet with suggestions
 When the arrows and Enter are pressed in the sheet search
-Then the highlight moves and Enter chooses the highlighted suggestion
+Then the highlight moves, Enter marks the highlighted suggestion, and the apply button writes it
 
 Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet.spec.ts`.
 
@@ -424,11 +424,11 @@ Then the sheet search neither disappears from the sheet nor appears by the field
 
 Covered: `projects/ui-kit-v2/src/lib/components/autocomplete/rt-autocomplete-sheet-review.spec.ts`.
 
-### SC-UKV-1618 — crossing the threshold keeps the multiselect footer as it opened
+### SC-UKV-1618 — crossing the threshold keeps the multiselect done button as it opened
 
 Given a multiselect open in the sheet, or open by the field
 When the window crosses the phone threshold
-Then the footer neither disappears from the sheet nor appears by the field
+Then the done button of the sheet neither disappears from the sheet nor appears by the field
 
 Covered: `projects/ui-kit-v2/src/lib/components/multiselect/rt-multiselect-sheet-review.spec.ts`.
 

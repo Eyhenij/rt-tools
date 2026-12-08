@@ -195,6 +195,8 @@
                 "deploy/auth/compose.yml",
                 "deploy/auth/prod/admin-scope.py",
                 "deploy/auth/prod/docker-compose.prod.yml",
+                "deploy/auth/prod/people.sh",
+                "deploy/auth/prod/providers.sh",
                 "deploy/auth/prod/realm-check.py",
                 "deploy/auth/prod/restore.sh",
                 "deploy/auth/realm/rt.json",

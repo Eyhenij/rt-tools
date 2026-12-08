@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The scenarios of the release journal split: the journal is counted as the commit will hold it.
 #
-# Covers SC-AK-680 of the spec `docs/specs/agent-kit/checks`.
+# Covers SC-AK-680 of the spec `docs/specs/agent-kit/checks/release-journal`.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the release journal split"

@@ -5,6 +5,15 @@
 echo "гард входа из передачи"
 
 TURNS="$(mktemp -d)"
+export TMPDIR="$TURNS/"
+RECORD="$TURNS/claude-skill-gate/tests.loaded"
+mkdir -p "$TURNS/claude-skill-gate"
+# Правила начала гард берёт из дерева копии: своё дерево с одним правилом, а не папка запуска набора.
+export CLAUDE_PROJECT_DIR="$TURNS/tree"
+mkdir -p "$CLAUDE_PROJECT_DIR/.claude/skills/task-flow" && printf '# task-flow\n' > "$CLAUDE_PROJECT_DIR/.claude/skills/task-flow/SKILL.md"
+unset RT_START_RULES RT_TASK_FLOW_RULE RT_RULES_DIR
+# Загрузка правила видна гарду только записью: строка вызова в журнале её не делает.
+loaded() { : > "$RECORD"; for r in "$@"; do printf '%s\n' "$r" >> "$RECORD"; done; }
 cleanup() { rm -rf "$TURNS"; }
 trap cleanup EXIT
 
@@ -25,10 +34,15 @@ edit_in() {
 }
 h() { expect_decision "$1" handoff-entry-guard.sh "$(edit_in "$2")" "$3"; }
 
+loaded
 h "SC-AK-342 — заход с передачей без правила правку не ведёт" \
     "$(transcript "$(say '.claude/handoff/2026-08-19-x.md — работай по нему')")" deny
+h "SC-AK-2378 — вызов правила в журнале без записи вход не открывает" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')" "$(skill 'task-flow')")" deny
+loaded task-flow
 h "SC-AK-343 — загруженное правило вход открывает" \
     "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')" "$(skill 'task-flow')")" PASS
+loaded
 h "SC-AK-344 — заход без передачи гардом не судится" \
     "$(transcript "$(say 'почини сборку')")" PASS
 
@@ -37,9 +51,9 @@ h "SC-AK-344 — заход без передачи гардом не судит
 h "SC-AK-345 — передача, вставленная текстом, ловится тоже" \
     "$(transcript "$(say 'вот передача захода прошлого агента, продолжай')")" deny
 
-# Чтение правила файлом засчитывается наравне с загрузкой инструментом: путь к нему тот же.
-h "SC-AK-346 — чтение правила файлом засчитывается" \
-    "$(transcript "$(say 'handoff — работай')" "$(ran 'cat .claude/skills/task-flow/SKILL.md')")" PASS
+# Гард читает одну запись: чтение файла правила командой оболочки её не пишет и не засчитывается.
+h "SC-AK-2378 — чтение правила командой оболочки не засчитывается" \
+    "$(transcript "$(say 'handoff — работай')" "$(ran 'cat .claude/skills/task-flow/SKILL.md')")" deny
 
 # Та же правка командой оболочки: гард судит запись файла, а не имя инструмента. Команда, которая
 # ничего не пишет, гарда не будит — вход из передачи начинается с чтения дерева.
@@ -55,9 +69,26 @@ hc "SC-AK-929 — запись командой без правила отбив
 hc "SC-AK-929 — чтение командой проходит" \
     "$(transcript "$(say '.claude/handoff/2026-08-19-x.md — работай по нему')")" \
     'cat docs/a.md' PASS
+loaded task-flow
 hc "SC-AK-929 — с загруженным правилом запись командой проходит" \
     "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')" "$(skill 'task-flow')")" \
     'printf x > docs/a.md' PASS
+
+# Второе правило начала, разложенное деревом, требуется наравне с первым.
+SECOND="$(mktemp -d "$TURNS/tree.XXXXXX")"
+mkdir -p "$SECOND/.claude/skills/task-delivery-loop" && printf '# x\n' > "$SECOND/.claude/skills/task-delivery-loop/SKILL.md"
+loaded task-flow
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2378 — без второго правила начала вход закрыт" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')")" deny
+loaded task-flow task-delivery-loop
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2378 — с обоими правилами начала вход открыт" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')")" PASS
+
+loaded
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2364 — сессия без правил начала: правка отказана" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')")" deny
+CLAUDE_PROJECT_DIR="$SECOND" RT_START_RULES=task-delivery-loop h "SC-AK-2364 — роль правил начала не грузит: её правка проходит" \
+    "$(transcript "$(say '.claude/handoff/2026-08-19-x.md')" | jq -c '. + {agent_id:"a1"}')" PASS
 
 exit_code_of() {
     printf '%s' "$2" | "$HOOKS/handoff-entry-guard.sh" >/dev/null 2>&1

@@ -1,14 +1,14 @@
 ---
 name: epic-flow
 kind: rule
-law: work-conduct
-description: Rule under work-conduct — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
+law: epics
+description: Rule under epics — the epic as the unit of delivery. Load when an epic is declared, its branch taken, its next task chosen and its PR into the main branch opened. Pattern epic-flow-declare; one task — task-flow.
 ---
-<!-- rt-kit v0.43.0 · rules/epic-flow.md · d38cbac68600 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · rules/epic-flow.md · be5d5d1fc8a1 · правится надстройкой, не здесь -->
 
 # Epics — how it works here
 
-Rule under the law `docs/constitution/work-conduct.md`; the main branch takes the epic whole by
+Rule under the law `docs/constitution/epics.md`; the main branch takes the epic whole by
 `docs/constitution/delivery.md`. Cold part: `pitfalls.md`; paths: `implementation.md`;
 end of a turn — `turn-conduct`.
 
@@ -27,10 +27,13 @@ end of a turn — `turn-conduct`.
 
 - **Work begins with the epic, and a task outside one is not taken.** Except by the owner's word
   on that work, or where the grill gave one task and the copy leads no open epic.
+- **An epic from an incident removes the cause the incident names, not its symptom.** Its plan
+  carries the cause and its source; with the analysis as the source, the roles of the path read it
+  before the owner's window.
 - **The epic branch is taken before the first task of the epic, not with it.**
 - **The epic card moves to in progress by the same turn that takes its first task.**
 - **The next task is taken from the epic plan, and the queue list is asked only where there is no
-  epic.**
+  epic.** The plan answers which task comes next and whether it moved to another epic.
 - **Which epic this working copy leads is read from the table of assignments, and the owner writes
   it.** A queue card is no order; a guard refuses work until then.
 - **An epic is not closed by a sign confirmed by reading alone.** Checked: a command and its

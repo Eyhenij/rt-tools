@@ -4,7 +4,7 @@ kind: pattern
 rule: task-flow-handover
 description: Pattern of rule task-flow-handover. Load when the texts are up to date and the task folder is taken apart by the last commit before the PR opens. The move to the archive, the work queue audit, the rules review of the closed work and what to do with the findings.
 ---
-<!-- rt-kit v0.43.0 · patterns/task-flow-archive.md · 35d82d4b24de · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · patterns/task-flow-archive.md · 9aff8574c4ed · правится надстройкой, не здесь -->
 
 # Taking the task folder apart and the rules review of the work
 
@@ -50,7 +50,7 @@ The record is built by a command, not copied: the copying of the grill and the `
 shows for one's own folder are not used here, the rule `archive-record` holds its inputs and refusals.
 
 ```bash
-npm run task:archive -- <body of the PR> --title '<title of the PR>'
+npm run task:archive -- <file with the body of the PR> --title '<title of the PR>'
 ```
 
 The sorting stands before it: a standing requirement is moved into the layer, and the decisions of

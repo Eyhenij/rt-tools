@@ -32,6 +32,19 @@ describe('RtChatComponent: поле ответа', (): void => {
             expect(barIsFirst(setup({ canReply: true, messenger: true }), 'chat-composer-prompt')).toBe(true);
         });
 
+        it('SC-UKV-2139 — promptComposer ставит поле мессенджера при обычных пузырях', (): void => {
+            const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true, promptComposer: true });
+            const host: HTMLElement = fixture.nativeElement as HTMLElement;
+
+            expect(qa(fixture, 'chat-composer-prompt')).not.toBeNull();
+            expect(qa(fixture, 'chat-composer')).toBeNull();
+            expect(host.classList).not.toContain('rt-chat--messenger');
+
+            fixture.componentInstance.setDraft('Готовый ответ');
+            fixture.detectChanges();
+            expect(fixture.componentInstance.draftText()).toBe('Готовый ответ');
+        });
+
         it('SC-UKV-1166 — пустой слот не содержит узлов и стиль его прячет', (): void => {
             const fixture: ComponentFixture<RtChatComponent> = setup({ canReply: true });
             const bar: HTMLElement = el(fixture, '[qa-dataid="chat-composer-bar"]')?.nativeElement as HTMLElement;

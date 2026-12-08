@@ -12,6 +12,7 @@ Rule under the law `docs/constitution/delivery.md`, for a tree on GitLab. Cold p
 ## How the law applies here
 
 - **A document goes in the same commit as the edit.**
+- **A commit body after the plan commit writes «превышение», «отказ от», «overrun» or «waived» only for a real lifting.** The engine reads such a paragraph as a revision, and the approval stops holding; whole — the cold part of `task-flow-plan`.
 - **The commit subject is checked against the format on the spot.**
 - **Before a push all linters are run, not one.**
 - **The build is in the set on a par with lint and unit tests.**

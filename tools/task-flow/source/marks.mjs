@@ -1,4 +1,4 @@
-// rt-kit v0.43.0 · task-flow/source/marks.mjs · 2a1b6c82565c · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/marks.mjs · 742087240386 · правится надстройкой, не здесь
 /**
  * The source «source.marks» of the task flow description: the marks the engine writes into the
  * common directory of git, `rt-kit/` under `git rev-parse --git-common-dir`. Every working copy of
@@ -7,6 +7,8 @@
  *   approval(branch)              the approval mark of the plan of the branch: { answer, plan }, or null
  *   step(branch, number)          the mark of a step of the plan: { matched, … }, or null
  *   writeApproval(branch, mark)   writes the approval mark
+ *   ready(branch)                 the ready record of `plan-red`: { plan, red, planSha256, planPath }, or null
+ *   writeReady(branch, record)    writes the ready record, next to the approval mark
  *   writeStep(branch, number, mark)  writes the mark of a step
  *   dropStep(branch, number)      removes the mark of a step, if one lies
  *
@@ -44,10 +46,13 @@ export function open() {
     const dir = marksDir();
     const approvalFile = (branch) => dir && join(dir, 'approval', `${branch}.json`);
     const stepFile = (branch, number) => dir && join(dir, 'steps', branch, `${number}.json`);
+    const readyFile = (branch) => dir && join(dir, 'ready', `${branch}.json`);
     return {
         approval: (branch) => readMark(approvalFile(branch)),
         step: (branch, number) => readMark(stepFile(branch, number)),
         writeApproval: (branch, mark) => writeMark(approvalFile(branch), mark),
+        ready: (branch) => readMark(readyFile(branch)),
+        writeReady: (branch, record) => writeMark(readyFile(branch), record),
         writeStep: (branch, number, mark) => writeMark(stepFile(branch, number), mark),
         dropStep: (branch, number) => {
             const file = stepFile(branch, number);

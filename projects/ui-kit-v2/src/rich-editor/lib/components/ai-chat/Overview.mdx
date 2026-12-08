@@ -32,6 +32,13 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 - Только чтение (`readonly`): метка «Read-only» в шапке и сообщение на месте поля. Нет поля, «New
   conversation», карточек подсказок, оценки, «Ask again» прерванного ответа и удаления беседы; повтор
   после ошибки остаётся. Показ — истории **AiChatReadonly**.
+- Нет доступа (`unavailableNotice`): на месте поля плашка `warning` с причиной словами приложения.
+  Нет поля, «New conversation», метки «Read-only», подписи под полем и строки сбоя под вопросом;
+  копирование и оценка ответа остаются. Показ — истории **AiChatUnavailable**. Карточки подсказок,
+  подписи пустого экрана, «Ask again» и повтор после ошибки чат не прячет: приложение передаёт
+  `suggestions=[]`, свои непустые `emptyTitle` и `emptyDescription` (пустая строка возвращает текст
+  кита) и само отвечает на `askAgain` и `retry`. С `readonly` и причиной вместе шапка, плашка, поле
+  и лента — как без доступа; пустой экран и удаление беседы — как в режиме чтения.
 
 ## Доступность
 
@@ -117,6 +124,8 @@ actions.
 | `mode`               | `string`                                                                            | `''`, кнопки режима нет                        |
 | `usage`              | `number \| null`                                                                    | `null`, кольца расхода нет                     |
 | `usageHint`          | `string`                                                                            | `''`                                           |
+| `queue`              | `QueueItem[]`                                                                       | `[]`, полосы очереди нет                       |
+| `queueLabel`         | `string`                                                                            | `''` — подпись кита                            |
 | `sending`            | `boolean`                                                                           | `false`                                        |
 | `loading`            | `boolean`                                                                           | `false`                                        |
 | `error`              | `IRtAiChat.RunError \| null`                                                        | `null`                                         |
@@ -132,6 +141,7 @@ actions.
 | `copyable`           | `boolean`                                                                           | `true`                                         |
 | `threadMenu`         | `boolean`                                                                           | `false`                                        |
 | `readonly`           | `boolean`                                                                           | `false`; `true` — только чтение                |
+| `unavailableNotice`  | `string`                                                                            | `''`; текст — нет доступа, плашка с причиной   |
 | `headerIconPreset`   | `'base' \| 'material'`                                                              | `'base'`                                       |
 | `questionAuthor`     | `boolean`                                                                           | `true`; `false` убирает подпись «Вы» в вопросе |
 | `draft`              | `model<string>`                                                                     | `''`                                           |

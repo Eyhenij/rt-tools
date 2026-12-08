@@ -419,7 +419,8 @@ for (const scenario of byId.values()) {
 
 for (const [id, places] of references) {
     if (!byId.has(id)) {
-        report(places[0].place, `the test refers to ${id}, and \`${SPECS_DIR}\` carries no such scenario`);
+        const hint = 'a scenario the test checks goes into the spec; a number that is only test data is written with five digits';
+        report(places[0].place, `the test refers to ${id}, and \`${SPECS_DIR}\` carries no such scenario — ${hint}`);
     }
 }
 

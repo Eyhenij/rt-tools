@@ -4,7 +4,7 @@ kind: pattern
 rule: code-design
 description: Pattern of rule code-design. Load when a request is taken apart, a plan is written or a module is split — the table from the problem to the technique and its check, coupling, cohesion and isolation, the rows of the decision in the plan. Names and types — rule typescript-conventions.
 ---
-<!-- rt-kit v0.43.0 · patterns/code-design-choose.md · 24cec7a415de · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · patterns/code-design-choose.md · 33472f9ea9d7 · правится надстройкой, не здесь -->
 
 # Choosing the design
 
@@ -90,10 +90,10 @@ never.
 | Coupling | `mail/reader.ts` incoming 1 → 1, outgoing 2 → 3; cycles none; imports past the entry none |
 | Patterns | Adapter — `mail/reader.ts:readMail`; the mail format leaks into three callers; dropped: a cast at each |
 | Terms | letter — what came by mail; record — what the domain keeps; both stand in the glossary |
-| Input | from the mail server: a letter with a file, a letter without one, a broken header — refused. SC-MA-12, `mail/reader.spec.ts` |
+| Input | from the mail server: a letter with a file, a letter without one, a broken header — refused. new: SC-MA-12…SC-MA-14; SC-MA-3 as a reference; `mail/reader.spec.ts` |
 | Bounds | the record keeps its fields; the old letters are read; no new network address |
 | Priority | reliability over speed: a lost letter costs more than a second; a letter in under 2 s, 50 MB |
-| Budget | `mail/reader.ts` up to 120 lines; `mail/index.ts` plus 2; new code files: 1; new dependencies: 0 |
+| Budget | `mail/reader.ts` up to 120 lines; `mail/index.ts` plus 2; new code files: 1 — a test suite is not counted; new dependencies: 0 |
 
 ## Common misses
 

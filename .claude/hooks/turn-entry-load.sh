@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# rt-kit v0.43.0 · hooks/turn-entry-load.sh · e221e6c046e9 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/turn-entry-load.sh · ca06a606e317 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
-# Requires: hooks/handoff-write.sh
+# rt-start: 30 5400
+# Requires: hooks/handoff-write.sh, hooks/start-fit.sh
 # SessionStart: the handover of the previous session and the turn map travel into the context on
 # every start.
 #
@@ -52,7 +53,7 @@ map="$rt_hooks_dir/../rt-kit/defaults/turn-map.md"
 # There are two places, and one order between them. The handover of a branch with a task folder lies
 # as a section of its progress: it is committed and travels with the branch, so it survives a move
 # to another machine. A file outside the tree is the fallback: for work without a task folder the
-# section has nowhere to lie. Once the section is found, the file is not read: it is the same
+# section has nowhere to lie. Once the section is found, any other file is not read: it is the same
 # handover, and the second copy is older than the first.
 tasks_dir="${RT_TASKS_DIR:-docs/tasks}"
 progress=''
@@ -73,24 +74,44 @@ fi
 handoff=''
 [ -n "$branch" ] && handoff="$ROOT/$handoff_dir/$branch.md"
 
-if [ -n "$section" ]; then
-    printf 'HANDOVER OF THE PREVIOUS SESSION — the handover section of `%s/%s/progress.md`, in full below.\n\n' "$tasks_dir" "$branch"
-    printf 'It was written by the previous session and describes the minute it was put together. Everything\n'
-    printf 'it says about the tree is checked against the tree: a command of this turn outranks what was written yesterday.\n\n'
-    printf '%s\n\n' "$section"
+# A file the hook wrote in place of the section while a push set of this copy ran is the fresher
+# handover: its first line says so, and the hook removes it when it writes the section again. A file
+# without that line — of the session-closing command, or older than the line — loses to the section.
+# It stays after the read: removed here, it would be lost to a session that ends with no compaction,
+# and the stale section would come back.
+fresher_handoff=''
+[ -n "$handoff" ] && [ -n "$RT_HANDOFF_UNDER_SET" ] && [ "$(head -1 "$handoff" 2>/dev/null)" = "$RT_HANDOFF_UNDER_SET" ] \
+    && fresher_handoff="$handoff"
+
+# The handover comes right after «Where we stand» and keeps within its own ceiling, the map after it
+# within its own; a part past its ceiling is given by its path. The ceilings: `RT_START_HANDOFF`
+# characters for the handover (4500 by default), the rest of the ceiling of this hook for the map.
+# The handover never takes more than the ceiling of this hook less 400 characters, the room of the
+# map's path line and the separators: the layout sums the declared ceilings only.
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/start-fit.sh" 2>/dev/null || exit 0
+ceiling="$(rt_start_ceiling "${BASH_SOURCE[0]}")"
+handoff_ceiling="${RT_START_HANDOFF:-4500}"
+case "$handoff_ceiling" in '' | *[!0-9]*) handoff_ceiling=4500 ;; esac
+[ "$handoff_ceiling" -gt "$((ceiling - 400))" ] && handoff_ceiling="$((ceiling - 400))"
+said_note='Written by the previous session for the minute it was put together; a command of this turn outranks it.'
+part=''
+if [ -n "$section" ] && [ -z "$fresher_handoff" ]; then
+    part="$(rt_start_fit "$handoff_ceiling" 'The handover of the previous session' \
+        "$(printf 'HANDOVER OF THE PREVIOUS SESSION — the section of `%s/%s/progress.md`. %s\n\n%s' "$tasks_dir" "$branch" "$said_note" "$section")" \
+        "$tasks_dir/$branch/progress.md, section «Handover of the session»")"
 elif [ -n "$handoff" ] && [ -r "$handoff" ]; then
-    printf 'HANDOVER OF THE PREVIOUS SESSION — `%s/%s.md`, in full below.\n\n' "$handoff_dir" "$branch"
-    printf 'It was written by the previous session and describes the minute it was put together. Everything\n'
-    printf 'it says about the tree is checked against the tree: a command of this turn outranks what was written yesterday.\n\n'
-    cat "$handoff" 2>/dev/null
-    printf '\n\n'
+    part="$(rt_start_fit "$handoff_ceiling" 'The handover of the previous session' \
+        "$(printf 'HANDOVER OF THE PREVIOUS SESSION — `%s/%s.md`. %s\n\n%s' "$handoff_dir" "$branch" "$said_note" "$(cat "$handoff" 2>/dev/null)")" \
+        "$handoff_dir/$branch.md")"
 fi
+[ -n "$part" ] && printf '%s\n\n' "$part"
 
 if [ -r "$map" ]; then
-    printf 'TURN MAP — the work states and what a turn ends with. In full below.\n\n'
-    printf 'It is a digest of the work-conduct rule, not the rule itself: the rule explains, the map\n'
-    printf 'names. A session reads its own state in the section of the progress that says where the work stands.\n\n'
-    cat "$map" 2>/dev/null
+    used="$(rt_start_length "$part")"
+    rt_start_fit "$((ceiling - used - 4))" 'The turn map — the work states and what a turn ends with —' \
+        "$(printf 'TURN MAP — the work states and what a turn ends with, a digest of the rule of work conduct.\n\n%s' "$(cat "$map" 2>/dev/null)")" \
+        "${map#"$ROOT"/}"
     printf '\n'
 fi
 

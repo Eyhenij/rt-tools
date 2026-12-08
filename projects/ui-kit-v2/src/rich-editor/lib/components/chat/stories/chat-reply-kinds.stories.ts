@@ -2,7 +2,7 @@ import { Meta, StoryObj } from '@storybook/angular';
 
 import { TestRtChatReplyKindsComponent } from './component/test-chat-reply-kinds.component';
 
-/** Слот над полем и чтение черновика во всех трёх видах поля ответа. */
+/** Слот над полем и чтение черновика во всех четырёх видах поля ответа. */
 export default {
     title: 'Organisms/Chat/Reply kinds',
     component: TestRtChatReplyKindsComponent,

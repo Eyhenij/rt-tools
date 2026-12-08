@@ -2,7 +2,7 @@
 
 What the rule `epic-flow` handed over when cut to its statements, every article whole.
 
-Rule under the law `docs/constitution/work-conduct.md`. The law says that a series of tasks is
+Rule under the law `docs/constitution/epics.md`. The law says that a series of tasks is
 declared an epic before the first of them and keeps the order assigned at planning; the law
 `docs/constitution/delivery.md` adds that the main branch takes the epic whole. Here — how a series
 of tasks is held together as one epic. The course of

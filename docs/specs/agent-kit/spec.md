@@ -2,7 +2,7 @@
 
 **Status:** in force · **Revision:** 2026-08-17 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
-**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `reuse-first`,
+**Laws:** `verifiability`, `project-documentation`, `delivery`, `work-conduct`, `epics`, `reuse-first`,
 `observability`
 **Procedures:** none
 
@@ -63,12 +63,14 @@ subdomains are the ones the rule groups had already drawn.
 | [The edit guards](guards/spec.md)                                        | the plan behind an edit, missing profile functions, the refusal tail                              |
 | [The rules gate](rule-gate/spec.md)                                      | picking a rule by path and by layers, what counts as a write, taking a shell command apart        |
 | [The rules gate delivers the rule](rule-gate-delivery/spec.md)           | the rule put into the session, the host limit, the remaining refusal, the record                  |
+| [The rules gate demands the start rules](rule-gate-start/spec.md)        | the first call on a task branch, what passes it, the record, the names and the main branch        |
 | [The exam on the rules](exam/spec.md)                                    | when it is asked, what counts as passing, what switches the role off                              |
 | [The place of an edit](edit-place/spec.md)                               | where a rules-layer text is fixed, what is refused on a laid-out copy and on an override          |
 | [The state mark of a cargo record](cargo-mark/spec.md)                   | what moves the state of a record, what is refused before the network, how the intake answers      |
 | [The applicability sign of a rule article](rule-article/spec.md)         | the shape of the sign at an article, picking the article that fits, its text in the refusal       |
 | [The turn-closing guards](turn-guards/spec.md)                           | the exits of a turn, the work watchman, the conversation guard, windows, incidents, proposals     |
 | [The handover and the entry](turn-entry/spec.md)                         | the handover written before the compaction, the flow map and what a session gets at the start     |
+| [The start output and the compaction instructions](start-output/spec.md) | the order line, the order and ceilings of the start parts, the instructions for the summary       |
 | [The state boundary in texts](state-boundary/spec.md)                    | the next-move line in the section, the law article, the flow map and the check over them          |
 | [The prose guard](prose-guard/spec.md)                                   | officialese and words from the left column of the glossary, a finding with its replacement        |
 | [The checks of the tree](checks/spec.md)                                 | file length, uniformity, declarations of markup classes, repeats                                  |

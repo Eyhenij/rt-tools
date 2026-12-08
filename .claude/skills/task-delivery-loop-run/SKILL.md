@@ -11,10 +11,9 @@ A pattern of the rule `task-delivery-loop`; the steps are numbered as there. `N`
 card, `<base>` the base of the branch: the previous branch of the chain, the epic branch or `main`, `<plan>` the
 file `docs/tasks/RT-N-<slug>/plan.md`. Shell variables do not live from one call to the next, so every block sets the client and the token itself.
 
-Every call with the token starts with `test -s`: an empty or missing file would leave the variable
-empty, and the client answers from the owner's account. A block of several calls makes them through
-`bot`, where the check stands in each: one check on the first line would let the next lines run. Its «no
-machine token» is no empty answer.
+Every call with the token starts with `test -s`: an empty or missing file would leave the variable empty,
+and the client answers from the owner's account. A block of several calls makes them through `bot`, where
+the check stands in each: one check on the first line would let the next lines run. Its «no machine token» is no empty answer.
 
 ## 2–3. The task and its branch
 
@@ -54,10 +53,11 @@ pnpm exec nx affected -t lint typecheck test --parallel --base=origin/<base>
 RT_SUITES_BASE=origin/<base> bash tools/tests/run.sh   # the check scenarios the change reaches
 node tools/check-file-size.mjs; node tools/check-doc-paths.mjs; node tools/check-specs.mjs
 node tools/check-boolean-inputs.mjs; node tools/check-reuse.mjs; pnpm run check:unused
+node tools/verify-ui-kit-v2-docs.cjs; pnpm run check:ngdoctor   # the kit's input tables, Angular Doctor
 node tools/check-dupes.mjs   # before the commit of a round
 ```
 
-The last three lines are the quick checks of the push set: the linter after an edit does not judge
+The last four lines are the quick checks of the push set: the linter after an edit does not judge
 `tools/` and texts. They run at every stage and again before the commit of a round.
 
 End to end, the suites a change touches are the ones
@@ -68,7 +68,7 @@ test. The coverage guard judges the pushed head: a commit with the test is pushe
 
 The showcase frames have one road: `node tools/visual-gate.mjs ui-kit-v2 --affected <base>`, the stories
 the branch touched, the push set's own line. The whole set is the step of a PR into `main`. A path
-sample after the kit matches the named story files, and after `--update` re-takes them.
+sample after the kit is compared with the whole path of a story file: one that names the folder of the copy takes all; `'ui-kit-v2/.*<sample>'` does not.
 
 A heavy run goes alone and in the background: the two calls above, one after the other. The affected run outlasts a foreground call on a cold
 cache, and the showcase frames fall with ECONNRESET beside the tests of the packages.
@@ -80,10 +80,10 @@ A stand of another copy may already hold the port. Who listens is asked first; a
 the variables of the stand, not by stopping the neighbour:
 
 ```bash
-lsof -nP -iTCP:6007 -sTCP:LISTEN; lsof -nP -iTCP:3310 -sTCP:LISTEN; lsof -nP -iTCP:4310 -sTCP:LISTEN
+lsof -nP -iTCP:6007 -sTCP:LISTEN; lsof -nP -iTCP:3310 -sTCP:LISTEN; lsof -nP -iTCP:4310 -sTCP:LISTEN; lsof -nP -iTCP:55432 -sTCP:LISTEN
 pnpm run storybook:ui-kit-v2     # the showcase, port 6007
-pnpm run serve:stand             # the receiver on 3310, the admin panel on 4310;
-                                 # E2E_API_PORT and E2E_ADMIN_PORT move them
+pnpm run serve:stand             # the receiver on 3310, the admin panel on 4310, the database on 55432;
+                                 # E2E_API_PORT, E2E_ADMIN_PORT move them, E2E_DB_PORT — off another copy's database
 ```
 
 ## 4. The short plan of the light path
@@ -124,7 +124,7 @@ A plan of the light path holds what the engine asks for and no more:
 
 «Решения нет» stands only where the change adds no code file, suite or symbol; otherwise the table of the
 pattern `code-design-choose`. The words «API и вид не меняются» are dropped for a change outside the packages. Before the menu of
-the approval the path is asked, and any answer but `none` sends the plan to both roles first:
+the approval the path is asked; its roles read the plan by `plan-read`, `qa-engineer` runs `plan-run`, the window is `plan-window`:
 
 ```bash
 node tools/review-path.mjs --plan docs/tasks/RT-N-<slug>/plan.md   # the path and its reasons
@@ -154,7 +154,7 @@ copy is made ready by the first block of steps 9, 11–12, and the set starts be
 holds the calls of the roles and the call of `git-guard-push-ahead.sh` from that section. The set waits
 for the round on a change of look and on a light plan whose diff is full.
 
-Each of the agents gets this frame and its own inputs, never your conclusions:
+Launched once, later rounds by `SendMessage`, each role gets this frame and its inputs, never your conclusions:
 
 ```text
 Review <scratchpad>/review-N.diff (branch RT-N-<slug>). Do not run git, do not edit files.
@@ -177,10 +177,9 @@ The plan: <plan>; the coupling against the base: <scratchpad>/coupling-N.txt.
 
 `qa-engineer` gets the agreement, the lens `review` of `.claude/workflows/feature.js`, the plan and the
 coupling for the section «Structure of the code» of its role: the green set does not show the coupling. The
-lens `structure` is the pipeline's, where no diff is given.
-`product-strategist` gets the plan's points and their signs. `goal-critic` gets the owner's words
-from the grill and the result, never the plan. The replies of the roles are saved to a file of the
-scratchpad as they come: the PR body takes their tables word for word.
+lens `structure` is the pipeline's, where no diff is given. `product-strategist` gets the plan's points and
+their signs. `goal-critic` gets the owner's words from the grill and the result, never the plan. The replies
+of the roles are saved to a file of the scratchpad as they come: the PR body takes their tables word for word.
 
 ## 8, 9. Commit as the machine account
 
@@ -221,19 +220,17 @@ A merged base is seen by the list of merged PRs, not by `git ls-remote`; a re-si
 its own; the own showcase and stand stop before the run ahead. Why: the same section of
 `task-delivery-loop/pitfalls.md`.
 
-The heavy steps run ahead by a call of their own, in the background, on a clean copy. The output
-goes to a log outside the working copy, named by the copy, and nothing stands after the set: the
-notice carries the code of the last command of the call, and a tail after the set — even
-`echo "exit=$?"` — turns red into «exit code 0». A log in the tree makes the copy dirty, and the
-set does not start:
+The heavy steps run ahead by a call of their own, in the background, on a clean copy. The output goes to a
+log outside the working copy, named by the copy, and nothing stands after the set: the notice carries the
+code of the last command of the call, and a tail after the set — even `echo "exit=$?"` — turns red into
+«exit code 0». A log in the tree makes the copy dirty, and the set does not start:
 
 ```bash
 bash .claude/hooks/git-guard-push-ahead.sh > "${TMPDIR:-/tmp}/push-ahead-$(basename "$PWD").log" 2>&1
 ```
 
 A branch whose PR would not open gets the code 3 within seconds and no step: the lines «— …» of the log name
-what to fix. A branch that is not going into a PR yet takes `--no-pr '<reason>'` after the script; the one use for
-a branch that goes into a PR stands in step 11.
+what to fix: code 3 is no verdict. A branch not going into a PR yet takes `--no-pr '<reason>'`; `task:archive` takes no such run.
 
 The verdict is the code of the notice. The log says it in its last line `push ahead:`; on red the
 lines after it name the red checks, and «not judged» (101) has the changed paths or the steps without
@@ -271,46 +268,50 @@ git push -u origin RT-N-<slug>
 
 ## 13. The PR
 
-The PR opens by the body the record was built from, a file in the six sections of the pattern `git-workflow-pr-body`: the
-`Closes #N` line, «Что сделано», «Точки», «Цель», «Чем подтверждено» with the path and
-its rounds, «Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
+The PR opens by the body the record was built from, a file in the six sections of the pattern
+`git-workflow-pr-body`: the `Closes #N` line, «Что сделано», «Точки», «Цель», «Чем подтверждено» with the
+path and its rounds, «Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
 
-The PR opens after the push has answered: two calls of one message run at once, and a refused push
-left a PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path, never through a variable
-such as `$GH`: the delivery guards and the rules gate read the command text, and a variable hides
-the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
-labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into an
-epic branch opens ready, without `--draft`: the delivery guard refuses a draft there.
+The PR opens after the push has answered: two calls of one message run at once, and a refused push left a
+PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path,
+never through a variable such as `$GH`: the delivery guards and the rules gate read the command text, and a
+variable hides the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
+labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into any other
+base, the epic branch or the previous branch of a chain, opens ready, without `--draft`: the pipeline does
+not wake for it, and the delivery guard refuses a draft there.
 
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> \
-    --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft   # --draft into main only
 ```
 
-The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the owner leaves for the night the
-form is checked by the pattern `autonomous-work-run`; a form that asks needs the owner's permission
-rule, and without it the PR waits for the morning.
+The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
+owner leaves for the night the form is checked by the pattern `autonomous-work-run`; a form that asks needs
+the owner's permission rule, and without it the PR waits for the morning.
 
 The state is reread from the host right after: the author must be `rt-tools-dev`, and a reviewer,
 an assignee or a label the call did not set is added by REST:
 
 ```bash
 bot() { test -s ~/.config/rt-tools-bot-token || { echo 'no machine token' >&2; return 1; }; GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh "$@"; }
-bot api repos/Eyhenij/rt-tools/pulls/<pr> \
-    --jq '{author: .user.login, reviewers: [.requested_reviewers[].login], assignees: [.assignees[].login], labels: [.labels[].name]}'
-bot api repos/Eyhenij/rt-tools/issues/N --jq '.labels[].name' | while IFS= read -r L; do
-    bot api -X POST repos/Eyhenij/rt-tools/issues/<pr>/labels -f "labels[]=$L" >/dev/null; done
+bot api repos/Eyhenij/rt-tools/pulls/<pr> --jq '{author: .user.login, reviewers: [.requested_reviewers[].login], assignees: [.assignees[].login], labels: [.labels[].name]}'
+bot api repos/Eyhenij/rt-tools/issues/N --jq '.labels[].name' | while IFS= read -r L; do bot api -X POST repos/Eyhenij/rt-tools/issues/<pr>/labels -f "labels[]=$L" >/dev/null; done
 bot api -X POST repos/Eyhenij/rt-tools/pulls/<pr>/requested_reviewers -f 'reviewers[]=Eyhenij'
 npm run -s task:move -- N in-review
 ```
 
-A draft into `main` is lifted on the green run of its tip, in the turn that hands it over:
+A draft into `main` is lifted on the green run of its tip, in the turn that hands it over. The run of `ci.yml`
+on the PR's head, read anew each round, is watched in the background, not by `gh run watch`: under the machine
+token it ended with code 1 while queued. No token, a refused request, an hour with no run or red: code 1.
 
 ```bash
-test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh pr ready <pr>
+test -s ~/.config/rt-tools-bot-token || exit 1; T="$(cat ~/.config/rt-tools-bot-token)"; G=/opt/homebrew/bin/gh; n=0
+until { H="$(GH_TOKEN=$T $G pr view <pr> --json headRefOid --jq .headRefOid)" && R="$(GH_TOKEN=$T $G api "repos/Eyhenij/rt-tools/actions/runs?head_sha=$H" --jq '[.workflow_runs[] | select(.path == ".github/workflows/ci.yml")][0] | "\(.status) \(.conclusion)"')"; } || exit 1; [ "${R%% *}" = completed ]; do n=$((n + 1)); [ "$n" -lt 120 ] || exit 1; sleep 30; done; echo "$R"; [ "$R" = 'completed success' ]
 ```
+
+On «completed success» alone the draft is lifted, by the call typed in full: the delivery guards read
+`gh pr ready` in the command text. `test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh pr ready <pr>`
 
 ## After the merge
 
