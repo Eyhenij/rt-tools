@@ -39,12 +39,14 @@ const METER = new Map([
 ]);
 const TOTAL = [...METER.values()].reduce((sum, [money]) => sum + money, 0);
 const SUBJECTS = new Set(['правила', 'продукт', 'правила и продукт']);
-const EMPTY = /^(|[-—–?]+|tbd|todo|нет|n\/a)$/i;
+const PLACEHOLDER = /^(tbd|todo|нет|n\/a)$/i;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+// A word is a run with a letter and not a placeholder: dashes and «TBD» do not make a reason.
+const words = (text) => (text ?? '').split(/\s+/).filter((word) => /\p{L}/u.test(word) && !PLACEHOLDER.test(word)).length;
 
 const faults = [];
 const fault = (text) => faults.push(text);
-const money = (cell) => Number(cell.replace(/[$\s]/g, ''));
+const money = (cell) => Number((cell ?? '').replace(/[$\s]/g, '') || NaN);
 const near = (a, b) => Math.abs(a - b) < 0.005;
 
 /** The rows of the table under a heading, each a list of trimmed cells; the header and its rule dropped. */
@@ -69,20 +71,30 @@ if (text === '') fault(`no file ${FILE}`);
 else if (mode === 'branches') {
     // | Ветка | Начало | Конец | Деньги | Часы | Сообщения | Предмет | Причина |
     const seen = new Set();
-    for (const [branch, first, last, cost, hours, owner, subject] of branches) {
+    for (const row of branches) {
+        const [branch, first, last, cost, hours, owner, subject] = row;
+        if (row.length !== 8) {
+            fault(`${branch}: ${row.length} cells, not 8`);
+            continue;
+        }
+        if (!/^\d+$/.test(owner)) fault(`${branch}: messages «${owner}»`);
         const meter = METER.get(branch);
         if (!meter) fault(`${branch}: not a branch of the meter after 19.11`);
         else if (!near(money(cost), meter[0]) || Number(owner) !== meter[1]) fault(`${branch}: ${cost} and ${owner} against $${meter[0]} and ${meter[1]}`);
         if (seen.has(branch)) fault(`${branch}: twice`);
         seen.add(branch);
-        if (!DAY.test(first) || !DAY.test(last) || first > last) fault(`${branch}: dates «${first}» «${last}»`);
-        if (!(Number(hours) >= 0) || hours === '') fault(`${branch}: hours «${hours}»`);
+        if (!DAY.test(first) || !DAY.test(last) || first > last || first < '2026-11-19' || last > '2026-12-07') fault(`${branch}: dates «${first}» «${last}»`);
+        if (!/^\d+(\.\d+)?$/.test(hours) || Number(hours) > 24) fault(`${branch}: hours «${hours}»`);
         if (!SUBJECTS.has(subject)) fault(`${branch}: subject «${subject}»`);
     }
     for (const branch of METER.keys()) if (!seen.has(branch)) fault(`${branch}: no row`);
 } else if (mode === 'reasons') {
     if (branches.length === 0) fault('no rows of branches');
-    for (const row of branches) if (EMPTY.test(row[7] ?? '') || (row[7] ?? '').split(/\s+/).length < 2) fault(`${row[0]}: reason «${row[7] ?? ''}»`);
+    // `<причина> — <пояснение>`: a cause of a word or more, an explanation of two words or more.
+    for (const row of branches) {
+        const [cause, explanation] = (row[7] ?? '').split(' — ');
+        if (words(cause) < 1 || words(explanation) < 2) fault(`${row[0]}: reason «${row[7] ?? ''}»`);
+    }
 } else if (mode === 'causes') {
     // | Причина | Веток | Деньги | Сообщения | Решение |
     const named = new Map();
@@ -103,7 +115,8 @@ else if (mode === 'branches') {
     if (causes.length === 0) fault('no rows of causes');
     for (const [cause, , cost, , decision] of causes) {
         const due = money(cost) >= TOTAL / 10 - 0.005;
-        if (due && !/^(не )?чинить.* — \S+(\s+\S+){4,}/i.test(decision ?? '')) fault(`${cause}: decision «${decision ?? ''}»`);
+        const [verdict, ...reasoning] = (decision ?? '').split(' — ');
+        if (due && (!/^(не )?чинить$/i.test(verdict.trim()) || words(reasoning.join(' — ')) < 5)) fault(`${cause}: decision «${decision ?? ''}»`);
     }
 } else if (mode === 'old') {
     if (!/^До 19\.11: 36 веток, \$1 697\.71, 233 сообщения владельца — /m.test(text)) fault('no line of the branches before 19.11');

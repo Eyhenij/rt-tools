@@ -41,13 +41,21 @@ put('blankdates', t.replaceAll('| 2026-11-20 | 2026-11-21 |', '|  |  |'));
 put('nosubject', t.replace('| правила | вне', '|  | вне'));
 put('stranger', t.replace('RT-3958-plan-approval-once', 'RT-3329-task-flow-scenario'));
 put('noold', t.replace(/^До 19\.11.*\n/m, ''));
+put('dashes', t.replace('| вне сценария — пояснение тут |\n', '| — — |\n'));
+put('tbd', t.replace('| вне сценария — пояснение тут |\n', '| вне сценария — TBD TBD |\n'));
+put('dashdecision', t.replace('Не чинить — ветка брошена владельцем по его решению', 'чинить — — — — — —'));
+put('emptymessages', t.replace(/(\| RT-3959-approval-holds-plan-text \|[^|]*\|[^|]*\|[^|]*\|[^|]*\|) 0 \|/, '$1  |'));
+put('olddates', t.replace('| 2026-11-20 | 2026-11-21 |', '| 2025-01-01 | 2025-01-02 |'));
+put('bighours', t.replace('| 1.5 |', '| 999 |'));
+put('fewcells', t.replace(/\| правила \| вне сценария — пояснение тут \|\n/, '|\n'));
 put('none', null);
 NODE
 
 # expect <probe> <mode> <green|red>
 expect() {
     got="$(cd "$WORK/$1" && node "$CHECK" "$2" 2>/dev/null)"
-    if { [ "$3" = green ] && [ "$got" = 0 ]; } || { [ "$3" = red ] && [ "$got" != 0 ]; }; then
+    # Red is a count of faults above zero: a crash prints nothing and is no red.
+    if { [ "$3" = green ] && [ "$got" = 0 ]; } || { [ "$3" = red ] && [[ "$got" =~ ^[1-9][0-9]*$ ]]; }; then
         ok=$((ok + 1))
     else
         bad=$((bad + 1))
@@ -64,6 +72,13 @@ expect blankdates branches red
 expect nosubject branches red
 expect stranger branches red
 expect noold old red
+expect dashes reasons red
+expect tbd reasons red
+expect dashdecision decisions red
+expect emptymessages branches red
+expect olddates branches red
+expect bighours branches red
+expect fewcells branches red
 for mode in branches reasons causes decisions old; do expect none "$mode" red; done
 
 echo "RT-4018 checks: $ok ok, $bad failures"
