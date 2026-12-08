@@ -30,6 +30,10 @@
     }
   },
   "paths": {
+    "tools/plan-window-count.mjs": {
+      "reason": "the approved epic plan names the command that counts the answers to the plan window; a later task of the epic writes it, and until then the address has no file. The entry leaves with that task",
+      "task": "RT-3962"
+    },
     ".claude/rt-kit/browser-device-id": {
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"

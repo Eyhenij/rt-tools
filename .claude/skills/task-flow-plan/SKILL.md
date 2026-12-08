@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — the task folder, the plan, its steps and the progress. Load on any edit of a task folder and on a plan refusal. Pattern task-flow-resume.
 ---
-<!-- rt-kit v0.46.0 · rules/task-flow-plan.md · 38513b9cf631 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.46.0 · rules/task-flow-plan.md · 3181a658b209 · правится надстройкой, не здесь -->
 
 # Work conduct — the folder, the plan and the progress
 
@@ -27,7 +27,7 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 - **A taken task does not end a turn.**
 - **The stages of a plan cover its done-sign whole.**
 - **Every rule of the product agreement becomes a step of some stage.**
-- **Every step of the plan carries a check whose expected output is taken from a run while the plan is written.**
+- **Every step of the plan carries a check whose expected output is taken from a run while the plan is written.** A check with a pipe starts with `set -o pipefail;`.
 - **A plan names its decision before the code.** All nine rows, or one line «No decision: <reason>»; written and approved only so.
 - **A plan for work that ports a technique from outside is written by a measurement of one's own code.**
 - **A claim about a dependency names a file and line of its installed code.**
