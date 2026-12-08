@@ -8,7 +8,7 @@
     "visual": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node tools/visual/visual-gate.mjs ui-kit-v2${RT_AFFECTED_BASE:+ --affected $RT_AFFECTED_BASE}"
+        "command": "node node_modules/.pnpm/playwright@*/node_modules/playwright/cli.js install chromium && node tools/visual/visual-gate.mjs ui-kit-v2${RT_AFFECTED_BASE:+ --affected $RT_AFFECTED_BASE}"
       }
     }
   }

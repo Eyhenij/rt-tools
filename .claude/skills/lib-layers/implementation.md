@@ -76,5 +76,5 @@ silent about.
 - `pnpm run build:all` — every package must build from its own entry point.
 - `pnpm exec nx run-many -t verify --all` — the contents of the utility package and the audit of
   the overview pages.
-- `pnpm run check:affected` — lint, types, specs and build over the affected packages; the
-  boundaries rule lives in the lint.
+- `pnpm run test:affected` — lint, types, specs, build and the heavy targets over the affected
+  projects; the boundaries rule lives in the lint.

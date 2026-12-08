@@ -29,7 +29,7 @@
     "test:stories:v2": "STORYBOOK_URL=${STORYBOOK_URL:-http://localhost:6007} node tools/story-sweep-v2.mjs",
     "prettier": "npx prettier --write ./projects",
     "check:all": "pnpm exec nx run-many -t lint typecheck test build verify --all --parallel && pnpm run lint:styles && pnpm run check:ngdoctor && pnpm run check:unused && pnpm run check:kit-weight",
-    "check:affected": "pnpm exec nx affected -t lint typecheck test build verify --parallel && pnpm run lint:styles",
+    "test:affected": "node tools/test-affected.mjs",
     "check:specs": "node tools/check-specs.mjs",
     "check:unused": "knip --no-progress",
     "check:ngdoctor": "node tools/check-ngdoctor.mjs",

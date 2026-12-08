@@ -239,7 +239,7 @@ Four checks do not replace one another, and the choice between them is not a mat
 pnpm exec nx test @rt-tools/ui-kit-v2 --testFile=<path>   # one spec file
 pnpm test                                              # the specs of all packages
 pnpm exec nx run @rt-tools/ui-kit-v2:typecheck         # the types of the component and its specs: Jest checks neither
-pnpm run check:affected                                # the same as the guard asks before a push
+pnpm run test:affected                                 # the same as the guard asks before a push
 ```
 
 The snapshots go against an **already raised** showcase: their own is not raised, and the address is

@@ -6,34 +6,13 @@
 
 # The heavy steps of this tree past the package default: the showcase snapshots raise a showcase
 # and shoot it, minutes each, and the package does not know their name. The auth stand raises
-# three containers and waits for Keycloak.
+# three containers and waits for Keycloak. The one command of the affected checks runs them all.
+# Which specs of the admin end-to-end suite a branch pays for is chosen by the suite itself:
+# `apps/message-bus-admin-e2e/e2e-specs.sh`, read by its target.
 rt_push_check_heavy() {
-    case "$1" in *visual-gate* | *serve:auth*) return 0 ;; esac
+    case "$1" in *visual-gate* | *serve:auth* | *test:affected*) return 0 ;; esac
 
     rt_push_check_heavy_default "$1"
-}
-
-# The admin end-to-end step a branch pays for: the whole suite, or only the specs of the sections
-# its code reaches. The suite holds 168 tests, and an edit of one section ran all of them: the step
-# went over its time limit on a branch that needed 19 (RT-3287).
-#
-# A section is named here only when it is known which specs walk it. Every other path of the
-# receiver and of the admin runs the whole suite: an unknown path reads as "it could have touched
-# any screen". A unit spec is not built into an application and calls for no end-to-end spec; a
-# changed end-to-end spec calls for itself. No base, or a diff that cannot be read, runs the whole
-# suite.
-#
-# The usage code serves two sections: the controller and the admin libraries of «Использование»
-# also read and draw «Качество», so an edit there pays for the specs of both.
-rt_admin_e2e_step() {
-    local full='pnpm exec nx run message-bus-admin-e2e:e2e' specs
-    # The choice lives with the suite: `apps/message-bus-admin-e2e/e2e-specs.sh`, read by its target too.
-    specs="$(RT_AFFECTED_BASE="$1" RT_AFFECTED_HEAD="${2:-HEAD}" bash "${BASH_SOURCE[0]%/*}/../../apps/message-bus-admin-e2e/e2e-specs.sh")"
-    if [ -z "$specs" ] || [ "$specs" = all ]; then
-        printf '%s\n' "$full"
-    else
-        printf '%s -- %s\n' "$full" "$specs"
-    fi
 }
 
 # The paths a step of the set reads, for the steps the table of reads does not record: a line per
@@ -48,6 +27,8 @@ rt_admin_e2e_step() {
 # subject of paths, and the report says so.
 rt_push_subject() {
     case "$1" in
+        # The one command reads every project of the tree, and drops the texts itself.
+        *test:affected*) printf '.\n' ;;
         *'nx affected -t test-hooks'*) printf '%s\n' projects/agent-kit/assets projects/agent-kit/tests ;;
         *'nx affected -t lint typecheck test build'*)
             printf '%s\n' projects apps libs tools prisma eslint package.json pnpm-lock.yaml nx.json \

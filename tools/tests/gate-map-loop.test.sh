@@ -94,6 +94,8 @@ report "another layer is not lifted" "$(skip reuse-first "$P/eslint/boundaries/d
 ONLY=browser-verification-stand
 C='docker compose -f deploy/auth/compose.yml'
 report "the entry stand: serve:auth" "$(rules bash "pnpm run serve:auth")" "$ONLY"
+# The one command of the affected checks raises the entry stand through the target of its suite.
+report "the entry stand: the affected checks" "$(rules bash "pnpm run test:affected -- --base=origin/main")" "$ONLY"
 report "the entry stand: serve:stand after a variable" "$(rules bash "E2E_API_PORT=3377 pnpm run serve:stand")" "$ONLY"
 report "the entry stand: check:auth-stand after another call" "$(rules bash "cd /x && pnpm run check:auth-stand")" "$ONLY"
 report "the entry stand: the entry suite by nx run" "$(rules bash "pnpm exec nx run auth-example-e2e:e2e")" "$ONLY"
