@@ -44,7 +44,7 @@
       "@rt-tools/ui-kit-v2/core": ["projects/ui-kit-v2/src/lib/core.ts"],
       "@rt-tools/ui-kit-v2/scope-styles": ["projects/ui-kit-v2/src/lib/scope-styles/index.ts"],
       "@rt-tools/ui-kit-v2/*": ["projects/ui-kit-v2/src/lib/components/*/index.ts"],
-      "@rt-tools/agent-kit/cargo": ["projects/agent-kit/src/lib/cargo/cargo.ts"],
+      "@rt-tools/agent-kit-cargo": ["projects/agent-kit/src/lib/cargo/cargo.ts"],
       "@rt/message-bus-api/chat/util": ["./libs/message-bus-api/chat/util/src/index.ts"],
       "@rt/message-bus-api/chat/data-access": ["./libs/message-bus-api/chat/data-access/src/index.ts"],
       "@rt/message-bus-api/chat/feature": ["./libs/message-bus-api/chat/feature/src/index.ts"],

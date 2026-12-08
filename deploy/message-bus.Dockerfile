@@ -32,7 +32,7 @@ COPY tools ./tools
 COPY apps/message-bus ./apps/message-bus
 COPY libs ./libs
 # Форма груза объявлена в пакете правил, и серверная сторона зовёт её алиасом
-# `@rt-tools/agent-kit/cargo`. Алиас ведёт в исходник пакета, а не в собранный артефакт, поэтому
+# `@rt-tools/agent-kit-cargo` проекта nx `agent-kit-cargo`. Алиас ведёт в исходник пакета, а не в собранный артефакт, поэтому
 # каталог нужен здесь целиком: без него сборка падает на пяти файлах приёма, а не на своём коде.
 COPY projects/agent-kit ./projects/agent-kit
 # Проверка токена входа и права операций — пакеты `@rt-tools/auth-server` и

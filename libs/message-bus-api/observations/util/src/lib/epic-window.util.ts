@@ -4,7 +4,7 @@
  * Окно пересекает дни, поэтому живёт отдельно от строки дня. Поле вне своей формы отказывает всё
  * окно и называется по имени: дерево пишет его в след своей отправки.
  */
-import { isMetricOrigin, isMetricValue } from '@rt-tools/agent-kit/cargo';
+import { isMetricOrigin, isMetricValue } from '@rt-tools/agent-kit-cargo';
 import { TCargoBody } from '@rt/message-bus-common';
 
 /** Обязательные поля окна. Моменты закрытия, слияния, выпуска и минуты бывают пустыми. */

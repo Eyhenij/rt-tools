@@ -39,6 +39,62 @@ Rewritten by every session, not appended to.
 
 ## Decisions along the way
 
+- **Файл добавлен:** `libs/message-bus-api/access/feature/src/lib/access.guard.ts` — импорт формата груза по псевдониму `@rt-tools/agent-kit-cargo`
+- **Файл добавлен:** `libs/message-bus-api/access/feature/src/lib/access.guard.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/metrics-intake.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/metrics-intake.controller.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/observations-intake.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/observations-intake.controller.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/summary-intake.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/feature/src/lib/summary-intake.controller.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/util/src/lib/epic-window.util.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/util/src/lib/metrics-day.util.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/util/src/lib/metrics-day.util.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/observations/util/src/lib/observation-cargo.util.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/postmortems/feature/src/lib/postmortems-intake.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/proposals/feature/src/lib/proposals-intake.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/proposals/feature/src/lib/proposals-intake.controller.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/trees/feature/src/lib/enroll.controller.ts` — то же
+- **Файл добавлен:** `libs/message-bus-api/trees/feature/src/lib/enroll.controller.spec.ts` — то же
+- **Файл добавлен:** `libs/message-bus-common/src/lib/cargo.ts` — комментарий называет новый псевдоним
+- **Файл добавлен:** `deploy/message-bus.Dockerfile` — комментарий называет новый псевдоним, сборка образа не меняется
+- **Файл добавлен:** `.claude/skills/lib-layers/implementation.md` — текст правила называет новый псевдоним
+- **Файл добавлен:** `eslint/ui-kit-v2.config.mjs` — разрешение импорта формата груза по новому псевдониму `@rt-tools/agent-kit-cargo`
+- **Файл добавлен:** `tools/tests/affected-stories.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/auth-stand-fresh.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/gate-map-loop.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/push-heavy-subjects.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/select.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/shot-forward.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/showcase-probe.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `tools/tests/visual-gate.test.sh` — путь перенесённого скрипта, каталог `tools/tests/` в следе
+- **Файл добавлен:** `graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`: в нём стояли старые пути скриптов
+- **Файл добавлен:** `apps/auth-example-admin/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/auth-example-api/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/auth-example-e2e/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/chat-talks-embed/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/chat-talks-page/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/chat-widget/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/message-bus-admin-e2e/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/message-bus-admin/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `apps/message-bus/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `libs/message-bus-admin/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `libs/message-bus-api/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `libs/message-bus-common/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/agent-kit/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/auth-angular/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/auth-contract/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/auth-import/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/auth-keycloak-theme/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/auth-server/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/cms-angular/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/cms-contract/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/cms-server/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/core/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/store/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/ui-kit-v2/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+- **Файл добавлен:** `projects/utils/graphify-out/graph.json` — граф кода пересобран `pnpm run graph:build`
+
 - **Файл добавлен:** `apps/auth-example-admin/project.json` — строка цели `lint-styles`
 - **Файл добавлен:** `apps/chat-talks-page/project.json` — строка цели `lint-styles`
 - **Файл добавлен:** `apps/kit-ai-queue-page/project.json` — строка цели `lint-styles`
@@ -76,6 +132,14 @@ Rewritten by every session, not appended to.
   `apps/kit-ai-queue-page`, `apps/message-bus-admin`, `libs/message-bus-admin/chat/ui`,
   `libs/message-bus-admin/common/container/feature`, `libs/message-bus-admin/common/container/ui`,
   `projects/auth-keycloak-theme`, `projects/cms-angular`, `projects/ui-kit-v2`. Affected stage of the plan: 2.
+- `projects/agent-kit/src/lib/cargo.ts` исходящие 0 → 1 — превышение: файл стал переадресацией на формат груза
+  в проекте `agent-kit-cargo`, чтобы экспорт `./cargo` пакета, `tools/cargo-mark.mjs` и 13 внутренних импортов
+  пакета не менялись; первый план ветки называл 0 → 0, одобренный — 0 → 1. Affected stage of the plan: 1.
+- **Приёмник берёт формат груза по своему псевдониму `@rt-tools/agent-kit-cargo`, а не по `@rt-tools/agent-kit/cargo`**
+  — отступление от строки Bounds плана «путь импорта `@rt-tools/agent-kit/cargo` не меняется». Проверка связей
+  судит псевдоним по базе ветки: старое имя вело в `src/lib/cargo.ts`, и импорт нового файла под старым именем
+  она считала обходом входа пакета. Новое имя — имя проекта nx, как у других проектов; опубликованный экспорт
+  `./cargo` пакета не меняется. Affected stage of the plan: 1.
 - **Шаги CI «Auth stand» и «E2E auth» слиты, образы — один шаг `deploy:image`** — стенд поднимает сама
   цель `e2e`, оба образа собирает одна цель. Affected stage of the plan: 2.
 
@@ -86,3 +150,12 @@ Rewritten by every session, not appended to.
 - План написан и трижды прочитан ролями: первое чтение — 12 блокеров (переносы ломали образы, разложенную
   проверку схемы, экспорт груза, корень дерева в скриптах); переписан, второе и третье чтения без блокеров.
 - Машина под нагрузкой соседей (load average 50): проверка шагов дважды не уложилась в 60 с.
+- Все шаги 1.1–3.6 совпали по `step N.M`. Сценарии дерева на паре `997bfa3d0^1..997bfa3d0` в копии на
+  997bfa3d0: 192 с, «ALL SETS ARE GREEN».
+- Живая проверка целей на машине исполнителя: `message-bus:schema-drift` — код 0, 4 с, «the migrations and the
+  schema match»; `deploy:image` — код 0, 192 с, оба образа собраны с `.dockerignore`; `auth-example-e2e:e2e` —
+  код 0, 250 с, стенд поднят и опрошен самой целью; `visual-tests:visual` от `HEAD~1` — код 0, 790 с, 1319 из
+  1319 тестов, «снять: всё», потому что база задела скрипты снимков. Выбор одной истории из нового места:
+  `node tools/visual/affected-stories.mjs --base c8920d731^ --head c8920d731` — «снять: 1 из 264».
+- Проверка связей отказала на импорте формата груза мимо входа пакета: старый псевдоним судится по базе
+  ветки. Приёмник переведён на псевдоним `@rt-tools/agent-kit-cargo`; `check-coupling` — код 0, мимо входа 78 → 78.

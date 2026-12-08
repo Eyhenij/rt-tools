@@ -60,10 +60,12 @@ silent about.
   they may not be moved to ordinary ones.
 - Every package has `"sideEffects": false`. A module-level side effect in a barrel silently
   breaks dead-code elimination at the consumer.
-- The cargo shape known to both sides of the intake is declared in the package and taken from
-  the source by the subpath `@rt-tools/agent-kit/cargo`. There is deliberately no re-export of it
-  from the receiver lib: a symbol is imported where it is declared, and the permission for that
-  subpath is written out as a line in the root linter config.
+- The cargo shape known to both sides of the intake is declared in the package, in the nx project
+  `agent-kit-cargo`, and the receiver takes it from the source by the alias
+  `@rt-tools/agent-kit-cargo`; the published `./cargo` export of the package stays for outside
+  consumers. There is deliberately no re-export of it from the receiver lib: a symbol is imported
+  where it is declared, and the permission for that alias is written out as a line in the root
+  linter config.
 - Removing or renaming an export, narrowing a type and removing a public styling token are a
   breaking edit for a published package: the version is bumped, the commit carries `!` or
   `BREAKING CHANGE` so the changelog line of the task gets its ⚠, and the PR description names
