@@ -108,13 +108,13 @@ PATH="$K7"
 d "guard: SC-AK-2021 — timeout и gtimeout без perl: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
 # Под пределом судит бинарник набора `rt-kit guard`, движок на node не запускается.
-report "guard: SC-AK-2021 — timeout и gtimeout без perl: отметка только у timeout" "$(grep -qE '^timeout 60 [^ ]*rt-kit guard ' "${K7%/bin}/mark" 2>/dev/null && ! grep -q '^timeout 60 node ' "${K7%/bin}/mark" && ! grep -q '^gtimeout ' "${K7%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — timeout и gtimeout без perl: отметка только у timeout" "$(grep -qE '^timeout 60 [^ ]*rt-kit[^ /]* guard ' "${K7%/bin}/mark" 2>/dev/null && ! grep -q '^timeout 60 node ' "${K7%/bin}/mark" && ! grep -q '^gtimeout ' "${K7%/bin}/mark" && echo да || echo нет)" да
 
 # Тот же случай без бинарника: под пределом судит движок на node.
 PATH="$K8"
 RT_KIT_BIN=/nonexistent/rt-kit CLAUDE_PROJECT_DIR=/nonexistent d "guard: SC-AK-2021 — без бинарника: [x] рукой отказан" "$(edit_input Edit "$P8" '- [>] 1.1' '- [x] 1.1' "$R8")" deny
 PATH="$PATH_KEEP"
-report "guard: SC-AK-2021 — без бинарника: под timeout судит node" "$(grep -q '^timeout 60 node ' "${K8%/bin}/mark" 2>/dev/null && ! grep -q 'rt-kit guard' "${K8%/bin}/mark" && echo да || echo нет)" да
+report "guard: SC-AK-2021 — без бинарника: под timeout судит node" "$(grep -q '^timeout 60 node ' "${K8%/bin}/mark" 2>/dev/null && ! grep -qE 'rt-kit[^ /]* guard' "${K8%/bin}/mark" && echo да || echo нет)" да
 
 # Предел срабатывает на деле: файл ограничителя подключается сам, с одним perl в PATH. Потомок вызова
 # пишет свой файл через 3 с; после снятия по пределу 1 с набор ждёт ещё 3 с и файла не находит.

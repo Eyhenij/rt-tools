@@ -6,7 +6,7 @@
  * оболочки не угадать. Поэтому бинарник кладёт раскладка, а диспетчер зовёт уже положенный.
  */
 import { spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
@@ -119,9 +119,13 @@ export function layBinary(
         // A new file under a temporary name, then a rename: a hook that starts the binary meanwhile
         // runs the old file or the new one, never a half-written one, which macOS kills.
         const laying: string = `${target}.${process.pid}`;
-        copyFileSync(source, laying);
-        chmodSync(laying, 0o755);
-        renameSync(laying, target);
+        try {
+            copyFileSync(source, laying);
+            chmodSync(laying, 0o755);
+            renameSync(laying, target);
+        } finally {
+            rmSync(laying, { force: true });
+        }
         written.push(BINARY_TARGET);
     }
 
