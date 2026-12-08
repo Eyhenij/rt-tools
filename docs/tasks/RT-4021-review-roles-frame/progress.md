@@ -1,40 +1,44 @@
-# Progress
+# Ход работы
 
-## Where we stand
+## Где мы
 
-Rewritten by every session, not appended to.
-
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — Рамка в спеке и наборе
+- **Done:** разбор, план v4 прочитан тремя ролями (у всех `ok`), одобрен владельцем 08.12
+- **Next step:** утверждение о рамке и сценарий SC-AK-2460 в спеке ролей
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
-- `[x]` done · `[>]` going on right now · `[ ]` not begun
-
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [x] 1.1 Утверждение о рамке и сценарий SC-AK-2460 в спеке ролей
+- [>] 1.2 Четыре проверки SC-AK-2460 в наборе ролей
+- [ ] 2.1 Раздел рамки в десяти ролях пакета
+- [ ] 2.2 Раздел рамки в своей роли дерева shame
+- [ ] 2.3 Раскладка ролей в дерево
+- [ ] 2.4 Набор ролей зелёный
+- [ ] 3.1 Набор замера вывода ролей
+- [ ] 3.2 Скрипт замера вывода ролей
+- [ ] 3.3 Замер точки A скриптом
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
+- **Вывод шага 3.3 записывается сюда в тот же день, 08.12** — журналы начала окна (10.11) Claude Code
+  может удалить около 10.12; повторный прогон шага после чистки дал бы красный без правки кода, и
+  «после» сравнивается с записанным выводом, а не с новым прогоном. Находки `goal-critic` и
+  `qa-engineer` при чтении плана v4. Affected stage of the plan: 3.
+- **«После» сравнивается по строкам ролей отдельно по модели, а не по строке `all`** — строка `all`
+  точки A смешивает три модели (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`). Находка
+  `qa-engineer`. Affected stage of the plan: 3.
+- **Строка `all` скрипта — ровно `all\t<вызовы>\t<медиана токенов>\t<медиана символов>`**, средние —
+  в строках ролей; шапка скрипта и набор держат этот вид. Находка `product-strategist`. Affected stage
+  of the plan: 3.
+- **`--match` по умолчанию привязан к началу имени каталога копии** — подстрока `rt-tools` захватила
+  бы и пробные каталоги scratchpad (`-private-tmp-…-rt-tools-…`). Находка `qa-engineer`. Affected stage
+  of the plan: 3.
 
 ## Sessions
 
-### <date>
+### 08.12
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
+- Разбор: три ответа владельца; план — четыре версии, чтения ролей: `goal-critic` пять,
+  `product-strategist` три, `qa-engineer` два; одобрен «Одобряю план RT-4021».
