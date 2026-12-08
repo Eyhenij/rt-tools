@@ -253,41 +253,9 @@ jobs:
               env:
                   DATABASE_URL: postgresql://message_bus:message_bus@localhost:55452/message_bus
               # Ожидание ограничено: шаг без предела однажды простоял 36 минут на единственном
-              # раннере. Контейнер базы упал при создании каталога данных («No space left on
-              # device»: диск Docker на машине раннера заполнен), а запуск с `--rm` стёр и
-              # контейнер, и его лог, так что цикл ждал того, чего уже нет. Теперь контейнер
-              # остаётся до конца шага, лог печатается, а снимает его выход из шага. Имя
-              # несёт номер запуска, чтобы соседний запуск не снял чужой контейнер по имени.
+              # раннере. Тело шага — цель `schema-drift` приёмника, `prisma/schema-drift.sh`.
               timeout-minutes: 10
-              run: |
-                  name="rt-ci-schema-${GITHUB_RUN_ID}"
-                  trap 'docker rm -f "$name" >/dev/null 2>&1 || true' EXIT
-                  docker rm -f "$name" >/dev/null 2>&1 || true
-                  docker run -d --name "$name" \
-                      -e POSTGRES_USER=message_bus -e POSTGRES_PASSWORD=message_bus \
-                      -e POSTGRES_DB=message_bus -p 55452:5432 postgres:16-alpine >/dev/null
-                  # Готовность спрашивается по TCP, а не через сокет: образ сначала поднимает сервер
-                  # начальной настройки только на сокете и перезапускает его, и проверка через сокет
-                  # отвечала «готов» в этот промежуток — соединение по порту ловило ECONNRESET.
-                  ready=''
-                  for attempt in $(seq 1 90); do
-                      if docker exec "$name" pg_isready -h 127.0.0.1 -U message_bus >/dev/null 2>&1; then
-                          ready=1
-                          break
-                      fi
-                      if [ "$(docker inspect -f '{{.State.Running}}' "$name" 2>/dev/null)" != "true" ]; then
-                          echo "Контейнер $name остановился до готовности базы, его лог:"
-                          docker logs --tail 20 "$name" 2>&1 || true
-                          exit 1
-                      fi
-                      sleep 1
-                  done
-                  if [ -z "$ready" ]; then
-                      echo "База не ответила за 90 секунд"
-                      docker logs --tail 20 "$name" || true
-                      exit 1
-                  fi
-                  node tools/check-schema-drift.mjs
+              run: pnpm exec nx run message-bus:schema-drift
 
             # Объявление гарда против того, на что ветвится его тело. Ветка, которой нет в
             # объявлении, не исполняется ни разу — под этим именем гард не зовут, — а снаружи он
@@ -391,6 +359,8 @@ jobs:
             # прогоном. До этого шага их не гонял никто, кроме руки, — и «снятие тела гарда
             # роняет прогон» было неправдой: прогона не было.
             - name: Hook suites
+              env:
+                  RT_AFFECTED_BASE: origin/main
               run: |
                   pnpm exec nx affected -t test-hooks --base=origin/main --head=HEAD
 
@@ -433,17 +403,10 @@ jobs:
 
                   pnpm exec nx run message-bus-admin-e2e:e2e
 
-            # Стенд модуля входа: Keycloak с темой, база и перехватчик почты. Команда подъёма
-            # собирает тему и ждёт, пока область наложится из файла; проверка опрашивает стенд и
-            # печатает строку на сценарий.
-            - name: Auth stand
-              if: steps.scope.outputs.docs_only != 'true'
-              run: |
-                  pnpm run serve:auth
-                  pnpm run check:auth-stand
-
             # Сквозной набор модуля входа: человек входит в пример админки через Keycloak, и
             # сервер примера проверяет его права. Кадров набор не снимает и идёт браузером машины.
+            # Стенд (Keycloak с темой, база и перехватчик почты) поднимает и опрашивает сама цель
+            # `e2e` перед набором.
             - name: E2E auth
               if: steps.scope.outputs.docs_only != 'true'
               run: |
@@ -472,7 +435,7 @@ jobs:
                   # своей установки у соседнего шага не занимают — шаг, оставшийся один, иначе
                   # падает на её отсутствии.
                   node node_modules/.pnpm/playwright@*/node_modules/playwright/cli.js install chromium
-                  node tools/visual-gate.mjs ui-kit-v2
+                  pnpm exec nx run visual-tests:visual
 
             - name: Upload visual diffs (ui-kit-v2)
               if: failure()
@@ -495,19 +458,13 @@ jobs:
             # содержимом образа не знают ничего. Образ простоял несобирающимся до этого шага, и
             # отказов в нём было два сразу: не копировался пакет правил и не копировалась схема
             # хранилища, без которой отказывает сама установка зависимостей.
-            - name: Build API image
+            #
+            # Образ дороги: проксировщик со статикой админки внутри — так же своим набором
+            # каталогов. Выкатка тянет оба, и несобравшийся второй означал бы узел с новым
+            # приёмником за старой админкой. Оба собирает цель `image` проекта `deploy`.
+            - name: Build images
               if: steps.scope.outputs.docs_only != 'true'
-              run: |
-                  docker build -f deploy/message-bus.Dockerfile -t message-bus:ci .
-
-            # Образ дороги: проксировщик со статикой админки внутри. Собирается он своим набором
-            # копируемых каталогов и своей целью сборки, и недостающий каталог виден только
-            # здесь — так же, как у образа приёмника. Выкатка тянет оба, и несобравшийся второй
-            # означал бы узел с новым приёмником за старой админкой.
-            - name: Build web image
-              if: steps.scope.outputs.docs_only != 'true'
-              run: |
-                  docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci .
+              run: pnpm exec nx run deploy:image
 
             # Уборка за прогоном. Раннер живёт между прогонами на машине владельца, и всё, что
             # прогон оставляет, копится там до тех пор, пока место не кончится: сквозной набор

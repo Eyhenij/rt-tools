@@ -53,8 +53,7 @@ heavy_for() {
     ) | sed -n \
         -e 's|.*message-bus-admin-e2e:e2e.*|сквозной|p' \
         -e 's|.*visual-gate.mjs ui-kit-v2.*|кит2|p' \
-        -e 's|.*message-bus.Dockerfile.*|образ-приёмника|p' \
-        -e 's|.*message-bus-web.Dockerfile.*|образ-админки|p' \
+        -e 's|.*deploy:image.*|образы|p' \
         | tr '\n' ' ' | sed 's/ $//'
 }
 
@@ -104,25 +103,25 @@ probe 'кит и обвязка агента' 'projects/ui-kit-v2/src/a.ts .clau
 probe 'обвязка снимков второго кита' 'projects/ui-kit-v2/.storybook/test-runner.ts' 'кит2'
 # Скрипты шага снимков снимают витрину. Каждый судится отдельно: вместе с обвязкой витрины
 # пробник зеленел бы от неё, а не от скрипта.
-probe 'скрипт шага снимков' 'tools/visual-gate.mjs' 'кит2'
-probe 'браузер снимков' 'tools/shot-browser.mjs' 'кит2'
-probe 'скрипт снимков второго кита' 'tools/visual-snapshots-v2.mjs' 'кит2'
+probe 'скрипт шага снимков' 'tools/visual/visual-gate.mjs' 'кит2'
+probe 'браузер снимков' 'tools/shot/shot-browser.mjs' 'кит2'
+probe 'скрипт снимков второго кита' 'tools/visual/visual-snapshots-v2.mjs' 'кит2'
 probe 'другая проверка дерева рядом' 'tools/check-dupes.mjs' ''
 probe 'тест компонента второго кита' 'projects/ui-kit-v2/src/lib/components/a/a.component.spec.ts' ''
 # История и витрина меняют только кадры витрины: приложения их не грузят.
 probe 'история второго кита' 'projects/ui-kit-v2/src/lib/components/a/stories/a.stories.ts' 'кит2'
 probe 'витрина второго кита' 'projects/ui-kit-v2/src/showcase/grid.component.ts projects/ui-kit-v2/.storybook/preview.ts' 'кит2'
 probe 'история и код кита' 'projects/ui-kit-v2/src/a.stories.ts projects/ui-kit-v2/src/lib/a.ts' 'кит2 сквозной'
-probe 'приёмник' 'apps/message-bus/src/probe.ts' 'образ-админки образ-приёмника сквозной'
-probe 'админка' 'apps/message-bus-admin/src/probe.ts' 'образ-админки образ-приёмника сквозной'
-probe 'выкатка' 'deploy/probe.yml' 'образ-админки образ-приёмника сквозной'
-probe 'схема базы' 'prisma/schema.prisma' 'образ-админки образ-приёмника сквозной'
+probe 'приёмник' 'apps/message-bus/src/probe.ts' 'образы сквозной'
+probe 'админка' 'apps/message-bus-admin/src/probe.ts' 'образы сквозной'
+probe 'выкатка' 'deploy/probe.yml' 'образы сквозной'
+probe 'схема базы' 'prisma/schema.prisma' 'образы сквозной'
 # Сквозной набор зовут оба предмета сразу, и выйти он обязан один раз: напечатанный дважды,
 # он и прогонялся бы дважды.
-probe 'приёмник и второй кит' 'apps/message-bus/src/a.ts projects/ui-kit-v2/src/b.ts' 'кит2 образ-админки образ-приёмника сквозной'
+probe 'приёмник и второй кит' 'apps/message-bus/src/a.ts projects/ui-kit-v2/src/b.ts' 'кит2 образы сквозной'
 
 # Незнакомое и общее поднимают весь набор: делить их между предметами нельзя.
-ALL='кит2 образ-админки образ-приёмника сквозной'
+ALL='кит2 образы сквозной'
 probe 'снимок зависимостей' 'pnpm-lock.yaml' "$ALL"
 probe 'корневая настройка' 'nx.json' "$ALL"
 probe 'общая библиотека' 'projects/core/src/probe.ts' "$ALL"

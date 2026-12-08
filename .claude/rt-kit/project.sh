@@ -216,6 +216,7 @@ EOF
     # The tree's check scenarios run only the files the change reaches; the selection is there.
     printf '%s\n' "${1:+RT_SUITES_BASE=$1 }bash tools/tests/run.sh"
 
+    # The root's own `test-hooks` is this same run, so the `nx affected` line below excludes the root.
     # The guard scenarios run here by `nx affected -t test-hooks` below, not by a run file, so the
     # package line naming a missing run file would be false in this tree.
     rt_push_checks_default "$1" \
@@ -229,7 +230,7 @@ EOF
         [ -n "$1" ] && against=" --base=$1"
         printf '%s\n' \
             "pnpm exec nx affected -t lint typecheck test build --parallel$against" \
-            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks$against"
+            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks --exclude=@rt/workspace$against"
         # The styles linter reads style files and its config only; a branch touching neither skips it.
         { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qE '\.(scss|css)$|stylelint|^package\.json$|^pnpm-lock\.yaml$'; } || printf '%s\n' 'pnpm run lint:styles'
         # `verify` lives in the packages built without a framework; texts, hooks, the rules package and tools reach none of them, except the loading check itself.
@@ -258,14 +259,12 @@ EOF
     # empty base — it sees the list whole.
     e2e='pnpm exec nx run message-bus-admin-e2e:e2e'
     # A branch shoots the stories it touched; with no base the whole set, the one the pipeline runs.
-    shot_v2="node tools/visual-gate.mjs ui-kit-v2${1:+ --affected $1}"
-    img_api='docker build -f deploy/message-bus.Dockerfile -t message-bus:gate .'
-    img_web='docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:gate .'
-    auth_stand='pnpm run serve:auth && pnpm run check:auth-stand'
+    shot_v2="node tools/visual/visual-gate.mjs ui-kit-v2${1:+ --affected $1}"
+    img='pnpm exec nx run deploy:image'
     auth_e2e='pnpm exec nx run auth-example-e2e:e2e'
 
     if [ -z "$1" ] || ! rt_push_touched "$1" >/dev/null 2>&1; then
-        printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
+        printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
 
         return 0
     fi
@@ -274,7 +273,7 @@ EOF
 
     case " $_touched " in
         *' everything '*)
-            printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
+            printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
 
             return 0
             ;;
@@ -287,14 +286,14 @@ EOF
     # предмета сразу — приёмник и второй кит, — а тронуты они бывают вместе. Напечатанный дважды,
     # он и прогонялся бы дважды: четыре лишние минуты на каждой такой отправке.
     {
-        case " $_touched " in *' receiver '*) printf '%s\n%s\n%s\n' "$e2e" "$img_api" "$img_web" ;; esac
+        case " $_touched " in *' receiver '*) printf '%s\n%s\n' "$e2e" "$img" ;; esac
         case " $_touched " in *' show2 '*) printf '%s\n' "$shot_v2" ;; esac
     # A kit edit changes every admin screen: its styles are one line of the admin root sheet, and
     # unmatched admin frames once held every branch of an epic (RT-2257). No images: the suite builds.
         case " $_touched " in *' kit2 '*) printf '%s\n%s\n' "$shot_v2" "$e2e" ;; esac
-    # The entry module: the stand, its check and the suite of the example. The second kit draws the
+    # The entry module: the suite of the example; its target raises the stand and checks it first. The second kit draws the
     # entry screens of the theme and the example admin, so its edit raises them too.
-        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n%s\n' "$auth_stand" "$auth_e2e" ;; esac
+        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n' "$auth_e2e" ;; esac
     } | awk '!seen[$0]++'
 }
 
@@ -321,12 +320,12 @@ rt_push_touched() {
             # the checks read the tree and build nothing. In the general case an edit of one check
             # raised the end-to-end suite, two snapshot sets and two image builds — six minutes.
             # The script of a heavy step goes before the rest of the checks.
-            tools/auth-stand-check.mjs) _add auth ;;
+            apps/auth-example-e2e/stand/*) _add auth ;;
             # A spec changes no frame; the snapshot harness sets the window, the crop and the match.
             projects/ui-kit-v2/*.spec.ts) ;;
             projects/ui-kit-v2/.storybook/*|projects/ui-kit-v2/src/showcase/*|projects/ui-kit-v2/*.stories.ts|projects/ui-kit-v2/*.mdx) _add show2 ;;
             # The snapshot step's scripts shoot the showcase.
-            tools/visual-snapshots-v2.mjs|tools/visual-gate.mjs|tools/affected-stories.mjs|tools/story-graph.mjs|tools/snapshot-*-probe.mjs|tools/shot-browser.mjs|tools/shot-forward.mjs|tools/shot-browser-name.mjs|tools/showcase-probe.mjs|tools/serve-static.mjs) _add show2 ;;
+            tools/visual/*|tools/shot/*) _add show2 ;;
             # A code graph is data the session reads; above the subjects, as it lies inside a project.
             # The formatter's ignore list is read by the formatter alone, and no heavy step runs it.
             docs/*|*.md|.claude/*|projects/agent-kit/*|tools/*|graphify-out/*|*/graphify-out/*|.prettierignore) ;;

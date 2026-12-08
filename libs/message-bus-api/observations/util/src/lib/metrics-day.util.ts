@@ -4,7 +4,7 @@
  * Список ключей объявляет пакет, потому что отправитель обязан выбросить то же самое, что приём
  * отказывает. Чужой ключ отказывает всю строку: половина дня читалась бы как весь день.
  */
-import { isMetricKey, isMetricOrigin, isMetricValue, isMetricVersion, METRIC_KEYS_CAP } from '@rt-tools/agent-kit/cargo';
+import { isMetricKey, isMetricOrigin, isMetricValue, isMetricVersion, METRIC_KEYS_CAP } from '@rt-tools/agent-kit-cargo';
 import { isCargoBody, TCargoBody } from '@rt/message-bus-common';
 
 import { OBSERVATION_DAY } from './observation.const';

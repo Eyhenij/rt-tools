@@ -18,7 +18,7 @@ this subdomain are held by text, not by a machine.
 - **The way of the fix is written in the words of the edit, not as a retelling of the analysis.** — **Not carried out by a machine:** the meaning of a text is judged by nothing
 - **"Released" is put by whoever publishes the edition, and by the same movement as the publication.** — **Not carried out by a machine:** the release goes by the pipeline, and the mark by the hand of whoever publishes
 - **The version of the release is the one the release was named by that carried the fix.** — `tools/cargo-mark.mjs:mark`
-- **Between "ready" and "released" stands the edition of the package.** — The set of the states: `projects/agent-kit/src/lib/cargo.ts:CARGO_STATES`
+- **Between "ready" and "released" stands the edition of the package.** — The set of the states: `projects/agent-kit/src/lib/cargo/cargo.ts:CARGO_STATES`
 - **The mark is put by a command of the package, not by the hand of a person in the admin application.** — `tools/cargo-mark.mjs:main`
 - **The records of the whole sorting out go by one bundle.** — `tools/cargo-mark.mjs:itemsOf`
 - **The answer of the command is read, it is not implied.** — **Not carried out by a machine:** it is held by the rule of the sorting out of the cargo

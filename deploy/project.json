@@ -1,0 +1,19 @@
+{
+  "name": "deploy",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "tags": ["scope:deploy"],
+  "implicitDependencies": ["message-bus", "message-bus-admin", "chat-widget", "message-bus-schema"],
+  "targets": {
+    "image": {
+      "executor": "nx:run-commands",
+      "options": {
+        "commands": [
+          "docker build -f deploy/message-bus.Dockerfile -t message-bus:ci .",
+          "docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci ."
+        ],
+        "parallel": false
+      }
+    }
+  }
+}

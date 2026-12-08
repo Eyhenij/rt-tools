@@ -11,7 +11,7 @@
  * сценарий не переживал ни одну, и ни одна история не доходила до кадра. У сборки такой связи нет,
  * и человеку показывают её же.
  *
- *   node tools/serve-static.mjs <каталог> <порт>
+ *   node tools/visual/serve-static.mjs <каталог> <порт>
  */
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
