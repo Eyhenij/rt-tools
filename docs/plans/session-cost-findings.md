@@ -40,6 +40,39 @@ reply; the lines below name the finding, its price and its address.
   `patterns/epic-flow-declare.md`: empty folders leave in the same turn, filled drafts of another
   epic are asked of the owner before the first push set of the new epic.
 
+## RT-4018 — the reasons of the branches off the full course
+
+The review of the rules by the role `skill-curator`, 08.12. Ready texts of each edit stand in its
+reply; the lines below name the finding, its price and its address.
+
+- **A suite part its runner sources ran alone and moved HEAD in the working copy.**
+  `tools/tests/archive-record-refusals.sh` has no guard on its fixture variable: run by itself,
+  `git -C "$R" checkout --detach` and `(cd "$R" && git reset --soft HEAD~1)` ran in the copy, HEAD
+  left the branch and went six commits back. Only the detach before the resets kept the branch in
+  place. About 2 minutes, recovered by `git symbolic-ref`. **Address:** rules layer — `testing`: a
+  part sourced by its runner builds its own fixture or opens with `: "${R:?…}"`; the same line as the
+  first command of the part.
+- **The step scripts were removed by a commit to get past `task:archive`.** The refusal named no way
+  out, and `archive-record` says only that a script of the plan leaves with the folder. The PR guard
+  measured the steps again from history, every step failed, two reverts followed. About 3 minutes,
+  four extra commits on the host. **Address:** tree — `archive-record`: a step script is never
+  removed to let the command pass; a refusal on a script the plan brought is a defect of the command.
+- **No rule text names the revision by a line «Файл добавлен».** `task-flow-plan` says the plan
+  changes only by a commit; the engine keeps the approval for a line «Файл добавлен»
+  (`tools/task-flow/source/plan-text.mjs`). The owner's menu described the revision as a new commit
+  and a new approval, and the review of the goal marked the answer «частично». **Address:** rules
+  layer — `task-flow-plan`: a file outside the plan enters by that line, and the approval holds.
+- **`qa-engineer` read the plan diff through a redirect.** The push gate counts only the bare call
+  (`tools/plan-drift.mjs:diffProofFault`); the role text says «bare» without saying a redirect
+  leaves the read uncounted. One push set, about 6 minutes. **Address:** rules layer — the role text
+  of `qa-engineer`, section on checking the result against the plan.
+- **The owner was asked to read a threshold of the executor's own plan.** «10% от чего?» about the
+  epic plan; the answer came 35 minutes later with the owner's irritation. **Address:** tree — the
+  override of `task-flow-owner`: a gap in a text the executor wrote is closed by the executor and
+  written as «closed by assumption».
+- **The drafts of RT-3980 lie outside the tree, in no branch: one deletion loses them.** The finding
+  of RT-4021 on these drafts stands; its priority rises.
+
 ## Left unresolved
 
 - **The drafts of RT-3980 in the copy rt-tools-2** — the owner decides where they go before the next
