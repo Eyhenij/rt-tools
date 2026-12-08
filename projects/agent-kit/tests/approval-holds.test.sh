@@ -125,7 +125,7 @@ report "SC-AK-2325 — отметка с отпечатком без пути п
 
 # --- SC-AK-2329 — перебазирование ------------------------------------------------------------------------
 in_r git checkout -q main && printf 'x\n' >"$R/main.txt" && commit 'chore: главная ушла вперёд'
-in_r git update-ref refs/remotes/origin/main HEAD && in_r git checkout -q "$BR" && in_r git rebase -q main
+in_r git update-ref refs/remotes/origin/main HEAD && in_r git checkout -q "$BR" && in_r "${G[@]}" rebase -q main
 report "SC-AK-2329 — ветка перебазирована, текст плана тот же — держит" "$([ "$(in_r git rev-parse HEAD)" != "$BASE" ] && fault "$MARK")" holds
 printf '[{"branch":"%s","plan":"%s","planPath":"%s/plan.md"}]\n' "$BR" "$BASE" "$F" >"$R/$LEGACY"
 report "SC-AK-2329 — старая отметка из списка после перебазирования — держит" "$(fault '{ planPath: undefined }')" holds
