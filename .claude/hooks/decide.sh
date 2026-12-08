@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/decide.sh · 404f5d826b0c · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/decide.sh · ff33540751fd · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -66,7 +66,8 @@ rt_decide_bin() {
         _inok="${rest%%$'\x1d'*}" _bypass="${rest#*$'\x1d'}"
     }
     _rt_decide_ask
-    if [ "$code" = 2 ] && [ -z "$out" ]; then rm -f "$rt_kit_marker" 2>/dev/null; return 3; fi
+    # A usage line, or a binary that did not start (replaced or gone, 126/127), hands the call to node.
+    case "$code" in 2 | 126 | 127) [ -n "$out" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 3; } ;; esac
     [ "$code" != 0 ] && [ -n "$out" ] || return 0
     [ "$_inok" = 1 ] || _input=null
     if [ "$_window" = yes ]; then

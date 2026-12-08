@@ -167,6 +167,7 @@ if [ -n "$asked" ]; then
     if [ "$asked" != node ]; then
         printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
         code=$?
+        case "$code" in 126 | 127) code=2 ;; esac
         [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; command -v node >/dev/null 2>&1 || code=1; }
     fi
     if [ "$code" -eq 2 ]; then

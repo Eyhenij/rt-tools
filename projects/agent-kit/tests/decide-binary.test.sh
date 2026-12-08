@@ -294,7 +294,15 @@ chmod +x "$TMP/hung-bin"
 mkdir -p "$TMP/m3"
 s=$SECONDS
 TMPDIR="$TMP/m3/" RT_KIT_PROBE_LIMIT=1 RT_KIT_BIN="$TMP/hung-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+
 report "SC-AK-2503 a binary that hangs on the probe is not used" "$([ "$out" = "$BIN_DENY" ] && echo same)|$(( SECONDS - s < 10 ))|$(ls "$TMP/m3" | grep -c probe-decide)" "same|1|0"
+
+# SC-AK-2504 — бинарник отвечает пробе, а на вызов не запускается (заменён сборкой, 127): решает node.
+printf '#!/bin/sh\n[ "$2" = --probe ] && { echo "rt-kit $1"; exit 0; }\nexit 127\n' >"$TMP/gone-bin"
+chmod +x "$TMP/gone-bin"
+mkdir -p "$TMP/m4"
+TMPDIR="$TMP/m4/" RT_KIT_BIN="$TMP/gone-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2504 a binary that does not start on the call hands it to node" "$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m4" | grep -c probe-decide)" "same|0"
 
 # SC-AK-2502 — метка новее бинарника, который заменён бинарником задачи 2 с прежним временем.
 mkdir -p "$TMP/m2"

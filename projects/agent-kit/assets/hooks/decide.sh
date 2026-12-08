@@ -65,7 +65,8 @@ rt_decide_bin() {
         _inok="${rest%%$'\x1d'*}" _bypass="${rest#*$'\x1d'}"
     }
     _rt_decide_ask
-    if [ "$code" = 2 ] && [ -z "$out" ]; then rm -f "$rt_kit_marker" 2>/dev/null; return 3; fi
+    # A usage line, or a binary that did not start (replaced or gone, 126/127), hands the call to node.
+    case "$code" in 2 | 126 | 127) [ -n "$out" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 3; } ;; esac
     [ "$code" != 0 ] && [ -n "$out" ] || return 0
     [ "$_inok" = 1 ] || _input=null
     if [ "$_window" = yes ]; then

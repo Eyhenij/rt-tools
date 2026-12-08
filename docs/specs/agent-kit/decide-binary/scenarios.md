@@ -435,3 +435,13 @@ Then the probe ends by the limit with its whole process group, the decision is t
 node program with the same refusal, well within 10 seconds, and no marker is written
 
 Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
+
+### SC-AK-2504 — a binary that does not start on the call hands it to node
+
+Given a binary that answers the probe, then is gone or replaced when the decision is asked, as a
+build lays a new file over it, so the call ends with the code 127 and no output
+When a hook that refuses calls `rt_decide`
+Then the call is not taken for a pass: the decision is taken by today's node program with the same
+refusal, and the marker is dropped
+
+Covered: `projects/agent-kit/tests/decide-binary.test.sh`.

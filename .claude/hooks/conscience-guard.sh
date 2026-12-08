@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/conscience-guard.sh · 2ca7e9e4bb2f · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/conscience-guard.sh · a4987bbb46ca · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh, hooks/night-call.sh, hooks/binary.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
@@ -168,6 +168,7 @@ if [ -n "$asked" ]; then
     if [ "$asked" != node ]; then
         printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
         code=$?
+        case "$code" in 126 | 127) code=2 ;; esac
         [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; command -v node >/dev/null 2>&1 || code=1; }
     fi
     if [ "$code" -eq 2 ]; then

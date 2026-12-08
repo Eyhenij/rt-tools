@@ -308,7 +308,7 @@ None.
 
 ## Scenarios
 
-The scenarios SC-AK-2453 to SC-AK-2503 lie in `scenarios.md` next to it. The scenarios of the decider,
+The scenarios SC-AK-2453 to SC-AK-2504 lie in `scenarios.md` next to it. The scenarios of the decider,
 the guard of the course of work and the conscience guard already in the domain keep their numbers and
 expected answers: SC-AK-1680, SC-AK-2052, SC-AK-2069, SC-AK-1414 to SC-AK-1426, SC-AK-2043, SC-AK-2045,
 SC-AK-2013, SC-AK-2055.

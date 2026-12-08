@@ -71,7 +71,8 @@ verdict=''
 if command -v rt_kit_bin >/dev/null 2>&1 && rt_kit_bin guard; then
     verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" "$rt_kit_found" guard "$engine" 2>/dev/null)"
     code=$?
-    [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; rt_kit_found=''; }
+    # A usage line, or a binary that did not start (replaced or gone, 126/127), hands the call to node.
+    case "$code" in 2 | 126 | 127) code=2; rm -f "$rt_kit_marker" 2>/dev/null; rt_kit_found='' ;; esac
     [ "$code" -eq 0 ] || [ "$code" -eq 2 ] || late "$code"
 fi
 if [ -z "$rt_kit_found" ]; then

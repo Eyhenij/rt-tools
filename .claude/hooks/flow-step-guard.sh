@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/flow-step-guard.sh · 9400b0f5cdc4 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/flow-step-guard.sh · 2d6feff2d211 · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|Bash
 # Requires: checks/task-flow-script.mjs, checks/flow-plan.mjs, checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/facts.sh, hooks/time-limit.sh, hooks/binary.sh
 # PreToolUse guard of the course of work: the scenario moves by a measurement, not by a declaration.
@@ -72,7 +72,8 @@ verdict=''
 if command -v rt_kit_bin >/dev/null 2>&1 && rt_kit_bin guard; then
     verdict="$(cd "$dir" && printf '%s' "$input" | rt_limited "$limit" "$rt_kit_found" guard "$engine" 2>/dev/null)"
     code=$?
-    [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; rt_kit_found=''; }
+    # A usage line, or a binary that did not start (replaced or gone, 126/127), hands the call to node.
+    case "$code" in 2 | 126 | 127) code=2; rm -f "$rt_kit_marker" 2>/dev/null; rt_kit_found='' ;; esac
     [ "$code" -eq 0 ] || [ "$code" -eq 2 ] || late "$code"
 fi
 if [ -z "$rt_kit_found" ]; then
