@@ -207,10 +207,10 @@ node tools/check-cascade-layer.mjs
 node tools/check-format-ignore.mjs
 node tools/check-dependencies.mjs
 node tools/check-publish-lockfile.mjs
-node tools/check-package-imports.mjs
 node tools/check-package-release.mjs
 node tools/check-kit-approval.mjs
 EOF
+    printf '%s\n' "node tools/check-package-imports.mjs${1:+ --base=$1}"
     # The review path is judged from the base of this push: a branch of a chain, from the previous one.
     printf '%s\n' "node tools/review-path.mjs --check${1:+ --base $1}"
 

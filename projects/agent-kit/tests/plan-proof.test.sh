@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2124…SC-AK-2141 и SC-AK-2410…2421, SC-AK-2424, SC-AK-2425: гейт плана; запуск плана — `plan-proof-run.test.sh`. Роли доказывают чтение текущего отпечатка каноническими
+# Сценарии SC-AK-2124…SC-AK-2141, SC-AK-2410…2421, SC-AK-2424, SC-AK-2425 и SC-AK-2461: гейт плана; запуск плана — `plan-proof-run.test.sh`. Роли доказывают чтение текущего отпечатка каноническими
 # командами, окно о плане стоит только в точной форме, выход из режима плана и метка держатся на тех же доказательствах.
 #
 # Дерево с главной веткой и веткой задачи строится во временной папке; записи ролей пишутся так, как их
@@ -129,15 +129,6 @@ report "SC-AK-2131 — plan.md записан и не в коммите — «Н
 # --- SC-AK-2132 — рабочий план отличен от коммита плана ----------------------------------------------
 printf '\nдописано после ролей\n' >>"$R/$F/plan.md"
 report "SC-AK-2132 — план переписан после ролей — любое окно отказано" "$(decision "$(call "$PLAIN")")/$(says 'differs from its last commit')" "deny/названо"
-# Вердикт движка с подставными метками и записями: $1 — tool_input, $2 — держит ли метка, $3 — папка меток.
-ask() {
-    node_in "
-const { planAsk } = await import('$CHECKS/plan-commands.mjs');
-const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root: '$R', marksDir: '${3:-$TMP/marks}', tasksDir: 'docs/tasks', holds: () => $2, records: () => [], roles: () => [] };
-console.log(JSON.stringify(planAsk(ctx)));
-"
-}
 report "SC-AK-2132 — метка держит, план правлен после коммита — любое окно отказано" "$(ask "$PLAIN" true | grep -c 'differs from its last commit')" 1
 (cd "$R" && git checkout -q -- "$F/plan.md")
 report "SC-AK-2132 — метка держит, план тот же — окно проходит" "$(ask "$PLAIN" true | jq -r .refuse)" false
@@ -146,6 +137,26 @@ report "SC-AK-2132 — метка держит, план тот же — окн�
 report "SC-AK-2131 — ветка задачи без плана — окно одобрения отказано: nothing to approve" "$(ask "$WIN" false | grep -c 'nothing to approve')" 1
 report "SC-AK-2131 — ветка задачи без плана — обычное окно проходит без записи готовности" "$(ask "$PLAIN" false | jq -r .refuse)" false
 (cd "$R" && git checkout -q "$BR")
+
+# --- SC-AK-2461 — меню застрявшего шага проходит при любом состоянии плана ---------------------------
+# Два окна 08.12 как есть, ключ задачи заменён ключом ветки пробы.
+M1='{"questions":[{"question":"RT-1 застряла: обёртка вывода тестов и проверок по журналам сэкономит около 0,1% денег, а чтение файлов целиком стоит около 7%. Отложить RT-1 или вы подскажете путь? Путь напишите в свободном поле ответа, например «перенацелить на чтение файлов».","header":"RT-1","multiSelect":false,"options":[{"label":"отложить RT-1","description":"Задача помечается «отложено» в плане эпика, беру следующую свободную задачу эпика."},{"label":"подскажу путь","description":"Путь — в свободном поле ответа; беру его в работу тем же шагом."}]}]}'
+M2='{"questions":[{"question":"RT-1: обёртка вывода тестов и проверок сэкономит около 0,1% денег, чтение файлов целиком стоит около 7%. Отложить задачу или подскажете путь? Путь — в свободном поле ответа.","header":"RT-1","options":[{"label":"отложить RT-1","description":"Помечаю «отложено» в плане эпика и беру следующую задачу."},{"label":"подскажу путь","description":"Путь — в свободном поле, беру его тем же шагом."}]}]}'
+P0="$P" SUB0="$SUB"
+session menu-unread
+report "SC-AK-2461 — окно 08.12 05:07 при непрочитанном плане — проход" "$(decision "$(call "$M1")")" PASS
+printf '\nдописано после коммита\n' >>"$R/$F/plan.md"
+report "SC-AK-2461 — окно 08.12 05:08 при плане, правленном после коммита, — проход" "$(decision "$(call "$M2")")" PASS
+(cd "$R" && git checkout -q -- "$F/plan.md")
+form() { decision "$(call "$(printf '%s' "$M2" | jq -c "$1")")" >/dev/null; says "$2"; }
+report "SC-AK-2461 — третий вариант, ключ другой задачи — не меню, отказ по плану" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options += [{label:"другое"}]')")")/$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].label = "отложить RT-2"')")")" deny/deny
+report "SC-AK-2461 — превью, выбор нескольких, два вопроса, описание 161, метка в «» и с заглавной — отказ называет условие" "$(form '.questions[0].options[1].preview = ""' 'no preview')/$(form '.questions[0].multiSelect = true' 'no multi-select')/$(form '.questions += .questions' 'one question')/$(form '.questions[0].options[0].description = ("x" * 161)' 'descriptions up to 160')/$(form '.questions[0].options[0].label = "«Отложить RT-1»"' 'the options exactly «отложить RT-1»')" названо/названо/названо/названо/названо
+report "SC-AK-2461 — «согласны» и «принимает путь» в вопросе — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].question = "Согласны отложить RT-1? Свободное поле принимает путь."')")")" PASS
+report "SC-AK-2461 — слово одобрения в описании — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].description = "Принимаю и откладываю"')")")" PASS
+report "SC-AK-2461 — вопрос длиннее 400 знаков — отказ называет условие" "$(form '.questions[0].question += ("x" * 400)' 'a question up to 400 characters')" названо
+report "SC-AK-2461 — «(Recommended)» в хвосте метки — проход; метка в „“ с точкой — отказ называет условие" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].label += " (Recommended)"')")")/$(form '.questions[0].options[0].label = "“Отложить RT-1.”"' 'the options exactly «отложить RT-1»')" PASS/названо
+P="$P0" SUB="$SUB0"
+report "SC-AK-2461 — меню сломанной формы при держащей метке — проход прежним путём" "$(ask "$(printf '%s' "$M2" | jq -c '.questions[0].question += ("x" * 400)')" true | jq -r .refuse)" false
 
 # --- SC-AK-2170 — окно о плане на главной отказано ---------------------------------------------------
 (cd "$R" && git checkout -q main)
@@ -239,16 +250,6 @@ rec() {
     shift 2
     for a in "$@"; do calls="$(jq -c --arg c "node tools/task-flow-script.mjs $a" --arg o "$(eval "eng $a")" '. + [{command:$c,output:$o}]' <<<"$calls")"; done
     jq -cn --arg t "$type" --arg a "$answer" --argjson c "$calls" '{agentType:$t,finished:true,calls:$c,answer:$a}'
-}
-# Ответ окна точной формы на ветке $1: $2 — роли пути, $3 — записи ролей.
-eask() {
-    (cd "$R" && git checkout -q "$1")
-    node_in "
-const { planAsk } = await import('$CHECKS/plan-commands.mjs');
-const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $(eng plan-window) }, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [${3:-}], roles: () => '$2'.split(' ').filter(Boolean) };
-console.log(planAsk(ctx).text || 'PASS');
-"
 }
 named() { case "$1" in *"$2"*) echo назван ;; *) echo "${1:-молчит}" ;; esac; }
 EI=RT-3886-plan-approval-after-review

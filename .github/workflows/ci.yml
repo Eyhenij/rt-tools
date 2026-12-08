@@ -162,7 +162,7 @@ jobs:
             # между двумя выпусками это обычное состояние; роняет его строгий шаг конвейера
             # публикации.
             - name: Imports against published neighbours
-              run: node tools/check-package-imports.mjs
+              run: node tools/check-package-imports.mjs --base=origin/main
 
             # Разложенный файл, видимый форматтеру. Тело каждого закрыто суммой в его шапке, и
             # форматтер, приведя файл к своему виду, делает раскладку отставшей: дальше она

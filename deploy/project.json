@@ -10,7 +10,7 @@
       "options": {
         "commands": [
           "docker build -f deploy/message-bus.Dockerfile -t message-bus:ci .",
-          "docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci ."
+          "if bash tools/web-image-needed.sh \"$RT_AFFECTED_BASE\"; then docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci .; else echo 'skipped — the admin panel image input is not touched'; fi"
         ],
         "parallel": false
       }

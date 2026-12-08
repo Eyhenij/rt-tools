@@ -25,8 +25,10 @@ probe_repo() {
     git -C "$dir" config user.email probe@example.invalid
     git -C "$dir" config user.name probe
     git -C "$dir" config commit.gpgsign false
-    mkdir -p "$dir/seed"
+    mkdir -p "$dir/seed" "$dir/tools"
     printf 'x\n' > "$dir/seed/base.txt"
+    # Профиль спрашивает этот скрипт, нужен ли образ админки: без него ответа нет вовсе.
+    cp "$root/tools/web-image-needed.sh" "$dir/tools/"
     git -C "$dir" add -A >/dev/null 2>&1
     git -C "$dir" commit -qm 'основание' >/dev/null 2>&1
     git -C "$dir" checkout -qb probe

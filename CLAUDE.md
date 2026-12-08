@@ -77,6 +77,31 @@ pnpm run check:kit-weight
 # It prints numbers and no text of a message
 pnpm run session:time
 
+# The money of the same sessions: `--copies` reads the journals of every copy of the tree and of their
+# subagents, `--cost` prices every answer by its model once by its id — the total by kind of token, the
+# money of each step with the owner's messages, the share of the main session and of the review roles,
+# the branches of tasks off the full course with their price. The prices sit in one table with the day
+# they were checked, `tools/session-cost-prices.mjs`
+pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
+
+# The output of the roles per call — tokens of output and characters of the reply — by role and the
+# model of the journal, over the subagent journals of this tree's copies, a worktree too: the measure of
+# the findings frame before and after. A moment is a UTC day or `YYYY-MM-DDTHH:MMZ`, --until not
+# included; the last line is `all`. It prints numbers and no text of a message
+node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --since 2026-11-10 --until 2026-12-08
+
+# The yield of the review roles: role × model × path × round → calls, money, findings, confirmed, found
+# by this role only, without a place, the price of a confirmed finding; the rows «план», «без кругов» and
+# «без ключа» hold the money outside the rounds, and a line `<role> all` gives two prices. A finding is
+# confirmed by a commit of its own round that edits its place after the call started. It reads the
+# subagent journals of this tree's copies and `git log` of the tree, about a minute, and prints numbers
+node tools/role-yield.mjs --since 2026-11-10 --until 2026-12-08
+
+# The runs of the push set by the journals of the main sessions of this tree's copies: per branch — runs
+# by exit code (green, stopped, not started, changed under the run, other, no end), minutes, repeats
+# with no commit between them and runs after a commit; the last line is `all`. A day is UTC, --until not included; it prints numbers
+node tools/push-set-runs.mjs --since 2026-11-10 --until 2026-12-09
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.

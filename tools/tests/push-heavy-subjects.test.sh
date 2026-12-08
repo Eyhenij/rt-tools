@@ -140,4 +140,54 @@ for path in docs/specs/ui-kit-v2/spec.md tools/check-x.mjs tools/tests/x.test.sh
     report "a commit of $path takes it away" "$(key_after "$path")" lost
 done
 
+# RT-4023: the admin panel image and the imports of the packages go only by the touch of their paths.
+# A scratch repository: the base commit is the ref `base`, then a commit of the paths named.
+branch_with() {
+    scratch="$(mktemp -d)"
+    cd "$scratch" || exit 1
+    git init -q && mkdir -p tools && cp "$ROOT/tools/web-image-needed.sh" "$ROOT/tools/check-package-imports.mjs" tools/
+    printf 'a\n' > a.txt && git add -A && git -c user.name=t -c user.email=t@t commit -q -m base && git branch -q base
+    for path in "$@"; do mkdir -p "$(dirname "$path")" && printf 'b\n' >> "$path"; done
+    git add -A && git -c user.name=t -c user.email=t@t commit -q -m touched
+}
+web_needed() { (branch_with "${@:2}" && bash tools/web-image-needed.sh "$1" > /dev/null 2>&1; echo $?; rm -rf "$scratch"); }
+report "a receiver edit needs no admin panel image" "$(web_needed base apps/message-bus/main.ts)" 1
+report "a receiver edit with a task text needs no admin panel image" "$(web_needed base apps/message-bus/main.ts docs/tasks/x/plan.md)" 1
+report "an admin panel edit needs the image" "$(web_needed base apps/message-bus-admin/x.ts)" 0
+report "a schema edit needs the image: the install generates the storage client" "$(web_needed base prisma/schema.prisma)" 0
+report "a base that does not exist needs the image" "$(web_needed nope apps/message-bus/main.ts)" 0
+# A move is read as a removal and an addition: the path the file left counts too.
+moved() {
+    (branch_with "$2" && git branch -qf base && mkdir -p "$(dirname "$3")" && git mv "$2" "$3" && git -c user.name=t -c user.email=t@t commit -qm moved
+        if [ "$1" = web ]; then bash tools/web-image-needed.sh base > /dev/null 2>&1; echo $?
+        else RT_PROJECTS_DIR="$scratch/none" node tools/check-package-imports.mjs --base=base 2>&1 | grep -c 'skipped — no package touched'; fi
+        rm -rf "$scratch")
+}
+report "an admin panel file moved into the receiver needs the image" "$(moved web apps/message-bus-admin/x.ts apps/message-bus/x.ts)" 0
+report "a package file moved into the texts judges the imports" "$(moved imports projects/x/a.ts docs/a.ts)" 0
+# The images are built by the target `deploy:image`, which the push set and the pipeline both reach
+# through `test:affected`; the command gets the base in `RT_AFFECTED_BASE`. The case runs the image
+# command of the target with `docker` replaced, so it says whether the admin panel image is built.
+web_step() {
+    (branch_with "${@:2}" && mkdir -p stub && printf '#!/bin/sh\necho "docker $*"\n' > stub/docker && chmod +x stub/docker \
+        && command="$(node -e 'console.log(require(process.argv[1]).targets.image.options.commands[1])' "$ROOT/deploy/project.json")" \
+        && RT_AFFECTED_BASE="$1" PATH="$scratch/stub:$PATH" sh -c "$command" | grep -cF 'message-bus-web.Dockerfile'; rm -rf "$scratch")
+}
+report "the set builds no admin panel image on a receiver branch" "$(web_step base apps/message-bus/main.ts)" 0
+report "the set builds the admin panel image on an admin panel branch" "$(web_step base apps/message-bus-admin/x.ts)" 1
+report "the set builds the admin panel image with no base" "$(web_step '' apps/message-bus/main.ts)" 1
+report "the receiver image is built on a receiver branch" \
+    "$(node -e 'console.log(require(process.argv[1]).targets.image.options.commands[0])' "$ROOT/deploy/project.json" | grep -c 'message-bus.Dockerfile')" 1
+imports_skip() {
+    (branch_with "${@:2}" && RT_PROJECTS_DIR="$scratch/none" node tools/check-package-imports.mjs --base="$1" 2>&1 | grep -c 'skipped — no package touched'; rm -rf "$scratch")
+}
+report "a text branch skips the imports of the packages" "$(imports_skip base docs/a.md)" 1
+report "a tools branch skips the imports of the packages" "$(imports_skip base tools/x.mjs apps/message-bus/main.ts)" 1
+report "a package edit judges the imports" "$(imports_skip base projects/x/src/a.ts)" 0
+report "an edit of the check itself judges the imports" "$(imports_skip base tools/check-package-imports.mjs)" 0
+report "a base that does not exist is refused with code 2" \
+    "$(branch_with docs/a.md && node tools/check-package-imports.mjs --base=nope > /dev/null 2>&1; echo $?; rm -rf "$scratch")" 2
+report "the set and the pipeline call the imports with a base" \
+    "$(cd "$ROOT" && . .claude/rt-kit/project.sh && rt_push_checks origin/base 2>/dev/null | grep -cxF 'node tools/check-package-imports.mjs --base=origin/base')$(grep -c 'check-package-imports.mjs --base=origin/main' "$ROOT/.github/workflows/ci.yml")" 11
+
 suite_result "the heavy steps a branch pays for"

@@ -23,7 +23,8 @@ package.
 - **Layout** — moving a resource from the package into the tree by its kind and by the layer setting.
 - **A laid-out file** — a file in the tree with the layout header; it is edited by an override, not in
   place.
-- **Override** — a file of the tree that merges with a laid-out one by `## ` sections.
+- **Override** — a file of the tree that merges with a laid-out one by `## ` sections, or by header
+  fields when it is a lone `---` block.
 - **Companion** — `implementation.md` next to a rule: what the things the rule speaks of without names
   are called in this tree.
 - **Kind of a resource** — the edition of a resource for the chosen value of an axis: the hosting of
