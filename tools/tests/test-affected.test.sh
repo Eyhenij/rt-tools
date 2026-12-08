@@ -29,10 +29,13 @@ report "light targets go in one parallel call" \
     "$(js "m.affectedCommands(['kit','bus'], (n) => ($TARGETS)[n]).commands[0]")" \
     'pnpm exec nx run-many -t lint test build --projects=kit,bus --parallel'
 report "heavy targets go one call each in a fixed order" \
-    "$(js "m.affectedCommands(['kit','bus','dep'], (n) => ($TARGETS)[n]).commands.slice(1).map((c) => c.split(' ')[5]).join(' ')")" \
+    "$(js "m.affectedCommands(['kit','bus','dep'], (n) => ($TARGETS)[n]).commands.slice(1).map((c) => c.match(/ -t (\S+)/)[1]).join(' ')")" \
     'schema-drift e2e image visual'
 report "every heavy call runs one task at a time" \
     "$(js "m.affectedCommands(['kit','bus','dep'], (n) => ($TARGETS)[n]).commands.slice(1).every((c) => c.endsWith('--parallel=1'))")" 'true'
+report "only the end-to-end call installs the browser first" \
+    "$(js "m.affectedCommands(['kit','bus','dep'], (n) => ($TARGETS)[n]).commands.map((c) => c.includes('install chromium') ? c.match(/ -t (\S+)/)[1] : '-').join(' ')")" \
+    '- - e2e - -'
 report "a project without targets gives no call" \
     "$(js "m.affectedCommands(['none'], () => []).commands.length")" '0'
 

@@ -21,6 +21,9 @@ import { pathToFileURL } from 'node:url';
 
 const LIGHT = ['lint', 'typecheck', 'test', 'build', 'verify', 'lint-styles', 'test-hooks'];
 const HEAVY = ['schema-drift', 'e2e', 'image', 'visual'];
+// What a heavy target needs before it starts, by target: the end-to-end suite of the entry takes the
+// browser of the installed playwright. The run settings of the suite stay as they are.
+const BEFORE = { e2e: 'node node_modules/.pnpm/playwright@*/node_modules/playwright/cli.js install chromium && ' };
 
 /** Drops the texts: `docs/` except the specs, `*.md` and `*.mdx` outside what the hooks and the rules package read. */
 export function codePaths(files) {
@@ -54,7 +57,8 @@ export function affectedCommands(projects, targetsOf) {
         const targets = LIGHT.filter((target) => light.some((task) => task.endsWith(`:${target}`)));
         commands.push(`pnpm exec nx run-many -t ${targets.join(' ')} --projects=${list(light)} --parallel`);
     }
-    for (const row of heavy) commands.push(`pnpm exec nx run-many -t ${row.target} --projects=${list(row.tasks)} --parallel=1`);
+    for (const row of heavy)
+        commands.push(`${BEFORE[row.target] ?? ''}pnpm exec nx run-many -t ${row.target} --projects=${list(row.tasks)} --parallel=1`);
 
     return { tasks: [...light, ...heavy.flatMap((row) => row.tasks)], commands };
 }
