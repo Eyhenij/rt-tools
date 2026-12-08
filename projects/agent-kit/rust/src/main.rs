@@ -2,6 +2,7 @@
 
 mod action_of;
 mod answers;
+mod approval;
 mod branch_run;
 mod command_line;
 mod decide_cli;
@@ -19,8 +20,10 @@ mod journal;
 mod owner_stop;
 mod owner_words;
 mod places;
+mod plan_steps;
 mod probes;
 mod prose;
+mod sha256;
 
 use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
 
