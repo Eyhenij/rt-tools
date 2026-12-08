@@ -218,15 +218,16 @@ export function recordOf({ task, branch, title, date, epic, grill, progress, app
     if (sectionOf(grill, REQUEST) === null) throw new Refused('the grill holds no request of the owner');
     const along = sectionOf(progress, ALONG);
     if (along === null) throw new Refused('the progress holds no decisions along the way: name them there, the price among them');
-    for (const label of SAID)
-        if (saidOf(along, label) === null)
-            throw new Refused(
-                `the decisions of the progress do not say «${label}»: add the item \`- **${label}:** …\` said by a letter or a digit — a dash or an empty value is refused; ${label === 'Цена' ? 'work that cost nothing beyond its plan writes «по плану»' : 'work that cancelled nothing writes «нет»'}`
-            );
+    // Every missing item is named in one refusal: one at a time costs a commit and a call per item.
+    const missing = SAID.filter((label) => saidOf(along, label) === null).map(
+        (label) =>
+            `the decisions of the progress do not say «${label}»: add the item \`- **${label}:** …\` said by a letter or a digit — a dash or an empty value is refused; ${label === 'Цена' ? 'work that cost nothing beyond its plan writes «по плану»' : 'work that cancelled nothing writes «нет»'}`
+    );
     const confirmed = bodySection(body, CONFIRMED);
     const left = bodySection(body, LEFT);
-    if (confirmed === null) throw new Refused(`the body holds no section «${CONFIRMED[0]}»`);
-    if (left === null) throw new Refused(`the body holds no section «${LEFT[0]}»`);
+    if (confirmed === null) missing.push(`the body holds no section «${CONFIRMED[0]}»`);
+    if (left === null) missing.push(`the body holds no section «${LEFT[0]}»`);
+    if (missing.length > 0) throw new Refused(missing.map((item, at) => `${at + 1}. ${item}`).join('\n'));
     const of = epic === null ? '' : ` эпика ${epic}`;
     const parts = [`# ${task} — ${title}`, `Задача ${task}${of}, запись от ${date}. Прежний адрес: \`docs/tasks/${branch}/\`.`];
     const add = (name, text) => text && parts.push(`## ${name}`, text);
