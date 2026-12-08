@@ -32,6 +32,7 @@ export const RT_ICON_NO_FONT_SIGN: ReadonlySet<string> = new Set<string>([
     'clone',
     'comments',
     'desktop',
+    'enter',
     'file',
     'groupen',
     'hashtag',

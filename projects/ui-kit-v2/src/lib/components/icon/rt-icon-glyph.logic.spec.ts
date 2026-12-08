@@ -33,8 +33,8 @@ describe('resolveIconGlyph', (): void => {
         expect(resolveIconGlyph(null, 'docBox', 'font')).toEqual({ kind: 'kit', name: 'docBox' });
     });
 
-    it('SC-UKV-2218 — по способу font каждое из 31 имени без знака в шрифте рисуется рисунком кита', (): void => {
-        expect(RT_ICON_NO_FONT_SIGN.size).toBe(31);
+    it('SC-UKV-2218 — по способу font каждое из 32 имён без знака в шрифте рисуется рисунком кита', (): void => {
+        expect(RT_ICON_NO_FONT_SIGN.size).toBe(32);
         for (const name of RT_ICON_NO_FONT_SIGN) {
             expect(isKitIconName(name)).toBe(true);
             expect(resolveIconGlyph(null, name, 'font')).toEqual({ kind: 'kit', name });

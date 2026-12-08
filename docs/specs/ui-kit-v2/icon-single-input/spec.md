@@ -52,7 +52,7 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   scheme would bring back the question this work closes: which input names an icon here.
 - **A glyph from the new input draws by the strategy of the icon.** By `map-first` a glyph that is
   a kit name draws its drawing; by `font` it draws the ligature, unless the font cannot draw it — a
-  kit name with a hyphen or a capital letter, like `calendar-2` or `docBox`, or one of the 31 names
+  kit name with a hyphen or a capital letter, like `calendar-2` or `docBox`, or one of the 32 names
   without a sign named below, draws its drawing.
   This is the rule of `glyph` on the icon, applied to every place but the menu item: a select prefix
   and an icon button given the same glyph draw the same thing under either strategy.
@@ -102,14 +102,14 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
 - **A field with a start icon from the new input lays out as a field with the old one.** The marks
   of a field with a start icon follow the icon the field draws, whichever input named it, so the
   label does not run over the icon.
-- **A kit name without a Material pair draws its drawing where the font has no sign for it.** 302 of
-  the 364 kit names have no pair. 240 of them hold a hyphen or a capital letter, and the font draws
-  none of them: they draw the kit drawing under both strategies, as today. Of the 62 names of
+- **A kit name without a Material pair draws its drawing where the font has no sign for it.** 303 of
+  the 365 kit names have no pair. 240 of them hold a hyphen or a capital letter, and the font draws
+  none of them: they draw the kit drawing under both strategies, as today. Of the 63 names of
   lowercase letters only, the font has a sign for 31: `bolt`, `book`, `box`, `camera`, `cloud`,
   `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`,
   `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`,
   `stop`, `tablet`, `wallet`, `warning`, `wifi`. Under `font` these draw the ligature, as today.
-  The other 31 have no sign; the kit changelog lists them in its note on the look under `font`, the
+  The other 32 have no sign, `enter` of the key sign among them; the kit changelog lists them in its note on the look under `font`, the
   code keeps them in one set. Under `font` these draw the kit
   drawing. Today a glyph of such a name under `font` draws its letters as text in place of an icon.
   The signs were read from the codepoints list of the font Material Symbols Outlined.

@@ -27,6 +27,10 @@ describe('RtKbdComponent — вход glyph', (): void => {
         expect(drawn({ key: '↵', glyph: 'enter' }, 'map-first')).toEqual({ kit: 'enter', ligature: null, key: null });
     });
 
+    it('SC-UKV-2220 — имя кита enter на glyph под font рисует рисунок кита: знака enter в шрифте нет', (): void => {
+        expect(drawn({ key: '↵', glyph: 'enter' }, 'font')).toEqual({ kit: 'enter', ligature: null, key: null });
+    });
+
     it('SC-UKV-2220 — имя Material на glyph под map-first рисует лигатуру', (): void => {
         expect(drawn({ key: 'P', glyph: 'pets' }, 'map-first')).toEqual({ kit: null, ligature: 'pets', key: null });
     });
