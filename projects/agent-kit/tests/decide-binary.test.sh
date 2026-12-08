@@ -350,5 +350,10 @@ RT_KIT_BIN='' DEC_ROOT="$LT" dec "$LT/.claude/hooks" git-guard-main.sh commit "$
 report "SC-AK-2493 a laid tree decides and guards without node" \
     "$(printf '%s' "$reason" | grep -c '^step 1.1 is marked done')|$(printf '%s' "$hooked" | grep -cF "$reason")|$guard_starts|$(printf '%s' "$out" | grep -c 'LAID Refused')|$starts" "1|1|0|1|0"
 
+# Сценарии `stop` и `guard` лежат в наборе `decide-binary-flow`, он идёт частью этого: его строки стоят
+# в выводе этого набора, где их ищут проверки шагов плана, а его провал — провал этого набора.
+bash "$(dirname "${BASH_SOURCE[0]}")/decide-binary-flow.test.sh"
+report "decide-binary-flow passes as a part of this suite" "$?" 0
+
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]
