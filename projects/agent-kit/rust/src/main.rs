@@ -14,6 +14,7 @@ mod flow_model;
 mod flow_override;
 mod flow_syntax;
 mod guard_rules;
+mod guard_run;
 mod guard_shell;
 mod hook_map;
 mod input;
@@ -81,13 +82,13 @@ fn main() -> ExitCode {
             let decide_cli::Said(out, err, code) = decide_cli::run(rest, &raw);
             (out, err, code)
         }
-        ["stop", rest @ ..] => {
+        [sub @ ("stop" | "guard"), rest @ ..] => {
             let mut raw = String::new();
             if rest.first() != Some(&"--probe") { let _ = std::io::stdin().read_to_string(&mut raw); }
-            let decide_cli::Said(out, err, code) = flow_cli::run("stop", rest, &raw);
+            let decide_cli::Said(out, err, code) = flow_cli::run(sub, rest, &raw);
             (out, err, code)
         }
-        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event> | rt-kit decide --probe | rt-kit stop --probe\n".into(), 2),
+        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event> | rt-kit decide --probe | rt-kit stop --probe | rt-kit guard --probe\n".into(), 2),
     };
     print!("{out}");
     eprint!("{err}");

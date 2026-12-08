@@ -6,7 +6,7 @@ use std::{io::Write, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 use serde_json::Value;
 
-use crate::{decide_cli::Said, flow_model::{self, Fault, Model}, flow_override::OVERRIDE_PATH, owner_stop::{self, By, Words}, owner_words};
+use crate::{decide_cli::Said, flow_model::{self, Fault, Model}, flow_override::OVERRIDE_PATH, guard_rules::Verdict, guard_run, owner_stop::{self, By, Words}, owner_words};
 
 /// Why the binary does not answer itself.
 enum Off { HandOff, Said(Said) }
@@ -75,11 +75,27 @@ pub fn stop(engine: &Path, input: &str) -> Said {
     Said(format!("{{\"stands\":{},\"by\":{shown}}}\n", by.is_some()), err, if by.is_some() { 0 } else { 1 })
 }
 
-/// The subcommands of the engine the binary answers: `stop --probe`, `stop <engine>`.
+/// `rt-kit guard <engine>`: the verdict of the guard of the course of work, as `task-flow-script.mjs
+/// guard`. A hand-off goes to the engine `RT_FLOW_ENGINE` names, else to `<engine>`.
+pub fn guard(engine: &Path, input: &str) -> Said {
+    let named = std::env::var("RT_FLOW_ENGINE").ok().filter(|e| !e.is_empty() && Path::new(e).is_file()).map(PathBuf::from);
+    let hand = || hand_off(named.as_deref().unwrap_or(engine), "guard", input);
+    let Ok(hook) = serde_json::from_str::<Value>(if input.trim().is_empty() { "{}" } else { input }) else { return Said(String::new(), String::new(), 1) };
+    let Some(root) = git(&["rev-parse", "--show-toplevel"]).filter(|r| !r.is_empty()) else { return Said("\n".into(), String::new(), 0) };
+    let (model, err) = match model_of(engine) { Ok(m) => m, Err(Off::HandOff) => return hand(), Err(Off::Said(said)) => return said };
+    match guard_run::judge(&hook, &root, &model) {
+        Some(Verdict::HandOff) => hand(),
+        Some(Verdict::Refuse(reason)) => Said(format!("{reason}\n"), err, 0),
+        _ => Said("\n".into(), err, 0),
+    }
+}
+
+/// The subcommands of the engine the binary answers: `stop` and `guard`, each with `--probe`.
 pub fn run(sub: &str, args: &[&str], input: &str) -> Said {
     match (sub, args) {
         (_, ["--probe"]) => Said(format!("rt-kit {sub}\n"), String::new(), 0),
         ("stop", [engine]) => stop(Path::new(engine), input),
+        ("guard", [engine]) => guard(Path::new(engine), input),
         _ => Said(String::new(), format!("usage: rt-kit {sub} --probe | rt-kit {sub} <task-flow-script.mjs>\n"), 2),
     }
 }

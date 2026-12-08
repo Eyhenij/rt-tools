@@ -354,5 +354,49 @@ CONSCIENCE="$(rec conscience '{"type":"user","message":{"content":"продол�
 code=$?
 report "SC-AK-2491 the conscience guard asks stop without node" "$code|$(grep -c '^node$' "$STARTS")" "0|0"
 
+# --- `guard` в бинарнике ---------------------------------------------------------------------------
+# Дерево задачи со своим планом и ходом: шаг 1.1 с проверкой идёт, правка отмечает его сделанным.
+G="$TMP/g"
+git init -q "$G"
+git -C "$G" checkout -q -b T-1-x
+mkdir -p "$G/docs/tasks/T-1-x"
+printf '%s\n' '## Stages' '' '### 1. A' '' '- **Steps:**' '    1. first' '       Check: `true` → exit 0' >"$G/docs/tasks/T-1-x/plan.md"
+printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 first' >"$G/docs/tasks/T-1-x/progress.md"
+git -C "$G" add -A
+git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m plan
+mark_done() { jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"- [>] 1.1",new_string:"- [x] 1.1"}}'; }
+# `rt-kit guard` или движок на node ($2 = node) с вводом $1 в дереве задачи: $out, $code, $starts.
+guardq() {
+    : >"$STARTS"
+    if [ "${2:-}" = node ]; then out="$(cd "$G" && printf '%s' "$1" | node "$ENG" guard 2>/dev/null)"
+    else out="$(cd "$G" && printf '%s' "$1" | PATH="$STAND:$PATH" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null)"; fi
+    code=$?
+    starts="$(grep -c '^node$' "$STARTS")"
+}
+
+# SC-AK-2492 — гард хода работы отбивает отметку без зелёной метки сегодняшней причиной и без node.
+guardq "$(mark_done)" node
+reason="$out"
+: >"$STARTS"
+hooked="$(cd "$G" && mark_done | CLAUDE_PROJECT_DIR="$G" PATH="$STAND:$PATH" bash "$NEW/flow-step-guard.sh" 2>/dev/null)"
+report "SC-AK-2492 the guard of the course of work judges a done mark without node" \
+    "$(printf '%s' "$reason" | grep -c '^step 1.1 is marked done')|$(printf '%s' "$hooked" | grep -cF "$reason")|$(grep -c '^node$' "$STARTS")" "1|1|0"
+
+# SC-AK-2498 — свой источник надстройки: `guard` целиком у движка на node, ответ слово в слово.
+mkdir -p "$G/.claude/rt-kit/overrides/task-flow/source"
+printf '({ source: { extra: { open: {} } } });\n' >"$G/.claude/rt-kit/overrides/task-flow/flow.js"
+printf 'export function open() { return {}; }\n' >"$G/.claude/rt-kit/overrides/task-flow/source/extra.mjs"
+guardq "$(mark_done)" node
+node_said="$out|$code"
+guardq "$(mark_done)"
+report "SC-AK-2498 a source that is not the package's is a hand-off under guard" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
+rm -rf "$G/.claude"
+
+# SC-AK-2490 — передача идёт движку `RT_FLOW_ENGINE`; правку без передачи судит бинарник.
+printf '%s\n' 'console.log("stub");' >"$TMP/stub-engine.mjs"
+moved="$(jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"# Progress",new_string:"# Progress\n\n- **State:** `этап-идёт`"}}')"
+stubbed() { (cd "$G" && printf '%s' "$1" | RT_FLOW_ENGINE="$TMP/stub-engine.mjs" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null); }
+report "SC-AK-2490 the guard honours RT_FLOW_ENGINE on a hand-off" "$(stubbed "$moved")|$(stubbed "$(mark_done)" | grep -c '^step 1.1 is marked done')" 'stub|1'
+
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]

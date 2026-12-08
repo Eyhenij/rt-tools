@@ -66,7 +66,7 @@ pub fn chooses_side(paths: &[Option<String>], merge: Option<&Merge>) -> bool {
 }
 
 /// `path.relative(root, path)` for two absolute paths.
-fn relative(root: &str, path: &str) -> Option<String> {
+pub fn relative(root: &str, path: &str) -> Option<String> {
     let parts = |p: &str| p.split('/').filter(|s| !s.is_empty()).map(String::from).collect::<Vec<_>>();
     let (r, p) = (parts(root), parts(path));
     let common = r.iter().zip(&p).take_while(|(a, b)| a == b).count();
