@@ -19,9 +19,13 @@
 
 ## Decisions along the way
 
-- **Превышение бюджета `projects/agent-kit/assets/checks/plan-proof.mjs`: плюс 23 строки против 18** —
+- **Превышение бюджета `projects/agent-kit/assets/checks/plan-proof.mjs` 172 → 195 строк, план давал плюс 18** —
   комментарий функции `stuckMenu` называет каждое условие формы и почему слово «план» не судится,
   это пять строк; код самой формы уложился в бюджет. Этап 1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/spec.md` — утверждение о меню застрявшего шага, шаг 1.1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/scenarios.md` — сценарий SC-AK-2461, шаг 1.1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/implementation.md` — привязка утверждения к коду, шаг 1.1.
+- **Файл добавлен:** `projects/agent-kit/tests/plan-proof-lib.sh` — помощники `ask` и `eask` набора, предел длины файла.
 
 - **Текст отказа выхода и `ask-judge.md` пишут форму меню без основ слова одобрения** — находка
   `qa-engineer` к плану v3: «принимает путь» сам попал бы под фильтр `stuckMenu`. Этап 1.
