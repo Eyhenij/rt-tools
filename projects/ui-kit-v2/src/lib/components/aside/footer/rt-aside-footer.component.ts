@@ -20,6 +20,7 @@ import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
 import { BreakpointsService, IButton, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
+import { rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RT_ASIDE_SHEET, RtAsideSheet } from '../rt-aside-sheet';
 import {
     ERtAsideSheetSpot,
@@ -163,7 +164,8 @@ export class RtAsideFooterComponent {
             return {
                 danger,
                 primary: host.closest(PRIMARY_SLOT) !== null,
-                icon: button.icon() !== null,
+                // eslint-disable-next-line sonarjs/deprecation -- значок старого входа считается, пока его не сняла RT-3836
+                icon: rtGlyphPlace(button.icon(), button.glyph()) !== null,
                 closeOnly: host.closest(DISMISS_SLOT) !== null && this.phoneCloseLabel() && !danger,
                 place: rtAsideSheetPlaceOf(host.getAttribute(PLACE_ATTR) ?? slotNode(host).getAttribute(PLACE_ATTR)),
             };
