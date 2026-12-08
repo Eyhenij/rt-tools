@@ -10,8 +10,9 @@ SOURCES="$TOOLS/../projects/ui-kit-v2/src/styles"
 
 # The scenario builds the whole file itself, with the same call as `build:tokens-v2`: the folder of the
 # built kit belongs to another step, and the kit build of the same run replaces it whole and drops the
-# tokens (the pipeline run 48085196971 refused here).
+# tokens.
 STYLES="$(mktemp -d)"
+trap 'rm -rf "$STYLES" "$OUT" "$BAD" "$BAD2"' EXIT
 if ! (cd "$TOOLS/.." && pnpm exec sass --no-source-map --load-path="$SOURCES" "$SOURCES/tokens.package.scss" "$STYLES/tokens.css"); then
     echo "  the tokens do not build from the kit sources"
     exit 1
@@ -149,5 +150,4 @@ RT_TOKENS_OUT="$BAD2" node "$SPLIT" >/dev/null 2>"$BAD2/err"
 report "a full file with a stray tail is refused" "$?" "1"
 report "the refusal names the tail" "$(grep -q 'tail of the tokens' "$BAD2/err" && echo named)" "named"
 
-rm -rf "$STYLES" "$OUT" "$BAD" "$BAD2"
 suite_result "build-tokens-split"
