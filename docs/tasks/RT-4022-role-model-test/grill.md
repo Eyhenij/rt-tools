@@ -35,8 +35,8 @@
   замещает вступление пакета целиком — вместе с шапкой файла и вводным текстом роли
   (`projects/agent-kit/src/lib/sections.ts:mergeDocuments`). Поставить одно поле `model` так можно
   только копией 19–21 строки текста роли, и копия разойдётся с пакетом при его обновлении.
-- `node tools/role-yield.mjs` печатает пользу ролей по роли × модели × пути × кругу; `node
-  tools/task-rework.mjs` — переделки задач; `pnpm run session:time -- --copies --cost` — деньги и
+- `node tools/role-yield.mjs` печатает пользу ролей по роли × модели × пути × кругу;
+  `node tools/task-rework.mjs` — переделки задач; `pnpm run session:time -- --copies --cost` — деньги и
   сообщения владельца по шагам.
 
 ## Что уже говорят правила
