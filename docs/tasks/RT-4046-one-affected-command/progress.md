@@ -4,15 +4,43 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `договорённость-записана`
-- **Stage:** 0 of 0 — план не написан
-- **Done:** ветка `RT-4046-one-affected-command` взята от `RT-4044-affected-tests-only` после слияния #4055
-- **Next step:** разбор, затем план
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — Одна команда
+- **Done:** план одобрен владельцем («Одобряю план RT-4046», отпечаток 2736a4a6dce2)
+- **Next step:** шаг 1.1 — `tools/test-affected.mjs` отбрасывает тексты
 - **PR:** not open yet
 
 ## Steps
 
-План не написан.
+- `[x]` done · `[>]` going on right now · `[ ]` not begun
+
+- [>] 1.1 Тексты отбрасываются: правка только текстов не даёт ни одной задачи
+- [ ] 1.2 Код кита поднимает лёгкие и тяжёлые цели
+- [ ] 1.3 Схема поднимает проверку миграций
+- [ ] 1.4 Правка обвязки и проверок дерева не поднимает тяжёлых целей
+- [ ] 1.5 Правка корневого `package.json` не поднимает тяжёлых целей, а сценарии дерева поднимает
+- [ ] 1.6 Тяжёлые цели идут в постоянном порядке
+- [ ] 1.7 Каждый вызов тяжёлой цели идёт по одной задаче за раз
+- [ ] 1.8 База, которую копия не читает, — отказ с кодом 1 и словами
+- [ ] 1.9 Команда `test:affected` в `package.json`, прежняя `check:affected` уходит в неё
+- [ ] 1.10 Сценарий команды зелёный
+- [ ] 2.1 Цели `visual` и `e2e` входа ставят браузер сами
+- [ ] 2.2 Выбор сценариев пакета на паре `997bfa3d0^1..997bfa3d0` берёт часть, а не все
+- [ ] 2.3 Общая настройка проверок берёт сценарии через проверки, которые её называют
+- [ ] 2.4 Текст правил пакета берёт сценарии, читающие `assets/rules`
+- [ ] 2.5 Путь `assets/`, который не называет ни один сценарий, не берёт ни одного
+- [ ] 2.6 Прогон сценариев пакета на ответе `none` не берёт ни одного
+- [ ] 2.7 Сценарий выбора сценариев пакета зелёный и знает ответ `none`
+- [ ] 3.1 Набор перед отправкой печатает одну строку `test:affected` и ни одной тяжёлой, `nx affected`, стилей и сценариев дерева
+- [ ] 3.2 CI зовёт ту же команду одним шагом, признака `docs_only` нет
+- [ ] 3.3 Шаг CI настройки Docker без демона предупреждает, а не падает
+- [ ] 3.4 Сверка набора с CI зелёная и называет шаг «Affected»
+- [ ] 3.5 Сценарий тяжёлых шагов набора дерева знает строку `test:affected` и зелёный
+- [ ] 3.6 Сценарий набора пакета по предмету правки знает строку `test:affected` и зелёный
+- [ ] 3.7 Отметка строки переживает коммит папки задачи
+- [ ] 3.8 Строка тяжёлая для набора, и карта правил зовёт на неё правило стенда
+- [ ] 3.9 Тексты правил и спеки называют одну команду
+- [ ] 3.10 Отступления этой задачи записаны в план эпика
 
 ## Decisions along the way
 
@@ -21,3 +49,45 @@ Rewritten by every session, not appended to.
 ### 2026-12-08
 
 - Ветка задачи взята от ветки эпика на c919e2c26, карточка #4046 переведена в «In progress».
+- План прошёл четыре версии; qa-engineer и product-strategist — `PLAN-REVIEW 2736a4a6… ok`, владелец одобрил.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-4046-one-affected-command
+
+### Where we stand at the minute of the compaction
+
+- **State:** `договорённость-записана`
+- **Stage:** 0 of 0 — план не написан
+- **Next step:** разбор, затем план
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4046-one-affected-command/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+65cc13e21 docs(rt:message-bus): план задачи RT-4046 — признаки по второму чтению ролей
+acda8e8b1 docs(rt:message-bus): план задачи RT-4046 по замечаниям ролей
+d62902bb1 docs(rt:message-bus): план задачи RT-4046 — одна команда test:affected
+72dd86c6c docs(rt:message-bus): разбор задачи RT-4046 — одна команда test:affected
+c919e2c26 [RT-4045] Тяжёлые проверки стали целями nx своих проектов (#4055)
+de51481d0 docs(rt:message-bus): папка задачи RT-4045 разобрана в запись архива
+c399aa398 docs(rt:message-bus): цена и отменённое RT-4045 в ходе работы
+2b2d53302 test(rt:message-bus): сценарий набора по предмету правки знает цель образов и новые пути снимков (RT-4045)
+60c058138 style(rt:message-bus): строка выбора историй уложена форматтером после переноса (RT-4045)
+457b2a83d build(rt:message-bus): проекты образов, стенда входа и снимков — не приложения Angular (RT-4045)
+… and 18 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
