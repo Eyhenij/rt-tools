@@ -124,7 +124,10 @@ Rewritten by every session, not appended to.
   `decide_walk`, пробелы JS (`js_space`, `js_trim`) — в `owner_words`; их берут `action_of`,
   `owner_words`, `flow_syntax`, `flow_model`, `plan_steps`, `approval`, `guard_shell`, `owner_stop` и
   `guard_run`. Ещё: `flow_cli` берёт `decide_cli::Said`, `owner_stop` — `flow_syntax`, `guard_run` —
-  `approval`, `flow_syntax`, `owner_words` и `places`, `plan_steps` и `approval` — `js_regex`. Циклов
+  `approval`, `flow_syntax`, `owner_words`, `places` и `flow_model::Model`, `plan_steps`, `approval`,
+  `action_of`, `flow_model`, `owner_words` и `guard_shell` — `js_regex`, `decide_cli` — `action_of` и
+  `prose`, `decide_walk` — `decide_table` (а не `action_of`: классы ему передаёт `decide_cli`),
+  `flow_cli` — `flow_override::OVERRIDE_PATH` и `guard_rules::Verdict`. Циклов
   нет (2 → 2), импортов мимо входа нет. Вынос правил JS в свой модуль — дело RT-4010, который
   переписывает обход таблицы.
 - **`docs/plans/fast-kit-engine-findings.md` правлен вне следа плана:** находки разбора правил RT-3999
