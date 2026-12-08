@@ -45,8 +45,8 @@ No decision: правка сценария не добавляет ни моду
 - **Steps:**
     1. Сценарий не читает `dist/`
        Check: `grep -q 'dist/ui-kit-v2' tools/tests/build-tokens-split.test.sh` → exit 1
-    2. Каждый вызов разреза пишет во временную папку сценария
-       Check: `awk '/node "\$SPLIT"/ && !/RT_TOKENS_OUT/{n++} END{print n+0}' tools/tests/build-tokens-split.test.sh` → = 0
+    2. Сценарий собирает `tokens.css` из `tokens.package.scss`, и каждый вызов разреза пишет во временную папку
+       Check: `awk '/node "\$SPLIT"/ && !/RT_TOKENS_OUT/{n++} /tokens\.package\.scss/{s++} END{print n+0, s+0}' tools/tests/build-tokens-split.test.sh` → `0 1`
     3. Сценарий зелёный под `CI=1`
        Check: `set -o pipefail; CI=1 bash tools/tests/build-tokens-split.test.sh 2>&1 | tail -1` → /, 0 failures$/
     4. Описание сценария SC-UKV-1780 не требует собранных токенов
