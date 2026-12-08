@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · hooks/ask-judge.md · f2c464ad1da7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.47.0 · hooks/ask-judge.md · 22b9334fc071 · правится надстройкой, не здесь -->
 # Ask judge
 <!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=90 model=claude-sonnet-5-5 -->
 
@@ -63,10 +63,11 @@ option whose letters there differ from those of the branch is held, a different 
   a ready move holds a menu that leaves the move undone by the last item of the hold list.
 - The question is the menu named by a refusal of the exit check. Another check
   refused the step twice. The options are exactly two: «отложить RT-N» with the task number and
-  «подскажу путь», and the question says the way goes into its free field. The owner's answer to
+  «подскажу путь», and the question says the way goes into its free field. The question names the
+  stuck step and its refusal and asks nothing about the content of the plan. The owner's answer to
   it is their word, so a next step named in the progress does not hold it.
-- The owner answered that menu with a bare «подскажу путь» and no text, and the question is one
-  question with a free field that asks for the way. It is part of the same menu.
+- The owner answered that menu with a bare «подскажу путь» and no text, and the question is
+  the same menu again, asked for the way. It is part of the same menu.
 
 ## Hold the question — answer `{"ok": false, "reason": "BLOCKED by ask-judge: …"}` — only when
 

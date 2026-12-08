@@ -181,7 +181,7 @@ jobs:
             # между двумя выпусками это обычное состояние; роняет его строгий шаг конвейера
             # публикации.
             - name: Imports against published neighbours
-              run: node tools/check-package-imports.mjs
+              run: node tools/check-package-imports.mjs --base=origin/main
 
             # Разложенный файл, видимый форматтеру. Тело каждого закрыто суммой в его шапке, и
             # форматтер, приведя файл к своему виду, делает раскладку отставшей: дальше она
@@ -506,8 +506,13 @@ jobs:
             # означал бы узел с новым приёмником за старой админкой.
             - name: Build web image
               if: steps.scope.outputs.docs_only != 'true'
+              # Образ админки нужен только ветке, что тронула его вход: тот же ответ, что у набора перед отправкой.
               run: |
-                  docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci .
+                  if bash tools/web-image-needed.sh origin/main; then
+                      docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:ci .
+                  else
+                      echo 'skipped — the admin panel image input is not touched'
+                  fi
 
             # Уборка за прогоном. Раннер живёт между прогонами на машине владельца, и всё, что
             # прогон оставляет, копится там до тех пор, пока место не кончится: сквозной набор

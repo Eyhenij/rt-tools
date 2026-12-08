@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { causeProblem, causeSources } from './flow-decision.mjs';
 import { claimsOf } from './plan-claims.mjs';
-import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
+import { analysisFault, planProofFault, planWindow, stuckMenu } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
@@ -159,6 +159,15 @@ const AGAIN = 'правка — в коммит плана, затем роли'
 
 /** The verdict on a window or an exit from plan mode. */
 export function planAsk(ctx) {
+    // The exit check ends a stuck turn only with this menu: whatever the state of the plan, it passes; in a
+    // broken form it takes the old path, and a refusal there names the broken clause.
+    const menu = ctx.input?.tool_name === 'AskUserQuestion' ? stuckMenu(ctx.input.tool_input, ctx.menu?.(keyOf(ctx.git.branch()))) : null;
+    if (menu === '') return PASS;
+    const verdict = windowVerdict(ctx);
+    return menu && verdict.refuse ? refuse(`${verdict.text}; ${menu}`) : verdict;
+}
+
+function windowVerdict(ctx) {
     const { input, git, root } = ctx;
     if (!input?.tool_name) return refuse('plan-ask-call: empty hook input — the window and the exit are refused');
     listLegacy(ctx);

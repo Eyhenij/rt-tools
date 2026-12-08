@@ -14,5 +14,6 @@ The merge goes by `## ` sections:
 | a heading the package has    | the section is replaced in full     |
 | a heading the package lacks  | the section is appended at the end  |
 | a heading with an empty body | the package section is lifted       |
+| a lone `---` header, no text | its fields merge into the package header: a same-named one is replaced, a new one appended; a resource without a header refuses |
 
 A resource is dropped in full not here but by the `skip` list in `.claude/rt-kit.json`.
