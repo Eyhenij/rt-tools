@@ -117,6 +117,7 @@ describe('mergeDocuments — шапка надстройки', () => {
 
     it('незакрытая шапка надстройки — отказ, а не замещение', () => {
         expect((): string => preambleWith('---\nmodel: x\n')).toThrow('an override header opens with --- and is never closed');
+        expect((): string => preambleWith('---\ndescription: >\n  Две строки.\n')).toThrow('never closed');
     });
 
     it('строки без ключа в шапке надстройки полей не дают', () => {

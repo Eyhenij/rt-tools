@@ -135,7 +135,7 @@ function headerOnlyFields(override: string): IField[] | null {
     const lines: string[] = override.split(/\r?\n/);
     const own: ReturnType<typeof headerOf> = headerOf(lines);
     const loose: string[] = lines.slice(1).filter((line: string): boolean => line.trim() !== '');
-    if (isFence(lines[0]) && !own && loose.every((line: string): boolean => FIELD_START.test(line))) {
+    if (isFence(lines[0]) && !own && loose.every((line: string): boolean => FIELD_START.test(line) || /^\s/.test(line))) {
         throw new Error('an override header opens with --- and is never closed');
     }
     if (!own || lines.slice(own.end + 1).some((line: string): boolean => line.trim() !== '')) {
