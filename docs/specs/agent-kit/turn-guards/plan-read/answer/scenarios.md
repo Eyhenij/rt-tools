@@ -40,3 +40,11 @@ And the window from the record that holds the answer is refused too
 And an answer about another fingerprint does not refuse it as approved
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
+
+### SC-AK-2433 — the window of an epic plan finds the plan in the plans directory of the tree settings
+
+Given a tree whose settings name a plans directory other than the default and an epic plan there naming its branch
+When `plan-window` runs on the epic branch, then with `RT_FLOW_PLANS_DIR` naming another directory
+Then the window asks «Одобряете план RT-12?», and with the variable it finds no epic plan: the variable stands first
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
