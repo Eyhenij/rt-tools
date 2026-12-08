@@ -1,0 +1,41 @@
+use super::*;
+
+fn dir(name: &str) -> PathBuf {
+    let d = std::env::temp_dir().join(format!("rt-kit-places-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&d);
+    std::fs::create_dir_all(&d).unwrap();
+    d
+}
+
+#[test]
+fn the_decider_beside_the_hooks_is_found_first() {
+    let root = dir("beside");
+    std::fs::create_dir_all(root.join("hooks")).unwrap();
+    std::fs::create_dir_all(root.join("checks")).unwrap();
+    std::fs::write(root.join("checks/decide.mjs"), "").unwrap();
+    assert_eq!(checks_dir(&root.join("hooks")), root.join("hooks/../checks"));
+    assert_eq!(table(&root.join("checks")), root.join("checks/decision-table.json"));
+}
+
+#[test]
+fn the_tree_bans_need_a_pattern_and_a_fix() {
+    let root = dir("bans");
+    std::fs::create_dir_all(root.join("checks")).unwrap();
+    std::fs::create_dir_all(root.join(".claude/rt-kit")).unwrap();
+    std::fs::write(root.join(".claude/rt-kit/checks.json"), r#"{"prose":{"glossaryBans":[{"pattern":"a","fix":"b"},{"pattern":"c"},{"fix":"d"},7]}}"#).unwrap();
+    assert_eq!(tree_bans(&root.join("checks")), ["a"]);
+    assert!(tree_bans(&dir("nobans")).is_empty());
+}
+
+#[test]
+fn the_branch_of_a_directory_outside_git_is_empty() {
+    assert_eq!(branch(&dir("nogit")), "");
+}
+
+#[test]
+fn the_branch_is_read_by_git() {
+    let repo = dir("git");
+    let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
+    git(&["init", "-q", "-b", "RT-1-x"]);
+    assert_eq!(branch(&repo), "RT-1-x");
+}
