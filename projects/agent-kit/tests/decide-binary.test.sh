@@ -3,6 +3,8 @@
 # Сверка с живым `decide.mjs`: каждая строка и каждое состояние таблицы, классы вызова на входах проб
 # и слова дерева в проверке прозы. `RT_DECIDE_AT=<коммит>` сверяет бинарник с решателем, классами и
 # таблицей того коммита: строка сценария называет коммит, с которым сверялся бинарник.
+# Набор снимает все переменные RT_ окружения: коммит сверки читается до него.
+DECIDE_AT="${RT_DECIDE_AT:-}"
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "решатель в бинарнике"
@@ -15,8 +17,8 @@ ROOT_GIT="$(cd "$ASSETS/../../.." && pwd -P)"
 # Каталог проверок, с которым сверяется бинарник: живой пакет или коммит `RT_DECIDE_AT`.
 CHECKS="$ASSETS/checks"
 AT="$(git -C "$ROOT_GIT" rev-parse --short HEAD 2>/dev/null)"
-if [ -n "${RT_DECIDE_AT:-}" ]; then
-    AT="$RT_DECIDE_AT"
+if [ -n "$DECIDE_AT" ]; then
+    AT="$DECIDE_AT"
     CHECKS="$TMP/at/checks"
     mkdir -p "$CHECKS"
     for f in decide.mjs action-of.mjs check-prose-style.mjs rt-kit-checks.config.mjs decision-table.json; do
