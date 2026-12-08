@@ -18,6 +18,10 @@ printf '%s\n' "$changed" |
     grep -qvE '^projects/agent-kit/(tests/[^/]*\.sh|assets/.+)$' && return 0
 # The harness every scenario runs under reaches them all.
 printf '%s\n' "$changed" | grep -qE '^projects/agent-kit/tests/(run|lib|select-suites)\.sh$' && return 0
+# The task flow loads its measurers by a key of the state table, not by a file name the search could
+# follow: a file of it reaches every scenario that runs the flow.
+local flow=''
+printf '%s\n' "$changed" | grep -q '^projects/agent-kit/assets/task-flow/' && flow=1
 
 names="$(printf '%s\n' "$changed" | sed -n 's#^projects/agent-kit/assets/hooks/\(.*\)\.sh$#\1#p')"
 
@@ -61,6 +65,7 @@ done
     for n in $names; do grep -l -- "$n" ./*.test.sh | sed 's#^\./##'; done
     for f in $files; do grep -lF -- "$f" ./*.test.sh | sed 's#^\./##'; done
     for d in $dirs; do grep -lF -- "$d" ./*.test.sh | sed 's#^\./##'; done
+    [ -n "$flow" ] && grep -lE 'task-flow-script|task-flow/' ./*.test.sh | sed 's#^\./##'
     [ -n "$defaults" ] && grep -l 'DEFAULTS\|defaults/' ./*.test.sh | sed 's#^\./##'
     # The decision table describes every hook: an edit of any of them may break its row.
     [ -n "$names" ] && [ -f decision-table.test.sh ] && printf '%s\n' decision-table.test.sh

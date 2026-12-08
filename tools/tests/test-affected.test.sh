@@ -41,4 +41,14 @@ report "only texts give no targets" \
 out="$(cd "$ROOT" && node tools/test-affected.mjs --base=no-such-ref --print-tasks 2>&1)"
 report "a base the copy cannot read is refused" "$? $(printf '%s' "$out" | grep -c 'no-such-ref is not readable')" '1 1'
 
+# A copy in a directory whose path has a space and a link to it: the command still runs, never ends
+# green with nothing printed.
+spaced="$(mktemp -d)/dir with space"
+mkdir -p "$spaced" && cp "$ROOT/tools/test-affected.mjs" "$spaced/" && ln -s "$spaced" "$spaced.link"
+report "a path with a space still runs the command" \
+    "$(cd "$ROOT" && node "$spaced/test-affected.mjs" --files=docs/README.md --print-tasks)" 'только тексты: целей нет'
+report "a path through a link still runs the command" \
+    "$(cd "$ROOT" && node "$spaced.link/test-affected.mjs" --files=docs/README.md --print-tasks)" 'только тексты: целей нет'
+rm -rf "$(dirname "$spaced")"
+
 suite_result test-affected

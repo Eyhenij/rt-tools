@@ -123,7 +123,8 @@ There is no interface: the guard answers with a refusal text, the run ahead with
   them or a hook that loads them. Another file of the assets, or a shared file of the scenarios, is
   reached by naming it or a hook or a check that names it; a text of the assets also by reading its
   directory. A file nobody names reaches no scenario. A change of the harness, the runner, the
-  selection or a source of the package runs all.
+  selection or a source of the package runs all; a file of the task flow runs every scenario that runs
+  the flow, as it loads its measurers by a key and not by a file name.
 - **A step runs only when the change reaches what the step reads.** What a step reads is a record
   of its own calls: the files whose content it opens, the paths whose existence it probes, the
   directories it walks. An edit reaches a step through a file it read or a file of a kind it read

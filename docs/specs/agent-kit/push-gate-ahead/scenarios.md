@@ -218,7 +218,7 @@ Given the package scenario files and hooks as they lie in the tree
 When a change touches one hook, the defaults, one scenario file or another file of the assets
 Then the files naming the hook or a hook sourcing it run, the defaults run theirs and those of hooks
 loading them; an asset runs the files naming it or a hook or check naming it, a text also those reading
-its directory, nobody naming it — none. The harness, runner, selection or a source run all
+its directory, nobody naming it — none. The flow runs its callers; the harness, runner, selection or a source run all
 
 Covered: `projects/agent-kit/tests/select-suites.test.sh`.
 

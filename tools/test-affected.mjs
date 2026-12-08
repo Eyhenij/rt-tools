@@ -14,9 +14,10 @@
  * an empty green result.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const LIGHT = ['lint', 'typecheck', 'test', 'build', 'verify', 'lint-styles', 'test-hooks'];
 const HEAVY = ['schema-drift', 'e2e', 'image', 'visual'];
@@ -130,4 +131,6 @@ export function main(argv) {
     return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) process.exitCode = main(process.argv.slice(2));
+// Compared as URLs of the real path: a path with a space, a non-Latin letter or a link must still run.
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
+    process.exitCode = main(process.argv.slice(2));

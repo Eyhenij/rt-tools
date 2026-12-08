@@ -214,9 +214,8 @@ EOF
     # The review path is judged from the base of this push: a branch of a chain, from the previous one.
     printf '%s\n' "node tools/review-path.mjs --check${1:+ --base $1}"
 
-    # The root's own `test-hooks` is this same run, so the `nx affected` line below excludes the root.
-    # The guard scenarios run here by `nx affected -t test-hooks` below, not by a run file, so the
-    # package line naming a missing run file would be false in this tree.
+    # The tree's and the package's scenarios run as the targets `test-hooks` inside `test:affected`
+    # below, not by a run file, so the package line naming a missing run file would be false here.
     rt_push_checks_default "$1" \
         | grep -vE 'agent-kit sync --check|nx (run-many|affected) -t lint test build|stylelint "\*\*/\*\.scss"|tools/check-(specs|dupes|push-gate)\.mjs|guard scenarios:'
 

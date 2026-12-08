@@ -29,6 +29,9 @@ report "SC-AK-1352 — a change of the harness runs every file" "[$(pick project
 report "SC-AK-1352 — a change of the runner runs every file" "[$(pick projects/agent-kit/tests/run.sh)]" '[]'
 report "SC-AK-1352 — a change of the selection runs every file" "[$(pick projects/agent-kit/tests/select-suites.sh)]" '[]'
 report "SC-AK-1352 — a change of a source runs every file" "[$(pick projects/agent-kit/src/lib/snapshot.ts)]" '[]'
+flow="$(pick projects/agent-kit/assets/task-flow/measure/footprint.mjs)"
+report "SC-AK-1352 — a measurer of the task flow runs the files that run the flow" \
+    "$(has "$flow" flow-design.test.sh)$(has "$flow" plan-drift.test.sh)$([ "$(count "$flow")" -lt "$total" ] && echo yes)" yesyesyes
 report "SC-AK-1352 — a change outside the package runs every file" "[$(pick docs/x.md)]" '[]'
 
 # A file of the assets: the scenarios that name it, or a hook or a check naming it; nobody — `none`.
