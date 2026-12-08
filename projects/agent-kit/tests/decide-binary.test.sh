@@ -348,11 +348,16 @@ rm -f "$TMP/work/.git/rt-kit-restored.json"
 VERDICT="СОВЕСТЬ" REPEAT="повтор"
 FOUND_LINE="$(printf '%s: %s\n%s' "$VERDICT" "$REPEAT" 'РАЗБОР: 2026-08-18-ready-work-left-in-drafts.md
 ЧТО СЕЙЧАС: работа отдана и брошена черновиком' | jq -Rsc '{type:"user",message:{content:[{type:"tool_result",content:.}]}}')"
-CONSCIENCE="$(rec conscience '{"type":"user","message":{"content":"продолжай"}}' "$FOUND_LINE" "$STOP_WORD")"
+# Находка лежит в ходе после последнего слова владельца «стоп»: гард совести читает только ход. Та же
+# находка без «стоп» держит ход — так видно, что отпустила остановка, а не пустой ход.
+CONSCIENCE="$(rec conscience '{"type":"user","message":{"content":"продолжай"}}' "$STOP_WORD" "$FOUND_LINE")"
+HELD="$(rec held '{"type":"user","message":{"content":"продолжай"}}' "$FOUND_LINE")"
 : >"$STARTS"
-(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" >/dev/null 2>&1)
+released="$(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
 code=$?
-report "SC-AK-2491 the conscience guard asks stop without node" "$code|$(grep -c '^node$' "$STARTS")" "0|0"
+held="$(cd "$TMP/work" && printf '%s' "$HELD" | CLAUDE_PROJECT_DIR="$TMP/work" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
+report "SC-AK-2491 the conscience guard asks stop without node" \
+    "$code|${released:-released}|$(grep -c '^node$' "$STARTS")|$(printf '%s' "$held" | grep -c '"decision":"block"')" "0|released|0|1"
 
 # --- `guard` в бинарнике ---------------------------------------------------------------------------
 # Дерево задачи со своим планом и ходом: шаг 1.1 с проверкой идёт, правка отмечает его сделанным.
@@ -372,6 +377,7 @@ guardq() {
     else out="$(cd "$G" && printf '%s' "$1" | PATH="$STAND:$PATH" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null)"; fi
     code=$?
     starts="$(grep -c '^node$' "$STARTS")"
+    tools="$(grep -cE '^(node|jq|sed)$' "$STARTS")"
 }
 
 # SC-AK-2492 — гард хода работы отбивает отметку без зелёной метки сегодняшней причиной и без node.
@@ -397,6 +403,95 @@ printf '%s\n' 'console.log("stub");' >"$TMP/stub-engine.mjs"
 moved="$(jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"# Progress",new_string:"# Progress\n\n- **State:** `этап-идёт`"}}')"
 stubbed() { (cd "$G" && printf '%s' "$1" | RT_FLOW_ENGINE="$TMP/stub-engine.mjs" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null); }
 report "SC-AK-2490 the guard honours RT_FLOW_ENGINE on a hand-off" "$(stubbed "$moved")|$(stubbed "$(mark_done)" | grep -c '^step 1.1 is marked done')" 'stub|1'
+
+# SC-AK-2469 — `guard` отбивает отметку без зелёной метки причиной движка и без node, `jq` и `sed`.
+guardq "$(mark_done)"
+report "SC-AK-2469 guard refuses a done mark without node" "$([ "$out" = "$reason" ] && echo same)|$tools" 'same|0'
+
+# SC-AK-2470 — строка состояния впереди измеренной: `guard` целиком у движка, причина слово в слово.
+guardq "$moved" node
+node_said="$out"
+guardq "$moved"
+report "SC-AK-2470 the state-line edit is a hand-off" "$([ "$out" = "$node_said" ] && echo same)|$(printf '%s' "$out" | grep -c 'is ahead of the measured one')|$((starts > 0))" 'same|1|1'
+
+# SC-AK-2471 — вне репозитория `guard` печатает одну пустую строку.
+mkdir -p "$TMP/norepo"
+bytes="$(cd "$TMP/norepo" && printf '{"tool_name":"Edit","tool_input":{"file_path":"progress.md","old_string":"a","new_string":"b"}}' | GIT_CEILING_DIRECTORIES="$TMP" "$RT_KIT_BIN" guard "$ENG" | od -An -c | tr -d ' ')"
+report "SC-AK-2471 guard outside a repository prints one empty line" "$bytes|$?" '\n|0'
+
+# SC-AK-2472 — надстройка, которая не собирается: `guard` судит по описанию пакета той же причиной.
+mkdir -p "$G/.claude/rt-kit/overrides/task-flow"
+printf '({ bogus: {} });\n' >"$G/.claude/rt-kit/overrides/task-flow/flow.js"
+guardq "$(mark_done)"
+report "SC-AK-2472 a broken override leaves guard on the package description" "$([ "$out" = "$reason" ] && echo same)|$starts" 'same|0'
+rm -rf "$G/.claude"
+
+# SC-AK-2487 — запись сломанного прогона: движок убирает папку и запись, без записи судит бинарник.
+mkdir -p "$G/docs/tasks/Z-9-gone"
+printf 'x\n' >"$G/docs/tasks/Z-9-gone/a.md"
+printf '{"pid":999999,"root":"%s","folder":"docs/tasks/Z-9-gone","files":{"docs/tasks/Z-9-gone/a.md":["%s"]}}\n' "$G" "$(printf 'x\n' | shasum -a 256 | cut -d' ' -f1)" >"$G/.git/rt-kit-restored.json"
+guardq "$(mark_done)"
+handed="$((starts > 0))|$([ -e "$G/.git/rt-kit-restored.json" ] && echo record || echo gone)|$([ -e "$G/docs/tasks/Z-9-gone/a.md" ] && echo kept || echo cleaned)"
+guardq "$(mark_done)"
+report "SC-AK-2487 a broken step run is a hand-off, and the binary removes nothing" "$handed|$starts|$([ "$out" = "$reason" ] && echo same)" '1|gone|cleaned|0|same'
+
+# --- `stop` и `guard`: остановка, предел, сбой, свои измерители, сборка описаний -------------------
+# SC-AK-2467 — `stop` отвечает на слово, на Esc и на их отсутствие без node, `jq` и `sed`.
+ESC='{"type":"user","message":{"content":"[Request interrupted by user]"}}'
+said=''
+for r in "$STOP_WORD" "$ESC" '{"type":"user","message":{"content":"продолжай"}}'; do
+    stopq "$(rec three "$r")"
+    said="$said$out:$code:$starts;"
+done
+report "SC-AK-2467 stop answers the owner's stop without node" "$said" '{"stands":true,"by":"word"}:0:0;{"stands":true,"by":"esc"}:0:0;{"stands":false,"by":null}:1:0;'
+
+# SC-AK-2468 — `stop` за пределом: гард совести отказывает словами о RT_CONSCIENCE_LIMIT.
+HANG="$TMP/hang-bin"
+printf '#!/bin/sh\n[ "$2" = --probe ] && { echo "rt-kit $1"; exit 0; }\nsleep 30\n' >"$HANG"
+chmod +x "$HANG"
+limited="$(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | TMPDIR="$TMP/" RT_KIT_BIN="$HANG" RT_CONSCIENCE_LIMIT=1 CLAUDE_PROJECT_DIR="$TMP/work" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
+report "SC-AK-2468 stop past its limit refuses the end of a turn" "$(printf '%s' "$limited" | grep -c 'RT_CONSCIENCE_LIMIT')" 1
+
+# SC-AK-2480 — описание с ошибкой языка: `flow syntax: …` и код 1; ввод не JSON — код 1 и пусто.
+mkdir -p "$TMP/broken"
+cp -R "$TMP/new/checks" "$TMP/new/task-flow" "$TMP/broken/"
+printf '({ source: { git: { open: {} } }\n' >"$TMP/broken/task-flow/flow.js"
+failed=''
+for sub in stop guard; do
+    o="$(cd "$G" && printf '{}' | "$RT_KIT_BIN" "$sub" "$TMP/broken/checks/task-flow-script.mjs" 2>/dev/null)"
+    c=$?
+    failed="$failed$(printf '%s' "$o" | grep -c '^flow syntax: '):$c;"
+    o="$(cd "$G" && printf 'not json' | "$RT_KIT_BIN" "$sub" "$ENG" 2>/dev/null)"
+    c=$?
+    failed="$failed${o:-empty}:$c;"
+done
+report "SC-AK-2480 stop and guard fail with today's output" "$failed" '1:1;empty:1;1:1;empty:1;'
+
+# SC-AK-2484 — измеритель дерева в своём каталоге `measure/`: `stop` целиком у движка на node.
+OVER="$TMP/work/.claude/rt-kit/overrides/task-flow"
+mkdir -p "$OVER/measure"
+printf '({ measure: { mine: { ok: {} } } });\n' >"$OVER/flow.js"
+printf 'export function ok() { return true; }\n' >"$OVER/measure/mine.mjs"
+stopq "$STOPPED" node
+node_said="$out|$code"
+stopq "$STOPPED"
+report "SC-AK-2484 a measurer of the tree's own is a hand-off" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
+rm -rf "$TMP/work/.claude"
+
+# SC-AK-2485 — бинарник принимает и отвергает те же надстройки, что `buildModel`: ответ и строка ошибки.
+mkdir -p "$OVER"
+agree=0 total=0
+for o in "({ words: { stop: ['хватит'] } });" "({ bogus: {} });" "({ words: { halt: ['x'] } });" \
+    "({ state: { extra: { title: 'X', exit: measure.none.ok } } });" "({ words: { stop: [ } });" "({});"; do
+    printf '%s\n' "$o" >"$OVER/flow.js"
+    stopq "$STOPPED" node
+    node_said="$out|$code|$(printf '%s' "$err" | grep -c 'does not build')"
+    stopq "$STOPPED"
+    total=$((total + 1))
+    [ "$out|$code|$(printf '%s' "$err" | grep -c 'does not build')" = "$node_said" ] && agree=$((agree + 1))
+done
+rm -rf "$TMP/work/.claude"
+report "SC-AK-2485 the binary accepts and rejects the descriptions buildModel does" "$agree of $total" '6 of 6'
 
 # SC-AK-2493 — разложенное дерево: описание в tools/task-flow/ с шапками, `guard` и решатель без node.
 cp -R "$TMP/new/task-flow" "$LT/tools/"
