@@ -56,10 +56,14 @@ export namespace IRtKitConfig {
     export interface DynamicSelector {
         /** Значок кнопки приглашения. Умолчание кита — кнопка без значка. */
         invitationButtonIcon?: IRtIcon.Name | null;
+        /** Значок кнопки приглашения строкой; сильнее `invitationButtonIcon`. Вход компонента сильнее обоих. */
+        invitationButtonGlyph?: string;
         /** Вид кнопки приглашения. Умолчание кита — `outlined`. */
         invitationButtonAppearance?: IButton.Appearance;
         /** Значок кнопки «Очистить список». Умолчание кита — `close`. */
         clearIcon?: IRtIcon.Name;
+        /** Значок кнопки «Очистить список» строкой; сильнее `clearIcon`. Вход компонента сильнее обоих. */
+        clearGlyph?: string;
         /** Вид поля поиска в окне выбора. Умолчание кита — `outline`. */
         searchAppearance?: IRtInput.Appearance;
         /** Подпись пустого результата поиска. Умолчание кита — пустая строка, то есть подпись кита. */

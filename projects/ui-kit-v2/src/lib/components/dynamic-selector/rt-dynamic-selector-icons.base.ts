@@ -14,24 +14,29 @@ import { IRtDynamicSelectorDefaults, rtDynamicSelectorDefaults } from './rt-dyna
  * `component.clearIcon()` собирается, как прежде.
  *
  * Настройки кита доходят до компонента умолчанием старого входа, поэтому порядок такой: новый вход,
- * старый вход, значение настроек, которое старый вход несёт умолчанием. `null` на старом входе
- * снимает значок, как и раньше.
+ * старый вход, строка настроек, имя настроек, которое старый вход несёт умолчанием (RT-3872).
+ * Строка настроек берётся, только пока старый вход держит своё умолчание: имя, заданное приложением
+ * во входе, сильнее настроек. `null` на старом входе снимает значок, как и раньше.
  */
 @Directive()
 export abstract class RtDynamicSelectorIconsBase<TValue> extends RtFormControlBase<TValue> {
     readonly #iconDefaults: IRtDynamicSelectorDefaults = rtDynamicSelectorDefaults();
 
     /** Значок кнопки приглашения: новый вход побеждает старый, пустая строка снимает значок. */
-    protected readonly invitationButtonPlace: Signal<IRtIconPlace | null> = computed(
+    protected readonly invitationButtonPlace: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
-        (): IRtIconPlace | null => rtIconPlace(this.invitationButtonIcon(), this.invitationButtonGlyph())
-    );
+        const old: IRtIcon.Name | null = this.invitationButtonIcon();
+        const settings: string | null = old === this.#iconDefaults.invitationButtonIcon ? this.#iconDefaults.invitationButtonGlyph : null;
+        return rtIconPlace(old, this.invitationButtonGlyph() ?? settings);
+    });
 
     /** Значок кнопки «Очистить список»: новый вход побеждает старый, пустая строка — не задан. */
-    protected readonly clearPlace: Signal<IRtIconPlace | null> = computed(
+    protected readonly clearPlace: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
-        (): IRtIconPlace | null => rtIconPlace(this.clearIcon(), this.clearGlyph(), false)
-    );
+        const old: IRtIcon.Name = this.clearIcon();
+        const settings: string | null = old === this.#iconDefaults.clearIcon ? this.#iconDefaults.clearGlyph : null;
+        return rtIconPlace(old, this.clearGlyph() || settings, false);
+    });
 
     /** Значок заглушки приглашения; рядом с `invitationGlyph` побеждает он. @deprecated Задайте `invitationGlyph`; снимается задачей RT-3836. */
     public readonly invitationIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);

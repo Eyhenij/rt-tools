@@ -17,6 +17,9 @@ interface IPerson {
 /** Настройки кита дают очистке своё имя кита. */
 const SETTINGS: IRtKitConfig.Config = { components: { dynamicSelector: { clearIcon: 'trash-x' } } };
 
+/** Настройки кита дают очистке и имя кита, и строку. */
+const GLYPH_SETTINGS: IRtKitConfig.Config = { components: { dynamicSelector: { clearIcon: 'close', clearGlyph: 'backspace' } } };
+
 /** Выбор из списка с записью: кнопка «Очистить» стоит только у непустого списка. */
 @Component({
     selector: 'rt-dynamic-selector-icons-host',
@@ -74,6 +77,32 @@ describe('RtDynamicSelectorIconsBase — новые входы значков', 
 
         expect(clearButton(fixture)?.icon()).toBe('trash-x');
         expect(clearButton(fixture)?.glyph()).toBeNull();
+    });
+
+    it('SC-UKV-2238 — вход-строка очистки сильнее строки настроек', (): void => {
+        const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
+            SelectorHostComponent,
+            {},
+            { providers: [provideRouter([]), provideRtKit(GLYPH_SETTINGS)], skipInitialDetect: true }
+        );
+        fixture.componentInstance.glyph = 'cancel';
+        fixture.detectChanges();
+
+        expect(clearButton(fixture)?.glyph()).toBe('cancel');
+        expect(clearButton(fixture)?.icon()).toBeNull();
+    });
+
+    it('SC-UKV-2238 — без входов очистка берёт строку настроек раньше имени настроек', (): void => {
+        const fixture: ComponentFixture<SelectorHostComponent> = createRtFixture(
+            SelectorHostComponent,
+            {},
+            { providers: [provideRouter([]), provideRtKit(GLYPH_SETTINGS)], skipInitialDetect: true }
+        );
+        fixture.componentInstance.glyph = null;
+        fixture.detectChanges();
+
+        expect(clearButton(fixture)?.glyph()).toBe('backspace');
+        expect(clearButton(fixture)?.icon()).toBeNull();
     });
 
     it('SC-UKV-2209 — входы значков остаются членами класса динамического поля', (): void => {

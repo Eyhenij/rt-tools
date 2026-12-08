@@ -205,4 +205,4 @@ Then the source hands the kit name `book` to its icon
 
 Given the kit settings of the dynamic selector with `clearIcon: 'close'` and `clearGlyph: 'backspace'`
 When a dynamic selector gets `clearGlyph="cancel"`
-Then its clear button draws the ligature `cancel`
+Then its clear button takes the glyph `cancel`, and without the input it takes `backspace`
