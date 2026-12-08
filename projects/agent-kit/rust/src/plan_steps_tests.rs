@@ -1,7 +1,9 @@
 use super::*;
 use std::path::Path;
 
-fn task(file: &str) -> String { std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../docs/tasks/RT-4000-decide-in-binary").join(file)).unwrap() }
+/// The plan and the progress of RT-4000 as its folder held them before it was taken apart: a live task
+/// folder leaves the tree with its task, and a test that read it would turn red on the epic branch.
+fn task(file: &str) -> String { std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/testdata").join(format!("rt-4000-{}", file.replace(".md", ".txt")))).unwrap() }
 const FOLDER: &str = "docs/tasks/RT-4000-decide-in-binary";
 
 #[test]

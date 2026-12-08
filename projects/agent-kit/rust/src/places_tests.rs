@@ -1,6 +1,20 @@
 use super::*;
 
+/// The git of a test asks its own temporary repository: `GIT_DIR` and its kin, set by a hook of git or
+/// a guard the run goes under, would point it at the tree the run started in.
+fn no_git_env() {
+    static ONCE: std::sync::Once = std::sync::Once::new();
+    ONCE.call_once(|| {
+        for name in ["GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE", "GIT_PREFIX"] {
+            // SAFETY: the tests of this module set no variable, and every one of them removes these
+            // names through this one call before it starts git.
+            unsafe { std::env::remove_var(name) };
+        }
+    });
+}
+
 fn dir(name: &str) -> PathBuf {
+    no_git_env();
     let d = std::env::temp_dir().join(format!("rt-kit-places-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     std::fs::create_dir_all(&d).unwrap();
