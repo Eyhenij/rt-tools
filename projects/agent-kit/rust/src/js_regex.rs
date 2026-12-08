@@ -142,6 +142,9 @@ impl JsRegex {
         Regex::new(&format!("{set}{head}(?:{core}){tail}")).ok().map(|re| JsRegex { re, exact })
     }
 
+    /// The crate expression itself, only for an exact one: its matches are the JavaScript matches.
+    pub fn exact(&self) -> Option<&Regex> { self.exact.then_some(&self.re) }
+
     /// Whether the text has a match, as `re.test(text)` answers.
     pub fn is_match(&self, text: &str) -> bool { self.re.is_match(text) }
 

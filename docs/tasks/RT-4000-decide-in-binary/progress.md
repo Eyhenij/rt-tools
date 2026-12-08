@@ -27,8 +27,8 @@ Rewritten by every session, not appended to.
 - [x] 3.2 Слова владельца из записи разговора и его остановка
 - [x] 3.3 `rt-kit stop` с передачей движку; `conscience-guard.sh` спрашивает его через `rt_kit_bin`, `RT_FLOW_ENGINE` по-прежнему зовёт заглушку на node; через хук node не запускается
 - [x] 4.1 Шаги плана и хода, отметка одобрения и отпечаток плана
-- [>] 4.2 Решения о правке и о команде оболочки, разрешение блока слияния
-- [ ] 4.3 `rt-kit guard` с передачей правки строки состояния и сломанного прогона; `flow-step-guard.sh` спрашивает его через `rt_kit_bin` и проверяет node только там, где он нужен; через хук node не запускается
+- [x] 4.2 Решения о правке и о команде оболочки, разрешение блока слияния
+- [>] 4.3 `rt-kit guard` с передачей правки строки состояния и сломанного прогона; `flow-step-guard.sh` спрашивает его через `rt_kit_bin` и проверяет node только там, где он нужен; через хук node не запускается
 - [ ] 5.1 Раскладка кладёт в это дерево хуки и бинарник, который отвечает пробам `decide`, `stop` и `guard`; в разложенном дереве решатель и `guard` не запускают node
 - [ ] 5.2 Замер дерева: счёт запусков на событиях упал, числа строк bash, edit и stop до и после записаны в ход работы
 - [ ] 5.3 Договорённость влита: решатель — поддомен `decide-binary`, `stop` и `guard` — спецификации `turn-guards` и `turn-guards/flow-script/guard`, каждая в пределе 330 строк; строки задач 3 и 10 плана эпика и карточки #4000 и #4008 переносят `verdict` и числа окна в RT-4008
@@ -108,8 +108,8 @@ Put together by a hook before the compaction of the context (auto).
 ### Where we stand at the minute of the compaction
 
 - **State:** `этап-идёт`
-- **Stage:** 3 of 5 — описание хода работы и `stop`
-- **Next step:** шаг 3.1 — язык описания хода работы, надстройка и сборка модели в крейте, как
+- **Stage:** 4 of 5 — `guard` в бинарнике
+- **Next step:** шаг 4.1 — шаги плана и хода, отметка одобрения и отпечаток плана. SC-AK-2482 и
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the plan lies next to it.
@@ -117,24 +117,32 @@ The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the 
 ### Uncommitted
 
 ```
-?? ../../rust/src/flow_override.rs
-?? ../../rust/src/flow_syntax.rs
+ M js_regex.rs
+ M main.rs
+?? guard_rules.rs
+?? guard_rules_tests.rs
+?? guard_shell.rs
+?? guard_shell_tests.rs
+?? merge_block.rs
+?? merge_block_tests.rs
+?? shell_words.rs
+?? shell_words_tests.rs
 ```
 
 ### Commits over the main branch
 
 ```
+a63fcb94d feat(rt:agent-kit): шаги плана, отметка одобрения и отпечаток в крейте (RT-4000)
+c18d7c075 feat(rt:agent-kit): rt-kit stop и гард совести на бинарнике (RT-4000)
+dd85012a1 feat(rt:agent-kit): слова владельца и его остановка в крейте (RT-4000)
+382f87b84 docs(rt:agent-kit): файлы тестов крейта в ходе работы (RT-4000)
+ee25e248b feat(rt:agent-kit): язык описания хода работы и сборка модели в крейте (RT-4000)
 5ddd1d3e1 test(rt:agent-kit): сценарии вызова решателя через бинарник (RT-4000)
 90f80cf31 feat(rt:agent-kit): rt_decide спрашивает бинарник (RT-4000)
 eb40f5dac feat(rt:agent-kit): обычный режим rt-kit decide (RT-4000)
 22132a4ea test(rt:agent-kit): сверка решателя на коммите начала (RT-4000)
 60ae25dda feat(rt:agent-kit): rt-kit decide --each и сверка с живым decide.mjs (RT-4000)
-929f291ee feat(rt:agent-kit): классы вызова, проза и выражения JS в крейте (RT-4000)
-b9505c658 feat(rt:agent-kit): таблица и обход решателя в крейте (RT-4000)
-3f61a9bef docs(rt:agent-kit): план RT-4000 одобрен, этап 1 начат (RT-4000)
-8c9d5bf60 docs(rt:agent-kit): шаг 5.2 плана RT-4000 меряет дерево только с разложенным бинарником (RT-4000)
-566b879a2 docs(rt:agent-kit): план RT-4000 после второго чтения ролей (RT-4000)
-… and 48 more
+… and 53 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

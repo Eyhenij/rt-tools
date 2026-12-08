@@ -13,10 +13,13 @@ mod flow_cli;
 mod flow_model;
 mod flow_override;
 mod flow_syntax;
+mod guard_rules;
+mod guard_shell;
 mod hook_map;
 mod input;
 mod js_regex;
 mod journal;
+mod merge_block;
 mod owner_stop;
 mod owner_words;
 mod places;
@@ -24,6 +27,7 @@ mod plan_steps;
 mod probes;
 mod prose;
 mod sha256;
+mod shell_words;
 
 use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
 
