@@ -259,13 +259,11 @@ EOF
     e2e='pnpm exec nx run message-bus-admin-e2e:e2e'
     # A branch shoots the stories it touched; with no base the whole set, the one the pipeline runs.
     shot_v2="node tools/visual/visual-gate.mjs ui-kit-v2${1:+ --affected $1}"
-    img_api='docker build -f deploy/message-bus.Dockerfile -t message-bus:gate .'
-    img_web='docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:gate .'
-    auth_stand='pnpm run serve:auth && pnpm run check:auth-stand'
+    img='pnpm exec nx run deploy:image'
     auth_e2e='pnpm exec nx run auth-example-e2e:e2e'
 
     if [ -z "$1" ] || ! rt_push_touched "$1" >/dev/null 2>&1; then
-        printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
+        printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
 
         return 0
     fi
@@ -274,7 +272,7 @@ EOF
 
     case " $_touched " in
         *' everything '*)
-            printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
+            printf '%s\n%s\n%s\n%s\n' "$e2e" "$auth_e2e" "$shot_v2" "$img"
 
             return 0
             ;;
@@ -287,14 +285,14 @@ EOF
     # предмета сразу — приёмник и второй кит, — а тронуты они бывают вместе. Напечатанный дважды,
     # он и прогонялся бы дважды: четыре лишние минуты на каждой такой отправке.
     {
-        case " $_touched " in *' receiver '*) printf '%s\n%s\n%s\n' "$e2e" "$img_api" "$img_web" ;; esac
+        case " $_touched " in *' receiver '*) printf '%s\n%s\n' "$e2e" "$img" ;; esac
         case " $_touched " in *' show2 '*) printf '%s\n' "$shot_v2" ;; esac
     # A kit edit changes every admin screen: its styles are one line of the admin root sheet, and
     # unmatched admin frames once held every branch of an epic (RT-2257). No images: the suite builds.
         case " $_touched " in *' kit2 '*) printf '%s\n%s\n' "$shot_v2" "$e2e" ;; esac
-    # The entry module: the stand, its check and the suite of the example. The second kit draws the
+    # The entry module: the suite of the example; its target raises the stand and checks it first. The second kit draws the
     # entry screens of the theme and the example admin, so its edit raises them too.
-        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n%s\n' "$auth_stand" "$auth_e2e" ;; esac
+        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n' "$auth_e2e" ;; esac
     } | awk '!seen[$0]++'
 }
 

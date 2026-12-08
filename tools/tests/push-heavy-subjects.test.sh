@@ -52,14 +52,14 @@ report "a set without a base shoots the whole set" \
 report "the second kit pays for the admin screens: the admin draws with it" \
     "$(has_step kit2 'pnpm exec nx run message-bus-admin-e2e:e2e')" 'yes'
 report "the second kit does not build the images: the suite builds its own stand" \
-    "$(steps_for kit2 | grep -c 'docker build')" '0'
+    "$(steps_for kit2 | grep -c 'deploy:image')" '0'
 report "no subject runs a removed kit's frames" \
     "$(steps_for everything | grep -cxF 'node tools/visual/visual-gate.mjs ui-kit')" '0'
 
 report "the receiver pays for the admin screens" \
     "$(has_step receiver 'pnpm exec nx run message-bus-admin-e2e:e2e')" 'yes'
 report "the receiver pays for the images" \
-    "$(steps_for receiver | grep -c 'docker build')" '2'
+    "$(steps_for receiver | grep -cxF 'pnpm exec nx run deploy:image')" '1'
 
 # Both subjects call the same step, and they are touched together more often than apart. Printed
 # twice, it would be run twice — four extra minutes on every such push.

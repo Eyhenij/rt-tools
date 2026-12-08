@@ -14,7 +14,7 @@
     "test-hooks": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "bash tools/tests/run.sh"
+        "command": "RT_SUITES_BASE=${RT_AFFECTED_BASE:-} bash tools/tests/run.sh"
       }
     }
   }
