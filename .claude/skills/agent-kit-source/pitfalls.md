@@ -167,3 +167,7 @@ and from sorting out the cargo it needs one step: the list of what is not sorted
   не осталось», the delivery guard's refusal still spoke of the merge: the review found them, not
   the search. Before the edit the list of resources is built from the subject — every text that
   says what the section holds, by its heading and its synonyms — and every hit is read.
+- **The hooks of a session run the engine of the copy the session started in.** A branch that
+  changes the engine is judged by the old code until a session starts in a copy that holds the new
+  one: the live check of such a branch runs the engine of the branch by its own command, not through a
+  hook, and names which code measured it.

@@ -51,6 +51,7 @@ npm run -s task:move -- N in-progress
 ```bash
 pnpm exec nx affected -t lint typecheck test --parallel --base=origin/<base>
 RT_SUITES_BASE=origin/<base> bash tools/tests/run.sh   # the check scenarios the change reaches
+bash projects/agent-kit/tests/<suite>.test.sh   # every package suite whose resource the change edits
 node tools/check-file-size.mjs; node tools/check-doc-paths.mjs; node tools/check-specs.mjs
 node tools/check-boolean-inputs.mjs; node tools/check-reuse.mjs; pnpm run check:unused
 node tools/verify-ui-kit-v2-docs.cjs; pnpm run check:ngdoctor   # the kit's input tables, Angular Doctor
@@ -124,7 +125,7 @@ A plan of the light path holds what the engine asks for and no more:
 
 «Решения нет» stands only where the change adds no code file, suite or symbol; otherwise the table of the
 pattern `code-design-choose`. The words «API и вид не меняются» are dropped for a change outside the packages. Before the menu of
-the approval the path is asked; its roles read the plan by `plan-read`, `qa-engineer` runs `plan-run`, the window is `plan-window`:
+the approval the path is asked; its roles read the plan by `plan-read` and `goal-critic` the grill, `qa-engineer` runs `plan-run`, the window is `plan-window`:
 
 ```bash
 node tools/review-path.mjs --plan docs/tasks/RT-N-<slug>/plan.md   # the path and its reasons
@@ -191,8 +192,7 @@ GIT_AUTHOR_NAME=rt-tools-dev GIT_AUTHOR_EMAIL=$EM GIT_COMMITTER_NAME=rt-tools-de
 
 The subject: `<type>(<scope>): <что изменилось> после первого круга ревью (RT-N)`; a round whose findings are
 all written off leaves its commit by `--allow-empty`, the written-off findings in the body. The four variables
-are written out in the command, never packed into one. Why: `task-delivery-loop/pitfalls.md`, «Why the
-commands of the run pattern stand so».
+are written out, never packed into one. Why: `task-delivery-loop/pitfalls.md`, «Why the commands of the run pattern stand so».
 
 ## 9, 11–12. Closing, the push set, the push
 
