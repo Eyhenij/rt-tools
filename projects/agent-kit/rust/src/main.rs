@@ -1,5 +1,6 @@
 //! The native engine of `@rt-tools/agent-kit`: its version, and the dispatcher of agent events.
 
+mod action_of;
 mod answers;
 mod branch_run;
 mod command_line;
@@ -8,8 +9,10 @@ mod decide_walk;
 mod dispatch;
 mod hook_map;
 mod input;
+mod js_regex;
 mod journal;
 mod probes;
+mod prose;
 
 use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
 
