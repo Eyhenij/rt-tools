@@ -82,6 +82,8 @@
 | Rules (правится) | `.claude/skills/lib-layers/implementation.md` |
 | Rules (правится) | `.claude/skills/git-workflow/implementation.md` |
 | Rules (правится) | `.claude/skills/typescript-conventions/implementation.md` |
+| Rules (правится) | `.claude/skills/styling-bem/implementation.md` |
+| Tests (правится) | `tools/tests/gate-map-loop.test.sh` |
 | Specs (правится) | `docs/specs/agent-kit/delivery-gate/implementation.md` |
 | Specs (правится) | `docs/specs/ui-kit-v2/snapshots/spec.md` |
 | Specs (правится) | `docs/specs/ui-kit-v2/snapshots/implementation.md` |
@@ -102,20 +104,22 @@
     1. Тексты отбрасываются: правка только текстов не даёт ни одной задачи
        Check: `node tools/test-affected.mjs --files=docs/README.md,projects/ui-kit-v2/README.md,projects/ui-kit-v2/docs/Colors.mdx,projects/ui-kit-v2/src/lib/components/CONTEXT.md --print-tasks` → `только тексты: целей нет`
     2. Код кита поднимает лёгкие и тяжёлые цели
-       Check: `set -o pipefail; node tools/test-affected.mjs --files=projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts --print-tasks | grep -cxE '@rt-tools/ui-kit-v2:(lint|test|build|lint-styles)|visual-tests:visual'` → = 5
+       Check: `set -o pipefail; node tools/test-affected.mjs --files=projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts --print-tasks | grep -cxE '@rt-tools/ui-kit-v2:(lint|typecheck|test|build|verify|lint-styles)|visual-tests:visual'` → = 7
     3. Схема поднимает проверку миграций
        Check: `set -o pipefail; node tools/test-affected.mjs --files=prisma/schema.prisma --print-tasks | grep -cx 'message-bus:schema-drift'` → = 1
     4. Правка обвязки и проверок дерева не поднимает тяжёлых целей
        Check: `set -o pipefail; node tools/test-affected.mjs --base=997bfa3d0^1 --head=997bfa3d0 --print-tasks | awk '/:(visual|e2e|image|schema-drift)$/{n++} END{print n+0}'` → = 0
-    5. Правка корневого `package.json` не поднимает тяжёлых целей
-       Check: `set -o pipefail; node tools/test-affected.mjs --base=31920b4b6^ --head=31920b4b6 --print-tasks | awk '/:(visual|e2e|image|schema-drift)$/{n++} END{print n+0}'` → = 0
-    6. Тяжёлые цели идут по одной в постоянном порядке
+    5. Правка корневого `package.json` не поднимает тяжёлых целей, а сценарии дерева поднимает
+       Check: `set -o pipefail; node tools/test-affected.mjs --base=31920b4b6^ --head=31920b4b6 --print-tasks | awk '/:(visual|e2e|image|schema-drift)$/{n++} /^@rt\/workspace:test-hooks$/{t++} END{print n+0, t+0}'` → `0 1`
+    6. Тяжёлые цели идут в постоянном порядке
        Check: `set -o pipefail; node tools/test-affected.mjs --files=prisma/schema.prisma,projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts --print-tasks | awk -F: '$NF~/^(schema-drift|e2e|image|visual)$/ && !s[$NF]++{o=o (o?" ":"") $NF} END{print o}'` → `schema-drift e2e image visual`
-    7. База, которую копия не читает, — отказ с кодом 1 и словами
+    7. Каждый вызов тяжёлой цели идёт по одной задаче за раз
+       Check: `set -o pipefail; node tools/test-affected.mjs --files=prisma/schema.prisma,projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts --print-commands | awk '/-t (schema-drift|e2e|image|visual)( |$)/{n++; if ($0 ~ /--parallel=1/) p++} END{print n+0, p+0}'` → `4 4`
+    8. База, которую копия не читает, — отказ с кодом 1 и словами
        Check: `node -e "const r=require('child_process').spawnSync('node',['tools/test-affected.mjs','--base=no-such-ref','--print-tasks'],{encoding:'utf8'});console.log(r.status, /no-such-ref is not readable/.test(r.stdout+r.stderr))"` → `1 true`
-    8. Команда `test:affected` в `package.json`, прежняя `check:affected` уходит в неё
+    9. Команда `test:affected` в `package.json`, прежняя `check:affected` уходит в неё
        Check: `node -p "const s=require('./package.json').scripts; s['test:affected']+' '+('check:affected' in s)"` → `node tools/test-affected.mjs false`
-    9. Сценарий команды зелёный
+    10. Сценарий команды зелёный
        Check: `bash tools/tests/test-affected.test.sh >/dev/null 2>&1 && echo ok` → `ok`
 - **Readiness sign:** команда печатает задачи по изменённым файлам, тексты и корневой JSON не поднимают тяжёлого,
   плохая база — отказ.
@@ -158,8 +162,8 @@
        Check: `set -o pipefail; bash projects/agent-kit/tests/tree-push-checks.test.sh 2>&1 | tail -1` → /, 0 расхождений$/
     7. Отметка строки переживает коммит папки задачи
        Check: `set -o pipefail; bash -c '. .claude/rt-kit/project-texts.sh; rt_push_check_unread "pnpm run test:affected -- --base=x"' | grep -c 'docs/tasks'` → >= 1
-    8. Карта правил, вес шага и предмет шага знают строку
-       Check: `set -o pipefail; grep -l 'test:affected' .claude/rt-kit/gate-map.sh .claude/rt-kit/project-heavy.sh | wc -l | tr -d ' '` → = 2
+    8. Строка тяжёлая для набора, и карта правил зовёт на неё правило стенда
+       Check: `bash -c '. .claude/rt-kit/defaults/push.sh; . .claude/rt-kit/project-heavy.sh; rt_push_check_heavy "pnpm run test:affected -- --base=x"' && grep -q 'test:affected' tools/tests/gate-map-loop.test.sh && bash tools/tests/gate-map-loop.test.sh >/dev/null 2>&1 && echo ok` → `ok`
     9. Тексты правил и спеки называют одну команду
        Check: `printf '%s %s\n' "$(grep -rl 'check:affected' .claude/skills docs/specs | wc -l | tr -d ' ')" "$(grep -l 'test:affected' .claude/skills/deploy-flow/implementation.md docs/specs/agent-kit/delivery-gate/implementation.md docs/specs/ui-kit-v2/snapshots/spec.md | wc -l | tr -d ' ')"` → `0 3`
     10. Отступления этой задачи записаны в план эпика
