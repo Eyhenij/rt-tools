@@ -70,7 +70,11 @@ rt_kit_bin() {
     case "$here" in */.claude/hooks) cache="$here/../rt-kit/cache" ;; *) cache="${TMPDIR:-/tmp}" ;; esac
     rt_kit_marker="${cache%/}/rt-kit-probe-$sub-${bin//\//%}"
     if ! [ "$rt_kit_marker" -nt "$bin" ]; then
-        [ "$("$bin" "$sub" --probe 2>/dev/null)" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
+        # The probe runs under `RT_KIT_PROBE_LIMIT` seconds, 10 by default: macOS may hold a fresh
+        # binary before its first line for minutes, and a binary that does not answer is not used.
+        local ask=("$bin" "$sub" --probe)
+        command -v perl >/dev/null 2>&1 && ask=(perl -e '$l = shift; $p = fork // exit 1; if (!$p) { setpgrp; exec @ARGV or exit 1 } $SIG{ALRM} = sub { kill -9, $p; exit 1 }; alarm $l; waitpid $p, 0; exit $? >> 8' "${RT_KIT_PROBE_LIMIT:-10}" "${ask[@]}")
+        [ "$("${ask[@]}" 2>/dev/null)" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
         { [ -d "$cache" ] || mkdir -p "$cache"; } 2>/dev/null && : >"$rt_kit_marker" 2>/dev/null
     fi
     rt_kit_found="$bin"

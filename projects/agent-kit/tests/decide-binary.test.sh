@@ -288,6 +288,14 @@ sleep 1; touch "$COUNTED"; : >"$CALLS"
 TMPDIR="$TMP/m1/" RT_KIT_BIN="$COUNTED" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2501 the probe is asked once per binary" "$first|$(grep -c -- '--probe' "$CALLS")" "1|3|1"
 
+# SC-AK-2503 — бинарник висит до первой строки: проба снята пределом, отказ даёт путь на node.
+printf '#!/bin/sh\nsleep 30\n' >"$TMP/hung-bin"
+chmod +x "$TMP/hung-bin"
+mkdir -p "$TMP/m3"
+s=$SECONDS
+TMPDIR="$TMP/m3/" RT_KIT_PROBE_LIMIT=1 RT_KIT_BIN="$TMP/hung-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2503 a binary that hangs on the probe is not used" "$([ "$out" = "$BIN_DENY" ] && echo same)|$(( SECONDS - s < 10 ))|$(ls "$TMP/m3" | grep -c probe-decide)" "same|1|0"
+
 # SC-AK-2502 — метка новее бинарника, который заменён бинарником задачи 2 с прежним временем.
 mkdir -p "$TMP/m2"
 STALE="$TMP/stale-bin"

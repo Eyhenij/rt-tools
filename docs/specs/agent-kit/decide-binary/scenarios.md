@@ -425,3 +425,13 @@ Then the old binary answers by its usage line, the decision is taken by today's 
 the same refusal, and the marker is dropped
 
 Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
+
+### SC-AK-2503 — a binary that hangs on the probe is not used
+
+Given a binary that does not answer `rt-kit decide --probe` and does not end, as macOS may hold a
+fresh binary before its first line, and `RT_KIT_PROBE_LIMIT` of 1 second
+When a hook that refuses calls `rt_decide`
+Then the probe ends by the limit with its whole process group, the decision is taken by today's
+node program with the same refusal, well within 10 seconds, and no marker is written
+
+Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
