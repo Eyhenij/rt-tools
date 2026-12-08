@@ -70,10 +70,11 @@ Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
 Given a task branch whose plan the roles have not read, then the same plan edited after its commit
 When the hook judges the two menus asked on 8 December as they were, a menu with a third option, a menu
-with the key of another task, a menu with a preview, a menu with an approval word in a description and a
-menu whose question is over 400 characters
-Then the two menus pass and the other five are refused; the refusal of the exit check asks the same menu
-again after a bare «подскажу путь»
+with the key of another task, a menu with a preview, with multi-select, with two questions, with
+«согласны» and «принимает» in its texts, and a menu whose question is over 400 characters
+Then the two menus and the one with those words pass; the menu with a third option or another key is
+judged by the plan; the others are refused by a line naming the broken clause; the refusal of the exit
+check asks the same menu again after a bare «подскажу путь»
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`, `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`.
 

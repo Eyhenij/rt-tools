@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/flow-verdict.mjs · aef6f2355e93 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/flow-verdict.mjs · ceb38469f1c5 · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *
@@ -272,7 +272,7 @@ export function holdReason(model, result, step, menu = null) {
             return menu.cause.idle ? withNextMove(lines, step, state, menu.night) : lines.join('\n');
         }
         const options = menuOptions(model.words, menu.task);
-        lines.push(`The one move is the owner's menu: ask through the question tool with exactly these options — ${options.map((o) => `«${o}»`).join(', ')} — and say in the question that the way goes into its free field. The window carries no preview and no word of an approval, its question stays within 400 characters and asks nothing about the content of the plan.`);
+        lines.push(`The one move is the owner's menu: ask through the question tool with exactly these options — ${options.map((o) => `«${o}»`).join(', ')} — and say in the question that the way goes into its free field. The window is one question with no preview, its question stays within 400 characters and asks nothing about the content of the plan.`);
         lines.push('Then do what the owner chose: a deferral marks the task «отложено» in the plan of the epic and takes the next unblocked task; a way written by the owner is taken in the same step. A bare «подскажу путь» with no text is followed by the same menu again: its free field takes the way.');
         return lines.join('\n');
     }

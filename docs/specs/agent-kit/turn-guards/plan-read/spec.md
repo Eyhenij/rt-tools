@@ -93,8 +93,9 @@ missing, or stays silent.
 - **The menu of a stuck step passes whatever the state of the plan.**
   The exit check ends a stuck turn only with that menu, so a refusal here locks the session. The
   form is narrow: one question, the two options of the menu with the key of the branch, no preview,
-  no approval word in the question, its header or the descriptions, a question up to 400 characters
-  and a description up to 160. Its answer writes no approval mark.
+  no multi-select, a question up to 400 characters and a description up to 160. Its words are not
+  judged: the options are fixed and its answer writes no approval mark. A window with the two options
+  in a broken form is refused by a line that names the broken clause.
 - **A working plan.md that differs from its last commit refuses any other window, with a holding mark too.**
   The edit is committed first, and an edit of the plan after the approval takes the mark off.
 - **While the plan of the branch has no holding mark, any other window is refused when the plan is not committed or the proofs for `H` are missing.**

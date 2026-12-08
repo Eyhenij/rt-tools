@@ -148,11 +148,12 @@ report "SC-AK-2461 — окно 08.12 05:07 при непрочитанном п
 printf '\nдописано после коммита\n' >>"$R/$F/plan.md"
 report "SC-AK-2461 — окно 08.12 05:08 при плане, правленном после коммита, — проход" "$(decision "$(call "$M2")")" PASS
 (cd "$R" && git checkout -q -- "$F/plan.md")
-report "SC-AK-2461 — третий вариант — отказ" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options += [{label:"другое"}]')")")" deny
-report "SC-AK-2461 — ключ другой задачи — отказ" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].label = "отложить RT-2"')")")" deny
-report "SC-AK-2461 — превью у варианта — отказ" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[1].preview = "# План"')")")" deny
-report "SC-AK-2461 — слово одобрения в описании — отказ" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].description = "Одобряю и откладываю"')")")" deny
-report "SC-AK-2461 — вопрос длиннее 400 знаков — отказ" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].question += ("x" * 400)')")")" deny
+form() { decision "$(call "$(printf '%s' "$M2" | jq -c "$1")")" >/dev/null; says "$2"; }
+report "SC-AK-2461 — третий вариант, ключ другой задачи — не меню, отказ по плану" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options += [{label:"другое"}]')")")/$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].label = "отложить RT-2"')")")" deny/deny
+report "SC-AK-2461 — превью, выбор нескольких, два вопроса — отказ называет условие" "$(form '.questions[0].options[1].preview = ""' 'no preview')/$(form '.questions[0].multiSelect = true' 'no multi-select')/$(form '.questions += .questions' 'one question')" названо/названо/названо
+report "SC-AK-2461 — «согласны» и «принимает путь» в вопросе — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].question = "Согласны отложить RT-1? Свободное поле принимает путь."')")")" PASS
+report "SC-AK-2461 — слово одобрения в описании — проход" "$(decision "$(call "$(printf '%s' "$M2" | jq -c '.questions[0].options[0].description = "Принимаю и откладываю"')")")" PASS
+report "SC-AK-2461 — вопрос длиннее 400 знаков — отказ называет условие" "$(form '.questions[0].question += ("x" * 400)' 'a question up to 400 characters')" названо
 P="$P0" SUB="$SUB0"
 
 # --- SC-AK-2170 — окно о плане на главной отказано ---------------------------------------------------

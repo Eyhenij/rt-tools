@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/plan-proof.mjs · 002b0be7f5ce · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-proof.mjs · 8f49decefe10 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -147,26 +147,24 @@ const APPROVAL = /одобр|утвер|соглас|принима|approve|acce
 const PLAN = /план|plan/i;
 
 /**
- * A window stands in the form of the menu of a stuck step: one question, not multi-select, exactly the two
- * options named, no preview, no approval word in the question, its header or a description, the question up
- * to 400 characters and a description up to 160. The word «план» is not judged: the real menus carry it.
+ * The menu of a stuck step: null when the window does not carry exactly the two options named, '' when it
+ * stands in the form — one question, not multi-select, no preview, the question up to 400 characters and a
+ * description up to 160 — else the refusal that names the broken clauses. Its words are not judged: the
+ * options are fixed and its answer writes no approval mark.
  */
 export function stuckMenu(input, options) {
     const questions = input?.questions ?? [];
-    const [question] = questions;
-    const given = question?.options ?? [];
+    const given = questions[0]?.options ?? [];
     const labels = given.map((option) => option.label);
-    const texts = [question?.question ?? '', question?.header ?? '', ...given.map((option) => option.description ?? '')];
-    return (
-        questions.length === 1 &&
-        question.multiSelect !== true &&
-        (options ?? []).length === 2 &&
-        labels.length === 2 &&
-        options.every((label) => labels.includes(label)) &&
-        given.every((option) => !option.preview && [...(option.description ?? '')].length <= 160) &&
-        [...(question.question ?? '')].length <= 400 &&
-        !texts.some((text) => APPROVAL.test(text))
-    );
+    if ((options ?? []).length !== 2 || labels.length !== 2 || !options.every((label) => labels.includes(label))) return null;
+    const broken = [
+        questions.length !== 1 && 'one question',
+        questions[0].multiSelect === true && 'no multi-select',
+        given.some((option) => option.preview !== undefined) && 'no preview',
+        [...(questions[0].question ?? '')].length > 400 && 'a question up to 400 characters',
+        given.some((option) => [...(option.description ?? '')].length > 160) && 'descriptions up to 160 characters',
+    ].filter(Boolean);
+    return broken.length === 0 ? '' : `the menu of a stuck step stands with ${broken.join(', ')}`;
 }
 
 /**
