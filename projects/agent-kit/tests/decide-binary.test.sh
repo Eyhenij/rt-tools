@@ -299,5 +299,60 @@ touch -r "$STALE" "$TMP/old-bin"; cp -p "$TMP/old-bin" "$STALE"
 TMPDIR="$TMP/m2/" RT_KIT_BIN="$STALE" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2502 a stale marker never makes a silent pass" "$had|$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m2" | grep -c probe-decide)" "1|same|0"
 
+# --- `stop` в бинарнике ----------------------------------------------------------------------------
+# Описание хода работы лежит рядом с движком копии NEW; записи разговора — строки JSON без jq.
+cp -R "$ASSETS/task-flow" "$TMP/new/"
+ENG="$TMP/new/checks/task-flow-script.mjs"
+STOP_WORD='{"type":"user","message":{"content":"стоп"}}'
+rec() { local p="$TMP/rec-$1.jsonl"; shift; printf '%s\n' "$@" >"$p"; printf '{"transcript_path":"%s"}' "$p"; }
+# `rt-kit stop` или движок на node ($2 = node) с вводом $1 в рабочем дереве: $out, $err, $code, $starts.
+stopq() {
+    : >"$STARTS"
+    if [ "${2:-}" = node ]; then out="$(cd "$TMP/work" && printf '%s' "$1" | node "$ENG" stop 2>"$TMP/err")"
+    else out="$(cd "$TMP/work" && printf '%s' "$1" | PATH="$STAND:$PATH" "$RT_KIT_BIN" stop "$ENG" 2>"$TMP/err")"; fi
+    code=$?
+    err="$(cat "$TMP/err")"
+    starts="$(grep -cE '^(node|jq|sed)$' "$STARTS")"
+}
+
+# SC-AK-2494 — строка записи, которая не JSON, пропускается.
+stopq "$(rec bad '{not json' "$STOP_WORD")"
+report "SC-AK-2494 a record line that is not JSON is skipped by stop" "$out|$code|$starts" '{"stands":true,"by":"word"}|0|0'
+
+# SC-AK-2495 — записи нет: остановка не стоит.
+stopq '{"transcript_path":"/nonexistent/record.jsonl"}'
+report "SC-AK-2495 with no conversation record the stop does not stand" "$out|$code" '{"stands":false,"by":null}|1'
+
+# SC-AK-2497 — надстройка, которая не собирается: ответ по описанию пакета и строка движка в потоке ошибок.
+mkdir -p "$TMP/work/.claude/rt-kit/overrides/task-flow"
+printf '({ bogus: {} });\n' >"$TMP/work/.claude/rt-kit/overrides/task-flow/flow.js"
+STOPPED="$(rec over "$STOP_WORD")"
+stopq "$STOPPED" node
+node_said="$out|$err|$code"
+stopq "$STOPPED"
+report "SC-AK-2497 an override that does not build leaves stop on the package description" "$([ "$out|$err|$code" = "$node_said" ] && echo same)|$out|$(printf '%s' "$err" | grep -c 'the override does not build')" 'same|{"stands":true,"by":"word"}|1'
+rm -rf "$TMP/work/.claude"
+
+# SC-AK-2499 — запись сломанного прогона: `stop` целиком у движка на node.
+broken() { printf '{"pid":999999,"root":"/nowhere","folder":"docs/tasks/X-1-x"}' >"$TMP/work/.git/rt-kit-restored.json"; }
+broken
+stopq "$STOPPED" node
+node_said="$out|$code"
+broken
+stopq "$STOPPED"
+report "SC-AK-2499 a broken step run is a hand-off under stop" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
+rm -f "$TMP/work/.git/rt-kit-restored.json"
+
+# SC-AK-2491 — гард совести спрашивает `stop` без node: находка стоит, остановка владельца тоже.
+# Образец собран из частей: гард совести читает запись правки этого файла как ответ роли.
+VERDICT="СОВЕСТЬ" REPEAT="повтор"
+FOUND_LINE="$(printf '%s: %s\n%s' "$VERDICT" "$REPEAT" 'РАЗБОР: 2026-08-18-ready-work-left-in-drafts.md
+ЧТО СЕЙЧАС: работа отдана и брошена черновиком' | jq -Rsc '{type:"user",message:{content:[{type:"tool_result",content:.}]}}')"
+CONSCIENCE="$(rec conscience '{"type":"user","message":{"content":"продолжай"}}' "$FOUND_LINE" "$STOP_WORD")"
+: >"$STARTS"
+(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" >/dev/null 2>&1)
+code=$?
+report "SC-AK-2491 the conscience guard asks stop without node" "$code|$(grep -c '^node$' "$STARTS")" "0|0"
+
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]

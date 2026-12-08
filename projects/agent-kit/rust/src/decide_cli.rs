@@ -16,6 +16,7 @@ use serde_json::{json, Map, Value};
 use std::{cell::OnceCell, collections::HashSet, path::{Path, PathBuf}};
 
 /// What the subcommand says: the output, the error stream and the exit code.
+#[derive(Debug, PartialEq)]
 pub struct Said(pub String, pub String, pub i32);
 
 const USAGE: &str = "usage: rt-kit decide --probe | rt-kit decide <hooks> <hook> <action> <facts> <params> <event> [--window <params>] | rt-kit decide --each [--table <path>] [--checks <dir>]\n";

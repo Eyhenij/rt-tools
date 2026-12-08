@@ -21,7 +21,7 @@ pub enum Fault { Refused(String), HandOff(String) }
 
 /// The checked description: states in their order, release cases by their order, words, forms.
 #[derive(Debug, PartialEq)]
-pub struct Model { pub states: Vec<(String, Flow)>, pub release: Vec<(String, Flow)>, pub words: Flow, pub expect: Flow }
+pub struct Model { pub states: Vec<(String, Flow)>, pub release: Vec<(String, Flow)>, pub words: Flow, pub expect: Flow, pub measures: Vec<(String, Vec<String>)> }
 
 fn fail<T>(what: impl Into<String>) -> Result<T, Fault> { Err(Fault::Refused(format!("flow model: {}", what.into()))) }
 
@@ -260,7 +260,7 @@ pub fn build(path: &Path, over: Option<&Path>) -> Result<Model, Fault> {
     let release = release_order(&release)?;
     check_words(&section("words"))?;
     check_expect(&section("expect"))?;
-    Ok(Model { states, release, words: Flow::Obj(section("words")), expect: Flow::Obj(section("expect")) })
+    Ok(Model { states, release, words: Flow::Obj(section("words")), expect: Flow::Obj(section("expect")), measures })
 }
 
 #[cfg(test)]

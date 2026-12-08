@@ -8,6 +8,7 @@ mod decide_cli;
 mod decide_table;
 mod decide_walk;
 mod dispatch;
+mod flow_cli;
 mod flow_model;
 mod flow_override;
 mod flow_syntax;
@@ -73,7 +74,13 @@ fn main() -> ExitCode {
             let decide_cli::Said(out, err, code) = decide_cli::run(rest, &raw);
             (out, err, code)
         }
-        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event> | rt-kit decide --probe\n".into(), 2),
+        ["stop", rest @ ..] => {
+            let mut raw = String::new();
+            if rest.first() != Some(&"--probe") { let _ = std::io::stdin().read_to_string(&mut raw); }
+            let decide_cli::Said(out, err, code) = flow_cli::run("stop", rest, &raw);
+            (out, err, code)
+        }
+        _ => (String::new(), "usage: rt-kit --version | rt-kit dispatch --probe | rt-kit dispatch <event> | rt-kit decide --probe | rt-kit stop --probe\n".into(), 2),
     };
     print!("{out}");
     eprint!("{err}");
