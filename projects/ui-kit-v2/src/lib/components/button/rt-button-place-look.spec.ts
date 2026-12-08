@@ -4,7 +4,7 @@ import { By } from '@angular/platform-browser';
 
 import { classesOf, createRtFixture } from '../../../testing/rt-kit-testing';
 import { RtButtonDirective } from './rt-button.directive';
-import { IButton } from './rt-button.model';
+import { IButton } from '../../models';
 
 /** Две кнопки подвала: одна без своего имени, другая с именем приложения. */
 @Component({

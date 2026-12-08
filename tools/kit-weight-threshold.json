@@ -8,15 +8,15 @@
     "dialog",
     "bottom-sheet"
   ],
-  "total": 223750,
-  "gzip": 56783,
+  "total": 223758,
+  "gzip": 56787,
   "parts": {
     "select": 41667,
     "input": 30406,
     "popover": 13638,
     "menu": 21355,
     "bottom-sheet": 25335,
-    "icon": 15487,
+    "icon": 15495,
     "ripple": 1587,
     "tooltip": 5302,
     "icon-button": 14256,
