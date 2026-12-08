@@ -115,6 +115,46 @@ archive commit.
   brings are committed before the read is asked. **Metric:** `plan-diff-read` calls per task, down
   from 3.
 
+## RT-4023 — the time of the push set
+
+The review of the rules by the role `skill-curator`, 08.12. Two review rounds and a third reading of the
+fixes. Ready texts of each edit stand in its reply; the lines below name the finding, its price and its
+address.
+
+- **A fix of a review finding replaced the metric the owner named.** Commit `91158c1e2` rewrote the B
+  sign of the epic from the median of the step to the set minutes per branch; `goal-critic` of round two
+  found it, a second fix and a recount followed. On the light path the substitute would have reached the
+  PR. **Address:** tree — `task-delivery-loop`: a finding against a sign the owner named is fixed in the
+  work or in the expected shift, never in the metric; a sign the work cannot move goes to the owner by
+  menu. **Metric:** round-two findings «owner's metric replaced» per task, down to 0.
+- **A refused formatter call on the epic plan was followed by a whole-file write.** `flow-step-guard`
+  refused `prettier --write` twice without naming a way; the executor wrote a placeholder over
+  `docs/plans/session-cost.md` and restored it byte for byte from a scratch copy. **Address:** package —
+  the reason strings of `checks/flow-guard.mjs:shellGuards`: a formatter's output goes to a scratch copy
+  and comes back by Edit of the block it changed, never by Write of the whole file. **Metric:** Write
+  calls on a guarded plan file shorter than the file, down to 0.
+- **A commit landed with an empty author address.** `task:archive` had already taken the folder out of
+  the index; `git add` of it failed, the `EM=…` after it was skipped and the commit after `;` still ran.
+  The push guard refused, an amend fixed it. **Address:** tree — the commit blocks of
+  `task-delivery-loop-run` write the address in each variable, never through a variable set by an earlier
+  command; `archive-record`: the commit stages the record alone. **Metric:** push refusals for an
+  undeclared commit account per task, down to 0.
+- **Comments were cut to keep `.claude/rt-kit/project.sh` under 500 lines.** The tree split the file
+  twice before for the same reason; it stands at 499 now. **Address:** package — `agent-kit-extend`: a
+  profile at the length limit moves one subject into a part file it sources; tree — move the by-touch
+  steps into a part file. **Metric:** file-size refusals on the profile per task.
+- **The metrics report renamed checks into sums between two calls.** It names a check by the set its
+  copy prints at the moment of the call, and the neighbour copy changed its set in between: the admin
+  end-to-end suite came back as a sum. About 10 calls went to matching sums. **Address:** package — the
+  cold part of `task-flow-cycle`: names are taken from one call and kept with the table; a code task —
+  `metric-marks.sh` records the command with its sum. **Metric:** rows printed as a sum for a command
+  present in any call of the period, down to 0.
+- **The prose guard bans the word for a set run while the tree's tools print it.** Its replacement does
+  not fit the push set, and `tools/epic-table.mjs` prints the word into text meant for plans.
+  **Address:** tree — the fix of that word in `.claude/rt-kit/checks.json` becomes «запуск», and
+  `tools/epic-table.mjs` prints «запуск на вершине». **Metric:** refusals on the word per task, down
+  to 0.
+
 ## Left unresolved
 
 - **The drafts of RT-3980 in the copy rt-tools-2** — the owner decides where they go before the next
