@@ -6,7 +6,7 @@ import { IRtSideMenu } from './rt-side-menu.model';
  * Значок пункта по его `icon`, равному имени кита. `null` — кит такой значок не рисует: пункт берёт
  * свой шаблон меню или стоит без значка.
  */
-export function sideMenuIconName(icon: string | undefined): IRtIcon.Name | null {
+export function sideMenuIconName(icon: string | null | undefined): IRtIcon.Name | null {
     return kitNameOf(icon);
 }
 
