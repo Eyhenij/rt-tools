@@ -111,9 +111,23 @@ Rewritten by every session, not appended to.
   `decide` проверяют путь без бинарника, который договорённость оставляет; `pub` в крейте не выходит за
   бинарник, а неиспользуемое ловит `dead_code` компилятора; выражения `plan_steps` собираются заново на
   строку, но файл хода — десятки строк, а время `guard` на правке хода — 0,14 с вместе с git.
+- **Списаны находки второго круга:** гард совести считает код 2 строкой использования по коду, как
+  `flow-step-guard.sh`, а движок на node кодом 2 не выходит; общий каталог от каталога вызова верен
+  для git 2.13 и новее, а здесь 2.54. Проверку `places.rs:decider` снимает RT-4010 вместе с
+  `decide.mjs` — записано в находках эпика.
 - **Гипотеза о ложном отказе `guard` на команде чтения, что называет движок, не подтвердилась:** на
   четырёх таких командах бинарник и движок на node ответили одинаково; сверка на 10536 настоящих
   вызовах — 0 расхождений.
+- **Отказ от правки наборов** `projects/agent-kit/tests/decide.test.sh`, `projects/agent-kit/tests/decision-table.test.sh`,
+  `projects/agent-kit/tests/browser-guard-drivers.test.sh`, `projects/agent-kit/tests/dispatch.test.sh`,
+  `projects/agent-kit/tests/hooks-silent-pass.test.sh`, `projects/agent-kit/tests/pre-push.test.sh`,
+  `projects/agent-kit/tests/observe.test.sh`, `projects/agent-kit/tests/conscience-guard.test.sh` и
+  `projects/agent-kit/tests/flow-step-guard.test.sh`: мера договорённости требует, чтобы они проходили без
+  правки ожидаемых ответов, и они проходят нетронутыми.
+- **Отказ от правки компаньонов** `docs/specs/agent-kit/decision-table/implementation.md`,
+  `docs/specs/agent-kit/turn-guards/implementation.md` и
+  `docs/specs/agent-kit/turn-guards/flow-script/guard/implementation.md`: в их спецификации легли строки
+  договора о бинарнике, а не новые утверждения правил, и привязывать нечего — `check-specs` даёт код 0.
 - **Десять сценариев договорённости не имели тестов** (SC-AK-2467–2472, 2480, 2484, 2485, 2487); они
   покрыты до вливания договорённости, все зелёные.
 
