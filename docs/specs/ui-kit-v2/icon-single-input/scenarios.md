@@ -138,9 +138,9 @@ When a page header item gets `icon: 'search'` and no `glyph`
 Then the item refers to the kit symbol `search`, as before this work
 ### SC-UKV-2225 — an empty glyph field hides the icon of its item
 
-Given a filter option with `icon: 'search'`
+Given a badge of the aside header with `icon: 'search'`
 When it also gets `glyph: ''`
-Then the option draws no icon
+Then the badge draws no icon
 ### SC-UKV-2226 — an action bar action with both fields draws the glyph
 
 Given an action bar action with `icon: 'search'`

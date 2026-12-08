@@ -20,6 +20,8 @@ export namespace IRtAsideHeader {
         radius?: TRtRadius | null;
         /** Префикс-иконка. */
         icon?: IRtIcon.Name | null;
+        /** Префикс-иконка строкой; сильнее `icon`, пустая строка снимает иконку. */
+        glyph?: string;
         /**
          * Ссылка-назначение. Если задана — бэйдж рендерится якорем и открывает
          * URL в новой вкладке (`target="_blank"`); иначе это обычный тег.

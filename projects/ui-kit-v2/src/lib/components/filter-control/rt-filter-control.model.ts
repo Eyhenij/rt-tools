@@ -22,6 +22,8 @@ export namespace IRtFilterControl {
         readonly value: T;
         readonly label: string;
         readonly icon?: IRtIcon.Name;
+        /** Значок строкой; сильнее `icon`. Как и `icon`, читается только сегментами. */
+        readonly glyph?: string;
         readonly title?: string;
     }
 }

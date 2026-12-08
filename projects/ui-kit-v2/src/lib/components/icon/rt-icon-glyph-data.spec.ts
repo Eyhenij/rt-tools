@@ -3,6 +3,7 @@ import { ComponentFixture } from '@angular/core/testing';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { RtActionBarComponent } from '../action-bar/rt-action-bar.component';
+import { RtAsideHeaderComponent } from '../aside/header/rt-aside-header.component';
 import { RtPageBarComponent } from '../page-header/bar/rt-page-bar.component';
 import { RtPageActionsComponent } from '../page-header/rail/rt-page-actions.component';
 import { RtSectionNavComponent } from '../section-nav/rt-section-nav.component';
@@ -65,6 +66,24 @@ describe('поля-строки значков в данных кита', (): vo
         );
 
         expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: 'search', ligature: null });
+    });
+
+    it('SC-UKV-2225 — пустая строка метки шапки шторки снимает её значок', (): void => {
+        const withGlyph: ComponentFixture<RtAsideHeaderComponent> = createRtFixture(RtAsideHeaderComponent, {
+            title: 'Договор',
+            badges: [{ value: 'Новый', icon: 'search', glyph: '' }],
+        });
+
+        expect((withGlyph.nativeElement as HTMLElement).querySelector('rt-tag rt-icon')).toBeNull();
+    });
+
+    it('SC-UKV-2225 — без строки метка шапки шторки рисует своё имя кита', (): void => {
+        const withName: ComponentFixture<RtAsideHeaderComponent> = createRtFixture(RtAsideHeaderComponent, {
+            title: 'Договор',
+            badges: [{ value: 'Новый', icon: 'search' }],
+        });
+
+        expect(drawn((withName.nativeElement as HTMLElement).querySelector('rt-tag'))).toEqual({ kit: 'search', ligature: null });
     });
 
     it('SC-UKV-2226 — действие полосы действий с обоими полями рисует строку', (): void => {
