@@ -39,6 +39,9 @@
 Решения нет: задача не добавляет ни файла, ни символа — меняется номер версии крейта, разложенные
 копии кладёт `agent-kit:sync`, номера сценариев эпика SC-AK-2410…SC-AK-2436 сдвигаются на
 SC-AK-2506…SC-AK-2532 в его собственных спеках и наборах, таблицу входов пишет `push-inputs.mjs record`.
+Строка диапазона «SC-AK-2415 to SC-AK-2452» в `docs/specs/agent-kit/dispatch-binary/spec.md`
+переписывается руками: номера эпика становятся двумя кусками, 2437…2452 и 2506…2532. Записи архива
+RT-3998 и RT-3999 не правятся: архив — история, `check-specs` его не читает.
 
 ## Этапы
 
@@ -58,7 +61,7 @@ SC-AK-2506…SC-AK-2532 в его собственных спеках и наб�
     1. Номера сценариев эпика идут после номеров главной ветки
        Check: `bash -c 'node tools/check-specs.mjs >/dev/null 2>&1 && echo specs-clean'` → `specs-clean`
     2. Наборы эпика зелёные под новыми номерами
-       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/binary.test.sh | tail -1 | grep -q ", 0 провалов$" && bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && pnpm exec nx test @rt-tools/agent-kit --skip-nx-cache >/dev/null 2>&1 && grep -rhoE "SC-AK-25(0[6-9]|1[0-9]|2[0-9]|3[0-2])" projects/agent-kit/tests/binary.test.sh projects/agent-kit/tests/dispatch-binary.test.sh | sort -u | wc -l | tr -d " "'` → >= 20
+       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/binary.test.sh | tail -1 | grep -q ", 0 провалов$" && bash projects/agent-kit/tests/dispatch-binary.test.sh | tail -1 | grep -q ", 0 провалов$" && pnpm exec nx test @rt-tools/agent-kit --skip-nx-cache >/dev/null 2>&1 && { cat projects/agent-kit/tests/binary.test.sh projects/agent-kit/tests/dispatch-binary.test.sh projects/agent-kit/src/lib/binary.spec.ts projects/agent-kit/src/lib/commands.spec.ts projects/agent-kit/src/lib/hooks-map-timeout.spec.ts projects/agent-kit/src/lib/sync.spec.ts docs/specs/agent-kit/rust-binary/*.md docs/specs/agent-kit/dispatch-binary/*.md docs/specs/agent-kit/dispatch/*.md | grep -cE "SC-AK-24(1[0-9]|2[0-9]|3[0-6])\b" || true; }'` → = 0
     3. Таблица входов набора записана заново
        Check: `bash -c 'node tools/push-inputs.mjs verify >/dev/null 2>&1 && echo inputs-recorded'` → `inputs-recorded`
 - **Readiness sign:** все три проверки отвечают, как названо.
