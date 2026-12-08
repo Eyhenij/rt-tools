@@ -5,8 +5,11 @@
             "seconds": 4,
             "history": [],
             "untraced": [
+                "agent-kit-platforms.mjs --build",
+                "cargo",
                 "npm",
-                "rimraf"
+                "rimraf",
+                "rt-kit"
             ],
             "self": [
                 "package.json"
@@ -16,6 +19,7 @@
                     "dir": ".",
                     "exts": [
                         ".build",
+                        ".build-native",
                         ".cjs",
                         ".env",
                         ".gitignore",
@@ -103,6 +107,7 @@
                         ".md",
                         ".mdx",
                         ".mjs",
+                        ".rs",
                         ".scss",
                         ".sh",
                         ".ts"
@@ -133,6 +138,7 @@
                 ".claude/hooks/end-conversation-guard.sh",
                 ".claude/hooks/epic-stop-guard.sh",
                 ".claude/hooks/facts-flow.sh",
+                ".claude/hooks/facts.sh",
                 ".claude/hooks/flow-step-guard.sh",
                 ".claude/hooks/git-guard-delivery-body.sh",
                 ".claude/hooks/git-guard-delivery-conflict.sh",
@@ -163,6 +169,7 @@
                 ".claude/hooks/prose-style-guard.sh",
                 ".claude/hooks/push-set.sh",
                 ".claude/hooks/rerun-guard.sh",
+                ".claude/hooks/role-once-guard.sh",
                 ".claude/hooks/rule-article.sh",
                 ".claude/hooks/script-files.sh",
                 ".claude/hooks/skill-gate-layers.sh",
@@ -171,7 +178,9 @@
                 ".claude/hooks/task-flow-context.sh",
                 ".claude/hooks/task-flow-draft-guard.sh",
                 ".claude/hooks/task-flow-guard.sh",
+                ".claude/hooks/time-limit.sh",
                 ".claude/hooks/tree-assignment-guard.sh",
+                ".claude/hooks/turn-capped-notice.sh",
                 ".claude/hooks/turn-entry-load.sh",
                 ".claude/hooks/turn-exit-guard.sh",
                 ".claude/hooks/turn-judge.md",
@@ -183,6 +192,7 @@
                 ".claude/rt-kit/project-heavy.sh",
                 ".claude/rt-kit/project-texts.sh",
                 ".claude/rt-kit/project.sh",
+                ".claude/settings.json",
                 ".claude/workflows/feature.js",
                 ".claude/workflows/plan.js",
                 ".github/scripts/prune-builder.sh",
@@ -190,6 +200,7 @@
                 ".github/workflows/deploy-auth.yml",
                 ".github/workflows/deploy.yml",
                 ".github/workflows/publish-agent-kit.yml",
+                "CLAUDE.md",
                 "commitlint.config.cjs",
                 "deploy/Caddyfile",
                 "deploy/auth/compose.yml",
@@ -777,7 +788,7 @@
             "probes": []
         },
         "pnpm run check:ngdoctor": {
-            "seconds": 6,
+            "seconds": 7,
             "history": [],
             "untraced": [
                 "angular-doctor",
@@ -869,6 +880,30 @@
                         ".production",
                         ".scss",
                         ".ts",
+                        ".yaml"
+                    ]
+                }
+            ],
+            "files": [],
+            "probes": []
+        },
+        "pnpm run check:kit-speed -- --count": {
+            "seconds": 1,
+            "history": [],
+            "untraced": [
+                "bash"
+            ],
+            "self": [
+                "package.json"
+            ],
+            "walks": [
+                {
+                    "dir": ".",
+                    "exts": [
+                        ".env",
+                        ".json",
+                        ".mjs",
+                        ".npmrc",
                         ".yaml"
                     ]
                 }
@@ -1059,7 +1094,7 @@
             "probes": []
         },
         "node tools/check-format-ignore.mjs": {
-            "seconds": 2,
+            "seconds": 8,
             "history": [],
             "untraced": [],
             "self": [
@@ -1086,6 +1121,7 @@
                         ".js",
                         ".json",
                         ".jsonl",
+                        ".lock",
                         ".md",
                         ".mdx",
                         ".mjs",
@@ -1098,6 +1134,7 @@
                         ".prisma",
                         ".proto",
                         ".py",
+                        ".rs",
                         ".scss",
                         ".sh",
                         ".sql",
@@ -1711,6 +1748,65 @@
                         ".mts",
                         ".sh",
                         ".ts"
+                    ]
+                }
+            ],
+            "files": [],
+            "probes": []
+        },
+        "node tools/task-flow-script.mjs plan-drift-call --push": {
+            "seconds": 3,
+            "history": [
+                "git branch",
+                "git cat-file",
+                "git diff",
+                "git diff-tree",
+                "git log",
+                "git merge-base",
+                "git rev-list",
+                "git rev-parse",
+                "git show"
+            ],
+            "untraced": [],
+            "self": [
+                "tools/coupling-plan.mjs",
+                "tools/flow-condition.mjs",
+                "tools/flow-data.mjs",
+                "tools/flow-decision.mjs",
+                "tools/flow-forecast.mjs",
+                "tools/flow-guard-run.mjs",
+                "tools/flow-guard.mjs",
+                "tools/flow-merge.mjs",
+                "tools/flow-model.mjs",
+                "tools/flow-monitor.mjs",
+                "tools/flow-override.mjs",
+                "tools/flow-plan.mjs",
+                "tools/flow-stage.mjs",
+                "tools/flow-step.mjs",
+                "tools/flow-syntax.mjs",
+                "tools/flow-verdict.mjs",
+                "tools/owner-nudges.mjs",
+                "tools/plan-claims.mjs",
+                "tools/plan-commands.mjs",
+                "tools/plan-drift.mjs",
+                "tools/plan-epic.mjs",
+                "tools/plan-handed.mjs",
+                "tools/plan-proof.mjs",
+                "tools/plan-revised.mjs",
+                "tools/plan-run.mjs",
+                "tools/record-count.mjs",
+                "tools/task-flow-script.mjs",
+                "tools/work-steps-lib.mjs"
+            ],
+            "walks": [
+                {
+                    "dir": ".",
+                    "exts": [
+                        ".js",
+                        ".json",
+                        ".md",
+                        ".mjs",
+                        ".tsv"
                     ]
                 }
             ],

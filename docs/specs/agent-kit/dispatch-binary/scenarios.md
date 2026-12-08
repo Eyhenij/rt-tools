@@ -3,7 +3,7 @@
 The identifier stands at the start of the test title, followed by a dash. While a scenario is not
 covered, it carries the mark "Not covered" with a reason. The prefix is shared by the domain.
 
-### SC-AK-2415 — the branches get the same fields from the binary as from the shell dispatcher
+### SC-AK-2511 — the branches get the same fields from the binary as from the shell dispatcher
 
 Given the input `{"tool_name":"Bash","tool_input":{"command":"printf 'x'","file_path":"/w/a.ts"},"cwd":"/w"}`
 When it comes to the entry as `PreToolUse`, and a branch prints its `RT_HOOK_*` variables
@@ -13,7 +13,7 @@ input byte for byte
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2416 — a large input reaches the branch by its stream only
+### SC-AK-2512 — a large input reaches the branch by its stream only
 
 Given an input of 30 001 characters
 When it comes to the entry as a tool call
@@ -21,7 +21,7 @@ Then the branch gets the whole input on its stream, and `RT_HOOK_INPUT` and `RT_
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2417 — a branch added after the map was built is called on the next event
+### SC-AK-2513 — a branch added after the map was built is called on the next event
 
 Given the map is built and stored
 When a `*.sh` file declaring the event is put into the hooks directory and the event comes
@@ -29,7 +29,7 @@ Then the new branch is called on that event
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2418 — an edited declaration acts on the next event
+### SC-AK-2514 — an edited declaration acts on the next event
 
 Given a stored map and a branch declared on `Edit`
 When its declaration line is changed to `Write` and a `Write` call comes
@@ -37,7 +37,7 @@ Then the branch is called, and on an `Edit` call it is not
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2419 — a removed branch is not called
+### SC-AK-2515 — a removed branch is not called
 
 Given a stored map that holds a branch
 When its file is removed and the event comes
@@ -45,7 +45,7 @@ Then the event is judged by the other branches with no word about the removed on
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2420 — a broken map is rebuilt
+### SC-AK-2516 — a broken map is rebuilt
 
 Given the stored map is cut in half, or written by another version
 When the event comes
@@ -53,7 +53,7 @@ Then the branches called and the answer are the same as with no map at all
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2421 — the map is replaced by a rename
+### SC-AK-2517 — the map is replaced by a rename
 
 Given a reader that reads the stored map in a loop
 When twenty events rebuild a stale map at once
@@ -61,7 +61,7 @@ Then every read parses, and each event calls exactly the branches the directory 
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2422 — a branch with a command line is not called on another command
+### SC-AK-2518 — a branch with a command line is not called on another command
 
 Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `ls`
@@ -69,7 +69,7 @@ Then the branch is not started
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2423 — a branch with a command line is called on its command inside a chain
+### SC-AK-2519 — a branch with a command line is called on its command inside a chain
 
 Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `cd x && git   push origin`, `git -C . push origin x`, `git -c core.x=y push`,
@@ -78,7 +78,7 @@ Then the branch is called each time
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2424 — a branch without a command line is called on any command
+### SC-AK-2520 — a branch without a command line is called on any command
 
 Given a branch with no `# rt-hook-command:` line, declared on `Bash`
 When a tool call runs `ls`
@@ -86,7 +86,7 @@ Then the branch is called
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2425 — a command whose file changed is probed again
+### SC-AK-2521 — a command whose file changed is probed again
 
 Given an event passed with the probe of node stored
 When the node of `PATH` is replaced by a file that runs no code and a tool call comes
@@ -94,7 +94,7 @@ Then the call is refused with the words of today's refusal about node
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2426 — a binary that does not answer the probe is refused as no binary
+### SC-AK-2522 — a binary that does not answer the probe is refused as no binary
 
 Given `RT_KIT_BIN` names a stub that answers `--version` and nothing else
 When a tool call comes to the entry
@@ -102,7 +102,7 @@ Then it is refused with the platform and the install command, and no branch is c
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2427 — the measurement is red on a loaded machine
+### SC-AK-2523 — the measurement is red on a loaded machine
 
 Given `RT_KIT_TEST` set, `RT_KIT_LOAD=12` and `RT_KIT_CORES=10`
 When `pnpm run check:kit-speed` runs
@@ -110,7 +110,7 @@ Then it exits non-zero, names the load 12 and the 10 cores, and judges no time
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2428 — the dispatcher alone starts no node, `jq` or `sed`
+### SC-AK-2524 — the dispatcher alone starts no node, `jq` or `sed`
 
 Given stand-in programs first in `PATH`, branches that start nothing, and a stored map and probes
 When `check:kit-speed --count` runs a tool call, the end of a turn and a session start
@@ -119,7 +119,7 @@ command prints apart, and the command exits 0
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2429 — the command does not rewrite its thresholds
+### SC-AK-2525 — the command does not rewrite its thresholds
 
 Given the threshold file with the rows of the epic table
 When `pnpm run check:kit-speed` runs with any of its arguments
@@ -127,7 +127,7 @@ Then the file is byte for byte the same
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2430 — the input limit counts code points
+### SC-AK-2526 — the input limit counts code points
 
 Given an input of 30 000 characters, every one a two-byte letter
 When it comes to the entry as a tool call
@@ -135,7 +135,7 @@ Then the branch gets `RT_HOOK_INPUT` set
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2431 — the command line ignores other events and tools
+### SC-AK-2527 — the command line ignores other events and tools
 
 Given a branch declared on `Edit` and `Stop` with `# rt-hook-command: git push`
 When an `Edit` call and the end of a turn come
@@ -143,7 +143,7 @@ Then the branch is called on both
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2432 — a whole-word command does not match a longer word
+### SC-AK-2528 — a whole-word command does not match a longer word
 
 Given a branch on `Bash` with `# rt-hook-command: git push`
 When a tool call runs `git pushx`
@@ -151,7 +151,7 @@ Then the branch is not started
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2433 — a panic of the binary refuses the call and releases the turn with a line
+### SC-AK-2529 — a panic of the binary refuses the call and releases the turn with a line
 
 Given a binary made to panic in dispatching under `RT_KIT_TEST`
 When a tool call comes, and then the end of a turn
@@ -160,7 +160,7 @@ Then the call is refused naming `rt-kit dispatch` and the message, and the turn 
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2434 — a probe past its limit is not stored
+### SC-AK-2530 — a probe past its limit is not stored
 
 Given a node that hangs past the probe limit on one event
 When the next tool call comes with a node that answers at the same path
@@ -168,7 +168,7 @@ Then node is probed again and the call is judged
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2435 — a session start probes anew
+### SC-AK-2531 — a session start probes anew
 
 Given stored probes
 When a session start comes
@@ -176,7 +176,7 @@ Then node, `jq` and perl are each started once by the probe
 
 Covered: `projects/agent-kit/tests/dispatch-binary.test.sh`.
 
-### SC-AK-2436 — a branch exiting with 127 drops the stored node
+### SC-AK-2532 — a branch exiting with 127 drops the stored node
 
 Given a stored node probe and a branch that exits with 127
 When the next tool call comes
