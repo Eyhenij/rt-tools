@@ -209,7 +209,7 @@ Covered: `projects/ui-kit-v2/src/styles/color-scheme.theme.spec.ts`.
 
 ### SC-UKV-1780 — the tokens come as a whole file and as a base with local pieces
 
-Given the tokens are built
+Given the whole `tokens.css` built from the kit sources into a folder of the scenario's own
 When the whole file is cut into the base and the local pieces of the theme
 Then the whole `tokens.css` keeps its bytes; the base holds a copy of the root rule of the set Material under the
 dark theme and no island of the theme; the scope holds the islands, the same root rule as the whole file and the
