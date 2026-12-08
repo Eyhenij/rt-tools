@@ -1,5 +1,5 @@
 use super::*;
-use crate::places::tests::isolated;
+use crate::test_support::isolated;
 
 /// A hooks directory with the decider and a table beside it, as the package source lays them.
 fn tree(name: &str, table: Value) -> PathBuf {
@@ -120,9 +120,6 @@ fn the_input_on_the_stream_is_named_in_the_head() {
 
 #[test]
 fn jq_writes_strings_so() {
-    if !isolated("decide_cli::tests::jq_writes_strings_so") {
-        return;
-    }
     assert_eq!(jq_string("a\"b\\c\td\u{1}\u{7F}\u{8}\u{C}/ж\u{2028}"), "\"a\\\"b\\\\c\\td\\u0001\\u007f\\b\\f/ж\u{2028}\"");
     assert_eq!(jq_raw(Some(&json!(false))), "");
     assert_eq!(jq_raw(Some(&json!("x"))), "x");
@@ -133,9 +130,6 @@ fn jq_writes_strings_so() {
 
 #[test]
 fn facts_given_as_null_are_no_query() {
-    if !isolated("decide_cli::tests::facts_given_as_null_are_no_query") {
-        return;
-    }
     assert!(query_of(&json!({"hook": "h", "facts": null})).is_none());
     assert!(query_of(&json!({"hook": "h", "facts": [1]})).unwrap().facts.is_empty());
 }

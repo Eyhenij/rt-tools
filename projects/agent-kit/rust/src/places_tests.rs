@@ -1,27 +1,5 @@
 use super::*;
-
-/// Whether the calling test runs its body here: in a child of the test binary started for it with no
-/// `GIT_*`, `RT_*` and `CLAUDE_PROJECT_DIR` — a hook of git or a guard the run goes under sets them, and
-/// they would point the code under test at the tree the run started in. The parent asserts the child
-/// passed and returns false; the environment of this process is never written.
-pub(crate) fn isolated(test: &str) -> bool {
-    const CHILD: &str = "RT_KIT_TEST_CHILD";
-    if std::env::var_os(CHILD).is_some() {
-        return true;
-    }
-    let mut child = Command::new(std::env::current_exe().unwrap());
-    child.args(["--exact", test, "--test-threads=1", "--include-ignored"]);
-    for (name, _) in std::env::vars_os() {
-        let text = name.to_string_lossy();
-        if text.starts_with("GIT_") || text.starts_with("RT_") || text == "CLAUDE_PROJECT_DIR" {
-            child.env_remove(&name);
-        }
-    }
-    let out = child.env(CHILD, "1").output().unwrap();
-    let said = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success() && said.contains("1 passed"), "{said}");
-    false
-}
+use crate::test_support::isolated;
 
 fn dir(name: &str) -> PathBuf {
     let d = std::env::temp_dir().join(format!("rt-kit-places-{name}-{}", std::process::id()));

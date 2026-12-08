@@ -30,6 +30,33 @@ mod prose;
 mod sha256;
 mod shell_words;
 
+/// What the tests of several modules share.
+#[cfg(test)]
+mod test_support {
+    /// Whether the calling test runs its body here: in a child of the test binary started for it with no
+    /// `GIT_*`, `RT_*` and `CLAUDE_PROJECT_DIR` — a hook of git or a guard the run goes under sets them, and
+    /// they would point the code under test at the tree the run started in. The parent asserts the child
+    /// passed and returns false; the environment of this process is never written.
+    pub fn isolated(test: &str) -> bool {
+        const CHILD: &str = "RT_KIT_TEST_CHILD";
+        if std::env::var_os(CHILD).is_some() {
+            return true;
+        }
+        let mut child = std::process::Command::new(std::env::current_exe().unwrap());
+        child.args(["--exact", test, "--test-threads=1"]);
+        for (name, _) in std::env::vars_os() {
+            let text = name.to_string_lossy();
+            if text.starts_with("GIT_") || text.starts_with("RT_") || text == "CLAUDE_PROJECT_DIR" {
+                child.env_remove(&name);
+            }
+        }
+        let out = child.env(CHILD, "1").output().unwrap();
+        let said = String::from_utf8_lossy(&out.stdout);
+        assert!(out.status.success() && said.contains("1 passed"), "{said}");
+        false
+    }
+}
+
 use std::{io::{Read, Write}, path::PathBuf, process::ExitCode};
 
 /// The words of a panic of the dispatcher: a refused call, a released turn with a journal line.

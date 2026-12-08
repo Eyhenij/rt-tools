@@ -78,4 +78,4 @@ pub fn branch(dir: &Path) -> String {
 
 #[cfg(test)]
 #[path = "places_tests.rs"]
-pub(crate) mod tests;
+mod tests;
