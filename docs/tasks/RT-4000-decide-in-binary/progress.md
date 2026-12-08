@@ -54,6 +54,27 @@ Rewritten by every session, not appended to.
   заглядывания. Выражение, которое и так не собирается, передаётся движку на node. Различие с node
   возможно только на выражении, которое JS отвергает, а крейт принимает: такую надстройку отвергнет
   движок при следующем вызове на node.
+- **Файл добавлен:** `projects/agent-kit/rust/src/action_of_tests.rs` — тесты модуля крейта лежат рядом с ним, как во всём крейте; бюджет строк модуля их не держит.
+- **Файл добавлен:** `projects/agent-kit/rust/src/decide_cli_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/decide_table_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/decide_walk_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/js_regex_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/places_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/prose_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/flow_syntax_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/flow_override_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/flow_model_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/owner_words_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/owner_stop_tests.rs` — тесты модуля крейта рядом с ним.
+- **Файл добавлен:** `projects/agent-kit/rust/src/flow_cli_tests.rs` — тесты модуля крейта рядом с ним, этап 3.
+- **Файл добавлен:** `projects/agent-kit/rust/src/guard_run_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/guard_rules_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/shell_words_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/guard_shell_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/plan_steps_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/approval_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/sha256_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/rust/src/merge_block_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
 
 ## Sessions
 
