@@ -79,7 +79,7 @@
 
 - **Steps:**
     1. Проверка импортов пакетов по касанию
-       Check: `a=$(bash -c '. .claude/rt-kit/project.sh; rt_push_checks origin/RT-4016-session-cost' | grep -c check-package-imports); b=$(bash -c '. .claude/rt-kit/project.sh; rt_push_checks' | grep -c check-package-imports); echo "$a $b"` → = 0 1
+       Check: `a=$(bash -c '. .claude/rt-kit/project.sh; rt_push_checks origin/RT-4016-session-cost' | grep -c check-package-imports); b=$(bash -c '. .claude/rt-kit/project.sh; rt_push_checks' | grep -c check-package-imports); echo $(( a == 0 && b == 1 ))` → = 1
     2. Набор перед пушем не уже набора CI
        Check: `node tools/check-push-gate.mjs > /dev/null 2>&1; echo $?` → = 0
 - **Readiness sign:** проверка без отказов по делу и со своими путями идёт по касанию.
