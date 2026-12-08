@@ -25,9 +25,10 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **Every task goes through the loop.** Texts, configs, hooks and an epic's first task too.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`: up
   to 150 lines of code without its signs — the light path, anything else — the full one. `--plan`
-  before the code, the diff before round one; the plan of the light path is short and read by no role.
+  before the code, the diff before round one; the plan of the light path is short and read by `qa-engineer` alone.
 - **Every change is checked live before the first review round.** The task's subject is
-  reproduced and measured; numbers in the progress.
+  reproduced and measured; numbers in the progress. A change of texts is checked live by the fast checks
+  of the set: `check-file-size`, `check-specs`, `check-doc-paths`, and the package text after `agent-kit:sync`.
 - **Every change is read by one review round before the push.** Its readers get the whole branch
   diff against its base and their inputs, never the executor's conclusions.
 - **A role is launched once per task, and every later round goes to the same instance.** By
@@ -49,7 +50,9 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **The push set runs beside round two.** It starts in the message of its roles, over closed texts and
   the base merged in once; nobody touches the copy meanwhile. Findings: the run is stopped, the fixes
   land, their texts and the base are asked again, then the set. No fixes: after green only the record
-  of the round and the take-apart commit, then the push.
+  of the round and the take-apart commit, then the push. Its `qa-engineer` reads the diff by
+  `plan-diff-read`; the answer ends with `PLAN-DIFF <D> <H> match` and, where the plan names a cause,
+  holds `Cause removed: <how> — <proof>`, or the set is refused.
 - **The set waits for the round** where a change of look waits for the owner and where a light plan
   has a full diff. With no round two it runs after the fixes of the first and the answer on the look.
 - **Unattended work keeps the loop and the night rule both.** By `autonomous-work` the owner's

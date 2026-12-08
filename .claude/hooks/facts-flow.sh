@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/facts-flow.sh · 2e1e0081d3f8 · правится надстройкой, не здесь
+# rt-kit v0.47.0 · hooks/facts-flow.sh · 0d27e3732e18 · правится надстройкой, не здесь
 # The facts of the course of work for one edit. NOT a guard: it has no `rt-hook:` declaration and is
 # not attached to any agent event. The work-conduct guards source it after `rt_task_flow_context`,
 # and so does a guard whose refusal names an edit of another file: it asks these facts of that edit
@@ -67,10 +67,10 @@ rt_flow_in_tree() {
 # The mandatory action of a state in which code is not edited.
 rt_flow_state_action() {
     case "$1" in
-        просьба-не-разобрана) printf '%s' 'exploration over the tree, then questions to the owner' ;;
-        разбор-закрыт) printf '%s' 'a product agreement or a named reason there is none' ;;
-        договорённость-записана) printf '%s' 'create the task, the branch and the task folder' ;;
-        задача-взята) printf '%s' 'write the plan; once the owner approves it, run plan-red' ;;
+        просьба-не-разобрана) printf '%s' 'explore the tree, then ask the questions' ;;
+        разбор-закрыт) printf '%s' 'write the product agreement, or the reason there is none' ;;
+        договорённость-записана) printf '%s' 'create the task, the branch from its base, and the folder' ;;
+        задача-взята) printf '%s' 'write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer' ;;
         замысел-записан) printf '%s' 'do the first stage' ;;
         папка-разобрана) printf '%s' 'the work queue audit, then open the PR' ;;
         влито) printf '%s' 'merge the PRs of the chain bottom-up, mark the merged tasks by the branch of the next one' ;;

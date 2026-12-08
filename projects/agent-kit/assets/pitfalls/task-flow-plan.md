@@ -20,8 +20,8 @@ The traps of the course of work, this part included, stand in the cold part of `
   and the spec, size and duplicate checks are green there, because they were green before the task.
   Such a check is joined by `&&` to a count of the step's own text or symbol, and the count is what
   is red. The refusal comes before the approval mark, so the plan is not approved yet and its commit
-  is amended; an amended plan is a plan the owner did not read, and the owner is asked again — on the
-  full path `plan-red` takes an answer given before the amend and does not ask. Once the mark stands,
+  is amended; an amended plan is a plan the owner did not read, and the owner is asked again: the
+  answer about the former text is not counted, the window asks about the new one. Once the mark stands,
   a check is replaced only as the item below says.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
@@ -46,6 +46,9 @@ The traps of the course of work, this part included, stand in the cold part of `
   plan of the commit that added it, and a correction committed apart is not seen. While that commit is
   not pushed, the correction goes into it — by `git commit --amend`, or by `git reset --soft` and a new
   commit; the roles then read the new fingerprint.
+- **Before the roles read a plan, `plan-check` and `plan-claims` are run over it.** The first names every
+  check whose expected output has an unknown form, the second every claim and module link the code does
+  not hold; a plan the roles read with such a fault is read again by all of them after the fix.
 - **The edit that moves the state goes alone, before the edits that need it.** Calls of one message are
   judged apart, each against the tree of that minute. Twenty refusals in a row came on edits sent in
   one message with the edit of the state line that lets them through.

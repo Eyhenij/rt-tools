@@ -10,8 +10,8 @@
  * `plan-red` writes the approval mark of the plan of the branch when all of it holds: every check of
  * the plan, run now, does not match — a check green before the work measures nothing; the record of
  * the conversation holds calls of the roles of the path, `pathRoles`; and after the last of them the
- * owner approved the plan of the branch — a menu option or a typed message, judged by `approvalOf` of
- * the engine, the same rule the mark check uses. Another answer gives no mark. The record counts only when it
+ * owner chose «Одобряю план» in the window of the exact form about this text, `exactAnswer`, the answer
+ * judged by `approvalOf` of the engine as the mark check judges it. Another answer gives no mark. The record counts only when it
  * is a session record of this repository. The mark carries the answer, the place of the answer — the
  * record and the uuid of its entry — the commit of the plan, its fingerprint and the red output of
  * every step.
@@ -116,11 +116,11 @@ export function planAskInput(root, source) {
         roles: (plan) => pathRoles(root, plan),
         holds: holdsOf(root, source),
         ready: (branch) => source('marks').ready(branch),
-        approved: (hash, text) => {
+        approved: (hash, text, epic = false) => {
             const branch = gitOut(['branch', '--show-current'], root).stdout.trim();
-            const record = readRecord(input?.transcript_path);
-            const since = Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
-            return Boolean(approvingEntry(record, taskOf(branch), pathRoles(root, text), since) && exactAnswer(record, taskOf(branch), { hash, text }));
+            const since = epic ? null : Number(gitOut(['log', '-1', '--format=%ct', '--', `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`], root).stdout.trim()) * 1000;
+            const own = { file: input?.transcript_path, entries: readRecord(input?.transcript_path) };
+            return Boolean(answerAcross(own, { root, task: taskOf(branch), roles: epic ? null : pathRoles(root, text), since, current: { hash, text } }));
         },
         handed: { tool: process.env.RT_PLAN_FILE_TOOL ?? 'SendUserFile', dir: process.env.RT_HANDOFF_DIR, calls: () => source('session').events().filter((event) => event.kind === 'call') },
     };
@@ -233,7 +233,12 @@ export function writtenPlanProblem(input, git = null) {
     if (!call?.path || call.path !== `${process.env.RT_FLOW_TASKS_DIR || 'docs/tasks'}/${branch}/plan.md`) return null;
     const common = gitOut(['rev-parse', '--path-format=absolute', '--git-common-dir']).stdout.trim();
     const file = join(root, call.path);
-    const after = textAfter(call, existsSync(file) ? readFileSync(file, 'utf8') : null);
+    const before = existsSync(file) ? readFileSync(file, 'utf8') : null;
+    const after = textAfter(call, before);
+    // A return of an edited plan.md to the last plan commit is never refused: that text is the one the roles and the owner read.
+    const last = git && (git.lastChangedBy(call.path) ?? git.addedBy(call.path));
+    const held = last && planHash(effectivePlan(git.versionAt(call.path, last) ?? '\0', '', []));
+    if (held && held === planHash(effectivePlan(after, '', [])) && held !== planHash(effectivePlan(before ?? '', '', []))) return null;
     const mark = ((path) => (existsSync(path) ? json(readFileSync(path, 'utf8')) : null))(join(common, 'rt-kit/approval', `${branch}.json`));
     if (mark?.planSha256 === planHash(effectivePlan(after, '', [])) && approvalFault(mark, taskOf(branch)) === null) return null;
     const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
@@ -264,8 +269,8 @@ const roleCalls = (entry) =>
         : [];
 
 /**
- * The latest approving answer of the owner with `roles` called before it: a menu option or a typed
- * message that approves the plan of the task by `approvalOf`. The roles called again in a review
+ * The latest approving answer of the owner with `roles` called before it: an answer that approves the
+ * plan of the task by `approvalOf`; the mark takes it only beside the window, `exactAnswer`. The roles called again in a review
  * round later do not hide it. With no roles to wait for, the answer counts only when it is not
  * earlier than `since`, the moment of the plan commit in milliseconds. Null when there is none.
  */
@@ -337,13 +342,36 @@ function exactAnswer(record, task, { hash, text }) {
     return [...record].reverse().find((entry) => entry.uuid && entry.toolUseResult?.answers?.[`Одобряете план ${task}?`] === `Одобряю план ${task}` && planWindow(calls.get((entry.message?.content ?? []).find?.((part) => part?.type === 'tool_result')?.tool_use_id), { key: task, hash, text }).exact);
 }
 
-/** The mark of an epic plan: the roles read its fingerprint and the owner chose the exact window on the epic branch. */
+/**
+ * The session record where the owner chose the exact window about this text after the calls of the roles of the
+ * path: the own record first, then the others of the tree that hold the answer. Both conditions judge one record.
+ * Roles `null` judge the exact window alone, as the mark of an epic plan is judged.
+ */
+export function answerAcross(own, { root, task, roles, since, current }) {
+    const judged = (entries) => (roles === null || approvingEntry(entries, task, roles, since) ? exactAnswer(entries, task, current) : null);
+    const mine = judged(own.entries);
+    if (mine) return { record: own.file, uuid: mine.uuid };
+    const records = openRecords(root);
+    for (const file of records.holding(`Одобряю план ${task}`, own.file)) {
+        const found = judged(records.read(file));
+        if (found) return { record: file, uuid: found.uuid };
+    }
+    return null;
+}
+
+/**
+ * The mark of an epic plan: the owner chose the exact window on the epic branch, in this session record or another
+ * of the tree, and the roles read its fingerprint — the readings of both records count.
+ */
 function epicRed(epic, marks, record) {
     const file = process.env.RT_FLOW_TRANSCRIPT ?? '';
-    const fault = openRecords().holds(file) ? planProofFault({ hash: epic.hash, roles: pathRoles(gitOut(['rev-parse', '--show-toplevel']).stdout.trim(), epic.text), records: roleRecords(file), planFile: epic.path })?.text : `the record «${file}» is not a session record of this repository`;
-    const exact = !fault && exactAnswer(record, epic.key, epic);
-    if (!exact) return console.log(`plan-red: ${fault || `no chosen «Одобряю план ${epic.key}» in a window of the exact form: node tools/task-flow-script.mjs plan-window`}; no mark`), 1;
-    marks.writeApproval(epic.branch, { answer: `Одобряю план ${epic.key}`, plan: epic.sha, place: { record: file, uuid: exact.uuid }, planSha256: epic.hash, planPath: epic.path, epic: true });
+    const root = gitOut(['rev-parse', '--show-toplevel']).stdout.trim();
+    const held = openRecords().holds(file);
+    const found = answerAcross({ file: held ? file : null, entries: held ? record : [] }, { root, task: epic.key, roles: null, current: epic });
+    const elsewhere = found && found.record !== file ? roleRecords(found.record) : [];
+    const fault = held || found ? planProofFault({ hash: epic.hash, roles: pathRoles(root, epic.text), records: [...(held ? roleRecords(file) : []), ...elsewhere], planFile: epic.path })?.text : `the record «${file}» is not a session record of this repository`;
+    if (fault || !found) return console.log(`plan-red: ${fault || `no chosen «Одобряю план ${epic.key}» in a window of the exact form: node tools/task-flow-script.mjs plan-window`}; no mark`), 1;
+    marks.writeApproval(epic.branch, { answer: `Одобряю план ${epic.key}`, plan: epic.sha, place: { record: found.record, uuid: found.uuid }, planSha256: epic.hash, planPath: epic.path, epic: true });
     return console.log(`plan-red: the approval mark of the epic plan is written — fingerprint ${epic.hash.slice(0, 12)}`), 0;
 }
 
@@ -396,7 +424,13 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     const current = { hash: at.hash, text: effectivePlan(at.text, '', []) };
     const roles = pathRoles(root, plan.text);
     const grill = existsSync(join(root, folder, 'grill.md')) ? planHash(effectivePlan(readFileSync(join(root, folder, 'grill.md'), 'utf8'), '', [])) : null;
-    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: held ? roleRecords(file) : [], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    // An answer given in another session about this text, once the ready record holds it: the role readings of that record count too.
+    const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
+    const found = marks.ready(plan.branch)?.planSha256 === at.hash ? answerAcross({ file: held ? file : null, entries: held ? record : [] }, { root, task, roles, since, current }) : null;
+    const elsewhere = found && found.record !== file ? roleRecords(found.record) : [];
+    const fault = planProofFault({ hash: current.hash, grillHash: grill, roles, records: [...(held ? roleRecords(file) : []), ...elsewhere], planFile: `${folder}/plan.md`, grillFile: `${folder}/grill.md` });
+    // The role readings are read from the session record: without one the move is to name it.
+    if (fault && !held && !found) return console.log(`plan-red: no session record of this repository in RT_FLOW_TRANSCRIPT («${file}»), and the role readings are read from it — RT_FLOW_TRANSCRIPT=<the .jsonl of this session under ~/.claude/projects/> node tools/task-flow-script.mjs plan-red; no ready record, no mark`), 1;
     if (fault) return console.log(`plan-red: ${fault.text}\nplan-red: no ready record, no mark`), 1;
     const red = {};
     let green = false;
@@ -437,19 +471,19 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     }
     if (green) return console.log('plan-red: a check is green before the work and measures nothing; no ready record'), 1;
     // Only a session record of this repository opens the window: the ready record and the mark name it.
-    if (!held) return console.log(`plan-red: the record «${file}» is not a session record of this repository; no ready record, no mark`), 1;
+    if (!held && !found) return console.log(`plan-red: the record «${file}» is not a session record of this repository; no ready record, no mark`), 1;
     marks.writeReady(plan.branch, { plan: plan.sha, red, planSha256: at.hash, planPath: `${folder}/plan.md` });
     console.log(`plan-red: the ready record is written — fingerprint ${current.hash.slice(0, 12)}`);
     // The owner's answer of an exact-form window about this text, after the calls of the roles of the path, gives the mark.
-    const since = Number(gitOut(['show', '-s', '--format=%ct', at?.sha ?? plan.sha]).stdout.trim()) * 1000;
-    const exact = approvingEntry(record, task, roles, since) && exactAnswer(record, task, current);
+    // A ready record written by this run held no text before it: no other session could answer, the own record is enough.
+    const exact = found ?? ((one) => one && { record: file, uuid: one.uuid })(approvingEntry(record, task, roles, since) && exactAnswer(record, task, current));
     if (!exact) {
         const word = uncounted(record);
         console.log(`plan-red: no approval mark yet — ask the owner once by node tools/task-flow-script.mjs plan-window, then plan-red writes the mark${word ? `; the last word with «одобр», not counted: «${word}»` : ''}`);
         return 0;
     }
     const answer = `Одобряю план ${task}`;
-    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: file, uuid: exact.uuid }, planSha256: at.hash, planPath: `${folder}/plan.md` });
+    marks.writeApproval(plan.branch, { answer, plan: plan.sha, fingerprint: plan.fingerprint, red, place: { record: exact.record, uuid: exact.uuid }, planSha256: at.hash, planPath: `${folder}/plan.md` });
     console.log(`plan-red: the approval mark is written — «${answer}», fingerprint ${current.hash.slice(0, 12)}`);
     return 0;
 }

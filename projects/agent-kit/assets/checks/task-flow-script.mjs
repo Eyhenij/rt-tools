@@ -52,6 +52,7 @@ import { overridePath, removedLines } from './flow-override.mjs';
 import { holdsOf, planAskInput, planProblems, readRecord, runPlanRed } from './flow-plan.mjs';
 import { runDriftCommand } from './plan-drift.mjs';
 import { runPlanCommand } from './plan-commands.mjs';
+import { plansDirOf } from './plan-epic.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
@@ -189,7 +190,7 @@ const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step
  */
 export const GUARD_SETTINGS = {
     tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks',
-    plansDir: process.env.RT_FLOW_PLANS_DIR || 'docs/plans',
+    plansDir: process.env.RT_FLOW_PLANS_DIR || plansDirOf(process.cwd()),
     overridePath: '.claude/rt-kit/overrides/task-flow/flow.js',
     protectedPaths: [
         '^projects/agent-kit/assets/task-flow/',
@@ -356,7 +357,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         if (['plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims'].includes(command)) {
             const source = await openSources(model, dirname(path));
             const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
-            const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks' };
+            const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks', plansDir: process.env.RT_FLOW_PLANS_DIR || undefined };
             // The hook of the window and of the exit: its input, the role records of its session, the roles and the mark.
             if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
             const result = await runPlanCommand(command, process.argv.slice(3), ctx);

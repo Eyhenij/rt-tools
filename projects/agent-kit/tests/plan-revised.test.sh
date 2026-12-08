@@ -125,7 +125,7 @@ revise '- **Файл добавлен:** `src/c.mjs` — первая часть
   хвост замены'
 effective="$(cd "$R" && node --input-type=module -e "const g = (await import('$ASSETS/task-flow/source/git.mjs')).open(); console.log((await import('$ASSETS/task-flow/source/plan-text.mjs')).planOf(g, '$F').text)" 2>&1)"
 report "SC-AK-2281 — «Файл добавлен» склеен до следующего пункта" "$(printf '%s' "$effective" | grep -cF 'первая часть причины вторая часть причины')" 1
-report "SC-AK-2281 — строка замены осталась строкой файла" "$(printf '%s' "$effective" | grep -c 'хвост замены')/$(printf '%s' "$effective" | grep -cF 'made-3.txt')" 0/1
+report "SC-AK-2410 — строка замены на двух строках прочитана целиком" "$(printf '%s' "$effective" | grep -cF '`test -f made-3.txt` → exit 0 хвост замены')" 1
 (cd "$R" && git checkout -q -- "$F")
 
 # --- SC-AK-2338 — новую строку, которую называет ownerRevisions, страж отдаёт владельцу -------------------

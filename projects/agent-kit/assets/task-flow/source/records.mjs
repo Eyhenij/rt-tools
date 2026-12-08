@@ -11,6 +11,7 @@
  *   entry(path, uuid)  the entry with that uuid in a record of the record directories, or null
  *   approvalFault(mark, task)  why the approval mark does not hold the plan text here, or null
  *   legacyPath(root)   the list of the marks without fingerprints that still hold
+ *   treeRecords(root)  every session record of the tree, of removed copies too: { files, read(path) }
  *
  * A record outside these directories is no record of this repository: a path a caller names in
  * `RT_FLOW_TRANSCRIPT` counts only when it lies in one of them.
@@ -110,13 +111,31 @@ const parse = (file) => {
     return entries;
 };
 
+/**
+ * Every session record of the tree for a count over days. A copy the tree removed leaves its record
+ * directory, and `git worktree list` no longer names it. Its directory is the main copy's own name,
+ * or that name followed by `--claude-worktrees-` for a copy under `.claude/worktrees`; a clone named
+ * `<main>-2` is another tree. A live copy outside the main copy is taken by its own name.
+ */
+export function treeRecords(root) {
+    const [main, ...rest] = copies(root);
+    const own = encodeCopy(main);
+    const live = new Set(rest.map(encodeCopy));
+    const names = existsSync(home()) ? readdirSync(home()) : [];
+    const dirs = names.filter((name) => name === own || name.startsWith(`${own}--claude-worktrees-`) || live.has(name)).map((name) => join(home(), name));
+    const files = dirs.flatMap((dir) => readdirSync(dir).filter((name) => name.endsWith('.jsonl')).map((name) => join(dir, name)));
+    return { files, read: (path) => (files.includes(path) ? parse(path) : []) };
+}
+
 export function open() {
     return openAt(process.cwd());
 }
 
 /** The same for the working copy at `root`: the guard reads the tree of the call, not its own. */
 export function openAt(root) {
-    const dirs = () => copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir));
+    // The record directories are asked of git once per opening: a search over many records reads them for each.
+    let known = null;
+    const dirs = () => (known ??= copies(root).map((copy) => join(home(), encodeCopy(copy))).filter((dir) => existsSync(dir)).map((dir) => realpathSync(dir)));
     const records = () =>
         dirs().flatMap((dir) =>
             readdirSync(dir)
@@ -129,19 +148,21 @@ export function openAt(root) {
         // Directly in a record directory: a subagent record one level down is no session record.
         return dirs().some((dir) => full.startsWith(`${dir}/`) && !full.slice(dir.length + 1).includes('/'));
     };
-    const said = (quote) => {
-        const files = records();
-        if (!quote || files.length === 0) return false;
-        // The text is searched first, the entries are read only in the records that hold it.
+    // The session records that hold a text, but `skip`: it is searched first, the entries are read only where it stands.
+    const holding = (quote, skip = null) => {
+        const files = records().filter((file) => !skip || real(file) !== real(skip));
+        if (!quote || files.length === 0) return [];
         const out = spawnSync('grep', ['-lF', '--', quote, ...files], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-        const hits = (out.stdout ?? '').split('\n').filter(Boolean);
-        return hits.some((file) => parse(file).some((entry) => (wordOf(entry) ?? '').includes(quote)));
+        return (out.stdout ?? '').split('\n').filter(Boolean);
     };
+    const said = (quote) => holding(quote).some((file) => parse(file).some((entry) => (wordOf(entry) ?? '').includes(quote)));
+    // The entries of a session record, read by pieces: a record longer than one string of the runtime is read too.
+    const read = (path) => (holds(path) && existsSync(path) ? parse(path) : []);
     const entry = (path, uuid) => {
         if (!holds(path) || !existsSync(path)) return null;
         return parse(path).find((e) => e.uuid === uuid) ?? null;
     };
-    const api = { dirs, records, holds, said, entry };
+    const api = { dirs, records, holds, holding, said, read, entry };
     api.approvalFault = (mark, task) => approvalFault(mark, task);
     return api;
 }

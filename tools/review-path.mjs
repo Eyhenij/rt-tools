@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /**
- * Which review path a change takes: light — a short plan, no reading of the plan by the roles, one
+ * Which review path a change takes: light — a short plan read by `qa-engineer` alone, one
  * round of `qa-engineer` and `goal-critic`; full — the whole course. The rule is `task-delivery-loop`,
  * the signs lie in `review-path-signs.mjs`.
  *
  *   node tools/review-path.mjs [--base <ref>] [--head <ref>]   the path of the branch by its diff
  *   node tools/review-path.mjs --plan <plan.md>                the path by the plan, before the code
- *   node tools/review-path.mjs --roles <plan.md>               `none`, or the roles that read the plan
+ *   node tools/review-path.mjs --roles <plan.md>               `none`, or the roles that read the plan beside qa-engineer
  *   node tools/review-path.mjs --round-two [--serious <N>] [--since <ref>] [--base <ref>]
  *                                                              whether the second round is due
  *   node tools/review-path.mjs --check [--base <ref>]          code 1: the plan says light, the diff full
