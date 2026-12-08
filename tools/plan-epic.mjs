@@ -1,10 +1,11 @@
-// rt-kit v0.46.0 · checks/plan-epic.mjs · ad5ee89a1f55 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-epic.mjs · 0690813737df · правится надстройкой, не здесь
 /**
  * The plan of an epic branch: the plan of the epics whose branch field names the branch, and its fingerprint.
  * A task merged into the epic marks its row as done, so the column «Состояние» stays out of the fingerprint:
  * the approved plan holds while the tasks move and changes only by its own words.
  *
  *   epicPlanOf(root, branch, plansDir) → { branch, key, path, sha, text, hash }, or null where no plan names the branch
+ *   plansDirOf(root) → the plans directory the settings of the tree at `root` name, `docs/plans` without them
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
@@ -38,7 +39,20 @@ export function withoutState(text) {
     return out.join('\n');
 }
 
-export function epicPlanOf(root, branch, plansDir = 'docs/plans') {
+/**
+ * The plans directory of the tree at `root`: `plansDir` of its `.claude/rt-kit/checks.json`, else
+ * `docs/plans`. Read from `root`, not by the settings loader: the loader reads the tree its own file lies in.
+ */
+export function plansDirOf(root) {
+    try {
+        const dir = JSON.parse(readFileSync(join(root, '.claude/rt-kit/checks.json'), 'utf8'))?.plansDir;
+        return typeof dir === 'string' && dir ? dir : 'docs/plans';
+    } catch {
+        return 'docs/plans';
+    }
+}
+
+export function epicPlanOf(root, branch, plansDir = plansDirOf(root)) {
     const dir = join(root, plansDir);
     if (!branch || !existsSync(dir)) return null;
     for (const name of readdirSync(dir).filter((file) => file.endsWith('.md')).sort()) {

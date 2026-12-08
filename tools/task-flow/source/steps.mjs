@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · task-flow/source/steps.mjs · ea6775ffa9b5 · правится надстройкой, не здесь
+// rt-kit v0.46.0 · task-flow/source/steps.mjs · f1b95e509ba0 · правится надстройкой, не здесь
 /**
  * The source «source.steps» of the task flow description: the parsing of the steps of a plan and of
  * a progress, by the module every reader of both lists shares — `work-steps-lib.mjs`. A measurer
@@ -25,5 +25,6 @@ const checks = (text) => lib.stepsOfPlan(text).map(({ number, command, expected 
 
 export function open() {
     if (!lib) throw new Error('source.steps: work-steps-lib.mjs lies neither next to the engine nor in the package');
-    return { ofPlan: lib.stepsOfPlan, ofProgress: lib.stepsOfProgress, checks };
+    // replacementsOf: the replacements of step checks in a progress, each item read whole.
+    return { ofPlan: lib.stepsOfPlan, ofProgress: lib.stepsOfProgress, checks, replacementsOf: lib.replacementsOf };
 }
