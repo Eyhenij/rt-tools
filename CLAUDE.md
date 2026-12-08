@@ -90,6 +90,13 @@ pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
 # included; the last line is `all`. It prints numbers and no text of a message
 node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --since 2026-11-10 --until 2026-12-08
 
+# The yield of the review roles: role × model × path × round → calls, money, findings, confirmed, found
+# by this role only, without a place, the price of a confirmed finding; the rows «план», «без кругов» and
+# «без ключа» hold the money outside the rounds, and a line `<role> all` gives two prices. A finding is
+# confirmed by a commit of its own round that edits its place after the call started. It reads the
+# subagent journals of this tree's copies and `git log` of the tree, about a minute, and prints numbers
+node tools/role-yield.mjs --since 2026-11-10 --until 2026-12-08
+
 # Raise the applications on one's own machine. The database is needed only by the receiver;
 # the admin panel proxies /api to port 3000, and without the receiver it shows empty lists and a
 # read refusal — that is its honest state rather than a breakage.

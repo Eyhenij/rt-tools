@@ -73,6 +73,31 @@ reply; the lines below name the finding, its price and its address.
 - **The drafts of RT-3980 lie outside the tree, in no branch: one deletion loses them.** The finding
   of RT-4021 on these drafts stands; its priority rises.
 
+## RT-4043 — the menu of a stuck step passes the window guard
+
+The review of the rules by the role `skill-curator`, 08.12. Four review rounds, one revert of the
+archive commit.
+
+- **A guard that releases a text the session writes by its exact form is tested on every form the
+  session is told to write.** `stuckMenu` matched only the bare labels; rounds two and three found
+  quotes, capitals and the « (Recommended)» tail — all already in the windows of 08.12 and in the
+  owner's standing instruction. **Address:** tree — `agent-kit-source`. **Metric:** review rounds per
+  guard edit, down from 4.
+- **A refusal test asserts the condition its refusal names, and its probe carries every input the
+  code path reads.** The probe without `menu` passed without reaching `stuckMenu`; only a mutant showed
+  it. **Address:** package — `testing`; companion — the example `projects/agent-kit/tests/plan-proof-lib.sh`.
+  **Metric:** mutants a round finds alive, down from 1.
+- **A count of cases the review may add expects a floor, not an exact number.** Step 1.3 `= 7` turned
+  red at 9 cases and cost a revert of the archive commit. **Address:** package — `task-flow-plan`,
+  cold part. **Metric:** archive records with a replaced step check, 21 of 69 now.
+- **A replacement check is read with spaces folded.** A pattern with three spaces in a row stopped
+  matching. **Address:** package — `task-flow-resume`, cold part. **Metric:** second replacements of
+  one step, down from 1.
+- **The handover section the hook writes is committed before the first edit.** After a compaction it
+  left the copy dirty. **Address:** package — the instructions of the handover hook, else the entry
+  from a handover in `task-flow-resume`. **Metric:** push sets refused for a dirty copy after a
+  compaction, down from 1.
+
 ## Left unresolved
 
 - **The drafts of RT-3980 in the copy rt-tools-2** — the owner decides where they go before the next
