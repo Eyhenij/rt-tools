@@ -216,6 +216,7 @@ EOF
     # The tree's check scenarios run only the files the change reaches; the selection is there.
     printf '%s\n' "${1:+RT_SUITES_BASE=$1 }bash tools/tests/run.sh"
 
+    # The root's own `test-hooks` is this same run, so the `nx affected` line below excludes the root.
     # The guard scenarios run here by `nx affected -t test-hooks` below, not by a run file, so the
     # package line naming a missing run file would be false in this tree.
     rt_push_checks_default "$1" \
@@ -229,7 +230,7 @@ EOF
         [ -n "$1" ] && against=" --base=$1"
         printf '%s\n' \
             "pnpm exec nx affected -t lint typecheck test build --parallel$against" \
-            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks$against"
+            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks --exclude=@rt/workspace$against"
         # The styles linter reads style files and its config only; a branch touching neither skips it.
         { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qE '\.(scss|css)$|stylelint|^package\.json$|^pnpm-lock\.yaml$'; } || printf '%s\n' 'pnpm run lint:styles'
         # `verify` lives in the packages built without a framework; texts, hooks, the rules package and tools reach none of them, except the loading check itself.

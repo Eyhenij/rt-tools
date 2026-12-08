@@ -6,8 +6,8 @@ Rewritten by every session, not appended to.
 
 - **State:** `этапы-кончились`
 - **Stage:** 3 of 3 — Ссылки, замер, проверка
-- **Done:** шаги 1.1–3.6 совпали по `step N.M`; живая проверка; первый круг ревью и его правки
-- **Next step:** второй круг по `review-path.mjs --round-two`, набор перед отправкой, PR в `RT-4044-affected-tests-only`
+- **Done:** шаги 1.1–3.6 совпали по `step N.M`; живая проверка; два круга ревью и их правки
+- **Next step:** набор перед отправкой, PR в `RT-4044-affected-tests-only`
 - **PR:** not open yet
 
 ## Steps
@@ -125,6 +125,19 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/agent-kit/src/lib/cargo/README.md` — описание нового проекта nx, его требует проверка документов
 - **Файл добавлен:** `tools/shot/README.md` — описание нового проекта nx, его требует проверка документов
 - **Файл добавлен:** `tools/visual/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `docs/specs/agent-kit/metrics/implementation.md` — привязка к новому пути формата груза `cargo/cargo.ts`
+- **Файл добавлен:** `docs/specs/agent-kit/observations/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `docs/specs/agent-kit/observations/cargo/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `docs/specs/agent-kit/work-result/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `docs/specs/message-bus/cargo-triage/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `docs/specs/message-bus/usage/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `docs/specs/message-bus/work-result/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `.claude/skills/cargo-triage/implementation.md` — привязка к новому пути формата груза
+- **Файл добавлен:** `.claude/skills/entity-models/implementation.md` — новый путь формата груза
+- **Файл добавлен:** `docs/specs/ui-kit-v2/snapshots/implementation.md` — шаг CI снимков зовёт цель `visual-tests:visual`
+- **Файл добавлен:** `docs/plans/ai-chat-blocks-findings.md` — путь перенесённого скрипта снимков
+- **Файл добавлен:** `docs/plans/delivery-speed-findings.md` — путь перенесённого скрипта выбора историй
+- **Файл добавлен:** `docs/plans/field-selection-change-findings.md` — путь перенесённого скрипта браузера снимков
 
 - **Цель `lint-styles` — строкой `"lint-styles": {}` в `project.json` десяти проектов со стилями, команда в
   `targetDefaults` файла `nx.json`** — плагин nx был бы третьим новым файлом кода сверх бюджета. Файлы
@@ -136,7 +149,8 @@ Rewritten by every session, not appended to.
   в проекте `agent-kit-cargo`, чтобы экспорт `./cargo` пакета, `tools/cargo-mark.mjs` и 13 внутренних импортов
   пакета не менялись; первый план ветки называл 0 → 0, одобренный — 0 → 1. Affected stage of the plan: 1.
 - **Приёмник берёт формат груза по своему псевдониму `@rt-tools/agent-kit-cargo`, а не по `@rt-tools/agent-kit/cargo`**
-  — отступление от строки Bounds плана «путь импорта `@rt-tools/agent-kit/cargo` не меняется». Проверка связей
+  — отказ от строк Bounds и Dependencies плана: «путь импорта `@rt-tools/agent-kit/cargo` не меняется», «приёмник
+  импортирует `@rt-tools/agent-kit/cargo`», место — `tsconfig.base.json`. Проверка связей
   судит псевдоним по базе ветки: старое имя вело в `src/lib/cargo.ts`, и импорт нового файла под старым именем
   она считала обходом входа пакета. Новое имя — имя проекта nx, как у других проектов; опубликованный экспорт
   `./cargo` пакета не меняется. Affected stage of the plan: 1.
@@ -153,7 +167,12 @@ Rewritten by every session, not appended to.
   файл `dist/apps/message-bus/main.js` называет `agent-kit-cargo` только в комментарии. Находка о старом имени
   скрипта стенда в проверке занятости: main сам перейдёт на новое имя после слияния эпика. Находка о пути
   `${BASH_SOURCE[0]%/*}`: файл везде подключают с путём. Подготовка базы и браузера внутри целей и цена кита
-  для `test-hooks` уходят в RT-4046: там одна команда зовёт цели без шагов CI вокруг.
+  для `test-hooks` уходят в RT-4046: там одна команда зовёт цели без шагов CI вокруг; обе записаны в B2 плана
+  эпика.
+- **Второй круг ревью: сценарии дерева идут один раз и по базе** — цель `test-hooks` корня берёт
+  `RT_AFFECTED_BASE`, а без неё `RT_SUITES_BASE` набора; строка `nx affected -t test-hooks` набора исключает
+  `@rt/workspace`: сценарии дерева уже идут строкой `tools/tests/run.sh`. База, которую копия не читает, в
+  `tools/tests/run.sh` запускает все сценарии, а не ни одного. Affected stage of the plan: 2.
 
 ## Sessions
 
@@ -172,49 +191,3 @@ Rewritten by every session, not appended to.
 - Проверка связей отказала на импорте формата груза мимо входа пакета: старый псевдоним судится по базе
   ветки. Приёмник переведён на псевдоним `@rt-tools/agent-kit-cargo`; `check-coupling` — код 0, мимо входа 78 → 78.
 
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-4045-heavy-checks-nx-targets
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 3 of 3 — Ссылки, замер, проверка
-- **Next step:** шаг 3.1 — ссылки на перенесённые скрипты во всём дереве, пересборка `graphify-out`
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-4045-heavy-checks-nx-targets/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M .claude/rt-kit/assignments.md
- M package.json
-?? apps/kit-ai-queue-page/graphify-out/
-?? docs/plans/judge-model-and-icon-font.md
-?? docs/tasks/RT-4046-one-affected-command/
-?? docs/tasks/RT-4047-nightly-full-run/
-?? projects/ai-chat-protocol/graphify-out/
-```
-
-### Commits over the main branch
-
-```
-c0a10b43a build(rt:message-bus): приёмник берёт формат груза по псевдониму проекта agent-kit-cargo
-27edbc786 build(rt:message-bus): ссылки на перенесённые скрипты, замер сценариев дерева для вехи G
-59c86879d build(rt:message-bus): тяжёлые проверки стали целями nx своих проектов
-d5f2411ba docs(rt:message-bus): план RT-4045 одобрен, первый этап начат
-2ffa105cb docs(rt:message-bus): план задачи RT-4045 — проверки шагов 1.6 и 3.3 красные до работы
-07885d651 docs(rt:message-bus): план задачи RT-4045 — признаки по второму чтению ролей
-4cfd599c6 docs(rt:message-bus): план задачи RT-4045 по замечаниям ролей
-bc228b204 docs(rt:message-bus): план задачи RT-4045 — тяжёлые проверки стали целями nx
-8872b9ce7 docs(rt:message-bus): записи архива старше недели убраны (RT-4044)
-b015a7928 docs(rt:message-bus): план эпика RT-4044 — выбор сценариев хуков по всему пакету
-… and 2 more
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.

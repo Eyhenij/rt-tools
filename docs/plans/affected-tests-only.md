@@ -42,7 +42,7 @@
   --affected --files=<файл>` с одним флагом `-t` на каждую цель (nx читает слово после `-t` как одну цель, а
   следующие слова — как имена проектов): `projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts`
   с `-t visual` даёт `@rt-tools/ui-kit-v2`; `prisma/schema.prisma` с `-t schema-drift` и с `-t image` даёт
-  `message-bus`; `deploy/message-bus.Dockerfile` с `-t image` даёт `message-bus`; `tools/visual-gate.mjs` с
+  `message-bus`; `deploy/message-bus.Dockerfile` с `-t image` даёт `message-bus`; `tools/visual/visual-gate.mjs` с
   `-t visual` даёт проект снимков; `projects/agent-kit/assets/checks/flow-guard.mjs` с `-t e2e` — сегодня
   `message-bus-admin-e2e` — после задачи пуст, и так же пуст с `-t image`, `-t visual`, `-t schema-drift`.
   Отступления RT-4045: цель `visual` стоит у проекта скриптов снимков `visual-tests` (`tools/visual`), и
@@ -52,7 +52,7 @@
   `prisma.config.ts`, `stylelint.config.js`, `eslint.config.mjs` и разложенной проверки
   `tools/check-schema-drift.mjs`: они остаются в корневом проекте без тяжёлых целей. Приёмник берёт формат груза
   по новому псевдониму `@rt-tools/agent-kit-cargo`, а не по `@rt-tools/agent-kit/cargo`: проверка связей судит
-  старый псевдоним по базе ветки и новый файл под ним считает импортом мимо входа. Экспорт `./cargo`
+  старый псевдоним по базе ветки и новый файл под ним считает импортом мимо входа. Экспорт «./cargo»
   опубликованного пакета не меняется. Цель `test-hooks` корня выбирает сценарии дерева по базе из
   `RT_AFFECTED_BASE`: корень владеет каждым файлом вне проектов, и без базы правка доков гнала бы все сценарии.
 - **B2 (RT-4046):** набор перед отправкой и CI зовут одну новую команду `pnpm run test:affected -- --base=<база>`
@@ -74,7 +74,11 @@
   больше 0 и меньше 203 (сегодня 0, то есть все 203); для `projects/ui-kit-v2/README.md`,
   `projects/ui-kit-v2/docs/Colors.mdx` и `projects/ui-kit-v2/src/lib/components/CONTEXT.md` список задач
   `--graph=stdout` не содержит `e2e` и `image`; настоящий запуск на правке одной истории кита печатает у снимков
-  «снять: 1 из N».
+  «снять: 1 из N». Из ревью RT-4045 сюда переходят два условия. Первое: цели сами готовят то, что сегодня
+  готовит шаг CI вокруг них: `message-bus-admin-e2e:e2e` поднимает базу (`docker compose up -d db`),
+  `visual-tests:visual` и `auth-example-e2e:e2e` ставят браузер (`playwright install chromium`). Второе:
+  `test-hooks` корня идёт на любой правке кита и входа через неявные зависимости корня, и общая команда выбирает
+  его сценарии по базе.
 - **B3 (RT-4047):** полный набор — `nx run-many` тех же целей, что в B2, без базы (без `serve`, `storybook`,
   `nx-release-publish` и `local-registry`) — идёт раз в ночь по расписанию на `main` и по кнопке;
   красная ночь открывает карточку на доске. Раннер — Mac владельца: сон машины включён (`pmset -g`: sleep 1), не

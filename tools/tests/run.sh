@@ -26,6 +26,11 @@ unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OB
 unset ${!RT_HOOK_@} CLAUDE_PROJECT_DIR
 
 suites="$(ls *.test.sh)"
+if [ -n "${RT_SUITES_BASE:-}" ] && ! git rev-parse -q --verify "$RT_SUITES_BASE^{commit}" >/dev/null 2>&1; then
+    # A base this copy cannot read selects nothing; an empty pick would pass the step without a set.
+    echo "the base $RT_SUITES_BASE is not readable here: every set runs"
+    RT_SUITES_BASE=''
+fi
 if [ -n "${RT_SUITES_BASE:-}" ]; then
     picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...HEAD" 2>/dev/null | bash ./select.sh)"
     case "$picked" in

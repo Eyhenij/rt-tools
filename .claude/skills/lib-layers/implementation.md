@@ -62,7 +62,7 @@ silent about.
   breaks dead-code elimination at the consumer.
 - The cargo shape known to both sides of the intake is declared in the package, in the nx project
   `agent-kit-cargo`, and the receiver takes it from the source by the alias
-  `@rt-tools/agent-kit-cargo`; the published `./cargo` export of the package stays for outside
+  `@rt-tools/agent-kit-cargo`; the published "./cargo" export of the package stays for outside
   consumers. There is deliberately no re-export of it from the receiver lib: a symbol is imported
   where it is declared, and the permission for that alias is written out as a line in the root
   linter config.
