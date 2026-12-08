@@ -18,7 +18,10 @@ export namespace IRtAsideHeader {
         appearance?: IRtTag.Appearance;
         /** Шаг скругления метки. Пусто — `md`. */
         radius?: TRtRadius | null;
-        /** Префикс-иконка. */
+        /**
+         * Префикс-иконка.
+         * @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         icon?: IRtIcon.Name | null;
         /** Префикс-иконка строкой; сильнее `icon`, пустая строка снимает иконку. */
         glyph?: string;

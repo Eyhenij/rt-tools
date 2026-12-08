@@ -185,6 +185,7 @@ export class RtToasterComponent {
             filled: event.payload.filled,
             duration: event.payload.duration,
             progress: event.payload.progress,
+            // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
             icon: event.payload.icon,
             glyph: event.payload.glyph,
             onDismiss: event.payload.onDismiss,

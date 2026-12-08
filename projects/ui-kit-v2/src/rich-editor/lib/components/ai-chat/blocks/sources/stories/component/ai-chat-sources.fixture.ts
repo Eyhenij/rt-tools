@@ -12,23 +12,23 @@ export interface IAiChatSourcesCase {
 const SALES: IRtAiChat.SourceItem = {
     title: 'Отчёт «Продажи»',
     detail: 'Ноябрь 2026 · все филиалы',
-    icon: 'chart-bar',
+    glyph: 'chart-bar',
     url: '/reports/sales',
 };
 const BOOKINGS: IRtAiChat.SourceItem = {
     title: 'Таблица броней',
     detail: 'Страница 3 · фильтр: активные',
-    icon: 'table',
+    glyph: 'table',
     url: '/bookings',
 };
-const CONTRACT: IRtAiChat.SourceItem = { title: 'Договор аренды.pdf', icon: 'file-pdf', url: '/files/contract' };
-const STOCK: IRtAiChat.SourceItem = { title: 'Склад (внутренний учёт)', detail: 'Обновлено вчера', icon: 'database' };
+const CONTRACT: IRtAiChat.SourceItem = { title: 'Договор аренды.pdf', glyph: 'file-pdf', url: '/files/contract' };
+const STOCK: IRtAiChat.SourceItem = { title: 'Склад (внутренний учёт)', detail: 'Обновлено вчера', glyph: 'database' };
 
 /** Длинные название и уточнение макета: оба обрезаются многоточием в одной строке. */
 const LONG: IRtAiChat.SourceItem = {
     title: 'Очень длинное название источника, которое не помещается в одну строку блока и в колонке чтения тоже',
     detail: 'Очень длинное уточнение источника: период, фильтры, страница и ещё несколько условий выборки данных',
-    icon: 'file',
+    glyph: 'file',
     url: '/reports/long',
 };
 
@@ -61,7 +61,7 @@ export const AI_CHAT_SOURCES_PARTS_CASES: readonly IAiChatSourcesCase[] = [
     {
         name: 'значок вне набора — file',
         width: 328,
-        blocks: [sources([{ title: 'Прочее', icon: 'no-such-icon-name', url: '/other' }])],
+        blocks: [sources([{ title: 'Прочее', glyph: 'no-such-icon-name', url: '/other' }])],
         open: true,
     },
     { name: 'длинные название и уточнение', width: 328, blocks: [sources([LONG])], open: true },

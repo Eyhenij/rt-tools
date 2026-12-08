@@ -486,7 +486,7 @@ export class TestRtChatMatrixComponent {
     public readonly signCases: readonly { name: string; sign: IRtServiceLogo.Item | null; subtitle: string }[] = [
         { name: 'без знака', sign: null, subtitle: '' },
         { name: 'знак картинкой', sign: PLACEHOLDER_MARK_BLOCK, subtitle: '' },
-        { name: 'сайт — значок кита', sign: { icon: 'globe', label: 'Сайт' }, subtitle: '' },
+        { name: 'сайт — значок кита', sign: { glyph: 'globe', label: 'Сайт' }, subtitle: '' },
         { name: 'строка под заголовком', sign: PLACEHOLDER_MARK_BLOCK, subtitle: 'WhatsApp · +66 81 234 5678' },
     ];
 

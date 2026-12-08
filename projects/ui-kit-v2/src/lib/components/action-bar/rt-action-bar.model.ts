@@ -19,6 +19,7 @@ export namespace IRtActionBar {
      */
     export interface Action {
         readonly label: string;
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         readonly icon?: IRtIcon.Name;
         /**
          * Значок строкой вместо имени кита: рисуется так же, как вход `glyph` у `rt-icon` — имя

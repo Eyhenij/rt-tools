@@ -54,7 +54,10 @@ export namespace INotification {
         readonly duration?: number | null;
         /** Полоса срока под тостом: сжимается вместе с таймером и встаёт вместе с ним. */
         readonly progress?: boolean;
-        /** Свой значок вместо значка severity; `null` — тост без значка. */
+        /**
+         * Свой значок вместо значка severity; `null` — тост без значка.
+         * @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         readonly icon?: IRtIcon.Name | null;
         /** Свой значок строкой; сильнее `icon`, пустая строка — тост без значка. */
         readonly glyph?: string;

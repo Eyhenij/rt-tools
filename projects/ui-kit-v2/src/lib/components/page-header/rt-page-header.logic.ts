@@ -109,6 +109,7 @@ export function toEntry(item: IRtPageHeader.Item): IRtPageHeaderView.Entry {
     return {
         id: item.id,
         label: item.label,
+        // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
         icon: rtIconPlace(item.icon, item.glyph),
         route: item.route ?? '',
         routerLinkActiveExact: item.routerLinkActiveExact === true,
@@ -122,6 +123,7 @@ function toGroup(group: IRtPageHeader.Group): IRtPageHeaderView.Group {
     return {
         id: group.id,
         label: group.label ?? '',
+        // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
         icon: rtIconPlace(group.icon, group.glyph),
         items: group.items.map(toEntry),
     };

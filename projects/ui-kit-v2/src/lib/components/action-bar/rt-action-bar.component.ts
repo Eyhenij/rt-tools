@@ -92,6 +92,7 @@ export class RtActionBarComponent {
      */
     protected readonly actions: Signal<readonly IActionView[]> = computed((): readonly IActionView[] =>
         this.config().actions.map((action: IRtActionBar.Action): IActionView => {
+            // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
             const withIcon: boolean = rtIconPlace(action.icon, action.glyph) !== null;
             return { action, modifiers: { danger: action.look === 'danger', withIcon }, ariaLabel: withIcon ? action.label : null };
         })

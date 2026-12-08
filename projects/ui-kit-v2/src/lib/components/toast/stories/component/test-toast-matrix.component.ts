@@ -343,12 +343,12 @@ export class TestRtToastMatrixComponent {
     ];
 
     public readonly optionCases: readonly { name: string; toast: IRtToaster.Toast }[] = [
-        { name: 'свой значок', toast: { id: 11, severity: 'info', message: 'Новое сообщение в чате', icon: 'bell' } },
+        { name: 'свой значок', toast: { id: 11, severity: 'info', message: 'Новое сообщение в чате', glyph: 'bell' } },
         { name: 'без значка', toast: { id: 12, severity: 'success', message: TOAST_MESSAGE, icon: null } },
         { name: 'с полосой срока', toast: { id: 13, severity: 'warning', message: 'Сессия скоро закончится', progress: true } },
         {
             name: 'залитый со своим значком',
-            toast: { id: 14, severity: 'success', message: 'Оплата прошла', filled: true, icon: 'star' },
+            toast: { id: 14, severity: 'success', message: 'Оплата прошла', filled: true, glyph: 'star' },
         },
     ];
 

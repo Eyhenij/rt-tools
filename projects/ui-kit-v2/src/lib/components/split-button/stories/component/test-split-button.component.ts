@@ -34,8 +34,8 @@ export class TestRtSplitButtonComponent {
      * без единой строки, то есть показывала отсутствие меню вместо меню.
      */
     public menuItems: readonly IRtSplitButton.MenuItem[] = [
-        { value: 'draft', label: 'Сохранить черновик', icon: 'ico-edit' },
-        { value: 'copy', label: 'Сохранить копию', icon: 'ico-copy' },
+        { value: 'draft', label: 'Сохранить черновик', glyph: 'ico-edit' },
+        { value: 'copy', label: 'Сохранить копию', glyph: 'ico-copy' },
         { value: 'template', label: 'Сохранить как шаблон', disabled: true },
     ];
     public theme: IRtSplitButton.Theme = 'primary';

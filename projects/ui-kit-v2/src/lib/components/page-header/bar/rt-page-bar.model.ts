@@ -5,6 +5,7 @@ export namespace IRtPageBar {
     /**
      * Действие страницы: кнопка с иконкой в ряду, строка меню в узком виде. Иконка задаётся
      * именем кита `icon` или строкой `glyph`; строка сильнее.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
      */
     export type Action = TRtIconBy<IRtIcon.Name> & {
         readonly id: string;

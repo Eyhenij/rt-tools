@@ -17,6 +17,7 @@ export namespace IRtSpeedMenu {
     /**
      * Одно действие меню. Значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая
      * снимает значок. Имя кита рисуется рисунком, другое — лигатурой шрифта Material.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
      */
     export type Action = TRtIconBy<string> & {
         /** Что уходит выходом `actionSelect` при выборе. */

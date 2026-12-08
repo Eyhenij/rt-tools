@@ -18,10 +18,10 @@ const PERIOD: ReadonlyArray<IRtToggleButtonGroup.Option> = [
 ];
 
 const FORMATS: ReadonlyArray<IRtToggleButtonGroup.Option> = [
-    { value: 'pdf', label: 'PDF', icon: 'attach-pdf' },
-    { value: 'xlsx', label: 'Excel', icon: 'attach-xlsx-xls' },
-    { value: 'docx', label: 'Word', icon: 'attach-docx-doc' },
-    { value: 'zip', label: 'Архив', icon: 'attach-zip-rar' },
+    { value: 'pdf', label: 'PDF', glyph: 'attach-pdf' },
+    { value: 'xlsx', label: 'Excel', glyph: 'attach-xlsx-xls' },
+    { value: 'docx', label: 'Word', glyph: 'attach-docx-doc' },
+    { value: 'zip', label: 'Архив', glyph: 'attach-zip-rar' },
 ];
 
 const DAYS: ReadonlyArray<IRtToggleButtonGroup.Option> = [

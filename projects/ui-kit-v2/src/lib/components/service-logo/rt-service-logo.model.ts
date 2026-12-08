@@ -18,6 +18,7 @@ export namespace IRtServiceLogo {
     /**
      * Знак значком — у способа без своей компании: перевод, наличные. Значок задаётся именем кита
      * `icon` или строкой `glyph`; строка сильнее.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
      */
     export type IconItem = TRtIconBy<IRtIcon.Name> & {
         /** Имя службы — его читает экранный диктор. */

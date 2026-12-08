@@ -25,9 +25,11 @@ interface IRtServiceLogoMark {
 }
 
 function toMark(item: IRtServiceLogo.Item): IRtServiceLogoMark {
-    return 'src' in item
-        ? { label: item.label, src: item.src, icon: null }
-        : { label: item.label, src: null, icon: rtIconPlace(item.icon, item.glyph) };
+    if ('src' in item) {
+        return { label: item.label, src: item.src, icon: null };
+    }
+    // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
+    return { label: item.label, src: null, icon: rtIconPlace(item.icon, item.glyph) };
 }
 
 /**

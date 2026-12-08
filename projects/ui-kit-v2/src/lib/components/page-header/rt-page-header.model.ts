@@ -18,7 +18,10 @@ export namespace IRtPageHeader {
     export interface Item {
         readonly id: string;
         readonly label: string;
-        /** У пункта панели иконку носит заголовок его группы, а не он сам. */
+        /**
+         * У пункта панели иконку носит заголовок его группы, а не он сам.
+         * @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         readonly icon?: IRtIcon.Name;
         /** Иконка строкой; сильнее `icon`, пустая строка снимает иконку. */
         readonly glyph?: string;
@@ -54,6 +57,7 @@ export namespace IRtPageHeader {
     export interface Group {
         readonly id: string;
         readonly label?: string;
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         readonly icon?: IRtIcon.Name;
         /** Иконка заголовка строкой; сильнее `icon`, пустая строка снимает иконку. */
         readonly glyph?: string;

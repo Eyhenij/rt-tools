@@ -41,6 +41,7 @@ export namespace IRtSideMenu {
     export interface Item {
         id: string | number;
 
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         icon?: string;
         /** Значок пункта строкой; сильнее `icon`, пустая строка снимает значок. */
         glyph?: string;

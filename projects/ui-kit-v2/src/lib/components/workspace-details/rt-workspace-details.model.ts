@@ -81,7 +81,10 @@ export namespace IRtWorkspaceDetails {
         text: string;
     }
 
-    /** Действие подвала: значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая снимает значок. */
+    /**
+     * Действие подвала: значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая снимает значок.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
+     */
     export type Action = TRtIconBy<string> & {
         id: string;
         label: string;

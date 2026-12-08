@@ -54,13 +54,19 @@ export namespace IRtKitConfig {
      * названия; поиск и пустой результат есть только у поля выбора записей.
      */
     export interface DynamicSelector {
-        /** Значок кнопки приглашения. Умолчание кита — кнопка без значка. */
+        /**
+         * Значок кнопки приглашения. Умолчание кита — кнопка без значка.
+         * @deprecated Задайте `invitationButtonGlyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         invitationButtonIcon?: IRtIcon.Name | null;
         /** Значок кнопки приглашения строкой; сильнее `invitationButtonIcon`. Вход компонента сильнее обоих. */
         invitationButtonGlyph?: string;
         /** Вид кнопки приглашения. Умолчание кита — `outlined`. */
         invitationButtonAppearance?: IButton.Appearance;
-        /** Значок кнопки «Очистить список». Умолчание кита — `close`. */
+        /**
+         * Значок кнопки «Очистить список». Умолчание кита — `close`.
+         * @deprecated Задайте `clearGlyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         clearIcon?: IRtIcon.Name;
         /** Значок кнопки «Очистить список» строкой; сильнее `clearIcon`. Вход компонента сильнее обоих. */
         clearGlyph?: string;

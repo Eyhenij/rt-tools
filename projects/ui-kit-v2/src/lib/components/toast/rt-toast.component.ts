@@ -34,6 +34,7 @@ import { RtProgressBarComponent } from '@rt-tools/ui-kit-v2/progress-bar';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+// eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
 import { RT_TOAST_DATA, RT_TOAST_SEVERITY_GLYPHS, RT_TOAST_SEVERITY_ICONS, RT_TOASTER_GAP_PX, IRtToaster } from './rt-toaster.model';
 
 /** Что нужно своему компоненту тоста: данные и ручка. Меняются они реже прочих полей тоста. */
@@ -87,6 +88,7 @@ export class RtToastComponent implements AfterViewInit, OnDestroy {
         }
     );
 
+    // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
     readonly #severityIcons: Readonly<Record<INotification.Severity, IRtIcon.Name>> = inject(RT_TOAST_SEVERITY_ICONS);
     readonly #severityGlyphs: Readonly<Partial<Record<INotification.Severity, string>>> | null = inject(RT_TOAST_SEVERITY_GLYPHS, {
         optional: true,
@@ -136,7 +138,9 @@ export class RtToastComponent implements AfterViewInit, OnDestroy {
      */
     protected readonly icon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
         const toast: IRtToaster.Toast = this.toast();
+        // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
         if (toast.glyph !== undefined || toast.icon !== undefined) {
+            // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
             return rtIconPlace(toast.icon, toast.glyph);
         }
         return rtIconPlace(this.#severityIcons[toast.severity], this.#severityGlyphs?.[toast.severity]);

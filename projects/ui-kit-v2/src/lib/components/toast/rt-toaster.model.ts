@@ -9,6 +9,7 @@ export const RT_TOASTER_GAP_PX: number = 14;
 /**
  * Значки severity у тоста. Приложение подменяет карту целиком — например, на имена
  * Material, — а тост со своим `icon` берёт свой значок мимо карты.
+ * @deprecated Задайте `RT_TOAST_SEVERITY_GLYPHS`; токен снимается не раньше следующей минорной версии после выпуска с RT-3872.
  */
 export const RT_TOAST_SEVERITY_ICONS: InjectionToken<Readonly<Record<INotification.Severity, IRtIcon.Name>>> = new InjectionToken<
     Readonly<Record<INotification.Severity, IRtIcon.Name>>
@@ -55,6 +56,7 @@ export namespace IRtToaster {
         readonly filled?: boolean;
         readonly duration?: number | null;
         readonly progress?: boolean;
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         readonly icon?: IRtIcon.Name | null;
         /** Свой значок строкой; сильнее `icon`, пустая строка снимает значок. */
         readonly glyph?: string;

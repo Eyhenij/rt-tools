@@ -17,9 +17,9 @@ interface ISectionNavCase {
 }
 
 const ITEMS: readonly IRtSectionNav.Item[] = [
-    { id: 'overview', icon: 'ico-listing', label: 'Обзор', active: true },
-    { id: 'members', icon: 'ico-users', label: 'Участники', active: false },
-    { id: 'settings', icon: 'ico-settings', label: 'Настройки', active: false },
+    { id: 'overview', glyph: 'ico-listing', label: 'Обзор', active: true },
+    { id: 'members', glyph: 'ico-users', label: 'Участники', active: false },
+    { id: 'settings', glyph: 'ico-settings', label: 'Настройки', active: false },
 ];
 
 /**
@@ -150,8 +150,8 @@ export class TestRtSectionNavMatrixComponent {
             name: 'пять плиток',
             items: [
                 ...ITEMS,
-                { id: 'billing', icon: 'wallet', label: 'Оплата', active: false },
-                { id: 'logs', icon: 'list', label: 'Журнал', active: false },
+                { id: 'billing', glyph: 'wallet', label: 'Оплата', active: false },
+                { id: 'logs', glyph: 'list', label: 'Журнал', active: false },
             ],
         },
     ];
@@ -160,7 +160,7 @@ export class TestRtSectionNavMatrixComponent {
         { name: 'пустой набор', items: [] },
         {
             name: 'длинная подпись',
-            items: [{ id: 'long', icon: 'ico-settings', label: 'Настройки уведомлений и рассылок', active: true }],
+            items: [{ id: 'long', glyph: 'ico-settings', label: 'Настройки уведомлений и рассылок', active: true }],
         },
     ];
 

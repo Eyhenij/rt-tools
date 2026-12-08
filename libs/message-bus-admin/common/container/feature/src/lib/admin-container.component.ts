@@ -68,7 +68,7 @@ export class AdminContainerComponent {
     protected readonly sections: Signal<ReadonlyArray<IRtPageHeader.Item>> = computed(() =>
         ADMIN_MENU.filter((item: IAdminMenuItem): boolean => this.#store.allows(item.right)).map((item: IAdminMenuItem) => ({
             id: item.path,
-            icon: item.icon,
+            glyph: item.icon,
             label: this.#text.text(item.title),
             route: item.path,
         }))

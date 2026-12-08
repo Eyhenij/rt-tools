@@ -9,6 +9,9 @@
 - **rt:ui-kit-v2:** из `@rt-tools/ui-kit-v2/icon` вышли `rtIconPlace`, `rtGlyphPlace` и `IRtIconPlace` — правило места значка для своих компонентов приложения. У `IRtThreadList.PreviewRow` поле `icon` стало `IRtIcon.Name | null`, добавлено необязательное `glyph` (RT-3084)
 - **rt:ui-kit-v2:** размер и цвет значка начала у `rt-select`, `rt-multiselect`, `rt-autocomplete` и `rt-input-number` задают свойства `--rt-field-icon-size` и `--rt-field-icon-color`; по умолчанию они равны ступени `sm` и приглушённому тону, вид прежний (RT-3084)
 - **rt:ui-kit-v2:** у 32 строчных имён кита нет знака в шрифте Material, и по стратегии `font` такое имя теперь рисуется рисунком кита, а не буквами. Это `at`, `bell`, `bot`, `briefcase`, `building`, `burger`, `calendar`, `clock`, `clone`, `comments`, `desktop`, `enter`, `file`, `groupen`, `hashtag`, `heart`, `images`, `microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`, `stock`, `tags`, `telegram`, `ticket`, `unlock`, `users`, `video`. Другие 31 строчное имя знак имеют и по `font` рисуются лигатурой, как прежде. Это `bolt`, `book`, `box`, `camera`, `cloud`, `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`, `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`, `stop`, `tablet`, `wallet`, `warning`, `wifi` (RT-3084)
+- **rt:ui-kit-v2:** у каждого поля значка в данных и в настройках кита есть поле-строка рядом. Обычно это `glyph`; у даты сообщения чата — `dateGlyph`, у настроек выбора из списка — `invitationButtonGlyph` и `clearGlyph`. У настроек бокового меню рядом с `icons` стоит `glyphs`, у тоста рядом с токеном `RT_TOAST_SEVERITY_ICONS` — токен `RT_TOAST_SEVERITY_GLYPHS`. Строка побеждает старое поле и рисуется по стратегии значка, пустая снимает значок. Пункт без строки рисуется как прежде: данные, сохранённые приложением, после обновления выглядят так же. Таблица пар — в разделе устаревшего ниже (RT-3872)
+- **rt:ui-kit-v2:** из `@rt-tools/ui-kit-v2/icon` вышли трубы `rtIconPlace` и `rtGlyphPlace` для шаблонов и тип `TRtIconBy<TOld>`. Пункт, чей значок был обязательным полем `icon`, теперь задаётся любым из двух полей. Это `IRtSectionNav.Item`, `IRtPageBar.Action` и `IRtServiceLogo.IconItem` с `TRtIconBy<IRtIcon.Name>`, а также `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action` и `iconButton` пункта бокового меню с `TRtIconBy<string>`. Из интерфейсов они стали типами (RT-3872)
+- **rt:ui-kit-v2:** настройки выбора из списка читаются в порядке: строка на входе, имя на входе, строка настроек, имя настроек. Строка настроек берётся, пока вход держит своё умолчание (RT-3872)
 
 ### Code Refactoring
 
@@ -42,6 +45,25 @@
 | `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `invitationButtonIcon` | `invitationButtonGlyph`  |
 | `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `clearIcon`            | `clearGlyph`             |
 | `rt-thread-list`, `rt-ai-chat`                                                                   | `emptyPreviewIcons`    | `emptyPreviewGlyphs`     |
+
+- **rt:ui-kit-v2:** старые поля значка в данных и настройках кита устарели. Они снимаются не раньше следующей минорной версии после выпуска, в котором вышла RT-3872. Скрипт `migrations/rename-icon-names.mjs` поля не переписывает (RT-3872)
+- **rt:ui-kit-v2:** у `rt-action-bar` и `rt-toggle-button-group` при обоих заданных полях пункта теперь рисуется `glyph`, а не `icon`: одно правило для всех полей данных. Вид меняется только у пункта, где заданы оба поля (RT-3872)
+- **rt:ui-kit-v2:** у шести пунктов типа `TRtIconBy` чтение `item.icon` даёт прежний тип поля или `undefined`. Код, который кладёт его в переменную типа имени без проверки, перестаёт собираться: проверьте `undefined` или читайте `glyph` (RT-3872)
+
+| Данные или настройка                                                   | Старое поле                         | Поле-строка                           |
+| ---------------------------------------------------------------------- | ----------------------------------- | ------------------------------------- |
+| `IRtSectionNav.Item`, `IRtPageBar.Action`, `IRtServiceLogo.IconItem`   | `icon`                              | `glyph`                               |
+| `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action`                    | `icon`                              | `glyph`                               |
+| `IRtSideMenu.Item` и его `iconButton`                                  | `icon`                              | `glyph`                               |
+| `IRtSplitButton.MenuItem`, `IRtPageHeader.Item`, `IRtPageHeader.Group` | `icon`                              | `glyph`                               |
+| `IRtActionBar.Action`, `IRtToggleButtonGroup.Option`                   | `icon`                              | `glyph` (был, теперь сильнее)         |
+| `IRtFilterControl.Option`, `IRtAsideHeader.Badge`                      | `icon`                              | `glyph`                               |
+| `IRtToaster.Toast`, `INotification.Payload`                            | `icon`                              | `glyph`                               |
+| `IRtChat.Message`                                                      | `dateIcon`                          | `dateGlyph`                           |
+| `IRtAiChat.LinkBlock`, `IRtAiChat.SourceItem`, схемы этих блоков       | `icon`                              | `glyph`                               |
+| токен значков severity тоста                                           | `RT_TOAST_SEVERITY_ICONS`           | `RT_TOAST_SEVERITY_GLYPHS`            |
+| `IRtSideMenuSettingsConfig`                                            | `icons`                             | `glyphs`                              |
+| `IRtKitConfig.DynamicSelector`                                         | `invitationButtonIcon`, `clearIcon` | `invitationButtonGlyph`, `clearGlyph` |
 
 # [0.59.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.58.0...rt-ui-kit-v2%400.59.0) (2026-12-04)
 
