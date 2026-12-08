@@ -3,6 +3,8 @@
 mod answers;
 mod branch_run;
 mod command_line;
+mod decide_table;
+mod decide_walk;
 mod dispatch;
 mod hook_map;
 mod input;
