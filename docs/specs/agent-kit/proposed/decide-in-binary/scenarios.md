@@ -115,7 +115,8 @@ Not covered: the binary decider comes with this task.
 
 Given the table of the package
 When the binary and `decide.mjs` are each asked every row and every state of it
-Then every decision, move, text and closing-words flag is equal byte for byte
+Then every decision, move, text and closing-words flag is equal byte for byte, and the check prints the
+commit of the `decide.mjs` it compared against
 
 Not covered: the binary decider comes with this task.
 
@@ -320,3 +321,96 @@ Then the refusal is built from the reason `stub`, and an edit that needs no hand
 binary
 
 Not covered: the subcommands come with this task.
+
+### SC-AK-2491 — the conscience guard asks `stop` without node
+
+Given stand-ins for `node`, `jq` and `sed` first in `PATH`, a finding of the conscience that stands,
+and a conversation record where the owner's stop stands
+When `conscience-guard.sh` judges the end of a turn
+Then it exits 0 as today, and the stand-ins record no start of node inside the call of `stop`
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2492 — the guard of the course of work judges a done mark without node
+
+Given stand-ins for `node`, `jq` and `sed` first in `PATH`, and a plan with checks
+When `flow-step-guard.sh` judges an edit that marks a step done without a green mark
+Then the refusal carries today's reason word for word, and the stand-ins record no start of node
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2493 — a laid tree decides and guards without node
+
+Given a laid tree: the hooks in `.claude/hooks`, the table in `tools/decision-table.json` with its
+layout header, and the description under `tools/task-flow/` with its header
+When a hook that decides by the table refuses a call, and `guard` judges a done mark without a green
+mark
+Then the refusal is today's, `guard` judges with no hand-off, and no node is started
+
+Not covered: the binary comes with this task.
+
+### SC-AK-2494 — a record line that is not JSON is skipped by `stop`
+
+Given a conversation record with a line that is not JSON before the owner's stop word
+When `rt-kit stop` reads the hook input
+Then it prints `{"stands":true,"by":"word"}` and exits 0
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2495 — with no conversation record the owner's stop does not stand
+
+Given a hook input whose `transcript_path` names no file
+When `rt-kit stop` reads it
+Then it prints `{"stands":false,"by":null}` and exits 1
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2496 — params that are not JSON let the action through
+
+Given the facts of a refusal row and params that are not JSON
+When a hook calls `rt_decide`
+Then nothing is printed and `rt_decide` returns 0
+
+Not covered: the binary decider comes with this task.
+
+### SC-AK-2497 — an override that does not build leaves `stop` on the package description
+
+Given a tree override of the description that does not build, and a record where the owner's stop
+stands
+When `rt-kit stop` reads the hook input
+Then it answers as with no override, and the error stream gets today's line about the override
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2498 — a source that is not the package's is a hand-off under `guard`
+
+Given a tree override that names a source the package does not have
+When `rt-kit guard` reads an edit
+Then the engine's `guard` runs on node whole and its answer is printed word for word
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2499 — a broken step run is a hand-off under `stop`
+
+Given the record of a broken step run with its folder put back
+When `rt-kit stop` reads the hook input
+Then the engine's `stop` runs on node whole and its line and code are printed word for word
+
+Not covered: the subcommand comes with this task.
+
+### SC-AK-2500 — the input of the decider falls back to `RT_HOOK_INPUT`
+
+Given `RT_HOOK_INPUT` holds a hook input whose call fits a class of the hook
+When a hook calls `rt_decide` with the action `?<action>` and no sixth argument
+Then the decision is the one the same input gives as the sixth argument
+
+Not covered: the binary decider comes with this task.
+
+### SC-AK-2501 — the probe is asked once per binary
+
+Given a binary that answers its probe, and stand-ins counting its starts
+When two decisions run one after the other, and then the binary is replaced by a newer file
+Then the second decision starts the binary once, with no probe, and the first decision after the
+replacement probes again
+
+Not covered: the lookup comes with this task.

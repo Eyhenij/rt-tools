@@ -75,8 +75,9 @@ There is no interface: the agent gets the same refusals, questions and turn hold
 - **`decide.sh`, `conscience-guard.sh`, `flow-step-guard.sh` and the hooks of git find the binary in
   this order:** `RT_KIT_BIN`; else `<hooks dir>/../rt-kit/bin/rt-kit`, the laid tree; else
   `${CLAUDE_PROJECT_DIR}/.claude/rt-kit/bin/rt-kit`, the root of the dispatcher.
-- **A binary is used only when it answers the probe of its subcommand.** `rt-kit decide --probe` prints
-  `rt-kit decide`; `stop` and `guard` likewise.
+- **A binary is used only when it answers `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`.**
+  The answer is kept in a marker under `.claude/rt-kit/cache/`, trusted while it is newer than the
+  binary; a replaced binary is probed again.
 - **With no binary that answers, the caller runs today's node program exactly as today:** `decide.mjs`,
   `task-flow-script.mjs stop`, `task-flow-script.mjs guard`. A missing binary is never a silent pass.
 
@@ -292,8 +293,7 @@ Several sessions on one working copy read the same table file; each decision rea
 - **The decider stays fail-open, a panic included,** as the decision table spec states. A missing
   binary falls back to node instead: the dispatcher already refuses without one, and a git hook must
   not pass silently.
-- **Parity is judged by bytes over every row and state, once against the start and then against the
-  live `decide.mjs`.** The epic changes where a check runs, never what it says.
+- **Parity is judged by bytes over every row and state, once against the start, then the live copy.**
 - **`decide.mjs` and `action-of.mjs` stay as the library of the walk until RT-4010.** Rejected:
   rewriting the walk here, the work of point B7.
 - **The record, `flow-plan.mjs written` and the night move with RT-4008; the sign is counted on the
@@ -307,7 +307,7 @@ None.
 
 ## Scenarios
 
-The scenarios SC-AK-2453 to SC-AK-2490 lie in `scenarios.md` next to it. The scenarios of the decider,
+The scenarios SC-AK-2453 to SC-AK-2501 lie in `scenarios.md` next to it. The scenarios of the decider,
 the guard of the course of work and the conscience guard already in the domain keep their numbers and
 expected answers: SC-AK-1680, SC-AK-2052, SC-AK-2069, SC-AK-1414 to SC-AK-1426, SC-AK-2043, SC-AK-2045,
 SC-AK-2013, SC-AK-2055.
