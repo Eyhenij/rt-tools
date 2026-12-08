@@ -5,7 +5,8 @@ import { RtAsideSectionComponent } from '../../../aside-section/rt-aside-section
 import { RtAsideFooterComponent } from '../../footer/rt-aside-footer.component';
 import { RtAsideHeaderComponent } from '../../header/rt-aside-header.component';
 import { RtAsideContentDirective } from '../../rt-aside-content.directive';
-import { TRtAsideContentLayout, TRtAsideSize, RtAsideComponent } from '../../rt-aside.component';
+import { RtAsideComponent } from '../../rt-aside.component';
+import { TRtAsideContentLayout, TRtAsideSize } from '../../rt-aside.model';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
