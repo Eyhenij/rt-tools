@@ -10,10 +10,14 @@ Rewritten by every session, not appended to.
 - **Done:** план одобрен 08.12 («Одобряю план RT-3962»); этап 1 — команда счёта окон, набор 13 ok, 9 шагов
   совпали; этап 2 — порядок этапа плана в текстах, 12 шагов совпали, `agent-kit:check` код 0, наборы
   `turn-exit-guard-night` 194 ok, `flow-language` 135 ok
-- **Живая проверка (08.12):** `node tools/plan-window-count.mjs --since 2026-12-01 --until 2026-12-08` по записям
-  дерева — 12 задач, больше одного окна — 0, эпик RT-4005 — 1 окно, серия `plan-drift-stop` — 0;
-  `check-file-size`, `check-specs`, `check-doc-paths` — 0 расхождений; `agent-kit:check` — код 0
-- **Next step:** первый круг ревью
+- **Живая проверка (08.12, после первого круга ревью):** `node tools/plan-window-count.mjs --since 2026-12-01
+  --until 2026-12-08` по записям дерева — 12 задач, больше одного окна — 2 (RT-3942, RT-3959), эпик RT-4005 —
+  1 окно, серия `plan-drift-stop` — 0; `check-file-size`, `check-specs`, `check-doc-paths` — 0 расхождений;
+  `agent-kit:check` — код 0. Первый запуск до SC-AK-2436 дал «0 of 12» — правило окна о новом тексте было неверным
+- **Второй круг ревью:** QA, `goal-critic`, `product-strategist` подтвердили закрытие находок первого круга,
+  блокеров нет; QA — `PLAN-DIFF … match` по `plan-diff-read`. Новое окно плана эпика — на ветке эпика после
+  слияния задачи. Набор перед отправкой — зелёный
+- **Next step:** запись архива, PR в ветку эпика
 - **PR:** not open yet
 
 ## Steps
