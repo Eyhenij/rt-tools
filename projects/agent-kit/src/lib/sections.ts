@@ -96,6 +96,73 @@ export function renderDocument(document: IDocument): string {
     return `${parts.join('\n\n')}\n`;
 }
 
+const HEADER_FENCE: string = '---';
+const FIELD_START: RegExp = /^([A-Za-z][\w-]*):/;
+
+/** Поле шапки: ключ и его строки — первая с `ключ:` и продолжения под ней. */
+interface IField {
+    readonly key: string;
+    readonly lines: string[];
+}
+
+/** Шапка `---` в начале строк: её строки и номер закрывающей, или null — шапки нет. */
+function headerOf(lines: readonly string[]): { readonly body: readonly string[]; readonly end: number } | null {
+    const end: number = lines[0] === HEADER_FENCE ? lines.indexOf(HEADER_FENCE, 1) : -1;
+
+    return end > 0 ? { body: lines.slice(1, end), end } : null;
+}
+
+function fieldsOf(body: readonly string[]): IField[] {
+    const fields: IField[] = [];
+    for (const line of body) {
+        const key: string | undefined = FIELD_START.exec(line)?.[1];
+        if (key !== undefined || fields.length === 0) {
+            fields.push({ key: key ?? '', lines: [line] });
+        } else {
+            fields[fields.length - 1].lines.push(line);
+        }
+    }
+
+    return fields;
+}
+
+/**
+ * Вступление пакета с наложенным вступлением надстройки.
+ *
+ * Надстройке, которой нужно одно поле шапки — модель роли, — нельзя копировать вводный текст
+ * ресурса: копия молча расходится с пакетом. Поэтому вступление из одной шапки сливается с шапкой
+ * пакета по полям: одноимённое замещается на месте, новое дописывается в конец шапки, шапка без
+ * полей ничего не трогает. Вступление с текстом замещает вступление пакета целиком, как раньше.
+ * Шапка над ресурсом без шапки — отказ: поле некуда положить, а терять его молча нельзя.
+ */
+export function mergedPreamble(base: string, override: string): string {
+    const lines: string[] = override.split('\n');
+    const own: ReturnType<typeof headerOf> = headerOf(lines);
+    if (!own || lines.slice(own.end + 1).some((line: string): boolean => line.trim() !== '')) {
+        return override || base;
+    }
+    const fields: IField[] = fieldsOf(own.body);
+    if (fields.length === 0) {
+        return base;
+    }
+
+    const baseLines: string[] = base.split('\n');
+    const theirs: ReturnType<typeof headerOf> = headerOf(baseLines);
+    if (!theirs) {
+        const keys: string = fields.map((field: IField): string => field.key).join(', ');
+        throw new Error(`a header-only override over a resource without a header: ${keys}`);
+    }
+
+    const merged: IField[] = fieldsOf(theirs.body);
+    for (const field of fields) {
+        const at: number = merged.findIndex((one: IField): boolean => one.key === field.key);
+        merged.splice(at === -1 ? merged.length : at, at === -1 ? 0 : 1, field);
+    }
+    const header: string[] = merged.flatMap((field: IField): string[] => field.lines);
+
+    return [HEADER_FENCE, ...header, HEADER_FENCE, ...baseLines.slice(theirs.end + 1)].join('\n');
+}
+
 /**
  * Текст пакета с наложенной надстройкой проекта.
  *
@@ -105,7 +172,8 @@ export function renderDocument(document: IDocument): string {
  * же `sync`.
  *
  * Вступление надстройки замещает вступление пакета, только если оно не пустое: у надстройки,
- * правящей один раздел, вступления нет вовсе.
+ * правящей один раздел, вступления нет вовсе. Вступление из одной шапки `---` сливается с шапкой
+ * пакета по полям — `mergedPreamble`.
  */
 export function mergeDocuments(base: IDocument, override: IDocument | null): IDocument {
     if (!override) {
@@ -138,5 +206,5 @@ export function mergeDocuments(base: IDocument, override: IDocument | null): IDo
         }
     }
 
-    return { preamble: override.preamble || base.preamble, sections };
+    return { preamble: mergedPreamble(base.preamble, override.preamble), sections };
 }

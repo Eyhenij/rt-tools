@@ -69,6 +69,53 @@ describe('mergeDocuments', () => {
     });
 });
 
+describe('mergeDocuments — шапка надстройки', () => {
+    const role: IDocument = doc('---\nname: critic\ndescription: Судит.\ntools: Read\n---\n\nТы судишь работу.\n\n## Правила\n\n- Одно.\n');
+    const preambleWith: (override: string) => string = (override: string): string => mergeDocuments(role, doc(override)).preamble;
+
+    it('шапка надстройки дописывает поле в конец шапки пакета, текст роли остаётся', () => {
+        expect(preambleWith('---\nmodel: claude-sonnet-5-5\n---\n')).toBe(
+            '---\nname: critic\ndescription: Судит.\ntools: Read\nmodel: claude-sonnet-5-5\n---\n\nТы судишь работу.'
+        );
+    });
+
+    it('одноимённое поле замещается на месте', () => {
+        expect(preambleWith('---\ndescription: Своё.\n---\n')).toBe(
+            '---\nname: critic\ndescription: Своё.\ntools: Read\n---\n\nТы судишь работу.'
+        );
+    });
+
+    it('строка без ключа относится к полю над ней', () => {
+        const merged: string = mergeDocuments(
+            doc('---\nname: critic\ndescription: >\n  Две\n  строки.\ntools: Read\n---\n\nТекст.\n'),
+            doc('---\ndescription: Одна.\n---\n')
+        ).preamble;
+
+        expect(merged).toBe('---\nname: critic\ndescription: Одна.\ntools: Read\n---\n\nТекст.');
+    });
+
+    it('вступление с текстом после шапки замещает вступление пакета целиком', () => {
+        expect(preambleWith('---\nname: own\n---\n\nСвой текст.\n')).toBe('---\nname: own\n---\n\nСвой текст.');
+    });
+
+    it('шапка без полей вступление пакета не трогает', () => {
+        expect(preambleWith('---\n---\n')).toBe(role.preamble);
+    });
+
+    it('шапка надстройки над ресурсом без шапки — отказ с именами полей', () => {
+        expect((): IDocument => mergeDocuments(doc('# Закон\n\nЗачем.\n'), doc('---\nmodel: x\n---\n'))).toThrow(
+            'a header-only override over a resource without a header: model'
+        );
+    });
+
+    it('разделы надстройки с шапкой сливаются как раньше', () => {
+        const merged: IDocument = mergeDocuments(role, doc('---\nmodel: x\n---\n\n## Правила\n\n- Своё.\n'));
+
+        expect(merged.sections).toEqual([{ heading: '## Правила', body: '- Своё.' }]);
+        expect(merged.preamble).toContain('model: x');
+    });
+});
+
 describe('renderDocument', () => {
     it('разбор и сборка возвращают тот же текст', () => {
         const text: string = '# Закон\n\nЗачем.\n\n## Статьи\n\n- Первая.\n\n## Открытые вопросы\n\n- Q-1.\n';
