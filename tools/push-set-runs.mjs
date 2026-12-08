@@ -68,7 +68,8 @@ export function runsOf(records) {
             for (const block of content.filter((one) => one.type === 'tool_result')) {
                 const id = block.tool_use_id;
                 if (pending.has(id)) {
-                    if (!block.is_error) moves.push(pending.get(id));
+                    // With the set in the same call, a code line means the set ran after the commit: the commit held.
+                    if (!block.is_error || (launches.has(id) && /^Exit code \d+/m.test(textOf(block.content)))) moves.push(pending.get(id));
                     pending.delete(id);
                 }
                 const run = launches.get(id);

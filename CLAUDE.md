@@ -98,8 +98,8 @@ node tools/role-output.mjs --roles qa-engineer,goal-critic,product-strategist --
 node tools/role-yield.mjs --since 2026-11-10 --until 2026-12-08
 
 # The runs of the push set by the journals of the main sessions of this tree's copies: per branch — runs
-# by exit code (green, stopped, not started, other, no end), minutes, repeats with no commit between them
-# and runs after a commit; the last line is `all`. A day is UTC, --until not included; it prints numbers
+# by exit code (green, stopped, not started, changed under the run, other, no end), minutes, repeats
+# with no commit between them and runs after a commit; the last line is `all`. A day is UTC, --until not included; it prints numbers
 node tools/push-set-runs.mjs --since 2026-11-10 --until 2026-12-09
 
 # Raise the applications on one's own machine. The database is needed only by the receiver;
