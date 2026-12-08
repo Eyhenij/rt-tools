@@ -14,6 +14,9 @@ fn the_decider_beside_the_hooks_is_found_first() {
     std::fs::create_dir_all(root.join("checks")).unwrap();
     std::fs::write(root.join("checks/decide.mjs"), "").unwrap();
     assert_eq!(checks_dir(&root.join("hooks")), root.join("hooks/../checks"));
+    assert_eq!(decider(&root.join("hooks")), Some(root.join("hooks/../checks/decide.mjs")));
+    std::fs::remove_file(root.join("checks/decide.mjs")).unwrap();
+    assert_eq!(decider(&root.join("hooks")), None);
     assert_eq!(table(&root.join("checks")), root.join("checks/decision-table.json"));
 }
 
@@ -38,4 +41,21 @@ fn the_branch_is_read_by_git() {
     let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
     git(&["init", "-q", "-b", "RT-1-x"]);
     assert_eq!(branch(&repo), "RT-1-x");
+}
+
+#[test]
+fn the_places_come_from_one_rev_parse() {
+    assert!(Places::at(&dir("noplaces")).is_none());
+    let repo = dir("places");
+    let git = |args: &[&str]| Command::new("git").arg("-C").arg(&repo).args(args).output().unwrap();
+    git(&["init", "-q", "-b", "RT-1-x"]);
+    let real = std::fs::canonicalize(&repo).unwrap();
+    // No commit yet: `--abbrev-ref HEAD` fails, and the branch is empty.
+    let unborn = Places::at(&repo).unwrap();
+    assert_eq!((PathBuf::from(&unborn.root), unborn.git_dir.clone(), unborn.branch.as_str()), (real.clone(), real.join(".git"), ""));
+    git(&["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "x"]);
+    std::fs::create_dir_all(repo.join("sub")).unwrap();
+    let inner = Places::at(&repo.join("sub")).unwrap();
+    assert_eq!((PathBuf::from(&inner.root), inner.branch.as_str()), (real.clone(), "RT-1-x"));
+    assert_eq!(std::fs::canonicalize(&inner.common).unwrap(), real.join(".git"));
 }

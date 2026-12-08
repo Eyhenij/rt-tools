@@ -89,11 +89,31 @@ Rewritten by every session, not appended to.
 - **В наборе `flow-step-guard-limits` правлено одно ожидание, хотя мера договорённости говорит «без
   правки ожидаемых ответов».** Сценарий SC-AK-2021 искал в отметке ограничителя строку `timeout 60 node`:
   под ограничителем теперь судит бинарник, `timeout 60 …/rt-kit guard`. Ответ гарда и выбор ограничителя
-  не изменились; ожидание принимает судью любого вида, `node` или `rt-kit guard`.
+  не изменились. После первого круга ревью проверка разведена надвое: с бинарником набора в отметке
+  только `rt-kit guard`, без бинарника — только `node`; иначе набор не отличал бы откат на node.
 - **Сценарий SC-AK-2491 был зелёным впустую.** Находка совести в его записи стояла до слова «стоп», а гард
   совести читает только ход после последнего слова владельца: ход был пуст, хук выходил раньше вызова
   `stop`. Находка перенесена за «стоп», и та же находка без «стоп» проверяется на отказ. Вывод этапа 3
   «через хук node не запускается» подтверждён только теперь.
+- **Отказ от `projects/agent-kit/rust/src/guard_run.rs:context`:** контекст решения собирает
+  `guard_run.rs:judge`. Контекст держит замыкания над данными самой функции, и отдельная функция
+  `context` не может их вернуть без лишних владеющих копий.
+- **Связи крейта шире строки зависимостей плана.** Правила значений JS (`truthy`, `js_string`) живут в
+  `decide_walk`, пробелы JS (`js_space`, `js_trim`) — в `owner_words`; их берут `action_of`,
+  `owner_words`, `flow_syntax`, `flow_model`, `plan_steps`, `approval`, `guard_shell`, `owner_stop` и
+  `guard_run`. Ещё: `flow_cli` берёт `decide_cli::Said`, `owner_stop` — `flow_syntax`, `guard_run` —
+  `approval`, `flow_syntax`, `owner_words` и `places`, `plan_steps` и `approval` — `js_regex`. Циклов
+  нет (2 → 2), импортов мимо входа нет. Вынос правил JS в свой модуль — дело RT-4010, который
+  переписывает обход таблицы.
+- **`docs/plans/fast-kit-engine-findings.md` правлен вне следа плана:** находки разбора правил RT-3999
+  и находка круга ревью этой задачи о Stop ветки задачи — записи эпика, а не код.
+- **Списаны находки первого круга:** копии хуков без `binary.sh` в `hooks-silent-pass`, `pre-push` и
+  `decide` проверяют путь без бинарника, который договорённость оставляет; `pub` в крейте не выходит за
+  бинарник, а неиспользуемое ловит `dead_code` компилятора; выражения `plan_steps` собираются заново на
+  строку, но файл хода — десятки строк, а время `guard` на правке хода — 0,14 с вместе с git.
+- **Гипотеза о ложном отказе `guard` на команде чтения, что называет движок, не подтвердилась:** на
+  четырёх таких командах бинарник и движок на node ответили одинаково; сверка на 10536 настоящих
+  вызовах — 0 расхождений.
 - **Десять сценариев договорённости не имели тестов** (SC-AK-2467–2472, 2480, 2484, 2485, 2487); они
   покрыты до вливания договорённости, все зелёные.
 
@@ -124,54 +144,3 @@ Rewritten by every session, not appended to.
   162) несравним: та копия стоит не на ветке задачи, и три хука конца хода, которых задача не трогает
   (`plan-drift-stop`, `turn-exit-guard`, `git-guard-draft-ready`), там выходят сразу, а здесь идут
   целиком — около 5 с.
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-4000-decide-in-binary
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 4 of 5 — `guard` в бинарнике
-- **Next step:** шаг 4.1 — шаги плана и хода, отметка одобрения и отпечаток плана. SC-AK-2482 и
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M docs/plans/fast-kit-engine.md
-RM docs/specs/agent-kit/proposed/decide-in-binary/scenarios.md -> docs/specs/agent-kit/decide-binary/scenarios.md
-RM docs/specs/agent-kit/proposed/decide-in-binary/spec.md -> docs/specs/agent-kit/decide-binary/spec.md
- M docs/specs/agent-kit/decision-table/spec.md
- M docs/specs/agent-kit/spec.md
- M docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md
- M docs/specs/agent-kit/turn-guards/spec.md
- M docs/tasks/RT-4000-decide-in-binary/progress.md
- M projects/agent-kit/tests/decide-binary.test.sh
-?? docs/specs/agent-kit/decide-binary/implementation.md
-… and 1 more
-```
-
-### Commits over the main branch
-
-```
-264df9d2f test(rt:agent-kit): сценарии stop и guard договорённости (RT-4000)
-62b8975c0 feat(rt:agent-kit): раскладка хуков и бинарника с guard в дерево (RT-4000)
-d6e5b0f6d feat(rt:agent-kit): rt-kit guard и гард хода работы на бинарнике (RT-4000)
-dcc7a150c feat(rt:agent-kit): решения о правке и о команде оболочки в крейте (RT-4000)
-a63fcb94d feat(rt:agent-kit): шаги плана, отметка одобрения и отпечаток в крейте (RT-4000)
-c18d7c075 feat(rt:agent-kit): rt-kit stop и гард совести на бинарнике (RT-4000)
-dd85012a1 feat(rt:agent-kit): слова владельца и его остановка в крейте (RT-4000)
-382f87b84 docs(rt:agent-kit): файлы тестов крейта в ходе работы (RT-4000)
-ee25e248b feat(rt:agent-kit): язык описания хода работы и сборка модели в крейте (RT-4000)
-5ddd1d3e1 test(rt:agent-kit): сценарии вызова решателя через бинарник (RT-4000)
-… and 57 more
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.

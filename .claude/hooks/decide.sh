@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/decide.sh · a467a3cdefbd · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/decide.sh · 73b6b48baea6 · правится надстройкой, не здесь
 # The call of the decider from a guard. NOT a guard: it has no `rt-hook:` declaration and hooks into
 # no agent event. A guard gathers the facts of the state, sources this file and asks `rt_decide`;
 # the decision, the move a refusal names and its text come from the decision table.
@@ -82,9 +82,9 @@ rt_decide_bin() {
         if command -v rt_night_call >/dev/null 2>&1; then
             _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"
             case $? in
-                0) local was="$out" was_code="$code"
-                   RT_DECIDE_NIGHT="$_night" _rt_decide_ask
-                   [ "$code" != 0 ] && [ -n "$out" ] || { out="$was" code="$was_code" head="${was%%$'\x1e'*}" body="${was#*$'\x1e'}" _decision="${head%%$'\x1d'*}"; } ;;
+                0) local was="$out" was_code="$code" was_bypass="$_bypass"
+                   RT_DECIDE_NIGHT="$_night" _rt_decide_ask ${wp:+--window "$wp"}
+                   [ "$code" != 0 ] && [ -n "$out" ] || { out="$was" code="$was_code" head="${was%%$'\x1e'*}" body="${was#*$'\x1e'}" _decision="${head%%$'\x1d'*}" _bypass="$was_bypass"; } ;;
                 124) rt_night_refused PreToolUse "$_hook"; return 1 ;;
             esac
         fi

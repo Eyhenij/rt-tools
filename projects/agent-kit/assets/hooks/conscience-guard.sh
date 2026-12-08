@@ -162,12 +162,18 @@ elif [ -f "$engine" ] && command -v node >/dev/null 2>&1; then
 fi
 if [ -n "$asked" ]; then
     limit="$(rt_limit_of Stop RT_CONSCIENCE_LIMIT 30)"
-    if [ "$asked" = node ]; then
-        printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
-    else
+    code=2
+    # A binary that answers by its usage line loses its marker, and the engine runs on node instead.
+    if [ "$asked" != node ]; then
         printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
+        code=$?
+        [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; command -v node >/dev/null 2>&1 || code=1; }
     fi
-    case $? in
+    if [ "$code" -eq 2 ]; then
+        printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
+        code=$?
+    fi
+    case $code in
         0) exit 0 ;;
         124)
             rt_limit_refused Stop conscience-guard.sh "$limit" RT_CONSCIENCE_LIMIT "$input"

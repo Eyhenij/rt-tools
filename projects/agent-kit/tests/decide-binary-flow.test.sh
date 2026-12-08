@@ -85,6 +85,15 @@ held="$(cd "$TMP/work" && printf '%s' "$HELD" | CLAUDE_PROJECT_DIR="$TMP/work" b
 report "SC-AK-2491 the conscience guard asks stop without node" \
     "$code|${released:-released}|$(grep -c '^node$' "$STARTS")|$(printf '%s' "$held" | grep -c '"decision":"block"')" "0|released|0|1"
 
+# SC-AK-2502 под `stop` — проба отвечает, а сам `stop` даёт строку использования: метка снята, судит node.
+printf '#!/bin/sh\n[ "$1 $2" = "stop --probe" ] && { echo "rt-kit stop"; exit 0; }\necho "usage: rt-kit" >&2\nexit 2\n' >"$TMP/usage-stop"
+chmod +x "$TMP/usage-stop"
+mkdir -p "$TMP/m3"
+: >"$STARTS"
+stale_out="$(cd "$TMP/work" && printf '%s' "$HELD" | TMPDIR="$TMP/m3/" RT_KIT_BIN="$TMP/usage-stop" CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
+report "SC-AK-2502 a binary that answers stop by its usage line hands the stop to node" \
+    "$(printf '%s' "$stale_out" | grep -c '"decision":"block"')|$(($(grep -c '^node$' "$STARTS") > 0))|$(ls "$TMP/m3" | grep -c probe-stop)" "1|1|0"
+
 # --- `guard` в бинарнике ---------------------------------------------------------------------------
 # Дерево задачи со своим планом и ходом: шаг 1.1 с проверкой идёт, правка отмечает его сделанным.
 G="$TMP/g"

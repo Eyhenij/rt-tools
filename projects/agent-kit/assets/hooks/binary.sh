@@ -55,8 +55,9 @@ rt_binary_unmet() {
 # the hooks and the one under `CLAUDE_PROJECT_DIR` is the binary. It serves only when it answers
 # `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`; the answer is kept in a marker per binary
 # path and subcommand under the cache of the hooks' root, trusted while newer than the binary. A
-# caller whose binary answers by its usage line removes the marker and runs node. No program but the
-# binary is started here: the path of the hooks comes from the name of this file.
+# caller whose binary answers by its usage line removes the marker and runs node. Neither node, jq nor
+# sed is started here: the path of the hooks comes from the name of this file, and only a probe that
+# misses writes its marker by `mkdir` and `rm`.
 rt_kit_bin() {
     local sub="$1" here="${BASH_SOURCE[0]%/*}" bin cache
     [ "$here" != "${BASH_SOURCE[0]}" ] || here=.

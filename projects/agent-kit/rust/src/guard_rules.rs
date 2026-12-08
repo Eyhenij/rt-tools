@@ -32,7 +32,8 @@ pub struct Ctx<'a> {
 const EDITED_ROW: &str = "(правится)";
 const DEFERRED: &str = "отложено";
 const OWNER_STEP: &str = "шаг владельца";
-fn rx(p: &str) -> Regex { Regex::new(p).expect("a rule pattern") }
+/// A rule pattern with `\d` and `\w` in the ASCII sense of JS; `\s` is Unicode in both.
+fn rx(p: &str) -> Regex { Regex::new(&p.replace(r"\d", "[0-9]").replace(r"\w", "[A-Za-z0-9_]")).expect("a rule pattern") }
 fn esc(s: &str) -> String { regex::escape(s) }
 
 /// The text an edit leaves, as `textAfter`.

@@ -6,15 +6,10 @@ use std::{io::Write, path::{Path, PathBuf}, process::{Command, Stdio}};
 
 use serde_json::Value;
 
-use crate::{decide_cli::Said, flow_model::{self, Fault, Model}, flow_override::OVERRIDE_PATH, guard_rules::Verdict, guard_run, owner_stop::{self, By, Words}, owner_words};
+use crate::{decide_cli::Said, flow_model::{self, Fault, Model}, flow_override::OVERRIDE_PATH, guard_rules::Verdict, guard_run, owner_stop::{self, By, Words}, owner_words, places::Places};
 
 /// Why the binary does not answer itself.
 enum Off { HandOff, Said(Said) }
-
-fn git(args: &[&str]) -> Option<String> {
-    let out = Command::new("git").args(args).stderr(Stdio::null()).output().ok()?;
-    out.status.success().then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
-}
 
 /// The description beside the engine: laid out next to it, or in the package one level up.
 pub fn flow_path(engine: &Path) -> PathBuf {
@@ -23,23 +18,23 @@ pub fn flow_path(engine: &Path) -> PathBuf {
     if laid.exists() { laid } else { here.join("../task-flow/flow.js") }
 }
 
-/// The tree's override, when it lies in the tree.
-fn override_path() -> Option<PathBuf> {
-    let root = git(&["rev-parse", "--show-toplevel"]).filter(|r| !r.is_empty()).map(PathBuf::from).or_else(|| std::env::current_dir().ok())?;
+/// The tree's override, when it lies in the tree: under the root, else under the working directory.
+fn override_path(places: Option<&Places>) -> Option<PathBuf> {
+    let root = places.map(|p| PathBuf::from(&p.root)).or_else(|| std::env::current_dir().ok())?;
     Some(root.join(OVERRIDE_PATH)).filter(|p| p.exists())
 }
 
 /// A broken step run left its record: the engine cleans it, never the binary.
-fn broken_run() -> bool { git(&["rev-parse", "--absolute-git-dir"]).is_some_and(|dir| Path::new(&dir).join("rt-kit-restored.json").exists()) }
+fn broken_run(places: Option<&Places>) -> bool { places.is_some_and(|p| p.git_dir.join("rt-kit-restored.json").exists()) }
 
 /// The model the engine would judge by, or why the binary does not judge.
-fn model_of(engine: &Path) -> Result<(Model, String), Off> {
-    if broken_run() { return Err(Off::HandOff); }
+fn model_of(engine: &Path, places: Option<&Places>) -> Result<(Model, String), Off> {
+    if broken_run(places) { return Err(Off::HandOff); }
     let flow = flow_path(engine);
     let fallback = |err: String| -> Result<(Model, String), Off> {
         match flow_model::build(&flow, None) { Ok(m) => Ok((m, err)), Err(Fault::HandOff(_)) => Err(Off::HandOff), Err(Fault::Refused(line)) => Err(Off::Said(Said(format!("{line}\n"), err, 1))) }
     };
-    match override_path() {
+    match override_path(places) {
         None => fallback(String::new()),
         Some(over) => match flow_model::build(&flow, Some(&over)) {
             Ok(m) => Ok((m, String::new())),
@@ -65,7 +60,7 @@ pub fn hand_off(engine: &Path, sub: &str, input: &str) -> Said {
 /// `rt-kit stop <engine>`: whether the owner's stop stands, as `task-flow-script.mjs stop`.
 pub fn stop(engine: &Path, input: &str) -> Said {
     let Ok(hook) = serde_json::from_str::<Value>(if input.trim().is_empty() { "{}" } else { input }) else { return Said(String::new(), String::new(), 1) };
-    let (model, err) = match model_of(engine) { Ok(m) => m, Err(Off::HandOff) => return hand_off(engine, "stop", input), Err(Off::Said(said)) => return said };
+    let (model, err) = match model_of(engine, Places::here().as_ref()) { Ok(m) => m, Err(Off::HandOff) => return hand_off(engine, "stop", input), Err(Off::Said(said)) => return said };
     let owner = model.measures.iter().find(|(entry, _)| entry == "owner");
     if !owner.is_some_and(|(_, caps)| caps.iter().any(|c| c == "saidStop") && caps.iter().any(|c| c == "interrupted")) { return hand_off(engine, "stop", input); }
     let transcript = hook.get("transcript_path").and_then(Value::as_str).filter(|p| !p.is_empty()).map(String::from).or_else(|| std::env::var("RT_FLOW_TRANSCRIPT").ok()).unwrap_or_default();
@@ -81,9 +76,9 @@ pub fn guard(engine: &Path, input: &str) -> Said {
     let named = std::env::var("RT_FLOW_ENGINE").ok().filter(|e| !e.is_empty() && Path::new(e).is_file()).map(PathBuf::from);
     let hand = || hand_off(named.as_deref().unwrap_or(engine), "guard", input);
     let Ok(hook) = serde_json::from_str::<Value>(if input.trim().is_empty() { "{}" } else { input }) else { return Said(String::new(), String::new(), 1) };
-    let Some(root) = git(&["rev-parse", "--show-toplevel"]).filter(|r| !r.is_empty()) else { return Said("\n".into(), String::new(), 0) };
-    let (model, err) = match model_of(engine) { Ok(m) => m, Err(Off::HandOff) => return hand(), Err(Off::Said(said)) => return said };
-    match guard_run::judge(&hook, &root, &model) {
+    let Some(places) = Places::here() else { return Said("\n".into(), String::new(), 0) };
+    let (model, err) = match model_of(engine, Some(&places)) { Ok(m) => m, Err(Off::HandOff) => return hand(), Err(Off::Said(said)) => return said };
+    match guard_run::judge(&hook, &places, &model) {
         Some(Verdict::HandOff) => hand(),
         Some(Verdict::Refuse(reason)) => Said(format!("{reason}\n"), err, 0),
         _ => Said("\n".into(), err, 0),

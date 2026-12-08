@@ -108,4 +108,6 @@ fn the_helpers_read_as_the_engine_reads() {
     assert_eq!(edited_paths(Some(PLAN_TEXT)), ["tools/task-flow-script.mjs"]);
     assert!(named_by("a/b/c.mjs", &["a/b/".into()]) && named_by("x/c.mjs", &["c.mjs".into()]) && !named_by("x/c.mjs", &["y/c.mjs".into()]));
     assert_eq!(changed_keys(Some("a: 1\n"), "a: 2\nreason: 'r'\n"), (vec!["a".to_string()], vec!["r".to_string()]));
+    // `\w` is ASCII as in JS: a key with a Cyrillic letter is no key.
+    assert_eq!(changed_keys(None, "a_ключ: 1\n").0, Vec::<String>::new());
 }

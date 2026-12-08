@@ -81,9 +81,9 @@ rt_decide_bin() {
         if command -v rt_night_call >/dev/null 2>&1; then
             _night="$(rt_night_call "$([ "$_input" = null ] || printf '%s' "$_input")")"
             case $? in
-                0) local was="$out" was_code="$code"
-                   RT_DECIDE_NIGHT="$_night" _rt_decide_ask
-                   [ "$code" != 0 ] && [ -n "$out" ] || { out="$was" code="$was_code" head="${was%%$'\x1e'*}" body="${was#*$'\x1e'}" _decision="${head%%$'\x1d'*}"; } ;;
+                0) local was="$out" was_code="$code" was_bypass="$_bypass"
+                   RT_DECIDE_NIGHT="$_night" _rt_decide_ask ${wp:+--window "$wp"}
+                   [ "$code" != 0 ] && [ -n "$out" ] || { out="$was" code="$was_code" head="${was%%$'\x1e'*}" body="${was#*$'\x1e'}" _decision="${head%%$'\x1d'*}" _bypass="$was_bypass"; } ;;
                 124) rt_night_refused PreToolUse "$_hook"; return 1 ;;
             esac
         fi

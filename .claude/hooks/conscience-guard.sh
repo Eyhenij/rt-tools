@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/conscience-guard.sh · cb74a86162b2 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/conscience-guard.sh · 2ca7e9e4bb2f · правится надстройкой, не здесь
 # rt-hook: Stop
 # Requires: agents/conscience.md, hooks/roles.sh, hooks/deny-tail.sh, checks/task-flow-script.mjs, hooks/time-limit.sh, hooks/night-call.sh, hooks/binary.sh
 # Guard of conscience: a turn in which the conscience role found a repeat of an analysed miss does
@@ -163,12 +163,18 @@ elif [ -f "$engine" ] && command -v node >/dev/null 2>&1; then
 fi
 if [ -n "$asked" ]; then
     limit="$(rt_limit_of Stop RT_CONSCIENCE_LIMIT 30)"
-    if [ "$asked" = node ]; then
-        printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
-    else
+    code=2
+    # A binary that answers by its usage line loses its marker, and the engine runs on node instead.
+    if [ "$asked" != node ]; then
         printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
+        code=$?
+        [ "$code" -ne 2 ] || { rm -f "$rt_kit_marker" 2>/dev/null; command -v node >/dev/null 2>&1 || code=1; }
     fi
-    case $? in
+    if [ "$code" -eq 2 ]; then
+        printf '%s' "$input" | rt_limited "$limit" node "$engine" stop >/dev/null 2>&1
+        code=$?
+    fi
+    case $code in
         0) exit 0 ;;
         124)
             rt_limit_refused Stop conscience-guard.sh "$limit" RT_CONSCIENCE_LIMIT "$input"

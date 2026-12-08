@@ -8,7 +8,7 @@ use std::{cell::OnceCell, fs, path::{Path, PathBuf}, process::{Command, Stdio}};
 use regex::Regex;
 use serde_json::Value;
 
-use crate::{approval, flow_model::Model, flow_syntax::Flow, guard_rules::{self, Call, Ctx, Verdict}, merge_block::{self, Merge}, owner_words};
+use crate::{approval, flow_model::Model, flow_syntax::Flow, guard_rules::{self, Call, Ctx, Verdict}, merge_block::{self, Merge}, owner_words, places::Places};
 
 const OVERRIDE: &str = ".claude/rt-kit/overrides/task-flow/flow.js";
 
@@ -59,10 +59,8 @@ pub fn call_of(input: &Value, root: &str) -> Option<Call> {
 
 /// The merge in progress of a reviewed base, as `reviewedMerge`: every merged head lies in the remote
 /// main branch or in the remote branch of an epic a plan committed at HEAD names.
-pub fn reviewed_merge(root: &str, plans_dir: &str) -> Option<Merge> {
-    let file = git(root, &["rev-parse", "--git-path", "MERGE_HEAD"])?;
-    let path = if file.starts_with('/') { PathBuf::from(&file) } else { Path::new(root).join(&file) };
-    let heads: Vec<String> = fs::read_to_string(path).ok()?.split('\n').map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
+pub fn reviewed_merge(root: &str, git_dir: &Path, plans_dir: &str) -> Option<Merge> {
+    let heads: Vec<String> = fs::read_to_string(git_dir.join("MERGE_HEAD")).ok()?.split('\n').map(|l| l.trim().to_string()).filter(|l| !l.is_empty()).collect();
     if heads.is_empty() { return None; }
     let holds = |r: &str| heads.iter().all(|h| ok(root, &["merge-base", "--is-ancestor", h, r]));
     let mains: Vec<String> = git(root, &["symbolic-ref", "-q", "refs/remotes/origin/HEAD"]).filter(|s| !s.is_empty()).into_iter().chain(["refs/remotes/origin/main".to_string()]).collect();
@@ -99,12 +97,13 @@ pub fn is_record(dirs: &[PathBuf], path: &Path) -> bool {
 /// The owner's last word in the record: typed, an interrupt or chosen options, as `last()` of `owner`.
 pub fn owner_last(transcript: &str) -> Option<String> { owner_words::read_entries(transcript).iter().rev().find_map(owner_words::word_of) }
 
-/// The verdict of the guard on a call of the tree at `root`, as `runGuard` with the package sources.
-pub fn judge(input: &Value, root: &str, model: &Model) -> Option<Verdict> {
+/// The verdict of the guard on a call of the tree at `places`, as `runGuard` with the package sources.
+/// The context of the decision is built here, beside the data its closures borrow.
+pub fn judge(input: &Value, places: &Places, model: &Model) -> Option<Verdict> {
+    let root = places.root.as_str();
     let call = call_of(input, root)?;
-    let branch = git(root, &["rev-parse", "--abbrev-ref", "HEAD"]).unwrap_or_default();
-    let common = git(root, &["rev-parse", "--git-common-dir"]).unwrap_or_else(|| ".git".into());
-    let marks_abs = normal(&if common.starts_with('/') { PathBuf::from(&common) } else { Path::new(root).join(&common) }).join("rt-kit");
+    let branch = places.branch.clone();
+    let marks_abs = normal(&places.common).join("rt-kit");
     let marks_dir = merge_block::relative(&normal(Path::new(root)).to_string_lossy(), &marks_abs.to_string_lossy()).unwrap_or_default();
     let env = |k: &str, d: &str| std::env::var(k).ok().filter(|v| !v.is_empty()).unwrap_or_else(|| d.into());
     let (tasks_dir, plans_dir) = (env("RT_FLOW_TASKS_DIR", "docs/tasks"), env("RT_FLOW_PLANS_DIR", "docs/plans"));
@@ -113,7 +112,7 @@ pub fn judge(input: &Value, root: &str, model: &Model) -> Option<Verdict> {
     let legacy = match model.words.get("legacyBranches") { Some(Flow::List(l)) => l.iter().filter_map(|b| b.as_str().map(String::from)).collect(), _ => Vec::new() };
     let states: Vec<String> = model.states.iter().filter_map(|(_, s)| s.get("title").and_then(Flow::as_str).map(String::from)).collect();
     let merge: OnceCell<Option<Merge>> = OnceCell::new();
-    let merged = || merge.get_or_init(|| reviewed_merge(root, &plans_dir)).as_ref();
+    let merged = || merge.get_or_init(|| reviewed_merge(root, &places.git_dir, &plans_dir)).as_ref();
     let dirs: OnceCell<Vec<PathBuf>> = OnceCell::new();
     let read = |p: &str| fs::read_to_string(Path::new(root).join(p)).ok();
     let committed = |p: &str| git(root, &["log", "--diff-filter=AM", "--format=%H", "-1", "HEAD", "--", p]).filter(|s| !s.is_empty()).and_then(|sha| git(root, &["show", &format!("{sha}:{p}")]));

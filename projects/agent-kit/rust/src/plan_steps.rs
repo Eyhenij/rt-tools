@@ -14,7 +14,8 @@ pub struct PlanStep { pub number: String, pub name: String, pub command: Option<
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProgressStep { pub mark: char, pub number: String, pub name: String }
 
-fn rx(pattern: &str) -> Regex { Regex::new(pattern).expect("a step pattern") }
+/// A step pattern with `\d` and `\w` in the ASCII sense of JS; `\s` is Unicode in both.
+fn rx(pattern: &str) -> Regex { Regex::new(&pattern.replace(r"\d", "[0-9]").replace(r"\w", "[A-Za-z0-9_]")).expect("a step pattern") }
 fn js(pattern: &str, flags: &str) -> JsRegex { JsRegex::new(pattern, flags).expect("a step pattern") }
 
 /// The steps of the plan under «Stages», as `stepsOfPlan`.

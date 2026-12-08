@@ -693,7 +693,7 @@
         {
             "file": "binary.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the entry of events sources it and refuses an event without the binary of the kit"
+            "reason": "hooks into no agent event; the entry of events sources it and refuses an event without the binary of the kit, and decide.sh, conscience-guard.sh and flow-step-guard.sh source it to ask the binary for decide, stop and guard"
         },
         {
             "file": "code-writes.sh",
