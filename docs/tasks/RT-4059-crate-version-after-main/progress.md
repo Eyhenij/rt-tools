@@ -4,12 +4,13 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этапы-кончились`
-- **Stage:** 2 of 2 — номера сценариев и таблица входов после слияния
+- **State:** `задача-взята`
+- **Stage:** 3 of 3 — правило RT-3961 в бинарнике
 - **Done:** этап 1 — крейт 0.47.0, бинарник «rt-kit 0.47.0», `agent-kit:check` сходится; этап 2 — номера
   эпика SC-AK-2506…SC-AK-2532, `check-specs` чист, наборы бинарника (14 ok) и диспетчера зелёные,
   `nx test` пакета зелёный, `push-inputs.mjs verify` — код 0. План повторно одобрен 08.12 (131f343c).
-- **Next step:** круг ревью (qa-engineer, goal-critic, product-strategist), набор перед отправкой, разбор папки, PR в ветку эпика.
+- **Next step:** ревизия плана с этапом 3 (правило RT-3961 в бинарнике): роли читают, окно одобрения,
+  затем этап 3 и набор перед отправкой.
 - **PR:** not open yet
 
 ## Steps
@@ -19,6 +20,8 @@ Rewritten by every session, not appended to.
 - [x] 2.1 Номера сценариев эпика идут после номеров главной ветки
 - [x] 2.2 Наборы эпика зелёные под новыми номерами
 - [x] 2.3 Таблица входов набора записана заново
+- [ ] 3.1 Бинарник пропускает возврат своего plan.md из коммита головы и отказывает остальным формам
+- [ ] 3.2 Проверка крейта держит то же правило
 
 ## Decisions along the way
 
@@ -29,6 +32,11 @@ Rewritten by every session, not appended to.
 - **Первый круг ревью 08.12:** qa-engineer, goal-critic и product-strategist прочли дифф против
   `4d218db94` — находок нет. Сдвиг номеров ровно +96 в 140 парах строк, наборы 14/0 и 47/0, `nx test`
   пакета зелёный, связность 10843 → 10843. `review-path.mjs --round-two --serious 0` — второй круг не нужен.
+- **Ревизия этапов 08.12, вторая:** набор перед отправкой красный на
+  `projects/agent-kit/tests/flow-step-guard.test.sh` — 143 ok, 1 провал, SC-AK-2417: главная ветка
+  (RT-3961, `d32c05ff2`, `e4eb73ef3`) научила проверку команд на node пропускать
+  `git restore --source=HEAD --staged --worktree` своего plan.md, а Rust-порт проверки из RT-4000 этого
+  не знает. Четвёртый след того же слияния, внутри причины плана; план получил этап 3.
 - **Цена:** два окна одобрения плана вместо одного: лёгкие проверки набора перед отправкой я не
   прогнал до первого окна, и этап 2 пришёл ревизией.
 - **Отменено:** правка записей архива RT-3998 и RT-3999 — архив история, их ссылки на
@@ -581,9 +589,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** 1 of 1 — версия крейта и раскладка
-- **Next step:** план читают роли, затем окно одобрения владельца.
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — номера сценариев и таблица входов после слияния
+- **Next step:** круг ревью (qa-engineer, goal-critic, product-strategist), набор перед отправкой, разбор папки, PR в ветку эпика.
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.md`; the plan lies next to it.
@@ -591,30 +599,23 @@ The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.m
 ### Uncommitted
 
 ```
- M .claude/hooks/binary.sh
- M .claude/hooks/conscience-guard.sh
- M .claude/hooks/decide.sh
- M .claude/hooks/dispatch.sh
- M .claude/hooks/facts.sh
- M .claude/hooks/flow-step-guard.sh
- M .claude/hooks/time-limit.sh
- M tools/decision-table.json
+none
 ```
 
 ### Commits over the main branch
 
 ```
+8ec2cd21e docs(rt:agent-kit): первый круг ревью без находок, цена и отменённое (RT-4059)
+171d0b96d fix(rt:agent-kit): номера сценариев эпика после номеров главной ветки, таблица входов набора (RT-4059)
+49e848024 docs(rt:agent-kit): проверка шага 2.2 ловит забытый старый номер сценария (RT-4059)
+2c6829173 docs(rt:agent-kit): причина ремонта называет все три следа слияния главной ветки (RT-4059)
+bf5333ed2 docs(rt:agent-kit): план ремонта получил этап номеров сценариев и таблицы входов (RT-4059)
+01e4b4151 fix(rt:agent-kit): версия крейта 0.47.0 и раскладка после слияния главной ветки (RT-4059)
+3e1aca831 docs(rt:agent-kit): план одобрен, первый шаг идёт (RT-4059)
+e496c37a1 docs(rt:agent-kit): проверка шага 1.1 ловит отставший lock-файл (RT-4059)
+8269a3537 docs(rt:agent-kit): план ремонта версии крейта называет PR эпика и выпуск после него (RT-4059)
 ccdb55b46 docs(rt:agent-kit): ход работы ремонта версии крейта (RT-4059)
-9c12f0ae0 docs(rt:agent-kit): разбор и план ремонта версии крейта после слияния главной ветки (RT-4059)
-4d218db94 Merge remote-tracking branch 'origin/main' into RT-3988-fast-kit-engine
-37552aba2 docs(rt:agent-kit): эпик закрывается на трёх задачах, остальные в RT-4054 (RT-3988)
-f7f7ce974 Merge pull request #4057 from Eyhenij/RT-4000-decide-in-binary
-aa20d675e docs(rt:agent-kit): шапка крейта называет решатель и подкоманды stop и guard (RT-4000)
-5256014c2 test(rt:agent-kit): помощник изоляции тестов в общем модуле test_support (RT-4000)
-39758b0a7 test(rt:agent-kit): тесты решателя и мест идут дочерним процессом без переменных хука (RT-4000)
-0eb8a40fe docs(rt:agent-kit): папка задачи разобрана в запись архива (RT-4000)
-c2e84f223 test(rt:agent-kit): тесты places идут дочерним процессом без переменных git (RT-4000)
-… and 92 more
+… and 101 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
