@@ -37,7 +37,7 @@ const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 
 /** The scripts of the snapshot step itself: an edit of one is checked by the whole set. */
 const STEP_SCRIPTS =
-    /^tools\/(visual-gate|visual-snapshots-v2|affected-stories|story-graph|shot-[\w-]+|showcase-probe|serve-static|snapshot-[\w-]+-probe)\.mjs$/;
+    /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
 
 const NO_STORY = [
     /\.spec\.ts$/,

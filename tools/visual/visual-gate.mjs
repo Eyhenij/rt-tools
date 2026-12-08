@@ -318,7 +318,7 @@ async function main() {
          * the shooting run synchronously, and a server sharing its loop answers nothing for the whole
          * length of that wait — the connection opens and the reply never comes.
          */
-        showcase = spawn('node', ['tools/serve-static.mjs', KITS[kit].built, String(port)], {
+        showcase = spawn('node', ['tools/visual/serve-static.mjs', KITS[kit].built, String(port)], {
             stdio: ['ignore', 'ignore', 'inherit'],
             detached: true,
         });
@@ -367,7 +367,7 @@ async function main() {
         process.exit(1);
     }
 
-    const shoot = KITS[kit].image ? ['node', ['tools/shot-browser.mjs', ...shotArgs]] : [shotArgs[0], shotArgs.slice(1)];
+    const shoot = KITS[kit].image ? ['node', ['tools/shot/shot-browser.mjs', ...shotArgs]] : [shotArgs[0], shotArgs.slice(1)];
 
     /*
      * The registry of opened stories is kept only where the gate itself matches the references

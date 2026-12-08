@@ -1,0 +1,7 @@
+{
+  "name": "message-bus-schema",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "tags": ["scope:api-app"],
+  "targets": {}
+}

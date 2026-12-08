@@ -26,47 +26,14 @@ rt_push_check_heavy() {
 # The usage code serves two sections: the controller and the admin libraries of «Использование»
 # also read and draw «Качество», so an edit there pays for the specs of both.
 rt_admin_e2e_step() {
-    local full='pnpm exec nx run message-bus-admin-e2e:e2e' changed specs='' f add spec
-    local usage='src/usage-section.spec.ts src/quality-section.spec.ts src/quality.narrow.spec.ts'
-    local quality='src/quality-section.spec.ts src/quality.narrow.spec.ts'
-
-    changed="$(git diff --no-renames --name-only "$1"..."${2:-HEAD}" 2>/dev/null)" || changed=''
-    if [ -z "$changed" ]; then
+    local full='pnpm exec nx run message-bus-admin-e2e:e2e' specs
+    # The choice lives with the suite: `apps/message-bus-admin-e2e/e2e-specs.sh`, read by its target too.
+    specs="$(RT_AFFECTED_BASE="$1" RT_AFFECTED_HEAD="${2:-HEAD}" bash "${BASH_SOURCE[0]%/*}/../../apps/message-bus-admin-e2e/e2e-specs.sh")"
+    if [ -z "$specs" ] || [ "$specs" = all ]; then
         printf '%s\n' "$full"
-
-        return 0
+    else
+        printf '%s -- %s\n' "$full" "$specs"
     fi
-
-    for f in $changed; do
-        case "$f" in
-            # The browser script of the step itself runs every spec.
-            tools/shot-browser* | tools/shot-forward.mjs) add='all' ;;
-            docs/*|*.md|.claude/*|projects/agent-kit/*|tools/*|graphify-out/*|*/graphify-out/*|.prettierignore) add='' ;;
-            apps/message-bus-admin-e2e/src/*.spec.ts) add="${f#apps/message-bus-admin-e2e/}" ;;
-            libs/message-bus-*.spec.ts) add='' ;;
-            libs/message-bus-admin/usage/*|libs/message-bus-api/observations/*/usage*) add="$usage" ;;
-            libs/message-bus-api/observations/*/quality*) add="$quality" ;;
-            *) add='all' ;;
-        esac
-
-        if [ "$add" = 'all' ]; then
-            printf '%s\n' "$full"
-
-            return 0
-        fi
-
-        for spec in $add; do
-            case " $specs " in *" $spec "*) ;; *) specs="${specs}${specs:+ }$spec" ;; esac
-        done
-    done
-
-    if [ -z "$specs" ]; then
-        printf '%s\n' "$full"
-
-        return 0
-    fi
-
-    printf '%s -- %s\n' "$full" "$specs"
 }
 
 # The paths a step of the set reads, for the steps the table of reads does not record: a line per

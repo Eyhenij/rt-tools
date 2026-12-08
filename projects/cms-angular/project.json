@@ -7,6 +7,7 @@
   "prefix": "rt",
   "implicitDependencies": ["@rt-tools/cms-contract"],
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@nx/angular:package",
       "options": {

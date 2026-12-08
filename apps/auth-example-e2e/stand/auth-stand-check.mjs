@@ -3,7 +3,7 @@
  * Asks the running Keycloak stand of the entry module and prints a line per scenario.
  *
  *   pnpm run serve:auth          — raise the stand first
- *   node tools/auth-stand-check.mjs
+ *   node apps/auth-example-e2e/stand/auth-stand-check.mjs
  *
  * The stand is judged by requests it carried through, not by open ports: a port answers for a
  * container left from a past session as well. Every scenario of the stand agreement gets one line,
@@ -22,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 
 import { argon2id } from 'hash-wasm';
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../..');
 const COMPOSE = ['compose', '-f', join(ROOT, 'deploy/auth/compose.yml')];
 const BASE = 'http://localhost:58080';
 const MAIL = 'http://localhost:58025';
