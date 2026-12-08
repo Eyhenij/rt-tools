@@ -32,6 +32,18 @@
   набора своей копии; ни одна не совпала с `rt_check_id` строк нынешнего `rt_push_checks` с базой
   `origin/main`, без базы и с `--affected` по 426 именам веток.
 
+## Живая проверка
+
+- `node tools/push-set-runs.mjs --since 2026-11-10 --until 2026-12-09` — `all 366 272 17 13 45 19 3586 105 190`,
+  72 ветки, 5.9 с.
+- `bash tools/tests/push-set-runs.test.sh` — 24 ok; мутанты: сдвиг головы без проверки ошибки, отказ
+  хука как запуск, код 3 без минуты, второе уведомление, сдвиг чужой ветки — каждый красный.
+- `bash tools/tests/push-heavy-subjects.test.sh` — 54 ok (было 39).
+- `rt_push_checks origin/RT-4016-session-cost` на этой ветке: строка импортов с базой, строк
+  `docker build` нет — у ветки нет предмета `receiver`.
+- `check-file-size`, `check-doc-paths`, `check-specs`, `check-push-gate`, `check-dupes`,
+  `check-coupling --base`, `check:unused` — код 0.
+
 ## Sessions
 
 ### 08.12
