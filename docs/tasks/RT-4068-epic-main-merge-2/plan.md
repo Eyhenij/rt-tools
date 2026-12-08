@@ -1,7 +1,7 @@
 # План
 
 **Task:** RT-4068 · **Branch:** RT-4068-epic-main-merge-2
-**Путь:** полный · 4 строки · API и вид не меняются; полный по команде пути: правится список исключений проверки
+**Путь:** полный · 4 строки списка исключений и 6 снятых записей архива · API и вид не меняются; полный по команде пути: правится список исключений проверки
 **Behaviour:** unchanged — слияние главной в эпик и строка исключения проверки адресов, кода приложений нет: «подтяни мейн и поправь конфликты»
 **Причина:** ветка эпика отстала от главной на 149 коммитов, а главная несёт адрес файла из чужой ветки — слова владельца «подтяни мейн и поправь конфликты»
 
@@ -24,8 +24,6 @@
 | Архив (правится) | `docs/archive/RT-3822-flow-suite-live-run-timing.md` |
 | Архив (правится) | `docs/archive/RT-3825-auth-reset-lifetimes.md` |
 | Архив (правится) | `docs/archive/RT-3834-auth-stand-rules.md` |
-| Rules | `.claude/skills/git-workflow/` |
-| Rules | `.claude/skills/doc-style/` |
 
 ## Решение
 
@@ -35,8 +33,11 @@
 
 - Ветка задачи несёт главную `9be006a21` и вершину эпика `0e04ed840`.
 - `node tools/check-doc-paths.mjs` не находит расхождений.
-- Истёкшие записи архива сняты своим коммитом.
-- Набор перед отправкой зелёный.
+- Запись исключения называет условие своего снятия: слияние эпика RT-3980 в главную.
+- Истёкшие записи архива сняты своим коммитом. Это шаг слияния базы по правилу `task-delivery-loop-run`, а не слова владельца; PR называет его отдельной строкой.
+- Набор перед отправкой зелёный: без него сторож пуша ветку не пускает.
+- PR задачи идёт в ветку эпика `RT-2863-ui-kit-v2-foundations`, не в главную; слияние коммитом слияния, без rebase и squash.
+- Перед PR эпика в главную главная спрашивается заново: `git log --oneline HEAD..origin/main` пусто, иначе слияние повторяется.
 
 ## Этапы
 
@@ -46,9 +47,9 @@
     1. Главная влита в ветку задачи
        Check: `git merge-base --is-ancestor 9be006a21 HEAD` → exit 0
     2. Адрес плана RT-3980 внесён в исключения проверки адресов
-       Check: `grep -c "check-evasion-blocked" tools/doc-paths-allowlist.json` → >= 1
+       Check: `grep -c "the entry leaves when RT-3980 is merged into main" tools/doc-paths-allowlist.json` → >= 1
     3. Истёкшие записи архива сняты
-       Check: `test -e docs/archive/RT-2880-field-state-of-toggles.md` → exit 1
+       Check: `set -o pipefail; git ls-files docs/archive/RT-2880-field-state-of-toggles.md docs/archive/RT-3811-login-page-texts.md docs/archive/RT-3812-sheet-keyboards.md docs/archive/RT-3822-flow-suite-live-run-timing.md docs/archive/RT-3825-auth-reset-lifetimes.md docs/archive/RT-3834-auth-stand-rules.md | wc -l` → = 0
 - **Readiness sign:** главная в истории ветки, проверка адресов без расхождений.
 - **Verified by:** `node tools/check-doc-paths.mjs` — «no divergences».
 
