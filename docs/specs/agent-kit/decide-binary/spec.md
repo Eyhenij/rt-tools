@@ -1,10 +1,8 @@
 # The decider and the engine subcommands `stop` and `guard` run in the binary
 
-**Status:** proposed · **Revision:** 2026-12-08 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-08 · **Scenario prefix:** `SC-AK`
 **Depends on:** `dispatch-binary` — the binary, the entry and `check:kit-speed`; `decision-table` — the
 table, its rows and its walk
-**Amends:** `docs/specs/agent-kit/decision-table/spec.md`,
-`docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md`, `docs/specs/agent-kit/turn-guards/spec.md`
 **Laws:** `verifiability`, `work-conduct`, `delivery`
 **Procedures:** none
 
@@ -236,9 +234,11 @@ There is no interface: the agent gets the same refusals, questions and turn hold
   and the return code by the event, as the rules state.
 - `rt-kit decide` — called only by `decide.sh`; its arguments are an inner matter of that file.
 - `rt-kit decide|stop|guard --probe` — reads no input, prints `rt-kit <subcommand>`, exits 0.
-- `rt-kit stop` — the hook input on the stream; the line and the exit code of the rule on `stop`.
-- `rt-kit guard` — the hook input on the stream, run in the directory of the call; a judgement is a
-  reason or an empty line with exit 0; a failure is as the rule on failure states.
+- `rt-kit stop <engine>` — the hook input on the stream; the line and the exit code of the rule on
+  `stop`. `<engine>` is the path of `task-flow-script.mjs` the hook found: the description beside it
+  is read, and a hand-off runs it. The argument is an inner matter of the hook.
+- `rt-kit guard <engine>` — the same input and argument, run in the directory of the call; a judgement
+  is a reason or an empty line with exit 0; a failure is as the rule on failure states.
 - `RT_FLOW_TRANSCRIPT` — set from `transcript_path`, else taken from the environment, as today;
   `RT_FLOW_TASKS_DIR`, `RT_FLOW_PLANS_DIR`, `RT_FLOW_RECORDS_HOME` — read as the engine reads them;
   `RT_HOOK_INPUT` — the decider's input when no input argument is given; `RT_TASKS_DIR` — the shared
@@ -327,4 +327,4 @@ SC-AK-2013, SC-AK-2055.
 
 ## History of changes
 
-- 2026-12-08 — proposed by RT-4000; revised after review: lookup, probe, hand-offs, failure, parity.
+- 2026-12-08 — proposed by RT-4000, revised after review; merged with the argument `<engine>`.

@@ -96,6 +96,7 @@ subdomains are the ones the rule groups had already drawn.
 | [The judgement of a proposal against the spec](proposal-verdict/spec.md) | the comparison of a proposal with the spec, the three outcomes and the trace of the comparison    |
 | [The fast binary of the kit](rust-binary/spec.md)                        | the Rust build and its pin, four platform packages, the layout and the refusal without a binary   |
 | [The dispatcher in the binary](dispatch-binary/spec.md)                  | `rt-kit dispatch`, the map of branches, the probe store, the command line and `check:kit-speed`   |
+| [The decider in the binary](decide-binary/spec.md)                       | `rt-kit decide`, `stop` and `guard`, their hand-offs to the engine on node                        |
 
 ## What is out of scope
 

@@ -4,14 +4,13 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 5 — `guard` в бинарнике
-- **Done:** этап 1 — решатель в крейте, сверка с живым `decide.mjs` и с коммитом начала без
-  расхождений; этап 2 — `rt_decide` решает одним запуском `rt-kit decide` (0,01 с против 0,06 с на
-  node); этап 3 — описание хода работы, слова владельца и `rt-kit stop` в крейте, гард совести
-  спрашивает бинарник; 36 сценариев `decide-binary` и 24 `conscience-guard` зелёные.
-- **Next step:** шаг 4.1 — шаги плана и хода, отметка одобрения и отпечаток плана. SC-AK-2482 и
-  SC-AK-2483 для `guard` придут с этапом 4.
+- **State:** `этапы-кончились`
+- **Stage:** 5 of 5 — раскладка, замер дерева и тексты; все шаги отмечены
+- **Done:** решатель, `stop` и `guard` в бинарнике; сверка `guard` на 10536 вызовах и решателя на
+  1029 строках — 0 расхождений; замер на одном дереве: счёт запусков 157 → 122, stop 5,497 → 4,343 с;
+  договорённость влита в поддомен `decide-binary`.
+- **Next step:** наборы из меры договорённости в фоне, по одному; затем круг ревью тремя ролями
+  (полный путь) теми же экземплярами.
 - **PR:** not open yet
 
 ## Steps
@@ -30,8 +29,8 @@ Rewritten by every session, not appended to.
 - [x] 4.2 Решения о правке и о команде оболочки, разрешение блока слияния
 - [x] 4.3 `rt-kit guard` с передачей правки строки состояния и сломанного прогона; `flow-step-guard.sh` спрашивает его через `rt_kit_bin` и проверяет node только там, где он нужен; через хук node не запускается
 - [x] 5.1 Раскладка кладёт в это дерево хуки и бинарник, который отвечает пробам `decide`, `stop` и `guard`; в разложенном дереве решатель и `guard` не запускают node
-- [>] 5.2 Замер дерева: счёт запусков на событиях упал, числа строк bash, edit и stop до и после записаны в ход работы
-- [ ] 5.3 Договорённость влита: решатель — поддомен `decide-binary`, `stop` и `guard` — спецификации `turn-guards` и `turn-guards/flow-script/guard`, каждая в пределе 330 строк; строки задач 3 и 10 плана эпика и карточки #4000 и #4008 переносят `verdict` и числа окна в RT-4008
+- [x] 5.2 Замер дерева: счёт запусков на событиях упал, числа строк bash, edit и stop до и после записаны в ход работы
+- [x] 5.3 Договорённость влита: решатель — поддомен `decide-binary`, `stop` и `guard` — спецификации `turn-guards` и `turn-guards/flow-script/guard`, каждая в пределе 330 строк; строки задач 3 и 10 плана эпика и карточки #4000 и #4008 переносят `verdict` и числа окна в RT-4008
 
 ## Decisions along the way
 
@@ -80,6 +79,21 @@ Rewritten by every session, not appended to.
 - **Файл добавлен:** `projects/agent-kit/rust/src/approval_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
 - **Файл добавлен:** `projects/agent-kit/rust/src/sha256_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
 - **Файл добавлен:** `projects/agent-kit/rust/src/merge_block_tests.rs` — тесты модуля крейта рядом с ним, этап 4.
+- **Файл добавлен:** `projects/agent-kit/tests/decide-binary-flow.test.sh` — сценарии `stop` и `guard`
+  ушли из `decide-binary.test.sh`, когда тот перерос предел кода в 500 строк (512). Набор поделён по
+  обязанности: решатель и разложенное дерево — там, подкоманды движка и хуки, что их спрашивают, — здесь.
+- **Файл добавлен:** `docs/specs/agent-kit/decide-binary/implementation.md` — привязка утверждений
+  поддомена к коду, без неё договорённость не вливается.
+- **В наборе `flow-step-guard-limits` правлено одно ожидание, хотя мера договорённости говорит «без
+  правки ожидаемых ответов».** Сценарий SC-AK-2021 искал в отметке ограничителя строку `timeout 60 node`:
+  под ограничителем теперь судит бинарник, `timeout 60 …/rt-kit guard`. Ответ гарда и выбор ограничителя
+  не изменились; ожидание принимает судью любого вида, `node` или `rt-kit guard`.
+- **Сценарий SC-AK-2491 был зелёным впустую.** Находка совести в его записи стояла до слова «стоп», а гард
+  совести читает только ход после последнего слова владельца: ход был пуст, хук выходил раньше вызова
+  `stop`. Находка перенесена за «стоп», и та же находка без «стоп» проверяется на отказ. Вывод этапа 3
+  «через хук node не запускается» подтверждён только теперь.
+- **Десять сценариев договорённости не имели тестов** (SC-AK-2467–2472, 2480, 2484, 2485, 2487); они
+  покрыты до вливания договорённости, все зелёные.
 
 ## Sessions
 
@@ -97,6 +111,17 @@ Rewritten by every session, not appended to.
   разговоров этой машины — 1466 слов, 0 расхождений; сигнал остановки на 765 сообщениях, каждое
   отдельно, после «стоп» и ответом меню — 0 расхождений. Файлы сверки пишет `make.mjs` в рабочей папке
   сессии, в историю они не идут: записи разговоров владельца личные.
+- Сверка `guard` (этап 4): бинарник против `node task-flow-script.mjs guard` на 10536 настоящих
+  вызовах из записей разговоров этой машины — 0 расхождений; разбор слов оболочки и решение о команде —
+  0 расхождений на 15173 командах.
+- Замер дерева (шаг 5.2): `node tools/check-kit-speed.mjs --row bash --row edit --row stop --row count`
+  на одном дереве, подряд, нагрузка 2,6. «После» — с разложенным бинарником; «до» — с
+  `RT_KIT_BIN`, где обёртка отвечает на `decide`, `stop` и `guard` строкой использования и кодом 2, и хуки
+  идут прежним путём на node. bash 1,177 → 0,999 с, edit 0,826 → 0,621 с, stop 5,497 → 4,343 с, счёт
+  запусков 157 → 122. Замер «до» на отдельной копии `8bb4c210c` (bash 1,070, edit 0,571, stop 1,112, счёт
+  162) несравним: та копия стоит не на ветке задачи, и три хука конца хода, которых задача не трогает
+  (`plan-drift-stop`, `turn-exit-guard`, `git-guard-draft-ready`), там выходят сразу, а здесь идут
+  целиком — около 5 с.
 
 ## Handover of the session
 
@@ -117,32 +142,33 @@ The progress in full — `docs/tasks/RT-4000-decide-in-binary/progress.md`; the 
 ### Uncommitted
 
 ```
- M js_regex.rs
- M main.rs
-?? guard_rules.rs
-?? guard_rules_tests.rs
-?? guard_shell.rs
-?? guard_shell_tests.rs
-?? merge_block.rs
-?? merge_block_tests.rs
-?? shell_words.rs
-?? shell_words_tests.rs
+ M docs/plans/fast-kit-engine.md
+RM docs/specs/agent-kit/proposed/decide-in-binary/scenarios.md -> docs/specs/agent-kit/decide-binary/scenarios.md
+RM docs/specs/agent-kit/proposed/decide-in-binary/spec.md -> docs/specs/agent-kit/decide-binary/spec.md
+ M docs/specs/agent-kit/decision-table/spec.md
+ M docs/specs/agent-kit/spec.md
+ M docs/specs/agent-kit/turn-guards/flow-script/guard/spec.md
+ M docs/specs/agent-kit/turn-guards/spec.md
+ M docs/tasks/RT-4000-decide-in-binary/progress.md
+ M projects/agent-kit/tests/decide-binary.test.sh
+?? docs/specs/agent-kit/decide-binary/implementation.md
+… and 1 more
 ```
 
 ### Commits over the main branch
 
 ```
+264df9d2f test(rt:agent-kit): сценарии stop и guard договорённости (RT-4000)
+62b8975c0 feat(rt:agent-kit): раскладка хуков и бинарника с guard в дерево (RT-4000)
+d6e5b0f6d feat(rt:agent-kit): rt-kit guard и гард хода работы на бинарнике (RT-4000)
+dcc7a150c feat(rt:agent-kit): решения о правке и о команде оболочки в крейте (RT-4000)
 a63fcb94d feat(rt:agent-kit): шаги плана, отметка одобрения и отпечаток в крейте (RT-4000)
 c18d7c075 feat(rt:agent-kit): rt-kit stop и гард совести на бинарнике (RT-4000)
 dd85012a1 feat(rt:agent-kit): слова владельца и его остановка в крейте (RT-4000)
 382f87b84 docs(rt:agent-kit): файлы тестов крейта в ходе работы (RT-4000)
 ee25e248b feat(rt:agent-kit): язык описания хода работы и сборка модели в крейте (RT-4000)
 5ddd1d3e1 test(rt:agent-kit): сценарии вызова решателя через бинарник (RT-4000)
-90f80cf31 feat(rt:agent-kit): rt_decide спрашивает бинарник (RT-4000)
-eb40f5dac feat(rt:agent-kit): обычный режим rt-kit decide (RT-4000)
-22132a4ea test(rt:agent-kit): сверка решателя на коммите начала (RT-4000)
-60ae25dda feat(rt:agent-kit): rt-kit decide --each и сверка с живым decide.mjs (RT-4000)
-… and 53 more
+… and 57 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked

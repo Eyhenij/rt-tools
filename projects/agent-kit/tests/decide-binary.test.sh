@@ -299,213 +299,27 @@ touch -r "$STALE" "$TMP/old-bin"; cp -p "$TMP/old-bin" "$STALE"
 TMPDIR="$TMP/m2/" RT_KIT_BIN="$STALE" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2502 a stale marker never makes a silent pass" "$had|$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m2" | grep -c probe-decide)" "1|same|0"
 
-# --- `stop` в бинарнике ----------------------------------------------------------------------------
-# Описание хода работы лежит рядом с движком копии NEW; записи разговора — строки JSON без jq.
-cp -R "$ASSETS/task-flow" "$TMP/new/"
-ENG="$TMP/new/checks/task-flow-script.mjs"
-STOP_WORD='{"type":"user","message":{"content":"стоп"}}'
-rec() { local p="$TMP/rec-$1.jsonl"; shift; printf '%s\n' "$@" >"$p"; printf '{"transcript_path":"%s"}' "$p"; }
-# `rt-kit stop` или движок на node ($2 = node) с вводом $1 в рабочем дереве: $out, $err, $code, $starts.
-stopq() {
-    : >"$STARTS"
-    if [ "${2:-}" = node ]; then out="$(cd "$TMP/work" && printf '%s' "$1" | node "$ENG" stop 2>"$TMP/err")"
-    else out="$(cd "$TMP/work" && printf '%s' "$1" | PATH="$STAND:$PATH" "$RT_KIT_BIN" stop "$ENG" 2>"$TMP/err")"; fi
-    code=$?
-    err="$(cat "$TMP/err")"
-    starts="$(grep -cE '^(node|jq|sed)$' "$STARTS")"
-}
-
-# SC-AK-2494 — строка записи, которая не JSON, пропускается.
-stopq "$(rec bad '{not json' "$STOP_WORD")"
-report "SC-AK-2494 a record line that is not JSON is skipped by stop" "$out|$code|$starts" '{"stands":true,"by":"word"}|0|0'
-
-# SC-AK-2495 — записи нет: остановка не стоит.
-stopq '{"transcript_path":"/nonexistent/record.jsonl"}'
-report "SC-AK-2495 with no conversation record the stop does not stand" "$out|$code" '{"stands":false,"by":null}|1'
-
-# SC-AK-2497 — надстройка, которая не собирается: ответ по описанию пакета и строка движка в потоке ошибок.
-mkdir -p "$TMP/work/.claude/rt-kit/overrides/task-flow"
-printf '({ bogus: {} });\n' >"$TMP/work/.claude/rt-kit/overrides/task-flow/flow.js"
-STOPPED="$(rec over "$STOP_WORD")"
-stopq "$STOPPED" node
-node_said="$out|$err|$code"
-stopq "$STOPPED"
-report "SC-AK-2497 an override that does not build leaves stop on the package description" "$([ "$out|$err|$code" = "$node_said" ] && echo same)|$out|$(printf '%s' "$err" | grep -c 'the override does not build')" 'same|{"stands":true,"by":"word"}|1'
-rm -rf "$TMP/work/.claude"
-
-# SC-AK-2499 — запись сломанного прогона: `stop` целиком у движка на node.
-broken() { printf '{"pid":999999,"root":"/nowhere","folder":"docs/tasks/X-1-x"}' >"$TMP/work/.git/rt-kit-restored.json"; }
-broken
-stopq "$STOPPED" node
-node_said="$out|$code"
-broken
-stopq "$STOPPED"
-report "SC-AK-2499 a broken step run is a hand-off under stop" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
-rm -f "$TMP/work/.git/rt-kit-restored.json"
-
-# SC-AK-2491 — гард совести спрашивает `stop` без node: находка стоит, остановка владельца тоже.
-# Образец собран из частей: гард совести читает запись правки этого файла как ответ роли.
-VERDICT="СОВЕСТЬ" REPEAT="повтор"
-FOUND_LINE="$(printf '%s: %s\n%s' "$VERDICT" "$REPEAT" 'РАЗБОР: 2026-08-18-ready-work-left-in-drafts.md
-ЧТО СЕЙЧАС: работа отдана и брошена черновиком' | jq -Rsc '{type:"user",message:{content:[{type:"tool_result",content:.}]}}')"
-# Находка лежит в ходе после последнего слова владельца «стоп»: гард совести читает только ход. Та же
-# находка без «стоп» держит ход — так видно, что отпустила остановка, а не пустой ход.
-CONSCIENCE="$(rec conscience '{"type":"user","message":{"content":"продолжай"}}' "$STOP_WORD" "$FOUND_LINE")"
-HELD="$(rec held '{"type":"user","message":{"content":"продолжай"}}' "$FOUND_LINE")"
-: >"$STARTS"
-released="$(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
-code=$?
-held="$(cd "$TMP/work" && printf '%s' "$HELD" | CLAUDE_PROJECT_DIR="$TMP/work" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
-report "SC-AK-2491 the conscience guard asks stop without node" \
-    "$code|${released:-released}|$(grep -c '^node$' "$STARTS")|$(printf '%s' "$held" | grep -c '"decision":"block"')" "0|released|0|1"
-
-# --- `guard` в бинарнике ---------------------------------------------------------------------------
-# Дерево задачи со своим планом и ходом: шаг 1.1 с проверкой идёт, правка отмечает его сделанным.
-G="$TMP/g"
-git init -q "$G"
-git -C "$G" checkout -q -b T-1-x
-mkdir -p "$G/docs/tasks/T-1-x"
-printf '%s\n' '## Stages' '' '### 1. A' '' '- **Steps:**' '    1. first' '       Check: `true` → exit 0' >"$G/docs/tasks/T-1-x/plan.md"
-printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 first' >"$G/docs/tasks/T-1-x/progress.md"
-git -C "$G" add -A
-git -C "$G" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m plan
-mark_done() { jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"- [>] 1.1",new_string:"- [x] 1.1"}}'; }
-# `rt-kit guard` или движок на node ($2 = node) с вводом $1 в дереве задачи: $out, $code, $starts.
-guardq() {
-    : >"$STARTS"
-    if [ "${2:-}" = node ]; then out="$(cd "$G" && printf '%s' "$1" | node "$ENG" guard 2>/dev/null)"
-    else out="$(cd "$G" && printf '%s' "$1" | PATH="$STAND:$PATH" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null)"; fi
-    code=$?
-    starts="$(grep -c '^node$' "$STARTS")"
-    tools="$(grep -cE '^(node|jq|sed)$' "$STARTS")"
-}
-
-# SC-AK-2492 — гард хода работы отбивает отметку без зелёной метки сегодняшней причиной и без node.
-guardq "$(mark_done)" node
-reason="$out"
-: >"$STARTS"
-hooked="$(cd "$G" && mark_done | CLAUDE_PROJECT_DIR="$G" PATH="$STAND:$PATH" bash "$NEW/flow-step-guard.sh" 2>/dev/null)"
-report "SC-AK-2492 the guard of the course of work judges a done mark without node" \
-    "$(printf '%s' "$reason" | grep -c '^step 1.1 is marked done')|$(printf '%s' "$hooked" | grep -cF "$reason")|$(grep -c '^node$' "$STARTS")" "1|1|0"
-
-# SC-AK-2498 — свой источник надстройки: `guard` целиком у движка на node, ответ слово в слово.
-mkdir -p "$G/.claude/rt-kit/overrides/task-flow/source"
-printf '({ source: { extra: { open: {} } } });\n' >"$G/.claude/rt-kit/overrides/task-flow/flow.js"
-printf 'export function open() { return {}; }\n' >"$G/.claude/rt-kit/overrides/task-flow/source/extra.mjs"
-guardq "$(mark_done)" node
-node_said="$out|$code"
-guardq "$(mark_done)"
-report "SC-AK-2498 a source that is not the package's is a hand-off under guard" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
-rm -rf "$G/.claude"
-
-# SC-AK-2490 — передача идёт движку `RT_FLOW_ENGINE`; правку без передачи судит бинарник.
-printf '%s\n' 'console.log("stub");' >"$TMP/stub-engine.mjs"
-moved="$(jq -cn --arg f "$G/docs/tasks/T-1-x/progress.md" --arg c "$G" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"# Progress",new_string:"# Progress\n\n- **State:** `этап-идёт`"}}')"
-stubbed() { (cd "$G" && printf '%s' "$1" | RT_FLOW_ENGINE="$TMP/stub-engine.mjs" "$RT_KIT_BIN" guard "$ENG" 2>/dev/null); }
-report "SC-AK-2490 the guard honours RT_FLOW_ENGINE on a hand-off" "$(stubbed "$moved")|$(stubbed "$(mark_done)" | grep -c '^step 1.1 is marked done')" 'stub|1'
-
-# SC-AK-2469 — `guard` отбивает отметку без зелёной метки причиной движка и без node, `jq` и `sed`.
-guardq "$(mark_done)"
-report "SC-AK-2469 guard refuses a done mark without node" "$([ "$out" = "$reason" ] && echo same)|$tools" 'same|0'
-
-# SC-AK-2470 — строка состояния впереди измеренной: `guard` целиком у движка, причина слово в слово.
-guardq "$moved" node
-node_said="$out"
-guardq "$moved"
-report "SC-AK-2470 the state-line edit is a hand-off" "$([ "$out" = "$node_said" ] && echo same)|$(printf '%s' "$out" | grep -c 'is ahead of the measured one')|$((starts > 0))" 'same|1|1'
-
-# SC-AK-2471 — вне репозитория `guard` печатает одну пустую строку.
-mkdir -p "$TMP/norepo"
-bytes="$(cd "$TMP/norepo" && printf '{"tool_name":"Edit","tool_input":{"file_path":"progress.md","old_string":"a","new_string":"b"}}' | GIT_CEILING_DIRECTORIES="$TMP" "$RT_KIT_BIN" guard "$ENG" | od -An -c | tr -d ' ')"
-report "SC-AK-2471 guard outside a repository prints one empty line" "$bytes|$?" '\n|0'
-
-# SC-AK-2472 — надстройка, которая не собирается: `guard` судит по описанию пакета той же причиной.
-mkdir -p "$G/.claude/rt-kit/overrides/task-flow"
-printf '({ bogus: {} });\n' >"$G/.claude/rt-kit/overrides/task-flow/flow.js"
-guardq "$(mark_done)"
-report "SC-AK-2472 a broken override leaves guard on the package description" "$([ "$out" = "$reason" ] && echo same)|$starts" 'same|0'
-rm -rf "$G/.claude"
-
-# SC-AK-2487 — запись сломанного прогона: движок убирает папку и запись, без записи судит бинарник.
-mkdir -p "$G/docs/tasks/Z-9-gone"
-printf 'x\n' >"$G/docs/tasks/Z-9-gone/a.md"
-printf '{"pid":999999,"root":"%s","folder":"docs/tasks/Z-9-gone","files":{"docs/tasks/Z-9-gone/a.md":["%s"]}}\n' "$G" "$(printf 'x\n' | shasum -a 256 | cut -d' ' -f1)" >"$G/.git/rt-kit-restored.json"
-guardq "$(mark_done)"
-handed="$((starts > 0))|$([ -e "$G/.git/rt-kit-restored.json" ] && echo record || echo gone)|$([ -e "$G/docs/tasks/Z-9-gone/a.md" ] && echo kept || echo cleaned)"
-guardq "$(mark_done)"
-report "SC-AK-2487 a broken step run is a hand-off, and the binary removes nothing" "$handed|$starts|$([ "$out" = "$reason" ] && echo same)" '1|gone|cleaned|0|same'
-
-# --- `stop` и `guard`: остановка, предел, сбой, свои измерители, сборка описаний -------------------
-# SC-AK-2467 — `stop` отвечает на слово, на Esc и на их отсутствие без node, `jq` и `sed`.
-ESC='{"type":"user","message":{"content":"[Request interrupted by user]"}}'
-said=''
-for r in "$STOP_WORD" "$ESC" '{"type":"user","message":{"content":"продолжай"}}'; do
-    stopq "$(rec three "$r")"
-    said="$said$out:$code:$starts;"
-done
-report "SC-AK-2467 stop answers the owner's stop without node" "$said" '{"stands":true,"by":"word"}:0:0;{"stands":true,"by":"esc"}:0:0;{"stands":false,"by":null}:1:0;'
-
-# SC-AK-2468 — `stop` за пределом: гард совести отказывает словами о RT_CONSCIENCE_LIMIT.
-HANG="$TMP/hang-bin"
-printf '#!/bin/sh\n[ "$2" = --probe ] && { echo "rt-kit $1"; exit 0; }\nsleep 30\n' >"$HANG"
-chmod +x "$HANG"
-limited="$(cd "$TMP/work" && printf '%s' "$CONSCIENCE" | TMPDIR="$TMP/" RT_KIT_BIN="$HANG" RT_CONSCIENCE_LIMIT=1 CLAUDE_PROJECT_DIR="$TMP/work" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
-report "SC-AK-2468 stop past its limit refuses the end of a turn" "$(printf '%s' "$limited" | grep -c 'RT_CONSCIENCE_LIMIT')" 1
-
-# SC-AK-2480 — описание с ошибкой языка: `flow syntax: …` и код 1; ввод не JSON — код 1 и пусто.
-mkdir -p "$TMP/broken"
-cp -R "$TMP/new/checks" "$TMP/new/task-flow" "$TMP/broken/"
-printf '({ source: { git: { open: {} } }\n' >"$TMP/broken/task-flow/flow.js"
-failed=''
-for sub in stop guard; do
-    o="$(cd "$G" && printf '{}' | "$RT_KIT_BIN" "$sub" "$TMP/broken/checks/task-flow-script.mjs" 2>/dev/null)"
-    c=$?
-    failed="$failed$(printf '%s' "$o" | grep -c '^flow syntax: '):$c;"
-    o="$(cd "$G" && printf 'not json' | "$RT_KIT_BIN" "$sub" "$ENG" 2>/dev/null)"
-    c=$?
-    failed="$failed${o:-empty}:$c;"
-done
-report "SC-AK-2480 stop and guard fail with today's output" "$failed" '1:1;empty:1;1:1;empty:1;'
-
-# SC-AK-2484 — измеритель дерева в своём каталоге `measure/`: `stop` целиком у движка на node.
-OVER="$TMP/work/.claude/rt-kit/overrides/task-flow"
-mkdir -p "$OVER/measure"
-printf '({ measure: { mine: { ok: {} } } });\n' >"$OVER/flow.js"
-printf 'export function ok() { return true; }\n' >"$OVER/measure/mine.mjs"
-stopq "$STOPPED" node
-node_said="$out|$code"
-stopq "$STOPPED"
-report "SC-AK-2484 a measurer of the tree's own is a hand-off" "$([ "$out|$code" = "$node_said" ] && echo same)|$((starts > 0))" 'same|1'
-rm -rf "$TMP/work/.claude"
-
-# SC-AK-2485 — бинарник принимает и отвергает те же надстройки, что `buildModel`: ответ и строка ошибки.
-mkdir -p "$OVER"
-agree=0 total=0
-for o in "({ words: { stop: ['хватит'] } });" "({ bogus: {} });" "({ words: { halt: ['x'] } });" \
-    "({ state: { extra: { title: 'X', exit: measure.none.ok } } });" "({ words: { stop: [ } });" "({});"; do
-    printf '%s\n' "$o" >"$OVER/flow.js"
-    stopq "$STOPPED" node
-    node_said="$out|$code|$(printf '%s' "$err" | grep -c 'does not build')"
-    stopq "$STOPPED"
-    total=$((total + 1))
-    [ "$out|$code|$(printf '%s' "$err" | grep -c 'does not build')" = "$node_said" ] && agree=$((agree + 1))
-done
-rm -rf "$TMP/work/.claude"
-report "SC-AK-2485 the binary accepts and rejects the descriptions buildModel does" "$agree of $total" '6 of 6'
-
 # SC-AK-2493 — разложенное дерево: описание в tools/task-flow/ с шапками, `guard` и решатель без node.
-cp -R "$TMP/new/task-flow" "$LT/tools/"
+# Сценарии `stop` и `guard` вне разложенного дерева — набор `decide-binary-flow`.
+cp -R "$ASSETS/task-flow" "$LT/tools/"
 find "$LT/tools/task-flow" -name '*.js' -o -name '*.mjs' | while IFS= read -r f; do
     { printf '// rt-kit v0.0.0 · %s · 000000000000\n' "${f#"$LT/tools/"}"; cat "$f"; } >"$f.laid" && mv "$f.laid" "$f"
 done
-cp -R "$G/.git" "$G/docs" "$LT/"
-laid_done="$(mark_done | sed "s|$G|$LT|g")"
+git init -q "$LT"
+git -C "$LT" checkout -q -b T-1-x
+mkdir -p "$LT/docs/tasks/T-1-x"
+printf '%s\n' '## Stages' '' '### 1. A' '' '- **Steps:**' '    1. first' '       Check: `true` → exit 0' >"$LT/docs/tasks/T-1-x/plan.md"
+printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 first' >"$LT/docs/tasks/T-1-x/progress.md"
+git -C "$LT" add docs
+git -C "$LT" -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -q -m plan
+laid_done="$(jq -cn --arg f "$LT/docs/tasks/T-1-x/progress.md" --arg c "$LT" '{tool_name:"Edit",cwd:$c,tool_input:{file_path:$f,old_string:"- [>] 1.1",new_string:"- [x] 1.1"}}')"
+reason="$(cd "$LT" && printf '%s' "$laid_done" | node "$LT/tools/task-flow-script.mjs" guard 2>/dev/null)"
 : >"$STARTS"
 hooked="$(cd "$LT" && printf '%s' "$laid_done" | RT_KIT_BIN='' CLAUDE_PROJECT_DIR="$LT" PATH="$STAND:$PATH" bash "$LT/.claude/hooks/flow-step-guard.sh" 2>/dev/null)"
 guard_starts="$(grep -c '^node$' "$STARTS")"
 RT_KIT_BIN='' DEC_ROOT="$LT" dec "$LT/.claude/hooks" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2493 a laid tree decides and guards without node" \
-    "$(printf '%s' "$hooked" | grep -cF "$reason")|$guard_starts|$(printf '%s' "$out" | grep -c 'LAID Refused')|$starts" "1|0|1|0"
+    "$(printf '%s' "$reason" | grep -c '^step 1.1 is marked done')|$(printf '%s' "$hooked" | grep -cF "$reason")|$guard_starts|$(printf '%s' "$out" | grep -c 'LAID Refused')|$starts" "1|1|0|1|0"
 
 suite_result "decide-binary"
 [ "$FAILED" -eq 0 ]
