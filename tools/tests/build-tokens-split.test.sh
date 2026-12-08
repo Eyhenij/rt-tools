@@ -5,17 +5,16 @@
 
 echo "SC-UKV-1780 — the split delivery of the kit tokens"
 
-STYLES="$TOOLS/../dist/ui-kit-v2/styles"
 SPLIT="$TOOLS/build-tokens-split.mjs"
+SOURCES="$TOOLS/../projects/ui-kit-v2/src/styles"
 
-if [ ! -f "$STYLES/tokens.css" ]; then
-    echo "  the tokens are not built (pnpm run build:tokens-v2)"
-    # In the pipeline and in the push set a missing build is a refusal, not a skip.
-    if [ -n "$CI" ] || [ -n "$RT_PUSH" ]; then
-        exit 1
-    fi
-    suite_result "build-tokens-split"
-    exit $?
+# The scenario builds the whole file itself, with the same call as `build:tokens-v2`: the folder of the
+# built kit belongs to another step, and the kit build of the same run replaces it whole and drops the
+# tokens (the pipeline run 48085196971 refused here).
+STYLES="$(mktemp -d)"
+if ! (cd "$TOOLS/.." && pnpm exec sass --no-source-map --load-path="$SOURCES" "$SOURCES/tokens.package.scss" "$STYLES/tokens.css"); then
+    echo "  the tokens do not build from the kit sources"
+    exit 1
 fi
 
 OUT="$(mktemp -d)"
@@ -150,5 +149,5 @@ RT_TOKENS_OUT="$BAD2" node "$SPLIT" >/dev/null 2>"$BAD2/err"
 report "a full file with a stray tail is refused" "$?" "1"
 report "the refusal names the tail" "$(grep -q 'tail of the tokens' "$BAD2/err" && echo named)" "named"
 
-rm -rf "$OUT" "$BAD" "$BAD2"
+rm -rf "$STYLES" "$OUT" "$BAD" "$BAD2"
 suite_result "build-tokens-split"
