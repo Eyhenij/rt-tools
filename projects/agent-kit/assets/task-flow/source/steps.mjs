@@ -24,5 +24,6 @@ const checks = (text) => lib.stepsOfPlan(text).map(({ number, command, expected 
 
 export function open() {
     if (!lib) throw new Error('source.steps: work-steps-lib.mjs lies neither next to the engine nor in the package');
-    return { ofPlan: lib.stepsOfPlan, ofProgress: lib.stepsOfProgress, checks };
+    // replacementsOf: the replacements of step checks in a progress, each item read whole.
+    return { ofPlan: lib.stepsOfPlan, ofProgress: lib.stepsOfProgress, checks, replacementsOf: lib.replacementsOf };
 }

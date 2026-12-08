@@ -28,8 +28,8 @@ const ITEMS: IRtSideMenu.Item[] = [
     template: `
         <rt-side-menu [menuItems]="items" [activeMenuIds]="[]">
             @if (withOwn()) {
-                <ng-template rtSideMenuIcon let-item>
-                    <i qa-dataid="own" [attr.data-icon]="item.icon"></i>
+                <ng-template rtSideMenuIcon let-item let-glyph="icon">
+                    <i qa-dataid="own" [attr.data-icon]="item.icon" [attr.data-glyph]="glyph"></i>
                 </ng-template>
             }
         </rt-side-menu>
@@ -38,16 +38,17 @@ const ITEMS: IRtSideMenu.Item[] = [
     imports: [RtSideMenuComponent, RtSideMenuIconDirective],
 })
 class RtSideMenuIconTestHostComponent {
-    public readonly items: IRtSideMenu.Item[] = ITEMS;
+    public items: IRtSideMenu.Item[] = ITEMS;
     public readonly withOwn: WritableSignal<boolean> = signal(true);
 }
 
-function setup(withOwn: boolean): ComponentFixture<RtSideMenuIconTestHostComponent> {
+function setup(withOwn: boolean, items: IRtSideMenu.Item[] = ITEMS): ComponentFixture<RtSideMenuIconTestHostComponent> {
     TestBed.configureTestingModule({
         providers: [provideRouter([{ path: '**', children: [] }]), { provide: BreakpointsService, useClass: StubBreakpointsService }],
     });
     const fixture: ComponentFixture<RtSideMenuIconTestHostComponent> = TestBed.createComponent(RtSideMenuIconTestHostComponent);
     fixture.componentInstance.withOwn.set(withOwn);
+    fixture.componentInstance.items = items;
     fixture.detectChanges();
 
     return fixture;
@@ -98,6 +99,23 @@ describe('RtSideMenuComponent — значки вне набора', (): void =>
 
         expect(root(fixture).querySelector('[qa-dataid="side-menu-own-icon"]')).toBeNull();
         expect(warn).toHaveBeenCalledWith(expect.stringContaining('«rocket_launch»'));
+    });
+
+    it('SC-UKV-2228 — строка пункта уходит в свой шаблон меню так же, как имя', (): void => {
+        const fixture: ComponentFixture<RtSideMenuIconTestHostComponent> = setup(true, [
+            { id: 'pets', icon: 'search', glyph: 'rocket_launch', name: 'Питомцы', link: '/pets' },
+        ]);
+
+        expect(root(fixture).querySelector('[qa-dataid="own"]')?.getAttribute('data-glyph')).toBe('rocket_launch');
+    });
+
+    it('SC-UKV-2229 — предупреждение читает строку пункта раньше его имени', (): void => {
+        const fixture: ComponentFixture<RtSideMenuIconTestHostComponent> = setup(false, [
+            { id: 'cog', icon: 'no-such-icon', glyph: 'cog', name: 'Настройки', link: '/settings' },
+        ]);
+
+        expect(warn).not.toHaveBeenCalledWith(expect.stringContaining('«no-such-icon»'));
+        expect(root(fixture).querySelector('[qa-dataid="side-menu-rail-icon"] use')?.getAttribute('href')).toContain('cog');
     });
 
     it('SC-UKV-533 — со своим шаблоном меню о пунктах не предупреждает', (): void => {

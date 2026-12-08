@@ -23,8 +23,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
 import { RtExpansionPanelComponent, RtExpansionPanelContentDirective } from '@rt-tools/ui-kit-v2/expansion-panel';
-import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import {
     sideMenuFavoritesSection,
@@ -135,7 +134,12 @@ export class RtSideMenuFavoritesComponent {
     protected readonly handles: Signal<ReadonlyArray<ElementRef<HTMLElement>>> = viewChildren<string, ElementRef<HTMLElement>>('handle', {
         read: ElementRef,
     });
-    protected readonly dragIcon: IRtIcon.Name = this.#settings?.favoritesIcons.drag ?? 'arrows-v';
+    /** Значок ручки: строка настроек, иначе имя настроек или набора кита. */
+    protected readonly dragPlace: IRtIconPlace | null = rtIconPlace(
+        this.#settings?.favoritesIcons.drag ?? 'arrows-v',
+        this.#settings?.favoritesGlyphs.drag,
+        false
+    );
     /** Узкий экран: подсказка у ручки не показывается — наводиться там нечем. */
     protected readonly narrow: Signal<boolean> = inject(BreakpointsService).narrow;
     protected readonly titleLabel: Signal<string> = rtKitLabel('sideMenuFavorites');

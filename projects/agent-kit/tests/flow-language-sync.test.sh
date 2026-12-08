@@ -150,6 +150,25 @@ report "sync: SC-AK-1535 — правка надстройки без запис
 rm -rf "$d/.claude/rt-kit/overrides"
 report "sync: SC-AK-1535 — без надстройки представлений пять" "$(fl_sync_laid "$d" --check)" 'flow sync: 5 views match'
 
+# --- SC-AK-2435 — ручная копия действий в хуке фактов совпадает с описанием ------------------------
+# Хук не грузит описание и держит действия состояний без кода своей копией: каждое названное им
+# действие равно действию состояния в `flow.js`.
+eval "$(sed -n '/^rt_flow_state_action() {/,/^}/p' "$HOOKS/facts-flow.sh")"
+fl_drift=0
+fl_named=0
+while IFS='|' read -r fl_title fl_action; do
+    fl_copy="$(rt_flow_state_action "$fl_title")"
+    [ -z "$fl_copy" ] && continue
+    fl_named=$((fl_named + 1))
+    [ "$fl_copy" = "$fl_action" ] || { fl_drift=$((fl_drift + 1)); echo "    $fl_title: «$fl_copy» ≠ «$fl_action»" >&2; }
+done < <(FL_ASSETS="$ASSETS" node --input-type=module -e "
+const { buildModel } = await import(process.env.FL_ASSETS + '/checks/flow-model.mjs');
+const model = buildModel(process.env.FL_ASSETS + '/task-flow/flow.js');
+for (const state of model.states) console.log(state.title + '|' + state.action);
+")
+report "sync: SC-AK-2435 — хук фактов называет действия семи состояний" "$fl_named" '7'
+report "sync: SC-AK-2435 — действие хука фактов равно действию описания" "$fl_drift" '0'
+
 if [ -n "${fl_alone:-}" ]; then
     rm -rf "$FL_DIR"
     suite_result "$fl_alone"

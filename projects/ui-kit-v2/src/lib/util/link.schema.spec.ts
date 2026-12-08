@@ -28,11 +28,11 @@ describe('RT_AI_CHAT_LINK_SCHEMA', (): void => {
 
         expect(Reflect.get(RT_AI_CHAT_LINK_SCHEMA, '$schema')).toBe('https://json-schema.org/draft/2020-12/schema');
         expect(Reflect.get(RT_AI_CHAT_LINK_SCHEMA, 'required')).toEqual(['title', 'url']);
-        expect(Object.keys(properties ?? {})).toEqual(['title', 'url', 'section', 'icon']);
+        expect(Object.keys(properties ?? {})).toEqual(['title', 'url', 'section', 'icon', 'glyph']);
     });
 
     it('SC-UKV-1497 — блок, принятый схемой, рисуется целиком', (): void => {
-        const block: object = { title: 'Продажи', url: '/reports', section: 'Отчёты · Продажи', icon: 'chart-bar' };
+        const block: object = { title: 'Продажи', url: '/reports', section: 'Отчёты · Продажи', icon: 'chart-bar', glyph: 'pets' };
         const read: IRtLinkData | null = rtLinkData(block);
 
         expect(validate(block)).toBe(true);

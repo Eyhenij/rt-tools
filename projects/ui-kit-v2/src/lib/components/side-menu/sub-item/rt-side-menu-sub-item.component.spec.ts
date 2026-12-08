@@ -8,7 +8,7 @@ import { LOCAL_STORAGE } from '@rt-tools/core';
 import { createRtFixture, qa, qaAll } from '../../../../testing/rt-kit-testing';
 import { BreakpointsService } from '../../../platform';
 import { RtIconButtonComponent } from '../../icon-button/rt-icon-button.component';
-import { provideRtSideMenuSettings } from '../rt-side-menu-settings.service';
+import { IRtSideMenuSettingsConfig, provideRtSideMenuSettings } from '../rt-side-menu-settings.service';
 import { RtSideMenuComponent } from '../rt-side-menu.component';
 import { IRtSideMenu } from '../rt-side-menu.model';
 
@@ -40,7 +40,7 @@ interface ISetup {
     readonly pressed: Array<string | number>;
 }
 
-function setup(favorites: string[]): ISetup {
+function setup(favorites: string[], config: IRtSideMenuSettingsConfig = {}): ISetup {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ main: { favorites } }));
     const handleError: jest.Mock = jest.fn();
     const fixture: TMenuFixture = createRtFixture(
@@ -49,7 +49,7 @@ function setup(favorites: string[]): ISetup {
         {
             providers: [
                 provideRouter([{ path: '**', children: [] }]),
-                provideRtSideMenuSettings(),
+                provideRtSideMenuSettings(config),
                 { provide: LOCAL_STORAGE, useValue: window.localStorage },
                 { provide: ErrorHandler, useValue: { handleError } },
                 { provide: BreakpointsService, useValue: { narrow: signal(false), viewportNarrow: signal(false), phone: signal(false) } },
@@ -113,6 +113,30 @@ describe('RtSideMenuSubItemComponent', (): void => {
     afterEach((): void => {
         jest.restoreAllMocks();
         window.localStorage.clear();
+    });
+
+    it('SC-UKV-2230 — строка значка «убрать» из настроек сильнее имени кита той же кнопки', (): void => {
+        const { fixture } = setup(['all'], { icons: { remove: 'trash' }, glyphs: { remove: 'delete' } });
+        const button: RtIconButtonComponent = qaAll(fixture, 'side-menu-favorite-remove')[0].injector.get(RtIconButtonComponent);
+
+        expect(button.glyph()).toBe('delete');
+        expect(button.icon()).toBeNull();
+    });
+
+    it('SC-UKV-2230 — без строки в настройках кнопка «убрать» рисует имя кита, как прежде', (): void => {
+        const { fixture } = setup(['all'], { icons: { remove: 'trash' } });
+        const button: RtIconButtonComponent = qaAll(fixture, 'side-menu-favorite-remove')[0].injector.get(RtIconButtonComponent);
+
+        expect(button.icon()).toBe('trash');
+        expect(button.glyph()).toBeNull();
+    });
+
+    it('SC-UKV-2230 — строка значка перетаскивания из настроек сильнее имени кита той же кнопки', (): void => {
+        const { fixture } = setup(['all'], { icons: { drag: 'ico-copy' }, glyphs: { drag: 'drag_indicator' } });
+        const handle: RtIconButtonComponent = qaAll(fixture, 'side-menu-favorite-handle')[0].injector.get(RtIconButtonComponent);
+
+        expect(handle.glyph()).toBe('drag_indicator');
+        expect(handle.icon()).toBeNull();
     });
 
     it('SC-UKV-2098 — «убрать» снимает строку, и фокус уходит на следующую', (): void => {

@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/flow-guard.mjs · 7f28d423132f · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/flow-guard.mjs · 17f33333a4de · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -250,6 +250,8 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         pipeline = `${unit.piped ? `${pipeline} ` : ''}${args.join(' ')} ${unit.stdin ?? ''}`;
         if (name === 'cd' || name === 'pushd' || name === 'popd') cwds[unit.depth] = name === 'popd' || operands[0] === '-' ? null : at(operands[0] ?? '~');
         if (name === 'git' && args.includes('-C')) base = at(args[args.indexOf('-C') + 1] ?? '');
+        // plan.md of the own folder put back from the head commit passes, with no redirect and no GIT_* variable; `checkout --` is a discard to `git-guard-discard`.
+        if (name === 'git' && unit.redirects.length === 0 && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && args.slice(0, -1).join(' ') === 'restore --source=HEAD --staged --worktree' && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
         const flag = (sign) => args.some((arg) => sign.test(arg));
         // A runner: the script inline, from a here-document, a pipe or a file this command wrote.
         const runsWritten = written.has(at(words[0] ?? '') ?? '');

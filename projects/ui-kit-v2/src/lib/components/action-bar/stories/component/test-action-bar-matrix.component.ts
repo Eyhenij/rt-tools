@@ -29,7 +29,7 @@ interface ICase {
 }
 
 /** Действие «Скачать» со значком — стоит в нескольких показах. */
-const DOWNLOAD: IRtActionBar.Action = { label: 'Скачать', icon: 'ico-download' };
+const DOWNLOAD: IRtActionBar.Action = { label: 'Скачать', glyph: 'ico-download' };
 
 const PLAIN_ACTIONS: readonly IRtActionBar.Action[] = [{ label: 'Скачать' }, { label: 'Перенести' }];
 
@@ -146,12 +146,12 @@ export class TestRtActionBarMatrixComponent {
         { label: 'обычные', config: config(3, 128) },
         {
             label: 'со значком',
-            config: config(3, 128, [DOWNLOAD, { label: 'Удалить', icon: 'trash' }]),
+            config: config(3, 128, [DOWNLOAD, { label: 'Удалить', glyph: 'trash' }]),
         },
-        { label: 'опасное', config: config(3, 128, [{ label: 'Скачать' }, { label: 'Удалить', icon: 'trash', look: 'danger' }]) },
+        { label: 'опасное', config: config(3, 128, [{ label: 'Скачать' }, { label: 'Удалить', glyph: 'trash', look: 'danger' }]) },
         {
             label: 'с вложенным списком',
-            config: config(3, 128, [{ label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }]),
+            config: config(3, 128, [{ label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }]),
         },
         {
             label: 'имя Material',
@@ -170,15 +170,15 @@ export class TestRtActionBarMatrixComponent {
 
     public readonly fullConfig: IRtActionBar.Config = config(3, 128, [
         DOWNLOAD,
-        { label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
-        { label: 'Удалить', icon: 'trash', look: 'danger' },
+        { label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
+        { label: 'Удалить', glyph: 'trash', look: 'danger' },
     ]);
 
     /** Первым стоит действие со списком: его кнопку история и нажимает. */
     public readonly menuConfig: IRtActionBar.Config = config(3, 128, [
         {
             label: 'Отправить',
-            icon: 'send',
+            glyph: 'send',
             menu: [{ label: 'Письмом' }, { label: 'В чат' }, { label: 'Удалить из рассылки', look: 'danger' }],
         },
         DOWNLOAD,

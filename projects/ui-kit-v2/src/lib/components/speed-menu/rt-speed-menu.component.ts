@@ -23,6 +23,7 @@ import {
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { RtGlyphPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIconButton, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtPopoverDirective } from '@rt-tools/ui-kit-v2/popover';
 import { IRtTooltip, RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -48,7 +49,7 @@ const AVAILABLE_ACTION: string = '.rt-speed-menu__action .rt-icon-button:not(:di
     styleUrl: './rt-speed-menu.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [BlockDirective, ElemDirective, ModDirective, RtIconButtonComponent, RtPopoverDirective, RtTooltipDirective],
+    imports: [BlockDirective, ElemDirective, ModDirective, RtGlyphPlacePipe, RtIconButtonComponent, RtPopoverDirective, RtTooltipDirective],
     host: {
         class: BEM_BLOCK,
         '[class.rt-speed-menu--open]': 'isOpen()',

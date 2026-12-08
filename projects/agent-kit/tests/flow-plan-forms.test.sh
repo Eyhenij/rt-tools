@@ -57,4 +57,9 @@ report "SC-AK-1940 — plan-red одобренного плана формы н�
 mkdir -p "$PF/.git/rt-kit/approval" && printf '{}\n' > "$PF/.git/rt-kit/approval/RT-3-forms.json"
 report "SC-AK-1940 — файл метки, которая не держит текст, суд записи не снимает" "$(named "$(pf_write '`cat a.txt | tail -1` → `готово`')" 'a pipe without')" отказ
 
+# SC-AK-2412 — возврат plan.md к тексту коммита плана при правленом диске проходит, иной текст судится
+pf_plan '`ls | head -1` → exit 0' > "$PLAN"
+report "SC-AK-2412 — запись текста коммита плана проходит при правленом диске" "$(pf_write '`cat a.txt 2>/dev/null | tail -1` → `готово`')" ''
+report "SC-AK-2412 — иной текст судится как прежде" "$(named "$(pf_write '`cat b.txt | tail -1` → `готово`')" 'a pipe without')" отказ
+
 suite_result "форма проверок плана при записи"

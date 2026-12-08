@@ -189,7 +189,7 @@ export class TestRtCardMatrixComponent {
     ];
 
     /** Знак над названием — иконка кита: чужих логотипов кит не несёт */
-    public readonly mediaLogos: readonly IRtServiceLogo.Item[] = [{ icon: 'wallet', label: 'Банковский перевод' }];
+    public readonly mediaLogos: readonly IRtServiceLogo.Item[] = [{ glyph: 'wallet', label: 'Банковский перевод' }];
 
     /** Знак Slack в каталоге службы: настоящий логотип, как у карточки в приложении. */
     public readonly slackLogos: readonly IRtServiceLogo.Item[] = [SLACK_MARK];

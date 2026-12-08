@@ -4,7 +4,7 @@ kind: pattern
 rule: epic-flow
 description: Pattern of rule epic-flow. Load when the grill gave a series of tasks — declaring the epic with its card, plan and all its tasks at once, then taking its branch from the main branch. One task — pattern task-flow-start.
 ---
-<!-- rt-kit v0.46.0 · patterns/epic-flow-declare.md · 222bbada745f · правится надстройкой, не здесь -->
+<!-- rt-kit v0.47.0 · patterns/epic-flow-declare.md · adafc05e09c0 · правится надстройкой, не здесь -->
 
 # Declaring an epic
 
@@ -22,7 +22,9 @@ The grill ended with one task — no epic is declared for it, pattern `task-flow
 matters — the epic is declared here, before the first of them, and twice. As a card in the work
 queue with the epic label, and as a plan next to it. The plan names the cause and its source in a
 `**Cause:**` line before its first window: an epic from an incident names the analysis by its path,
-and the roles of the path read it canonically before the owner sees the plan.
+and the roles of the path read it canonically before the owner sees the plan. The owner approves the
+epic plan by the same window as a task plan, `plan-window` with the epic key, and plan-red marks the
+answer: a plan edited after the mark asks the window again.
 
 ```bash
 npm run task:new -- --epic --title '<Возможность, которая разрабатывается>' --slug <slug> < тело.md

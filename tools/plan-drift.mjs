@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-drift.mjs · e5f49e035284 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-drift.mjs · 091e30587629 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -34,6 +34,9 @@ const service = (file) => SERVICE.some((pattern) => pattern.test(file));
 // A text of a role, a rule or a spec is behaviour in this package: only the service directories are no code.
 const documentOf = service;
 const HOOK = '.claude/hooks/plan-drift-stop.sh';
+/** The move where the mark does not hold the plan text: the window, and the guard that judges it with its own move. */
+const WINDOW =
+    'роли пути читают текущий план (plan-read, qa-engineer гоняет plan-run), plan-red пишет готовность, затем окно node tools/task-flow-script.mjs plan-window — plan-ask-guard пропускает окно только после этих чтений';
 const KEY = /\b([A-Z]+-\d+)-[\w.-]+/;
 
 const gitIn = (root) => (args) => {
@@ -81,11 +84,11 @@ const resourceOf = (root, file) => {
 };
 const namedBy = (named, root) => (file) => named.has(file) || ((resource) => resource !== null && [...named].some((one) => one === resource || one.endsWith(`/${resource}`)))(resourceOf(root, file));
 
-/** The files a range changed: renames by their new name, the working copy and the untracked files with the head. */
+/** The files a range changed: renames by their new name, with the head the working copy and the index; a file outside the history is none. */
 function changesOf(git, from, to) {
     const files = lines(git(['diff', '--name-status', '-M', from, to])).map((line) => line.split('\t').pop());
     if (to !== 'HEAD') return files;
-    const working = lines(git(['status', '--porcelain', '--untracked-files=all'])).map((line) => line.slice(3).split(' -> ').pop());
+    const working = lines(git(['status', '--porcelain', '--untracked-files=no'])).map((line) => line.slice(3).split(' -> ').pop());
     return [...new Set([...files, ...working])];
 }
 
@@ -138,8 +141,8 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     const faults = [];
     const named = namedBy(namedOf(plan.text), root);
     const code = files.filter((file) => !documentOf(file));
-    if (code.length > 0 && !ctx.holds(branch)) faults.push('план изменён после одобрения: роли и окно');
-    if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push('лёгкий план, дифф полного пути: роли и окно');
+    if (code.length > 0 && !ctx.holds(branch)) faults.push(`план изменён после одобрения: ${WINDOW}`);
+    if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push(`лёгкий план, дифф полного пути: сначала правка plan.md на полный путь и её коммит, затем ${WINDOW}`);
     const outside = files.filter((file) => !named(file));
     // The merge of the main branch the branch is judged from is its base, out of the range: its own edits are judged too.
     const merges = [...(merge ? [merge] : []), ...lines(git(['rev-list', '--merges', `${from}..HEAD`]))].flatMap((one) => mergeEdits(git, one)).filter((file) => !service(file));
@@ -148,7 +151,7 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
         const fault = diffProofFault(ctx.records(), { ...diffReadOf(git, plan, from), cause: /^\*\*(?:Причина|Cause):\*\*/imu.test(plan.text.split(/^##\s/mu)[0]) });
         if (fault) faults.push(fault);
     }
-    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — строка «Файл добавлен» хода работы или откат`);
+    if (outside.length > 0) faults.push(`файлы вне плана: ${outside.join(', ')} — на каждый строка хода работы «- **Файл добавлен:** \`<путь>\` — <причина>» или откат коммитом ветки`);
     if (inside.length > 0) faults.push(`правка внутри слияния в файле одной стороны: ${inside.join(', ')} — ремонт идёт коммитом ветки`);
     for (const { path, grows, lines: limit } of budgetsOf(plan.text)) {
         if (!files.includes(path) || !existsSync(join(root, path))) continue;

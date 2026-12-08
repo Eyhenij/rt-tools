@@ -51,6 +51,7 @@ npm run -s task:move -- N in-progress
 ```bash
 pnpm exec nx affected -t lint typecheck test --parallel --base=origin/<base>
 RT_SUITES_BASE=origin/<base> bash tools/tests/run.sh   # the check scenarios the change reaches
+RT_SUITES_BASE=origin/<base> bash projects/agent-kit/tests/run.sh   # the package suites the change reaches
 node tools/check-file-size.mjs; node tools/check-doc-paths.mjs; node tools/check-specs.mjs
 node tools/check-boolean-inputs.mjs; node tools/check-reuse.mjs; pnpm run check:unused
 node tools/verify-ui-kit-v2-docs.cjs; pnpm run check:ngdoctor   # the kit's input tables, Angular Doctor
@@ -124,11 +125,11 @@ A plan of the light path holds what the engine asks for and no more:
 
 «Решения нет» stands only where the change adds no code file, suite or symbol; otherwise the table of the
 pattern `code-design-choose`. The words «API и вид не меняются» are dropped for a change outside the packages. Before the menu of
-the approval the path is asked; its roles read the plan by `plan-read`, `qa-engineer` runs `plan-run`, the window is `plan-window`:
+the approval the path is asked; its roles read the plan by `plan-read` and `goal-critic` the grill, `qa-engineer` runs `plan-run`, the window is `plan-window`:
 
 ```bash
-node tools/review-path.mjs --plan docs/tasks/RT-N-<slug>/plan.md   # the path and its reasons
-node tools/review-path.mjs --roles docs/tasks/RT-N-<slug>/plan.md  # none, or the roles
+P=docs/tasks/RT-N-<slug>/plan.md; node tools/review-path.mjs --plan "$P"; node tools/review-path.mjs --roles "$P"   # the path and its reasons; none, or the roles
+node tools/task-flow-script.mjs plan-check "$P"; node tools/task-flow-script.mjs plan-claims "$P"   # before the roles
 ```
 
 ## 7, 9. Review rounds
@@ -191,8 +192,7 @@ GIT_AUTHOR_NAME=rt-tools-dev GIT_AUTHOR_EMAIL=$EM GIT_COMMITTER_NAME=rt-tools-de
 
 The subject: `<type>(<scope>): <что изменилось> после первого круга ревью (RT-N)`; a round whose findings are
 all written off leaves its commit by `--allow-empty`, the written-off findings in the body. The four variables
-are written out in the command, never packed into one. Why: `task-delivery-loop/pitfalls.md`, «Why the
-commands of the run pattern stand so».
+are written out, never packed into one. Why: `task-delivery-loop/pitfalls.md`, «Why the commands of the run pattern stand so».
 
 ## 9, 11–12. Closing, the push set, the push
 
@@ -250,10 +250,10 @@ P="$(sed -n 's/^push ahead: base .*, pid \([0-9]*\)$/\1/p' "${TMPDIR:-/tmp}/push
 ps -p "${P:-0}" -o command= | grep -q 'git-guard-push-ahead' && kill -TERM "$P" || echo 'no run under this number'
 ```
 
-A red here is fixed while the task folder still stands. On green the body of the PR is written whole, by
-section 13, `goal-critic` reads it, and the folder is taken apart by the last commit: the record is built from both, and the
-refusals of the command write nothing (rule `archive-record`). It refuses without the items «Цена» and
-«Отменено» in the decisions of the progress: they go by the commit of the last round.
+A red here is fixed while the task folder still stands. On green the PR body is written whole by section 13, `goal-critic`
+reads it, and the last commit takes the folder apart: the record is built from both, its refusals write nothing (rule
+`archive-record`), and one refusal names every missing item: «Цена», «Отменено» in the progress by the commit of the last
+round, «Чем подтверждено», «Оставшийся шаг» in the body.
 
 ```bash
 npm run task:archive -- <body file> --title '[RT-N] <что сделано>'

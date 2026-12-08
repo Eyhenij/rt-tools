@@ -16,7 +16,7 @@ namespace IAppNav {
     export interface Item {
         readonly id: string;
         readonly labelKey: string;
-        readonly icon?: NonNullable<IRtPageHeader.Item['icon']>;
+        readonly glyph?: string;
         readonly route?: string;
         readonly routerLinkActiveExact?: boolean;
         readonly disabled?: boolean;
@@ -34,20 +34,20 @@ namespace IAppNav {
     export interface Group {
         readonly id: string;
         readonly labelKey?: string;
-        readonly icon?: NonNullable<IRtPageHeader.Item['icon']>;
+        readonly glyph?: string;
         readonly items: ReadonlyArray<Item>;
     }
 }
 
 /** Разделы показа: живой один, остальные показывают формы, в которых бывает пункт ряда. */
 export const APP_NAV_ITEMS: ReadonlyArray<IAppNav.Item> = [
-    { id: 'dashboard', labelKey: 'navDashboard', icon: 'th-large', route: '/dashboard' },
-    { id: 'bookings', labelKey: 'navBookings', icon: 'inbox', route: '/bookings' },
-    { id: 'calendar', labelKey: 'navCalendar', icon: 'calendar', route: '/calendar' },
+    { id: 'dashboard', labelKey: 'navDashboard', glyph: 'th-large', route: '/dashboard' },
+    { id: 'bookings', labelKey: 'navBookings', glyph: 'inbox', route: '/bookings' },
+    { id: 'calendar', labelKey: 'navCalendar', glyph: 'calendar', route: '/calendar' },
     {
         id: 'guests',
         labelKey: 'navGuests',
-        icon: 'users',
+        glyph: 'users',
         columns: [
             {
                 id: 'guests-main',
@@ -64,11 +64,11 @@ export const APP_NAV_ITEMS: ReadonlyArray<IAppNav.Item> = [
         ],
     },
     // Раздел без экрана: пункт стоит недоступным, и кит сам объясняет это подсказкой.
-    { id: 'finance', labelKey: 'navFinance', icon: 'wallet', disabled: true },
+    { id: 'finance', labelKey: 'navFinance', glyph: 'wallet', disabled: true },
     {
         id: 'settings',
         labelKey: 'navSettings',
-        icon: 'cog',
+        glyph: 'cog',
         columns: [
             {
                 id: 'settings-main',
@@ -89,7 +89,7 @@ export const APP_NAV_ITEMS: ReadonlyArray<IAppNav.Item> = [
                     {
                         id: 'settings-directories',
                         labelKey: 'navGroupDirectories',
-                        icon: 'book',
+                        glyph: 'book',
                         items: [
                             { id: 'guest-tags', labelKey: 'navGuestTags', disabled: true },
                             { id: 'contractors', labelKey: 'navContractors', disabled: true },
@@ -98,7 +98,7 @@ export const APP_NAV_ITEMS: ReadonlyArray<IAppNav.Item> = [
                     {
                         id: 'settings-mail',
                         labelKey: 'navGroupMail',
-                        icon: 'email',
+                        glyph: 'email',
                         items: [
                             { id: 'mail-templates', labelKey: 'navMailTemplates', disabled: true },
                             { id: 'mail-sent', labelKey: 'navMailSent', unread: true, disabled: true },
@@ -131,7 +131,7 @@ export function appNavSectionsOf(items: ReadonlyArray<IAppNav.Item>, label: TApp
     return items.map((item: IAppNav.Item): IRtPageHeader.Item => ({
         id: item.id,
         label: label(item.labelKey),
-        icon: item.icon,
+        glyph: item.glyph,
         route: item.route,
         routerLinkActiveExact: item.routerLinkActiveExact,
         disabled: item.disabled,
@@ -141,7 +141,7 @@ export function appNavSectionsOf(items: ReadonlyArray<IAppNav.Item>, label: TApp
             groups: column.groups.map((group: IAppNav.Group): IRtPageHeader.Group => ({
                 id: group.id,
                 label: group.labelKey === undefined ? undefined : label(group.labelKey),
-                icon: group.icon,
+                glyph: group.glyph,
                 items: appNavSectionsOf(group.items, label),
             })),
         })),

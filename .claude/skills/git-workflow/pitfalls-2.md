@@ -1,4 +1,4 @@
-<!-- rt-kit v0.46.0 · pitfalls/git-workflow.2.github.md · e04b571ea12b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.47.0 · pitfalls/git-workflow.2.github.md · 30fe865eac1f · правится надстройкой, не здесь -->
 # Delivery — cold part, second file
 
 The sections the rule `git-workflow` handed over when it was cut to its statements and split in
@@ -248,7 +248,7 @@ flowchart TD
   not create it. Only a request and a review not from the author count.
 - **The host client call goes from the tree, and a command chain does not check the outcome.** Outside
   the tree the client refuses, and the next link carries the rest to the host.
-- **PR labels, assignee and reviewer are set by `gh api` calls, not by `gh pr edit`:** that one
+- **PR fields go as flags of the opening call, later by `gh api`, not `gh pr edit`:** that one
   refuses about Projects.
 - **The board is edited by a GraphQL query by the board id, not by the owner's name.**
 - **The machine commit's email is copied from the companion, not typed from memory.** The address

@@ -108,8 +108,13 @@ export namespace IRtAiChat {
         readonly url: string;
         /** Раздел меню готовым текстом: «Отчёты · Продажи». */
         readonly section?: string;
-        /** Имя значка кита; без него — `link`. */
+        /**
+         * Имя значка кита; без него — `link`.
+         * @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         readonly icon?: string;
+        /** Значок строкой: имя кита или Material; сильнее `icon`. */
+        readonly glyph?: string;
         /** Исход открытия; без него карточка статуса не показывает. */
         readonly state?: `${ERtLinkState}`;
         /** Причина отказа; рисуется только при `failed`. */
@@ -121,8 +126,13 @@ export namespace IRtAiChat {
         readonly title: string;
         /** Страница, период, фильтры: то, что уточняет источник. */
         readonly detail?: string;
-        /** Имя значка кита; без него или с чужим именем — `file`. */
+        /**
+         * Имя значка кита; без него или с чужим именем — `file`.
+         * @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+         */
         readonly icon?: string;
+        /** Значок строкой: имя кита или Material; сильнее `icon`. */
+        readonly glyph?: string;
         /** Адрес, который открывает приложение; без него строка не нажимается. */
         readonly url?: string;
     }

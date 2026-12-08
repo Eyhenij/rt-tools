@@ -14,7 +14,7 @@
                     [attr.aria-expanded]="expanded().has(section.id)"
                     (click)="onToggle(section.id)">
                     @if (section.icon) {
-                        <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                        <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                     }
                     <span rtElem="label">{{ section.label }}</span>
                     @if (section.unread) {
@@ -36,7 +36,7 @@
                                 @if (group.label) {
                                     <div rtElem="group-title" qa-dataid="header-nav-mobile-group" [attr.data-id]="group.id">
                                         @if (group.icon) {
-                                            <rt-icon rtElem="group-icon" size="xs" [name]="group.icon" />
+                                            <rt-icon rtElem="group-icon" size="xs" [name]="group.icon.name" [glyph]="group.icon.glyph" />
                                         }
                                         <span rtElem="group-label">{{ group.label }}</span>
                                     </div>
@@ -116,7 +116,7 @@
                     [routerLinkActiveOptions]="{ exact: section.routerLinkActiveExact }"
                     (click)="onNavigate()">
                     @if (section.icon) {
-                        <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                        <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                     }
                     <span rtElem="label">{{ section.label }}</span>
                     @if (section.unread) {
@@ -144,7 +144,7 @@
                             [attr.data-id]="section.id"
                             [attr.aria-disabled]="true">
                             @if (section.icon) {
-                                <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                                <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                             }
                             <span rtElem="label">{{ section.label }}</span>
                         </button>
@@ -158,7 +158,7 @@
                         [attr.data-id]="section.id"
                         (click)="onItemClick(section.id)">
                         @if (section.icon) {
-                            <rt-icon rtElem="icon" size="sm" [name]="section.icon" />
+                            <rt-icon rtElem="icon" size="sm" [name]="section.icon.name" [glyph]="section.icon.glyph" />
                         }
                         <span rtElem="label">{{ section.label }}</span>
                         @if (section.unread) {

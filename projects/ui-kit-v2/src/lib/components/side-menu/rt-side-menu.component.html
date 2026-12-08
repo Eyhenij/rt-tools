@@ -198,9 +198,10 @@
     </ng-template>
 
     <ng-template #railItemBodyTpl let-item>
-        @if (item.icon) {
+        @let itemGlyph = item.icon | rtGlyphPlace: item.glyph;
+        @if (itemGlyph) {
             <!-- Имя Material первого кита рисуется своей парой; имя, которого кит не рисует, — своим шаблоном меню. -->
-            @let kitIcon = item.icon | rtSideMenuIcon;
+            @let kitIcon = itemGlyph | rtSideMenuIcon;
             <span rtElem="rail-icon" qa-dataid="side-menu-rail-icon">
                 @if (kitIcon) {
                     <rt-icon [name]="kitIcon" [fill]="railIconFill()" />
@@ -208,7 +209,7 @@
                     <span rtElem="own-icon" qa-dataid="side-menu-own-icon" aria-hidden="true">
                         <ng-container
                             [ngTemplateOutlet]="own"
-                            [ngTemplateOutletContext]="{ $implicit: item, icon: item.icon, slot: 'icon' }" />
+                            [ngTemplateOutletContext]="{ $implicit: item, icon: itemGlyph, slot: 'icon' }" />
                     </span>
                 }
             </span>
@@ -244,13 +245,14 @@
     </ng-template>
 
     <ng-template #mobileItemBodyTpl let-item>
-        @if (item.icon) {
-            @let kitIcon = item.icon | rtSideMenuIcon;
+        @let itemGlyph = item.icon | rtGlyphPlace: item.glyph;
+        @if (itemGlyph) {
+            @let kitIcon = itemGlyph | rtSideMenuIcon;
             @if (kitIcon) {
                 <rt-icon rtElem="mobile-icon" [name]="kitIcon" />
             } @else if (ownIconTpl(); as own) {
                 <span rtElem="own-icon" qa-dataid="side-menu-own-icon" aria-hidden="true">
-                    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: item, icon: item.icon, slot: 'icon' }" />
+                    <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: item, icon: itemGlyph, slot: 'icon' }" />
                 </span>
             }
         }

@@ -9282,12 +9282,12 @@
             "action": "plan_drift",
             "decision": "deny",
             "move": "say_in_words",
-            "says": "the edit outside the plan is reverted by a commit of the branch",
+            "says": "its edit is reverted by a commit of the branch",
             "probe": {
                 "setup": "T=$(fixture_tree); export T CLAUDE_PROJECT_DIR=\"$T\"; printf 'throw new Error(\"broken\");\\n' > \"$T/broken.mjs\"; export RT_FLOW_ENGINE=\"$T/broken.mjs\"",
                 "input": "jq -n '{session_id:\"p\",hook_event_name:\"Stop\",cwd:env.T,stop_hook_active:false}'"
             },
-            "text": "BLOCKED by plan-drift-stop: {why} The lawful move: the edit outside the plan is reverted by a commit of the branch, or the progress gets a line «Файл добавлен: `<path>` — <reason>», the roles read the revised plan and the owner approves it in the window of node tools/task-flow-script.mjs plan-window. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
+            "text": "BLOCKED by plan-drift-stop: {why} The lawful move is the one named for each fault above: a file outside the plan takes the line of the progress in the form printed there, or its edit is reverted by a commit of the branch; the window is due only where the refusal names it. Code reaches an epic branch only by the merge of a task. There is no lawful form of bypass for this refusal.",
             "tail": true
         },
         {

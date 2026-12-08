@@ -34,14 +34,14 @@ describe('RT_AI_CHAT_SOURCES_SCHEMA', (): void => {
 
     it('SC-UKV-1553 — блок, принятый схемой, рисуется целиком', (): void => {
         const block: { items: object[] } = {
-            items: [{ title: 'Продажи', detail: 'Ноябрь', icon: 'chart-bar', url: '/reports' }, { title: 'Склад' }],
+            items: [{ title: 'Продажи', detail: 'Ноябрь', icon: 'chart-bar', glyph: 'pets', url: '/reports' }, { title: 'Склад' }],
         };
         const read: IRtSourcesData | null = rtSourcesData(block);
 
         expect(validate(block)).toBe(true);
         expect(read?.items).toEqual([
-            { title: 'Продажи', detail: 'Ноябрь', icon: 'chart-bar', url: '/reports' },
-            { title: 'Склад', detail: null, icon: 'file', url: null },
+            { title: 'Продажи', detail: 'Ноябрь', icon: 'chart-bar', glyph: 'pets', url: '/reports' },
+            { title: 'Склад', detail: null, icon: 'file', glyph: null, url: null },
         ]);
     });
 
