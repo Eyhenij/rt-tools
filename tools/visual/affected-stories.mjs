@@ -36,8 +36,7 @@ const ADDED_LABEL = /^\+\s+(\w+): '(?:[^'\\]|\\.)*',$/;
 const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 
 /** The scripts of the snapshot step itself: an edit of one is checked by the whole set. */
-const STEP_SCRIPTS =
-    /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
+const STEP_SCRIPTS = /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
 
 const NO_STORY = [
     /\.spec\.ts$/,
