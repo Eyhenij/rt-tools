@@ -176,6 +176,8 @@
 - **Файл добавлен:** `projects/ui-kit-v2/src/showcase/stories/component/test-radius-surfaces.component.ts` — витрина задаёт значок строкой, шаг 8.1
 - **Файл добавлен:** `projects/ui-kit-v2/src/showcase/templates/app-nav.items.ts` — витрина задаёт значок строкой, шаг 8.1
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph.logic.ts` — функция `rtModelGlyph` для строки от модели, первый круг ревью
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/dynamic-selector/CONTEXT.md` — описание называет порядок строки настроек и привязанного входа, первый круг ревью
+- **Файл добавлен:** `projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/CONTEXT.md` — описание называет проверку строки от модели в блоках, первый круг ревью
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/toast/rt-toaster.component.spec.ts` — сценарий строки уведомления через шину, первый круг ревью
 - **Первый круг ревью:** три роли, полный путь. Серьёзных находок нет, средних четыре, остальные низкие.
 - **Исправлено в круге:** явный вход-имя выбора из списка, даже равный умолчанию, и явный `null` теперь сильнее строки настроек. Так требует правило описания, а сравнение с умолчанием его нарушало; находку дали все три роли.
