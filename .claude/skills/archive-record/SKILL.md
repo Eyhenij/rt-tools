@@ -63,7 +63,8 @@ from that run only inside the task folder. Anything else refuses and names the r
 
 What the command cannot know the executor writes into the decisions of the progress before the set,
 by the commit of the last round, and without either item it refuses: `- **Цена:** …` and
-`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». An item is
+`- **Отменено:** …` — each decision of the grill or of the progress the work cancelled, or «нет». The same
+refusal names every missing section of the body. An item is
 said by a letter or a digit: a dash or an empty value is refused, so work that cost nothing beyond its plan
 writes «по плану». The folder
 goes with no files but its own; a script the commit of the plan holds leaves with it. A refusal writes

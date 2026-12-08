@@ -60,7 +60,7 @@ The table in `implementation.md` next to it.
   security. A serious finding is `blocker` or `major` of `qa-engineer`, a line «не выполнено» or
   «частично» of `goal-critic`, «не достигает» of `product-strategist`. Where the first round changed
   nothing but the records of the task and found nothing serious, there is nothing to read. Without the number the answer is «нужен».
-- **A light plan with a full diff is refused at the push.** The plan was read by no role and the change
+- **A light plan with a full diff is refused at the push.** The plan was read by `qa-engineer` alone and the change
   by two: the second round then reads the whole branch by the three roles of the full path, and its
   commit lifts the refusal: one of the branch itself, not empty and with no code after it. A base or a
   branch name that cannot be read is refused too, and an edit left in the copy counts as unread.

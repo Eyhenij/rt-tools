@@ -18,11 +18,11 @@ Then it refuses and names src/c.mjs; a directory or a mask in the footprint name
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2156 — a deleted, an untracked and a renamed file are judged as changed
+### SC-AK-2156 — a deleted and a renamed file are judged as changed
 
-Given a branch that deletes an unnamed file, leaves an unnamed untracked file and renames a named file to an unnamed path
+Given a branch that deletes an unnamed file and renames a named file to an unnamed path
 When `plan-drift-call` runs
-Then it refuses and names the deleted file, the untracked file and the new name
+Then it refuses and names the deleted file and the new name
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
@@ -183,5 +183,37 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 Given a task branch with its own commit outside the plan and the main branch merged straight into it after that commit
 When `plan-drift-call` judges the task branch, and later the epic branch after the merge by the button
 Then that merge is no merge of the main branch. The own file is refused on the task branch, and in the epic while the server epic stands on the merge by the button
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2413 — the refusal names the form of the line it reads and the window only where the mark does not hold
+
+Given a branch with files outside the plan and a holding mark, then a branch whose mark does not hold
+When `plan-drift-call` runs, and the line of the printed form is added to the progress for each file
+Then the refusal prints `- **Файл добавлен:** \`<путь>\` — <причина>` and names no window; the added lines lift it; where the mark does not hold the refusal names `plan-window` and `plan-ask-guard` with its move
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2414 — a repeated stop is released and written to the journal
+
+Given a branch with a file outside the plan
+When the end-of-turn hook runs with `stop_hook_active` true after its own refusal, then false, then `plan-drift-call --push` runs, then a new file outside the plan comes and the hook runs with `stop_hook_active` true twice
+Then the repeat of its refusal passes and stands in the journal; the first stop is refused, the push exits with 1. The new refusal is given first and released only on its repeat. A clean answer forgets the last refusal, and a repeat in another session of the same repository is refused
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2415 — a file outside the history is no file of the branch
+
+Given a branch with an untracked file outside the plan, a file added to the index without a commit, and an uncommitted edit of a named file
+When `plan-drift-call` runs
+Then the untracked file is not named and a draft alone does not refuse; the added file is named; the edit of the named file passes
+
+Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2416 — a light plan with a full diff names the edit of plan.md first
+
+Given a light plan and a diff of the full path
+When `plan-drift-call` runs
+Then the refusal names the edit of plan.md to the full path and its commit before the roles and the window
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.

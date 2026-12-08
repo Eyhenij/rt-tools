@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/plan-commands.mjs · d77fe96e1935 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-commands.mjs · eb6afdd594b8 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -6,7 +6,9 @@
  *
  *   runPlanCommand(command, args, ctx) → { lines, code }
  *     plan-read <file> [--part N]   `PLAN-SHA256 <H> <path> N/K`, the part, `PLAN-END <H> N/K`; parts ≤ 24 000 bytes
- *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`
+ *     plan-run <file>               the canonical run of `plan-run.mjs` under `runLimitMs`, ending with `PLAN-RUN-END <H> 1/1`;
+ *                                   the plan of the branch runs with the replacements of its course of work, `H` is
+ *                                   the fingerprint of the plan text all the same
  *     plan-claims <file> [--at <sha>]  the claims of the plan that do not hold on the tree of `sha`, exit 1; the plan
  *                                   of the branch is judged by its plan commit, another file by HEAD; a file gone from
  *                                   the disk is read from the commit `--at` names
@@ -33,7 +35,7 @@ import { PLAN_RUN_LIMIT_MS, runPlanText } from './plan-run.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const TEXT = [join(HERE, 'task-flow/source/plan-text.mjs'), join(HERE, '../task-flow/source/plan-text.mjs')].find((path) => existsSync(path));
-const { effectivePlan, planHash, planTextAt } = await import(pathToFileURL(TEXT).href);
+const { effectivePlan, planHash, planOf, planTextAt } = await import(pathToFileURL(TEXT).href);
 
 /** The plan text of a task folder: `{ sha, text, hash, edited }`, `sha` the start of the work; null without a plan. */
 const ownPlan = (git, folder) => {
@@ -187,6 +189,7 @@ export function planAsk(ctx) {
         // The epic removes the cause its incident names: the line is required before any reading, and an analysis named as its source is read by the roles.
         const cause = causeProblem(epic.text, (path) => existsSync(join(root, path)));
         if (cause) return refuse(`the epic plan: ${cause}`);
+        if (ctx.approved?.(epic.hash, epic.text, true)) return refuse('the owner already approved this epic plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
         const fault = prove(epic.hash, epic.text, epic.path);
         if (fault) return refuse(fault.text);
         const analyses = causeSources(epic.text).map((path) => ({ path, hash: textOf(join(root, path), ctx).hash }));
@@ -207,6 +210,8 @@ export function planAsk(ctx) {
     if (plan.edited) return refuse(`the working plan.md differs from its last commit: ${AGAIN}`);
     // The window is the last step of the plan, asked once for a text: after the red run, before the mark.
     if (window.about && held) return refuse('the approval mark already holds this plan text: no window is asked again');
+    // An answer about this text in any session record of the tree: plan-red writes the mark, the roles are not asked again.
+    if (window.about && ctx.ready?.(branch)?.planSha256 === plan.hash && ctx.approved?.(plan.hash, plan.text)) return refuse('the owner already approved this plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
     const claims = held ? [] : claimsOf({ root, text: plan.text, sha: plan.sha, steps: ctx.steps?.ofPlan(plan.text) ?? [], expect: ctx.expect });
     if (claims.length > 0) return refuse(`план не держит своих заявлений: ${claims.join('; ')} — ${AGAIN}`);
     const cause = !held && taskCause(plan.text);
@@ -216,7 +221,6 @@ export function planAsk(ctx) {
     const unhanded = window.about && !held && handed(plan.hash, plan.text);
     if (unhanded) return refuse(unhanded);
     if (window.about && ctx.ready?.(branch)?.planSha256 !== plan.hash) return refuse('no ready record of this plan text: node tools/task-flow-script.mjs plan-red reads the roles and runs the checks red first');
-    if (window.about && ctx.approved?.(plan.hash, plan.text)) return refuse('the owner already approved this plan text in a window: node tools/task-flow-script.mjs plan-red writes the mark by that answer');
     return window.about && !window.exact ? refuse('a window about the plan stands only in the exact form: node tools/task-flow-script.mjs plan-window') : PASS;
 }
 
@@ -252,7 +256,10 @@ export function runPlanCommand(command, args, ctx) {
     }
     if (command === 'plan-run') {
         // The suites of the run go side by side: the answer is a promise, and the script awaits it.
-        const run = runPlanText({ text: read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
+        // The plan of the branch runs with the replacements of its course of work; the fingerprint stays the plan text's.
+        const branch = ctx.git.branch();
+        const own = branch && read.path === `${folderOf(branch, ctx.tasksDir ?? 'docs/tasks')}/plan.md` ? planOf(ctx.git, folderOf(branch, ctx.tasksDir ?? 'docs/tasks')) : null;
+        const run = runPlanText({ text: own?.text ?? read.text, hash: read.hash, steps: ctx.steps, expect: ctx.expect, root: ctx.root, marksDir: ctx.marksDir, limitMs: runLimitMs(ctx.root) });
         return run.then((lines) => ({ lines, code: 0 }));
     }
     if (command === 'plan-claims') {

@@ -32,7 +32,7 @@ Given a done step 1.1 whose check runs longer than the limit, the limit set shor
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and that the limit ran out
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1705 — a check command that does not run refuses the PR
 
@@ -40,7 +40,7 @@ Given a done step 1.1 whose check command is not found, expected `exit 0`
 When the PR of the task is opened
 Then the opening is refused naming step 1.1, the expected `exit 0` and the code it got
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1706 — the refusal of the PR names every step that did not match
 
@@ -48,7 +48,7 @@ Given done steps 1.1 and 1.2, the check of 1.1 matching and the check of 1.2 not
 When the PR of the task is opened
 Then the opening is refused, and the refusal names step 1.2 and not step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1707 — the final rerun runs a replaced check in its replaced form
 
@@ -56,7 +56,7 @@ Given a done step 1.1 whose check the plan wrote red, and a decision in the prog
 When the PR of the task is opened
 Then the opening is not refused for step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1708 — an approval confirmed in the record lets an edit of the engine through
 
@@ -96,7 +96,7 @@ Given a done step 1.1 whose check edits a tracked file and then prints the expec
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and the changed file
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1725 — a check failing on the network names the network
 
@@ -104,7 +104,7 @@ Given a done step 1.1 whose check reads the hosting while the network is down
 When the PR of the task is opened
 Then the opening is refused naming step 1.1 and the network as the cause
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1726 — plan.md edited on the disk since its last commit refuses the step
 
@@ -136,7 +136,7 @@ Given a progress that marks step 1.1 done, written by a script the guard does no
 When the PR of the task is opened
 Then the opening is refused naming step 1.1, its expected result and what it got
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1732 — every done step matching lets the PR open
 
@@ -144,7 +144,7 @@ Given a task whose every done step matches
 When the PR of the task is opened
 Then the opening is not refused by the final rerun
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1733 — the final rerun reads a taken-apart folder from the history
 
@@ -152,7 +152,7 @@ Given a task folder taken apart by its commit, its plan and progress in the hist
 When the PR of the task is opened
 Then the opening is refused naming step 1.1
 
-Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
+Covered: `projects/agent-kit/tests/task-flow-script-rerun.test.sh`.
 
 ### SC-AK-1734 — an approval given in another working copy is found
 

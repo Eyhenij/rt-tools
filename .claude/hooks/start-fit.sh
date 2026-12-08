@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/start-fit.sh · 2495d4ca673a · правится надстройкой, не здесь
+# rt-kit v0.47.0 · hooks/start-fit.sh · 2495d4ca673a · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration and hooks into no agent event.
 # A part of the start output within its ceiling, or its path.
 #

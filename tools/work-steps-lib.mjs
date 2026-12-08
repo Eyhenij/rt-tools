@@ -1,4 +1,4 @@
-// rt-kit v0.46.0 · checks/work-steps-lib.mjs · db27c7cf5ee9 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/work-steps-lib.mjs · 951b82baad51 · правится надстройкой, не здесь
 /**
  * The parsing of the steps of a plan and of a progress, shared by every reader of both lists.
  *
@@ -40,6 +40,31 @@ const PROGRESS_STEP = /^-\s+\[([x>\s])\]\s+(\d+)\.(\d+)\s+(.+?)\s*$/;
  * is judged by the same sign and needs no name of its own here.
  */
 const BLANK_NAME = /^<.+>$/;
+
+/** A replacement of a step check on its item folded into one line; without the arrow it is no replacement. */
+const REPLACEMENT =
+    /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner['’]s word):\s+«.+»)?\s*$/u;
+
+/** The items of a list: a line «- » with its indented lines, up to a blank line, a heading or the next item. */
+function itemsOf(text) {
+    const items = [];
+    let open = null;
+    for (const line of String(text ?? '').replace(/\r/g, '').split('\n')) {
+        if (/^-\s/.test(line)) items.push((open = [line]));
+        else if (open && /^\s+\S/.test(line) && !/^\s*[-*]\s/.test(line)) open.push(line);
+        else open = null;
+    }
+    return items;
+}
+
+/** The replacements of step checks in a progress, each item read whole: `line` folded, `raw` as the text holds it. */
+export function replacementsOf(text) {
+    return itemsOf(text).flatMap((lines) => {
+        const line = lines.map((one) => one.trim()).join(' ').replace(/\s+/g, ' ');
+        const m = line.match(REPLACEMENT);
+        return m ? [{ number: m[1], command: m[2], expected: m[3], line, raw: lines.join('\n') }] : [];
+    });
+}
 
 /** The mark of a step that is done. */
 export const DONE = 'x';
