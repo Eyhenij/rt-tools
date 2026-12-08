@@ -98,6 +98,23 @@ archive commit.
   from a handover in `task-flow-resume`. **Metric:** push sets refused for a dirty copy after a
   compaction, down from 1.
 
+## RT-4020 — the yield of the review roles
+
+The review of the rules by the role `skill-curator`, 08.12. Two review rounds, one revert of the
+archive commit.
+
+- **A check reads no line its own step writes into the progress.** The rerun before a PR measures a
+  done step on the progress before the commit that first marked it; step 1.3's numbers and mark landed
+  in one commit, and the way out cost a revert, a replacement line and a second take-apart. **Address:**
+  package — `task-flow-plan`, the hot article on step checks and its cold part; a refusal of
+  `plan-check` for a step command that reads the progress. **Metric:** archive records with a replaced
+  step check, the same count as in the RT-4043 item above.
+- **A read of `plan-diff-read` holds until the code diff or a revision line of the progress moves.**
+  A reworded overrun and a replaced check voided the read as a fix commit does; `qa-engineer` read
+  every part three times. **Address:** tree — `task-delivery-loop`, cold part: revision lines a round
+  brings are committed before the read is asked. **Metric:** `plan-diff-read` calls per task, down
+  from 3.
+
 ## Left unresolved
 
 - **The drafts of RT-3980 in the copy rt-tools-2** — the owner decides where they go before the next
