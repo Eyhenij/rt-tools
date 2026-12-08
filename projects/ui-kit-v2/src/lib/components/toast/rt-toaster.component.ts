@@ -186,6 +186,7 @@ export class RtToasterComponent {
             duration: event.payload.duration,
             progress: event.payload.progress,
             icon: event.payload.icon,
+            glyph: event.payload.glyph,
             onDismiss: event.payload.onDismiss,
             progressValue: event.payload.progressValue,
             details: event.payload.details,

@@ -8,6 +8,8 @@ import { RtPageBarComponent } from '../page-header/bar/rt-page-bar.component';
 import { RtPageActionsComponent } from '../page-header/rail/rt-page-actions.component';
 import { RtSectionNavComponent } from '../section-nav/rt-section-nav.component';
 import { RtSpeedMenuComponent } from '../speed-menu/rt-speed-menu.component';
+import { RtToastComponent } from '../toast/rt-toast.component';
+import { IRtToaster, RT_TOAST_SEVERITY_GLYPHS, RT_TOAST_SEVERITY_ICONS } from '../toast/rt-toaster.model';
 import { RtToggleButtonGroupComponent } from '../toggle-button-group/rt-toggle-button-group.component';
 import { RT_ICON_GLYPH_STRATEGY } from './rt-icon-font.service';
 
@@ -17,6 +19,22 @@ const FONT: Provider[] = [{ provide: RT_ICON_GLYPH_STRATEGY, useValue: 'font' }]
 interface IDrawn {
     readonly kit: string | null;
     readonly ligature: string | null;
+}
+
+/** Карта имён severity по умолчанию: подмена меняет в ней одно значение. */
+const NAMES: Readonly<Record<string, string>> = {
+    info: 'info-circle',
+    success: 'check-circle',
+    warning: 'exclamation-circle',
+    danger: 'times-circle',
+};
+
+function toast(value: IRtToaster.Toast, providers: Provider[] = []): ComponentFixture<RtToastComponent> {
+    return createRtFixture(
+        RtToastComponent,
+        { toast: value, index: 0, totalToasts: 1, heights: [], expanded: false, duration: 0 },
+        { providers }
+    );
 }
 
 function drawn(root: Element | null): IDrawn {
@@ -104,6 +122,31 @@ describe('поля-строки значков в данных кита', (): vo
         );
 
         expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: null, ligature: 'pets' });
+    });
+
+    it('SC-UKV-2231 — тост с icon: null и без строки рисуется без значка', (): void => {
+        const fixture: ComponentFixture<RtToastComponent> = toast({ id: 1, severity: 'danger', message: 'Ошибка', icon: null });
+
+        expect(qa(fixture, 'toast-icon')).toBeNull();
+    });
+
+    it('SC-UKV-2232 — токен строк severity сильнее подменённого токена имён', (): void => {
+        const fixture: ComponentFixture<RtToastComponent> = toast({ id: 1, severity: 'danger', message: 'Ошибка' }, [
+            ...FONT,
+            { provide: RT_TOAST_SEVERITY_ICONS, useValue: { ...NAMES, danger: 'bell' } },
+            { provide: RT_TOAST_SEVERITY_GLYPHS, useValue: { danger: 'pets' } },
+        ]);
+
+        expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: null, ligature: 'pets' });
+    });
+
+    it('SC-UKV-2233 — без токена строк severity рисуется подменённый токен имён', (): void => {
+        const fixture: ComponentFixture<RtToastComponent> = toast({ id: 1, severity: 'danger', message: 'Ошибка' }, [
+            ...FONT,
+            { provide: RT_TOAST_SEVERITY_ICONS, useValue: { ...NAMES, danger: 'bell' } },
+        ]);
+
+        expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: 'bell', ligature: null });
     });
 
     it('SC-UKV-2234 — действие быстрого меню с именем Material в icon рисуется как прежде', (): void => {

@@ -168,18 +168,18 @@ When they also get `glyphs: { remove: 'delete' }`
 Then the remove button of a favourite takes the glyph `delete` in place of the kit name `trash`
 ### SC-UKV-2231 — a toast with `icon: null` and no glyph draws no icon
 
-Given a toast of the severity `error`
+Given a toast of the severity `danger`
 When it gets `icon: null` and no `glyph`
 Then the toast draws no icon
 ### SC-UKV-2232 — the severity glyph token beats the token of severity kit names
 
-Given the token `RT_TOAST_SEVERITY_ICONS` replaced with `error: 'bell'`
-When the token `RT_TOAST_SEVERITY_GLYPHS` gives `error: 'pets'`
-Then a toast of the severity `error` draws the ligature `pets`
+Given the token `RT_TOAST_SEVERITY_ICONS` replaced with `danger: 'bell'`
+When the token `RT_TOAST_SEVERITY_GLYPHS` gives `danger: 'pets'`
+Then a toast of the severity `danger` draws the ligature `pets`
 ### SC-UKV-2233 — without the severity glyph token the replaced token of names draws
 
-Given the token `RT_TOAST_SEVERITY_ICONS` replaced with `error: 'bell'`
-When a toast of the severity `error` is shown and no glyph token is given
+Given the token `RT_TOAST_SEVERITY_ICONS` replaced with `danger: 'bell'`
+When a toast of the severity `danger` is shown and no glyph token is given
 Then the toast refers to the kit symbol `bell`, as before this work
 ### SC-UKV-2234 — a speed menu action with a Material name in `icon` draws as before
 

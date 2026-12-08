@@ -22,6 +22,15 @@ export const RT_TOAST_SEVERITY_ICONS: InjectionToken<Readonly<Record<INotificati
     }),
 });
 
+/**
+ * Значки severity у тоста строкой. Значения по умолчанию нет: без токена рисует карта имён
+ * `RT_TOAST_SEVERITY_ICONS`, как прежде. Заданный, он сильнее карты имён; severity, которой в нём
+ * нет, берёт имя из карты.
+ */
+export const RT_TOAST_SEVERITY_GLYPHS: InjectionToken<Readonly<Partial<Record<INotification.Severity, string>>>> = new InjectionToken<
+    Readonly<Partial<Record<INotification.Severity, string>>>
+>('RT_TOAST_SEVERITY_GLYPHS');
+
 /** Данные своего компонента тоста — то, что приложение передало в `openFromComponent`. */
 export const RT_TOAST_DATA: InjectionToken<unknown> = new InjectionToken<unknown>('RT_TOAST_DATA');
 
@@ -47,6 +56,8 @@ export namespace IRtToaster {
         readonly duration?: number | null;
         readonly progress?: boolean;
         readonly icon?: IRtIcon.Name | null;
+        /** Свой значок строкой; сильнее `icon`, пустая строка снимает значок. */
+        readonly glyph?: string;
         readonly onDismiss?: (reason: INotification.DismissReason) => void;
         /** Тост вытеснен новым в режиме `replace` и уходит своей анимацией. */
         readonly replaced?: boolean;

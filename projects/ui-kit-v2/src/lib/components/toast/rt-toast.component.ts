@@ -32,9 +32,9 @@ import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { RtCopyValueComponent } from '@rt-tools/ui-kit-v2/copy-value';
 import { RtProgressBarComponent } from '@rt-tools/ui-kit-v2/progress-bar';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RT_TOAST_DATA, RT_TOAST_SEVERITY_ICONS, RT_TOASTER_GAP_PX, IRtToaster } from './rt-toaster.model';
+import { RT_TOAST_DATA, RT_TOAST_SEVERITY_GLYPHS, RT_TOAST_SEVERITY_ICONS, RT_TOASTER_GAP_PX, IRtToaster } from './rt-toaster.model';
 
 /** Что нужно своему компоненту тоста: данные и ручка. Меняются они реже прочих полей тоста. */
 interface IToastComponentInputs {
@@ -88,6 +88,9 @@ export class RtToastComponent implements AfterViewInit, OnDestroy {
     );
 
     readonly #severityIcons: Readonly<Record<INotification.Severity, IRtIcon.Name>> = inject(RT_TOAST_SEVERITY_ICONS);
+    readonly #severityGlyphs: Readonly<Partial<Record<INotification.Severity, string>>> | null = inject(RT_TOAST_SEVERITY_GLYPHS, {
+        optional: true,
+    });
 
     readonly #mounted: WritableSignal<boolean> = signal<boolean>(false);
 
@@ -127,10 +130,16 @@ export class RtToastComponent implements AfterViewInit, OnDestroy {
 
     protected readonly t: Signal<TRtKitLabelMap> = inject(RT_KIT_LABELS);
 
-    /** Свой значок тоста важнее карты severity; `null` у тоста значок снимает. */
-    protected readonly icon: Signal<IRtIcon.Name | null> = computed((): IRtIcon.Name | null => {
-        const icon: IRtIcon.Name | null | undefined = this.toast().icon;
-        return icon === undefined ? this.#severityIcons[this.toast().severity] : icon;
+    /**
+     * Значок тоста: своя строка, своё имя, строка severity, имя severity — первое заданное.
+     * `null` у своего имени и пустая строка значок снимают.
+     */
+    protected readonly icon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => {
+        const toast: IRtToaster.Toast = this.toast();
+        if (toast.glyph !== undefined || toast.icon !== undefined) {
+            return rtIconPlace(toast.icon, toast.glyph);
+        }
+        return rtIconPlace(this.#severityIcons[toast.severity], this.#severityGlyphs?.[toast.severity]);
     });
 
     /** Срок жизни тоста: свой, если задан, иначе тостера; `null` — таймера нет. */
