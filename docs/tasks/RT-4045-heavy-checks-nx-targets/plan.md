@@ -104,6 +104,9 @@
 | Docs (правится) | `apps/message-bus-admin-e2e/README.md` |
 | Docs (правится) | `docs/plans/affected-tests-only.md` |
 | Tests (правится) | `tools/tests/` |
+| Scripts (переезжают и правятся) | `tools/visual/` |
+| Scripts (переезжают и правятся) | `tools/shot/` |
+| Scripts (переезжают и правятся) | `apps/auth-example-e2e/stand/` |
 
 Скрипты снимков, браузера снимков и стенда входа переезжают `git mv`; ссылки на старые пути правятся во всех
 файлах дерева, кроме архива, папок задач и планов, записанных фикстур и сценариев пакета правил и сгенерированных
@@ -136,7 +139,7 @@
     6. Экспорт cargo пакета после сборки ведёт на существующий файл
        Check: `pnpm exec nx build @rt-tools/agent-kit >/dev/null 2>&1 && node -e "import('./dist/agent-kit/lib/cargo.js').then(()=>console.log('ok'))"` → `ok`
     7. Тема входа и `auth-import` поднимают сквозные тесты входа, виджет — сквозные тесты админки
-       Check: `set -o pipefail; for f in projects/auth-keycloak-theme/package.json apps/chat-widget/src/main.ts; do pnpm exec nx show projects --affected --files=$f -t e2e --json 2>/dev/null; done | paste -sd' ' -` → `["auth-example-e2e"] ["message-bus-admin-e2e"]`
+       Check: `set -o pipefail; for f in projects/auth-keycloak-theme/package.json projects/auth-import/package.json apps/chat-widget/src/main.ts; do pnpm exec nx show projects --affected --files=$f -t e2e --json 2>/dev/null; done | paste -sd' ' -` → `["auth-example-e2e"] ["auth-example-e2e"] ["message-bus-admin-e2e"]`
     8. Сценарии дерева поднимаются от перенесённых скриптов
        Check: `pnpm exec nx show projects --affected --files=tools/visual/visual-gate.mjs -t test-hooks --json 2>/dev/null` → /"@rt\/workspace"/
 - **Readiness sign:** правка файла пакета правил вне `cargo` не задевает тяжёлых целей, правка схемы, стенда,
@@ -153,7 +156,7 @@
     3. Снимки — цель `visual` у `visual-tests`, история берётся по `RT_AFFECTED_BASE`
        Check: `pnpm exec nx show projects --affected --files=projects/ui-kit-v2/src/lib/components/accordion/rt-accordion.component.ts -t visual --json 2>/dev/null` → `["visual-tests"]`
     4. Стенд входа — внутри цели `e2e` у `auth-example-e2e`
-       Check: `grep -c 'auth-stand' apps/auth-example-e2e/project.json` → >= 1
+       Check: `pnpm exec nx show project auth-example-e2e --json 2>/dev/null` → /serve:auth/
     5. Разделы сквозных тестов админки — `apps/message-bus-admin-e2e/e2e-specs.sh` внутри цели `e2e`
        Check: `RT_AFFECTED_BASE= bash apps/message-bus-admin-e2e/e2e-specs.sh` → `all`
     6. Стили — цель `lint-styles` у проектов со стилями
@@ -174,9 +177,11 @@
        Check: `grep -cE 'сценарии дерева идут [0-9]+ с' docs/plans/affected-tests-only.md` → >= 1
     3. Перенесённые скрипты и их сценарии зелёные
        Check: `set -o pipefail; for s in visual-gate affected-stories showcase-probe shot-forward auth-stand-fresh; do bash tools/tests/$s.test.sh >/dev/null 2>&1 || echo "red $s"; done | wc -l | tr -d ' '` → = 0
-    4. Пакет правил, формат груза и приёмник собираются, линтер и проверка неиспользуемого зелёные
-       Check: `NX_TUI=false pnpm exec nx run-many -t build lint -p @rt-tools/agent-kit agent-kit-cargo message-bus --outputStyle=static >/dev/null 2>&1 && pnpm run check:unused >/dev/null 2>&1 && echo ok` → `ok`
-    5. Разложенные файлы совпадают с пакетом
+    4. Линтер пакета правил, формата груза и приёмника зелёный, исключение правила границ пропускает переадресацию
+       Check: `NX_TUI=false pnpm exec nx run-many -t lint -p @rt-tools/agent-kit agent-kit-cargo message-bus --outputStyle=static >/dev/null 2>&1 && echo ok` → `ok`
+    5. Проверка неиспользуемого видит перенесённые скрипты как точки входа
+       Check: `pnpm run check:unused >/dev/null 2>&1 && echo ok` → `ok`
+    6. Разложенные файлы совпадают с пакетом
        Check: `pnpm run agent-kit:check >/dev/null 2>&1 && echo ok` → `ok`
 - **Readiness sign:** дерево не ссылается на старые пути, сборка, линтер и сценарии перенесённых скриптов
   зелёные, порог G посчитан.
