@@ -184,3 +184,8 @@ repo && printf 'y\n' >> "$R/docs/plans/epic.md"
 refused "push set: an edit outside the folder" 'edits outside the task folder are not committed and the set did not judge them: docs/plans/epic.md'
 repo && printf '%s\n' "${PROGRESS}" '- **Записано после зелёного:** итог круга.' > "$R/$F/progress.md" && commit round
 report "push set: a commit inside the folder after the green run passes" "$(code_of)" 0
+# Every missing item in one refusal: one at a time costs a commit and a call per item.
+BODY="$(without "$(printf '%s\n' "$FULL" | sed '/^## Чем подтверждено/,/^Closes #7$/d')" '## Оставшийся шаг')"
+repo "$(printf '%s\n' "$PROGRESS" | grep -v 'Цена:' | grep -v 'Отменено:')"
+report "all the missing items in one refusal" "$(code_of) $(said | grep -oE '«(Цена|Отменено|Чем подтверждено|Оставшийся шаг)»' | sort -u | wc -l | tr -d ' ')" '1 4'
+BODY="$FULL"
