@@ -4,9 +4,9 @@
 **Описание фичи:** не нужно — задача правит сценарий дерева; приложения и кит не меняются
 **Behaviour:** changes
 **Путь:** лёгкий · 10 строк
-**Причина:** сценарий `tools/tests/build-tokens-split.test.sh` читает `dist/ui-kit-v2/styles/tokens.css`, который
-собирает другой шаг, а одна команда `test:affected` не ставит этот шаг раньше сценариев — запуск CI 48085196971
-у PR #4062 и слово владельца «доделай эпик».
+**Причина:** сценарий `tools/tests/build-tokens-split.test.sh` читает `dist/ui-kit-v2/styles/tokens.css` — результат
+чужого шага, а сборка кита внутри `test:affected` заменяет `dist/ui-kit-v2` целиком и токены стирает — запуск CI
+48085196971 у PR #4062 и слово владельца «доделай эпик».
 
 ## Points
 
@@ -30,8 +30,8 @@ No decision: правка сценария не добавляет ни моду
 | What | Where |
 | --- | --- |
 | Tests (правится) | `tools/tests/build-tokens-split.test.sh` |
-| Specs | `docs/specs/ui-kit-v2/tokens/scenarios.md` |
-| Code | `tools/build-tokens-split.mjs` |
+| Specs (правится) | `docs/specs/ui-kit-v2/tokens/scenarios.md` |
+| Code (только читается) | `tools/build-tokens-split.mjs` |
 
 ## What counts as done
 
@@ -45,8 +45,12 @@ No decision: правка сценария не добавляет ни моду
 - **Steps:**
     1. Сценарий не читает `dist/`
        Check: `grep -q 'dist/ui-kit-v2' tools/tests/build-tokens-split.test.sh` → exit 1
-    2. Сценарий зелёный под `CI=1`
+    2. Каждый вызов разреза пишет во временную папку сценария
+       Check: `awk '/node "\$SPLIT"/ && !/RT_TOKENS_OUT/{n++} END{print n+0}' tools/tests/build-tokens-split.test.sh` → = 0
+    3. Сценарий зелёный под `CI=1`
        Check: `set -o pipefail; CI=1 bash tools/tests/build-tokens-split.test.sh 2>&1 | tail -1` → /, 0 failures$/
+    4. Описание сценария SC-UKV-1780 не требует собранных токенов
+       Check: `grep -q 'Given the tokens are built' docs/specs/ui-kit-v2/tokens/scenarios.md` → exit 1
 - **Readiness sign:** сценарий не зависит от порядка целей и от собранного `dist/`.
 - **Verified by:** `CI=1 bash tools/tests/build-tokens-split.test.sh` — «0 failures».
 
@@ -54,3 +58,7 @@ No decision: правка сценария не добавляет ни моду
 
 - Не меняет `tools/build-tokens-split.mjs` и `build:tokens-v2`.
 - Не вводит зависимостей между целями nx.
+- Не правит `tools/tests/check-kit-weight-live.test.sh`: в CI он пропущен по той же причине, но вес кита меряет
+  отдельный шаг CI «Kit weight» на собранном ките.
+- CI у #4062 проверяется после слияния этой задачи в ветку эпика, затем сессия вливает PR эпика по слову
+  владельца «влей пр сам после того как ci пойдёт».
