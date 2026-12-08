@@ -163,7 +163,8 @@ fi
 if [ -n "$asked" ]; then
     limit="$(rt_limit_of Stop RT_CONSCIENCE_LIMIT 30)"
     code=2
-    # A binary that answers by its usage line loses its marker, and the engine runs on node instead.
+    # A binary that answers by its usage line or does not start (126, 127) loses its marker, and the
+    # engine runs on node instead.
     if [ "$asked" != node ]; then
         printf '%s' "$input" | rt_limited "$limit" "$asked" stop "$engine" >/dev/null 2>&1
         code=$?

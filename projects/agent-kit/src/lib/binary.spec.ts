@@ -1,7 +1,7 @@
 /**
  * Бинарник `rt-kit` в дереве: откуда пакет его берёт, как кладёт и как называет не тот.
  */
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -65,6 +65,22 @@ describe('бинарник диспетчера', () => {
         expect(second).toEqual({ written: [], fault: null });
         expect(readFileSync(join(root, '.gitignore'), 'utf8')).toBe(`node_modules\n${BINARY_IGNORE}\n${CACHE_IGNORE}\n`);
         expect(binaryFault(root, VERSION)).toBeNull();
+    });
+
+    it('SC-AK-2505 — новый бинарник ложится новым файлом через переименование, без остатков рядом', () => {
+        const laidAt: string = join(work, 'node_modules/@rt-tools/agent-kit-linux-x64/bin/rt-kit');
+        binaryAt(laidAt, VERSION);
+        writeFileSync(join(work, 'node_modules/@rt-tools/agent-kit-linux-x64/package.json'), '{"name":"@rt-tools/agent-kit-linux-x64"}\n');
+        layBinary(root, pkg, 'linux-x64');
+        const before: number = statSync(join(root, BINARY_TARGET)).ino;
+
+        binaryAt(laidAt, '0.46.1');
+        const laid: ILaidBinary = layBinary(root, pkg, 'linux-x64');
+
+        expect(laid.written).toContain(BINARY_TARGET);
+        expect(statSync(join(root, BINARY_TARGET)).ino).not.toBe(before);
+        expect(readdirSync(join(root, BINARY_TARGET, '..'))).toEqual(['rt-kit']);
+        expect(binaryFault(root, '0.46.1')).toBeNull();
     });
 
     it('SC-AK-2410 — без платформенного пакета берётся собранный рядом native/rt-kit', () => {

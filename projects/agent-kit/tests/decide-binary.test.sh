@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2453–SC-AK-2502: решатель и подкоманды `stop` и `guard` в бинарнике `rt-kit`.
+# Сценарии SC-AK-2453–SC-AK-2504: решатель и подкоманды `stop` и `guard` в бинарнике `rt-kit`.
 # Сверка с живым `decide.mjs`: каждая строка и каждое состояние таблицы, классы вызова на входах проб
 # и слова дерева в проверке прозы. `RT_DECIDE_AT=<коммит>` сверяет бинарник с решателем, классами и
 # таблицей того коммита: строка сценария называет коммит, с которым сверялся бинарник.
@@ -303,6 +303,19 @@ chmod +x "$TMP/gone-bin"
 mkdir -p "$TMP/m4"
 TMPDIR="$TMP/m4/" RT_KIT_BIN="$TMP/gone-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2504 a binary that does not start on the call hands it to node" "$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m4" | grep -c probe-decide)" "same|0"
+
+# SC-AK-2504 на втором запуске: отказ просит числа окна, а бинарник за ними уже не запускается.
+cat >"$TMP/gone-window-bin" <<'STUB'
+#!/bin/sh
+[ "$2" = --probe ] && { echo "rt-kit $1"; exit 0; }
+for a; do [ "$a" = --window ] && exit 127; done
+printf 'deny\035yes\0351\035\036{"stub":"deny"}'
+exit 1
+STUB
+chmod +x "$TMP/gone-window-bin"
+mkdir -p "$TMP/m5"
+TMPDIR="$TMP/m5/" RT_KIT_BIN="$TMP/gone-window-bin" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2504 a binary that does not start for the window numbers hands the call to node" "$([ "$out" = "$BIN_DENY" ] && echo same)|$(ls "$TMP/m5" | grep -c probe-decide)" "same|0"
 
 # SC-AK-2502 — метка новее бинарника, который заменён бинарником задачи 2 с прежним временем.
 mkdir -p "$TMP/m2"

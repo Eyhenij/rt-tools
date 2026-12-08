@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/binary.sh · 1191856f68a6 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/binary.sh · 4d61c2d9be68 · правится надстройкой, не здесь
 # The binary of the kit for the dispatcher. NOT a guard: it has no `rt-hook:` declaration and hooks
 # into no agent event. The entry sources it and, with no binary that answers `rt-kit dispatch --probe`,
 # calls `rt_binary_unmet`.
@@ -19,6 +19,8 @@
 #
 # `RT_KIT_BIN` names the binary instead of the laid one: the suites of the package give their
 # fixtures a stub by it, so no fixture needs cargo.
+#
+# Requires: hooks/time-limit.sh
 
 RT_BINARY_PLATFORMS="darwin-arm64, darwin-x64, linux-x64, linux-arm64"
 
@@ -57,8 +59,8 @@ rt_binary_unmet() {
 # `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`; the answer is kept in a marker per binary
 # path and subcommand under the cache of the hooks' root, trusted while newer than the binary. A
 # caller whose binary answers by its usage line removes the marker and runs node. Neither node, jq nor
-# sed is started here: the path of the hooks comes from the name of this file, and only a probe that
-# misses writes its marker by `mkdir` and `rm`.
+# sed is started here: the path of the hooks comes from the name of this file, only a probe with no
+# marker starts the perl of the limiter, and it writes its marker by `mkdir` and `rm`.
 rt_kit_bin() {
     local sub="$1" here="${BASH_SOURCE[0]%/*}" bin cache
     [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
@@ -71,12 +73,14 @@ rt_kit_bin() {
     case "$here" in */.claude/hooks) cache="$here/../rt-kit/cache" ;; *) cache="${TMPDIR:-/tmp}" ;; esac
     rt_kit_marker="${cache%/}/rt-kit-probe-$sub-${bin//\//%}"
     if ! [ "$rt_kit_marker" -nt "$bin" ]; then
-        # The probe runs under `RT_KIT_PROBE_LIMIT` seconds, 10 by default: macOS may hold a fresh
-        # binary before its first line for minutes, and a binary that does not answer is not used.
+        # The probe runs under `RT_KIT_PROBE_LIMIT` seconds, a whole number, 10 by default: macOS may
+        # hold a fresh binary before its first line for minutes. A binary that does not answer, or
+        # answers and does not exit 0 within the limit, is not used.
         # shellcheck disable=SC1091
-        command -v rt_limited >/dev/null 2>&1 || . "$here/time-limit.sh" 2>/dev/null
-        command -v rt_limited >/dev/null 2>&1 || rt_limited() { shift; "$@"; }
-        [ "$(rt_limited "${RT_KIT_PROBE_LIMIT:-10}" "$bin" "$sub" --probe 2>/dev/null)" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
+        command -v rt_limit_of >/dev/null 2>&1 || . "$here/time-limit.sh" 2>/dev/null
+        command -v rt_limit_of >/dev/null 2>&1 || return 1
+        local said
+        said="$(rt_limited "$(rt_limit_of PreToolUse RT_KIT_PROBE_LIMIT 10)" "$bin" "$sub" --probe 2>/dev/null)" && [ "$said" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
         { [ -d "$cache" ] || mkdir -p "$cache"; } 2>/dev/null && : >"$rt_kit_marker" 2>/dev/null
     fi
     rt_kit_found="$bin"

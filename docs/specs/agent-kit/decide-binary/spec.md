@@ -63,9 +63,8 @@ There is no interface: the agent gets the same refusals, questions and turn hold
   - the numbers of the window past the stop threshold, `rt_fact_window_params` from the tree profile —
     shell, with no task named yet. The binary reads the facts and the shell asks for the numbers only
     when the binary says `window_over_stop` is `yes`, so an allowed call never reads them.
-- **`decide.mjs` and `action-of.mjs` stay in the package as the library of the table's walk.** They are
-  no second unchecked copy: the lasting parity keeps them and the binary equal. They leave with the walk
-  when the scenarios become `cargo test` cases, RT-4010.
+- **`decide.mjs` and `action-of.mjs` stay in the package as the library of the table's walk.** No second
+  unchecked copy: the lasting parity keeps them equal to the binary until RT-4010 takes the walk.
 - **`verdict` does not move:** RT-4008 takes it with its measures, sources and GitHub.
 
 ### Finding the binary
@@ -74,9 +73,10 @@ There is no interface: the agent gets the same refusals, questions and turn hold
   this order:** `RT_KIT_BIN`; else `<hooks dir>/../rt-kit/bin/rt-kit`, the laid tree; else
   `${CLAUDE_PROJECT_DIR}/.claude/rt-kit/bin/rt-kit`, the root of the dispatcher.
 - **A binary is used only when it answers `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`.**
-  The answer is kept in a marker per binary path and subcommand under the cache of the hooks' root,
-  trusted while newer than the binary; a binary that answers the subcommand by its usage line runs
-  today's node program and drops the marker.
+  The marker per binary path and subcommand, under the cache of the hooks' root, is trusted while
+  newer than the binary. The probe exits 0 within `RT_KIT_PROBE_LIMIT` whole seconds, 10 by default.
+  A usage line or no start (126, 127, no output) at any start of a call runs today's node program
+  and drops the marker.
 - **With no binary that answers, the caller runs today's node program exactly as today:** `decide.mjs`,
   `task-flow-script.mjs stop`, `task-flow-script.mjs guard`. A missing binary is never a silent pass.
 
@@ -308,7 +308,7 @@ None.
 
 ## Scenarios
 
-The scenarios SC-AK-2453 to SC-AK-2504 lie in `scenarios.md` next to it. The scenarios of the decider,
+The scenarios SC-AK-2453 to SC-AK-2505 lie in `scenarios.md` next to it. The scenarios of the decider,
 the guard of the course of work and the conscience guard already in the domain keep their numbers and
 expected answers: SC-AK-1680, SC-AK-2052, SC-AK-2069, SC-AK-1414 to SC-AK-1426, SC-AK-2043, SC-AK-2045,
 SC-AK-2013, SC-AK-2055.

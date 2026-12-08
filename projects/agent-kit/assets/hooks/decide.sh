@@ -52,7 +52,8 @@ rt_json_inner() {
 # or the night. The binary prints nothing for an allowed call; for a refusal or a question the head —
 # the decision, whether the window numbers are due, whether the input parsed, the bypass — then U+001E
 # and the answer in the form of the event, with U+001F where the closing words go. Returns 3 when the
-# binary answers by its usage line: the caller then runs node.
+# binary answers by its usage line or does not start (126, 127), on either start: the caller then
+# runs node.
 rt_decide_bin() {
     local here="${BASH_SOURCE[0]%/*}" out code head rest body tail wp
     [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
@@ -73,7 +74,8 @@ rt_decide_bin() {
         # shellcheck disable=SC1091
         command -v rt_fact_window_params >/dev/null 2>&1 || . "$here/facts.sh" 2>/dev/null
         wp="$(rt_fact_window_params "$(printf '%s' "$_input" | jq -r '.transcript_path // empty' 2>/dev/null)")"
-        [ -n "$wp" ] && _rt_decide_ask --window "$wp"
+        # A second start that answers nothing (replaced, gone, ended) is no pass: node decides.
+        [ -n "$wp" ] && { _rt_decide_ask --window "$wp"; [ -n "$out" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 3; }; }
     fi
     if [ "$_event" = PreToolUse ] && [ "$_decision" = ask ]; then
         # shellcheck disable=SC1091

@@ -438,10 +438,22 @@ Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
 
 ### SC-AK-2504 — a binary that does not start on the call hands it to node
 
-Given a binary that answers the probe, then is gone or replaced when the decision is asked, as a
-build lays a new file over it, so the call ends with the code 127 and no output
-When a hook that refuses calls `rt_decide`
-Then the call is not taken for a pass: the decision is taken by today's node program with the same
-refusal, and the marker is dropped
+Given a binary that answers the probe, then is gone or replaced when it is started again, as a
+build lays a new file over it, so that start ends with the code 127 and no output
+When a hook that refuses calls `rt_decide` and the binary does not start for the decision, or for the
+numbers of the window after a refusal; or the conscience guard asks `stop`; or the guard of the
+course of work asks `guard`
+Then the call is not taken for a pass: today's node program decides with the same answer, and the
+marker is dropped
 
-Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
+Covered: `projects/agent-kit/tests/decide-binary.test.sh`, `projects/agent-kit/tests/decide-binary-flow.test.sh`.
+
+### SC-AK-2505 — a new binary is laid by a rename
+
+Given a tree with the binary of one version laid
+When `agent-kit sync` lays the binary of another version
+Then the new bytes go into a new file under a temporary name that is renamed over the old one: a hook
+that starts the binary meanwhile runs the old file or the new one, the laid path names a new file,
+and no temporary file stays beside it
+
+Covered: `projects/agent-kit/src/lib/binary.spec.ts`.

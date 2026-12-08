@@ -33,12 +33,19 @@ export RT_KIT_TEST=1
 # правок занимает доли секунды. Набор, судящий отказ без бинарника или заглушку, ставит свою сам.
 rt_kit_cargo="${CARGO:-$HOME/.cargo/bin/cargo}"
 [ -x "$rt_kit_cargo" ] || rt_kit_cargo="$(command -v cargo 2>/dev/null)"
-RT_KIT_BIN="$ASSETS/../rust/target/debug/rt-kit"
+rt_kit_built="$ASSETS/../rust/target/debug/rt-kit"
 if [ -z "$rt_kit_cargo" ] || ! "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2; then
     echo "бинарник кита не собран: нужен cargo (rustup), версия — rust-toolchain.toml" >&2
 fi
+# `cargo build` кладёт `target/debug/rt-kit` новым файлом на каждой сборке, и без правок тоже: набор,
+# что идёт рядом и зовёт бинарник в этот миг, получал код 127. Наборы зовут копию, которую сменяет
+# только переименование и только при новых байтах: вызов видит прежний файл или новый, а не пустоту.
+RT_KIT_BIN="$rt_kit_built-suites"
+if [ -f "$rt_kit_built" ] && ! cmp -s "$rt_kit_built" "$RT_KIT_BIN"; then
+    cp "$rt_kit_built" "$RT_KIT_BIN.$$" && mv -f "$RT_KIT_BIN.$$" "$RT_KIT_BIN"
+fi
 export RT_KIT_BIN
-unset rt_kit_cargo
+unset rt_kit_cargo rt_kit_built
 
 # Адрес хранилища снимается с окружения по той же причине, и цена промаха здесь выше. Набор
 # бывает запущен из-под крючка отправки, а тот выставляет `GIT_DIR` на настоящее дерево: вызовы

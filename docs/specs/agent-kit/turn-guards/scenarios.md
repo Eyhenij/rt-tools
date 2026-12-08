@@ -55,8 +55,9 @@ Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 Given the executor calls the tool that ends the conversation, under any name that carries it.
 When the guard of the end of the conversation judges the call.
 Then the call is refused with a reason naming the owner; other tools pass. Without jq the name is
-still read. Called past the dispatcher, the guard then lets the call pass like every guard that asks
-the decider; the dispatcher refuses such a call before the guard.
+still read, and the binary of the kit refuses the call. With neither jq nor the binary, called past
+the dispatcher, the guard lets the call pass like every guard that asks the decider; the dispatcher
+refuses such a call before the guard.
 
 Covered: `projects/agent-kit/tests/end-conversation-guard.test.sh`.
 

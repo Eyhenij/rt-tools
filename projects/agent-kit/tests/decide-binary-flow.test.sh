@@ -94,6 +94,15 @@ stale_out="$(cd "$TMP/work" && printf '%s' "$HELD" | TMPDIR="$TMP/m3/" RT_KIT_BI
 report "SC-AK-2502 a binary that answers stop by its usage line hands the stop to node" \
     "$(printf '%s' "$stale_out" | grep -c '"decision":"block"')|$(($(grep -c '^node$' "$STARTS") > 0))|$(ls "$TMP/m3" | grep -c probe-stop)" "1|1|0"
 
+# SC-AK-2504 под `stop` — проба отвечает, а вызов не запускается (заменён сборкой, 127): судит node.
+printf '#!/bin/sh\n[ "$2" = --probe ] && { echo "rt-kit $1"; exit 0; }\nexit 127\n' >"$TMP/gone-bin"
+chmod +x "$TMP/gone-bin"
+mkdir -p "$TMP/m6"
+: >"$STARTS"
+gone_out="$(cd "$TMP/work" && printf '%s' "$HELD" | TMPDIR="$TMP/m6/" RT_KIT_BIN="$TMP/gone-bin" CLAUDE_PROJECT_DIR="$TMP/work" PATH="$STAND:$PATH" bash "$NEW/conscience-guard.sh" 2>/dev/null)"
+report "SC-AK-2504 a binary that does not start on stop hands it to node" \
+    "$(printf '%s' "$gone_out" | grep -c '"decision":"block"')|$(($(grep -c '^node$' "$STARTS") > 0))|$(ls "$TMP/m6" | grep -c probe-stop)" "1|1|0"
+
 # --- `guard` в бинарнике ---------------------------------------------------------------------------
 # Дерево задачи со своим планом и ходом: шаг 1.1 с проверкой идёт, правка отмечает его сделанным.
 G="$TMP/g"
@@ -122,6 +131,12 @@ reason="$out"
 hooked="$(cd "$G" && mark_done | CLAUDE_PROJECT_DIR="$G" PATH="$STAND:$PATH" bash "$NEW/flow-step-guard.sh" 2>/dev/null)"
 report "SC-AK-2492 the guard of the course of work judges a done mark without node" \
     "$(printf '%s' "$reason" | grep -c '^step 1.1 is marked done')|$(printf '%s' "$hooked" | grep -cF "$reason")|$(grep -c '^node$' "$STARTS")" "1|1|0"
+
+# SC-AK-2504 под `guard` — бинарник, что не запустился на вызов, отдаёт отметку движку на node.
+: >"$STARTS"
+gone_guard="$(cd "$G" && mark_done | TMPDIR="$TMP/m6/" RT_KIT_BIN="$TMP/gone-bin" CLAUDE_PROJECT_DIR="$G" PATH="$STAND:$PATH" bash "$NEW/flow-step-guard.sh" 2>/dev/null)"
+report "SC-AK-2504 a binary that does not start on guard hands it to node" \
+    "$(printf '%s' "$gone_guard" | grep -cF "$reason")|$(($(grep -c '^node$' "$STARTS") > 0))|$(ls "$TMP/m6" | grep -c probe-guard)" "1|1|0"
 
 # SC-AK-2498 — свой источник надстройки: `guard` целиком у движка на node, ответ слово в слово.
 mkdir -p "$G/.claude/rt-kit/overrides/task-flow/source"

@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# rt-kit v0.46.0 · hooks/time-limit.sh · a65b265317d6 · правится надстройкой, не здесь
+# rt-kit v0.46.0 · hooks/time-limit.sh · 753961122050 · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: perl, then `timeout`, then `gtimeout`; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `flow-step-guard.sh`,
-# `turn-exit-guard.sh`, `conscience-guard.sh`, `monitor-stream-guard.sh` and `owner-stop-call-guard.sh`
-# source it and call `rt_limited <seconds> <command> [args…]`. The code of the call comes back as it
-# is, and a call the limit ended comes back with 124, as GNU `timeout` gives it.
+# `turn-exit-guard.sh`, `conscience-guard.sh`, `monitor-stream-guard.sh`, `owner-stop-call-guard.sh`
+# and the probe of `binary.sh` source it and call `rt_limited <seconds> <command> [args…]`. The code
+# of the call comes back as it is, and a call the limit ended comes back with 124, as GNU `timeout`
+# gives it.
 #
 # On 124 the caller refuses: `rt_limit_of` reads the limit from the variable that raises it, and
 # `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` is the answer the entry
