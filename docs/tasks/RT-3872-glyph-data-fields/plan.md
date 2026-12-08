@@ -7,23 +7,23 @@
 
 ## Points
 
-- **A:** около двадцати полей значков в моделях данных кита, два поля настроек выбора из списка и значки блоков ссылки и источников чата с ассистентом задаются только именем кита. У полосы действий и группы переключателей поле `glyph` есть, но побеждает старое `icon`.
-- **This task reaches:** рядом с каждым полем значка в данных, в настройках и в блоках чата стоит поле-строка `glyph`; оно побеждает старое поле и рисуется по стратегии значка; старые поля помечены устаревшими.
-- **Sign:** сценарии SC-UKV-2221…2232 зелёные в `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data`; `node tools/check-specs.mjs` → exit 0.
-- **Milestone G of the epic:** все задачи эпика в главной ветке, кит выпущен. Эта задача в веху не входит.
+- **A:** поля значков в данных навигации по разделам, шапки страницы и её групп, полосы страницы, полосы действий, фильтра, группы переключателей, тоста и уведомления, логотипа сервиса, меток шапки шторки, даты сообщения чата, блоков ссылки и источников чата с ассистентом, настройка значков важности тоста и две настройки выбора из списка принимают только имя кита. Поля быстрого меню, кнопки с меню, действий деталей рабочей области и бокового меню уже строки, но называются `icon`. У полосы действий и группы переключателей поле `glyph` есть, но побеждает старое `icon`. Пять старых полей обязательны, поэтому пункт без имени кита не задать.
+- **This task reaches:** у каждого поля значка из таблицы пар спеки стоит поле-строка; оно побеждает старое поле и рисуется по стратегии значка; пункт можно задать одной строкой; старые поля помечены устаревшими, приложения дерева переведены на строку.
+- **Sign:** сценарии SC-UKV-2221…2236 зелёные в `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data`; тест таблицы пар падает на публичном поле значка без пары; `node tools/check-specs.mjs` → exit 0.
+- **Milestone G of the epic:** все задачи эпика в главной ветке, кит выпущен. Эта задача в веху не входит: PR идёт в ветку эпика, приложениям поля отдаёт выпуск кита после PR эпика в главную.
 - **Metric:** нет: поля добавляются, считать нечего.
 
 ## Decision
 
 | Part | What is chosen |
 | --- | --- |
-| Modules | `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts:RtIconPlacePipe` — место значка из старого поля и строки для шаблона; `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts:RtGlyphPlacePipe` — одна строка значка из старого поля и строки для шаблона; `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.logic.ts:rtSideMenuIconName` — строка значка пункта меню с учётом `glyph`; `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.ts:RtDynamicSelectorIconsBase` — порядок входа, настройки-строки и настройки-имени |
-| Dependencies | шаблоны компонентов берут трубы из входа значка `@rt-tools/ui-kit-v2/icon`; трубы зовут `rtIconPlace` и `rtGlyphPlace` и не знают компонентов; модели данных не импортируют ничего нового |
+| Modules | `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts:RtIconPlacePipe` — место значка из старого поля и строки для шаблона; `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts:RtGlyphPlacePipe` — одна строка значка из старого поля и строки для шаблона; `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.logic.ts:rtSideMenuIconName` — строка значка пункта бокового меню с учётом `glyph`; `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.ts:RtDynamicSelectorIconsBase` — порядок входа, настройки-строки и настройки-имени |
+| Dependencies | шаблоны компонентов берут трубы из входа значка `@rt-tools/ui-kit-v2/icon`; трубы зовут `rtIconPlace` и `rtGlyphPlace` и не знают компонентов; модели данных не импортируют ничего нового; приложения дерева берут модели кита, как прежде |
 | Coupling | `projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.component.ts` outgoing 4 → 5; `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.component.ts` outgoing 12 → 13; `projects/ui-kit-v2/src/lib/components/page-header/mobile/rt-page-header-mobile.component.ts` outgoing 5 → 6; `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-rail.component.ts` outgoing 8 → 9; `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-phone-menu.component.ts` outgoing 4 → 5; `projects/ui-kit-v2/src/lib/components/page-header/rail/rt-page-actions.component.ts` outgoing 5 → 6; `projects/ui-kit-v2/src/lib/components/action-bar/rt-action-bar.component.ts` outgoing 8 → 9; `projects/ui-kit-v2/src/lib/components/toggle-button-group/rt-toggle-button-group.component.ts` outgoing 10 → 11; cycles none; imports past the entry none |
 | Patterns | Adapter — `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts:RtIconPlacePipe`, шаблон не зовёт функцию, а пара «старое поле, строка» сводится в место значка по тому же правилу, что у входов; dropped: `computed` в каждом компоненте над списком пунктов |
-| Terms | «поле-строка значка» — поле `glyph` в данных рядом со старым полем значка; «место значка» уже в описании кита |
-| Input | от приложения: `glyph` в пункте данных — имя кита, имя Material, пустая строка, не задан; от модели ответа: `glyph` в блоке ссылки и источников — строка, пустая, не строка — отказ к старому полю. new: SC-UKV-2221…SC-UKV-2232; SC-UKV-2220 as a reference; `projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph-data.spec.ts` |
-| Bounds | старые поля рисуют как прежде, пока не задана строка; селекторы, выходы и ключи хранения не меняются; схемы блоков чата только получают необязательное поле; вход компонента побеждает настройку кита, как сейчас |
+| Terms | «поле-строка значка» — поле `glyph` в данных рядом со старым полем значка; «таблица пар» — перечень «старое поле → поле-строка» в контракте спеки; «место значка» уже в описании кита |
+| Input | от приложения: `glyph` в пункте данных — имя кита, имя Material, пустая строка (значок скрыт), не задан (рисует старое поле); пункт только со строкой; пункт с обоими полями; `icon: null` без строки у тоста и уведомления — без значка, оба не заданы — значок важности; от модели ответа: `glyph` в блоке ссылки и источников — строка, пустая, не строка — отказ к старому полю. new: SC-UKV-2221…SC-UKV-2236; SC-UKV-2220 as a reference; `projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph-data.spec.ts` |
+| Bounds | старые поля рисуют как прежде, пока не задана строка; тип пункта с обязательным старым полем становится объединением «имя кита или строка», чтение `icon` в приложении не ломается; селекторы, выходы и ключи хранения не меняются; схемы блоков чата только получают необязательное поле; вход компонента побеждает настройку кита, как сейчас; старые поля снимаются не раньше следующей минорной версии после выпуска, в котором вышла RT-3872 |
 | Priority | надёжность над краткостью: старые данные приложений рисуются без правок |
 | Budget | `projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts` up to 40; `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.component.ts` up to 500; `projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu-icon.logic.ts` up to 70; `projects/ui-kit-v2/src/lib/components/dynamic-selector/rt-dynamic-selector-icons.base.ts` up to 80; `projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.logic.ts` up to 280; new code files: 1 — a test suite is not counted; new dependencies: 0 |
 
@@ -37,6 +37,9 @@
 | Code (правится) | `projects/ui-kit-v2/src/lib/platform/` |
 | Code (правится) | `projects/ui-kit-v2/src/lib/util/` |
 | Code (правится) | `projects/ui-kit-v2/src/rich-editor/lib/components/` |
+| Code (правится) | `libs/message-bus-admin/common/container/feature/` |
+| Code (правится) | `libs/message-bus-admin/chat/util/` |
+| Code (правится) | `apps/auth-example-admin/src/app/records/` |
 | Kit log (правится) | `projects/ui-kit-v2/CHANGELOG.md` |
 | Thresholds (правится) | `tools/kit-weight-threshold.json` |
 | Thresholds (правится) | `tools/ngdoctor-threshold.json` |
@@ -44,39 +47,42 @@
 
 ## What counts as done
 
-- Рядом с каждым публичным полем значка в данных, в настройках выбора из списка и в блоках ссылки и источников стоит поле-строка; оно побеждает старое поле.
-- Полоса действий и группа переключателей рисуют `glyph`, когда заданы оба поля.
-- Старые поля помечены устаревшими; журнал кита называет пары «старое поле → новое» и переворот порядка в двух местах.
-- `node tools/check-specs.mjs` → exit 0; набор перед отправкой зелёный.
+- У каждого поля значка из таблицы пар спеки стоит поле-строка; оно побеждает старое поле; пункт задаётся одной строкой.
+- Полоса действий и группа переключателей рисуют `glyph`, когда заданы оба поля; спека называет это исключением из правила прежних входов.
+- Старые поля помечены устаревшими с именем нового поля; журнал кита называет пары, переименования и переворот порядка.
+- Меню админки, действия чата админки и дата сообщения примера записей задают значок строкой.
+- `node tools/check-specs.mjs` → exit 0; линтер всех проектов и набор перед отправкой зелёные.
 
 ## Stages
 
 ### 1. Договорённость в спеке
 
 - **Steps:**
-    1. Спека места значка получает правило о поле-строке в данных и сценарии SC-UKV-2221…2232
-       Check: `grep -c "SC-UKV-2232" docs/specs/ui-kit-v2/icon-single-input/scenarios.md` → >= 1
-- **Readiness sign:** новые сценарии записаны, их тестов ещё нет.
-- **Verified by:** `node tools/check-specs.mjs` — отказ называет только SC-UKV-2221…2232 без тестов.
+    1. Спека места значка получает правило о поле-строке в данных, таблицу пар в контракте, исключение для полосы действий и группы переключателей, правило бокового меню со своим шаблоном и сценарии SC-UKV-2221…2236
+       Check: `grep -c "SC-UKV-2236" docs/specs/ui-kit-v2/icon-single-input/scenarios.md` → >= 1
+- **Readiness sign:** новые сценарии и таблица пар записаны, тестов ещё нет.
+- **Verified by:** `node tools/check-specs.mjs` — отказ называет только SC-UKV-2221…2236 без тестов.
 
-### 2. Трубы места значка
+### 2. Трубы места значка и тест таблицы пар
 
 - **Steps:**
     1. Трубы `rtIconPlace` и `rtGlyphPlace` во входе значка
        Check: `grep -c "class RtIconPlacePipe" projects/ui-kit-v2/src/lib/components/icon/rt-icon-place.pipe.ts` → >= 1
-- **Readiness sign:** трубы отданы входом `@rt-tools/ui-kit-v2/icon`.
+    2. Тест таблицы пар: у каждого старого поля есть поле-строка и пометка с его именем
+       Check: `grep -c "SC-UKV-2221" projects/ui-kit-v2/src/lib/components/icon/rt-icon-glyph-data.spec.ts` → >= 1
+- **Readiness sign:** трубы отданы входом `@rt-tools/ui-kit-v2/icon`; тест таблицы пар красный на ещё не переведённых полях.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 rt-icon-place` — зелёный.
 
 ### 3. Меню и навигация
 
 - **Steps:**
-    1. Боковое меню: `glyph` у пункта и у кнопки пункта
+    1. Боковое меню: `glyph` у пункта и у кнопки пункта; строка уходит в свой шаблон так же, как имя
        Check: `grep -c "glyph" projects/ui-kit-v2/src/lib/components/side-menu/rt-side-menu.model.ts` → >= 2
-    2. Быстрое меню, кнопка с меню, навигация по разделам
-       Check: `grep -L "glyph?: string" projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.model.ts projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts` → no output
-    3. Шапка страницы, её группы и полоса
-       Check: `grep -c "glyph" projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.model.ts` → >= 2
-- **Readiness sign:** строка в пункте меню и навигации побеждает старое поле.
+    2. Быстрое меню, кнопка с меню, навигация по разделам; обязательные поля становятся объединением
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/speed-menu/rt-speed-menu.model.ts projects/ui-kit-v2/src/lib/components/split-button/rt-split-button.model.ts projects/ui-kit-v2/src/lib/components/section-nav/rt-section-nav.model.ts` → no output
+    3. Шапка страницы, её группы и полоса страницы
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/page-header/rt-page-header.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.model.ts projects/ui-kit-v2/src/lib/components/page-header/bar/rt-page-bar.component.html` → no output
+- **Readiness sign:** строка в пункте меню и навигации побеждает старое поле, пункт задаётся одной строкой.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data side-menu speed-menu split-button section-nav page-header` — зелёные.
 
 ### 4. Действия, варианты и метки
@@ -92,21 +98,21 @@
 ### 5. Уведомления, логотип и чат
 
 - **Steps:**
-    1. Уведомление и тост: `glyph` рядом с `icon`, оба не заданы — значок важности
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/platform/notification.model.ts projects/ui-kit-v2/src/lib/components/toast/rt-toaster.model.ts` → no output
+    1. Уведомление и тост: `glyph` рядом с `icon`; настройка значков важности тоста принимает строку
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/platform/notification.model.ts projects/ui-kit-v2/src/lib/components/toast/rt-toaster.model.ts projects/ui-kit-v2/src/lib/components/toast/rt-toast.component.ts` → no output
     2. Логотип сервиса и дата сообщения чата (`dateGlyph`)
-       Check: `grep -c "dateGlyph" projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.model.ts` → >= 1
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/components/service-logo/rt-service-logo.model.ts projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.model.ts` → no output
 - **Readiness sign:** строка тоста, логотипа и даты побеждает старое поле.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data toast service-logo chat` — зелёные.
 
 ### 6. Блоки чата с ассистентом
 
 - **Steps:**
-    1. Данные и схемы ссылки и источников получают `glyph`
-       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/util/link.schema.ts projects/ui-kit-v2/src/lib/util/sources.schema.ts` → no output
+    1. Модель, разбор и схемы ссылки и источников получают `glyph`
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/lib/util/link.schema.ts projects/ui-kit-v2/src/lib/util/sources.schema.ts projects/ui-kit-v2/src/lib/util/link-data.ts projects/ui-kit-v2/src/lib/util/sources-data.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/rt-ai-chat.model.ts` → no output
     2. Блоки ссылки и источников рисуют строку раньше имени по умолчанию
-       Check: `grep -c "glyph" projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.ts` → >= 1
-- **Readiness sign:** блок с `glyph` рисует его, блок без него — как прежде.
+       Check: `grep -L "glyph" projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/link/rt-ai-chat-link.component.ts projects/ui-kit-v2/src/rich-editor/lib/components/ai-chat/blocks/sources/rt-ai-chat-sources.component.ts` → no output
+- **Readiness sign:** блок с `glyph` доходит до значка, блок без него рисуется как прежде.
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data link-data sources-data ai-chat` — зелёные.
 
 ### 7. Настройки выбора из списка
@@ -117,23 +123,25 @@
 - **Readiness sign:** порядок «вход-строка, вход-имя, настройка-строка, настройка-имя».
 - **Verified by:** `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 glyph-data dynamic-selector` — зелёные.
 
-### 8. Пометки, журнал и пороги
+### 8. Пометки, приложения, журнал и пороги
 
 - **Steps:**
-    1. Старые поля помечены устаревшими, потребители в ките переведены на строку
-       Check: `pnpm exec eslint projects/ui-kit-v2/src` → exit 0
-    2. Журнал кита называет пары «старое поле → новое» и переворот порядка
+    1. Старые поля помечены устаревшими с именем поля-строки
+       Check: `pnpm exec jest -c projects/ui-kit-v2/jest.config.ts --maxWorkers=2 rt-icon-glyph-data` → зелёный
+    2. Меню админки, действия чата админки и дата сообщения примера записей задают значок строкой
+       Check: `grep -L "glyph" libs/message-bus-admin/common/container/feature/src/lib/admin-container.component.ts libs/message-bus-admin/chat/util/src/lib/chat-workspace.logic.ts apps/auth-example-admin/src/app/records/records.page.ts` → no output
+    3. Журнал кита называет пары, переименования и переворот порядка
        Check: `grep -c "RT-3872" projects/ui-kit-v2/CHANGELOG.md` → >= 1
-    3. План эпика отмечает поля для снятия в RT-3836
+    4. План эпика называет срок снятия полей RT-3872
        Check: `grep -c "RT-3872" docs/plans/ui-kit-v2-foundations.md` → >= 2
-    4. Пороги веса кита и проверки Angular пересчитаны
+    5. Пороги веса кита и проверки Angular пересчитаны
        Check: `pnpm run check:kit-weight` → exit 0
-- **Readiness sign:** линтер, журнал и пороги сходятся с деревом.
-- **Verified by:** `node tools/check-specs.mjs` — exit 0; `pnpm run check:ngdoctor` — exit 0.
+- **Readiness sign:** линтер всех проектов, журнал и пороги сходятся с деревом.
+- **Verified by:** `pnpm exec nx run-many -t lint --parallel=2` — exit 0; `node tools/check-specs.mjs` — exit 0; `pnpm run check:ngdoctor` — exit 0.
 
 ## What this work does not do
 
-- Не снимает старые поля: они снимаются вместе с входами в RT-3836.
+- Не снимает старые поля: они снимаются не раньше следующей минорной версии после выпуска, в котором вышла RT-3872.
 - Не трогает значки, которые кит считает сам: стрелки плитки показателя, значки операторов фильтра таблицы, превью списка тредов.
 - Не трогает таблицу: `IRtDataTable.Icon` уже задаётся строкой `glyph`.
-- Не меняет вид компонентов: значок рисуется тем же способом, меняется только то, какое поле его задаёт.
+- Не меняет вид компонентов: значок рисуется тем же способом. Исключение одобрено владельцем: у пункта полосы действий и группы переключателей с обоими полями теперь рисуется `glyph`.
