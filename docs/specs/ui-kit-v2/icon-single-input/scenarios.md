@@ -190,7 +190,7 @@ Then the action draws the ligature `manage_search`, as before this work
 
 Given a chat message with `dateIcon: 'clock'`
 When it also gets `dateGlyph: 'schedule'`
-Then its date draws the ligature `schedule`
+Then its date icon takes the glyph `schedule` in place of the kit name `clock`
 ### SC-UKV-2236 — a link block of the assistant chat takes `glyph` from the answer
 
 Given an answer of the assistant with a link block `{ icon: 'link', glyph: 'pets' }`

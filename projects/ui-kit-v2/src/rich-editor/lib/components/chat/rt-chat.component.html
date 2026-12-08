@@ -224,17 +224,23 @@
                                                 } @else {
                                                     <!-- Часы, пока сообщение в пути; дальше двойной чек, цвет которого
                                                          (серый/синий) различает доставлено и прочитано. -->
+                                                    @let statusPlace = m.dateIcon | rtIconPlace: m.dateGlyph;
                                                     <rt-icon
                                                         rtElem="status-icon"
                                                         size="sm"
                                                         [name]="
-                                                            m.dateIcon || (m.status === MessageStatus.Sending ? 'clock' : 'check-double')
-                                                        " />
+                                                            statusPlace
+                                                                ? statusPlace.name
+                                                                : m.status === MessageStatus.Sending
+                                                                  ? 'clock'
+                                                                  : 'check-double'
+                                                        "
+                                                        [glyph]="statusPlace?.glyph ?? null" />
                                                 }
                                             </span>
-                                        } @else if (m.dateIcon) {
+                                        } @else if (m.dateIcon | rtIconPlace: m.dateGlyph; as datePlace) {
                                             <span rtElem="message-status" qa-dataid="chat-message-date-icon">
-                                                <rt-icon rtElem="status-icon" size="sm" [name]="m.dateIcon" />
+                                                <rt-icon rtElem="status-icon" size="sm" [name]="datePlace.name" [glyph]="datePlace.glyph" />
                                             </span>
                                         }
                                     </span>

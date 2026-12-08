@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, computed, input, InputSignal, Signa
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 
 import { IRtServiceLogo } from './rt-service-logo.model';
 
@@ -21,11 +21,13 @@ const ICON_SIZES: Readonly<Record<IRtServiceLogo.Size, IRtIcon.Size>> = Object.f
 interface IRtServiceLogoMark {
     readonly label: string;
     readonly src: string | null;
-    readonly icon: IRtIcon.Name | null;
+    readonly icon: IRtIconPlace | null;
 }
 
 function toMark(item: IRtServiceLogo.Item): IRtServiceLogoMark {
-    return 'src' in item ? { label: item.label, src: item.src, icon: null } : { label: item.label, src: null, icon: item.icon };
+    return 'src' in item
+        ? { label: item.label, src: item.src, icon: null }
+        : { label: item.label, src: null, icon: rtIconPlace(item.icon, item.glyph) };
 }
 
 /**
