@@ -8,8 +8,9 @@
  *
  * A run is a call of `git-guard-push-ahead.sh` that `runsSet` takes and no hook refused. A background run
  * ends by the first notice with its call id; a foreground one by its result. Code 0 is green, 143 and 144
- * and a killed run are stopped, 3 within a minute is «not started», every other code is «other», a run
- * with no notice is «no end». The head number of a run is how many calls of the main session on its
+ * and a killed run are stopped, 3 within a minute is «not started», 101 — the copy changed under the run —
+ * is «changed», every other code is «other», a run with no notice is «no end». The minutes are the wall
+ * time of the runs, not the wait of the session. The head number of a run is how many calls of the main session on its
  * branch moved the head before it: a successful `git commit|merge|revert|reset|rebase|cherry-pick` or
  * `task:archive`. A repeat has the head number of the previous run of its branch; a run after a commit
  * has a new one. A day is `YYYY-MM-DD` of UTC, --since included, --until not; a wrong option: code 2.
@@ -21,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { runsSet } from './session-time-model.mjs';
 
 const MINUTE = 60000;
-const MOVES_HEAD = /\bgit\s+(?:-[cC]\s+\S+\s+)*(?:commit|merge|revert|reset|rebase|cherry-pick)\b|\btask:archive\b/;
+const MOVES_HEAD = /\bgit\s+(?:-[cC]\s+\S+\s+)*(?:commit|merge|revert|reset|rebase|cherry-pick)(?![\w-])|\btask:archive\b/;
 const STOPPED = new Set([143, 144]);
 
 const textOf = (content) =>
@@ -56,8 +57,9 @@ export function runsOf(records) {
                 if (block.type !== 'tool_use' || block.name !== 'Bash') continue;
                 const command = String(block.input?.command ?? '');
                 const branch = record.gitBranch ?? '—';
+                // A commit before the set in one call moves the head before the run: one millisecond earlier.
+                if (MOVES_HEAD.test(command)) pending.set(block.id, { branch, at: at - 1 });
                 if (runsSet(command)) launches.set(block.id, { branch, at, background: block.input?.run_in_background === true });
-                else if (MOVES_HEAD.test(command)) pending.set(block.id, { branch, at });
             }
             continue;
         }
@@ -99,10 +101,10 @@ function kindOf({ at, end, code }) {
     if (code === 0) return 'green';
     if (STOPPED.has(code)) return 'stopped';
     if (code === 3 && end - at < MINUTE) return 'unstarted';
-    return 'other';
+    return code === 101 ? 'changed' : 'other';
 }
 
-const COLUMNS = ['runs', 'green', 'stopped', 'unstarted', 'other', 'noend', 'minutes', 'repeats', 'after'];
+const COLUMNS = ['runs', 'green', 'stopped', 'unstarted', 'changed', 'other', 'noend', 'minutes', 'repeats', 'after'];
 
 /** The rows by branch and the line `all` over the runs and moves of every journal. */
 export function tableOf(journals, { since = -Infinity, until = Infinity } = {}) {

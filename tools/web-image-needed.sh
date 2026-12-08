@@ -14,7 +14,7 @@
 web_image_needed() {
     local base="$1" files
     [ -n "$base" ] || return 0
-    files="$(git diff --name-only "$base...HEAD" 2>/dev/null)" || return 0
+    files="$(git diff --no-renames --name-only "$base...HEAD" 2>/dev/null)" || return 0
     printf '%s\n' "$files" | grep -v '^$' \
         | grep -qvE '^(apps/message-bus/|libs/message-bus-api/|deploy/message-bus\.Dockerfile$|apps/message-bus-admin-e2e/|docs/|\.claude/)|\.md$' \
         && return 0

@@ -186,6 +186,15 @@ report "a receiver edit with a task text needs no admin panel image" "$(web_need
 report "an admin panel edit needs the image" "$(web_needed base apps/message-bus-admin/x.ts)" 0
 report "a schema edit needs the image: the install generates the storage client" "$(web_needed base prisma/schema.prisma)" 0
 report "a base that does not exist needs the image" "$(web_needed nope apps/message-bus/main.ts)" 0
+# A move is read as a removal and an addition: the path the file left counts too.
+moved() {
+    (branch_with "$2" && git branch -qf base && mkdir -p "$(dirname "$3")" && git mv "$2" "$3" && git -c user.name=t -c user.email=t@t commit -qm moved
+        if [ "$1" = web ]; then bash tools/web-image-needed.sh base > /dev/null 2>&1; echo $?
+        else RT_PROJECTS_DIR="$scratch/none" node tools/check-package-imports.mjs --base=base 2>&1 | grep -c 'skipped — no package touched'; fi
+        rm -rf "$scratch")
+}
+report "an admin panel file moved into the receiver needs the image" "$(moved web apps/message-bus-admin/x.ts apps/message-bus/x.ts)" 0
+report "a package file moved into the texts judges the imports" "$(moved imports projects/x/a.ts docs/a.ts)" 0
 web_step() {
     (branch_with "${@:2}" && . "$ROOT/.claude/rt-kit/project.sh" && rt_push_checks "$1" 2>/dev/null | grep -cF 'message-bus-web.Dockerfile'; rm -rf "$scratch")
 }

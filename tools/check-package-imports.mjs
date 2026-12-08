@@ -55,7 +55,7 @@ const NOT_JUDGED = /^(?:docs|\.claude|apps|libs|deploy|prisma)\/|^tools\/(?!chec
 /** Does the branch from `--base` touch what the check reads; a base git does not know is refused with code 2. */
 function touchedPackages(base) {
     try {
-        const changed = execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        const changed = execFileSync('git', ['diff', '--no-renames', '--name-only', `${base}...HEAD`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
         return changed.split('\n').some((path) => path && !NOT_JUDGED.test(path));
     } catch {
         console.error(`check-package-imports: the base «${base}» is not known to git — fetch it or call the check without --base`);
