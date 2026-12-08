@@ -101,7 +101,7 @@ PR держится неизвестно чем — #4023
 
 - **Steps:**
     1. Образ админки только при правке его входа
-       Check: `set -o pipefail; t=$(bash tools/tests/push-heavy-subjects.test.sh 2>&1 | tail -1 | grep -cE ': (4[3-9]|[5-9][0-9]) ok, 0 failures'); b=$(grep -c 'web-image-needed.sh' .github/workflows/ci.yml); bash tools/web-image-needed.sh origin/RT-4016-session-cost; c=$?; echo $(( t == 1 && b == 1 && c == 1 ))` → = 1
+       Check: `set -o pipefail; t=$(bash tools/tests/push-heavy-subjects.test.sh 2>&1 | tail -1 | grep -cE ': (4[3-9]|[5-9][0-9]) ok, 0 failures'); b=$(grep -c 'web-image-needed.sh' .github/workflows/ci.yml); bash tools/web-image-needed.sh origin/RT-4016-session-cost; c=$?; echo $(( t == 1 && b == 1 && c == 0 ))` → = 1
     2. Проверка импортов пакетов по касанию в наборе и в CI
        Check: `set -o pipefail; t=$(bash tools/tests/push-heavy-subjects.test.sh 2>&1 | tail -1 | grep -cE ': (4[5-9]|[5-9][0-9]) ok, 0 failures'); a=$(node tools/check-package-imports.mjs --base=origin/RT-4016-session-cost 2>&1 | grep -c 'no package touched'); b=$(grep -c 'check-package-imports.mjs --base' .github/workflows/ci.yml); node tools/check-push-gate.mjs > /dev/null 2>&1; c=$?; echo $(( t == 1 && a == 0 && b == 1 && c == 0 ))` → = 1
 - **Readiness sign:** проверки без отказов по делу идут только при касании своих путей, набор не уже CI.
