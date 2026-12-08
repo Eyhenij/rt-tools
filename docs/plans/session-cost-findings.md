@@ -180,6 +180,10 @@ address.
   called a new script, one suite lacked it, and the first fix hid the gap in the profile.
   **Address:** package — the cold part of `testing`. **Metric:** suites red on a missing fixture
   file at the push, down to 0.
+- **The epic table knows no state for a task the owner threw away.** Exit 11 reads only the deferred
+  and the merged states; a thrown-away row waits for a branch that never comes, and the thrown-away
+  task left the table. **Address:** package — `epic-text.mjs` reads the thrown-away state as not
+  waited for. **Metric:** rows removed from an epic table to pass exit 11, down to 0.
 
 ## Left unresolved
 
