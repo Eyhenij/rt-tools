@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/plan-commands.mjs · 6c8da9f4c855 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/plan-commands.mjs · 6592bba5b088 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -160,6 +160,15 @@ const AGAIN = 'правка — в коммит плана, затем роли'
 
 /** The verdict on a window or an exit from plan mode. */
 export function planAsk(ctx) {
+    // The exit check ends a stuck turn only with this menu: whatever the state of the plan, it passes; in a
+    // broken form it takes the old path, and a refusal there names the broken clause.
+    const menu = ctx.input?.tool_name === 'AskUserQuestion' ? stuckMenu(ctx.input.tool_input, ctx.menu?.(keyOf(ctx.git.branch()))) : null;
+    if (menu === '') return PASS;
+    const verdict = windowVerdict(ctx);
+    return menu && verdict.refuse ? refuse(`${verdict.text}; ${menu}`) : verdict;
+}
+
+function windowVerdict(ctx) {
     const { input, git, root } = ctx;
     if (!input?.tool_name) return refuse('plan-ask-call: empty hook input — the window and the exit are refused');
     listLegacy(ctx);
@@ -181,9 +190,6 @@ export function planAsk(ctx) {
         const fault = prove(planHash(own), own, input.tool_input?.planFilePath ?? '<the plan-mode file>');
         return fault ? refuse(`the exit from plan mode: ${fault.text}`) : PASS;
     }
-    // The exit check ends a stuck turn only with this menu: whatever the state of the plan, it passes.
-    const menu = stuckMenu(input.tool_input, ctx.menu?.(key));
-    if (menu !== null) return menu ? refuse(menu) : PASS;
     const about = planWindow(input.tool_input, { key, hash: '' }).about;
     if (branch === (ctx.mainBranch ?? 'main')) return about ? refuse(`a plan is not approved on ${branch}: an epic plan on its epic branch, a task plan on its task branch`) : PASS;
     const epic = epicPlanOf(root, branch, ctx.plansDir);

@@ -146,7 +146,8 @@ const APPROVAL = /одобр|утвер|соглас|принима|approve|acce
 const PLAN = /план|plan/i;
 
 /**
- * The menu of a stuck step: null when the window does not carry exactly the two options named, '' when it
+ * The menu of a stuck step: null when the window does not carry the two options named, read without case,
+ * quotes and extra spaces; '' when it
  * stands in the form — one question, not multi-select, no preview, the question up to 400 characters and a
  * description up to 160 — else the refusal that names the broken clauses. Its words are not judged: the
  * options are fixed and its answer writes no approval mark.
@@ -154,9 +155,11 @@ const PLAN = /план|plan/i;
 export function stuckMenu(input, options) {
     const questions = input?.questions ?? [];
     const given = questions[0]?.options ?? [];
+    const loose = (label) => String(label ?? '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
     const labels = given.map((option) => option.label);
-    if ((options ?? []).length !== 2 || labels.length !== 2 || !options.every((label) => labels.includes(label))) return null;
+    if ((options ?? []).length !== 2 || labels.length !== 2 || !options.every((label) => labels.map(loose).includes(loose(label)))) return null;
     const broken = [
+        !options.every((label) => labels.includes(label)) && `the options exactly ${options.map((label) => `«${label}»`).join(', ')}`,
         questions.length !== 1 && 'one question',
         questions[0].multiSelect === true && 'no multi-select',
         given.some((option) => option.preview !== undefined) && 'no preview',

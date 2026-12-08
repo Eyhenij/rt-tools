@@ -73,7 +73,8 @@ When the hook judges the two menus asked on 8 December as they were, a menu with
 with the key of another task, a menu with a preview, with multi-select, with two questions, with
 «согласны» and «принимает» in its texts, and a menu whose question is over 400 characters
 Then the two menus and the one with those words pass; the menu with a third option or another key is
-judged by the plan; the others are refused by a line naming the broken clause; the refusal of the exit
+judged by the plan; the others, on that plan, are refused by a line naming the broken clause, a label in
+quotes or with a capital included; the refusal of the exit
 check asks the same menu again after a bare «подскажу путь»
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`, `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`.
