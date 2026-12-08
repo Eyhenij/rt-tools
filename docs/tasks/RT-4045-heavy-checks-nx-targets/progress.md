@@ -4,75 +4,45 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Done:** <briefly>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
+- **State:** `замысел-записан`
+- **Stage:** 1 of 3 — Файлы — к проектам своих проверок
+- **Done:** план одобрен владельцем 08.12 («Одобряю план RT-4045»), отметка plan-red на отпечатке 193a1d7b
+- **Next step:** шаг 1.1 — `prisma/project.json`, неявная зависимость `message-bus`
+- **PR:** not open yet
 
 ## Steps
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
-
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-Exactly one step carries `[>]`. The numbers and the names are copied from the plan and not
-reworded: a check matches the two lists, and the turn exit guard counts what is not done yet.
-
-- [x] 1.1 <name of the first step of the first stage>
-- [>] 1.2 <name of the second step of the first stage>
-- [ ] 2.1 <name of the first step of the second stage>
+- [>] 1.1 Схема и миграции — проект `message-bus-schema`, `message-bus` неявно зависит от него
+- [ ] 1.2 Файлы выкатки — проект `deploy`, стенд входа — проект `auth-stand`; `.dockerignore` убирает из образов каталоги проектов снимков
+- [ ] 1.3 Браузер снимков — проект `shot-browser` в `tools/shot/`, корень дерева считается от нового места
+- [ ] 1.4 Скрипты снимков — проект `visual-tests` в `tools/visual/`
+- [ ] 1.5 Формат груза — проект `agent-kit-cargo`, приёмник зависит только от него, файл пакета правил вне него не задевает тяжёлых целей
+- [ ] 1.6 Экспорт cargo пакета после сборки ведёт на существующий файл
+- [ ] 1.7 Тема входа и `auth-import` поднимают сквозные тесты входа, виджет — сквозные тесты админки
+- [ ] 1.8 Сценарии дерева поднимаются от перенесённых скриптов
+- [ ] 2.1 Миграции на чистой базе — цель `schema-drift` у `message-bus`, тело в `prisma/schema-drift.sh`
+- [ ] 2.2 Образы — цель `image` у `deploy`, она собирает оба образа
+- [ ] 2.3 Снимки — цель `visual` у `visual-tests`, история берётся по `RT_AFFECTED_BASE`
+- [ ] 2.4 Стенд входа — внутри цели `e2e` у `auth-example-e2e`
+- [ ] 2.5 Разделы сквозных тестов админки — `apps/message-bus-admin-e2e/e2e-specs.sh` внутри цели `e2e`
+- [ ] 2.6 Стили — цель `lint-styles` у проектов со стилями
+- [ ] 2.7 Сценарии дерева — цель `test-hooks` у `@rt/workspace`
+- [ ] 2.8 Шаги CI снимков, сквозных тестов, стенда входа, миграций и образов зовут цели nx при прежнем выборе шагов
+- [ ] 3.1 Ссылки на перенесённые скрипты правятся во всём дереве
+- [ ] 3.2 Время сценариев дерева на паре `997bfa3d0^1..997bfa3d0` и отступления этой задачи записаны в план эпика
+- [ ] 3.3 Перенесённые скрипты и их сценарии зелёные
+- [ ] 3.4 Линтер пакета правил, формата груза и приёмника зелёный, исключение правила границ пропускает переадресацию
+- [ ] 3.5 Проверка неиспользуемого видит перенесённые скрипты как точки входа
+- [ ] 3.6 Разложенные файлы совпадают с пакетом
 
 ## Decisions along the way
 
-- **<decision>** — <reason>. Affected stage of the plan: <number>.
-
-<!-- «Цена» and «Отменено» are written before the set: `npm run task:archive` refuses without them. -->
-
-- **Цена:** <what was paid for the decision and how it came out>
-- **Отменено:** <each decision of the grill or of the progress the work cancelled and what replaced it, or «нет»>
-
 ## Sessions
 
-### <date>
+### 08.12.2026
 
-- <what was done, in numbers: files, commits, what is green>
-- <what we stumbled on and what caught it>
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-4045-heavy-checks-nx-targets
-
-### Where we stand at the minute of the compaction
-
-- **State:** `<name from the state list of rule task-flow>`
-- **Stage:** <number> of <total> — <name>
-- **Next step:** <what is done first in the new session>
-- **PR:** <number and state, or "not open yet">
-
-The progress in full — `docs/tasks/RT-4045-heavy-checks-nx-targets/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M .claude/rt-kit/assignments.md
-?? docs/plans/judge-model-and-icon-font.md
-?? docs/tasks/RT-4045-heavy-checks-nx-targets/
-?? docs/tasks/RT-4046-one-affected-command/
-?? docs/tasks/RT-4047-nightly-full-run/
-```
-
-### Commits over the main branch
-
-```
-8872b9ce7 docs(rt:message-bus): записи архива старше недели убраны (RT-4044)
-b015a7928 docs(rt:message-bus): план эпика RT-4044 — выбор сценариев хуков по всему пакету
-45fe8da3a docs(rt:message-bus): план эпика RT-4044 — признаки по замечаниям ролей
-29e6e9e69 docs(rt:message-bus): план эпика RT-4044 — тесты идут только по затронутому
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- План написан и трижды прочитан ролями: первое чтение — 12 блокеров (переносы ломали образы, разложенную
+  проверку схемы, экспорт груза, корень дерева в скриптах); переписан, второе и третье чтения без блокеров.
+- Машина под нагрузкой соседей (load average 50): проверка шагов дважды не уложилась в 60 с.
