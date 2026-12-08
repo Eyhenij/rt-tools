@@ -120,23 +120,51 @@ A person sees an icon; which input named it and how it is drawn is invisible to 
   application moves by that table, and the deprecation mark points to the same names. The rename
   script of the icon subdomain does not rewrite inputs.
 
+### Icon fields of data and of the kit settings
+
+Task RT-3872 carries the same move to the icon fields of data an application passes to a component,
+and to the icon fields of the kit settings.
+
+- **Every icon field of data and of the kit settings has a string field named from `glyph` next to
+  it.** The pairs are the second table of the contract section. A field the kit fills itself, and a
+  field that names no icon, has no pair: the test of the icon fields lists them as exceptions.
+- **A glyph field wins over the old field of its item and draws by the strategy of the icon.** An
+  item without it draws its old field exactly as before, so data saved by an application draws the
+  same after the update.
+- **An empty glyph field hides the icon of its item.** On a toast and a notification `icon: null`
+  without a glyph hides it too, and with neither field given the icon of the severity draws.
+- **An item whose old icon field was required is given by either field.** Its type is the union of
+  "the old field, the glyph optional" and "the glyph, the old field optional"; the old field keeps its
+  type, so an item of the speed menu with `icon: 'manage_search'` builds and draws as before.
+- **The action bar and the toggle button group draw `glyph` when both fields are given.** Their glyph
+  field stood before this work and lost to the kit name; the owner chose one rule for every icon field
+  of data. Only an item with both fields changes its look, and the kit change journal names it.
+- **The side menu hands a glyph to its own icon template as it hands a kit name.** The warning about an
+  icon outside the set reads the same field the drawing reads: `glyph` first, then `icon`.
+- **The favourite buttons of the side menu take glyphs by the setting `glyphs` next to `icons`.** A
+  glyph beats the kit name of the same button; a button named by neither takes the kit's own.
+- **The severity glyphs of a toast are set by the token `RT_TOAST_SEVERITY_GLYPHS`.** It has no
+  default and is read as optional. Given, it beats the token of severity kit names; without it the
+  token of names draws, replaced or not, as before.
+- **A link block and a sources block of the assistant chat take `glyph` from the answer.** A value that
+  is not a string counts as not given, and the old field with its default draws.
+- **The dynamic selector and input read their icons in one order.** The input glyph, the old input,
+  the settings glyph `invitationButtonGlyph` or `clearGlyph`, then the settings kit name.
+- **Every old icon field carries the deprecation mark that names its glyph field and task RT-3872.**
+  It is removed no earlier than the next minor version after the release that carries RT-3872.
+
 ## What is out of scope
 
 - Removing the old inputs and moving the defaults of the places to the new inputs — task RT-3836.
   Its card carries the card sign "no component has an input of type `IRtIcon.Name`". After it a
   default of lowercase letters only, like `inbox` or `close`, draws the ligature under `font`; that
   change belongs to RT-3836.
-- Icon fields of data passed to a component, a task of its own: the card's sign speaks of component
-  inputs. These are a segment of the toggle button group, an action of the action bar, a page
-  header action, a badge of the aside header, an item of the split button, of the side menu and of
-  the speed menu, a filter control, a section nav item, a thread list record, the workspace
-  details, a service logo and a notification. The icon of a toast is task RT-2478.
+- Icons the kit computes itself: the arrows of a metric tile, the operator icons of the table filter,
+  the preview rows of the thread list. The table icon `IRtDataTable.Icon` already takes a glyph.
 - The other inputs around an icon name no icon and keep their names. These are `iconColor`,
   `iconFill`, `iconSize`, `iconSpin`, `iconPos` and the `iconLeft…` and `iconRight…` inputs of an
   action, a tooltip and a disabled state. The same holds for `hideIcon` of the message,
   `downloadIconSize` of the image upload and the outputs `iconLeftClick` and `iconRightClick`.
-- The two icon fields of the kit settings, `invitationButtonIcon` and `clearIcon`. They are not
-  component inputs and go with the icon fields of data, in a task of their own.
 - Moving the field icon styles from left and right to start and end. The names of the inputs say
   start and end; the layout keeps its physical sides.
 - Translating names: a first-kit name passed as a glyph draws the ligature, as before.
@@ -173,6 +201,32 @@ gets the deprecation mark.
 The properties `--rt-field-icon-size` (a length) and `--rt-field-icon-color` (a colour) are read by
 the select, the multiselect, the autocomplete and the number input. `rt-icon` keeps `glyphStrategy`. The field `glyph` of a toggle button group segment and of an action
 bar action belongs to data passed to the component, not to an input, and stays outside this table.
+
+The icon fields of data and of the kit settings, task RT-3872. Every row adds the glyph field next to
+the old one and marks the old one deprecated; a row marked "required" gives its item by either field.
+
+| Data or setting                                    | Old field                    | Glyph field                         |
+| -------------------------------------------------- | ---------------------------- | ----------------------------------- |
+| section nav item (IRtSectionNav.Item)              | `icon`, required             | `glyph`                             |
+| page bar action (IRtPageBar.Action)                | `icon`, required             | `glyph`                             |
+| service logo icon (IRtServiceLogo.IconItem)        | `icon`, required             | `glyph`                             |
+| speed menu action (IRtSpeedMenu.Action)            | `icon`, required             | `glyph`                             |
+| workspace details action (IRtWorkspaceDetails.Action) | `icon`, required          | `glyph`                             |
+| side menu item button (IRtSideMenu.Item)           | `iconButton.icon`, required  | `iconButton.glyph`                  |
+| side menu item (IRtSideMenu.Item)                  | `icon`                       | `glyph`                             |
+| split button item (IRtSplitButton.MenuItem)        | `icon`                       | `glyph`                             |
+| page header item and group (IRtPageHeader)         | `icon`                       | `glyph`                             |
+| action bar action (IRtActionBar.Action)            | `icon`                       | `glyph` (exists, now wins)          |
+| toggle button group option (IRtToggleButtonGroup.Option) | `icon`                 | `glyph` (exists, now wins)          |
+| filter option (IRtFilterControl.Option)            | `icon`                       | `glyph`                             |
+| aside header badge (IRtAsideHeader.Badge)          | `icon`                       | `glyph`                             |
+| toast (IRtToaster.Toast)                           | `icon`                       | `glyph`                             |
+| notification (INotification.Payload)               | `icon`                       | `glyph`                             |
+| chat message (IRtChat.Message)                     | `dateIcon`                   | `dateGlyph`                         |
+| assistant chat link block and source               | `icon`                       | `glyph`                             |
+| toast severity token                               | `RT_TOAST_SEVERITY_ICONS`    | `RT_TOAST_SEVERITY_GLYPHS`          |
+| side menu settings                                 | `icons`                      | `glyphs`                            |
+| kit settings of the dynamic selector               | `invitationButtonIcon`, `clearIcon` | `invitationButtonGlyph`, `clearGlyph` |
 
 ### Refusal codes
 
@@ -225,6 +279,12 @@ one stand side by side on one page.
 None.
 
 ## History of changes
+
+- 8 December 2026 — task RT-3872 of the epic RT-2863 carried the agreement to the icon fields of data
+  and of the kit settings: the section "Icon fields of data and of the kit settings", the table of
+  pairs and scenarios `SC-UKV-2221`…`SC-UKV-2238`. The rule "an existing glyph input keeps the kit
+  name winning" does not reach the fields of data: the action bar and the toggle button group now draw
+  `glyph` when both fields are given, by the owner's answer to the grill.
 
 - 2 December 2026 — the agreement was written from the grill of task RT-3084. At the merge the
   rules "an icon is named by a kit name or by a glyph, and the kit name wins when both are given"
