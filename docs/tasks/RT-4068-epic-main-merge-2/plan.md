@@ -1,7 +1,7 @@
 # План
 
 **Task:** RT-4068 · **Branch:** RT-4068-epic-main-merge-2
-**Путь:** полный · 4 строки списка исключений и 6 снятых записей архива · API и вид не меняются; полный по команде пути: правится список исключений проверки
+**Путь:** полный · одна запись в 4 строки в списке исключений и истёкшие записи архива · API и вид не меняются; полный по команде пути: правится список исключений проверки
 **Behaviour:** unchanged — слияние главной в эпик и строка исключения проверки адресов, кода приложений нет: «подтяни мейн и поправь конфликты»
 **Причина:** ветка эпика отстала от главной на 149 коммитов, а главная несёт адрес файла из чужой ветки — слова владельца «подтяни мейн и поправь конфликты»
 
@@ -18,12 +18,7 @@
 | Что | Где |
 | --- | --- |
 | Исключения проверки адресов (правится) | `tools/doc-paths-allowlist.json` |
-| Архив (правится) | `docs/archive/RT-2880-field-state-of-toggles.md` |
-| Архив (правится) | `docs/archive/RT-3811-login-page-texts.md` |
-| Архив (правится) | `docs/archive/RT-3812-sheet-keyboards.md` |
-| Архив (правится) | `docs/archive/RT-3822-flow-suite-live-run-timing.md` |
-| Архив (правится) | `docs/archive/RT-3825-auth-reset-lifetimes.md` |
-| Архив (правится) | `docs/archive/RT-3834-auth-stand-rules.md` |
+| Архив (правится) | `docs/archive/` — записи, которые `node tools/archive-prune.mjs` снимает в день слияния |
 
 ## Решение
 
@@ -47,13 +42,14 @@
     1. Главная влита в ветку задачи
        Check: `git merge-base --is-ancestor 9be006a21 HEAD` → exit 0
     2. Адрес плана RT-3980 внесён в исключения проверки адресов
-       Check: `grep -c "the entry leaves when RT-3980 is merged into main" tools/doc-paths-allowlist.json` → >= 1
+       Check: `node -e 'const e=require("./tools/doc-paths-allowlist.json").paths["docs/plans/check-evasion-blocked.md"];process.exit(e&&e.reason.includes("the entry leaves when RT-3980 is merged into main")?0:1)'` → exit 0
     3. Истёкшие записи архива сняты
-       Check: `set -o pipefail; git ls-files docs/archive/RT-2880-field-state-of-toggles.md docs/archive/RT-3811-login-page-texts.md docs/archive/RT-3812-sheet-keyboards.md docs/archive/RT-3822-flow-suite-live-run-timing.md docs/archive/RT-3825-auth-reset-lifetimes.md docs/archive/RT-3834-auth-stand-rules.md | wc -l` → = 0
+       Check: `set -o pipefail; node tools/archive-prune.mjs | awk '/days, the last commit/ { n++ } END { print n + 0 }'` → = 0
 - **Readiness sign:** главная в истории ветки, проверка адресов без расхождений.
 - **Verified by:** `node tools/check-doc-paths.mjs` — «no divergences».
 
 ## Чего эта работа не делает
 
-- Не правит находки RT-4016 в главной: адрес плана RT-3980 оживёт со слиянием того эпика.
+- Не убирает корень: мёртвый адрес — дефект находок RT-4016 в главной, и снимает его слияние эпика RT-3980, где лежит файл. Запись исключения — мост до того слияния, с условием снятия в своей причине.
+- Не пересчитывает пороги веса кита и проверки Angular заранее: если набор после слияния их потребует, пересчёт идёт `--write` решением в ходе работы.
 - Не меняет код кита и приложений.
