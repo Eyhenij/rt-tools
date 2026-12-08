@@ -2,10 +2,12 @@ import { Provider } from '@angular/core';
 import { ComponentFixture } from '@angular/core/testing';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
+import { RtActionBarComponent } from '../action-bar/rt-action-bar.component';
 import { RtPageBarComponent } from '../page-header/bar/rt-page-bar.component';
 import { RtPageActionsComponent } from '../page-header/rail/rt-page-actions.component';
 import { RtSectionNavComponent } from '../section-nav/rt-section-nav.component';
 import { RtSpeedMenuComponent } from '../speed-menu/rt-speed-menu.component';
+import { RtToggleButtonGroupComponent } from '../toggle-button-group/rt-toggle-button-group.component';
 import { RT_ICON_GLYPH_STRATEGY } from './rt-icon-font.service';
 
 const FONT: Provider[] = [{ provide: RT_ICON_GLYPH_STRATEGY, useValue: 'font' }];
@@ -17,7 +19,7 @@ interface IDrawn {
 }
 
 function drawn(root: Element | null): IDrawn {
-    const icon: Element | null = root?.querySelector('rt-icon') ?? null;
+    const icon: Element | null = root?.matches('rt-icon') ? root : (root?.querySelector('rt-icon') ?? null);
     const href: string | null = icon?.querySelector('use')?.getAttribute('href') ?? null;
     const glyph: string | null = icon?.querySelector('.rt-icon__glyph')?.textContent?.trim() ?? null;
     return { kit: href ? href.replace('#rt-icon-', '') : null, ligature: glyph || null };
@@ -63,6 +65,26 @@ describe('поля-строки значков в данных кита', (): vo
         );
 
         expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: 'search', ligature: null });
+    });
+
+    it('SC-UKV-2226 — действие полосы действий с обоими полями рисует строку', (): void => {
+        createRtFixture(
+            RtActionBarComponent,
+            { config: { selected: 1, total: 2, actions: [{ label: 'Найти', icon: 'search', glyph: 'pets' }] } },
+            { providers: FONT }
+        );
+
+        expect(drawn(document.querySelector('.rt-action-bar__action-icon'))).toEqual({ kit: null, ligature: 'pets' });
+    });
+
+    it('SC-UKV-2227 — вариант группы переключателей с обоими полями рисует строку', (): void => {
+        const fixture: ComponentFixture<RtToggleButtonGroupComponent<string>> = createRtFixture(
+            RtToggleButtonGroupComponent<string>,
+            { options: [{ value: 'find', label: 'Найти', icon: 'search', glyph: 'pets' }], value: 'find' },
+            { providers: FONT }
+        );
+
+        expect(drawn(fixture.nativeElement as HTMLElement)).toEqual({ kit: null, ligature: 'pets' });
     });
 
     it('SC-UKV-2234 — действие быстрого меню с именем Material в icon рисуется как прежде', (): void => {

@@ -19,7 +19,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon, TRtKitLabelParams } from '@rt-tools/ui-kit-v2/core';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
-import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace, RtIconPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { RtMenuItemComponent } from '@rt-tools/ui-kit-v2/menu';
 import { RtPopoverDirective } from '@rt-tools/ui-kit-v2/popover';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -61,6 +61,7 @@ interface IActionView {
         NgTemplateOutlet,
         RtIconComponent,
         RtIconButtonComponent,
+        RtIconPlacePipe,
         RtMenuItemComponent,
         RtPopoverDirective,
         BlockDirective,
@@ -90,11 +91,10 @@ export class RtActionBarComponent {
      * грубому указателю, и решать это условием значило бы увезти оформление в код.
      */
     protected readonly actions: Signal<readonly IActionView[]> = computed((): readonly IActionView[] =>
-        this.config().actions.map((action: IRtActionBar.Action): IActionView => ({
-            action,
-            modifiers: { danger: action.look === 'danger', withIcon: !!(action.icon || action.glyph) },
-            ariaLabel: action.icon || action.glyph ? action.label : null,
-        }))
+        this.config().actions.map((action: IRtActionBar.Action): IActionView => {
+            const withIcon: boolean = rtIconPlace(action.icon, action.glyph) !== null;
+            return { action, modifiers: { danger: action.look === 'danger', withIcon }, ariaLabel: withIcon ? action.label : null };
+        })
     );
 
     /** Значок места `closeIcon`: новый вход `closeGlyph` побеждает старый. */
