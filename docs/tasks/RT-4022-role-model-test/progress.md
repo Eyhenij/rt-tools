@@ -20,8 +20,8 @@
 ## Decisions along the way
 
 - **Модель запуска проверяется пробой по журналу хоста** — строка файла не доказывает модель запуска; хост пишет `model` и `modelNotNamed` в `meta.json` журнала роли. Affected stage of the plan: 2.
-- `projects/agent-kit/src/lib/sections.ts` 142 → 234 строк, превышение: бюджет плюс 60 не покрыл разбор полей с продолжениями, отказ без шапки, перенос `mergeDocuments` под `mergedPreamble` — линтер требует объявления до вызова — и отказы первого круга ревью: незакрытая шапка, поле без значения, CRLF. Affected stage of the plan: 1.
-- `projects/agent-kit/src/lib/sections.spec.ts` 82 → 149 строк, в бюджете плюс 70.
+- `projects/agent-kit/src/lib/sections.ts` 142 → 235 строк, превышение: бюджет плюс 60 не покрыл разбор полей с продолжениями, отказ без шапки, перенос `mergeDocuments` под `mergedPreamble` — линтер требует объявления до вызова — и отказы первого круга ревью: незакрытая шапка, поле без значения, CRLF. Affected stage of the plan: 1.
+- `projects/agent-kit/src/lib/sections.spec.ts` 82 → 154 строк, превышение: два случая второго круга ревью — значение с двоеточием и текст после черты без закрытия.
 - **Файл добавлен:** `docs/plans/session-cost-findings.md` — раздел находок ревью правил RT-4023, коммит `3bfd7afe8` до плана задачи; к работе RT-4022 не относится.
 - **Первый круг ревью, списано:** перенос строки абзаца в `projects/agent-kit/README.md:260` — README стоял на пределе 500 строк, новая строка таблицы не помещалась без него.
 - **Проба в новой сессии потеряна:** сессию пробы удалили в 13:39Z (`.desktop-released.json`, «delete»), её журналы с `claude-sonnet-5-5` ушли с диска; `probe-model.mjs` снова видит только пробы этой сессии на Opus. Шаг 2.2 повторён по слову владельца «запусти пробу»: сессия `36f76382-4c84-49af-8f98-1a1f2009304d`, журналы `~/.claude/projects/-Users-eyhenij-WebstormProjects-rt-tools-2/36f76382-4c84-49af-8f98-1a1f2009304d/subagents/`; `probe-model.mjs` — goal-critic и product-strategist `claude-sonnet-5-5`, qa-engineer `claude-opus-5-5`, пометки `named` нет. Сессию не удаляют до слияния эпика.
