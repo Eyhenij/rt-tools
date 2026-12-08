@@ -77,7 +77,7 @@ ask() {
     node_in "
 const { planAsk } = await import('$CHECKS/plan-commands.mjs');
 const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
-const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root: '$R', marksDir: '${3:-$TMP/marks}', tasksDir: 'docs/tasks', holds: () => $2, records: () => [], roles: () => [] };
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root: '$R', marksDir: '${3:-$TMP/marks}', tasksDir: 'docs/tasks', holds: () => $2, records: () => [], roles: () => [], menu: (key) => ['отложить ' + key, 'подскажу путь'] };
 console.log(JSON.stringify(planAsk(ctx)));
 "
 }
