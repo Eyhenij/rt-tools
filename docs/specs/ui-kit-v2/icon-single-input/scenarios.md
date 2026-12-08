@@ -206,3 +206,8 @@ Then the source hands the kit name `book` to its icon
 Given the kit settings of the dynamic selector with `clearIcon: 'close'` and `clearGlyph: 'backspace'`
 When a dynamic selector gets `clearGlyph="cancel"`
 Then its clear button takes the glyph `cancel`, and without the input it takes `backspace`
+### SC-UKV-2239 — a glyph sent by a short method of the notification bus reaches the toast
+
+Given a toaster on the page
+When an application calls `info('Готово', 'info', { glyph: 'ico-copy' })` on the notification bus
+Then the toast draws `ico-copy`, not the icon of its severity
