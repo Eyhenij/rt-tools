@@ -4,7 +4,7 @@ kind: pattern
 rule: browser-verification
 description: Pattern of rule browser-verification. Load when a stand from the production build is needed — the build of the site, the admin stand, a stand behind real nginx, signing in to the admin, finding out what sits on a port. Not for layout measurements — that is pattern browser-verification-measure.
 ---
-<!-- rt-kit v0.47.0 · patterns/browser-verification-stand.md · 2758ea8432bf · правится надстройкой, не здесь -->
+<!-- rt-kit v0.47.0 · patterns/browser-verification-stand.md · cf548beb1db3 · правится надстройкой, не здесь -->
 
 # A stand from the production build
 
@@ -271,7 +271,7 @@ question is asked without touching anything, and before a hand call of `docker c
 stand or of a seeding script, which do not ask it themselves:
 
 ```bash
-node tools/auth-stand-busy.mjs
+node apps/auth-example-e2e/stand/auth-stand-busy.mjs
 ```
 
 A refusal means the call waits in the background and is repeated after code 0. The wait is a call
@@ -279,7 +279,7 @@ of its own, with a pause of random length, and the command goes in the next call
 the command in its own text holds the stand, and two such loops in two copies wait for each other.
 
 ```bash
-until node tools/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
+until node apps/auth-example-e2e/stand/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
 ```
 
 A push set holds the server only while its step of the stand runs, and a pipeline run the same way.

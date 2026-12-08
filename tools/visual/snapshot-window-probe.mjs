@@ -24,7 +24,7 @@
  * The probe raises no showcase: it goes over an already raised one, the address comes from
  * STORYBOOK_URL.
  *
- *   STORYBOOK_URL=http://localhost:6007 node tools/snapshot-window-probe.mjs
+ *   STORYBOOK_URL=http://localhost:6007 node tools/visual/snapshot-window-probe.mjs
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';

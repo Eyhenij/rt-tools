@@ -23,11 +23,11 @@
  * The showcase is stopped together with its process tree: the task runner starts it, and killing one
  * parent would leave a working server holding the port until the end of the session.
  *
- *   node tools/visual-gate.mjs ui-kit-v2           # the showcase's snapshots
- *   node tools/visual-gate.mjs ui-kit-v2 '<path sample>'  # a match of the named files only
- *   node tools/visual-gate.mjs ui-kit-v2 --affected <base>  # a match of the stories the branch touched
- *   node tools/visual-gate.mjs ui-kit-v2 --update  # a re-take of them, by the same road
- *   node tools/visual-gate.mjs ui-kit-v2 --update '<path sample>'  # a re-take of the named files only
+ *   node tools/visual/visual-gate.mjs ui-kit-v2           # the showcase's snapshots
+ *   node tools/visual/visual-gate.mjs ui-kit-v2 '<path sample>'  # a match of the named files only
+ *   node tools/visual/visual-gate.mjs ui-kit-v2 --affected <base>  # a match of the stories the branch touched
+ *   node tools/visual/visual-gate.mjs ui-kit-v2 --update  # a re-take of them, by the same road
+ *   node tools/visual/visual-gate.mjs ui-kit-v2 --update '<path sample>'  # a re-take of the named files only
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -51,7 +51,7 @@ export const KITS = {
         snapshots: 'test:visual:v2',
         update: 'test:visual:v2:update-all',
         updateOne: 'test:visual:v2:update',
-        // Its wrapper `tools/visual-snapshots-v2.mjs` quotes the sample and looks for orphans itself.
+        // Its wrapper `tools/visual/visual-snapshots-v2.mjs` quotes the sample and looks for orphans itself.
         quotesSample: false,
         references: undefined,
         // The references a run of the touched stories is matched against.

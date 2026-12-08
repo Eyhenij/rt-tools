@@ -34,7 +34,7 @@ question is asked without touching anything, and before a hand call of `docker c
 stand or of a seeding script, which do not ask it themselves:
 
 ```bash
-node tools/auth-stand-busy.mjs
+node apps/auth-example-e2e/stand/auth-stand-busy.mjs
 ```
 
 A refusal means the call waits in the background and is repeated after code 0. The wait is a call
@@ -42,7 +42,7 @@ of its own, with a pause of random length, and the command goes in the next call
 the command in its own text holds the stand, and two such loops in two copies wait for each other.
 
 ```bash
-until node tools/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
+until node apps/auth-example-e2e/stand/auth-stand-busy.mjs; do sleep $((RANDOM % 30 + 30)); done
 ```
 
 A push set holds the server only while its step of the stand runs, and a pipeline run the same way.

@@ -14,7 +14,7 @@
  * everything, and so is a base or a diff that did not read: a set that found nothing to match against
  * is not a green one. The agreement is `docs/specs/ui-kit-v2/snapshots/`.
  *
- *   node tools/affected-stories.mjs --base <ref> [--head <ref>]
+ *   node tools/visual/affected-stories.mjs --base <ref> [--head <ref>]
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';

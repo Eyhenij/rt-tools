@@ -30,14 +30,45 @@ Rewritten by every session, not appended to.
 - [x] 2.6 Стили — цель `lint-styles` у проектов со стилями
 - [x] 2.7 Сценарии дерева — цель `test-hooks` у `@rt/workspace`
 - [x] 2.8 Шаги CI снимков, сквозных тестов, стенда входа, миграций и образов зовут цели nx при прежнем выборе шагов
-- [>] 3.1 Ссылки на перенесённые скрипты правятся во всём дереве
-- [ ] 3.2 Время сценариев дерева на паре `997bfa3d0^1..997bfa3d0` и отступления этой задачи записаны в план эпика
-- [ ] 3.3 Перенесённые скрипты и их сценарии зелёные
-- [ ] 3.4 Линтер пакета правил, формата груза и приёмника зелёный, исключение правила границ пропускает переадресацию
-- [ ] 3.5 Проверка неиспользуемого видит перенесённые скрипты как точки входа
-- [ ] 3.6 Разложенные файлы совпадают с пакетом
+- [x] 3.1 Ссылки на перенесённые скрипты правятся во всём дереве
+- [x] 3.2 Время сценариев дерева на паре `997bfa3d0^1..997bfa3d0` и отступления этой задачи записаны в план эпика
+- [x] 3.3 Перенесённые скрипты и их сценарии зелёные
+- [x] 3.4 Линтер пакета правил, формата груза и приёмника зелёный, исключение правила границ пропускает переадресацию
+- [x] 3.5 Проверка неиспользуемого видит перенесённые скрипты как точки входа
+- [x] 3.6 Разложенные файлы совпадают с пакетом
 
 ## Decisions along the way
+
+- **Файл добавлен:** `apps/auth-example-admin/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `apps/chat-talks-page/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `apps/kit-ai-queue-page/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `apps/message-bus-admin/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `libs/message-bus-admin/chat/ui/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `libs/message-bus-admin/common/container/feature/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `libs/message-bus-admin/common/container/ui/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `projects/auth-keycloak-theme/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `projects/cms-angular/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `projects/ui-kit-v2/project.json` — строка цели `lint-styles`
+- **Файл добавлен:** `apps/auth-example-e2e/stand/auth-stand-busy.mjs` — новое место `tools/auth-stand-busy.mjs`, каталог `apps/auth-example-e2e/stand/` в следе
+- **Файл добавлен:** `apps/auth-example-e2e/stand/auth-stand-check.mjs` — новое место `tools/auth-stand-check.mjs`, каталог в следе
+- **Файл добавлен:** `projects/agent-kit/src/lib/cargo/cargo.ts` — формат груза в проекте `agent-kit-cargo`, переехал без правок внутри
+- **Файл добавлен:** `tools/shot/shot-browser.mjs` — новое место, каталог `tools/shot/` в следе
+- **Файл добавлен:** `tools/shot/shot-browser-name.mjs` — новое место, каталог `tools/shot/` в следе
+- **Файл добавлен:** `tools/shot/shot-forward.mjs` — новое место, каталог `tools/shot/` в следе
+- **Файл добавлен:** `tools/visual/visual-gate.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/visual-snapshots-v2.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/affected-stories.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/story-graph.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/showcase-probe.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/serve-static.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/snapshot-icon-probe.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `tools/visual/snapshot-window-probe.mjs` — новое место, каталог `tools/visual/` в следе
+- **Файл добавлен:** `prisma/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `deploy/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `deploy/auth/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `projects/agent-kit/src/lib/cargo/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `tools/shot/README.md` — описание нового проекта nx, его требует проверка документов
+- **Файл добавлен:** `tools/visual/README.md` — описание нового проекта nx, его требует проверка документов
 
 - **Цель `lint-styles` — строкой `"lint-styles": {}` в `project.json` десяти проектов со стилями, команда в
   `targetDefaults` файла `nx.json`** — плагин nx был бы третьим новым файлом кода сверх бюджета. Файлы

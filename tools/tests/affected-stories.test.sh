@@ -90,7 +90,7 @@ save base
 
 # One edit on a clean copy of the base: the answer is the first line, or the named story files.
 answer() {
-    node "$TOOLS/affected-stories.mjs" --base main 2>&1
+    node "$TOOLS/visual/affected-stories.mjs" --base main 2>&1
 }
 
 back() {
@@ -171,7 +171,7 @@ named_by() {
     printf '%s\n' "$line" >> "$file"
     save named
     printf '%s\n' '/* edit */' >> "$source"
-    out="$(node "$TOOLS/affected-stories.mjs" --base HEAD)"
+    out="$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"
     git reset -q --hard HEAD~1 && git clean -qfd
     short "$out"
 }
@@ -223,7 +223,7 @@ report "a reference of a title two files share touches both" "$(
     put $CARD/stories/card-matrix.stories.ts 'export default { title: "Atoms/Card" };'
     save both
     rm $BOOK/__snapshots__/atoms-card--base.png
-    short "$(node "$TOOLS/affected-stories.mjs" --base HEAD)"
+    short "$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"
     git reset -q --hard HEAD~1 && git clean -qfd
 )" 'card-matrix card'
 report "a setting of the showcase nothing imports is everything" "$(put $BOOK/test-runner-jest.config.js one; short "$(answer)"; back)" 'всё'
@@ -274,7 +274,7 @@ style_heir() {
     put "$1" '.parts { color: blue; }'
     save heirs
     rm $CARD/_parts.scss
-    short "$(node "$TOOLS/affected-stories.mjs" --base HEAD)"
+    short "$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"
     git reset -q --hard HEAD~1 && git clean -qfd
 }
 report "a deleted style whose name falls to a directory touches its readers" "$(style_heir $CARD/parts/_index.scss)" 'card'
@@ -285,7 +285,7 @@ report "an edited file is judged by itself, not by the directory of its name" "$
     printf '%s\n' "import '../kept/index';" >> $PLAIN/stories/plain.stories.ts
     save kept
     printf '%s\n' '/* edit */' >> $PLAIN/kept.ts
-    short "$(node "$TOOLS/affected-stories.mjs" --base HEAD)"
+    short "$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"
     git reset -q --hard HEAD~1 && git clean -qfd
 )" 'нечего'
 put $PLAIN/_under.ts 'export const under: number = 1;'
@@ -294,7 +294,7 @@ printf '%s\n' "import './_under';" >> $PLAIN/plain.ts
 report "a deleted file of an underscored name falls to its directory" "$(
     save under
     rm $PLAIN/_under.ts
-    short "$(node "$TOOLS/affected-stories.mjs" --base HEAD)"
+    short "$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"
     git reset -q --hard HEAD~1 && git clean -qfd
 )" 'plain'
 mkdir -p $PLAIN/plain && put $PLAIN/plain/index.ts 'export const plain: number = 2;' && save heir
@@ -314,25 +314,25 @@ report "a git setting of the root is no story" "$(put .gitattributes one; put .h
 report "what narrows the inputs of a build is everything" "$(put .nxignore one; short "$(answer)"; back)" 'всё'
 manifest_mode() { chmod +x projects/core/package.json; }
 report "a manifest without a changed line is everything" "$(after_change manifest_mode)" 'всё'
-for script in visual-gate visual-snapshots-v2 affected-stories story-graph shot-browser showcase-probe serve-static snapshot-icon-probe; do
+for script in visual/visual-gate visual/visual-snapshots-v2 visual/affected-stories visual/story-graph shot/shot-browser visual/showcase-probe visual/serve-static visual/snapshot-icon-probe; do
     report "the step's script $script is everything" "$(put tools/$script.mjs one; short "$(answer)"; back)" 'всё'
 done
 report "another tool is no story" "$(put tools/check-docs.mjs one; short "$(answer)"; back)" 'нечего'
 report "an unknown path is everything" "$(put something/new.txt one; short "$(answer)"; back)" 'всё'
 report "a new file of the copy is judged before it is committed" "$(put $CARD/stories/card-new.stories.ts 'export default { title: "Atoms/New" };'; short "$(answer)"; back)" 'card-new'
 
-report "a base that does not read is everything" "$(short "$(node "$TOOLS/affected-stories.mjs" --base no-such-ref)")" 'всё'
+report "a base that does not read is everything" "$(short "$(node "$TOOLS/visual/affected-stories.mjs" --base no-such-ref)")" 'всё'
 report "a call from a directory of the tree judges the whole tree" \
-    "$(printf '%s\n' '/* edit */' >> $CARD/card.component.scss; short "$(cd projects && node "$TOOLS/affected-stories.mjs" --base main)"; back)" 'card'
-report "a tree without story files is everything" "$(git rm -q -r $CARD/stories $CHART/stories $PLAIN/stories && save bare; printf one > docs.md; short "$(node "$TOOLS/affected-stories.mjs" --base HEAD)"; git reset -q --hard HEAD~1 && git clean -qfd)" 'всё'
-report "a call without a base is everything" "$(short "$(node "$TOOLS/affected-stories.mjs")")" 'всё'
-report "an unknown argument is a refusal" "$(node "$TOOLS/affected-stories.mjs" --bass main >/dev/null 2>&1; printf '%s' $?)" '2'
+    "$(printf '%s\n' '/* edit */' >> $CARD/card.component.scss; short "$(cd projects && node "$TOOLS/visual/affected-stories.mjs" --base main)"; back)" 'card'
+report "a tree without story files is everything" "$(git rm -q -r $CARD/stories $CHART/stories $PLAIN/stories && save bare; printf one > docs.md; short "$(node "$TOOLS/visual/affected-stories.mjs" --base HEAD)"; git reset -q --hard HEAD~1 && git clean -qfd)" 'всё'
+report "a call without a base is everything" "$(short "$(node "$TOOLS/visual/affected-stories.mjs")")" 'всё'
+report "an unknown argument is a refusal" "$(node "$TOOLS/visual/affected-stories.mjs" --bass main >/dev/null 2>&1; printf '%s' $?)" '2'
 
 # `--head` reads the files of the commit, not of the copy: the copy here stands at the base.
 git checkout -q -b work && printf '%s\n' '/* edit */' >> $CARD/card.component.scss && save work && git checkout -q main
-report "--head is judged by its own files" "$(short "$(node "$TOOLS/affected-stories.mjs" --base main --head work)")" 'card'
+report "--head is judged by its own files" "$(short "$(node "$TOOLS/visual/affected-stories.mjs" --base main --head work)")" 'card'
 # The base that went on after the branch left it adds nothing to the branch's answer.
 printf '%s\n' '/* edit */' >> $CHART/lazy.ts && save ahead
-report "what the base did after the branch left is not the branch's" "$(short "$(node "$TOOLS/affected-stories.mjs" --base main --head work)")" 'card'
+report "what the base did after the branch left is not the branch's" "$(short "$(node "$TOOLS/visual/affected-stories.mjs" --base main --head work)")" 'card'
 
 suite_result "affected-stories"
