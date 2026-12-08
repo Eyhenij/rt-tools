@@ -18,6 +18,8 @@
 #
 # `RT_KIT_BIN` names the binary instead of the laid one: the suites of the package give their
 # fixtures a stub by it, so no fixture needs cargo.
+#
+# Requires: hooks/time-limit.sh
 
 RT_BINARY_PLATFORMS="darwin-arm64, darwin-x64, linux-x64, linux-arm64"
 
@@ -47,4 +49,38 @@ rt_binary_unmet() {
     install="$(rt_binary_install "$1")"
     case "$event" in PreToolUse | PermissionRequest) [ "$2" = "$install" ] && exit 0 ;; esac
     rt_dispatch_refuse "the hooks judged nothing: no runnable binary of the kit for $platform at $rt_dispatch_nobin. Run this command alone in one call, then repeat the action: \`$install\`."
+}
+
+# The binary a hook asks a subcommand of: `rt_kit_bin <subcommand>` sets `rt_kit_found` to it and
+# `rt_kit_marker` to its probe marker, and returns 0; with none that answers it returns 1, and the
+# caller runs its node program as before. The first runnable of `RT_KIT_BIN`, the binary laid beside
+# the hooks and the one under `CLAUDE_PROJECT_DIR` is the binary. It serves only when it answers
+# `rt-kit <subcommand> --probe` with `rt-kit <subcommand>`; the answer is kept in a marker per binary
+# path and subcommand under the cache of the hooks' root, trusted while newer than the binary. A
+# caller whose binary answers by its usage line removes the marker and runs node. Neither node, jq nor
+# sed is started here: the path of the hooks comes from the name of this file, only a probe with no
+# marker starts the perl of the limiter, and it writes its marker by `mkdir` and `rm`.
+rt_kit_bin() {
+    local sub="$1" here="${BASH_SOURCE[0]%/*}" bin cache
+    [ "$here" != "${BASH_SOURCE[0]}" ] || here=.
+    rt_kit_found='' rt_kit_marker=''
+    for bin in "${RT_KIT_BIN:-}" "$here/../rt-kit/bin/rt-kit" "${CLAUDE_PROJECT_DIR:+$CLAUDE_PROJECT_DIR/.claude/rt-kit/bin/rt-kit}"; do
+        [ -n "$bin" ] && [ -f "$bin" ] && [ -x "$bin" ] && break
+        bin=''
+    done
+    [ -n "$bin" ] || return 1
+    case "$here" in */.claude/hooks) cache="$here/../rt-kit/cache" ;; *) cache="${TMPDIR:-/tmp}" ;; esac
+    rt_kit_marker="${cache%/}/rt-kit-probe-$sub-${bin//\//%}"
+    if ! [ "$rt_kit_marker" -nt "$bin" ]; then
+        # The probe runs under `RT_KIT_PROBE_LIMIT` seconds, a whole number, 10 by default: macOS may
+        # hold a fresh binary before its first line for minutes. A binary that does not answer, or
+        # answers and does not exit 0 within the limit, is not used.
+        # shellcheck disable=SC1091
+        command -v rt_limit_of >/dev/null 2>&1 || . "$here/time-limit.sh" 2>/dev/null
+        command -v rt_limit_of >/dev/null 2>&1 || return 1
+        local said
+        said="$(rt_limited "$(rt_limit_of PreToolUse RT_KIT_PROBE_LIMIT 10)" "$bin" "$sub" --probe 2>/dev/null)" && [ "$said" = "rt-kit $sub" ] || { rm -f "$rt_kit_marker" 2>/dev/null; return 1; }
+        { [ -d "$cache" ] || mkdir -p "$cache"; } 2>/dev/null && : >"$rt_kit_marker" 2>/dev/null
+    fi
+    rt_kit_found="$bin"
 }

@@ -62,7 +62,8 @@ the permission window of the host.
 - **An edit of any hook selects the test of the table before a push.**
 - **The decider answers as the table says.** It takes the hook, the action and the facts, and gives
   the decision, the named move and the refusal text of the matching row. A decider that fails or is
-  absent lets the action through.
+  absent lets the action through. The decider runs in the binary, `rt-kit decide`, and on node with
+  no binary: subdomain `decide-binary`.
 - **The action of a call is computed in one place.** A hook that judges every edit names no action;
   the decider takes the first class of the call the hook has a row for, or the hook's own action
   when no class fits.

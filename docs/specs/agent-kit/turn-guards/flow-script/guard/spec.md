@@ -64,8 +64,10 @@ input form. The plan of an epic is not judged.
 ## Contract
 
 The hook is called before Edit, Write, MultiEdit and a shell command with the input of the agent on
-stdin. It hands the input to `task-flow-script.mjs guard`, which prints the reason of a refusal or
-nothing; the hook turns a reason into a refusal of the call and stays silent otherwise.
+stdin. It hands the input to `rt-kit guard <engine>`, and to `task-flow-script.mjs guard` with no
+binary; either prints the reason of a refusal or nothing, and the hook turns a reason into a refusal
+of the call and stays silent otherwise. The binary hands the state-line edit, a broken step run and a
+description of the tree's own to the engine: subdomain `decide-binary`.
 
 ### Refusal codes
 

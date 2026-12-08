@@ -234,7 +234,9 @@ exits asks the engine of the task flow for a verdict: `docs/specs/agent-kit/turn
 ## Contract
 
 The surface is the files of the hooks the tree calls at the event of the end of a turn. The refusal
-comes as the decision `block` with the text of the reason; silence means the turn is allowed.
+comes as the decision `block` with the text of the reason; silence means the turn is allowed. The
+conscience guard asks whether the owner's stop stands by `rt-kit stop <engine>`, and by the engine on
+node with no binary: subdomain `decide-binary`.
 
 ### Refusal codes
 
