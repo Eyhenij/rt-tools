@@ -18,7 +18,7 @@ numbering `SC-AK` of the domain.
 - **A window** — an owner answer to the window of the exact form «Одобряете план <ключ>?», judged by the
   input of its call, as the approval mark judges it.
 - **A window about a new text** — a window of a key whose approving preview differs from the one of the last
-  window of that key: the lawful window after «переделай».
+  window of that key, when the owner did not approve that last window: the lawful window after a rework.
 - **A series** — `plan-drift-stop` refusals one after another in one session record; a refusal of another
   check ends it.
 - **The records of the tree** — the session records of the main copy and of every copy in its worktrees
@@ -35,7 +35,9 @@ There is no interface: the command prints a table for the agent and the owner's 
 - **The windows of an epic key go in a row of their own.**
   An epic key is the one a plan of the plans directory of the tree names in its line «**Эпик:**».
 - **A window about a new text of the plan is counted apart.**
-  It is told by the preview of the approving option, not by the owner's word.
+  It is told by the preview of the approving option and by the answer to the last window of the key, not by
+  the owner's word. A new text after an approved window counts against the task as a second window: the plan
+  was edited after the approval.
 - **A call of the window that has no answer is no window.**
   A check that refused the call left no answer in the record.
 - **The command names the longest series of `plan-drift-stop` refusals.**

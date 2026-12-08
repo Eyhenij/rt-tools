@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.46.0 · checks/plan-window-count.mjs · d276285e92bc · правится надстройкой, не здесь
+// rt-kit v0.46.0 · checks/plan-window-count.mjs · bf6b7e2bca1c · правится надстройкой, не здесь
 /**
  * The count of the plan windows over the session records of the tree, the measure of the milestone
  * «one approval window per task».
@@ -8,8 +8,8 @@
  *
  * The unit is an owner answer to the window of the exact form «Одобряете план <key>?», counted by key.
  * A window the owner answered about a text of the plan another than the last window of the key showed
- * is a window about a new text: the lawful one after «переделай», counted apart. A window about the
- * same text again is a repeat and counts against the task. A call of the window a check refused has
+ * is a window about a new text: the lawful one after an answer that did not approve the plan, counted
+ * apart. A new text after an approved window, and the same text again, count against the task. A call of the window a check refused has
  * no answer and is no window. A key whose plan of the plans directory names it as an epic goes in a
  * row of its own. A series is the `plan-drift-stop` refusals one after another in one session record:
  * a refusal of another check ends it. Days are the dates of the record entries in UTC, both bounds
@@ -61,7 +61,7 @@ function windowsOf(entries) {
             if (!key || !answer) continue;
             const yes = (input.questions ?? []).find((one) => one.question === question)?.options?.find((option) => option.label === `Одобряю план ${key}`);
             if (!yes?.preview || !planWindow(input, { key, text: yes.preview }).exact) continue;
-            out.push({ key, at: entry.timestamp ?? '', day: dayOf(entry), text: sha(yes.preview) });
+            out.push({ key, at: entry.timestamp ?? '', day: dayOf(entry), text: sha(yes.preview), approved: answer === yes.label });
         }
     }
     return out;
@@ -92,10 +92,12 @@ export function countWindows(records, { since = null, until = null, epics = new 
     all.sort((a, b) => String(a.at).localeCompare(String(b.at)));
     const keys = new Map();
     for (const one of all) {
-        const row = keys.get(one.key) ?? { key: one.key, windows: 0, newText: 0, last: null };
-        if (row.last === null || row.last === one.text) row.windows += 1;
-        else row.newText += 1;
+        const row = keys.get(one.key) ?? { key: one.key, windows: 0, newText: 0, last: null, approved: false };
+        // A new text is lawful only after a window the owner did not approve; after an approval it is a second window.
+        if (row.last !== null && row.last !== one.text && !row.approved) row.newText += 1;
+        else row.windows += 1;
         row.last = one.text;
+        row.approved = one.approved;
         keys.set(one.key, row);
     }
     const rows = [...keys.values()].map(({ key, windows, newText }) => ({ key, windows, newText }));

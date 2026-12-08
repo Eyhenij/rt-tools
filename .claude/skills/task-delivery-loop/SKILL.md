@@ -28,7 +28,7 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
   before the code, the diff before round one; the plan of the light path is short and read by `qa-engineer` alone.
 - **Every change is checked live before the first review round.** The task's subject is
   reproduced and measured; numbers in the progress. A change of texts is checked live by the fast checks
-  of the set: `check-file-size`, `check-specs`, `check-doc-paths`.
+  of the set: `check-file-size`, `check-specs`, `check-doc-paths`, and the package text after `agent-kit:sync`.
 - **Every change is read by one review round before the push.** Its readers get the whole branch
   diff against its base and their inputs, never the executor's conclusions.
 - **A role is launched once per task, and every later round goes to the same instance.** By

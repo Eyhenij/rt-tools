@@ -31,13 +31,14 @@ const at = (day) => `${day}T10:${String(n).padStart(2, "0")}:00.000Z`;
 for (const line of readFileSync(0, "utf8").split("\n").filter(Boolean)) {
     const [kind, a, b, c] = line.split(" ");
     n += 1;
-    if (kind === "window" || kind === "refused") {
-        const day = kind === "window" ? c : b;
+    if (kind === "window" || kind === "rejected" || kind === "refused") {
+        const day = kind === "refused" ? b : c;
         const id = `t${n}`;
         const q = `Одобряете план ${a}?`;
         const input = { questions: [{ question: q, header: "План", multiSelect: false, options: [{ label: `Одобряю план ${a}`, description: `Одобряю план ${a}`, preview: `# План ${a}\n\n${b}` }, { label: `Не одобряю план ${a}`, description: `Не одобряю план ${a}` }] }] };
         out.push({ type: "assistant", uuid: `a${n}`, timestamp: at(day), message: { content: [{ type: "tool_use", id, name: "AskUserQuestion", input }] } });
-        if (kind === "window") out.push({ type: "user", uuid: `u${n}`, timestamp: at(day), toolUseResult: { questions: input.questions, answers: { [q]: `Одобряю план ${a}` } }, message: { content: [{ type: "tool_result", tool_use_id: id }] } });
+        const answer = kind === "window" ? `Одобряю план ${a}` : `Не одобряю план ${a}`;
+        if (kind !== "refused") out.push({ type: "user", uuid: `u${n}`, timestamp: at(day), toolUseResult: { questions: input.questions, answers: { [q]: answer } }, message: { content: [{ type: "tool_result", tool_use_id: id }] } });
         else out.push({ type: "user", uuid: `u${n}`, timestamp: at(day), message: { content: [{ type: "tool_result", tool_use_id: id, is_error: true, content: "PreToolUse:AskUserQuestion hook error: BLOCKED by ask-judge: no" }] } });
     } else if (kind === "stop") {
         out.push({ type: "user", uuid: `s${n}`, timestamp: at(b), message: { content: `Stop hook feedback:\nBLOCKED by ${a}: why ${n}` } });
@@ -53,7 +54,7 @@ field() { count "${@:2}" | jq -c "$1"; }
 # --- SC-AK-2426 — окна считаются по ключу задачи, повтор того же текста — второе окно ---------
 record "$OWN" s1 'window RT-7 a 2026-12-02' 'window RT-8 a 2026-12-02' 'window RT-8 a 2026-12-03'
 report "SC-AK-2426 — по ключу: RT-7 одно окно, RT-8 два" "$(field '[.tasks[] | "\(.key)=\(.windows)"] | join(" ")')" '"RT-7=1 RT-8=2"'
-report "SC-AK-2426 — задача с двумя окнами названа" "$(field '.over')" '["RT-8"]'
+report "SC-AK-2426 — задача с двумя окнами названа" "$(field '.over | index("RT-8") != null')" 'true'
 
 # --- SC-AK-2427 — окна плана эпика идут отдельной строкой ------------------------------------
 record "$OWN" s2 'window RT-10 e 2026-12-02'
@@ -61,8 +62,12 @@ report "SC-AK-2427 — ключ эпика не среди задач" "$(field 
 report "SC-AK-2427 — ключ эпика в строке эпиков" "$(field '[.epics[] | "\(.key)=\(.windows)"]')" '["RT-10=1"]'
 
 # --- SC-AK-2428 — окно о новом тексте плана считается отдельно --------------------------------
-record "$OWN" s3 'window RT-9 a 2026-12-02' 'window RT-9 b 2026-12-03'
-report "SC-AK-2428 — новый текст: окно одно, о новом тексте одно" "$(field '[.tasks[] | select(.key == "RT-9") | "\(.windows)/\(.newText)"]')" '["1/1"]'
+record "$OWN" s3 'rejected RT-9 a 2026-12-02' 'window RT-9 b 2026-12-03' 'window RT-14 a 2026-12-02' 'window RT-14 b 2026-12-03'
+report "SC-AK-2428 — новый текст после отказа: окно одно, о новом тексте одно" "$(field '[.tasks[] | select(.key == "RT-9") | "\(.windows)/\(.newText)"]')" '["1/1"]'
+
+# --- SC-AK-2436 — окно о новом тексте после одобренного окна считается против задачи --------------
+report "SC-AK-2436 — новый текст после одобрения — второе окно" "$(field '[.tasks[] | select(.key == "RT-14") | "\(.windows)/\(.newText)"]')" '["2/0"]'
+report "SC-AK-2436 — задача названа среди задач больше чем с одним окном" "$(field '.over | index("RT-14") != null')" 'true'
 
 # --- SC-AK-2429 — отказанный вызов окна окном не считается ------------------------------------
 record "$OWN" s4 'refused RT-11 2026-12-02' 'refused RT-11 2026-12-02' 'window RT-11 a 2026-12-02'

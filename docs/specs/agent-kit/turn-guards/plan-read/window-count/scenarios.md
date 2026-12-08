@@ -20,9 +20,17 @@ Covered: `projects/agent-kit/tests/plan-window-count.test.sh`.
 
 ### SC-AK-2428 — a window about a new text of the plan is counted apart
 
-Given two windows about RT-9 with different texts of the plan
+Given a window about RT-9 the owner did not approve, then a window about another text of the plan
 When the command counts them
 Then RT-9 has one window and one window about a new text
+
+Covered: `projects/agent-kit/tests/plan-window-count.test.sh`.
+
+### SC-AK-2436 — a new text after an approved window counts against the task
+
+Given a window about RT-14 the owner approved, then a window about another text of the plan
+When the command counts them
+Then RT-14 has two windows, none about a new text, and is named among the tasks with more than one window
 
 Covered: `projects/agent-kit/tests/plan-window-count.test.sh`.
 

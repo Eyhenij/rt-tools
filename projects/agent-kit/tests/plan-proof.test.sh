@@ -475,19 +475,20 @@ R0="$R" R="$TMP/t2433" SP=docs/epics/epic12.md
     git add -A && "${G[@]}" commit -qm epic12)
 report "SC-AK-2433 — plan-window ветки эпика находит план в каталоге настройки" "$(eng plan-window | jq -r '.questions[0].question' 2>/dev/null)" 'Одобряете план RT-12?'
 report "SC-AK-2433 — переменная RT_FLOW_PLANS_DIR стоит первой" \
-    "$(cd "$R" && RT_FLOW_PLANS_DIR=docs/none node "$ENGINE" plan-window 2>&1 | jq -r '.questions[0].question' 2>/dev/null | grep -c 'RT-12')" 0
+    "$(cd "$R" && RT_FLOW_PLANS_DIR=docs/none node "$ENGINE" plan-window 2>&1)" 'plan-window: the branch RT-12-epic added no plan'
 R="$R0"
 
 # --- SC-AK-2434 — замер эпика находит план в каталоге из настройки дерева --------------------------------
 work_task() {
     node --input-type=module -e "
 const { workTask } = await import('$ASSETS/task-flow/measure/epic-of.mjs');
-const files = { '.claude/rt-kit/checks.json': process.env.CFG, 'docs/epics/e.md': '**Эпик:** RT-12 · **Ветка эпика:** \`RT-12-epic\`' };
+const files = { '.claude/rt-kit/checks.json': process.env.CFG === 'none' ? null : process.env.CFG, 'docs/epics/e.md': '**Эпик:** RT-12 · **Ветка эпика:** \`RT-12-epic\`' };
 const tree = { read: (path) => files[path] ?? null, list: (dir) => (dir === 'docs/epics' ? ['e.md'] : []) };
 console.log(workTask({ git: { branch: () => 'RT-12-epic' }, tree }));
 " 2>&1
 }
 report "SC-AK-2434 — ветка эпика из каталога настройки — не ветка задачи" "$(CFG='{ "plansDir": "docs/epics" }' work_task)" null
-report "SC-AK-2434 — без настройки план в docs/plans не найден — ветка читается задачей" "$(CFG='' work_task)" 12
+report "SC-AK-2434 — без файла настройки план в docs/plans не найден — ветка читается задачей" "$(CFG=none work_task)" 12
+report "SC-AK-2434 — сломанная настройка читается как её отсутствие" "$(CFG='' work_task)" 12
 
 suite_result "гейт плана"
