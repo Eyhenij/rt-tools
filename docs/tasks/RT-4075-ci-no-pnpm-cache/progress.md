@@ -6,7 +6,8 @@
 - **Stage:** 1 of 1 — CI берёт хранилище pnpm с диска раннера
 - **Done:** план одобрен владельцем («Одобряю план RT-4075», отпечаток cab15f8aa595); правка `ci.yml` и
   `checks.json`, шаги 1.1–1.3 совпали; живая проверка
-- **Next step:** первый круг ревью, тексты домена, набор перед отправкой
+- **Next step:** второй круг ревью по риску, тексты домена, набор перед отправкой
+- **PR:** not open yet
 
 ## Live check
 
@@ -21,7 +22,6 @@
 Хранилище после первого запуска — 1.4G. Было в CI 48199685693: 423 с скачивания архива плюс 11 с установки.
 Время шага «Setup Node» без кэша здесь не меряется: CI на PR задачи в ветку эпика не идёт, оно видно в
 запусках у PR эпика.
-- **PR:** not open yet
 
 ## Steps
 
@@ -36,6 +36,11 @@
   «во втором запуске, время холодного записано рядом», ветка эпика затем вливается в ветку задачи.
 - Находка product-strategist «`--store-dir` только у `pnpm install`» списана: в `.github/workflows/ci.yml` один
   вызов `pnpm install` (строка 94), остальные — в `publish-*.yml`, которые план не трогает.
+- Первый круг ревью. Исправлено: устаревший блок передачи прошлой сессии убран из progress, строка PR
+  возвращена в «Where we stand». Списано: «ускорение в CI не показано» — CI на PR задачи в ветку эпика не
+  идёт, второй запуск у PR эпика стоит в «What counts as done» плана; «каталог инструментов раннера может
+  пересоздаваться» — `~/actions-runner/_work/_tool/node` лежит там с 08.08, ни один шаг `ci.yml` и
+  `deploy.yml` его не чистит.
 
 ## Sessions
 
@@ -45,35 +50,4 @@
 - План переписан до одобрения по находкам qa-engineer: хранилище pnpm в CI лежит в папке, которую
   `pnpm/action-setup` стирает каждый запуск, поэтому установке нужен свой `--store-dir`; старое имя шага
   объявлено в `.claude/rt-kit/checks.json`; признак меряет оба шага установки и `downloaded 0`.
-
-## Handover of the session
-
-Put together by a hook before the compaction of the context (auto).
-
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-4075-ci-no-pnpm-cache
-
-### Where we stand at the minute of the compaction
-
-- **State:** `задача-взята`
-- **Stage:** 1 of 1 — CI берёт хранилище pnpm с диска раннера
-- **Next step:** роли читают план, затем окно одобрения
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-4075-ci-no-pnpm-cache/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
-?? docs/tasks/RT-4075-ci-no-pnpm-cache/progress.md
-```
-
-### Commits over the main branch
-
-```
-93c811b23 docs(rt:message-bus): разбор и план задачи RT-4075 — CI не качает кэш pnpm
-c806d9f4c docs(rt:message-bus): план эпика RT-4074 — CI не делает работу, которую машина раннера уже сделала
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- План одобрен, этап 1 сделан, живая проверка записана; первый круг ревью.
