@@ -30,3 +30,4 @@
 - Карточка #4078 создана командой `task:new` и связана с эпиком как подзадача; доска проектов её не приняла: у gh нет права `project`; в «In progress» поставлена через Chrome.
 - Живая проверка: журнал кита — главная часть совпадает с `origin/main` построчно, часть эпика — с `origin/RT-2863-ui-kit-v2-foundations`; маркеров конфликта 0; `prettier --check` зелёный. `node tools/check-doc-paths.mjs` — «documents checked 1436, no divergences»; `node tools/check-kit-approval.mjs` — «no visible kit edit without approvals».
 - Шаги 1.1–1.3 отмечены `step` движка, все совпали.
+- Первый круг ревью: `qa-engineer`, `goal-critic`, `product-strategist` — находок к правке нет. В текст PR приняты: строку RT-4078 в плане эпика отмечает «влита» следующая задача эпика; выпуск ставит раздел новой версии над всем журналом и не разбирает `[Unreleased]` — это до выпуска эпика, вне этой задачи.
