@@ -9,8 +9,9 @@ Rewritten by every session, not appended to.
 - **Done:** the line follows a reorder; `RtScrollRest` moves the chip row round only at rest, five chip
   copies; the tab row of the sheet scrolls like a native iOS row with no circle; the showcase tabs
   select by a tap; SC-UKV-2240…SC-UKV-2242 pass; the recorded flicks in the simulator gave no blank
-  frame, the tabs keep their markup order and bounce at the edge
-- **Next step:** review round two by the same three role instances, then the push set
+  frame, the tabs keep their markup order and bounce at the edge; both review rounds closed; the sheet
+  story of the showcase takes taps in every cell on the phone
+- **Next step:** the owner checks the chips on the phone, then the push set again and the folder taken apart
 - **PR:** not open yet
 
 ## Steps
@@ -104,6 +105,14 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   outgoing 0 → 1** — the same one link to `RtScrollRest` of the core entry.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/index.ts` — it shows `RtScrollRest` from the core
   entry, by the line above.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/storybook.scss` — the owner's phone check found the
+  chips of the sheet story selected only in its first cell. The cause is the showcase box, not the kit:
+  a sheet pinned to the window inside a `contain: paint` box is hit by Safari on iOS only where the box
+  stood before the page scrolled, so taps on the lower cells — chips and days alike — reached nothing.
+  A programmatic click selected the chip there, and the same tap selected it with the sheet placed
+  `absolute`. The sheet in an `rtStoryOwnSheetStack` box now stands `absolute`: the same containing
+  block, the box and the sheet measured at the same place and size. No kit file changes, the look of
+  the showcase does not change. Affected stage of the plan: none — a showcase fix.
 - **The tab row wraps only into the inside of its scroll room** — review round one found that a room
   equal to one tab width made a wrap land on the other edge, and the row then wrapped back and forth
   every 200 ms at rest. `rtWrapTarget` now refuses a target within `EDGE_PX` of either edge; the case
@@ -260,9 +269,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 4 — The spec and the phone check of both rows
-- **Next step:** SC-UKV-2241 into the phone sheet spec, then the recorded flicks in the simulator
+- **State:** `разбор-кончился`
+- **Stage:** 5 of 5 — done
+- **Next step:** review round two by the same three role instances, then the push set
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md`; the plan lies next to it.
@@ -276,17 +285,17 @@ none
 ### Commits over the main branch
 
 ```
-2ff0c503d docs(rt:ui-kit-v2): сценарий SC-UKV-2241 — ряд шторки переходит по кругу только когда встал (RT-4097)
-7b5a8365e fix(rt:ui-kit-v2): чипы периода и табы шторки переходят по кругу только когда ряд встал (RT-4097)
-1dad101ca docs(rt:ui-kit-v2): ход работы RT-4097 — план с обеими каруселями одобрен, третий этап начат (RT-4097)
-4c855892a docs(rt:ui-kit-v2): план RT-4097 — обе карусели шторки переходят по кругу только когда ряд стоит, проверка по кадрам записи (RT-4097)
-dc5fa2751 docs(rt:ui-kit-v2): план RT-4097 — чипы периода переносятся по кругу только когда ряд стоит (RT-4097)
-4e8c43ec7 docs(rt:ui-kit-v2): план RT-4097 переведён на полный путь — дифф затронул файл кита (RT-4097)
-8b1c75226 docs(rt:ui-kit-v2): проверка RT-4097 в Safari на симуляторе iPhone — черта идёт за выбранным табом (RT-4097)
-85f7cf1ad docs(rt:ui-kit-v2): сценарий SC-UKV-2240 и живой замер RT-4097 — черта под выбранным табом на всех 8 остановках (RT-4097)
-187e5099e fix(rt:ui-kit-v2): черта выбранного таба идёт за перестановкой карусели шторки (RT-4097)
-f394c1d24 docs(rt:ui-kit-v2): ход работы RT-4097 — план одобрен, первый этап начат (RT-4097)
-… and 8 more
+7036cd9d9 fix(rt:ui-kit-v2): ожидание остановки ряда берёт владельца в attach, порог Angular Doctor — после второго круга ревью (RT-4097)
+d54a55d0c docs(rt:ui-kit-v2): комментарии и покрытие сценариев после второго круга ревью, задача RT-4120 в эпике (RT-4097)
+cd1412acf docs: устаревшая запись архива удалена по сроку хранения (RT-4097)
+b30d0c3f8 docs(rt:ui-kit-v2): проверка RT-4097 на симуляторе — табы шторки как в iOS, порог веса кита (RT-4097)
+3a61b68c3 docs(rt:ui-kit-v2): ряд табов шторки как в iOS в спецификации, сценарий SC-UKV-2242, пункт B эпика (RT-4097)
+db8daab06 fix(rt:ui-kit-v2): ряд табов шторки прокручивается как в iOS, без бега по кругу (RT-4097)
+c3f2a1bc7 docs(rt:ui-kit-v2): разбор RT-4097 — строка причины (RT-4097)
+0d7cbda31 docs(rt:ui-kit-v2): план RT-4097 — пятый этап по чтению ролей: тесты SC-UKV-2241 остаются, порядок табов проверяется (RT-4097)
+55d2c3828 docs(rt:ui-kit-v2): ход работы RT-4097 — пятый этап ждёт одобрения плана (RT-4097)
+d1d33ab17 docs(rt:ui-kit-v2): план RT-4097 — ряд табов шторки прокручивается как в iOS, без бега по кругу (RT-4097)
+… and 21 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
