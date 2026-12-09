@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 1 of 2 — The line follows a reorder
-- **Done:** the plan is approved by the owner's word, the cause is measured live
-- **Next step:** write the spec SC-UKV-2240 next to `RtTabsInk`
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — The spec and the live measurement
+- **Done:** the line follows a reorder, the spec SC-UKV-2240 holds it, the live offset is 0 at 8 stops
+- **Next step:** the review round of the light path, then the push set and the PR into the epic branch
 - **PR:** not open yet
 
 ## Steps
@@ -23,9 +23,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   microtasks flushed — the line keeps `rt-tabs__ink--animated` and stands under the new tab
 - [x] 1.2 Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
   motion when it changes
-- [>] 2.1 Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
+- [x] 2.1 Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
   selection line into its rule of the tab row
-- [ ] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
+- [x] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
   every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
   prints the number of stops when every one reads 0 and -1 when any does not
 
@@ -43,6 +43,22 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **превышение `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts`: 316 lines against
   up to 270** — the two tests need their own frame queue, the rectangle stub and the formatter split
   the stub object over eleven lines. Affected stage of the plan: 1.
+
+## Live measurement
+
+The story «TabsCarousel» in a 375-point frame after the fix, the row driven to each edge four times;
+the offset is the left of the selection line minus the left of the selected tab, in points, and the
+order of the tabs changed at every stop (`0123` at the right edge, `1230` at the left one). Before
+the fix the same stops gave 78.7 and 163.1.
+
+- stop 1: offset 0
+- stop 2: offset 0
+- stop 3: offset 0
+- stop 4: offset 0
+- stop 5: offset 0
+- stop 6: offset 0
+- stop 7: offset 0
+- stop 8: offset 0
 
 ## Sessions
 

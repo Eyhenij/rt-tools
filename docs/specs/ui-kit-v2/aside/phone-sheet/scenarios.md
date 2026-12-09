@@ -209,6 +209,13 @@ Then the strip of tabs stands right under the header of the sheet and the conten
 under it; a strip wider than the sheet scrolls round with faded edges and the selected tab in its
 centre, and a strip that fits keeps the order of its tabs with no fade
 
+### SC-UKV-2240 — the selection line follows the selected tab when the row wraps
+
+Given a window 375 points wide and a panel in the tabs layout whose strip is wider than the sheet
+When the row reaches an edge and the tab from the far end comes to that edge
+Then the selection line stands under the selected tab at once, without sliding through the row;
+when a tab is chosen, the line slides to it as before
+
 ### SC-UKV-1833 — with reduced motion the panel sheet appears without sliding
 
 Given a window 375 points wide and reduced motion asked by the system
