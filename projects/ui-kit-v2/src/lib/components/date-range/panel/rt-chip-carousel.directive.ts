@@ -28,7 +28,7 @@ export class RtChipCarouselDirective {
     readonly #row: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
     /** Ряд встал — он переносится в средний повтор. */
-    readonly #rest: RtScrollRest = new RtScrollRest((): void => this.#home());
+    readonly #rest: RtScrollRest = new RtScrollRest();
 
     /** Ряд уже вставал на место: первый раз он встаёт сразу, дальше подъезжает плавно. */
     #placed: boolean = false;
@@ -47,7 +47,7 @@ export class RtChipCarouselDirective {
     constructor() {
         afterRenderEffect((): void => {
             if (this.enabled() && this.loop() > 0) {
-                this.#rest.attach(this.#row);
+                this.#rest.attach(this.#row, (): void => this.#home());
                 this.#center(this.index(), this.#placed ? 'smooth' : 'auto');
                 this.#placed = true;
             } else {

@@ -14,10 +14,10 @@ describe('RtScrollRest — ряд встал', (): void => {
         row = document.createElement('div');
         document.body.append(row);
         calls = 0;
-        rest = new RtScrollRest((): void => {
+        rest = new RtScrollRest();
+        rest.attach(row, (): void => {
             calls++;
         });
-        rest.attach(row);
     });
 
     afterEach((): void => {

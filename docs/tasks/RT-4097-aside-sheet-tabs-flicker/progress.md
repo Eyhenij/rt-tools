@@ -70,6 +70,13 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 ## Decisions along the way
 
+- **Файл добавлен:** `tools/ngdoctor-threshold.json` — Angular Doctor counts `scroll-rest.ts` among the
+  files whose stem differs from their class (`RtScrollRest`), 537 → 538, as `rt-tabs.scroll.ts` and the
+  `rt-route-aside.*` files of the kit; a rename to `rt-scroll-rest.ts` breaks the check of step 3.1,
+  which names the file, and would cost a third revision of the plan. The threshold is written by
+  `node tools/check-ngdoctor.mjs --write`. Its second finding, a constructor parameter, is fixed:
+  `RtScrollRest.attach` takes the owner's call instead of the constructor. Affected stage of the plan: 3.
+
 - **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/implementation.md` — its binding repeats
   the article of the tab row word for word, and the article was reworded for the native row.
 - **Файл добавлен:** `tools/kit-weight-threshold.json` — `RtScrollRest` joined the core entry, and the

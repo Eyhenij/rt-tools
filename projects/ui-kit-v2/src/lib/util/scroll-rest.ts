@@ -20,10 +20,12 @@ export class RtScrollRest {
         ['touchcancel', (): void => this.#hold(false)],
     ];
 
-    constructor(private readonly onRest: () => void) {}
+    /** Кого звать, когда ряд встал. */
+    #onRest: () => void = (): void => undefined;
 
-    /** Следит за рядом; другой ряд — бросает прежний. */
-    public attach(row: HTMLElement): void {
+    /** Следит за рядом и зовёт `onRest`, когда ряд встал; другой ряд — бросает прежний. */
+    public attach(row: HTMLElement, onRest: () => void): void {
+        this.#onRest = onRest;
         if (row === this.#row) {
             return;
         }
@@ -63,7 +65,7 @@ export class RtScrollRest {
             return;
         }
         this.#moved = false;
-        this.onRest();
+        this.#onRest();
     }
 
     #disarm(): void {
