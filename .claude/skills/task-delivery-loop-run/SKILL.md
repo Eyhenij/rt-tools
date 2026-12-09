@@ -170,7 +170,7 @@ scenario or a mutant goes in a temporary directory of your own, one at a time. A
 number, never by a name.
 ```
 
-`qa-engineer` also gets these lines, after the frame: the diff read by the whole command, nothing after it:
+`qa-engineer` also gets these lines, after the frame: the diff read by the whole command, nothing after it but `--part N` once per part:
 
 ```text
 The plan: <plan>; the coupling against the base: <scratchpad>/coupling-N.txt.
@@ -277,13 +277,13 @@ PR on a head the host did not have. The opening call is typed as `gh pr create` 
 never through a variable such as `$GH`: the delivery guards and the rules gate read the command text, and a
 variable hides the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
 labels go in the same call; the labels are read from the card inside the call, a guessed one fails it. A PR into `main` adds `--draft`: the pipeline wakes for it. One into any other
-base, the epic branch or the previous branch of a chain, opens ready: the pipeline does not wake for it, and the delivery guard refuses a draft there.
+base, the epic branch or the previous branch of a chain, opens ready, without `--draft`: the pipeline does not wake for it, and the delivery guard refuses a draft there.
 
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --draft \
-    --label "$(GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh api repos/Eyhenij/rt-tools/issues/N --jq '[.labels[].name] | join(",")')"   # --draft into main only
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev \
+    --label "$(GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh api repos/Eyhenij/rt-tools/issues/N --jq '[.labels[].name] | join(",")')" --draft   # --draft into main only
 ```
 
 The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
