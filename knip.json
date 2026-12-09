@@ -1,7 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreDependencies": ["@prisma/client", "@connectrpc/connect", "pdfjs-dist", "quill", "ts-node"],
-  "ignoreBinaries": ["graphify"],
+  "ignoreBinaries": ["graphify", "rustup"],
   "ignoreFiles": [
     "apps/message-bus/src/build/storage-client.check.d.mts",
     "libs/message-bus-admin/common/container/api/src/index.ts",
