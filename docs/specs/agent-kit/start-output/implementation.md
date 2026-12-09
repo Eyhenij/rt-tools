@@ -33,6 +33,7 @@ statement: a removed statement is removed together with its line.
 - **The ceiling of the handover is 4 500 characters, set by `RT_START_HANDOFF`.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:RT_START_HANDOFF`
 - **Of two handovers the file written under a push set is given.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:fresher_handoff` — scenario SC-AK-2345
 - **The map of the turn arrives as text within the rest of the ceiling of its hook, and as its path over it.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:used` — what the handover took; scenario SC-AK-2352
+- **A tree lowers the ceiling of the map by `RT_START_MAP`; zero gives the map as its path.** — `projects/agent-kit/assets/hooks/turn-entry-load.sh:RT_START_MAP`; scenarios SC-AK-2541…SC-AK-2543
 - **The glossary arrives as its path and its section "Not written here", the section within the ceiling of its part and by path over it.** — `projects/agent-kit/assets/hooks/glossary-load.sh:banned` — scenario SC-AK-2353
 - **The section is found under `## Not written here` and `## Так не пишем`.** — `projects/agent-kit/assets/hooks/glossary-load.sh:banned` — scenario SC-AK-2354
 - **A glossary without the section arrives as its path alone.** — `projects/agent-kit/assets/hooks/glossary-load.sh:banned` — an empty section prints no part; scenario SC-AK-2355

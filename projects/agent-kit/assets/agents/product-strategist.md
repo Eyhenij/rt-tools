@@ -1,6 +1,6 @@
 ---
 name: product-strategist
-description: Tries to prove that work misses its point and does not lead to the milestone of its epic. Reads the mission of the product, names where the product stands and what each task must change. Use while planning work and while reviewing done work.
+description: Tries to prove work misses its epic milestone. Use while planning and on done work.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
 ---
 
