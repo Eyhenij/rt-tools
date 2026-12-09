@@ -31,12 +31,18 @@
 - **`rg` в проверке шага отказан уже, чем `grep -r`: только с `-uu`, с `--hidden` вместе с `--no-ignore` по корню
   или с `--no-ignore` по `.claude`.** Без этих флагов `rg` не читает скрытые каталоги и пропущенные по
   `.gitignore`, и `.claude/worktrees` он не достигает. Affected stage of the plan: 3.
-- **`projects/agent-kit/assets/checks/plan-proof.mjs` превышение — плюс 10 строк при бюджете 8:** экспорт `bareCall`
+- **`projects/agent-kit/assets/checks/plan-proof.mjs` превышение — 196 → 206, на 10 строк при бюджете плюс 8:** экспорт `bareCall`
   и ветка отказа «the bare form is» в `planProofFault` легли двумя строками сверх счёта; прежнюю форму подсказки
   пришлось оставить первой ради SC-AK-2418. Affected stage of the plan: 1.
 - **`projects/agent-kit/assets/checks/plan-drift.mjs` превышение — исходящие связи 0 → 1:** чтение диффа судит
   голую форму вызова той же функцией `bareCall`, что и чтение плана; вторая копия разбора `cd` разошлась бы с
   первой. Связь идёт к `plan-proof.mjs`, цикла нет. Affected stage of the plan: 1.
+- **Файл добавлен:** `projects/agent-kit/assets/hooks/flow-step-guard.sh` — быстрый путь хука не пропускал запись копии плана к проверке; причина в первой строке решений выше.
+- **Файл добавлен:** `.claude/hooks/flow-step-guard.sh` — разложенная копия того же хука после `agent-kit:sync`.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/cause/scenarios.md` — сценарий SC-AK-2535 шага 4.1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/handed/scenarios.md` — сценарий SC-AK-2538 шага 4.1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-drift/scenarios.md` — сценарии SC-AK-2536, 2537, 2539 и 2540 шага 4.1.
+- **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/plan-claims/scenarios.md` — сценарии SC-AK-2541 и 2542 шага 4.1.
 
 ## Сессии
 
