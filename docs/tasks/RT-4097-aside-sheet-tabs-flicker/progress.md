@@ -5,11 +5,11 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этапы-кончились`
-- **Stage:** 4 of 4 — done
+- **Stage:** 5 of 5 — The tab row scrolls like iOS (the plan revised, waits for the owner's approval)
 - **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
   copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass; nine recorded flicks
   in the simulator gave no blank frame, a tap after a flick selects the tab
-- **Next step:** review round one by the same three role instances
+- **Next step:** the roles read the revised plan, the owner approves it, then stage 5
 - **PR:** not open yet
 
 ## Steps
@@ -50,6 +50,16 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   every one reads 0 and -1 when any does not
 - [x] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
   when it becomes the selected one
+- [>] 5.1 Take the circle out of `RtAsideSheetTabs`: no `style.order`, no wrap, no rest watch; the selected
+  tab is scrolled to the middle as far as the row allows; rewrite its spec under SC-UKV-1832 and
+  SC-UKV-2242: an overflowing row centres the selected tab by the scroll and writes no order, a
+  scroll at an edge writes nothing, a row that fits fades nothing
+- [ ] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
+  to its scenarios and to the index, and reword the point B of the epic plan and the aside context
+- [ ] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
+  the row band and write every flick as `- tabs flick <N>: blank <frames>`, and after the last one
+  the line `- tabs order: markup yes` when the tabs stand in their markup order; the check prints the
+  number of flicks when every one reads 0 and -1 when any does not
 
 ## Decisions along the way
 
