@@ -74,10 +74,12 @@ The table in `implementation.md` next to it.
   (RT-N)», then «второго круга». The owner reads the rounds in history: this is the one place
   where a later commit of a branch corrects an earlier one by design. A round without findings closes
   by a record in the progress, committed under that name.
-- **The push set runs beside round two.** It starts in one message with the roles of the round, over a
-  copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
+- **The push set runs beside round two.** It starts on the answer of the round's `qa-engineer`, beside the
+  other roles, over a copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
   closed, the expired archive records removed, the own showcase and stand stopped. Nobody touches the
-  copy until both end: the replies of the roles go to the scratchpad, and a run over a changed copy says
+  copy until both end, the progress included: a guard refuses an edit under a live set, and the replies
+  of the roles go to the scratchpad. Its step of the result check takes only a finished reading of
+  `qa-engineer`: a set started beside it went red on RT-4113, and a run over a changed copy says
   «not judged» and costs a second one. A round without fixes is closed by a record in the progress, whose
   commit takes no mark of a heavy step away: between the green run and the push only that record and the
   take-apart commit stand. Where there is something to fix the run is stopped before the first edit, the

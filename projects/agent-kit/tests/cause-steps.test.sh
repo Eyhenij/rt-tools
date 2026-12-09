@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2269…SC-AK-2272: причину держит машина на каждом шаге хода задачи. Окно о плане задачи и выход
+# Сценарии SC-AK-2269…SC-AK-2272 и SC-AK-2545: причину держит машина на каждом шаге хода задачи. Окно о плане задачи и выход
 # из режима плана судят строку причины плана и разбора; ответ роли о плане называет причину; ответ о сверке
 # итога с планом говорит, как причина снята.
 #
@@ -115,5 +115,20 @@ report "SC-AK-2272 — строка начинается с кода — отп�
 report "SC-AK-2272 — пустая строка «Cause removed:» — отправка отказана" "$(has "$(proof 'Cause removed:\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — заглушка в обратных кавычках — отправка отказана" "$(has "$(proof 'Cause removed: `<how>`\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — план без строки причины — строка не требуется" "$(proof 'Сверено.\n' false)" PASS
+
+# --- SC-AK-2545 — незаконченное чтение qa-engineer названо своим отказом -------------------------------
+lacks() { case "$1" in *"$2"*) echo названо ;; *) echo 'не названо' ;; esac; }
+reading() {
+    node --input-type=module -e "
+const { diffProofFault } = await import('$CHECKS/plan-drift.mjs');
+const d = 'a'.repeat(64), h = 'b'.repeat(64);
+const call = { command: '$1', output: '${3:-}' === 'empty' ? '' : 'DIFF-SHA256 ' + ('${2:-}' || d) + ' ' + h + ' 1/2\nтело' };
+console.log(diffProofFault([{ agentType: 'qa-engineer', finished: false, calls: [call], answer: '' }], { diff: d, hash: h, cause: true }) ?? 'PASS');" 2>&1
+}
+report "SC-AK-2545 — чтение идёт — отказ называет идущее чтение" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'чтение qa-engineer ещё идёт')" названо
+report "SC-AK-2545 — идущее чтение не названо пропущенным" "$(lacks "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'роль не сверила итог')" 'не названо'
+report "SC-AK-2545 — первый вызов чтения ещё без вывода — отказ называет идущее чтение" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read' '' empty)" 'чтение qa-engineer ещё идёт')" названо
+report "SC-AK-2545 — незаконченное чтение прежнего диффа — отказ о пропущенной сверке" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read' "$(printf 'c%.0s' $(seq 64))")" 'роль не сверила итог')" названо
+report "SC-AK-2545 — незаконченная запись без чтения диффа — отказ о пропущенной сверке" "$(has "$(reading 'git diff')" 'роль не сверила итог')" названо
 
 suite_result "причина на каждом шаге"
