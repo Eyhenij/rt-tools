@@ -67,6 +67,9 @@
 - **Первый круг, списано: порядок `commits()` в `markMiss`.** Источник git отдаёт коммиты старыми первыми
   (`task-flow/source/git.mjs`, `lastChangedBy` берёт `findLast`), а план без коммита отказан раньше, в
   `planOfBranch`. Скорость `versionAt` на длинной ветке не мерена, это гипотеза роли.
+- **Файл добавлен:** `.claude/rt-kit/push-inputs.json` — набор отправки отказал по `push-inputs verify`: шаги
+  читают двоичные файлы пакета 0.49.0 из ветки эпика, а `tools/review-path.mjs` теперь читает
+  `tools/work-steps-lib.mjs`; таблица пересчитана командой `node tools/push-inputs.mjs record`.
 - **Цена:** —
 - **Отменено:** —
 
