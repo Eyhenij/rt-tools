@@ -61,10 +61,30 @@ report "the whole tree ignores the files and takes every project" \
 # the environment of every call.
 snapshot="$(node -e "console.log(require('$ROOT/tools/visual/project.json').targets.visual.options.command)")"
 report "the snapshot target takes the base of an affected run and none of the whole tree" \
-    "$(RT_AFFECTED_BASE=origin/main sh -c "printf '%s' \"$snapshot\"" | grep -o -- '--affected [^ ]*') / $(env -u RT_AFFECTED_BASE sh -c "printf '%s' \"$snapshot\"" | grep -c -- '--affected')" \
-    '--affected origin/main / 0'
+    "$(RT_AFFECTED_BASE=origin/main sh -c "printf '%s' \"$snapshot\"" | grep -o -- 'ui-kit-v2 --affected [^ ]*') / $(env -u RT_AFFECTED_BASE sh -c "printf '%s' \"$snapshot\"" | grep -c -- '--affected')" \
+    'ui-kit-v2 --affected origin/main / 0'
+
+# The command is run whole with a stand-in for pnpm: it names one project with the target `visual` and,
+# on the call of the target, prints the base it found in its environment. The pipeline step on a pull
+# request passes `--base`, the daily run `--all`.
+stub="$(mktemp -d)"
+cat > "$stub/pnpm" <<'STUB'
+#!/bin/sh
+for arg in "$@"; do
+    case "$arg" in --file=*) file="${arg#--file=}" ;; esac
+done
+case "$*" in
+    *"nx graph"*) printf '%s' '{"graph":{"nodes":{"visual-tests":{"data":{"targets":{"visual":{}}}}}}}' > "$file" ;;
+    *"show projects"*) printf '%s' '["visual-tests"]' ;;
+    *"run-many -t visual"*) echo "base=${RT_AFFECTED_BASE:-none}" ;;
+esac
+STUB
+chmod +x "$stub/pnpm"
+base_seen() { (cd "$ROOT" && PATH="$stub:$PATH" node tools/test-affected.mjs "$@" | grep -o 'base=.*'); }
 report "the pull request run hands its base to the snapshot target" \
-    "$(grep -cF "github.event_name == 'pull_request' && '--base=origin/main --head=HEAD'" "$ROOT/.github/workflows/ci.yml") $(grep -cF 'RT_AFFECTED_BASE: base' "$ROOT/tools/test-affected.mjs")" '1 1'
+    "$(grep -cF "github.event_name == 'pull_request' && '--base=origin/main --head=HEAD'" "$ROOT/.github/workflows/ci.yml") $(base_seen --base=HEAD --head=HEAD --files=tools/x.mjs) $(base_seen --all)" \
+    '1 base=HEAD base=none'
+rm -rf "$stub"
 
 # A copy in a directory whose path has a space and a link to it: the command still runs, never ends
 # green with nothing printed.

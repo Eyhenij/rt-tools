@@ -68,7 +68,8 @@ reaches. `everything` runs the whole set before the push and `show2` the showcas
 test. The coverage guard judges the pushed head: a commit with the test is pushed before `gh pr create`.
 
 The showcase frames have one road: `node tools/visual/visual-gate.mjs ui-kit-v2 --affected <base>`, the stories
-the branch touched, the push set's own line; a PR into `main` shoots the same way, and the whole set is shot by the daily run. A path
+the branch touched, the push set's own line; a PR into `main` shoots the same way,
+and the whole set is shot by the daily run. A path
 sample after the kit is compared with the whole path of a story file: one that names the folder of the copy takes all; `'ui-kit-v2/.*<sample>'` does not.
 
 A heavy run goes alone and in the background: the two calls above, one after the other. The affected run outlasts a foreground call on a cold
