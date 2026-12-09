@@ -28,11 +28,13 @@
 - **Признак:** `node tools/agent-kit-platforms.mjs --check-versions` — «versions: package 0.48.0, crate
   0.48.0»; `pnpm run -s agent-kit:check` — «разложенное сходится с пакетом v0.48.0»;
   `node tools/check-specs.mjs` и `node tools/push-inputs.mjs verify` — код 0;
-  `bash projects/agent-kit/tests/flow-step-guard.test.sh` — «, 0 провалов».
+  `bash projects/agent-kit/tests/flow-step-guard.test.sh` — «, 0 провалов»; слияние PR задачи —
+  `gh pr view <N> --json baseRefName,mergedAt` → база `RT-3988-fast-kit-engine`, `mergedAt` не пуст.
 - **Веха G эпика:** RT-3988 закрывается точками B1, B2 и B3; веха G ушла в RT-4054. Признак B1 —
   бинарник из npm платформенными пакетами — даёт выпуск пакета после того, как PR эпика ляжет в главную
   ветку: `npm view @rt-tools/agent-kit-darwin-arm64@0.49.0 version` → «0.49.0»: 0.48.0 главная ветка уже
-  выпустила без бинарника эпика. Выпуск — ход после
+  выпустила без бинарника эпика; выпусти главная ветка 0.49.0 раньше — признак берёт следующую
+  свободную версию. Выпуск — ход после
   слияния эпика, шагом этой задачи он не меряется: до слияния эпика выпускать нечего.
 - **Мера:** нет: версия крейта отстала от пакета после слияния.
 
@@ -54,7 +56,13 @@ SC-AK-2506…SC-AK-2532 в его собственных спеках и наб�
 RT-3998 и RT-3999 не правятся: архив — история, `check-specs` его не читает. После второго слияния
 номера эпика SC-AK-2460 и SC-AK-2461 в `decide-binary` становятся SC-AK-2533 и SC-AK-2534: номера
 главной ветки уже выпущены. Строка копии rt-tools в таблице назначений возвращается к RT-3988 по слову
-владельца «Доделать RT-3988»; строка RT-4044 главной ветки не стирается, она ждёт эпик RT-3988. Правило RT-3961
+владельца «Доделать RT-3988»: в таблице одна строка на копию, `tools/tree-assignment.mjs` берёт
+первую, поэтому строка rt-tools переписывается, а её текст называет эпик RT-4044 — он ждёт после
+RT-3988, как строка rt-tools-2 называет ждущий RT-3980.
+Корень — две ветки ведут одни счётчики — снимает слияние эпика в главную ветку: main сливается в эпик
+последним разом прямо перед PR эпика, и после него признаки этой задачи прогоняются заново. Шагом
+этой задачи слияние эпика не меряется: PR эпика открывается после того, как эта задача влита и её
+папка разобрана, а влить его в главную ветку — кнопка владельца. Правило RT-3961
 переносится в `projects/agent-kit/rust/src/guard_shell.rs:judge_shell` строкой условия рядом с
 разбором `git -C`, как в `flow-guard.mjs:judgeShell`; путь своего plan.md приходит полем `plan_path`
 контекста `ShellCtx`, который строит `guard_rules.rs:judge_call`; поле — новый член существующей
@@ -87,20 +95,23 @@ RT-3998 и RT-3999 не правятся: архив — история, `check-
     4. Номера SC-AK-2460 и SC-AK-2461 эпика идут после номеров главной ветки
        Check: `bash -c 'cat docs/specs/agent-kit/decide-binary/*.md projects/agent-kit/tests/decide-binary.test.sh | grep -cE "SC-AK-246[01]\b" || true'` → = 0
 - **Readiness sign:** все четыре проверки отвечают, как названо.
-- **Verified by:** `node tools/check-specs.mjs` и `node tools/push-inputs.mjs verify` — код 0.
+- **Verified by:** `node tools/check-specs.mjs` и `node tools/push-inputs.mjs verify` — код 0;
+  `bash projects/agent-kit/tests/decide-binary.test.sh` — «, 0 провалов».
 
 ### 3. Правило RT-3961 в бинарнике
 
 - **Steps:**
     1. Бинарник пропускает возврат своего plan.md из коммита головы и отказывает остальным формам
-       Check: `bash -c '$HOME/.cargo/bin/cargo test -q --offline --manifest-path projects/agent-kit/rust/Cargo.toml own_plan_returned_from_head 2>&1 | grep -c "^test result: ok. 1 passed"'` → = 1
-- **Readiness sign:** проверка отвечает, как названо.
+       Check: `bash -c 'cargo test -q --offline --manifest-path projects/agent-kit/rust/Cargo.toml own_plan_returned_from_head 2>&1 | grep -c "^test result: ok. 1 passed"'` → = 1
+    2. Набор стража хода работы зелёный на разложенном бинарнике
+       Check: `bash -c 'set -o pipefail; bash projects/agent-kit/tests/flow-step-guard.test.sh 2>&1 | tail -1 | grep -c ", 0 провалов$"'` → = 1
+- **Readiness sign:** обе проверки отвечают, как названо.
 - **Verified by:** `bash projects/agent-kit/tests/flow-step-guard.test.sh` — «, 0 провалов».
 
 ### 4. Назначение копии
 
 - **Steps:**
     1. Строка копии rt-tools назначает её на RT-3988
-       Check: `bash -c 'grep -cE "^\| rt-tools +\| RT-3988 \|" .claude/rt-kit/assignments.md || true'` → = 1
+       Check: `bash -c 'grep -cE "^\| rt-tools +\| RT-3988 \|" .claude/rt-kit/assignments.md || true; grep -c "RT-4044" .claude/rt-kit/assignments.md'` → `1` и `1`
 - **Readiness sign:** проверка отвечает, как названо.
-- **Verified by:** `node tools/epic-table.mjs 3988` — код 0.
+- **Verified by:** `node tools/tree-assignment.mjs` — ««rt-tools» — epic RT-3988».
