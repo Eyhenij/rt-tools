@@ -90,10 +90,18 @@ function graphTargets() {
 
 export function main(argv) {
     const option = (name) => argv.find((one) => one.startsWith(`--${name}=`))?.slice(name.length + 3);
+    // `--all` is the check of the whole tree: every project, no diff and no base, so the suites that read
+    // the base take everything rather than the empty diff of a branch with itself.
+    const all = argv.includes('--all');
     const files = option('files');
-    const base = option('base') ?? (files ? undefined : 'origin/main');
+    const base = all ? undefined : (option('base') ?? (files ? undefined : 'origin/main'));
     const head = option('head') ?? 'HEAD';
 
+    if (argv.includes('--print-base')) {
+        console.log(base ?? 'none');
+
+        return 0;
+    }
     for (const ref of [base, base && head].filter(Boolean)) {
         if (!readable(ref)) {
             console.error(`test-affected: ${ref} is not readable here: fetch it or name another base`);
@@ -101,16 +109,25 @@ export function main(argv) {
             return 1;
         }
     }
-    const changed = files ? files.split(',') : run('git', ['diff', '--no-renames', '--name-only', `${base}...${head}`]).split('\n');
-    const code = codePaths(changed.map((path) => path.trim()));
-    if (code.length === 0) {
-        console.log('только тексты: целей нет');
+    let projects;
+    if (all) {
+        projects = JSON.parse(run('pnpm', ['exec', 'nx', 'show', 'projects', '--json']) || '[]').sort();
+    } else {
+        const changed = files ? files.split(',') : run('git', ['diff', '--no-renames', '--name-only', `${base}...${head}`]).split('\n');
+        const code = codePaths(changed.map((path) => path.trim()));
+        if (code.length === 0) {
+            console.log('только тексты: целей нет');
 
-        return 0;
+            return 0;
+        }
+        const byFiles = nxProjects([`--files=${code.join(',')}`]);
+        const byBase = base && !files ? nxProjects([`--base=${base}`, `--head=${head}`]) : undefined;
+        projects = affectedProjects(byFiles, byBase);
     }
-    const byFiles = nxProjects([`--files=${code.join(',')}`]);
-    const byBase = base && !files ? nxProjects([`--base=${base}`, `--head=${head}`]) : undefined;
-    const { tasks, commands } = affectedCommands(affectedProjects(byFiles, byBase), graphTargets());
+    const found = affectedCommands(projects, graphTargets());
+    const tasks = found.tasks;
+    // `--skip-nx-cache`: every target is computed anew, never taken from the cache shared with the copies.
+    const commands = argv.includes('--skip-nx-cache') ? found.commands.map((command) => `${command} --skip-nx-cache`) : found.commands;
 
     if (argv.includes('--print-tasks')) {
         console.log(tasks.length > 0 ? tasks.join('\n') : 'целей нет');

@@ -4,7 +4,7 @@ kind: rule
 law: delivery
 description: Rule under the delivery law for a tree on GitHub — the commit and the set before a push. Load for a commit and a push. Pattern git-workflow-commit.
 ---
-<!-- rt-kit v0.48.0 · rules/git-workflow-push.github.md · cdad16c0c2e6 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · rules/git-workflow-push.github.md · 9adcf05405ee · правится надстройкой, не здесь -->
 
 # Delivery — the commit and the push set
 
@@ -31,6 +31,7 @@ Rule under the law `docs/constitution/delivery.md`, for a tree on GitHub. Cold p
 
 ## This tree
 
-- **The showcase frames of a branch are narrower than the pipeline's, by the owner's word.** The branch
-  shoots the stories its edit reaches, `--affected <base>`; the whole set is the pipeline's step on a
-  PR into `main`.
+- **The showcase frames of a branch and of a PR are the stories its edit reaches, by the owner's word;
+  the whole set is shot by the daily run.** The push set and the pipeline step on a PR into `main` give
+  `test:affected` a base, and the target `visual` turns it into `--affected <base>`; the daily and manual run
+  of the pipeline on `main` goes with `--all`, without a base, and shoots every story.
