@@ -3,7 +3,6 @@
 **Task:** RT-4097 · **Branch:** RT-4097-aside-sheet-tabs-flicker
 **Spec:** `docs/specs/ui-kit-v2/aside/phone-sheet/spec.md`
 **Behaviour:** changes
-**Путь:** лёгкий · 60 строк · API и вид не меняются
 **Cause:** the selection line of `rt-tabs` is placed in the coordinates of the strip's content and
 is measured again only on a change of the selection or of a size
 (`projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk`). The carousel of the
