@@ -160,6 +160,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **отказ от `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-date-range-panel.component.html`**
   — the five copies are numbered `-1…3`, so the middle one keeps the number 1 the template already
   marks for the reader and Tab; the template needs no edit. Affected stage of the plan: 3.
+- **Цена:** сверх первого плана — пятый этап: ряд вкладок переделан с круга на обычный ряд iOS по слову
+  владельца после первого круга ревью, с пересмотром плана и его одобрением; правка витрины, где шторка в
+  ящике не ловила касания на телефоне; три переснятых эталона снимков; ответ `qa-engineer` дважды записан
+  для движка скриптом владельца, потому что движок не видит ответов ролей.
+- **Отменено:** круг вкладок шторки — перенос ряда вкладок по кругу только когда ряд встал (третий этап
+  плана) снят словами владельца «Без круга, как iOS»; правка шаблона панели периода не понадобилась.
 
 ## Review round one
 
