@@ -216,6 +216,18 @@ When the row reaches an edge and the tab from the far end comes to that edge
 Then the selection line stands under the selected tab at once, without sliding through the row;
 when a tab is chosen, the line slides to it as before
 
+### SC-UKV-2241 — a row of the sheet moves round only once it stands
+
+Given a phone and a row of the sheet that scrolls round: the tabs of a panel or the presets of the
+period sheet
+When a finger flicks the row and lifts, and the row coasts
+Then the row coasts and stops by itself, every item stays drawn, and only then the row moves round
+to the same view; a finger held on the row puts the move off until it lifts
+
+Covered: `projects/ui-kit-v2/src/lib/util/scroll-rest.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts` and
+`projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.spec.ts`.
+
 ### SC-UKV-1833 — with reduced motion the panel sheet appears without sliding
 
 Given a window 375 points wide and reduced motion asked by the system

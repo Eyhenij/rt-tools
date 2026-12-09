@@ -41,9 +41,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   tab and keeps the selected one in place
 - [x] 3.4 Bind the chosen tab of the showcase frames «tabs» and «long-tabs» to a signal by `[activeId]` and
   `(activeIdChange)`
-- [>] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
+- [x] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
   rest into its rule of the tab row and into the rule of the presets of the sheet header and cards
-- [ ] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
+- [>] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
   four of «TabsCarousel»; count the frames where the row band is blank and write every flick into
   the progress as a line `- flick <N>: blank <frames>`; the check prints the number of flicks when
   every one reads 0 and -1 when any does not

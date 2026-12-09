@@ -120,7 +120,7 @@ cards with a radio button, a checkbox or a switch on the right. The question bef
   the header with «×» stays seen. An application sets a lower limit by its own property.
 - **The presets of the period sheet are one row that scrolls round.** The row is as wide as the
   sheet, its edges fade, and the chosen preset stands in the centre. Picking another rolls the row
-  the short way round; the month arrows of the period sheet stand in the row of its title.
+  the short way round; a flicked row coasts and stops, and moves round only once it stands (SC-UKV-2241); the month arrows of the period sheet stand in the row of its title.
 - **The month of a sheet keeps the height of six weeks.** A month of five or four weeks stands in
   the middle of that height, so paging never moves the footer of the sheet. Outside the sheet the
   month keeps its own height.

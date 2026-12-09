@@ -143,7 +143,8 @@ and «Сохранить и закрыть», and «Остаться» in a card
   points, and the selected tab stands in the centre. When the row reaches its edge, the tab from the
   far end comes to that edge and the selected tab keeps its place; a row whose scroll room is
   narrower than a tab stops at its edge. The selection line stays under the selected tab through
-  every such move. A row that fits keeps the order of its tabs and fades nothing. The owner's word at the mockup: «прикинь как
+  every such move. The row is moved round only once it stands: no finger holds it and its scroll has
+  ended, so a drag and the coast after a flick run on without a jump. A row that fits keeps the order of its tabs and fades nothing. The owner's word at the mockup: «прикинь как
   на дейтпикере в ботомшите чипы листаются и затеняются когда не влазят и листаются каруселькой».
 - **The panel sheet is announced as a modal dialog by the name of the panel, else by its title.** It
   blocks the page and locks its scroll.
