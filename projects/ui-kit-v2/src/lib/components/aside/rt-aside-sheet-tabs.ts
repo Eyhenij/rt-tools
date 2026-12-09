@@ -1,4 +1,4 @@
-import { RtScrollRest } from '../../util/scroll-rest';
+import { RtScrollRest } from '@rt-tools/ui-kit-v2/core';
 
 /** Вкладка ряда `rt-tabs`: обёртка вкладки с её номером. */
 const TAB_ITEM_SELECTOR: string = '[data-tabitem]';
@@ -30,12 +30,13 @@ export function rtWrapStep(row: IRtTabsScroll): number {
 
 /**
  * Прокрутка после перестановки: прежняя плюс сдвиг выбранной вкладки, который дала перестановка.
- * `null` — запаса прокрутки ряда не хватает, чтобы удержать вкладку на месте.
+ * `null` — запаса прокрутки не хватает, чтобы удержать вкладку на месте и не встать у другого края:
+ * ряд у края переставился бы снова, и так без конца.
  */
 export function rtWrapTarget(row: IRtTabsScroll, shift: number): number | null {
     const target: number = row.left + shift;
 
-    return target >= 0 && target <= row.scroll - row.client ? target : null;
+    return target > EDGE_PX && target < row.scroll - row.client - EDGE_PX ? target : null;
 }
 
 /**

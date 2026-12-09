@@ -56,6 +56,21 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **Файл добавлен:** `docs/specs/ui-kit-v2/scenarios.md` — the index of kit scenarios lists the
   numbers of every spec; SC-UKV-2240 and SC-UKV-2241 of the phone sheet joined its row, and the
   spec check refuses a number the index does not carry.
+- **отказ от the plan's Dependencies row «both carousels import `RtScrollRest` by its file»** — the
+  carousels live in the entries `@rt-tools/ui-kit-v2/aside` and `@rt-tools/ui-kit-v2/date-range`, and
+  `util/` belongs to the entry `@rt-tools/ui-kit-v2/core`; an import by file goes past that entry, and
+  the engine refuses it with no lifting. Both now import `RtScrollRest` from
+  `@rt-tools/ui-kit-v2/core`, as every component of the kit does. Affected stage of the plan: 3.
+- **превышение `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.ts` outgoing 0 → 1** —
+  the one new link is `RtScrollRest` of the core entry, the rest watch both rows share.
+- **превышение `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.ts`
+  outgoing 0 → 1** — the same one link to `RtScrollRest` of the core entry.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/util/index.ts` — it shows `RtScrollRest` from the core
+  entry, by the line above.
+- **The tab row wraps only into the inside of its scroll room** — review round one found that a room
+  equal to one tab width made a wrap land on the other edge, and the row then wrapped back and forth
+  every 200 ms at rest. `rtWrapTarget` now refuses a target within `EDGE_PX` of either edge; the case
+  joined SC-UKV-1832. Affected stage of the plan: 3.
 
 - **The second approval mark was laid by the owner's own command as well** — the plan c2a30e05… was
   read with `ok` by qa-engineer, product-strategist and goal-critic; `plan-red` again saw no reading.
@@ -83,6 +98,32 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **отказ от `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-date-range-panel.component.html`**
   — the five copies are numbered `-1…3`, so the middle one keeps the number 1 the template already
   marks for the reader and Tab; the template needs no edit. Affected stage of the plan: 3.
+
+## Review round one
+
+Read by qa-engineer, goal-critic and product-strategist over the branch at b69ce300e.
+
+- **Fixed:** the endless wrap at a room equal to one tab width (qa, pre-existing); the import past the
+  core entry, found by the engine at the same time.
+- **To the owner:** the tab row stops at the edge in a hard flick and wraps only after it stands
+  (goal-critic, product-strategist). The owner's words 09.12: «сделай чтобы работало не забаговано а
+  как в ios типа», then the choice «Без круга, как iOS» — the tab row leaves the circle; that goes by a
+  revision of the plan.
+- **Written off — no tab baseline:** the tab baseline stands among the decisions above: 0 blank frames
+  in four flicks before the fix; the tab defect was the line and the selected tab leaving the middle,
+  and both are measured.
+- **Written off — the detector:** the owner saw the whole row vanish; a darkest pixel lighter than 200
+  over the whole band is exactly that state, and every screenshot of the recordings shows a full row.
+- **Written off — two fingers count as one:** a wrap moves the scroll by exactly the width it reorders,
+  so the view under a resting finger does not change; with the circle of tabs leaving, only the chips
+  keep the case.
+- **Fixed — the middle copy by convention:** the panel spec now checks that in the sheet only the
+  middle of the five copies is open to the reader and Tab.
+- **Written off — a lift with no armed quiet, the 200 ms fallback on old iOS:** a flick sends scroll
+  events before the lift and arms the quiet; a coast sends scroll events every frame, so the quiet
+  never ends inside it.
+- **Written off — stale overrun notes, the epic point B wording:** the notes stand for the plan of
+  stage 1, which they lifted; point B of the epic plan is reworded with the revision.
 
 ## Live measurement
 

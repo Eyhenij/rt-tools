@@ -11,7 +11,7 @@ import {
     InputSignalWithTransform,
 } from '@angular/core';
 
-import { RtScrollRest } from '../../../util/scroll-rest';
+import { RtScrollRest } from '@rt-tools/ui-kit-v2/core';
 
 /**
  * Ряд чипов в шторке — карусель: чипы стоят в одну строку, ряд прокручивается вбок по кругу, выбранный

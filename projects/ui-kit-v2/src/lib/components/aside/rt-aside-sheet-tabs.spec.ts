@@ -63,6 +63,9 @@ describe('Ряд вкладок шторки панели — перестано
         expect(rtWrapTarget({ left: 0, client: 300, scroll: 500 }, 100)).toBe(100);
         // Запас 90 меньше ширины вкладки 117,7: удержать её нельзя, и прыжка на 28 быть не должно.
         expect(rtWrapTarget({ left: 0, client: 263.1, scroll: 353.1 }, 117.7)).toBeNull();
+        // Запас 100 равен ширине вкладки: ряд встал бы у другого края и переставлялся бы без конца.
+        expect(rtWrapTarget({ left: 0, client: 400, scroll: 500 }, 100)).toBeNull();
+        expect(rtWrapTarget({ left: 100, client: 400, scroll: 500 }, -100)).toBeNull();
     });
 
     it('SC-UKV-1832 — ряд у левого края переставляет крайнюю вкладку, а выбранная остаётся на месте', (): void => {
