@@ -23,6 +23,10 @@ fn readers_pass_and_writers_into_guarded_files_are_refused() {
 fn own_plan_returned_from_head() {
     let rs = "git restore --source=HEAD --staged --worktree";
     assert_eq!(verdict(&format!("{rs} docs/tasks/RT-1-x/plan.md")), None);
+    assert_eq!(verdict(&format!("{rs} ./docs/tasks/RT-1-x/plan.md")), None);
+    assert!(verdict("git -C docs restore --source=HEAD --staged --worktree tasks/RT-1-x/plan.md").is_some());
+    assert_eq!(verdict(&format!("cd docs && {rs} tasks/RT-1-x/plan.md")), None);
+    assert!(verdict(&format!("{rs} \"$(echo docs/tasks/RT-1-x/plan.md)\"")).is_some());
     assert!(verdict("git restore --staged --worktree docs/tasks/RT-1-x/plan.md").is_some());
     assert!(verdict("git checkout HEAD -- docs/tasks/RT-1-x/plan.md").is_some());
     assert!(verdict("git restore --source=HEAD~1 --staged --worktree docs/tasks/RT-1-x/plan.md").is_some());
