@@ -48,11 +48,9 @@ rt_kit_cargo="${CARGO:-$rt_kit_from_rustup}"
 [ -x "$rt_kit_cargo" ] || rt_kit_cargo="$(command -v cargo 2>/dev/null)"
 [ "$rt_kit_cargo" = "$rt_kit_from_rustup" ] || rt_kit_rustc=""
 rt_kit_built="$ASSETS/../rust/target/debug/rt-kit"
-if [ -z "$rt_kit_cargo" ] || ! if [ -n "$rt_kit_rustc" ]; then
-    RUSTC="$rt_kit_rustc" "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2
-else
-    "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2
-fi; then
+if [ -z "$rt_kit_cargo" ] \
+    || ! env ${rt_kit_rustc:+"RUSTC=$rt_kit_rustc"} "$rt_kit_cargo" build -q \
+        --manifest-path "$ASSETS/../rust/Cargo.toml" >&2; then
     echo "бинарник кита не собран: нужен cargo (rustup), версия — rust-toolchain.toml" >&2
 fi
 # `cargo build` кладёт `target/debug/rt-kit` новым файлом на каждой сборке, и без правок тоже: набор,
