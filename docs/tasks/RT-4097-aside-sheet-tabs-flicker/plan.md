@@ -31,7 +31,7 @@ drives the row, the line jumps from tab to tab at every wrap. Source: the review
 
 | Part | What is chosen |
 | --- | --- |
-| Modules | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk` вызовы не меняются — keeps the selection line under the selected tab; it gains a `MutationObserver` on the `style` attribute of every `[data-tabitem]` node (each node observed by itself, never the strip's subtree, so the line's own span does not trigger it; set up apart from the `ResizeObserver` guard). A mutation that leaves the selected tab the same as at the last placement and moves its box places the line without motion: the new box and `animated` false go in one pass, motion comes back on the next frame. A mutation during a change of the selection, or one that does not move the box, keeps the ordinary placement with motion |
+| Modules | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk` вызовы не меняются — keeps the selection line under the selected tab; it gains a `MutationObserver` on the `style` attribute of every `[data-tabitem]` node (each node observed by itself, never the strip's subtree, so the line's own span does not trigger it; set up apart from the `ResizeObserver` guard). The effect that places the line on a change of the selected tab marks that frame as a selection frame and clears the mark on the next animation frame. A mutation outside a selection frame that moves the selected box places the line without motion: the new box and `animated` false go in one pass, motion comes back on the next frame. A mutation inside a selection frame — the carousel's `center()` that runs after the click's render, the «More» binding — places the line with motion; one that does not move the box changes nothing |
 | Dependencies | `RtTabsInk` imports nothing new; the carousel `aside/rt-aside-sheet-tabs.ts` stays unaware of the line and is not edited; the strip never imports the aside |
 | Coupling | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts` outgoing 2 → 2; `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` outgoing 5 → 5; cycles none; imports past an entry none |
 | Patterns | Observer — `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk`, the line follows a reorder made by any code without that code knowing the line; dropped: a call from the carousel into the strip, which would tie the aside to the internals of `rt-tabs` |
@@ -68,8 +68,9 @@ drives the row, the line jumps from tab to tab at every wrap. Source: the review
 - **Steps:**
     1. Write the spec SC-UKV-2240 next to `RtTabsInk`, two tests with `getBoundingClientRect` stubbed
        per item: a reorder by `style.order` with the selection unchanged places the line under the
-       selected tab without `rt-tabs__ink--animated`; a change of the selection that also writes
-       `style.order` keeps `rt-tabs__ink--animated`
+       selected tab without `rt-tabs__ink--animated`; a change of the selection, then `detectChanges()`,
+       then `style.order` written on every item the way the carousel's `center()` writes it, then the
+       microtasks flushed — the line keeps `rt-tabs__ink--animated` and stands under the new tab
        Check: `grep -c "SC-UKV-2240" projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` → >= 1
     2. Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
        motion when it changes
