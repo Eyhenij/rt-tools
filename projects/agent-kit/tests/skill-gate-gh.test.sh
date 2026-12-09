@@ -34,6 +34,9 @@ report "SC-AK-2545 — вызов внутри URL=\$(gh pr create …)" "$(rule
 report "SC-AK-2545 — вызов внутри PR=\$(/opt/homebrew/bin/gh pr create …)" "$(rules 'PR=$(/opt/homebrew/bin/gh pr create -t x)')" "$HOSTING"
 report "SC-AK-2545 — вызов внутри OUT=\"\$(git push …)\"" "$(rules 'OUT="$(git push 2>&1)"')" 'git-workflow git-workflow-push'
 report "SC-AK-2545 — вызов внутри X=\$(git commit …)" "$(rules 'X=$(git commit -m m)')" 'git-workflow git-workflow-push'
+report "SC-AK-2545 — вызов в обратных кавычках x=\`gh pr create\`" "$(rules 'x=`gh pr create`')" "$HOSTING"
+report "SC-AK-2545 — вызов без аргументов внутри X=\$(gh pr create)" "$(rules 'X=$(gh pr create)')" "$HOSTING"
+report "SC-AK-2545 — подстановка без вызова: правила нет" "$(rules 'V=$(git rev-parse HEAD)')" ''
 report "SC-AK-2545 — gh pr create как раньше" "$(rules 'gh pr create --title t')" "$HOSTING"
 
 suite_result "карта правил: вызов клиента"
