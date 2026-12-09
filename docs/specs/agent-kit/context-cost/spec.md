@@ -55,8 +55,9 @@ Not applicable: the command has no screen, it answers with the output of the lau
   `startup` run, in the order of their places, with the input of a new session and the `env` of both
   settings. A JSON object is unwrapped to its `additionalContext`, any other answer is taken as plain
   text, and the parts are joined by an empty line, as the dispatcher reads and joins them. A hook that
-  fails is named in a refusal: counted as empty, it would lower the number silently. The handover of the progress
-  stays out: it is there only after a compaction.
+  fails is named in a refusal: counted as empty, it would lower the number silently. The handover of the
+  progress stays out by the definition of the entry, a session without a handover file: while the
+  section stands, a new session on the task branch gets up to the handover ceiling more.
 - **Characters and bytes are both printed.** In characters the writing systems are equal, in bytes
   they are not: a letter outside Latin has twice as many bytes. One number out of the two hides half
   the picture.
