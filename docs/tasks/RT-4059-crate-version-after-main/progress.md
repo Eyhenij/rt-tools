@@ -53,6 +53,10 @@ Rewritten by every session, not appended to.
   `flow-step-guard.test.sh` на пересобранном бинарнике — 0 провалов (шаг 3.2); `agent-kit:check`
   сходится с v0.48.0 (шаг 1.2); `check-specs` чист (шаг 2.1). Списано: шаг набора `test:affected`
   на 582 с пришёл из главной ветки (RT-4044), правке здесь не подлежит — назван в описании PR.
+- **Второй круг ревью 09.12:** по признаку риска (правились копии хуков) `review-path.mjs --round-two`
+  назвал круг нужным. goal-critic и product-strategist — находок нет; qa-engineer прочёл итог по
+  `plan-diff-read` — `PLAN-DIFF … match`, блокеров нет. Списано: случайное имя временного файла в
+  `push-inputs.json` — его пишет инструмент записи, не эта задача.
 - **Файл добавлен:** `docs/specs/agent-kit/decide-binary/spec.md` — строка диапазона сценариев эпика после сдвига SC-AK-2460 и SC-AK-2461 на SC-AK-2533 и SC-AK-2534
 - **Проверка шага 4.1 заменена:** `bash -c 'grep -E "^\| rt-tools +\| RT-3988 \|" .claude/rt-kit/assignments.md | grep -c RT-4044'` → = 1
 - **Чтение плана после второго слияния 09.12:** goal-critic — 2 блокера по гриллу: версии и второе
@@ -738,9 +742,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `задача-взята`
-- **Stage:** 3 of 3 — правило RT-3961 в бинарнике
-- **Next step:** ревизия плана с этапом 3 (правило RT-3961 в бинарнике): роли читают, окно одобрения,
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — все шаги отмечены
+- **Next step:** коммит круга ревью, набор перед отправкой, разбор папки, PR задачи в эпик, затем PR
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.md`; the plan lies next to it.
@@ -748,23 +752,23 @@ The progress in full — `docs/tasks/RT-4059-crate-version-after-main/progress.m
 ### Uncommitted
 
 ```
- M docs/tasks/RT-4059-crate-version-after-main/progress.md
+none
 ```
 
 ### Commits over the main branch
 
 ```
-2e78b5899 docs(rt:agent-kit): шаг этапа 3 меряет новый тест крейта и укладывается в предел прогона (RT-4059)
-32dd8433f docs(rt:agent-kit): причина ремонта называет и правило RT-3961 в бинарнике (RT-4059)
-0006e1dce docs(rt:agent-kit): план ремонта получил этап правила RT-3961 в бинарнике (RT-4059)
-8ec2cd21e docs(rt:agent-kit): первый круг ревью без находок, цена и отменённое (RT-4059)
-171d0b96d fix(rt:agent-kit): номера сценариев эпика после номеров главной ветки, таблица входов набора (RT-4059)
-49e848024 docs(rt:agent-kit): проверка шага 2.2 ловит забытый старый номер сценария (RT-4059)
-2c6829173 docs(rt:agent-kit): причина ремонта называет все три следа слияния главной ветки (RT-4059)
-bf5333ed2 docs(rt:agent-kit): план ремонта получил этап номеров сценариев и таблицы входов (RT-4059)
-01e4b4151 fix(rt:agent-kit): версия крейта 0.47.0 и раскладка после слияния главной ветки (RT-4059)
-3e1aca831 docs(rt:agent-kit): план одобрен, первый шаг идёт (RT-4059)
-… and 104 more
+ea6e1c5c5 chore(rt:agent-kit): истёкшие записи архива сняты перед набором отправки (RT-4059)
+2ecb6e17a test(rt:agent-kit): возврат plan.md в бинарнике сверен с node ещё на четырёх формах после первого круга ревью (RT-4059)
+7f65dd993 fix(rt:agent-kit): номера сценариев, таблица входов, правило RT-3961 в бинарнике и назначение копии (RT-4059)
+b5fb5cbbe fix(rt:agent-kit): версия крейта 0.48.0 и раскладка из пакета 0.48.0 (RT-4059)
+0a5f32f8d docs(rt:agent-kit): план одобрен 09.12, первый шаг идёт (RT-4059)
+676a35f04 docs(rt:agent-kit): план ремонта после чтения ролями — корень, строка назначения и признаки (RT-4059)
+59a33f446 docs(rt:agent-kit): план ремонта получил второе слияние главной ветки и выпуск 0.48.0 (RT-4059)
+62684b9b0 Merge branch 'RT-3988-fast-kit-engine' into RT-4059-crate-version-after-main
+b6784bd14 Merge remote-tracking branch 'origin/main' into RT-3988-fast-kit-engine
+3beb452ed docs(rt:agent-kit): ход ремонта называет отключённую сверку порта с движком (RT-4059)
+… and 114 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
