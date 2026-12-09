@@ -33,9 +33,9 @@ whole.
 - **A tree address found in the cargo refuses the whole sending, not its own block.** — `projects/agent-kit/src/lib/shipment.ts:propose`
 - **The cargo goes into a closed intake, not into an open work queue.** — `projects/agent-kit/src/lib/ship.ts:intakeUrl`
 - **The intake address is declared by a setting of the tree, not nailed into the package code.** — `projects/agent-kit/src/lib/shipment.ts:IShipOptions`
-- **The tree presents itself to the intake by a token, and the registry holds only its hash.** — `projects/agent-kit/src/lib/cargo.ts:TREE_TOKEN_HEADER`
+- **The tree presents itself to the intake by a token, and the registry holds only its hash.** — `projects/agent-kit/src/lib/cargo/cargo.ts:TREE_TOKEN_HEADER`
 - **The token is issued and revoked by commands of the receiver.** — `projects/agent-kit/src/lib/shipment.ts:readToken`
-- **One record per pair "tree — month": found — appended to, not found — created.** — `projects/agent-kit/src/lib/cargo.ts:IIntakeAccepted`
+- **One record per pair "tree — month": found — appended to, not found — created.** — `projects/agent-kit/src/lib/cargo/cargo.ts:IIntakeAccepted`
 - **Cargo of each kind is accepted by an operation of its own.** — `projects/agent-kit/src/lib/ship.ts:httpShip`
 - **The switch of the observations puts out the sending whole too, together with the snapshot of the overrides.** — `projects/agent-kit/src/lib/observations.ts:OBSERVATIONS_DIR`
 - **A tree is created by two ways, and the person chooses by an argument.** — `projects/agent-kit/src/lib/enroll.ts:pathChosen`
@@ -65,5 +65,5 @@ whole.
 - **The cargo goes by the same request as the rest, with the tree token, and only by a command.** — `projects/agent-kit/src/lib/shipment.ts:shipmentsOf` — the fourth shipment next to the digest, sent by the same command
 - **The check for a tree address covers the observation cargo.** — `projects/agent-kit/src/lib/shipment.ts:leaksOfCargo` — the lines are walked on a par with the digest
 - **A resource name the package does not ship leaves as a constant word, not as itself.** — `projects/agent-kit/src/lib/observations-cargo.ts:OWN_RESOURCE` — the name is judged against the laid-out assets by `packaged` and substituted in `linesOfDay`, for every event kind
-- **The schema version of the cargo rises.** — `projects/agent-kit/src/lib/cargo.ts:CARGO_SCHEMA_VERSION`
+- **The schema version of the cargo rises.** — `projects/agent-kit/src/lib/cargo/cargo.ts:CARGO_SCHEMA_VERSION`
 - **The dry run names the observation cargo with the number of lines and days.** — `projects/agent-kit/src/lib/shipment.ts:describe` — the line `observations — строк N за D дн.`

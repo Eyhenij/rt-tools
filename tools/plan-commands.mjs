@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · checks/plan-commands.mjs · eb6afdd594b8 · правится надстройкой, не здесь
+// rt-kit v0.48.0 · checks/plan-commands.mjs · 6592bba5b088 · правится надстройкой, не здесь
 /**
  * The commands of the plan gate, one entry for the engine and its hook. A command works on the plan text when the
  * file is the plan of the checked-out branch — plan.md of its last commit, without the course of work — else on the
@@ -26,7 +26,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { causeProblem, causeSources } from './flow-decision.mjs';
 import { claimsOf } from './plan-claims.mjs';
-import { analysisFault, planProofFault, planWindow } from './plan-proof.mjs';
+import { analysisFault, planProofFault, planWindow, stuckMenu } from './plan-proof.mjs';
 // The facade of the gate: the engine of the steps takes the judgement of a plan from here alone.
 export { planProofFault, planWindow };
 import { epicPlanOf } from './plan-epic.mjs';
@@ -160,6 +160,15 @@ const AGAIN = 'правка — в коммит плана, затем роли'
 
 /** The verdict on a window or an exit from plan mode. */
 export function planAsk(ctx) {
+    // The exit check ends a stuck turn only with this menu: whatever the state of the plan, it passes; in a
+    // broken form it takes the old path, and a refusal there names the broken clause.
+    const menu = ctx.input?.tool_name === 'AskUserQuestion' ? stuckMenu(ctx.input.tool_input, ctx.menu?.(keyOf(ctx.git.branch()))) : null;
+    if (menu === '') return PASS;
+    const verdict = windowVerdict(ctx);
+    return menu && verdict.refuse ? refuse(`${verdict.text}; ${menu}`) : verdict;
+}
+
+function windowVerdict(ctx) {
     const { input, git, root } = ctx;
     if (!input?.tool_name) return refuse('plan-ask-call: empty hook input — the window and the exit are refused');
     listLegacy(ctx);

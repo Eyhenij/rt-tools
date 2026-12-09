@@ -201,7 +201,7 @@ The findings of the rules review of every closed task of the epic «Проста
 ## RT-3631 — the review of 25 November 2026
 
 1. **One added script name in the root `package.json` raises the whole heavy set** — tree,
-   `.claude/rt-kit/project.sh`, `tools/affected-stories.mjs` and their scenario. The branch added the line
+   `.claude/rt-kit/project.sh`, `tools/visual/affected-stories.mjs` and their scenario. The branch added the line
    `task:archive`; snapshots, the end-to-end suites and the images took 956 of 1650 seconds. Proposed: a
    manifest that only gains script names raises nothing; a changed or removed script and any other key raise
    the whole set, as now. `project.sh` stands at 499 of 500 lines: the judge goes to a module of its own.

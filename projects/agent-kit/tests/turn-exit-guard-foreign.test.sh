@@ -77,6 +77,7 @@ out('menu: SC-AK-1836 — отказ движка и модельной пров
 out('menu: SC-AK-1836 — такой простой называет меню', String(bothHold.includes("owner's menu") && bothHold.includes('«подскажу путь»')), 'true');
 out('menu: SC-AK-1842 — меню простоя: «отложить RT-7» и «подскажу путь», без «стоп»', String(bothHold.includes('«отложить RT-7», «подскажу путь»') && !bothHold.includes('«стоп»')), 'true');
 out('menu: SC-AK-1842 — путь владелец пишет в свободное поле того же меню', String(bothHold.includes('the way goes into its free field')), 'true');
+out('menu: SC-AK-2461 — после голого «подскажу путь» — то же меню ещё раз, форма окна названа', String(bothHold.includes('followed by the same menu again') && !bothHold.includes('free field only') && bothHold.includes('one question with no preview')), 'true');
 out('menu: SC-AK-1836 — отказ движка до последнего вызова не считается', shown(idle([refusal(ENGINE), called('Read'), refusal(DRAFT)])), '{"foreign":["git-guard-draft-ready"]}');
 out('menu: SC-AK-1836 — после удержания с чужой строкой ещё одна остановка без вызова — меню', shown(idle([called('Edit'), refusal(DRAFT), refusal(ENGINE)])), 'true');
 

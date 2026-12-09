@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, HttpStatus } from '@nestjs/common';
 import { describe, expect, it } from 'vitest';
 
-import { IMetricsDayAccepted } from '@rt-tools/agent-kit/cargo';
+import { IMetricsDayAccepted } from '@rt-tools/agent-kit-cargo';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { IRequestTree, ITreeBearingRequest, rememberTree } from '@rt/message-bus-api/trees/util';
 import { ERefusal, IIntakeResponse, TCargoBody } from '@rt/message-bus-common';

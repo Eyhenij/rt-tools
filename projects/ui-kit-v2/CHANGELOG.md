@@ -1,3 +1,7 @@
+# [0.60.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.59.0...rt-ui-kit-v2%400.60.0) (2026-12-09)
+
+- **RT-3916** Цитата в репликах чата и одна линия шапок списка и разговора ([#3927](https://github.com/Eyhenij/rt-tools/pull/3927))
+
 # [0.59.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.58.0...rt-ui-kit-v2%400.59.0) (2026-12-04)
 
 ### Bug Fixes

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · pitfalls/task-flow.2.md · 340905b43502 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · pitfalls/task-flow.2.md · 340905b43502 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in

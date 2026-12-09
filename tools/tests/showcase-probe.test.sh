@@ -15,7 +15,7 @@ cleanup() { rm -rf "$WORK"; }
 trap cleanup EXIT
 
 mkdir -p "$WORK/tools"
-cp "$TOOLS/showcase-probe.mjs" "$WORK/tools/"
+cp "$TOOLS/visual/showcase-probe.mjs" "$WORK/tools/"
 
 # The fake page. The scenario is set by three values: what the wait for the root ends with, what the
 # page holds afterwards and which requests it refused.
