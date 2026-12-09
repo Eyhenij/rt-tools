@@ -74,9 +74,8 @@ jobs:
                   fetch-depth: 0
 
             # pnpm ставится в каталог инструментов своего раннера, а не в `~/setup-pnpm` по
-            # умолчанию. На машине три раннера, а каталог в домашней папке у них общий: соседний
-            # проект пересоздавал его посреди прогона, хранилище pnpm внутри пропадало, и шаг
-            # сохранения кэша падал при прошедших проверках.
+            # умолчанию. На машине несколько раннеров, а каталог в домашней папке у них общий:
+            # соседний проект пересоздавал его посреди прогона.
             - name: Install pnpm
               uses: pnpm/action-setup@v6
               with:
@@ -84,14 +83,17 @@ jobs:
                   run_install: false
                   dest: ${{ runner.tool_cache }}/setup-pnpm
 
-            - name: Cache node_modules
+            - name: Setup Node
               uses: actions/setup-node@v7
               with:
                   node-version: ${{ matrix.node-version }}
-                  cache: 'pnpm'
 
+            # Хранилище pnpm лежит рядом с папкой шага «Install pnpm», а не внутри неё:
+            # `pnpm/action-setup` стирает свою папку в начале каждого запуска. Каталог инструментов
+            # у каждого раннера свой, поэтому хранилище переживает запуски и не делится с соседями,
+            # а архив хранилища через кэш GitHub не качается.
             - name: Install dependencies
-              run: pnpm install --frozen-lockfile
+              run: pnpm install --frozen-lockfile --store-dir "${{ runner.tool_cache }}/pnpm-store"
 
             - name: Fetch main branch
               run: git fetch origin main
