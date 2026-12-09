@@ -26,7 +26,7 @@
 
 - **Списки разделов ролей сверяет человек** — `prose.roleSections` настройки и `RT_PULL_POINTS_SECTION`, `RT_PULL_GOAL_SECTION` профиля дерева называют одни разделы; ни одна проверка их не сравнивает, переименование правит оба места (низкая находка goal-critic и product-strategist при чтении плана). Affected stage of the plan: 2.
 - **Пункты G и B3 плана эпика пишутся одной строкой** — проверка шага 1.2 читает строку целиком. Affected stage of the plan: 1.
-- **`tools/tests/rename-icon-names.test.sh` — отказ от номера сценария** — строка ввода плана называет набор как исключение SC-UKV-2241 (своя обвязка без `lib.sh`), это не набор сценариев задачи. Affected stage of the plan: 2.
+- **`rename-icon-names.test.sh` — отказ от номера сценария** — строка ввода плана называет набор как исключение SC-UKV-2241 (своя обвязка без `lib.sh`), это не набор сценариев задачи. Affected stage of the plan: 2.
 - **`tools/tests/merge-block.test.sh` — отказ от номера сценария** — набор без номеров сценариев с создания; два новых случая (блок слияния в `task-delivery-loop-ship`, одинаковые `bot()` обоих текстов) судят перенос правила, его меряет шаг 3.3. Affected stage of the plan: 3.
 
 ## Sessions
