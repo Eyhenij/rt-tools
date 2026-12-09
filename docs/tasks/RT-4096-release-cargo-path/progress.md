@@ -15,6 +15,9 @@
 
 ## Решения по ходу
 
+- **Первый круг ревью: ответ rustup берётся только при коде 0, а rustc — только вместе с cargo** — `qa-engineer` воспроизвёл обёртку rustup, которая пишет отказ в stdout: текст отказа становился путём cargo или rustc. `product-strategist` и `qa-engineer` показали, что rustc от rustup ломал cargo, названный вызывающим. После правки та же обёртка даёт прежний отказ «no cargo at /nonexistent-home/.cargo/bin/cargo», а сборка с явным `CARGO` проходит с кодом 0. Шаги 1.1 и 1.2 перемерены и совпали. Строка назначения и причина разбора называют `rustup which`, а не PATH. Affected stage of the plan: 1.
+- **Отказ от правки `projects/agent-kit/tests/lib.sh` в этой задаче** — сборка наборов пакета, не выпуска; задача на тот же поиск у rustup заводится после выпуска. Affected stage of the plan: 1.
+
 ## Sessions
 
 ### 2026-12-09

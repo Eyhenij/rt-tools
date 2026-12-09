@@ -70,13 +70,13 @@ function published(platform, dest) {
 
 function build() {
     const target = opt('--target');
-    // A missing rustup or its refusal is no answer: the default path follows, and with it the old refusal.
-    const cargo =
-        process.env.CARGO ||
-        spawnSync('rustup', ['which', 'cargo'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ||
-        join(homedir(), '.cargo/bin/cargo');
-    const rustc = process.env.RUSTC ? '' : spawnSync('rustup', ['which', 'rustc'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim();
-    if (rustc) process.env.RUSTC = rustc;
+    // A missing rustup or its refusal, whatever it printed, is no answer: the default path follows, and with it the old
+    // refusal. rustc comes from rustup only together with cargo: a cargo the caller named keeps its own rustc.
+    const askCargo = process.env.CARGO ? null : spawnSync('rustup', ['which', 'cargo'], { cwd: ROOT, encoding: 'utf8' });
+    const askRustc =
+        process.env.CARGO || process.env.RUSTC ? null : spawnSync('rustup', ['which', 'rustc'], { cwd: ROOT, encoding: 'utf8' });
+    const cargo = process.env.CARGO || (askCargo?.status === 0 && askCargo.stdout.trim()) || join(homedir(), '.cargo/bin/cargo');
+    if (askRustc?.status === 0 && askRustc.stdout.trim()) process.env.RUSTC = askRustc.stdout.trim();
     const out = resolve(opt('--out') || join(DIST, 'native'));
     mkdirSync(out, { recursive: true });
     if (!existsSync(cargo)) {
