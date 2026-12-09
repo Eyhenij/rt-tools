@@ -54,6 +54,10 @@ report "worktree add -b demands the loop" "$(loop bash "$G worktree add -b RT-1-
 report "push demands the loop" "$(loop bash "$G push -u origin RT-1-x")" loop
 report "git -C <dir> push demands the loop" "$(loop bash "$G -C /x push")" loop
 report "pr create by the full path demands the loop" "$(loop bash "/opt/homebrew/bin/$H pr create --base main")" loop
+report "pr create after a token prefix by the full path demands task-delivery-loop-run" "$(rules bash "GH_TOKEN=\"\$(cat f)\" /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "pr create through a variable demands task-delivery-loop-run" "$(rules bash "\$GH pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "push demands no task-delivery-loop-run" "$(rules bash "$G push -u origin RT-1-x" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "task:new demands no task-delivery-loop-run" "$(rules bash "npm run task:new -- --title y" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
 report "pr create after a token prefix demands the loop" "$(loop bash "GH_TOKEN=\"\$(cat f)\" $H pr create --base main")" loop
 report "pr create after command demands the loop" "$(loop bash "command $H pr create --base main")" loop
 report "pr create through a variable demands the loop" "$(loop bash "GH=/opt/homebrew/bin/gh; \$GH pr create --base main")" loop

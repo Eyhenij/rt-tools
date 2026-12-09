@@ -405,6 +405,13 @@ skill_for() {
                 -e '\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'; then
                 printf '%s\n' 'task-delivery-loop'
             fi
+            # Opening a PR brings the pattern of the loop too: it holds the sample of the body and
+            # the opening call, and an opening without them was refused twice on one task.
+            if printf '%s' "$target" | grep -qE \
+                -e '(^|[[:space:];&|(/"])gh"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)' \
+                -e '\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'; then
+                printf '%s\n' 'task-delivery-loop-run'
+            fi
             # The read and the mark of the cargo: a record is validated before it is taken into
             # work, so the rule and its validation pattern are loaded before the first of them.
             if printf '%s' "$target" | grep -qE \
