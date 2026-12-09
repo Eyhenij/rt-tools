@@ -1,9 +1,9 @@
 # План
 
 **Task:** RT-4096 · **Branch:** RT-4096-release-cargo-path
-**Путь:** полный · файл выпуска пакета, одна строка шага сборки · API и вид не меняются
-**Behaviour:** unchanged — правка шага сборки в файле выпуска, кода приложений нет: «доведи работу до прода»
-**Причина:** шаг сборки бинарника знает, где стоит Rust, а инструмент ищет cargo только по пути установки rustup по умолчанию — #4096, запуск 48280316772, «no cargo at /Users/runner/.cargo/bin/cargo»
+**Путь:** полный · инструмент сборки бинарника, поиск cargo и rustc · API и вид не меняются
+**Behaviour:** unchanged — правка инструмента сборки выпуска, кода приложений нет: «доведи работу до прода»
+**Причина:** инструмент сборки ищет cargo только в `$CARGO` и по пути установки rustup по умолчанию, а rustup, поставленный в другое место, туда ничего не кладёт — #4096, запуск 48280316772, «no cargo at /Users/runner/.cargo/bin/cargo»
 
 ## Точки
 
@@ -15,37 +15,38 @@
 
 | Что | Где |
 | --- | --- |
-| Файл выпуска (правится) | `.github/workflows/publish-agent-kit.yml` |
-| Инструмент сборки | `tools/agent-kit-platforms.mjs` |
+| Инструмент сборки (правится) | `tools/agent-kit-platforms.mjs` |
+| Файл выпуска | `.github/workflows/publish-agent-kit.yml` |
 
 ## Решение
 
-Решения нет: задача передаёт инструменту два пути через переменные окружения в одной строке шага сборки; нового кода, файла или символа нет.
+Решения нет: в `tools/agent-kit-platforms.mjs:build` меняются два выражения, cargo и rustc берутся у `rustup which`, когда `CARGO` и `RUSTC` не заданы; новой функции, файла или экспорта нет.
 
 ## Этапы
 
-### 1. Cargo из rustup
+### 1. Cargo и rustc от rustup
 
 - **Steps:**
-    1. Шаг сборки передаёт инструменту cargo и rustc цепочки из `rustup which`
-       Check: `grep -c 'CARGO="$(rustup which cargo)" RUSTC="$(rustup which rustc)" node tools/agent-kit-platforms.mjs --build' .github/workflows/publish-agent-kit.yml` → = 1
-- **Readiness sign:** инструмент собирает бинарник с cargo, который назвал rustup, когда пути по умолчанию нет.
-- **Verified by:** сбой образа `macos-15` воспроизводится на этой машине: домашняя папка подменена, `~/.cargo/bin/cargo` по ней не существует.
-  Без переменной `env -u CARGO HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-a"` отвечает «no cargo at /nonexistent-home/.cargo/bin/cargo» и кодом 1. С переменными шага, то же плюс `CARGO="$(rustup which cargo)" RUSTC="$(rustup which rustc)"`, код 0, а `file` называет бинарник `Mach-O 64-bit executable arm64`.
+    1. Без `CARGO` инструмент берёт cargo и rustc у `rustup which`, путь по умолчанию остаётся последним
+       Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-arm64"` → exit 0
+    2. Кросс-сборка второй цели macOS идёт тем же путём
+       Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target x86_64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-x64"` → exit 0
+- **Readiness sign:** под домашней папкой без `~/.cargo/bin/cargo` и без `CARGO` инструмент собирает бинарник обеих целей macOS. До правки та же команда отвечает «no cargo at /nonexistent-home/.cargo/bin/cargo» и кодом 1.
+- **Verified by:** `file "${TMPDIR:-/tmp}/rt4096-arm64/rt-kit" "${TMPDIR:-/tmp}/rt4096-x64/rt-kit"` — `Mach-O 64-bit executable arm64` и `Mach-O 64-bit executable x86_64`.
 
-Строка встаёт после `rustup show active-toolchain || rustup toolchain install` и `rustup target add`. К ней цепочка из `rust-toolchain.toml` уже стоит, и `rustup which` называет её файлы: и на образе, где rustup предустановлен, и там, где его ставит ветка `if` того же шага.
+Подменённая домашняя папка повторяет образ `macos-15`: rustup стоит в PATH (`/opt/homebrew/bin/rustup` здесь), а в `~/.cargo/bin` нет ничего. `rustup which` выполняется в корне дерева, поэтому называет файлы цепочки из `rust-toolchain.toml`. Шаг выпуска ставит её и цель раньше вызова инструмента, и файл выпуска не правится.
 
 ## После слияния
 
-Выпуск нельзя проверить до слияния: у `publish-agent-kit.yml` нет режима без публикации, а запуск с ветки опубликовал бы её. Поэтому выпуск — проверка этой правки, и запускает его исполнитель сам, в том же ходе после кнопки владельца:
+Выпуск нельзя проверить до слияния: у `publish-agent-kit.yml` нет режима без публикации, а запуск с ветки опубликовал бы её. Поэтому выпуск — проверка этой правки. Запускает его исполнитель сам, в том же ходе после кнопки владельца:
 
 1. Запуск `publish-agent-kit.yml` на `main` с `version=minor` и `metric='запуски node, jq и sed на событиях дерева: вниз'`. Режим `republish` не нужен: метки `rt-agent-kit@0.49.0` нет, версия в `projects/agent-kit/package.json` — 0.48.0.
-2. Ожидание запуска до конца внутри хода; обе сборки под macOS зелёные, в журнале нет `no cargo at`.
+2. Ожидание запуска до конца внутри хода; четыре сборки бинарника зелёные, в журнале нет `no cargo at`.
 3. `npm view @rt-tools/agent-kit version` → `0.49.0`, `npm view @rt-tools/agent-kit-darwin-arm64 version` → `0.49.0`.
 4. RT-3988, RT-4090 и RT-4096 переходят в столбец Deployed.
 
-Если запуск упадёт после сборок бинарника, это новая причина. Её правит следующая задача того же порядка, до npm. Пакеты платформ публикуются раньше основного. Если основной пакет не ушёл, его допубликует запуск с `republish`.
+Если запуск упадёт после сборок бинарника, это новая причина, и её правит следующая задача того же порядка, до npm. Пакеты платформ публикуются раньше основного; если основной не ушёл, его допубликует запуск с `republish`.
 
 ## Чего эта работа не делает
 
-- Не правит инструмент сборки, сборку под Linux и шаг публикации.
+- Не правит файл выпуска, сборку под Linux и шаг публикации.
