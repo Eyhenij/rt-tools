@@ -4,12 +4,13 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 5 of 5 — The tab row scrolls like iOS
-- **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
-  copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass; nine recorded flicks
-  in the simulator gave no blank frame, a tap after a flick selects the tab
-- **Next step:** 5.1 — take the circle out of the tab row
+- **State:** `разбор-кончился`
+- **Stage:** 5 of 5 — done
+- **Done:** the line follows a reorder; `RtScrollRest` moves the chip row round only at rest, five chip
+  copies; the tab row of the sheet scrolls like a native iOS row with no circle; the showcase tabs
+  select by a tap; SC-UKV-2240…SC-UKV-2242 pass; the recorded flicks in the simulator gave no blank
+  frame, the tabs keep their markup order and bounce at the edge
+- **Next step:** review round two by the same three role instances, then the push set
 - **PR:** not open yet
 
 ## Steps
@@ -59,7 +60,7 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   SC-UKV-2241 stay, so the checks of stage 3 keep their counts
 - [x] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
   to its scenarios and to the index, and reword the point B of the epic plan and the aside context
-- [>] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
+- [x] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
   the row band and write every flick as `- tabs flick <N>: blank <frames>`, and after the last one
   the line `- tabs order: markup yes` when the tabs stand in their markup order; a flick to an edge
   shows the bounce, and the last tab chosen stands whole at the right end — the lines
@@ -68,6 +69,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   flicks when every one reads 0 and -1 when any does not
 
 ## Decisions along the way
+
+- **Файл добавлен:** `docs/specs/ui-kit-v2/aside/phone-sheet/implementation.md` — its binding repeats
+  the article of the tab row word for word, and the article was reworded for the native row.
+- **Файл добавлен:** `tools/kit-weight-threshold.json` — `RtScrollRest` joined the core entry, and the
+  threshold of the start parts is written anew by `pnpm run check:kit-weight -- --write`.
 
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-keys.spec.ts` — its
   SC-UKV-1832 test of a panel opened from the page expected the circle order; it now expects the markup
@@ -190,6 +196,23 @@ place, and the selected tab stayed on screen.
 After the fourth tab flick a tap on «Общее» moved the line under it and showed its content.
 
 - tap: selected yes
+
+After stage 5, the tab row with no circle, recorded in the same simulator: four flicks of
+«TabsCarousel», to the right end, the left end, the right and the left again, then one more to the
+right end and a tap on the last tab «Архив». The tab band gave 0 blank frames of 287. The tabs stood in
+the order of their markup — «Общее», «Бронирования», «Документы», «Архив» — on every screenshot. In
+the frames right after the first flick the row ran past its right end by about a tab and came back:
+the bounce. The chosen «Архив» stood whole at the right end, its last letter under the 32-point fade
+of the edge. The grey pressed background still stayed on a tab after a swipe: the plan leaves it to a
+task of its own.
+
+- tabs flick 1: blank 0
+- tabs flick 2: blank 0
+- tabs flick 3: blank 0
+- tabs flick 4: blank 0
+- tabs order: markup yes
+- tabs bounce: yes
+- tabs last: visible yes
 
 ## Sessions
 
