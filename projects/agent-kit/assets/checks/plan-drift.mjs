@@ -112,7 +112,7 @@ function mainMergeOf(git, tip, floor) {
 }
 
 /** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */
-function baseOf(git, root, branch) {
+function baseOf(git, root, branch, tasksDir = 'docs/tasks') {
     const plans = join(root, 'docs/plans');
     const texts = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).map((file) => readFileSync(join(root, file), 'utf8')) : [];
     const epics = texts.flatMap((text) => [...text.matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu)].map(([, one]) => one));
@@ -120,7 +120,7 @@ function baseOf(git, root, branch) {
     const own = branch.match(/^([A-Z]+-\d+)-/)?.[1];
     const keys = own ? [...new Set(texts.filter((text) => new RegExp(`\\b${own}\\b`).test(text)).flatMap((text) => text.match(/\b[A-Z]+-\d+\b/g) ?? []))].filter((key) => key !== own) : [];
     // A child of the stack carries the commit that added this branch's plan, or HEAD itself: it is never the base.
-    const first = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `docs/tasks/${branch}/plan.md`])).at(-1) ?? 'HEAD';
+    const first = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `${tasksDir}/${branch}/plan.md`])).at(-1) ?? 'HEAD';
     const mine = (ref) => git(['merge-base', '--is-ancestor', first, ref]) !== null;
     const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
     const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
@@ -268,7 +268,7 @@ export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
     const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
     if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
-    const { base, epic, merge } = baseOf(git, ctx.root, branch);
+    const { base, epic, merge } = baseOf(git, ctx.root, branch, ctx.tasksDir);
     if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
     const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx, merge);
     const { faults, outside } = Array.isArray(found) ? { faults: found, outside: [] } : found;
@@ -290,7 +290,7 @@ function diffRead(ctx, args) {
     try {
         process.chdir(ctx.root);
         const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
-        const base = branch && baseOf(git, ctx.root, branch).base;
+        const base = branch && baseOf(git, ctx.root, branch, ctx.tasksDir).base;
         if (!plan || !base) return { lines: [`plan-diff-read: the branch ${branch} has no plan or no base on the server`], code: 1 };
         const read = diffReadOf(git, plan, fromOf(git, base));
         const at = args.indexOf('--part');

@@ -29,6 +29,11 @@ cases() {
     expect_reason "SC-AK-2538 — ${how}: Write копии плана отказан с окном" "$GUARD" "$(edit_input Write "$COPY" '' x "$R")" "$WINDOW"
     expect_reason "SC-AK-2538 — ${how}: Edit копии плана в другом каталоге отказан с окном" "$GUARD" \
         "$(edit_input Edit "$R/tmp/plan-0123456789ab.md" a b "$R")" "$WINDOW"
+    expect_reason "SC-AK-2538 — ${how}: путь внутри каталога с именем копии отказан" "$GUARD" \
+        "$(edit_input Write "$R/x/plan-abcdc0997a08.md/y" '' x "$R")" "$WINDOW"
+    d "SC-AK-2538 — ${how}: имя с хвостом после .md пишется" "$(edit_input Write "$R/x/plan-abcdc0997a08.md5" '' x "$R")" PASS
+    expect_reason "SC-AK-2538 — ${how}: shell-запись копии вне каталога передачи отказана" "$GUARD" \
+        "$(shell_input "printf x > docs/plan-abcdc0997a08.md" "$R")" "$WINDOW"
     d "SC-AK-2538 — ${how}: передача ветки пишется" "$(edit_input Write "$R/.claude/handoff/$B.md" '' x "$R")" PASS
     d "SC-AK-2538 — ${how}: файл plan-x.md пишется" "$(shell_input "echo x > .claude/handoff/plan-x.md" "$R")" PASS
     d "SC-AK-2538 — ${how}: чтение копии проходит" "$(shell_input "cat .claude/handoff/plan-abcdc0997a08.md" "$R")" PASS

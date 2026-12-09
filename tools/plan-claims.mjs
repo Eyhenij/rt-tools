@@ -1,4 +1,4 @@
-// rt-kit v0.48.0 · checks/plan-claims.mjs · 137612dbdb6d · правится надстройкой, не здесь
+// rt-kit v0.48.0 · checks/plan-claims.mjs · 54cb3c9f25f4 · правится надстройкой, не здесь
 /**
  * The claims of a plan against a tree: what a plan says about the code before the code, checked by the
  * command that measures it. A claim one command refutes is never shown to the owner.
@@ -166,8 +166,12 @@ function manyCounts(command) {
 /** The simple commands of a check, `bash -c '…'` read too: each a list of words without the assignments before it. */
 const simpleOf = (command) => {
     const out = [[]];
-    for (const word of wordsOf(command)) typeof word === 'string' ? out.at(-1).push(word) : out.push([]);
-    return out.map(unassigned).flatMap((words) => (/^(?:ba|z)?sh$/.test(words[0] ?? '') && words[1] === '-c' && words[2] ? simpleOf(words[2]) : [words]));
+    for (const word of wordsOf(command)) typeof word === 'string' ? out.at(-1).push(word) : out.push(Object.assign([], { op: word.op }));
+    return out.flatMap((one) => {
+        const words = Object.assign(unassigned(one), { op: one.op });
+        const inner = /^(?:ba|z)?sh$/.test(words[0] ?? '') && words[1] === '-c' && words[2] ? simpleOf(words[2]) : null;
+        return inner ? [Object.assign(inner[0], { op: words.op }), ...inner.slice(1)] : [words];
+    });
 };
 const ROOT = /^(?:\.\/?|\$\{?PWD\}?|\$\(pwd\))$/;
 const CLAUDE = /^(?:\.\/)?\.claude\/?$/;
@@ -200,8 +204,8 @@ export function unknownFlags(command, known, runsNode = () => true) {
         // After `--` a flag goes to the script of the package: judged only where that script runs `node <file>` of the tree.
         return /^p?npm$/.test(name ?? '') && args[0] === 'run' && args.includes('--') && runsNode(args[1]) ? args.slice(args.indexOf('--') + 1) : [];
     };
-    // A guard counts only before the command it guards: a `grep` after it comes when the old script has run.
-    const guarded = (flag, at) => simple.slice(0, at).some(([name, ...args]) => /^[ef]?grep$/.test(name ?? '') && args.includes(flag));
+    // A guard counts only before the command it guards and joined to it by `&&`: after `;` or `||` the old script runs anyway.
+    const guarded = (flag, at) => simple.slice(0, at).some(([name, ...args], from) => /^[ef]?grep$/.test(name ?? '') && args.includes(flag) && simple.slice(from + 1, at + 1).every((one) => one.op === '&&'));
     const flags = simple.flatMap((words, at) => argsOf(words).filter((word) => /^--[\w-]+/.test(word)).map((word) => [word.split('=')[0], at]));
     return [...new Set(flags.filter(([flag, at]) => !known(flag) && !guarded(flag, at)).map(([flag]) => flag))];
 }
@@ -280,7 +284,7 @@ const ROWS = [
             .map(({ number, command }) => `the check of step ${number} searches recursively over the root or \`.claude\` and reaches the neighbouring copies in \`.claude/worktrees\`: use \`git grep\` or name a directory below the root — ${command}`),
     ({ steps, flagKnown = () => true, runsNode }) =>
         steps.flatMap(({ number, command }) =>
-            (command ? unknownFlags(command, flagKnown, runsNode) : []).map((flag) => `the check of step ${number} passes \`${flag}\`, which no code file of the tree names on the plan commit, so the old script runs for real: guard it as \`grep -q -- '${flag}' <script> && ${command}\``)
+            (command ? unknownFlags(command, flagKnown, runsNode) : []).map((flag) => `the check of step ${number} passes \`${flag}\`, which no file of the tree but a text names on the plan commit, so the old script runs for real: guard it as \`grep -q -- '${flag}' <script> && ${command}\``)
         ),
 ];
 
@@ -289,7 +293,7 @@ export function claimsFault(input) {
 }
 
 /** Whether a tracked file of the commit names the flag, the texts aside: a plan names its own new flag, a setting or a binary names the flags of a tool. */
-export const flagKnownAt = (root, sha) => (flag) => gitIn(root)(['grep', '-q', '-F', '-e', flag, sha, '--', '.', ':!*.md']).status === 0;
+export const flagKnownAt = (root, sha) => (flag) => gitIn(root)(['grep', '-q', '-w', '-F', '-e', flag, sha, '--', '.', ':!*.md']).status === 0;
 const gitIn = (root) => (args) => spawnSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
 
 /** The outgoing links of the modules on the tree of `sha`: those it changed since from `--base`, the rest by `--module` now. */

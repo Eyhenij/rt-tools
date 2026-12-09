@@ -57,6 +57,8 @@ report "SC-AK-2542 — флаги самого node не судятся" "$(unkn
 report "SC-AK-2542 — pnpm run после -- судится" "$(unknown "pnpm run session:time -- --rules")" --rules
 report "SC-AK-2542 — npm run без -- не судится" "$(unknown "npm run check:all")" нет
 report "SC-AK-2542 — grep после вызова не защищает" "$(unknown "node tools/a.mjs --steps; grep -q -- '--steps' tools/a.mjs")" --steps
+report "SC-AK-2542 — grep через ; не защищает" "$(unknown "grep -q -- '--steps' tools/a.mjs; node tools/a.mjs --steps")" --steps
+report "SC-AK-2542 — grep через || не защищает" "$(unknown "grep -q -- '--steps' tools/a.mjs || node tools/a.mjs --steps")" --steps
 report "SC-AK-2542 — чужой флаг git не глушит флаг шага" "$(unknown "git diff --name-only && node tools/a.mjs --name")" --name
 report "SC-AK-2542 — код node -e не скрипт" "$(unknown "node -e 'x' --steps")" нет
 report "SC-AK-2542 — флаг стороннего инструмента после -- не судится" "$(node --input-type=module -e "
@@ -69,6 +71,7 @@ report "SC-AK-2542 — отказ называет проходящую форм
 TMP="$(cd "$(mktemp -d)" && pwd -P)"
 trap 'rm -rf "$TMP"' EXIT
 (cd "$TMP" && git init -q && printf '{"args": ["--configuration"]}\n' >project.json && printf 'Check: `node a.mjs --ghost`\n' >plan.md \
+    && printf '{"scripts": {"x": "node a.mjs", "t": "jest"}}\n' >package.json && printf 'x\n' >a.mjs \
     && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm base)
 at() {
     node --input-type=module -e "
@@ -78,5 +81,16 @@ console.log(flagKnownAt(process.argv[1], 'HEAD')(process.argv[2]) ? 'знает'
 }
 report "SC-AK-2542 — флаг из настройки дерева известен" "$(at --configuration)" знает
 report "SC-AK-2542 — флаг, который называет только текст, неизвестен" "$(at --ghost)" "не знает"
+report "SC-AK-2542 — флаг ищется целым словом" "$(at --config)" "не знает"
+# Скрипты пакета на коммите плана: `x` запускает node, `t` — сторонний инструмент.
+of_package() {
+    node --input-type=module -e "
+const { claimsOf } = await import('$CLAIMS');
+const steps = [{ number: '1.1', command: process.argv[2], expected: 'exit 0' }];
+console.log(claimsOf({ root: process.argv[1], text: '', sha: 'HEAD', steps, expect: {} }).some((fault) => fault.includes('passes \`--new\`')) ? 'отказ' : 'нет');
+" "$TMP" "$1"
+}
+report "SC-AK-2542 — флаг после -- у скрипта node из package.json судится" "$(of_package 'pnpm run x -- --new')" отказ
+report "SC-AK-2542 — флаг после -- у стороннего инструмента не судится" "$(of_package 'pnpm run t -- --new')" нет
 
 suite_result "проверки шагов плана"
