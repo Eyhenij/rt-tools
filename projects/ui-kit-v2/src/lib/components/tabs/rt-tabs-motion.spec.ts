@@ -263,7 +263,7 @@ describe('RtTabsComponent — движение при смене вкладки'
             return items;
         }
 
-        /** Порядок, который пишет карусель шторки: `order` каждой вкладки по её месту в разметке. */
+        /** Перестановка стилем: `order` каждой вкладки по её месту в разметке. */
         function reorder(items: HTMLElement[], orders: readonly number[]): void {
             items.forEach((item: HTMLElement, at: number): void => {
                 item.style.order = String(orders[at]);

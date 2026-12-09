@@ -155,6 +155,25 @@ Read by qa-engineer, goal-critic and product-strategist over the branch at b69ce
 - **Written off — stale overrun notes, the epic point B wording:** the notes stand for the plan of
   stage 1, which they lifted; point B of the epic plan is reworded with the revision.
 
+## Review round two
+
+Due by risk: `review-path.mjs --round-two --serious 2` — «нужен — план лёгкий, а разница полная». Read by
+the same three instances over c4a29c5fd..b30d0c3f8; qa-engineer: `PLAN-DIFF 6bf10ce2… 05590d0a… match`.
+
+- **Fixed:** comments of `RtTabsInk` and its spec named the sheet carousel; the «Covered» lines of
+  SC-UKV-2240 and SC-UKV-2241 stood together under SC-UKV-2242.
+- **To the owner, then its own task:** the end tabs rest under the 32-point fade, and a grey pressed
+  background stays on a tab after a swipe (goal-critic, product-strategist) — both change the look of
+  the kit, and this plan keeps the look. The owner's choice 09.12: «Отдельная задача» — RT-4120, task 9
+  of the epic, point J of its plan.
+- **Written off — the tab SC-UKV-2241 tests check little:** the class listens to no scroll event, so
+  they catch a listener brought back; the plan keeps them for the counts of stage 3.
+- **Written off — the RT-4110 lines in the epic plan:** they came by the owner's word in commit
+  8e22e20d5 of this branch, and the epic branch receives them with this merge.
+- **Written off — a counter arriving during a coast, a write during the bounce:** `RtTabsFollow` stops at
+  `touchstart` until the next choice, and `center()` runs on a choice or a width change, not on a scroll.
+- **Written off — the stale overrun notes:** they stand for the plan of their stage.
+
 ## Live measurement
 
 The story «TabsCarousel» in a 375-point frame after the fix, the row driven to each edge four times;

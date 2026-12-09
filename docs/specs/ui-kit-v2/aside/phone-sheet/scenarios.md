@@ -216,6 +216,8 @@ When the order changes and the selected tab moves
 Then the selection line stands under the selected tab at once, without sliding through the row;
 when a tab is chosen and the order changes with it, the line slides to it as before
 
+Covered: `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts`.
+
 ### SC-UKV-2241 — a row of the sheet is not moved while a finger drives it or it coasts
 
 Given a phone and a scrolling row of the sheet: the tabs of a panel or the presets of the period sheet
@@ -223,6 +225,10 @@ When a finger flicks the row and lifts, and the row coasts
 Then the row coasts and stops by itself, every item stays drawn, and nothing writes its scroll or its
 order meanwhile; the presets then move round to the same view, a finger held on the row puts that
 move off until it lifts, and the tabs stay where the row stopped
+
+Covered: `projects/ui-kit-v2/src/lib/util/scroll-rest.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts` and
+`projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.spec.ts`.
 
 ### SC-UKV-2242 — the tab row of the sheet scrolls like a native iOS row
 
@@ -233,10 +239,6 @@ as the row allows, the last tab stands at the end of the row, and a flick to an 
 there; a strip that fits is neither scrolled nor faded
 
 Covered: `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts`.
-
-Covered: `projects/ui-kit-v2/src/lib/util/scroll-rest.spec.ts`,
-`projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts` and
-`projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.spec.ts`.
 
 ### SC-UKV-1833 — with reduced motion the panel sheet appears without sliding
 
