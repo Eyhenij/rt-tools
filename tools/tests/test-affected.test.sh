@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The one command of the push set and the pipeline: which paths count as texts, how the two answers
 # of nx are crossed, which calls the targets give, and the refusal on a base the copy cannot read.
-# The functions are called with their inputs; nx itself is not started here.
+# The functions are called with their inputs; nx starts only to list the projects of the whole tree,
+# never to run a target.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 echo "the one command of the affected checks"
@@ -43,6 +44,16 @@ report "only texts give no targets" \
     "$(cd "$ROOT" && node tools/test-affected.mjs --files=docs/README.md --print-tasks)" 'только тексты: целей нет'
 out="$(cd "$ROOT" && node tools/test-affected.mjs --base=no-such-ref --print-tasks 2>&1)"
 report "a base the copy cannot read is refused" "$? $(printf '%s' "$out" | grep -c 'no-such-ref is not readable')" '1 1'
+
+# The whole tree without the cache: every call carries the flag, and no base reaches the suites.
+report "the whole tree goes with no base" \
+    "$(cd "$ROOT" && node tools/test-affected.mjs --all --base=origin/main --print-base)" 'none'
+report "an affected run keeps its base" \
+    "$(cd "$ROOT" && node tools/test-affected.mjs --base=some-ref --print-base)" 'some-ref'
+report "every call of the whole tree skips the nx cache" \
+    "$(cd "$ROOT" && node tools/test-affected.mjs --all --skip-nx-cache --print-commands | grep -vc -- '--skip-nx-cache$')" '0'
+report "the whole tree ignores the files and takes every project" \
+    "$(cd "$ROOT" && node tools/test-affected.mjs --all --files=docs/README.md --print-commands | head -1 | grep -c 'run-many .*@rt-tools/utils')" '1'
 
 # A copy in a directory whose path has a space and a link to it: the command still runs, never ends
 # green with nothing printed.
