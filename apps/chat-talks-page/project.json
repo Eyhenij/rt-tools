@@ -6,6 +6,7 @@
   "sourceRoot": "apps/chat-talks-page/src",
   "tags": ["scope:chat-talks-page-app"],
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],

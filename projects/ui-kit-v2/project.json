@@ -13,6 +13,7 @@
     }
   },
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@nx/angular:package",
       "options": {

@@ -21,7 +21,7 @@ import { ERefusal, refusalBody } from '@rt/message-bus-common';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { findTreeByTokenHash } from '@rt/message-bus-api/trees/data-access';
 import { IRequestTree, ITreeBearingRequest, rememberTree, treeTokenHash } from '@rt/message-bus-api/trees/util';
-import { TREE_TOKEN_HEADER } from '@rt-tools/agent-kit/cargo';
+import { TREE_TOKEN_HEADER } from '@rt-tools/agent-kit-cargo';
 
 /** Запрос, каким его видит проверка: заголовки и место под опознанное дерево. */
 type TIncomingRequest = ITreeBearingRequest & { headers: Record<string, string | string[] | undefined> };

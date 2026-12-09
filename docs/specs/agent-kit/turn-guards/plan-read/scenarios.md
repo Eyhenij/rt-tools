@@ -66,6 +66,20 @@ Then it is refused with «правка — в коммит плана, зате�
 
 Covered: `projects/agent-kit/tests/plan-proof.test.sh`.
 
+### SC-AK-2461 — the menu of a stuck step passes whatever the state of the plan
+
+Given a task branch whose plan the roles have not read, then the same plan edited after its commit
+When the hook judges the two menus asked on 8 December as they were, a menu with a third option, a menu
+with the key of another task, a menu with a preview, with multi-select, with two questions, with
+«согласны» and «принимает» in its texts, and a menu whose question is over 400 characters
+Then the two menus, the one with those words and the one whose first label ends in « (Recommended)» pass;
+the menu with a third option or another key is judged by the plan; the others, on that plan, are refused
+by a line naming the broken clause, a label in any quotes, with a capital or an end mark included; a menu
+of a broken form on a plan whose mark holds passes by the path of any other window; the refusal of the exit
+check asks the same menu again after a bare «подскажу путь»
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`, `projects/agent-kit/tests/turn-exit-guard-foreign.test.sh`.
+
 ### SC-AK-2132 — a working plan that differs from its last commit refuses any window
 
 Given a committed plan read by all roles and a working `plan.md` rewritten after them, without a mark and with a holding one

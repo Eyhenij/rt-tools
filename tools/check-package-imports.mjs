@@ -47,6 +47,26 @@ const OFFLINE = Boolean(process.env.RT_PUBLISHED_DIR);
 const ARGS = process.argv.slice(2);
 const STRICT = ARGS.includes('--strict');
 const ONLY = ARGS.includes('--package') ? ARGS[ARGS.indexOf('--package') + 1] : null;
+const BASE = ARGS.find((arg) => arg.startsWith('--base='))?.slice('--base='.length) || null;
+
+/** The paths the check never reads: texts, the applications, their rollout and the tools other than the check itself. */
+const NOT_JUDGED = /^(?:docs|\.claude|apps|libs|deploy|prisma)\/|^tools\/(?!check-package-imports\.mjs$)|\.md$/;
+
+/** Does the branch from `--base` touch what the check reads; a base git does not know is refused with code 2. */
+function touchedPackages(base) {
+    try {
+        const changed = execFileSync('git', ['diff', '--no-renames', '--name-only', `${base}...HEAD`], { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+        return changed.split('\n').some((path) => path && !NOT_JUDGED.test(path));
+    } catch {
+        console.error(`check-package-imports: the base «${base}» is not known to git — fetch it or call the check without --base`);
+        process.exit(2);
+    }
+}
+
+if (BASE && !touchedPackages(BASE)) {
+    console.log('check-package-imports: skipped — no package touched');
+    process.exit(0);
+}
 
 const SCOPE = '@rt-tools/';
 

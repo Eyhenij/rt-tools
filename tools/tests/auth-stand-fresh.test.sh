@@ -118,14 +118,14 @@ ROWS="$(node -e '
         row(203, 50, "/other", "node ./node_modules/.bin/../nx/dist/bin/nx.js run auth-example-e2e:e2e"),
         row(204, 203, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
         row(205, 50, "/other", "node apps/auth-example-e2e/stand/drop-stale.mjs"),
-        row(206, 50, "/other", "node tools/auth-stand-check.mjs"),
+        row(206, 50, "/other", "node apps/auth-example-e2e/stand/auth-stand-check.mjs"),
         row(207, 50, "/other", "docker compose -f deploy/auth/compose.yml up -d --wait"),
         row(300, 1, "/x/actions-runner", "/x/actions-runner/bin/Runner.Worker spawnclient"),
         row(208, 300, "/x/actions-runner/_work/rt-tools/rt-tools", "sh -c pnpm run build:auth-keycloak-theme && node apps/auth-example-e2e/stand/drop-stale.mjs && docker compose -f deploy/auth/compose.yml up -d --wait"),
         row(210, 50, "/other", "nvim docs/notes.md"),
         row(211, 50, "/other", "/bin/zsh -c source /x/.claude/shell-snapshots/snapshot-zsh-1.sh; sleep 30; pnpm exec nx run auth-example-e2e:e2e"),
         row(90, 1, "/x", "bash .claude/hooks/git-guard-push-ahead.sh"),
-        row(100, 90, "/tree", "node tools/auth-stand-busy.mjs"),
+        row(100, 90, "/tree", "node apps/auth-example-e2e/stand/auth-stand-busy.mjs"),
         row(213, 50, "/tree", "node apps/auth-example-e2e/stand/up.mjs"),
         row(214, 50, "/tree/.claude/worktrees/a", "node apps/auth-example-e2e/stand/up.mjs"),
         row(215, 1, "/other", "node apps/auth-example-e2e/stand/up.mjs"),
@@ -139,7 +139,7 @@ ROWS="$(node -e '
 # Prints the pids that hold the stand, a bar, and the pids of the orphans.
 users_of() {
     node --input-type=module -e "
-        import { standUsers } from '$ROOT/tools/auth-stand-busy.mjs';
+        import { standUsers } from '$ROOT/apps/auth-example-e2e/stand/auth-stand-busy.mjs';
         const { users, orphans } = standUsers(JSON.parse(process.argv[1]), { pid: 100, copy: '/tree' });
         process.stdout.write(users.map((r) => r.pid).join(' ') + '|' + orphans.map((r) => r.pid).join(' '));
     " "$1"
@@ -185,9 +185,9 @@ CALLER="$!"
 STRANGER="$!"
 # A double is named only after its exec.
 sleep 1
-REFUSAL="$(cd "$ROOT" && node tools/auth-stand-busy.mjs 2>&1)"
+REFUSAL="$(cd "$ROOT" && node apps/auth-example-e2e/stand/auth-stand-busy.mjs 2>&1)"
 CODE="$?"
-BLIND="$(cd "$ROOT" && PATH="$WHO/bin" node tools/auth-stand-busy.mjs 2>&1)"
+BLIND="$(cd "$ROOT" && PATH="$WHO/bin" node apps/auth-example-e2e/stand/auth-stand-busy.mjs 2>&1)"
 BLIND_CODE="$?"
 kill "$CALLER" "$STRANGER" 2>/dev/null
 wait "$CALLER" "$STRANGER" 2>/dev/null

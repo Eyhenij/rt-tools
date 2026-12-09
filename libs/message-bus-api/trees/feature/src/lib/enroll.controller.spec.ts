@@ -5,7 +5,7 @@ import { RateLimitService } from '@rt/message-bus-api/access/feature';
 import { ENROLL_LIMIT } from '@rt/message-bus-api/access/util';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { inviteCodeHash, inviteExpiry, treeTokenHash } from '@rt/message-bus-api/trees/util';
-import { IEnrollGranted } from '@rt-tools/agent-kit/cargo';
+import { IEnrollGranted } from '@rt-tools/agent-kit-cargo';
 
 import { EnrollController } from './enroll.controller';
 

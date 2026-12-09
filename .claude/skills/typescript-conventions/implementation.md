@@ -60,5 +60,5 @@ silent about.
 ## What this is checked by
 
 - `pnpm exec nx lint @rt-tools/<package>` or `pnpm run lint` — the whole set.
-- `pnpm run check:affected` — lint, types, specs and build over the affected packages.
+- `pnpm run test:affected` — lint, types, specs, build and the heavy targets over the affected projects.
 - On a commit `lint-staged` through husky runs a fixing pass of the linter and the formatting.
