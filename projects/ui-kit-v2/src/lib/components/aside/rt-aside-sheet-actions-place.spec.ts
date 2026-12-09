@@ -37,6 +37,7 @@ interface IFootButton {
     readonly label: string;
     readonly dismiss?: boolean;
     readonly icon?: string;
+    readonly glyph?: string;
     readonly danger?: boolean;
     readonly disabled?: boolean;
     readonly place?: string;
@@ -75,6 +76,7 @@ const DELETE: IFootButton = { id: 'delete', label: 'Удалить', dismiss: tr
                         [attr.asideSheetPlace]="b.place ?? null"
                         [label]="b.label"
                         [icon]="b.icon ?? null"
+                        [glyph]="b.glyph ?? null"
                         [theme]="b.danger ? 'danger' : 'primary'"
                         [disabled]="b.disabled ?? false"
                         (click)="press(b.id)"></button>
@@ -98,6 +100,7 @@ const DELETE: IFootButton = { id: 'delete', label: 'Удалить', dismiss: tr
                         [attr.asideSheetPlace]="b.place ?? null"
                         [label]="b.label"
                         [icon]="b.icon ?? null"
+                        [glyph]="b.glyph ?? null"
                         [theme]="b.danger ? 'danger' : 'primary'"
                         [disabled]="b.disabled ?? false"
                         (click)="press(b.id)"></button>
@@ -175,6 +178,12 @@ describe('Кнопки подвала панели на местах шторк�
 
             expect(placeOf('copy')).toBe('header');
             expect(presses.get('copy')).toBe(1);
+        });
+
+        it('SC-UKV-1998 — кнопка подвала со значком на `glyph` встаёт значком в шапку', async (): Promise<void> => {
+            await open([{ id: 'copy', label: 'Дублировать', glyph: 'ico-copy' }, SAVE]);
+
+            expect(placeOf('copy')).toBe('header');
         });
 
         it('SC-UKV-1999 — выключенная кнопка подвала выключена и в шапке', async (): Promise<void> => {

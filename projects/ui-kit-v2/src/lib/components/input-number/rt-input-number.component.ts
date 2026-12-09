@@ -24,7 +24,7 @@ import { RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 import { RtFormControlBase, rtBoundOrNull } from '@rt-tools/ui-kit-v2/form-control';
 import { IRtInput } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 
@@ -213,13 +213,23 @@ export class RtInputNumberComponent extends RtFormControlBase<number | null> {
         return !this.isDisabled() && (value === null || min === null || value > min);
     });
 
+    /** Значок начала поля: новый вход `startGlyph` побеждает `iconLeft`. */
+    protected readonly startPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconLeft(), this.startGlyph())
+    );
+
     public override readonly fieldLabelInside: boolean = true;
     /** Вид рамки: `outline` — рамка со всех сторон, `fill` — залитое поле с чертой снизу. */
     public readonly appearance: InputSignal<IRtInput.Appearance> = input<IRtInput.Appearance>('outline');
 
     public readonly displayText: Signal<string> = computed((): string => this.displayValue());
 
+    /** @deprecated Задайте `startGlyph`; вход `iconLeft` снимается задачей RT-3836. */
     public readonly iconLeft: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок начала поля строкой: имя Material или имя кита, побеждает `iconLeft`; пустая строка снимает значок. */
+    public readonly startGlyph: InputSignal<string | null> = input<string | null>(null);
     /** Текстовый префикс слева от значения (напр. «₽» для рублёвых сумм). */
     public readonly prefix: InputSignal<string | null> = input<string | null>(null);
     public readonly placeholder: InputSignal<string> = input<string>('');

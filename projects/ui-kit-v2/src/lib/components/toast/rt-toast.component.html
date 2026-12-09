@@ -1,6 +1,6 @@
 <ng-container rtBlock="rt-toast">
     @if (!bare() && icon(); as icon) {
-        <rt-icon rtElem="icon" qa-dataid="toast-icon" size="sm" [name]="icon" />
+        <rt-icon rtElem="icon" qa-dataid="toast-icon" size="sm" [name]="icon.name" [glyph]="icon.glyph" />
     }
     <div rtElem="content" qa-dataid="toast-content">
         @if (toast().meta; as meta) {

@@ -27,8 +27,10 @@
                     <rt-menu qa-dataid="page-bar-actions-menu" triggerSize="sm" panelClass="rt-page-bar-menu" [ariaLabel]="t().uiActions">
                         <ng-template rtMenuContent>
                             @for (action of actions(); track action.id) {
+                                @let menuPlace = action.icon | rtIconPlace: action.glyph;
                                 <rt-menu-item
-                                    [icon]="action.icon"
+                                    [icon]="menuPlace?.name ?? null"
+                                    [glyph]="menuPlace?.glyph ?? null"
                                     [label]="action.label"
                                     [disabled]="action.disabled ?? false"
                                     (selected)="actionClick.emit(action.id)" />
@@ -139,12 +141,14 @@
         @if (actions().length > 0) {
             <div rtElem="actions">
                 @for (action of actions(); track action.id) {
+                    @let place = action.icon | rtIconPlace: action.glyph;
                     <rt-icon-button
                         qa-dataid="page-bar-action"
                         size="sm"
                         variant="primary"
                         [attr.data-id]="action.id"
-                        [icon]="action.icon"
+                        [icon]="place?.name ?? null"
+                        [glyph]="place?.glyph ?? null"
                         [ariaLabel]="action.label"
                         [tooltip]="action.label"
                         [disabled]="action.disabled ?? false"

@@ -3,7 +3,7 @@ import { ComponentFixture } from '@angular/core/testing';
 import { createRtFixture, el, qaAll, textOf } from '../../../../testing/rt-kit-testing';
 import { RtAsideRef } from '../../aside/rt-aside-ref';
 import { RT_ASIDE_DATA } from '../../aside/rt-aside.tokens';
-import { ERtDataTableColumnType, IRtDataTable } from '../../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../../data-table-model';
 import { IRtTable } from '../../table/rt-table.model';
 import { dataListColumnsFromItems, dataListMoveItem, dataListSettingItems, dataListToggleHidden } from '../rt-data-list-settings.logic';
 import { RtDataListSettingsAsideComponent } from './rt-data-list-settings-aside.component';

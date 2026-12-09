@@ -133,7 +133,15 @@ describe('toEntry', () => {
     });
 
     it('иконка раздела сохраняется', () => {
-        expect(toEntry(item('settings', { icon: 'cog' })).icon).toBe('cog');
+        expect(toEntry(item('settings', { icon: 'cog' })).icon).toEqual({ name: 'cog', glyph: null });
+    });
+
+    it('строка иконки раздела сильнее имени кита', () => {
+        expect(toEntry(item('settings', { icon: 'search', glyph: 'pets' })).icon).toEqual({ name: null, glyph: 'pets' });
+    });
+
+    it('пустая строка иконки снимает иконку раздела', () => {
+        expect(toEntry(item('settings', { icon: 'search', glyph: '' })).icon).toBeNull();
     });
 
     it('пункт без признака непросмотренного маркера не получает', () => {

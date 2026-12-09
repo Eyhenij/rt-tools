@@ -6,7 +6,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { IStoryState, STORY_CONTROL_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { IRtToggleSwitch } from '../../rt-toggle-switch.model';
 import { RtToggleSwitchComponent } from '../../rt-toggle-switch.component';
 
@@ -82,8 +82,8 @@ function on(value: boolean): FormControl<boolean> {
                         <rt-toggle-switch
                             size="md"
                             [ariaLabel]="iconCase.name"
-                            [iconOff]="iconCase.iconOff"
-                            [iconOn]="iconCase.iconOn"
+                            [offGlyph]="iconCase.iconOff"
+                            [onGlyph]="iconCase.iconOn"
                             [formControl]="valueCase.control" />
                     </ng-template>
                 </app-story-grid>
@@ -144,8 +144,8 @@ function on(value: boolean): FormControl<boolean> {
                         @for (valueCase of valueCases; track valueCase.name) {
                             <rt-toggle-switch
                                 size="md"
-                                iconOff="ico-notificationOff"
-                                iconOn="ico-notification"
+                                offGlyph="ico-notificationOff"
+                                onGlyph="ico-notification"
                                 [ariaLabel]="valueCase.name"
                                 [formControl]="valueCase.control" />
                         }
@@ -160,8 +160,8 @@ function on(value: boolean): FormControl<boolean> {
                         @for (valueCase of valueCases; track valueCase.name) {
                             <rt-toggle-switch
                                 size="md"
-                                iconOff="ico-notificationOff"
-                                iconOn="ico-notification"
+                                offGlyph="ico-notificationOff"
+                                onGlyph="ico-notification"
                                 [ariaLabel]="valueCase.name"
                                 [formControl]="valueCase.control" />
                         }

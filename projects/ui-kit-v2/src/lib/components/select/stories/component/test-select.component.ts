@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtSelectComponent } from '../../rt-select.component';
 import { IRtSelect } from '../../rt-select.model';
 
@@ -16,7 +16,7 @@ import { IRtSelect } from '../../rt-select.model';
             ariaLabel="Город"
             [options]="options"
             [placeholder]="placeholder"
-            [iconLeft]="iconLeft"
+            [startGlyph]="iconLeft"
             [filter]="filter"
             [filterPlaceholder]="filterPlaceholder"
             [sheet]="sheet" />

@@ -126,9 +126,9 @@ export class TestRtPageHeaderVerticalComponent {
     protected readonly assistantUsage: number = ASSISTANT_USAGE;
 
     protected readonly barActions: ReadonlyArray<IRtPageBar.Action> = [
-        { id: 'new', label: 'Создать бронь', icon: 'ico-plus' },
-        { id: 'refresh', label: 'Обновить', icon: 'sync' },
-        { id: 'columns', label: 'Настроить колонки', icon: 'sliders-v' },
+        { id: 'new', label: 'Создать бронь', glyph: 'ico-plus' },
+        { id: 'refresh', label: 'Обновить', glyph: 'sync' },
+        { id: 'columns', label: 'Настроить колонки', glyph: 'sliders-v' },
     ];
 
     protected readonly tabList: Signal<readonly number[]> = computed((): readonly number[] =>
@@ -149,8 +149,8 @@ export class TestRtPageHeaderVerticalComponent {
     });
 
     protected readonly railActions: Signal<ReadonlyArray<IRtPageHeader.Item>> = computed((): ReadonlyArray<IRtPageHeader.Item> => [
-        { id: ASSISTANT_ACTION, label: 'Ассистент', icon: 'sparkle', active: this.assistantOpen() },
-        { id: 'bell', label: 'Уведомления', icon: 'bell', unread: true },
+        { id: ASSISTANT_ACTION, label: 'Ассистент', glyph: 'sparkle', active: this.assistantOpen() },
+        { id: 'bell', label: 'Уведомления', glyph: 'bell', unread: true },
     ]);
 
     /** С открытым ассистентом и во второй строке кадры берут короткие подписи. */

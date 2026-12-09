@@ -23,7 +23,7 @@ describe('rtLinkData', (): void => {
             reason: 'Нет доступа',
         });
 
-        expect(read).toEqual({ title: 'Продажи', url: '/reports', section: null, icon: 'link', state: null, reason: null });
+        expect(read).toEqual({ title: 'Продажи', url: '/reports', section: null, icon: 'link', glyph: null, state: null, reason: null });
     });
 
     it('SC-UKV-1489 — раздел, значок и причина приходят без пробелов по краям', (): void => {
@@ -41,9 +41,14 @@ describe('rtLinkData', (): void => {
             url: '/reports',
             section: 'Отчёты · Продажи',
             icon: 'chart-bar',
+            glyph: null,
             state: ERtLinkState.Failed,
             reason: 'Нет доступа',
         });
+    });
+
+    it('SC-UKV-2236 — строка значка ссылки приходит из ответа', (): void => {
+        expect(rtLinkData({ title: 'Продажи', url: '/r', icon: 'link', glyph: ' pets ' })).toMatchObject({ icon: 'link', glyph: 'pets' });
     });
 
     it('SC-UKV-1489 — причина есть только у отказа, отказ без причины остаётся отказом', (): void => {

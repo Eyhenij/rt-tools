@@ -1,3 +1,75 @@
+## [Unreleased]
+
+### Features
+
+- **rt:ui-kit-v2:** `rt-field` с входом `choiceState` показывает ошибку и звёздочку флажка, переключателя, счётчика и радиокнопки, а они краснеют; без входа поля не меняются (RT-2880)
+- **rt:ui-kit-v2:** `RtFieldControl` — общая основа флажка, переключателя, счётчика и радиокнопки; отключение, касание и запись значения прежние. Наследник этих полей в приложении проверяет у себя занятые имена: `element`, `invalid`, `errors`, `required`, `control$`, `emitChange`, `markTouched`, `speaks`, `requiredValidator`, у радиокнопки ещё `unfit` (RT-2880)
+- **rt:ui-kit-v2:** у каждого места значка есть вход-строка от `glyph`: главный значок — `glyph`, другое место — `<место>Glyph`, список — `<место>Glyphs`. Новый вход рисует по стратегии значка и побеждает старый вход своего места; без него компонент рисует прежнее, своё умолчание тоже. Таблица входов — в разделе устаревшего ниже (RT-3084)
+- **rt:ui-kit-v2:** два исключения до RT-3836. У входов-глифов, которые были раньше, при обоих заданных входах побеждает имя кита: `glyph` у `rt-icon`, `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item` и `invitationGlyph` у выбора из списка. `glyph` у `rt-menu-item` рисует только имя кита, а имя Material даёт пункт без значка и предупреждение в консоли сборки разработчика (RT-3084)
+- **rt:ui-kit-v2:** из `@rt-tools/ui-kit-v2/icon` вышли `rtIconPlace`, `rtGlyphPlace` и `IRtIconPlace` — правило места значка для своих компонентов приложения. У `IRtThreadList.PreviewRow` поле `icon` стало `IRtIcon.Name | null`, добавлено необязательное `glyph` (RT-3084)
+- **rt:ui-kit-v2:** размер и цвет значка начала у `rt-select`, `rt-multiselect`, `rt-autocomplete` и `rt-input-number` задают свойства `--rt-field-icon-size` и `--rt-field-icon-color`; по умолчанию они равны ступени `sm` и приглушённому тону, вид прежний (RT-3084)
+- **rt:ui-kit-v2:** у 32 строчных имён кита нет знака в шрифте Material, и по стратегии `font` такое имя теперь рисуется рисунком кита, а не буквами. Это `at`, `bell`, `bot`, `briefcase`, `building`, `burger`, `calendar`, `clock`, `clone`, `comments`, `desktop`, `enter`, `file`, `groupen`, `hashtag`, `heart`, `images`, `microsoft`, `paperclip`, `percentage`, `qrcode`, `reset`, `server`, `sitemap`, `spinner`, `stock`, `tags`, `telegram`, `ticket`, `unlock`, `users`, `video`. Другие 31 строчное имя знак имеют и по `font` рисуются лигатурой, как прежде. Это `bolt`, `book`, `box`, `camera`, `cloud`, `code`, `database`, `directions`, `filter`, `globe`, `help`, `image`, `inbox`, `info`, `link`, `list`, `lock`, `map`, `mobile`, `pause`, `phone`, `print`, `replay`, `reply`, `send`, `shield`, `stop`, `tablet`, `wallet`, `warning`, `wifi` (RT-3084)
+- **rt:ui-kit-v2:** у каждого поля значка в данных и в настройках кита есть поле-строка рядом. Обычно это `glyph`; у даты сообщения чата — `dateGlyph`, у настроек выбора из списка — `invitationButtonGlyph` и `clearGlyph`. У настроек бокового меню рядом с `icons` стоит `glyphs`, у тоста рядом с токеном `RT_TOAST_SEVERITY_ICONS` — токен `RT_TOAST_SEVERITY_GLYPHS`. Строка побеждает старое поле и рисуется по стратегии значка, пустая снимает значок. Пункт без строки рисуется как прежде: данные, сохранённые приложением, после обновления выглядят так же. Таблица пар — в разделе устаревшего ниже (RT-3872)
+- **rt:ui-kit-v2:** три исключения из стратегии значка для полей данных, до снятия старых полей. Боковое меню рисует строку как имя кита, а иное имя отдаёт своему шаблону меню или оставляет пункт без значка с предупреждением. Пункт меню (узкое меню `rt-page-bar`, вложенный список `rt-action-bar`) рисует строку только как имя кита, как `rt-menu-item` до RT-3836. Блоки ссылки и источников чата с ассистентом берут строку от модели, только если это имя кита или имя вида лигатуры Material; иную строку заменяет прежний значок блока. Ту же проверку для своих компонентов даёт `rtModelGlyph` из `@rt-tools/ui-kit-v2/icon`; строчное имя без дефиса, которого нет в шрифте, она пропускает, и шрифт напечатает его буквами (RT-3872)
+- **rt:ui-kit-v2:** из `@rt-tools/ui-kit-v2/icon` вышли трубы `rtIconPlace` и `rtGlyphPlace` для шаблонов и тип `TRtIconBy<TOld>`. Пункт, чей значок был обязательным полем `icon`, теперь задаётся любым из двух полей. Это `IRtSectionNav.Item`, `IRtPageBar.Action` и `IRtServiceLogo.IconItem` с `TRtIconBy<IRtIcon.Name>`, а также `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action` и `iconButton` пункта бокового меню с `TRtIconBy<string>`. Что это ломает — в разделе ломающих изменений ниже (RT-3872)
+- **rt:ui-kit-v2:** настройки выбора из списка читаются в порядке: строка на входе, имя на входе, строка настроек, имя настроек. Строка настроек берётся, пока приложение не задало вход-имя: имя во входе, даже равное умолчанию, сильнее настроек, а `null` снимает значок (RT-3872)
+
+### Code Refactoring
+
+- **rt:ui-kit-v2:** общие типы кита лежат в `models` внутри `core`, модель `rt-data-table` — во входе `@rt-tools/ui-kit-v2/data-table-model`; прежние импорты работают. Новые имена: `TRtLabelCase`, `TRtTooltipPlacement` и `TRtDataTableLook` в корне и в `core`, шесть имён модели таблицы в `data-table` (RT-2883)
+- **rt:ui-kit-v2:** новые `qa-dataid` в разметке; вид, классы и прежние имена не меняются. Выбор из списка: `select-label`, `select-readonly`, `select-option-label`, `select-toggle-space`, `select-clear-slot`, `select-clear-inline`. Выпадающий список: `dynamic-selector-foot`, `dynamic-selector-title`. Боковое меню: `side-menu-rail-title`, `side-menu-rail-icon`, `side-menu-panel-body`, `side-menu-sub-item-title`, `side-menu-sub-item-icon`, `side-menu-sub-item-match`. Кнопка-значок: `icon-button-indicator`. Правка на месте: `inline-edit-chip`, `inline-edit-middle`, `inline-edit-head`, `inline-edit-tail` (RT-2882)
+
+### Deprecations
+
+- **rt:ui-kit-v2:** `IRtDataTable`, `TRtDataTableFilters`, `ERtDataTableColumnType`, `ERtDataTableFilterType`, `ERtDataTableCellColor` и `RT_DATA_TABLE_PRESET_FROM_HOST` из `@rt-tools/ui-kit-v2/core` устарели: бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета (RT-2883)
+- **rt:ui-kit-v2:** старые входы значка устарели и снимаются задачей RT-3836, не раньше следующей минорной версии кита. Пустая строка на новом входе снимает значок там, где старый вход принимает `null`; у стрелок страниц, кнопки закрытия панели действий, кнопки очистки, кнопки меню, правки на месте, колокольчика, быстрого меню и заглушки чата она считается незаданной. Скрипт `migrations/rename-icon-names.mjs` входы не переписывает (RT-3084)
+- **rt:ui-kit-v2:** по стратегии `map-first` переход со старого входа на новый вид не меняет: глиф, равный имени кита, рисуется рисунком кита. По `font` имя кита, совпавшее с лигатурой (`check`, `close`, `search`, `history`, `home` и другие), после перехода рисуется шрифтом Material. Умолчания мест остаются рисунками кита до RT-3836 (RT-3084)
+- **rt:ui-kit-v2:** значок начала поля берёт размер и тон из `--rt-field-icon-size` и `--rt-field-icon-color`. Свойства `--rt-icon-step-sm` и `--rt-icon-color-muted`, заданные на предке поля, до этого значка больше не доходят (RT-3084)
+
+| Компонент                                                                                        | Старый вход            | Новый вход               |
+| ------------------------------------------------------------------------------------------------ | ---------------------- | ------------------------ |
+| `rt-icon`                                                                                        | `name`                 | `glyph`                  |
+| `rt-icon-button`, `rt-empty-state`, `[rtTab]`, `rt-menu-item`                                    | `icon`                 | `glyph`                  |
+| `rt-menu`, `rt-tag`, `rt-message`, `rt-notifications-bell`, `rt-kbd`                             | `icon`                 | `glyph`                  |
+| `[rtButton]`, `rt-speed-menu`                                                                    | `icon`                 | `glyph`                  |
+| `[rtButton]`                                                                                     | `loadingIcon`          | `loadingGlyph`           |
+| `rt-image-upload`                                                                                | `chooseIcon`           | `chooseGlyph`            |
+| `rt-tag`                                                                                         | `iconEnd`              | `endGlyph`               |
+| `rt-input`, `rt-select`, `rt-multiselect`, `rt-autocomplete`, `rt-input-number`                  | `iconLeft`             | `startGlyph`             |
+| `rt-input`                                                                                       | `iconRight`            | `endGlyph`               |
+| `rt-pagination`                                                                                  | `prevIcon`, `nextIcon` | `prevGlyph`, `nextGlyph` |
+| `rt-toggle-switch`                                                                               | `iconOn`, `iconOff`    | `onGlyph`, `offGlyph`    |
+| `rt-inline-edit`                                                                                 | `fieldIcon`            | `fieldGlyph`             |
+| `[rtTab]`, `rt-table`, `rt-tree`, `rt-draggable-tree`, `rt-tree-selector`, `rt-aside`, `rt-chat` | `emptyIcon`            | `emptyGlyph`             |
+| `rt-action-bar`, `rt-action-bar-holder`                                                          | `closeIcon`            | `closeGlyph`             |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `invitationIcon`       | `invitationGlyph`        |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `invitationButtonIcon` | `invitationButtonGlyph`  |
+| `rt-dynamic-selector`, `rt-dynamic-input`                                                        | `clearIcon`            | `clearGlyph`             |
+| `rt-thread-list`, `rt-ai-chat`                                                                   | `emptyPreviewIcons`    | `emptyPreviewGlyphs`     |
+
+- **rt:ui-kit-v2:** старые поля значка в данных и настройках кита устарели. Они снимаются не раньше следующей минорной версии после выпуска, в котором вышла RT-3872. Скрипт `migrations/rename-icon-names.mjs` поля не переписывает (RT-3872)
+- **rt:ui-kit-v2:** у `rt-action-bar` и `rt-toggle-button-group` при обоих заданных полях пункта теперь рисуется `glyph`, а не `icon`: одно правило для всех полей данных. Вид меняется только у пункта, где заданы оба поля; пустой `glyph` при заданном `icon` снимает значок (RT-3872)
+
+| Данные или настройка                                                   | Старое поле                         | Поле-строка                           |
+| ---------------------------------------------------------------------- | ----------------------------------- | ------------------------------------- |
+| `IRtSectionNav.Item`, `IRtPageBar.Action`, `IRtServiceLogo.IconItem`   | `icon`                              | `glyph`                               |
+| `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action`                    | `icon`                              | `glyph`                               |
+| `IRtSideMenu.Item` и его `iconButton`                                  | `icon`                              | `glyph`                               |
+| `IRtSplitButton.MenuItem`, `IRtPageHeader.Item`, `IRtPageHeader.Group` | `icon`                              | `glyph`                               |
+| `IRtActionBar.Action`, `IRtToggleButtonGroup.Option`                   | `icon`                              | `glyph` (был, теперь сильнее)         |
+| `IRtFilterControl.Option`, `IRtAsideHeader.Badge`                      | `icon`                              | `glyph`                               |
+| `IRtToaster.Toast`, `INotification.Payload`                            | `icon`                              | `glyph`                               |
+| `IRtChat.Message`                                                      | `dateIcon`                          | `dateGlyph`                           |
+| `IRtAiChat.LinkBlock`, `IRtAiChat.SourceItem`, схемы этих блоков       | `icon`                              | `glyph`                               |
+| токен значков severity тоста                                           | `RT_TOAST_SEVERITY_ICONS`           | `RT_TOAST_SEVERITY_GLYPHS`            |
+| `IRtSideMenuSettingsConfig`                                            | `icons`                             | `glyphs`                              |
+| `IRtKitConfig.DynamicSelector`                                         | `invitationButtonIcon`, `clearIcon` | `invitationButtonGlyph`, `clearGlyph` |
+
+### BREAKING CHANGES
+
+- **rt:ui-kit-v2:** `IRtSectionNav.Item`, `IRtPageBar.Action`, `IRtServiceLogo.IconItem`, `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action` и `iconButton` пункта бокового меню стали типами-объединениями `TRtIconBy`. Интерфейс приложения не может их расширить, а класс — реализовать: `interface X extends IRtSectionNav.Item` и `class X implements IRtPageBar.Action` перестают собираться, слияние объявлений тоже. Замена: `type X = IRtSectionNav.Item & { … }` (RT-3872)
+- **rt:ui-kit-v2:** у этих шести пунктов чтение `item.icon` даёт прежний тип поля или `undefined`. Код, который кладёт его в переменную типа имени без проверки, перестаёт собираться: проверьте `undefined` или читайте `glyph`. Данные, сохранённые приложением, это не трогает (RT-3872)
+
 # [0.60.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.59.0...rt-ui-kit-v2%400.60.0) (2026-12-09)
 
 - **RT-3916** Цитата в репликах чата и одна линия шапок списка и разговора ([#3927](https://github.com/Eyhenij/rt-tools/pull/3927))

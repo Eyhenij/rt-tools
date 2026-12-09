@@ -4,7 +4,7 @@
 
 ```html
 <rt-toolbar dense>
-    <ng-template rtToolbarLeft><rt-icon-button icon="arrow-left" ariaLabel="Назад" /></ng-template>
+    <ng-template rtToolbarLeft><rt-icon-button glyph="arrow-left" ariaLabel="Назад" /></ng-template>
     <ng-template rtToolbarCenter><h3>Заявка №12</h3></ng-template>
     <ng-template rtToolbarRight><rt-menu … /></ng-template>
 </rt-toolbar>

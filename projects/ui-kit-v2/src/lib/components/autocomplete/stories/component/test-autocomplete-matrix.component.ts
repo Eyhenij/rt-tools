@@ -9,7 +9,7 @@ import { IStoryState, STORY_FIELD_STATES, storyStateLabel } from '../../../../..
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
 import { RtIconComponent } from '../../../icon/rt-icon.component';
-import { IRtInput } from '../../../input/rt-input.model';
+import { IRtInput } from '../../../../models';
 import { RtAutocompleteComponent } from '../../rt-autocomplete.component';
 
 /** Страница выдуманных городов с номерами — длинный список для прокрутки до дна. */
@@ -114,7 +114,7 @@ function invalid(): FormControl<string | null> {
                                 <rt-autocomplete
                                     placeholder="Начните вводить город"
                                     [ariaLabel]="fillingCase.name"
-                                    [iconLeft]="fillingCase.iconLeft ? 'ico-search' : null"
+                                    [startGlyph]="fillingCase.iconLeft ? 'ico-search' : null"
                                     [suggestions]="suggestions"
                                     [displayWith]="displayWith"
                                     [formControl]="fillingCase.control" />
@@ -190,7 +190,7 @@ function invalid(): FormControl<string | null> {
                         @for (themeCase of themeCases; track themeCase.name) {
                             <rt-autocomplete
                                 placeholder="Начните вводить город"
-                                iconLeft="ico-search"
+                                startGlyph="ico-search"
                                 [ariaLabel]="themeCase.name"
                                 [disabled]="themeCase.disabled"
                                 [suggestions]="suggestions"
@@ -209,7 +209,7 @@ function invalid(): FormControl<string | null> {
                                 @for (themeCase of themeCases; track themeCase.name) {
                                     <rt-autocomplete
                                         placeholder="Начните вводить город"
-                                        iconLeft="ico-search"
+                                        startGlyph="ico-search"
                                         [ariaLabel]="themeCase.name"
                                         [disabled]="themeCase.disabled"
                                         [suggestions]="suggestions"

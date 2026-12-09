@@ -1,4 +1,4 @@
-import { TRtRadius } from '../../../lib/components/radius/rt-radius.model';
+import { TRtRadius } from '../../../lib/models';
 
 /** Столбец сетки: умолчание компонента или названный шаг. */
 export type TRtRadiusColumn = TRtRadius | null;

@@ -7,9 +7,8 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { IStoryState, STORY_FIELD_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
 import { RtFieldComponent } from '../../../field/rt-field.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon, IRtInput } from '../../../../models';
 import { RtInputComponent } from '../../rt-input.component';
-import { IRtInput } from '../../rt-input.model';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TInputMatrixPart = 'size' | 'type' | 'icons' | 'filling' | 'bordered' | 'appearance' | 'states' | 'presets' | 'themes';
@@ -133,8 +132,8 @@ function invalid(): FormControl<string> {
                             <ng-template let-iconCase>
                                 <rt-input
                                     [type]="iconCase.type"
-                                    [iconLeft]="iconCase.iconLeft"
-                                    [iconRight]="iconCase.iconRight"
+                                    [startGlyph]="iconCase.iconLeft"
+                                    [endGlyph]="iconCase.iconRight"
                                     [passwordToggle]="iconCase.passwordToggle"
                                     [ariaLabel]="iconCase.name"
                                     [formControl]="iconCase.control" />
@@ -228,7 +227,7 @@ function invalid(): FormControl<string> {
                         @for (themeCase of themeCases; track themeCase.name) {
                             <rt-input
                                 placeholder="Введите значение"
-                                iconLeft="ico-search"
+                                startGlyph="ico-search"
                                 [disabled]="themeCase.disabled"
                                 [ariaLabel]="themeCase.name"
                                 [formControl]="themeCase.control" />
@@ -245,7 +244,7 @@ function invalid(): FormControl<string> {
                                 @for (themeCase of themeCases; track themeCase.name) {
                                     <rt-input
                                         placeholder="Введите значение"
-                                        iconLeft="ico-search"
+                                        startGlyph="ico-search"
                                         [disabled]="themeCase.disabled"
                                         [ariaLabel]="themeCase.name"
                                         [formControl]="themeCase.control" />

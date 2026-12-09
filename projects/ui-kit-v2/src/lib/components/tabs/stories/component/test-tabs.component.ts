@@ -26,7 +26,7 @@ import { IRtTabs } from '../../rt-tabs.model';
             [sheet]="sheet">
             <ng-template rtTab="overview" label="Обзор">Сводка по договору</ng-template>
             <ng-template rtTab="members" label="Участники" [badge]="3">Список участников</ng-template>
-            <ng-template rtTab="history" label="История" icon="ico-listing">Журнал изменений</ng-template>
+            <ng-template rtTab="history" label="История" glyph="ico-listing">Журнал изменений</ng-template>
         </rt-tabs>
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,

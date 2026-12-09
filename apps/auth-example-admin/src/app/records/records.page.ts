@@ -74,7 +74,8 @@ export class RecordsPage {
             text: 'Yes, a late check-out is confirmed.',
             createdAt: new Date().toISOString(),
             dateLabel: SCHEDULED_LABEL,
-            dateIcon: 'clock',
+            // Часы на месте статуса отложенного ответа — значок строкой, как вход `glyph` значка кита.
+            dateGlyph: 'clock',
         },
     ];
     protected readonly draftPreview: WritableSignal<string> = signal<string>('');

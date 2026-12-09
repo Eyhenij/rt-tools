@@ -27,6 +27,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, RT_KIT_LABELS, rtKitLabel, RtSlotOutletDirective, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtEmptyStateComponent } from '@rt-tools/ui-kit-v2/empty-state';
 import {
     IRtSheetConfirmLabels,
@@ -41,6 +42,7 @@ import { IRtAsideFooterSheetNodes, RtAsideFooterComponent } from './footer/rt-as
 import { RtAsideHeaderComponent } from './header/rt-aside-header.component';
 import { RtAsideEmptyDirective } from './rt-aside-empty.directive';
 import { RtAsideContentDirective } from './rt-aside-content.directive';
+import { TRtAsideContentLayout, TRtAsideSize } from './rt-aside.model';
 import { IRtAsideNodeMove, RtAsideNodePlace } from './rt-aside-node-place';
 import { RT_ASIDE_SHEET, RtAsideSheet, TRtAsideSheetGesture } from './rt-aside-sheet';
 import { RtAsideSheetTabs } from './rt-aside-sheet-tabs';
@@ -61,23 +63,6 @@ const SHEET_GESTURES: Readonly<Record<TRtSheetCloseReason, TRtAsideSheetGesture>
     escape: 'escape',
     close: 'dismiss',
 };
-
-/**
- * Варианты ширины side-sheet:
- * - `sm` — 400px (`--rt-aside-width-sm`)
- * - `md` — 540px (`--rt-aside-width-md`, дефолт)
- * - `lg` — 720px (`--rt-aside-width-lg`)
- */
-export type TRtAsideSize = 'sm' | 'md' | 'lg';
-
-/**
- * Раскладка контентной зоны side-sheet:
- * - `default` — контентная зона сама скроллится при overflow (штатный режим);
- * - `tabs` — контент — это `rt-tabs`: внешняя зона перестаёт быть скроллером,
- *   полоса вкладок прибита, скроллится только контент активной вкладки
- *   (`rt-tabs__content`).
- */
-export type TRtAsideContentLayout = 'default' | 'tabs';
 
 /**
  * Презентационный styled-frame для side-sheet.
@@ -253,6 +238,12 @@ export class RtAsideComponent {
         (): boolean => this.requestError() !== null && this.requestError() !== undefined
     );
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     public readonly size: InputSignal<TRtAsideSize> = input<TRtAsideSize>('md');
     public readonly contentLayout: InputSignal<TRtAsideContentLayout> = input<TRtAsideContentLayout>('default');
     public readonly width: InputSignal<string | null> = input<string | null>(null);
@@ -291,11 +282,18 @@ export class RtAsideComponent {
         transform: booleanAttribute,
     });
 
-    /** Значок заглушки; `null` убирает его. */
+    /**
+     * Значок заглушки; `null` убирает его.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>('inbox');
 
     /** Заголовок заглушки; `null` и пустая строка оставляют подпись кита `uiEmptyTitle`. */
     public readonly emptyTitle: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Пояснение под заголовком заглушки; `null` — без него. */
     public readonly emptyDescription: InputSignal<string | null> = input<string | null>(null);

@@ -1,5 +1,6 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, WritableSignal, signal } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { RtSelectEmptyDirective } from './rt-select-empty.directive';
@@ -36,7 +37,7 @@ function openWith(withSlot: boolean): ComponentFixture<StatesHostComponent> {
 
 describe('RtSelectComponent — свой вид пустого', (): void => {
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-1291 — свой шаблон встаёт вместо строки «Нет вариантов»', (): void => {

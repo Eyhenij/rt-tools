@@ -32,7 +32,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { RtGlyphPlacePipe, RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import {
@@ -109,6 +109,7 @@ const BEM_BLOCK: string = 'rt-side-menu';
         RtScrollAreaHeaderDirective,
         RtTooltipDirective,
         RtSideMenuFavoritesComponent,
+        RtGlyphPlacePipe,
         RtSideMenuIconPipe,
         RtSideMenuSubItemComponent,
     ],

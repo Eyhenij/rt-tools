@@ -2,7 +2,7 @@ import { Meta, StoryObj } from '@storybook/angular';
 
 import { storySnapshotWidths } from '../../../../showcase/story-snapshot';
 import { storyPseudoParameters } from '../../../../showcase/story-states';
-import { IRtDataTable } from '../rt-data-table.model';
+import { IRtDataTable } from '../../data-table-model';
 import { TestRtDataTableMatrixComponent } from './component/test-data-table-matrix.component';
 import { ITestDataTableRow, TEST_DATA_TABLE_ICON_COLUMNS } from './component/test-data-table.rows';
 

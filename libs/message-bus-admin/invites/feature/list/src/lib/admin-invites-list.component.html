@@ -2,7 +2,7 @@
     <ng-template adminListToolbarRight>
         <button
             rtButton
-            icon="plus-circle"
+            glyph="plus-circle"
             type="button"
             qa-dataid="invites-create"
             [attr.aria-label]="createLabel()"
@@ -60,7 +60,7 @@
                 @if (row.canRevoke) {
                     <rt-menu-item
                         danger
-                        icon="times-circle"
+                        glyph="times-circle"
                         [confirmLabel]="revokeLabel()"
                         [confirmMessage]="row.revokeQuestion"
                         [confirmTitle]="revokeTitle()"

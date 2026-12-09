@@ -1,17 +1,18 @@
 # `rt-toggle-switch`
 
 ```html
-<rt-toggle-switch ariaLabel="Тёмная тема" size="md" iconOff="ico-sun" iconOn="ico-moon" [formControl]="darkTheme" />
+<rt-toggle-switch ariaLabel="Тёмная тема" size="md" offGlyph="ico-sun" onGlyph="ico-moon" [formControl]="darkTheme" />
 ```
 
-| вход                 | тип                    | умолчание |
-| -------------------- | ---------------------- | --------- |
-| `inputId`            | `string \| null`       | `null`    |
-| `ariaLabel`          | `string \| null`       | `null`    |
-| `label`              | `string \| null`       | `null`    |
-| `size`               | `'sm' \| 'md' \| 'lg'` | `'sm'`    |
-| `iconOff` / `iconOn` | `IRtIcon.Name \| null` | `null`    |
-| `disabled`           | `boolean`              | `false`   |
+| вход                   | тип                                                                                          | умолчание |
+| ---------------------- | -------------------------------------------------------------------------------------------- | --------- |
+| `inputId`              | `string \| null`                                                                             | `null`    |
+| `ariaLabel`            | `string \| null`                                                                             | `null`    |
+| `label`                | `string \| null`                                                                             | `null`    |
+| `size`                 | `'sm' \| 'md' \| 'lg'`                                                                       | `'sm'`    |
+| `offGlyph` / `onGlyph` | `string \| null`                                                                             | `null`    |
+| `iconOff` / `iconOn`   | `IRtIcon.Name \| null` — устарели: задайте `offGlyph` / `onGlyph`; снимаются задачей RT-3836 | `null`    |
+| `disabled`             | `boolean`                                                                                    | `false`   |
 
 Значение — `boolean` через `ControlValueAccessor`. Подпись на экране рисует только вход `label`.
 
@@ -30,6 +31,8 @@ unchecked» — для тумблера это точнее. Имя даёт в�
 
 ## Как этим пользоваться
 
+- Ошибку формы показывает [`rt-field`](../field/CONTEXT.md) с входом `choiceState`: текст, «\*» и
+  красный вид. Без входа вид прежний.
 - Умолчание размера — `sm`: он совпадает по высоте с плотными контролами формы, где тумблер
   стоит в одном ряду с текстом.
 - Достаточно одной из двух иконок, чтобы включился режим с иконками

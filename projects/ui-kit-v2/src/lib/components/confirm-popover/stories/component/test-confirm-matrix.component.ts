@@ -114,7 +114,7 @@ interface IConfirmContentCase {
             @case ('panel') {
                 <div class="app-confirm-matrix__panel-slot">
                     <rt-icon-button
-                        icon="ico-trash"
+                        glyph="ico-trash"
                         variant="danger"
                         ariaLabel="Отклонить заявку"
                         rtConfirmTitle="Отклонить заявку"

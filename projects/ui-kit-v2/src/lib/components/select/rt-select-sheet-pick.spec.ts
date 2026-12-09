@@ -1,3 +1,4 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ApplicationRef, ChangeDetectionStrategy, Component, Provider, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
@@ -16,7 +17,7 @@ const OPTIONS: ReadonlyArray<IRtSelect.Option<string>> = [
 ];
 
 /** Кнопка «×» шапки шторки: нажатие принимает кнопка внутри обёртки. */
-const CLOSE: string = '.rt-popover-sheet [qa-dataid="bottom-sheet-close"] button';
+const CLOSE: string = 'rt-popover-sheet [qa-dataid="bottom-sheet-close"] button';
 
 /** Подмена наблюдателя ширины: сам он в тестовой среде ничего не измеряет. */
 class BreakpointsStub {
@@ -96,17 +97,17 @@ function key<T>(fixture: ComponentFixture<T>, name: string): void {
 
 /** Подписи отмеченных карточек шторки. */
 function marked(): string[] {
-    return Array.from(document.querySelectorAll('.rt-popover-sheet .rt-select__option--selected')).map(
-        (card: Element): string => card.querySelector('.rt-select__option-label')?.textContent?.trim() ?? ''
+    return Array.from(document.querySelectorAll('rt-popover-sheet [qa-dataid="select-option"][aria-selected="true"]')).map(
+        (card: Element): string => card.querySelector('[qa-dataid="select-option-label"]')?.textContent?.trim() ?? ''
     );
 }
 
 function sheetShown(): boolean {
-    return document.querySelector('.rt-popover-sheet .rt-bottom-sheet--open') !== null;
+    return document.querySelector('[qa-dataid="popover-sheet"]')?.classList.contains('rt-bottom-sheet--open') ?? false;
 }
 
 function applyButton(): HTMLButtonElement | null {
-    return document.querySelector<HTMLButtonElement>('.rt-popover-sheet [qa-dataid="select-sheet-apply"]');
+    return document.querySelector<HTMLButtonElement>('rt-popover-sheet [qa-dataid="select-sheet-apply"]');
 }
 
 function question(): HTMLElement | null {
@@ -136,7 +137,7 @@ describe('Отметка в шторке выбора', (): void => {
     });
 
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((overlay: Element): void => overlay.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-1949 — касание в селекте только отмечает, «Применить» записывает', (): void => {
@@ -152,7 +153,7 @@ describe('Отметка в шторке выбора', (): void => {
         expect(marked()).toEqual(['Минск']);
         expect(changes).toEqual([]);
 
-        click(fixture, '.rt-popover-sheet [qa-dataid="select-sheet-apply"]');
+        click(fixture, 'rt-popover-sheet [qa-dataid="select-sheet-apply"]');
 
         expect(changes).toEqual(['msq']);
         expect(sheetShown()).toBe(false);
@@ -246,7 +247,7 @@ describe('Отметка в шторке выбора', (): void => {
         open(fixture);
         tapCard(fixture, 1);
         const search: HTMLInputElement | null = document.querySelector<HTMLInputElement>(
-            '.rt-popover-sheet [qa-dataid="select-filter"] input'
+            'rt-popover-sheet [qa-dataid="select-filter"] input'
         );
         if (search === null) {
             throw new Error('нет поиска');
@@ -289,7 +290,7 @@ describe('Отметка в шторке выбора', (): void => {
         expect(changes).toEqual([]);
 
         open(fixture);
-        click(fixture, '.rt-popover-sheet [qa-dataid="select-sheet-apply"]');
+        click(fixture, 'rt-popover-sheet [qa-dataid="select-sheet-apply"]');
 
         expect(sheetShown()).toBe(false);
         expect(changes).toEqual([]);
@@ -316,7 +317,7 @@ describe('Отметка в шторке выбора', (): void => {
 
         expect(beside.changes).toEqual(['msq']);
 
-        document.querySelectorAll('.cdk-overlay-container').forEach((overlay: Element): void => overlay.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
         const inSheet: IPickFixture = setup();
         open(inSheet.fixture);
         inSheet.width.setNarrow(false);
@@ -389,10 +390,12 @@ describe('Отметка в шторке выбора', (): void => {
         open(fixture);
 
         expect(sheetShown()).toBe(true);
-        expect(node('.rt-popover-sheet [qa-dataid="bottom-sheet-more"]')).not.toBeNull();
+        expect(node('rt-popover-sheet [qa-dataid="bottom-sheet-more"]')).not.toBeNull();
 
-        click(fixture, '.rt-popover-sheet [qa-dataid="bottom-sheet-more"] button');
+        click(fixture, 'rt-popover-sheet [qa-dataid="bottom-sheet-more"] button');
 
-        expect(node('[qa-dataid="bottom-sheet-more-screen"].rt-bottom-sheet--open [qa-dataid="select-more-body"]')).not.toBeNull();
+        const more: Element | null = document.querySelector('[qa-dataid="bottom-sheet-more-screen"]');
+        expect(more?.classList).toContain('rt-bottom-sheet--open');
+        expect(more?.querySelector('[qa-dataid="select-more-body"]')).not.toBeNull();
     });
 });

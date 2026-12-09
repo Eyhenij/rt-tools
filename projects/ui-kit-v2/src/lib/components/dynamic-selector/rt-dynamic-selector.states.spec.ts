@@ -1,5 +1,6 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, WritableSignal, signal } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { provideRouter } from '@angular/router';
 
@@ -80,7 +81,7 @@ async function openWith(patch: (host: StatesHostComponent) => void): Promise<THo
 
 describe('RtDynamicSelectorComponent — ошибка загрузки и свои виды', (): void => {
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((node: Element): void => node.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-1287 — на ошибке окно рисует вид ошибки вместо записей и прячет «Применить»', async (): Promise<void> => {

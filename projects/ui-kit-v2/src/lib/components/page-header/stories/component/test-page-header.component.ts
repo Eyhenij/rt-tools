@@ -33,7 +33,7 @@ export class TestRtPageHeaderComponent {
         {
             id: 'catalog',
             label: 'Справочники',
-            icon: 'book',
+            glyph: 'book',
             unread: true,
             columns: [
                 {

@@ -2,7 +2,7 @@
     @if (isReadonly()) {
         <span rtElem="readonly" qa-dataid="input-readonly" [rtMod]="{ empty: !displayText() }">{{ readonlyText() }}</span>
     } @else {
-        @if (iconLeft(); as left) {
+        @if (startPlace(); as left) {
             @if (iconLeftAction()) {
                 <rt-icon-button
                     rtElem="icon-left"
@@ -10,13 +10,14 @@
                     size="sm"
                     variant="ghost"
                     iconColor="muted"
-                    [icon]="left"
-                    [ariaLabel]="iconLeftTooltip() || left"
+                    [icon]="left.name"
+                    [glyph]="left.glyph"
+                    [ariaLabel]="iconLeftTooltip() || left.glyph || left.name || ''"
                     [tooltip]="iconLeftTooltip() ?? ''"
                     [disabled]="isIconLeftDisabled()"
                     (clicked)="iconLeftClick.emit($event)" />
             } @else {
-                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left" />
+                <rt-icon rtElem="icon-left" size="sm" color="muted" [name]="left.name" [glyph]="left.glyph" />
             }
         }
         @if (floatingLabel(); as label) {
@@ -83,7 +84,7 @@
                 (click)="togglePassword()">
                 <rt-icon size="sm" color="muted" [name]="passwordToggleIcon()" />
             </button>
-        } @else if (iconRight(); as right) {
+        } @else if (endPlace(); as right) {
             @if (iconRightAction()) {
                 <rt-icon-button
                     rtElem="icon-right"
@@ -91,13 +92,14 @@
                     size="sm"
                     variant="ghost"
                     iconColor="muted"
-                    [icon]="right"
-                    [ariaLabel]="iconRightTooltip() || right"
+                    [icon]="right.name"
+                    [glyph]="right.glyph"
+                    [ariaLabel]="iconRightTooltip() || right.glyph || right.name || ''"
                     [tooltip]="iconRightTooltip() ?? ''"
                     [disabled]="isIconRightDisabled()"
                     (clicked)="iconRightClick.emit($event)" />
             } @else {
-                <rt-icon rtElem="icon-right" size="sm" color="muted" [name]="right" />
+                <rt-icon rtElem="icon-right" size="sm" color="muted" [name]="right.name" [glyph]="right.glyph" />
             }
         }
     }

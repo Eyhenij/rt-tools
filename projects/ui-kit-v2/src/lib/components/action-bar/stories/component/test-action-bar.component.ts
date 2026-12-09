@@ -9,10 +9,10 @@ export type TActionBarKind = 'plain' | 'icons' | 'menu';
 const ACTIONS: Readonly<Record<TActionBarKind, readonly IRtActionBar.Action[]>> = {
     plain: [{ label: 'Скачать' }, { label: 'Перенести' }],
     icons: [
-        { label: 'Скачать', icon: 'ico-download' },
-        { label: 'Удалить', icon: 'trash', look: 'danger' },
+        { label: 'Скачать', glyph: 'ico-download' },
+        { label: 'Удалить', glyph: 'trash', look: 'danger' },
     ],
-    menu: [{ label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }],
+    menu: [{ label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] }],
 };
 
 /**

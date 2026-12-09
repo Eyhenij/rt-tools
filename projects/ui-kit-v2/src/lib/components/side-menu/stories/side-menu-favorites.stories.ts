@@ -94,7 +94,7 @@ export const SubMenuFavoritesMobile: TStory = {
 };
 
 /** Значки из настроек провайдера: крестик вместо корзины и точки вместо стрелки у ручки. */
-const CUSTOM_ICONS: IRtSideMenuSettingsConfig = { storageKey: SHOWCASE_KEY, icons: { remove: 'close', drag: 'ellipsis-v' } };
+const CUSTOM_ICONS: IRtSideMenuSettingsConfig = { storageKey: SHOWCASE_KEY, glyphs: { remove: 'close', drag: 'ellipsis-v' } };
 
 export const SubMenuFavoritesCustomIcons: TStory = {
     ...SubMenuFavoritesMobile,

@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, signal, WritableSignal } from '@ang
 import { ComponentFixture } from '@angular/core/testing';
 
 import { createRtFixture, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';
-import { IRtIcon } from '../icon/rt-icon.model';
+import { IRtIcon } from '../../models';
 import { RtTabDirective } from './rt-tab.directive';
 import { RtTabsComponent } from './rt-tabs.component';
 import { IRtTabs } from './rt-tabs.model';

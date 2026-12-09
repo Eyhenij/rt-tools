@@ -6,12 +6,13 @@
 <rt-notifications-bell ariaLabel="Уведомления" unreadLabel="Есть непрочитанные" [unread]="hasUnread()" (clicked)="openPanel()" />
 ```
 
-| вход          | тип       | умолчание |
-| ------------- | --------- | --------- |
-| `icon`        | `IRtIcon.Name` | `'bell'`  |
-| `unread`      | `boolean` | `false`   |
-| `ariaLabel`   | `string`  | `''`      |
-| `unreadLabel` | `string`  | `''`      |
+| вход          | тип                                                                  | умолчание |
+| ------------- | -------------------------------------------------------------------- | --------- |
+| `glyph`       | `string \| null` — `''` считается незаданным                         | `null`    |
+| `icon`        | `IRtIcon.Name` — устарел: задайте `glyph`; снимается задачей RT-3836 | `'bell'`  |
+| `unread`      | `boolean`                                                            | `false`   |
+| `ariaLabel`   | `string`                                                             | `''`      |
+| `unreadLabel` | `string`                                                             | `''`      |
 
 Выход: `clicked`.
 

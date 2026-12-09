@@ -37,6 +37,7 @@
                     } @else {
                         <span
                             rtElem="title"
+                            qa-dataid="dynamic-selector-title"
                             rtTooltipWhenTruncated
                             [rtMod]="{ nowrap: !titleWrap() }"
                             [rtTooltip]="titleWrap() ? '' : row.label">
@@ -120,7 +121,8 @@
                     rtElem="clear"
                     qa-dataid="dynamic-selector-clear"
                     size="sm"
-                    [icon]="clearIcon()"
+                    [icon]="clearPlace()?.name ?? null"
+                    [glyph]="clearPlace()?.glyph ?? null"
                     [radius]="buttonRadius()"
                     [iconColor]="clearDisabled() || disabled() ? 'muted' : 'danger'"
                     [ariaLabel]="clearLabel()"

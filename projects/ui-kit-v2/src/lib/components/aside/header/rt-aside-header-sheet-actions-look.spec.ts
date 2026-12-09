@@ -19,6 +19,8 @@ import { RtAsideHeaderComponent } from './rt-aside-header.component';
             <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
             <button rtButton asideActions qa-dataid="print-icon" type="button" label="Печать" icon="ico-print"></button>
             <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
+            <button rtButton asideActions qa-dataid="print-glyph" type="button" label="Печать" glyph="ico-print"></button>
+            <!-- eslint-disable-next-line @angular-eslint/template/elements-content -->
             <button rtButton asideActions qa-dataid="print-text" type="button" label="Печать"></button>
             <rt-icon-button asideHeaderContent qa-dataid="row" icon="ico-filter" ariaLabel="Отбор" />
         </rt-aside-header>
@@ -135,6 +137,7 @@ describe('RtAsideHeaderComponent — значки панели в шапке ш�
         const { fixture } = setup(true);
 
         expect(labelShown(fixture, 'print-icon')).toBe(false);
+        expect(labelShown(fixture, 'print-glyph')).toBe(false);
         expect(labelShown(fixture, 'print-text')).toBe(true);
     });
 

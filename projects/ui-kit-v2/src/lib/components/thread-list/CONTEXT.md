@@ -20,7 +20,7 @@
 
 Входы: `rows`, `activeId`, `searchPlaceholder`, `emptyText`, `emptyDescription`,
 `nothingFoundTitle`, `nothingFoundDescription`, `error`, `errorDescription`, `loading`, `fetching`,
-`hasMore`, `filtersActive`, `filtersChanged`, `filtersIndicator`, `sheet`, `emptyPreviewIcons`.
+`hasMore`, `filtersActive`, `filtersChanged`, `filtersIndicator`, `sheet`, `emptyPreviewGlyphs`.
 Выходы: `selectRow`, `openInNewTab`, `searchChange`, `loadMore`, `retry`, `filtersApply`,
 `filtersReset`, `filtersDiscard`.
 
@@ -75,8 +75,9 @@ let-filtered>` и `<ng-template rtThreadListError let-message let-retry="retry">
 
 ## Края
 
-- Пустой список рисует строки-превью по одной на значок из `emptyPreviewIcons` (по умолчанию
-  `user`, `users`, `user`); каждая вторая строка сдвинута модификатором `offset`.
+- Пустой список рисует строки-превью по одной на значок из `emptyPreviewGlyphs`, а без него —
+  из устаревшего `emptyPreviewIcons` (по умолчанию `user`, `users`, `user`); каждая вторая строка сдвинута модификатором `offset`. Пустой список
+  `emptyPreviewGlyphs` не рисует строк-превью.
 - Якорь догрузки (`rtInfiniteScroll`) появляется только при `hasMore`.
 - Кнопка фильтров рисуется, только если объявлен шаблон `[rtThreadListFilters]`;
   `filtersActive` рисует на ней точку, `filtersIndicator="false"` её гасит, а сброс в шторке
