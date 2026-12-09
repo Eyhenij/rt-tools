@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · hooks/skill-gate-rearm.sh · b3d83c40ca73 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/skill-gate-rearm.sh · b3d83c40ca73 · правится надстройкой, не здесь
 # rt-hook: SessionStart compact|clear
 # rt-start: 45 600
 # Re-arming the gate. SessionStart(compact|clear).
