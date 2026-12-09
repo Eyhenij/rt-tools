@@ -345,3 +345,23 @@ Then the step ends with a refusal naming the file, the story or the reference, w
 A red run does not call a frame it did not reach an orphan
 
 Covered by `tools/tests/visual-gate.test.sh`.
+
+### SC-UKV-2240 — an edit of comments in a step script shoots nothing
+
+Given a branch edits a script of the snapshot step under `tools/visual/` or `tools/shot/`, and every changed
+line is a comment or blank
+When the snapshot step asks for the touched stories
+Then the edit reaches no story. A line with code after the end of a comment, one code line among comments, a
+new or a deleted script is everything, as before
+
+Covered by `tools/tests/affected-stories.test.sh`.
+
+### SC-UKV-2241 — a scenario does not see the base the runner gives its commands
+
+Given the runner of the touched sets passes `RT_AFFECTED_BASE`, `RT_AFFECTED_HEAD` and `RT_SUITES_BASE` to
+the commands it starts
+When a set of `tools/tests/` runs under it
+Then the harness takes the three names away, and a scenario of the touched command judges its one-off tree,
+not the live branch; every name the runner gives stands in the harness, and every set of the directory reads it
+
+Covered by `tools/tests/suite-env.test.sh`.

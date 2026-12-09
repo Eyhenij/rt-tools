@@ -2,7 +2,7 @@
 name: task-delivery-loop-run
 kind: pattern
 rule: task-delivery-loop
-description: A pattern of the rule task-delivery-loop. Take it at each step of the loop of a task before the push. The ready-made calls: taking the task and the branch, the live check, the review rounds by a diff file, the commit as the machine account. The push set, the push and the PR — the pattern task-delivery-loop-ship.
+description: A pattern of the rule task-delivery-loop. Take it at each step of the loop of a task before the push. The ready-made calls: taking the task and the branch, the live check, the review rounds by a diff file, the commit as the machine account. The push and the PR — task-delivery-loop-ship.
 ---
 
 # Ready commands for the task delivery loop
