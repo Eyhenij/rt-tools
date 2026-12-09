@@ -274,6 +274,15 @@ export class RtTabsInk {
 
     #watch: ResizeObserver | null = null;
 
+    /** Слежение за `style` вкладок: перестановка через `order` (режим «Ещё» и любой код) размеры не меняет. */
+    #order: MutationObserver | null = null;
+
+    /** Вкладка, под которой полоса стояла при последнем выборе. */
+    #placedId: IRtTabs.Id | undefined;
+
+    /** Выбор сменился в этом кадре: перестановка вслед за ним переезжает с движением. */
+    #choosing: boolean = false;
+
     /** Где стоит полоса; `null` — не измерена, и полосу рисует сама вкладка. */
     public readonly box: WritableSignal<IInkBox | null> = signal<IInkBox | null>(null, { equal: sameInkBox });
 
@@ -302,12 +311,54 @@ export class RtTabsInk {
         // Новая вкладка в полосе — новый узел под слежение, новый выбор — новое место полосы.
         afterRenderEffect((): void => {
             tabs.visible();
-            this.#active();
+            const id: IRtTabs.Id | undefined = this.#active()?.id();
+            if (id !== this.#placedId) {
+                this.#placedId = id;
+                this.#choosing = true;
+                this.#win?.requestAnimationFrame((): void => {
+                    this.#choosing = false;
+                });
+            }
             this.#watchSizes();
+            this.#watchOrder();
             this.#place();
         });
 
-        inject(DestroyRef).onDestroy((): void => this.#watch?.disconnect());
+        inject(DestroyRef).onDestroy((): void => {
+            this.#watch?.disconnect();
+            this.#order?.disconnect();
+        });
+    }
+
+    /** Следит за `style` каждой вкладки по отдельности: свой узел полосы в слежение не попадает. */
+    #watchOrder(): void {
+        const list: HTMLElement | undefined = this.#list()?.nativeElement;
+
+        if (!list || typeof MutationObserver === 'undefined') {
+            return;
+        }
+
+        const order: MutationObserver = (this.#order ??= new MutationObserver((): void => this.#reorder()));
+        order.disconnect();
+        list.querySelectorAll<HTMLElement>('[data-tabitem]').forEach((node: HTMLElement): void =>
+            order.observe(node, { attributes: true, attributeFilter: ['style'] })
+        );
+    }
+
+    /**
+     * Вкладки переставлены. Вне кадра выбора выбранная вкладка на экране не сдвинулась — полоса встаёт
+     * под неё сразу, без проезда через ряд; движение возвращается со следующим кадром.
+     */
+    #reorder(): void {
+        if (this.#choosing) {
+            this.#place();
+            return;
+        }
+        if (sameInkBox(this.#measure(), untracked(this.box))) {
+            return;
+        }
+        this.animated.set(false);
+        this.#place();
     }
 
     /** Перевешивает слежение за размером на вкладки, что сейчас стоят в полосе. */
@@ -330,26 +381,31 @@ export class RtTabsInk {
 
     /** Ставит полосу под выбранную вкладку. Дробные размеры сохраняются: полоса ложится ровно по вкладке. */
     #place(): void {
+        const box: IInkBox | null = this.#measure();
+        this.box.set(box);
+
+        if (box && !untracked(this.animated)) {
+            this.#win?.requestAnimationFrame((): void => this.animated.set(true));
+        }
+    }
+
+    /** Место полосы под выбранной вкладкой в координатах содержимого полосы; `null` — вкладки нет. */
+    #measure(): IInkBox | null {
         const list: HTMLElement | undefined = this.#list()?.nativeElement;
         const id: IRtTabs.Id | undefined = this.#active()?.id();
         const tab: HTMLElement | null | undefined = id === undefined ? null : list?.querySelector<HTMLElement>(`[data-tabitem="${id}"]`);
 
         if (!list || !tab) {
-            this.box.set(null);
-            return;
+            return null;
         }
 
         const listBox: DOMRect = list.getBoundingClientRect();
         const tabBox: DOMRect = tab.getBoundingClientRect();
 
-        this.box.set({
+        return {
             x: tabBox.left - listBox.left - list.clientLeft + list.scrollLeft,
             bottom: tabBox.bottom - listBox.top - list.clientTop + list.scrollTop,
             width: tabBox.width,
-        });
-
-        if (!untracked(this.animated)) {
-            this.#win?.requestAnimationFrame((): void => this.animated.set(true));
-        }
+        };
     }
 }

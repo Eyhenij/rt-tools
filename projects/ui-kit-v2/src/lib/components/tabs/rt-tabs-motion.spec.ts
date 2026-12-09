@@ -217,4 +217,100 @@ describe('RtTabsComponent — движение при смене вкладки'
             expect(classesOf(el(fixture, '.rt-tabs__ink'))).toContain('rt-tabs__ink--invalid');
         });
     });
+
+    describe('SC-UKV-2240 — полоса идёт за перестановкой вкладок', (): void => {
+        const ownFrame: typeof window.requestAnimationFrame = window.requestAnimationFrame;
+        let frames: FrameRequestCallback[] = [];
+
+        beforeEach((): void => {
+            frames = [];
+            window.requestAnimationFrame = (callback: FrameRequestCallback): number => frames.push(callback);
+        });
+
+        afterEach((): void => {
+            window.requestAnimationFrame = ownFrame;
+        });
+
+        /** Следующий кадр: колбэки, заказанные до него, и отрисовка после них. */
+        function nextFrame(fixture: THostFixture): void {
+            const due: FrameRequestCallback[] = frames;
+            frames = [];
+            due.forEach((callback: FrameRequestCallback): void => callback(0));
+            fixture.detectChanges();
+        }
+
+        /** Прямоугольник вкладки — по её месту в ряду: `order` или порядок разметки, по 100 точек. */
+        function stubRects(fixture: THostFixture): HTMLElement[] {
+            const items: HTMLElement[] = Array.from(tabsHost(fixture).querySelectorAll<HTMLElement>('[data-tabitem]'));
+            items.forEach((item: HTMLElement, at: number): void => {
+                item.getBoundingClientRect = (): DOMRect => {
+                    const left: number = (item.style.order === '' ? at : Number(item.style.order)) * 100;
+
+                    return {
+                        left,
+                        right: left + 100,
+                        width: 100,
+                        top: 0,
+                        bottom: 40,
+                        height: 40,
+                        x: left,
+                        y: 0,
+                        toJSON: (): void => undefined,
+                    };
+                };
+            });
+
+            return items;
+        }
+
+        /** Перестановка стилем: `order` каждой вкладки по её месту в разметке. */
+        function reorder(items: HTMLElement[], orders: readonly number[]): void {
+            items.forEach((item: HTMLElement, at: number): void => {
+                item.style.order = String(orders[at]);
+            });
+        }
+
+        /** Колбэки наблюдателя приходят микрозадачей: после них отрисовка. */
+        async function settle(fixture: THostFixture): Promise<void> {
+            await Promise.resolve();
+            await Promise.resolve();
+            fixture.detectChanges();
+        }
+
+        function ink(fixture: THostFixture): HTMLElement {
+            return el(fixture, '.rt-tabs__ink')?.nativeElement as HTMLElement;
+        }
+
+        it('SC-UKV-2240 — перестановка без смены выбора ставит полосу под выбранную вкладку без движения', async (): Promise<void> => {
+            const fixture: THostFixture = setup();
+            const items: HTMLElement[] = stubRects(fixture);
+            nextFrame(fixture);
+            nextFrame(fixture);
+            expect(classesOf(ink(fixture))).toContain('rt-tabs__ink--animated');
+
+            reorder(items, [2, 0, 1]);
+            await settle(fixture);
+
+            expect(ink(fixture).style.translate.startsWith('200px')).toBe(true);
+            expect(classesOf(ink(fixture))).not.toContain('rt-tabs__ink--animated');
+
+            nextFrame(fixture);
+
+            expect(classesOf(ink(fixture))).toContain('rt-tabs__ink--animated');
+        });
+
+        it('SC-UKV-2240 — выбор, за которым карусель переставляет вкладки, оставляет полосе движение', async (): Promise<void> => {
+            const fixture: THostFixture = setup();
+            const items: HTMLElement[] = stubRects(fixture);
+            nextFrame(fixture);
+            nextFrame(fixture);
+
+            pick(fixture, 'c');
+            reorder(items, [2, 0, 1]);
+            await settle(fixture);
+
+            expect(ink(fixture).style.translate.startsWith('100px')).toBe(true);
+            expect(classesOf(ink(fixture))).toContain('rt-tabs__ink--animated');
+        });
+    });
 });

@@ -7,7 +7,7 @@ import { RtChipCarouselDirective } from './rt-chip-carousel.directive';
 const CHIP_PX: number = 100;
 const ROW_PX: number = 250;
 
-/** Ряд из трёх повторов по три чипа шириной 100 в окне шириной 250. */
+/** Ряд из пяти повторов по три чипа шириной 100 в окне шириной 250: средний повтор стоит с 600. */
 @Component({
     selector: 'rt-chip-carousel-host',
     template: `
@@ -21,7 +21,7 @@ const ROW_PX: number = 250;
     imports: [RtChipCarouselDirective],
 })
 class ChipCarouselHostComponent {
-    public readonly chips: readonly string[] = ['a', 'b', 'c', 'a', 'b', 'c', 'a', 'b', 'c'];
+    public readonly chips: readonly string[] = Array.from({ length: 15 }, (_: unknown, at: number): string => 'abc'[at % 3]);
     public readonly on: WritableSignal<boolean> = signal<boolean>(true);
     public readonly chosen: WritableSignal<number> = signal<number>(-1);
     public readonly carousel: Signal<RtChipCarouselDirective> = viewChild.required(RtChipCarouselDirective);
@@ -56,27 +56,35 @@ function setup(chosen: number, on: boolean = true): { fixture: ComponentFixture<
     return { fixture, row };
 }
 
+/** Прокрутка ряда до места, как её сообщает браузер. */
+function scrollTo(row: HTMLElement, left: number): void {
+    row.scrollLeft = left;
+    row.dispatchEvent(new Event('scroll'));
+}
+
 describe('RtChipCarouselDirective', (): void => {
     it('SC-UKV-1798 — ставит выбранный чип среднего повтора по центру ряда', (): void => {
         const { row }: { row: HTMLElement } = setup(1);
 
-        // Чип «b» среднего повтора стоит с 400 по 500: его центр 450 в середине окна 250.
-        expect(row.scrollLeft).toBe(450 - ROW_PX / 2);
+        // Чип «b» среднего повтора стоит с 700 по 800: его центр 750 в середине окна 250.
+        expect(row.scrollLeft).toBe(750 - ROW_PX / 2);
     });
 
-    it('SC-UKV-1798 — прокрутка в крайний повтор переносится на тот же чип среднего', (): void => {
+    it('SC-UKV-2241 — прокрутка в крайний повтор ничего не пишет, пока ряд не встал, и встаёт в средний по концу', (): void => {
         const { row }: { row: HTMLElement } = setup(1);
 
-        row.scrollLeft = 30;
-        row.dispatchEvent(new Event('scroll'));
+        scrollTo(row, 30);
+        scrollTo(row, 1300);
+        expect(row.scrollLeft).toBe(1300);
 
-        expect(row.scrollLeft).toBe(330);
+        row.dispatchEvent(new Event('scrollend'));
+        // От 1300 до дома 600 — больше двух повторов: ряд переносится на 600 назад, на тот же чип.
+        expect(row.scrollLeft).toBe(700);
     });
 
-    it('SC-UKV-1798 — плавный подъезд не переносится на полпути и берёт ближний повтор', (): void => {
+    it('SC-UKV-2241 — плавный подъезд берёт ближний из пяти повторов и встаёт в средний только в конце', (): void => {
         const { fixture, row }: { fixture: ComponentFixture<ChipCarouselHostComponent>; row: HTMLElement } = setup(0);
         const asked: number[] = [];
-        // Плавная прокрутка в окружении тестов не идёт: ряд встаёт сразу, как в конце движения.
         row.scrollTo = ((options: ScrollToOptions): void => {
             asked.push(options.left ?? 0);
         }) as typeof row.scrollTo;
@@ -84,40 +92,34 @@ describe('RtChipCarouselDirective', (): void => {
         fixture.componentInstance.chosen.set(2);
         fixture.detectChanges();
 
-        // От «a» среднего повтора (центр 350, прокрутка 225) ближний «c» — в первом повторе: центр 250.
-        expect(asked).toEqual([250 - ROW_PX / 2]);
+        // От «a» среднего повтора (прокрутка 525) ближний «c» — во втором повторе: центр 550.
+        expect(asked).toEqual([550 - ROW_PX / 2]);
 
-        // Пока ряд едет, прокрутка за половину повтора не переносится.
-        row.scrollLeft = 600;
-        row.dispatchEvent(new Event('scroll'));
-        expect(row.scrollLeft).toBe(600);
-
-        // Движение кончилось — ряд тихо встаёт на тот же чип среднего повтора.
+        scrollTo(row, 425);
+        expect(row.scrollLeft).toBe(425);
         row.dispatchEvent(new Event('scrollend'));
-        expect(row.scrollLeft).toBe(300);
+        expect(row.scrollLeft).toBe(725);
     });
 
-    it('SC-UKV-1798 — без события конца прокрутки ряд встаёт по тишине, и каждое движение ждёт её заново', (): void => {
+    it('SC-UKV-2241 — без события конца прокрутки ряд встаёт по тишине, а палец на ряду её ждёт', (): void => {
         jest.useFakeTimers();
         try {
-            const { fixture, row }: { fixture: ComponentFixture<ChipCarouselHostComponent>; row: HTMLElement } = setup(0);
-            row.scrollTo = (): void => undefined;
-            fixture.componentInstance.chosen.set(2);
-            fixture.detectChanges();
+            const { row }: { row: HTMLElement } = setup(0);
 
-            row.scrollLeft = 600;
-            row.dispatchEvent(new Event('scroll'));
-            jest.advanceTimersByTime(150);
-            // Второй выбор до тишины: ожидание первого не снимает его движение.
-            fixture.componentInstance.chosen.set(1);
-            fixture.detectChanges();
-            jest.advanceTimersByTime(150);
-            row.dispatchEvent(new Event('scroll'));
-            jest.advanceTimersByTime(150);
-            expect(row.scrollLeft).toBe(600);
+            row.dispatchEvent(new Event('touchstart'));
+            scrollTo(row, 30);
+            jest.advanceTimersByTime(400);
+            // Палец ещё держит ряд: перенос под ним сбил бы протяжку.
+            expect(row.scrollLeft).toBe(30);
 
-            jest.advanceTimersByTime(100);
-            expect(row.scrollLeft).toBe(300);
+            row.dispatchEvent(new Event('touchend'));
+            expect(row.scrollLeft).toBe(630);
+
+            scrollTo(row, 1300);
+            jest.advanceTimersByTime(199);
+            expect(row.scrollLeft).toBe(1300);
+            jest.advanceTimersByTime(1);
+            expect(row.scrollLeft).toBe(700);
         } finally {
             jest.useRealTimers();
         }
@@ -137,8 +139,8 @@ describe('RtChipCarouselDirective', (): void => {
         const { row }: { row: HTMLElement } = setup(1, false);
 
         expect(row.scrollLeft).toBe(0);
-        row.scrollLeft = 30;
-        row.dispatchEvent(new Event('scroll'));
+        scrollTo(row, 30);
+        row.dispatchEvent(new Event('scrollend'));
         expect(row.scrollLeft).toBe(30);
     });
 });

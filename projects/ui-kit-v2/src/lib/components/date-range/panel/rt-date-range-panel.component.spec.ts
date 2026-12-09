@@ -179,6 +179,21 @@ describe('RtDateRangePanelComponent', (): void => {
         expect(textOf(qa(fixture, 'date-range-summary'))).toBe('7 days');
     });
 
+    it('SC-UKV-2241 — в шторке ряд чипов повторён пять раз, и свой для чтения и Tab — средний повтор', (): void => {
+        const { fixture }: IPanel = setup({ sheet: true, value: { start: '2026-09-24', end: '2026-09-30' } });
+        const chips: HTMLElement[] = Array.from(
+            (fixture.nativeElement as HTMLElement).querySelectorAll('[rtElem="preset"], .rt-date-range-panel__preset')
+        );
+        const own: number[] = chips.flatMap((chip: HTMLElement, at: number): number[] =>
+            chip.getAttribute('aria-hidden') === null ? [at] : []
+        );
+        const copy: number = chips.length / 5;
+
+        expect(chips.length).toBeGreaterThan(5);
+        expect(Number.isInteger(copy)).toBe(true);
+        expect(own).toEqual(Array.from({ length: copy }, (_: unknown, at: number): number => 2 * copy + at));
+    });
+
     it('SC-UKV-2103 — в узком окне всплывающая панель показывает один месяц и листает по одному, варианты колонкой', (): void => {
         const { fixture }: IPanel = setup({ single: true, value: { start: '2026-10-12', end: '2026-10-15' } });
         const host: HTMLElement = fixture.nativeElement as HTMLElement;

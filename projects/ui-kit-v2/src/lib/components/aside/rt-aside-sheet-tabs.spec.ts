@@ -1,6 +1,6 @@
-import { RtAsideSheetTabs, rtWrapStep, rtWrapTarget } from './rt-aside-sheet-tabs';
+import { RtAsideSheetTabs } from './rt-aside-sheet-tabs';
 
-/** Ряд вкладок с раскладкой по порядку: в jsdom раскладки нет, место вкладки считает подмена. */
+/** Ряд вкладок с раскладкой по разметке: в jsdom раскладки нет, место вкладки считает подмена. */
 interface ITabsRow {
     readonly list: HTMLElement;
     readonly items: HTMLElement[];
@@ -11,7 +11,7 @@ function rect(left: number, width: number): DOMRect {
     return { left, width, right: left + width, top: 0, bottom: 0, height: 0, x: left, y: 0 } as DOMRect;
 }
 
-/** Ряд из вкладок одной ширины в окне `client`; выбрана вкладка `selected`. */
+/** Ряд из вкладок одной ширины в окне `client`; выбрана вкладка `selected`; прокрутку держит запас ряда. */
 function tabsRow(count: number, width: number, client: number, selected: number): ITabsRow {
     const list: HTMLElement = document.createElement('div');
     const items: HTMLElement[] = Array.from({ length: count }, (_: unknown, at: number): HTMLElement => {
@@ -23,9 +23,9 @@ function tabsRow(count: number, width: number, client: number, selected: number)
         return item;
     });
     const row: ITabsRow = { list, items, scrollLeft: 0 };
-    const room: number = count * width - client;
+    const room: number = Math.max(count * width - client, 0);
     Object.defineProperty(list, 'clientWidth', { get: (): number => client });
-    Object.defineProperty(list, 'scrollWidth', { get: (): number => count * width });
+    Object.defineProperty(list, 'scrollWidth', { get: (): number => Math.max(count * width, client) });
     Object.defineProperty(list, 'scrollLeft', {
         get: (): number => row.scrollLeft,
         set: (value: number): void => {
@@ -33,65 +33,96 @@ function tabsRow(count: number, width: number, client: number, selected: number)
         },
     });
     jest.spyOn(list, 'getBoundingClientRect').mockReturnValue(rect(0, client));
-    items.forEach((item: HTMLElement): void => {
-        const place: () => number = (): number => Number(item.style.order || item.dataset['tabitem']) * width - row.scrollLeft;
-        jest.spyOn(item, 'getBoundingClientRect').mockImplementation((): DOMRect => rect(place(), width));
-        Object.defineProperty(item, 'offsetWidth', { get: (): number => width });
+    items.forEach((item: HTMLElement, at: number): void => {
+        jest.spyOn(item, 'getBoundingClientRect').mockImplementation((): DOMRect => rect(at * width - row.scrollLeft, width));
     });
     document.body.appendChild(list);
 
     return row;
 }
 
-function selectedLeft(row: ITabsRow): number {
-    return row.items.find((item: HTMLElement): boolean => item.querySelector('[aria-selected="true"]') !== null)?.getBoundingClientRect()
-        .left as number;
+function orders(row: ITabsRow): string[] {
+    return row.items.map((item: HTMLElement): string => item.style.order);
 }
 
-describe('Ряд вкладок шторки панели — перестановка у края', (): void => {
+describe('Ряд вкладок шторки панели — обычная прокрутка, как в iOS', (): void => {
     afterEach((): void => {
         document.body.innerHTML = '';
     });
 
-    it('SC-UKV-1832 — край ряда ставит перестановку: левый — вперёд, правый — назад, середина — никакой', (): void => {
-        expect(rtWrapStep({ left: 0, client: 263, scroll: 353 })).toBe(1);
-        expect(rtWrapStep({ left: 90, client: 263, scroll: 353 })).toBe(-1);
-        expect(rtWrapStep({ left: 40, client: 263, scroll: 353 })).toBe(0);
+    it('SC-UKV-2242 — ряд, который не влазит, ставит выбранную вкладку в середину прокруткой, порядок не трогает', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 2);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+
+        tabs.attach(row.list);
+
+        // Середина вкладки 2 — 250, середина окна — 150: ряд прокручен на 100.
+        expect(row.scrollLeft).toBe(100);
+        expect(row.list.classList).toContain('rt-aside__tabs--overflow');
+        expect(orders(row)).toEqual(['', '', '', '', '']);
+        tabs.detach();
     });
 
-    it('SC-UKV-1832 — прокрутка держит выбранную вкладку на месте, пока лежит в запасе прокрутки ряда', (): void => {
-        expect(rtWrapTarget({ left: 0, client: 300, scroll: 500 }, 100)).toBe(100);
-        // Запас 90 меньше ширины вкладки 117,7: удержать её нельзя, и прыжка на 28 быть не должно.
-        expect(rtWrapTarget({ left: 0, client: 263.1, scroll: 353.1 }, 117.7)).toBeNull();
+    it('SC-UKV-2242 — последняя вкладка не встаёт в середину: ряд останавливается у своего конца', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 4);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+
+        tabs.attach(row.list);
+
+        expect(row.scrollLeft).toBe(200);
+        expect(orders(row)).toEqual(['', '', '', '', '']);
+        tabs.detach();
     });
 
-    it('SC-UKV-1832 — ряд у левого края переставляет крайнюю вкладку, а выбранная остаётся на месте', (): void => {
+    it('SC-UKV-2242 — ряд, который влазит, не затенён и не прокручен', (): void => {
+        const row: ITabsRow = tabsRow(3, 90, 300, 2);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+
+        tabs.attach(row.list);
+
+        expect(row.scrollLeft).toBe(0);
+        expect(row.list.classList).not.toContain('rt-aside__tabs--overflow');
+        tabs.detach();
+    });
+
+    it('SC-UKV-2241 — протяжка и инерция до левого края не пишут ни порядок, ни прокрутку', (): void => {
         const row: ITabsRow = tabsRow(5, 100, 300, 2);
         const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
         tabs.attach(row.list);
         row.scrollLeft = 0;
-        const before: number = selectedLeft(row);
 
+        row.list.dispatchEvent(new Event('touchstart'));
         row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('touchend'));
+        row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
 
-        expect(row.scrollLeft).toBe(100);
-        expect(selectedLeft(row)).toBe(before);
+        expect(row.scrollLeft).toBe(0);
+        expect(orders(row)).toEqual(['', '', '', '', '']);
         tabs.detach();
     });
 
-    it('SC-UKV-1832 — запас прокрутки меньше вкладки: ряд стоит у края, выбранная вкладка не прыгает', (): void => {
-        const row: ITabsRow = tabsRow(3, 117.7, 263.1, 1);
+    it('SC-UKV-2241 — ряд, вставший у правого края, там и стоит: перестановки нет', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 2);
         const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
         tabs.attach(row.list);
-        row.scrollLeft = 0;
-        const orders: string[] = row.items.map((item: HTMLElement): string => item.style.order);
-        const before: number = selectedLeft(row);
+        row.scrollLeft = 200;
 
         row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
 
-        expect(row.scrollLeft).toBe(0);
-        expect(selectedLeft(row)).toBe(before);
-        expect(row.items.map((item: HTMLElement): string => item.style.order)).toEqual(orders);
+        expect(row.scrollLeft).toBe(200);
+        expect(orders(row)).toEqual(['', '', '', '', '']);
         tabs.detach();
+    });
+
+    it('SC-UKV-1832 — отпущенный ряд снимает затенение краёв', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 2);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+        tabs.attach(row.list);
+
+        tabs.detach();
+
+        expect(row.list.classList).not.toContain('rt-aside__tabs--overflow');
     });
 });

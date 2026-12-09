@@ -206,8 +206,39 @@ chevron brings the panel's content back
 Given a window 375 points wide and a panel in the tabs layout
 When the panel opens
 Then the strip of tabs stands right under the header of the sheet and the content of a tab scrolls
-under it; a strip wider than the sheet scrolls round with faded edges and the selected tab in its
-centre, and a strip that fits keeps the order of its tabs with no fade
+under it; a strip wider than the sheet scrolls sideways in the order of its tabs with faded edges,
+and a strip that fits keeps the order of its tabs with no fade
+
+### SC-UKV-2240 — the selection line follows the selected tab when the tabs are reordered
+
+Given a strip of tabs whose items change their order by a style, as the «More» mode of the strip does
+When the order changes and the selected tab moves
+Then the selection line stands under the selected tab at once, without sliding through the row;
+when a tab is chosen and the order changes with it, the line slides to it as before
+
+Covered: `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts`.
+
+### SC-UKV-2241 — a row of the sheet is not moved while a finger drives it or it coasts
+
+Given a phone and a scrolling row of the sheet: the tabs of a panel or the presets of the period sheet
+When a finger flicks the row and lifts, and the row coasts
+Then the row coasts and stops by itself, every item stays drawn, and nothing writes its scroll or its
+order meanwhile; the presets then move round to the same view, a finger held on the row puts that
+move off until it lifts, and the tabs stay where the row stopped
+
+Covered: `projects/ui-kit-v2/src/lib/util/scroll-rest.spec.ts`,
+`projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts` and
+`projects/ui-kit-v2/src/lib/components/date-range/panel/rt-chip-carousel.directive.spec.ts`.
+
+### SC-UKV-2242 — the tab row of the sheet scrolls like a native iOS row
+
+Given a window 375 points wide and a panel in the tabs layout whose strip is wider than the sheet
+When the panel opens, or a tab is chosen
+Then the tabs keep the order of their markup, the selected tab comes to the middle of the row as far
+as the row allows, the last tab stands at the end of the row, and a flick to an edge bounces and stops
+there; a strip that fits is neither scrolled nor faded
+
+Covered: `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-tabs.spec.ts`.
 
 ### SC-UKV-1833 — with reduced motion the panel sheet appears without sliding
 

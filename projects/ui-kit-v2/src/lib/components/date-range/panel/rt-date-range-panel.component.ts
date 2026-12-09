@@ -206,8 +206,8 @@ export class RtDateRangePanelComponent {
         }));
     });
 
-    /** Повторы ряда чипов: в шторке ряд — карусель по кругу и повторён трижды, средний повтор — свой. */
-    protected readonly presetCopies: Signal<readonly number[]> = computed((): readonly number[] => (this.sheet() ? [0, 1, 2] : [1]));
+    /** Повторы ряда чипов: в шторке ряд — карусель, повторён пять раз до запаса смахиванию; средний, №1 — свой. */
+    protected readonly presetCopies: Signal<readonly number[]> = computed((): readonly number[] => (this.sheet() ? [-1, 0, 1, 2, 3] : [1]));
     protected readonly chosenPreset: Signal<number> = computed((): number =>
         this.presets().findIndex((item: IPresetView): boolean => item.chosen)
     );

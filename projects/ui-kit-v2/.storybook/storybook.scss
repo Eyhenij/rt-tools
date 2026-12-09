@@ -99,6 +99,13 @@ body {
     --rt-field-filled-container-color: #49454e;
 }
 
+/* Открытая шторка в ящике витрины стоит от ящика абсолютно, а не прибитой к окну. Блок-контейнер тот
+   же — ящик, и вид не меняется. Прибитую шторку в ящике с `contain: paint` Safari на iOS ловит пальцем
+   только там, где ящик стоял до прокрутки страницы: в нижних ячейках касания до неё не доходили. */
+[rtstoryownsheetstack] > .rt-bottom-sheet {
+    position: absolute;
+}
+
 [data-showcase-material-theme='violet'] [data-theme='light'] {
     --rt-sys-primary: #7d00fa;
     --rt-sys-primary-container: #ecdcff;
