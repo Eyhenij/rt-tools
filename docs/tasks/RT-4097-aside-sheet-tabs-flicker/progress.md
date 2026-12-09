@@ -60,6 +60,12 @@ the fix the same stops gave 78.7 and 163.1.
 - stop 7: offset 0
 - stop 8: offset 0
 
+The same story in Safari on the iPhone 18 Pro simulator (iOS 27.2), driven by a finger: three
+swipes — to the right edge, to the left edge, to the right edge again — each wrapped the row, and on
+every screenshot the line stands under the selected «Бронирования». Before the fix the same swipe
+left the line under «Документы». The owner's word 09.12: «заппускай правки в эмуляции телефона а не
+в хроме так протекло много багов» — the simulator is the acceptance, the Chrome numbers back it.
+
 ## Sessions
 
 ### 2026-12-09
