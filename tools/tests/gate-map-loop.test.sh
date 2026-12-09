@@ -87,6 +87,12 @@ report "opening after xargs demands task-delivery-loop-run" "$(rules bash "echo 
 report "opening in backticks demands task-delivery-loop-run" "$(rules bash "x=\`$H pr create\`" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "opening after && demands task-delivery-loop-run" "$(rules bash "x && $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "opening after a loop do demands task-delivery-loop-run" "$(rules bash "for i in 1; do $H pr create; done" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "a message naming the opening after if demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"fix: retry if $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "a message naming the opening after do demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"docs: tell it to do $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "a message naming the opening after eval demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"docs: eval $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "a message naming the opening after ! demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"fix! $H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "opening inside bash -lc demands task-delivery-loop-run" "$(rules bash "bash -lc \"$H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening inside while do demands task-delivery-loop-run" "$(rules bash "while false; do $H pr create; done" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "a message naming the opening after a word demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"docs: run $H pr create later\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
 report "opening on the next line of a token prefix demands task-delivery-loop-run" "$(rules bash "test -s f && GH_TOKEN=\"\$(cat f)\" \\
     /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1

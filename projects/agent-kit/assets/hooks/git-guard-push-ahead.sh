@@ -58,7 +58,10 @@ done
     exit "$not_started"
 }
 # shellcheck disable=SC1091
-. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null
+. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null || {
+    printf 'push ahead: the helper push-ahead-run.sh is not laid out\n' >&2
+    exit "$not_started"
+}
 command -v rt_push_checks >/dev/null 2>&1 || {
     printf 'push ahead: the tree profile declares no rt_push_checks\n' >&2
     exit "$not_started"

@@ -55,6 +55,18 @@
 - `product-strategist` 3 — ссылка и новый каталог: новый каталог держит сценарий `Write docs/new/draft.md`, ссылки разбирает `pwd -P`.
 - Три расхождения `git-guard-delivery.sh:pr_create_wrong_base` в прогоне `qa-engineer`: охрана в ветке не менялась, у меня её строки сходятся (28, mismatch 0) — зависимость от сети.
 
+### Второй круг ревью
+
+`review-path.mjs --round-two --serious 5` — нужен. Те же три экземпляра прочли правки первого круга (`7a3567be6..HEAD`); `qa-engineer` прочёл дифф заново после 4e9be4237: `PLAN-DIFF 60837b80… 51eac787… match`. Блокеров нет у всех трёх.
+
+Подтверждены и исправлены (все низкие):
+- **Слово перед вызовом в тексте коммита** (`qa-engineer` 1, `goal-critic` 1, `product-strategist` 1): `!`, `then`, `do`, `else`, `if`, `eval` считаются головой команды, только когда сами стоят после начала строки или разделителя; сценарии на `if`, `do`, `eval`, `!` в тексте коммита дают 0.
+- **`bash -lc "…"`** (`goal-critic` 2): `-[a-z]*c` вместо `-c`; сценарий есть.
+- **Набор без помощника** (`qa-engineer` 2, `goal-critic` 4, `product-strategist` 3): `git-guard-push-ahead.sh` отказывает с кодом 3 «the helper push-ahead-run.sh is not laid out», как для файла меток.
+- **Первый вызов чтения ещё без вывода** (`goal-critic` 3, `product-strategist` 5): вызов канонического чтения без вывода в незаконченной записи считается идущим; сценарий SC-AK-2545. `gate-map-loop` 175 ok, `cause-steps` 27 ok.
+
+Принято без правки: два вызова `git rev-parse` на правку (`goal-critic` 5, `product-strategist` 4) — цена того, что охрана судит копию по пути.
+
 ## Sessions
 
 ### 2026-12-09

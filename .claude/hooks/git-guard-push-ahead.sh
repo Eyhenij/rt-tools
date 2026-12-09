@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 2395963d5ee7 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/git-guard-push-ahead.sh · 1547e719a078 · правится надстройкой, не здесь
 # The push set run ahead of the push: every check of `rt_push_checks <base>`, a green mark for each
 # that passed. The push guard then reads the marks instead of running the steps again.
 #
@@ -59,7 +59,10 @@ done
     exit "$not_started"
 }
 # shellcheck disable=SC1091
-. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null
+. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null || {
+    printf 'push ahead: the helper push-ahead-run.sh is not laid out\n' >&2
+    exit "$not_started"
+}
 command -v rt_push_checks >/dev/null 2>&1 || {
     printf 'push ahead: the tree profile declares no rt_push_checks\n' >&2
     exit "$not_started"
