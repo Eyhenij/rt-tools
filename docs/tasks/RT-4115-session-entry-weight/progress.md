@@ -2,7 +2,7 @@
 
 ## Where we stand
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 3 — измеритель видит весь вход
 - **Done:** разбор эпика перенесён в папку задачи, план одобрен владельцем 09.12 (отпечаток a247977d)
 - **Next step:** шаг 1.1 — `entryTexts` считает весь вход, наборы несут SC-AK-2535…SC-AK-2540
@@ -10,9 +10,9 @@
 
 ## Steps
 
-- [>] 1.1 `entryTexts` считает `CLAUDE.md`, правила и команды по `skillOverrides` обеих настроек, роли и вывод хуков старта; наборы несут SC-AK-2535…SC-AK-2540 и запись файла в SC-AK-620
-- [ ] 1.2 Спека `context-cost` закрывает Q-3 и несёт сценарии SC-AK-2535…SC-AK-2540
-- [ ] 1.3 База снята до урезания: знаки нового измерителя и токены первого ответа свежей сессии `RT_START_HANDOFF=0 claude -p --strict-mcp-config --output-format stream-json --verbose`, тем же вызовом, что в шаге 3.1; строка «База входа» и вес местных хуков записаны в прогресс
+- [x] 1.1 `entryTexts` считает `CLAUDE.md`, правила и команды по `skillOverrides` обеих настроек, роли и вывод хуков старта; наборы несут SC-AK-2535…SC-AK-2540 и запись файла в SC-AK-620
+- [x] 1.2 Спека `context-cost` закрывает Q-3 и несёт сценарии SC-AK-2535…SC-AK-2540
+- [>] 1.3 База снята до урезания: знаки нового измерителя и токены первого ответа свежей сессии `RT_START_HANDOFF=0 claude -p --strict-mcp-config --output-format stream-json --verbose`, тем же вызовом, что в шаге 3.1; строка «База входа» и вес местных хуков записаны в прогресс
 - [ ] 2.1 Хук карты хода держит карту в пределах `RT_START_MAP`, при нуле даёт её путь; набор несёт SC-AK-2541…SC-AK-2543
 - [ ] 2.2 Описание каждой роли — пакета и дерева — не длиннее 100 знаков и называет случай, когда её зовут; раскладка пересобрана
 - [ ] 2.3 Спека `start-output` называет `RT_START_MAP`, спека `context-cost` — сценарии SC-AK-2541…SC-AK-2543; закоммиченная раскладка совпадает с пакетом
@@ -25,6 +25,15 @@
 ## Decisions along the way
 
 - **База токенов снята до плана** — `claude -p --output-format json` на коммите разбора 09.12 дал 58 560 токенов входа (34 985 записи в кэш, 23 573 чтения из кэша, 2 нового входа) — сумма всех ходов. Одобренный план берёт базу заново в шаге 1.3, по первому ответу. Affected stage of the plan: 1, 3.
+
+- **Проверка шага 1.1 заменена:** `set -o pipefail; pnpm exec nx test @rt-tools/agent-kit --testFile=src/lib/cost.spec.ts >/dev/null 2>&1 && grep -oE 'SC-AK-(253[5-9]|2540)' projects/agent-kit/src/lib/cost.spec.ts | sort -u | wc -l | tr -d ' '` → = 6
+- **Проверка шага 1.2 заменена:** `set -o pipefail; grep -oE '^### SC-AK-(253[5-9]|2540)' docs/specs/agent-kit/context-cost/scenarios.md | sort -u | wc -l | tr -d ' '` → = 6
+- **Проверка шага 2.1 заменена:** `set -o pipefail; bash projects/agent-kit/tests/turn-entry-load.test.sh >/dev/null 2>&1 && grep -oE 'SC-AK-254[1-3]' projects/agent-kit/tests/turn-entry-load.test.sh | sort -u | wc -l | tr -d ' '` → = 3
+- **Проверка шага 2.2 заменена:** `node -e 'const fs=require("fs");const d=".claude/agents";const l=fs.readdirSync(d).map(f=>(fs.readFileSync(d+"/"+f,"utf8").match(/^description:(.*(?:\n[ \t]+.*)*)/m)||[,""])[1].replace(/^\s*[>|][-+]?/,"").replace(/\s+/g," ").trim().length);console.log(Math.max(...l))'` → <= 100
+- **Проверка шага 2.3 заменена:** `set -o pipefail; pnpm -s run agent-kit:check >/dev/null 2>&1 && grep -l 'RT_START_MAP' .claude/hooks/turn-entry-load.sh docs/specs/agent-kit/start-output/spec.md | wc -l | tr -d ' '` → = 2
+- **Проверка шага 3.2 заменена:** `grep -c '^| 1 .*RT-4115' docs/plans/step-engine.md` → >= 1
+- **`projects/agent-kit/src/lib/start-ceilings.ts` превышение: плюс 12 против плюс 8** — разбор места и потолка получил свой тип `IStartDeclaration` с описанием: место и потолок читают и проверка раскладки, и измеритель, и тип без имени повторялся бы в обоих. Affected stage of the plan: 1.
+- **Почему заменены шесть проверок** — в плане ожидаемое число стоит в обратных кавычках, и движок читает `` `= 6` `` как строку, а не как числовое сравнение (`tools/task-flow/flow.js`, формы `line` и `number`): на шаге 1.1 он получил 6 и не засчитал. Команды те же, меняется только форма ожидаемого.
 
 - **Цена:** —
 - **Отменено:** нет

@@ -13,15 +13,32 @@
  * прямо: число сравнимо только само с собой, и вопрос «дешевле ли та же мысль на другой
  * письменности» этим счётом не решается — в символах письменности равны.
  */
-import { execFileSync } from 'node:child_process';
 import { Dirent, existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
+
+import { IStartOutput, startOutput } from './entry-start.js';
+import { readSettings, SETTINGS_LOCAL_PATH, SETTINGS_PATH } from './hooks-map.js';
 
 /** Чем считано. Стоит рядом с числами: снятое иначе с этим несравнимо. */
 const COUNTED_BY: string = 'символы и байты, счёт на месте';
 
-/** Хуки старта захода, чей вывод заход получает целиком. */
-const ENTRY_HOOKS: readonly string[] = ['glossary-load', 'turn-entry-load', 'constitution-index'];
+/** Строка списка правил и команд по значению `skillOverrides`: что хост показывает заходу. */
+const LISTED: Readonly<Record<string, (name: string, description: string) => string>> = {
+    on: (name: string, description: string): string => `${name}: ${description}`,
+    'name-only': (name: string): string => name,
+    'user-invocable-only': (): string => '',
+    off: (): string => '',
+};
+
+/** Части входа: `CLAUDE.md` корня, правила и команды по `skillOverrides`, роли, ответ хуков старта. */
+export interface IEntryParts {
+    readonly claudeMd: number;
+    readonly rules: number;
+    readonly agents: number;
+    readonly start: number;
+}
+
+type TEntryPart = keyof IEntryParts;
 
 export interface IWeighed {
     /** Что взвешено — строкой для человека. */
@@ -32,11 +49,16 @@ export interface IWeighed {
     readonly bytes: number;
 }
 
+/** Вход в работу вместе с весом каждой его части в символах. */
+export interface IEntry extends IWeighed {
+    readonly parts: IEntryParts;
+}
+
 export interface ICost {
     /** Чем считано: без этого имени число несравнимо со снятым вчера. */
     readonly countedBy: string;
     /** Что заход получает до первой своей правки. */
-    readonly entry: IWeighed;
+    readonly entry: IEntry;
     /** Одно правило вместе со спутником — столько стоит решение, которое его задело. */
     readonly rule: IWeighed;
     /** Все законы, правила и паттерны разом. Ни один заход столько не грузит; число про рост. */
@@ -49,14 +71,6 @@ export class CostUnavailableError extends Error {
         super(`цену посчитать не на чем: ${reason}`);
         this.name = 'CostUnavailableError';
     }
-}
-
-/** Описание правила — единственное, что агент видит, решая, грузить его или нет. */
-function descriptionOf(file: string): string {
-    const text: string = readFileSync(file, 'utf8');
-    const pattern: RegExp = /^description:[^\n]*(?:\n[ \t]+[^\n]*)*/m;
-    const match: RegExpExecArray | null = pattern.exec(text);
-    return match === null ? '' : match[0];
 }
 
 /** Каталог разложенных правил этого дерева. */
@@ -103,37 +117,88 @@ function ruleNames(root: string): readonly string[] {
     }
 }
 
-/** Вывод хука старта — ровно то, что он кладёт заходу. Молчащий хук стоит ноль. */
-function hookOutput(root: string, hook: string): string {
-    const path: string = join(root, '.claude', 'hooks', `${hook}.sh`);
-    if (!existsSync(path)) {
-        return '';
-    }
-    try {
-        return execFileSync(path, [], {
-            cwd: root,
-            input: JSON.stringify({ session_id: 'cost', cwd: root }),
-            encoding: 'utf8',
-            timeout: 30_000,
-        });
-    } catch {
-        return '';
-    }
+/** Значение поля шапки, однострочное или блоком, в одну строку. Поля нет — пусто. */
+function fieldOf(text: string, key: string): string {
+    const found: RegExpExecArray | null = new RegExp(`^${key}:(.*(?:\\n[ \\t]+.*)*)`, 'm').exec(text);
+    return found === null
+        ? ''
+        : found[1]
+              .replace(/^\s*[>|][-+]?/, '')
+              .replace(/\s+/g, ' ')
+              .trim();
 }
 
-/** Что заход получает до первой правки: описания всех правил и вывод хуков старта. */
-export function entryTexts(root: string): readonly string[] {
-    const texts: string[] = [];
-    for (const name of ruleNames(root)) {
-        const file: string = join(skillsDir(root), name, 'SKILL.md');
-        if (existsSync(file)) {
-            texts.push(descriptionOf(file));
+/** Строка списка по значению настройки; неизвестное значение хост читает как `on`. */
+export function listedRule(name: string, description: string, value: unknown): string {
+    const row: (name: string, description: string) => string =
+        typeof value === 'string' && Object.hasOwn(LISTED, value) ? LISTED[value] : LISTED['on'];
+    return row(name, description);
+}
+
+/** Объект настройки или пустой, если по ключу лежит не объект. */
+function sectionOf(value: unknown): Readonly<Record<string, unknown>> {
+    return value !== null && typeof value === 'object' && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+}
+
+/** Обе настройки, местная поверх общей по каждому ключу; сломанный JSON — отказ. */
+function settingsOf(root: string): {
+    readonly overrides: Readonly<Record<string, unknown>>;
+    readonly env: Readonly<Record<string, string>>;
+} {
+    const layers: readonly Readonly<Record<string, unknown>>[] = [SETTINGS_PATH, SETTINGS_LOCAL_PATH].map(
+        (path: string): Readonly<Record<string, unknown>> => {
+            const file: string = join(root, path);
+            if (!existsSync(file)) {
+                return {};
+            }
+            const parsed: Record<string, unknown> | null = readSettings(readFileSync(file, 'utf8'));
+            if (parsed === null) {
+                throw new CostUnavailableError(`настройка ${path} не разбирается как JSON`);
+            }
+            return parsed;
         }
+    );
+    const merged: (key: string) => Readonly<Record<string, unknown>> = (key: string): Readonly<Record<string, unknown>> =>
+        Object.assign(
+            {},
+            ...layers.map((layer: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => sectionOf(layer[key]))
+        );
+    const env: readonly [string, string][] = Object.entries(merged('env')).filter(
+        (entry: [string, unknown]): entry is [string, string] => typeof entry[1] === 'string'
+    );
+    return { overrides: merged('skillOverrides'), env: Object.fromEntries(env) };
+}
+
+/** Части входа текстами: то, что хост кладёт в заход до первой правки. */
+export function entryParts(root: string): Readonly<Record<TEntryPart, readonly string[]>> {
+    const { overrides, env } = settingsOf(root);
+    const listed: (name: string, file: string) => string = (name: string, file: string): string =>
+        listedRule(name, fieldOf(readFileSync(file, 'utf8'), 'description'), overrides[name]);
+    const rules: readonly string[] = [
+        ...ruleNames(root)
+            .map((name: string): readonly [string, string] => [name, join(skillsDir(root), name, 'SKILL.md')])
+            .filter(([, file]: readonly [string, string]): boolean => existsSync(file)),
+        ...markdownUnder(join(root, '.claude', 'commands')).map((file: string): readonly [string, string] => [basename(file, '.md'), file]),
+    ].map(([name, file]: readonly [string, string]): string => listed(name, file));
+    const agents: readonly string[] = markdownUnder(join(root, '.claude', 'agents')).map((file: string): string => {
+        const text: string = readFileSync(file, 'utf8');
+        const tools: string = fieldOf(text, 'tools');
+        const listedTools: string = tools === '' ? '' : ' (Tools: ' + tools + ')';
+        return `${fieldOf(text, 'name') || basename(file, '.md')}: ${fieldOf(text, 'description')}${listedTools}`;
+    });
+    const claudeMd: string = join(root, 'CLAUDE.md');
+    const start: IStartOutput = startOutput(root, env);
+    if (start.declared > 0 && start.text === '') {
+        throw new CostUnavailableError(`хуков старта ${start.declared}, и ни один не ответил`);
     }
-    for (const hook of ENTRY_HOOKS) {
-        texts.push(hookOutput(root, hook));
-    }
-    return texts.filter((text: string): boolean => text.length > 0);
+    return { rules, agents, claudeMd: existsSync(claudeMd) ? [readFileSync(claudeMd, 'utf8')] : [], start: [start.text] };
+}
+
+/** Что заход получает до первой правки: все части входа одним списком. */
+export function entryTexts(parts: Readonly<Record<TEntryPart, readonly string[]>>): readonly string[] {
+    return Object.values(parts)
+        .flat()
+        .filter((text: string): boolean => text.length > 0);
 }
 
 /** Правило вместе со спутником — столько стоит одна его загрузка. */
@@ -185,6 +250,16 @@ export function weigh(what: string, texts: readonly string[]): IWeighed {
     return { what, chars, bytes };
 }
 
+/** Вес входа целиком и по частям. */
+function weighEntry(root: string): IEntry {
+    const parts: Readonly<Record<TEntryPart, readonly string[]>> = entryParts(root);
+    const chars: (part: TEntryPart) => number = (part: TEntryPart): number => weigh(part, parts[part]).chars;
+    return {
+        ...weigh('вход в работу', entryTexts(parts)),
+        parts: { claudeMd: chars('claudeMd'), rules: chars('rules'), agents: chars('agents'), start: chars('start') },
+    };
+}
+
 /**
  * Печать цены: таблица человеку либо разбор машине.
  *
@@ -205,7 +280,7 @@ export function costOf(root: string, rule: string | null): ICost {
     const named: string = rule ?? heaviestRule(root);
     return {
         countedBy: COUNTED_BY,
-        entry: weigh('вход в работу', entryTexts(root)),
+        entry: weighEntry(root),
         rule: weigh(`правило «${named}»`, ruleTexts(root, named)),
         layer: weigh('весь слой', layerTexts(root)),
     };
