@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этапы-кончились`
-- **Stage:** 2 of 2 — The spec and the live measurement
+- **State:** `замысел-записан`
+- **Stage:** 3 of 4 — The rows move round only when they stand
 - **Done:** the line follows a reorder, the spec SC-UKV-2240 holds it, the live offset is 0 at 8 stops
-- **Next step:** the review round of the light path, then the push set and the PR into the epic branch
+- **Next step:** `RtScrollRest` and its spec, then both carousels move round from it
 - **PR:** not open yet
 
 ## Steps
@@ -28,9 +28,39 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
   every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
   prints the number of stops when every one reads 0 and -1 when any does not
+- [>] 3.1 Write `RtScrollRest` and its spec under SC-UKV-2241: scroll events with no finger call the owner
+  once after `scrollend`, once after 200 ms of quiet without it, never during the events; a finger
+  held past the quiet delays the call to its lift
+- [ ] 3.2 Move the wrap of `RtChipCarouselDirective` to `RtScrollRest`, give the sheet five copies, and
+  write its spec under SC-UKV-2241: scroll events into an outer copy write no `scrollLeft`, the rest
+  moves the row to the same chip of the middle copy, five copies keep the middle one home and the
+  short way looks at every copy
+- [ ] 3.3 Move the wrap of `RtAsideSheetTabs` to `RtScrollRest` and write its spec under SC-UKV-2241: a
+  scroll event at an edge writes no order and no `scrollLeft`, the rest at an edge moves the edge
+  tab and keeps the selected one in place
+- [ ] 3.4 Bind the chosen tab of the showcase frames «tabs» and «long-tabs» to a signal by `[activeId]` and
+  `(activeIdChange)`
+- [ ] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
+  rest into its rule of the tab row and into the rule of the presets of the sheet header and cards
+- [ ] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
+  four of «TabsCarousel»; count the frames where the row band is blank and write every flick into
+  the progress as a line `- flick <N>: blank <frames>`; the check prints the number of flicks when
+  every one reads 0 and -1 when any does not
+- [ ] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
+  when it becomes the selected one
 
 ## Decisions along the way
 
+- **The second approval mark was laid by the owner's own command as well** — the plan c2a30e05… was
+  read with `ok` by qa-engineer, product-strategist and goal-critic; `plan-red` again saw no reading.
+  The owner's words 09.12: «работай не тормози если нечего спрашивать!», then «готово» after his run
+  of the mark. Affected stage of the plan: 3 and 4.
+- **The baseline of the plan's Cause 2 is corrected** — «75 of 328» counted the frames before the sheet
+  opened as well. Counted from the first frame where the row shows: the chips gave 17 blank frames in
+  four flicks, the tabs 0 in four flicks; the tabs instead lost the selected tab from the middle after
+  a fast flick. The recordings lie outside the tree; the count is the band of the row, 70–80 pixels
+  high, in which a frame is blank when its darkest pixel is lighter than 200 of 255 (ffmpeg
+  `signalstats`, `YMIN`). Affected stage of the plan: 4.
 - **The approval mark was laid by the owner's own command** — `plan-red` sees no role reading,
   because the host writes no `SubagentHandback` into a role record; qa-engineer read the plan with
   `PLAN-REVIEW f755fc5e… ok`. The owner's words 09.12: «работай по плану движок не трогай
@@ -76,3 +106,44 @@ left the line under «Документы». The owner's word 09.12: «заппу
 - The defect was reproduced in the story «TabsCarousel» at 375 points: the line stood 78.7 points
   beside the selected tab after one wrap and 163.1 after two; in Safari on an iPhone simulator the
   line stayed under «Документы» while «Бронирования» was selected.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-tools
+**Branch:** RT-4097-aside-sheet-tabs-flicker
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 2 of 2 — The spec and the live measurement
+- **Next step:** the review round of the light path, then the push set and the PR into the epic branch
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+8b1c75226 docs(rt:ui-kit-v2): проверка RT-4097 в Safari на симуляторе iPhone — черта идёт за выбранным табом (RT-4097)
+85f7cf1ad docs(rt:ui-kit-v2): сценарий SC-UKV-2240 и живой замер RT-4097 — черта под выбранным табом на всех 8 остановках (RT-4097)
+187e5099e fix(rt:ui-kit-v2): черта выбранного таба идёт за перестановкой карусели шторки (RT-4097)
+f394c1d24 docs(rt:ui-kit-v2): ход работы RT-4097 — план одобрен, первый этап начат (RT-4097)
+8e22e20d5 docs(rt:ui-kit-v2): в эпик RT-4089 добавлена RT-4110 — одиночный выбор, меняющий вид, применяется нажатием (RT-4097)
+9445edce2 docs(rt:ui-kit-v2): план RT-4097 — кадр выбора отличает выбор от перестановки у края (RT-4097)
+0c2b9879c docs(rt:ui-kit-v2): план RT-4097 после чтения qa-engineer — движение черты при выборе сохраняется, замер по каждой остановке (RT-4097)
+7916cc9f7 docs(rt:ui-kit-v2): план RT-4097 — черта выбранного таба идёт за перестановкой карусели (RT-4097)
+1f0524d6b docs(rt:ui-kit-v2): разбор RT-4097 — табы асайда в шторке мельтешат (RT-4097)
+499372a0c Merge remote-tracking branch 'origin/main' into RT-4089-phone-review-fixes
+… and 2 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
