@@ -111,3 +111,16 @@ fn the_helpers_read_as_the_engine_reads() {
     // `\w` is ASCII as in JS: a key with a Cyrillic letter is no key.
     assert_eq!(changed_keys(None, "a_ключ: 1\n").0, Vec::<String>::new());
 }
+
+#[test]
+fn plan_copy_written_by_hand_is_refused_with_the_window() {
+    let w = World::new();
+    let refused = |p: &str| matches!(w.judge(&write(p, "x")), Verdict::Refuse(r) if r.contains("plan window"));
+    assert!(refused(".claude/handoff/plan-abcdc0997a08.md"));
+    assert!(refused("other/dir/plan-0123456789ab.md"));
+    assert!(matches!(w.judge(&edit(".claude/handoff/plan-abcdc0997a08.md", "a", "b")), Verdict::Refuse(_)));
+    assert_eq!(w.judge(&write(".claude/handoff/RT-9-x.md", "x")), Verdict::Pass);
+    assert_eq!(w.judge(&write(".claude/handoff/plan-x.md", "x")), Verdict::Pass);
+    assert!(refused("x/plan-abcdc0997a08.md/y"));
+    assert_eq!(w.judge(&write("x/plan-abcdc0997a08.md5", "x")), Verdict::Pass);
+}

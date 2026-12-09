@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-drift.mjs · 091e30587629 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/plan-drift.mjs · 92580d82985a · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -21,6 +21,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bareCall } from './plan-proof.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
@@ -28,8 +29,9 @@ const { planOf, LIFT, effectivePlan } = await import(pathToFileURL(near('task-fl
 const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
 
 /** The directories the course of the work writes: they are never judged against the plan. */
-const SERVICE = [/^docs\/tasks\//, /^docs\/archive\//, /^docs\/plans\//, /^\.claude\/rt-kit\/proposals/, /^\.claude\/rt-kit\/postmortems\//, /^\.claude\/rt-kit\/assignments\.md$/];
-const service = (file) => SERVICE.some((pattern) => pattern.test(file));
+// One list for the verdict and for the reading of the role: a role that reads what the verdict does not judge reports it.
+const SERVICE = ['docs/tasks/', 'docs/archive/', 'docs/plans/', '.claude/rt-kit/proposals', '.claude/rt-kit/postmortems/', '.claude/rt-kit/assignments.md'];
+const service = (file) => SERVICE.some((prefix) => file.startsWith(prefix));
 /** A document: a branch without a plan may change it. */
 // A text of a role, a rule or a spec is behaviour in this package: only the service directories are no code.
 const documentOf = service;
@@ -111,10 +113,18 @@ function mainMergeOf(git, tip, floor) {
 }
 
 /** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */
-function baseOf(git, root, branch) {
+function baseOf(git, root, branch, tasksDir = 'docs/tasks') {
     const plans = join(root, 'docs/plans');
-    const epics = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).flatMap((file) => [...(readFileSync(join(root, file), 'utf8').matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu))].map(([, one]) => one)) : [];
-    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
+    const texts = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).map((file) => readFileSync(join(root, file), 'utf8')) : [];
+    const epics = texts.flatMap((text) => [...text.matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu)].map(([, one]) => one));
+    // A branch of a stack is judged against its parent: the server branches of the other tasks of the epic plan that names this task, never a child of its own; a tie keeps main, then the epic.
+    const own = branch.match(/^([A-Z]+-\d+)-/)?.[1];
+    const keys = own ? [...new Set(texts.filter((text) => new RegExp(`\\b${own}\\b`).test(text)).flatMap((text) => text.match(/\b[A-Z]+-\d+\b/g) ?? []))].filter((key) => key !== own) : [];
+    // A child of the stack carries the commit that added this branch's plan, or HEAD itself: it is never the base.
+    const first = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `${tasksDir}/${branch}/plan.md`])).at(-1) ?? 'HEAD';
+    const mine = (ref) => git(['merge-base', '--is-ancestor', first, ref]) !== null;
+    const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
+    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
     const sorted = candidates.sort((a, b) => ahead(a) - ahead(b));
     const floor = sorted.find((ref) => ref !== 'origin/main');
@@ -221,7 +231,7 @@ const sha = (text) => createHash('sha256').update(text).digest('hex');
 
 /** The text `qa-engineer` reads: the effective plan, then the diff of the code of the branch, without the folders of the work. */
 export function diffReadOf(git, plan, from) {
-    const diff = git(['diff', from, 'HEAD', '--', '.', ':!docs/tasks', ':!docs/archive']) ?? '';
+    const diff = git(['diff', from, 'HEAD', '--', '.', ...SERVICE.map((prefix) => `:!${prefix}*`)]) ?? '';
     const text = `${plan.text}\n=== DIFF ===\n${diff}\n`;
     const parts = [];
     let part = '';
@@ -236,7 +246,7 @@ export function diffReadOf(git, plan, from) {
 const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
-    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
+    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(bareCall(command) ?? '');
     const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ${cause ? 'в ответе строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
     for (const record of records.filter((one) => one.agentType === 'qa-engineer' && one.finished).reverse()) {
         const seen = new Map();
@@ -259,7 +269,7 @@ export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
     const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
     if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
-    const { base, epic, merge } = baseOf(git, ctx.root, branch);
+    const { base, epic, merge } = baseOf(git, ctx.root, branch, ctx.tasksDir);
     if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
     const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx, merge);
     const { faults, outside } = Array.isArray(found) ? { faults: found, outside: [] } : found;
@@ -281,7 +291,7 @@ function diffRead(ctx, args) {
     try {
         process.chdir(ctx.root);
         const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
-        const base = branch && baseOf(git, ctx.root, branch).base;
+        const base = branch && baseOf(git, ctx.root, branch, ctx.tasksDir).base;
         if (!plan || !base) return { lines: [`plan-diff-read: the branch ${branch} has no plan or no base on the server`], code: 1 };
         const read = diffReadOf(git, plan, fromOf(git, base));
         const at = args.indexOf('--part');
