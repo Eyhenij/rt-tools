@@ -591,8 +591,8 @@ importers:
         specifier: ^22.0.0
         version: 22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)
       '@rt-tools/core':
-        specifier: ^0.5.1
-        version: 0.5.1(e8f0c5be7162ac55a627243843fc2c1d)
+        specifier: ^0.5.2
+        version: 0.5.2(e8f0c5be7162ac55a627243843fc2c1d)
       '@rt-tools/utils':
         specifier: ^0.4.2
         version: 0.4.2
@@ -624,8 +624,8 @@ importers:
         specifier: ^22.0.0
         version: 22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@rt-tools/core':
-        specifier: ^0.5.1
-        version: 0.5.1(e8f0c5be7162ac55a627243843fc2c1d)
+        specifier: ^0.5.2
+        version: 0.5.2(e8f0c5be7162ac55a627243843fc2c1d)
       '@rt-tools/utils':
         specifier: ^0.4.2
         version: 0.4.2
@@ -5717,6 +5717,18 @@ packages:
       '@rt-tools/utils': ^0.4.1
       rxjs: ^7.8.0
 
+  '@rt-tools/core@0.5.2':
+    resolution: {integrity: sha512-27wpl9K8ttq7eKUvx0WOQJvhBawOsjTC+mUXBZvTmdcu85Jbt1f9NDg10ognIurczCX9AFXV/d7OX0sBBU31dw==}
+    peerDependencies:
+      '@angular/cdk': ^22.0.0
+      '@angular/common': ^22.0.0
+      '@angular/core': ^22.0.0
+      '@angular/forms': ^22.0.0
+      '@angular/platform-browser': ^22.0.0
+      '@angular/router': ^22.0.0
+      '@rt-tools/utils': ^0.4.2
+      rxjs: ^7.8.0
+
   '@rt-tools/ui-kit-v2@0.23.3':
     resolution: {integrity: sha512-svFf0cH3LsjkImLWf2JdguyG8/ItRKJzwGaqjWMGZ3EitG7Hur3JB/zcghg4KYJ7Y6p7L3m2r1uVdcumuvWnnA==}
     peerDependencies:
@@ -8810,6 +8822,7 @@ packages:
   glob@13.0.6:
     resolution: {integrity: sha512-Wjlyrolmm8uDpm/ogGyXZXb1Z+Ca2B8NbJwqBVg0axK9GbBeoS7yGV6vjXnYdGm6X53iehEuxxbyiKp8QmN4Vw==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -18469,7 +18482,7 @@ snapshots:
       rxjs: 7.8.2
       tslib: 2.8.1
 
-  '@rt-tools/core@0.5.1(e8f0c5be7162ac55a627243843fc2c1d)':
+  '@rt-tools/core@0.5.2(e8f0c5be7162ac55a627243843fc2c1d)':
     dependencies:
       '@angular/cdk': 22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/forms@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)))(rxjs@7.8.2)
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2))(rxjs@7.8.2)
