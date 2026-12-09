@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-drift.mjs · 091e30587629 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/plan-drift.mjs · cb1c72897310 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -251,6 +251,9 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
         if (verdict[3] !== 'match') return 'роль нашла правку мимо плана: пересмотр или откат';
         return cause && !REMOVED.test(String(record.answer)) ? `роль не сказала, как снята причина плана — ${prompt}` : null;
     }
+    // A reading still going is no missed one: the set started beside it waits for the answer, not for a rerun.
+    const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some((call) => canonical(call.command)));
+    if (going) return `чтение qa-engineer ещё идёт: набор запускается на его ответе со строкой \`PLAN-DIFF ${diff} ${hash} match\``;
     return `роль не сверила итог с планом — ${prompt}`;
 }
 

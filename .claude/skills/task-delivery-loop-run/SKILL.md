@@ -151,8 +151,8 @@ git diff <tip of round one>..HEAD > <scratchpad>/review-N-2.diff   # when it is 
 ```
 
 Both stand before the merge of the base: after it the range carries another branch's content. Then the
-copy is made ready by the first block of steps 9, 11–12, and the set starts beside round two: one message
-holds the calls of the roles and the call of `git-guard-push-ahead.sh` from that section. The set waits
+copy is made ready by the first block of steps 9, 11–12; `qa-engineer` reads the diff first, and on its
+answer the call of `git-guard-push-ahead.sh` from that section starts beside the other roles. The set waits
 for the round on a change of look and on a light plan whose diff is full.
 
 Launched once, later rounds by `SendMessage`, each role gets this frame and its inputs, never your conclusions:

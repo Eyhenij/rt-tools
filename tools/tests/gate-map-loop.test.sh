@@ -68,6 +68,12 @@ report "pr create through a variable demands the loop" "$(loop bash "GH=/opt/hom
 report "pr create through a quoted variable demands the loop" "$(loop bash "\"\$GH\" pr create --base main")" loop
 report "pr create through a variable with a default demands the loop" "$(loop bash "\${GH:-gh} pr create --base main")" loop
 report "pr new, the alias of create, demands the loop" "$(loop bash "$H pr new --base main")" loop
+report "commit message naming the opening demands no task-delivery-loop-run" "$(rules bash "echo \"docs: $H pr create in the body\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
+report "commit message naming the opening demands no loop" "$(loop bash "$G commit -q -m 'docs: $H pr create in the body'")" none
+report "opening in a subshell demands task-delivery-loop-run" "$(rules bash "($H pr create --base main)" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after an assignment demands task-delivery-loop-run" "$(rules bash "GH_TOKEN=x $H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening on the next line of a token prefix demands task-delivery-loop-run" "$(rules bash "test -s f && GH_TOKEN=\"\$(cat f)\" \\
+    /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "the task command by its script demands the loop" "$(loop bash "node tools/task-new.mjs --outside-epic x --title y")" loop
 report "task:new in quotes demands the loop" "$(loop bash "npm run \"task:new\" -- --title y")" loop
 report "push after -c keys demands the loop" "$(loop bash "$G -c user.email=x push -u origin RT-1-x")" loop

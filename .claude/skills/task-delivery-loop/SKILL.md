@@ -47,8 +47,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **The fixes of a round go as one commit named by the round.** «… после первого/второго круга
   ревью (RT-N)»: the one place a later commit fixes an earlier one. A round without findings closes
   by a record in the progress under that name.
-- **The push set runs beside round two.** It starts in the message of its roles, over closed texts and
-  the base merged in once; nobody touches the copy meanwhile. Findings: the run is stopped, the fixes
+- **The push set runs beside round two.** It starts on the answer of its `qa-engineer`, over closed texts
+  and the base merged in once; nobody touches the copy meanwhile, the progress included. Findings: the run is stopped, the fixes
   land, their texts and the base are asked again, then the set. No fixes: after green only the record
   of the round and the take-apart commit, then the push. Its `qa-engineer` reads the diff by the whole
   command `node tools/task-flow-script.mjs plan-diff-read`, nothing after it but `--part N` once per part,
