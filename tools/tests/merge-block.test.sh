@@ -35,7 +35,7 @@ fixture() {
     printf '%s' "$repo"
 }
 
-for text in "$ROOT/projects/agent-kit/assets/patterns/git-workflow-merge.md" "$ROOT/projects/agent-kit/assets/pitfalls/git-workflow-merge.md" "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md"; do
+for text in "$ROOT/projects/agent-kit/assets/patterns/git-workflow-merge.md" "$ROOT/projects/agent-kit/assets/pitfalls/git-workflow-merge.md" "$ROOT/.claude/skills/task-delivery-loop-ship/SKILL.md"; do
     name="$(basename "$(dirname "$text")")/$(basename "$text")"
     block="$(merge_block "$text")"
     report "$name: the block is found" "$(printf '%s' "$block" | grep -c 'git checkout --ours')" "1"
@@ -75,5 +75,9 @@ bot api x" 2>&1)" "ran api x"
     rm -f "$WORK/home/.config/rt-tools-bot-token"
 done
 report "every bot of the loop is one and the same" "$(grep '^bot() {' "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" | sort -u | wc -l | tr -d ' ')" "1"
+
+# The loop lies in two patterns: the merge stands in the end one alone, and the bots of both are the same.
+report "the merge block stands in the end pattern alone" "$(merge_block "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" | grep -c 'git checkout --ours')" "0"
+report "every bot of both loop patterns is one and the same" "$(grep -h '^bot() {' "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" "$ROOT/.claude/skills/task-delivery-loop-ship/SKILL.md" | sort -u | wc -l | tr -d ' ')" "1"
 
 suite_result "merge-block"
