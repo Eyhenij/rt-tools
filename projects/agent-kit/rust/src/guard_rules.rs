@@ -141,7 +141,7 @@ pub fn judge_call(call: &Call, ctx: &Ctx) -> Verdict {
     let path = call.path.as_str();
     if path.starts_with(&format!("{}/", ctx.marks_dir)) || path == ctx.marks_dir { return Verdict::Refuse("the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`".into()); }
     if (ctx.is_record)(path) { return Verdict::Refuse("the session records are written only by the harness: an approval is read from them, and a hand write would forge it".into()); }
-    if guard_shell::re(&format!("{}$", guard_shell::PLAN_COPY_SIGN)).is_match(path) { return Verdict::Refuse(guard_shell::PLAN_COPY_REASON.into()); }
+    if guard_shell::re(guard_shell::PLAN_COPY_SIGN).find_iter(path).any(|m| !path[m.end()..].chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))) { return Verdict::Refuse(guard_shell::PLAN_COPY_REASON.into()); }
     if path == progress_path { return judge_progress(call, ctx, &plan_path); }
     if path.starts_with(&format!("{}/", ctx.plans_dir)) && path.ends_with(".md") { return some(judge_defer(call, ctx)); }
     if path == ctx.override_path { return some(judge_override(call, ctx)); }

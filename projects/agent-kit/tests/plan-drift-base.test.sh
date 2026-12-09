@@ -49,6 +49,13 @@ report "SC-AK-2540 — своя копия на сервере не база: ф
 git checkout -q RT-3-parent && printf 'later\n' >>src/old.mjs && commit "правка родителя после ответвления" && push RT-3-parent
 git checkout -q RT-4-child
 report "SC-AK-2540 — родитель с правкой после ответвления остаётся базой" "$(outside)" src/x.mjs
+# Ребёнок, взятый от родителя и отправленный, базой родителя не бывает: он содержит его голову.
+git checkout -q RT-3-parent && printf 'y\n' >src/y.mjs && commit "y вне плана родителя" && push RT-3-parent
+git checkout -qb RT-4-grandchild && push RT-4-grandchild && git checkout -q RT-3-parent
+report "SC-AK-2540 — отправленный ребёнок не база родителя: файлы вне плана названы" "$(outside)" "src/old.mjs src/y.mjs"
+printf 'fix\n' >>src/y.mjs && commit "правка родителя после ребёнка"
+report "SC-AK-2540 — правка родителя после ребёнка: ребёнок по-прежнему не база" "$(outside)" "src/old.mjs src/y.mjs"
+git checkout -q RT-4-child
 
 # Ветка без стопки: от главной, главная ушла вперёд.
 git checkout -q main && printf 'main\n' >>src/old.mjs && commit "главная вперёд" && git checkout -q -b RT-5-solo HEAD~1

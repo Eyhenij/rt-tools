@@ -37,6 +37,10 @@
 - **`projects/agent-kit/assets/checks/plan-drift.mjs` превышение — исходящие связи 0 → 1:** чтение диффа судит
   голую форму вызова той же функцией `bareCall`, что и чтение плана; вторая копия разбора `cd` разошлась бы с
   первой. Связь идёт к `plan-proof.mjs`, цикла нет. Affected stage of the plan: 1.
+- **`projects/agent-kit/assets/checks/flow-guard.mjs` отказ от запрета записи копии плана shell-командой в любом
+  каталоге — запрет стоит только в `.claude/handoff/`.** Окно плана кладёт копию только туда, и промах был там; Write
+  и Edit отказаны в любом каталоге. Строка стража shell судит по списку каталогов, и расширение задело бы все строки.
+  Affected stage of the plan: 1.
 - **Файл добавлен:** `projects/agent-kit/assets/hooks/flow-step-guard.sh` — быстрый путь хука не пропускал запись копии плана к проверке; причина в первой строке решений выше.
 - **Файл добавлен:** `.claude/hooks/flow-step-guard.sh` — разложенная копия того же хука после `agent-kit:sync`.
 - **Файл добавлен:** `docs/specs/agent-kit/turn-guards/plan-read/cause/scenarios.md` — сценарий SC-AK-2535 шага 4.1.
@@ -54,42 +58,19 @@
   plan-claims-steps 0 ok / 19 провалов, plan-drift-base 2 / 5, plan-proof-cd 3 / 11, flow-step-guard-handoff 8 / 6,
   flow-decision 164 / 1 (SC-AK-2535). Над веткой задачи — 19, 7, 14, 14 и 165 ok, 0 провалов.
 
-## Handover of the session
+## Первый круг ревью
 
-Put together by a hook before the compaction of the context (auto).
+qa-engineer, goal-critic и product-strategist, дифф `d2c6bc371`. Серьёзных находок 3: ребёнок стопки как база
+родителя (у qa — блокер, у стратега — средняя), ложный отказ флагу стороннего инструмента (две средние).
 
-**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
-**Branch:** RT-4092-plan-checks-say-how
-
-### Where we stand at the minute of the compaction
-
-- **State:** `этап-идёт`
-- **Stage:** 1 из 4 — Отказы окна плана и записи его копии говорят, как пройти
-- **Next step:** шаг 1.1 — текст отказа строки причины и сценарий SC-AK-2535
-- **PR:** не открыт
-
-The progress in full — `docs/tasks/RT-4092-plan-checks-say-how/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
- M projects/agent-kit/assets/checks/plan-claims.mjs
-```
-
-### Commits over the main branch
-
-```
-fb4dedae1 fix(rt:agent-kit): ветка стопки судится против родительской, роль не читает служебные каталоги (RT-4092)
-204c5b128 fix(rt:agent-kit): запись копии плана рукой отказана с указанием открыть окно плана (RT-4092)
-363454a01 fix(rt:agent-kit): чтение роли после cd на абсолютный путь засчитано, отказ называет голую форму (RT-4092)
-c3ae84bf3 fix(rt:agent-kit): отказ строки причины называет место причины и источника (RT-4092)
-a5efd151f docs(rt:message-bus): план RT-4092 — прежние наборы внутри проверок новых шагов
-9a515c768 docs(rt:message-bus): план RT-4092 после второго чтения ролями
-30bdd07a8 docs(rt:message-bus): план RT-4092 после чтения ролями
-3c9522a51 docs(rt:message-bus): план задачи RT-4092
-bfa620064 docs(rt:message-bus): папка задачи RT-4092 — разбор находок ревью правил
-66a889c91 docs(rt:message-bus): план эпика RT-4091 — находки ревью правил закрывают проверки
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- `plan-drift.mjs:baseOf` брал ребёнка стопки базой родителя — исправлено: задача-кандидат с коммитом плана
+  этой ветки не база. До правки новый случай SC-AK-2540 давал «нет», после — оба файла названы.
+- `plan-claims.mjs:unknownFlags` отказывал флагу jest после `pnpm run test --` — исправлено: после `--` флаг
+  судится, только если скрипт пакета запускает `node <файл>`; поиск флага по всем файлам дерева, кроме текстов.
+- Защита `grep` после вызова и чужой флаг `git` прятали флаг — исправлено: защита считается только до вызова, по
+  точному имени; `node -e` не скрипт.
+- Отказ чтения роли терял голую форму при частичном чтении — исправлено: отказ называет и счёт частей, и форму.
+- Бинарник судил путь `x/plan-<отпечаток>.md/y` иначе, чем JS — исправлено, тест Rust добавлен.
+- Запись копии плана через shell вне `.claude/handoff/` не отказана — сужен текст спека, решение выше.
+- `grep -r -m 1 x` без пути не судится — записано в SC-AK-2541 как непроверяемое.
+- Старая передача сессии в ходе работы — снята.

@@ -1,4 +1,4 @@
-// rt-kit v0.48.0 · checks/plan-proof.mjs · e998c41cac60 · правится надстройкой, не здесь
+// rt-kit v0.48.0 · checks/plan-proof.mjs · d9b3806354a7 · правится надстройкой, не здесь
 /**
  * The gate of a plan: do the roles of the path prove they read the current fingerprint, and does a
  * window stand in the exact form. Pure functions: the records, the texts and the fingerprints come as
@@ -108,7 +108,7 @@ export function planProofFault({ hash, grillHash = null, roles, records, planFil
         if (!read) {
             const partial = mine.map((record) => readProof(record, own)).findLast(Boolean);
             const stray = mine.flatMap((record) => record.calls ?? []).map((call) => call.command).findLast((command) => /task-flow-script\.mjs\s+plan-read\b/.test(command ?? '') && !canonical(command, 'plan-read'));
-            const why = partial ? `read ${partial.seen.size} of ${partial.parts} parts` : stray ? `the call \`${stray}\` is not counted: the bare form is \`node tools/task-flow-script.mjs plan-read ${file}\`` : 'no canonical reading of this fingerprint';
+            const why = stray ? `${partial ? `read ${partial.seen.size} of ${partial.parts} parts; ` : ''}the call \`${stray}\` is not counted: the bare form is \`node tools/task-flow-script.mjs plan-read ${file}\`` : partial ? `read ${partial.seen.size} of ${partial.parts} parts` : 'no canonical reading of this fingerprint';
             missing.push({ role, why, prompt: promptFor(role, own, file) });
             continue;
         }

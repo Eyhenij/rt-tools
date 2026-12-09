@@ -116,11 +116,14 @@ function baseOf(git, root, branch) {
     const plans = join(root, 'docs/plans');
     const texts = existsSync(plans) ? lines(git(['ls-files', 'docs/plans'])).map((file) => readFileSync(join(root, file), 'utf8')) : [];
     const epics = texts.flatMap((text) => [...text.matchAll(/\*\*(?:Ветка эпика|Epic branch|Branch):\*\*\s*`?([\w./-]+)`?/gu)].map(([, one]) => one));
-    // A branch of a stack is judged against its parent: the server branches of the other tasks of the epic plan that names this task; a tie keeps main, then the epic.
+    // A branch of a stack is judged against its parent: the server branches of the other tasks of the epic plan that names this task, never a child of its own; a tie keeps main, then the epic.
     const own = branch.match(/^([A-Z]+-\d+)-/)?.[1];
     const keys = own ? [...new Set(texts.filter((text) => new RegExp(`\\b${own}\\b`).test(text)).flatMap((text) => text.match(/\b[A-Z]+-\d+\b/g) ?? []))].filter((key) => key !== own) : [];
+    // A child of the stack carries the commit that added this branch's plan, or HEAD itself: it is never the base.
+    const first = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `docs/tasks/${branch}/plan.md`])).at(-1) ?? 'HEAD';
+    const mine = (ref) => git(['merge-base', '--is-ancestor', first, ref]) !== null;
     const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
-    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}`)].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
+    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
     const sorted = candidates.sort((a, b) => ahead(a) - ahead(b));
     const floor = sorted.find((ref) => ref !== 'origin/main');

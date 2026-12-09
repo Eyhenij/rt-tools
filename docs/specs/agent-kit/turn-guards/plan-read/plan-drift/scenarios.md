@@ -248,5 +248,6 @@ Given a task branch taken from the branch of another task of the same epic
 When the diff of the branch is judged
 Then the base is the parent branch, not the epic branch, and a file of the parent is not named outside the plan
 And the own copy of the branch on the server is never the base, and a parent edited after the branching stays the base
+And a pushed child carries the commit of the parent's plan, so it is never the base of the parent, before a fix of the parent and after it
 
 Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.

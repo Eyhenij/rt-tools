@@ -56,7 +56,27 @@ report "SC-AK-2542 — флаг под grep той же проверки про�
 report "SC-AK-2542 — флаги самого node не судятся" "$(unknown "node --input-type=module --import x tools/a.mjs")" нет
 report "SC-AK-2542 — pnpm run после -- судится" "$(unknown "pnpm run session:time -- --rules")" --rules
 report "SC-AK-2542 — npm run без -- не судится" "$(unknown "npm run check:all")" нет
+report "SC-AK-2542 — grep после вызова не защищает" "$(unknown "node tools/a.mjs --steps; grep -q -- '--steps' tools/a.mjs")" --steps
+report "SC-AK-2542 — чужой флаг git не глушит флаг шага" "$(unknown "git diff --name-only && node tools/a.mjs --name")" --name
+report "SC-AK-2542 — код node -e не скрипт" "$(unknown "node -e 'x' --steps")" нет
+report "SC-AK-2542 — флаг стороннего инструмента после -- не судится" "$(node --input-type=module -e "
+const { unknownFlags } = await import('$CLAIMS');
+console.log(unknownFlags('pnpm run test -- --updateSnapshot', () => false, (name) => name !== 'test').join(' ') || 'нет');")" нет
 report "SC-AK-2542 — известный флаг проходит" "$(unknown "node tools/a.mjs --json" --json)" нет
 report "SC-AK-2542 — отказ называет проходящую форму" "$(faults "node tools/a.mjs --steps" | grep -c "grep -q -- '--steps' <script> && node tools/a.mjs --steps")" 1
+
+# Флаг, который знает дерево на коммите: настройка его называет, текст плана — нет.
+TMP="$(cd "$(mktemp -d)" && pwd -P)"
+trap 'rm -rf "$TMP"' EXIT
+(cd "$TMP" && git init -q && printf '{"args": ["--configuration"]}\n' >project.json && printf 'Check: `node a.mjs --ghost`\n' >plan.md \
+    && git add -A && git -c user.name=t -c user.email=t@t -c commit.gpgsign=false commit -qm base)
+at() {
+    node --input-type=module -e "
+const { flagKnownAt } = await import('$CLAIMS');
+console.log(flagKnownAt(process.argv[1], 'HEAD')(process.argv[2]) ? 'знает' : 'не знает');
+" "$TMP" "$1"
+}
+report "SC-AK-2542 — флаг из настройки дерева известен" "$(at --configuration)" знает
+report "SC-AK-2542 — флаг, который называет только текст, неизвестен" "$(at --ghost)" "не знает"
 
 suite_result "проверки шагов плана"

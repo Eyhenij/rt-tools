@@ -40,8 +40,8 @@ Covered: `projects/agent-kit/tests/plan-handed.test.sh`.
 
 ### SC-AK-2538 — the copy of the plan written by hand is refused with the window
 
-Given a file `plan-<twelve signs of the fingerprint>.md` in any directory
-When a shell command, Write or Edit writes it
+Given a file `plan-<twelve signs of the fingerprint>.md`
+When Write or Edit writes it in any directory, or a shell command in `.claude/handoff/`
 Then the call is refused, and the refusal says to open the plan window by `plan-window`, which lays out the copy itself
 And the hand-off of `<branch>.md` and a file `plan-x.md` with another name are judged as before, by the binary and by node
 

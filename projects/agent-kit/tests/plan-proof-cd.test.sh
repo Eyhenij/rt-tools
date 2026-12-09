@@ -42,6 +42,9 @@ report "SC-AK-2537 — чтение после cd с переменной не �
 report "SC-AK-2537 — отказ называет голую форму" \
     "$(judge "cd rel && $CALL" 'm.planProofFault({ hash: process.env.HASH, roles: ["product-strategist"], records: [r], cause: false }).text.includes("the bare form is") ? "названо" : "нет"')" названо
 
+report "SC-AK-2537 — часть прочитана голой, другая после cd rel: отказ называет и счёт, и голую форму" \
+    "$(judge "cd rel && $CALL" 'm.planProofFault({ hash: process.env.HASH, roles: ["product-strategist"], records: [{ ...r, calls: [...r.calls, { command: "'"$CALL"' --part 1", output: "PLAN-SHA256 " + process.env.HASH + " 1/2\nстрока\nPLAN-END " + process.env.HASH + " 1/2" }] }], cause: false }).text.match(/read \d+ of \d+ parts; the call .* the bare form is/) ? "названо" : "нет"')" названо
+
 # Чтение диффа: одна часть, голая и после `cd`.
 D=$(printf 'a%.0s' {1..64}) H=$(printf 'b%.0s' {1..64})
 diff_counted() {
