@@ -135,7 +135,7 @@ pub fn judge_call(call: &Call, ctx: &Ctx) -> Verdict {
     let some = |r: Option<String>| r.map_or(Verdict::Pass, Verdict::Refuse);
     if call.tool == "Bash" {
         let protected = |p: Option<&str>| judge_protected(p, ctx, &plan_path);
-        let shell = ShellCtx { tasks_dir: ctx.tasks_dir.clone(), plans_dir: ctx.plans_dir.clone(), marks_dir: ctx.marks_dir.clone(), override_path: ctx.override_path.clone(), read: ctx.read, chooses_side: ctx.chooses_side, protected: &protected };
+        let shell = ShellCtx { tasks_dir: ctx.tasks_dir.clone(), plans_dir: ctx.plans_dir.clone(), marks_dir: ctx.marks_dir.clone(), override_path: ctx.override_path.clone(), plan_path: plan_path.clone(), read: ctx.read, chooses_side: ctx.chooses_side, protected: &protected };
         return some(guard_shell::judge_shell(&call.command, &shell, 0, HashMap::new(), Some(".".into())));
     }
     let path = call.path.as_str();

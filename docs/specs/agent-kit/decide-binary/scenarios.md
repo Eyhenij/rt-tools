@@ -62,7 +62,7 @@ Then the answer is the row of the base action, as `decide.mjs` gives it
 
 Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
 
-### SC-AK-2460 — an edit of the table acts on the next decision
+### SC-AK-2533 — an edit of the table acts on the next decision
 
 Given `RT_DECISION_TABLE` names a copy of the table and a decision was taken by it
 When the text of that row is changed in the file and the same call comes
@@ -70,7 +70,7 @@ Then the answer carries the changed text
 
 Covered: `projects/agent-kit/tests/decide-binary.test.sh`.
 
-### SC-AK-2461 — a table that does not parse lets the action through
+### SC-AK-2534 — a table that does not parse lets the action through
 
 Given `RT_DECISION_TABLE` names a file that is not JSON
 When a hook calls `rt_decide` with the facts of a refusal row

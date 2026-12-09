@@ -56,8 +56,8 @@ lines of `pnpm run check:kit-speed`.
   before an upgrade of the package knows `--version` and nothing else; it gets the refusal of task 1,
   not a silent pass.
 - **With no runnable binary, the entry refuses as task 1 agreed, word for word.** It may read the
-  input then, to let the install command and the way out of a merge pass. Scenarios SC-AK-2411,
-  SC-AK-2412 and SC-AK-2413 stay green unedited.
+  input then, to let the install command and the way out of a merge pass. Scenarios SC-AK-2507,
+  SC-AK-2508 and SC-AK-2509 stay green unedited.
 - **`binary.sh` stays the helper of the entry, and an unusable `binary.sh` is refused as today:**
   the words about the file `binary.sh` next to the dispatcher.
 - **With a runnable binary, the entry reads nothing of the input and starts no program besides the
@@ -183,7 +183,7 @@ lines of `pnpm run check:kit-speed`.
   `PATH`, and ignores the load.**
 - **The push set runs `check:kit-speed --count` over the dispatcher alone, with the threshold 0.** The
   event goes over branches that start nothing, with the map and probes stored. The probes a session
-  start runs anew are what SC-AK-2435 asks, not an overhead: the command prints their number apart
+  start runs anew are what SC-AK-2531 asks, not an overhead: the command prints their number apart
   and does not judge it. The count over the tree's own branches is printed against the epic row as the sign of the milestone and holds no push.
   `check:all` does not call the command.
 
@@ -309,7 +309,7 @@ None.
 
 ## Scenarios
 
-The scenarios SC-AK-2415 to SC-AK-2452 lie in `scenarios.md` next to it.
+The scenarios SC-AK-2511 to SC-AK-2532 and SC-AK-2437 to SC-AK-2452 lie in `scenarios.md` next to it.
 
 ## Measure
 

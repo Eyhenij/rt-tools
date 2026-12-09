@@ -32,7 +32,7 @@ import { OBSERVATIONS_DIR } from './observations.js';
 
 const VERSION: string = '0.1.0';
 
-// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2410).
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2506).
 const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
 beforeAll(() => {
     writeFileSync(join(STUB_DIR, 'rt-kit'), `#!/bin/sh\necho "rt-kit ${VERSION}"\n`, { mode: 0o755 });
@@ -463,7 +463,7 @@ describe('sync --check', () => {
         expect(sync(env, true).code).toBe(0);
     });
 
-    it('SC-AK-2410 — sync кладёт бинарник до хуков, а sync --check называет пропавший', () => {
+    it('SC-AK-2506 — sync кладёт бинарник до хуков, а sync --check называет пропавший', () => {
         start();
         const laid: IOutcomeOfCommand = sync(env, false);
         fillCompanions();

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2411–2413: без бинарника `rt-kit`, который запускается, диспетчер отказывает вызову,
+# Сценарии SC-AK-2507–2509: без бинарника `rt-kit`, который запускается, диспетчер отказывает вызову,
 # окну разрешения и концу хода, называет платформу и команду установки; эта команда одна в вызове и
 # выход из слияния проходят; на платформе вне четырёх отказ называет четыре.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -51,53 +51,53 @@ reason() {
 }
 has() { case "$1" in *"$2"*) echo да ;; *) echo нет ;; esac; }
 
-# --- SC-AK-2411 — без бинарника вызов, окно и конец хода отказаны с платформой и командой -------
+# --- SC-AK-2507 — без бинарника вызов, окно и конец хода отказаны с платформой и командой -------
 for event in PreToolUse PermissionRequest Stop; do
     out="$(said "$event")"
     why="$(reason "$out")"
-    report "SC-AK-2411 — $event без бинарника отказан, ветка не звана" \
+    report "SC-AK-2507 — $event без бинарника отказан, ветка не звана" \
         "$(has "$why" 'no runnable binary of the kit') $(has "$why" "for $PLATFORM") $(has "$why" '`npx agent-kit sync`') $(called)" 'да да да не-звана'
 done
 out="$(said UserPromptSubmit)"
-report "SC-AK-2411 — другое событие узнаёт, что не проверено" "$(has "$out" 'NOT JUDGED') $(cat "$TMP/code")" 'да 0'
+report "SC-AK-2507 — другое событие узнаёт, что не проверено" "$(has "$out" 'NOT JUDGED') $(cat "$TMP/code")" 'да 0'
 printf '#!/bin/sh\necho broken\n' >"$TMP/broken"
 chmod +x "$TMP/broken"
 mkdir -p "$REPO/.claude/rt-kit/bin"
 cp "$TMP/broken" "$REPO/.claude/rt-kit/bin/rt-kit"
 out="$(said PreToolUse)"
-report "SC-AK-2411 — бинарник без версии отказан так же" "$(has "$(reason "$out")" 'no runnable binary') $(called)" 'да не-звана'
+report "SC-AK-2507 — бинарник без версии отказан так же" "$(has "$(reason "$out")" 'no runnable binary') $(called)" 'да не-звана'
 cp "$STUB" "$REPO/.claude/rt-kit/bin/rt-kit"
 out="$(said PreToolUse)"
-report "SC-AK-2411 — с бинарником ветка звана без отказа" "$(has "$(reason "$out")" 'judged nothing') $(called)" 'нет звана'
+report "SC-AK-2507 — с бинарником ветка звана без отказа" "$(has "$(reason "$out")" 'judged nothing') $(called)" 'нет звана'
 rm -f "$REPO/.claude/rt-kit/bin/rt-kit"
 
-# --- SC-AK-2412 — команда установки одна в вызове и выход из слияния проходят -------------------
+# --- SC-AK-2508 — команда установки одна в вызове и выход из слияния проходят -------------------
 out="$(said PreToolUse 'npx agent-kit sync')"
-report "SC-AK-2412 — команда установки одна в вызове проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
+report "SC-AK-2508 — команда установки одна в вызове проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
 out="$(said PermissionRequest 'npx agent-kit sync')"
-report "SC-AK-2412 — окно команды установки не отказано" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
+report "SC-AK-2508 — окно команды установки не отказано" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
 out="$(said PreToolUse 'npx agent-kit sync && ls')"
-report "SC-AK-2412 — команда установки в цепочке отказана" "$(has "$(reason "$out")" 'no runnable binary')" 'да'
+report "SC-AK-2508 — команда установки в цепочке отказана" "$(has "$(reason "$out")" 'no runnable binary')" 'да'
 printf '{"binaryInstall": "pnpm run agent-kit:sync"}\n' >"$REPO/.claude/rt-kit.json"
 out="$(said PreToolUse)"
-report "SC-AK-2412 — отказ называет binaryInstall дерева" "$(has "$(reason "$out")" '`pnpm run agent-kit:sync`')" 'да'
+report "SC-AK-2508 — отказ называет binaryInstall дерева" "$(has "$(reason "$out")" '`pnpm run agent-kit:sync`')" 'да'
 out="$(said PreToolUse 'pnpm run agent-kit:sync')"
-report "SC-AK-2412 — команда дерева одна в вызове проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
+report "SC-AK-2508 — команда дерева одна в вызове проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
 rm -f "$REPO/.claude/rt-kit.json"
 git -C "$REPO" rev-parse HEAD >"$REPO/.git/MERGE_HEAD"
 out="$(said PreToolUse 'git merge --abort')"
-report "SC-AK-2412 — выход из слияния проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
+report "SC-AK-2508 — выход из слияния проходит" "$(cat "$TMP/code") $(has "$(reason "$out")" 'judged nothing')" '0 нет'
 rm -f "$REPO/.git/MERGE_HEAD"
 out="$(said PreToolUse 'git merge --abort')"
-report "SC-AK-2412 — без слияния тот же выход отказан" "$(has "$(reason "$out")" 'no runnable binary')" 'да'
+report "SC-AK-2508 — без слияния тот же выход отказан" "$(has "$(reason "$out")" 'no runnable binary')" 'да'
 
-# --- SC-AK-2413 — на платформе вне четырёх отказ называет четыре ------------------------------
+# --- SC-AK-2509 — на платформе вне четырёх отказ называет четыре ------------------------------
 mkdir -p "$TMP/windows"
 printf '#!/bin/sh\ncase "$1" in -s) echo MINGW64_NT-10.0 ;; -m) echo x86_64 ;; *) echo MINGW64_NT-10.0 ;; esac\n' >"$TMP/windows/uname"
 chmod +x "$TMP/windows/uname"
 out="$(said PreToolUse ls "$TMP/windows")"
 why="$(reason "$out")"
-report "SC-AK-2413 — чужая платформа: отказ называет четыре" \
+report "SC-AK-2509 — чужая платформа: отказ называет четыре" \
     "$(has "$why" 'darwin-arm64, darwin-x64, linux-x64, linux-arm64') $(has "$why" 'MINGW64') $(called)" 'да да не-звана'
 
 suite_result "бинарник кита: отказ диспетчера без него"

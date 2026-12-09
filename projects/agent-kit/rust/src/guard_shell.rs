@@ -14,6 +14,7 @@ pub const PROTECTED: [&str; 8] = [r"^projects/agent-kit/assets/task-flow/", r"^t
 /// What the shell verdict reads of its tree.
 pub struct ShellCtx<'a> {
     pub tasks_dir: String, pub plans_dir: String, pub marks_dir: String, pub override_path: String,
+    pub plan_path: String,
     pub read: &'a dyn Fn(&str) -> Option<String>,
     pub chooses_side: &'a dyn Fn(&[Option<String>]) -> bool,
     pub protected: &'a dyn Fn(Option<&str>) -> String,
@@ -197,6 +198,8 @@ pub fn judge_shell(command: &str, ctx: &ShellCtx, level: usize, mut vars: HashMa
         pipeline = format!("{}{} {}", if piped { format!("{pipeline} ") } else { String::new() }, args.join(" "), stdin.clone().unwrap_or_default());
         if ["cd", "pushd", "popd"].contains(&name.as_str()) { cwds[depth] = if name == "popd" || operands.first().map(String::as_str) == Some("-") { None } else { at(operands.first().map_or("~", String::as_str), &base, &vars) }; }
         if name == "git" { if let Some(k) = args.iter().position(|a| a == "-C") { base = at(args.get(k + 1).map_or("", String::as_str), &base, &vars); } }
+        // plan.md of the own folder put back from the head commit passes, with no redirect and no GIT_* variable; `checkout --` is a discard to `git-guard-discard`.
+        if name == "git" && redirects.is_empty() && !raw.iter().chain(vars.keys()).any(|w| re(r"^GIT_\w*(?:=|$)").is_match(w)) && args.len() > 1 && args[..args.len() - 1].join(" ") == "restore --source=HEAD --staged --worktree" && at(&args[args.len() - 1], &base, &vars).as_deref() == Some(ctx.plan_path.as_str()) { continue; }
         let flag = |p: &str| flag(&args, p);         let first_at = at(words.first().map_or("", String::as_str), &base, &vars).unwrap_or_default();
         let runs_written = written.contains_key(&first_at);
         let shell_runner = re(r"^(?:bash|sh|zsh|source|\.|eval)$").is_match(&name) || runs_written;

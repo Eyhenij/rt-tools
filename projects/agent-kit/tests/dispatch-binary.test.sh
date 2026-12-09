@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2415–SC-AK-2452: диспетчер событий в бинарнике `rt-kit dispatch`. Поля ветки,
+# Сценарии SC-AK-2511–SC-AK-2532 и SC-AK-2437–SC-AK-2452: диспетчер событий в бинарнике `rt-kit dispatch`. Поля ветки,
 # карта веток и её хранение, строка команды, проверки команд с запоминанием, отказы бинарника, журнал
 # конца хода и команда замера `check:kit-speed`. Набор гоняет настоящий бинарник через тонкий вход.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -79,33 +79,33 @@ stand_in() { mkdir -p "$1"; printf '#!/bin/sh\nprintf "%%s\\n" "%s" >>"%s"\nexec
 with_node real
 PATH_REAL="$TMP/bin-real"
 
-# --- SC-AK-2415 — поля ветки -------------------------------------------------------------------------
+# --- SC-AK-2511 — поля ветки -------------------------------------------------------------------------
 branch fields 'printf "TOOL=%s|CMD=%s|FILE=%s|CWD=%s|SOURCE=[%s]|PARSED=%s\n" "$RT_HOOK_TOOL" "$RT_HOOK_CMD" "$RT_HOOK_FILE" "$RT_HOOK_CWD" "$RT_HOOK_SOURCE" "$RT_HOOK_PARSED" >"'"$TMP"'/fields"; printf "%s" "$RT_HOOK_INPUT" >"'"$TMP"'/input"' 'PreToolUse .*'
 IN15='{"tool_name":"Bash","tool_input":{"command":"printf '"'"'x'"'"'","file_path":"/w/a.ts"},"cwd":"/w"}'
 run_ev PreToolUse "$IN15" PATH="$PATH_REAL"
-report "SC-AK-2415 — ветка получает поля вызова" "$(cat "$TMP/fields" 2>/dev/null)" "TOOL=Bash|CMD=printf 'x'|FILE=/w/a.ts|CWD=/w|SOURCE=[]|PARSED=1"
-report "SC-AK-2415 — RT_HOOK_INPUT равен входу байт в байт" "$(cmp -s "$TMP/input" <(printf '%s' "$IN15") && echo равен)" 'равен'
+report "SC-AK-2511 — ветка получает поля вызова" "$(cat "$TMP/fields" 2>/dev/null)" "TOOL=Bash|CMD=printf 'x'|FILE=/w/a.ts|CWD=/w|SOURCE=[]|PARSED=1"
+report "SC-AK-2511 — RT_HOOK_INPUT равен входу байт в байт" "$(cmp -s "$TMP/input" <(printf '%s' "$IN15") && echo равен)" 'равен'
 
-# --- SC-AK-2416, SC-AK-2430 — большой вход и счёт по символам ---------------------------------------
+# --- SC-AK-2512, SC-AK-2526 — большой вход и счёт по символам ---------------------------------------
 clear_branches
 branch big 'cat >"'"$TMP"'/stream"; printf "%s/%s\n" "${RT_HOOK_INPUT+input}" "${RT_HOOK_CMD+cmd}" >"'"$TMP"'/set"' 'PreToolUse .*'
 skeleton="$(bash_input '')"
 fill() { local n="$1" ch="$2" s=''; while [ "${#s}" -lt "$n" ]; do s="$s$ch$ch$ch$ch$ch$ch$ch$ch$ch$ch"; done; printf '%s' "${s:0:$n}"; }
 IN16="$(bash_input "$(fill $((30001 - ${#skeleton})) a)")"
 run_ev PreToolUse "$IN16" PATH="$PATH_REAL"
-report "SC-AK-2416 — вход длиннее предела: поток целиком" "$(cmp -s "$TMP/stream" <(printf '%s' "$IN16") && echo целиком) ${#IN16}" 'целиком 30001'
-report "SC-AK-2416 — RT_HOOK_INPUT и RT_HOOK_CMD не заданы" "$(cat "$TMP/set" 2>/dev/null)" '/'
+report "SC-AK-2512 — вход длиннее предела: поток целиком" "$(cmp -s "$TMP/stream" <(printf '%s' "$IN16") && echo целиком) ${#IN16}" 'целиком 30001'
+report "SC-AK-2512 — RT_HOOK_INPUT и RT_HOOK_CMD не заданы" "$(cat "$TMP/set" 2>/dev/null)" '/'
 IN30="$(bash_input "$(fill $((30000 - ${#skeleton})) я)")"
 run_ev PreToolUse "$IN30" PATH="$PATH_REAL"
-report "SC-AK-2430 — 30 000 символов двухбайтных букв: RT_HOOK_INPUT задан" "${#IN30} $(cat "$TMP/set" 2>/dev/null)" '30000 input/cmd'
+report "SC-AK-2526 — 30 000 символов двухбайтных букв: RT_HOOK_INPUT задан" "${#IN30} $(cat "$TMP/set" 2>/dev/null)" '30000 input/cmd'
 
-# --- SC-AK-2417–2421, SC-AK-2437 — карта веток ------------------------------------------------------
+# --- SC-AK-2513–2517, SC-AK-2437 — карта веток ------------------------------------------------------
 clear_branches
 branch first '' 'PreToolUse .*'
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
 branch added '' 'PreToolUse .*'
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
-report "SC-AK-2417 — ветка, добавленная после карты, позвана" "$(called)" 'added first'
+report "SC-AK-2513 — ветка, добавленная после карты, позвана" "$(called)" 'added first'
 
 clear_branches
 branch decl '' 'PreToolUse Edit'
@@ -114,7 +114,7 @@ sed -i.bak 's/^# rt-hook: PreToolUse Edit$/# rt-hook: PreToolUse Write/' "$DISP/
 run_ev PreToolUse "$(edit_input Write)" PATH="$PATH_REAL"
 on_write="$(called)"
 run_ev PreToolUse "$(edit_input Edit)" PATH="$PATH_REAL"
-report "SC-AK-2418 — правленое объявление действует на следующем событии" "$on_write/$(called)" 'decl/'
+report "SC-AK-2514 — правленое объявление действует на следующем событии" "$on_write/$(called)" 'decl/'
 
 clear_branches
 branch stays '' 'PreToolUse .*'
@@ -122,7 +122,7 @@ branch removed '' 'PreToolUse .*'
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
 rm -f "$DISP/removed.sh"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
-report "SC-AK-2419 — снятая ветка не позвана, о ней ни слова" "$(called) $code $(has removed)" 'stays 0 нет'
+report "SC-AK-2515 — снятая ветка не позвана, о ней ни слова" "$(called) $code $(has removed)" 'stays 0 нет'
 
 clear_branches
 branch one '' 'PreToolUse .*'
@@ -133,11 +133,11 @@ fresh="$(called)|$code|$out"
 size="$(wc -c <"$CACHE/map.json" | tr -d ' ')"
 head -c $((size / 2)) "$CACHE/map.json" >"$TMP/half" && mv "$TMP/half" "$CACHE/map.json"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
-report "SC-AK-2420 — карта, разрезанная пополам: как без карты" "$(called)|$code|$out" "$fresh"
+report "SC-AK-2516 — карта, разрезанная пополам: как без карты" "$(called)|$code|$out" "$fresh"
 "$JQ" -c '.version = "0.0.1"' "$CACHE/map.json" >"$TMP/old" 2>/dev/null || printf '{"version":"0.0.1","branches":[]}' >"$TMP/old"
 mv "$TMP/old" "$CACHE/map.json"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
-report "SC-AK-2420 — карта другой версии: как без карты" "$(called)|$code|$out" "$fresh"
+report "SC-AK-2516 — карта другой версии: как без карты" "$(called)|$code|$out" "$fresh"
 
 # Двадцать событий разом перестраивают устаревшую карту; читатель в цикле разбирает каждое чтение.
 clear_branches
@@ -161,8 +161,8 @@ touch "$TMP/c21-stop"
 wait "$reader"
 whole=0
 for i in $(seq 1 20); do [ "$(sort "$TMP/c21/ev$i" 2>/dev/null | tr '\n' ' ')" = 'a b c d ' ] && whole=$((whole + 1)); done
-report "SC-AK-2421 — каждое чтение карты разбирается" "$([ -s "$TMP/c21-reads" ] && echo читали) $(cat "$TMP/c21-bad" 2>/dev/null | wc -l | tr -d ' ')" 'читали 0'
-report "SC-AK-2421 — каждое из двадцати событий позвало ветки каталога" "$whole" 20
+report "SC-AK-2517 — каждое чтение карты разбирается" "$([ -s "$TMP/c21-reads" ] && echo читали) $(cat "$TMP/c21-bad" 2>/dev/null | wc -l | tr -d ' ')" 'читали 0'
+report "SC-AK-2517 — каждое из двадцати событий позвало ветки каталога" "$whole" 20
 
 clear_branches
 branch decl37 '' 'PreToolUse (Edit)'
@@ -176,30 +176,30 @@ mv "$TMP/decl37.sh" "$DISP/decl37.sh"
 run_ev PreToolUse "$(edit_input Write)" PATH="$PATH_REAL"
 report "SC-AK-2437 — ветка с прежним временем правки поймана: Write её зовёт" "$(called)" 'decl37'
 
-# --- SC-AK-2422–2424, SC-AK-2431, SC-AK-2432 — строка команды ---------------------------------------
+# --- SC-AK-2518–2520, SC-AK-2527, SC-AK-2528 — строка команды ---------------------------------------
 clear_branches
 branch push '' 'PreToolUse Bash' 'command: git push'
 branch any '' 'PreToolUse Bash'
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
-report "SC-AK-2422 — ветка со строкой команды не позвана на другой команде" "$(called)" 'any'
-report "SC-AK-2424 — ветка без строки команды позвана на любой" "$(called | grep -c any)" 1
+report "SC-AK-2518 — ветка со строкой команды не позвана на другой команде" "$(called)" 'any'
+report "SC-AK-2520 — ветка без строки команды позвана на любой" "$(called | grep -c any)" 1
 run_ev PreToolUse "$(bash_input 'cd x && git   push origin')" PATH="$PATH_REAL"
-report "SC-AK-2423 — своя команда внутри цепочки зовёт ветку" "$(called)" 'any push'
+report "SC-AK-2519 — своя команда внутри цепочки зовёт ветку" "$(called)" 'any push'
 pushes=''
 for cmd in 'git -C . push origin x' 'git -c core.x=y push' 'git --no-pager push' 'git -C my\ dir push' \
     'git -C "my dir" push' '/usr/bin/git -C . push' 'cd x;git -C . push' 'cd x&&git -C . push'; do
     run_ev PreToolUse "$(bash_input "$cmd")" PATH="$PATH_REAL"
     pushes="$pushes$(called | grep -c push)"
 done
-report "SC-AK-2423 — флаги, путь к git и знаки оболочки не прячут команду" "$pushes" 11111111
+report "SC-AK-2519 — флаги, путь к git и знаки оболочки не прячут команду" "$pushes" 11111111
 run_ev PreToolUse "$(bash_input 'git pushx')" PATH="$PATH_REAL"
-report "SC-AK-2432 — слово длиннее команды ветку не зовёт" "$(called)" 'any'
+report "SC-AK-2528 — слово длиннее команды ветку не зовёт" "$(called)" 'any'
 clear_branches
 branch other '' 'PreToolUse Edit' 'Stop' 'command: git push'
 run_ev PreToolUse "$(edit_input Edit)" PATH="$PATH_REAL"
 on_edit="$(called)"
 run_ev Stop "$(stop_input)" PATH="$PATH_REAL"
-report "SC-AK-2431 — строка команды не трогает Edit и конец хода" "$on_edit/$(called)" 'other/other'
+report "SC-AK-2527 — строка команды не трогает Edit и конец хода" "$on_edit/$(called)" 'other/other'
 
 # --- SC-AK-2438, SC-AK-2439 — что не ветка ---------------------------------------------------------
 clear_branches
@@ -213,7 +213,7 @@ branch bad_sample '' 'PreToolUse (Bash'
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
 report "SC-AK-2439 — негодный образец не зовёт ничего, вызов судят прочие" "$(called) $code" 'judge 0'
 
-# --- SC-AK-2425, SC-AK-2434, SC-AK-2436 — проверка node по ключу ------------------------------------
+# --- SC-AK-2521, SC-AK-2530, SC-AK-2532 — проверка node по ключу ------------------------------------
 clear_branches
 branch judge '' 'PreToolUse .*'
 with_node swap
@@ -223,7 +223,7 @@ rm -f "$TMP/bin-swap/node"
 printf '#!/bin/sh\nexit 1\n' >"$TMP/bin-swap/node"
 chmod +x "$TMP/bin-swap/node"
 run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-swap"
-report "SC-AK-2425 — node, сменивший файл, проверен заново: отказ словами о node" "$first|$(called)|$(has 'runs no script')" 'judge||есть'
+report "SC-AK-2521 — node, сменивший файл, проверен заново: отказ словами о node" "$first|$(called)|$(has 'runs no script')" 'judge||есть'
 
 with_node hang "[ -e '$TMP/hang' ] && exec sleep 30; exec '$NODE' \"\$@\""
 # Предел 3 с, а не 1: набор идёт в пуле по числу ядер, и под нагрузкой соседей настоящий node
@@ -233,7 +233,7 @@ run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=3
 hung="$(called)|$(has 'did not answer within 3 s')"
 rm -f "$TMP/hang"
 run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-hang" RT_HOOK_LIMIT_PROBE=3
-report "SC-AK-2434 — проверка за пределом не запомнена: node проверен снова" "$hung/$(called) $code" '|есть/judge 0'
+report "SC-AK-2530 — проверка за пределом не запомнена: node проверен снова" "$hung/$(called) $code" '|есть/judge 0'
 
 with_node count
 NLOG="$TMP/node-starts"
@@ -246,9 +246,9 @@ run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-count"
 after127="$(cat "$NLOG" 2>/dev/null | wc -l | tr -d ' ')"
 rm -f "$NLOG"
 run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-count"
-report "SC-AK-2436 — ветка с кодом 127 сбрасывает node: проверен снова, затем из памяти" "${after127:-0}/$(cat "$NLOG" 2>/dev/null | wc -l | tr -d ' ')" '1/0'
+report "SC-AK-2532 — ветка с кодом 127 сбрасывает node: проверен снова, затем из памяти" "${after127:-0}/$(cat "$NLOG" 2>/dev/null | wc -l | tr -d ' ')" '1/0'
 
-# --- SC-AK-2435 — вход в сессию проверяет заново ---------------------------------------------------
+# --- SC-AK-2531 — вход в сессию проверяет заново ---------------------------------------------------
 clear_branches
 branch judge '' 'PreToolUse .*'
 PLOG="$TMP/probe-starts"
@@ -258,15 +258,15 @@ for cmd in node jq perl; do stand_in "$TMP/bin-probe" "$cmd" "$PLOG" "$(command 
 run_ev PreToolUse "$(bash_input ls)" PATH="$TMP/bin-probe"
 rm -f "$PLOG"
 run_ev SessionStart "$(start_input)" PATH="$TMP/bin-probe"
-report "SC-AK-2435 — вход в сессию запускает node, jq и perl по разу" "$(sort "$PLOG" 2>/dev/null | uniq -c | awk '{print $2 "=" $1}' | tr '\n' ' ')" 'jq=1 node=1 perl=1 '
+report "SC-AK-2531 — вход в сессию запускает node, jq и perl по разу" "$(sort "$PLOG" 2>/dev/null | uniq -c | awk '{print $2 "=" $1}' | tr '\n' ' ')" 'jq=1 node=1 perl=1 '
 
-# --- SC-AK-2426, SC-AK-2446, SC-AK-2452 — отказы входа --------------------------------------------
+# --- SC-AK-2522, SC-AK-2446, SC-AK-2452 — отказы входа --------------------------------------------
 clear_branches
 branch judge '' 'PreToolUse .*'
 printf '#!/bin/sh\n[ "$1" = --version ] && echo "rt-kit 0.47.0" && exit 0\nexit 1\n' >"$TMP/stub"
 chmod +x "$TMP/stub"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL" RT_KIT_BIN="$TMP/stub"
-report "SC-AK-2426 — бинарник без ответа на пробу отказан как отсутствующий" \
+report "SC-AK-2522 — бинарник без ответа на пробу отказан как отсутствующий" \
     "$(has 'no runnable binary of the kit for') $(has 'Run this command alone in one call') $(called)" 'есть есть '
 rm -f "$DISP/binary.sh"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
@@ -277,13 +277,13 @@ run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL"
 report "SC-AK-2452 — time-limit.sh без rt_limited отказан прежними словами" "$(has 'the file time-limit.sh next to the dispatcher is missing, does not load or is of another version') $(called)" 'есть '
 helpers
 
-# --- SC-AK-2433 — паника бинарника ------------------------------------------------------------------
+# --- SC-AK-2529 — паника бинарника ------------------------------------------------------------------
 JOURNAL="$REPO/.git/rt-kit/turn-exit.log"
 rm -f "$JOURNAL"
 run_ev PreToolUse "$(bash_input ls)" PATH="$PATH_REAL" RT_KIT_PANIC=1
-report "SC-AK-2433 — паника отказывает вызову с именем и сообщением" "$(has 'rt-kit dispatch') $(has 'made to panic under RT_KIT_TEST') $(has deny) $(called)" 'есть есть есть '
+report "SC-AK-2529 — паника отказывает вызову с именем и сообщением" "$(has 'rt-kit dispatch') $(has 'made to panic under RT_KIT_TEST') $(has deny) $(called)" 'есть есть есть '
 run_ev Stop "$(stop_input)" PATH="$PATH_REAL" RT_KIT_PANIC=1
-report "SC-AK-2433 — конец хода отпущен со строкой журнала" "$code [$out] $(grep -c 'движок упал: rt-kit dispatch panicked' "$JOURNAL" 2>/dev/null)" '0 [] 1'
+report "SC-AK-2529 — конец хода отпущен со строкой журнала" "$code [$out] $(grep -c 'движок упал: rt-kit dispatch panicked' "$JOURNAL" 2>/dev/null)" '0 [] 1'
 
 # --- SC-AK-2440 — кэш не пишется -------------------------------------------------------------------
 clear_branches
@@ -375,22 +375,22 @@ report "SC-AK-2451 — отказ с broken и кодом 1, журнал без
 report "SC-AK-2445 — answers.sh снят из пакета и назван в списке снятого" \
     "$([ ! -e "$ASSETS/hooks/answers.sh" ] && grep -c "id: 'hooks/answers.sh'" "$ASSETS/../src/lib/retired.ts")" 1
 
-# --- SC-AK-2427–2429, SC-AK-2441, SC-AK-2442, SC-AK-2444 — команда замера --------------------------
+# --- SC-AK-2523–2525, SC-AK-2441, SC-AK-2442, SC-AK-2444 — команда замера --------------------------
 clear_branches
 SPEED_ENV=(CLAUDE_PROJECT_DIR="$REPO" RT_KIT_SUITE_RUNS="$TMP/no-runs.json" PATH="$PATH_REAL")
 before="$(shasum "$ASSETS/../../../tools/kit-speed-threshold.json")"
 speed() { said="$(cd "$REPO" && env "${SPEED_ENV[@]}" "$@" 2>&1)"; scode=$?; }
 speed RT_KIT_LOAD=12 RT_KIT_CORES=10 "$NODE" "$SPEED"
-report "SC-AK-2427 — нагруженная машина: красно, нагрузка названа, время не судится" \
+report "SC-AK-2523 — нагруженная машина: красно, нагрузка названа, время не судится" \
     "$scode $(printf '%s' "$said" | grep -c 'load 12 on 10 cores') $(printf '%s' "$said" | grep -cE '[0-9]\.[0-9]{3} s')" '1 4 0'
 speed "$NODE" "$SPEED" --count
-report "SC-AK-2428 — один диспетчер не запускает node, jq и sed" "$scode $(printf '%s' "$said" | grep -o '^count: [0-9]*')" '0 count: 0'
+report "SC-AK-2524 — один диспетчер не запускает node, jq и sed" "$scode $(printf '%s' "$said" | grep -o '^count: [0-9]*')" '0 count: 0'
 # Хранилище проверок, которое не пишется, — тот же отказ запоминания, ради которого задача: проверки
 # команд на вызове и конце хода счёт считает, отдельно печатает только проверки входа в сессию.
 printf '#!/bin/sh\nd="$RT_KIT_HOOKS/../rt-kit"\n[ -n "$RT_KIT_HOOKS" ] && { rm -rf "$d/cache"; chmod a-w "$d"; }\nexec "%s" "$@"\n' "$RT_KIT_BIN" >"$TMP/no-store"
 chmod +x "$TMP/no-store"
 speed RT_KIT_BIN="$TMP/no-store" "$NODE" "$SPEED" --count
-report "SC-AK-2428 — проверки без хранилища на вызове и конце хода посчитаны" \
+report "SC-AK-2524 — проверки без хранилища на вызове и конце хода посчитаны" \
     "$scode $(printf '%s' "$said" | grep -cE '^count: [1-9]')" '1 1'
 speed RT_KIT_LOAD=12 RT_KIT_CORES=10 "$NODE" "$SPEED" --count
 report "SC-AK-2442 — счёт не смотрит нагрузку" "$scode $(printf '%s' "$said" | grep -o '^count: [0-9]*')" '0 count: 0'
@@ -407,6 +407,6 @@ for args in '--row overhead' '--row nope' '--write' '--count --row bash'; do
     # shellcheck disable=SC2086
     speed RT_KIT_LOAD=12 RT_KIT_CORES=10 "$NODE" "$SPEED" $args
 done
-report "SC-AK-2429 — команда не переписывает пороги" "$(shasum "$ASSETS/../../../tools/kit-speed-threshold.json")" "$before"
+report "SC-AK-2525 — команда не переписывает пороги" "$(shasum "$ASSETS/../../../tools/kit-speed-threshold.json")" "$before"
 
 suite_result "диспетчер в бинарнике"
