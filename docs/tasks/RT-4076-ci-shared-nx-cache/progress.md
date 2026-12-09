@@ -63,3 +63,12 @@
 - Разбор: кэш nx в `~/.nx/0217ad0dcc28940a/cache` общий у раннера и копий; в запуске CI 48199685693 из кэша
   342 цели из 388; `agent-kit:test-hooks` не кэшируется.
 - План одобрен: «Одобряю план RT-4076».
+- Живая проверка — лёгкая часть полного набора без кэша на этой машине. Команда:
+  `node tools/test-affected.mjs --all --skip-nx-cache --print-commands | head -1`, затем `sh -c`.
+  - Результат: 1127 с, 383 задачи, 380 прошли.
+  - Упали три задачи `@rt-tools/cms-angular` — `typecheck`, `test`, `build`. Все с одной ошибкой:
+    `Cannot find module 'dompurify'`. Пакет объявлен в `projects/cms-angular/package.json:19` и есть в
+    замке, но в локальной установке его не было.
+  - После `pnpm install --frozen-lockfile` все три цели без кэша прошли за 26 с. CI ставит зависимости по
+    замку и такого расхождения не видит.
+  - Ревью: два круга. Во втором qa-engineer ответил `PLAN-DIFF … match`.
