@@ -50,8 +50,9 @@ report "the whole tree goes with no base" \
     "$(cd "$ROOT" && node tools/test-affected.mjs --all --base=origin/main --print-base)" 'none'
 report "an affected run keeps its base" \
     "$(cd "$ROOT" && node tools/test-affected.mjs --base=some-ref --print-base)" 'some-ref'
+calls="$(cd "$ROOT" && node tools/test-affected.mjs --all --skip-nx-cache --print-commands)"
 report "every call of the whole tree skips the nx cache" \
-    "$(cd "$ROOT" && node tools/test-affected.mjs --all --skip-nx-cache --print-commands | grep -vc -- '--skip-nx-cache$')" '0'
+    "$([ -n "$calls" ] && printf '%s\n' "$calls" | grep -vc -- '--skip-nx-cache$')" '0'
 report "the whole tree ignores the files and takes every project" \
     "$(cd "$ROOT" && node tools/test-affected.mjs --all --files=docs/README.md --print-commands | head -1 | grep -c 'run-many .*@rt-tools/utils')" '1'
 
