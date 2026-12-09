@@ -138,14 +138,15 @@ and «Сохранить и закрыть», and «Остаться» in a card
 - **The parts of a panel live in the sheet unchanged.** The request error, the empty content, the
   pending layer, the tabs layout and the row under the header stand where they stand in the panel;
   the overline, the subtitle, the badges and the content of the title column stand under the title.
-- **The tabs of a panel sheet are one row that scrolls round, like the presets of the period
-  sheet.** Tabs that do not fit scroll sideways in a circle, the edges of the row fade over 32
-  points, and the selected tab stands in the centre. When the row reaches its edge, the tab from the
-  far end comes to that edge and the selected tab keeps its place; a row whose scroll room is
-  narrower than a tab stops at its edge. The selection line stays under the selected tab through
-  every such move. The row is moved round only once it stands: no finger holds it and its scroll has
-  ended, so a drag and the coast after a flick run on without a jump. A row that fits keeps the order of its tabs and fades nothing. The owner's word at the mockup: «прикинь как
-  на дейтпикере в ботомшите чипы листаются и затеняются когда не влазят и листаются каруселькой».
+- **The tabs of a panel sheet are one row that scrolls like a native iOS row.** Tabs that do not fit
+  scroll sideways, bounce at the edges of the row and stop there; the edges fade over 32 points, and
+  the selected tab comes to the middle as far as the row allows, so the first and the last tab stand
+  at their end. The order of the tabs never changes, and nothing writes the scroll while a finger
+  drags the row or the row coasts after a flick. A row that fits fades nothing. The mockup word asked
+  for a circle like the presets of the period sheet: «прикинь как на дейтпикере в ботомшите чипы
+  листаются и затеняются когда не влазят и листаются каруселькой»; a circle of tabs stopped at its edge
+  in a flick and jumped round after it, and the owner chose the native row on 09.12: «сделай чтобы
+  работало не забаговано а как в ios типа», «Без круга, как iOS».
 - **The panel sheet is announced as a modal dialog by the name of the panel, else by its title.** It
   blocks the page and locks its scroll.
 - **No setting keeps the side panel at the side on a phone.** Neither the setting of the kit nor the

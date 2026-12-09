@@ -57,9 +57,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   writes no order, a last tab chosen stops the row at its end, a row that fits fades nothing; the
   comment of the tabs effect in `rt-aside.component.ts` stops naming a circle; the two tab tests of
   SC-UKV-2241 stay, so the checks of stage 3 keep their counts
-- [>] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
+- [x] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
   to its scenarios and to the index, and reword the point B of the epic plan and the aside context
-- [ ] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
+- [>] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
   the row band and write every flick as `- tabs flick <N>: blank <frames>`, and after the last one
   the line `- tabs order: markup yes` when the tabs stand in their markup order; a flick to an edge
   shows the bounce, and the last tab chosen stands whole at the right end — the lines
