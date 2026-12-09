@@ -113,6 +113,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   `absolute`. The sheet in an `rtStoryOwnSheetStack` box now stands `absolute`: the same containing
   block, the box and the sheet measured at the same place and size. No kit file changes, the look of
   the showcase does not change. Affected stage of the plan: none — a showcase fix.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside.component.scss` — goal-critic
+  of round two found its comment still saying the tab row scrolls round and a carousel sets its
+  modifier; the comment now names a row that scrolls like an iOS row and `RtAsideSheetTabs`. Only the
+  comment changes, the look does not: the approval «Одобряю пересмотр плана RT-4097» covers it.
+  Affected stage of the plan: 5.
 - **The tab row wraps only into the inside of its scroll room** — review round one found that a room
   equal to one tab width made a wrap land on the other edge, and the row then wrapped back and forth
   every 200 ms at rest. `rtWrapTarget` now refuses a target within `EDGE_PX` of either edge; the case
