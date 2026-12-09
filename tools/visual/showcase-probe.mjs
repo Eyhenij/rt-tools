@@ -51,7 +51,7 @@ function complaintAbout(state, address, selector, timeoutMs) {
         '',
         '  This says nothing about the snapshot harness. A showcase goes stale by itself — after a branch',
         '  switch its hot update loses a chunk, and every story hangs at preparing. Raise it anew and repeat',
-        '  the probe; under `node tools/visual-gate.mjs` a fresh one is raised for every run.'
+        '  the probe; under `node tools/visual/visual-gate.mjs` a fresh one is raised for every run.'
     );
 
     return lines.join('\n');

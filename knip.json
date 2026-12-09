@@ -40,6 +40,8 @@
         "libs/**/vitest.config.mts",
         "libs/**/eslint.config.mjs",
         "tools/*.{mjs,cjs}",
+        "tools/visual/*.mjs",
+        "tools/shot/*.mjs",
         "tools/stylelint-rules/*.{js,cjs,mjs}",
         "tools/nx-plugins/*.{js,cjs,mjs}",
         "tools/task-flow/**/*.{js,mjs}",

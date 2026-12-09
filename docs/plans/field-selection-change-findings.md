@@ -37,7 +37,7 @@ Loaded over the task: `task-delivery-loop`, `task-flow`, `task-flow-plan`, `task
   its own.
 - **A `page.goto` timeout of one story reads as a list of orphaned references.** The run ahead
   prints the last 25 lines of a red step — the orphan list, not the timeout; the forwarder of
-  `tools/shot-browser.mjs` has no connect timeout. It fell twice in this task, on a different story
+  `tools/shot/shot-browser.mjs` has no connect timeout. It fell twice in this task, on a different story
   each time, with every frame matching. **Address:** tree — item 6 of «Sorting out a fallen run» in
   `ui-component-tests-visual/pitfalls.md`; package — `hooks/git-guard-push-ahead.sh` prints the
   first failing lines of a red step; tree code — a connect timeout in the forwarder.

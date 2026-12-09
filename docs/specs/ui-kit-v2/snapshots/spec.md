@@ -155,11 +155,12 @@ as an attachment.
 - **A component that arrived into the showcase after this work brings its reference by the same change.** A
   show shot by a separate pass falls behind the code exactly as long as it lives between the passes.
 
-- **A branch shoots the stories its edit reaches, and the whole set goes once, on the way to the main branch.**
+- **A branch and a request into the main branch shoot the stories their edit reaches, and the whole set goes by the full run.**
   The reach goes by the imports from a story file to its sources: the code, the template, the styles. A branch
-  that reaches no story builds no showcase. The price is named: a divergence the imports do not carry is seen
-  on the request into the main branch, not on the branch that made it. An overview page that stopped building
-  is seen there too: a page is no story, and an edit of it alone builds nothing on the branch.
+  that reaches no story builds no showcase. The push set and the pipeline shoot by one command,
+  `pnpm run test:affected`, and its target `visual` takes the touched stories on a request into the main branch
+  too. The price is named: a divergence the imports do not carry, and an overview page that stopped building,
+  are seen by the full run, not on the branch that made them: a page is no story.
 
 - **An edit whose reach is not recognised shoots everything.** Such are the settings of the showcase and what
   they read, the common styles, the icons, the root of the tree and the scripts of the run. An import that did

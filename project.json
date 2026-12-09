@@ -1,6 +1,7 @@
 {
   "name": "@rt/workspace",
   "$schema": "node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["visual-tests", "shot-browser", "auth-example-e2e", "message-bus-schema"],
   "targets": {
     "local-registry": {
       "executor": "@nx/js:verdaccio",
@@ -8,6 +9,12 @@
         "port": 4873,
         "config": ".verdaccio/config.yml",
         "storage": "tmp/local-registry/storage"
+      }
+    },
+    "test-hooks": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "RT_SUITES_BASE=${RT_AFFECTED_BASE:-${RT_SUITES_BASE:-}} bash tools/tests/run.sh"
       }
     }
   }

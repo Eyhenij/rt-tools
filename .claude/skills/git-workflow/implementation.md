@@ -263,7 +263,7 @@ silent about.
     test -s ~/.config/rt-tools-bot-token && GH_TOKEN=$(cat ~/.config/rt-tools-bot-token) command gh api user -q '.login'   # rt-tools-dev
     ```
 
-- `pnpm run check:affected` — the same as the send guard runs, only by hand.
+- `pnpm run test:affected` — the same as the send guard and the pipeline run, only by hand.
 - `scripts/board.sh list` — the audit of the columns against the open PRs.
 - `bash tools/tests/board-deployed.test.sh` — the selection of the cards that move to Deployed.
 - `node tools/board-deployed.mjs --dry-run` — what would move today; the host is edited by nothing.

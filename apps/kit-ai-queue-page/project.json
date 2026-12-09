@@ -6,6 +6,7 @@
   "sourceRoot": "apps/kit-ai-queue-page/src",
   "tags": ["scope:kit-ai-queue-page-app"],
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],

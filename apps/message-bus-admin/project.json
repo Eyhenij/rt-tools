@@ -6,6 +6,7 @@
   "sourceRoot": "apps/message-bus-admin/src",
   "tags": ["scope:admin-app"],
   "targets": {
+    "lint-styles": {},
     "build": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
