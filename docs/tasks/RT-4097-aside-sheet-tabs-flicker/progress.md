@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 2 — The line follows a reorder
 - **Done:** the plan is approved by the owner's word, the cause is measured live
 - **Next step:** write the spec SC-UKV-2240 next to `RtTabsInk`
@@ -16,14 +16,14 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Write the spec SC-UKV-2240 next to `RtTabsInk`, two tests with `getBoundingClientRect` stubbed
+- [x] 1.1 Write the spec SC-UKV-2240 next to `RtTabsInk`, two tests with `getBoundingClientRect` stubbed
   per item: a reorder by `style.order` with the selection unchanged places the line under the
   selected tab without `rt-tabs__ink--animated`; a change of the selection, then `detectChanges()`,
   then `style.order` written on every item the way the carousel's `center()` writes it, then the
   microtasks flushed — the line keeps `rt-tabs__ink--animated` and stands under the new tab
-- [ ] 1.2 Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
+- [x] 1.2 Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
   motion when it changes
-- [ ] 2.1 Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
+- [>] 2.1 Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
   selection line into its rule of the tab row
 - [ ] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
   every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
@@ -36,6 +36,13 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   `PLAN-REVIEW f755fc5e… ok`. The owner's words 09.12: «работай по плану движок не трогай
   проставляй отметку сам, движком займется другой разраб». The engine is left to another developer.
   Affected stage of the plan: none.
+- **превышение `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts`: 411 lines against up to
+  380** — the measurement moved out of `#place` into `#measure`, so that a reorder compares the new
+  box before it drops the motion, and every new member carries its comment by the house manner; the
+  file stays under the limit of 500. Affected stage of the plan: 1.
+- **превышение `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts`: 316 lines against
+  up to 270** — the two tests need their own frame queue, the rectangle stub and the formatter split
+  the stub object over eleven lines. Affected stage of the plan: 1.
 
 ## Sessions
 
