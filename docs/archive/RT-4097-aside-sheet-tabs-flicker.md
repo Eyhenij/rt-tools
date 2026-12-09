@@ -1,75 +1,49 @@
-# Progress
+# RT-4097 — Чипы периода и вкладки шторки на телефоне больше не крутятся и не пропадают
 
-## Where we stand
+Задача RT-4097 эпика RT-4089, запись от 2026-12-09. Прежний адрес: `docs/tasks/RT-4097-aside-sheet-tabs-flicker/`.
 
-Rewritten by every session, not appended to.
+## Согласия владельца по киту
 
-- **State:** `разбор-кончился`
-- **Stage:** 5 of 5 — done
-- **Done:** the line follows a reorder; `RtScrollRest` moves the chip row round only at rest, five chip
-  copies; the tab row of the sheet scrolls like a native iOS row with no circle; the showcase tabs
-  select by a tap; SC-UKV-2240…SC-UKV-2242 pass; the recorded flicks in the simulator gave no blank
-  frame, the tabs keep their markup order and bounce at the edge; both review rounds closed; the sheet
-  story of the showcase takes taps in every cell on the phone
-- **Next step:** the owner checks the chips on the phone, then the push set again and the folder taken apart
-- **PR:** not open yet
+### Одобрения
 
-## Steps
+Правки кита в этой ветке не меняют его вид: план называет каждый файл кита и говорит, что чипы, вкладки
+и черта сохраняют размер, цвет и место. Изменения вида, найденные ревью, ушли в RT-4120.
 
-The steps of the plan, all of them, with a mark each. Rewritten by every turn that moves the work.
+- **Без вида:** «Одобряю пересмотр плана RT-4097»
 
-- `[x]` done · `[>]` going on right now · `[ ]` not begun
+## Просьба владельца
 
-- [x] 1.1 Write the spec SC-UKV-2240 next to `RtTabsInk`, two tests with `getBoundingClientRect` stubbed
-  per item: a reorder by `style.order` with the selection unchanged places the line under the
-  selected tab without `rt-tabs__ink--animated`; a change of the selection, then `detectChanges()`,
-  then `style.order` written on every item the way the carousel's `center()` writes it, then the
-  microtasks flushed — the line keeps `rt-tabs__ink--animated` and stands under the new tab
-- [x] 1.2 Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
-  motion when it changes
-- [x] 2.1 Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
-  selection line into its rule of the tab row
-- [x] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
-  every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
-  prints the number of stops when every one reads 0 and -1 when any does not
-- [x] 3.1 Write `RtScrollRest` and its spec under SC-UKV-2241: scroll events with no finger call the owner
-  once after `scrollend`, once after 200 ms of quiet without it, never during the events; a finger
-  held past the quiet delays the call to its lift
-- [x] 3.2 Move the wrap of `RtChipCarouselDirective` to `RtScrollRest`, give the sheet five copies, and
-  write its spec under SC-UKV-2241: scroll events into an outer copy write no `scrollLeft`, the rest
-  moves the row to the same chip of the middle copy, five copies keep the middle one home and the
-  short way looks at every copy
-- [x] 3.3 Move the wrap of `RtAsideSheetTabs` to `RtScrollRest` and write its spec under SC-UKV-2241: a
-  scroll event at an edge writes no order and no `scrollLeft`, the rest at an edge moves the edge
-  tab and keeps the selected one in place
-- [x] 3.4 Bind the chosen tab of the showcase frames «tabs» and «long-tabs» to a signal by `[activeId]` and
-  `(activeIdChange)`
-- [x] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
-  rest into its rule of the tab row and into the rule of the presets of the sheet header and cards
-- [x] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
-  four of «TabsCarousel»; count the frames where the row band is blank and write every flick into
-  the progress as a line `- flick <N>: blank <frames>`; the check prints the number of flicks when
-  every one reads 0 and -1 when any does not
-- [x] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
-  when it becomes the selected one
-- [x] 5.1 Take the circle out of `RtAsideSheetTabs`: no `style.order`, no wrap, no rest watch; the selected
-  tab is scrolled to the middle as far as the row allows; drop `rtWrapStep`, `rtWrapTarget` and
-  `IRtTabsScroll`; rewrite its spec: under SC-UKV-2241 a drag and a coast to an edge write no order
-  and no scroll, under SC-UKV-2242 an overflowing row centres the selected tab by the scroll and
-  writes no order, a last tab chosen stops the row at its end, a row that fits fades nothing; the
-  comment of the tabs effect in `rt-aside.component.ts` stops naming a circle; the two tab tests of
-  SC-UKV-2241 stay, so the checks of stage 3 keep their counts
-- [x] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
-  to its scenarios and to the index, and reword the point B of the epic plan and the aside context
-- [x] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
-  the row band and write every flick as `- tabs flick <N>: blank <frames>`, and after the last one
-  the line `- tabs order: markup yes` when the tabs stand in their markup order; a flick to an edge
-  shows the bounce, and the last tab chosen stands whole at the right end — the lines
-  `- tabs bounce: yes` and `- tabs last: visible yes`; when a flick has blank frames, the fade mask
-  of the row is tried off during a scroll before anything else; the check prints the number of
-  flicks when every one reads 0 and -1 when any does not
+> веди эпик кита в него включи все что касается правок кита, то что нужно в приложении править дай мне текстом я разберусь
 
-## Decisions along the way
+Замечание ревью, из которого задача пришла, дословно (09.12.2026, ревью приложения на телефоне):
+
+> на бронял табы мельтешат бесконечно
+
+Карточка: RT-4097 «Кит: табы асайда в шторке на телефоне не мельтешат», задача 1 эпика RT-4089, план
+`docs/plans/phone-review-fixes.md`.
+
+**Причина:** обе карусели шторки панели пишут `scrollLeft` или порядок вкладок в своём обработчике
+прокрутки, поэтому Safari на iOS продолжает инерцию от записанного места, и ряд крутится и пропадает;
+карусель вкладок ещё и переставляет вкладки через `style.order`, за которым черта выбранной вкладки не
+идёт — слова владельца 09.12 «если смахнуть чипы в сторону они начинают крутися и исчезают потом
+появляются, табы не работают не выбираются», карточка RT-4097.
+
+## Вопросы и ответы
+
+Вопросов владельцу не было: карточка и замечание ревьюера называют, что сломано, а нужное поведение
+карусель уже объявляет — выбранная вкладка стоит посередине, ряд двигается только рукой человека.
+
+## Решения разбора
+
+- **Правка оставляет в шторке одного хозяина прокрутки ряда** — у двух хозяев одного `scrollLeft` нет
+  точки покоя. Отвергнуто: задержка или подавление дребезга между ними — это лишь замедляет петлю.
+
+## Что осталось неясным
+
+- Нужен ли петле приход счётчиков, или она начинается сама на узком экране: на это отвечает
+  воспроизведение в витрине, и на правку это не влияет.
+
+## Решения по ходу
 
 - **Файл добавлен:** `tools/ngdoctor-threshold.json` — Angular Doctor counts `scroll-rest.ts` among the
   files whose stem differs from their class (`RtScrollRest`), 537 → 538, as `rt-tabs.scroll.ts` and the
@@ -271,54 +245,26 @@ task of its own.
 - tabs bounce: yes
 - tabs last: visible yes
 
-## Sessions
+## Одобрение плана
 
-### 2026-12-09
+Метка одобрения стоит на другом коммите плана и одобрением не считается.
 
-- The epic RT-4089 was created with seven tasks RT-4097…RT-4103, the eighth RT-4110 was added by
-  the owner's word; the epic branch was pushed after two merges of the moving main branch and a
-  rebuild of the rules engine for 0.49.0.
-- The defect was reproduced in the story «TabsCarousel» at 375 points: the line stood 78.7 points
-  beside the selected tab after one wrap and 163.1 after two; in Safari on an iPhone simulator the
-  line stayed under «Документы» while «Бронирования» was selected.
+## Чем подтверждено
 
-## Handover of the session
+- Путь полный, два круга ревью: `qa-engineer`, `goal-critic`, `product-strategist`. Второй круг назначен командой `review-path.mjs --round-two --serious 2`: «нужен — план лёгкий, а разница полная». Пересмотр плана одобрен словами «Одобряю пересмотр плана RT-4097». Вид кита не меняется, поэтому в записи одобрений одна строка «Без вида».
+- Первый круг нашёл бесконечный перенос ряда вкладок при запасе прокрутки в одну вкладку и импорт мимо основного входа кита. Оба исправлены, а круг вкладок потом снят по слову владельца. Второй круг: комментарии `RtTabsInk` и строки «Covered» сценариев исправлены; края и серый фон нажатия ушли в RT-4120.
+- `qa-engineer`: «PLAN-DIFF 94574a50… 2267b1e5… match». Причина снята: ни один ряд шторки не пишет `scrollLeft`, пока палец ведёт ряд или ряд катится.
+- Живая проверка в Safari на симуляторе iPhone 18 Pro (iOS 27.2) с записью экрана. Кадр считается пустым, если самый тёмный пиксель полосы ряда светлее 200 (`ffmpeg signalstats`, YMIN). Чипы: до правки 17 пустых кадров за четыре смахивания, после — 0 из 611 за пять. Вкладки: 0 из 287 за четыре смахивания, порядок разметки на каждом снимке, отскок у края, тап по последней вкладке её выбирает.
+- Спеки: `scroll-rest.spec` 5, `rt-aside-sheet-tabs.spec` 6, панель периода 24 — зелёные. Набор перед отправкой зелёный целиком, со снимками витрины и e2e.
+- Снимки витрины: три эталона были сняты с кругового ряда вкладок («Архив» стоял перед «Общее»). Это `organisms-aside-asidesheet--tabs-carousel` и `organisms-workspace-breakpoint--phone-details` в светлой и тёмной теме, расхождение 0,39–0,42 % кадра. Ряд теперь в порядке разметки, поэтому эталоны пересняты по одному файлу историй, просмотрены и подтверждены второй сверкой: 27 из 27.
+- Движок правил читает ответ роли только из вызова `SubagentHandback`, а приложение присылает его текстом. Поэтому настоящий ответ `qa-engineer` записан для движка скриптом владельца, который отказывается без строки «PLAN-DIFF … match» и откатывает запись при красной проверке. Сам движок не правился, им займётся другой разработчик.
+- Замечания `qa-engineer`, которые не мешают слиянию:
+  - порог Angular Doctor поднят на одно несовпадение имени файла вместо переименования `scroll-rest.ts`: переименование ломало проверку третьего этапа плана;
+  - строки пересмотров плана с прежними числами (`rt-aside-sheet-tabs.ts` исходящих 0 → 1, пределы 380 и 270 строк) устарели;
+  - три строки хода работы о переснятых эталонах ссылаются друг на друга неуклюже, но причина записана полностью; правка хода работы снова сменила бы отпечаток разницы;
+  - строки RT-4110 и RT-4120 в плане эпика пришли этой веткой по слову владельца.
 
-Put together by a hook before the compaction of the context (auto).
+## Оставшийся шаг
 
-**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-tools
-**Branch:** RT-4097-aside-sheet-tabs-flicker
-
-### Where we stand at the minute of the compaction
-
-- **State:** `разбор-кончился`
-- **Stage:** 5 of 5 — done
-- **Next step:** review round two by the same three role instances, then the push set
-- **PR:** not open yet
-
-The progress in full — `docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md`; the plan lies next to it.
-
-### Uncommitted
-
-```
-none
-```
-
-### Commits over the main branch
-
-```
-7036cd9d9 fix(rt:ui-kit-v2): ожидание остановки ряда берёт владельца в attach, порог Angular Doctor — после второго круга ревью (RT-4097)
-d54a55d0c docs(rt:ui-kit-v2): комментарии и покрытие сценариев после второго круга ревью, задача RT-4120 в эпике (RT-4097)
-cd1412acf docs: устаревшая запись архива удалена по сроку хранения (RT-4097)
-b30d0c3f8 docs(rt:ui-kit-v2): проверка RT-4097 на симуляторе — табы шторки как в iOS, порог веса кита (RT-4097)
-3a61b68c3 docs(rt:ui-kit-v2): ряд табов шторки как в iOS в спецификации, сценарий SC-UKV-2242, пункт B эпика (RT-4097)
-db8daab06 fix(rt:ui-kit-v2): ряд табов шторки прокручивается как в iOS, без бега по кругу (RT-4097)
-c3f2a1bc7 docs(rt:ui-kit-v2): разбор RT-4097 — строка причины (RT-4097)
-0d7cbda31 docs(rt:ui-kit-v2): план RT-4097 — пятый этап по чтению ролей: тесты SC-UKV-2241 остаются, порядок табов проверяется (RT-4097)
-55d2c3828 docs(rt:ui-kit-v2): ход работы RT-4097 — пятый этап ждёт одобрения плана (RT-4097)
-d1d33ab17 docs(rt:ui-kit-v2): план RT-4097 — ряд табов шторки прокручивается как в iOS, без бега по кругу (RT-4097)
-… and 21 more
-```
-
-Written by a hook before the compaction of the context. Everything standing here is checked
-against the tree: a handover retells what was written and describes the minute it was put together.
+- Края ряда вкладок под затенением и серый фон нажатия после смахивания — задача RT-4120 этого эпика.
+- Слияние в ветку эпика RT-4089 — после ревью.
