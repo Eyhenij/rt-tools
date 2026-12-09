@@ -31,10 +31,28 @@ export RT_KIT_TEST=1
 # Бинарник диспетчера — настоящий, собранный из исходников пакета: вход передаёт ему событие, и
 # заглушка не провела бы ни одной ветки. `cargo` собирает его раз на прогон, повторная сборка без
 # правок занимает доли секунды. Набор, судящий отказ без бинарника или заглушку, ставит свою сам.
-rt_kit_cargo="${CARGO:-$HOME/.cargo/bin/cargo}"
+# cargo ищется в том же порядке, что у сборки выпуска: `$CARGO`, затем `rustup which` из папки крейта
+# (ответ зависит от папки и её `rust-toolchain.toml`), затем `~/.cargo/bin`, затем PATH. rustup вне
+# `~/.cargo` туда ничего не кладёт. Ответ rustup берётся только при коде 0. rustc от rustup идёт только
+# вместе с его cargo и только в саму сборку: cargo, названный вызывающим, остаётся со своим rustc.
+rt_kit_from_rustup=""
+rt_kit_rustc=""
+if [ -z "${CARGO:-}" ]; then
+    rt_kit_from_rustup="$(cd "$ASSETS/../rust" && rustup which cargo 2>/dev/null)" || rt_kit_from_rustup=""
+    if [ -n "$rt_kit_from_rustup" ] && [ -z "${RUSTC:-}" ]; then
+        rt_kit_rustc="$(cd "$ASSETS/../rust" && rustup which rustc 2>/dev/null)" || rt_kit_rustc=""
+    fi
+fi
+rt_kit_cargo="${CARGO:-$rt_kit_from_rustup}"
+[ -x "$rt_kit_cargo" ] || [ -n "${CARGO:-}" ] || rt_kit_cargo="$HOME/.cargo/bin/cargo"
 [ -x "$rt_kit_cargo" ] || rt_kit_cargo="$(command -v cargo 2>/dev/null)"
+[ "$rt_kit_cargo" = "$rt_kit_from_rustup" ] || rt_kit_rustc=""
 rt_kit_built="$ASSETS/../rust/target/debug/rt-kit"
-if [ -z "$rt_kit_cargo" ] || ! "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2; then
+if [ -z "$rt_kit_cargo" ] || ! if [ -n "$rt_kit_rustc" ]; then
+    RUSTC="$rt_kit_rustc" "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2
+else
+    "$rt_kit_cargo" build -q --manifest-path "$ASSETS/../rust/Cargo.toml" >&2
+fi; then
     echo "бинарник кита не собран: нужен cargo (rustup), версия — rust-toolchain.toml" >&2
 fi
 # `cargo build` кладёт `target/debug/rt-kit` новым файлом на каждой сборке, и без правок тоже: набор,
@@ -45,7 +63,7 @@ if [ -f "$rt_kit_built" ] && ! cmp -s "$rt_kit_built" "$RT_KIT_BIN"; then
     cp "$rt_kit_built" "$RT_KIT_BIN.$$" && mv -f "$RT_KIT_BIN.$$" "$RT_KIT_BIN"
 fi
 export RT_KIT_BIN
-unset rt_kit_cargo rt_kit_built
+unset rt_kit_cargo rt_kit_built rt_kit_from_rustup rt_kit_rustc
 
 # Адрес хранилища снимается с окружения по той же причине, и цена промаха здесь выше. Набор
 # бывает запущен из-под крючка отправки, а тот выставляет `GIT_DIR` на настоящее дерево: вызовы
