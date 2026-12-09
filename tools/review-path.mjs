@@ -302,9 +302,9 @@ function main() {
 
     if (args.roles !== undefined) console.log(readPlan(args.roles).light ? 'none' : ROLES);
     else if (args.plan !== undefined) printPath(readPlan(args.plan));
-    else if (args['round-two']) console.log(roundTwo({ base, serious: args.serious, since: args.since }));
     else if (args.check) process.exitCode = check(base);
     else if (handoverOnDisk()) throw new Error(handoverOnDisk());
+    else if (args['round-two']) console.log(roundTwo({ base, serious: args.serious, since: args.since }));
     else printPath(pathOfBranch(base, args.head));
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/check-push-gate.mjs · bf2d740d5739 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/check-push-gate.mjs · a7a85b978111 · правится надстройкой, не здесь
 /**
  * The check that the set of the push gate is not narrower than the set of the pipeline.
  *
@@ -165,7 +165,7 @@ const known = new Set(steps);
 const stale = Object.keys(DECLARED).filter((step) => !known.has(step));
 // One step without a declaration and one declaration without a step are one step renamed: one line, with the move.
 if (undeclared.length === 1 && stale.length === 1) {
-    problems.push(`the pipeline step «${stale[0]}» is renamed to «${undeclared[0]}»: move its declaration in pushGate.steps to the new name`);
+    problems.push(`the pipeline step «${stale[0]}» is renamed to «${undeclared[0]}»: move its declaration in pushGate.steps to the new name, or, if the two are unrelated, declare the new step and drop the stale line`);
 } else {
     for (const step of undeclared) {
         problems.push(`the pipeline step «${step}» is not declared: close it by a line of the set in pushGate.steps ` + 'or declare it an exclusion with a reason');

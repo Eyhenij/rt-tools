@@ -177,10 +177,11 @@ export function handoverMiss(text) {
     return found ? `the progress holds the section «${found[1]}» of a past session: it is read at the start, not reviewed — remove it from the progress, commit, then repeat` : null;
 }
 
-/** The committed versions of the progress after the plan, none of which marks exactly one step `[>]`: the miss with its move, or null. */
+/** The committed versions of the progress after the plan, read lazily up to the first that marks exactly one step `[>]`: the miss with its move, or null. */
 export function markMiss(versions) {
     const once = (text) => text !== null && stepsOfProgress(text).steps.filter((step) => step.mark === CURRENT).length === 1;
-    return versions.some(once) ? null : 'no committed version of the progress after the plan marks exactly one step `[>]`: commit the progress with the first step at `[>]`, then measure';
+    for (const text of versions) if (once(text)) return null;
+    return 'no committed version of the progress after the plan marks exactly one step `[>]`: commit the progress with the first step at `[>]`, then measure';
 }
 
 /** What is wrong with one task folder. An empty list means it matches. */

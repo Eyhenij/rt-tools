@@ -48,7 +48,7 @@ report "SC-AK-114 — отказ называет шаг" "$(gate_says 'the pipe
 # Один шаг без объявления и одно устаревшее объявление — один переименованный шаг, одна строка.
 gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint","Compile":"npm run lint"}}}'
 report "SC-AK-114 — renamed: отбит" "$(gate_code)" 1
-report "SC-AK-114 — renamed: одна строка с ходом" "$(gate_says '^  the pipeline step «Compile» is renamed to «Build»: move its declaration in pushGate.steps to the new name$')" 1
+report "SC-AK-114 — renamed: одна строка с ходом" "$(gate_says '^  the pipeline step «Compile» is renamed to «Build»: move its declaration in pushGate.steps to the new name, or, if the two are unrelated, declare the new step and drop the stale line$')" 1
 report "SC-AK-114 — renamed: прежних строк нет" "$(gate_says 'is not declared|is stale')" 0
 gate_config '{"pushGate":{"pipelineFile":".github/workflows/ci.yml","steps":{"Lint":"npm run lint","Compile":"npm run lint","Pack":"npm run lint"}}}'
 report "SC-AK-114 — renamed не пишется при двух устаревших: прежние строки" "$(gate_says 'is not declared|is stale')" 3

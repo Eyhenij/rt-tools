@@ -270,7 +270,7 @@ export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, rea
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
     const own = `${plan.folder}/${PROGRESS}`, commits = sources.git.commits(), legacy = (model.words?.legacyBranches ?? []).includes(plan.branch);
-    const versions = () => commits.slice(Math.max(0, commits.findIndex((c) => c.sha === plan.sha))).map((c) => sources.git.versionAt(own, c.sha));
+    const versions = function* () { for (const c of commits.slice(Math.max(0, commits.findIndex((one) => one.sha === plan.sha)))) yield sources.git.versionAt(own, c.sha); };
     const miss = handoverMiss(read(own)) ?? (legacy ? null : markMiss(versions()));
     if (miss) throw new StepRefused(miss);
     const restored = restoreFolder(sources.git, plan.folder);

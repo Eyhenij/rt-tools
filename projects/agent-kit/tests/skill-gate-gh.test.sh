@@ -25,6 +25,15 @@ report "SC-AK-2545 — command git push: правило отправки" "$(rul
 report "SC-AK-2545 — X=\$(y) git push: правило отправки" "$(rules 'X=$(y) git push')" 'git-workflow git-workflow-push'
 report "SC-AK-2545 — command prisma migrate: правило веток" "$(rules 'command prisma migrate dev')" 'git-workflow'
 report "SC-AK-2545 — X=\$(y) az repos: правило хостинга" "$(rules 'X=$(y) az repos pr create')" "$HOSTING"
+report "SC-AK-2545 — \$GH_BIN pr create" "$(rules '$GH_BIN pr create')" "$HOSTING"
+report "SC-AK-2545 — \$LIGHT pr create: правила нет" "$(rules '$LIGHT pr create')" ''
+report "SC-AK-2545 — \$HIGH pr merge 1: правила нет" "$(rules '$HIGH pr merge 1')" ''
+report "SC-AK-2545 — \$GH_TOKEN pr create: правила нет" "$(rules '$GH_TOKEN pr create')" ''
+report "SC-AK-2545 — вложенный \$(…) в префиксе перед git push" "$(rules 'X=$(a $(b)) git push')" 'git-workflow git-workflow-push'
+report "SC-AK-2545 — вызов внутри URL=\$(gh pr create …)" "$(rules 'URL=$(gh pr create --title t --body-file b)')" "$HOSTING"
+report "SC-AK-2545 — вызов внутри PR=\$(/opt/homebrew/bin/gh pr create …)" "$(rules 'PR=$(/opt/homebrew/bin/gh pr create -t x)')" "$HOSTING"
+report "SC-AK-2545 — вызов внутри OUT=\"\$(git push …)\"" "$(rules 'OUT="$(git push 2>&1)"')" 'git-workflow git-workflow-push'
+report "SC-AK-2545 — вызов внутри X=\$(git commit …)" "$(rules 'X=$(git commit -m m)')" 'git-workflow git-workflow-push'
 report "SC-AK-2545 — gh pr create как раньше" "$(rules 'gh pr create --title t')" "$HOSTING"
 
 suite_result "карта правил: вызов клиента"

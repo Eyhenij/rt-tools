@@ -485,5 +485,7 @@ printf '%b\n' "**Путь:** лёгкий · 90 строк\n$ROW" > "$WORK/ho-pl
 report "SC-AK-2543 — handover section on disk: --plan as before" "$(run --plan "$WORK/ho-plan.md" | head -1)" 'путь: лёгкий'
 report "SC-AK-2543 — handover section on disk: --roles as before" "$(run --roles "$WORK/ho-plan.md")" none
 report "SC-AK-2543 — handover section on disk: --check as before" "$(code_of)" 0
+report "SC-AK-2543 — handover section on disk: --round-two is refused too" \
+    "$(run --round-two --base base --serious 0 | grep -c '^review-path: the progress holds the section «Handover of the session»')" 1
 
 suite_result review-path
