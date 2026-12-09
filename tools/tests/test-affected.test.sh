@@ -56,6 +56,16 @@ report "every call of the whole tree skips the nx cache" \
 report "the whole tree ignores the files and takes every project" \
     "$(cd "$ROOT" && node tools/test-affected.mjs --all --files=docs/README.md --print-commands | head -1 | grep -c 'run-many .*@rt-tools/utils')" '1'
 
+# The snapshot target shoots what the base names: with a base it passes `--affected <base>`, without one
+# it shoots every story. The pull request step of the pipeline gives the base, and the command puts it into
+# the environment of every call.
+snapshot="$(node -e "console.log(require('$ROOT/tools/visual/project.json').targets.visual.options.command)")"
+report "the snapshot target takes the base of an affected run and none of the whole tree" \
+    "$(RT_AFFECTED_BASE=origin/main sh -c "printf '%s' \"$snapshot\"" | grep -o -- '--affected [^ ]*') / $(env -u RT_AFFECTED_BASE sh -c "printf '%s' \"$snapshot\"" | grep -c -- '--affected')" \
+    '--affected origin/main / 0'
+report "the pull request run hands its base to the snapshot target" \
+    "$(grep -cF "github.event_name == 'pull_request' && '--base=origin/main --head=HEAD'" "$ROOT/.github/workflows/ci.yml") $(grep -cF 'RT_AFFECTED_BASE: base' "$ROOT/tools/test-affected.mjs")" '1 1'
+
 # A copy in a directory whose path has a space and a link to it: the command still runs, never ends
 # green with nothing printed.
 spaced="$(mktemp -d)/dir with space"
