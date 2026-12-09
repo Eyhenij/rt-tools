@@ -395,21 +395,20 @@ skill_for() {
             # segment, glued to its name or not, and by `git branch <name>`; the hosting client is
             # read by its name, by a quoted name and by a variable that holds `GH` in its name.
             gitv='(^|[[:space:];&|(/"])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--[a-z-]+(=[^[:space:]]+)?))*[[:space:]]+'
+            prcreate='((^|[[:space:];&|(/"])gh"?|\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?)[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'
             if printf '%s' "$target" | grep -qE \
                 -e '(^|[[:space:];&|(/"'"'"'])task:new(["'"'"']|[[:space:]]|$)' \
                 -e 'tools/task-new\.mjs' \
                 -e "${gitv}"'(checkout|switch|worktree[[:space:]]+add)[^;&|]*[[:space:]](-[bBcC]|--create)' \
                 -e "${gitv}"'branch[[:space:]]+[^-[:space:]]' \
                 -e "${gitv}"'push([[:space:]]|$)' \
-                -e '(^|[[:space:];&|(/"])gh"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)' \
-                -e '\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'; then
+                -e "$prcreate"; then
                 printf '%s\n' 'task-delivery-loop'
             fi
             # Opening a PR brings the pattern of the loop too: it holds the sample of the body and
-            # the opening call, and an opening without them was refused twice on one task.
-            if printf '%s' "$target" | grep -qE \
-                -e '(^|[[:space:];&|(/"])gh"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)' \
-                -e '\$\{?[A-Za-z_]*GH[A-Za-z_]*(:-[^}]*)?\}?"?[[:space:]]+pr[[:space:]]+(create|new)([[:space:]]|$)'; then
+            # the opening call, and an opening without them was refused twice on one task. The
+            # form of the call is the one `prcreate` above names, for both blocks.
+            if printf '%s' "$target" | grep -qE -e "$prcreate"; then
                 printf '%s\n' 'task-delivery-loop-run'
             fi
             # The read and the mark of the cargo: a record is validated before it is taken into
