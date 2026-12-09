@@ -20,7 +20,7 @@
 
 ## Решение
 
-Решения нет: в `tools/agent-kit-platforms.mjs:build` меняются два выражения, cargo и rustc берутся у `rustup which`, когда `CARGO` и `RUSTC` не заданы; новой функции, файла или экспорта нет.
+Решения нет: в `tools/agent-kit-platforms.mjs:build` cargo берётся у `rustup which cargo`, когда `CARGO` не задан, а `process.env.RUSTC` — у `rustup which rustc`, когда он не задан и rustup ответил. rustup вызывается через `spawnSync` в корне дерева, и его отсутствие или отказ считается «ответа нет»: дальше путь по умолчанию и прежний отказ или бинарник из реестра. Шапка инструмента называет новый порядок. Новой функции, файла или экспорта нет.
 
 ## Этапы
 
@@ -31,6 +31,8 @@
        Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-arm64"` → exit 0
     2. Кросс-сборка второй цели macOS идёт тем же путём
        Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target x86_64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-x64"` → exit 0
+    3. Машина без rustup получает прежний отказ, а не падение вызова
+       Check: `set -o pipefail; { env -u CARGO -u RUSTC PATH=/usr/bin:/bin HOME=/nonexistent-home "$(command -v node)" tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-none" 2>&1; echo "exit=$?"; } | grep -c -e '^agent-kit-platforms: no cargo at /nonexistent-home' -e '^exit=1$'` → = 2
 - **Readiness sign:** под домашней папкой без `~/.cargo/bin/cargo` и без `CARGO` инструмент собирает бинарник обеих целей macOS. До правки та же команда отвечает «no cargo at /nonexistent-home/.cargo/bin/cargo» и кодом 1.
 - **Verified by:** `file "${TMPDIR:-/tmp}/rt4096-arm64/rt-kit" "${TMPDIR:-/tmp}/rt4096-x64/rt-kit"` — `Mach-O 64-bit executable arm64` и `Mach-O 64-bit executable x86_64`.
 
@@ -50,3 +52,4 @@
 ## Чего эта работа не делает
 
 - Не правит файл выпуска, сборку под Linux и шаг публикации.
+- Не правит `projects/agent-kit/tests/lib.sh`: он ищет cargo в `$CARGO`, по пути по умолчанию и затем в PATH. Это сборка наборов пакета, а не выпуска. Тот же поиск у rustup для него заводится отдельной задачей после выпуска.
