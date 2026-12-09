@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2453–SC-AK-2504: решатель и подкоманды `stop` и `guard` в бинарнике `rt-kit`.
+# Сценарии SC-AK-2453–SC-AK-2459, SC-AK-2462–SC-AK-2504, SC-AK-2533, SC-AK-2534: решатель и подкоманды `stop` и `guard` в бинарнике `rt-kit`.
 # Сверка с живым `decide.mjs`: каждая строка и каждое состояние таблицы, классы вызова на входах проб
 # и слова дерева в проверке прозы. `RT_DECIDE_AT=<коммит>` сверяет бинарник с решателем, классами и
 # таблицей того коммита: строка сценария называет коммит, с которым сверялся бинарник.
@@ -186,11 +186,11 @@ cp "$TMP/new/checks/decision-table.json" "$TMP/edited.json"
 RT_DECISION_TABLE="$TMP/edited.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 node -e 'const f=process.argv[1],t=JSON.parse(require("fs").readFileSync(f,"utf8")); for (const r of t.rows) if (r.hook==="git-guard-main.sh"&&r.action==="commit") r.text="EDITED "+r.text; require("fs").writeFileSync(f,JSON.stringify(t))' "$TMP/edited.json"
 RT_DECISION_TABLE="$TMP/edited.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
-report "SC-AK-2460 an edit of the table acts on the next decision" "$(printf '%s' "$out" | grep -c 'EDITED Refused')" 1
+report "SC-AK-2533 an edit of the table acts on the next decision" "$(printf '%s' "$out" | grep -c 'EDITED Refused')" 1
 
 printf 'not json' >"$TMP/broken.json"
 RT_DECISION_TABLE="$TMP/broken.json" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
-report "SC-AK-2461 a table that does not parse lets the action through" "$code|$out" "0|"
+report "SC-AK-2534 a table that does not parse lets the action through" "$code|$out" "0|"
 
 RT_KIT_BIN="$TMP/missing" dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
 report "SC-AK-2462 with no binary the decider of today answers" "$([ "$out" = "$BIN_DENY" ] && echo same)|$code|$((starts > 0))" "same|1|1"

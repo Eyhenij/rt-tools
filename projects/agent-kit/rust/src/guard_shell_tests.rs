@@ -7,7 +7,7 @@ fn verdict(command: &str) -> Option<String> {
     let read = |_: &str| None;
     let side = |_: &[Option<String>]| false;
     let protected = |p: Option<&str>| format!("{} belongs to the description of the task flow and its engine: it is edited only in a task whose approved plan names it in a footprint row marked «(правится)»{WHY}", p.unwrap_or("undefined"));
-    let ctx = ShellCtx { tasks_dir: "docs/tasks".into(), plans_dir: "docs/plans".into(), marks_dir: ".git/rt-kit".into(), override_path: ".claude/rt-kit/overrides/task-flow/flow.js".into(), read: &read, chooses_side: &side, protected: &protected };
+    let ctx = ShellCtx { tasks_dir: "docs/tasks".into(), plans_dir: "docs/plans".into(), marks_dir: ".git/rt-kit".into(), override_path: ".claude/rt-kit/overrides/task-flow/flow.js".into(), plan_path: "docs/tasks/RT-1-x/plan.md".into(), read: &read, chooses_side: &side, protected: &protected };
     judge_shell(command, &ctx, 0, HashMap::new(), Some(".".into()))
 }
 
@@ -17,6 +17,20 @@ fn readers_pass_and_writers_into_guarded_files_are_refused() {
     assert!(verdict("echo x > docs/tasks/RT-1-x/progress.md").unwrap().starts_with("the progress and the plan are edited by the edit tool"));
     assert!(verdict("sed -i '' 's/a/b/' tools/task-flow-script.mjs").unwrap().starts_with("tools/task-flow-script.mjs belongs to the description"));
     assert!(verdict("rm -rf .git/rt-kit/steps").unwrap().starts_with("the marks of the steps"));
+}
+
+#[test]
+fn own_plan_returned_from_head() {
+    let rs = "git restore --source=HEAD --staged --worktree";
+    assert_eq!(verdict(&format!("{rs} docs/tasks/RT-1-x/plan.md")), None);
+    assert!(verdict("git restore --staged --worktree docs/tasks/RT-1-x/plan.md").is_some());
+    assert!(verdict("git checkout HEAD -- docs/tasks/RT-1-x/plan.md").is_some());
+    assert!(verdict("git restore --source=HEAD~1 --staged --worktree docs/tasks/RT-1-x/plan.md").is_some());
+    assert!(verdict(&format!("{rs} docs/tasks/RT-2-y/plan.md")).is_some());
+    assert!(verdict(&format!("{rs} docs/tasks/RT-1-x/plan.md && echo x >> docs/tasks/RT-1-x/plan.md")).is_some());
+    assert!(verdict(&format!("{rs} docs/tasks/RT-1-x/plan.md > docs/tasks/RT-1-x/progress.md")).is_some());
+    assert!(verdict(&format!("GIT_DIR=/tmp/other/.git {rs} docs/tasks/RT-1-x/plan.md")).is_some());
+    assert!(verdict(&format!("export GIT_INDEX_FILE=/tmp/x; {rs} docs/tasks/RT-1-x/plan.md")).is_some());
 }
 
 #[test]
