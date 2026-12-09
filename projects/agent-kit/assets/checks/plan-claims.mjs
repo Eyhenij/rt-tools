@@ -162,6 +162,46 @@ function manyCounts(command) {
     );
 }
 
+/** The simple commands of a check, `bash -c '…'` read too: each a list of words without the assignments before it. */
+const simpleOf = (command) => {
+    const out = [[]];
+    for (const word of wordsOf(command)) typeof word === 'string' ? out.at(-1).push(word) : out.push([]);
+    return out.map(unassigned).flatMap((words) => (/^(?:ba|z)?sh$/.test(words[0] ?? '') && words[1] === '-c' && words[2] ? simpleOf(words[2]) : [words]));
+};
+const ROOT = /^(?:\.\/?|\$\{?PWD\}?|\$\(pwd\))$/;
+const CLAUDE = /^(?:\.\/)?\.claude\/?$/;
+
+/** A recursive `grep` over the root or `.claude`, or `rg` that reads ignored and hidden directories there: it reaches `.claude/worktrees`. */
+export function recursesTree(command) {
+    return simpleOf(command).some(([name, ...args]) => {
+        const flags = args.filter((word) => word.startsWith('-'));
+        const operands = args.filter((word, at) => !word.startsWith('-') && !/^-[ef]$|^--(?:regexp|file)$/.test(args[at - 1] ?? ''));
+        if (/^[ef]?grep$/.test(name ?? '')) {
+            const recursive = flags.some((word) => /^--(?:dereference-)?recursive$/.test(word) || /^-[a-zA-Z]*[rR]/.test(word));
+            const paths = flags.some((word) => /^-[a-zA-Z]*[ef]$|^--(?:regexp|file)/.test(word)) ? operands : operands.slice(1);
+            return recursive && (paths.length === 0 || paths.some((path) => ROOT.test(path) || CLAUDE.test(path)));
+        }
+        if (name !== 'rg') return false;
+        const all = flags.some((word) => /^-[a-zA-Z]*uu/.test(word)) || (flags.includes('--hidden') && flags.includes('--no-ignore'));
+        const paths = operands.slice(1);
+        return paths.some((path) => CLAUDE.test(path) && (all || flags.includes('--no-ignore'))) || (all && (paths.length === 0 || paths.some((path) => ROOT.test(path))));
+    });
+}
+
+/** The flags a step check passes to a script — `node <script> --x`, `pnpm|npm run <x> -- --x` — that `known` does not find and no `grep` of the same check looks for. */
+export function unknownFlags(command, known) {
+    const simple = simpleOf(command);
+    const sought = simple.filter(([name]) => /^[ef]?grep$/.test(name ?? '') || name === 'git').flat();
+    const flags = simple.flatMap(([name, ...args]) => {
+        if (name === 'node') {
+            const script = args.findIndex((word, at) => !word.startsWith('-') && !/^(?:-r|--require|--import|--loader|--experimental-loader)$/.test(args[at - 1] ?? ''));
+            return script < 0 ? [] : args.slice(script + 1);
+        }
+        return /^p?npm$/.test(name ?? '') && args[0] === 'run' && args.includes('--') ? args.slice(args.indexOf('--') + 1) : [];
+    });
+    return [...new Set(flags.filter((word) => /^--[\w-]+/.test(word)).map((word) => word.split('=')[0]))].filter((flag) => !known(flag) && !sought.some((word) => word.includes(flag)));
+}
+
 /** The table of the claims: each row reads the plan and the numbers of the tree and names what does not hold. */
 const ROWS = [
     ({ steps, expect }) =>
@@ -230,6 +270,14 @@ const ROWS = [
         steps
             .filter(({ command }) => command && manyCounts(command))
             .map(({ number, command }) => `the check of step ${number} counts with \`grep -c\` over several files, which prints a count per file: use the form \`cat <files> | grep -c\` — ${command}`),
+    ({ steps }) =>
+        steps
+            .filter(({ command }) => command && recursesTree(command))
+            .map(({ number, command }) => `the check of step ${number} searches recursively over the root or \`.claude\` and reaches the neighbouring copies in \`.claude/worktrees\`: use \`git grep\` or name a directory below the root — ${command}`),
+    ({ steps, flagKnown = () => true }) =>
+        steps.flatMap(({ number, command }) =>
+            (command ? unknownFlags(command, flagKnown) : []).map((flag) => `the check of step ${number} passes \`${flag}\`, which no code file of the tree names on the plan commit, so the old script runs for real: guard it as \`grep -q -- '${flag}' <script> && ${command}\``)
+        ),
 ];
 
 export function claimsFault(input) {
@@ -316,5 +364,6 @@ export function claimsOf({ root, text, sha = 'HEAD', steps, expect = EXIT }) {
         return known.get(prefix);
     };
     const paths = new Map(files.map((path) => [path, true]));
-    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths, taken, callers, scenarios });
+    const flagKnown = (flag) => git(['grep', '-q', '-F', '-e', flag, sha, '--', '*.mjs', '*.cjs', '*.js', '*.ts', '*.sh']).status === 0;
+    return claimsFault({ text, steps, expect, lines, coupling: couplingAt(root, sha), paths, taken, callers, scenarios, flagKnown });
 }
