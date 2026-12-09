@@ -53,6 +53,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 ## Decisions along the way
 
+- **Файл добавлен:** `docs/specs/ui-kit-v2/scenarios.md` — the index of kit scenarios lists the
+  numbers of every spec; SC-UKV-2240 and SC-UKV-2241 of the phone sheet joined its row, and the
+  spec check refuses a number the index does not carry.
+
 - **The second approval mark was laid by the owner's own command as well** — the plan c2a30e05… was
   read with `ok` by qa-engineer, product-strategist and goal-critic; `plan-red` again saw no reading.
   The owner's words 09.12: «работай не тормози если нечего спрашивать!», then «готово» after his run
