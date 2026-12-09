@@ -1,6 +1,5 @@
 import { signal, DebugElement } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 
 import { LOCAL_STORAGE } from '@rt-tools/core';
@@ -51,7 +50,7 @@ function hover<T>(fixture: ComponentFixture<T>, index: number): void {
 }
 
 function panel<T>(fixture: ComponentFixture<T>): HTMLElement | null {
-    return (fixture.nativeElement as HTMLElement).querySelector('.rt-side-menu__panel');
+    return (fixture.nativeElement as HTMLElement).querySelector('[qa-dataid="side-menu-panel"]');
 }
 
 function rows<T>(fixture: ComponentFixture<T>): HTMLAnchorElement[] {
@@ -74,12 +73,7 @@ describe('Строки и панель бокового меню', (): void => {
         const fills: (fixture: ComponentFixture<RtSideMenuComponent>) => boolean[] = (
             fixture: ComponentFixture<RtSideMenuComponent>
         ): boolean[] =>
-            fixture.debugElement
-                .queryAll(By.directive(RtIconComponent))
-                .filter((node: DebugElement): boolean =>
-                    (node.nativeElement as HTMLElement).classList.contains('rt-side-menu-sub-item__icon')
-                )
-                .map((node: DebugElement): boolean => node.injector.get(RtIconComponent).fill());
+            qaAll(fixture, 'side-menu-sub-item-icon').map((node: DebugElement): boolean => node.injector.get(RtIconComponent).fill());
 
         const plain: ComponentFixture<RtSideMenuComponent> = menu();
         hover(plain, 1);
@@ -148,7 +142,7 @@ describe('Строки и панель бокового меню', (): void => {
         hover(fixture, 1);
 
         const favorite: HTMLAnchorElement | undefined = rows(fixture).find(
-            (row: HTMLAnchorElement): boolean => row.closest('.rt-side-menu-favorites__row') !== null
+            (row: HTMLAnchorElement): boolean => row.closest('[qa-dataid="side-menu-favorite-row"]') !== null
         );
         expect(favorite?.getAttribute('href')).toBe('/reports');
         press(favorite as HTMLAnchorElement);
@@ -200,12 +194,7 @@ describe('Строки и панель бокового меню', (): void => {
     it('SC-UKV-797 — подсказка прокрутки у панели только по входу', (): void => {
         const hint: (fixture: ComponentFixture<RtSideMenuComponent>) => boolean | undefined = (
             fixture: ComponentFixture<RtSideMenuComponent>
-        ): boolean | undefined =>
-            fixture.debugElement
-                .queryAll(By.directive(RtScrollAreaComponent))
-                .find((node: DebugElement): boolean => (node.nativeElement as HTMLElement).classList.contains('rt-side-menu__panel-body'))
-                ?.injector.get(RtScrollAreaComponent)
-                .isScrollHintShown();
+        ): boolean | undefined => qaAll(fixture, 'side-menu-panel-body')[0]?.injector.get(RtScrollAreaComponent).isScrollHintShown();
 
         const plain: ComponentFixture<RtSideMenuComponent> = menu();
         hover(plain, 1);

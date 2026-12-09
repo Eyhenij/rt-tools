@@ -24,7 +24,11 @@
                     @if (emptyTemplate(); as own) {
                         <ng-container [ngTemplateOutlet]="own.templateRef" />
                     } @else {
-                        <rt-empty-state [icon]="emptyIcon()" [title]="emptyTitleText()" [description]="emptyDescription()" />
+                        <rt-empty-state
+                            [icon]="emptyPlace()?.name ?? null"
+                            [glyph]="emptyPlace()?.glyph ?? null"
+                            [title]="emptyTitleText()"
+                            [description]="emptyDescription()" />
                     }
                 </div>
             } @else {

@@ -21,7 +21,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RtExpansionPanelComponent, RtExpansionPanelContentDirective } from '@rt-tools/ui-kit-v2/expansion-panel';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtGlyphPlacePipe, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent, RtIconButtonContentDirective } from '@rt-tools/ui-kit-v2/icon-button';
 import { rtKitLabel, rtSlotTemplates } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
@@ -67,6 +67,7 @@ const FAVORITE_BUTTON: string = '.rt-side-menu-sub-item__favorite button';
         RtIconButtonContentDirective,
         RtTooltipDirective,
         RtSideMenuTitlePartsPipe,
+        RtGlyphPlacePipe,
         RtSideMenuIconPipe,
         RtSideMenuHrefPipe,
     ],
@@ -84,8 +85,10 @@ export class RtSideMenuSubItemComponent {
     protected readonly actions: Signal<TemplateRef<unknown>[]> = computed((): TemplateRef<unknown>[] =>
         rtSlotTemplates(this.actionSlots())
     );
-    /** Значки кнопок избранного: из настроек провайдера, иначе из набора кита. */
-    protected readonly favoritesIcons: RtSideMenuSettingsService['favoritesIcons'] | null = this.#settings?.favoritesIcons ?? null;
+    /** Значок кнопки «убрать из избранного»: строка настроек, иначе имя настроек или набора кита. */
+    protected readonly removePlace: IRtIconPlace | null = this.#settings
+        ? rtIconPlace(this.#settings.favoritesIcons.remove, this.#settings.favoritesGlyphs.remove, false)
+        : null;
     protected readonly addLabel: Signal<string> = rtKitLabel('sideMenuFavoriteAdd');
     protected readonly removeLabel: Signal<string> = rtKitLabel('sideMenuFavoriteRemove');
     /** Избранное включено у раздела, чьё подменю показано, и приложение поставило настройки меню. */

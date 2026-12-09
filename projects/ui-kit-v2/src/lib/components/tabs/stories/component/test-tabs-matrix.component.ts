@@ -70,8 +70,8 @@ export type TTabsMatrixPart =
                                     }
                                     @case ('с иконкой') {
                                         <rt-tabs activeId="a">
-                                            <ng-template rtTab="a" label="Обзор" icon="ico-listing">Содержимое</ng-template>
-                                            <ng-template rtTab="b" label="Участники" icon="ico-users">Содержимое</ng-template>
+                                            <ng-template rtTab="a" label="Обзор" glyph="ico-listing">Содержимое</ng-template>
+                                            <ng-template rtTab="b" label="Участники" glyph="ico-users">Содержимое</ng-template>
                                         </rt-tabs>
                                     }
                                     @case ('со значком') {
@@ -82,8 +82,8 @@ export type TTabsMatrixPart =
                                     }
                                     @case ('иконка и значок') {
                                         <rt-tabs activeId="a">
-                                            <ng-template rtTab="a" label="Обзор" icon="ico-listing" [badge]="3">Содержимое</ng-template>
-                                            <ng-template rtTab="b" label="Задачи" icon="list" iconColor="warning" badge="12">
+                                            <ng-template rtTab="a" label="Обзор" glyph="ico-listing" [badge]="3">Содержимое</ng-template>
+                                            <ng-template rtTab="b" label="Задачи" glyph="list" iconColor="warning" badge="12">
                                                 Содержимое
                                             </ng-template>
                                         </rt-tabs>
@@ -260,34 +260,34 @@ export type TTabsMatrixPart =
                                 @switch (iconBadgeCase) {
                                     @case ('иконки контурные') {
                                         <rt-tabs activeId="fav">
-                                            <ng-template rtTab="fav" icon="star" label="Избранное">Избранное</ng-template>
-                                            <ng-template rtTab="marks" icon="bookmark" label="Метки">Метки</ng-template>
-                                            <ng-template rtTab="flags" icon="flag" label="Флаги">Флаги</ng-template>
+                                            <ng-template rtTab="fav" glyph="star" label="Избранное">Избранное</ng-template>
+                                            <ng-template rtTab="marks" glyph="bookmark" label="Метки">Метки</ng-template>
+                                            <ng-template rtTab="flags" glyph="flag" label="Флаги">Флаги</ng-template>
                                         </rt-tabs>
                                     }
                                     @case ('iconFill') {
                                         <rt-tabs activeId="fav">
-                                            <ng-template rtTab="fav" icon="star" iconFill label="Избранное">Избранное</ng-template>
-                                            <ng-template rtTab="marks" icon="bookmark" label="Метки">Метки</ng-template>
-                                            <ng-template rtTab="flags" icon="flag" iconFill label="Флаги">Флаги</ng-template>
+                                            <ng-template rtTab="fav" glyph="star" iconFill label="Избранное">Избранное</ng-template>
+                                            <ng-template rtTab="marks" glyph="bookmark" label="Метки">Метки</ng-template>
+                                            <ng-template rtTab="flags" glyph="flag" iconFill label="Флаги">Флаги</ng-template>
                                         </rt-tabs>
                                     }
                                     @case ('бейдж после подписи') {
                                         <rt-tabs activeId="fav">
-                                            <ng-template rtTab="fav" icon="star" label="Избранное" [badge]="3">Избранное</ng-template>
-                                            <ng-template rtTab="marks" icon="bookmark" label="Метки" [badge]="12">Метки</ng-template>
-                                            <ng-template rtTab="flags" icon="flag" label="Флаги">Флаги</ng-template>
+                                            <ng-template rtTab="fav" glyph="star" label="Избранное" [badge]="3">Избранное</ng-template>
+                                            <ng-template rtTab="marks" glyph="bookmark" label="Метки" [badge]="12">Метки</ng-template>
+                                            <ng-template rtTab="flags" glyph="flag" label="Флаги">Флаги</ng-template>
                                         </rt-tabs>
                                     }
                                     @case ('бейдж над иконкой') {
                                         <rt-tabs activeId="fav">
-                                            <ng-template rtTab="fav" icon="star" label="Избранное" badgePosition="overlay" [badge]="3">
+                                            <ng-template rtTab="fav" glyph="star" label="Избранное" badgePosition="overlay" [badge]="3">
                                                 Избранное
                                             </ng-template>
-                                            <ng-template rtTab="marks" icon="bookmark" label="Метки" badgePosition="overlay" [badge]="12">
+                                            <ng-template rtTab="marks" glyph="bookmark" label="Метки" badgePosition="overlay" [badge]="12">
                                                 Метки
                                             </ng-template>
-                                            <ng-template rtTab="flags" icon="flag" label="Флаги">Флаги</ng-template>
+                                            <ng-template rtTab="flags" glyph="flag" label="Флаги">Флаги</ng-template>
                                             <ng-template rtTab="plain" label="Без иконки" badgePosition="overlay" [badge]="5">
                                                 Без иконки
                                             </ng-template>
@@ -295,13 +295,18 @@ export type TTabsMatrixPart =
                                     }
                                     @case ('только иконка') {
                                         <rt-tabs activeId="fav">
-                                            <ng-template rtTab="fav" icon="star" tooltip="Избранное" badgePosition="overlay" [badge]="3">
+                                            <ng-template rtTab="fav" glyph="star" tooltip="Избранное" badgePosition="overlay" [badge]="3">
                                                 Избранное
                                             </ng-template>
-                                            <ng-template rtTab="marks" icon="bookmark" tooltip="Метки" badgePosition="overlay" [badge]="12">
+                                            <ng-template
+                                                rtTab="marks"
+                                                glyph="bookmark"
+                                                tooltip="Метки"
+                                                badgePosition="overlay"
+                                                [badge]="12">
                                                 Метки
                                             </ng-template>
-                                            <ng-template rtTab="flags" icon="flag" tooltip="Флаги">Флаги</ng-template>
+                                            <ng-template rtTab="flags" glyph="flag" tooltip="Флаги">Флаги</ng-template>
                                         </rt-tabs>
                                     }
                                 }
@@ -324,7 +329,7 @@ export type TTabsMatrixPart =
                     <ng-template>
                         <div style="width: 24rem">
                             <rt-tabs activeId="a">
-                                <ng-template rtTab="a" label="Обзор" icon="ico-listing">Содержимое</ng-template>
+                                <ng-template rtTab="a" label="Обзор" glyph="ico-listing">Содержимое</ng-template>
                                 <ng-template rtTab="b" label="Участники" [badge]="3">Содержимое</ng-template>
                                 <ng-template rtTab="c" disabled label="Отключённая">Содержимое</ng-template>
                             </rt-tabs>
@@ -340,7 +345,7 @@ export type TTabsMatrixPart =
                             <ng-template>
                                 <div style="width: 24rem">
                                     <rt-tabs activeId="a">
-                                        <ng-template rtTab="a" label="Обзор" icon="ico-listing">Содержимое</ng-template>
+                                        <ng-template rtTab="a" label="Обзор" glyph="ico-listing">Содержимое</ng-template>
                                         <ng-template rtTab="b" label="Участники" [badge]="3">Содержимое</ng-template>
                                         <ng-template rtTab="c" disabled label="Отключённая">Содержимое</ng-template>
                                     </rt-tabs>

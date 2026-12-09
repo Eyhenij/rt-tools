@@ -14,7 +14,7 @@ import {
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { RtIconComponent, RtIconPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { IRtPageHeader } from '../rt-page-header.model';
 import { RtPageUserComponent } from './rt-page-user.component';
@@ -31,7 +31,7 @@ const BEM_BLOCK: string = 'rt-page-actions';
     styleUrl: './rt-page-actions.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [RtIconComponent, RtPageUserComponent, RtTooltipDirective, BlockDirective, ElemDirective, ModDirective],
+    imports: [RtIconComponent, RtIconPlacePipe, RtPageUserComponent, RtTooltipDirective, BlockDirective, ElemDirective, ModDirective],
     host: { class: BEM_BLOCK, '[class.rt-page-actions--rail]': "placement() === 'rail'" },
 })
 export class RtPageActionsComponent {

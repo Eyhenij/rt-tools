@@ -2,7 +2,7 @@ import { afterNextRender, ChangeDetectionStrategy, Component, inject, Injector, 
 
 import { RtContainerComponent } from '../../../container/rt-container.component';
 import { RtContainerContentDirective, RtContainerRightSidenavDirective } from '../../../container/rt-container.directives';
-import { ERtDataTableColumnType, IRtDataTable } from '../../../data-table/rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../../../data-table-model';
 import { RtDataListSettingsAsideComponent } from '../../../data-list/settings/rt-data-list-settings-aside.component';
 import { RtDetailListComponent } from '../../../detail-list/rt-detail-list.component';
 import { RtDetailRowComponent } from '../../../detail-list/rt-detail-row.component';

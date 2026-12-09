@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtMenuItemComponent } from '../../rt-menu-item.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { IRtMenu } from '../../rt-menu.model';
 
 /**
@@ -13,7 +13,7 @@ import { IRtMenu } from '../../rt-menu.model';
     selector: 'app-menu-item',
     template: `
         <rt-menu-item
-            [icon]="icon"
+            [glyph]="icon"
             [label]="label"
             [danger]="danger"
             [disabled]="disabled"

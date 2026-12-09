@@ -13,7 +13,8 @@
 | `options`           | `ReadonlyArray<{ label, value, disabled?, children? }>` (тот же тип, что у `rt-select`) | `[]`                    |
 | `placeholder`       | `string`                                                                                | `''` → `uiSelectValues` |
 | `maxChips`          | `number`                                                                                | `3`                     |
-| `iconLeft`          | `IRtIcon.Name \| null` (тот же вход, что у `rt-select`)                                 | `null`                  |
+| `startGlyph`        | `string \| null` (тот же вход, что у `rt-select`)                                       | `null`                  |
+| `iconLeft`          | `IRtIcon.Name \| null` — устарел: задайте `startGlyph`; снимается задачей RT-3836       | `null`                  |
 | `filter`            | `boolean` — поиск над списком, у поля и в шторке (тот же вход, что у `rt-select`)       | `false`                 |
 | `filterPlaceholder` | `string`                                                                                | `''` → `uiSearch`       |
 | `sheetCards`        | `boolean` — карточки выбора в шторке (тот же вход, что у `rt-select`)                   | `true`                  |

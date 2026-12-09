@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import {
     PLACEHOLDER_MARK_BARS,
     PLACEHOLDER_MARK_BLOCK,
@@ -188,7 +188,7 @@ const SIGNED_ROWS: readonly IThreadRow[] = [
                                         searchPlaceholder="Поиск"
                                         [rows]="none"
                                         [emptyText]="item.text"
-                                        [emptyPreviewIcons]="item.icons"
+                                        [emptyPreviewGlyphs]="item.icons"
                                         [filtersActive]="item.filters">
                                         <ng-template rtThreadListRow let-row>
                                             <strong>{{ row.title }}</strong>

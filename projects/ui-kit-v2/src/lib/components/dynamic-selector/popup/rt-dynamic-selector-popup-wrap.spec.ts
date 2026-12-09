@@ -30,7 +30,7 @@ function setup(inputs: Readonly<Record<string, unknown>> = {}): TPopupFixture {
 }
 
 function rows(fixture: TPopupFixture): HTMLElement[] {
-    return Array.from(fixture.nativeElement.querySelectorAll('.rt-dynamic-selector-popup__row'));
+    return qaAll(fixture, 'dynamic-selector-row').map((row: DebugElement): HTMLElement => row.nativeElement as HTMLElement);
 }
 
 function labels(fixture: TPopupFixture): DebugElement[] {

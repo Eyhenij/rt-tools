@@ -1,26 +1,22 @@
-import { BooleanInput } from '@angular/cdk/coercion';
 import {
-    booleanAttribute,
     ChangeDetectionStrategy,
     Component,
     computed,
-    ElementRef,
     forwardRef,
-    inject,
     input,
     InputSignal,
-    InputSignalWithTransform,
     Signal,
     signal,
     ViewEncapsulation,
     WritableSignal,
 } from '@angular/core';
-import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { NG_VALUE_ACCESSOR, ValidatorFn, Validators } from '@angular/forms';
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon, rtAnnounceChange, rtRegisterControlValue } from '@rt-tools/ui-kit-v2/core';
+import { RtFieldControl } from '@rt-tools/ui-kit-v2/form-control';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtToggleSwitch } from './rt-toggle-switch.model';
 
@@ -94,19 +90,10 @@ function nextAutoId(): string {
         '[class.rt-toggle-switch--disabled]': 'isDisabled()',
     },
 })
-export class RtToggleSwitchComponent implements ControlValueAccessor {
-    readonly #host: HTMLElement = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
-
-    #onChange: (value: boolean) => void = (): void => undefined;
-    #onTouched: () => void = (): void => undefined;
-
-    /** Отключение, назначенное формой через CVA (`setDisabledState`). */
-    readonly #disabledByForm: WritableSignal<boolean> = signal<boolean>(false);
-
+export class RtToggleSwitchComponent extends RtFieldControl<boolean> {
     readonly #autoId: string = nextAutoId();
 
     protected readonly isOn: WritableSignal<boolean> = signal<boolean>(false);
-    protected readonly isDisabled: Signal<boolean> = computed((): boolean => this.disabled() || this.#disabledByForm());
 
     /** Id кнопки: заданный входом или свой — на него указывает подпись. */
     protected readonly controlId: Signal<string> = computed((): string => this.inputId() ?? this.#autoId);
@@ -122,8 +109,21 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
         [this.size()]: true,
         on: this.isOn(),
         disabled: this.isDisabled(),
-        withIcons: this.iconOff() !== null || this.iconOn() !== null,
+        invalid: this.invalid(),
+        withIcons: this.offPlace() !== null || this.onPlace() !== null,
     }));
+
+    /** Значок места `iconOff`: новый вход `offGlyph` побеждает старый. */
+    protected readonly offPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconOff(), this.offGlyph())
+    );
+
+    /** Значок места `iconOn`: новый вход `onGlyph` побеждает старый. */
+    protected readonly onPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.iconOn(), this.onGlyph())
+    );
 
     public readonly inputId: InputSignal<string | null> = input<string | null>(null);
 
@@ -135,34 +135,37 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
     /** Размерный тир трека. */
     public readonly size: InputSignal<IRtToggleSwitch.Size> = input<IRtToggleSwitch.Size>('sm');
 
-    /** Иконка выключенного состояния — в начальной половине трека. Пусто — без иконки. */
+    /**
+     * Иконка выключенного состояния — в начальной половине трека. Пусто — без иконки.
+     *
+     * @deprecated Задайте `offGlyph`; вход `iconOff` снимается задачей RT-3836.
+     */
     public readonly iconOff: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
-    /** Иконка включённого состояния — в конечной половине трека. Пусто — без иконки. */
+    /**
+     * Иконка включённого состояния — в конечной половине трека. Пусто — без иконки.
+     *
+     * @deprecated Задайте `onGlyph`; вход `iconOn` снимается задачей RT-3836.
+     */
     public readonly iconOn: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
-    public readonly disabled: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
-        transform: booleanAttribute,
-    });
+    /** Значок выключенного состояния строкой: побеждает `iconOff`; пустая строка снимает значок. */
+    public readonly offGlyph: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок включённого состояния строкой: побеждает `iconOn`; пустая строка снимает значок. */
+    public readonly onGlyph: InputSignal<string | null> = input<string | null>(null);
 
     constructor() {
-        rtRegisterControlValue(this.#host, (): boolean => this.isOn());
+        super();
+        rtRegisterControlValue(this.element, (): boolean => this.isOn());
     }
 
-    public writeValue(value: boolean | null | undefined): void {
+    public override writeValue(value: boolean | null | undefined): void {
         this.isOn.set(value === true);
     }
 
-    public registerOnChange(fn: (value: boolean) => void): void {
-        this.#onChange = fn;
-    }
-
-    public registerOnTouched(fn: () => void): void {
-        this.#onTouched = fn;
-    }
-
-    public setDisabledState(disabled: boolean): void {
-        this.#disabledByForm.set(disabled);
+    protected override requiredValidator(): ValidatorFn {
+        return Validators.requiredTrue;
     }
 
     protected toggle(): void {
@@ -171,8 +174,8 @@ export class RtToggleSwitchComponent implements ControlValueAccessor {
         }
         const next: boolean = !this.isOn();
         this.isOn.set(next);
-        this.#onChange(next);
-        rtAnnounceChange(this.#host, next, !next);
-        this.#onTouched();
+        this.emitChange(next);
+        rtAnnounceChange(this.element, next, !next);
+        this.markTouched();
     }
 }

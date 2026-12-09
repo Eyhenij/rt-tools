@@ -41,22 +41,22 @@ export class TestRtPageHeaderEndComponent implements OnInit {
 
     /** Разделы кадра макета: «Бронирования» и «Объекты» раскрывают панель, «Отчёты» ещё недоступны. */
     public readonly items: ReadonlyArray<IRtPageHeader.Item> = [
-        { id: 'home', label: 'Главная', route: '/home', icon: 'home' },
+        { id: 'home', label: 'Главная', route: '/home', glyph: 'home' },
         {
             id: 'bookings',
             label: 'Бронирования',
-            icon: 'calendar',
+            glyph: 'calendar',
             unread: true,
             columns: [{ id: 'all', groups: [{ id: 'list', items: [{ id: 'list-all', label: 'Все брони', route: '/bookings' }] }] }],
         },
         {
             id: 'objects',
             label: 'Объекты',
-            icon: 'folder',
+            glyph: 'folder',
             columns: [{ id: 'all', groups: [{ id: 'list', items: [{ id: 'list-objects', label: 'Объекты', route: '/objects' }] }] }],
         },
-        { id: 'guests', label: 'Гости', route: '/guests', icon: 'users' },
-        { id: 'reports', label: 'Отчёты', icon: 'history', disabled: true },
+        { id: 'guests', label: 'Гости', route: '/guests', glyph: 'users' },
+        { id: 'reports', label: 'Отчёты', glyph: 'history', disabled: true },
     ];
 
     public ngOnInit(): void {

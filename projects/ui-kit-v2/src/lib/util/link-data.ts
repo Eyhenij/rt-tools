@@ -22,6 +22,8 @@ export interface IRtLinkData {
     readonly section: string | null;
     /** Имя значка кита; без присланного — `link`. */
     readonly icon: string;
+    /** Значок строкой; сильнее `icon`. Не строка или пустая строка — `null`: рисует `icon`. */
+    readonly glyph: string | null;
     /** `null` — исход не назван или назван словом, которого кит не знает: строки статуса нет. */
     readonly state: ERtLinkState | null;
     /** Причина отказа; есть только при `failed`. */
@@ -70,6 +72,7 @@ export function rtLinkData(value: unknown): IRtLinkData | null {
         state,
         section: text(value['section']),
         icon: text(value['icon']) ?? DEFAULT_ICON,
+        glyph: text(value['glyph']),
         reason: state === ERtLinkState.Failed ? text(value['reason']) : null,
     };
 }

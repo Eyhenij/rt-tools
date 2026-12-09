@@ -1,4 +1,5 @@
 import { IRtMatchPart } from '@rt-tools/ui-kit-v2/core';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 
 export namespace IRtSideMenu {
     export type ItemData = string | number | object;
@@ -40,7 +41,10 @@ export namespace IRtSideMenu {
     export interface Item {
         id: string | number;
 
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         icon?: string;
+        /** Значок пункта строкой; сильнее `icon`, пустая строка снимает значок. */
+        glyph?: string;
         name?: string;
         link?: string;
         submenu?: Item[];
@@ -51,8 +55,8 @@ export namespace IRtSideMenu {
          * действие «Создать». Звезды у него нет, и номер, сохранённый раньше, в блок не попадает.
          */
         favoriteDisabled?: boolean;
-        iconButton?: {
-            icon: string;
+        /** Кнопка строки: значок задаётся `icon` или строкой `glyph`, строка сильнее. */
+        iconButton?: TRtIconBy<string> & {
             data?: ItemData;
         };
     }

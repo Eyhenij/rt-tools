@@ -6,7 +6,7 @@ import { RtButtonDirective } from '../button/rt-button.directive';
 import { classesOf, createRtFixture, el, hostClasses, setInputs } from '../../../testing/rt-kit-testing';
 import { RtIconComponent } from './rt-icon.component';
 import { RT_ICON_PRESET_ATTRIBUTE, RT_ICON_SPRITE_ID } from './rt-icon.const';
-import { IRtIcon } from './rt-icon.model';
+import { IRtIcon } from '../../models';
 
 /** Хост с обеими разметками значка: своим компонентом и кнопкой, рисующей значок сама. */
 @Component({

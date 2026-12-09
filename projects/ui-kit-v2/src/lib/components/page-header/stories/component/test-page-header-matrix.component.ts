@@ -145,8 +145,8 @@ interface IPageHeaderUserCase {
                         </ng-template>
                         <ng-template rtCompactRight>
                             <span class="app-page-header-matrix__actions">
-                                <rt-icon-button icon="search" ariaLabel="Поиск" size="sm" />
-                                <rt-icon-button icon="filter" ariaLabel="Отбор" size="sm" />
+                                <rt-icon-button glyph="search" ariaLabel="Поиск" size="sm" />
+                                <rt-icon-button glyph="filter" ariaLabel="Отбор" size="sm" />
                             </span>
                         </ng-template>
                     </rt-page-header>
@@ -248,7 +248,7 @@ export class TestRtPageHeaderMatrixComponent {
         {
             id: 'catalog',
             label: 'Справочники',
-            icon: 'book',
+            glyph: 'book',
             unread: true,
             columns: [
                 {
@@ -287,8 +287,8 @@ export class TestRtPageHeaderMatrixComponent {
      * нет, и он остаётся только под кнопкой «ещё».
      */
     public readonly compactItems: ReadonlyArray<IRtPageHeader.Item> = [
-        { id: 'tours', label: 'Туры', route: '/tours', icon: 'chart-bar' },
-        { id: 'clients', label: 'Клиенты', route: '/clients', icon: 'users', unread: true },
+        { id: 'tours', label: 'Туры', route: '/tours', glyph: 'chart-bar' },
+        { id: 'clients', label: 'Клиенты', route: '/clients', glyph: 'users', unread: true },
         { id: 'reports', label: 'Отчёты', route: '/reports' },
         this.mixedItems[1],
     ];

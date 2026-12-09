@@ -188,7 +188,8 @@
                     <rt-empty-state
                         rtElem="empty"
                         qa-dataid="tabs-empty"
-                        [icon]="panel.tab.emptyIcon()"
+                        [icon]="panel.tab.emptyPlace()?.name ?? null"
+                        [glyph]="panel.tab.emptyPlace()?.glyph ?? null"
                         [title]="panel.tab.emptyTitleText()"
                         [description]="panel.tab.emptyDescription()" />
                 }

@@ -71,7 +71,7 @@ export class TestRtRadiusSurfacesComponent {
         { label: 'Оплата', description: 'Способ оплаты' },
     ];
 
-    protected readonly tiles: readonly IRtSectionNav.Item[] = [{ id: 'orders', icon: 'calendar', label: 'Заказы', active: true }];
+    protected readonly tiles: readonly IRtSectionNav.Item[] = [{ id: 'orders', glyph: 'calendar', label: 'Заказы', active: true }];
 
     protected readonly code: string = '```\npnpm run build\n```';
 }

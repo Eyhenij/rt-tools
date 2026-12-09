@@ -7,11 +7,9 @@ import { createRtFixture, qa, textOf } from '../../../testing/rt-kit-testing';
 import { RtButtonDirective } from '../button/rt-button.directive';
 import { RtEmptyStateComponent } from '../empty-state/rt-empty-state.component';
 import { RtFieldComponent } from '../field/rt-field.component';
-import { IButton } from '../button/rt-button.model';
-import { IRtIcon } from '../icon/rt-icon.model';
+import { IButton, IRtIcon, IRtInput } from '../../models';
 import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
 import { RtInputComponent } from '../input/rt-input.component';
-import { IRtInput } from '../input/rt-input.model';
 import { RtDynamicInputComponent } from './dynamic-input/rt-dynamic-input.component';
 import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
 

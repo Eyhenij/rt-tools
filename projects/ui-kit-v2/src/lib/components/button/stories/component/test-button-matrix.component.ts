@@ -8,8 +8,7 @@ import { StoryThemesComponent } from '../../../../../showcase/story-themes.compo
 import { RtIconButtonComponent } from '../../../icon-button/rt-icon-button.component';
 import { RtKbdComponent } from '../../kbd/rt-kbd.component';
 import { RtButtonDirective } from '../../rt-button.directive';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../radius/rt-radius.model';
-import { IButton } from '../../rt-button.model';
+import { IButton, RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 
 /** Какую матрицу рисовать: у каждой оси своя история, и выбирает её этот вход. */
 export type TButtonMatrixPart =
@@ -141,7 +140,7 @@ interface IButtonIconCase {
                                     rtButton
                                     [attr.aria-label]="iconCase.name"
                                     [label]="iconCase.label"
-                                    [icon]="iconCase.icon"
+                                    [glyph]="iconCase.icon"
                                     [iconPos]="iconCase.iconPos"></button>
                             </ng-template>
                         </app-story-row>
@@ -187,7 +186,7 @@ interface IButtonIconCase {
                                 <button
                                     type="button"
                                     rtButton
-                                    icon="check"
+                                    glyph="check"
                                     label="Сохранить изменения"
                                     aria-label="Сохранить изменения"
                                     [loading]="busy"
@@ -236,7 +235,7 @@ interface IButtonIconCase {
                                     <button
                                         type="button"
                                         rtButton
-                                        icon="ico-plus"
+                                        glyph="ico-plus"
                                         aria-label="Добавить"
                                         [appearance]="appearance"
                                         [theme]="theme"
@@ -256,7 +255,7 @@ interface IButtonIconCase {
                                 <button
                                     type="button"
                                     rtButton
-                                    icon="ico-plus"
+                                    glyph="ico-plus"
                                     aria-label="Добавить"
                                     theme="secondary"
                                     size="sm"
@@ -307,7 +306,7 @@ interface IButtonIconCase {
                                     appearance="outlined"
                                     (click)="closeBox.querySelector('button')?.focus()"></button>
                                 <span #closeBox>
-                                    <rt-icon-button qa-dataid="story-focus-icon-target" icon="ico-close" ariaLabel="Закрыть" />
+                                    <rt-icon-button qa-dataid="story-focus-icon-target" glyph="ico-close" ariaLabel="Закрыть" />
                                 </span>
                             </ng-template>
                         </app-story-row>

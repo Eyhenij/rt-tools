@@ -1,5 +1,6 @@
+import { OverlayContainer } from '@angular/cdk/overlay';
 import { ChangeDetectionStrategy, Component, DebugElement, WritableSignal, signal } from '@angular/core';
-import { ComponentFixture } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
@@ -8,7 +9,7 @@ import { createRtFixture, qa, qaAll, textOf } from '../../../testing/rt-kit-test
 import { RtIconButtonComponent } from '../icon-button/rt-icon-button.component';
 import { RtPopoverDirective } from '../popover/rt-popover.directive';
 import { RtRadiusDirective } from '../radius/rt-radius.directive';
-import { TRtRadius } from '../radius/rt-radius.model';
+import { TRtRadius } from '../../models';
 import { RtDynamicSelectorComponent } from './rt-dynamic-selector.component';
 import { IRtDynamicSelector } from './rt-dynamic-selector.model';
 
@@ -104,7 +105,7 @@ function removeButtons(fixture: THostFixture): HTMLButtonElement[] {
 
 describe('RtDynamicSelectorComponent', (): void => {
     afterEach((): void => {
-        document.querySelectorAll('.cdk-overlay-container').forEach((container: Element): void => container.remove());
+        TestBed.inject(OverlayContainer).getContainerElement().remove();
     });
 
     it('SC-UKV-436 — «Применить» дописывает отмеченные ключи и закрывает окно', async (): Promise<void> => {

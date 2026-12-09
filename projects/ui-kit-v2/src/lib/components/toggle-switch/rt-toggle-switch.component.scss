@@ -12,6 +12,7 @@
     rt-toggle-switch {
         --rt-toggle-radius: var(--rt-radius-full);
         --rt-toggle-focus-shadow: var(--rt-shadow-focus-ring);
+        --rt-toggle-shadow-invalid: inset 0 0 0 var(--rt-border-width-medium) var(--rt-input-color-border-error);
         --rt-toggle-transition-duration: var(--rt-duration-fast);
         --rt-toggle-disabled-opacity: 0.5;
         --rt-toggle-justify: flex-start;
@@ -97,6 +98,11 @@
         &--on .rt-toggle-switch__track {
             background: var(--rt-toggle-color-track-on);
             box-shadow: none;
+        }
+
+        /* Негодный стоит ниже включённого: у того рамки нет, и ошибка рисует её заново. */
+        &--invalid .rt-toggle-switch__track {
+            box-shadow: var(--rt-toggle-shadow-invalid);
         }
 
         /* Иконки статичны: бегунок наезжает на иконку активного состояния и

@@ -1,7 +1,8 @@
 import { Signal, TemplateRef } from '@angular/core';
 
-import { IRtIcon, IRtInput, TRtRadius } from '@rt-tools/ui-kit-v2/core';
+import { IRtInput, TRtRadius } from '@rt-tools/ui-kit-v2/core';
 import { IRtLoadError } from '@rt-tools/ui-kit-v2/empty-state';
+import { IRtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtDynamicSelector } from './rt-dynamic-selector.model';
 
 /**
@@ -80,7 +81,7 @@ export namespace IRtDynamicSelectorParts {
         readonly resetDisabled: Signal<boolean>;
         readonly clearDisabled: Signal<boolean>;
         readonly buttonRadius: Signal<TRtRadius | null>;
-        readonly clearIcon: Signal<IRtIcon.Name>;
+        readonly clearPlace: Signal<IRtIconPlace | null>;
         readonly titleWrap: Signal<boolean>;
         readonly titleTpl: Signal<TemplateRef<IRtDynamicSelector.RowContext<T>> | null>;
         readonly controlsTpl: Signal<TemplateRef<IRtDynamicSelector.RowContext<T>> | null>;

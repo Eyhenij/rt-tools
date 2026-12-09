@@ -6,15 +6,17 @@
  */
 export * from './config';
 export * from './i18n';
+export * from './models';
 export * from './options';
 export * from './platform';
 export * from './pipes';
 export * from './scroll';
 export * from './tokens';
 export * from './util';
-export * from './components/button/rt-button.model';
-export * from './components/data-table/rt-data-table.model';
-export * from './components/input/rt-input.model';
-export * from './components/radius/rt-radius.model';
-export * from './components/icon/rt-icon.model';
-export * from './components/icon/rt-icon-names';
+
+/**
+ * Прежние имена модели таблицы.
+ *
+ * @deprecated Бери их из `@rt-tools/ui-kit-v2/data-table` или из корня пакета.
+ */
+export * from '@rt-tools/ui-kit-v2/data-table-model';

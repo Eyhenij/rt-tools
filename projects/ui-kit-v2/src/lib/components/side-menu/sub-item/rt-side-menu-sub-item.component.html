@@ -22,15 +22,15 @@
                 [rtMod]="{ active: isActive, highlighted: isHighlighted }"
                 [attr.aria-current]="isActive ? 'page' : null"
                 (click)="onClickSubMenu(row, $event)">
-                @if (row.icon) {
+                @if (row.icon | rtGlyphPlace: row.glyph) {
                     <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ $implicit: row }" />
                 }
 
-                <span rtElem="title" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
+                <span rtElem="title" qa-dataid="side-menu-sub-item-title" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
                     <!-- Кусок без отметки тоже узел: голая интерполяция разрывала бы подпись пробелами. -->
                     @for (part of row.name | rtSideMenuTitleParts: menuRef.subMenuQuery(); track $index) {
                         @if (part.matched) {
-                            <span rtElem="match">{{ part.text }}</span>
+                            <span rtElem="match" qa-dataid="side-menu-sub-item-match">{{ part.text }}</span>
                         } @else {
                             <span rtElem="part">{{ part.text }}</span>
                         }
@@ -42,13 +42,14 @@
                     у пункта со своим адресом в разделе с избранным: полая — не в избранном,
                     закрашенная цветом темы — в нём. Имя кнопки называет следующее нажатие.
                 -->
-                @if (inFavorites() && favoritesIcons) {
+                @if (inFavorites() && removePlace) {
                     <rt-icon-button
                         rtElem="favorite"
                         qa-dataid="side-menu-favorite-remove"
                         size="sm"
                         [rtMod]="{ remove: true }"
-                        [icon]="favoritesIcons.remove"
+                        [icon]="removePlace.name"
+                        [glyph]="removePlace.glyph"
                         [ariaLabel]="removeLabel()"
                         [tooltip]="narrow() || !menuRef.subMenuTooltipsShown() ? '' : removeLabel()"
                         (clicked)="onRemoveFavorite(row, $event)" />
@@ -75,7 +76,7 @@
                 }
 
                 <!-- Кнопка потребителя видна всегда и стоит последней: кнопки избранного встают перед ней. -->
-                @if (row.iconButton?.icon; as buttonIcon) {
+                @if (row.iconButton?.icon | rtGlyphPlace: row.iconButton?.glyph; as buttonIcon) {
                     <!-- Имя без значка кита берёт свой шаблон меню, как значок строки. Без шаблона кнопка пуста и
                          незнакомого имени значку не передаёт: значка с таким именем нет, и ждать его некому. -->
                     @let buttonKitIcon = buttonIcon | rtSideMenuIcon;
@@ -118,14 +119,14 @@
                 [style.--rt-side-menu-sub-item-depth]="depth"
                 [rtMod]="{ highlighted: isHighlighted }"
                 (expandedChange)="onToggleFolder(row)">
-                @if (row.icon) {
+                @if (row.icon | rtGlyphPlace: row.glyph) {
                     <ng-container [ngTemplateOutlet]="iconTpl" [ngTemplateOutletContext]="{ $implicit: row }" />
                 }
 
                 <span rtElem="title" qa-dataid="side-menu-folder" [rtTooltip]="menuRef.subMenuTooltipsShown() ? row.name : ''">
                     @for (part of row.name | rtSideMenuTitleParts: menuRef.subMenuQuery(); track $index) {
                         @if (part.matched) {
-                            <span rtElem="match">{{ part.text }}</span>
+                            <span rtElem="match" qa-dataid="side-menu-sub-item-match">{{ part.text }}</span>
                         } @else {
                             <span rtElem="part">{{ part.text }}</span>
                         }
@@ -145,12 +146,13 @@
 
     <!-- Значок строки: имя кита, а имя, которого кит не рисует, берёт свой шаблон меню. -->
     <ng-template #iconTpl let-row>
-        @let kitIcon = row.icon | rtSideMenuIcon;
+        @let rowGlyph = row.icon | rtGlyphPlace: row.glyph;
+        @let kitIcon = rowGlyph | rtSideMenuIcon;
         @if (kitIcon) {
-            <rt-icon rtElem="icon" size="sm" [name]="kitIcon" [fill]="menuRef.subItemIconFill()" />
+            <rt-icon rtElem="icon" qa-dataid="side-menu-sub-item-icon" size="sm" [name]="kitIcon" [fill]="menuRef.subItemIconFill()" />
         } @else if (menuRef.ownIconTpl(); as own) {
             <span rtElem="own-icon" qa-dataid="side-menu-own-icon" aria-hidden="true">
-                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: row, icon: row.icon, slot: 'icon' }" />
+                <ng-container [ngTemplateOutlet]="own" [ngTemplateOutletContext]="{ $implicit: row, icon: rowGlyph, slot: 'icon' }" />
             </span>
         }
     </ng-template>

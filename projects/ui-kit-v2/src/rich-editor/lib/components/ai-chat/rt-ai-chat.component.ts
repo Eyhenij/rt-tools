@@ -56,13 +56,10 @@ import { RtAiChatFailureComponent } from './failure/rt-ai-chat-failure.component
 import { readonlyFocusTarget } from './rt-ai-chat-focus.util';
 import { IRtAiChatThreadRow, rtAiChatThreadRows } from './rt-ai-chat-thread-rows.util';
 import { RtAiChatMessageExtraDirective } from './rt-ai-chat.directives';
-import { IRtAiChat } from './rt-ai-chat.model';
+import { IRtAiChat, RT_AI_CHAT_PREVIEW_ICONS } from './rt-ai-chat.model';
 import { RtAiChatThreadActionsComponent } from './thread-actions/rt-ai-chat-thread-actions.component';
 
 const BEM_BLOCK: string = 'rt-ai-chat';
-
-/** Значки строк-превью пустого списка бесед по умолчанию: беседы идут с ассистентом. */
-const PREVIEW_ICONS: readonly IRtIcon.Name[] = ['sparkle', 'bot', 'sparkle'];
 
 /**
  * Панель ИИ-ассистента одним компонентом: шапка с действиями, лента вопросов и ответов с ходом
@@ -261,8 +258,10 @@ export class RtAiChatComponent {
         transform: booleanAttribute,
     });
 
-    /** Значки декоративных строк-превью пустого списка бесед, по строке на значок. */
-    public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(PREVIEW_ICONS);
+    /** @deprecated Задайте `emptyPreviewGlyphs`; вход `emptyPreviewIcons` снимается задачей RT-3836. */
+    public readonly emptyPreviewIcons: InputSignal<readonly IRtIcon.Name[]> = input<readonly IRtIcon.Name[]>(RT_AI_CHAT_PREVIEW_ICONS);
+    /** Глифы строк-превью пустого списка бесед; побеждают `emptyPreviewIcons`. */
+    public readonly emptyPreviewGlyphs: InputSignal<readonly string[] | null> = input<readonly string[] | null>(null);
 
     /** Кнопка «Full screen» в шапке. */
     public readonly fullScreenable: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
