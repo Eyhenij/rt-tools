@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · pitfalls/task-flow-plan.md · e0d7776e1b91 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.49.0 · pitfalls/task-flow-plan.md · 0b816e463c87 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -24,6 +24,10 @@ The traps of the course of work, this part included, stand in the cold part of `
   is amended; an amended plan is a plan the owner did not read, and the owner is asked again: the
   answer about the former text is not counted, the window asks about the new one. Once the mark stands,
   a check is replaced only as the item below says.
+- **A check that behaviour stays as it was is no step of its own.** A former refusal, output or path
+  that the work must keep matches on the tree of the plan commit, and `plan-red` refuses the step
+  that only shows it, after the plan is written. It joins by `&&` the check of the step that changes
+  the code beside it, whose own count is red, as the item about a whole suite does with a suite.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
   expectation, in the form of the pattern `task-flow-resume`. The roles read the new fingerprint, and
