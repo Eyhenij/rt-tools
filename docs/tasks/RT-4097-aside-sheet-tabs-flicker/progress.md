@@ -4,7 +4,7 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этапы-кончились`
+- **State:** `задача-взята`
 - **Stage:** 5 of 5 — The tab row scrolls like iOS (the plan revised, waits for the owner's approval)
 - **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
   copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass; nine recorded flicks
