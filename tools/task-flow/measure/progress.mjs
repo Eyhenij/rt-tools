@@ -1,4 +1,4 @@
-// rt-kit v0.48.0 · task-flow/measure/progress.mjs · ceb60c56eb0d · правится надстройкой, не здесь
+// rt-kit v0.49.0 · task-flow/measure/progress.mjs · ceb60c56eb0d · правится надстройкой, не здесь
 /**
  * The measurer «measure.progress».
  *

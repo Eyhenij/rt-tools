@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · defaults/push.sh · 249e3be5c54d · правится надстройкой, не здесь
+# rt-kit v0.49.0 · defaults/push.sh · 249e3be5c54d · правится надстройкой, не здесь
 # The push set: what runs before a push, which of it is heavy, and whether the branch touched only
 # texts.
 #

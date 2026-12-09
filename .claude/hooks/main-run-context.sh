@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · hooks/main-run-context.sh · c4df8f27c8ea · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/main-run-context.sh · c4df8f27c8ea · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 50 400
 # SessionStart: the last run of the main branch goes into the context in one line, at every start.
