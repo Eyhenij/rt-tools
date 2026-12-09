@@ -92,9 +92,10 @@ fi
 
 # The number of the run lies in the git directory of this copy while the set runs: a compaction under it
 # writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it. It is
-# put before the copy is first read, and a run removes only its own number.
-run_mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
-printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""
+# put before the copy is first read, and a run removes only its own number. Its readers ask
+# `rt_push_ahead_running` of the helper, the same that names the file here.
+run_mark="$(rt_push_ahead_mark)" || run_mark=""
+[ -n "$run_mark" ] && { printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""; }
 rt_ahead_unmark() { [ -n "$run_mark" ] && [ "$(head -1 "$run_mark" 2>/dev/null)" = "$$" ] && rm -f "$run_mark"; }
 trap 'rt_ahead_unmark' EXIT
 
