@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · pitfalls/git-workflow-pr-body.github.md · f8f390638bc0 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · pitfalls/git-workflow-pr-body.github.md · f8f390638bc0 · правится надстройкой, не здесь -->
 # The PR body and the link to the task — cold part
 
 The pattern `git-workflow-pr-body` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.
