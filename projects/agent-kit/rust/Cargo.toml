@@ -1,6 +1,6 @@
 [package]
 name = "rt-kit"
-version = "0.48.0"
+version = "0.49.0"
 edition = "2024"
 description = "The native engine of @rt-tools/agent-kit"
 license = "Apache-2.0"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · hooks/skill-gate.sh · 0a8f4a915bd3 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/skill-gate.sh · 0a8f4a915bd3 · правится надстройкой, не здесь
 # rt-hook: PreToolUse .*
 # Requires: checks/decide.mjs, hooks/decide.sh, hooks/deny-tail.sh, hooks/write-targets.sh, hooks/skill-gate-start.sh
 # The rules gate: it does not let a file be edited until the rule it falls under has been loaded.

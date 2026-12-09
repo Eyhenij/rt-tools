@@ -1,4 +1,4 @@
-<!-- rt-kit v0.48.0 · pitfalls/task-flow-close.2.md · 1b9d8c17055d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.49.0 · pitfalls/task-flow-close.2.md · 1b9d8c17055d · правится надстройкой, не здесь -->
 # Closing the work — cold part, continued
 
 The second half of the pattern `task-flow-close`; the first is `pitfalls.md`.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · hooks/binary.sh · 4d61c2d9be68 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/binary.sh · 4d61c2d9be68 · правится надстройкой, не здесь
 # The binary of the kit for the dispatcher. NOT a guard: it has no `rt-hook:` declaration and hooks
 # into no agent event. The entry sources it and, with no binary that answers `rt-kit dispatch --probe`,
 # calls `rt_binary_unmet`.
