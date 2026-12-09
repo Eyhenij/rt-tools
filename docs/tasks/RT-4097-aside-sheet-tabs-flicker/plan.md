@@ -31,14 +31,14 @@ drives the row, the line jumps from tab to tab at every wrap. Source: the review
 
 | Part | What is chosen |
 | --- | --- |
-| Modules | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk` вызовы не меняются — keeps the selection line under the selected tab; it gains a watch of the tabs' order and places the line again without motion when the order changes |
+| Modules | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk` вызовы не меняются — keeps the selection line under the selected tab; it gains a `MutationObserver` on the `style` attribute of every `[data-tabitem]` node (each node observed by itself, never the strip's subtree, so the line's own span does not trigger it; set up apart from the `ResizeObserver` guard). A mutation that leaves the selected tab the same as at the last placement and moves its box places the line without motion: the new box and `animated` false go in one pass, motion comes back on the next frame. A mutation during a change of the selection, or one that does not move the box, keeps the ordinary placement with motion |
 | Dependencies | `RtTabsInk` imports nothing new; the carousel `aside/rt-aside-sheet-tabs.ts` stays unaware of the line and is not edited; the strip never imports the aside |
 | Coupling | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts` outgoing 2 → 2; `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` outgoing 5 → 5; cycles none; imports past an entry none |
 | Patterns | Observer — `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts:RtTabsInk`, the line follows a reorder made by any code without that code knowing the line; dropped: a call from the carousel into the strip, which would tie the aside to the internals of `rt-tabs` |
 | Terms | no new words: selection line, carousel and panel sheet stand in the spec of the phone sheet and of the tabs |
-| Input | the `style` attribute of a tab item changed by the carousel: an order that moves the selected tab, an order that moves another tab, a change of another style property. SC-UKV-2240, `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` |
+| Input | the `style` attribute of a tab item: an order written by a carousel wrap with the selection unchanged — the line jumps under the selected tab without motion; an order written together with a change of the selection (the carousel's `center()` after a click, the `[style.order]` binding of the «More» mode) — the line keeps its motion; an order that does not move the selected box (a wrap undone by a shift back) — nothing changes. SC-UKV-2240, `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` |
 | Bounds | the inputs and outputs of `rt-tabs` stay; the motion of the line on a change of the selection stays; the carousel's order and scroll stay as the spec declares them; the look of the kit does not change — `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts` is the only kit file the approval check counts, and the line keeps its size, colour and place under the selected tab, so no frame is drawn |
-| Priority | reliability over smoothness: after a reorder the line jumps to its place at once rather than sliding, because the selected tab itself does not move on screen |
+| Priority | reliability over smoothness, only where the selection stays: after a wrap the selected tab does not move on screen, so the line jumps to it at once rather than sliding through the row; a change of the selection keeps its slide, in the carousel and in the «More» mode alike |
 | Budget | `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs.motion.ts` up to 380 lines; `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` up to 270 lines; new code files: 0; new dependencies: 0 |
 
 ## Task footprint
@@ -66,8 +66,10 @@ drives the row, the line jumps from tab to tab at every wrap. Source: the review
 ### 1. The line follows a reorder
 
 - **Steps:**
-    1. Write the spec SC-UKV-2240 next to `RtTabsInk`: a reorder of the tab items by `style.order`
-       places the line under the selected tab again, without the motion modifier
+    1. Write the spec SC-UKV-2240 next to `RtTabsInk`, two tests with `getBoundingClientRect` stubbed
+       per item: a reorder by `style.order` with the selection unchanged places the line under the
+       selected tab without `rt-tabs__ink--animated`; a change of the selection that also writes
+       `style.order` keeps `rt-tabs__ink--animated`
        Check: `grep -c "SC-UKV-2240" projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts` → >= 1
     2. Teach `RtTabsInk` to watch the `style` attribute of the tab items and to place the line without
        motion when it changes
@@ -82,11 +84,13 @@ drives the row, the line jumps from tab to tab at every wrap. Source: the review
     1. Write the scenario SC-UKV-2240 into the scenarios of the phone sheet and the sentence about the
        selection line into its rule of the tab row
        Check: `grep -c "SC-UKV-2240" docs/specs/ui-kit-v2/aside/phone-sheet/scenarios.md` → >= 1
-    2. Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and record the
-       offset between the line and the selected tab in the progress
-       Check: `grep -c "offset 0" docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md` → >= 1
-- **Readiness sign:** the spec names the behaviour, and the live offset is 0 at every stop.
-- **Verified by:** `grep -c "SC-UKV-2240" docs/specs/ui-kit-v2/aside/phone-sheet/scenarios.md` — 1 or more.
+    2. Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
+       every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
+       prints the number of stops when every one reads 0 and -1 when any does not
+       Check: `awk '/^- stop [0-9]+: offset /{n++; if ($NF!="0") bad++} END{print (bad ? -1 : n+0)}' docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md` → >= 8
+- **Readiness sign:** the spec names the behaviour, and the live offset is 0 at every one of 8 stops or
+  more.
+- **Verified by:** `awk '/^- stop [0-9]+: offset /{n++; if ($NF!="0") bad++} END{print (bad ? -1 : n+0)}' docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md` — 8 or more.
 
 ## What this work does not do
 
