@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/push-ahead-edit-guard.sh · baf5e9dab81f · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/push-ahead-edit-guard.sh · 2d323da0a1ea · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|MultiEdit|Write|NotebookEdit|mcp__webstorm__create_new_file
-# Requires: hooks/deny-tail.sh, hooks/decide.sh, hooks/git-guard-push-marks.sh, hooks/hook-input.sh
+# Requires: hooks/deny-tail.sh, hooks/decide.sh, hooks/push-ahead-run.sh, hooks/hook-input.sh
 # Guard of the copy under the run ahead: an edit of a path inside this copy is refused while the set
 # run ahead of its push is alive.
 #
@@ -11,9 +11,9 @@
 # its hands off the copy while the set runs; the executor's own edit passed.
 #
 # WHAT IS JUDGED. The tools that write a file: Edit, MultiEdit, Write, NotebookEdit and the file creation
-# of WebStorm. A path inside the copy is refused while the number in the git directory names a live
-# process of the set — the test of `rt_push_ahead_running`, the same the handover asks. A path the set
-# does not count passes: outside the copy, ignored by git, or in the record of observations.
+# of WebStorm. A path inside a working copy is refused while the number in that copy's git directory
+# names a live process of the set — the test of `rt_push_ahead_running`, the same the handover asks. A
+# path the set does not count passes: outside any copy, ignored by git, or in the record of observations.
 # A write by a shell command is not judged here: the set ends «not judged» on it by the code 101.
 #
 # FAIL-OPEN: broken input, a foreign tool, no git, no helper, no live set — the edit is ALLOWED.
@@ -39,23 +39,13 @@ path="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.noteb
 
 rt_hooks_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck disable=SC1091
-. "$rt_hooks_dir/git-guard-push-marks.sh" 2>/dev/null || exit 0
+. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null || exit 0
 command -v rt_push_ahead_running >/dev/null 2>&1 || exit 0
 
+# The path made whole: a relative one is read from the session's copy, the way the host gives it. A file
+# that does not exist yet is judged by its directory, the nearest one that does, links resolved.
 root="${CLAUDE_PROJECT_DIR:-$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)}"
-top="$(git -C "${root:-.}" rev-parse --show-toplevel 2>/dev/null)" || exit 0
-top="$(cd "$top" 2>/dev/null && pwd -P)" || exit 0
-
-# The live set over this copy: its number, or nothing.
-set_running() {
-    rt_push_ahead_running "$top"
-}
-pid="$(set_running)" || exit 0
-[ -z "$pid" ] && exit 0
-
-# The path as the set sees it: from the top of the copy, a link in the way resolved. A file that does
-# not exist yet is judged by its directory, the nearest one that does.
-case "$path" in /*) ;; *) path="$top/$path" ;; esac
+case "$path" in /*) ;; *) path="${root:-$PWD}/$path" ;; esac
 dir="$(dirname "$path")"
 rest="$(basename "$path")"
 while [ ! -d "$dir" ] && [ "$dir" != / ]; do
@@ -63,9 +53,21 @@ while [ ! -d "$dir" ] && [ "$dir" != / ]; do
     dir="$(dirname "$dir")"
 done
 dir="$(cd "$dir" 2>/dev/null && pwd -P)" || exit 0
+
+# The copy is the one that holds the path, not the session's: a second working copy runs a set of its
+# own, and an edit there ends that set «not judged» the same way.
+top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" || exit 0
+top="$(cd "$top" 2>/dev/null && pwd -P)" || exit 0
 full="$dir/$rest"
 case "$full" in "$top"/*) ;; *) exit 0 ;; esac
 relative="${full#"$top"/}"
+
+# The live set over that copy: its number, or nothing.
+set_running() {
+    rt_push_ahead_running "$top"
+}
+pid="$(set_running)" || exit 0
+[ -z "$pid" ] && exit 0
 
 case "$relative" in .claude/rt-kit/observations/*) exit 0 ;; esac
 git -C "$top" check-ignore -q -- "$relative" 2>/dev/null && exit 0

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/git-guard-push-marks.sh · 17fb38708657 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · hooks/git-guard-push-marks.sh · 04219294d2d5 · правится надстройкой, не здесь
 # The base of the push set and the marks of a green run, shared by the push guard and by the
 # command that runs the set ahead (`git-guard-push-ahead.sh`).
 #
@@ -16,7 +16,8 @@
 # session: that is the branch of an epic a request carried the copy into.
 # A branch under the head or at it is no branch standing on this one: what the head holds already
 # passed the set; nor is one at the commit of the copy: a branch pushed before its first commit
-# still lies at the tip it was taken from. Lists are matched by `case`: `pipefail` changes nothing.
+# still lies at the tip it was taken from. The lists are held in variables and matched by `case`,
+# so a caller with `pipefail` gets the same answer.
 rt_push_base_on_copy() {
     local ref="$1" own host="$3" line merge parent
     own="$(git rev-parse --verify --quiet "$2")" || return 1
@@ -153,18 +154,11 @@ rt_push_mark_dirt() {
     git -c core.quotePath=false status --porcelain --untracked-files=normal -- . ':(exclude).claude/rt-kit/observations' 2>/dev/null
 }
 
-# The number file of a running set in the git directory of the copy `$1`, its name here alone;
-# `rt_push_ahead_running` prints it while its process is the set — a killed set's number may be reused.
-rt_push_ahead_mark() { local d; d="$(git -C "${1:-.}" rev-parse --absolute-git-dir 2>/dev/null)" && printf '%s/rt-push-ahead.pid\n' "$d"; }
-rt_push_ahead_running() {
-    local pid; pid="$(head -1 "$(rt_push_ahead_mark "${1:-.}")" 2>/dev/null)"
-    case "$pid" in '' | *[!0-9]*) return 1 ;; esac
-    ps -p "$pid" -o command= 2>/dev/null | grep -q 'git-guard-push-ahead' && printf '%s\n' "$pid"
-}
-
-# Whether the head adds nothing to its base on the remote: the set already judged that content, and a
-# new epic branch paid forty minutes for a tree equal to the main one. The base is a remote ref, or the
-# ref the run ahead pinned at the commit of one; a base that is neither answers «it adds».
+# Whether the head adds nothing to its base: every commit of it already lies in that branch on the
+# remote. Such a push sends content the set already judged there, and running the set over it costs
+# its whole length and can find nothing — a branch of an epic just taken from the main branch paid
+# forty minutes for a tree equal to the main one. The base is a remote ref, or the ref the run ahead
+# pinned at the commit of one; a base that is neither answers «it adds».
 rt_push_adds_nothing() {
     local base="$1" ref count
     [ -n "$base" ] || return 1
@@ -180,9 +174,10 @@ rt_push_adds_nothing() {
 #
 # A check that reads a part of the tree only is keyed by that part. The profile names the paths the
 # check does not read — `rt_push_check_unread <check>` prints path specs, one per line — and a
-# commit of those paths alone leaves the mark in force: a task folder taken apart ran the whole set
-# again. A check the profile says nothing about is keyed by the whole tree; the index is read rather
-# than the head: a mark is trusted on a clean copy alone, where the two match.
+# commit of those paths alone leaves the mark in force. Without it the task folder taken apart by
+# the last commit of a branch, or one line in a plan, ran the whole set again over code the set had
+# just judged. A check the profile says nothing about is keyed by the whole tree, as before. The
+# index is read rather than the head: a mark is trusted on a clean copy alone, where the two match.
 rt_push_mark_key() {
     local tree base_sha='' unread=''
     command -v rt_push_check_unread >/dev/null 2>&1 && unread="$(rt_push_check_unread "$1" 2>/dev/null)"
@@ -203,7 +198,8 @@ rt_push_mark_key() {
     printf '%s\n%s\n%s\n' "$1" "$tree" "$base_sha" | git hash-object --stdin 2>/dev/null
 }
 
-# The marks live in the shared `.git` directory: every copy sees them, none lands in history.
+# The marks live in the shared `.git` directory: every working copy of the repository sees them,
+# and none of them lands in history.
 rt_push_mark_dir() {
     local common
     common="$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)" || return 1
@@ -219,17 +215,21 @@ rt_push_mark_dir() {
 # the recorded one: a commit after the set — the task folder taken apart, a line in a plan — keeps
 # the marks of the steps that do not read it.
 #
-# Without the record a push picked its own base: on 21.11 a pruned ref sent it to the main branch and
-# «No green mark». Records and refs are per branch (a chain runs ahead in one copy); records lie in the
-# directory of the working copy, refs in the shared refs — a branch is worked in one copy at a time.
+# Without the record the push picked its base by itself. On 21.11 a set of half an hour took the
+# ref of a branch the host had removed as its base; a neighbouring copy pruned the refs, the push
+# picked the main branch and refused as «No green mark». Records and refs are kept per branch: the
+# branches of a chain run ahead one after another in one copy. The records lie in the directory of
+# the working copy, the refs in the shared refs — a branch is worked in one copy at a time.
 rt_push_base_branch() {
     # shellcheck disable=SC1091
     command -v rt_fact_branch >/dev/null 2>&1 || . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/facts.sh" 2>/dev/null
     rt_fact_branch 2>/dev/null
 }
 
-# The pinned ref of a branch, named by a number: the profile reads the lines of the set by words —
-# `visual-gate`, `e2e` — a branch name may carry, and a light line then passed for a heavy one.
+# The pinned ref of a branch. It is named by a number, not by the branch: the ref stands in every
+# line of the set that names the base, and the profile reads those lines by words — `visual-gate`,
+# `e2e` — that a branch name may carry. A line of light checks then passed for a heavy one, and its
+# mark outlived a commit of the paths a heavy step does not read.
 rt_push_base_ref() {
     [ -n "$1" ] || return 1
     printf 'refs/rt-kit/push-base/%s' "$(printf '%s' "$1" | cksum | cut -d' ' -f1)"

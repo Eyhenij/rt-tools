@@ -1,4 +1,4 @@
-# rt-kit v0.49.0 · checks/decision-table.json · 0d5b43c283b1 · правится надстройкой, не здесь
+# rt-kit v0.49.0 · checks/decision-table.json · b23955566e29 · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -1078,6 +1078,11 @@
         {
             "file": "push-ahead-edit-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "push-ahead-run.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the set, the handover and the edit guard source it for the number of a live set"
         }
     ],
     "rows": [
@@ -1595,9 +1600,9 @@
             "action": "edit_under_set",
             "decision": "deny",
             "move": "wait_run",
-            "says": "Wait for the notice of the set, or stop it",
+            "says": "Wait for the notice of the set",
             "probe": {
-                "setup": "T=\"$(fixture_tree)\"\ngit -C \"$T\" init -q\nexport CLAUDE_PROJECT_DIR=\"$T\"\nmkdir -p \"$T/.run\"\nprintf 'sleep 20\\n' > \"$T/.run/git-guard-push-ahead.sh\"\nbash \"$T/.run/git-guard-push-ahead.sh\" </dev/null >/dev/null 2>&1 &\nprintf '%s\\n' \"$!\" > \"$T/.git/rt-push-ahead.pid\"\nsleep 0.2",
+                "setup": "T=\"$(fixture_tree)\"\ngit -C \"$T\" init -q\nexport CLAUDE_PROJECT_DIR=\"$T\"\nmkdir -p \"$T/.run\"\nprintf 'sleep 5\\n' > \"$T/.run/git-guard-push-ahead.sh\"\nbash \"$T/.run/git-guard-push-ahead.sh\" </dev/null >/dev/null 2>&1 &\nprintf '%s\\n' \"$!\" > \"$T/.git/rt-push-ahead.pid\"\nsleep 0.2",
                 "input": "jq -n --arg d \"$T\" --arg f \"$T/docs/progress.md\" '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Edit\",cwd:$d,tool_input:{file_path:$f,old_string:\"a\",new_string:\"b\"}}'"
             },
             "text": "BLOCKED by push-ahead-edit-guard: the push set runs ahead over this copy (process {pid}), and this edit writes `{path}` inside it. The set reads the copy between its steps: an edit made under it ends the run «not judged» with the code 101, and the whole set runs again. The copy stays as the run ahead read it until the run ends, the task folder included. Wait for the notice of the set and edit after it; a draft meanwhile goes to the scratchpad, outside the copy. A fix that cannot wait stops the run first: `ps -p {pid} -o command= | grep -q 'git-guard-push-ahead' && kill -TERM {pid}`, then the edit, then the set anew.",

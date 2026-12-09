@@ -72,6 +72,22 @@ report "commit message naming the opening demands no task-delivery-loop-run" "$(
 report "commit message naming the opening demands no loop" "$(loop bash "$G commit -q -m 'docs: $H pr create in the body'")" none
 report "opening in a subshell demands task-delivery-loop-run" "$(rules bash "($H pr create --base main)" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "opening after an assignment demands task-delivery-loop-run" "$(rules bash "GH_TOKEN=x $H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening inside bash -c demands task-delivery-loop-run" "$(rules bash "bash -c \"$H pr create --fill\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening inside sh -c in single quotes demands task-delivery-loop-run" "$(rules bash "sh -c '$H pr create'" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening inside eval demands task-delivery-loop-run" "$(rules bash "eval \"$H pr create\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after then demands task-delivery-loop-run" "$(rules bash "if true; then $H pr create; fi" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening as the condition of if demands task-delivery-loop-run" "$(rules bash "if $H pr create; then :; fi" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening in a group demands task-delivery-loop-run" "$(rules bash "cd d && { $H pr create; }" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after ! demands task-delivery-loop-run" "$(rules bash "! $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after env demands task-delivery-loop-run" "$(rules bash "env X=1 $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after time demands task-delivery-loop-run" "$(rules bash "time $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after nohup demands task-delivery-loop-run" "$(rules bash "nohup $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after sudo demands task-delivery-loop-run" "$(rules bash "sudo $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after xargs demands task-delivery-loop-run" "$(rules bash "echo x | xargs $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening in backticks demands task-delivery-loop-run" "$(rules bash "x=\`$H pr create\`" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after && demands task-delivery-loop-run" "$(rules bash "x && $H pr create" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "opening after a loop do demands task-delivery-loop-run" "$(rules bash "for i in 1; do $H pr create; done" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
+report "a message naming the opening after a word demands no task-delivery-loop-run" "$(rules bash "$G commit -q -m \"docs: run $H pr create later\"" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 0
 report "opening on the next line of a token prefix demands task-delivery-loop-run" "$(rules bash "test -s f && GH_TOKEN=\"\$(cat f)\" \\
     /opt/homebrew/bin/$H pr create --base main" | tr ' ' '\n' | grep -cx task-delivery-loop-run)" 1
 report "the task command by its script demands the loop" "$(loop bash "node tools/task-new.mjs --outside-epic x --title y")" loop

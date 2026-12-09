@@ -8,13 +8,14 @@
 echo "гард правки под набором"
 
 TREE="$(fixture_repo RT-1-probe)"
+OTHER="$(fixture_repo RT-2-probe)"
 OUT="$(mktemp -d)"
 RUN="$(mktemp -d)"
 pids=()
 cleanup() {
     local p
     for p in "${pids[@]}"; do kill "$p" 2>/dev/null; done
-    rm -rf "$TREE" "$OUT" "$RUN"
+    rm -rf "$TREE" "$OTHER" "$OUT" "$RUN"
 }
 trap cleanup EXIT
 
@@ -86,6 +87,15 @@ report "SC-AK-2544 — запись наблюдений проходит" \
     "$(decision "$(tool_in Write file_path "$TREE/.claude/rt-kit/observations/a.jsonl")")" PASS
 report "SC-AK-2544 — чужой инструмент не судится" \
     "$(decision "$(tool_in Read file_path "$PROGRESS")")" PASS
+printf '%s\n' "$SET" > "$OTHER/.git/rt-push-ahead.pid"
+mark ""
+report "SC-AK-2543 — правка во второй копии под её живым набором отказана" \
+    "$(decision "$(tool_in Write file_path "$OTHER/docs/a.md")")" deny
+report "SC-AK-2543 — отказ называет путь от корня той копии" \
+    "$(says "$(tool_in Write file_path "$OTHER/docs/a.md")" 'writes `docs/a.md`')" 1
+report "SC-AK-2544 — копия сессии без набора не держит правку, пока набор идёт в соседней" \
+    "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
+rm -f "$OTHER/.git/rt-push-ahead.pid"
 mark "$DEAD"
 report "SC-AK-2544 — мёртвый номер не держит правку" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS

@@ -25,7 +25,7 @@
 # processes it holds end with it. A process that left both its parent and its group is not found, and
 # KILL sent to the run leaves them all: the run cannot see it.
 #
-# Requires: hooks/git-guard-push-marks.sh, hooks/facts.sh, hooks/git-guard-push-ready.sh
+# Requires: hooks/git-guard-push-marks.sh, hooks/push-ahead-run.sh, hooks/facts.sh, hooks/git-guard-push-ready.sh
 not_started=3
 not_judged=101
 
@@ -57,6 +57,8 @@ done
     printf 'push ahead: the helper git-guard-push-marks.sh is not laid out\n' >&2
     exit "$not_started"
 }
+# shellcheck disable=SC1091
+. "$rt_hooks_dir/push-ahead-run.sh" 2>/dev/null
 command -v rt_push_checks >/dev/null 2>&1 || {
     printf 'push ahead: the tree profile declares no rt_push_checks\n' >&2
     exit "$not_started"
@@ -93,7 +95,7 @@ fi
 # The number of the run lies in the git directory of this copy while the set runs: a compaction under it
 # writes the handover outside the tree (`handoff-write.sh`), so the copy stays as the set read it. It is
 # put before the copy is first read, and a run removes only its own number. Its readers ask
-# `rt_push_ahead_running` of the helper, the same that names the file here.
+# `rt_push_ahead_running` of the helper `push-ahead-run.sh`, the same that names the file here.
 run_mark="$(rt_push_ahead_mark)" || run_mark=""
 [ -n "$run_mark" ] && { printf '%s\n' "$$" 2>/dev/null >"$run_mark" || run_mark=""; }
 rt_ahead_unmark() { [ -n "$run_mark" ] && [ "$(head -1 "$run_mark" 2>/dev/null)" = "$$" ] && rm -f "$run_mark"; }

@@ -105,7 +105,7 @@ Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
 
 ### SC-AK-2543 — an edit inside the copy under a live set is refused with the number of the set
 
-Given a copy whose git directory names a live process of the set
+Given a copy whose git directory names a live process of the set, the session's copy or a second one
 When Edit, MultiEdit, Write, NotebookEdit or the file creation of WebStorm names a path inside the copy,
 a file not yet made included
 Then the call is refused, and the refusal names the process, the path and the moves: wait for the

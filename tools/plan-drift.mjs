@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-drift.mjs · cb1c72897310 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/plan-drift.mjs · 684a788be47f · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -251,8 +251,9 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
         if (verdict[3] !== 'match') return 'роль нашла правку мимо плана: пересмотр или откат';
         return cause && !REMOVED.test(String(record.answer)) ? `роль не сказала, как снята причина плана — ${prompt}` : null;
     }
-    // A reading still going is no missed one: the set started beside it waits for the answer, not for a rerun.
-    const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some((call) => canonical(call.command)));
+    // A reading of the current diff still going is no missed one: the set waits for its answer, not a rerun.
+    const current = (call) => canonical(call.command) && String(call.output ?? '').includes(`DIFF-SHA256 ${diff} ${hash} `);
+    const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some(current));
     if (going) return `чтение qa-engineer ещё идёт: набор запускается на его ответе со строкой \`PLAN-DIFF ${diff} ${hash} match\``;
     return `роль не сверила итог с планом — ${prompt}`;
 }

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # rt-hook: PreCompact .*
-# Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/git-guard-push-marks.sh
+# Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/push-ahead-run.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
 #
 # A session ends in two ways: the executor brings the work to a point and writes the handover
@@ -190,7 +190,7 @@ scratch="$(mktemp 2>/dev/null)" || exit 0
 # copy dirty, and the set ends «not judged» — the handover goes to the file outside the tree. The test
 # is the helper's, one for every hook that writes into the copy; without the helper nothing is held back.
 # shellcheck disable=SC1091
-. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/git-guard-push-marks.sh" 2>/dev/null || true
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-ahead-run.sh" 2>/dev/null || true
 push_running() {
     command -v rt_push_ahead_running >/dev/null 2>&1 && rt_push_ahead_running >/dev/null
 }

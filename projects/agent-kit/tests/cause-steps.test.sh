@@ -122,11 +122,12 @@ reading() {
     node --input-type=module -e "
 const { diffProofFault } = await import('$CHECKS/plan-drift.mjs');
 const d = 'a'.repeat(64), h = 'b'.repeat(64);
-const call = { command: '$1', output: 'DIFF-SHA256 ' + d + ' ' + h + ' 1/2\nтело' };
+const call = { command: '$1', output: 'DIFF-SHA256 ' + ('${2:-}' || d) + ' ' + h + ' 1/2\nтело' };
 console.log(diffProofFault([{ agentType: 'qa-engineer', finished: false, calls: [call], answer: '' }], { diff: d, hash: h, cause: true }) ?? 'PASS');" 2>&1
 }
 report "SC-AK-2545 — чтение идёт — отказ называет идущее чтение" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'чтение qa-engineer ещё идёт')" названо
 report "SC-AK-2545 — идущее чтение не названо пропущенным" "$(lacks "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'роль не сверила итог')" 'не названо'
+report "SC-AK-2545 — незаконченное чтение прежнего диффа — отказ о пропущенной сверке" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read' "$(printf 'c%.0s' $(seq 64))")" 'роль не сверила итог')" названо
 report "SC-AK-2545 — незаконченная запись без чтения диффа — отказ о пропущенной сверке" "$(has "$(reading 'git diff')" 'роль не сверила итог')" названо
 
 suite_result "причина на каждом шаге"
