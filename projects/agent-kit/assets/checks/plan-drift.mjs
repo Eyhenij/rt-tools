@@ -121,8 +121,10 @@ function baseOf(git, root, branch, tasksDir = 'docs/tasks') {
     const own = branch.match(/^([A-Z]+-\d+)-/)?.[1];
     const keys = own ? [...new Set(texts.filter((text) => new RegExp(`\\b${own}\\b`).test(text)).flatMap((text) => text.match(/\b[A-Z]+-\d+\b/g) ?? []))].filter((key) => key !== own) : [];
     // A child of the stack carries the commit that added this branch's plan, or HEAD itself: it is never the base.
-    const first = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `${tasksDir}/${branch}/plan.md`])).at(-1) ?? 'HEAD';
-    const mine = (ref) => git(['merge-base', '--is-ancestor', first, ref]) !== null;
+    const planned = lines(git(['log', '--format=%H', '--diff-filter=A', '--', `${tasksDir}/${branch}/plan.md`])).at(-1);
+    // Before its own plan the branch has no commit of its own: a parent standing on HEAD carries HEAD too, and only a ref ahead of HEAD is a child.
+    const head = git(['rev-parse', 'HEAD']);
+    const mine = (ref) => git(['merge-base', '--is-ancestor', planned ?? 'HEAD', ref]) !== null && (planned !== undefined || git(['rev-parse', ref]) !== head);
     const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
     const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);

@@ -63,6 +63,20 @@ mkdir -p docs/tasks/RT-5-solo && plan_of RT-5-solo >docs/tasks/RT-5-solo/plan.md
 printf 'solo\n' >>src/a.mjs && commit "edit RT-5-solo" && git update-ref refs/remotes/origin/main main
 report "SC-AK-2540 — ветка без стопки после ухода главной: правки главной не названы" "$(outside)" нет
 
+# --- SC-AK-2546 — ветка без своего плана судится против родителя на HEAD -------------------------------
+# Текст отказа вердикта ветки, которая сейчас выбрана, или «нет».
+fault() {
+    node --input-type=module -e "
+const { driftFault } = await import('$DRIFT');
+console.log(driftFault({ root: process.cwd(), holds: () => true, pathFull: () => false, records: () => [] }, '$1').text || 'нет');" 2>&1
+}
+git checkout -q RT-3-parent && push RT-3-parent && git checkout -qb RT-4-fresh
+report "SC-AK-2546 — ветка без плана, родитель на HEAD: файлы родителя не названы" "$(fault RT-4-fresh)" нет
+printf 'f\n' >src/f.mjs && commit "код до плана"
+report "SC-AK-2546 — код до плана назван против родителя" "$(fault RT-4-fresh)" 'план не одобрен: src/f.mjs — план задачи, роли и окно до кода'
+git checkout -qb RT-3-ahead && printf 'z\n' >src/z.mjs && commit "ребёнок впереди" && push RT-3-ahead && git checkout -q RT-4-fresh
+report "SC-AK-2546 — ребёнок впереди HEAD не база" "$(fault RT-4-fresh)" 'план не одобрен: src/f.mjs — план задачи, роли и окно до кода'
+
 # --- SC-AK-2539 — чтение роли прячет служебные каталоги вердикта --------------------------------------
 git checkout -q RT-4-child
 printf 'p\n' >docs/plans/findings.md && mkdir -p .claude/rt-kit && printf 'a\n' >.claude/rt-kit/assignments.md && printf 'b\n' >>src/a.mjs && commit "служебные и код"
