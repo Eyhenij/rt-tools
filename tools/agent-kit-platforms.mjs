@@ -2,8 +2,9 @@
 /**
  * The native binary `rt-kit` of `@rt-tools/agent-kit` and its four platform packages.
  *
- * `--build [--target <triple>] [--out <dir>]` builds the crate with cargo from `${CARGO:-$HOME/.cargo/bin/cargo}`
- * and copies the binary to `dist/agent-kit/native/rt-kit` or `<dir>/rt-kit`.
+ * `--build [--target <triple>] [--out <dir>]` builds the crate with cargo from `$CARGO`, else from `rustup which cargo`
+ * at the tree root, else from `$HOME/.cargo/bin/cargo`; `RUSTC`, when unset, comes from `rustup which rustc`. A rustup
+ * installed outside `~/.cargo` puts nothing there. The binary is copied to `dist/agent-kit/native/rt-kit` or `<dir>/rt-kit`.
  * `--package <platform> --binary <file> --out <dir>` writes the platform package `@rt-tools/agent-kit-<platform>`.
  * `--manifest` writes the platform packages into the optional dependencies of the built main package and
  * takes the binary of the build machine out of it: the main package carries no binary.
@@ -69,7 +70,13 @@ function published(platform, dest) {
 
 function build() {
     const target = opt('--target');
-    const cargo = process.env.CARGO || join(homedir(), '.cargo/bin/cargo');
+    // A missing rustup or its refusal is no answer: the default path follows, and with it the old refusal.
+    const cargo =
+        process.env.CARGO ||
+        spawnSync('rustup', ['which', 'cargo'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim() ||
+        join(homedir(), '.cargo/bin/cargo');
+    const rustc = process.env.RUSTC ? '' : spawnSync('rustup', ['which', 'rustc'], { cwd: ROOT, encoding: 'utf8' }).stdout?.trim();
+    if (rustc) process.env.RUSTC = rustc;
     const out = resolve(opt('--out') || join(DIST, 'native'));
     mkdirSync(out, { recursive: true });
     if (!existsSync(cargo)) {
