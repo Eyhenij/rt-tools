@@ -20,6 +20,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { bareCall } from './plan-proof.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
@@ -235,7 +236,7 @@ export function diffReadOf(git, plan, from) {
 const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
-    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(command ?? '');
+    const canonical = (command) => /^\s*node\s+\S*task-flow-script\.mjs\s+plan-diff-read(?:\s+--part\s+\d+)?\s*$/.test(bareCall(command) ?? '');
     const prompt = `qa-engineer: \`node tools/task-flow-script.mjs plan-diff-read\` по всем частям, ${cause ? 'в ответе строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}ответ кончается строкой \`PLAN-DIFF ${diff} ${hash} match\` или \`… drift\``;
     for (const record of records.filter((one) => one.agentType === 'qa-engineer' && one.finished).reverse()) {
         const seen = new Map();
