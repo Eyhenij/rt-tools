@@ -11,6 +11,12 @@ The remark of the review it comes from, verbatim (09.12.2026, a review of an app
 The card: RT-4097 «Кит: табы асайда в шторке на телефоне не мельтешат», task 1 of the epic RT-4089,
 plan `docs/plans/phone-review-fixes.md`.
 
+**Cause:** both carousels of the panel sheet write `scrollLeft` or the order of the tabs inside their own
+scroll handler, so Safari on iOS carries the coast on from the written place and the row spins and
+blanks out; the tab carousel also moves tabs by `style.order`, which the selection line does not follow
+— the owner's word on 09.12 «если смахнуть чипы в сторону они начинают крутися и исчезают потом
+появляются, табы не работают не выбираются», the card RT-4097.
+
 ## What the tree already has
 
 - Below 480 points `rt-aside` opens as a full-height sheet (epic RT-3530), and its tab row becomes a
