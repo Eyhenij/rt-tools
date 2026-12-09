@@ -1,19 +1,18 @@
 #!/usr/bin/env bash
-# rt-kit v0.48.0 · hooks/time-limit.sh · 976e4c688e39 · правится надстройкой, не здесь
+# rt-kit v0.48.0 · hooks/time-limit.sh · 753961122050 · правится надстройкой, не здесь
 # A call under the first time limiter the machine has: perl, then `timeout`, then `gtimeout`; with
 # none of them the call runs without a limit — judged late beats not judged.
 #
 # NOT a guard and not a hook: there is deliberately no `rt-hook:` line. `flow-step-guard.sh`,
 # `turn-exit-guard.sh`, `conscience-guard.sh`, `monitor-stream-guard.sh`, `owner-stop-call-guard.sh`
-# and `dispatch.sh` source it and call `rt_limited <seconds> <command> [args…]`. The code of the call
-# comes back as it is, and a call the limit ended comes back with 124, as GNU `timeout` gives it.
+# and the probe of `binary.sh` source it and call `rt_limited <seconds> <command> [args…]`. The code
+# of the call comes back as it is, and a call the limit ended comes back with 124, as GNU `timeout`
+# gives it.
 #
 # On 124 the caller refuses: `rt_limit_of` reads the limit from the variable that raises it, and
-# `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` is the answer the
-# dispatcher shares with it.
-#
-# The dispatcher takes from here the limits of its branches and probes — the timeout of the record of
-# the event among them —, and the run of a branch.
+# `rt_limit_refused` answers the event with that variable. `rt_refusal_answer` is the answer the entry
+# of events `dispatch.sh` shares with it. The dispatcher of the binary `rt-kit` runs every branch under
+# the same perl limiter and keeps the limits of its branches and probes itself.
 #
 # A Mac without GNU coreutils has no `timeout`: a call of the missing command failed, the hook took
 # it for a failed engine, and the edit passed unjudged. A limiter counts only when it runs: bash 3.2
@@ -65,116 +64,6 @@ rt_limited() {
     fi
 }
 
-# A limit with no perl, for the probes of the commands: perl itself is one of them. The call is a
-# process group of its own, killed past the limit with the code 124; the sleeping watcher is ended too.
-rt_watched() {
-    local limit="$1" pid watcher code
-    shift
-    set -m
-    "$@" <&0 &
-    pid=$!
-    (
-        sleep "$limit"
-        kill -KILL -- "-$pid" 2>/dev/null
-    ) </dev/null >/dev/null 2>&1 &
-    watcher=$!
-    set +m
-    wait "$pid" 2>/dev/null
-    code=$?
-    # KILL, to the group and to the process: bash 3.2 puts off a trap of TERM while it starts the
-    # sleep, and the call would wait for the whole limit.
-    kill -KILL -- "-$watcher" 2>/dev/null
-    kill -KILL "$watcher" 2>/dev/null
-    wait "$watcher" 2>/dev/null
-    [ "$code" -eq 137 ] && return 124
-    return "$code"
-}
-
-# The limiter of a probe: perl once the caller has proved it runs and set `rt_perl_ok`, else the
-# watcher. A caller that set `rt_probe_deadline` gets no probe past that second of the run: several
-# probes in a row share what is left, and with nothing left the code is 124.
-#   rt_probe_run <limit> <command> [args…]
-rt_probe_run() {
-    local limit="$1" left
-    shift
-    if [ -n "${rt_probe_deadline:-}" ]; then
-        left=$((rt_probe_deadline - SECONDS))
-        [ "$left" -ge 1 ] || return 124
-        [ "$limit" -le "$left" ] || limit=$left
-    fi
-    if [ -n "${rt_perl_ok:-}" ]; then rt_limited "$limit" "$@"; else rt_watched "$limit" "$@" 2>/dev/null; fi
-}
-
-# The limit of a probe of a command: 10 s, on the prompt of the owner 8; `RT_HOOK_LIMIT_PROBE` raises
-# it to 30, there to 8.
-#   rt_probe_limit_of <event>
-rt_probe_limit_of() {
-    local default=10 ceiling=30 value="${RT_HOOK_LIMIT_PROBE:-}"
-    [ "$1" = UserPromptSubmit ] && default=8 ceiling=8
-    case "$value" in '' | *[!0-9]*) value=0 ;; esac
-    value=$((10#$value))
-    [ "$value" -gt 0 ] || value=$default
-    [ "$value" -le "$ceiling" ] || value=$ceiling
-    printf '%s' "$value"
-}
-
-# The limit of the record of an event: the smallest `timeout` of the dispatcher commands of the event
-# in the settings of the project. A command with no field counts as the default of the app — 600 s, on
-# the prompt of the owner 30. Each file is read apart: one that does not parse or names no such command
-# leaves the entry of the other in force, and with no entry read the default stands.
-#   rt_record_limit <event> <root of the project> <limit of the read>
-rt_record_limit() {
-    local default=600 file one found=""
-    [ "$1" = UserPromptSubmit ] && default=30
-    for file in "$2/.claude/settings.json" "$2/.claude/settings.local.json"; do
-        [ -f "$file" ] || continue
-        one="$(rt_probe_run "$3" jq -r --arg e "$1" --argjson d "$default" '
-            [.hooks[$e][]? | .hooks[]?
-                | select((.command | type) == "string" and (.command | test("dispatch\\.sh[^A-Za-z0-9_]+" + $e + "([^A-Za-z]|$)")))
-                | if (.timeout | type) == "number" then (.timeout | floor) else $d end] | min // empty' "$file" 2>/dev/null)"
-        case "$one" in '' | *[!0-9]*) continue ;; esac
-        [ -n "$found" ] && [ "$found" -le "$one" ] || found="$one"
-    done
-    printf '%s' "${found:-$default}"
-}
-
-# What is left of the limit of the record after <elapsed> s: a tenth of the record is kept back, no
-# less than 3 s and no more than 20, so the refusal is written before the app ends the dispatcher.
-#   rt_record_room <record> <elapsed>
-rt_record_room() {
-    local keep=$(($1 / 10))
-    [ "$keep" -ge 3 ] || keep=3
-    [ "$keep" -le 20 ] || keep=20
-    printf '%s' $(($1 - $2 - keep))
-}
-
-# The variable that raises the limit of a branch, named after its file.
-rt_branch_variable() {
-    local name="${1##*/}"
-    printf 'RT_HOOK_LIMIT_%s' "$(printf '%s' "${name%.sh}" | tr 'a-z' 'A-Z' | tr -c 'A-Z0-9' '_')"
-}
-
-# The limit of a branch: its declared one, with none or zero 300 s, on the prompt of the owner 8; its
-# variable raises it; and never more than the room of the record. Prints the seconds, followed by the
-# word `cut` when the room is what bounds it.
-#   rt_branch_limit <event> <declared, may be empty> <variable, may be empty> <room>
-rt_branch_limit() {
-    local own="${2:-0}" default=300
-    [ "$1" = UserPromptSubmit ] && default=8
-    case "$own" in *[!0-9]*) own=0 ;; esac
-    own=$((10#$own))
-    [ "$own" -gt 0 ] || own=$default
-    [ -n "$3" ] && own="$(rt_limit_of "$1" "$3" "$own")"
-    if [ "$own" -gt "$4" ]; then printf '%s cut' "$4"; else printf '%s' "$own"; fi
-}
-
-# A branch under its limit. The input and both streams are files: a pipe would hold the caller until
-# the last process of the branch closed it.
-#   rt_branch_run <limit> <branch> <input file> <output file> <error file>
-rt_branch_run() {
-    rt_limited "$1" bash "$2" <"$3" >"$4" 2>"$5"
-}
-
 # A line of the journal of the turn exit in the common directory of git. The next turn starts with a
 # «движок упал» line, so a released turn is not released in silence.
 rt_refusal_journal() {
@@ -183,12 +72,6 @@ rt_refusal_journal() {
     case "$common" in '') return 0 ;; /*) ;; *) common="$top/$common" ;; esac
     mkdir -p "$common/rt-kit" 2>/dev/null &&
         printf '%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" >>"$common/rt-kit/turn-exit.log" 2>/dev/null
-}
-
-# The refusal of the permission window of the host: the one form the app reads on `PermissionRequest`,
-# where a plain text and the code 2 decide nothing. The text comes escaped for JSON.
-rt_window_deny() {
-    printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$1"
 }
 
 # The answer of a refusal in the form the app reads for the event: a deny of a tool call or of the
@@ -201,7 +84,7 @@ rt_refusal_answer() {
     json="$(printf '%s' "$2" | LC_ALL=C tr '[:cntrl:]' ' ' | LC_ALL=C sed 's/\\/\\\\/g; s/"/\\"/g')"
     case "$1" in
         PreToolUse) printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"%s"}}\n' "$json" ;;
-        PermissionRequest) rt_window_deny "$json" ;;
+        PermissionRequest) printf '{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"deny","message":"%s"}}}\n' "$json" ;;
         Stop | SubagentStop)
             if printf '%s' "${3:-}" | grep -q '"stop_hook_active"[[:space:]]*:[[:space:]]*true'; then
                 rt_refusal_journal "движок упал: the repeated stop is released — $2"

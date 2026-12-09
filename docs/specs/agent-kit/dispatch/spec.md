@@ -1,6 +1,6 @@
 # The dispatcher of the agent's events
 
-**Status:** in force · **Revision:** 2026-12-06 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-07 · **Scenario prefix:** `SC-AK`
 **Depends on:** `layout` — the record of the declaration is written by the layout
 **Laws:** `verifiability`, `work-conduct`
 **Procedures:** none
@@ -130,25 +130,22 @@ edit guards and the turn-closing guards.
   files, which the owner frees or fixes in their terminal.
 - **The refused events are a tool call, its permission window and the end of a turn.** The window of
   `PermissionRequest` is refused where a call is: past the limit of a branch, with a branch that
-  failed or does not parse, with an unusable command, node or file next to the dispatcher, with no
-  temporary file and with a hung jq. There any non-zero code of a branch refuses the window, while a
-  call is refused by the code 2 alone. The host reads only its decision with the code 0 there, so the
-  dispatcher writes that form itself, also with a file next to it lost or of another version. A usable
-  limiter carries `rt_window_deny`, usable answers carry both words of the dispatcher. The way out of
-  a merge and the install of node pass the window as they pass the call.
+  failed or does not parse, with an unusable command, node or file next to the dispatcher and with no
+  temporary file. There any non-zero code of a branch refuses the window, while a call is refused by
+  the code 2 alone. The host reads only its decision with the code 0 there, so the dispatcher writes
+  that form itself, also with a file next to it lost or of another version. The way out of a merge and
+  the install of node pass the window as they pass the call.
 - **Without a working command of the hooks, the limiter or the facts, a tool call, its permission
   window and the end of a turn are refused.** The commands are node, jq and perl. Each one runs a piece of code and prints
   what that code asks for: a command found that does not is refused like a missing one. Every probe
   has a limit: 10 s, on the prompt 8; `RT_HOOK_LIMIT_PROBE` raises it to 30, there to 8, and the
   record bounds the probes after it is read. Perl is probed under a limiter of the shell itself, the
   others under perl once it has answered. With no working perl, node is only looked for. With no
-  facts perl is only looked for, and the parse of the input runs under the limiter of the shell. With
-  no limiter only perl is probed, and node and jq are looked for. The parse of the input runs under
-  the limit of a probe: a jq that hangs there is refused. The answer of a branch is read under the
-  same limit: a jq that hangs on it refuses the refused events, naming jq and the branch, and on
-  the others it is told. The node of PATH is probed once, and the refusal names what that probe gave. The limiter, the facts and the file of the answers are files of
-  their own: present, loading to their last line and of this version — every function the dispatcher
-  calls from the limiter is there. The refusal names the
+  facts perl is only looked for. With no limiter only perl is probed, and node and jq are looked for.
+  The dispatcher parses the input and joins the answers of the branches itself and runs no jq of its
+  own. The node of PATH is probed once, and the refusal names what that probe gave. The limiter and
+  the facts are files of their own: present, loading to their last line and of this version — every
+  function a branch sources from the limiter is there. The refusal names the
   command and its path, who restores it in their own terminal, and the whole PATH it saw. It ends
   with the two moves of every refusal. Events that cannot be refused get the words about the miss as
   a message, and no branch is called. A repeated end of a turn is released with a line in the
@@ -172,6 +169,14 @@ edit guards and the turn-closing guards.
   under nvm and does not run, no command is offered: installing it again changes nothing, and the
   refusal asks the owner to reinstall it. Another installed version that serves and does not run is
   named beside the command, with the reinstall for an install that answers it stands already.
+- **With no runnable binary of the kit, a tool call, the permission window and the end of a turn are
+  refused.** On every event the dispatcher starts `rt-kit --version` once, from
+  `.claude/rt-kit/bin/rt-kit`, which `agent-kit sync` lays. An answer that does not begin with
+  `rt-kit ` counts as no binary; a binary of another version runs, and `sync --check` names it. The refusal names the platform and the install command: `binaryInstall` of
+  `.claude/rt-kit.json`, else `npx agent-kit sync`. That command passes alone in the call, and the
+  way out of a merge passes too. On a platform outside darwin-arm64, darwin-x64, linux-x64 and
+  linux-arm64 the refusal names the four. Any other event is told what went unjudged. Scenarios
+  SC-AK-2507, SC-AK-2508 and SC-AK-2509, held by the subdomain `rust-binary`.
 - **On the event of a stop a branch that failed releases the turn and writes «движок упал» to the
   journal.** A stop nobody decided is written, never taken for a verdict. The release of a repeated
   stop after an expired limit is written the same way.
@@ -285,9 +290,11 @@ code of the dispatcher's own is 2, for a refusal without the limiter that writes
 
 ## Data
 
-There is no data kept. The fields of the input travel to the branches by the environment: the tool
-name, the command line, the edit path, the working directory and the input whole. The input and the
-streams of the branches are files of one temporary directory, removed when the dispatcher exits.
+The map of branches and the probe store are kept in `.claude/rt-kit/cache/`, outside history, as the
+subdomain `dispatch-binary` states. The fields of the input travel to the branches by the
+environment: the tool name, the command line, the edit path, the working directory and the input
+whole. The input and the streams of the branches are files of one temporary directory, removed when
+the dispatcher exits.
 
 ## Screens and states
 
@@ -326,6 +333,15 @@ Not applicable.
   closed: the start hooks declare their places.
 
 ## History of changes
+
+- 2026-12-07 — task RT-3999: the dispatcher runs in the binary as `rt-kit dispatch`, and the entry
+  hands it the event. The shell body of the dispatcher and `answers.sh` left the package; the
+  refusals over an unusable `answers.sh`, over the functions of `time-limit.sh` only the shell
+  dispatcher reached and over a `jq` that hangs on the input or on an answer are removed. Scenarios
+  SC-AK-2042, SC-AK-2067 and SC-AK-2070 lost those clauses and keep their numbers; the rules of the
+  binary stand in the subdomain `dispatch-binary`.
+- 2026-12-07 — task RT-3998: the dispatcher refuses an event with no runnable binary `rt-kit` and
+  names the install command. Scenarios SC-AK-2507, SC-AK-2508 and SC-AK-2509.
 
 - 2026-12-06 — task RT-3965: the start branches go in their declared places by bytes, every start
   answer is an object with the context field, and the answers before a compaction stay plain text.

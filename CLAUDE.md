@@ -132,7 +132,10 @@ pnpm run graph:build
 # reads it with --graph projects/agent-kit/rules-graph/graph.json
 pnpm run graph:rules
 
-# Lay out the laws from @rt-tools/agent-kit / verify what is laid out
+# Lay out the laws from @rt-tools/agent-kit / verify what is laid out. Both build the binary `rt-kit`
+# from projects/agent-kit/rust: Rust by rustup, the version pinned in rust-toolchain.toml. Without
+# cargo the binary of the same version is taken from the registry; with neither the hooks refuse
+# every event, and the owner installs Rust in their own terminal
 pnpm run agent-kit:sync
 pnpm run agent-kit:check
 ```

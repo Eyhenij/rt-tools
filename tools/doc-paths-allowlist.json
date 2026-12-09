@@ -273,6 +273,22 @@
     "menu/sub-menu-resize.ts": {
       "reason": "the first kit is removed from the tree; the epic plan and an older plan name it only to say it is gone",
       "task": "RT-3304"
+    },
+    "answers.sh": {
+      "reason": "the hook the shell dispatcher sourced, retired with it: the specs of the dispatcher name it only to say it left the package and that sync names it once in a consumer tree",
+      "task": "RT-3999"
+    },
+    ".claude/hooks/answers.sh": {
+      "reason": "the hook the shell dispatcher sourced, retired with it: the scenario of the retirement names the copy a consumer tree keeps from an earlier version",
+      "task": "RT-3999"
+    },
+    ".claude/rt-kit/cache/suite-runs.json": {
+      "reason": "a file of the working copy outside history, read by check:kit-speed for the rows of the hook suites; no run writes it yet, and the findings of the epic name it as the file a later task of the epic makes the suite runner write",
+      "task": "RT-3999"
+    },
+    "zz.txt": {
+      "reason": "a file of the fixture of a scenario: the suite writes it into a temporary hooks directory to show a file that is not `*.sh` is no branch",
+      "task": "RT-3999"
     }
   }
 }

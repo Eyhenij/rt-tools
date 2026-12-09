@@ -15,6 +15,17 @@ import { bindingsOf, DISPATCH_PATH, hooksSection, IHookBinding, SETTINGS_PATH, s
 
 const ASSETS: string = join(__dirname, '..', '..', 'assets');
 
+// Бинарник диспетчера — заглушка с версией фикстуры: спекам не нужен `cargo` (SC-AK-2506).
+const STUB_DIR: string = mkdtempSync(join(tmpdir(), 'rt-kit-stub-'));
+beforeAll(() => {
+    writeFileSync(join(STUB_DIR, 'rt-kit'), '#!/bin/sh\necho "rt-kit 0.1.0"\n', { mode: 0o755 });
+    process.env['RT_KIT_BIN'] = join(STUB_DIR, 'rt-kit');
+});
+afterAll(() => {
+    delete process.env['RT_KIT_BIN'];
+    rmSync(STUB_DIR, { recursive: true, force: true });
+});
+
 /** Гард с объявленным пределом на названном событии; `0` — предел не объявлен. */
 const guard: (name: string, event: string, timeout?: number) => readonly IHookBinding[] = (
     name: string,

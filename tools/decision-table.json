@@ -1,4 +1,4 @@
-# rt-kit v0.48.0 · checks/decision-table.json · eef4c62edea5 · правится надстройкой, не здесь
+# rt-kit v0.48.0 · checks/decision-table.json · 665b3b2ed0de · правится надстройкой, не здесь
 {
     "night": {
         "ask": "BLOCKED: the night runs by the morning list {list}, and nobody answers a question window before morning, so this question is a refusal. The requests of the window below do not apply at night: nobody can allow or confirm the call, and no line of bypass lifts this refusal. The lawful move: take a way that needs no word of the owner; with none, postpone the task — its line in {list} names this call and what it waits for — and take the next work. The window said:",
@@ -689,12 +689,12 @@
         {
             "file": "time-limit.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher and the guards that limit a call source it"
+            "reason": "hooks into no agent event; the entry of events and the guards that limit a call source it"
         },
         {
-            "file": "answers.sh",
+            "file": "binary.sh",
             "kind": "helper",
-            "reason": "hooks into no agent event; the dispatcher sources it and gives the answers of the branches as one"
+            "reason": "hooks into no agent event; the entry of events sources it and refuses an event without the binary of the kit, and decide.sh, conscience-guard.sh and flow-step-guard.sh source it to ask the binary for decide, stop and guard"
         },
         {
             "file": "code-writes.sh",

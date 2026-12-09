@@ -29,7 +29,53 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
+    # Бинарник rt-kit для четырёх платформ, каждый на своей машине. Версия поднимается тем же входом,
+    # что и в задании публикации, без коммита: бинарник отвечает версией издания, а не прежней.
+    binaries:
+        strategy:
+            fail-fast: true
+            matrix:
+                include:
+                    - { platform: darwin-arm64, target: aarch64-apple-darwin, os: macos-14 }
+                    - { platform: darwin-x64, target: x86_64-apple-darwin, os: macos-14 }
+                    - { platform: linux-x64, target: x86_64-unknown-linux-musl, os: ubuntu-latest }
+                    - { platform: linux-arm64, target: aarch64-unknown-linux-musl, os: ubuntu-24.04-arm }
+        runs-on: ${{ matrix.os }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  repository: ${{ github.event.pull_request.head.repo.full_name }}
+                  ref: ${{ github.event.pull_request.head.ref }}
+
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22.22.3
+
+            - name: Version of the edition
+              if: ${{ !inputs.republish }}
+              run: node update-version-agent-kit.cjs ${{ github.event.inputs.version }}
+
+            # Версия Rust берётся из rust-toolchain.toml; цель платформы ставится к ней. Образу без rustup
+            # (партнёрский arm64) он ставится здесь же, без цепочки по умолчанию.
+            - name: Build rt-kit for ${{ matrix.platform }}
+              run: |
+                  if ! command -v rustup >/dev/null; then
+                      curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain none
+                      export PATH="$HOME/.cargo/bin:$PATH"
+                  fi
+                  rustup show active-toolchain || rustup toolchain install
+                  rustup target add ${{ matrix.target }}
+                  node tools/agent-kit-platforms.mjs --build --target ${{ matrix.target }} --out native/${{ matrix.platform }}
+                  file native/${{ matrix.platform }}/rt-kit
+
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: rt-kit-${{ matrix.platform }}
+                  path: native/${{ matrix.platform }}/rt-kit
+                  if-no-files-found: error
+
     publish:
+        needs: binaries
         runs-on: ubuntu-latest
 
         strategy:
@@ -62,6 +108,11 @@ jobs:
                   pnpm install --frozen-lockfile
                   sudo apt-get install jq
 
+            - uses: actions/download-artifact@v7
+              with:
+                  pattern: rt-kit-*
+                  path: native
+
             # Допубликуется ровно помеченное: версия входа равна версии в package.json, её метка стоит,
             # пакет и входы его сборки совпадают с меткой, и в реестре этой версии ещё нет. Голова с
             # меткой не сравнивается: хост сливает коммитом слияния, и после слияния голова — другой коммит.
@@ -76,7 +127,7 @@ jobs:
                   V=$(jq -r .version projects/agent-kit/package.json)
                   [ "$INPUT_VERSION" = "$V" ] || { echo "republish: package.json holds $V, the input says $INPUT_VERSION"; exit 1; }
                   git rev-parse -q --verify "refs/tags/rt-agent-kit@$V" >/dev/null || { echo "republish: no tag rt-agent-kit@$V"; exit 1; }
-                  git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
+                  git diff --quiet "rt-agent-kit@$V" HEAD -- projects/agent-kit tsconfig.base.json package.json pnpm-lock.yaml rust-toolchain.toml tools/agent-kit-platforms.mjs || { echo "republish: the package or its build inputs differ from rt-agent-kit@$V"; exit 1; }
                   if OUT=$(npm view "@rt-tools/agent-kit@$V" version 2>&1); then
                       [ -z "$OUT" ] || { echo "republish: $V is already in the registry"; exit 1; }
                   else
@@ -142,6 +193,25 @@ jobs:
             # таким импортом не выходит; сначала публикуется сосед.
             - name: Imports against published neighbours
               run: node tools/check-package-imports.mjs --strict --package @rt-tools/agent-kit
+
+            # Платформенные пакеты собираются из бинарников матрицы. Собранный пакет ставится начисто на
+            # этой машине, linux-x64, с её платформенным пакетом и отвечает версией издания; затем главный
+            # пакет называет четыре необязательными зависимостями и теряет бинарник машины сборки.
+            - name: Platform packages and a clean install on linux-x64
+              run: |
+                  for p in darwin-arm64 darwin-x64 linux-x64 linux-arm64; do
+                      node tools/agent-kit-platforms.mjs --package "$p" --binary "native/rt-kit-$p/rt-kit" --out "dist/agent-kit-platforms/$p"
+                  done
+                  install -m 755 native/rt-kit-linux-x64/rt-kit dist/agent-kit/native/rt-kit
+                  test "$(node tools/agent-kit-platforms.mjs --host --verify)" = "rt-kit ${{ env.VERSION }}"
+                  node tools/agent-kit-platforms.mjs --manifest
+
+            # Отказ любого платформенного пакета останавливает выпуск до главного: потребитель не получает
+            # главный пакет, чьего бинарника нет в реестре.
+            - name: Publish platform packages
+              run: node tools/agent-kit-platforms.mjs --publish dist/agent-kit-platforms
+              env:
+                  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
             - name: Publish
               run: pnpm run packagr:agent-kit

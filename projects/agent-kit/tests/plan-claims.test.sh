@@ -341,6 +341,7 @@ report "SC-AK-2333 — слова снятия после первого сим�
 caller_plan "$(for n in $(seq 1 10); do printf '`src/a.mjs:run%s` — ; `src/own.mjs:stop%s` — ; ' "$n" "$n"; done)" >"$TMP/many.md"
 rm -f "$TMP/grep-perf"
 GIT_TRACE_PERFORMANCE="$TMP/grep-perf" ported "$TMP/many.md" >/dev/null
+# Git Apple пишет в трассу полный путь своего бинарника, git Homebrew — голое имя: счёт берёт оба.
 report "SC-AK-2333 — двадцать символов — три вызова git grep" "$(grep -cE 'git command: ([^ ]*/)?git grep' "$TMP/grep-perf")" 3
 
 tr -d @ >"$TMP/numbers.md" <<'EOF'
