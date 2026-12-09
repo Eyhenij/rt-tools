@@ -7,7 +7,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { bindingsOf, IHookBinding } from './hooks-map.js';
 import { IStartDeclaration, START_SEPARATOR, startDeclaration } from './start-ceilings.js';
@@ -15,10 +15,11 @@ import { IStartDeclaration, START_SEPARATOR, startDeclaration } from './start-ce
 /** Источник, которым хост открывает новый заход. */
 const STARTUP: string = 'startup';
 
-/** Склеенный текст старта и сколько хуков объявили себя его частью и были запущены. */
+/** Склеенный текст старта, сколько хуков объявили себя его частью и какие из них упали. */
 export interface IStartOutput {
     readonly text: string;
     readonly declared: number;
+    readonly failed: readonly string[];
 }
 
 interface IStartHook extends IStartDeclaration {
@@ -52,19 +53,27 @@ function startHooks(root: string): readonly IStartHook[] {
     return hooks.sort((a: IStartHook, b: IStartHook): number => a.place - b.place);
 }
 
-/** Текст одного ответа: JSON разворачивается до `additionalContext`, простой текст — как есть. */
-function answerText(answer: string): string {
+/** Разобранный JSON ответа или `null` для простого текста. */
+function jsonOf(answer: string): unknown {
     try {
-        const parsed: unknown = JSON.parse(answer);
-        const context: unknown = Reflect.get(Reflect.get(Object(parsed), 'hookSpecificOutput') ?? {}, 'additionalContext');
-        return typeof context === 'string' ? context : '';
+        return JSON.parse(answer);
     } catch {
-        return answer.trimEnd();
+        return null;
     }
 }
 
-/** Ответ одного хука на старт; упавший хук стоит ноль. */
-function runHook(root: string, path: string, env: Readonly<Record<string, string>>): string {
+/** Текст одного ответа, как его читает диспетчер: объект JSON — до `additionalContext`, остальное — простой текст. */
+function answerText(answer: string): string {
+    const parsed: unknown = jsonOf(answer);
+    if (typeof parsed !== 'object' || parsed === null || Array.isArray(parsed)) {
+        return answer.trimEnd();
+    }
+    const context: unknown = Reflect.get(Reflect.get(parsed, 'hookSpecificOutput') ?? {}, 'additionalContext');
+    return typeof context === 'string' ? context : '';
+}
+
+/** Ответ одного хука на старт; упавший хук — `null`. */
+function runHook(root: string, path: string, env: Readonly<Record<string, string>>): string | null {
     try {
         return answerText(
             execFileSync(path, [], {
@@ -76,15 +85,17 @@ function runHook(root: string, path: string, env: Readonly<Record<string, string
             })
         );
     } catch {
-        return '';
+        return null;
     }
 }
 
 /** Текст старта нового захода: ответы хуков с объявлением старта, склеенные как у диспетчера. */
 export function startOutput(root: string, env: Readonly<Record<string, string>>): IStartOutput {
     const hooks: readonly IStartHook[] = startHooks(root);
-    const texts: readonly string[] = hooks
-        .map((hook: IStartHook): string => runHook(root, hook.path, env))
-        .filter((text: string): boolean => text.length > 0);
-    return { text: texts.join('\n'.repeat(START_SEPARATOR)), declared: hooks.length };
+    const answers: readonly (string | null)[] = hooks.map((hook: IStartHook): string | null => runHook(root, hook.path, env));
+    const texts: readonly string[] = answers.filter((text: string | null): text is string => text !== null && text.length > 0);
+    const failed: readonly string[] = hooks.flatMap((hook: IStartHook, i: number): string[] =>
+        answers[i] === null ? [basename(hook.path)] : []
+    );
+    return { text: texts.join('\n'.repeat(START_SEPARATOR)), declared: hooks.length, failed };
 }

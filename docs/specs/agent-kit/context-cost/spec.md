@@ -53,8 +53,9 @@ Not applicable: the command has no screen, it answers with the output of the lau
 - **The start is counted as the host runs it on a new session.** Only the hooks that declare their
   place and a ceiling above zero by `# rt-start:` and whose `SessionStart` matcher is empty or matches
   `startup` run, in the order of their places, with the input of a new session and the `env` of both
-  settings. A JSON answer is unwrapped to its `additionalContext`, a plain one is taken as it is, and
-  the parts are joined by an empty line, as the dispatcher joins them. The handover of the progress
+  settings. A JSON object is unwrapped to its `additionalContext`, any other answer is taken as plain
+  text, and the parts are joined by an empty line, as the dispatcher reads and joins them. A hook that
+  fails is named in a refusal: counted as empty, it would lower the number silently. The handover of the progress
   stays out: it is there only after a compaction.
 - **Characters and bytes are both printed.** In characters the writing systems are equal, in bytes
   they are not: a letter outside Latin has twice as many bytes. One number out of the two hides half
@@ -99,6 +100,7 @@ with lines.
 | The named rule is not in the tree           | 1    | names that name and counts nothing       |
 | The rules layer is not laid out in the tree | 1    | says there is no layout                  |
 | A setting is not JSON                       | 1    | names the setting                        |
+| A declared start hook failed                | 1    | names the hooks that failed              |
 | No declared start hook answered             | 1    | names how many were run                  |
 
 ## Data

@@ -106,12 +106,13 @@ Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
 ### SC-AK-2538 — the start is the answer of the start hooks run as the host runs them
 
-Given start hooks with an empty matcher, a matcher without `startup`, a ceiling of zero, a JSON answer
-and a plain one, and settings with `env`
+Given start hooks with an empty matcher, a matcher without `startup`, a ceiling of zero, a JSON answer,
+a plain one and a plain one that parses as a JSON number, and settings with `env`
 When the counting command takes the cost of the entry
 Then only the hooks of a new session with a ceiling above zero run, in the order of their places, with
-the input of a new session and the `env` of the settings, and their texts are joined by an empty line;
-when none of the declared hooks answers, the command refuses
+the input of a new session and the `env` of the settings; a JSON object gives its `additionalContext`,
+any other answer counts as plain text, as the dispatcher reads it, and the texts are joined by an empty
+line; when a declared hook fails, the command refuses and names it, and when none answers, it refuses
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 

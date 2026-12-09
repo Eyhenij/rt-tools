@@ -31,7 +31,7 @@ const LISTED: Readonly<Record<string, (name: string, description: string) => str
 };
 
 /** Части входа: `CLAUDE.md` корня, правила и команды по `skillOverrides`, роли, ответ хуков старта. */
-export interface IEntryParts {
+interface IEntryParts {
     readonly claudeMd: number;
     readonly rules: number;
     readonly agents: number;
@@ -50,7 +50,7 @@ export interface IWeighed {
 }
 
 /** Вход в работу вместе с весом каждой его части в символах. */
-export interface IEntry extends IWeighed {
+interface IEntry extends IWeighed {
     readonly parts: IEntryParts;
 }
 
@@ -188,6 +188,9 @@ export function entryParts(root: string): Readonly<Record<TEntryPart, readonly s
     });
     const claudeMd: string = join(root, 'CLAUDE.md');
     const start: IStartOutput = startOutput(root, env);
+    if (start.failed.length > 0) {
+        throw new CostUnavailableError(`хуки старта упали: ${start.failed.join(', ')}`);
+    }
     if (start.declared > 0 && start.text === '') {
         throw new CostUnavailableError(`хуков старта ${start.declared}, и ни один не ответил`);
     }

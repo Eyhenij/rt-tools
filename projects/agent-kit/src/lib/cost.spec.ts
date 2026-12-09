@@ -193,9 +193,10 @@ describe('entryTexts', (): void => {
         );
         layHook('c-resume', '# rt-hook: SessionStart resume|compact\n# rt-start: 30 500', `cat >/dev/null\nprintf 'не на старте'`);
         layHook('d-silent', '# rt-hook: SessionStart startup\n# rt-start: 40 0', `cat >/dev/null\nprintf 'потолок ноль'`);
+        layHook('e-number', '# rt-hook: SessionStart startup\n# rt-start: 70 500', `cat >/dev/null\nprintf '42\\n'`);
         const start: string = entryTexts(entryParts(root)).find((text: string): boolean => text.startsWith('вход ')) ?? '';
 
-        expect(start).toBe(`вход SessionStart startup\n\nenv местная 0\n\n${SPOKEN_BY_HOOK}`);
+        expect(start).toBe(`вход SessionStart startup\n\nenv местная 0\n\n${SPOKEN_BY_HOOK}\n\n42`);
         expect(start).not.toContain('не на старте');
         expect(start).not.toContain('потолок ноль');
         expect(start).not.toContain('hookSpecificOutput');
@@ -205,6 +206,12 @@ describe('entryTexts', (): void => {
         layHook('glossary-load', STARTUP_HOOK, 'cat >/dev/null\nexit 1');
 
         expect((): ICost => costOf(root, null)).toThrow(CostUnavailableError);
+    });
+
+    it('SC-AK-2538 — один хук старта упал, другой ответил — отказ называет упавший', (): void => {
+        layHook('broken-start', STARTUP_HOOK, 'cat >/dev/null\nexit 3');
+
+        expect((): ICost => costOf(root, null)).toThrow('хуки старта упали: broken-start.sh');
     });
 
     it('SC-AK-2539 — роли с их инструментами и команды входят во вход', (): void => {
