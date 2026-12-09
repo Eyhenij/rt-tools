@@ -168,6 +168,21 @@ export function stepsOfProgress(text) {
     return { steps, declared: inside };
 }
 
+/** The section a hook writes into the progress before the context of a session is folded. */
+const HANDOVER = /^##\s+(Handover of the session|Передача захода)\s*$/m;
+
+/** The handover section of a past session in a progress text, with the move past it, or null. */
+export function handoverMiss(text) {
+    const found = String(text ?? '').match(HANDOVER);
+    return found ? `the progress holds the section «${found[1]}» of a past session: it is read at the start, not reviewed — remove it from the progress, commit, then repeat` : null;
+}
+
+/** The committed versions of the progress after the plan, none of which marks exactly one step `[>]`: the miss with its move, or null. */
+export function markMiss(versions) {
+    const once = (text) => text !== null && stepsOfProgress(text).steps.filter((step) => step.mark === CURRENT).length === 1;
+    return versions.some(once) ? null : 'no committed version of the progress after the plan marks exactly one step `[>]`: commit the progress with the first step at `[>]`, then measure';
+}
+
 /** What is wrong with one task folder. An empty list means it matches. */
 export function judge(folder) {
     const plan = join(folder, 'plan.md');

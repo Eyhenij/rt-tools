@@ -21,6 +21,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { bareCall } from './plan-proof.mjs';
+import { handoverMiss } from './work-steps-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
@@ -292,6 +293,9 @@ function diffRead(ctx, args) {
         const plan = planOf(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`);
         const base = branch && baseOf(git, ctx.root, branch, ctx.tasksDir).base;
         if (!plan || !base) return { lines: [`plan-diff-read: the branch ${branch} has no plan or no base on the server`], code: 1 };
+        // The handover section of a past session is no part of the work: a round that reads it reviews a retelling.
+        const handover = handoverMiss(git(['show', `HEAD:${ctx.tasksDir ?? 'docs/tasks'}/${branch}/progress.md`]));
+        if (handover) return { lines: [`plan-diff-read: ${handover}`], code: 1 };
         const read = diffReadOf(git, plan, fromOf(git, base));
         const at = args.indexOf('--part');
         const n = at >= 0 ? Number(args[at + 1]) : 1;
