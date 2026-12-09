@@ -80,7 +80,12 @@ case "$*" in
 esac
 STUB
 chmod +x "$stub/pnpm"
-base_seen() { (cd "$ROOT" && PATH="$stub:$PATH" node tools/test-affected.mjs "$@" | grep -o 'base=.*'); }
+# The suite itself runs under the push set and the pipeline, which already carry a base: it is cleared,
+# so the stand-in sees only what this command puts.
+base_seen() {
+    (cd "$ROOT" && env -u RT_AFFECTED_BASE -u RT_AFFECTED_HEAD -u RT_SUITES_BASE PATH="$stub:$PATH" \
+        node tools/test-affected.mjs "$@" | grep -o 'base=.*')
+}
 report "the pull request run hands its base to the snapshot target" \
     "$(grep -cF "github.event_name == 'pull_request' && '--base=origin/main --head=HEAD'" "$ROOT/.github/workflows/ci.yml") $(base_seen --base=HEAD --head=HEAD --files=tools/x.mjs) $(base_seen --all)" \
     '1 base=HEAD base=none'
