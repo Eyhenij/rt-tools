@@ -17,7 +17,7 @@
 - `package-release`: выпуск — ручной запуск файла публикации пакета; пакет правил не судится проверкой загрузки.
 - `deploy-flow`: правка сборки проверяется с нуля, её PR ждёт своего прогона.
 
-**Cause:** GitHub снял образ раннера `macos-14`, а матрица сборки бинарника называет его — запуск 48275347145, аннотация «The configuration 'macos-14-arm64-us-default' is not supported»
+**Cause:** GitHub снял образ раннера `macos-14`, а матрица сборки бинарника называет его — #4090, запуск 48275347145, аннотация «The configuration 'macos-14-arm64-us-default' is not supported»
 
 **Tasks of the grill:** 1
 
