@@ -2,10 +2,10 @@
 
 ## Где мы
 
-- **State:** `договорённость-записана`
+- **State:** `этап-идёт`
 - **Stage:** 1 of 1 — Cargo и rustc от rustup в обвязке наборов
-- **Done:** разбор и план
-- **Next step:** роли читают план, затем окно одобрения
+- **Done:** план одобрен словами «Одобряю план RT-4106»
+- **Next step:** правка поиска cargo в `projects/agent-kit/tests/lib.sh`
 - **PR:** not open yet
 
 ## Steps
