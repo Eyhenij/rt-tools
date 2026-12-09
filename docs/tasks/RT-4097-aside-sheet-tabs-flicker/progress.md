@@ -4,10 +4,11 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `замысел-записан`
-- **Stage:** 3 of 4 — The rows move round only when they stand
-- **Done:** the line follows a reorder, the spec SC-UKV-2240 holds it, the live offset is 0 at 8 stops
-- **Next step:** `RtScrollRest` and its spec, then both carousels move round from it
+- **State:** `этап-идёт`
+- **Stage:** 4 of 4 — The spec and the phone check of both rows
+- **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
+  copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass
+- **Next step:** SC-UKV-2241 into the phone sheet spec, then the recorded flicks in the simulator
 - **PR:** not open yet
 
 ## Steps
@@ -28,19 +29,19 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 2.2 Measure the story «TabsCarousel» at 375 points: drive the row to each edge twice and write
   every stop into the progress as a line `- stop <N>: offset <points rounded to 1>`; the check
   prints the number of stops when every one reads 0 and -1 when any does not
-- [>] 3.1 Write `RtScrollRest` and its spec under SC-UKV-2241: scroll events with no finger call the owner
+- [x] 3.1 Write `RtScrollRest` and its spec under SC-UKV-2241: scroll events with no finger call the owner
   once after `scrollend`, once after 200 ms of quiet without it, never during the events; a finger
   held past the quiet delays the call to its lift
-- [ ] 3.2 Move the wrap of `RtChipCarouselDirective` to `RtScrollRest`, give the sheet five copies, and
+- [x] 3.2 Move the wrap of `RtChipCarouselDirective` to `RtScrollRest`, give the sheet five copies, and
   write its spec under SC-UKV-2241: scroll events into an outer copy write no `scrollLeft`, the rest
   moves the row to the same chip of the middle copy, five copies keep the middle one home and the
   short way looks at every copy
-- [ ] 3.3 Move the wrap of `RtAsideSheetTabs` to `RtScrollRest` and write its spec under SC-UKV-2241: a
+- [x] 3.3 Move the wrap of `RtAsideSheetTabs` to `RtScrollRest` and write its spec under SC-UKV-2241: a
   scroll event at an edge writes no order and no `scrollLeft`, the rest at an edge moves the edge
   tab and keeps the selected one in place
-- [ ] 3.4 Bind the chosen tab of the showcase frames «tabs» and «long-tabs» to a signal by `[activeId]` and
+- [x] 3.4 Bind the chosen tab of the showcase frames «tabs» and «long-tabs» to a signal by `[activeId]` and
   `(activeIdChange)`
-- [ ] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
+- [>] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
   rest into its rule of the tab row and into the rule of the presets of the sheet header and cards
 - [ ] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
   four of «TabsCarousel»; count the frames where the row band is blank and write every flick into
@@ -73,6 +74,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **превышение `projects/ui-kit-v2/src/lib/components/tabs/rt-tabs-motion.spec.ts`: 316 lines against
   up to 270** — the two tests need their own frame queue, the rectangle stub and the formatter split
   the stub object over eleven lines. Affected stage of the plan: 1.
+
+- **отказ от `projects/ui-kit-v2/src/lib/components/date-range/panel/rt-date-range-panel.component.html`**
+  — the five copies are numbered `-1…3`, so the middle one keeps the number 1 the template already
+  marks for the reader and Tab; the template needs no edit. Affected stage of the plan: 3.
 
 ## Live measurement
 

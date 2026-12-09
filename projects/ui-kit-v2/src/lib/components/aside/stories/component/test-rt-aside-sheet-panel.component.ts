@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, Signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Signal, signal, viewChild, WritableSignal } from '@angular/core';
 
 import { RtAsideSectionComponent } from '../../../aside-section/rt-aside-section.component';
 import { RtSheetMoreDirective } from '../../../bottom-sheet/rt-sheet-more.directive';
@@ -15,6 +15,7 @@ import { RtMenuItemComponent } from '../../../menu/rt-menu-item.component';
 import { RtMenuComponent } from '../../../menu/rt-menu.component';
 import { RtTabDirective } from '../../../tabs/rt-tab.directive';
 import { RtTabsComponent } from '../../../tabs/rt-tabs.component';
+import { IRtTabs } from '../../../tabs/rt-tabs.model';
 import { RtAsideFooterComponent } from '../../footer/rt-aside-footer.component';
 import { IRtAsideHeader } from '../../header/rt-aside-header.model';
 import { RtAsideHeaderComponent } from '../../header/rt-aside-header.component';
@@ -70,4 +71,7 @@ export class TestRtAsideSheetPanelComponent {
     /** Своё «Ещё» панели: его отдаёт входом `sheetMoreTemplate` вид `own-more`. */
     protected readonly ownMore: Signal<RtSheetMoreDirective | undefined> = viewChild(RtSheetMoreDirective);
     protected readonly badges: readonly IRtAsideHeader.Badge[] = BOOKING_BADGES;
+    /** Выбранные вкладки кадров с вкладками: нажатие на вкладку её выбирает. */
+    protected readonly tab: WritableSignal<IRtTabs.Id> = signal<IRtTabs.Id>('bookings');
+    protected readonly longTab: WritableSignal<IRtTabs.Id> = signal<IRtTabs.Id>('payments');
 }

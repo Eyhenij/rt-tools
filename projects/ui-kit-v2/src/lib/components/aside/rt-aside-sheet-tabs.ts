@@ -1,3 +1,5 @@
+import { RtScrollRest } from '../../util/scroll-rest';
+
 /** Вкладка ряда `rt-tabs`: обёртка вкладки с её номером. */
 const TAB_ITEM_SELECTOR: string = '[data-tabitem]';
 
@@ -50,7 +52,11 @@ export class RtAsideSheetTabs {
     #list: HTMLElement | null = null;
     #observer: MutationObserver | null = null;
     #resizeObserver: ResizeObserver | null = null;
-    readonly #onScroll: () => void = (): void => this.#wrap();
+    /**
+     * Ряд переставляется у края, только когда встал: перестановка во время протяжки или инерции сдвигает
+     * прокрутку, Safari на iOS продолжает инерцию с нового места, и ряд крутится дальше.
+     */
+    readonly #rest: RtScrollRest = new RtScrollRest((): void => this.#wrap());
 
     /** Ведёт ряд по кругу; другой ряд — бросает прежний. Без ряда — отпускает. */
     public attach(list: HTMLElement | null): void {
@@ -62,7 +68,7 @@ export class RtAsideSheetTabs {
             return;
         }
         this.#list = list;
-        list.addEventListener('scroll', this.#onScroll);
+        this.#rest.attach(list);
         const view: (Window & typeof globalThis) | null = list.ownerDocument.defaultView;
         if (view !== null && 'MutationObserver' in view) {
             this.#observer = new view.MutationObserver((): void => this.center());
@@ -94,10 +100,10 @@ export class RtAsideSheetTabs {
         this.#observer = null;
         this.#resizeObserver?.disconnect();
         this.#resizeObserver = null;
+        this.#rest.detach();
         if (list === null) {
             return;
         }
-        list.removeEventListener('scroll', this.#onScroll);
         this.#unwind(list);
     }
 

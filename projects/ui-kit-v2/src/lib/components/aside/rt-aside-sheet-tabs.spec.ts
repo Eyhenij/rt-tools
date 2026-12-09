@@ -73,9 +73,49 @@ describe('Ряд вкладок шторки панели — перестано
         const before: number = selectedLeft(row);
 
         row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
 
         expect(row.scrollLeft).toBe(100);
         expect(selectedLeft(row)).toBe(before);
+        tabs.detach();
+    });
+
+    it('SC-UKV-2241 — прокрутка у края ничего не переставляет, пока ряд катится или его держит палец', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 2);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+        tabs.attach(row.list);
+        const orders: string[] = row.items.map((item: HTMLElement): string => item.style.order);
+        row.scrollLeft = 0;
+
+        row.list.dispatchEvent(new Event('touchstart'));
+        row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
+
+        expect(row.scrollLeft).toBe(0);
+        expect(row.items.map((item: HTMLElement): string => item.style.order)).toEqual(orders);
+
+        const before: number = selectedLeft(row);
+        row.list.dispatchEvent(new Event('touchend'));
+        expect(row.scrollLeft).toBe(100);
+        expect(selectedLeft(row)).toBe(before);
+        tabs.detach();
+    });
+
+    it('SC-UKV-2241 — своя запись прокрутки после перестановки не переставляет ряд второй раз', (): void => {
+        const row: ITabsRow = tabsRow(5, 100, 300, 2);
+        const tabs: RtAsideSheetTabs = new RtAsideSheetTabs();
+        tabs.attach(row.list);
+        row.scrollLeft = 0;
+        row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
+        const orders: string[] = row.items.map((item: HTMLElement): string => item.style.order);
+
+        // Браузер сообщает о записи перестановки своей прокруткой и её концом.
+        row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
+
+        expect(row.scrollLeft).toBe(100);
+        expect(row.items.map((item: HTMLElement): string => item.style.order)).toEqual(orders);
         tabs.detach();
     });
 
@@ -88,6 +128,7 @@ describe('Ряд вкладок шторки панели — перестано
         const before: number = selectedLeft(row);
 
         row.list.dispatchEvent(new Event('scroll'));
+        row.list.dispatchEvent(new Event('scrollend'));
 
         expect(row.scrollLeft).toBe(0);
         expect(selectedLeft(row)).toBe(before);
