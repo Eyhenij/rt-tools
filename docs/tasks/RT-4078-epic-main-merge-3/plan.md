@@ -9,8 +9,8 @@
 
 - **A:** ветка эпика RT-2863 стоит на `eb6145de0` и не несёт главную `293acb51e`; слияние даёт конфликт в `projects/ui-kit-v2/CHANGELOG.md`, и PR эпика #4067 в главную не вливается.
 - **Эта задача доводит до:** ветка эпика несёт главную `293acb51e`, журнал кита держит строки обеих сторон, PR эпика в главную идёт без конфликтов.
-- **Признак:** `git merge-tree --write-tree origin/RT-2863-ui-kit-v2-foundations origin/main` → exit 0 после слияния PR задачи.
-- **Milestone G of the epic:** все задачи эпика в главной ветке, кит выпущен.
+- **Признак:** `git merge-tree --write-tree origin/RT-2863-ui-kit-v2-foundations origin/main` → exit 0 после слияния PR задачи; читается в момент слияния, новый коммит главной — новый круг.
+- **Milestone G of the epic:** все задачи эпика в главной ветке, кит выпущен. Эта задача G не достигает: она снимает конфликт перед PR эпика, слияние в главную и выпуск — дальше.
 - **Metric:** нет: ветка эпика отстала от главной.
 
 ## След задачи
@@ -29,7 +29,7 @@
 - Ветка задачи несёт главную `293acb51e` и вершину эпика `eb6145de0`.
 - Журнал кита держит записи эпика и записи главной, маркеров конфликта нет.
 - План эпика называет RT-4068 и RT-4078.
-- Набор перед отправкой зелёный.
+- Набор перед отправкой зелёный: `bash .claude/hooks/git-guard-push-ahead.sh`, последняя строка «push ahead: the set is green».
 - PR задачи идёт в ветку эпика `RT-2863-ui-kit-v2-foundations`.
 
 ## Этапы
@@ -38,11 +38,11 @@
 
 - **Steps:**
     1. Ветка эпика влита в ветку задачи
-       Check: `git merge-base --is-ancestor eb6145de0 HEAD` → exit 0
+       Check: `git merge-base --is-ancestor eb6145de0 HEAD && git merge-base --is-ancestor 293acb51e HEAD` → exit 0
     2. Конфликт журнала кита разрешён строками обеих сторон
-       Check: `grep -c "RT-3872" projects/ui-kit-v2/CHANGELOG.md` → >= 1
+       Check: `node -e 'const t=require("fs").readFileSync("projects/ui-kit-v2/CHANGELOG.md","utf8");process.exit(!/^(<<<<<<<|=======|>>>>>>>)/m.test(t)&&t.includes("RT-3872")&&t.includes("RT-3916")?0:1)'` → exit 0
     3. План эпика отмечает RT-4068 влитой
-       Check: `grep -c "RT-4068" docs/plans/ui-kit-v2-foundations.md` → >= 1
+       Check: `grep -cE "RT-4068|RT-4078" docs/plans/ui-kit-v2-foundations.md` → >= 2
 - **Readiness sign:** обе стороны в истории ветки, журнал без маркеров конфликта.
 - **Verified by:** `node tools/check-doc-paths.mjs` — «no divergences».
 
