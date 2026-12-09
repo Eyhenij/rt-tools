@@ -27,12 +27,10 @@
 ### 1. Cargo и rustc от rustup
 
 - **Steps:**
-    1. Без `CARGO` инструмент берёт cargo и rustc у `rustup which`, путь по умолчанию остаётся последним
-       Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-arm64"` → exit 0
+    1. Без `CARGO` инструмент берёт cargo и rustc у `rustup which`, путь по умолчанию остаётся последним, а машина без rustup получает прежний отказ, а не падение вызова
+       Check: `set -o pipefail; { env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-arm64" >/dev/null 2>&1; echo "built=$?"; env -u CARGO -u RUSTC PATH=/usr/bin:/bin HOME=/nonexistent-home "$(command -v node)" tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-none" 2>&1; echo "refused=$?"; } | grep -c -e '^built=0$' -e '^agent-kit-platforms: no cargo at /nonexistent-home' -e '^refused=1$'` → = 3
     2. Кросс-сборка второй цели macOS идёт тем же путём
        Check: `env -u CARGO -u RUSTC HOME=/nonexistent-home RUSTUP_HOME="$HOME/.rustup" CARGO_HOME="$HOME/.cargo" node tools/agent-kit-platforms.mjs --build --target x86_64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-x64"` → exit 0
-    3. Машина без rustup получает прежний отказ, а не падение вызова
-       Check: `set -o pipefail; { env -u CARGO -u RUSTC PATH=/usr/bin:/bin HOME=/nonexistent-home "$(command -v node)" tools/agent-kit-platforms.mjs --build --target aarch64-apple-darwin --out "${TMPDIR:-/tmp}/rt4096-none" 2>&1; echo "exit=$?"; } | grep -c -e '^agent-kit-platforms: no cargo at /nonexistent-home' -e '^exit=1$'` → = 2
 - **Readiness sign:** под домашней папкой без `~/.cargo/bin/cargo` и без `CARGO` инструмент собирает бинарник обеих целей macOS. До правки та же команда отвечает «no cargo at /nonexistent-home/.cargo/bin/cargo» и кодом 1.
 - **Verified by:** `file "${TMPDIR:-/tmp}/rt4096-arm64/rt-kit" "${TMPDIR:-/tmp}/rt4096-x64/rt-kit"` — `Mach-O 64-bit executable arm64` и `Mach-O 64-bit executable x86_64`.
 
