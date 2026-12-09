@@ -49,8 +49,8 @@ No decision: правка меняет тексты двух правил и с�
 
 - Все шаги совпали по `step N.M`.
 - Живая проверка: команда цели снимков с базой заявки даёт `--affected origin/main`, без базы — без флага;
-  выбор историй на правке одного компонента — «снять: 5 из 323»; `grep -rn "step of a PR into\|pipeline's step on a PR" .claude docs/specs`
-  ничего не находит.
+  выбор историй на правке одного компонента — «снять: 5 из 323»; `grep -rn "step of a PR into\|pipeline's step on a PR" .claude/skills .claude/rt-kit docs/specs`
+  ничего не находит (соседние копии в `.claude/worktrees` эта задача не правит).
 
 ## Stages
 
