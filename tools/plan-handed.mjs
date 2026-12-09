@@ -1,4 +1,4 @@
-// rt-kit v0.48.0 · checks/plan-handed.mjs · 3188ba155fe8 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/plan-handed.mjs · 3188ba155fe8 · правится надстройкой, не здесь
 /**
  * Whether the owner was handed the plan they approve as a file in the side panel, not only the preview
  * of the window. The file carries the effective text, the one the window approves, and its name carries
