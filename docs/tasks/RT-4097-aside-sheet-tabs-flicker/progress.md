@@ -4,11 +4,12 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 4 — The spec and the phone check of both rows
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — done
 - **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
-  copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass
-- **Next step:** SC-UKV-2241 into the phone sheet spec, then the recorded flicks in the simulator
+  copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass; nine recorded flicks
+  in the simulator gave no blank frame, a tap after a flick selects the tab
+- **Next step:** review round one by the same three role instances
 - **PR:** not open yet
 
 ## Steps
@@ -43,11 +44,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   `(activeIdChange)`
 - [x] 4.1 Write SC-UKV-2241 into the scenarios of the phone sheet and the sentence about moving round at
   rest into its rule of the tab row and into the rule of the presets of the sheet header and cards
-- [>] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
+- [x] 4.2 Record the iPhone simulator in Safari: five fast flicks of the period chips, one of them long, and
   four of «TabsCarousel»; count the frames where the row band is blank and write every flick into
   the progress as a line `- flick <N>: blank <frames>`; the check prints the number of flicks when
   every one reads 0 and -1 when any does not
-- [ ] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
+- [x] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
   when it becomes the selected one
 
 ## Decisions along the way
@@ -101,6 +102,26 @@ every screenshot the line stands under the selected «Бронирования»
 left the line under «Документы». The owner's word 09.12: «заппускай правки в эмуляции телефона а не
 в хроме так протекло много багов» — the simulator is the acceptance, the Chrome numbers back it.
 
+After the rest fix, recorded in the same simulator: five flicks of the period chips (two to the left,
+two to the right, one long) and four of «TabsCarousel». A frame is blank when the darkest pixel of
+the row band is lighter than 200 (`signalstats` YMIN); the chip band gave 0 of 611 frames, the tab
+band 0 of 237. Before the fix the chips gave 17 in four flicks. Every row stopped with its items in
+place, and the selected tab stayed on screen.
+
+- flick 1: blank 0
+- flick 2: blank 0
+- flick 3: blank 0
+- flick 4: blank 0
+- flick 5: blank 0
+- flick 6: blank 0
+- flick 7: blank 0
+- flick 8: blank 0
+- flick 9: blank 0
+
+After the fourth tab flick a tap on «Общее» moved the line under it and showed its content.
+
+- tap: selected yes
+
 ## Sessions
 
 ### 2026-12-09
@@ -121,9 +142,9 @@ Put together by a hook before the compaction of the context (auto).
 
 ### Where we stand at the minute of the compaction
 
-- **State:** `этапы-кончились`
-- **Stage:** 2 of 2 — The spec and the live measurement
-- **Next step:** the review round of the light path, then the push set and the PR into the epic branch
+- **State:** `этап-идёт`
+- **Stage:** 4 of 4 — The spec and the phone check of both rows
+- **Next step:** SC-UKV-2241 into the phone sheet spec, then the recorded flicks in the simulator
 - **PR:** not open yet
 
 The progress in full — `docs/tasks/RT-4097-aside-sheet-tabs-flicker/progress.md`; the plan lies next to it.
@@ -137,17 +158,17 @@ none
 ### Commits over the main branch
 
 ```
+2ff0c503d docs(rt:ui-kit-v2): сценарий SC-UKV-2241 — ряд шторки переходит по кругу только когда встал (RT-4097)
+7b5a8365e fix(rt:ui-kit-v2): чипы периода и табы шторки переходят по кругу только когда ряд встал (RT-4097)
+1dad101ca docs(rt:ui-kit-v2): ход работы RT-4097 — план с обеими каруселями одобрен, третий этап начат (RT-4097)
+4c855892a docs(rt:ui-kit-v2): план RT-4097 — обе карусели шторки переходят по кругу только когда ряд стоит, проверка по кадрам записи (RT-4097)
+dc5fa2751 docs(rt:ui-kit-v2): план RT-4097 — чипы периода переносятся по кругу только когда ряд стоит (RT-4097)
+4e8c43ec7 docs(rt:ui-kit-v2): план RT-4097 переведён на полный путь — дифф затронул файл кита (RT-4097)
 8b1c75226 docs(rt:ui-kit-v2): проверка RT-4097 в Safari на симуляторе iPhone — черта идёт за выбранным табом (RT-4097)
 85f7cf1ad docs(rt:ui-kit-v2): сценарий SC-UKV-2240 и живой замер RT-4097 — черта под выбранным табом на всех 8 остановках (RT-4097)
 187e5099e fix(rt:ui-kit-v2): черта выбранного таба идёт за перестановкой карусели шторки (RT-4097)
 f394c1d24 docs(rt:ui-kit-v2): ход работы RT-4097 — план одобрен, первый этап начат (RT-4097)
-8e22e20d5 docs(rt:ui-kit-v2): в эпик RT-4089 добавлена RT-4110 — одиночный выбор, меняющий вид, применяется нажатием (RT-4097)
-9445edce2 docs(rt:ui-kit-v2): план RT-4097 — кадр выбора отличает выбор от перестановки у края (RT-4097)
-0c2b9879c docs(rt:ui-kit-v2): план RT-4097 после чтения qa-engineer — движение черты при выборе сохраняется, замер по каждой остановке (RT-4097)
-7916cc9f7 docs(rt:ui-kit-v2): план RT-4097 — черта выбранного таба идёт за перестановкой карусели (RT-4097)
-1f0524d6b docs(rt:ui-kit-v2): разбор RT-4097 — табы асайда в шторке мельтешат (RT-4097)
-499372a0c Merge remote-tracking branch 'origin/main' into RT-4089-phone-review-fixes
-… and 2 more
+… and 8 more
 ```
 
 Written by a hook before the compaction of the context. Everything standing here is checked
