@@ -38,6 +38,9 @@ const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 /** The scripts of the snapshot step itself: an edit of one is checked by the whole set. */
 const STEP_SCRIPTS = /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
 
+/** A changed line that is blank or a comment: nothing after a `*` + `/` but blanks. */
+const COMMENT_LINE = /^[+-]\s*(?!.*\*\/\s*\S)(?:$|\/\/|\/\*|\*)/;
+
 const NO_STORY = [
     /\.spec\.ts$/,
     /\.mdx?$/,
@@ -216,6 +219,13 @@ export function judge(source, { rows, linesOf }) {
         } else if (readers.has(drawn)) {
             readers.get(drawn).forEach((story) => touched.add(story));
         } else if (NO_STORY.some((sign) => sign.test(path)) || outside || (path.startsWith('tools/') && !STEP_SCRIPTS.test(path))) {
+            continue;
+        } else if (
+            STEP_SCRIPTS.test(path) &&
+            status === 'M' &&
+            linesOf(path).length > 0 &&
+            linesOf(path).every((line) => COMMENT_LINE.test(line))
+        ) {
             continue;
         } else if (
             /^projects\/[^/]+\/package\.json$/.test(path) &&
