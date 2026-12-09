@@ -118,9 +118,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   modifier; the comment now names a row that scrolls like an iOS row and `RtAsideSheetTabs`. Only the
   comment changes, the look does not: the approval «Одобряю пересмотр плана RT-4097» covers it.
   Affected stage of the plan: 5.
-- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-aside-asidesheet--tabs-carousel.png`,
-  `organisms-workspace-breakpoint--phone-details.png` and `organisms-workspace-breakpoint--phone-details-dark.png`
-  — the push set's snapshot run found the three references taken from the circle row: «Архив» stood
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-breakpoint--phone-details.png`
+  — re-taken with the one below, by the line after it.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-workspace-breakpoint--phone-details-dark.png`
+  — re-taken with the one below, by the reason written there.
+- **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/organisms-aside-asidesheet--tabs-carousel.png`
+  — the push set's snapshot run found this and the two references above taken from the circle row: «Архив» stood
   before «Общее» and the selected tab in the middle (0.39–0.42 % of the frame). The tab row now keeps
   the order of its markup, as the owner chose («Без круга, как iOS»), so the three were re-taken one
   story file at a time by `visual-gate.mjs ui-kit-v2 --update`, looked at — tabs in markup order, the
