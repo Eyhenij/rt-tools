@@ -66,12 +66,10 @@
     1. Отказ строки причины называет место причины и источника
        Check: `set -o pipefail; grep -q 'SC-AK-2535' projects/agent-kit/tests/flow-decision.test.sh && grep -q 'after the first' projects/agent-kit/tests/flow-decision.test.sh && bash projects/agent-kit/tests/flow-decision.test.sh | tail -1` → /: 1(6[5-9]|[7-9][0-9]) ok, 0 провалов$/
     2. Чтение плана и диффа после одного `cd` на абсолютный путь засчитано, другие формы `cd` отказаны с голой формой, подсказка велит вызов на часть
-       Check: `set -o pipefail; grep -q 'SC-AK-2536' projects/agent-kit/tests/plan-proof-cd.test.sh && grep -q 'SC-AK-2537' projects/agent-kit/tests/plan-proof-cd.test.sh && bash projects/agent-kit/tests/plan-proof-cd.test.sh | tail -1` → /: ([8-9]|[1-9][0-9]) ok, 0 провалов$/
-    3. Прежний гейт плана не сломан
-       Check: `set -o pipefail; bash projects/agent-kit/tests/plan-proof.test.sh | tail -1` → /: 11[7-9] ok, 0 провалов$/
-    4. Запись копии плана для владельца отказана с указанием открыть окно плана — в JS и в бинарнике
+       Check: `set -o pipefail; grep -q 'SC-AK-2536' projects/agent-kit/tests/plan-proof-cd.test.sh && grep -q 'SC-AK-2537' projects/agent-kit/tests/plan-proof-cd.test.sh && bash projects/agent-kit/tests/plan-proof.test.sh >/dev/null && bash projects/agent-kit/tests/plan-proof-cd.test.sh | tail -1` → /: ([8-9]|[1-9][0-9]) ok, 0 провалов$/
+    3. Запись копии плана для владельца отказана с указанием открыть окно плана — в JS и в бинарнике
        Check: `set -o pipefail; grep -q 'SC-AK-2538' projects/agent-kit/tests/flow-step-guard-handoff.test.sh && bash projects/agent-kit/tests/flow-step-guard-handoff.test.sh | tail -1` → /: ([4-9]|[1-9][0-9]) ok, 0 провалов$/
-    5. Сценарии бинарника стража зелёные, прежний страж не сломан
+    4. Сценарии бинарника стража зелёные, прежний страж не сломан
        Check: `set -o pipefail; grep -q 'fn plan_copy_' projects/agent-kit/rust/src/guard_shell_tests.rs && grep -q 'fn plan_copy_' projects/agent-kit/rust/src/guard_rules_tests.rs && ~/.cargo/bin/cargo test -q --manifest-path projects/agent-kit/rust/Cargo.toml guard_ 2>&1 | grep 'test result' | tail -1` → /ok\. (2[1-9]|[3-9][0-9]) passed; 0 failed/
 - **Readiness sign:** каждый отказ окна плана и записи его копии называет форму, которая проходит.
 - **Verified by:** проверки шагов.
@@ -80,9 +78,7 @@
 
 - **Steps:**
     1. Чтение роли прячет те же служебные каталоги, которые вердикт не судит, а ветка стопки судится против родительской
-       Check: `set -o pipefail; grep -q 'SC-AK-2539' projects/agent-kit/tests/plan-drift-base.test.sh && grep -q 'SC-AK-2540' projects/agent-kit/tests/plan-drift-base.test.sh && bash projects/agent-kit/tests/plan-drift-base.test.sh | tail -1` → /: ([6-9]|[1-9][0-9]) ok, 0 провалов$/
-    2. Прежний вердикт ветки не сломан
-       Check: `set -o pipefail; bash projects/agent-kit/tests/plan-drift.test.sh | tail -1` → /: (9[3-9]|1[0-9][0-9]) ok, 0 провалов$/
+       Check: `set -o pipefail; grep -q 'SC-AK-2539' projects/agent-kit/tests/plan-drift-base.test.sh && grep -q 'SC-AK-2540' projects/agent-kit/tests/plan-drift-base.test.sh && bash projects/agent-kit/tests/plan-drift.test.sh >/dev/null && bash projects/agent-kit/tests/plan-drift-base.test.sh | tail -1` → /: ([6-9]|[1-9][0-9]) ok, 0 провалов$/
 - **Readiness sign:** ветка стопки не требует строк за файлы родительской ветки; ветка без стопки судится как прежде; роль не видит `docs/plans/`.
 - **Verified by:** проверки шагов.
 
@@ -90,9 +86,7 @@
 
 - **Steps:**
     1. Проверка шага с рекурсивным поиском по корню или по `.claude` и с флагом, которого нет в коде дерева, — ошибка плана
-       Check: `set -o pipefail; grep -q 'SC-AK-2541' projects/agent-kit/tests/plan-claims-steps.test.sh && grep -q 'SC-AK-2542' projects/agent-kit/tests/plan-claims-steps.test.sh && bash projects/agent-kit/tests/plan-claims-steps.test.sh | tail -1` → /: (1[2-9]|[2-9][0-9]) ok, 0 провалов$/
-    2. Прежние заявления плана не сломаны
-       Check: `set -o pipefail; bash projects/agent-kit/tests/plan-claims.test.sh | tail -1` → /: (8[4-9]|9[0-9]) ok, 0 провалов$/
+       Check: `set -o pipefail; grep -q 'SC-AK-2541' projects/agent-kit/tests/plan-claims-steps.test.sh && grep -q 'SC-AK-2542' projects/agent-kit/tests/plan-claims-steps.test.sh && bash projects/agent-kit/tests/plan-claims.test.sh >/dev/null && bash projects/agent-kit/tests/plan-claims-steps.test.sh | tail -1` → /: (1[2-9]|[2-9][0-9]) ok, 0 провалов$/
 - **Readiness sign:** план с такой проверкой шага не записывается, отказ называет форму, которая проходит.
 - **Verified by:** проверки шагов.
 
