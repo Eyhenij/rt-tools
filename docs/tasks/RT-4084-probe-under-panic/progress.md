@@ -17,7 +17,12 @@ Rewritten by every session, not appended to.
 
 ## Decisions along the way
 
-- **Цена:** —
+- **Первый круг ревью без находок 09.12:** qa-engineer, goal-critic и product-strategist прочли дифф
+  против `origin/RT-3988-fast-kit-engine`. qa: старый бинарник на холодной `TMPDIR` даёт
+  `1|<отказ>|15`, исправленный — `0||0|1`; связность 10862 → 10862. Находка goal-critic о зелёном CI
+  PR #4082 закрывается после слияния задачи в эпик: `gh pr checks 4082`. `review-path.mjs --round-two
+  --serious 0` — второй круг не нужен.
+- **Цена:** задача и план ради одной строки кода: гард не пускает правку в ветку эпика без задачи.
 - **Отменено:** нет
 
 ## Sessions
