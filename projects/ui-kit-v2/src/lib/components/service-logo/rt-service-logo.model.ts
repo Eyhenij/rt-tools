@@ -1,4 +1,5 @@
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 
 /**
  * Модель `<rt-service-logo>`: один корневой неймспейс с префиксом `I`.
@@ -14,12 +15,15 @@ export namespace IRtServiceLogo {
         readonly label: string;
     }
 
-    /** Знак значком кита — у способа без своей компании: перевод, наличные. */
-    export interface IconItem {
-        readonly icon: IRtIcon.Name;
+    /**
+     * Знак значком — у способа без своей компании: перевод, наличные. Значок задаётся именем кита
+     * `icon` или строкой `glyph`; строка сильнее.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
+     */
+    export type IconItem = Readonly<TRtIconBy<IRtIcon.Name>> & {
         /** Имя службы — его читает экранный диктор. */
         readonly label: string;
-    }
+    };
 
     /** Один знак ряда. */
     export type Item = ImageItem | IconItem;

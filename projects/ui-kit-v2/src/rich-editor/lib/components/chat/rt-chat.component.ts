@@ -24,7 +24,15 @@ import {
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup } from '@angular/forms';
 
-import { RtAiPromptInputComponent, rtLoadErrorView, IRtIcon, IRtLoadError, IRtServiceLogo } from '@rt-tools/ui-kit-v2';
+import {
+    RtAiPromptInputComponent,
+    rtLoadErrorView,
+    IRtIcon,
+    IRtLoadError,
+    IRtServiceLogo,
+    IRtIconPlace,
+    rtIconPlace,
+} from '@rt-tools/ui-kit-v2';
 import { RT_KIT_LABELS, RT_KIT_LOCALE, rtKitLabel, TRtKitLabelKey, TRtKitLabelMap } from '@rt-tools/ui-kit-v2';
 import { RtChatMessageActionsDirective, RtChatMessageButtonsDirective } from './rt-chat-message-actions.directive';
 import {
@@ -39,7 +47,8 @@ import { RT_CHAT_IMPORTS } from './rt-chat.imports';
 import { RtMessageComposerComponent } from '../message-composer/rt-message-composer.component';
 import { IRtMessageComposer } from '../message-composer/rt-message-composer.model';
 import { TRtRichEditorToolbar } from '../rich-editor/rt-rich-editor.component';
-import { pickedFiles, rtChatCanSend, withAppendedFiles, withoutFileAt } from './rt-chat-files.logic';
+import { rtChatCanSend } from './rt-chat-files.logic';
+import { RtChatReplyFiles } from './rt-chat-reply-files';
 import { rtChatDayLabels } from './rt-chat-days.logic';
 import { IRtChatReplyFields, rtChatReadDraft, rtChatSyncReplyDisabled, rtChatWriteDraft } from './rt-chat-reply.logic';
 import { RtChatThreadFollow } from './rt-chat-thread.logic';
@@ -152,6 +161,8 @@ export class RtChatComponent {
         files: new FormControl<File[]>([], { nonNullable: true }),
     });
 
+    readonly #replyFiles: RtChatReplyFiles = new RtChatReplyFiles(this.replyForm.controls.files);
+
     /** Композер заблокирован при загрузке/рефреше треда или отправке in-flight. */
     protected readonly composerDisabled: Signal<boolean> = computed((): boolean => this.loading() || this.fetching() || this.sending());
 
@@ -185,7 +196,7 @@ export class RtChatComponent {
     );
 
     /** Файлы drop для rich-композера; классический композер принимает drop в свой `replyForm` */
-    protected readonly droppedFiles: WritableSignal<File[] | null> = signal<File[] | null>(null);
+    protected readonly droppedFiles: WritableSignal<File[] | null> = this.#replyFiles.dropped;
 
     /** Шаблон действий у реплики `<ng-template rtChatMessageActions>`; не объявлен — кнопки нет */
     protected readonly messageActions: Signal<RtChatMessageActionsDirective | undefined> = contentChild(RtChatMessageActionsDirective);
@@ -202,6 +213,11 @@ export class RtChatComponent {
     protected readonly composerBarSlots: Signal<readonly RtChatComposerBarDirective[]> = contentChildren(RtChatComposerBarDirective);
     protected readonly composerToolSlots: Signal<readonly RtChatComposerToolsDirective[]> = contentChildren(RtChatComposerToolsDirective);
     protected readonly footerSlots: Signal<readonly RtChatFooterDirective[]> = contentChildren(RtChatFooterDirective);
+
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph(), false)
+    );
 
     /** История сообщений (consumer уже смаппил из доменной модели). */
     public readonly messages: InputSignal<readonly IRtChat.Message[]> = input<readonly IRtChat.Message[]>([]);
@@ -253,11 +269,13 @@ export class RtChatComponent {
     /** Заголовок заглушки без переписки; пустой не показывается. */
     public readonly emptyTitle: InputSignal<string> = input<string>('');
 
-    /** Иконка заглушки без переписки. */
+    /** Иконка заглушки без переписки. @deprecated Задайте `emptyGlyph`; снимается задачей RT-3836. */
     public readonly emptyIcon: InputSignal<IRtIcon.Name> = input<IRtIcon.Name>('comments');
 
     /** Ошибка загрузки переписки: не null — вместо ленты и поля ответа стоит ошибка. */
     public readonly error: InputSignal<string | null> = input<string | null>(null);
+    /** Значок пустого чата строкой, побеждает `emptyIcon`. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Подсказка под заголовком ошибки; пустая — подпись кита. */
     public readonly errorDescription: InputSignal<string> = input<string>('');
@@ -447,20 +465,9 @@ export class RtChatComponent {
         }
     }
 
-    /**
-     * Файлы выброшены в обёртку чата: в rich-режиме отдаём массив композеру через
-     * input, в классическом — добавляем к уже выбранным в собственном `replyForm`.
-     */
+    /** Файлы выброшены в обёртку чата: rich-поле и поле мессенджера берут их сами, классическое — в `replyForm`. */
     protected onFilesDropped(files: File[]): void {
-        if (files.length === 0) {
-            return;
-        }
-        if (this.richComposer() || this.promptReply()) {
-            // Новый массив на каждый drop — effect композера видит каждое перетаскивание.
-            this.droppedFiles.set([...files]);
-            return;
-        }
-        this.replyForm.controls.files.setValue(withAppendedFiles(this.replyForm.controls.files.value, files));
+        this.#replyFiles.drop(files, this.richComposer() || this.promptReply());
     }
 
     protected openFilePicker(): void {
@@ -468,14 +475,11 @@ export class RtChatComponent {
     }
 
     protected onFilesPicked(event: Event): void {
-        const inputEl: HTMLInputElement = event.target as HTMLInputElement;
-        this.onFilesDropped(pickedFiles(inputEl.files));
-        // Сброс значения: без него повторный выбор того же файла не даёт `change`.
-        inputEl.value = '';
+        this.#replyFiles.pick(event, this.richComposer() || this.promptReply());
     }
 
     protected removeFile(index: number): void {
-        this.replyForm.controls.files.setValue(withoutFileAt(this.replyForm.controls.files.value, index));
+        this.#replyFiles.remove(index);
     }
 
     /** Признак «читатель у нижнего края» обновляется по прокрутке: на нём стоит автопрокрутка. */

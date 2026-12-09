@@ -29,6 +29,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
 import { IButton, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
+import { rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIconButton, IRtIconButtonPlace, RT_ICON_BUTTON_PLACE, RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtSkeletonWrapperComponent, RtSkeletonWrapperContentDirective } from '@rt-tools/ui-kit-v2/skeleton-wrapper';
 import { RtTagComponent } from '@rt-tools/ui-kit-v2/tag';
@@ -242,7 +243,8 @@ export class RtAsideHeaderComponent {
             });
             this.buttons().forEach((button: RtButtonDirective, index: number): void => {
                 if (this.#inActionsSlot(this.buttonHosts()[index])) {
-                    const placed: boolean = sheet && button.icon() !== null;
+                    // eslint-disable-next-line sonarjs/deprecation -- значок старого входа считается, пока его не сняла RT-3836
+                    const placed: boolean = sheet && rtGlyphPlace(button.icon(), button.glyph()) !== null;
                     untracked((): void => button.placeLook.set(placed ? SHEET_BUTTON_LOOK : null));
                 }
             });
@@ -278,7 +280,8 @@ export class RtAsideHeaderComponent {
         );
         const buttons: readonly (ElementRef<HTMLElement> | undefined)[] = this.buttons().map(
             (button: RtButtonDirective, index: number): ElementRef<HTMLElement> | undefined =>
-                button.theme() === 'danger' && button.icon() !== null ? this.buttonHosts()[index] : undefined
+                // eslint-disable-next-line sonarjs/deprecation -- значок старого входа считается, пока его не сняла RT-3836
+                button.theme() === 'danger' && rtGlyphPlace(button.icon(), button.glyph()) !== null ? this.buttonHosts()[index] : undefined
         );
 
         return [...icons, ...buttons].flatMap((host: ElementRef<HTMLElement> | undefined): HTMLElement[] =>

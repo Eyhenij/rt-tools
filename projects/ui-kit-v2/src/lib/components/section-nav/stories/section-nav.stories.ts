@@ -19,9 +19,9 @@ export const Playground: TStory = {
     parameters: storySnapshotSkip('этот набор уже стоит ячейкой в матрице подсветки'),
     args: {
         items: [
-            { id: 'overview', icon: 'ico-listing', label: 'Обзор', active: true },
-            { id: 'members', icon: 'ico-users', label: 'Участники', active: false },
-            { id: 'settings', icon: 'ico-settings', label: 'Настройки', active: false },
+            { id: 'overview', glyph: 'ico-listing', label: 'Обзор', active: true },
+            { id: 'members', glyph: 'ico-users', label: 'Участники', active: false },
+            { id: 'settings', glyph: 'ico-settings', label: 'Настройки', active: false },
         ],
     },
 };

@@ -18,9 +18,10 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
-import { IRtIcon, TRtRadius } from '@rt-tools/ui-kit-v2/core';
+import { TRtRadius } from '@rt-tools/ui-kit-v2/core';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { IRtDynamicSelector } from '../rt-dynamic-selector.model';
 import { RtDynamicSelectorPartsService } from '../rt-dynamic-selector-parts.service';
@@ -90,7 +91,7 @@ export class RtDynamicSelectorListComponent<TItem> {
     protected readonly resetDisabled: Signal<boolean> = this.#source.resetDisabled;
     protected readonly clearDisabled: Signal<boolean> = this.#source.clearDisabled;
     protected readonly buttonRadius: Signal<TRtRadius | null> = this.#source.buttonRadius;
-    protected readonly clearIcon: Signal<IRtIcon.Name> = this.#source.clearIcon;
+    protected readonly clearPlace: Signal<IRtIconPlace | null> = this.#source.clearPlace;
     protected readonly titleWrap: Signal<boolean> = this.#source.titleWrap;
     protected readonly titleTpl: Signal<TemplateRef<IRtDynamicSelector.RowContext<TItem>> | null> = this.#source.titleTpl;
     protected readonly controlsTpl: Signal<TemplateRef<IRtDynamicSelector.RowContext<TItem>> | null> = this.#source.controlsTpl;

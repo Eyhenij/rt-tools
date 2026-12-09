@@ -29,7 +29,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { rtKitLabel, IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtInputComponent } from '@rt-tools/ui-kit-v2/input';
 import { RtToggleSwitchComponent } from '@rt-tools/ui-kit-v2/toggle-switch';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
@@ -163,6 +163,12 @@ export class RtTreeSelectorComponent<TValue> {
 
     protected readonly isFooterShown: Signal<boolean> = computed((): boolean => this.confirm() && this.footer());
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     public readonly nodes: InputSignal<ReadonlyArray<IRtTree.Node<TValue>>> = input.required<ReadonlyArray<IRtTree.Node<TValue>>>();
     public readonly value: ModelSignal<ReadonlyArray<TValue>> = model<ReadonlyArray<TValue>>([]);
     public readonly mode: InputSignal<IRtTree.Mode> = input<IRtTree.Mode>('multiple');
@@ -208,12 +214,19 @@ export class RtTreeSelectorComponent<TValue> {
     public readonly matchHighlight: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(true, {
         transform: booleanAttribute,
     });
-    /** Значок кита над подписью «ничего не найдено» и над пустым деревом внутри. */
+    /**
+     * Значок кита над подписью «ничего не найдено» и над пустым деревом внутри.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
     /** Выключенный селектор не меняет выбор: поле поиска, кнопки, переключатель, дерево и подвал выключены. */
     public readonly disabled: InputSignalWithTransform<boolean, unknown> = input<boolean, unknown>(false, {
         transform: booleanAttribute,
     });
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     public readonly applied: OutputEmitterRef<ReadonlyArray<TValue>> = output<ReadonlyArray<TValue>>();
     public readonly cancelled: OutputEmitterRef<void> = output<void>();

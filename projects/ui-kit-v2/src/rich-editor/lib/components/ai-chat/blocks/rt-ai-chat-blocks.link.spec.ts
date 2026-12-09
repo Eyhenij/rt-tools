@@ -30,6 +30,7 @@ describe('rt-ai-chat-blocks logic: блок link', (): void => {
                     url: '/reports/sales',
                     section: 'Отчёты · Продажи',
                     icon: 'link',
+                    glyph: null,
                     state: 'failed',
                     reason: 'Нет доступа к разделу',
                 },

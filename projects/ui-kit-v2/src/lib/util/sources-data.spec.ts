@@ -27,8 +27,8 @@ describe('rtSourcesData', (): void => {
         });
 
         expect(read?.items).toEqual([
-            { title: 'Продажи', detail: null, url: null, icon: 'file' },
-            { title: 'Склад', detail: null, url: null, icon: 'file' },
+            { title: 'Продажи', detail: null, url: null, icon: 'file', glyph: null },
+            { title: 'Склад', detail: null, url: null, icon: 'file', glyph: null },
         ]);
     });
 
@@ -37,7 +37,13 @@ describe('rtSourcesData', (): void => {
             items: [{ title: '  Продажи  ', detail: ' Ноябрь ', url: ' /r ', icon: ' chart-bar ' }],
         });
 
-        expect(read?.items).toEqual([{ title: 'Продажи', detail: 'Ноябрь', url: '/r', icon: 'chart-bar' }]);
+        expect(read?.items).toEqual([{ title: 'Продажи', detail: 'Ноябрь', url: '/r', icon: 'chart-bar', glyph: null }]);
+    });
+
+    it('SC-UKV-2237 — строка значка источника, которая не строка, считается незаданной', (): void => {
+        const read: IRtSourcesData | null = rtSourcesData({ items: [{ title: 'Отчёт', icon: 'book', glyph: 7 }] });
+
+        expect(read?.items[0]).toMatchObject({ icon: 'book', glyph: null });
     });
 
     it('SC-UKV-1561 — одинаковые источники не склеиваются', (): void => {

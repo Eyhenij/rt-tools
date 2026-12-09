@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RtSkeletonComponent } from '../../rt-skeleton.component';
 import { TRtSkeletonShape } from '../../rt-skeleton.component';
 import { TRtSkeletonSize } from '../../rt-skeleton.component';
-import { TRtRadius } from '../../../radius/rt-radius.model';
+import { TRtRadius } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое

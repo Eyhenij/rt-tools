@@ -23,7 +23,7 @@ import {
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { IRtIcon, RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtOptionTree, rtTreeRows, rtTreeSideKey, rtTreeToggle } from '@rt-tools/ui-kit-v2/core';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { IRtTree } from '@rt-tools/ui-kit-v2/tree';
@@ -102,15 +102,28 @@ export class RtDraggableTreeComponent<TValue> {
 
     protected readonly highlighted: Signal<TValue | null> = this.#highlighted.asReadonly();
 
+    /** Значок места `emptyIcon`: новый вход `emptyGlyph` побеждает старый. */
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed(
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        (): IRtIconPlace | null => rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     public readonly nodes: ModelSignal<ReadonlyArray<IRtTree.Node<TValue>>> = model.required<ReadonlyArray<IRtTree.Node<TValue>>>();
     /** Значения раскрытых веток; `null` — раскрыты все. Пара `openChange` приходит на каждое раскрытие. */
     public readonly open: ModelSignal<ReadonlyArray<TValue> | null> = model<ReadonlyArray<TValue> | null>(null);
     public readonly canDrop: InputSignal<IRtDraggableTree.CanDrop<TValue> | null> = input<IRtDraggableTree.CanDrop<TValue> | null>(null);
     public readonly ariaLabel: InputSignal<string | null> = input<string | null>(null);
-    /** Значок кита над подписью пустого дерева. Без него пустое дерево — одна подпись. */
+    /**
+     * Значок кита над подписью пустого дерева. Без него пустое дерево — одна подпись.
+     *
+     * @deprecated Задайте `emptyGlyph`; вход `emptyIcon` снимается задачей RT-3836.
+     */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
 
     public readonly moved: OutputEmitterRef<IRtDraggableTree.Moved<TValue>> = output<IRtDraggableTree.Moved<TValue>>();
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
     public readonly picked: OutputEmitterRef<IRtTree.Node<TValue>> = output<IRtTree.Node<TValue>>();
 
     /** Клавиша для дерева. Отвечает, взята ли она: не взятая идёт дальше нетронутой. */

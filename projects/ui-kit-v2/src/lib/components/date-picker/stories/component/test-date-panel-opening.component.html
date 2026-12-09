@@ -13,7 +13,7 @@
 
 @if (place === 'icon') {
     <rt-icon-button
-        icon="clock"
+        glyph="clock"
         variant="secondary"
         qa-dataid="date-panel-opening-icon"
         [ariaLabel]="iconLabel"
@@ -24,7 +24,7 @@
         rtButton
         type="button"
         appearance="outlined"
-        icon="clock"
+        glyph="clock"
         qa-dataid="date-panel-opening-popover"
         [attr.aria-label]="iconLabel"
         [label]="value | date: (type === 'date' ? 'd MMMM' : 'd MMMM, HH:mm') : undefined : 'ru'"
@@ -36,7 +36,7 @@
             rtButton
             type="button"
             appearance="outlined"
-            icon="clock"
+            glyph="clock"
             qa-dataid="date-panel-opening-sheet"
             [attr.aria-label]="iconLabel"
             [label]="value | date: (type === 'date' ? 'd MMMM' : 'd MMMM, HH:mm') : undefined : 'ru'"

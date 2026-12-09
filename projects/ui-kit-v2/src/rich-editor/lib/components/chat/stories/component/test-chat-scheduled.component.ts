@@ -87,7 +87,7 @@ export class TestRtChatScheduledComponent {
             text: 'Да, поздний выезд до 14:00 подтверждаю.',
             createdAt: today(13, 6),
             dateLabel: this.dateLabel(),
-            dateIcon: 'clock',
+            dateGlyph: 'clock',
         },
     ]);
 

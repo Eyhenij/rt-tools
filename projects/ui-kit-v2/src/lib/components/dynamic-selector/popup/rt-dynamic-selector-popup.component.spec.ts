@@ -161,7 +161,9 @@ describe('RtDynamicSelectorPopupComponent', (): void => {
         const fixture: TPopupFixture = setup({ pinnedKeys: [1, 2] });
 
         type(fixture, 'a');
-        const rows: HTMLElement[] = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.rt-dynamic-selector-popup__row'));
+        const rows: HTMLElement[] = Array.from(
+            (fixture.nativeElement as HTMLElement).querySelectorAll('[qa-dataid="dynamic-selector-row"]')
+        );
 
         expect(rows.map((row: HTMLElement): string => textOf(row))).toEqual(['Anna', 'Vera']);
         expect(classesOf(rows[0])).toContain('rt-dynamic-selector-popup__row--separated');

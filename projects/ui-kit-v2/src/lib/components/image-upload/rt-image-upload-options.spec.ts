@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { createRtFixture, qa, setInputs } from '../../../testing/rt-kit-testing';
 import { RtButtonDirective } from '../button';
 import { RtIconComponent } from '../icon';
-import { IRtIcon } from '../icon/rt-icon.model';
+import { IRtIcon } from '../../models';
 import { RtImageUploadComponent } from './rt-image-upload.component';
 
 /** Стили компонента спековое преобразование вырезает: правила читаются из исходника. */

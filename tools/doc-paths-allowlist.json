@@ -30,6 +30,10 @@
     }
   },
   "paths": {
+    "docs/plans/check-evasion-blocked.md": {
+      "reason": "the plan of the paused epic RT-3980 lives in its own branch; the findings of RT-4016 in main name it before that epic is merged, and the check reads the address as dead. A bridge: the entry leaves when RT-3980 is merged into main",
+      "task": "RT-4068"
+    },
     ".claude/rt-kit/browser-device-id": {
       "reason": "a file of the machine, deliberately outside version control: the check reads the tree by `git ls-files` and does not see it on any machine, so the address reads as dead everywhere while the file is in place",
       "task": "RT-1871"

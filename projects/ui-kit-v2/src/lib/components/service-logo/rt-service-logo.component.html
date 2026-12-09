@@ -5,7 +5,7 @@
                 <img rtElem="image" qa-dataid="service-logo-image" [src]="mark.src" [alt]="mark.label" />
             } @else {
                 <span rtElem="icon" role="img" qa-dataid="service-logo-icon" [attr.aria-label]="mark.label">
-                    <rt-icon [name]="mark.icon" [size]="iconSize()" />
+                    <rt-icon [name]="mark.icon?.name ?? null" [glyph]="mark.icon?.glyph ?? null" [size]="iconSize()" />
                 </span>
             }
         </span>

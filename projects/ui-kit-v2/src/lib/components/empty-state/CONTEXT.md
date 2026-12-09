@@ -1,18 +1,19 @@
 # `rt-empty-state`
 
 ```html
-<rt-empty-state icon="folder" title="Файлов нет" description="Прикрепите первый документ">
+<rt-empty-state glyph="folder" title="Файлов нет" description="Прикрепите первый документ">
     <img rtEmptyIllustration src="/img/empty.svg" alt="" />
     <button rtButton (click)="attach()">Прикрепить</button>
 </rt-empty-state>
 ```
 
-| вход          | тип                    | умолчание |
-| ------------- | ---------------------- | --------- |
-| `icon`        | `IRtIcon.Name \| null` | `null`    |
-| `title`       | `string`               | `''`      |
-| `description` | `string \| null`       | `null`    |
-| `framed`      | `boolean`              | `false`   |
+| вход          | тип                                                                          | умолчание |
+| ------------- | ---------------------------------------------------------------------------- | --------- |
+| `glyph`       | `string \| null` — имя кита или Material                                     | `null`    |
+| `icon`        | `IRtIcon.Name \| null` — устарел: задайте `glyph`; снимается задачей RT-3836 | `null`    |
+| `title`       | `string`                                                                     | `''`      |
+| `description` | `string \| null`                                                             | `null`    |
+| `framed`      | `boolean`                                                                    | `false`   |
 
 Выходов нет. Два слота проекции:
 

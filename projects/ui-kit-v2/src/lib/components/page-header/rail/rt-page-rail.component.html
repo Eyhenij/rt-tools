@@ -141,7 +141,7 @@
 <ng-template #plate let-section>
     <span rtBlock="rt-page-rail-plate">
         @if (section.icon; as icon) {
-            <rt-icon size="sm" [name]="icon" />
+            <rt-icon size="sm" [name]="icon.name" [glyph]="icon.glyph" />
         } @else {
             <span rtElem="letter" aria-hidden="true" qa-dataid="rail-letter">{{ section.label.charAt(0) }}</span>
         }

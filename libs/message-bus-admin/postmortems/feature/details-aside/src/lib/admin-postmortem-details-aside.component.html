@@ -12,7 +12,7 @@
         @if (record() !== null || reading()) {
             <admin-postmortem-view [entity]="record()" [reading]="reading()" />
         } @else if (missingText(); as reason) {
-            <rt-empty-state qa-dataid="postmortem-details-missing" icon="ico-warning" [title]="reason" />
+            <rt-empty-state qa-dataid="postmortem-details-missing" glyph="ico-warning" [title]="reason" />
         }
     </ng-template>
 

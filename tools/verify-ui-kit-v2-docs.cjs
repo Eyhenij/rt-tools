@@ -15,8 +15,12 @@ const path = require('path');
 
 const componentsDir = path.resolve(__dirname, '../projects/ui-kit-v2/src/lib/components');
 /** The entries of the package that keep their components apart from the main one. */
-const entryDirs = ['rich-editor', 'ai-chat-chart'].map((entry) => path.resolve(__dirname, `../projects/ui-kit-v2/src/${entry}/lib/components`));
+const entryDirs = ['rich-editor', 'ai-chat-chart'].map((entry) =>
+    path.resolve(__dirname, `../projects/ui-kit-v2/src/${entry}/lib/components`)
+);
 const baseSource = path.join(componentsDir, 'form-control/rt-form-control.base.ts');
+/** The base of the choice fields: it holds one input, and it stands in the table of each of them. */
+const choiceBaseSource = path.join(componentsDir, 'form-control/rt-field-control.ts');
 /** The heading of the section describing the inputs a field got from the base. */
 const BASE_SECTION = 'Входы от основы полей';
 const failures = [];
@@ -134,6 +138,11 @@ for (const overview of overviews) {
             declared.add(name);
         }
         extendsBase = extendsBase || text.includes('extends RtFormControlBase');
+        if (text.includes('extends RtFieldControl<')) {
+            for (const name of declaredInputs(fs.readFileSync(choiceBaseSource, 'utf8'))) {
+                declared.add(name);
+            }
+        }
     }
 
     const page = fs.readFileSync(overview, 'utf8');
@@ -159,12 +168,10 @@ for (const overview of overviews) {
 }
 
 if (failures.length > 0) {
-    // eslint-disable-next-line no-console
     console.error(`The input tables diverged from the components:\n${failures.map((line) => `  - ${line}`).join('\n')}`);
     process.exit(1);
 }
 
-// eslint-disable-next-line no-console
 console.log(
     overviews.length === 0
         ? 'There are no overview pages yet — there is nothing to match.'

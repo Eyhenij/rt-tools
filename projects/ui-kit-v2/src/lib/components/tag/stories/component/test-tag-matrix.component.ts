@@ -4,8 +4,7 @@ import { StoryGridComponent } from '../../../../../showcase/story-grid.component
 import { StoryPresetsComponent } from '../../../../../showcase/story-presets.component';
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
-import { RT_RADIUS_STEPS, TRtRadius } from '../../../radius/rt-radius.model';
+import { IRtIcon, RT_RADIUS_STEPS, TRtRadius } from '../../../../models';
 import { RtTagComponent } from '../../rt-tag.component';
 import { IRtTag } from '../../rt-tag.model';
 
@@ -98,8 +97,8 @@ const TAG_HANDLES: Readonly<Record<string, string>> = {
                                     value="Активен"
                                     severity="success"
                                     [size]="size"
-                                    [icon]="iconCase.icon"
-                                    [iconEnd]="iconCase.iconEnd" />
+                                    [glyph]="iconCase.icon"
+                                    [endGlyph]="iconCase.iconEnd" />
                             </ng-template>
                         </app-story-grid>
                     </ng-template>
@@ -137,7 +136,7 @@ const TAG_HANDLES: Readonly<Record<string, string>> = {
                     <ng-template>
                         <app-story-row [items]="iconCases" [itemLabel]="iconCaseLabel">
                             <ng-template let-iconCase>
-                                <rt-tag value="Активен" severity="success" [icon]="iconCase.icon" [iconEnd]="iconCase.iconEnd" />
+                                <rt-tag value="Активен" severity="success" [glyph]="iconCase.icon" [endGlyph]="iconCase.iconEnd" />
                             </ng-template>
                         </app-story-row>
                     </ng-template>

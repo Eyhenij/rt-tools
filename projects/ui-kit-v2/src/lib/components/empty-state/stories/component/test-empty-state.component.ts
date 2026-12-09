@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtEmptyStateComponent } from '../../rt-empty-state.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -11,7 +11,7 @@ import { IRtIcon } from '../../../icon/rt-icon.model';
 @Component({
     selector: 'app-empty-state',
     template: `
-        <rt-empty-state [icon]="icon" [title]="title" [description]="description" />
+        <rt-empty-state [glyph]="icon" [title]="title" [description]="description" />
     `,
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [

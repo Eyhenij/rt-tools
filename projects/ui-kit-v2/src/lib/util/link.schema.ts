@@ -14,5 +14,6 @@ export const RT_AI_CHAT_LINK_SCHEMA: Readonly<Record<string, unknown>> = {
         url: { type: 'string', minLength: 1, pattern: '\\S', description: 'The address the application opens.' },
         section: { type: 'string', description: 'The menu section of the page, a ready text: «Reports · Sales».' },
         icon: { type: 'string', description: 'The name of a kit icon; link by default.' },
+        glyph: { type: 'string', description: 'The icon as a glyph: a kit name or a Material name; wins over icon.' },
     },
 };

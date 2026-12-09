@@ -8,16 +8,17 @@
 
 Свои входы поверх общих из [`RtFormControlBase`](../form-control/CONTEXT.md):
 
-| вход                | тип                                                                   | умолчание         |
-| ------------------- | --------------------------------------------------------------------- | ----------------- |
-| `options`           | `ReadonlyArray<{ label, value, description?, disabled?, children? }>` | `[]`              |
-| `placeholder`       | `string`                                                              | `''`              |
-| `iconLeft`          | `IRtIcon.Name \| null`                                                | `null`            |
-| `filter`            | `boolean`                                                             | `false`           |
-| `filterPlaceholder` | `string`                                                              | `''` → `uiSearch` |
-| `floatingLabel`     | `string \| null`                                                      | `null`            |
-| `sheetCards`        | `boolean` — карточки выбора в шторке                                  | `true`            |
-| `sheetTapApplies`   | `boolean` — касание в шторке пишет сразу, без «Применить»             | `false`           |
+| вход                | тип                                                                               | умолчание         |
+| ------------------- | --------------------------------------------------------------------------------- | ----------------- |
+| `options`           | `ReadonlyArray<{ label, value, description?, disabled?, children? }>`             | `[]`              |
+| `placeholder`       | `string`                                                                          | `''`              |
+| `startGlyph`        | `string \| null`                                                                  | `null`            |
+| `iconLeft`          | `IRtIcon.Name \| null` — устарел: задайте `startGlyph`; снимается задачей RT-3836 | `null`            |
+| `filter`            | `boolean`                                                                         | `false`           |
+| `filterPlaceholder` | `string`                                                                          | `''` → `uiSearch` |
+| `floatingLabel`     | `string \| null`                                                                  | `null`            |
+| `sheetCards`        | `boolean` — карточки выбора в шторке                                              | `true`            |
+| `sheetTapApplies`   | `boolean` — касание в шторке пишет сразу, без «Применить»                         | `false`           |
 
 | выход             | тип              |
 | ----------------- | ---------------- |

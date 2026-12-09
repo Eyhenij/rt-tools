@@ -4,7 +4,7 @@
 
 ```html
 <rt-icon-button
-    icon="ico-trash"
+    glyph="ico-trash"
     variant="danger"
     ariaLabel="Отклонить"
     rtConfirmTitle="Отклонить заявку"

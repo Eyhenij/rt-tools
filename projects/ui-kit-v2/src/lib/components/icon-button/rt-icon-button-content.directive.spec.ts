@@ -27,7 +27,7 @@ function probes(): number {
 describe('RtIconButtonComponent — своё содержимое шаблоном', (): void => {
     it('SC-UKV-1728: загрузка без значка рисует вращение и не строит своё содержимое', (): void => {
         createRtFixture(ContentSlotHostComponent);
-        const shown: boolean = document.querySelector('.rt-icon-button__spinner') !== null;
+        const shown: boolean = document.querySelector('[qa-dataid="icon-button-control"] rt-icon use[href="#rt-icon-spinner"]') !== null;
 
         expect([shown, probes()]).toEqual([true, 0]);
     });
