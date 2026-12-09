@@ -3,8 +3,8 @@
  * The native binary `rt-kit` of `@rt-tools/agent-kit` and its four platform packages.
  *
  * `--build [--target <triple>] [--out <dir>]` builds the crate with cargo from `$CARGO`, else from `rustup which cargo`
- * at the tree root, else from `$HOME/.cargo/bin/cargo`; `RUSTC`, when unset, comes from `rustup which rustc`. A rustup
- * installed outside `~/.cargo` puts nothing there. The binary is copied to `dist/agent-kit/native/rt-kit` or `<dir>/rt-kit`.
+ * at the tree root, else from `$HOME/.cargo/bin/cargo`; `RUSTC`, when unset, comes from `rustup which rustc` only when
+ * cargo came from rustup too. A rustup installed outside `~/.cargo` puts nothing there. The binary is copied to `dist/agent-kit/native/rt-kit` or `<dir>/rt-kit`.
  * `--package <platform> --binary <file> --out <dir>` writes the platform package `@rt-tools/agent-kit-<platform>`.
  * `--manifest` writes the platform packages into the optional dependencies of the built main package and
  * takes the binary of the build machine out of it: the main package carries no binary.
@@ -73,9 +73,9 @@ function build() {
     // A missing rustup or its refusal, whatever it printed, is no answer: the default path follows, and with it the old
     // refusal. rustc comes from rustup only together with cargo: a cargo the caller named keeps its own rustc.
     const askCargo = process.env.CARGO ? null : spawnSync('rustup', ['which', 'cargo'], { cwd: ROOT, encoding: 'utf8' });
-    const askRustc =
-        process.env.CARGO || process.env.RUSTC ? null : spawnSync('rustup', ['which', 'rustc'], { cwd: ROOT, encoding: 'utf8' });
-    const cargo = process.env.CARGO || (askCargo?.status === 0 && askCargo.stdout.trim()) || join(homedir(), '.cargo/bin/cargo');
+    const fromRustup = askCargo?.status === 0 && askCargo.stdout.trim();
+    const askRustc = !fromRustup || process.env.RUSTC ? null : spawnSync('rustup', ['which', 'rustc'], { cwd: ROOT, encoding: 'utf8' });
+    const cargo = process.env.CARGO || fromRustup || join(homedir(), '.cargo/bin/cargo');
     if (askRustc?.status === 0 && askRustc.stdout.trim()) process.env.RUSTC = askRustc.stdout.trim();
     const out = resolve(opt('--out') || join(DIST, 'native'));
     mkdirSync(out, { recursive: true });
