@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.47.0 · checks/task-flow-script.mjs · c4c240a1c7b0 · правится надстройкой, не здесь
+// rt-kit v0.47.0 · checks/task-flow-script.mjs · 40bf970de34f · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -57,7 +57,7 @@ import { plansDirOf } from './plan-epic.mjs';
 import { runStage } from './flow-stage.mjs';
 import { runStepCommand } from './flow-step.mjs';
 import { FlowSyntaxError } from './flow-syntax.mjs';
-import { currentStep, decide, holdReason, menuCause, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
+import { currentStep, decide, holdReason, menuCause, menuOptions, nightAction, stageStep, stopHold } from './flow-verdict.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 // The history source puts a taken-apart folder back; it lies next to the laid-out engine, one level up in the package.
@@ -360,7 +360,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
             const git = (argv) => spawnSync('git', argv, { encoding: 'utf8' }).stdout.trim();
             const ctx = { git: source('git'), steps: source('steps'), expect: model.expect, root: git(['rev-parse', '--show-toplevel']), marksDir: join(resolve(git(['rev-parse', '--git-common-dir'])), 'rt-kit'), tasksDir: process.env.RT_FLOW_TASKS_DIR || 'docs/tasks', plansDir: process.env.RT_FLOW_PLANS_DIR || undefined };
             // The hook of the window and of the exit: its input, the role records of its session, the roles and the mark.
-            if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source));
+            if (command === 'plan-ask-call') Object.assign(ctx, planAskInput(ctx.root, source), { menu: (key) => menuOptions(model.words, key) });
             const result = await runPlanCommand(command, process.argv.slice(3), ctx);
             console.log(result.lines.join('\n'));
             process.exit(result.code);

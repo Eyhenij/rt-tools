@@ -72,4 +72,23 @@ decision() {
 }
 says() { grep -qF -- "$1" "$TMP/reason" && echo названо || echo 'не названо'; }
 node_in() { (cd "$R" && node --input-type=module -e "$1" 2>&1); }
+# Вердикт движка с подставными метками и записями: $1 — tool_input, $2 — держит ли метка, $3 — папка меток.
+ask() {
+    node_in "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $1 }, git, root: '$R', marksDir: '${3:-$TMP/marks}', tasksDir: 'docs/tasks', holds: () => $2, records: () => [], roles: () => [], menu: (key) => ['отложить ' + key, 'подскажу путь'] };
+console.log(JSON.stringify(planAsk(ctx)));
+"
+}
+# Ответ окна точной формы на ветке $1: $2 — роли пути, $3 — записи ролей.
+eask() {
+    (cd "$R" && git checkout -q "$1")
+    node_in "
+const { planAsk } = await import('$CHECKS/plan-commands.mjs');
+const git = (await import('$ASSETS/task-flow/source/git.mjs')).open();
+const ctx = { input: { tool_name: 'AskUserQuestion', tool_input: $(eng plan-window) }, git, root: '$R', marksDir: '$TMP/marks', tasksDir: 'docs/tasks', holds: () => false, records: () => [${3:-}], roles: () => '$2'.split(' ').filter(Boolean) };
+console.log(planAsk(ctx).text || 'PASS');
+"
+}
 

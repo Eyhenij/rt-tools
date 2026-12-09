@@ -148,6 +148,16 @@ repo
 mkdir "$R/$F/roles"
 report "a foreign file in the folder: a script of the commit of the plan leaves with it" "$(code_of) $(said | grep -c "the commit of the plan holds it: $F/probe.sh") $(test -e "$R/$F" && echo stands)" '0 1 '
 
+# A later version of the plan brings its script: the commit that changed the plan holds it, and it leaves too.
+repo
+(cd "$R" && printf 'v2\n' >> "$F/plan.md" && printf 'echo 1\n' > "$F/probe.sh" && git add -A && "${G[@]}" commit -q -m 'plan v2')
+report "a foreign file in the folder: a script of a later commit of the plan leaves with it" "$(code_of) $(said | grep -c "the commit of the plan holds it: $F/probe.sh") $(test -e "$R/$F" && echo stands)" '0 1 '
+# A script committed by itself stays refused after a later version of the plan: that commit did not bring it.
+repo
+printf 'echo 1\n' > "$R/$F/probe.sh" && commit probe
+(cd "$R" && printf 'v2\n' >> "$F/plan.md" && git add -A && "${G[@]}" commit -q -m 'plan v2')
+refused "a foreign file in the folder: a script of its own commit before a later plan" "the record does not take: $F/probe.sh"
+
 # --- the verdict of the push set ----------------------------------------------------------------
 # The folder leaves only on «the set is green» of a run without --no-pr, on the base as it stands, for
 # the head and the copy that differ from the run only inside the task folder. A later line is the verdict.
