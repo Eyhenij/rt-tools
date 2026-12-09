@@ -31,6 +31,12 @@
 - **`rg` в проверке шага отказан уже, чем `grep -r`: только с `-uu`, с `--hidden` вместе с `--no-ignore` по корню
   или с `--no-ignore` по `.claude`.** Без этих флагов `rg` не читает скрытые каталоги и пропущенные по
   `.gitignore`, и `.claude/worktrees` он не достигает. Affected stage of the plan: 3.
+- **`projects/agent-kit/assets/checks/plan-proof.mjs` превышение — плюс 10 строк при бюджете 8:** экспорт `bareCall`
+  и ветка отказа «the bare form is» в `planProofFault` легли двумя строками сверх счёта; прежнюю форму подсказки
+  пришлось оставить первой ради SC-AK-2418. Affected stage of the plan: 1.
+- **`projects/agent-kit/assets/checks/plan-drift.mjs` превышение — исходящие связи 0 → 1:** чтение диффа судит
+  голую форму вызова той же функцией `bareCall`, что и чтение плана; вторая копия разбора `cd` разошлась бы с
+  первой. Связь идёт к `plan-proof.mjs`, цикла нет. Affected stage of the plan: 1.
 
 ## Сессии
 
