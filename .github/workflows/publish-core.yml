@@ -92,6 +92,7 @@ jobs:
             # Реестр отдаёт свежую версию с задержкой в секунды, поэтому попыток несколько.
             - name: Rebuild lockfile
               run: |
+                  node tools/release-age-exclude.mjs @rt-tools/core "$VERSION"
                   for attempt in 1 2 3 4 5 6; do
                       pnpm install --lockfile-only && break
                       [ "$attempt" = 6 ] && exit 1

@@ -1,3 +1,12 @@
+# [0.48.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.47.0...rt-agent-kit%400.48.0) (2026-12-09)
+
+**Метрика выпуска:** нет. Выпуск собирает уже влитые правки, ни одна из них не назначала метрику
+
+- **RT-4021** Роли, отдающие находки, несут одну рамку находок ([#4036](https://github.com/Eyhenij/rt-tools/pull/4036))
+- **RT-4022** Роли с низким выходом находок на Sonnet 5.5 переопределением шапки ([#4064](https://github.com/Eyhenij/rt-tools/pull/4064))
+- **RT-4043** Меню застрявшего шага проходит охранник окна ([#4053](https://github.com/Eyhenij/rt-tools/pull/4053))
+- **RT-4045** Тяжёлые проверки стали целями nx своих проектов ([#4055](https://github.com/Eyhenij/rt-tools/pull/4055))
+
 # [0.47.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.46.0...rt-agent-kit%400.47.0) (2026-12-08)
 
 **Метрика выпуска:** отказов проверок plan-ask-guard, вниз
