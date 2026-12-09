@@ -162,7 +162,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 10,
+      "community": 9,
       "norm_label": "project.json"
     },
     {
@@ -171,7 +171,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "message_bus_project_name",
-      "community": 10,
+      "community": 9,
       "norm_label": "name"
     },
     {
@@ -180,7 +180,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "message_bus_project_schema",
-      "community": 10,
+      "community": 9,
       "norm_label": "$schema"
     },
     {
@@ -189,7 +189,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "message_bus_project_sourceroot",
-      "community": 10,
+      "community": 9,
       "norm_label": "sourceroot"
     },
     {
@@ -198,7 +198,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "message_bus_project_projecttype",
-      "community": 10,
+      "community": 9,
       "norm_label": "projecttype"
     },
     {
@@ -207,52 +207,52 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "message_bus_project_tags",
-      "community": 10,
+      "community": 9,
       "norm_label": "tags"
+    },
+    {
+      "label": "implicitDependencies",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L7",
+      "id": "message_bus_project_implicitdependencies",
+      "community": 9,
+      "norm_label": "implicitdependencies"
     },
     {
       "label": "targets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L7",
+      "source_location": "L8",
       "id": "message_bus_project_targets",
-      "community": 2,
+      "community": 0,
       "norm_label": "targets"
     },
     {
-      "label": "build",
+      "label": "schema-drift",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L8",
-      "id": "message_bus_project_targets_build",
-      "community": 5,
-      "norm_label": "build"
+      "source_location": "L9",
+      "id": "message_bus_project_targets_schema_drift",
+      "community": 0,
+      "norm_label": "schema-drift"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L9",
-      "id": "message_bus_project_build_executor",
-      "community": 5,
-      "norm_label": "executor"
-    },
-    {
-      "label": "outputs",
-      "file_type": "code",
-      "source_file": "project.json",
       "source_location": "L10",
-      "id": "message_bus_project_build_outputs",
-      "community": 5,
-      "norm_label": "outputs"
+      "id": "message_bus_project_schema_drift_executor",
+      "community": 0,
+      "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L11",
-      "id": "message_bus_project_build_options",
-      "community": 5,
+      "id": "message_bus_project_schema_drift_options",
+      "community": 0,
       "norm_label": "options"
     },
     {
@@ -261,304 +261,340 @@
       "source_file": "project.json",
       "source_location": "L12",
       "id": "message_bus_project_options_command",
-      "community": 5,
+      "community": 0,
       "norm_label": "command"
     },
     {
-      "label": "env",
+      "label": "build",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L13",
-      "id": "message_bus_project_options_env",
-      "community": 5,
-      "norm_label": "env"
+      "source_location": "L15",
+      "id": "message_bus_project_targets_build",
+      "community": 0,
+      "norm_label": "build"
     },
     {
-      "label": "NODE_ENV",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L14",
-      "id": "message_bus_project_env_node_env",
-      "community": 5,
-      "norm_label": "node_env"
-    },
-    {
-      "label": "cwd",
+      "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L16",
-      "id": "message_bus_project_options_cwd",
-      "community": 5,
-      "norm_label": "cwd"
+      "id": "message_bus_project_build_executor",
+      "community": 0,
+      "norm_label": "executor"
     },
     {
-      "label": "configurations",
+      "label": "outputs",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L17",
+      "id": "message_bus_project_build_outputs",
+      "community": 0,
+      "norm_label": "outputs"
+    },
+    {
+      "label": "options",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L18",
-      "id": "message_bus_project_build_configurations",
-      "community": 5,
-      "norm_label": "configurations"
-    },
-    {
-      "label": "development",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L19",
-      "id": "message_bus_project_configurations_development",
-      "community": 5,
-      "norm_label": "development"
+      "id": "message_bus_project_build_options",
+      "community": 0,
+      "norm_label": "options"
     },
     {
       "label": "env",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L20",
+      "id": "message_bus_project_options_env",
+      "community": 0,
+      "norm_label": "env"
+    },
+    {
+      "label": "NODE_ENV",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L21",
+      "id": "message_bus_project_env_node_env",
+      "community": 0,
+      "norm_label": "node_env"
+    },
+    {
+      "label": "cwd",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L23",
+      "id": "message_bus_project_options_cwd",
+      "community": 0,
+      "norm_label": "cwd"
+    },
+    {
+      "label": "configurations",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L25",
+      "id": "message_bus_project_build_configurations",
+      "community": 0,
+      "norm_label": "configurations"
+    },
+    {
+      "label": "development",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L26",
+      "id": "message_bus_project_configurations_development",
+      "community": 0,
+      "norm_label": "development"
+    },
+    {
+      "label": "env",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L27",
       "id": "message_bus_project_development_env",
-      "community": 5,
+      "community": 0,
       "norm_label": "env"
     },
     {
       "label": "prune-lockfile",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L26",
+      "source_location": "L33",
       "id": "message_bus_project_targets_prune_lockfile",
-      "community": 2,
+      "community": 5,
       "norm_label": "prune-lockfile"
     },
     {
       "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L27",
+      "source_location": "L34",
       "id": "message_bus_project_prune_lockfile_dependson",
-      "community": 2,
+      "community": 5,
       "norm_label": "dependson"
     },
     {
       "label": "cache",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L28",
+      "source_location": "L35",
       "id": "message_bus_project_prune_lockfile_cache",
-      "community": 2,
+      "community": 5,
       "norm_label": "cache"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L29",
+      "source_location": "L36",
       "id": "message_bus_project_prune_lockfile_executor",
-      "community": 2,
+      "community": 5,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L30",
+      "source_location": "L37",
       "id": "message_bus_project_prune_lockfile_outputs",
-      "community": 2,
+      "community": 5,
       "norm_label": "outputs"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L38",
       "id": "message_bus_project_prune_lockfile_options",
-      "community": 2,
+      "community": 5,
       "norm_label": "options"
     },
     {
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L32",
+      "source_location": "L39",
       "id": "message_bus_project_options_buildtarget",
-      "community": 2,
+      "community": 5,
       "norm_label": "buildtarget"
     },
     {
       "label": "copy-workspace-modules",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L35",
+      "source_location": "L42",
       "id": "message_bus_project_targets_copy_workspace_modules",
-      "community": 2,
+      "community": 5,
       "norm_label": "copy-workspace-modules"
     },
     {
       "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L43",
       "id": "message_bus_project_copy_workspace_modules_dependson",
-      "community": 2,
+      "community": 5,
       "norm_label": "dependson"
     },
     {
       "label": "cache",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L44",
       "id": "message_bus_project_copy_workspace_modules_cache",
-      "community": 2,
+      "community": 5,
       "norm_label": "cache"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L45",
       "id": "message_bus_project_copy_workspace_modules_outputs",
-      "community": 2,
+      "community": 5,
       "norm_label": "outputs"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L46",
       "id": "message_bus_project_copy_workspace_modules_executor",
-      "community": 2,
+      "community": 5,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L40",
+      "source_location": "L47",
       "id": "message_bus_project_copy_workspace_modules_options",
-      "community": 2,
+      "community": 5,
       "norm_label": "options"
     },
     {
       "label": "prune",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L44",
+      "source_location": "L51",
       "id": "message_bus_project_targets_prune",
-      "community": 2,
+      "community": 0,
       "norm_label": "prune"
     },
     {
       "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L45",
+      "source_location": "L52",
       "id": "message_bus_project_prune_dependson",
-      "community": 2,
+      "community": 0,
       "norm_label": "dependson"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L46",
+      "source_location": "L53",
       "id": "message_bus_project_prune_executor",
-      "community": 2,
+      "community": 0,
       "norm_label": "executor"
     },
     {
       "label": "serve",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L55",
       "id": "message_bus_project_targets_serve",
-      "community": 6,
+      "community": 8,
       "norm_label": "serve"
     },
     {
       "label": "continuous",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L56",
       "id": "message_bus_project_serve_continuous",
-      "community": 6,
+      "community": 8,
       "norm_label": "continuous"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L57",
       "id": "message_bus_project_serve_executor",
-      "community": 6,
+      "community": 8,
       "norm_label": "executor"
     },
     {
       "label": "defaultConfiguration",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L51",
+      "source_location": "L58",
       "id": "message_bus_project_serve_defaultconfiguration",
-      "community": 6,
+      "community": 8,
       "norm_label": "defaultconfiguration"
     },
     {
       "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L59",
       "id": "message_bus_project_serve_dependson",
-      "community": 6,
+      "community": 8,
       "norm_label": "dependson"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L60",
       "id": "message_bus_project_serve_options",
-      "community": 6,
+      "community": 8,
       "norm_label": "options"
     },
     {
       "label": "runBuildTargetDependencies",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L62",
       "id": "message_bus_project_options_runbuildtargetdependencies",
-      "community": 6,
+      "community": 8,
       "norm_label": "runbuildtargetdependencies"
     },
     {
       "label": "configurations",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L57",
+      "source_location": "L64",
       "id": "message_bus_project_serve_configurations",
-      "community": 6,
+      "community": 0,
       "norm_label": "configurations"
     },
     {
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L59",
+      "source_location": "L66",
       "id": "message_bus_project_development_buildtarget",
-      "community": 5,
+      "community": 0,
       "norm_label": "buildtarget"
     },
     {
       "label": "production",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L68",
       "id": "message_bus_project_configurations_production",
-      "community": 6,
+      "community": 0,
       "norm_label": "production"
     },
     {
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L69",
       "id": "message_bus_project_production_buildtarget",
-      "community": 6,
+      "community": 0,
       "norm_label": "buildtarget"
     },
     {
@@ -594,7 +630,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 9,
+      "community": 10,
       "norm_label": "tsconfig.json"
     },
     {
@@ -603,7 +639,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "message_bus_tsconfig_extends",
-      "community": 9,
+      "community": 10,
       "norm_label": "extends"
     },
     {
@@ -612,7 +648,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "message_bus_tsconfig_files",
-      "community": 9,
+      "community": 10,
       "norm_label": "files"
     },
     {
@@ -621,7 +657,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "message_bus_tsconfig_include",
-      "community": 9,
+      "community": 10,
       "norm_label": "include"
     },
     {
@@ -630,7 +666,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "message_bus_tsconfig_references",
-      "community": 9,
+      "community": 10,
       "norm_label": "references"
     },
     {
@@ -639,7 +675,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L13",
       "id": "message_bus_tsconfig_compileroptions",
-      "community": 9,
+      "community": 10,
       "norm_label": "compileroptions"
     },
     {
@@ -648,7 +684,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L14",
       "id": "message_bus_tsconfig_compileroptions_esmoduleinterop",
-      "community": 9,
+      "community": 10,
       "norm_label": "esmoduleinterop"
     },
     {
@@ -666,7 +702,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L1",
       "id": "tsconfig_spec_json",
-      "community": 8,
+      "community": 6,
       "norm_label": "tsconfig.spec.json"
     },
     {
@@ -675,7 +711,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L2",
       "id": "message_bus_tsconfig_spec_extends",
-      "community": 8,
+      "community": 6,
       "norm_label": "extends"
     },
     {
@@ -684,7 +720,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L3",
       "id": "message_bus_tsconfig_spec_compileroptions",
-      "community": 8,
+      "community": 6,
       "norm_label": "compileroptions"
     },
     {
@@ -693,7 +729,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L4",
       "id": "message_bus_tsconfig_spec_compileroptions_outdir",
-      "community": 8,
+      "community": 6,
       "norm_label": "outdir"
     },
     {
@@ -702,7 +738,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L5",
       "id": "message_bus_tsconfig_spec_compileroptions_experimentaldecorators",
-      "community": 8,
+      "community": 6,
       "norm_label": "experimentaldecorators"
     },
     {
@@ -711,7 +747,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L6",
       "id": "message_bus_tsconfig_spec_compileroptions_emitdecoratormetadata",
-      "community": 8,
+      "community": 6,
       "norm_label": "emitdecoratormetadata"
     },
     {
@@ -720,7 +756,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L7",
       "id": "message_bus_tsconfig_spec_compileroptions_types",
-      "community": 8,
+      "community": 6,
       "norm_label": "types"
     },
     {
@@ -729,7 +765,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L9",
       "id": "message_bus_tsconfig_spec_include",
-      "community": 8,
+      "community": 6,
       "norm_label": "include"
     },
     {
@@ -774,7 +810,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L1",
       "id": "src_app_failure_filter_spec_ts",
-      "community": 0,
+      "community": 1,
       "norm_label": "failure.filter.spec.ts"
     },
     {
@@ -783,7 +819,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L18",
       "id": "app_failure_filter_spec_responsedouble",
-      "community": 0,
+      "community": 1,
       "norm_label": "responsedouble"
     },
     {
@@ -792,7 +828,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L22",
       "id": "app_failure_filter_spec_responsedouble_status",
-      "community": 0,
+      "community": 1,
       "norm_label": ".status()"
     },
     {
@@ -801,7 +837,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L28",
       "id": "app_failure_filter_spec_responsedouble_json",
-      "community": 0,
+      "community": 1,
       "norm_label": ".json()"
     },
     {
@@ -810,7 +846,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L36",
       "id": "app_failure_filter_spec_prismaclientknownrequesterror",
-      "community": 0,
+      "community": 1,
       "norm_label": "prismaclientknownrequesterror"
     },
     {
@@ -819,7 +855,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L37",
       "id": "app_failure_filter_spec_prismaclientknownrequesterror_constructor",
-      "community": 0,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -828,7 +864,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L44",
       "id": "app_failure_filter_spec_prismaclientcolumnmissingerror",
-      "community": 0,
+      "community": 1,
       "norm_label": "prismaclientcolumnmissingerror"
     },
     {
@@ -837,7 +873,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L51",
       "id": "app_failure_filter_spec_prismaclientcolumnmissingerror_constructor",
-      "community": 0,
+      "community": 1,
       "norm_label": ".constructor()"
     },
     {
@@ -846,7 +882,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L58",
       "id": "app_failure_filter_spec_ijournalrecord",
-      "community": 0,
+      "community": 1,
       "norm_label": "ijournalrecord"
     },
     {
@@ -855,7 +891,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L63",
       "id": "app_failure_filter_spec_hostwith",
-      "community": 0,
+      "community": 1,
       "norm_label": "hostwith()"
     },
     {
@@ -864,7 +900,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L79",
       "id": "app_failure_filter_spec_journal",
-      "community": 0,
+      "community": 1,
       "norm_label": "journal()"
     },
     {
@@ -873,7 +909,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L90",
       "id": "app_failure_filter_spec_causeof",
-      "community": 0,
+      "community": 1,
       "norm_label": "causeof()"
     },
     {
@@ -882,7 +918,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L95",
       "id": "app_failure_filter_spec_messageof",
-      "community": 0,
+      "community": 1,
       "norm_label": "messageof()"
     },
     {
@@ -891,7 +927,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L100",
       "id": "app_failure_filter_spec_incidentof",
-      "community": 0,
+      "community": 1,
       "norm_label": "incidentof()"
     },
     {
@@ -900,7 +936,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L110",
       "id": "app_failure_filter_spec_response",
-      "community": 0,
+      "community": 1,
       "norm_label": "response"
     },
     {
@@ -909,7 +945,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L182",
       "id": "app_failure_filter_spec_written",
-      "community": 0,
+      "community": 1,
       "norm_label": "written"
     },
     {
@@ -918,7 +954,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L229",
       "id": "app_failure_filter_spec_incident",
-      "community": 0,
+      "community": 1,
       "norm_label": "incident"
     },
     {
@@ -927,7 +963,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L291",
       "id": "app_failure_filter_spec_first",
-      "community": 0,
+      "community": 1,
       "norm_label": "first"
     },
     {
@@ -936,7 +972,7 @@
       "source_file": "src/app/failure.filter.spec.ts",
       "source_location": "L292",
       "id": "app_failure_filter_spec_second",
-      "community": 0,
+      "community": 1,
       "norm_label": "second"
     },
     {
@@ -963,7 +999,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L1",
       "id": "src_app_failure_filter_ts",
-      "community": 1,
+      "community": 2,
       "norm_label": "failure.filter.ts"
     },
     {
@@ -972,7 +1008,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L32",
       "id": "app_failure_filter_cargo_kinds",
-      "community": 1,
+      "community": 2,
       "norm_label": "cargo_kinds"
     },
     {
@@ -981,7 +1017,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L44",
       "id": "app_failure_filter_tfailingrequest",
-      "community": 1,
+      "community": 2,
       "norm_label": "tfailingrequest"
     },
     {
@@ -990,7 +1026,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L46",
       "id": "app_failure_filter_ifailingresponse",
-      "community": 1,
+      "community": 2,
       "norm_label": "ifailingresponse"
     },
     {
@@ -999,7 +1035,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L55",
       "id": "app_failure_filter_isintake",
-      "community": 1,
+      "community": 2,
       "norm_label": "isintake()"
     },
     {
@@ -1008,7 +1044,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L60",
       "id": "app_failure_filter_cargokindof",
-      "community": 1,
+      "community": 2,
       "norm_label": "cargokindof()"
     },
     {
@@ -1017,7 +1053,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L65",
       "id": "app_failure_filter_treeslugof",
-      "community": 1,
+      "community": 2,
       "norm_label": "treeslugof()"
     },
     {
@@ -1026,7 +1062,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L70",
       "id": "app_failure_filter_failurefilter",
-      "community": 1,
+      "community": 2,
       "norm_label": "failurefilter"
     },
     {
@@ -1035,7 +1071,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L73",
       "id": "app_failure_filter_failurefilter_catch",
-      "community": 1,
+      "community": 2,
       "norm_label": ".catch()"
     },
     {
@@ -1044,7 +1080,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L96",
       "id": "app_failure_filter_failurefilter_bodyof",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#bodyof()"
     },
     {
@@ -1053,7 +1089,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L103",
       "id": "app_failure_filter_failurefilter_statusof",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#statusof()"
     },
     {
@@ -1062,7 +1098,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L118",
       "id": "app_failure_filter_failurefilter_incidentof",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#incidentof()"
     },
     {
@@ -1071,7 +1107,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L126",
       "id": "app_failure_filter_failurefilter_journalname",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#journalname()"
     },
     {
@@ -1080,7 +1116,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L141",
       "id": "app_failure_filter_failurefilter_journalfields",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#journalfields()"
     },
     {
@@ -1089,7 +1125,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L161",
       "id": "app_failure_filter_failurefilter_messageof",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#messageof()"
     },
     {
@@ -1098,7 +1134,7 @@
       "source_file": "src/app/failure.filter.ts",
       "source_location": "L182",
       "id": "app_failure_filter_failurefilter_blindmessage",
-      "community": 1,
+      "community": 2,
       "norm_label": ".#blindmessage()"
     },
     {
@@ -1107,7 +1143,7 @@
       "source_file": "src/app/incident.ts",
       "source_location": "L1",
       "id": "src_app_incident_ts",
-      "community": 1,
+      "community": 2,
       "norm_label": "incident.ts"
     },
     {
@@ -1116,7 +1152,7 @@
       "source_file": "src/app/incident.ts",
       "source_location": "L23",
       "id": "app_incident_incidentnumber",
-      "community": 1,
+      "community": 2,
       "norm_label": "incidentnumber()"
     },
     {
@@ -1482,7 +1518,7 @@
       "source_location": "L7",
       "weight": 1.0,
       "source": "project_json",
-      "target": "message_bus_project_targets",
+      "target": "message_bus_project_implicitdependencies",
       "confidence_score": 1.0
     },
     {
@@ -1490,6 +1526,26 @@
       "confidence": "EXTRACTED",
       "source_file": "project.json",
       "source_location": "L8",
+      "weight": 1.0,
+      "source": "project_json",
+      "target": "message_bus_project_targets",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "message_bus_project_targets",
+      "target": "message_bus_project_targets_schema_drift",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "message_bus_project_targets",
       "target": "message_bus_project_targets_build",
@@ -1499,7 +1555,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L26",
+      "source_location": "L33",
       "weight": 1.0,
       "source": "message_bus_project_targets",
       "target": "message_bus_project_targets_prune_lockfile",
@@ -1509,7 +1565,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L35",
+      "source_location": "L42",
       "weight": 1.0,
       "source": "message_bus_project_targets",
       "target": "message_bus_project_targets_copy_workspace_modules",
@@ -1519,7 +1575,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L44",
+      "source_location": "L51",
       "weight": 1.0,
       "source": "message_bus_project_targets",
       "target": "message_bus_project_targets_prune",
@@ -1529,7 +1585,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "message_bus_project_targets",
       "target": "message_bus_project_targets_serve",
@@ -1539,20 +1595,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L9",
-      "weight": 1.0,
-      "source": "message_bus_project_targets_build",
-      "target": "message_bus_project_build_executor",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "project.json",
       "source_location": "L10",
       "weight": 1.0,
-      "source": "message_bus_project_targets_build",
-      "target": "message_bus_project_build_outputs",
+      "source": "message_bus_project_targets_schema_drift",
+      "target": "message_bus_project_schema_drift_executor",
       "confidence_score": 1.0
     },
     {
@@ -1561,18 +1607,8 @@
       "source_file": "project.json",
       "source_location": "L11",
       "weight": 1.0,
-      "source": "message_bus_project_targets_build",
-      "target": "message_bus_project_build_options",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "project.json",
-      "source_location": "L18",
-      "weight": 1.0,
-      "source": "message_bus_project_targets_build",
-      "target": "message_bus_project_build_configurations",
+      "source": "message_bus_project_targets_schema_drift",
+      "target": "message_bus_project_schema_drift_options",
       "confidence_score": 1.0
     },
     {
@@ -1580,6 +1616,16 @@
       "confidence": "EXTRACTED",
       "source_file": "project.json",
       "source_location": "L12",
+      "weight": 1.0,
+      "source": "message_bus_project_schema_drift_options",
+      "target": "message_bus_project_options_command",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L19",
       "weight": 1.0,
       "source": "message_bus_project_build_options",
       "target": "message_bus_project_options_command",
@@ -1589,7 +1635,47 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L13",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "message_bus_project_targets_build",
+      "target": "message_bus_project_build_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L17",
+      "weight": 1.0,
+      "source": "message_bus_project_targets_build",
+      "target": "message_bus_project_build_outputs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L18",
+      "weight": 1.0,
+      "source": "message_bus_project_targets_build",
+      "target": "message_bus_project_build_options",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "message_bus_project_targets_build",
+      "target": "message_bus_project_build_configurations",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L20",
       "weight": 1.0,
       "source": "message_bus_project_build_options",
       "target": "message_bus_project_options_env",
@@ -1599,7 +1685,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L16",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "message_bus_project_build_options",
       "target": "message_bus_project_options_cwd",
@@ -1609,7 +1695,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L14",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "message_bus_project_options_env",
       "target": "message_bus_project_env_node_env",
@@ -1619,7 +1705,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L21",
+      "source_location": "L28",
       "weight": 1.0,
       "source": "message_bus_project_development_env",
       "target": "message_bus_project_env_node_env",
@@ -1629,7 +1715,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L19",
+      "source_location": "L26",
       "weight": 1.0,
       "source": "message_bus_project_build_configurations",
       "target": "message_bus_project_configurations_development",
@@ -1639,7 +1725,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L20",
+      "source_location": "L27",
       "weight": 1.0,
       "source": "message_bus_project_configurations_development",
       "target": "message_bus_project_development_env",
@@ -1649,7 +1735,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L58",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "message_bus_project_serve_configurations",
       "target": "message_bus_project_configurations_development",
@@ -1659,7 +1745,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L59",
+      "source_location": "L66",
       "weight": 1.0,
       "source": "message_bus_project_configurations_development",
       "target": "message_bus_project_development_buildtarget",
@@ -1669,7 +1755,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L27",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune_lockfile",
       "target": "message_bus_project_prune_lockfile_dependson",
@@ -1679,7 +1765,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L28",
+      "source_location": "L35",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune_lockfile",
       "target": "message_bus_project_prune_lockfile_cache",
@@ -1689,7 +1775,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L29",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune_lockfile",
       "target": "message_bus_project_prune_lockfile_executor",
@@ -1699,7 +1785,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L30",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune_lockfile",
       "target": "message_bus_project_prune_lockfile_outputs",
@@ -1709,7 +1795,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune_lockfile",
       "target": "message_bus_project_prune_lockfile_options",
@@ -1719,7 +1805,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L32",
+      "source_location": "L39",
       "weight": 1.0,
       "source": "message_bus_project_prune_lockfile_options",
       "target": "message_bus_project_options_buildtarget",
@@ -1729,7 +1815,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L41",
+      "source_location": "L48",
       "weight": 1.0,
       "source": "message_bus_project_copy_workspace_modules_options",
       "target": "message_bus_project_options_buildtarget",
@@ -1739,7 +1825,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "message_bus_project_serve_options",
       "target": "message_bus_project_options_buildtarget",
@@ -1749,7 +1835,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L43",
       "weight": 1.0,
       "source": "message_bus_project_targets_copy_workspace_modules",
       "target": "message_bus_project_copy_workspace_modules_dependson",
@@ -1759,7 +1845,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L44",
       "weight": 1.0,
       "source": "message_bus_project_targets_copy_workspace_modules",
       "target": "message_bus_project_copy_workspace_modules_cache",
@@ -1769,7 +1855,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L45",
       "weight": 1.0,
       "source": "message_bus_project_targets_copy_workspace_modules",
       "target": "message_bus_project_copy_workspace_modules_outputs",
@@ -1779,7 +1865,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L46",
       "weight": 1.0,
       "source": "message_bus_project_targets_copy_workspace_modules",
       "target": "message_bus_project_copy_workspace_modules_executor",
@@ -1789,7 +1875,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L40",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "message_bus_project_targets_copy_workspace_modules",
       "target": "message_bus_project_copy_workspace_modules_options",
@@ -1799,7 +1885,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L45",
+      "source_location": "L52",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune",
       "target": "message_bus_project_prune_dependson",
@@ -1809,7 +1895,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L46",
+      "source_location": "L53",
       "weight": 1.0,
       "source": "message_bus_project_targets_prune",
       "target": "message_bus_project_prune_executor",
@@ -1819,7 +1905,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L56",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_continuous",
@@ -1829,7 +1915,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L57",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_executor",
@@ -1839,7 +1925,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L51",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_defaultconfiguration",
@@ -1849,7 +1935,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L59",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_dependson",
@@ -1859,7 +1945,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L60",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_options",
@@ -1869,7 +1955,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L57",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "message_bus_project_targets_serve",
       "target": "message_bus_project_serve_configurations",
@@ -1879,7 +1965,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "message_bus_project_serve_options",
       "target": "message_bus_project_options_runbuildtargetdependencies",
@@ -1889,7 +1975,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "message_bus_project_serve_configurations",
       "target": "message_bus_project_configurations_production",
@@ -1899,7 +1985,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "message_bus_project_configurations_production",
       "target": "message_bus_project_production_buildtarget",
@@ -2977,5 +3063,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

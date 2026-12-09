@@ -40,7 +40,7 @@ export const uiKitV2Config = [
                     allow: [
                         '@rt-tools/ui-kit-v2',
                         '@rt-tools/ui-kit-v2/*',
-                        '@rt-tools/agent-kit/cargo',
+                        '@rt-tools/agent-kit-cargo',
                         '^.*/eslint(\\.base)?\\.config\\.[cm]?[jt]s$',
                     ],
                     depConstraints: allBoundaries,

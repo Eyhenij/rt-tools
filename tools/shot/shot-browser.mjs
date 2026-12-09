@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { shotDefaults } from './shot-browser-name.mjs';
 import { CONNECT_LIMIT, CONNECT_TRIES, forwardPort, RETRY_PAUSE } from './shot-forward.mjs';
 
-const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const ROOT = fileURLToPath(new URL('../..', import.meta.url));
 
 /** Сколько ждать браузер образа, миллисекунды. Первый запуск качает образ, и это минуты. */
 const WAIT_LIMIT = 600_000;

@@ -70,6 +70,10 @@
 - **rt:ui-kit-v2:** `IRtSectionNav.Item`, `IRtPageBar.Action`, `IRtServiceLogo.IconItem`, `IRtSpeedMenu.Action`, `IRtWorkspaceDetails.Action` и `iconButton` пункта бокового меню стали типами-объединениями `TRtIconBy`. Интерфейс приложения не может их расширить, а класс — реализовать: `interface X extends IRtSectionNav.Item` и `class X implements IRtPageBar.Action` перестают собираться, слияние объявлений тоже. Замена: `type X = IRtSectionNav.Item & { … }` (RT-3872)
 - **rt:ui-kit-v2:** у этих шести пунктов чтение `item.icon` даёт прежний тип поля или `undefined`. Код, который кладёт его в переменную типа имени без проверки, перестаёт собираться: проверьте `undefined` или читайте `glyph`. Данные, сохранённые приложением, это не трогает (RT-3872)
 
+# [0.60.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.59.0...rt-ui-kit-v2%400.60.0) (2026-12-09)
+
+- **RT-3916** Цитата в репликах чата и одна линия шапок списка и разговора ([#3927](https://github.com/Eyhenij/rt-tools/pull/3927))
+
 # [0.59.0](https://github.com/Eyhenij/rt-tools/compare/rt-ui-kit-v2%400.58.0...rt-ui-kit-v2%400.59.0) (2026-12-04)
 
 ### Bug Fixes

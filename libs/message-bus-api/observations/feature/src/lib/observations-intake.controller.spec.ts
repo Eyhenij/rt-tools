@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { IObservationRowInput } from '@rt/message-bus-api/observations/data-access';
 import { OBSERVATION_LINES_CAP_KEY } from '@rt/message-bus-api/observations/util';
-import { IObservationsAccepted } from '@rt-tools/agent-kit/cargo';
+import { IObservationsAccepted } from '@rt-tools/agent-kit-cargo';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { IRequestTree, ITreeBearingRequest, rememberTree } from '@rt/message-bus-api/trees/util';
 import { IIntakeResponse, TCargoBody } from '@rt/message-bus-common';

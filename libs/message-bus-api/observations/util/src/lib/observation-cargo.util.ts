@@ -5,7 +5,7 @@
  * строкой: половина дня, легшая в хранилище, читалась бы как полный день, и число загрузок в
  * нём было бы неправдой.
  */
-import { OBSERVATION_EVENTS } from '@rt-tools/agent-kit/cargo';
+import { OBSERVATION_EVENTS } from '@rt-tools/agent-kit-cargo';
 import { isCargoBody, TCargoBody } from '@rt/message-bus-common';
 
 import { OBSERVATION_DAY, OBSERVATION_FIELD_BYTES, OBSERVATION_LINE_FIELDS, OBSERVATION_TEXT_FIELDS } from './observation.const';

@@ -30,7 +30,7 @@
  */
 import { join } from 'node:path';
 
-import { ensureIndex, loadChromium, openStory } from './showcase-probe.mjs';
+import { ensureIndex, loadChromium, openStory } from './visual/showcase-probe.mjs';
 
 /** The address of an already raised showcase: the sweep raises none of its own — like the snapshot run next to it. */
 const URL = process.env.STORYBOOK_URL ?? 'http://localhost:6007';

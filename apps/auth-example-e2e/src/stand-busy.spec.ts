@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 /** The busy question of the stand, the same file the raising commands call first. */
-const BUSY: string = fileURLToPath(new URL('../../../tools/auth-stand-busy.mjs', import.meta.url));
+const BUSY: string = fileURLToPath(new URL('../stand/auth-stand-busy.mjs', import.meta.url));
 /** The command line of a stand script of a suite: the double carries it from another copy. */
 const STAND_LINE: string = 'node apps/auth-example-e2e/stand/up.mjs';
 

@@ -286,13 +286,12 @@ Covered: `projects/agent-kit/tests/git-guard-push-tests.test.sh`.
 
 ### SC-AK-569 — a heavy step of the set is called by its own subject
 
-Given the branch touched the paths of one subject — the showcase of a kit, the receiver or none of
+Given the branch touched the paths of one project — the showcase of a kit, the receiver or none of
 them
 When the push gate set is assembled
-Then only the heavy steps of the touched subjects are called; a path that fell into no subject, and
-the common base of the tree, raise the whole set, and an empty comparison base raises the whole set
-too; a branch of texts alone calls no step of the builder, and a branch of texts, hooks, the rules
-package and tools does not call the builder's `verify`, which only the second kit and utils carry
+Then it names one command of the affected checks with the push base and no heavy step, builder
+step or styles linter of its own; the command runs the targets of the projects the change reaches,
+and a branch of texts alone runs none
 
 Covered: `projects/agent-kit/tests/tree-push-checks.test.sh`.
 

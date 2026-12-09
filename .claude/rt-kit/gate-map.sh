@@ -190,7 +190,7 @@ skill_for() {
                 # The two end-to-end suites and the question put to the entry stand: they are judged by
                 # the verifiability rules, not by the rule of the showcase frames. The texts of the
                 # entry suite stay with the wording rule, so its code and settings are named one by one.
-                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json | */tools/auth-stand-check.mjs)
+                */apps/message-bus-admin-e2e/* | */apps/auth-example-e2e/src/* | */apps/auth-example-e2e/stand/* | */apps/auth-example-e2e/playwright.config.ts | */apps/auth-example-e2e/project.json)
                     printf '%s\n' 'testing'
                     printf '%s\n' 'browser-verification'
                     return 0
@@ -323,7 +323,7 @@ skill_for() {
                 # showcase rule is about the shape of a story, not about checking a frame — here
                 # the component check rule leads.
                 # The harness carries the showcase waits and the probes of the references: both parts.
-                */.storybook/test-runner.ts | */__snapshots__/* | */tools/visual-snapshots-v2.mjs | */tools/story-sweep-v2.mjs)
+                */.storybook/test-runner.ts | */__snapshots__/* | */tools/visual/* | */tools/shot/* | */tools/story-sweep-v2.mjs)
                     printf '%s\n' 'ui-component-tests'
                     printf '%s\n' 'ui-component-tests-screens'
                     return 0
@@ -437,12 +437,12 @@ skill_for() {
             composed='docker([[:space:]]+|-)compose[^;&|]*'
             # A command named by itself, wherever it stands in the call.
             if printf '%s' "$called" | grep -qE \
-                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand)'"$end" \
+                -e "$head$pm"'(serve:auth|serve:stand|check:auth-stand|test:affected)'"$end" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+run'"$flags$quote$e2es"':e2e' \
                 -e "$head($pm)?$bin"'nx[[:space:]]+e2e'"$flags$e2es" \
                 -e "$head($pm)?$bin"'nx[[:space:]]+(affected|run-many)[^;&|]*[[:space:]](-t|--targets?)([[:space:]]+|=)'"$quote"'([a-z0-9:-]+(,|[[:space:]]+))*e2e([[:space:],;&|)<>"'"'"']|$)' \
-                -e "$head"'node[[:space:]]+((--[a-z-]+=[^[:space:]]+|--(enable|inspect|require|env|no|max|stack|trace)[a-z-]*)[[:space:]]+)*[^-[:space:];&|]*[^[:space:];&|]*(tools/auth-stand-check|-e2e/stand/(up|drop-stale))\.mjs' \
-                -e "$head"'node[[:space:]]+tools/auth-stand-check\.mjs' \
+                -e "$head"'node[[:space:]]+((--[a-z-]+=[^[:space:]]+|--(enable|inspect|require|env|no|max|stack|trace)[a-z-]*)[[:space:]]+)*[^-[:space:];&|]*[^[:space:];&|]*-e2e/stand/(up|drop-stale|auth-stand-check)\.mjs' \
+                -e "$head"'node[[:space:]]+apps/auth-example-e2e/stand/auth-stand-check\.mjs' \
                 -e "$head($pm)?$bin"'playwright[[:space:]]+test[^;&|]*'"$e2es" \
                 -e "$head$composed"'(deploy/auth/compose\.yml|(-p|--project-name)([[:space:]]+|=)rt-auth)[^;&|]*'"$verbs" \
                 -e "$head"'docker[[:space:]]+(container[[:space:]]+)?(rm|restart|stop|kill|start)[^;&|]*[[:space:]]rt-auth-' ||
@@ -450,7 +450,7 @@ skill_for() {
                 # the command are looked for apart, so other commands may stand between them.
                 { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+[^;&|]*'"$e2es" &&
                     printf '%s' "$called" | grep -qE -e "$head($pm)?$bin"'playwright[[:space:]]+test' \
-                        -e "$head"'node[[:space:]]+stand/(up|drop-stale)\.mjs'; } ||
+                        -e "$head"'node[[:space:]]+stand/(up|drop-stale|auth-stand-check)\.mjs'; } ||
                 { printf '%s' "$called" | grep -qE "$head"'(cd|pushd)[[:space:]]+([^;&|]*[/"'"'"'])?deploy/auth/?(["'"'"'[:space:];&|]|$)' &&
                     printf '%s' "$called" | grep -qE "$head$composed$verbs"; }; then
                 printf '%s\n' 'browser-verification-stand'

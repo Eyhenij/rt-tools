@@ -4,12 +4,12 @@
   "projectType": "application",
   "sourceRoot": "apps/message-bus-admin-e2e/src",
   "tags": ["scope:admin-e2e"],
-  "implicitDependencies": ["message-bus-admin", "message-bus"],
+  "implicitDependencies": ["message-bus-admin", "message-bus", "chat-widget", "shot-browser"],
   "targets": {
     "e2e": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "node ../../tools/shot-browser.mjs npx playwright test",
+        "command": "specs=$(bash e2e-specs.sh); node ../../tools/shot/shot-browser.mjs npx playwright test $([ \"$specs\" = all ] || echo \"$specs\")",
         "cwd": "apps/message-bus-admin-e2e"
       }
     },

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · pitfalls/spec-driven.md · c16e1340fb4e · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · pitfalls/spec-driven.md · c16e1340fb4e · правится надстройкой, не здесь -->
 # Project documentation — cold part
 
 Pitfalls: traps already stepped on. Loaded not with the rule but on demand — an ordinary

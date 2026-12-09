@@ -18,11 +18,11 @@
  *
  * The agreement is `docs/specs/ui-kit-v2/`.
  *
- *   node tools/visual-snapshots-v2.mjs                      # matching against the references
- *   node tools/visual-snapshots-v2.mjs '<file>'             # matching of the named story files
- *   node tools/visual-snapshots-v2.mjs --files <list>       # matching of the story files the list names, a path a line
- *   node tools/visual-snapshots-v2.mjs --update '<file>'    # a re-take of the named story files
- *   node tools/visual-snapshots-v2.mjs --update-all         # a re-take of the whole directory
+ *   node tools/visual/visual-snapshots-v2.mjs                      # matching against the references
+ *   node tools/visual/visual-snapshots-v2.mjs '<file>'             # matching of the named story files
+ *   node tools/visual/visual-snapshots-v2.mjs --files <list>       # matching of the story files the list names, a path a line
+ *   node tools/visual/visual-snapshots-v2.mjs --update '<file>'    # a re-take of the named story files
+ *   node tools/visual/visual-snapshots-v2.mjs --update-all         # a re-take of the whole directory
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
