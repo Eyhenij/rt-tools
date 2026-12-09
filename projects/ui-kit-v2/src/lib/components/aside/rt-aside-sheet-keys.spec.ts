@@ -247,20 +247,16 @@ describe('Панель-шторка на телефоне — Escape, фокус
         expect(node('aside-sheet')?.classList).toContain('rt-bottom-sheet--open');
     });
 
-    it('SC-UKV-1832 — вкладки, которые не влазят, идут по кругу: выбранная в середине ряда, края затенены', async (): Promise<void> => {
+    it('SC-UKV-1832 — вкладки, которые не влазят, прокручиваются рядом в порядке разметки, края затенены', async (): Promise<void> => {
         // Ряд шире шторки: в jsdom раскладки нет, ширину ряда задаёт подмена.
         const wide: jest.SpyInstance = jest.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(600);
         await openFromPage('tabs');
         const list: HTMLElement | null = document.querySelector<HTMLElement>('.rt-aside__content .rt-tabs__tab-list');
         const items: HTMLElement[] = Array.from(list?.querySelectorAll<HTMLElement>(':scope > [data-tabitem]') ?? []);
-        const orderOf: (id: string) => string | undefined = (id: string): string | undefined =>
-            items.find((item: HTMLElement): boolean => item.dataset['tabitem'] === id)?.style.order;
         wide.mockRestore();
 
         expect(items).toHaveLength(5);
-        expect(orderOf('c')).toBe('2');
-        expect(orderOf('a')).toBe('0');
-        expect(orderOf('e')).toBe('4');
+        expect(items.map((item: HTMLElement): string => item.style.order)).toEqual(['', '', '', '', '']);
         expect(list?.classList).toContain('rt-aside__tabs--overflow');
     });
 

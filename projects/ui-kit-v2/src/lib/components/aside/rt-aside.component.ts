@@ -349,7 +349,7 @@ export class RtAsideComponent {
             const shown: boolean = this.sheetMode() && this.sheetShown();
             untracked((): void => this.#focusSheet(shown));
         });
-        // Вкладки панели-шторки — карусель, как чипы периода: ряд по кругу, выбранная по центру.
+        // Вкладки панели-шторки — обычный ряд прокрутки, как в iOS: выбранная подъезжает к середине.
         afterRenderEffect((): void => {
             const carousel: boolean = this.sheetMode() && this.sheetShown() && this.contentLayout() === 'tabs';
             untracked((): void =>

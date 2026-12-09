@@ -4,12 +4,12 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 5 of 5 — The tab row scrolls like iOS (the plan revised, waits for the owner's approval)
+- **State:** `этап-идёт`
+- **Stage:** 5 of 5 — The tab row scrolls like iOS
 - **Done:** the line follows a reorder; `RtScrollRest` moves both rows round only at rest, five chip
   copies, the showcase tabs select by a tap; SC-UKV-2240 and SC-UKV-2241 pass; nine recorded flicks
   in the simulator gave no blank frame, a tap after a flick selects the tab
-- **Next step:** the roles read the revised plan, the owner approves it, then stage 5
+- **Next step:** 5.1 — take the circle out of the tab row
 - **PR:** not open yet
 
 ## Steps
@@ -50,14 +50,14 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   every one reads 0 and -1 when any does not
 - [x] 4.3 Tap a tab of «TabsCarousel» in the simulator after a flick and write the line `- tap: selected yes`
   when it becomes the selected one
-- [>] 5.1 Take the circle out of `RtAsideSheetTabs`: no `style.order`, no wrap, no rest watch; the selected
+- [x] 5.1 Take the circle out of `RtAsideSheetTabs`: no `style.order`, no wrap, no rest watch; the selected
   tab is scrolled to the middle as far as the row allows; drop `rtWrapStep`, `rtWrapTarget` and
   `IRtTabsScroll`; rewrite its spec: under SC-UKV-2241 a drag and a coast to an edge write no order
   and no scroll, under SC-UKV-2242 an overflowing row centres the selected tab by the scroll and
   writes no order, a last tab chosen stops the row at its end, a row that fits fades nothing; the
   comment of the tabs effect in `rt-aside.component.ts` stops naming a circle; the two tab tests of
   SC-UKV-2241 stay, so the checks of stage 3 keep their counts
-- [ ] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
+- [>] 5.2 Rewrite the tab row in the spec of the phone sheet, SC-UKV-1832 and SC-UKV-2241, add SC-UKV-2242
   to its scenarios and to the index, and reword the point B of the epic plan and the aside context
 - [ ] 5.3 Record four flicks of «TabsCarousel» in the iPhone simulator in Safari: count the blank frames of
   the row band and write every flick as `- tabs flick <N>: blank <frames>`, and after the last one
@@ -68,6 +68,14 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   flicks when every one reads 0 and -1 when any does not
 
 ## Decisions along the way
+
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/aside/rt-aside-sheet-keys.spec.ts` — its
+  SC-UKV-1832 test of a panel opened from the page expected the circle order; it now expects the markup
+  order with the faded edges.
+
+- **The revised plan af453266… was approved by the owner** — the three roles read it with `ok`, and
+  `plan-red` again saw no reading; the owner's words 09.12: «Одобряю пересмотр плана RT-4097», then his
+  run of the mark. Affected stage of the plan: 5.
 
 - **Файл добавлен:** `docs/specs/ui-kit-v2/scenarios.md` — the index of kit scenarios lists the
   numbers of every spec; SC-UKV-2240 and SC-UKV-2241 of the phone sheet joined its row, and the
