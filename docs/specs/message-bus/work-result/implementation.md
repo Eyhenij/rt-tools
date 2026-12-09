@@ -7,8 +7,8 @@ or the code holds what the spec is silent about.
 ## The intake
 
 - **A day line with the new keys is taken in, and a line without them is taken in too.** — `libs/message-bus-api/observations/util/src/lib/metrics-day.util.ts:parseMetricsDay` — every key is judged by the package list, none is demanded
-- **The closed key list of the receiver is the list of the package, and the receiver goes out first.** — `projects/agent-kit/src/lib/cargo.ts:isMetricKey` — the receiver reads the list from the package cargo module; the order of the rollout is held by the owner's rollout, not by code
-- **A pair key is judged by its two halves.** — `projects/agent-kit/src/lib/cargo.ts:METRIC_PAIR_KEYS` — a pair key passes when each half passes the resource name form
+- **The closed key list of the receiver is the list of the package, and the receiver goes out first.** — `projects/agent-kit/src/lib/cargo/cargo.ts:isMetricKey` — the receiver reads the list from the package cargo module; the order of the rollout is held by the owner's rollout, not by code
+- **A pair key is judged by its two halves.** — `projects/agent-kit/src/lib/cargo/cargo.ts:METRIC_PAIR_KEYS` — a pair key passes when each half passes the resource name form
 - **An epic window is taken in by an operation of its own, by the tree token.** — `libs/message-bus-api/observations/feature/src/lib/epic-window-intake.controller.ts:EpicWindowIntakeController` — `POST intake/epic-windows` under `@TreeOperation()`
 - **An epic window replaces the stored one of its tree, copy, epic and opening moment.** — `libs/message-bus-api/observations/data-access/src/lib/epic-window.queries.ts:writeEpicWindow` — a newer stamp replaces, an older one changes nothing
 - **The moments of a window are judged as the day of a line is.** — `libs/message-bus-api/observations/util/src/lib/epic-window.util.ts:parseEpicWindow` — the field named by the refusal `epic-window-field-refused`

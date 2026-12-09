@@ -8,7 +8,7 @@ import { PublicOperation, RequiresRight, SessionOperation, TreeOperation } from 
 import { TRight } from '@rt/message-bus-common';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { ITreeBearingRequest, TREE_OF_REQUEST, treeTokenHash } from '@rt/message-bus-api/trees/util';
-import { TREE_TOKEN_HEADER } from '@rt-tools/agent-kit/cargo';
+import { TREE_TOKEN_HEADER } from '@rt-tools/agent-kit-cargo';
 
 import { AccessGuard } from './access.guard';
 

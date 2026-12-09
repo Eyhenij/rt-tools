@@ -34,7 +34,7 @@ reply; the lines below name the finding, its price and its address.
   background when it answers.
 - **Untracked drafts in a shared copy refuse every push set of it.** `rt_push_mark_dirt` counts
   untracked files: first seven empty folders of this epic, then the filled drafts of the paused epic
-  RT-3980 (`docs/tasks/RT-3981…RT-3985`, `docs/plans/check-evasion-blocked.md`). The owner was asked
+  RT-3980 (its task folders RT-3981…RT-3985 and its epic plan, both on its own branch). The owner was asked
   only after the refusal and allowed a temporary exclusion. The drafts still stand untracked: the next
   push set of the copy refuses again. **Address:** rules layer — an item of «Common misses» of
   `patterns/epic-flow-declare.md`: empty folders leave in the same turn, filled drafts of another

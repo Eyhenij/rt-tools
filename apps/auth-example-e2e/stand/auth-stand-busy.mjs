@@ -25,8 +25,7 @@ const USES = new RegExp(
     [
         String.raw`\b(?:pnpm|npm)(?:[.]c?js)? run (?:serve:auth|check:auth-stand)\b`,
         String.raw`\bnx(?:[.]js)? (?:run [\w-]+-e2e:e2e|e2e [\w-]+-e2e)\b`,
-        String.raw`\bnode \S*apps/[\w-]+-e2e/stand/(?:up|drop-stale)[.]mjs`,
-        String.raw`\bnode \S*tools/auth-stand-check[.]mjs`,
+        String.raw`\bnode \S*apps/[\w-]+-e2e/stand/(?:up|drop-stale|auth-stand-check)[.]mjs`,
         String.raw`\bdocker(?:-compose| compose) -f \S*deploy/auth/compose[.]yml`,
     ].join('|')
 );
@@ -112,7 +111,7 @@ function readProcesses() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    const root = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+    const root = fileURLToPath(new URL('../../..', import.meta.url)).replace(/\/$/, '');
     let rows = [];
     try {
         rows = readProcesses();

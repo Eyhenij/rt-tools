@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · samples/tasks/_template/progress.md · 7cdc4943c1af · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · samples/tasks/_template/progress.md · 7cdc4943c1af · правится надстройкой, не здесь -->
 # Progress
 
 ## Where we stand

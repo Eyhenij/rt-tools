@@ -14,7 +14,7 @@
  * everything, and so is a base or a diff that did not read: a set that found nothing to match against
  * is not a green one. The agreement is `docs/specs/ui-kit-v2/snapshots/`.
  *
- *   node tools/affected-stories.mjs --base <ref> [--head <ref>]
+ *   node tools/visual/affected-stories.mjs --base <ref> [--head <ref>]
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, statSync } from 'node:fs';
@@ -36,8 +36,7 @@ const ADDED_LABEL = /^\+\s+(\w+): '(?:[^'\\]|\\.)*',$/;
 const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 
 /** The scripts of the snapshot step itself: an edit of one is checked by the whole set. */
-const STEP_SCRIPTS =
-    /^tools\/(visual-gate|visual-snapshots-v2|affected-stories|story-graph|shot-[\w-]+|showcase-probe|serve-static|snapshot-[\w-]+-probe)\.mjs$/;
+const STEP_SCRIPTS = /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
 
 const NO_STORY = [
     /\.spec\.ts$/,

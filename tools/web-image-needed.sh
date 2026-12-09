@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Does a branch need the build of the admin panel image (`deploy/message-bus-web.Dockerfile`) against
-# its base. One answer for the push set (`rt_push_checks` of `.claude/rt-kit/project.sh`) and for the
-# pipeline step «Build web image».
+# its base. One answer for the push set and the pipeline: both build the images by the target `image`
+# of `deploy/project.json` through `test:affected`, which passes the base in `RT_AFFECTED_BASE`.
 #
 #   bash tools/web-image-needed.sh <base>
 #

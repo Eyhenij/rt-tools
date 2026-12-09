@@ -12,7 +12,7 @@
 import { BadRequestException, Body, Controller, HttpStatus, Post, Req, Res } from '@nestjs/common';
 
 import { ensureMonthRecord, IMonthRecordWritten } from '@rt/message-bus-api/observations/data-access';
-import { IIntakeAccepted } from '@rt-tools/agent-kit/cargo';
+import { IIntakeAccepted } from '@rt-tools/agent-kit-cargo';
 import { TreeOperation } from '@rt/message-bus-api/access/util';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { addProposals, IProposalRow, IProposalsWritten } from '@rt/message-bus-api/proposals/data-access';

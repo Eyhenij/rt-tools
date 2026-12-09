@@ -9,7 +9,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 9,
+      "community": 11,
       "norm_label": "project.json"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "cms_contract_project_name",
-      "community": 9,
+      "community": 11,
       "norm_label": "name"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "cms_contract_project_schema",
-      "community": 9,
+      "community": 11,
       "norm_label": "$schema"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "cms_contract_project_sourceroot",
-      "community": 9,
+      "community": 11,
       "norm_label": "sourceroot"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "cms_contract_project_prefix",
-      "community": 9,
+      "community": 11,
       "norm_label": "prefix"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "cms_contract_project_projecttype",
-      "community": 9,
+      "community": 11,
       "norm_label": "projecttype"
     },
     {
@@ -63,7 +63,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "cms_contract_project_release",
-      "community": 9,
+      "community": 11,
       "norm_label": "release"
     },
     {
@@ -72,7 +72,7 @@
       "source_file": "project.json",
       "source_location": "L8",
       "id": "cms_contract_project_release_version",
-      "community": 9,
+      "community": 11,
       "norm_label": "version"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "project.json",
       "source_location": "L9",
       "id": "cms_contract_project_version_manifestrootstoupdate",
-      "community": 9,
+      "community": 11,
       "norm_label": "manifestrootstoupdate"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "project.json",
       "source_location": "L10",
       "id": "cms_contract_project_version_currentversionresolver",
-      "community": 9,
+      "community": 11,
       "norm_label": "currentversionresolver"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "project.json",
       "source_location": "L11",
       "id": "cms_contract_project_version_fallbackcurrentversionresolver",
-      "community": 9,
+      "community": 11,
       "norm_label": "fallbackcurrentversionresolver"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "project.json",
       "source_location": "L14",
       "id": "cms_contract_project_tags",
-      "community": 9,
+      "community": 11,
       "norm_label": "tags"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "project.json",
       "source_location": "L15",
       "id": "cms_contract_project_targets",
-      "community": 1,
+      "community": 2,
       "norm_label": "targets"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "project.json",
       "source_location": "L16",
       "id": "cms_contract_project_targets_build",
-      "community": 1,
+      "community": 2,
       "norm_label": "build"
     },
     {
@@ -135,7 +135,7 @@
       "source_file": "project.json",
       "source_location": "L17",
       "id": "cms_contract_project_build_executor",
-      "community": 1,
+      "community": 2,
       "norm_label": "executor"
     },
     {
@@ -144,7 +144,7 @@
       "source_file": "project.json",
       "source_location": "L18",
       "id": "cms_contract_project_build_outputs",
-      "community": 1,
+      "community": 2,
       "norm_label": "outputs"
     },
     {
@@ -153,7 +153,7 @@
       "source_file": "project.json",
       "source_location": "L19",
       "id": "cms_contract_project_build_dependson",
-      "community": 1,
+      "community": 2,
       "norm_label": "dependson"
     },
     {
@@ -162,7 +162,7 @@
       "source_file": "project.json",
       "source_location": "L20",
       "id": "cms_contract_project_build_options",
-      "community": 1,
+      "community": 2,
       "norm_label": "options"
     },
     {
@@ -171,277 +171,277 @@
       "source_file": "project.json",
       "source_location": "L21",
       "id": "cms_contract_project_options_command",
-      "community": 1,
+      "community": 2,
       "norm_label": "command"
     },
     {
-      "label": "build:esm",
+      "label": "verify",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L24",
-      "id": "cms_contract_project_targets_build_esm",
-      "community": 1,
-      "norm_label": "build:esm"
+      "id": "cms_contract_project_targets_verify",
+      "community": 2,
+      "norm_label": "verify"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L25",
-      "id": "cms_contract_project_build_esm_executor",
-      "community": 1,
+      "id": "cms_contract_project_verify_executor",
+      "community": 2,
       "norm_label": "executor"
     },
     {
-      "label": "outputs",
+      "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L26",
-      "id": "cms_contract_project_build_esm_outputs",
-      "community": 1,
-      "norm_label": "outputs"
+      "id": "cms_contract_project_verify_dependson",
+      "community": 2,
+      "norm_label": "dependson"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L27",
+      "id": "cms_contract_project_verify_options",
+      "community": 2,
+      "norm_label": "options"
+    },
+    {
+      "label": "build:esm",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L31",
+      "id": "cms_contract_project_targets_build_esm",
+      "community": 4,
+      "norm_label": "build:esm"
+    },
+    {
+      "label": "executor",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L32",
+      "id": "cms_contract_project_build_esm_executor",
+      "community": 4,
+      "norm_label": "executor"
+    },
+    {
+      "label": "outputs",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L33",
+      "id": "cms_contract_project_build_esm_outputs",
+      "community": 4,
+      "norm_label": "outputs"
+    },
+    {
+      "label": "options",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L34",
       "id": "cms_contract_project_build_esm_options",
-      "community": 1,
+      "community": 4,
       "norm_label": "options"
     },
     {
       "label": "main",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L28",
+      "source_location": "L35",
       "id": "cms_contract_project_options_main",
-      "community": 1,
+      "community": 4,
       "norm_label": "main"
     },
     {
       "label": "tsConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L29",
+      "source_location": "L36",
       "id": "cms_contract_project_options_tsconfig",
-      "community": 1,
+      "community": 4,
       "norm_label": "tsconfig"
     },
     {
       "label": "outputPath",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L30",
+      "source_location": "L37",
       "id": "cms_contract_project_options_outputpath",
-      "community": 1,
+      "community": 4,
       "norm_label": "outputpath"
     },
     {
       "label": "generatePackageJson",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L38",
       "id": "cms_contract_project_options_generatepackagejson",
-      "community": 1,
+      "community": 4,
       "norm_label": "generatepackagejson"
     },
     {
       "label": "assets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L32",
+      "source_location": "L39",
       "id": "cms_contract_project_options_assets",
-      "community": 1,
+      "community": 4,
       "norm_label": "assets"
     },
     {
       "label": "rootDir",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L33",
+      "source_location": "L40",
       "id": "cms_contract_project_options_rootdir",
-      "community": 1,
+      "community": 4,
       "norm_label": "rootdir"
     },
     {
       "label": "build:cjs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L43",
       "id": "cms_contract_project_targets_build_cjs",
-      "community": 1,
+      "community": 4,
       "norm_label": "build:cjs"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L44",
       "id": "cms_contract_project_build_cjs_executor",
-      "community": 1,
+      "community": 4,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L45",
       "id": "cms_contract_project_build_cjs_outputs",
-      "community": 1,
+      "community": 4,
       "norm_label": "outputs"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L46",
       "id": "cms_contract_project_build_cjs_options",
-      "community": 1,
+      "community": 4,
       "norm_label": "options"
     },
     {
       "label": "nx-release-publish",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L55",
       "id": "cms_contract_project_targets_nx_release_publish",
-      "community": 1,
+      "community": 2,
       "norm_label": "nx-release-publish"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L56",
       "id": "cms_contract_project_nx_release_publish_options",
-      "community": 1,
+      "community": 2,
       "norm_label": "options"
     },
     {
       "label": "packageRoot",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L57",
       "id": "cms_contract_project_options_packageroot",
-      "community": 1,
+      "community": 2,
       "norm_label": "packageroot"
     },
     {
       "label": "test",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L60",
       "id": "cms_contract_project_targets_test",
-      "community": 1,
+      "community": 4,
       "norm_label": "test"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L61",
       "id": "cms_contract_project_test_executor",
-      "community": 1,
+      "community": 4,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L62",
       "id": "cms_contract_project_test_outputs",
-      "community": 1,
+      "community": 4,
       "norm_label": "outputs"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L56",
+      "source_location": "L63",
       "id": "cms_contract_project_test_options",
-      "community": 1,
+      "community": 4,
       "norm_label": "options"
     },
     {
       "label": "jestConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L57",
+      "source_location": "L64",
       "id": "cms_contract_project_options_jestconfig",
-      "community": 1,
+      "community": 4,
       "norm_label": "jestconfig"
     },
     {
       "label": "lint",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L68",
       "id": "cms_contract_project_targets_lint",
-      "community": 1,
+      "community": 2,
       "norm_label": "lint"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L69",
       "id": "cms_contract_project_lint_executor",
-      "community": 1,
+      "community": 2,
       "norm_label": "executor"
     },
     {
       "label": "codegen",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L64",
+      "source_location": "L71",
       "id": "cms_contract_project_targets_codegen",
-      "community": 1,
+      "community": 2,
       "norm_label": "codegen"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L65",
-      "id": "cms_contract_project_codegen_executor",
-      "community": 1,
-      "norm_label": "executor"
-    },
-    {
-      "label": "options",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L66",
-      "id": "cms_contract_project_codegen_options",
-      "community": 1,
-      "norm_label": "options"
-    },
-    {
-      "label": "cwd",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L68",
-      "id": "cms_contract_project_options_cwd",
-      "community": 1,
-      "norm_label": "cwd"
-    },
-    {
-      "label": "codegen-lint",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L71",
-      "id": "cms_contract_project_targets_codegen_lint",
-      "community": 1,
-      "norm_label": "codegen-lint"
-    },
-    {
-      "label": "executor",
-      "file_type": "code",
-      "source_file": "project.json",
       "source_location": "L72",
-      "id": "cms_contract_project_codegen_lint_executor",
-      "community": 1,
+      "id": "cms_contract_project_codegen_executor",
+      "community": 2,
       "norm_label": "executor"
     },
     {
@@ -449,8 +449,44 @@
       "file_type": "code",
       "source_file": "project.json",
       "source_location": "L73",
+      "id": "cms_contract_project_codegen_options",
+      "community": 2,
+      "norm_label": "options"
+    },
+    {
+      "label": "cwd",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L75",
+      "id": "cms_contract_project_options_cwd",
+      "community": 2,
+      "norm_label": "cwd"
+    },
+    {
+      "label": "codegen-lint",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L78",
+      "id": "cms_contract_project_targets_codegen_lint",
+      "community": 2,
+      "norm_label": "codegen-lint"
+    },
+    {
+      "label": "executor",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L79",
+      "id": "cms_contract_project_codegen_lint_executor",
+      "community": 2,
+      "norm_label": "executor"
+    },
+    {
+      "label": "options",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L80",
       "id": "cms_contract_project_codegen_lint_options",
-      "community": 1,
+      "community": 2,
       "norm_label": "options"
     },
     {
@@ -459,7 +495,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L1",
       "id": "tsconfig_lib_cjs_json",
-      "community": 7,
+      "community": 8,
       "norm_label": "tsconfig.lib.cjs.json"
     },
     {
@@ -468,7 +504,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L2",
       "id": "cms_contract_tsconfig_lib_cjs_extends",
-      "community": 7,
+      "community": 8,
       "norm_label": "extends"
     },
     {
@@ -477,7 +513,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L3",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions",
-      "community": 7,
+      "community": 8,
       "norm_label": "compileroptions"
     },
     {
@@ -486,7 +522,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L4",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_module",
-      "community": 7,
+      "community": 8,
       "norm_label": "module"
     },
     {
@@ -495,7 +531,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L5",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_moduleresolution",
-      "community": 7,
+      "community": 8,
       "norm_label": "moduleresolution"
     },
     {
@@ -504,7 +540,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L6",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_verbatimmodulesyntax",
-      "community": 7,
+      "community": 8,
       "norm_label": "verbatimmodulesyntax"
     },
     {
@@ -513,7 +549,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L7",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_outdir",
-      "community": 7,
+      "community": 8,
       "norm_label": "outdir"
     },
     {
@@ -522,7 +558,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L8",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_declaration",
-      "community": 7,
+      "community": 8,
       "norm_label": "declaration"
     },
     {
@@ -531,7 +567,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L9",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_declarationmap",
-      "community": 7,
+      "community": 8,
       "norm_label": "declarationmap"
     },
     {
@@ -540,7 +576,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L10",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_types",
-      "community": 7,
+      "community": 8,
       "norm_label": "types"
     },
     {
@@ -549,7 +585,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L11",
       "id": "cms_contract_tsconfig_lib_cjs_compileroptions_rootdir",
-      "community": 7,
+      "community": 8,
       "norm_label": "rootdir"
     },
     {
@@ -558,7 +594,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L13",
       "id": "cms_contract_tsconfig_lib_cjs_exclude",
-      "community": 7,
+      "community": 8,
       "norm_label": "exclude"
     },
     {
@@ -567,7 +603,7 @@
       "source_file": "tsconfig.lib.cjs.json",
       "source_location": "L14",
       "id": "cms_contract_tsconfig_lib_cjs_include",
-      "community": 7,
+      "community": 8,
       "norm_label": "include"
     },
     {
@@ -576,7 +612,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L1",
       "id": "tsconfig_lib_esm_json",
-      "community": 8,
+      "community": 9,
       "norm_label": "tsconfig.lib.esm.json"
     },
     {
@@ -585,7 +621,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L2",
       "id": "cms_contract_tsconfig_lib_esm_extends",
-      "community": 8,
+      "community": 9,
       "norm_label": "extends"
     },
     {
@@ -594,7 +630,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L3",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions",
-      "community": 8,
+      "community": 9,
       "norm_label": "compileroptions"
     },
     {
@@ -603,7 +639,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L4",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_module",
-      "community": 8,
+      "community": 9,
       "norm_label": "module"
     },
     {
@@ -612,7 +648,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L5",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_moduleresolution",
-      "community": 8,
+      "community": 9,
       "norm_label": "moduleresolution"
     },
     {
@@ -621,7 +657,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L6",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_outdir",
-      "community": 8,
+      "community": 9,
       "norm_label": "outdir"
     },
     {
@@ -630,7 +666,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L7",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_declaration",
-      "community": 8,
+      "community": 9,
       "norm_label": "declaration"
     },
     {
@@ -639,7 +675,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L8",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_declarationmap",
-      "community": 8,
+      "community": 9,
       "norm_label": "declarationmap"
     },
     {
@@ -648,7 +684,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L9",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_inlinesources",
-      "community": 8,
+      "community": 9,
       "norm_label": "inlinesources"
     },
     {
@@ -657,7 +693,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L10",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_types",
-      "community": 8,
+      "community": 9,
       "norm_label": "types"
     },
     {
@@ -666,7 +702,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L11",
       "id": "cms_contract_tsconfig_lib_esm_compileroptions_rootdir",
-      "community": 8,
+      "community": 9,
       "norm_label": "rootdir"
     },
     {
@@ -675,7 +711,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L13",
       "id": "cms_contract_tsconfig_lib_esm_exclude",
-      "community": 8,
+      "community": 9,
       "norm_label": "exclude"
     },
     {
@@ -684,7 +720,7 @@
       "source_file": "tsconfig.lib.esm.json",
       "source_location": "L14",
       "id": "cms_contract_tsconfig_lib_esm_include",
-      "community": 8,
+      "community": 9,
       "norm_label": "include"
     },
     {
@@ -882,7 +918,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 12,
+      "community": 13,
       "norm_label": "tsconfig.json"
     },
     {
@@ -891,7 +927,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "cms_contract_tsconfig_extends",
-      "community": 12,
+      "community": 13,
       "norm_label": "extends"
     },
     {
@@ -900,7 +936,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "cms_contract_tsconfig_compileroptions",
-      "community": 12,
+      "community": 13,
       "norm_label": "compileroptions"
     },
     {
@@ -909,7 +945,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "cms_contract_tsconfig_compileroptions_module",
-      "community": 12,
+      "community": 13,
       "norm_label": "module"
     },
     {
@@ -918,7 +954,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "cms_contract_tsconfig_compileroptions_ignoredeprecations",
-      "community": 12,
+      "community": 13,
       "norm_label": "ignoredeprecations"
     },
     {
@@ -927,7 +963,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L7",
       "id": "cms_contract_tsconfig_files",
-      "community": 12,
+      "community": 13,
       "norm_label": "files"
     },
     {
@@ -936,7 +972,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "cms_contract_tsconfig_include",
-      "community": 12,
+      "community": 13,
       "norm_label": "include"
     },
     {
@@ -945,7 +981,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "cms_contract_tsconfig_references",
-      "community": 12,
+      "community": 13,
       "norm_label": "references"
     },
     {
@@ -1062,7 +1098,7 @@
       "source_file": "jest.config.ts",
       "source_location": "L1",
       "id": "jest_config_ts",
-      "community": 13,
+      "community": 14,
       "norm_label": "jest.config.ts"
     },
     {
@@ -1071,7 +1107,7 @@
       "source_file": "src/index.ts",
       "source_location": "L1",
       "id": "src_index_ts",
-      "community": 5,
+      "community": 6,
       "norm_label": "index.ts"
     },
     {
@@ -1080,7 +1116,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L1",
       "id": "src_lib_block_content_function_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "block-content.function.ts"
     },
     {
@@ -1089,7 +1125,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L7",
       "id": "lib_block_content_function_blockjsonof",
-      "community": 6,
+      "community": 7,
       "norm_label": "blockjsonof()"
     },
     {
@@ -1098,7 +1134,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L19",
       "id": "lib_block_content_function_stringsof",
-      "community": 6,
+      "community": 7,
       "norm_label": "stringsof()"
     },
     {
@@ -1107,7 +1143,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L24",
       "id": "lib_block_content_function_stringfieldof",
-      "community": 6,
+      "community": 7,
       "norm_label": "stringfieldof()"
     },
     {
@@ -1116,7 +1152,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L30",
       "id": "lib_block_content_function_flagfieldof",
-      "community": 6,
+      "community": 7,
       "norm_label": "flagfieldof()"
     },
     {
@@ -1125,7 +1161,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L35",
       "id": "lib_block_content_function_idfieldof",
-      "community": 6,
+      "community": 7,
       "norm_label": "idfieldof()"
     },
     {
@@ -1134,7 +1170,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L41",
       "id": "lib_block_content_function_linktypefieldof",
-      "community": 6,
+      "community": 7,
       "norm_label": "linktypefieldof()"
     },
     {
@@ -1143,7 +1179,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L48",
       "id": "lib_block_content_function_buttonofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "buttonofcontent()"
     },
     {
@@ -1152,7 +1188,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L62",
       "id": "lib_block_content_function_listofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "listofcontent()"
     },
     {
@@ -1161,7 +1197,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L67",
       "id": "lib_block_content_function_imagesofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "imagesofcontent()"
     },
     {
@@ -1170,7 +1206,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L75",
       "id": "lib_block_content_function_titledofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "titledofcontent()"
     },
     {
@@ -1179,7 +1215,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L80",
       "id": "lib_block_content_function_filledor",
-      "community": 6,
+      "community": 7,
       "norm_label": "filledor()"
     },
     {
@@ -1188,7 +1224,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L85",
       "id": "lib_block_content_function_prosconsofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "prosconsofcontent()"
     },
     {
@@ -1197,7 +1233,7 @@
       "source_file": "src/lib/block-content.function.ts",
       "source_location": "L98",
       "id": "lib_block_content_function_itemlinkofcontent",
-      "community": 6,
+      "community": 7,
       "norm_label": "itemlinkofcontent()"
     },
     {
@@ -1206,7 +1242,7 @@
       "source_file": "src/lib/content-body.function.spec.ts",
       "source_location": "L1",
       "id": "src_lib_content_body_function_spec_ts",
-      "community": 5,
+      "community": 6,
       "norm_label": "content-body.function.spec.ts"
     },
     {
@@ -1215,7 +1251,7 @@
       "source_file": "src/lib/content-body.function.spec.ts",
       "source_location": "L6",
       "id": "lib_content_body_function_spec_blocks",
-      "community": 5,
+      "community": 6,
       "norm_label": "blocks"
     },
     {
@@ -1224,7 +1260,7 @@
       "source_file": "src/lib/content-body.function.spec.ts",
       "source_location": "L15",
       "id": "lib_content_body_function_spec_body",
-      "community": 5,
+      "community": 6,
       "norm_label": "body"
     },
     {
@@ -1233,7 +1269,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L1",
       "id": "src_lib_site_page_function_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "site-page.function.ts"
     },
     {
@@ -1242,7 +1278,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L5",
       "id": "lib_site_page_function_isitecontentsentry",
-      "community": 2,
+      "community": 1,
       "norm_label": "isitecontentsentry"
     },
     {
@@ -1251,7 +1287,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L11",
       "id": "lib_site_page_function_isiteredirect",
-      "community": 2,
+      "community": 1,
       "norm_label": "isiteredirect"
     },
     {
@@ -1260,7 +1296,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L18",
       "id": "lib_site_page_function_isiteredirectanswer",
-      "community": 2,
+      "community": 1,
       "norm_label": "isiteredirectanswer"
     },
     {
@@ -1269,7 +1305,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L23",
       "id": "lib_site_page_function_redirect_status",
-      "community": 2,
+      "community": 1,
       "norm_label": "redirect_status"
     },
     {
@@ -1278,7 +1314,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L28",
       "id": "lib_site_page_function_html_entities",
-      "community": 2,
+      "community": 1,
       "norm_label": "html_entities"
     },
     {
@@ -1287,7 +1323,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L41",
       "id": "lib_site_page_function_sitepathof",
-      "community": 2,
+      "community": 1,
       "norm_label": "sitepathof()"
     },
     {
@@ -1296,7 +1332,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L54",
       "id": "lib_site_page_function_withouttags",
-      "community": 2,
+      "community": 1,
       "norm_label": "withouttags()"
     },
     {
@@ -1305,7 +1341,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L69",
       "id": "lib_site_page_function_plaintextof",
-      "community": 2,
+      "community": 1,
       "norm_label": "plaintextof()"
     },
     {
@@ -1314,7 +1350,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L78",
       "id": "lib_site_page_function_sitecontentsof",
-      "community": 2,
+      "community": 1,
       "norm_label": "sitecontentsof()"
     },
     {
@@ -1323,7 +1359,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L89",
       "id": "lib_site_page_function_siteredirectof",
-      "community": 2,
+      "community": 1,
       "norm_label": "siteredirectof()"
     },
     {
@@ -1332,7 +1368,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L99",
       "id": "lib_site_page_function_tsiteredirectsanswer",
-      "community": 2,
+      "community": 1,
       "norm_label": "tsiteredirectsanswer"
     },
     {
@@ -1341,7 +1377,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L108",
       "id": "lib_site_page_function_cachedsiteredirects",
-      "community": 2,
+      "community": 1,
       "norm_label": "cachedsiteredirects()"
     },
     {
@@ -1350,7 +1386,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L126",
       "id": "lib_site_page_function_istyletag",
-      "community": 2,
+      "community": 1,
       "norm_label": "istyletag"
     },
     {
@@ -1359,7 +1395,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L132",
       "id": "lib_site_page_function_style_tags",
-      "community": 2,
+      "community": 1,
       "norm_label": "style_tags"
     },
     {
@@ -1368,7 +1404,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L139",
       "id": "lib_site_page_function_styleattributeof",
-      "community": 2,
+      "community": 1,
       "norm_label": "styleattributeof()"
     },
     {
@@ -1377,7 +1413,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L149",
       "id": "lib_site_page_function_tagsofstyle",
-      "community": 2,
+      "community": 1,
       "norm_label": "tagsofstyle()"
     },
     {
@@ -1386,7 +1422,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L167",
       "id": "lib_site_page_function_isspanopening",
-      "community": 2,
+      "community": 1,
       "norm_label": "isspanopening()"
     },
     {
@@ -1395,7 +1431,7 @@
       "source_file": "src/lib/site-page.function.ts",
       "source_location": "L177",
       "id": "lib_site_page_function_sitehtmlof",
-      "community": 2,
+      "community": 1,
       "norm_label": "sitehtmlof()"
     },
     {
@@ -1404,7 +1440,7 @@
       "source_file": "src/lib/content-item-status.spec.ts",
       "source_location": "L1",
       "id": "src_lib_content_item_status_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "content-item-status.spec.ts"
     },
     {
@@ -1413,7 +1449,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L1",
       "id": "src_lib_block_model_ts",
-      "community": 5,
+      "community": 6,
       "norm_label": "block.model.ts"
     },
     {
@@ -1422,7 +1458,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L5",
       "id": "lib_block_model_eblocktype",
-      "community": 2,
+      "community": 6,
       "norm_label": "eblocktype"
     },
     {
@@ -1431,7 +1467,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L24",
       "id": "lib_block_model_elinktype",
-      "community": 6,
+      "community": 7,
       "norm_label": "elinktype"
     },
     {
@@ -1440,7 +1476,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L34",
       "id": "lib_block_model_base",
-      "community": 5,
+      "community": 6,
       "norm_label": "base"
     },
     {
@@ -1449,7 +1485,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L41",
       "id": "lib_block_model_proscons",
-      "community": 5,
+      "community": 6,
       "norm_label": "proscons"
     },
     {
@@ -1458,7 +1494,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L48",
       "id": "lib_block_model_image",
-      "community": 5,
+      "community": 6,
       "norm_label": "image"
     },
     {
@@ -1467,7 +1503,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L53",
       "id": "lib_block_model_note",
-      "community": 5,
+      "community": 6,
       "norm_label": "note"
     },
     {
@@ -1476,7 +1512,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L58",
       "id": "lib_block_model_accordion",
-      "community": 5,
+      "community": 6,
       "norm_label": "accordion"
     },
     {
@@ -1485,7 +1521,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L63",
       "id": "lib_block_model_button",
-      "community": 5,
+      "community": 6,
       "norm_label": "button"
     },
     {
@@ -1494,7 +1530,7 @@
       "source_file": "src/lib/block.model.ts",
       "source_location": "L73",
       "id": "lib_block_model_contentitemlink",
-      "community": 5,
+      "community": 6,
       "norm_label": "contentitemlink"
     },
     {
@@ -1503,7 +1539,7 @@
       "source_file": "src/lib/block-content.function.spec.ts",
       "source_location": "L1",
       "id": "src_lib_block_content_function_spec_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "block-content.function.spec.ts"
     },
     {
@@ -1512,7 +1548,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L1",
       "id": "src_lib_content_item_status_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "content-item-status.ts"
     },
     {
@@ -1521,7 +1557,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L4",
       "id": "lib_content_item_status_econtentitemstatus",
-      "community": 2,
+      "community": 1,
       "norm_label": "econtentitemstatus"
     },
     {
@@ -1530,7 +1566,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L11",
       "id": "lib_content_item_status_content_item_status_contract",
-      "community": 2,
+      "community": 1,
       "norm_label": "content_item_status_contract"
     },
     {
@@ -1539,7 +1575,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L18",
       "id": "lib_content_item_status_eredirecttype",
-      "community": 2,
+      "community": 1,
       "norm_label": "eredirecttype"
     },
     {
@@ -1548,7 +1584,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L23",
       "id": "lib_content_item_status_contractredirecttypeof",
-      "community": 2,
+      "community": 1,
       "norm_label": "contractredirecttypeof()"
     },
     {
@@ -1557,7 +1593,7 @@
       "source_file": "src/lib/content-item-status.ts",
       "source_location": "L28",
       "id": "lib_content_item_status_redirecttypeofcontract",
-      "community": 2,
+      "community": 1,
       "norm_label": "redirecttypeofcontract()"
     },
     {
@@ -1566,7 +1602,7 @@
       "source_file": "src/lib/content-body.function.ts",
       "source_location": "L1",
       "id": "src_lib_content_body_function_ts",
-      "community": 5,
+      "community": 6,
       "norm_label": "content-body.function.ts"
     },
     {
@@ -1575,7 +1611,7 @@
       "source_file": "src/lib/content-body.function.ts",
       "source_location": "L3",
       "id": "lib_content_body_function_block_types",
-      "community": 5,
+      "community": 6,
       "norm_label": "block_types"
     },
     {
@@ -1584,7 +1620,7 @@
       "source_file": "src/lib/content-body.function.ts",
       "source_location": "L5",
       "id": "lib_content_body_function_isblock",
-      "community": 5,
+      "community": 6,
       "norm_label": "isblock()"
     },
     {
@@ -1593,7 +1629,7 @@
       "source_file": "src/lib/content-body.function.ts",
       "source_location": "L20",
       "id": "lib_content_body_function_parsecontentbody",
-      "community": 5,
+      "community": 6,
       "norm_label": "parsecontentbody()"
     },
     {
@@ -1602,7 +1638,7 @@
       "source_file": "src/lib/content-body.function.ts",
       "source_location": "L32",
       "id": "lib_content_body_function_serializecontentbody",
-      "community": 5,
+      "community": 6,
       "norm_label": "serializecontentbody()"
     },
     {
@@ -1611,7 +1647,7 @@
       "source_file": "src/lib/site-page.function.spec.ts",
       "source_location": "L1",
       "id": "src_lib_site_page_function_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "site-page.function.spec.ts"
     },
     {
@@ -1620,7 +1656,7 @@
       "source_file": "src/lib/site-page.function.spec.ts",
       "source_location": "L14",
       "id": "lib_site_page_function_spec_redirects",
-      "community": 2,
+      "community": 1,
       "norm_label": "redirects"
     },
     {
@@ -1629,7 +1665,7 @@
       "source_file": "src/lib/site-page.function.spec.ts",
       "source_location": "L21",
       "id": "lib_site_page_function_spec_blocks",
-      "community": 2,
+      "community": 1,
       "norm_label": "blocks"
     },
     {
@@ -1638,7 +1674,7 @@
       "source_file": "src/lib/site-page.function.spec.ts",
       "source_location": "L60",
       "id": "lib_site_page_function_spec_answer",
-      "community": 2,
+      "community": 1,
       "norm_label": "answer"
     },
     {
@@ -1647,7 +1683,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L1",
       "id": "src_lib_gen_rt_cms_v1_media_pb_ts",
-      "community": 4,
+      "community": 5,
       "norm_label": "media_pb.ts"
     },
     {
@@ -1656,7 +1692,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L14",
       "id": "v1_media_pb_file_rt_cms_v1_media",
-      "community": 4,
+      "community": 5,
       "norm_label": "file_rt_cms_v1_media"
     },
     {
@@ -1665,7 +1701,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L27",
       "id": "v1_media_pb_mediafile",
-      "community": 4,
+      "community": 5,
       "norm_label": "mediafile"
     },
     {
@@ -1674,7 +1710,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L81",
       "id": "v1_media_pb_mediafileschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "mediafileschema"
     },
     {
@@ -1683,7 +1719,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L88",
       "id": "v1_media_pb_mediacopy",
-      "community": 4,
+      "community": 5,
       "norm_label": "mediacopy"
     },
     {
@@ -1692,7 +1728,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L104",
       "id": "v1_media_pb_mediacopyschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "mediacopyschema"
     },
     {
@@ -1701,7 +1737,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L113",
       "id": "v1_media_pb_listfilesrequest",
-      "community": 4,
+      "community": 5,
       "norm_label": "listfilesrequest"
     },
     {
@@ -1710,7 +1746,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L139",
       "id": "v1_media_pb_listfilesrequestschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "listfilesrequestschema"
     },
     {
@@ -1719,7 +1755,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L144",
       "id": "v1_media_pb_listfilesresponse",
-      "community": 4,
+      "community": 5,
       "norm_label": "listfilesresponse"
     },
     {
@@ -1728,7 +1764,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L160",
       "id": "v1_media_pb_listfilesresponseschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "listfilesresponseschema"
     },
     {
@@ -1737,7 +1773,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L169",
       "id": "v1_media_pb_uploadfilerequest",
-      "community": 4,
+      "community": 5,
       "norm_label": "uploadfilerequest"
     },
     {
@@ -1746,7 +1782,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L190",
       "id": "v1_media_pb_uploadfilerequestschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "uploadfilerequestschema"
     },
     {
@@ -1755,7 +1791,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L195",
       "id": "v1_media_pb_uploadfileresponse",
-      "community": 4,
+      "community": 5,
       "norm_label": "uploadfileresponse"
     },
     {
@@ -1764,7 +1800,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L206",
       "id": "v1_media_pb_uploadfileresponseschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "uploadfileresponseschema"
     },
     {
@@ -1773,7 +1809,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L211",
       "id": "v1_media_pb_deletefilerequest",
-      "community": 4,
+      "community": 5,
       "norm_label": "deletefilerequest"
     },
     {
@@ -1782,7 +1818,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L222",
       "id": "v1_media_pb_deletefilerequestschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "deletefilerequestschema"
     },
     {
@@ -1791,7 +1827,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L227",
       "id": "v1_media_pb_deletefileresponse",
-      "community": 4,
+      "community": 5,
       "norm_label": "deletefileresponse"
     },
     {
@@ -1800,7 +1836,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L233",
       "id": "v1_media_pb_deletefileresponseschema",
-      "community": 4,
+      "community": 5,
       "norm_label": "deletefileresponseschema"
     },
     {
@@ -1809,7 +1845,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/media_pb.ts",
       "source_location": "L242",
       "id": "v1_media_pb_cmsmediaservice",
-      "community": 4,
+      "community": 5,
       "norm_label": "cmsmediaservice"
     },
     {
@@ -2934,7 +2970,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/cms_pb.ts",
       "source_location": "L1550",
       "id": "v1_cms_pb_contentitemstatus",
-      "community": 2,
+      "community": 1,
       "norm_label": "contentitemstatus"
     },
     {
@@ -2952,7 +2988,7 @@
       "source_file": "src/lib/gen/rt/cms/v1/cms_pb.ts",
       "source_location": "L1580",
       "id": "v1_cms_pb_redirecttype",
-      "community": 2,
+      "community": 1,
       "norm_label": "redirecttype"
     },
     {
@@ -2988,7 +3024,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 11,
+      "community": 12,
       "norm_label": "readme.md"
     },
     {
@@ -2997,7 +3033,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "cms_contract_readme_rt_tools_cms_contract",
-      "community": 11,
+      "community": 12,
       "norm_label": "@rt-tools/cms-contract"
     },
     {
@@ -3006,7 +3042,7 @@
       "source_file": "README.md",
       "source_location": "L9",
       "id": "cms_contract_readme_the_body_of_a_page",
-      "community": 11,
+      "community": 12,
       "norm_label": "the body of a page"
     },
     {
@@ -3015,7 +3051,7 @@
       "source_file": "README.md",
       "source_location": "L14",
       "id": "cms_contract_readme_codeblock_1",
-      "community": 11,
+      "community": 12,
       "norm_label": "code:ts (import { eblocktype, parsecontentbody, serializecontentbody )"
     },
     {
@@ -3024,7 +3060,7 @@
       "source_file": "README.md",
       "source_location": "L25",
       "id": "cms_contract_readme_the_site_page",
-      "community": 11,
+      "community": 12,
       "norm_label": "the site page"
     },
     {
@@ -3033,7 +3069,7 @@
       "source_file": "README.md",
       "source_location": "L27",
       "id": "cms_contract_readme_codeblock_2",
-      "community": 11,
+      "community": 12,
       "norm_label": "code:ts (import { cachedsiteredirects, sitecontentsof, sitehtmlof, si)"
     },
     {
@@ -3042,7 +3078,7 @@
       "source_file": "README.md",
       "source_location": "L38",
       "id": "cms_contract_readme_the_connect_contract",
-      "community": 11,
+      "community": 12,
       "norm_label": "the connect contract"
     },
     {
@@ -3051,7 +3087,7 @@
       "source_file": "README.md",
       "source_location": "L48",
       "id": "cms_contract_readme_codeblock_3",
-      "community": 11,
+      "community": 12,
       "norm_label": "code:ts (import { createclient } from '@connectrpc/connect';)"
     }
   ],
@@ -3193,6 +3229,16 @@
       "source_location": "L24",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
+      "target": "cms_contract_project_targets_verify",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L31",
+      "weight": 1.0,
+      "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_build_esm",
       "confidence_score": 1.0
     },
@@ -3200,7 +3246,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L43",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_build_cjs",
@@ -3210,7 +3256,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_nx_release_publish",
@@ -3220,7 +3266,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L60",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_test",
@@ -3230,7 +3276,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L68",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_lint",
@@ -3240,7 +3286,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L64",
+      "source_location": "L71",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_codegen",
@@ -3250,7 +3296,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L71",
+      "source_location": "L78",
       "weight": 1.0,
       "source": "cms_contract_project_targets",
       "target": "cms_contract_project_targets_codegen_lint",
@@ -3310,7 +3356,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L67",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "cms_contract_project_verify_options",
+      "target": "cms_contract_project_options_command",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L74",
       "weight": 1.0,
       "source": "cms_contract_project_codegen_options",
       "target": "cms_contract_project_options_command",
@@ -3320,7 +3376,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L74",
+      "source_location": "L81",
       "weight": 1.0,
       "source": "cms_contract_project_codegen_lint_options",
       "target": "cms_contract_project_options_command",
@@ -3332,6 +3388,36 @@
       "source_file": "project.json",
       "source_location": "L25",
       "weight": 1.0,
+      "source": "cms_contract_project_targets_verify",
+      "target": "cms_contract_project_verify_executor",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "cms_contract_project_targets_verify",
+      "target": "cms_contract_project_verify_dependson",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L27",
+      "weight": 1.0,
+      "source": "cms_contract_project_targets_verify",
+      "target": "cms_contract_project_verify_options",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L32",
+      "weight": 1.0,
       "source": "cms_contract_project_targets_build_esm",
       "target": "cms_contract_project_build_esm_executor",
       "confidence_score": 1.0
@@ -3340,7 +3426,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L26",
+      "source_location": "L33",
       "weight": 1.0,
       "source": "cms_contract_project_targets_build_esm",
       "target": "cms_contract_project_build_esm_outputs",
@@ -3350,7 +3436,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L27",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "cms_contract_project_targets_build_esm",
       "target": "cms_contract_project_build_esm_options",
@@ -3360,7 +3446,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L28",
+      "source_location": "L35",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_main",
@@ -3370,7 +3456,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L29",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_tsconfig",
@@ -3380,7 +3466,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L30",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_outputpath",
@@ -3390,7 +3476,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_generatepackagejson",
@@ -3400,7 +3486,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L32",
+      "source_location": "L39",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_assets",
@@ -3410,7 +3496,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L33",
+      "source_location": "L40",
       "weight": 1.0,
       "source": "cms_contract_project_build_esm_options",
       "target": "cms_contract_project_options_rootdir",
@@ -3420,7 +3506,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L40",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_main",
@@ -3430,7 +3516,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L41",
+      "source_location": "L48",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_tsconfig",
@@ -3440,7 +3526,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L58",
+      "source_location": "L65",
       "weight": 1.0,
       "source": "cms_contract_project_test_options",
       "target": "cms_contract_project_options_tsconfig",
@@ -3450,7 +3536,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L42",
+      "source_location": "L49",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_outputpath",
@@ -3460,7 +3546,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L43",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_generatepackagejson",
@@ -3470,7 +3556,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L44",
+      "source_location": "L51",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_assets",
@@ -3480,7 +3566,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L45",
+      "source_location": "L52",
       "weight": 1.0,
       "source": "cms_contract_project_build_cjs_options",
       "target": "cms_contract_project_options_rootdir",
@@ -3490,7 +3576,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L44",
       "weight": 1.0,
       "source": "cms_contract_project_targets_build_cjs",
       "target": "cms_contract_project_build_cjs_executor",
@@ -3500,7 +3586,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L45",
       "weight": 1.0,
       "source": "cms_contract_project_targets_build_cjs",
       "target": "cms_contract_project_build_cjs_outputs",
@@ -3510,7 +3596,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L46",
       "weight": 1.0,
       "source": "cms_contract_project_targets_build_cjs",
       "target": "cms_contract_project_build_cjs_options",
@@ -3520,7 +3606,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L56",
       "weight": 1.0,
       "source": "cms_contract_project_targets_nx_release_publish",
       "target": "cms_contract_project_nx_release_publish_options",
@@ -3530,7 +3616,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L50",
+      "source_location": "L57",
       "weight": 1.0,
       "source": "cms_contract_project_nx_release_publish_options",
       "target": "cms_contract_project_options_packageroot",
@@ -3540,7 +3626,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "cms_contract_project_targets_test",
       "target": "cms_contract_project_test_executor",
@@ -3550,7 +3636,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "cms_contract_project_targets_test",
       "target": "cms_contract_project_test_outputs",
@@ -3560,7 +3646,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L56",
+      "source_location": "L63",
       "weight": 1.0,
       "source": "cms_contract_project_targets_test",
       "target": "cms_contract_project_test_options",
@@ -3570,7 +3656,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L57",
+      "source_location": "L64",
       "weight": 1.0,
       "source": "cms_contract_project_test_options",
       "target": "cms_contract_project_options_jestconfig",
@@ -3580,7 +3666,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L62",
+      "source_location": "L69",
       "weight": 1.0,
       "source": "cms_contract_project_targets_lint",
       "target": "cms_contract_project_lint_executor",
@@ -3590,7 +3676,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L65",
+      "source_location": "L72",
       "weight": 1.0,
       "source": "cms_contract_project_targets_codegen",
       "target": "cms_contract_project_codegen_executor",
@@ -3600,7 +3686,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L66",
+      "source_location": "L73",
       "weight": 1.0,
       "source": "cms_contract_project_targets_codegen",
       "target": "cms_contract_project_codegen_options",
@@ -3610,7 +3696,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L68",
+      "source_location": "L75",
       "weight": 1.0,
       "source": "cms_contract_project_codegen_options",
       "target": "cms_contract_project_options_cwd",
@@ -3620,7 +3706,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L75",
+      "source_location": "L82",
       "weight": 1.0,
       "source": "cms_contract_project_codegen_lint_options",
       "target": "cms_contract_project_options_cwd",
@@ -3630,7 +3716,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L72",
+      "source_location": "L79",
       "weight": 1.0,
       "source": "cms_contract_project_targets_codegen_lint",
       "target": "cms_contract_project_codegen_lint_executor",
@@ -3640,7 +3726,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L73",
+      "source_location": "L80",
       "weight": 1.0,
       "source": "cms_contract_project_targets_codegen_lint",
       "target": "cms_contract_project_codegen_lint_options",
@@ -7228,5 +7314,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "75a2b88d5ccea8f412dc77132386460ab96ba72a"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

@@ -1,3 +1,7 @@
+## [0.4.2](https://github.com/Eyhenij/rt-tools/compare/rt-utils%400.4.1...rt-utils%400.4.2) (2026-12-09)
+
+- **RT-3481** Находки oxlint в utils, core и ките: isNil, приведения, схема графиков через anyOf ([#3515](https://github.com/Eyhenij/rt-tools/pull/3515))
+
 ## [0.4.1](https://github.com/nickmdf/rt-tools/compare/rt-utils@0.4.0...rt-utils@0.4.1) (2026-10-10)
 
 ### Features

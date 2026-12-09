@@ -1,4 +1,4 @@
-<!-- rt-kit v0.47.0 · pitfalls/epic-flow.md · 3cf2d9ecef68 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.48.0 · pitfalls/epic-flow.md · 3cf2d9ecef68 · правится надстройкой, не здесь -->
 # Epics — how it works here — cold part
 
 What the rule `epic-flow` handed over when cut to its statements, every article whole.

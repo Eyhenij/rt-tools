@@ -18,7 +18,7 @@ import { PublicOperation } from '@rt/message-bus-api/access/util';
 import { PrismaService } from '@rt/message-bus-api/persistence/data-access';
 import { findTreeClash, IStoredInvite, ITreeClash, findInviteByHash, redeemInvite } from '@rt/message-bus-api/trees/data-access';
 import { inviteCodeHash, inviteUsable, issueTreeToken, treeTokenHash } from '@rt/message-bus-api/trees/util';
-import { IEnrollGranted } from '@rt-tools/agent-kit/cargo';
+import { IEnrollGranted } from '@rt-tools/agent-kit-cargo';
 import { ERefusal, refusalBody } from '@rt/message-bus-common';
 
 /** Запрос, каким его видит операция: тело уже разобрано каркасом, а ключ клиента берётся здесь. */

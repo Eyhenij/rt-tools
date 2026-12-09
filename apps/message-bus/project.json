@@ -4,7 +4,14 @@
   "sourceRoot": "apps/message-bus/src",
   "projectType": "application",
   "tags": ["scope:api-app"],
+  "implicitDependencies": ["message-bus-schema"],
   "targets": {
+    "schema-drift": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "bash prisma/schema-drift.sh"
+      }
+    },
     "build": {
       "executor": "nx:run-commands",
       "outputs": ["{workspaceRoot}/dist/apps/message-bus"],

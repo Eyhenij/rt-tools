@@ -1,4 +1,4 @@
-// rt-kit v0.47.0 · task-flow/measure/design.mjs · 139e48fa5175 · правится надстройкой, не здесь
+// rt-kit v0.48.0 · task-flow/measure/design.mjs · 139e48fa5175 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan text: plan.md of the newest commit that added or changed it. `gaps` is the list of the
