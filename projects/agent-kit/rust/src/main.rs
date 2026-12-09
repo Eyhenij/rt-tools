@@ -103,7 +103,8 @@ fn main() -> ExitCode {
             let mut raw = String::new();
             if rest.first() != Some(&"--probe") { let _ = std::io::stdin().read_to_string(&mut raw); }
             // A decider that panics lets the call through: the suite proves it under the harness.
-            if std::env::var("RT_KIT_TEST").as_deref() == Ok("1") && std::env::var_os("RT_KIT_PANIC").is_some() {
+            // The probe answers even then: a panicking probe hands the call to node, and the suite would judge node.
+            if rest.first() != Some(&"--probe") && std::env::var("RT_KIT_TEST").as_deref() == Ok("1") && std::env::var_os("RT_KIT_PANIC").is_some() {
                 panic!("made to panic under RT_KIT_TEST");
             }
             let decide_cli::Said(out, err, code) = decide_cli::run(rest, &raw);

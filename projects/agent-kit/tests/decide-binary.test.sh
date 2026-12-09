@@ -238,8 +238,10 @@ report "SC-AK-2477 the event stderr takes the error stream and the code 2" "$sam
 both git-guard-main.sh commit "$MAIN_DENY" '{}' SubagentStop
 report "SC-AK-2478 the end of a helper's turn takes the block form" "$same|$code|${out:0:12}" 'same|1|{"decision":'
 
-RT_KIT_PANIC=1 dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
-report "SC-AK-2479 a panic of the decider lets the action through" "$code|$out" "0|"
+# Своя пустая TMPDIR: пометки пробы нет, проба идёт под паникой каждый раз, а не только на холодной машине.
+mkdir -p "$TMP/panic"
+TMPDIR="$TMP/panic/" RT_KIT_PANIC=1 dec "$NEW" git-guard-main.sh commit "$MAIN_DENY"
+report "SC-AK-2479 a panic of the decider lets the action through" "$code|$out|$starts|$(ls "$TMP/panic" | grep -c '^rt-kit-probe-decide-')" "0||0|1"
 
 # SC-AK-2481 — запись отказа и вопроса: наблюдения те же, что писал decide.sh коммита начала.
 notes() {
