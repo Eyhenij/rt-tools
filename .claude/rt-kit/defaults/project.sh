@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · defaults/project.sh · 247f9ceec41a · правится надстройкой, не здесь
+# rt-kit v0.50.0 · defaults/project.sh · 247f9ceec41a · правится надстройкой, не здесь
 # Tree profile: what checks an edit here and what counts as reinvention.
 #
 # The package default. Everything the trees of this workshop have in common lives here: the Nx

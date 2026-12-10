@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · samples/tasks/_template/grill.md · 76a04a5b9c22 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · samples/tasks/_template/grill.md · 76a04a5b9c22 · правится надстройкой, не здесь -->
 # Grill
 
 <Work begun from cargo that arrived names its records here — by full keys, as the intake reading

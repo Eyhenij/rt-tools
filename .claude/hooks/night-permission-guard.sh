@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/night-permission-guard.sh · f66be5ff62ce · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/night-permission-guard.sh · f66be5ff62ce · правится надстройкой, не здесь
 # rt-hook: PermissionRequest
 # Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/night-call.sh, hooks/time-limit.sh
 #

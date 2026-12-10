@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · laws/epics.md · ce919f9141b7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · laws/epics.md · ce919f9141b7 · правится надстройкой, не здесь -->
 # Law on epics
 
 The law sets how a series of tasks is conducted as one piece of work: declared, ordered, taken task by

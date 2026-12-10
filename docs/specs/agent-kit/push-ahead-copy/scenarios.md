@@ -115,3 +115,22 @@ Then while it runs the git directory holds its number, and after each of the thr
 gone
 
 Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
+
+### SC-AK-2551 — an edit inside the copy under a live set is refused with the number of the set
+
+Given a copy whose git directory names a live process of the set, the session's copy or a second one
+When Edit, MultiEdit, Write, NotebookEdit or the file creation of WebStorm names a path inside the copy,
+a file not yet made included
+Then the call is refused, and the refusal names the process, the path and the moves: wait for the
+notice, or stop the run
+
+Covered: `projects/agent-kit/tests/push-ahead-edit-guard.test.sh`.
+
+### SC-AK-2552 — an edit the set does not count, or with no live set, passes
+
+Given a copy with a live set, and a copy whose number is dead, names a foreign process or is absent
+When an edit names a path outside the copy, a path git ignores, a record of observations, or any
+path of the copy without a live set; or the tool is not an edit tool
+Then the call passes
+
+Covered: `projects/agent-kit/tests/push-ahead-edit-guard.test.sh`.

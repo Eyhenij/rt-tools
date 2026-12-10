@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/plan-drift.mjs · ae077141a879 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/plan-drift.mjs · 96edabc56f6a · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *
@@ -262,6 +262,8 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
+/** The verdict the last line of a role answer carries: diff, plan and `match` or `drift`. */
+const verdictOf = (record) => String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
 const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
@@ -275,7 +277,7 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
         }
         const k = [...seen.values()][0];
         if (!k || seen.size !== k) continue;
-        const verdict = String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
+        const verdict = verdictOf(record);
         if (!verdict || verdict[1] !== diff || verdict[2] !== hash) continue;
         if (verdict[3] !== 'match') return { text: 'роль нашла правку мимо плана: пересмотр или откат', pending: false };
         return cause && !REMOVED.test(String(record.answer)) ? { text: `роль не сказала, как снята причина плана — ${prompt}`, pending: false } : null;
