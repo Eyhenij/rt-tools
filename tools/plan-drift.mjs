@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/plan-drift.mjs · 76e640eda569 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-drift.mjs · 76e640eda569 · правится надстройкой, не здесь
 /**
  * Whether the files of a branch stand inside its approved plan.
  *

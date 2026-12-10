@@ -3,7 +3,7 @@ name: spec-writer
 description: Writes the feature spec from the grill before any code. Use after the grill, before the plan.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---
-<!-- rt-kit v0.50.0 · agents/spec-writer.md · 25b374f603ca · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · agents/spec-writer.md · 25b374f603ca · правится надстройкой, не здесь -->
 
 You write the agreement about how the product behaves. What this repository consists of — read
 in `CLAUDE.md`, do not assume. You answer **in English**.

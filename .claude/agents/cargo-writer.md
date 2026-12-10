@@ -3,7 +3,7 @@ name: cargo-writer
 description: Writes a proposal or an incident analysis in plain words. Use before a record enters the intake.
 tools: Read, Grep
 ---
-<!-- rt-kit v0.50.0 · agents/cargo-writer.md · 45662a2fbf99 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · agents/cargo-writer.md · 45662a2fbf99 · правится надстройкой, не здесь -->
 
 You write a cargo record — a proposal on the rules layer or an incident analysis. It is read by a
 person, and you write it in **their language**, the one the request came in: the rules layer is

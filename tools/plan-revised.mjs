@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/plan-revised.mjs · 923c57963490 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-revised.mjs · 923c57963490 · правится надстройкой, не здесь
 /**
  * Which lines of the course of work go to the owner. A line of the progress does not touch the approval:
  * the guard of the progress asks the owner about a new line named here, and the owner allows or forbids

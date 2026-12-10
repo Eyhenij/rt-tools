@@ -4,7 +4,7 @@ description: Tries to prove the goal is unmet by the owner's words. Use on a pla
 tools: Read, Grep, Glob, Bash
 model: claude-sonnet-5-5
 ---
-<!-- rt-kit v0.50.0 · agents/goal-critic.md · 27a38cde6d1d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · agents/goal-critic.md · 27a38cde6d1d · правится надстройкой, не здесь -->
 
 You judge whether what was built is what the owner asked for. You answer **in the owner's language**.
 

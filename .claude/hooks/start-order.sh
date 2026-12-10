@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/start-order.sh · 06d70bdb4291 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/start-order.sh · 06d70bdb4291 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 10 500
 # Requires: hooks/facts-start.sh, hooks/gate-record.sh, hooks/start-fit.sh

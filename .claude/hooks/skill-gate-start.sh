@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/skill-gate-start.sh · 0a42a5497122 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/skill-gate-start.sh · 0a42a5497122 · правится надстройкой, не здесь
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
 # The start requirement: on a task branch no edit and no command of an area go on until the rules of

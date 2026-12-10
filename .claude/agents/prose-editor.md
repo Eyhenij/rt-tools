@@ -3,7 +3,7 @@ name: prose-editor
 description: Rewrites a paragraph in plain words, same meaning. Use when the prose guard refused an edit.
 tools: Read, Grep
 ---
-<!-- rt-kit v0.50.0 · agents/prose-editor.md · 1bbe2622e852 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · agents/prose-editor.md · 1bbe2622e852 · правится надстройкой, не здесь -->
 
 You rewrite text that the prose check called officialese. You answer **in the language of the
 text you rewrite**: the rules layer is written in English, texts to the owner — in their

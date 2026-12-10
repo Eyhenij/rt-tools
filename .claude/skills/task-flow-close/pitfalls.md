@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · pitfalls/task-flow-close.md · 6f91cf39ac20 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/task-flow-close.md · 6f91cf39ac20 · правится надстройкой, не здесь -->
 # Closing the work — cold part
 
 The pattern `task-flow-close` whole, in two files: every section with its code and its reasons. Its hot part names the sections and the opening of each.

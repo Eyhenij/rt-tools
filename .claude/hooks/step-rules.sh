@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/step-rules.sh · 880f440f034e · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/step-rules.sh · 880f440f034e · правится надстройкой, не здесь
 # rt-hook: PostToolUse .*
 # Requires: checks/task-flow-script.mjs, hooks/facts-start.sh, hooks/gate-record.sh
 # The rules of the step come by themselves: after a call that went through on a task branch the rules

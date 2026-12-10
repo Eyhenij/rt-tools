@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/push-ahead-edit-guard.sh · 2d323da0a1ea · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/push-ahead-edit-guard.sh · 2d323da0a1ea · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|MultiEdit|Write|NotebookEdit|mcp__webstorm__create_new_file
 # Requires: hooks/deny-tail.sh, hooks/decide.sh, hooks/push-ahead-run.sh, hooks/hook-input.sh
 # Guard of the copy under the run ahead: an edit of a path inside this copy is refused while the set
