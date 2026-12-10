@@ -9,11 +9,12 @@ Given two branches of the whole course. The first has refusals of several source
 priced answers, two messages of the owner and two sessions; the records of one session are repeated in
 another journal, and one session worked on the second branch too. Each task has a commit with its own
 version of the package, the first one a commit of its first review round. Refusals and a session of the
-first branch lie outside the window. The built package answers the weight of the entry
+first branch lie before and after the window, and others stand on a branch that is not of the whole course. The built package answers the weight of the entry
 When the report is asked
 Then the line of the first branch holds the refusals by source as counted by hand, two sessions, its lines of
 rework and its version, the second its other version, and the money and the messages are those
-`session:time --cost` answers; the refusals per session take the shared session once; the report names its own
+`session:time --cost` answers; the refusals per session take the shared session once, and neither they nor the
+refusals per branch hold those of the other branches; the report names its own
 version and the entry with its commit and date
 
 Covered: `tools/tests/series-report.test.sh`.
@@ -63,14 +64,15 @@ Covered: `tools/tests/series-report.test.sh`.
 Given a window with branches of the whole course
 When it is written as a base with a note, the journal of one branch loses its PR and the journal of another is
 removed, and the report of the same window is asked
-Then the base holds a line per branch, the report prints its numbers and its note beside its own and names both
-branches with «нет в журналах» and the reason of the file, and a branch found leaves no such line
+Then the base holds a line per branch, the report prints its numbers, its window, its version and its note
+beside its own, says when the version is another, and names both branches with «нет в журналах» and the reason of the file, and a branch found leaves no such line
 
 Covered: `tools/tests/series-report.test.sh`.
 
 ### SC-AK-2734 — a report with nothing to count is refused
 
-Given no journal, a window that ends before it begins, an unknown argument or a broken line of the base
+Given no journal, a window that ends before it begins, a day that is none, an unknown argument, a broken
+line of the base or a base written over a standing one
 When the report is asked
 Then it ends with the code 1; the words of the owner in a journal never stand in its output
 

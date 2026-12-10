@@ -55,7 +55,8 @@ Not applicable: the command prints to the terminal.
   answers; a tree that has not built the package prints «нет данных». The entry of past branches cannot be
   restored.
 - **Every branch names the version of the package on the last commit of its task, and the report names its own
-  version.** Numbers of two versions are not compared in silence.
+  version.** Numbers of two versions are not compared in silence: the line of the base says its window and
+  version, and that the numbers of another version cannot be compared.
 - **The command prints no text of a message or of a command.** The journals hold the owner's words.
 
 ## What is out of scope
@@ -70,6 +71,7 @@ Not applicable: the command prints to the terminal.
   the entry, a line per branch, the refusals of the other places and the line of the rules gate. The days are
   those of this machine; without them the window is everything the journals hold.
 - `--write-base <file>` writes the window as a base: a line of the window and the sums, then a line per branch.
+  A file that stands is never written over: its note and its branches added by hand would be lost.
 - The columns of a branch: refusals by source, sessions, money, messages of the owner, lines of rework, the
   version of the package. A line of a branch of the whole course, and of a branch of the base the journals no
   longer show, begins with two spaces and its name; no other line does.
@@ -77,7 +79,8 @@ Not applicable: the command prints to the terminal.
 ### Refusal codes
 
 Not applicable: there are no procedures. The command ends with the code 1 when there is no journal, the window
-ends before it begins, an argument is unknown, or a line of the base is not JSON.
+ends before it begins or is no day, an argument is unknown, a line of the base is not JSON, or the file to write
+a base into stands already.
 
 ## Data
 

@@ -80,7 +80,7 @@ pnpm run session:time -- --copies --cost --since 2026-11-10 --until 2026-12-06
 # money and messages of the owner per branch — with a line per branch of the whole course and the base of
 # `docs/plans/series-base.jsonl` beside. Such a branch is told by the three review roles, the push set and
 # the PR, so the mean of `session:time` per branch does not judge the milestone. `--json`, `--base <file>`,
-# `--write-base <file>`. About half a minute; it prints counts and no text of a message
+# `--write-base <file>`. Under a minute; it prints counts and no text of a message
 pnpm run series:report -- --since 2026-11-10 --until 2026-12-09
 
 # The output of the roles per call — tokens of output and characters of the reply — by role and the

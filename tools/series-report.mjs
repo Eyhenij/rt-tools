@@ -51,6 +51,8 @@ function parseArgs(argv) {
         if (!key || value === '' || value.startsWith('--')) fail(`unknown or incomplete argument ${argv[i - 1]}`);
         args[key] = value;
     }
+    for (const day of [args.since, args.until]) if (day && Number.isNaN(Date.parse(day))) fail(`not a day: ${day}`);
+    if (args.writeBase && existsSync(args.writeBase)) fail(`${args.writeBase} stands already: a base is not written over`);
     if (args.since && args.until && args.since > args.until) fail(`the window ends before it begins: ${args.since} — ${args.until}`);
     return args;
 }
@@ -131,10 +133,9 @@ async function historyOf(branch) {
 /** The weight of the entry now, with its commit and day. */
 async function entryNow() {
     const bin = join('dist', 'agent-kit', 'bin', 'agent-kit.js');
-    const chars = existsSync(bin) ? /вход в работу\s+(\d+) симв/.exec((await answerOf(process.execPath, [bin, 'cost'])) ?? '')?.[1] : null;
-    return chars
-        ? { chars: Number(chars), commit: await git('rev-parse', '--short', 'HEAD'), day: new Date().toLocaleDateString('sv') }
-        : null;
+    const answer = existsSync(bin) ? await answerOf(process.execPath, [bin, 'cost', '--json']) : null;
+    const chars = answer === null ? null : JSON.parse(answer).entry?.chars;
+    return chars ? { chars, commit: await git('rev-parse', '--short', 'HEAD'), day: new Date().toLocaleDateString('sv') } : null;
 }
 
 const or = (value, print = String) => (value === null || value === undefined ? NONE : print(value));
@@ -162,6 +163,10 @@ const gateText = (gate) => {
     return gate.few ? `данных мало, сессий ${gate.sessions}` : `${gate.value} (отказов ${gate.refusals}, сессий ${gate.sessions})`;
 };
 
+/** The window and the version of the base: numbers of another one are not compared in silence. */
+const baseLine = ({ window: { since, until }, report }) =>
+    `- база: с ${since ?? 'начала'} по ${until ?? 'сегодня'}, версия ${or(report)}${report === VERSION ? '' : ' — числа разных версий несравнимы'}`;
+
 function print({ window, milestone, rows, missing, refusals, gate, entry, base, unpriced }) {
     console.log(
         `Отчёт серии, версия ${VERSION}: с ${window.since ?? 'начала'} по ${window.until ?? 'сегодня'}, веток полного хода ${rows.length}`
@@ -172,6 +177,7 @@ function print({ window, milestone, rows, missing, refusals, gate, entry, base, 
         const verdict = passed === null ? NONE : passed ? 'прошло' : 'нет';
         console.log(`- ${NUMBERS[key]}: ${or(value, show)}, порог ${or(limit, show)} — ${verdict}; в базе ${or(before, show)}`);
     }
+    if (base) console.log(baseLine(base));
     if (base?.note) console.log(`- ${base.note}`);
     console.log(`Вход в сессию: ${or(entry, ({ chars, commit, day }) => `${chars} знаков на ${commit}, ${day}`)}`);
     console.log(`Отказы шлюза правил на сессию: в базе ${gateText(gate.base)}; после ${RELEASE.split('@')[1]} ${gateText(gate.after)}`);
@@ -222,7 +228,7 @@ async function main(argv) {
         refusals: window.refusals,
         gate: { base: base?.gate ? gateOf(base.gate) : null, after: after ? gateOf(after.gate) : null },
         entry,
-        base: base && { numbers: base.numbers, note: base.note },
+        base: base && { report: base.report, window: base.window, numbers: base.numbers, note: base.note },
         unpriced: Object.entries(cost.unpriced).filter(([model]) => model !== '<synthetic>'),
     };
     if (args.json) console.log(JSON.stringify(report));

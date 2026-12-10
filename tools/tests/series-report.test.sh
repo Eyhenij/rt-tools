@@ -88,22 +88,26 @@ asked() { (cd "$TREE" && HOME="$HOUSE" node "$TOOLS/series-report.mjs" "$@" 2>"$
 field() { node -e 'const j = JSON.parse(require("fs").readFileSync(0)); console.log(String(eval(process.argv[1])))' "$1"; }
 WINDOW='--since 2026-11-10 --until 2026-12-09'
 
-# SC-AK-2728. Two branches, a session on both, a repeat of a session, a role, entries out of the window.
+# SC-AK-2728. Two branches, a session on both, a repeat of a session, a role, entries on either side of the
+# window, one on its last day, and refusals with a session of their own on other branches.
 fresh_home numbers
 journal a.jsonl s1 2026-11-20T10:00:00Z on:RT-1-a ask full use hook perm stop
 SIDE=1 journal a/subagents/agent-r.jsonl s1 2026-11-20T11:00:00Z on:RT-1-a hook
 head -4 "$JOURNALS/a.jsonl" | sed 's/"sessionId":"s1"/"sessionId":"s9"/' > "$JOURNALS/repeat.jsonl"
-journal b.jsonl s2 2026-11-21T10:00:00Z on:RT-1-a ask use step on:RT-2-b full use hook
+journal b.jsonl s2 2026-12-09T10:00:00Z on:RT-1-a ask use step on:RT-2-b full use hook
 journal c.jsonl s3 2026-10-01T10:00:00Z on:RT-1-a ask use hook hook
+journal d.jsonl s4 2026-12-10T00:30:00Z on:RT-1-a ask use hook
+journal e.jsonl s5 2026-11-22T10:00:00Z on:RT-9-z ask hook hook on:main hook
 mkdir -p "$TREE/dist/agent-kit/bin"
-printf 'console.log("  вход в работу      7000 симв.   7100 байт");\n' > "$TREE/dist/agent-kit/bin/agent-kit.js"
+printf 'console.log(process.argv[3] === "--json" ? "{\\"entry\\":{\\"chars\\":7000}}" : "");\n' > "$TREE/dist/agent-kit/bin/agent-kit.js"
 OUT="$(asked $WINDOW)"
 line() { printf '%s\n' "$OUT" | grep -F -- "$1"; }
 report 'SC-AK-2728 — a branch shows its refusals, sessions, money, messages, rework and version' "$(line '  RT-1-a')" \
     '  RT-1-a: отказов 5 (хук 2, режим 1, конец хода 1, шаг и набор 1, оркестратор 0), сессий 2, денег $8.00, сообщений 2, переделка 3, пакет 0.49.0'
 report 'SC-AK-2728 — the next branch has its own version' "$(line '  RT-2-b')" \
     '  RT-2-b: отказов 1 (хук 1, режим 0, конец хода 0, шаг и набор 0, оркестратор 0), сессий 1, денег $4.00, сообщений 0, переделка нет данных, пакет 0.50.0'
-report 'SC-AK-2728 — a session on two branches counts once' "$(line '- отказов на сессию' | cut -d, -f1)" '- отказов на сессию: 3'
+report 'SC-AK-2728 — a session on two branches counts once, the other branches stand out of both numbers' \
+    "$(line '- отказов на сессию' | cut -d, -f1) $(line '- отказов на ветку' | cut -d, -f1)" '- отказов на сессию: 3 - отказов на ветку: 3'
 report 'SC-AK-2728 — the entry with its commit and day, the version of the report' \
     "$(line 'Вход в сессию') $(line 'Отчёт серии' | cut -d: -f1)" \
     "Вход в сессию: 7000 знаков на $(g rev-parse --short HEAD), $(date +%Y-%m-%d) Отчёт серии, версия 1"
@@ -124,6 +128,8 @@ JSON="$(asked $WINDOW --json)"
 report 'SC-AK-2729 — a branch that lacks one of the signs is out' "$(printf '%s' "$JSON" | field 'j.rows.map((r) => r.branch).join(" ")')" RT-1-a
 report 'SC-AK-2729 — the refusals of the other branches are summed apart' \
     "$(printf '%s' "$JSON" | field '`${j.refusals.full} ${j.refusals.tasks} ${j.refusals.outside} ${j.refusals.total}`')" '1 5 2 8'
+report 'SC-AK-2729 — the text says the same' "$(asked $WINDOW | grep '^Отказы: ')" \
+    'Отказы: на этих ветках 1, на других ветках задач 5, вне задач 2, всего 8'
 report 'SC-AK-2729 — all of them are the count of the refusal line' \
     "$(HOME="$HOUSE" node "$TOOLS/refusal-read.mjs" --lines "$JOURNALS" | wc -l | tr -d ' ')" 8
 
@@ -177,11 +183,14 @@ report 'SC-AK-2732 — a tree without the tag has no such number' "$(gate_line |
 fresh_home base
 BASE="$TREE/docs/plans/series-base.jsonl"
 rm -f "$BASE"
-journal a.jsonl s1 2026-11-20T10:00:00Z on:RT-1-a full use hook
+journal a.jsonl s1 2026-11-20T10:00:00Z on:RT-1-a full use hook gate
 journal b.jsonl s2 2026-11-20T10:00:00Z on:RT-2-b full use
 journal c.jsonl s3 2026-11-20T10:00:00Z on:RT-3-c full use
 asked $WINDOW --write-base "$BASE"
 report 'SC-AK-2733 — the base holds a line per branch' "$(grep -c '"branch":"RT-' "$BASE")" 3
+report 'SC-AK-2733 — its first line holds the version, the window, the rules gate and the sessions' \
+    "$(head -1 "$BASE" | field '`${j.report} ${j.window.since} ${j.window.until} ${j.gate.refusals}/${j.gate.sessions} ${j.sessions}`')" \
+    '1 2026-11-10 2026-12-09 1/3 3'
 sed -e '1s/}$/,"note":"прежний счёт"}/' -e '/RT-3-c/s/}$/,"note":"журнал удалён"}/' "$BASE" > "$WORK/noted" && mv "$WORK/noted" "$BASE"
 grep -v 'pr create' "$JOURNALS/b.jsonl" > "$WORK/cut" && mv "$WORK/cut" "$JOURNALS/b.jsonl"
 rm "$JOURNALS/c.jsonl"
@@ -190,12 +199,18 @@ report 'SC-AK-2733 — a branch the journals no longer show is named' "$(printf 
     'RT-2-b нет в журналах,RT-3-c нет в журналах: журнал удалён'
 report 'SC-AK-2733 — a branch found has no such line' "$(line '  RT-1-a' | grep -c 'нет в журналах')" 0
 report 'SC-AK-2733 — the numbers and the note of the base stand beside' "$(line '- денег на ветку' | sed 's/.*; //') $(line '- прежний счёт')" 'в базе $4.00 - прежний счёт'
+report 'SC-AK-2733 — the window and the version of the base are said' "$(line '- база:')" '- база: с 2026-11-10 по 2026-12-09, версия 1'
+sed 's/"report":1/"report":2/' "$BASE" > "$WORK/second.jsonl"
+report 'SC-AK-2733 — a base of another version is not compared in silence' "$(asked $WINDOW --base "$WORK/second.jsonl" | grep -- '- база:')" \
+    '- база: с 2026-11-10 по 2026-12-09, версия 2 — числа разных версий несравнимы'
 report 'SC-AK-2733 — another window names no branch of the base' "$(asked --since 2026-11-10 | grep -c 'нет в журналах')" 0
 
 # SC-AK-2734. Nothing to count.
 refused() { asked "${@:2}" >/dev/null; report "SC-AK-2734 — $1" "$? $(grep -c '^series-report: ' "$WORK/err")" '1 1'; }
 refused 'a window that ends before it begins' --since 2026-12-09 --until 2026-11-10
 refused 'an unknown argument' --sinse 2026-12-09
+refused 'a day that is none' --since 2026-13-45
+refused 'a base over a standing one' $WINDOW --write-base "$BASE"
 refused 'a window without time' --since 2026-12-20
 printf '{"numbers":{},"window":{}}\nnot json\n' > "$WORK/broken.jsonl"
 refused 'a broken line of the base' --base "$WORK/broken.jsonl"
