@@ -46,3 +46,46 @@ needed.
 8. **Small engine notes** — package: a hand run with `RT_FLOW_TRANSCRIPT` reads nothing (one sentence in
    the open question of the plan-read spec); `plan-text.mjs` `LIFT.added` takes one path per line, and a
    line with three paths should be refused by name. Low.
+
+## RT-4098 — the review of 10 December 2026
+
+Loaded: `task-flow`, `task-delivery-loop`, `task-delivery-loop-run`, `task-flow-plan`, `task-flow-owner`,
+`task-flow-start`, `task-flow-handover`, `task-flow-archive`, `archive-record`, `code-design`,
+`code-design-choose`, `kit-approval`, `spec-driven`, `doc-style`, `doc-style-human`, `testing`,
+`component-structure`, `angular-patterns`, `ui-component-tests`, `browser-verification`,
+`browser-verification-stand`, `git-workflow`, `git-workflow-push`, `git-workflow-hosting`,
+`git-workflow-pr-body`. Findings 3 of RT-4097 and the engine items 6–7 above came back and are not
+repeated.
+
+1. **What the push set refuses before its first step is asked at the end of the stages** — tree,
+   `.claude/skills/task-delivery-loop-run/SKILL.md`, the stage block. The readiness question
+   (`rt_push_ready_unmet`, here a missing approvals record), `plan-drift-call --push` and
+   `check:kit-weight` run once when the stages end. Here the set refused three times before its first
+   step. Metric: «not started» runs per branch of `tools/push-set-runs.mjs`, 3 → 0. High.
+2. **The plan-diff gives `qa-engineer` paths the drift check never judges** —
+   `tools/plan-drift.mjs:224` cuts only the task folder and the archive from the diff, while its `SERVICE`
+   list also skips `docs/plans/`, the proposals, the analyses and the assignments. The role reported drift
+   for the epic's findings file; a «Файл добавлен» line and a second reading followed. Metric: drift
+   answers naming only a service path, → 0. High.
+3. **The simulator check has no rule** — tree, an override of `browser-verification` and of
+   `browser-verification-measure`: a phone-facing kit edit is accepted in Safari on the iOS simulator; two
+   calls of the simulator tool stand about ten seconds apart, so a timing sign is held by a proxy delay of
+   the one awaited chunk; a screen record has a variable frame rate and is read by `ffprobe` timestamps.
+   The gate map sends the simulator tool to `browser`. Metric: recordings redone per task, 1 → 0. High.
+4. **A stand stop demands the stand pattern** — tree, `.claude/rt-kit/gate-map.sh`, the `stop` verb and
+   the `docker … stop` line: the stop the machine rules order was refused until a 309-line pattern was
+   read. Metric: gate refusals on a lone `stop`, → 0. Medium.
+5. **The draft guard names another developer's draft** — tree,
+   `.claude/hooks/git-guard-draft-ready.sh`: a head with no local branch was made on another machine
+   (#4146) and is skipped. Metric: draft-guard refusals naming a head with no `refs/heads`, → 0. Medium.
+6. **The single-spec command replays from the nx cache** — tree, `CLAUDE.md` and the companions of
+   `testing`, `component-structure`, `ui-component-tests`: the command gets `--skip-nx-cache
+   --output-style=static`. Here a 95 ms run with no jest output read as a pass. Medium.
+7. **A behaviour edit rereads the comments of the symbols it changed** — package, pattern
+   `doc-style-write`: a comment nobody touched keeps the old behaviour, and nothing loads the rule for it.
+   The review found four such comments. Low.
+8. **A new rule is bound to the symbol that carries the new behaviour** — package, pattern
+   `spec-driven-domain`, the miss «A rule inferred from the call graph errs silently». Here the binding
+   pointed at a function older than the change. Low.
+9. **Commit scopes are the `scope-enum` list** — tree, `git-workflow-push` «This tree»: `rt:docs` is no
+   scope. Low.
