@@ -16,16 +16,16 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
-- [>] 1.1 Rewrite the SC-UKV-1747 specs of the sheet, each titled by «шторка уезжает» or its case: the sheet
+- [x] 1.1 Rewrite the SC-UKV-1747 specs of the sheet, each titled by «шторка уезжает» or its case: the sheet
   slides out as the window opens and stays while the code has not come, «Подтвердить» gives the
   choice once after the sheet left, «Отмена» gives nothing and leaves no sheet, the focus goes to
   the menu button after the answer, the menu opened again before the answer slides the sheet back
-- [ ] 1.2 Add `rtHoldPopoverSheet` to the sheet helper, let the item announce its waiting when the window
+- [x] 1.2 Add `rtHoldPopoverSheet` to the sheet helper, let the item announce its waiting when the window
   opens and the menu close on it and hold the sheet by the helper; drop the class
   `rt-menu__sheet--held`
-- [ ] 1.3 Bring the order of the waiting in the lazy specs to the window opening: an item destroyed before
+- [x] 1.3 Bring the order of the waiting in the lazy specs to the window opening: an item destroyed before
   its code came says nothing to the menu
-- [ ] 2.1 Write the specs SC-UKV-2243: an item with a question asks for the code when drawn, a disabled one
+- [>] 2.1 Write the specs SC-UKV-2243: an item with a question asks for the code when drawn, a disabled one
   and one without a question do not; a failed early load reports nothing and the tap reports once
 - [ ] 2.2 Let `RtMenuItemComponent` ask for the code when it carries a question and is not disabled
 - [ ] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
@@ -45,6 +45,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - **`openedChange` в приложениях никто не слушает** — в `apps/` и `libs/` подписок нет; в ките одна,
   `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.component.html`, она названа в плане.
   Affected stage of the plan: 1.
+
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-item-confirm-lazy-failure.spec.ts` —
+  сбой загрузки кода окна проверяется только здесь, под заглушкой модуля окна: случай SC-UKV-2243 «сбой
+  ранней загрузки молчит, нажатие называет его один раз» и новое правило «окно не встало — меню
+  ожидания не объявляется». Affected stage of the plan: 2.
 
 ## Sessions
 

@@ -140,6 +140,31 @@ describe('Пункт меню — код диалога подтверждени
         expect(pending).toEqual([]);
     });
 
+    it('SC-UKV-2243 — пункт с вопросом просит код окна, когда нарисован, и окна не открывает', async (): Promise<void> => {
+        const { fixture, pending } = setup();
+
+        await flushDialogCode(fixture);
+
+        expect(confirmDialogCodeState.loaded).not.toBeNull();
+        expect(dialog()).toBeNull();
+        expect(pending).toEqual([]);
+    });
+
+    it('SC-UKV-2243 — отключённый пункт и пункт без вопроса кода окна не просят', async (): Promise<void> => {
+        const disabled: ComponentFixture<RtMenuItemComponent> = setup({
+            label: 'Удалить',
+            confirmMessage: 'Удалить запись?',
+            disabled: true,
+        }).fixture;
+        const plain: ComponentFixture<RtMenuItemComponent> = setup({ label: 'Открыть' }).fixture;
+
+        await flushDialogCode(disabled);
+        await flushDialogCode(plain);
+
+        expect(confirmDialogCodeState.loading).toBeNull();
+        expect(confirmDialogCodeState.loaded).toBeNull();
+    });
+
     it('предзагрузка приносит код заранее, и щелчок после неё открывает диалог сразу', async (): Promise<void> => {
         const { fixture } = setup();
 
