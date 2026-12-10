@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `этап-идёт`
-- **Stage:** 4 of 4 — the texts, the showcase and the live check
-- **Done:** the frame approved; the field opens the sheet (SC-UKV-2246); «Сегодня» and the calendar of the sheet (SC-UKV-2247, SC-UKV-2248; panel spec 40 passed)
-- **Next step:** the stories DateSheet at the width 375 measured against the frame 9213:1859, then the owner's showcase approval
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — done
+- **Done:** all steps; frame and showcase approved (40 of 40); live check on the iPhone simulator recorded
+- **Next step:** review round one — qa-engineer, goal-critic, product-strategist (the same instances that read the plan)
 - **PR:** not open yet
 
 ## Steps
@@ -23,7 +23,7 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 3.2 Let `pickToday` return the view to the days and set the shown month and the active key to today, declare the two calendar properties, give «Сегодня» the outlined look across the width in the sheet and make the days of the sheet square across the width, matching the frame
 - [x] 4.1 Write SC-UKV-2246…SC-UKV-2248 and the rules into the spec of the date panel
 - [x] 4.2 Measure the stories «Molecules/Forms/DateSheet» at the width 375 against the frame, show them to the owner and record the match and the showcase approval
-- [>] 4.3 Record a tap on the field and «Сегодня» after paging in Safari on the iPhone simulator and write a line «кадры касания: …» with the times into the progress
+- [x] 4.3 Record a tap on the field and «Сегодня» after paging in Safari on the iPhone simulator and write a line «кадры касания: …» with the times into the progress
 
 ## Decisions along the way
 
@@ -75,3 +75,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - Слияние главной в ветку эпика (196 коммитов, конфликты `assignments.md` и порога веса кита), ветка
   задачи от его вершины, ремонт номеров сценариев.
 - Разбор: три ответа владельца; план прочитан тремя ролями и одобрен владельцем.
+- Макет и витрина одобрены, совпадение 40 из 40 чисел. Живая проверка в Safari на симуляторе iPhone
+  18 Pro (402 точки), история Molecules/Forms/DatePicker Playground — кадры касания: 20:18:14 касание
+  текста поля — клавиатура не поднялась, через ~1 с открыта шторка «Декабрь 2026»; три стрелки
+  вперёд — «Март 2027», 20:18:32 «Сегодня» — «Декабрь 2026» с отмеченным 10-м, справка «10.12.2026»;
+  две стрелки вперёд при отмеченном сегодняшнем дне — «Февраль 2027», 20:18:44 «Сегодня» — снова
+  «Декабрь 2026» с отмеченным 10-м.
