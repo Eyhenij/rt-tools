@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · templates/proposal.md · e680e662b35c · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · templates/proposal.md · e680e662b35c · правится надстройкой, не здесь -->
 # Proposals on the rules layer
 
 <!--

@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/flow-step.mjs · c94990280b40 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/flow-step.mjs · c94990280b40 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
