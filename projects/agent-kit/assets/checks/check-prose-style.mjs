@@ -182,6 +182,7 @@ function proseLines(text) {
     text.split('\n').forEach((line, index) => {
         if (CODE_FENCE.test(line)) {
             inFence = !inFence;
+            roleSection = false;
             return;
         }
         if (inFence) return;

@@ -109,9 +109,16 @@ function changesOf(base, head) {
         lines(git('ls-files', '-z', '--others', '--exclude-standard'), '\0').forEach((path) => rows.push({ status: 'A', path }));
     }
 
-    const linesOf = (path) => lines(git(...DIFF, '--unified=0', ...range, '--', path)).filter((line) => /^[+-](?![+-]{2} )/.test(line));
+    const diffOf = (path) => git(...DIFF, '--unified=0', ...range, '--', path);
+    const changed = (text) => lines(text).filter((line) => /^[+-](?![+-]{2} )/.test(line));
+    const linesOf = (path) => changed(diffOf(path));
+    const hunksOf = (path) =>
+        diffOf(path)
+            .split(/^@@ .*$/m)
+            .slice(1)
+            .map(changed);
 
-    return { rows, linesOf };
+    return { rows, linesOf, hunksOf };
 }
 
 /** The part of a story id the title gives, as the showcase makes it. */
@@ -141,6 +148,14 @@ function heirOf(source, path) {
     ).find((heir) => heir !== path && source.has(heir));
 }
 
+/** Hunks of comment lines alone, each closing on each side the comments it opens: a lone `/*` moves where code starts. */
+function onlyComments(hunks) {
+    const shut = (text) => text.split('/*').length === text.split('*/').length;
+    const sides = (hunk) => ['+', '-'].every((side) => shut(hunk.filter((line) => line[0] === side).join('\n')));
+
+    return hunks.length > 0 && hunks.every((hunk) => hunk.every((line) => COMMENT_LINE.test(line)) && sides(hunk));
+}
+
 /** Whether only new labels were added: every changed line is one, and its key stood nowhere before. */
 function onlyAddsLabels(text, changed) {
     return (
@@ -159,7 +174,7 @@ function onlyAddsLabels(text, changed) {
  * `all` — the reasons to shoot everything, `files` — the touched story files, `total` — how many of
  * them the tree holds.
  */
-export function judge(source, { rows, linesOf }) {
+export function judge(source, { rows, linesOf, hunksOf }) {
     const graph = storyGraph(source);
     const stories = [...source.files].filter((path) => path.startsWith(KIT) && path.endsWith('.stories.ts')).sort();
     const lost = new Set();
@@ -220,12 +235,7 @@ export function judge(source, { rows, linesOf }) {
             readers.get(drawn).forEach((story) => touched.add(story));
         } else if (NO_STORY.some((sign) => sign.test(path)) || outside || (path.startsWith('tools/') && !STEP_SCRIPTS.test(path))) {
             continue;
-        } else if (
-            STEP_SCRIPTS.test(path) &&
-            status === 'M' &&
-            linesOf(path).length > 0 &&
-            linesOf(path).every((line) => COMMENT_LINE.test(line))
-        ) {
+        } else if (STEP_SCRIPTS.test(path) && status === 'M' && onlyComments(hunksOf(path))) {
             continue;
         } else if (
             /^projects\/[^/]+\/package\.json$/.test(path) &&

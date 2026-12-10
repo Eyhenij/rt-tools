@@ -352,7 +352,8 @@ Given a branch edits a script of the snapshot step under `tools/visual/` or `too
 line is a comment or blank
 When the snapshot step asks for the touched stories
 Then the edit reaches no story. A line with code after the end of a comment, one code line among comments, a
-new or a deleted script is everything, as before
+piece of the edit that opens or closes a comment it does not close or open itself, a new or a deleted script
+is everything, as before
 
 Covered by `tools/tests/affected-stories.test.sh`.
 

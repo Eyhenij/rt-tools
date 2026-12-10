@@ -229,7 +229,7 @@ Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
 Given a PR body carries a table right under a second-level heading the setting `prose.roleSections` names,
 by default «Точки», «Цель», «Points», «Goal»: the reply of a role taken word for word
 When the check of the wording reads the text
-Then the rows of that table are not judged. A paragraph between the heading and the table, the text after
-the table, a table under another heading or a deeper one are judged as before
+Then the rows of that table are not judged. A paragraph or a code block between the heading and the table,
+the text after the table, a table under another heading or a deeper one are judged as before
 
 Covered: `projects/agent-kit/tests/check-prose-style.test.sh`.

@@ -74,7 +74,7 @@ bot api x" 2>&1)" "no machine token"
 bot api x" 2>&1)" "ran api x"
     rm -f "$WORK/home/.config/rt-tools-bot-token"
 done
-report "every bot of the loop is one and the same" "$(grep '^bot() {' "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" | sort -u | wc -l | tr -d ' ')" "1"
+report "every bot of the run pattern is one and the same" "$(grep '^bot() {' "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" | sort -u | wc -l | tr -d ' ')" "1"
 
 # The loop lies in two patterns: the merge stands in the end one alone, and the bots of both are the same.
 report "the merge block stands in the end pattern alone" "$(merge_block "$ROOT/.claude/skills/task-delivery-loop-run/SKILL.md" | grep -c 'git checkout --ours')" "0"
