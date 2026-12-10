@@ -4,10 +4,10 @@
 
 Rewritten by every session, not appended to.
 
-- **State:** `задача-взята`
-- **Stage:** 0 of 4 — the plan is read by the roles
-- **Done:** the grill (three answers of the owner), the plan committed
-- **Next step:** the roles' reading, plan-red, the approval window
+- **State:** `замысел-записан`
+- **Stage:** 1 of 4 — the mockup
+- **Done:** the grill (three answers of the owner), the plan read by three roles and approved by the owner
+- **Next step:** the Figma frame of the phone sheet at the width 375, its measurement and the owner's approval
 - **PR:** not open yet
 
 ## Steps
@@ -17,10 +17,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - `[x]` done · `[>]` going on right now · `[ ]` not begun
 
 - [>] 1.1 Draw the phone sheet of the date field at the width 375 in the Figma file of the second kit, measure it and record the owner's approval with the frame link in the approvals of the task
-- [ ] 2.1 Write the specs SC-UKV-2246: on a phone a press on the field opens the sheet and the field is read-only with no keyboard mode, the icon and the cross work as before; wider than a phone the field takes typing
-- [ ] 2.2 Let `RtDatePickerComponent` make the field read-only on a phone and open the sheet on a press of the field
-- [ ] 3.1 Write the specs SC-UKV-2247 and SC-UKV-2248: «Сегодня» after paging shows the current month with no chosen day and with today chosen; in the sheet «Сегодня» takes the outlined look
-- [ ] 3.2 Let `pickToday` set the shown month to the month of today, give «Сегодня» the outlined look across the width in the sheet and make the days of the sheet square across the width, matching the frame
+- [ ] 2.1 Write the specs SC-UKV-2246: where the sheet is in use a press on the field opens the sheet for each of the three types and the field is read-only with no keyboard mode, the icon and the cross work as before; on a phone with the sheet input off and wider than a phone the field takes typing
+- [ ] 2.2 Let `RtDatePickerComponent` make the field read-only where the sheet is in use and open the sheet on a press of the field
+- [ ] 3.1 Write the specs SC-UKV-2247 and SC-UKV-2248: «Сегодня» after paging shows the days of the current month and marks today with no chosen day, with today chosen, with another day of the current month chosen and from the months view, and stays disabled with today out of the bounds; in the sheet «Сегодня» takes the outlined look
+- [ ] 3.2 Let `pickToday` return the view to the days and set the shown month and the active key to today, declare the two calendar properties, give «Сегодня» the outlined look across the width in the sheet and make the days of the sheet square across the width, matching the frame
 - [ ] 4.1 Write SC-UKV-2246…SC-UKV-2248 and the rules into the spec of the date panel
 - [ ] 4.2 Measure the stories «Molecules/Forms/DateSheet» at the width 375 against the frame, show them to the owner and record the match and the showcase approval
 - [ ] 4.3 Record a tap on the field and «Сегодня» after paging in Safari on the iPhone simulator and write a line «кадры касания: …» with the times into the progress
@@ -37,6 +37,15 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   Affected stage of the plan: нет.
 - **Файл добавлен:** `docs/plans/review-findings-to-checks.md` — две строки таблицы того же плана
   называют перенумерованные сценарии. Affected stage of the plan: нет.
+- **Размер числа дня:** `--rt-calendar-day-number-size` задаёт размер и `.rt-calendar__day-num`, и
+  `.rt-calendar__outside` — иначе дни соседнего месяца в шторке останутся мелкими (замечание qa-engineer
+  при чтении плана). Affected stage of the plan: 3.
+- **Размер стрелок:** `--rt-calendar-nav-size` передаётся в публичное `--rt-icon-button-size` кнопок
+  навигации календаря; без значения кнопки берут свой шаг, как сейчас. Affected stage of the plan: 3.
+- **Ширина ячейки:** формула через `cqi` стоит в незарегистрированном свойстве, рядом комментарий, что
+  регистрировать его через `@property` нельзя: зарегистрированная длина считается на узле объявления,
+  вне контейнера. Ширина и высота ячейки меряются на шаге 4.2, остальные календари — тем же замером без
+  шторки. Affected stage of the plan: 3, 4.
 
 ## Sessions
 
@@ -44,4 +53,4 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 
 - Слияние главной в ветку эпика (196 коммитов, конфликты `assignments.md` и порога веса кита), ветка
   задачи от его вершины, ремонт номеров сценариев.
-- Разбор: три ответа владельца; план записан, читают роли.
+- Разбор: три ответа владельца; план прочитан тремя ролями и одобрен владельцем.
