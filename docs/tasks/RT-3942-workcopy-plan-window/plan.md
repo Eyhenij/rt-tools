@@ -93,7 +93,7 @@
 
 - **Шаги:**
     1. Установленные копии пакета равны источникам
-       Проверка: `cmp -s <(grep -v 'rt-kit v' tools/plan-tree.mjs) <(grep -v 'rt-kit v' projects/agent-kit/assets/checks/plan-tree.mjs) && cmp -s <(grep -v 'rt-kit v' tools/task-flow/source/plan-text.mjs) <(grep -v 'rt-kit v' projects/agent-kit/assets/task-flow/source/plan-text.mjs)` → exit 0
+       Проверка: `test -s tools/plan-tree.mjs && cmp -s <(grep -v 'rt-kit v' tools/plan-tree.mjs) <(grep -v 'rt-kit v' projects/agent-kit/assets/checks/plan-tree.mjs) && cmp -s <(grep -v 'rt-kit v' tools/task-flow/source/plan-text.mjs) <(grep -v 'rt-kit v' projects/agent-kit/assets/task-flow/source/plan-text.mjs)` → exit 0
     2. Номера сценариев эпика свободны от номеров главной
        Проверка: `node tools/check-specs.mjs` → exit 0
 - **Признак готовности:** проверка спек без расхождений, движок дерева меряет эту ветку.
