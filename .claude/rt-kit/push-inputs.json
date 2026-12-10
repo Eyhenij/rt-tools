@@ -1156,7 +1156,8 @@
                         "allowlist",
                         "commit-msg",
                         "pre-commit",
-                        "pre-push"
+                        "pre-push",
+                        "rt-kit"
                     ]
                 }
             ],
