@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2269…SC-AK-2272: причину держит машина на каждом шаге хода задачи. Окно о плане задачи и выход
+# Сценарии SC-AK-2269…SC-AK-2272, SC-AK-2553, SC-AK-2554 и SC-AK-2548: причину держит машина на каждом шаге хода задачи. Окно о плане задачи и выход
 # из режима плана судят строку причины плана и разбора; ответ роли о плане называет причину; ответ о сверке
 # итога с планом говорит, как причина снята.
 #
@@ -115,5 +115,41 @@ report "SC-AK-2272 — строка начинается с кода — отп�
 report "SC-AK-2272 — пустая строка «Cause removed:» — отправка отказана" "$(has "$(proof 'Cause removed:\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — заглушка в обратных кавычках — отправка отказана" "$(has "$(proof 'Cause removed: `<how>`\n' true)" 'не сказала, как снята причина')" названо
 report "SC-AK-2272 — план без строки причины — строка не требуется" "$(proof 'Сверено.\n' false)" PASS
+
+# --- SC-AK-2553 — незаконченное чтение qa-engineer названо своим отказом -------------------------------
+lacks() { case "$1" in *"$2"*) echo названо ;; *) echo 'не названо' ;; esac; }
+reading() {
+    node --input-type=module -e "
+const { diffProofFault } = await import('$CHECKS/plan-drift.mjs');
+const d = 'a'.repeat(64), h = 'b'.repeat(64);
+const call = { command: '$1', output: '${3:-}' === 'empty' ? '' : 'DIFF-SHA256 ' + ('${2:-}' || d) + ' ' + h + ' 1/2\nтело' };
+console.log(diffProofFault([{ agentType: 'qa-engineer', finished: false, calls: [call], answer: '' }], { diff: d, hash: h, cause: true }) ?? 'PASS');" 2>&1
+}
+report "SC-AK-2553 — чтение идёт — отказ называет идущее чтение" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'чтение qa-engineer ещё идёт')" названо
+report "SC-AK-2553 — идущее чтение не названо пропущенным" "$(lacks "$(reading 'node tools/task-flow-script.mjs plan-diff-read')" 'роль не сверила итог')" 'не названо'
+report "SC-AK-2553 — первый вызов чтения ещё без вывода — отказ называет идущее чтение" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read' '' empty)" 'чтение qa-engineer ещё идёт')" названо
+report "SC-AK-2553 — незаконченное чтение прежнего диффа — отказ о пропущенной сверке" "$(has "$(reading 'node tools/task-flow-script.mjs plan-diff-read' "$(printf 'c%.0s' $(seq 64))")" 'роль не сверила итог')" названо
+report "SC-AK-2553 — незаконченная запись без чтения диффа — отказ о пропущенной сверке" "$(has "$(reading 'git diff')" 'роль не сверила итог')" названо
+
+# --- SC-AK-2554, SC-AK-2548 — законченное, но не засчитанное чтение называет свой ход ----------------------
+answered() {
+    node --input-type=module -e "
+const { diffProofFault } = await import('$CHECKS/plan-drift.mjs');
+const d = 'a'.repeat(64), h = 'b'.repeat(64), old = 'c'.repeat(64);
+const said = { diff: '$2' === 'old-diff' ? old : d, plan: '$2' === 'old-plan' ? old : h };
+const call = { command: '$1', output: 'DIFF-SHA256 ' + said.diff + ' ' + said.plan + ' 1/${3:-1}\nтело' + ('${3:-1}' === '1' ? '\nDIFF-END ' + said.diff + ' ' + said.plan + ' 1/1' : '') };
+const answer = 'Cause removed: the probe runs — the suite\nPLAN-DIFF ' + said.diff + ' ' + said.plan + ' match';
+console.log(diffProofFault([{ agentType: 'qa-engineer', finished: true, calls: [call], answer }], { diff: d, hash: h, cause: true }) ?? 'PASS');" 2>&1
+}
+BARE='node tools/task-flow-script.mjs plan-diff-read'
+report "SC-AK-2554 — ответ о прежнем диффе — отказ велит читать заново после коммита" "$(has "$(answered "$BARE" old-diff)" 'ответ сверил прежний дифф: коммит после чтения его сдвинул')" названо
+report "SC-AK-2554 — ответ о прежнем плане — отказ называет план" "$(has "$(answered "$BARE" old-plan)" 'ответ сверил прежний план')" названо
+report "SC-AK-2554 — ответ о прежнем диффе — шаблон формы не печатается" "$(lacks "$(answered "$BARE" old-diff)" 'по всем частям')" 'не названо'
+report "SC-AK-2548 — чтение через конвейер, ответ о текущем диффе (форма RT-4124) — отказ называет голую команду" "$(has "$(answered "$BARE | grep DIFF" current)" 'текущий дифф прочитан не голой командой')" названо
+report "SC-AK-2548 — чтение с приставкой — тот же отказ, прежняя фраза на месте" "$(has "$(answered "cd . && $BARE" current)" 'роль не сверила итог с планом — текущий дифф прочитан не голой командой')" названо
+report "SC-AK-2548 — голое чтение одной части из двух — отказ велит дочитать части" "$(has "$(answered "$BARE" current 2)" 'прочитаны не все части текущего диффа')" названо
+report "SC-AK-2554 — план с причиной — отказ называет строку «Cause removed:» и последнюю строку ответа" "$(has "$(answered "$BARE" old-diff)" 'в ответе строка `Cause removed:')" названо
+report "SC-AK-2548 — план с причиной — отказ о конвейере тоже называет строку «Cause removed:»" "$(has "$(answered "$BARE | grep DIFF" current)" 'в ответе строка `Cause removed:')" названо
+report "SC-AK-2548 — полное голое чтение и верный ответ — отправка проходит" "$(answered "$BARE" current)" PASS
 
 suite_result "причина на каждом шаге"

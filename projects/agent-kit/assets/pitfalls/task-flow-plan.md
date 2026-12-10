@@ -23,6 +23,11 @@ The traps of the course of work, this part included, stand in the cold part of `
   is amended; an amended plan is a plan the owner did not read, and the owner is asked again: the
   answer about the former text is not counted, the window asks about the new one. Once the mark stands,
   a check is replaced only as the item below says.
+- **A check that behaviour stays as it was is no step of its own.** The check of a former refusal,
+  output or path the work must keep is already green on the tree of the plan commit: `plan-run` shows
+  it green before the window, and `plan-red` writes no ready record for the whole plan. Join it by `&&`
+  to the check of the step that changes the code beside it, whose own count is red —
+  `<the former output> && <the count of the new text>` — as the item about a whole suite does.
 - **A check the plan got wrong is replaced, not worked around.** An approved plan is not edited: the
   replacement goes into the progress as a line «Check of step N.M replaced» with the new call, its
   expectation, in the form of the pattern `task-flow-resume`. The roles read the new fingerprint, and
@@ -31,7 +36,9 @@ The traps of the course of work, this part included, stand in the cold part of `
   check that measures something else, and nobody marks the step by hand. A commit text after the plan
   commit that says «превышение», «отказ от», «overrun» or «waived» is a revision too: the mark stops
   holding until the roles read it. Those words are written only for a real lifting; a commit body that
-  tells of the work names none of them.
+  tells of the work names none of them. An item of the decisions of the progress is read the same way,
+  «Цена» included: every reader of a lifting takes the word in any item of the decisions and in a
+  commit text, so the price tells of a refusal in other words, and the reading of `qa-engineer`, keyed by the plan's fingerprint, holds.
 - **The checks of a plan run as one foreground call under 150 s.** `plan-run` gives that much in all to
   the step checks and to the suites the Input row names, and prints `timeout` past it: the host moves a
   call longer than 180 s to the background whatever its timeout, its output never reaches the call

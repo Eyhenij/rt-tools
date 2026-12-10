@@ -126,7 +126,7 @@ A plan of the light path holds what the engine asks for and no more:
 
 «Решения нет» stands only where the change adds no code file, suite or symbol; otherwise the table of the
 pattern `code-design-choose`. The words «API и вид не меняются» are dropped for a change outside the packages. Before the menu of
-the approval the path is asked; its roles read the plan by `plan-read` and `goal-critic` the grill, `qa-engineer` runs `plan-run`, the window is `plan-window`:
+the approval the path is asked; its roles read the plan by `plan-read` and `goal-critic` the grill, `qa-engineer` runs `plan-run`, and the output of `node tools/task-flow-script.mjs plan-window` goes into the window word for word:
 
 ```bash
 P=docs/tasks/RT-N-<slug>/plan.md; node tools/review-path.mjs --plan "$P"; node tools/review-path.mjs --roles "$P"   # the path and its reasons; none, or the roles
@@ -152,9 +152,9 @@ git diff <tip of round one>..HEAD > <scratchpad>/review-N-2.diff   # when it is 
 ```
 
 Both stand before the merge of the base: after it the range carries another branch's content. Then the
-copy is made ready by the first block of steps 9, 11–12 of the pattern `task-delivery-loop-ship`, and the set
-starts beside round two: one message holds the calls of the roles and the call of `git-guard-push-ahead.sh`
-from that section. The set waits for the round on a change of look and on a light plan whose diff is full.
+copy is made ready by the first block of steps 9, 11–12 of the pattern `task-delivery-loop-ship`; `qa-engineer`
+reads the diff first, and on its answer the call of `git-guard-push-ahead.sh` from that section starts beside
+the other roles. The set waits for the round on a change of look and on a light plan whose diff is full.
 
 Launched once, later rounds by `SendMessage`, each role gets this frame and its inputs, never your conclusions:
 
@@ -171,17 +171,17 @@ scenario or a mutant goes in a temporary directory of your own, one at a time. A
 number, never by a name.
 ```
 
-`qa-engineer` also gets this line, after the frame:
+`qa-engineer` also gets these lines, after the frame: the diff read by the whole command, nothing after it but `--part N` once per part:
 
 ```text
 The plan: <plan>; the coupling against the base: <scratchpad>/coupling-N.txt.
+node tools/task-flow-script.mjs plan-diff-read
 ```
 
-`qa-engineer` gets the agreement, the lens `review` of `.claude/workflows/feature.js`, the plan and the
-coupling for the section «Structure of the code» of its role: the green set does not show the coupling. The
-lens `structure` is the pipeline's, where no diff is given. `product-strategist` gets the plan's points and
-their signs. `goal-critic` gets the owner's words from the grill and the result, never the plan. The replies
-of the roles are saved to a file of the scratchpad as they come: the PR body takes their tables word for word.
+`qa-engineer` gets the agreement, the lens `review` of `.claude/workflows/feature.js`, the plan and the coupling
+for «Structure of the code»: the green set does not show it. The lens `structure` is the pipeline's, without a
+diff. `product-strategist` gets the plan's points and their signs; `goal-critic` the owner's words from the grill
+and the result, never the plan. The replies go to a scratchpad file as they come: the PR body takes their tables.
 
 ## 8, 9. Commit as the machine account
 
