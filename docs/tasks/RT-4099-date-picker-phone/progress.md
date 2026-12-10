@@ -103,6 +103,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   умолчанию, `rt-icon-button.component.scss:44`); перемер стрелок и регрессионная строка спека —
   вычисленный размер 44 px не изменился, его держат снимки историй DateSheet в наборе push.
   Affected stage of the plan: нет.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/stories/component/test-date-panel-matrix.component.html`
+  — обёртка витрины повторяет подвал поля даты и печатала строку даты в подвале и для типа «дата»,
+  поэтому дата стояла дважды; подвал теперь, как у поля, печатает её только у даты со временем и
+  времени. Affected stage of the plan: 4.
+- **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/stories/component/test-date-panel-opening.component.html`
+  — та же правка подвала в обёртке открытия панели. Affected stage of the plan: 4.
 
 ## Sessions
 
