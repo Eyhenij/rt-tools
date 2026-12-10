@@ -50,6 +50,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   сбой загрузки кода окна проверяется только здесь, под заглушкой модуля окна: случай SC-UKV-2243 «сбой
   ранней загрузки молчит, нажатие называет его один раз» и новое правило «окно не встало — меню
   ожидания не объявляется». Affected stage of the plan: 2.
+- **Файл добавлен:** `tools/kit-weight-threshold.json` — вес кита при старте вырос на 213 байт
+  (помощник шторки в части popover, ранняя загрузка кода окна в части menu), порог переписан
+  `check:kit-weight -- --write`. Affected stage of the plan: нет.
 - **Превышение связей:** `projects/ui-kit-v2/src/lib/components/menu/rt-menu-sheet.spec.ts` outgoing 8 → 9 —
   спек «ждёт, пока придёт код» сбрасывает уже загруженный код окна через `forgetConfirmDialogCode` из
   `rt-menu-confirm.code.ts`: без сброса код, загруженный соседним спеком, приходит сразу, и случай
