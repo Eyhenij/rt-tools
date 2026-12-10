@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/tree-assignment.mjs · 796e2ee3f3cd · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/tree-assignment.mjs · 796e2ee3f3cd · правится надстройкой, не здесь
 /**
  * The epic assigned to this working copy.
  *

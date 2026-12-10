@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · task-flow/source/marks.mjs · 742087240386 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/source/marks.mjs · 742087240386 · правится надстройкой, не здесь
 /**
  * The source «source.marks» of the task flow description: the marks the engine writes into the
  * common directory of git, `rt-kit/` under `git rev-parse --git-common-dir`. Every working copy of

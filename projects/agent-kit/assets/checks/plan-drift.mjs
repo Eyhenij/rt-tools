@@ -261,6 +261,8 @@ export function diffReadOf(git, plan, from) {
     return { hash: plan.hash, diff: sha(diff), parts };
 }
 
+/** The verdict the last line of a role answer carries: diff, plan and `match` or `drift`. */
+const verdictOf = (record) => String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
 const REMOVED = /^[\s>*`-]*(?:Cause removed|Причина снята)[*`]*:[*`]*[^\S\n]*[*`]*[^\s*`<]/mu;
 /** Whether `qa-engineer` read every part of this diff and plan by the canonical command and ended with `PLAN-DIFF … match`; a plan with a cause line also takes the line «Cause removed: …». */
 export function diffProofFault(records, { diff, hash, cause = false }) {
@@ -274,12 +276,31 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
         }
         const k = [...seen.values()][0];
         if (!k || seen.size !== k) continue;
-        const verdict = String(record.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (match|drift)$/);
+        const verdict = verdictOf(record);
         if (!verdict || verdict[1] !== diff || verdict[2] !== hash) continue;
         if (verdict[3] !== 'match') return { text: 'роль нашла правку мимо плана: пересмотр или откат', pending: false };
         return cause && !REMOVED.test(String(record.answer)) ? { text: `роль не сказала, как снята причина плана — ${prompt}`, pending: false } : null;
     }
-    return { text: `роль не сверила итог с планом — ${prompt}`, pending: true };
+    // Every case below waits for the role alone: no answer that counts judged this diff.
+    // A reading of the current diff still going is no missed one: the set waits for its answer, not a rerun.
+    const current = (call) => canonical(call.command) && (!call.output || String(call.output).includes(`DIFF-SHA256 ${diff} ${hash} `));
+    const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some(current));
+    if (going) return { text: `чтение qa-engineer ещё идёт: набор запускается на его ответе со строкой \`PLAN-DIFF ${diff} ${hash} match\``, pending: true };
+    // The last finished answer that ends with a verdict names why it was not counted: each case has its own move.
+    const last = records
+        .filter((one) => one.agentType === 'qa-engineer' && one.finished)
+        .map((one) => ({ one, verdict: verdictOf(one) }))
+        .filter((it) => it.verdict)
+        .pop();
+    const bare = '`node tools/task-flow-script.mjs plan-diff-read`';
+    const ends = `, в ответе ${cause ? 'строка `Cause removed: <как снята причина> — <чем подтверждено>`, ' : ''}последняя строка \`PLAN-DIFF ${diff} ${hash} match\``;
+    const missed = 'роль не сверила итог с планом';
+    if (last && (last.verdict[1] !== diff || last.verdict[2] !== hash))
+        return { text: `${missed} — ответ сверил прежний ${last.verdict[1] !== diff ? 'дифф' : 'план'}: коммит после чтения его сдвинул, qa-engineer читает заново ${bare}${ends}`, pending: true };
+    if (last && (last.one.calls ?? []).some((call) => canonical(call.command) && String(call.output ?? '').includes(`DIFF-SHA256 ${diff} ${hash} `)))
+        return { text: `${missed} — прочитаны не все части текущего диффа: qa-engineer читает недостающие ${bare.slice(0, -1)} --part N\`${ends}`, pending: true };
+    if (last) return { text: `${missed} — текущий дифф прочитан не голой командой: приставка, конвейер, перенаправление и аргументы кроме \`--part N\` не засчитываются, qa-engineer читает его ${bare}${ends}`, pending: true };
+    return { text: `${missed} — ${prompt}`, pending: true };
 }
 
 /** The verdict on the branch checked out in `root`, named `branch`. */

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/check-prose-style.mjs · 5ff7e5cd2b7d · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/check-prose-style.mjs · 5ff7e5cd2b7d · правится надстройкой, не здесь
 /**
  * The check of style: officialese and turns of phrase that are not written in this tree.
  *

@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/work-steps-lib.mjs · 1019ccca210c · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/work-steps-lib.mjs · 1019ccca210c · правится надстройкой, не здесь
 /**
  * The parsing of the steps of a plan and of a progress, shared by every reader of both lists.
  *

@@ -132,7 +132,7 @@ Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
 ### SC-AK-2566 — a push that waits for the role alone has a code of its own
 
-Given a task branch with an approved plan and a code commit inside it, and no answer of the role about this diff
+Given a task branch with an approved plan and a code commit inside it, and no answer of the role that counts about this diff. There is none, or the reading is still going, judged a former diff, left a part unread or went through a pipe
 When `plan-drift-call --push` runs
 Then it exits 8; with an answer `drift`, or with a file outside the plan beside the lacking answer, it exits 1, and with `match` it exits 0
 
@@ -225,6 +225,30 @@ When `plan-drift-call` runs
 Then the refusal names the edit of plan.md to the full path and its commit before the roles and the window
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2553 — a reading of `qa-engineer` still going is named apart from a missed one
+
+Given a task branch whose only `qa-engineer` record is not finished yet and has read a part of the current diff by the bare `plan-diff-read`
+When the step of the result check judges the reading
+Then the refusal says the reading is still going and the set starts on its answer with `PLAN-DIFF <D> <H> match`, and does not call it missed; an unfinished record without that command, or one that read a former diff, is refused as a missed reading
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2554 — an answer about a former diff or plan is told to read again
+
+Given a finished `qa-engineer` record whose answer ends with `PLAN-DIFF <D> <H> match` for a diff or a plan a later commit moved
+When the step of the result check judges the reading
+Then the refusal says the answer checked the former diff or plan and a commit after the reading moved it. It tells the role to read again by the bare `plan-diff-read` and prints no template of the answer form
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
+
+### SC-AK-2548 — a reading of the current diff that does not count names what is missing
+
+Given a finished `qa-engineer` record whose answer ends with the current `PLAN-DIFF <D> <H> match`, and whose reading went through a pipe or a prefix, or covered one part of two
+When the step of the result check judges the reading
+Then the refusal opens with «роль не сверила итог с планом» and names the move. A reading that is not bare is done again without a prefix, a pipe, a redirect or an argument but `--part N`. Unread parts are read by `--part N`. A bare reading of every part passes
+
+Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
 
 ### SC-AK-2536 — a role call after one `cd` to an absolute path counts
 

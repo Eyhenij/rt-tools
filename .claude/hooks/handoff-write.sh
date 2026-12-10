@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/handoff-write.sh · 5446cbd96543 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/handoff-write.sh · 232cf3f649bc · правится надстройкой, не здесь
 # rt-hook: PreCompact .*
-# Requires: hooks/profile-check.sh, hooks/facts-start.sh
+# Requires: hooks/profile-check.sh, hooks/facts-start.sh, hooks/push-ahead-run.sh
 # The session handover is written before the context is compacted, not by the hand of the executor.
 #
 # A session ends in two ways: the executor brings the work to a point and writes the handover
@@ -187,16 +187,13 @@ scratch="$(mktemp 2>/dev/null)" || exit 0
 
 [ -s "$scratch" ] || exit 0
 
-# A push set run ahead of this copy is alive: its number is in the git directory and its process is the
-# set. A section written into the progress under it makes the copy dirty, and the set ends «not
-# judged» — the handover goes to the file outside the tree. A number left by a killed set may belong to
-# another process by now, so the command of the process is asked too.
+# A push set run ahead of this copy is alive. A section written into the progress under it makes the
+# copy dirty, and the set ends «not judged» — the handover goes to the file outside the tree. The test
+# is the helper's, one for every hook that writes into the copy; without the helper nothing is held back.
+# shellcheck disable=SC1091
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/push-ahead-run.sh" 2>/dev/null || true
 push_running() {
-    local mark pid
-    mark="$(git rev-parse --absolute-git-dir 2>/dev/null)/rt-push-ahead.pid"
-    pid="$(head -1 "$mark" 2>/dev/null)"
-    case "$pid" in '' | *[!0-9]*) return 1 ;; esac
-    ps -p "$pid" -o command= 2>/dev/null | grep -q 'git-guard-push-ahead'
+    command -v rt_push_ahead_running >/dev/null 2>&1 && rt_push_ahead_running >/dev/null
 }
 
 # The first line of a file written in place of the section while a set runs. The entry prefers only

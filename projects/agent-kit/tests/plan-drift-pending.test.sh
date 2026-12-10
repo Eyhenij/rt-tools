@@ -34,19 +34,28 @@ EOF
     printf 'a2\n' >src/a.mjs && git add -A && "${G[@]}" commit -qm code
 )
 
-# Код отправки: $1 — последнее слово ответа роли (match, drift или none — роли нет).
+# Код отправки: $1 — последнее слово ответа роли (match, drift или none — роли нет) либо чтение, которое не
+# засчитано: going — ход роли не кончился, stale — ответ о прежнем диффе, part — прочитана часть, piped — конвейер.
 push_code() {
     (cd "$R" && node --input-type=module -e "
 const { runDriftCommand } = await import('$CHECKS/plan-drift.mjs');
 const ctx = { root: process.cwd(), holds: () => true, pathFull: () => false };
 const read = runDriftCommand('plan-diff-read', [], ctx).lines;
 const [, diff, hash] = read[0].split(' ');
-const calls = [{ command: 'node tools/task-flow-script.mjs plan-diff-read', output: read.join('\n') }];
-const records = '$1' === 'none' ? [] : [{ agentType: 'qa-engineer', finished: true, calls, answer: 'PLAN-DIFF ' + diff + ' ' + hash + ' $1' }];
+const way = '$1';
+const said = way === 'stale' ? 'c'.repeat(64) : diff;
+const command = 'node tools/task-flow-script.mjs plan-diff-read' + (way === 'piped' ? ' | cat' : '');
+const output = way === 'part' ? read[0].replace(/ 1\/1$/, ' 1/2') : read.join('\n').replaceAll(diff, said);
+const answer = way === 'going' ? '' : 'PLAN-DIFF ' + said + ' ' + hash + ' ' + (way === 'drift' ? 'drift' : 'match');
+const records = way === 'none' ? [] : [{ agentType: 'qa-engineer', finished: way !== 'going', calls: [{ command, output }], answer }];
 console.log(runDriftCommand('plan-drift-call', ['--push'], { ...ctx, records: () => records }).code.toString());" 2>&1)
 }
 
 report "SC-AK-2566 — ответа роли нет — код ожидания" "$(push_code none)" 8
+report "SC-AK-2566 — чтение роли ещё идёт — код ожидания" "$(push_code going)" 8
+report "SC-AK-2566 — ответ о прежнем диффе — код ожидания" "$(push_code stale)" 8
+report "SC-AK-2566 — прочитаны не все части — код ожидания" "$(push_code part)" 8
+report "SC-AK-2566 — чтение через конвейер — код ожидания" "$(push_code piped)" 8
 report "SC-AK-2566 — роль нашла правку мимо плана — прежний код" "$(push_code drift)" 1
 report "SC-AK-2566 — роль нашла совпадение — проход" "$(push_code match)" 0
 (cd "$R" && printf 'b\n' >src/b.mjs && git add -A && "${G[@]}" commit -qm outside)
