@@ -348,9 +348,11 @@ describe('RtDatePickerComponent — касание поля открывает �
         expect(control(fixture).getAttribute('inputmode')).toBe('numeric');
         expect(node(fixture, 'date-picker-sheet')).toBeNull();
 
+        const changes: jest.Mock = jest.fn();
+        fixture.componentInstance.registerOnChange(changes);
         typeInto(fixture, '27.09.2026');
 
-        expect(fixture.componentInstance.value()).toBe('2026-09-27');
+        expect(changes).toHaveBeenLastCalledWith('2026-09-27');
     });
 
     it('SC-UKV-2246 — шире телефона поле принимает набор, как раньше', (): void => {
@@ -363,7 +365,9 @@ describe('RtDatePickerComponent — касание поля открывает �
         tapField(fixture);
         expect(node(fixture, 'date-picker-sheet')).toBeNull();
 
+        const changes: jest.Mock = jest.fn();
+        fixture.componentInstance.registerOnChange(changes);
         typeInto(fixture, '27.09.2026');
-        expect(fixture.componentInstance.value()).toBe('2026-09-27');
+        expect(changes).toHaveBeenLastCalledWith('2026-09-27');
     });
 });
