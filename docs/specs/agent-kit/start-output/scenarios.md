@@ -19,7 +19,7 @@ Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
 Given a task branch with a long next step
 When the context is compacted
-Then the first line of the instructions is the order to load the start rules, and the state and the
+Then the first line of the instructions says the start rules come by themselves, and the state and the
 next step are cut to 300 characters each
 
 Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
@@ -44,7 +44,7 @@ Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
 Given two hooks declared on the event before compaction, each answering with plain text
 When the dispatcher joins their answers
-Then the joined answer is plain text that opens with the order to load the start rules, and holds no
+Then the joined answer is plain text that opens with the line about the start rules, and holds no
 system message
 
 Covered: `projects/agent-kit/tests/dispatch.test.sh`.
@@ -148,7 +148,7 @@ Covered: `projects/agent-kit/tests/dispatch.test.sh`.
 Given a tree whose `RT_START_RULES` names `task-delivery-loop`, on a task branch
 When the session is launched by any of the four launches
 Then the first line of the joined start output names `task-flow` and `task-delivery-loop` and says
-the first call is refused until they are loaded
+they come by themselves with the first call
 
 Covered: `projects/agent-kit/tests/start-output.test.sh`.
 
@@ -328,7 +328,7 @@ Not covered: no suite launches a directory of laws whose index passes the ceilin
 
 Given the root `CLAUDE.md` of this tree, its settings `env` and the pattern `agent-kit-extend`
 When the tree check reads them
-Then the first paragraph of the file names every start rule and orders them before any other call,
+Then the first paragraph of the file names every start rule and says they come by themselves,
 and the pattern names `RT_START_RULES` as where a tree adds its start rules
 
 Covered: `tools/tests/start-order-line.test.sh`.

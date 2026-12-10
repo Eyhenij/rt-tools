@@ -35,7 +35,7 @@ in 96; `task-delivery-loop` was never loaded in 149.
   keeps within.
 - **The start limit** — the per-answer limit of the host, measured, less a declared margin. The
   ceilings of the start hooks add up within it.
-- **The order line** — the first line of the start output. It orders loading the start rules.
+- **The order line** — the first line of the start output. It says how the start rules come.
 - **The start rules** — the rules the start requirement demands: the rule of work conduct and those
   a tree adds, see `rule-gate-start`.
 - **The compaction instructions** — the answer of the handover hook before a compaction. The host
@@ -51,7 +51,7 @@ owner sees them as the block at the start of the session.
 ### Before compaction
 
 - **The hook before compaction writes the handover as before and answers with the compaction
-  instructions.** The instructions tell the summary to carry three things: the order to load the
+  instructions.** The instructions tell the summary to carry three things: the line about the
   start rules, the path of the handover, the state and the next step. The summary is the first text
   the session reads after compaction, and it holds only what it was told to keep.
 - **The compaction instructions open with the order line.** The host cuts an answer over its limit
@@ -101,8 +101,8 @@ owner sees them as the block at the start of the session.
 - **The order line is printed by a start hook of its own, at the first place.**
 - **The order line names the start rules the tree lays out, and a tree that lays out none gets no
   line.**
-- **On a task branch the order line says the first call is refused until the start rules are loaded;
-  on the main branch it says they are loaded when work starts.** The main branch is the one
+- **On a task branch the order line says the start rules and those of the step come by themselves; on
+  the main branch it says they are loaded when work starts.** The main branch is the one
   `rule-gate-start` names.
 - **A record of loaded rules that could not be written is named by one line after the order line, at
   the next start.** The start requirement let the call pass, and the session learns why.
@@ -144,8 +144,8 @@ owner sees them as the block at the start of the session.
 
 ### The tree's own line
 
-- **The root `CLAUDE.md` of this tree opens with the line ordering the start rules loaded first, by
-  the rules tool, before any other call.** The host reads that file from the disk again after every
+- **The root `CLAUDE.md` of this tree opens with the line that the start rules come by themselves on a
+  task branch.** The host reads that file from the disk again after every
   compaction. The line is the one text about the order that survives a broken hook.
 - **The package documents the line in the pattern `agent-kit-extend` and writes no `CLAUDE.md` of a
   tree.** The file belongs to the tree.
@@ -200,7 +200,7 @@ There are no screens. The states of a session start:
 | ------------------------------------------ | -------------------------------------------------------------------- |
 | task branch, output within the limit       | the order line, "Where we stand", the handover, the map, the rest    |
 | task branch, the handover over its ceiling | the same, with the handover as its path                              |
-| after compaction on a task branch          | the summary with the order, then the start output                    |
+| after compaction on a task branch          | the summary with the line, then the start output                     |
 | main branch                                | the order line first, saying the rules load when work starts         |
 
 ## Cross-cutting requirements
@@ -256,6 +256,8 @@ None.
 
 ## History of changes
 
+- 2026-12-10 — the order line, the compaction instructions and the line of `CLAUDE.md` say the start
+  rules come by themselves (RT-4116).
 - 2026-12-09 — a tree lowers the ceiling of the map by `RT_START_MAP`, zero gives its path,
   scenarios SC-AK-2576…2578 (RT-4115, epic RT-4054).
 
