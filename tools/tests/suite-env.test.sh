@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The environment of the sets: a variable the runner of the touched sets gives its commands does not reach
-# a scenario. Covers SC-UKV-2241 of the spec `docs/specs/ui-kit-v2/snapshots`.
+# a scenario. Covers SC-UKV-2245 of the spec `docs/specs/ui-kit-v2/snapshots`.
 #
 # The runner `tools/test-affected.mjs` passes the base of the branch to every command it starts; a set run
 # by it inherits that base, and a scenario of a command that reads it judges the live branch instead of
@@ -17,7 +17,7 @@ seen() {
 }
 
 for name in RT_AFFECTED_BASE RT_AFFECTED_HEAD RT_SUITES_BASE; do
-    report "SC-UKV-2241: a set does not see $name of the runner" "$(seen "$name")" ''
+    report "SC-UKV-2245: a set does not see $name of the runner" "$(seen "$name")" ''
 done
 
 # The object from `const env = ` to the line that ends it: a formatter may wrap it over several lines.
@@ -27,13 +27,13 @@ missing=''
 for name in $runner_names; do
     case " $unset_line " in *" $name "*) ;; *) missing="$missing $name" ;; esac
 done
-report "SC-UKV-2241: every name the runner gives is taken away by the harness" "${runner_names:+named}${missing}" 'named'
+report "SC-UKV-2245: every name the runner gives is taken away by the harness" "${runner_names:+named}${missing}" 'named'
 
 without=''
 for suite in "$HERE"/*.test.sh; do
     case "$(basename "$suite")" in rename-icon-names.test.sh) continue ;; esac
     grep -q '/lib.sh"' "$suite" || without="$without $(basename "$suite")"
 done
-report "SC-UKV-2241: every set of the directory reads the harness" "$without" ''
+report "SC-UKV-2245: every set of the directory reads the harness" "$without" ''
 
 suite_result "suite-env"
