@@ -159,6 +159,28 @@ test.describe('the correspondence of the records screen', () => {
         expect((await boxOf(field)).y - (await boxOf(box)).y).toBeLessThan(24);
     });
 
+    test('SC-UKV-2248 — on a phone a long reply of the messenger correspondence takes 85% of the thread', async ({ page }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await signIn(page, 'reader');
+        // The scheduled reply is longer than one line of a phone: the limit of the bubble decides its width.
+        const reply: Locator = page.getByTestId('chat-message').filter({ hasText: 'Yes, a late check-out is confirmed.' });
+        await expect(reply).toBeVisible();
+
+        const widths: { line: number; row: number; bubble: number } = await reply.evaluate((row: Element) => {
+            const thread: Element = row.parentElement ?? row;
+            const style: CSSStyleDeclaration = getComputedStyle(thread);
+
+            return {
+                line: thread.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight),
+                row: row.getBoundingClientRect().width,
+                bubble: row.querySelector('.rt-chat__message')?.getBoundingClientRect().width ?? 0,
+            };
+        });
+        expect(widths.line).toBeGreaterThan(100);
+        expect(Math.abs(widths.row - widths.line)).toBeLessThan(1);
+        expect(Math.abs(widths.bubble - widths.line * 0.85)).toBeLessThan(1);
+    });
+
     test('SC-AUTH-106 — a scheduled reply shows its label, and the bar repeats the draft above the field', async ({ page }) => {
         await signIn(page, 'reader');
         const field: Locator = page.getByTestId('chat-composer-prompt').locator('textarea');
