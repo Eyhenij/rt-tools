@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · pitfalls/task-flow-plan.md · 03016b737d47 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/task-flow-plan.md · f6c2739c5235 · правится надстройкой, не здесь -->
 # Work conduct — the folder, the plan and the progress — cold part
 
 This part of the rule `task-flow` keeps its statements hot and its explanation in the cold part
@@ -16,6 +16,13 @@ The traps of the course of work, this part included, stand in the cold part of `
 - **A phrase a check looks for stands on one line of the file.** `grep` reads by lines, and a formatted
   text breaks a sentence anywhere. The check asks for two or three words the writer keeps together, or
   reads lines joined by `tr -s '[:space:]' ' '`.
+- **A number in backticks is a line of text.** The expected result `= 6` in backticks waits for the line
+  «= 6» in the output, and a count never prints it: the step stays red with the work done. A comparison
+  and `exit 0` are written bare; the write of a plan is refused otherwise.
+- **The footprint names files.** The comparison of a branch with its plan counts a file only by its exact
+  path: a directory, a mask, a path with a symbol and a bare word in a row marked «(правится)» name
+  nothing, and every file behind them asked for a line «Файл добавлен» at the end of the work. The write of
+  a plan refuses such a cell; what is not known yet is named by the line as it comes.
 - **A check of a whole suite is green before the work and measures nothing alone.** `plan-red` runs
   every check on the tree of the plan commit and refuses one that already matches; the layout audit
   and the spec, size and duplicate checks are green there, because they were green before the task.

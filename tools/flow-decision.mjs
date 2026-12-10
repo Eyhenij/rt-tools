@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-decision.mjs · 00c8ff73c049 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-decision.mjs · 00c8ff73c049 · правится надстройкой, не здесь
 /**
  * The section «Decision» of a plan: what the plan says about the code before the code. The reading
  * and the judgement take a text alone — no file and no repository.

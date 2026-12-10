@@ -6,6 +6,8 @@
 /out-tsc
 /bazel-out
 /projects/agent-kit/rust/target
+# Бинарники, которые выпуск пакета скачивает в корень: без строки их коммитит его же шаг коммита
+/native/
 
 # Node
 node_modules

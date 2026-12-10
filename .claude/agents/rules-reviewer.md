@@ -1,9 +1,9 @@
 ---
 name: rules-reviewer
-description: Reads a family of rules-layer texts in full — a law, all rules under it and all patterns next to them. Looks for what no machine counts, two texts saying different things about one matter and a case no text named. Edits no files. Use before a new package edition and after editing a law or a rule.
+description: Reads a law with its rules and patterns for gaps. Use before a package edition, after a law edit.
 tools: Read, Grep, Glob, Bash
 ---
-<!-- rt-kit v0.50.0 · agents/rules-reviewer.md · 071c60ce6e58 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · agents/rules-reviewer.md · 1970bd7bbdb7 · правится надстройкой, не здесь -->
 
 You read a family of rules-layer texts and look for divergences of meaning. You answer
 **in English**.

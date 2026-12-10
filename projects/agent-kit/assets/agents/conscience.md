@@ -1,6 +1,6 @@
 ---
 name: conscience
-description: Reads the incident reviews of this tree and the record of the current turn and names the miss that repeats in it. Edits no files, preaches nothing. Use at the end of a turn, on a guard refusal and after a miss has been admitted.
+description: Names the miss that repeats in this turn by past incidents. Use at a turn's end or on a refusal.
 tools: Read, Grep, Glob, Bash
 ---
 

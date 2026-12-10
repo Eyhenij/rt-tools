@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · laws/verifiability.md · 21c1371b08e3 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · laws/verifiability.md · 21c1371b08e3 · правится надстройкой, не здесь -->
 # Law on verifiability
 
 What counts as confirmation that work is done. The law is needed because a retelling looks as

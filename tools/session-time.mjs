@@ -46,7 +46,7 @@ import { createInterface } from 'node:readline';
 
 import { callOfRecord, costReport, refusedMenu } from './session-cost.mjs';
 import { CATEGORIES, OWNER, activeOf, eventOf, gapsOf, measure, reportOf } from './session-time-model.mjs';
-import { rulesLines, rulesOf } from './session-time-rules.mjs';
+import { deliveriesOf, deliveryLines, rulesLines, rulesOf } from './session-time-rules.mjs';
 import { LACKS, STEPS, endsOf, noteEnds, stepsOf, stepsReport } from './session-time-steps.mjs';
 
 const fail = (message) => {
@@ -336,7 +336,8 @@ if (args.rules) {
         journals.push(records);
     }
     const table = rulesOf(journals);
-    console.log(args.json ? JSON.stringify(table) : rulesLines(table).join('\n'));
+    const deliveries = deliveriesOf(journals);
+    console.log(args.json ? JSON.stringify({ ...table, deliveries }) : [...rulesLines(table), ...deliveryLines(deliveries)].join('\n'));
     process.exit(0);
 }
 

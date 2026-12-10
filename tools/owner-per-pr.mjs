@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/owner-per-pr.mjs · 677c850f0422 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/owner-per-pr.mjs · 677c850f0422 · правится надстройкой, не здесь
 /**
  * The measure per merged PR, the mode `--per-pr` of `owner-nudges.mjs`: the sessions of the window by
  * kind, the PRs of the history tied each to one session, the owner events per PR, and with a labels file

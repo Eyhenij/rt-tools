@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · samples/specs/_template/spec.md · d281e58fe4b7 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · samples/specs/_template/spec.md · d281e58fe4b7 · правится надстройкой, не здесь -->
 # <Domain>
 
 **Status:** in force · **Revision:** <date> · **Scenario prefix:** `SC-<PREFIX>`
