@@ -306,6 +306,7 @@ describe('RtDatePickerComponent — касание поля открывает �
 
             expect(control(fixture).readOnly).toBe(true);
             expect(control(fixture).getAttribute('inputmode')).toBe('none');
+            expect(control(fixture).getAttribute('aria-haspopup')).toBe('dialog');
 
             tapField(fixture);
 
@@ -356,6 +357,7 @@ describe('RtDatePickerComponent — касание поля открывает �
         const fixture: TFixture = field('date', true);
 
         expect(control(fixture).readOnly).toBe(false);
+        expect(control(fixture).getAttribute('aria-haspopup')).toBeNull();
         expect(control(fixture).getAttribute('inputmode')).toBe('numeric');
 
         tapField(fixture);

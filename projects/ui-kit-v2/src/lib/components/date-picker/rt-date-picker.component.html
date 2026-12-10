@@ -11,6 +11,7 @@
             spellcheck="false"
             [attr.inputmode]="useSheet() ? 'none' : 'numeric'"
             [readOnly]="useSheet()"
+            [attr.aria-haspopup]="useSheet() ? 'dialog' : null"
             [value]="text()"
             [disabled]="isDisabled()"
             [attr.placeholder]="shape()"

@@ -492,7 +492,7 @@ describe('RtDatePanelComponent', (): void => {
                 .filter((name: string): boolean => /--(outlined|text|sm)$/.test(name))
                 .join(' ');
         const styles: string = readFileSync(join(__dirname, 'rt-date-panel.component.scss'), 'utf8');
-
+        expect(qa(setup({ type: 'date', value: '', sheet: true }).fixture, 'date-panel-info')).toBeNull();
         expect(look(sheetPanel(''))).toBe('rt-button--outlined');
         expect(look(setup({ type: 'date', value: '' }))).toMatch(/^(rt-button--text rt-button--sm|rt-button--sm rt-button--text)$/);
         expect(styles).toMatch(/&--sheet &__today \{[^}]*inline-size: 100%;/);
