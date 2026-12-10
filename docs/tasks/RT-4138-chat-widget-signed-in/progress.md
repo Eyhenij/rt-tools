@@ -75,3 +75,44 @@
 ### 2026-12-10
 
 - Ветка взята от RT-3933: её правки виджета ещё не в главной.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/eyhenij/WebstormProjects/rt-tools
+**Branch:** RT-4138-chat-widget-signed-in
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 3 of 3 — Описание
+- **Next step:** второй круг ревью, набор проверок, PR в main
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4138-chat-widget-signed-in/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+415266ab8 docs(rt:ui-kit-v2): числа сверки витрины с макетом уходят из папки задачи перед её разбором (RT-4138)
+e9f76de5e Merge remote-tracking branch 'origin/main' into RT-4138-chat-widget-signed-in
+9edf59e3e docs(rt:ui-kit-v2): сценарий ширины реплики вне виджета сужен до измеренного, итог сквозных тестов (RT-4138)
+51350adf0 test(rt:ui-kit-v2): сквозные тесты — вне виджета реплика чата держит прежнюю ширину (RT-4138)
+c77888a2f docs(rt:ui-kit-v2): ход виджета чата после второго круга ревью (RT-4138)
+2cde5ff36 docs(rt:ui-kit-v2): все шаги виджета чата сделаны, впереди второй круг ревью (RT-4138)
+0a32c4c7e docs(rt:agent-kit): запись архива с истёкшим сроком снята (RT-4138)
+580dc6819 Merge remote-tracking branch 'origin/main' into RT-4138-chat-widget-signed-in
+0988e7fc0 fix(rt:ui-kit-v2): виджет чата переносит длинный адрес, прокручивается на низком экране и не отбирает фокус после первого круга ревью (RT-4138)
+d6d6fb3fa fix(rt:ui-kit-v2): плашка входа держит 12 пикселей между текстом и кнопкой (RT-4138)
+… and 4 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
