@@ -1,6 +1,8 @@
 import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 import { NgTemplateOutlet } from '@angular/common';
+import { BooleanInput } from '@angular/cdk/coercion';
 import {
+    booleanAttribute,
     computed,
     effect,
     inject,
@@ -10,6 +12,7 @@ import {
     Component,
     Injectable,
     InputSignal,
+    InputSignalWithTransform,
     Injector,
     Signal,
     WritableSignal,
@@ -229,7 +232,9 @@ export class TestRtChatWidgetComponent {
     public readonly width: InputSignal<ETestChatWidgetWidth> = input<ETestChatWidgetWidth>(ETestChatWidgetWidth.Desktop);
 
     /** Круглая кнопка в углу: без неё окно открывает страница. */
-    public readonly launcher: InputSignal<boolean> = input<boolean>(true);
+    public readonly launcher: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(true, {
+        transform: booleanAttribute,
+    });
 
     /** Свой значок шапки и кнопки; пустой оставляет пузырь. */
     public readonly glyph: InputSignal<string | null> = input<string | null>(null);

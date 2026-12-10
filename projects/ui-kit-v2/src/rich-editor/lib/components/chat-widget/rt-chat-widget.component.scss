@@ -148,7 +148,7 @@
         &__sign-in {
             display: flex;
             align-items: center;
-            gap: var(--rt-space-3);
+            gap: calc(var(--rt-space-2) + var(--rt-space-1));
         }
 
         &__sign-in-lead {
