@@ -6,8 +6,8 @@ Rewritten by every session, not appended to.
 
 - **State:** `этапы-кончились`
 - **Stage:** 4 of 4 — done
-- **Done:** all steps; frame and showcase approved (40 of 40); live check on the iPhone simulator recorded; review round one closed by db984fa88
-- **Next step:** review round two (`review-path --round-two`: нужен — серьёзных находок первого круга 1) by the same instances, the push set beside it
+- **Done:** all steps; frame and showcase approved (40 of 40); live check on the iPhone simulator recorded; review rounds one and two closed; the push set green
+- **Next step:** take the folder apart by `task:archive`, push, open the PR into `RT-4089-phone-review-fixes`
 - **PR:** not open yet
 
 ## Steps
