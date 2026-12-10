@@ -215,6 +215,22 @@ replacement: a long chain of edits and checks passes, and any other form of a wr
 
 Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
 
+### SC-AK-2549 — a mktemp that demands X in its template does not switch the guard off
+
+Given the `mktemp` on the path refuses a template without `XXXXXX`, as busybox and GNU do
+When the guard of the wording checks a write with officialese
+Then it refuses the write: the temporary file is made by a template every `mktemp` takes
+
+Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
+
+### SC-AK-2550 — a finding names the line of the new text, not a temporary path
+
+Given a write whose new text carries officialese
+When the guard of the wording refuses it
+Then each finding opens with «line N of the new text», and the path of the temporary file the check read is not in the refusal
+
+Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
+
 ### SC-AK-1137 — a document outside the root of the tree is not judged
 
 Given a document lies outside the declared root of the tree, and its text carries officialese
