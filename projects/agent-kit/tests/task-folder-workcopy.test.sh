@@ -136,7 +136,8 @@ approval_tree() {
     printf '%s' "$repo"
 }
 records_of() { printf '%s' "$WORK/records/$(cd "$1" && pwd -P | sed 's#[/.]#-#g')"; }
-# Запись сессии: вызовы ролей, если второй довод `yes`, и ответ владельца со временем третьего довода.
+# Запись сессии: вызовы ролей, если второй довод `yes`, окно точной формы о плане на диске и ответ владельца
+# со временем третьего довода.
 said() {
     local rec
     rec="$(records_of "$1")"
@@ -146,7 +147,9 @@ said() {
             printf '%s\n' '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"product-strategist"}}]}}' \
                 '{"type":"assistant","message":{"content":[{"type":"tool_use","name":"Agent","input":{"subagent_type":"goal-critic"}}]}}'
         fi
-        printf '{"type":"user","uuid":"u-1","timestamp":"%s","toolUseResult":{"answers":{"Одобряешь план RT-7?":"Одобряю план RT-7"}},"message":{"content":[]}}\n' "$3"
+        jq -c --arg at "$3" '{type:"assistant",message:{content:[{type:"tool_use",id:"w-1",name:"AskUserQuestion",input:.}]}},
+            {type:"user",uuid:"u-1",timestamp:$at,toolUseResult:{answers:{(.questions[0].question):.questions[0].options[0].label}},
+            message:{content:[{type:"tool_result",tool_use_id:"w-1",content:"answered"}]}}' <<< "$(flow_in "$1" plan-window)"
     } > "$rec/session.jsonl"
 }
 flow_in() {
@@ -173,11 +176,13 @@ commit_in() { (cd "$1" && printf '%s\n' "$2" >> README.md && "${G[@]}" add READM
 if want approval; then
     # SC-AK-2144 — ответ без вызова ролей не одобряет план
     REPO="$(approval_tree appr-roles)"
+    (cd "$REPO" && git checkout -q main && mkdir -p .claude/agents && touch .claude/agents/{product-strategist,goal-critic}.md \
+        && "${G[@]}" add .claude && "${G[@]}" commit -qm 'chore: роли' && git update-ref refs/remotes/origin/main HEAD && git checkout -q -B RT-7-probe)
     said "$REPO" no 2099-01-01T00:00:00Z
     OUT="$(flow_in "$REPO" plan-red)"
     report 'SC-AK-2144 — ответ без ролей: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
     report 'SC-AK-2144 — ответ без ролей: замороженной копии нет' "$([ -d "$REPO/.git/rt-kit/approval/RT-7-probe" ] && echo yes || echo no)" 'no'
-    report 'SC-AK-2144 — отказ называет роли' "$(grep -c 'the calls of product-strategist and goal-critic' <<< "$OUT")" '1'
+    report 'SC-AK-2144 — отказ называет роли' "$(grep -c 'product-strategist — no canonical reading.*goal-critic — no canonical reading' <<< "$OUT")" '1'
 
     # SC-AK-2122 — план одобрен по отпечаткам, проверки на голове одобрения со скриптом на месте
     REPO="$(approval_tree appr-prints)"
@@ -196,12 +201,13 @@ if want approval; then
         "$(ls "$REPO/.git/rt-kit/approval/RT-7-probe" 2>/dev/null | tr '\n' ' ')" 'check.sh grill.md plan.md '
     report 'SC-AK-2122 — коммита папки нет' "$(git -C "$REPO" log --format=%H -- docs | wc -l | tr -d ' ')" '0'
     printf 'правка после одобрения\n' >> "$REPO/$BRANCH_DIR/plan.md"
-    report 'SC-AK-2122 — правка плана на диске: одобрение держится' "$(approved_in "$REPO")" 'true'
-    report 'SC-AK-2122 — правка плана на диске: читается замороженный план' \
+    report 'SC-AK-2122 — правка плана на диске снимает одобрение' "$(approved_in "$REPO")" 'false'
+    report 'SC-AK-2122 — правка плана на диске: шаги читают замороженный план' \
         "$(folder_in "$REPO" 'folder.plan("RT-7-probe").includes("правка после")')" 'false'
 
     # SC-AK-2139 — новое одобрение держит прежнюю голову, пока она предок
     commit_in "$REPO" two
+    said "$REPO" yes 2099-01-01T00:00:00Z
     OUT="$(flow_in "$REPO" plan-red)"
     report 'SC-AK-2139 — новое одобрение записано' "$(grep -c 'the approval mark is written' <<< "$OUT")" '1'
     report 'SC-AK-2139 — новая отметка держит прежнюю голову одобрения' "$(mark_of "$REPO" .head)" "$HEAD_X"
@@ -221,7 +227,7 @@ if want approval; then
     said "$REPO" no 2020-01-01T00:00:00Z
     OUT="$(flow_in "$REPO" plan-red)"
     report 'SC-AK-2124 — ответ раньше записи плана: отметки нет' "$(mark_of "$REPO" .answer || echo none)" 'none'
-    report 'SC-AK-2124 — отказ называет запись плана после ответа' "$(grep -c 'the last write of the plan file' <<< "$OUT")" '1'
+    report 'SC-AK-2124 — ответа после записи плана нет — отметки ждут окна' "$(grep -c 'no approval mark yet' <<< "$OUT")" '1'
     said "$REPO" no 2099-01-01T00:00:00Z
     report 'SC-AK-2124 — ответ после записи плана: отметка есть' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
 fi
@@ -241,15 +247,17 @@ approved_tree() {
 }
 
 if want steps; then
-    # SC-AK-2123 — шаг отказан, пока замороженный файл расходится с копией
+    # SC-AK-2123 — шаг отказан, пока замороженный файл расходится с копией; разбор растёт свободно
     REPO="$(approved_tree steps-frozen)"
     cp "$REPO/$BRANCH_DIR/grill.md" "$WORK/grill.keep"
+    cp "$REPO/$BRANCH_DIR/check.sh" "$WORK/check.keep"
+    printf '# правка\n' >> "$REPO/$BRANCH_DIR/check.sh"
     printf 'правка\n' >> "$REPO/$BRANCH_DIR/grill.md"
     OUT="$(flow_in "$REPO" step 1.1)"
-    report 'SC-AK-2123 — правка разбора на диске: шаг отказан' "$(grep -c 'совпало' <<< "$OUT")" '0'
-    report 'SC-AK-2123 — отказ называет разбор и замороженную копию' \
-        "$(grep -c "differs from the frozen copy: $BRANCH_DIR/grill.md" <<< "$OUT")" '1'
-    cp "$WORK/grill.keep" "$REPO/$BRANCH_DIR/grill.md"
+    report 'SC-AK-2123 — правка скрипта проверки на диске: шаг отказан' "$(grep -c 'совпало' <<< "$OUT")" '0'
+    report 'SC-AK-2123 — отказ называет скрипт и замороженную копию' \
+        "$(grep -c "differs from the frozen copy: $BRANCH_DIR/check.sh" <<< "$OUT")" '1'
+    cp "$WORK/check.keep" "$REPO/$BRANCH_DIR/check.sh"
 
     # SC-AK-2122 — после правки плана на диске шаг меряет только одобренный план
     cp "$REPO/$BRANCH_DIR/plan.md" "$WORK/plan.keep"
@@ -271,7 +279,6 @@ if want steps; then
     sed -e 's/RT-7/AB-1/; s/RT-7-probe/feat\/AB-1/g' -e "s#$BRANCH_DIR#docs/tasks/feat/AB-1#" "$WORK/plan.keep" > "$F/plan.md"
     printf 'cat result.txt 2>/dev/null || echo notyet\n' > "$F/check.sh"
     said "$REPO" yes 2099-01-01T00:00:00Z
-    sed 's/RT-7/AB-1/g' "$(records_of "$REPO")/session.jsonl" > "$WORK/session.ab" && mv "$WORK/session.ab" "$(records_of "$REPO")/session.jsonl"
     report 'SC-AK-2142 — план ветки feat/AB-1 одобрен' "$(flow_in "$REPO" plan-red | grep -c 'the approval mark is written')" '1'
     printf '%s\n' '# Progress' '' '## Steps' '' '- [>] 1.1 Проба сделана' > "$F/progress.md"
     printf 'done\n' > "$REPO/result.txt"

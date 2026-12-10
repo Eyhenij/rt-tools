@@ -1,13 +1,13 @@
 /**
  * The reads of a task folder that goes into the history of the branch: a commit of the branch adds
- * it, the plan is the version its adding commit wrote, and a commit that removes it and adds a
+ * it, the plan is the version of its last edit, and a commit that removes it and adds a
  * record to the description of the past takes it apart. These are the reads the measurers made
  * before the source of the folder existed; a tree with the folder in history keeps them unchanged.
  * Every read takes `{ folder, branch }`, `folder` the path the entry of the source gives:
  *
  *   taken            a commit of the branch added a file under the folder
  *   anchor           the commit that added the plan, or null
- *   plan             the plan as that commit wrote it, or null
+ *   plan             the plan text, plan.md of the newest commit that changed it, or null
  *   current(f)       a file of the folder from disk, or its last version in the history
  *   progresses       the versions of the progress from the plan commit on, oldest first
  *   changedAfter     the files the commits after the plan commit touched
@@ -32,7 +32,8 @@ export function reads(git, tree) {
         anchor,
         plan(at) {
             const sha = anchor(at);
-            return sha ? git.versionAt(`${at.folder}/plan.md`, sha) : null;
+            const path = `${at.folder}/plan.md`;
+            return sha ? git.versionAt(path, git.lastChangedBy?.(path) ?? sha) : null;
         },
         current: ({ folder }, file) => tree.read(`${folder}/${file}`) ?? git.lastVersion(`${folder}/${file}`),
         progresses(at) {
