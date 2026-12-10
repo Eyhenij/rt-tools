@@ -399,3 +399,15 @@ When a module or a plan of that tree is written
 Then the layer of code design answers as in any other tree
 
 Covered: `projects/agent-kit/tests/skill-gate-design.test.sh`.
+
+### SC-AK-2545 — a hosting client named another way demands the hosting rule
+
+Given a command that calls the client by a variable with GH in its name, plain, quoted or with a default,
+after `command`, or after a prefix assigned by `$(…)`, quoted or not, with the full path of the client
+When the gate maps the command to its rules
+Then a request about a PR demands the hosting rule, as the bare call does, also inside `$(…)` or backticks
+And a mention of the variable, an assignment without a call and a name that only holds the letters GH,
+like `$LIGHT` or `$GH_TOKEN`, demand nothing, while `command` and the
+prefix before git, az and prisma are judged as the call itself
+
+Covered: `projects/agent-kit/tests/skill-gate-gh.test.sh`.

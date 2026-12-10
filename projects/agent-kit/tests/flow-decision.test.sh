@@ -183,6 +183,9 @@ report "SC-AK-2187 — обратный, длиннее 100 и с двумя п�
     "$(sc 'SC-AK-90009…SC-AK-90005; SC-AK-90001…SC-AK-90200; SC-AK-90001…SC-KT-90003, `a.test.sh`')" \
     'SC-AK-90009 SC-AK-90005 SC-AK-90001 SC-AK-90200 SC-AK-90001 SC-KT-90003'
 report "SC-AK-2187 — номер и тире прозы не диапазон" "$(sc 'SC-AK-90005 — сценарий 7, `a.test.sh`')" 'SC-AK-90005'
+# --- SC-AK-2535 — отказ строки причины называет, где стоит причина и где источник --------------------
+report "SC-AK-2535 — источник до первого « — » — отказ называет место" \
+    "$(named "$(cause '**Причина:** #1 — что-то сломано')" 'the source after the first « — »')" назван
 newsc() { node -e 'import(process.argv[1]).then(m => console.log(m.newScenariosOf(process.argv[2]).join(" ") || "нет"))' "$CHECKS/flow-decision.mjs" "$1"; }
 report "SC-AK-2187 — новые — после «новые:» до «;», ссылка вне" "$(newsc 'ссылка SC-AK-90001; Новые: SC-AK-90005…SC-AK-90006, SC-AK-90009; ещё SC-AK-90002')" 'SC-AK-90005 SC-AK-90006 SC-AK-90009'
 report "SC-AK-2187 — «new:» и конец ячейки" "$(newsc 'ref SC-AK-90001 | new: SC-AK-90004 | SC-AK-90008')" 'SC-AK-90004'

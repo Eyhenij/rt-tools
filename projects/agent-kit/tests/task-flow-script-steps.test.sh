@@ -428,6 +428,9 @@ tf_legacy() {
         printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Сказать\n       Check: `echo два` → `два`\n' > "docs/tasks/$branch/plan.md"
         git add -A
         "${TF_G[@]}" commit -q -m edit
+        # SC-AK-2544 — закоммить progress с первым шагом на `[>]`
+        printf '# Ход работы\n\n## Шаги\n\n- [>] 1.1 Сказать\n' > "docs/tasks/$branch/progress.md"
+        git add -A && "${TF_G[@]}" commit -q -m progress
     )
     local out code
     out="$(cd "$dir" && node "$TESTS/../assets/checks/task-flow-script.mjs" step 1.1 2>&1)"

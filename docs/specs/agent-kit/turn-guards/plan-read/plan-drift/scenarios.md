@@ -225,3 +225,46 @@ When `plan-drift-call` runs
 Then the refusal names the edit of plan.md to the full path and its commit before the roles and the window
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
+
+### SC-AK-2536 — a role call after one `cd` to an absolute path counts
+
+Given a role that read every part of the plan or of the diff as `cd /abs && node …task-flow-script.mjs plan-read <file> --part N`
+When the reading is judged
+Then the reading counts, and the prompt of the role asks for a call of its own per part
+
+Covered: `projects/agent-kit/tests/plan-proof-cd.test.sh`.
+
+### SC-AK-2537 — another form of `cd` does not count and the refusal names the bare form
+
+Given a role call after `cd rel`, `cd ~/x`, `cd "$X"`, `cd /a;`, two `cd`, an assignment after `cd` or a pipe
+When the reading is judged
+Then the call is not counted, and the refusal names the bare form of the call
+
+Covered: `projects/agent-kit/tests/plan-proof-cd.test.sh`.
+
+### SC-AK-2539 — the reading of the diff hides the service directories
+
+Given a branch that edits code, `docs/plans/` and `.claude/rt-kit/assignments.md`
+When a role reads the diff by `plan-diff-read`
+Then the code stands in the reading, and the directories the verdict does not judge do not
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
+
+### SC-AK-2540 — a branch of a chain is judged against its parent branch
+
+Given a task branch taken from the branch of another task of the same epic
+When the diff of the branch is judged
+Then the base is the parent branch, not the epic branch, and a file of the parent is not named outside the plan
+And the own copy of the branch on the server is never the base, and a parent edited after the branching stays the base
+And a pushed child carries the commit of the parent's plan, so it is never the base of the parent, before a fix of the parent and after it
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
+
+### SC-AK-2546 — a branch without its own plan keeps the parent standing on its head
+
+Given a task branch just taken from a parent branch on the server, with no plan of its own yet
+When the diff of the branch is judged
+Then the parent standing on the head is the base, and no file of the parent is named «план не одобрен»
+And code committed before the plan is named against the parent, and a branch on the server ahead of the head is never the base
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
