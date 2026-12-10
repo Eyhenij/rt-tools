@@ -22,8 +22,8 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 3.1 Write the specs SC-UKV-2247 and SC-UKV-2248: «Сегодня» after paging shows the days of the current month and marks today with no chosen day, with today chosen, with another day of the current month chosen and from the months view, and stays disabled with today out of the bounds; in the sheet «Сегодня» takes the outlined look
 - [x] 3.2 Let `pickToday` return the view to the days and set the shown month and the active key to today, declare the two calendar properties, give «Сегодня» the outlined look across the width in the sheet and make the days of the sheet square across the width, matching the frame
 - [x] 4.1 Write SC-UKV-2246…SC-UKV-2248 and the rules into the spec of the date panel
-- [>] 4.2 Measure the stories «Molecules/Forms/DateSheet» at the width 375 against the frame, show them to the owner and record the match and the showcase approval
-- [ ] 4.3 Record a tap on the field and «Сегодня» after paging in Safari on the iPhone simulator and write a line «кадры касания: …» with the times into the progress
+- [x] 4.2 Measure the stories «Molecules/Forms/DateSheet» at the width 375 against the frame, show them to the owner and record the match and the showcase approval
+- [>] 4.3 Record a tap on the field and «Сегодня» after paging in Safari on the iPhone simulator and write a line «кадры касания: …» with the times into the progress
 
 ## Decisions along the way
 
@@ -59,6 +59,11 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   читает справку даты без времени в панели, а не в подвале шторки (SC-UKV-1945, SC-UKV-1984), и
   держит проверку SC-UKV-2248 о месте строки: спек панели упёрся в предел 500 строк. Affected stage of
   the plan: 3.
+- **Копия кита в кадре поправлена под код:** замер витрины на 375×812 нашёл в кадре 9213:1859
+  расхождения там, где задача ничего не меняла: не было отступа 16 над шапкой месяца, сентябрь 2026
+  стоял шестью неделями вместо пяти с полустрочными полями, строка дней недели была 16 вместо 24.
+  Кадр поправлен под код, владелец знал это при одобрении витрины. Совпадение 40 из 40 чисел;
+  наложение снято с JPEG-снимка панели браузера и показано как картинка. Affected stage of the plan: 4.
 - **Набор с клавиатуры в шторке:** SC-UKV-1993 «после ошибки набора» на телефоне набором больше не
   воспроизвести — поле только для чтения; спек остаётся, он проверяет возврат текста полю.
   Affected stage of the plan: нет.
