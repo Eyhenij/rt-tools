@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/pr-call.sh · 3982e499e7aa · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/pr-call.sh · 3982e499e7aa · правится надстройкой, не здесь
 # Requires: checks/pr-call.mjs
 # Shared reading of a PR call. NOT a guard: it has no `rt-hook:` declaration. The helpers of the
 # delivery guard source it and read the parts of the call it puts into variables.

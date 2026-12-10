@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/plan-tree.mjs · 6b330a324eae · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/plan-tree.mjs · 6b330a324eae · правится надстройкой, не здесь
 /**
  * The tree the checks of a plan run on: a temporary copy of the repository at the plan commit, with the
  * files of a task folder that lives in the working copy carried into it. `plan-red` calls it.

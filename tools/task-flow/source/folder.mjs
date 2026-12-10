@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/source/folder.mjs · 59e38c0b6a35 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/source/folder.mjs · 59e38c0b6a35 · правится надстройкой, не здесь
 /**
  * The source «source.folder» of the task flow description: the task folder of a branch, read from
  * the history of the branch or from the working copy, as the field `flow.taskFolder` of the tree

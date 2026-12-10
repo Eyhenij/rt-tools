@@ -66,7 +66,7 @@ Every rule below except those about GitHub is about an Azure tree.
   SC-AK-2153, SC-AK-2217.
 - **The reader maps the argument names of the MCP tool in one table.** The table is in the data
   section; a name outside it gives no part. A ref name `refs/heads/<branch>` and a bare `<branch>` give
-  the same branch. SC-AK-2677 … SC-AK-2683, SC-AK-2687 … SC-AK-2190, SC-AK-2214.
+  the same branch. SC-AK-2677 … SC-AK-2683, SC-AK-2687 … SC-AK-2689, SC-AK-2190, SC-AK-2214.
 - **The MCP tool is recognised by `mcp__<any server key>__repo_pull_request_write`, and the delivery
   guards are registered for that pattern.** Every refusal of an `az` call refuses the MCP call of the
   same meaning. SC-AK-2654, SC-AK-2209.

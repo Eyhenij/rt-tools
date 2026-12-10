@@ -16,7 +16,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -25,8 +25,10 @@ import { handoverMiss } from './work-steps-lib.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const near = (path) => [join(HERE, path), join(HERE, '..', path)].find((one) => existsSync(one));
-const { planOf, LIFT, effectivePlan } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
+const { planOf, planTextAt, LIFT, effectivePlan } = await import(pathToFileURL(near('task-flow/source/plan-text.mjs')).href);
 const { open: openGit } = await import(pathToFileURL(near('task-flow/source/git.mjs')).href);
+const frozen = await import(pathToFileURL(near('task-flow/source/frozen.mjs')).href);
+const { marksDir, open: openMarks } = await import(pathToFileURL(near('task-flow/source/marks.mjs')).href);
 
 /** The directories the course of the work writes: they are never judged against the plan. */
 // One list for the verdict and for the reading of the role: a role that reads what the verdict does not judge reports it.
@@ -39,6 +41,8 @@ const HOOK = '.claude/hooks/plan-drift-stop.sh';
 /** The move where the mark does not hold the plan text: the window, and the guard that judges it with its own move. */
 const WINDOW =
     'роли пути читают текущий план (plan-read, qa-engineer гоняет plan-run), plan-red пишет готовность, затем окно node tools/task-flow-script.mjs plan-window — plan-ask-guard пропускает окно только после этих чтений';
+/** The main branch of the tree on the server, as its profile names it. */
+const mainRef = () => `origin/${openGit().profile().base}`;
 const KEY = /\b([A-Z]+-\d+)-[\w.-]+/;
 
 const gitIn = (root) => (args) => {
@@ -123,7 +127,7 @@ function mainMergeOf(git, tip, floor) {
     // Only the oldest commit of the chain can have its first parent under `floor`: every other first parent is in the range.
     const sha = lines(git(['rev-list', '--first-parent', `${floor}..${tip}`])).pop();
     const [first, second] = sha ? (git(['rev-list', '--parents', '-n', '1', sha]) ?? '').split(' ').slice(1) : [];
-    return second && git(['merge-base', '--is-ancestor', second, 'origin/main']) !== null && git(['merge-base', '--is-ancestor', first, floor]) !== null ? sha : null;
+    return second && git(['merge-base', '--is-ancestor', second, mainRef()]) !== null && git(['merge-base', '--is-ancestor', first, floor]) !== null ? sha : null;
 }
 
 /** The base the branch is judged against: the main branch, the epic branch it was taken from or a merge of the main branch over it not yet sent, the closest one. */
@@ -140,10 +144,10 @@ function baseOf(git, root, branch, tasksDir = 'docs/tasks') {
     const head = git(['rev-parse', 'HEAD']);
     const mine = (ref) => git(['merge-base', '--is-ancestor', planned ?? 'HEAD', ref]) !== null && (planned !== undefined || git(['rev-parse', ref]) !== head);
     const tasks = keys.flatMap((key) => lines(git(['for-each-ref', '--format=%(refname:short)', `refs/remotes/origin/${key}-*`])));
-    const candidates = ['origin/main', ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
+    const candidates = [mainRef(), ...epics.filter((one) => one !== branch).map((one) => `origin/${one}`), ...tasks.filter((ref) => ref !== `origin/${branch}` && !mine(ref))].filter((ref) => git(['rev-parse', '--verify', '--quiet', ref]) !== null);
     const ahead = (ref) => Number(git(['rev-list', '--count', `${ref}..HEAD`]) ?? Infinity);
     const sorted = candidates.sort((a, b) => ahead(a) - ahead(b));
-    const floor = sorted.find((ref) => ref !== 'origin/main');
+    const floor = sorted.find((ref) => ref !== mainRef());
     const merge = floor ? mainMergeOf(git, 'HEAD', floor) : null;
     const base = merge && ahead(merge) < ahead(sorted[0]) ? merge : (sorted[0] ?? null);
     return { base, epic: epics.includes(branch), merge: base === merge ? merge : null };
@@ -171,6 +175,10 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     if (code.length > 0 && !ctx.holds(branch)) faults.push(`план изменён после одобрения: ${WINDOW}`);
     if (/\*\*(?:Path|Путь):\*\*\s*(?:лёгкий|light)/iu.test(plan.text) && code.length > 0 && ctx.pathFull(base)) faults.push(`лёгкий план, дифф полного пути: сначала правка plan.md на полный путь и её коммит, затем ${WINDOW}`);
     const outside = files.filter((file) => !named(file));
+    // The merge into the epic branch reads the commits alone: a line of the progress on disk is lost with its folder.
+    const kept = ctx.push && inWorkcopy() ? namedBy(namedOf(effectivePlan(planTextAt(openGit(), `${ctx.tasksDir ?? 'docs/tasks'}/${branch}`).text, bodiesOf(git, `${from}..HEAD`), [])), root) : named;
+    const unsaid = files.filter((file) => named(file) && !kept(file));
+    if (unsaid.length > 0) faults.push(`файл добавлен только ходом работы на диске: ${unsaid.join(', ')} — строка «- **Файл добавлен:** \`<путь>\` — <причина>» в текст коммита ветки`);
     // The merge of the main branch the branch is judged from is its base, out of the range: its own edits are judged too.
     const merges = [...(merge ? [merge] : []), ...lines(git(['rev-list', '--merges', `${from}..HEAD`]))].flatMap((one) => mergeEdits(git, one)).filter((file) => !service(file));
     const inside = [...new Set(merges)].filter((file) => !outside.includes(file));
@@ -197,9 +205,65 @@ function taskFault(git, root, branch, base, ctx, merge = null) {
     return { faults, outside: [...outside, ...inside], pending: pending && faults.length === 1 };
 }
 
+const inWorkcopy = () => openGit().profile().taskFolder === 'workcopy';
+
+/** The plan of the task a merge brought, `{ key, text }`, or `{ fault }`: the kind of the tree says where it lies. */
+function mergedPlan(git, from, sha, side) {
+    const found = inWorkcopy() ? frozenPlan(git, sha, side) : historyPlan(git, from, sha, side);
+    return found.key ? found : { fault: `слияние ${sha.slice(0, 9)} не называет задачу с планом${found.why ? `: ${found.why}` : ''}` };
+}
+
+/** The plan of a folder in the history: the last versions of the plan and the progress on the task side. */
+function historyPlan(git, from, sha, side) {
+    const message = git(['log', '-1', '--format=%B', sha]) ?? '';
+    // A merge by the button names the task, `[RT-1] … (#N)`, and no branch: the folder is found by the key.
+    const keys = [...message.matchAll(/\b([A-Z]+-\d+)\b/g)].map(([, one]) => one);
+    const folders = lines(git(['log', '--diff-filter=A', '--name-only', '--format=', `${from}..${side}`, '--', 'docs/tasks/*/plan.md']));
+    const branch = message.match(KEY)?.[0] ?? folders.map((file) => file.split('/')[2]).find((one) => keys.some((key) => one.startsWith(`${key}-`)));
+    const path = branch && `docs/tasks/${branch}/plan.md`;
+    if (!path || lines(git(['log', '--diff-filter=A', '--format=%H', side, '--', path])).length === 0) return {};
+    // The folder of the task leaves before the merge: its plan and its progress are their last versions on the task side.
+    const last = (file) => {
+        const touched = git(['log', '-1', '--format=%H', side, '--', file]);
+        return touched ? (git(['show', `${touched}:${file}`]) ?? git(['show', `${touched}^:${file}`]) ?? '') : '';
+    };
+    return { key: branch.match(KEY)[1], text: effectivePlan(last(path), last(`docs/tasks/${branch}/progress.md`), []) };
+}
+
+/** The approval marks of every branch, `[branch, mark]`. */
+function approvals() {
+    const home = join(marksDir() ?? '', 'approval');
+    const names = existsSync(home) ? readdirSync(home, { recursive: true }).filter((one) => one.endsWith('.json')) : [];
+    return names.map((one) => one.slice(0, -'.json'.length)).map((branch) => [branch, openMarks().approval(branch)]);
+}
+
+/**
+ * The plan of a folder that lives in the working copy, or `{ why }`: the frozen copy of the branch of the
+ * task. The first key of the merge subject names the task: a later key or the body may name another one.
+ */
+function frozenPlan(git, sha, side) {
+    const port = openGit();
+    const subject = git(['log', '-1', '--format=%s', sha]) ?? '';
+    const key = (subject.match(/\b[A-Z]+-\d+\b/g) ?? []).find((one) => !port.profile().key || one.startsWith(`${port.profile().key}-`));
+    if (!key) return { why: 'ключа задачи нет в заголовке слияния' };
+    // The mark of an epic holds no files: it approves no plan of a task.
+    const marks = approvals().filter(([name, mark]) => port.taskKeyOf(name) === key && mark?.head && mark.files);
+    const called = marks.filter(([name]) => subject.split(/[\s'"`]+/).some((word) => word === name || word.endsWith(`/${name}`)));
+    const fit = called.length > 0 ? called : marks;
+    if (fit.length === 0) return { why: `одобренного плана ${key} на этой машине нет, ветка эпика проверяется там, где его одобрили` };
+    if (fit.length > 1) return { why: `под ключ ${key} одобрены две ветки: ${fit.map(([name]) => name).join(', ')}` };
+    const [[branch, mark]] = fit;
+    if (!frozen.held(branch, mark.files)) return { why: `замороженная копия плана ветки ${branch} правлена мимо одобрения` };
+    if (git(['merge-base', '--is-ancestor', mark.head, side]) === null) return { why: `голова одобрения ветки ${branch} не на стороне задачи` };
+    return { key, text: effectivePlan(frozen.read(marksDir(), branch, 'plan.md') ?? '', bodiesOf(git, `${sha}^1..${side}`), []) };
+}
+
+/** The texts of the own commits of a range: the lines «Файл добавлен» of a tree that commits no progress stand there. */
+const bodiesOf = (git, range) => git(['log', '--first-parent', '--no-merges', '--format=%B', range]) ?? '';
+
 /** The verdict on an epic branch: the tasks merged after the hook came, by their plans; its own code commits. */
 function epicFault(git, root) {
-    const from = git(['merge-base', 'origin/main', 'HEAD']);
+    const from = git(['merge-base', mainRef(), 'HEAD']);
     const chain = lines(git(['rev-list', '--first-parent', '--reverse', `${from}..HEAD`]));
     const start = chain.findIndex((sha) => git(['cat-file', '-e', `${sha}:${HOOK}`]) !== null);
     const faults = [];
@@ -214,31 +278,20 @@ function epicFault(git, root) {
         }
         const edits = mergeEdits(git, sha).filter((file) => !service(file));
         if (edits.length > 0) faults.push(`правка внутри слияния ${sha.slice(0, 9)}: ${edits.join(', ')}`);
-        if (git(['merge-base', '--is-ancestor', parents[1], 'origin/main']) !== null) continue;
-        // A merge by the button names the task, `[RT-1] … (#N)`, and no branch: the folder is found by the key.
-        const message = git(['log', '-1', '--format=%B', sha]) ?? '';
-        const keys = [...message.matchAll(/\b([A-Z]+-\d+)\b/g)].map(([, one]) => one);
-        const folders = lines(git(['log', '--diff-filter=A', '--name-only', '--format=', `${from}..${parents[1]}`, '--', 'docs/tasks/*/plan.md']));
-        const branch = message.match(KEY)?.[0] ?? folders.map((file) => file.split('/')[2]).find((one) => keys.some((key) => one.startsWith(`${key}-`)));
-        const path = branch && `docs/tasks/${branch}/plan.md`;
-        const added = path && lines(git(['log', '--diff-filter=A', '--format=%H', parents[1], '--', path])).pop();
-        if (!added) {
-            faults.push(`слияние ${sha.slice(0, 9)} не называет задачу с планом`);
+        if (git(['merge-base', '--is-ancestor', parents[1], mainRef()]) !== null) continue;
+        const plan = mergedPlan(git, from, sha, parents[1]);
+        if (plan.fault) {
+            faults.push(plan.fault);
             continue;
         }
-        // The folder of the task leaves before the merge: its plan and its progress are their last versions on the task side.
-        const last = (file) => {
-            const touched = git(['log', '-1', '--format=%H', parents[1], '--', file]);
-            return touched ? (git(['show', `${touched}:${file}`]) ?? git(['show', `${touched}^:${file}`]) ?? '') : '';
-        };
-        const named = namedBy(namedOf(effectivePlan(last(path), last(`docs/tasks/${branch}/progress.md`), [])), root);
+        const named = namedBy(namedOf(plan.text), root);
         // A merge of the main branch on the task side brought the main branch: only what the task changed after it is the task's.
         const below = mainMergeOf(git, parents[1], `${sha}^1`);
         const own = below ? new Set(lines(git(['diff', '--name-only', below, parents[1]]))) : null;
         const inner = below ? mergeEdits(git, below).filter((file) => !service(file)) : [];
         if (inner.length > 0) faults.push(`правка внутри слияния ${below.slice(0, 9)}: ${inner.join(', ')}`);
         const out = files.filter((file) => (!own || own.has(file)) && !named(file));
-        if (out.length > 0) faults.push(`${branch.match(KEY)[1]}: ${out.join(', ')} — вне плана задачи`);
+        if (out.length > 0) faults.push(`${plan.key}: ${out.join(', ')} — вне плана задачи`);
         outside.push(...out, ...edits, ...inner);
     }
     return { faults, outside };
@@ -307,7 +360,7 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
 export function driftFault(ctx, branch) {
     const git = gitIn(ctx.root);
     const main = (git(['rev-parse', '--abbrev-ref', 'origin/HEAD']) ?? 'origin/main').replace(/^origin\//, '');
-    if (!branch || branch === main) return { refuse: false, text: '', outside: [] };
+    if (!branch || branch === main || `origin/${branch}` === mainRef()) return { refuse: false, text: '', outside: [] };
     const { base, epic, merge } = baseOf(git, ctx.root, branch, ctx.tasksDir);
     if (!base) return { refuse: true, text: 'plan-drift-call: no base branch on the server — git fetch', outside: [] };
     const found = epic ? epicFault(git, ctx.root) : taskFault(git, ctx.root, branch, base, ctx, merge);

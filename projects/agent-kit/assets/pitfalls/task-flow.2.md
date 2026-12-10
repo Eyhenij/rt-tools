@@ -10,10 +10,6 @@ Rule under the law `docs/constitution/work-conduct.md`. The law says what must b
 course of work; here — what it is called in this tree, where it lives and what is not checked here.
 How a series of tasks is held together as one epic — rule `epic-flow` under the same law.
 
-**Cold part:** `pitfalls.md` next to it — traps and conduct from incident analyses. Loaded on
-demand, not with the rule: an ordinary decision does not need it — whoever analyses a miss or argues
-with a guard does.
-
 **Requires:** `hooks/task-flow-guard.sh`, `hooks/task-flow-draft-guard.sh`,
 `hooks/task-context-load.sh`, `hooks/window-fill-guard.sh`, `hooks/turn-exit-guard.sh`,
 `hooks/turn-judge.md`, `hooks/ask-judge.md`, `hooks/main-run-context.sh`
@@ -34,9 +30,8 @@ with a guard does.
 
 ## Where it lives
 
-In this tree — the table in `implementation.md` next to it. Paths live there, not here: the rule
-travels between repositories, the layout does not, and a path named in the rule lies in the first
-tree that keeps its code differently.
+In this tree — the table in `implementation.md` next to it: the rule travels between repositories,
+and a path named in it lies in the first tree that keeps its code differently.
 
 ## Work states
 

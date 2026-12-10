@@ -111,6 +111,14 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   disk and the texts of the own commits. A removed folder does not make every growth unnamed. The
   growth is counted from the approval head itself, not from its parent: its own code stood before the
   plan. SC-AK-2640.
+- **A task merged into an epic branch is judged by its frozen plan.** The first task key in
+  the subject of the merge names the task; a later key and the body name nothing. The mark of its
+  branch, the copy and the approval head on the task side must hold; a merge with none or with two such
+  branches is refused, and the refusal names the cause. A line «Файл добавлен» in the text of a task
+  commit adds its file, as a line of the progress does in a tree with the folder in history; a line that
+  stands only in the progress on disk is refused at the push of the task branch. SC-AK-2708, SC-AK-2709, SC-AK-2710, SC-AK-2711.
+- **The files of a branch are counted from the base the tree profile names.** A file of that base is no
+  file of the task, and the base itself is judged by no plan. SC-AK-2712.
 - **The draft line a PR is judged by is read from the frozen copy.** An unmerged directory under
   `proposed/` the plan named refuses a PR into the main branch, as today. SC-AK-2641.
 - **The stage command measures the steps by the frozen copy.** It does not ask for the plan in HEAD;
@@ -218,9 +226,10 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
 
 ## What is out of scope
 
-- A tree with the folder in the working copy and with epics: the guard of the epic delivery reads the
-  task folders of the head and finds none there. The tree this agreement serves works without epics; the
-  combination is a known limit until a tree asks for it.
+- The PR of an epic in a tree with the folder in the working copy: the guard of the epic delivery reads
+  the task folders of the head and finds none there. The merges of its tasks are judged; the opening of
+  that PR is a known limit until a tree asks for it.
+- The plan of a task merged on another machine: its frozen copy is not there, so the merge is refused.
 - The decisions along the way and the replaced checks of steps not yet done do not survive a lost
   folder: `restore` writes the progress from the frozen plan and the green marks only.
 - Delivery on Azure DevOps: the delivery guards on `az repos pr`, the move of a work item, pipeline
@@ -332,3 +341,5 @@ None.
 - 2026-12-10 — RT-3942: the approval of a plan on disk follows the approval by the text of the plan. An
   edit of the plan takes it off, the grill grows, the window stands last, the binary knows the tree.
   The scenarios SC-AK-2124…2143 moved to SC-AK-2624…2643: their numbers were taken by the main branch.
+- 2026-12-10 — RT-3944: an epic branch judges a merged task by its frozen plan, and the base of a branch
+  comes from the tree profile.
