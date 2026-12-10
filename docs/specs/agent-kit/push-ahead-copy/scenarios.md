@@ -103,7 +103,7 @@ gone
 
 Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
 
-### SC-AK-2543 — an edit inside the copy under a live set is refused with the number of the set
+### SC-AK-2551 — an edit inside the copy under a live set is refused with the number of the set
 
 Given a copy whose git directory names a live process of the set, the session's copy or a second one
 When Edit, MultiEdit, Write, NotebookEdit or the file creation of WebStorm names a path inside the copy,
@@ -113,7 +113,7 @@ notice, or stop the run
 
 Covered: `projects/agent-kit/tests/push-ahead-edit-guard.test.sh`.
 
-### SC-AK-2544 — an edit the set does not count, or with no live set, passes
+### SC-AK-2552 — an edit the set does not count, or with no live set, passes
 
 Given a copy with a live set, and a copy whose number is dead, names a foreign process or is absent
 When an edit names a path outside the copy, a path git ignores, a record of observations, or any

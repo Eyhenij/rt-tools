@@ -62,51 +62,51 @@ says() {
 PROGRESS="$TREE/docs/tasks/RT-1-probe/progress.md"
 mark "$SET"
 
-report "SC-AK-2543 — Edit внутри копии под живым набором отказан" \
+report "SC-AK-2551 — Edit внутри копии под живым набором отказан" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" deny
-report "SC-AK-2543 — MultiEdit тоже" \
+report "SC-AK-2551 — MultiEdit тоже" \
     "$(decision "$(tool_in MultiEdit file_path "$PROGRESS")")" deny
-report "SC-AK-2543 — Write нового файла тоже" \
+report "SC-AK-2551 — Write нового файла тоже" \
     "$(decision "$(tool_in Write file_path "$TREE/docs/new/draft.md")")" deny
-report "SC-AK-2543 — NotebookEdit тоже" \
+report "SC-AK-2551 — NotebookEdit тоже" \
     "$(decision "$(tool_in NotebookEdit notebook_path "$TREE/docs/n.ipynb")")" deny
-report "SC-AK-2543 — создание файла WebStorm по пути от корня тоже" \
+report "SC-AK-2551 — создание файла WebStorm по пути от корня тоже" \
     "$(decision "$(tool_in mcp__webstorm__create_new_file pathInProject docs/w.md)")" deny
-report "SC-AK-2543 — отказ называет номер набора" \
+report "SC-AK-2551 — отказ называет номер набора" \
     "$(says "$(tool_in Edit file_path "$PROGRESS")" "process $SET")" 1
-report "SC-AK-2543 — и путь от корня копии" \
+report "SC-AK-2551 — и путь от корня копии" \
     "$(says "$(tool_in Edit file_path "$PROGRESS")" 'docs/tasks/RT-1-probe/progress.md')" 1
-report "SC-AK-2543 — и оба хода: ждать уведомления или остановить" \
+report "SC-AK-2551 — и оба хода: ждать уведомления или остановить" \
     "$(says "$(tool_in Edit file_path "$PROGRESS")" 'Wait for the notice of the set.*kill -TERM')" 1
 
-report "SC-AK-2544 — путь вне копии проходит" \
+report "SC-AK-2552 — путь вне копии проходит" \
     "$(decision "$(tool_in Write file_path "$OUT/draft.md")")" PASS
-report "SC-AK-2544 — игнорируемый git путь проходит" \
+report "SC-AK-2552 — игнорируемый git путь проходит" \
     "$(decision "$(tool_in Write file_path "$TREE/dist/a.js")")" PASS
-report "SC-AK-2544 — запись наблюдений проходит" \
+report "SC-AK-2552 — запись наблюдений проходит" \
     "$(decision "$(tool_in Write file_path "$TREE/.claude/rt-kit/observations/a.jsonl")")" PASS
-report "SC-AK-2544 — чужой инструмент не судится" \
+report "SC-AK-2552 — чужой инструмент не судится" \
     "$(decision "$(tool_in Read file_path "$PROGRESS")")" PASS
 printf '%s\n' "$SET" > "$OTHER/.git/rt-push-ahead.pid"
 mark ""
-report "SC-AK-2543 — правка во второй копии под её живым набором отказана" \
+report "SC-AK-2551 — правка во второй копии под её живым набором отказана" \
     "$(decision "$(tool_in Write file_path "$OTHER/docs/a.md")")" deny
-report "SC-AK-2543 — отказ называет путь от корня той копии" \
+report "SC-AK-2551 — отказ называет путь от корня той копии" \
     "$(says "$(tool_in Write file_path "$OTHER/docs/a.md")" 'writes `docs/a.md`')" 1
-report "SC-AK-2544 — копия сессии без набора не держит правку, пока набор идёт в соседней" \
+report "SC-AK-2552 — копия сессии без набора не держит правку, пока набор идёт в соседней" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
 rm -f "$OTHER/.git/rt-push-ahead.pid"
 mark "$DEAD"
-report "SC-AK-2544 — мёртвый номер не держит правку" \
+report "SC-AK-2552 — мёртвый номер не держит правку" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
 mark "$FOREIGN"
-report "SC-AK-2544 — номер чужого процесса не держит правку" \
+report "SC-AK-2552 — номер чужого процесса не держит правку" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
 mark "not-a-number"
-report "SC-AK-2544 — испорченный номер не держит правку" \
+report "SC-AK-2552 — испорченный номер не держит правку" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
 mark ""
-report "SC-AK-2544 — без номера правка проходит" \
+report "SC-AK-2552 — без номера правка проходит" \
     "$(decision "$(tool_in Edit file_path "$PROGRESS")")" PASS
 
 suite_result "гард правки под набором"

@@ -409,11 +409,11 @@ skill_for() {
                 -e "$prcreate"; then
                 printf '%s\n' 'task-delivery-loop'
             fi
-            # Opening a PR brings the pattern of the loop too: it holds the sample of the body and
-            # the opening call, and an opening without them was refused twice on one task. The
-            # form of the call is the one `prcreate` above names, for both blocks.
+            # Opening a PR brings the closing pattern of the loop too: it holds the sample of the
+            # body and the opening call, and an opening without them was refused twice on one task.
+            # The form of the call is the one `prcreate` above names, for both blocks.
             if printf '%s' "$target" | grep -qE -e "$prcreate"; then
-                printf '%s\n' 'task-delivery-loop-run'
+                printf '%s\n' 'task-delivery-loop-ship'
             fi
             # The read and the mark of the cargo: a record is validated before it is taken into
             # work, so the rule and its validation pattern are loaded before the first of them.
