@@ -3,9 +3,10 @@
 The identifier goes at the start of the test title, followed by a dash. While a scenario is not
 covered, it carries the mark "Not covered" with a reason.
 
-### SC-AUTH-145 — a page whose realm has no service address carries no chat
+### SC-AUTH-145 — a page without the settings of the chat carries no chat
 
-Given a page whose theme properties hold no support service for its realm
+Given a sign-in page whose theme properties hold no service address or no key for its realm, or
+another page of the theme with both of them
 When the page is drawn
 Then it holds no chat and no headset icon, and no request leaves for a support service
 
@@ -14,8 +15,8 @@ Then it holds no chat and no headset icon, and no request leaves for a support s
 Given theme properties with entries of several realms, one of them with an address that is not a web
 address
 When the settings of each realm are read
-Then a realm gets its own address and key, a realm without a key gets the address alone, and a realm
-without a proper address gets no chat
+Then a realm gets its own address and key, and a realm without a key or without a proper address gets
+no chat
 
 ### SC-AUTH-147 — on a wide screen the chat opens from the round button in the corner
 
@@ -34,8 +35,8 @@ Then the window of the chat covers the whole screen, and the corner holds no rou
 
 Given a conversation with a reply written after the person last read it
 When the page is drawn and then the person opens the window
-Then the button that opens the chat carries a mark until the window opens, and the service is told
-that the conversation is read
+Then the button that opens the chat carries a mark until the window opens, the service is told that
+the conversation is read, and a reply that comes into the open window leaves no mark
 
 ### SC-AUTH-150 — the first letter opens a conversation
 
@@ -53,7 +54,8 @@ Then the form keeps what was typed, shows the text about the check and asks for 
 
 Given a filled first letter
 When the service refuses it or does not answer
-Then the form keeps what was typed and shows that the letter did not go out
+Then the form keeps what was typed, shows that the letter did not go out and takes a new robot check
+for the next attempt
 
 ### SC-AUTH-153 — a letter from a browser that already has a conversation shows that conversation
 
@@ -90,8 +92,8 @@ Then the window shows the form of the first letter
 
 Given the form of the first letter with the plate above it
 When the person presses «sign in»
-Then on the sign-in page the window closes and the cursor stands in the field of the login, and on
-any other page the sign-in page opens
+Then on the sign-in page the window closes and the cursor stands in the first field of the form, and
+on the registration page the sign-in page opens
 
 ### SC-AUTH-159 — an unconfirmed address shows the plate and does not stop the conversation
 
@@ -111,12 +113,12 @@ Given a page in one of the six languages of the theme texts, or in another one
 When the chat is drawn
 Then its texts stand in that language, and in English for another one
 
-### SC-AUTH-162 — the robot check appears with the window and only with a key
+### SC-AUTH-162 — the robot check appears with the window, and a lost one is named
 
-Given a page with the chat, with a key of the robot check or without one
-When the page is drawn and then the window is opened
-Then the script of the check loads only after the opening and only with a key, and with a key the
-letter cannot be sent until the check is passed
+Given a page with the chat
+When the window is opened, and the script of the check loads or does not
+Then nothing of the check loads before the opening, the letter cannot be sent until the check is
+passed, and a check that did not load is named beside the form
 
 ### SC-AUTH-163 — Webvisor does not record the chat
 

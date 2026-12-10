@@ -33,35 +33,45 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
 
 ## Rules
 
-- **A page whose realm has no service address shows no chat and sends no request.** The entry goes
-  the way it went before the chat.
+- **A page whose realm has no service address or no key of the robot check shows no chat and sends no request.**
+  The entry goes the way it went before the chat. The service refuses every first letter without a
+  passed check, so an address alone would open a form that sends nothing.
 - **Each realm names its own support service and its own key of the robot check.** One Keycloak
   serves every product. An address that is neither `https` nor local counts as absent.
-- **Every page the theme draws itself carries the chat.** A person also writes when a letter did not
-  come or a link broke. A page in the standard layout has no chat.
-- **The chat arrives as a piece of the build of its own, and only where the address is set.** The
-  entry page of a product without the chat gets no heavier.
+- **The sign-in page and the registration page carry the chat, and no other page does.**
+- **The chat arrives as a piece of the build of its own, and only where it is set.** The entry page of
+  a product without the chat gets no heavier.
 - **On a wide screen the chat stands in the bottom right corner of the window under a round button with a headset.**
   The wide screen starts at the wide threshold of the kit.
 - **On a narrow screen a headset icon in the first row of the card opens the chat over the whole screen.**
   It stands beside the language list and the theme switch, and the corner holds no button.
 - **An unread reply puts a mark on the button that opens the chat.** Opening the window marks the
-  conversation read.
+  conversation read, and a reply that comes into the open window is read at once.
 - **The first letter opens a conversation, and the window shows it.**
 - **A first letter that did not go out stays in the form, with the reason beside it.** A failed robot
   check and any other refusal have each a text of its own.
 - **A browser that already holds a conversation shows it in place of the form.**
-- **A reply appears without a reload, and a broken feed comes back by itself.**
+- **A reply appears without a reload, and a broken feed comes back by itself.** After a break the
+  conversation is read whole, so nothing written meanwhile is lost. The pause between the attempts
+  grows to half a minute, and a feed silent for a minute counts as broken.
 - **A message that did not go out stays in the conversation, and the person sends it again.**
 - **A conversation the service no longer gives to the browser returns the form.** The service moves a
   conversation to an account or joins it with another.
 - **The plate above the form calls the person who wrote before to sign in.** On the sign-in page it
-  closes the window and puts the cursor into the form; on any other page it leads to the sign-in.
+  closes the window and puts the cursor into the form; on the registration page it leads to the
+  sign-in.
 - **A person with an unconfirmed address sees the plate about it above the conversation and writes on.**
-- **A conversation that did not load shows a refusal with «try again», and the entry works on.**
+- **A conversation that did not load shows a refusal with «try again», and the entry works on.** A
+  service that does not answer in a quarter of a minute counts as not answering.
 - **The chat speaks the language of the page.** A language without texts of its own gets English.
-- **The robot check is drawn when the window opens for the first time, and only with a key.** Its
-  script would otherwise load for everyone who came to sign in.
+- **The robot check is drawn when the window opens for the first time.** Its script would otherwise
+  load for everyone who came to sign in.
+- **A robot check serves one letter, and one that did not load or pass says so beside the form.**
+  Whatever the service answered, the next letter takes a new check; without the words a person would
+  see a button that cannot be pressed and no reason.
+- **The security policy of the realm lets the frame of the robot check in.** The realm `rt` lists
+  `https://challenges.cloudflare.com` in `frame-src`; a realm of a product does the same in its own
+  file.
 - **Webvisor does not record the chat.** It holds the name, the address and the words of a person.
 
 ## What is out of scope
@@ -70,19 +80,30 @@ the very entry they cannot pass. The chat stands on the entry page itself and as
 - The conversation of a signed-in person: the entry pages know no signed-in person.
 - The return link of a letter: it leads to the pages of the product.
 - Attachments: the service takes text.
+- The other pages of the theme and the pages in the standard layout.
 
 ## Contract
 
-Not applicable: the theme serves no procedures. It calls five of the support service over the
-Connect protocol in JSON, each with the cookie of the base domain: the start of a conversation, its
-reading, a message, the mark of reading and the feed. The service lets the entry host in by its
-origin and allows credentials.
+Not applicable: the theme serves no procedures. It calls five of the support service by the Connect
+protocol: a `POST` of JSON to the address of the service with the name of the call at its end, with
+the cookie of the base domain. The service lets the entry host in by its origin, allows credentials
+and leaves an empty value out of an answer.
+
+- `StartSupportConversation` takes `name`, `email`, `message`, `locale` and `captchaToken`, and
+  answers with `conversation`: `email`, `emailConfirmed`, `visitorReadAt` and `messages`, each with
+  `id`, `fromSupport`, `text` and `createdAt`.
+- `GetSupportConversation` takes nothing and answers with the same `conversation`.
+- `SendSupportMessage` takes `text` and `locale` and answers with `message`.
+- `MarkSupportRead` takes and answers nothing.
+- `StreamSupportConversation` is the feed: its content type is the `connect+json` one, and a frame is a
+  byte of flags, four bytes of the length and JSON with `messages` and `visitorReadAt`. An empty one
+  comes every 25 seconds; the last one carries the flag 2 and may hold `error` with a `code`.
 
 ### Refusal codes
 
-Not applicable: the theme throws none. Of the codes of the service it tells apart «no conversation»,
-«the robot check failed» and «a conversation exists already»; any other code is a failure with a
-repeat.
+Not applicable: the theme throws none. Of the codes of the service `unauthenticated` and `not_found`
+mean that the browser has no conversation, `permission_denied` — that the robot check failed, and
+`already_exists` — that a conversation is there already; any other code is a failure with a repeat.
 
 ## Data
 
@@ -97,7 +118,7 @@ container, each with entries `realm=value` separated by commas:
 
 | State                        | What the person sees                                              |
 | ---------------------------- | ----------------------------------------------------------------- |
-| no address for the realm     | the entry page without a chat                                     |
+| no settings for the realm    | the entry page without a chat                                     |
 | no conversation              | the sign-in plate, the quick questions and the first letter       |
 | a conversation               | the messages and the field of a message                           |
 | the address is not confirmed | the plate about the letter above the messages                     |
