@@ -1,4 +1,5 @@
 import { loadPageScripts } from './kc-page-scripts';
+import { realmEntryOf, TThemeProperties } from './kc-realm-entry';
 
 /**
  * The theme property that carries the counter numbers of every product; the login node sets it in
@@ -15,9 +16,6 @@ export interface ICounters {
     readonly ga: string | null;
     readonly metrika: number | null;
 }
-
-/** The theme properties Keycloak puts on the page. */
-export type TThemeProperties = Readonly<Record<string, string | undefined>>;
 
 /** What the counters read of the page: the theme properties, the realm, the template and its kind. */
 export interface ICountedPage {
@@ -82,12 +80,7 @@ export function pageNameOf(pageId: string): string {
  * its own numbers reports to nobody else's counter.
  */
 export function countersOf(properties: TThemeProperties | undefined, realm: string): ICounters {
-    const entry: string =
-        (properties?.[COUNTERS_PROPERTY] ?? '')
-            .split(',')
-            .map((part: string): string => part.trim())
-            .find((part: string): boolean => part.slice(0, part.indexOf('=')).trim() === realm && part.includes('=')) ?? '';
-    const numbers: string = entry.slice(entry.indexOf('=') + 1);
+    const numbers: string = realmEntryOf(properties, COUNTERS_PROPERTY, realm);
     const ga: string = numbers.split(':')[0]?.trim() ?? '';
     const metrika: string = numbers.split(':')[1]?.trim() ?? '';
 

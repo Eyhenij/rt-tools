@@ -1,4 +1,5 @@
-import { countersOf, FORM_SUBMIT_EVENT, hidePrivateLinks, ICountedPage, pageNameOf, startCounters, TThemeProperties } from './kc-counters';
+import { countersOf, FORM_SUBMIT_EVENT, hidePrivateLinks, ICountedPage, pageNameOf, startCounters } from './kc-counters';
+import { TThemeProperties } from './kc-realm-entry';
 import { isOperatorMachine } from './kc-operator-machine';
 
 const GA: string = 'G-TEST123';
