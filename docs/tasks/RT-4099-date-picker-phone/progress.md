@@ -6,8 +6,8 @@ Rewritten by every session, not appended to.
 
 - **State:** `этапы-кончились`
 - **Stage:** 4 of 4 — done
-- **Done:** all steps; frame and showcase approved (40 of 40); live check on the iPhone simulator recorded
-- **Next step:** review round one — qa-engineer, goal-critic, product-strategist (the same instances that read the plan)
+- **Done:** all steps; frame and showcase approved (40 of 40); live check on the iPhone simulator recorded; review round one closed by db984fa88
+- **Next step:** review round two (`review-path --round-two`: нужен — серьёзных находок первого круга 1) by the same instances, the push set beside it
 - **PR:** not open yet
 
 ## Steps
@@ -111,3 +111,44 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   вперёд — «Март 2027», 20:18:32 «Сегодня» — «Декабрь 2026» с отмеченным 10-м, справка «10.12.2026»;
   две стрелки вперёд при отмеченном сегодняшнем дне — «Февраль 2027», 20:18:44 «Сегодня» — снова
   «Декабрь 2026» с отмеченным 10-м.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-tools
+**Branch:** RT-4099-date-picker-phone
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этапы-кончились`
+- **Stage:** 4 of 4 — done
+- **Next step:** review round one — qa-engineer, goal-critic, product-strategist (the same instances that read the plan)
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4099-date-picker-phone/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+none
+```
+
+### Commits over the main branch
+
+```
+db984fa88 fix(rt:ui-kit-v2): стрелки календаря через частный шаг, строка даты только у шторки поля, aria-haspopup после первого круга ревью (RT-4099)
+c0e463f83 docs(rt:ui-kit-v2): ход работы RT-4099 — превышение шаблона панели в форме «было → стало» (RT-4099)
+ba5c371eb docs(rt:ui-kit-v2): ход работы RT-4099 — файлы шагов вне списка модулей плана и превышение бюджета шаблона панели (RT-4099)
+75cb5dd67 docs(rt:ui-kit-v2): живая проверка шторки даты на симуляторе iPhone — касание поля и «Сегодня» (RT-4099)
+68d6af087 docs(rt:ui-kit-v2): витрина шторки даты одобрена — совпадение с макетом 40 из 40 (RT-4099)
+e0a83a107 docs(rt:ui-kit-v2): правила и сценарии шторки даты на телефоне — касание поля, календарь во всю ширину, «Сегодня» (RT-4099)
+450637a5b feat(rt:ui-kit-v2): календарь шторки даты во всю ширину, «Сегодня» outlined и возвращает текущий месяц (RT-4099)
+c8e927b31 feat(rt:ui-kit-v2): касание поля даты на телефоне открывает шторку без клавиатуры (RT-4099)
+ba1a4d63d docs(rt:ui-kit-v2): макет шторки даты на телефоне одобрен — календарь во всю ширину, выбранная дата над «Сегодня» (RT-4099)
+15f3bad2e docs(rt:ui-kit-v2): ход работы RT-4099 — план одобрен, решения по замечаниям чтения, этап макета (RT-4099)
+… and 71 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
