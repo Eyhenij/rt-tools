@@ -1,4 +1,4 @@
-// rt-kit v0.51.0 · checks/refusal-line.mjs · 5653ce802ea8 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/refusal-line.mjs · 5acf44338c9f · правится надстройкой, не здесь
 /**
  * The refusal line: one definition of a refusal for every report that counts refusals by branch.
  *
@@ -25,7 +25,7 @@ const NO_BRANCH = 'нет ветки';
 const START = String.raw`(?:^|[\n;&|({])\s*(?:(?:do|then|else|time|if|!|timeout\s+\S+)\s+)*(?:\w+=\S*\s+)*(?:\S*/)?`;
 const COMMANDS = {
     step: new RegExp(`${START}node\\s+\\S*task-flow-script\\.mjs\\s+step\\b`),
-    'push-set': new RegExp(`${START}(?:bash\\s+\\S*/)?git-guard-push-ahead\\.sh\\b`),
+    'push-set': new RegExp(`${START}(?:bash\\s+(?:\\S*/)?)?git-guard-push-ahead\\.sh\\b`),
 };
 const HEREDOC = /<<-?\s*(['"]?)(\w+)\1[^\n]*\n(?:[^]*?\n)?\s*\2(?=\n|$)/g;
 const QUOTED = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
@@ -39,7 +39,7 @@ const textOf = (content) => (typeof content === 'string' ? content : partsOf(con
 
 /** The checks a command runs, a step of the plan and a push set; a heredoc and a quoted text run none. */
 function checksIn(command) {
-    const bare = command.replace(HEREDOC, '\n').replace(QUOTED, '""');
+    const bare = command.replace(HEREDOC, '\n').replaceAll('\\\n', ' ').replace(QUOTED, (text) => (/^.[^\s;&|]*.$/.test(text) ? text.slice(1, -1) : '""'));
     return Object.keys(COMMANDS).filter((check) => COMMANDS[check].test(bare));
 }
 
@@ -57,7 +57,7 @@ export function refusalCounter(version) {
     const seen = new Set();
     const calls = new Map();
     const refused = new Set();
-    const line = ({ at, session, branch }, source, check) => ({ v: version, at, session, branch: branch ?? NO_BRANCH, source, check });
+    const line = ({ at, session, branch }, source, check) => ({ v: version, at, session, branch: branch || NO_BRANCH, source, check });
 
     const keepCalls = (entry) => {
         for (const part of partsOf(entry.message?.content)) {

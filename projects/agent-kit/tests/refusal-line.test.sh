@@ -57,6 +57,10 @@ for command in 'A="a b" node tools/task-flow-script.mjs step 1.1' 'timeout 60 /u
     call s2 "$command" "$MISS" > "$WORK/one.jsonl"
     report "SC-AK-2720 — шаг узнан: $command" "$(red)" "result:step"
 done
+for command in 'cd .claude/hooks && bash git-guard-push-ahead.sh' 'bash "$PWD/.claude/hooks/git-guard-push-ahead.sh"'; do
+    call s4 "$command" 'Exit code 1' true > "$WORK/one.jsonl"
+    report "SC-AK-2720 — набор узнан: $command" "$(red)" "result:push-set"
+done
 call s3 'node tools/task-flow-script.mjs step 1.1 && x' "$HOOK
 $MISS" true > "$WORK/one.jsonl"
 report "SC-AK-2720 — шаг, отбитый хуком, — отказ одного хука" "$(red)" "hook:task-flow"
@@ -78,9 +82,11 @@ E' "$MISS"
     call w2 'grep -rn "task-flow-script.mjs step" docs' "$MISS"
     call w4 'grep -hE "x|node tools/task-flow-script.mjs step" notes.md' "$MISS"
     set_run q1 0 | sed 's/failed with/\\"why exit code 1\\" completed with/'
+    call w5 'grep -n foo \
+ .claude/hooks/git-guard-push-ahead.sh' 'Exit code 1' true
     call w3 'cat notes/task-flow-script.mjs step' "$MISS"
 } > "$WORK/none.jsonl"
-report "SC-AK-2721 — заготовка полна" "$(jq -s length "$WORK/none.jsonl")" "34"
+report "SC-AK-2721 — заготовка полна" "$(jq -s length "$WORK/none.jsonl")" "36"
 report "SC-AK-2721 — что не отказ, строки не даёт" "$(read_at "$WORK/none.jsonl" | wc -l | tr -d ' ')" "0"
 
 mkdir -p "$WORK/dir/s1/subagents"
@@ -107,9 +113,10 @@ cp "$WORK/all.jsonl" "$WORK/copy.jsonl"
 report "SC-AK-2723 — повторённый журнал не удваивает счёт" "$(read_at "$WORK/all.jsonl" "$WORK/copy.jsonl")" \
     "$(read_at "$WORK/all.jsonl")"
 
-call l1 'ls' "$HOOK" true | jq -c 'del(.gitBranch)' > "$WORK/one.jsonl"
+call l1 'ls' "$HOOK" true | jq -c '.gitBranch=""' > "$WORK/one.jsonl"
+call l3 'ls' "$HOOK" true | jq -c 'del(.gitBranch)' >> "$WORK/one.jsonl"
 report "SC-AK-2722 — запись без ветки считается отдельной строкой" "$(read_at "$WORK/one.jsonl")" \
-    "нет ветки: 1 — hook 1, permission 0, stop 0, result 0, orchestrator 0"
+    "нет ветки: 2 — hook 2, permission 0, stop 0, result 0, orchestrator 0"
 
 GOOD='{"v":1,"at":"2026-12-10T11:00:00Z","session":"s9","branch":"RT-1-a","source":"orchestrator","check":"stage"}'
 printf '%s\n' "$GOOD" > "$WORK/good.jsonl"

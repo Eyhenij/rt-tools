@@ -33,7 +33,7 @@ Not applicable: the command prints to the terminal of the executor.
   happen to roles.
 - **A record repeated in the journals counts once.** A resumed session copies its records. A notice of a
   background command stands in the journal in several forms: only the entries `user` and `attachment` are
-  read, and the number of the call tells a repeat.
+  read, and the number of the call tells a repeat. A record without a number is counted as it stands.
 - **The moment and the branch of a result refusal are those of its call.** The notice of the end of a set
   comes minutes later.
 - **A denial of the permission mode is a refusal, its failure to judge is not.** «The classifier gave no
@@ -43,7 +43,7 @@ Not applicable: the command prints to the terminal of the executor.
   command that ends with the code 0. The words of a command in the body of a heredoc, in a search or in a
   quoted text are no step, and «nothing to measure before the PR» is no refusal. One call is one refusal,
   however many steps of it did not match. A step run in the background is not counted: its answer goes
-  into a file the journal does not hold.
+  into a file the journal does not hold. Nor is a step inside a quoted text, as in `bash -c`.
 - **The result of a push set counts when `git-guard-push-ahead.sh` ended with a code from 1 to 100.** The
   others are none: the set did not judge, or it was stopped.
 - **A refusal a hook made of such a call is a hook refusal alone.** The call did not run, so there is no

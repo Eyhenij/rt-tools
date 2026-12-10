@@ -27,7 +27,8 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
 Given a journal of a session and, in the directory of its roles, a journal with one hook refusal
 When the command is given the journal of the session, and then its directory
-Then both times the refusal is counted on the branch of the role
+Then both times the refusal is counted on the branch of the role, and a record that names no branch is
+counted on the line «нет ветки»
 
 Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
@@ -54,7 +55,8 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
 Given no journal, or a journal that does not exist
 When the command runs
-Then it ends with the code 1 and prints no count
+Then it ends with the code 1 and prints no count; a journal with a broken row is counted, and the number
+of such rows is named
 
 Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 
