@@ -218,7 +218,7 @@ Then the refusal names the edit of plan.md to the full path and its commit befor
 
 Covered: `projects/agent-kit/tests/plan-drift.test.sh`.
 
-### SC-AK-2545 — a reading of `qa-engineer` still going is named apart from a missed one
+### SC-AK-2553 — a reading of `qa-engineer` still going is named apart from a missed one
 
 Given a task branch whose only `qa-engineer` record is not finished yet and has read a part of the current diff by the bare `plan-diff-read`
 When the step of the result check judges the reading
@@ -226,7 +226,7 @@ Then the refusal says the reading is still going and the set starts on its answe
 
 Covered: `projects/agent-kit/tests/cause-steps.test.sh`.
 
-### SC-AK-2547 — an answer about a former diff or plan is told to read again
+### SC-AK-2554 — an answer about a former diff or plan is told to read again
 
 Given a finished `qa-engineer` record whose answer ends with `PLAN-DIFF <D> <H> match` for a diff or a plan a later commit moved
 When the step of the result check judges the reading

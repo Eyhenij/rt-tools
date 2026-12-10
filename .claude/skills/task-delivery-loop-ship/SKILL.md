@@ -91,21 +91,24 @@ git push -u origin RT-N-<slug>
 ## 13. The PR
 
 The PR opens by the body the record was built from, a file in the six sections of the pattern
-`git-workflow-pr-body`: the `Closes #N` line, «Что сделано», «Точки», «Цель», «Чем подтверждено» with the
-path and its rounds, «Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
+`git-workflow-pr-body`: the `Closes #N` line, «Что сделано», «Точки», «Цель» that holds the table of the `goal-critic` reply word for word
+(the delivery guard counts its rows, the record does not), «Чем подтверждено» with the path and its rounds,
+«Оставшийся шаг» with all the work leaves outside itself: the record takes it from there.
 
 The PR opens after the push has answered: two calls of one message run at once, and a refused push left a
 PR on a head the host did not have. The opening call is typed as `gh pr create` itself, by its full path,
 never through a variable such as `$GH`: the delivery guards and the rules gate read the command text, and a
 variable hides the call from them — the PR then opens past every condition they hold. Reviewer, assignee and
-labels go in the same call. A PR into `main` adds `--draft`: the pipeline wakes for it. One into any other
-base, the epic branch or the previous branch of a chain, opens ready, without `--draft`: the pipeline does
-not wake for it, and the delivery guard refuses a draft there.
+labels go in the same call; the labels are read from the card inside the call, a guessed one fails it. A PR
+into `main` adds `--draft`: the pipeline wakes for it. One into any other base, the epic branch or the
+previous branch of a chain, opens ready, without `--draft`: the pipeline does not wake for it, and the
+delivery guard refuses a draft there.
 
 ```bash
 test -s ~/.config/rt-tools-bot-token && GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" \
     /opt/homebrew/bin/gh pr create --title '[RT-N] <что сделано>' \
-    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev --label <label> --draft   # --draft into main only
+    --base <base> --head RT-N-<slug> --body-file <body file> --reviewer Eyhenij --assignee rt-tools-dev \
+    --label "$(GH_TOKEN="$(cat ~/.config/rt-tools-bot-token)" /opt/homebrew/bin/gh api repos/Eyhenij/rt-tools/issues/N --jq '[.labels[].name] | join(",")')" --draft   # --draft into main only
 ```
 
 The `$(…)` in this call, as in every call with the token here, may raise a permission prompt. Before the
