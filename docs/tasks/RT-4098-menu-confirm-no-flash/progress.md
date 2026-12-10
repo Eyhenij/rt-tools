@@ -5,9 +5,9 @@
 Rewritten by every session, not appended to.
 
 - **State:** `этап-идёт`
-- **Stage:** 1 of 3 — The sheet leaves as the window rises
-- **Done:** the grill, the plan read by three roles three times, the plan approved by the owner
-- **Next step:** the specs SC-UKV-1747 of the sheet, then the helper and the menu
+- **Stage:** 3 of 3 — The texts and the live check
+- **Done:** stages 1 and 2, step 3.1, the live recordings of step 3.2 with their frame numbers
+- **Next step:** mark 3.2, close the stages (kit weight, quick checks, affected tests), review round 1
 - **PR:** not open yet
 
 ## Steps
@@ -28,9 +28,9 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - [x] 2.1 Write the specs SC-UKV-2243: an item with a question asks for the code when drawn, a disabled one
   and one without a question do not; a failed early load reports nothing and the tap reports once
 - [x] 2.2 Let `RtMenuItemComponent` ask for the code when it carries a question and is not disabled
-- [>] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
+- [x] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
   about the leaving sheet into its spec
-- [ ] 3.2 Record the tap in the story «MenuSheet / Sheet» in Safari on the iPhone simulator, without a
+- [>] 3.2 Record the tap in the story «MenuSheet / Sheet» in Safari on the iPhone simulator, without a
   delay and with the code delayed 1.5 s and the tap right after the sheet opened, and write a line
   «кадры нажатия: …» with the frame numbers for each into the progress
 
@@ -50,6 +50,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   сбой загрузки кода окна проверяется только здесь, под заглушкой модуля окна: случай SC-UKV-2243 «сбой
   ранней загрузки молчит, нажатие называет его один раз» и новое правило «окно не встало — меню
   ожидания не объявляется». Affected stage of the plan: 2.
+- **Задержка кода окна в записи — 20 с вместо 1,5 с** — между вызовами инструмента симулятора проходит
+  около 10 с, и за 1,5 с нажатие не успевает раньше кода: первая попытка нажала после прихода кода.
+  Прокси задерживал только кусок `rt-menu-confirm-dialog`, остальной код страницы шёл без задержки;
+  поведение то же, ожидание длиннее. Affected stage of the plan: 3.
 - **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/spec.md` — правило «код окна пункта меню
   просится, когда пункт нарисован» стоит в подобласти ленивой загрузки: `scenarios.md` шторки уже на
   пределе в 500 строк. Affected stage of the plan: 3.
@@ -67,3 +71,50 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
 - Разбор, план, три чтения плана ролями (qa-engineer, goal-critic, product-strategist), одобрение плана.
 - Воспроизведение: Safari на симуляторе iPhone 18 Pro, кусок кода окна задержан прокси на 1,5 с —
   шторка стоит около 1,5 с без изменений, затем окно над ней.
+- Живая проверка после правки, Safari на симуляторе iPhone 18 Pro, история «MenuSheet / Sheet», запись
+  `simctl recordVideo`, номера кадров при 30 к/с по меткам времени кадров записи:
+  - кадры нажатия: без задержки — нажатие 42, окно 47, первый кадр без шторки 48; шторка уезжает
+    вместе с появлением окна, пустого экрана между ними нет.
+  - кадры нажатия: код окна задержан — нажатие 208, шторка с подсвеченным пунктом стоит до 704, окно
+    705, первый кадр без шторки 708; пустого экрана и мелькания нет.
+
+## Handover of the session
+
+Put together by a hook before the compaction of the context (auto).
+
+**Working tree:** /Users/sviatoslavkhutornoy/WebstormProjects/rt-tools
+**Branch:** RT-4098-menu-confirm-no-flash
+
+### Where we stand at the minute of the compaction
+
+- **State:** `этап-идёт`
+- **Stage:** 1 of 3 — The sheet leaves as the window rises
+- **Next step:** the specs SC-UKV-1747 of the sheet, then the helper and the menu
+- **PR:** not open yet
+
+The progress in full — `docs/tasks/RT-4098-menu-confirm-no-flash/progress.md`; the plan lies next to it.
+
+### Uncommitted
+
+```
+ M docs/tasks/RT-4098-menu-confirm-no-flash/progress.md
+```
+
+### Commits over the main branch
+
+```
+9acca9a1c docs(rt:ui-kit-v2): шторка меню уходит с окном подтверждения, код окна — с меню, SC-UKV-1747 и SC-UKV-2243 (RT-4098)
+910e4cdc6 fix(rt:ui-kit-v2): пункт меню с вопросом просит код окна подтверждения, когда нарисован (RT-4098)
+6305c94f7 test(rt:ui-kit-v2): пункт меню с вопросом просит код окна, когда нарисован — SC-UKV-2243 (RT-4098)
+7c2b91bb0 test(rt:ui-kit-v2): ожидание пункта меню объявляется с окном, снесённый до кода пункт молчит (RT-4098)
+3b255ece2 fix(rt:ui-kit-v2): шторка меню уезжает, когда встаёт окно подтверждения (RT-4098)
+b5fce036d test(rt:ui-kit-v2): шторка меню уезжает, когда встаёт окно подтверждения — SC-UKV-1747 (RT-4098)
+5764b0ae7 docs(rt:ui-kit-v2): ход работы RT-4098 — план одобрен, первый этап начат (RT-4098)
+389eed825 docs(rt:ui-kit-v2): план RT-4098 после второго чтения ролями — граница признака, нажатие до прихода кода (RT-4098)
+f5ca2d566 docs(rt:ui-kit-v2): план RT-4098 после чтения ролями — шторка уходит, когда встаёт окно (RT-4098)
+de2f8bc2b docs(rt:ui-kit-v2): план RT-4098 — шторка меню уходит на нажатие пункта с подтверждением, код окна грузится с меню (RT-4098)
+… and 40 more
+```
+
+Written by a hook before the compaction of the context. Everything standing here is checked
+against the tree: a handover retells what was written and describes the minute it was put together.
