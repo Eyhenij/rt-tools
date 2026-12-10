@@ -78,10 +78,16 @@ async function main(argv) {
     const files = [...new Set(args.paths.flatMap(journalsOf))];
     if (files.length === 0) throw new Error('name a journal of a session or a directory of them');
     const counter = refusalCounter(SCHEMA.properties.v.const);
+    const lines = [];
     let broken = 0;
-    for (const file of files) for await (const { value } of rowsOf(file)) value === undefined ? (broken += 1) : counter.add(value);
-    const lines = counter.lines().map((line) => judged(line, 'a line of the journals'));
+    for (const file of files) {
+        for await (const { number, value } of rowsOf(file)) {
+            if (value === undefined) broken += 1;
+            else lines.push(...counter.add(value).map((line) => judged(line, `${file}:${number}`)));
+        }
+    }
     for (const file of args.written) for await (const { number, value } of rowsOf(file)) lines.push(judged(value, `${file}:${number}`));
+    lines.sort((a, b) => a.at.localeCompare(b.at));
     for (const text of args.lines ? lines.map((line) => JSON.stringify(line)) : tableOf(lines)) console.log(text);
     if (broken > 0) console.error(`refusal-read: journal lines that are not JSON: ${broken}`);
 }

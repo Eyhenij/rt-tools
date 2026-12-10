@@ -41,7 +41,9 @@ Not applicable: the command prints to the terminal of the executor.
 - **The result of a step counts when the command `task-flow-script.mjs step` answered a mismatch or a
   reason it did not run.** It is told by the text of the answer: the step often stands inside a compound
   command that ends with the code 0. The words of a command in the body of a heredoc, in a search or in a
-  quoted text are no step, and «nothing to measure before the PR» is no refusal. One call is one refusal, however many steps of it did not match.
+  quoted text are no step, and «nothing to measure before the PR» is no refusal. One call is one refusal,
+  however many steps of it did not match. A step run in the background is not counted: its answer goes
+  into a file the journal does not hold.
 - **The result of a push set counts when `git-guard-push-ahead.sh` ended with a code from 1 to 100.** The
   others are none: the set did not judge, or it was stopped.
 - **A refusal a hook made of such a call is a hook refusal alone.** The call did not run, so there is no
@@ -52,6 +54,8 @@ Not applicable: the command prints to the terminal of the executor.
   silence would lower the count.
 - **A line the command makes itself is judged by the same schema.** The journal that gives another line
   ends the command: the reader and the schema cannot part. The version of a line is taken from the schema.
+- **A refusal of a record that names no branch is counted on a line of its own, «нет ветки».** One such
+  record would otherwise end the count of every branch.
 - **The day metrics do not change.** Their keys are a closed list the receiver judges, so the count of
   `work-result` stays with the main session and its three classes.
 - **The command prints no text of a message or of a command.** The journals hold the owner's words.
@@ -68,7 +72,9 @@ Not applicable: the command prints to the terminal of the executor.
   line per branch: the name, the total and the number by source. A directory gives all the journals in it. The
   journals of the roles of a session are read with it.
 - `--lines` prints the refusal lines instead, one JSON object per line.
-- `--written` adds the lines another place wrote by the schema. It may be given several times.
+- `--written` adds the lines another place wrote by the schema. It may be given several times. A line has no
+  number of its own, so lines made from the same journals are counted twice.
+- A journal row that is not JSON is not counted; the number of such rows goes into the error stream.
 - The schema is the file `refusal-line.json` next to the command, in the form of a JSON Schema.
 
 ### Refusal codes

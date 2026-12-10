@@ -16,8 +16,8 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 ### SC-AK-2721 — what is no refusal gives no line
 
 Given a step that matched, a step with nothing to measure before the PR, a set that ended with the code 0,
-101, 102, 129 or 143, a command that failed, a verdict the permission mode did not give, and three
-commands that print the words of a mismatch without running a step: a heredoc, a `grep` and a `cat`
+101, 102, 129 or 143, a command that failed, a verdict the permission mode did not give, and three kinds of
+a command that prints the words of a mismatch without running a step: a heredoc, a `grep` and a `cat`
 When the journal is counted
 Then there are no lines
 
@@ -45,8 +45,8 @@ Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 Given written lines: one by the schema, one without a field, one with an unknown source, one of another
 version, one with a field the schema does not know, and one that is not JSON
 When the command is given each of them
-Then the first is added to the count, the lines `--lines` printed are taken back whole, and for each of the others the command ends with the code 1 and names
-the line and what is wrong
+Then the first is added to the count, the lines `--lines` printed are taken back whole, and for each of
+the others the command ends with the code 1 and names the line and what is wrong
 
 Covered: `projects/agent-kit/tests/refusal-line.test.sh`.
 

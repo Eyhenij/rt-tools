@@ -27,7 +27,8 @@ set_run() {
 }
 read_at() { node "$CHECKS/refusal-read.mjs" "$@" 2>"$WORK/err"; }
 
-MISS='1.1 ожидалось = 3 · получено 2 · не совпало'
+# Слова ответа берутся у самого движка: сменит он их — набор покраснеет, а не счёт упадёт до нуля.
+MISS="1.1 $(node --input-type=module -e 'const { stepLine } = await import(process.argv[1]); process.stdout.write(stepLine({ expected: "= 3", got: "2", matched: false }));' "$CHECKS/flow-step.mjs")"
 HOOK='PreToolUse:Bash hook error: BLOCKED by task-flow: there is no plan'
 
 {
@@ -47,6 +48,23 @@ report "SC-AK-2720 — набор, красный на переднем план
     "$(call f1 'bash .claude/hooks/git-guard-push-ahead.sh' 'Exit code 1
 red' true > "$WORK/front.jsonl"; read_at --lines "$WORK/front.jsonl" | jq -r .check)" "push-set"
 
+red() { read_at --lines "$WORK/one.jsonl" | jq -r '"\(.source):\(.check)"' | paste -sd' ' -; }
+set_run c3 3 > "$WORK/one.jsonl"
+report "SC-AK-2720 — набор, отказавшийся начать, тоже отказ" "$(red)" "result:push-set"
+call s1 'node tools/task-flow-script.mjs step 1.1' 'step: the branch carries no plan' > "$WORK/one.jsonl"
+report "SC-AK-2720 — шаг, который не начался, тоже отказ" "$(red)" "result:step"
+for command in 'A="a b" node tools/task-flow-script.mjs step 1.1' 'timeout 60 /usr/bin/node  tools/task-flow-script.mjs step 1.1' 'cd x && node tools/task-flow-script.mjs step 1.1 | tail -1'; do
+    call s2 "$command" "$MISS" > "$WORK/one.jsonl"
+    report "SC-AK-2720 — шаг узнан: $command" "$(red)" "result:step"
+done
+call s3 'node tools/task-flow-script.mjs step 1.1 && x' "$HOOK
+$MISS" true > "$WORK/one.jsonl"
+report "SC-AK-2720 — шаг, отбитый хуком, — отказ одного хука" "$(red)" "hook:task-flow"
+set_run b1 1 | sed 's#"bash #"node tools/task-flow-script.mjs step 1.1 \&\& ./#' > "$WORK/one.jsonl"
+report "SC-AK-2720 — красный набор после шага в одном вызове" "$(red)" "result:push-set"
+set_run b2 1 | jq -c 'if .uuid == "n-b2" then . + {gitBranch:"RT-9-z",timestamp:"2026-12-10T10:40:00.000Z"} else . end' > "$WORK/one.jsonl"
+report "SC-AK-2720 — время и ветка результата — его вызова" "$(read_at --lines "$WORK/one.jsonl" | jq -r '.branch + " " + .at')" "RT-1-a 2026-12-10T10:00:00.000Z"
+
 {
     call ok1 'node tools/task-flow-script.mjs step 1.1' '1.1 ожидалось = 3 · получено 3 · совпало'
     call pr1 'node tools/task-flow-script.mjs step 1.1 --pr' 'step: the plan is read, nothing to measure before the PR'
@@ -58,9 +76,11 @@ npm ERR!' true
 node tools/task-flow-script.mjs step 1.1
 E' "$MISS"
     call w2 'grep -rn "task-flow-script.mjs step" docs' "$MISS"
+    call w4 'grep -hE "x|node tools/task-flow-script.mjs step" notes.md' "$MISS"
+    set_run q1 0 | sed 's/failed with/\\"why exit code 1\\" completed with/'
     call w3 'cat notes/task-flow-script.mjs step' "$MISS"
 } > "$WORK/none.jsonl"
-report "SC-AK-2721 — заготовка полна" "$(jq -s length "$WORK/none.jsonl")" "29"
+report "SC-AK-2721 — заготовка полна" "$(jq -s length "$WORK/none.jsonl")" "34"
 report "SC-AK-2721 — что не отказ, строки не даёт" "$(read_at "$WORK/none.jsonl" | wc -l | tr -d ' ')" "0"
 
 mkdir -p "$WORK/dir/s1/subagents"
@@ -78,9 +98,18 @@ done
 } > "$WORK/twice.jsonl"
 report "SC-AK-2723 — красный набор, названный тремя записями, один отказ" "$(read_at "$WORK/twice.jsonl")" \
     "RT-1-a: 1 — hook 0, permission 0, stop 0, result 1, orchestrator 0"
+{
+    set_run g2 1 | head -2
+    jq -nc --arg p "$(notice g2 1)" '{type:"attachment",uuid:"x2",sessionId:"s1",gitBranch:"RT-1-a",timestamp:"2026-12-10T10:05:00.000Z",attachment:{type:"queued_command",prompt:$p}}'
+} > "$WORK/one.jsonl"
+report "SC-AK-2723 — уведомление, пришедшее только вложением" "$(red)" "result:push-set"
 cp "$WORK/all.jsonl" "$WORK/copy.jsonl"
 report "SC-AK-2723 — повторённый журнал не удваивает счёт" "$(read_at "$WORK/all.jsonl" "$WORK/copy.jsonl")" \
     "$(read_at "$WORK/all.jsonl")"
+
+call l1 'ls' "$HOOK" true | jq -c 'del(.gitBranch)' > "$WORK/one.jsonl"
+report "SC-AK-2722 — запись без ветки считается отдельной строкой" "$(read_at "$WORK/one.jsonl")" \
+    "нет ветки: 1 — hook 1, permission 0, stop 0, result 0, orchestrator 0"
 
 GOOD='{"v":1,"at":"2026-12-10T11:00:00Z","session":"s9","branch":"RT-1-a","source":"orchestrator","check":"stage"}'
 printf '%s\n' "$GOOD" > "$WORK/good.jsonl"
@@ -100,6 +129,14 @@ refused "чужой источник" "$(jq -c '.source="other"' <<< "$GOOD")" '
 refused "другая версия" "$(jq -c '.v=2' <<< "$GOOD")" 'holds a wrong «v»: 2'
 refused "незнакомое поле" "$(jq -c '.text="x"' <<< "$GOOD")" 'holds an unknown «text»'
 refused "не JSON" '{"v":1' 'is not JSON'
+
+report "SC-AK-2724 — строки двух файлов складываются" "$(read_at --written "$WORK/good.jsonl" --written "$WORK/good.jsonl" "$WORK/empty.jsonl")" \
+    "RT-1-a: 2 — hook 0, permission 0, stop 0, result 0, orchestrator 2"
+{ printf '{"type":"us\n'; call l2 'ls' "$HOOK" true | jq -c 'del(.sessionId)'; } > "$WORK/one.jsonl"
+read_at "$WORK/one.jsonl" > "$WORK/out"
+report "SC-AK-2724 — своя строка не по схеме названа с местом" "$?:$(grep -cF 'one.jsonl:3 holds a wrong «session»' "$WORK/err")" "1:1"
+{ printf '{"type":"us\n'; cat "$WORK/all.jsonl"; } > "$WORK/one.jsonl"
+report "SC-AK-2725 — сломанная строка журнала названа числом" "$(read_at "$WORK/one.jsonl" | wc -l | tr -d ' '):$(grep -c 'not JSON: 1$' "$WORK/err")" "1:1"
 
 read_at > "$WORK/out"; report "SC-AK-2725 — без журнала отказ" "$?:$(wc -c < "$WORK/out" | tr -d ' ')" "1:0"
 read_at "$WORK/absent.jsonl" > "$WORK/out"

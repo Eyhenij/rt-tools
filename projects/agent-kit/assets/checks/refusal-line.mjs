@@ -1,7 +1,7 @@
 /**
  * The refusal line: one definition of a refusal for every report that counts refusals by branch.
  *
- *   refusalCounter(version)  takes the entries of session journals one by one: `add(entry)`, `lines()`
+ *   refusalCounter(version)  takes the entries of session journals one by one: `add(entry)` gives the lines of it
  *   problemsOf(line, schema) what a line breaks of the schema `refusal-line.json`; none — an empty list
  *
  * A line is `{ v, at, session, branch, source, check }`; `version` is the one the schema holds. The sources a
@@ -11,16 +11,23 @@
  *
  * A step is told by the text of its answer: it often stands inside a compound command that ends with the
  * code 0. A push set is told by the code it ended with: it runs in the background and prints into a log.
+ * The answer of a hook is no answer of the call: the call did not run.
  *
  * The decisions take the entries as they are and never read the clock or the disk.
  */
-import { refusals } from './record-count.mjs';
+import { refusalClass, refusals } from './record-count.mjs';
 
-/** Where a command of the shell starts: the words of a loop and its variables are passed over. */
-const START = String.raw`(?:^|[\n;&|({])\s*(?:(?:do|then|else|time|if|!)\s+)*(?:\w+=\S*\s+)*`;
-const STEP = new RegExp(`${START}node \\S*task-flow-script\\.mjs step\\b`);
-const PUSH_SET = new RegExp(`${START}bash \\S*git-guard-push-ahead\\.sh\\b`);
+/** The branch of an entry that names none. */
+const NO_BRANCH = 'нет ветки';
+
+/** Where a command of the shell starts: the words of a loop, a time limit and its variables are passed over. */
+const START = String.raw`(?:^|[\n;&|({])\s*(?:(?:do|then|else|time|if|!|timeout\s+\S+)\s+)*(?:\w+=\S*\s+)*(?:\S*/)?`;
+const COMMANDS = {
+    step: new RegExp(`${START}node\\s+\\S*task-flow-script\\.mjs\\s+step\\b`),
+    'push-set': new RegExp(`${START}(?:bash\\s+\\S*/)?git-guard-push-ahead\\.sh\\b`),
+};
 const HEREDOC = /<<-?\s*(['"]?)(\w+)\1[^\n]*\n(?:[^]*?\n)?\s*\2(?=\n|$)/g;
+const QUOTED = /"(?:[^"\\]|\\.)*"|'[^']*'/g;
 const STEP_REFUSED = /^(?:\d+\.\d+ )?(?:ожидалось .* · не совпало$|step: (?!.*nothing to measure before the PR))/m;
 
 /** A code of a verdict: past 100 the set judged nothing or was stopped. */
@@ -29,11 +36,10 @@ const refusedCode = (code) => code >= 1 && code <= 100;
 const partsOf = (content) => (Array.isArray(content) ? content : []);
 const textOf = (content) => (typeof content === 'string' ? content : partsOf(content).map((part) => part?.text ?? '').join('\n'));
 
-/** The check a command runs: a step of the plan, a push set, or none; the body of a heredoc is no command. */
-function checkOf(command) {
-    const bare = command.replace(HEREDOC, '\n');
-    if (STEP.test(bare)) return 'step';
-    return PUSH_SET.test(bare) ? 'push-set' : null;
+/** The checks a command runs, a step of the plan and a push set; a heredoc and a quoted text run none. */
+function checksIn(command) {
+    const bare = command.replace(HEREDOC, '\n').replace(QUOTED, '""');
+    return Object.keys(COMMANDS).filter((check) => COMMANDS[check].test(bare));
 }
 
 /** The end of a background command the harness tells of: the call and its code, or null. */
@@ -41,52 +47,54 @@ function noticeOf(entry) {
     const text = textOf(entry.type === 'user' ? entry.message?.content : entry.attachment?.prompt);
     if (!text.includes('<task-notification>')) return null;
     const call = /<tool-use-id>([^<]+)<\/tool-use-id>/.exec(text)?.[1];
-    const code = /exit code (\d+)/.exec(text)?.[1];
+    const code = [...text.matchAll(/exit code (\d+)/g)].at(-1)?.[1];
     return call && code ? { call, code: Number(code) } : null;
 }
 
-/** Collects the refusal lines of the entries added, each refusal once. */
+/** Counts the refusals of the entries it is given, each refusal once. */
 export function refusalCounter(version) {
     const seen = new Set();
     const calls = new Map();
     const refused = new Set();
-    const out = [];
-    const line = ({ at, session, branch }, source, check) => out.push({ v: version, at, session, branch, source, check });
+    const line = ({ at, session, branch }, source, check) => ({ v: version, at, session, branch: branch ?? NO_BRANCH, source, check });
 
-    const addCalls = (entry) => {
+    const keepCalls = (entry) => {
         for (const part of partsOf(entry.message?.content)) {
-            const check = part?.type === 'tool_use' && part.name === 'Bash' ? checkOf(String(part.input?.command ?? '')) : null;
-            if (check) calls.set(part.id, { at: entry.timestamp, session: entry.sessionId, branch: entry.gitBranch, check });
+            const checks = part?.type === 'tool_use' && part.name === 'Bash' ? checksIn(String(part.input?.command ?? '')) : [];
+            if (checks.length > 0) calls.set(part.id, { at: entry.timestamp, session: entry.sessionId, branch: entry.gitBranch, checks });
         }
     };
 
-    const addResult = (id, isRefused) => {
-        const call = calls.get(id);
-        if (!call || refused.has(id) || !isRefused(call.check)) return;
+    /** The line of a call whose check turned it down: one call gives one. */
+    const resultOf = (id, isRefused) => {
+        const check = refused.has(id) ? undefined : calls.get(id)?.checks.find(isRefused);
+        if (!check) return [];
         refused.add(id);
-        line(call, 'result', call.check);
+        return [line(calls.get(id), 'result', check)];
     };
 
-    const addResults = (entry) => {
-        for (const part of partsOf(entry.message?.content)) {
-            if (part?.type !== 'tool_result') continue;
-            const text = textOf(part.content);
+    const answersOf = (entry) =>
+        partsOf(entry.message?.content).flatMap((part) => {
+            const text = part?.type === 'tool_result' ? textOf(part.content) : '';
+            if (text === '' || refusalClass(text) !== null) return [];
             const code = part.is_error === true ? Number(/^Exit code (\d+)/.exec(text)?.[1] ?? 0) : 0;
-            addResult(part.tool_use_id, (check) => (check === 'step' ? STEP_REFUSED.test(text) : refusedCode(code)));
-        }
+            return resultOf(part.tool_use_id, (check) => (check === 'step' ? STEP_REFUSED.test(text) : refusedCode(code)));
+        });
+
+    const noticesOf = (entry) => {
         const notice = noticeOf(entry);
-        if (notice) addResult(notice.call, (check) => check === 'push-set' && refusedCode(notice.code));
+        return notice ? resultOf(notice.call, (check) => check === 'push-set' && refusedCode(notice.code)) : [];
     };
 
     return {
         add(entry) {
-            if (!entry || typeof entry !== 'object' || (entry.uuid && seen.has(entry.uuid))) return;
+            if (!entry || typeof entry !== 'object' || (entry.uuid && seen.has(entry.uuid))) return [];
             if (entry.uuid) seen.add(entry.uuid);
-            if (entry.type === 'assistant') addCalls(entry);
-            for (const found of refusals([entry], { roles: true })) line(found, found.kind, found.check);
-            if (entry.type === 'user' || entry.type === 'attachment') addResults(entry);
+            if (entry.type === 'assistant') keepCalls(entry);
+            if (entry.type !== 'user' && entry.type !== 'attachment') return [];
+            const said = refusals([entry], { roles: true }).map((found) => line(found, found.kind, found.check));
+            return [...said, ...answersOf(entry), ...noticesOf(entry)];
         },
-        lines: () => [...out].sort((a, b) => String(a.at).localeCompare(String(b.at))),
     };
 }
 
