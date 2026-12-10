@@ -20,14 +20,14 @@ no chat
 
 ### SC-AUTH-147 — on a wide screen the chat opens from the round button in the corner
 
-Given a page with the chat on a window 1440 pixels wide
+Given the sign-in or the registration page with the chat on a window 1440 pixels wide
 When the person presses the round headset button
 Then the window of the chat opens above the button in the bottom right corner, and the card holds no
 headset icon
 
 ### SC-AUTH-148 — on a narrow screen the chat opens from the headset icon in the card
 
-Given a page with the chat on a window 768 or 375 pixels wide
+Given the sign-in or the registration page with the chat on a window 768 or 375 pixels wide
 When the person presses the headset icon in the first row of the card
 Then the window of the chat covers the whole screen, and the corner holds no round button
 
@@ -80,7 +80,8 @@ Then the reply appears in the window without a reload, once
 
 Given a conversation
 When the person sends a message, the service does not take it, and the person presses «send again»
-Then the message stays in the conversation as not sent and then as delivered, once
+Then the message stays in the conversation as not sent and then as delivered, once, and one the
+service took while its answer was lost does not go out a second time
 
 ### SC-AUTH-157 — a conversation the service no longer gives returns the form
 
@@ -110,8 +111,9 @@ Then the refusal gives way to the conversation, and the entry form stays usable 
 ### SC-AUTH-161 — the chat speaks the language of the page
 
 Given a page in one of the six languages of the theme texts, or in another one
-When the chat is drawn
-Then its texts stand in that language, and in English for another one
+When the form of the first letter and a conversation with a message that did not go out are drawn
+Then every text of the window stands in that language with the time of a message written its way, and
+in English for another one
 
 ### SC-AUTH-162 — the robot check appears with the window, and a lost one is named
 
