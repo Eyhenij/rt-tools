@@ -34,6 +34,22 @@ report "SC-AK-597 — копия, разошедшаяся на пару, наз
 table_in beta STATUS_LABELS "$(printf "$OTHER")"
 report "SC-AK-598 — две разные таблицы повтором не считаются" "$(dupes_says 'one table of matches')" 0
 
+# SC-AK-2563 — значение из одних пробельных знаков: запись знака словом повтором не считается.
+BACKSLASH='\'
+value_in() {
+    printf "export const %s = '%s';\n" "$2" "$3" > "$DUPES_TREE/libs/$1/src/value.ts"
+}
+for blank in '\n\n' "${BACKSLASH}u00a0" "${BACKSLASH}u{a0}" "${BACKSLASH}u2003"' ' '\t \x20' '    '; do
+    value_in alpha CELL_BREAK "$blank"
+    value_in beta TEXT_GAP "$blank"
+    report "SC-AK-2563 — «$blank» повтором не считается" "$(dupes_says 'CELL_BREAK')" 0
+done
+for word in 'черновик' 'a\nb\n' "${BACKSLASH}u0416"; do
+    value_in alpha CELL_BREAK "$word"
+    value_in beta TEXT_GAP "$word"
+    report "SC-AK-2563 — «$word» повтором считается" "$(dupes_says 'CELL_BREAK')" 1
+done
+
 rm -rf "$DUPES_TREE"
 
 suite_result "проверки: повторы"

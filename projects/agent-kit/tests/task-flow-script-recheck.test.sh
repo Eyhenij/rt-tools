@@ -79,6 +79,41 @@ report "pr: SC-AK-1794 — замена ранней версии, снятая 
 got="$(tf_wr_run wr-early-later "$(printf '%s- **Check of step 1.1 replaced:** `echo 7` → = 1\n' "$WR_OPEN")" "$(printf "$WR_HEAD$WR_ONE")")"
 report "pr: SC-AK-1794 — замена ранней версии заменена поздней другого коммита" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c 'matched 1 code=0')" 1
 
+# SC-AK-2560 — строка хода работы из коммита отметки видна перемеру; SC-AK-2561 — читается её последний вид
+tf_rec_run() { # $1 — каталог; $2 — строка коммита отметки; $3 — строка позднего коммита, «-» — строка убрана; $4 — доводы step
+    local dir="$TF_DIR/$1" P=docs/tasks/RT-6-rec/progress.md step="node $TESTS/../assets/checks/task-flow-script.mjs"
+    (
+        git -c init.defaultBranch=main init -q "$dir" && cd "$dir" || exit 1
+        printf 'start\n' > start.txt
+        git add start.txt && "${TF_G[@]}" commit -q -m start
+        git update-ref refs/remotes/origin/main HEAD
+        git checkout -q -b RT-6-rec
+        mkdir -p docs/tasks/RT-6-rec
+        printf '# Plan\n\n## Stages\n\n### 1. Первый\n\n- **Steps:**\n    1. Записать\n       Check: `grep -oE "База: [0-9]+" %s` → `База: 7`\n    2. Новый шаг\n       Check: `true` → exit 0\n    3. Шаг впереди\n       Check: `true` → exit 0\n- **Readiness sign:** шаги измерены\n' "$P" > docs/tasks/RT-6-rec/plan.md
+        printf '# Ход работы\n\n## Шаги\n\n- [>] 1.1 Записать\n- [ ] 1.3 Шаг впереди\n' > "$P"
+        git add -A && "${TF_G[@]}" commit -q -m plan
+        printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Записать\n- [x] 1.2 Новый шаг\n- [x] 1.3 Шаг впереди\n\n%s\n' "$2" > "$P"
+        git add -A && "${TF_G[@]}" commit -q -m mark
+        if [ -n "$3" ]; then sed -i.bak "s/^База.*/${3#-}/" "$P" && rm "$P.bak" && git add -A && "${TF_G[@]}" commit -q -m later; fi
+        git rm -q -r docs/tasks/RT-6-rec && "${TF_G[@]}" commit -q -m "folder taken apart"
+    )
+    # shellcheck disable=SC2086
+    (cd "$dir" && RT_FLOW_STEP_LIMIT_MS=5000 $step step $4 2>&1; printf 'code=%s' "$?")
+}
+got="$(tf_rec_run rec-mark 'База: 7' '' '--done --pr')"
+report "pr: SC-AK-2560 — строка записана коммитом отметки — шаг совпал" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c 'matched 3 code=0')" 1
+got="$(tf_rec_run rec-step 'База: 7' '' '1.1')"
+report "step: SC-AK-2560 — тот же шаг меряется один — совпал" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c '· совпало.*code=0')" 1
+report "progress: SC-AK-2560 — шаг, которого в версии до отметки нет, читается неначатым" "$(node --input-type=module -e "
+import { progressOfStep } from '$TESTS/../assets/checks/flow-step.mjs';
+const last = '- [x] 1.1 Шаг\n- [x] 1.2 Новый\n- [x] 1.3 Впереди\n\nБаза: 7\n';
+console.log(progressOfStep(['- [>] 1.1 Шаг\n- [ ] 1.3 Впереди\n', last], last, '1.1').split('\n').map((l) => l.slice(0, 9)).join('|'));
+" 2>&1)" '- [>] 1.1|- [ ] 1.2|- [ ] 1.3||База: 7|'
+got="$(tf_rec_run rec-later 'База: 5' 'База: 7' '--done --pr')"
+report "pr: SC-AK-2561 — строку переписал поздний коммит — шаг читает последнюю" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c 'matched 3 code=0')" 1
+got="$(tf_rec_run rec-gone 'База: 7' '-' '--done --pr')"
+report "pr: SC-AK-2561 — строка убрана поздним коммитом — шаг её не видит" "$(printf '%s' "$got" | tr '\n' ' ' | grep -c 'matched 2 code=1')" 1
+
 if [ -n "${TF_ALONE:-}" ]; then
     rm -rf "$TF_DIR"
     suite_result "сценарий task flow: перемер по истории папки"

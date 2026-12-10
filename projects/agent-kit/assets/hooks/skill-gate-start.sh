@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # NOT a guard: it has no `rt-hook:` declaration. The rules gate sources it as the first line of its
 # judgement, before the maps.
-# The start requirement: on a task branch no call goes on until the rules of the beginning are loaded.
+# The start requirement: on a task branch no edit and no command of an area go on until the rules of
+# the beginning are loaded.
 #
-# The start output names the rules first, and a session still began work without them: thirty calls
-# in the dark, and the rule of work conduct read only when a guard refused an edit of the task folder.
-# So on a task branch the first call of any tool is refused, once, naming every missing rule; after a
-# compaction the record is cleared by the re-arming and the requirement comes back.
+# The start output named the rules first, and a session still began work without them: thirty calls in
+# the dark. A refusal of every first call cost a round after each launch and compaction, so the rules
+# now come by themselves with the first call that went through — `step-rules.sh`. What is left here is
+# the spare: an edit and a command that needs a rule of its area are refused while a rule of the
+# beginning is missing, naming every one; a question, a read and any other command pass.
 #
 # What passes: a role (it has its own context and its own brief), the main branch (work has not
-# started), a call with no session id (there is no record to judge by), a load of a rule of the
-# beginning, the take-down of own background, the write of the progress of the task. A branch the
+# started), a call with no session id (there is no record to judge by), a load of a rule and the
+# take-down of own background (they have no area), the write of the progress of the task. A branch the
 # gate cannot read and a record it cannot write pass too: the gate refuses only what it can judge,
 # and the fault is named by the next start.
 #
@@ -34,23 +36,6 @@ rt_gate_area_tool() {
     return 1
 }
 
-# Whether the call loads a rule of the beginning: the tool Skill with its name, or a Read of its file.
-_rt_gate_start_loads() {
-    local name path rule
-    case "$tool" in
-        Skill)
-            name="$(printf '%s' "$input" | jq -r '.tool_input.skill // empty' 2>/dev/null)"
-            for rule in $1; do [ "$name" = "$rule" ] && return 0; done
-            ;;
-        Read)
-            # A read of a part of the file is no load: only a read from its start without a limit.
-            path="$(printf '%s' "$input" | jq -r 'select(.tool_input.limit == null and ((.tool_input.offset // 1) <= 1)) | .tool_input.file_path // empty' 2>/dev/null)"
-            for rule in $1; do case "$path" in */"$rule"/SKILL.md) return 0 ;; esac; done
-            ;;
-    esac
-    return 1
-}
-
 # Whether the call writes the progress of the task of the branch $1: a record of state is never refused.
 _rt_gate_start_progress() {
     local path
@@ -61,12 +46,17 @@ _rt_gate_start_progress() {
 }
 
 # Judges the call; prints the refusal and answers 0 when the call is refused, answers 1 otherwise.
+# Called before the maps it refuses an edit; with the word `area`, when the maps found the rules the
+# call needs, it refuses any call.
 rt_gate_start() {
+    case "${1:-}:$tool" in
+        area:* | :Edit | :Write | :MultiEdit | :mcp__webstorm__create_new_file) ;;
+        *) return 1 ;;
+    esac
     local agent copy branch main root rules rule missing="" reason
     agent="$(printf '%s' "$input" | jq -r '.agent_id // empty' 2>/dev/null)"
     [ -n "$agent" ] && return 1
     [ -z "$sid" ] || [ "$sid" = nosession ] && return 1
-    rt_takedown_tool "$tool" && return 1
 
     # The branch of the copy the call runs in, not of the copy the session started from.
     copy="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
@@ -79,7 +69,6 @@ rt_gate_start() {
     rules=""
     for rule in $(rt_start_rules "$root"); do rules="$rules $rule"; done
     [ -n "$rules" ] || return 1
-    _rt_gate_start_loads "$rules" && return 1
     _rt_gate_start_progress "$branch" && return 1
     rt_gate_record_writable "$sid" || return 1
 
@@ -88,7 +77,7 @@ rt_gate_start() {
     done
     [ -n "$missing" ] || return 1
 
-    reason="Refused by the start requirement: on the task branch «${branch}» no call goes on until the rules of the beginning are loaded — ${missing}. Load them by the tool Skill in one turn, then repeat the action. Every rule named is needed; every call is refused until they are loaded, and again after a compaction."
+    reason="Refused by the start requirement: on the task branch «${branch}» an edit and a command that needs a rule of its area wait for the rules of the beginning — ${missing}. They come by themselves with any other call, a read for one; or load them by the tool Skill in one turn. Then repeat the action."
     # shellcheck disable=SC1091
     . "$rt_gate_start_dir/decide.sh" 2>/dev/null
     command -v rt_decide >/dev/null 2>&1 || return 1

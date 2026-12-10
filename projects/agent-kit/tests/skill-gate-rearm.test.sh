@@ -138,13 +138,13 @@ printf '# x\n' > "$START_TREE/.claude/skills/task-flow/SKILL.md"
 printf '# x\n' > "$START_TREE/.claude/skills/task-delivery-loop/SKILL.md"
 said="$(start tests compact | CLAUDE_PROJECT_DIR="$START_TREE" RT_START_RULES=task-delivery-loop "$HOOKS/skill-gate-rearm.sh" 2>/dev/null \
     | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
-if printf '%s' "$said" | grep -q '^First: load `task-flow` and `task-delivery-loop` by the tool Skill'; then got="есть"; else got="нет"; fi
+if printf '%s' "$said" | grep -q '^On a task branch `task-flow` and `task-delivery-loop` and the rules of the step come by themselves'; then got="есть"; else got="нет"; fi
 report "SC-AK-2367 — строка перезарядки называет правила начала первыми" "$got" "есть"
 report "SC-AK-2367 — строка перезарядки в потолке 600" \
     "$([ "$(printf '%s' "$said" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' ')" -le 600 ] && echo да || echo нет)" да
 said="$(start tests compact | CLAUDE_PROJECT_DIR="$(fixture_tree)" "$HOOKS/skill-gate-rearm.sh" 2>/dev/null \
     | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
-if printf '%s' "$said" | grep -q '^First: load'; then got="есть"; else got="нет"; fi
+if printf '%s' "$said" | grep -q '^On a task branch'; then got="есть"; else got="нет"; fi
 report "SC-AK-2370 — без разложенных правил начала строка их не называет" "$got" "нет"
 rm -rf "$START_TREE"
 

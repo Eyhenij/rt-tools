@@ -453,3 +453,22 @@ And a stop word inside another word or not at the start says nothing, and anothe
 And exceptions that are no list and a key no description has are refused
 
 Covered: `projects/agent-kit/tests/flow-language.test.sh`.
+
+### SC-AK-2587 — the rules of a state are a list of names
+
+Given a description with a state whose field `rules` is a list of rule names, and a state without it
+When the model is built
+Then both states are accepted
+And a field that is a string, a list with a number or a list with a path is refused by name
+
+Covered: `projects/agent-kit/tests/flow-language.test.sh`.
+
+### SC-AK-2588 — the command prints the step, its pattern and its rules
+
+Given a state with a pattern and rules, a state without rules, the end of the scenario, and a state in
+doubt
+When the lines of each are printed
+Then they name the key, the pattern and the rules, the key alone, `end`, and nothing
+And every name in the description of the package is a resource of the package
+
+Covered: `projects/agent-kit/tests/flow-language.test.sh`.

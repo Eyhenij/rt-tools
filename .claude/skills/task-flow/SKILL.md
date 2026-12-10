@@ -4,7 +4,7 @@ kind: rule
 law: work-conduct
 description: Rule under the work-conduct law — the work states. Load at the start of any work, on any edit of a task folder and on return to unfinished work. Its parts: task-flow-plan, -owner, -handover. Patterns task-flow-start, -graph.
 ---
-<!-- rt-kit v0.50.0 · rules/task-flow.md · 058d86b84248 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · rules/task-flow.md · 3e734faa027e · правится надстройкой, не здесь -->
 
 # Work conduct — the states
 
@@ -42,8 +42,8 @@ Rule under the law `docs/constitution/work-conduct.md`. Cold part: `pitfalls.md`
 
 Whole in `pitfalls-2.md`.
 
-- **The rule `task-delivery-loop` is loaded as the first action of work on a task.** The gate
-  demands it on an edit of a task folder or an epic plan and on delivery commands.
+- **The rule `task-delivery-loop` comes by itself with the first call on a task branch.** On the main
+  branch it is loaded before `task:new`; the gate demands it on delivery commands.
 - **Every change passes a live check and the review its path asks for before the push.** One round on
   the light path, a second by risk on the full one; confirmed findings are fixed in the same branch.
 - **Every task goes through it.** Texts, configs, tools and an epic's first task too.

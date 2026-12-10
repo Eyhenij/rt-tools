@@ -164,8 +164,9 @@ report "step: SC-AK-2410 — строка без стрелки — не зам�
 printf '# Ход работы\n\n## Шаги\n\n- [x] 1.1 Совпасть\n- [>] 1.2 Не совпасть\n' > "$TF_PROGRESS"
 rm -f "$TF_MARK/1.2.json"
 report "pr: SC-AK-2410 — перемер берёт замену на двух строках из последнего хода работы" "$(cd "$TF_STEP" && node --input-type=module -e "
-import { replacedCheck, withReplacements } from '$TESTS/../assets/checks/flow-step.mjs';
-const text = withReplacements('- [ ] 1.2 Не совпасть\n', '- **Check of step 1.2 replaced:** \`echo три\`\n  → \`три\`\n');
+import { progressOfStep, replacedCheck } from '$TESTS/../assets/checks/flow-step.mjs';
+const last = '- [x] 1.2 Не совпасть\n\n- **Check of step 1.2 replaced:** \`echo три\`\n  → \`три\`\n';
+const text = progressOfStep(['- [ ] 1.2 Не совпасть\n', last], last, '1.2');
 const got = replacedCheck(text, '1.2', { command: 'echo два', expected: 'три' });
 console.log([got.command, got.expected, got.replaced, text.split('\n').filter((l) => l.includes('replaced')).length].join(' '));
 " 2>&1)" 'echo три `три` true 1'

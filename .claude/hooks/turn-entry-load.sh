@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/turn-entry-load.sh · ca06a606e317 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/turn-entry-load.sh · 3948e4a5f9c3 · правится надстройкой, не здесь
 # rt-hook: SessionStart startup|resume|compact|clear
 # rt-start: 30 5400
 # Requires: hooks/handoff-write.sh, hooks/start-fit.sh
@@ -107,9 +107,13 @@ elif [ -n "$handoff" ] && [ -r "$handoff" ]; then
 fi
 [ -n "$part" ] && printf '%s\n\n' "$part"
 
+# The map keeps within the rest of the ceiling, or within `RT_START_MAP` characters when the tree sets
+# a lower number: zero gives the map by its path. An empty or non-numeric value is no setting.
 if [ -r "$map" ]; then
     used="$(rt_start_length "$part")"
-    rt_start_fit "$((ceiling - used - 4))" 'The turn map — the work states and what a turn ends with —' \
+    map_ceiling="$((ceiling - used - 4))"
+    case "${RT_START_MAP:-}" in '' | *[!0-9]*) ;; *) [ "$RT_START_MAP" -lt "$map_ceiling" ] && map_ceiling="$RT_START_MAP" ;; esac
+    rt_start_fit "$map_ceiling" 'The turn map — the work states and what a turn ends with —' \
         "$(printf 'TURN MAP — the work states and what a turn ends with, a digest of the rule of work conduct.\n\n%s' "$(cat "$map" 2>/dev/null)")" \
         "${map#"$ROOT"/}"
     printf '\n'
