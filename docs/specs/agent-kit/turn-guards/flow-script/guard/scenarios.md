@@ -261,7 +261,7 @@ Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
 
 Given a plan of the branch with no mark that holds the text
 When Write or Edit puts into a row marked «(правится)» or «(edited)» a directory with or without the slash, a
-mask, a path with a symbol or a bare word, or `plan-check` reads such a plan
+mask, a path with a symbol or with `./` before it, two paths in one pair of backticks or a bare word, or `plan-check` reads such a plan
 Then each cell is named; a file, a file that is not there yet and a row without the mark pass
 
 Covered: `projects/agent-kit/tests/flow-plan-forms.test.sh`.
