@@ -38,6 +38,9 @@ const VERSION_LINE = /^[+-]\s*"version": "[^"]*",?$/;
 /** The scripts of the snapshot step itself: an edit of one is checked by the whole set. */
 const STEP_SCRIPTS = /^tools\/(visual|shot)\/[\w-]+\.mjs$/;
 
+/** A changed line that is blank or a comment: nothing after a `*` + `/` but blanks. */
+const COMMENT_LINE = /^[+-]\s*(?!.*\*\/\s*\S)(?:$|\/\/|\/\*|\*)/;
+
 const NO_STORY = [
     /\.spec\.ts$/,
     /\.mdx?$/,
@@ -106,9 +109,16 @@ function changesOf(base, head) {
         lines(git('ls-files', '-z', '--others', '--exclude-standard'), '\0').forEach((path) => rows.push({ status: 'A', path }));
     }
 
-    const linesOf = (path) => lines(git(...DIFF, '--unified=0', ...range, '--', path)).filter((line) => /^[+-](?![+-]{2} )/.test(line));
+    const diffOf = (path) => git(...DIFF, '--unified=0', ...range, '--', path);
+    const changed = (text) => lines(text).filter((line) => /^[+-](?![+-]{2} )/.test(line));
+    const linesOf = (path) => changed(diffOf(path));
+    const hunksOf = (path) =>
+        diffOf(path)
+            .split(/^@@ .*$/m)
+            .slice(1)
+            .map(changed);
 
-    return { rows, linesOf };
+    return { rows, linesOf, hunksOf };
 }
 
 /** The part of a story id the title gives, as the showcase makes it. */
@@ -138,6 +148,25 @@ function heirOf(source, path) {
     ).find((heir) => heir !== path && source.has(heir));
 }
 
+/** Hunks of comment lines alone, each closing on each side the comments it opens: a lone `/*` moves where code starts. */
+function onlyComments(hunks) {
+    const shut = (text) => {
+        let depth = 0;
+
+        for (const [sign] of text.matchAll(/\/\*|\*\//g)) {
+            depth += sign === '/*' ? 1 : -1;
+
+            if (depth < 0) return false;
+        }
+
+        return depth === 0;
+    };
+    const block = (side) => (line) => line[0] === side && !/^.\s*\/\/(?!.*\*\/)/.test(line);
+    const sides = (hunk) => ['+', '-'].every((side) => shut(hunk.filter(block(side)).join('\n')));
+
+    return hunks.length > 0 && hunks.every((hunk) => hunk.every((line) => COMMENT_LINE.test(line)) && sides(hunk));
+}
+
 /** Whether only new labels were added: every changed line is one, and its key stood nowhere before. */
 function onlyAddsLabels(text, changed) {
     return (
@@ -156,7 +185,7 @@ function onlyAddsLabels(text, changed) {
  * `all` — the reasons to shoot everything, `files` — the touched story files, `total` — how many of
  * them the tree holds.
  */
-export function judge(source, { rows, linesOf }) {
+export function judge(source, { rows, linesOf, hunksOf }) {
     const graph = storyGraph(source);
     const stories = [...source.files].filter((path) => path.startsWith(KIT) && path.endsWith('.stories.ts')).sort();
     const lost = new Set();
@@ -216,6 +245,8 @@ export function judge(source, { rows, linesOf }) {
         } else if (readers.has(drawn)) {
             readers.get(drawn).forEach((story) => touched.add(story));
         } else if (NO_STORY.some((sign) => sign.test(path)) || outside || (path.startsWith('tools/') && !STEP_SCRIPTS.test(path))) {
+            continue;
+        } else if (STEP_SCRIPTS.test(path) && status === 'M' && onlyComments(hunksOf(path))) {
             continue;
         } else if (
             /^projects\/[^/]+\/package\.json$/.test(path) &&
