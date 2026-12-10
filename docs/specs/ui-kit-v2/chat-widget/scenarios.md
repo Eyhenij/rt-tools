@@ -203,3 +203,12 @@ Then the header and the closed launcher draw that sign, the open launcher draws 
 empty `glyph` leaves the speech bubble
 
 Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.spec.ts`.
+
+### SC-UKV-2248 — outside the widget a reply keeps its own width
+
+Given a plain and a messenger conversation of `rt-chat` outside the widget
+When a person reads a reply longer than one line
+Then the plain reply takes 80% of the thread and no more than 480 pixels, the messenger one 85% and
+no more than 320, as before the widget got its own limit
+
+Covered: `apps/message-bus-admin-e2e/src/chat-section.spec.ts`, `apps/auth-example-e2e/src/layout.spec.ts`.

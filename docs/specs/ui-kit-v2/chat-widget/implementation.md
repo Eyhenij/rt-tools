@@ -18,7 +18,7 @@ tree, or the tree holds what the spec is silent about.
 - **A quick question in the form goes into the message field; in the conversation it is sent.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.logic.ts:withQuickQuestion`; scenario `SC-UKV-2134`
 - **The conversation is the kit correspondence.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:RtChatComponent`; scenario `SC-UKV-2135`
 - **The conversation mixes two looks of `rt-chat`.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat/rt-chat.component.ts:promptComposer`; scenario `SC-UKV-2139`
-- **A bubble of the widget is no wider than 320.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.scss:bubble-max-width`; no scenario: the bubble width is measured in the showcase against the approved frame
+- **A bubble of the widget is no wider than 320.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.scss:bubble-max-width`; scenario `SC-UKV-2248` for a conversation outside the widget, the width in the widget is measured in the showcase against the approved frame
 - **The sign of the header and of the launcher is the consumer's.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:glyph`; scenario `SC-UKV-2247`
 - **The failure view offers «Try again».** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:retry`; scenario `SC-UKV-2135`
 - **Texts are not built in.** — `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-widget.component.ts:text`; scenario `SC-UKV-2136`
