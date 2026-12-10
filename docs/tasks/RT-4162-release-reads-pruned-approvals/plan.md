@@ -31,18 +31,18 @@
 | Зацепление | `tools/check-kit-approval.mjs` исходящих 0 → 0; циклов нет; импортов мимо входа нет |
 | Паттерны | no pattern: одна функция с одним вызовом |
 | Термины | новых нет: запись о согласии названа в правиле `kit-approval` |
-| Данные | номер задачи и файл `docs/archive/<задача>-*` в истории ветки и `origin/main`. Запись есть на диске — берётся она; снята — последняя её правка; не было никогда — записи нет, и выпуск отказан. no number: у проверки нет спеки; `tools/tests/check-kit-approval.test.sh` |
+| Данные | номер задачи и файл `docs/archive/<задача>-*` в полной истории (`--full-history`) нынешней ветки и `origin/main`. Запись есть на диске — берётся она; снята — коммит, который последним её добавил или изменил, и снятая внутри влитого эпика тоже; не было никогда — записи нет, и выпуск отказан. Запись откаченной работы от снятой по сроку не отличается: предел назван в описании проверки. no number: у проверки нет спеки; `tools/tests/check-kit-approval.test.sh` |
 | Границы | не меняются: что считается видимой правкой, какие строки нужны в записи, срок архива; новых сетевых адресов нет |
-| Приоритет | точность выше скорости: неслитая чужая ветка согласием не считается |
-| Бюджет | `tools/check-kit-approval.mjs` до 436 строк; `tools/tests/check-kit-approval.test.sh` до 245 строк; новых файлов кода: 0; новых зависимостей: 0 |
+| Приоритет | точность выше скорости: другие ветки, кроме нынешней и `origin/main`, не смотрятся |
+| Бюджет | `tools/check-kit-approval.mjs` до 438 строк; `tools/tests/check-kit-approval.test.sh` до 255 строк; новых файлов кода: 0; новых зависимостей: 0 |
 
 ## Этапы
 
 ### 1. Согласие находится в истории
 
 - **Steps:**
-    1. Снятую запись проверка читает из истории, а задача без записи остаётся без неё
-       Check: `set -o pipefail; VERBOSE=1 bash tools/tests/check-kit-approval.test.sh | grep -cE 'ok +a record the archive no longer holds is read from the history|ok +a task that never had a record has none| 0 failures$'` → = 3
+    1. Снятую запись проверка читает из истории, и снятую внутри эпика тоже, а задача без записи остаётся без неё
+       Check: `set -o pipefail; VERBOSE=1 bash tools/tests/check-kit-approval.test.sh | grep -cE 'ok +a record the archive no longer holds is read from the history|ok +a record that came and went inside a merged epic is read too|ok +a task that never had a record has none| 0 failures$'` → = 4
     2. Выпуск второго кита проходит проверку согласий
        Check: `node tools/check-kit-approval.mjs --publish ui-kit-v2` → `check-kit-approval: no visible kit edit without approvals`
     3. Описание проверки называет историю архива
