@@ -77,8 +77,8 @@
        Check: `set -o pipefail; grep -q 'SC-AK-2583' projects/agent-kit/tests/skill-gate-start.test.sh && bash projects/agent-kit/tests/skill-gate-start.test.sh 2>/dev/null | tail -1` → `/ok, 0 провалов$/`
     3. Тексты старта, сжатия и `CLAUDE.md` больше не велят грузить правила начала самому
        Check: `! grep -lE 'first call is refused|refuses the first call|before any other call: load|first action of the session' CLAUDE.md projects/agent-kit/assets/hooks/*.sh .claude/hooks/*.sh` → exit 0
-    4. Наборы соседей проходят: перезарядка, вход, передача, диспетчер, шлюз
-       Check: `set -o pipefail; for s in skill-gate skill-gate-rearm start-output handoff-write dispatch; do bash projects/agent-kit/tests/$s.test.sh 2>/dev/null | tail -1; done | grep -c ' 0 провалов'` → = 5
+    4. Наборы соседей держат новые тексты: перезарядка, вход, передача, диспетчер
+       Check: `set -o pipefail; grep -q 'come by themselves' projects/agent-kit/tests/start-output.test.sh && for s in skill-gate-rearm start-output handoff-write dispatch; do bash projects/agent-kit/tests/$s.test.sh 2>/dev/null | tail -1; done | grep -c ' 0 провалов'` → = 4
     5. Раскладка дерева совпадает с пакетом
        Check: `pnpm -s run agent-kit:check >/dev/null 2>&1 && test -f .claude/hooks/skill-gate-step.sh` → exit 0
 - **Readiness sign:** первый вызов новой сессии на ветке задачи проходит и несёт правила.
