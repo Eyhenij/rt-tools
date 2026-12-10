@@ -130,6 +130,7 @@ fn literals(script: &str) -> String {
     }).filter(|l| !l.is_empty() && !l.chars().any(crate::owner_words::js_space) && (!l.contains(['*', '?', '[']) || globs)).collect::<Vec<_>>().join(" ")
 }
 
+pub const PLAN_COPY_SIGN: &str = r"(?:^|[^\w.-])plan-[0-9a-f]{12}\.md"; pub const PLAN_COPY_REASON: &str = "the copy of the plan for the owner, plan-<12 characters of the fingerprint>.md, is laid out by the plan window itself on its first refusal: open the window by `node tools/task-flow-script.mjs plan-window` and hand the file it names";
 type Sign<'c> = Box<dyn Fn(&str) -> Option<String> + 'c>;
 type Reason<'c> = Box<dyn Fn(Option<&str>) -> String + 'c>;
 struct Guard<'c> { sign: Sign<'c>, areas: Vec<String>, reason: Reason<'c> }
@@ -146,6 +147,7 @@ fn guards<'c>(ctx: &'c ShellCtx<'c>) -> Vec<Guard<'c>> {
     vec![
         Guard { sign: found(re(&format!("rt-kit/(?:steps|approval|ready)|{}", esc(&marks)))), areas: vec![format!("{marks}/"), "rt-kit/steps/".into(), "rt-kit/approval/".into(), "rt-kit/ready/".into()], reason: fixed("the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command".into()) },
         Guard { sign: found(re(r"\.claude/projects/\S*(?:\.jsonl\b|\*)")), areas: vec![".claude/projects/".into()], reason: fixed("the session records are written only by the harness, never by a shell command: an approval is read from them".into()) },
+        Guard { sign: Box::new(|t: &str| re(PLAN_COPY_SIGN).find_iter(t).find(|m| !t[m.end()..].chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))).map(|m| m.as_str().to_string())), areas: vec![".claude/handoff/".into()], reason: fixed(PLAN_COPY_REASON.into()) },
         Guard { sign: Box::new(move |t: &str| progress.0.find_iter(t).find(|m| !t[m.end()..].chars().next().is_some_and(|c| c.is_ascii_alphanumeric() || "_.-".contains(c))).or_else(|| progress.1.find(t)).map(|m| m.as_str().to_string())), areas: vec![format!("{}/", ctx.tasks_dir)], reason: fixed(format!("the progress and the plan are edited {shell}: the guard judges an edit, and a shell write passes it unseen")) },
         Guard { sign: found(re(&format!(r"(?:^|[^\w.-]){}/", esc(&ctx.plans_dir)))), areas: vec![format!("{}/", ctx.plans_dir)], reason: fixed(format!("the epic plan is edited {shell}: «отложено» in it needs the owner's word, and a shell write passes it unseen")) },
         Guard { sign: Box::new(|t: &str| re(r#"[\s;|&<>'"()=,`{}]+"#).split(t).flat_map(|tok| tails(tok.strip_prefix("./").unwrap_or(tok))).find(|tail| PROTECTED.iter().any(|p| re(p).is_match(tail)))), areas: PROTECTED.iter().map(|p| area(p)).filter(|a| !a.is_empty()).collect(), reason: Box::new(|p| (ctx.protected)(p)) },

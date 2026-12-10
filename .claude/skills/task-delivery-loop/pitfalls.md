@@ -10,7 +10,7 @@ review. The owner's word of 19.11.2026 makes it the way every task here is led; 
 24.11.2026 on the plan of the epic RT-3624 gives a small change the light path and the full path a
 second round by risk.
 
-Ready commands are in the pattern `task-delivery-loop-run`, the guards the loop meets are in
+Ready commands are in the patterns `task-delivery-loop-run` and `task-delivery-loop-ship`, the guards the loop meets are in
 [GUARDS.md](GUARDS.md), the bindings are in `implementation.md` next to it.
 
 ## What it is called here
@@ -210,4 +210,5 @@ on a task folder edit; on a command the default rule comes along with it.
 
 ## Patterns
 
-- `task-delivery-loop-run` — the ready-made calls of every step of the loop.
+- `task-delivery-loop-run` — the ready-made calls of the steps of the loop up to the push.
+- `task-delivery-loop-ship` — the ready-made calls of closing, the push set, the push, the PR and after the merge.

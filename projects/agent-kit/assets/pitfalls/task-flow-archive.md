@@ -169,6 +169,11 @@ the previous one, in the same order in which someone else's task folder is taken
 over and there is no next task — the findings go into the question to the owner together with the
 epic's table, and a task of their own is filed by the owner's word.
 
+**Findings that come back once the PR is open wait for the next task as well.** A push into the
+branch of the open PR, or straight into the epic branch, needs the push set of that branch and
+changes what its reviewers already read. So the findings go by the branch of the next task: its
+first commit after the approval of its plan writes them into the findings file.
+
 **The cumulative findings file is split before the append, not after.** The length is looked at with
 one command before the first written line. A task's section takes tens of lines, and it crosses the
 document length limit in silence. The push gate shows the excess when the append is already
