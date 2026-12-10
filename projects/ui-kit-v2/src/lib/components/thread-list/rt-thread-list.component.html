@@ -105,16 +105,18 @@
             <rt-empty-state
                 rtElem="error"
                 qa-dataid="thread-list-error"
-                icon="ico-alert"
+                icon="exclamation-circle"
+                danger
                 [title]="errorTitle()"
                 [description]="errorHint()">
                 <button
                     rtButton
                     appearance="outlined"
                     type="button"
+                    icon="refresh"
                     qa-dataid="thread-list-retry"
-                    [label]="t().uiRetry"
-                    [attr.aria-label]="t().uiRetry"
+                    [label]="t().uiRetryLoad"
+                    [attr.aria-label]="t().uiRetryLoad"
                     (click)="onRetry()"></button>
             </rt-empty-state>
         }

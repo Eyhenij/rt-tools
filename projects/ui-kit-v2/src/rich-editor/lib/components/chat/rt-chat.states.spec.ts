@@ -68,7 +68,7 @@ describe('RtChatComponent — ошибка и заглушки', (): void => {
         fixture.componentInstance.retry.subscribe(retries);
 
         expect(qa(fixture, 'chat-error')).not.toBeNull();
-        expect(textOf(qa(fixture, 'chat-error'))).toContain('Could not load');
+        expect(textOf(qa(fixture, 'chat-error'))).toContain('The conversation did not load');
         expect(qa(fixture, 'chat-message')).toBeNull();
         expect(qa(fixture, 'chat-composer')).toBeNull();
 

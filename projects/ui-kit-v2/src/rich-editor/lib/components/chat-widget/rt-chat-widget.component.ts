@@ -34,6 +34,7 @@ import {
     rtKitLabel,
     RtBadgeDirective,
     RtButtonDirective,
+    RtEmptyStateComponent,
     RtFieldComponent,
     RtIconButtonComponent,
     RtIconComponent,
@@ -48,8 +49,11 @@ import { ERtChatWidgetView, IRtChatWidget } from './rt-chat-widget.model';
 
 const BEM_BLOCK: string = 'rt-chat-widget';
 
-/** Порог окна во весь экран: уже 640 пикселей плавающее окно 400 не помещается рядом со страницей. */
-const FULLSCREEN_QUERY: string = '(max-width: 639.98px)';
+/**
+ * Порог окна во весь экран — `$rt-bp-lg` кита: на планшете и телефоне окно встаёт во весь экран,
+ * плавающее окно 400 остаётся только рядом с широкой страницей.
+ */
+const FULLSCREEN_QUERY: string = '(max-width: 1079.98px)';
 
 interface IIntakeForm {
     name: FormControl<string>;
@@ -85,6 +89,7 @@ interface IIntakeForm {
         RtButtonDirective,
         RtChatComponent,
         RtChatFooterDirective,
+        RtEmptyStateComponent,
         RtFieldComponent,
         RtIconButtonComponent,
         RtIconComponent,
@@ -117,7 +122,9 @@ export class RtChatWidgetComponent {
         message: rtKitLabel('chatWidgetMessage'),
         messagePlaceholder: rtKitLabel('chatWidgetMessagePlaceholder'),
         submit: rtKitLabel('chatWidgetSubmit'),
+        intakeFailed: rtKitLabel('chatWidgetIntakeFailed'),
         unavailable: rtKitLabel('chatWidgetUnavailable'),
+        unavailableHint: rtKitLabel('chatWidgetUnavailableHint'),
         retry: rtKitLabel('chatWidgetRetry'),
     };
 
@@ -151,11 +158,14 @@ export class RtChatWidgetComponent {
     /** Кнопка вызова: на неё возвращается фокус после закрытия окна. */
     protected readonly launcher: Signal<ElementRef<HTMLElement> | undefined> = viewChild<ElementRef<HTMLElement>>('launcher');
 
+    /** Сообщение о сбое первого письма: в окне 600 оно стоит под полями, ниже края прокрутки формы. */
+    protected readonly intakeError: Signal<ElementRef<HTMLElement> | undefined> = viewChild('intakeError', { read: ElementRef });
+
     protected readonly captcha: Signal<RtChatWidgetCaptchaDirective | undefined> = contentChild(RtChatWidgetCaptchaDirective);
 
     protected readonly View: typeof ERtChatWidgetView = ERtChatWidgetView;
 
-    /** Уже 640 пикселей окно встаёт во весь экран без скругления, а кнопка прячется, пока оно открыто. */
+    /** Уже 1080 пикселей окно встаёт во весь экран без скругления, а кнопка прячется, пока оно открыто. */
     protected readonly fullscreen: Signal<boolean> = toSignal(
         inject(BreakpointObserver)
             .observe(FULLSCREEN_QUERY)
@@ -183,7 +193,9 @@ export class RtChatWidgetComponent {
             message: pick('message'),
             messagePlaceholder: pick('messagePlaceholder'),
             submit: pick('submit'),
+            intakeFailed: pick('intakeFailed'),
             unavailable: pick('unavailable'),
+            unavailableHint: pick('unavailableHint'),
             retry: pick('retry'),
         };
     });
@@ -228,6 +240,14 @@ export class RtChatWidgetComponent {
         transform: booleanAttribute,
     });
 
+    /**
+     * Первое письмо не ушло: поля остаются заполненными, под ними сообщение danger, «Отправить»
+     * повторяет отправку. Пока идёт отправка, сообщение спрятано.
+     */
+    public readonly intakeFailed: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
+        transform: booleanAttribute,
+    });
+
     /** Текст сбоя проверки «я не робот»: пустой не показывается. */
     public readonly captchaError: InputSignal<string> = input<string>('');
 
@@ -262,6 +282,8 @@ export class RtChatWidgetComponent {
 
     constructor() {
         effect((): void => this.#onOpenChanged(this.open()));
+        // Появившийся сбой прокручивает форму к себе: иначе человек видит поля и не видит, что письмо не ушло.
+        effect((): void => this.intakeError()?.nativeElement.scrollIntoView?.({ block: 'nearest' }));
     }
 
     protected toggle(): void {
