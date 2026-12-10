@@ -182,13 +182,14 @@ Then the sheet is closed, and the menu reports it opened and then closed
 
 Covered: `projects/ui-kit-v2/src/lib/components/menu/rt-menu-sheet.spec.ts`.
 
-### SC-UKV-1747 — an item with a confirmation in the sheet gives its choice only on «Подтвердить»
+### SC-UKV-1747 — an item with a confirmation in the sheet sends the sheet down as its window rises
 
 Given the actions menu open in the bottom sheet, with the item «Удалить» asking for a confirmation
-When the item is pressed and the window answers «Подтвердить», or «Отмена»
-Then «Подтвердить» runs the item's action once and closes the sheet, and «Отмена» runs nothing and
-leaves the sheet with its items; the same holds when the menu closes while the window is open — the
-sheet is hidden until the answer, and no panel stands by the button
+When the item is pressed and the window answers «Подтвердить», «Отмена» or closes without an answer
+Then the sheet slides down as the window rises and stays while the window code (SC-UKV-2243 of
+`popover-sheet-lazy`) has not come; «Подтвердить» runs the action once, «Отмена» and a closed window
+nothing; after every answer no sheet stays and the focus is on the menu button; the menu opened again
+before the answer brings the same sheet back; on a wide screen the panel stays under the window
 
 Covered: `projects/ui-kit-v2/src/lib/components/menu/rt-menu-sheet.spec.ts`.
 

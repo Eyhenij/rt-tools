@@ -25,10 +25,10 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   `rt-menu__sheet--held`
 - [x] 1.3 Bring the order of the waiting in the lazy specs to the window opening: an item destroyed before
   its code came says nothing to the menu
-- [>] 2.1 Write the specs SC-UKV-2243: an item with a question asks for the code when drawn, a disabled one
+- [x] 2.1 Write the specs SC-UKV-2243: an item with a question asks for the code when drawn, a disabled one
   and one without a question do not; a failed early load reports nothing and the tap reports once
-- [ ] 2.2 Let `RtMenuItemComponent` ask for the code when it carries a question and is not disabled
-- [ ] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
+- [x] 2.2 Let `RtMenuItemComponent` ask for the code when it carries a question and is not disabled
+- [>] 3.1 Write SC-UKV-1747 anew and SC-UKV-2243 into the scenarios of the popover sheet and the sentence
   about the leaving sheet into its spec
 - [ ] 3.2 Record the tap in the story «MenuSheet / Sheet» in Safari on the iPhone simulator, without a
   delay and with the code delayed 1.5 s and the tap right after the sheet opened, and write a line
@@ -50,6 +50,15 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   сбой загрузки кода окна проверяется только здесь, под заглушкой модуля окна: случай SC-UKV-2243 «сбой
   ранней загрузки молчит, нажатие называет его один раз» и новое правило «окно не встало — меню
   ожидания не объявляется». Affected stage of the plan: 2.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/spec.md` — правило «код окна пункта меню
+  просится, когда пункт нарисован» стоит в подобласти ленивой загрузки: `scenarios.md` шторки уже на
+  пределе в 500 строк. Affected stage of the plan: 3.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/scenarios.md` — сценарий SC-UKV-2243 той же
+  подобласти. Affected stage of the plan: 3.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet-lazy/implementation.md` — привязка нового
+  правила к `loadConfirmDialog`. Affected stage of the plan: 3.
+- **Файл добавлен:** `docs/specs/ui-kit-v2/popover-sheet/implementation.md` — привязка правила об уходе
+  шторки к `onConfirm` и `rtHoldPopoverSheet`. Affected stage of the plan: 3.
 
 ## Sessions
 
