@@ -486,7 +486,7 @@ describe('RtDatePanelComponent', (): void => {
         expect(todayOf(sheetPanel('', { min: '2026-10-01' })).disabled).toBe(true);
     });
 
-    it('SC-UKV-2248 — в шторке «Сегодня» — outlined-кнопка среднего размера на всю ширину, в поповере — малая текстовая', (): void => {
+    it('SC-UKV-2248 — в шторке «Сегодня» — outlined-кнопка среднего размера на всю ширину, в поповере — малая текстовая, без кнопки снаружи строки даты нет', (): void => {
         const look: (panel: IPanel) => string = (panel: IPanel): string =>
             Array.from(todayOf(panel).classList)
                 .filter((name: string): boolean => /--(outlined|text|sm)$/.test(name))

@@ -108,8 +108,9 @@ kit. The mockup draws a panel of its own for all three types, the same in every 
 
 - **In the bottom sheet «Сегодня» is an outlined button across the width and always shows the days
   of the current month.** A tap marks today and shows its month, also from the month or year grid
-  and when today was already marked; the field is written by «Применить». The chosen date, or «Дата
-  не выбрана», stands above «Сегодня».
+  and when today was already marked; the field is written by «Применить». Where «Применить» stands outside
+  the panel, in the sheet of the date field, the chosen date, or «Дата не выбрана», stands above
+  «Сегодня»; a panel in an application's own sheet draws no such line.
 
 - **In the bottom sheet the panel keeps the 20px side padding of the sheet header and footer.** The
   body of the sheet has no side padding of its own, and without it the days and the arrows touch

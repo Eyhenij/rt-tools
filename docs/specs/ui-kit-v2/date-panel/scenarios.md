@@ -300,7 +300,8 @@ Given a date field on a phone at the width 375
 When its bottom sheet opens
 Then the days fill the width with square cells of 46px, the numbers are 16px and the arrows 44px;
 «Сегодня» is an outlined button across the width, the chosen date stands above it and the footer
-holds only «Применить»; in the popover «Сегодня» stays a small text button
+holds only «Применить»; in the popover «Сегодня» stays a small text button, and a panel in a sheet
+with no «Применить» outside it draws no chosen-date line
 
 Покрытие: частичное — the specs check the look of «Сегодня», the rule of its width and the place of
 the chosen date (`projects/ui-kit-v2/src/lib/components/date-picker/panel/rt-date-panel.component.spec.ts`,
