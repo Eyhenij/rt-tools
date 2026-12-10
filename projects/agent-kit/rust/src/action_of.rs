@@ -38,7 +38,7 @@ fn shell_classes(c: &str) -> Vec<&'static str> {
         if task && !base.starts_with("origin/") { out.push("branch_create_stale_base"); }
         if !task { out.push("branch_create_local"); }
     }
-    for (p, class) in [(r"\bgit\s+(checkout\s+-b|switch\s+-c|branch\s+[^-])", "branch_create"), (r"\bgh\s+pr\s+create\b", "pr_create"), (r"\bgh\s+pr\s+ready\b", "pr_ready"), (r"\bgh\s+pr\s+merge\b", "pr_merge"),
+    for (p, class) in [(r"\bgit\s+(checkout\s+-b|switch\s+-c|branch\s+[^-])", "branch_create"), (r"\bgh\s+pr\s+create\b", "pr_create"), (r"\bgh\s+pr\s+ready\b", "pr_ready"), (r"\bgh\s+pr\s+merge\b|\baz\s+repos\s+pr\s+update\b[^;&|]*(--status[\s=]+completed\b|--auto-complete[\s=]+true\b)", "pr_merge"),
         (r"\bgh\s+pr\s+edit\b[^;&|]*reviewer", "set_reviewer")] { when(p, class, &mut out); }
     if has(r"\btask:new\b") { out.extend(["new_task", "task_new"]); }
     for (p, class) in [(r"\btask:move\b|\bboard\.mjs\s+move\b", "task_move"), (r"\bgit\s+merge\b", "merge_base")] { when(p, class, &mut out); }
