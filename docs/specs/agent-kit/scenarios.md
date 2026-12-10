@@ -30,6 +30,7 @@ table.
 | [The prose guard](prose-guard/scenarios.md)                                     | `prose-guard/`                  |
 | [The judgement of a proposal against the spec](proposal-verdict/scenarios.md)   | `proposal-verdict/`             |
 | [What the push gate counts as a push](push-sign/scenarios.md)                   | `push-sign/`                    |
+| [The refusal line](refusal-line/scenarios.md)                                  | `refusal-line/`                 |
 | [The applicability sign at a rule article](rule-article/scenarios.md)           | `rule-article/`                 |
 | [The rules gate](rule-gate/scenarios.md)                                        | `rule-gate/`                    |
 | [The rules gate delivers the rule](rule-gate-delivery/scenarios.md)             | `rule-gate-delivery/`           |

@@ -106,6 +106,7 @@ tools/merge-read.mjs
 tools/record-count.mjs
 tools/record-recount.mjs
 tools/record-turn.mjs
+tools/refusal-*
 tools/work-result.mjs
 tools/board-epics.mjs
 tools/board-epic-link.mjs
