@@ -5,7 +5,7 @@ import { conversationAnswer, KcSupportServiceFake, messageAnswer, SUPPORT_PROPER
 import { KC_CONTEXT } from '../kc-context';
 import { KC_MESSAGES } from '../kc-i18n';
 import { IKcSupport } from './kc-support.model';
-import { EKcLetterFailure, EKcSupportLoad, KcSupportStore, TKcTypedLetter } from './kc-support.store';
+import { EKcCaptchaTrouble, EKcLetterFailure, EKcSupportLoad, KcSupportStore, TKcTypedLetter } from './kc-support.store';
 
 const LETTER: TKcTypedLetter = { name: 'Анна', email: 'anna@example.com', message: 'Сколько стоит?' };
 
@@ -273,19 +273,19 @@ describe('KcSupportStore', () => {
         expect(deliveriesOf(store)).toEqual(['sent', 'sent', 'failed']);
     });
 
-    it('SC-AUTH-162 — a check that broke and passed by itself is no longer named, a refused letter is', async () => {
+    it('SC-AUTH-162 — a broken check and a refused letter are told apart, each until its own end', async () => {
         const store: KcSupportStore = chat();
         await store.start();
-        store.captchaFailed(EKcLetterFailure.CaptchaBroken);
-        store.captchaPassed('passed');
-        expect(store.letterFailure()).toBeNull();
-        expect(store.captchaToken()).toBe('passed');
-
-        service.refuse('StartSupportConversation', 'permission_denied');
+        service.refuse('StartSupportConversation', 'internal');
         await store.sendLetter(LETTER);
-        store.captchaFailed(EKcLetterFailure.CaptchaBroken);
+        store.captchaFailed(EKcCaptchaTrouble.Broken);
+        expect(store.letterFailure()).toBe(EKcLetterFailure.Other);
+        expect(store.captchaTrouble()).toBe(EKcCaptchaTrouble.Broken);
+
         store.captchaPassed('again');
-        expect(store.letterFailure()).toBe(EKcLetterFailure.Captcha);
+        expect(store.captchaTrouble()).toBeNull();
+        expect(store.captchaToken()).toBe('again');
+        expect(store.letterFailure()).toBe(EKcLetterFailure.Other);
     });
 
     it('SC-AUTH-157 — a feed refused as no longer ours returns the form', async () => {

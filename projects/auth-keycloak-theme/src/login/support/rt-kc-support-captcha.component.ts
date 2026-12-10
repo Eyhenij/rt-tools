@@ -15,7 +15,7 @@ import {
 import { ThemeService } from '@rt-tools/ui-kit-v2';
 
 import { KC_MESSAGES } from '../kc-i18n';
-import { EKcLetterFailure, KcSupportStore } from './kc-support.store';
+import { EKcCaptchaTrouble, KcSupportStore } from './kc-support.store';
 import { ETurnstileTheme, ITurnstileApi, whenTurnstileReady } from './kc-turnstile';
 
 const BEM_BLOCK: string = 'rt-kc-support-captcha';
@@ -65,7 +65,7 @@ export class RtKcSupportCaptchaComponent {
             return;
         }
         if (api === null) {
-            this.#store.captchaFailed(EKcLetterFailure.CaptchaMissing);
+            this.#store.captchaFailed(EKcCaptchaTrouble.Missing);
         }
         this.#api.set(api);
     }
@@ -80,11 +80,11 @@ export class RtKcSupportCaptchaComponent {
                 size: 'flexible',
                 callback: (token: string): void => this.#store.captchaPassed(token),
                 'expired-callback': (): void => this.#store.captchaToken.set(''),
-                'error-callback': (): void => this.#store.captchaFailed(EKcLetterFailure.CaptchaBroken),
+                'error-callback': (): void => this.#store.captchaFailed(EKcCaptchaTrouble.Broken),
             });
         } catch {
             // The script refuses a key it does not know, and without its check no letter goes.
-            this.#store.captchaFailed(EKcLetterFailure.CaptchaMissing);
+            this.#store.captchaFailed(EKcCaptchaTrouble.Missing);
         }
     }
 

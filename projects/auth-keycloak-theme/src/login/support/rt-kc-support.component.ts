@@ -12,7 +12,7 @@ import {
 import { KC_MESSAGES } from '../kc-i18n';
 import { ISupportTexts, SUPPORT_LABEL_PROVIDERS, supportTextsOf } from './kc-support-texts';
 import { EKcSupportDelivery, IKcSupport } from './kc-support.model';
-import { EKcLetterFailure, EKcSupportLoad, KcSupportStore } from './kc-support.store';
+import { EKcCaptchaTrouble, EKcLetterFailure, EKcSupportLoad, KcSupportStore } from './kc-support.store';
 import { RtKcSupportCaptchaComponent } from './rt-kc-support-captcha.component';
 
 const BEM_BLOCK: string = 'rt-kc-support';
@@ -79,13 +79,12 @@ export class RtKcSupportComponent {
     protected readonly letterFailed: Signal<boolean> = computed((): boolean => this.store.letterFailure() === EKcLetterFailure.Other);
 
     protected readonly captchaError: Signal<string> = computed((): string => {
-        const why: EKcLetterFailure | null = this.store.letterFailure();
-
-        if (why === EKcLetterFailure.CaptchaMissing) {
+        const trouble: EKcCaptchaTrouble | null = this.store.captchaTrouble();
+        if (trouble === EKcCaptchaTrouble.Missing) {
             return this.texts.captchaMissing;
         }
 
-        return why === EKcLetterFailure.Captcha || why === EKcLetterFailure.CaptchaBroken ? this.texts.captchaFailed : '';
+        return trouble !== null || this.store.letterFailure() === EKcLetterFailure.Captcha ? this.texts.captchaFailed : '';
     });
 
     /** On a narrow screen the chat opens from the card, and the corner of the window stays empty. */

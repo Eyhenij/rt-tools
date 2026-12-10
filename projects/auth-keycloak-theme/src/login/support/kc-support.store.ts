@@ -16,13 +16,17 @@ export enum EKcSupportLoad {
 
 /** Why the first letter did not go out. */
 export enum EKcLetterFailure {
-    /** The robot check did not pass. */
+    /** The service refused the robot check of the letter. */
     Captcha = 'captcha',
-    /** The check itself broke; it may still pass by itself. */
-    CaptchaBroken = 'captcha-broken',
-    /** The robot check did not load at all: only another page load asks for it again. */
-    CaptchaMissing = 'captcha-missing',
     Other = 'other',
+}
+
+/** What is wrong with the robot check itself: until it passes, no letter goes. */
+export enum EKcCaptchaTrouble {
+    /** It broke, and may still pass by itself. */
+    Broken = 'broken',
+    /** It did not load at all: only another page load asks for it again. */
+    Missing = 'missing',
 }
 
 /** What the person typed into the form of the first letter. */
@@ -46,6 +50,7 @@ export class KcSupportStore {
     readonly #load: WritableSignal<EKcSupportLoad> = signal<EKcSupportLoad>(EKcSupportLoad.Loading);
     readonly #open: WritableSignal<boolean> = signal<boolean>(false);
     readonly #sending: WritableSignal<boolean> = signal<boolean>(false);
+    readonly #captchaTrouble: WritableSignal<EKcCaptchaTrouble | null> = signal<EKcCaptchaTrouble | null>(null);
     readonly #letterFailure: WritableSignal<EKcLetterFailure | null> = signal<EKcLetterFailure | null>(null);
     readonly #captchaRound: WritableSignal<number> = signal<number>(0);
 
@@ -68,6 +73,7 @@ export class KcSupportStore {
     /** The first letter is on its way. */
     public readonly sending: Signal<boolean> = this.#sending.asReadonly();
     public readonly letterFailure: Signal<EKcLetterFailure | null> = this.#letterFailure.asReadonly();
+    public readonly captchaTrouble: Signal<EKcCaptchaTrouble | null> = this.#captchaTrouble.asReadonly();
 
     /** The robot check already passed; empty until then and after a token is spent. */
     public readonly captchaToken: WritableSignal<string> = signal<string>('');
@@ -124,17 +130,14 @@ export class KcSupportStore {
         }
     }
 
-    /** The robot check passed, so what it complained of itself is over. */
     public captchaPassed(token: string): void {
         this.captchaToken.set(token);
-        this.#letterFailure.update((why: EKcLetterFailure | null) => (why === EKcLetterFailure.CaptchaBroken ? null : why));
+        this.#captchaTrouble.set(null);
     }
 
-    /** The robot check could not be loaded or passed. */
-    public captchaFailed(why: EKcLetterFailure): void {
+    public captchaFailed(trouble: EKcCaptchaTrouble): void {
         this.captchaToken.set('');
-        // A check that breaks anew does not take the place of the reason a letter was refused by.
-        this.#letterFailure.update((shown: EKcLetterFailure | null) => (why === EKcLetterFailure.CaptchaBroken ? (shown ?? why) : why));
+        this.#captchaTrouble.set(trouble);
     }
 
     public renewCaptcha(): void {

@@ -113,6 +113,24 @@ describe('KcSupportApi', () => {
         ]);
     });
 
+    it('SC-AUTH-155 — a feed that cannot be read gives its connection up', async () => {
+        const piece: Uint8Array = new Uint8Array([0, 0, 0, 0, 1, 0x7b]);
+        let signal: AbortSignal | null | undefined;
+        Object.assign(globalThis, {
+            fetch: (_: string, init: RequestInit): Promise<unknown> => {
+                signal = init.signal;
+
+                return Promise.resolve({
+                    ok: true,
+                    body: { getReader: (): unknown => ({ read: (): Promise<unknown> => Promise.resolve({ done: false, value: piece }) }) },
+                });
+            },
+        });
+
+        expect(await reasonOf(api.follow(new AbortController().signal, (): void => undefined))).toBeNull();
+        expect(signal?.aborted).toBe(true);
+    });
+
     it('SC-AUTH-157 — the feed that ends with a refusal fails with its reason', async () => {
         const reading: Promise<EKcSupportRefusal | null> = reasonOf(api.follow(new AbortController().signal, (): void => undefined));
         await Promise.resolve();
