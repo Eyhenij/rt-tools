@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-guard-run.mjs · 387919838067 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/flow-guard-run.mjs · 90b1a74c9aec · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of
@@ -78,7 +78,7 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
     const marksAbs = join(isAbsolute(common) ? common : join(root, common), 'rt-kit');
     const states = model.states.map((state) => state.title);
     const profile = readProfile(root);
-    const task = taskKeyOfBranch(branch, profile.branch);
+    const task = taskKeyOfBranch(branch, profile.branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1];
     let merged;
     return {
         branch,
@@ -97,6 +97,11 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         },
         read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
         committed: (path) => {
+            // A folder in the working copy has no commit: the plan as approved is its frozen copy.
+            if (profile.taskFolder === 'workcopy') {
+                const copy = join(marksAbs, 'approval', branch, basename(path));
+                return existsSync(copy) ? readFileSync(copy, 'utf8') : null;
+            }
             // The text of the newest commit of the branch that added or changed the file, or null.
             const sha = (git(root, 'log', '--diff-filter=AM', '--format=%H', '-1', 'HEAD', '--', path) ?? '').trim();
             return sha ? git(root, 'show', `${sha}:${path}`) : null;

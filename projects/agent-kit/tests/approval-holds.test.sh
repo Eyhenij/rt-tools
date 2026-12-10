@@ -154,7 +154,7 @@ rm -f "$APPROVAL"
 # --- SC-AK-2330 — читатели плана берут новый текст и прежнее начало работы ---------------------------------
 open_git() { echo "const g = (await import('$ASSETS/task-flow/source/git.mjs')).open();"; }
 report "SC-AK-2330 — git.lastChangedBy и planOfBranch дают один коммит текста" \
-    "$(node_in "$(open_git) const { planOfBranch } = await import('$CHECKS/flow-step.mjs'); const p = planOfBranch(g); console.log(p.sha === g.addedBy('$F/plan.md') && p.text === g.versionAt('$F/plan.md', g.lastChangedBy('$F/plan.md')))")" true
+    "$(node_in "$(open_git) const { planOfBranch } = await import('$CHECKS/flow-plan-of.mjs'); const p = planOfBranch(g); console.log(p.sha === g.addedBy('$F/plan.md') && p.text === g.versionAt('$F/plan.md', g.lastChangedBy('$F/plan.md')))")" true
 report "SC-AK-2330 — planTextAt: начало работы прежнее, текст — последней правки" \
     "$(node_in "$(open_git) const a = (await import('$ASSETS/task-flow/source/plan-text.mjs')).planTextAt(g, '$F'); console.log(a.base === '$BASE', a.sha === '$(in_r git rev-parse HEAD)', /Второй шаг/.test(a.text), a.edited)")" 'true true true false'
 in_r git rm -rq "$F" && mkdir -p "$R/docs/archive" && printf 'запись\n' >"$R/docs/archive/RT-1.md" && commit 'docs: папка разобрана'
@@ -180,7 +180,7 @@ const { open: openDesign } = await import(`${A}/task-flow/source/design.mjs`);
 const D = (place) => `# План\n\n## Решение\n\n| Часть | Что выбрано |\n| --- | --- |\n| Модули | \`a/b.mjs:${place}\` — читает |\n\n## Task footprint\n\n| What | Where |\n| --- | --- |\n| Code (правится) | \`a/b.mjs\` |\n`;
 const designed = gitDouble({ branch: B, commits: [{ sha: 'p', files: { [`${F}/plan.md`]: D('one') } }, { sha: 'q', files: { [`${F}/plan.md`]: D('two'), 'a/b.mjs': 'export function two() {\n}\n' } }] });
 console.log([
-    design.held({ git: designed, design: openDesign(), coupling: { from: () => ({ answered: false, problems: [], now: new Map() }) } })(),
+    design.held({ git: designed, folder: designed.taskFolder, design: openDesign(), coupling: { from: () => ({ answered: false, problems: [], now: new Map() }) } })(),
     run(plan.approved, { commits: c(), approval: placed('Одобряю план RT-1', 'p') }),
     run(progress.mirrors, { commits: c({ [`${F}/progress.md`]: '# Ход\n\n## Шаги\n\n- [>] 1.1 Сделать раз\n- [ ] 1.2 Сделать 2\n' }) }),
     run(footprint.touched, { commits: [...c(), { sha: 'z', files: { 'docs/rules/c.md': 'новое' } }] }),
@@ -209,7 +209,7 @@ report "SC-AK-2332 — действующий план без прежней с�
     "$(in_st "console.log(/echo три/.test((await import('$ASSETS/task-flow/source/plan-text.mjs')).planOf(g, 'docs/tasks/RT-6-stale').text))")" false
 cp "$ST/docs/tasks/RT-6-stale/plan.md" "$TMP/plan.keep" && sed -i.bak 's/$/  /' "$ST/docs/tasks/RT-6-stale/plan.md"
 report "SC-AK-2323 — пробелы в конце строк plan.md — не правка для проверки шагов" \
-    "$(in_st "const s = await import('$CHECKS/flow-step.mjs'); console.log(s.changedSincePlan(g, s.planOfBranch(g)).length)")" 0
+    "$(in_st "const s = await import('$CHECKS/flow-plan-of.mjs'); console.log(s.changedSincePlan(g, s.planOfBranch(g)).length)")" 0
 cp "$TMP/plan.keep" "$ST/docs/tasks/RT-6-stale/plan.md" && rm -f "$ST/docs/tasks/RT-6-stale/plan.md.bak"
 printf -- '- **Check of step 1.1 replaced:** `echo три` → `три`\n' >>"$ST/docs/tasks/RT-6-stale/progress.md"
 report "SC-AK-2332 — та же строка, написанная заново после правки, действует" "$(step_of)" 'ожидалось `три` · получено три · совпало'

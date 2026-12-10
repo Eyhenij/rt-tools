@@ -17,7 +17,7 @@ export function approved({ git, marks, steps, records, folder }) {
         const checks = steps.checks(folder.plan(branch) ?? '');
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
-        const task = git.taskKeyOf(branch) ?? branch;
+        const task = git.taskKeyOf(branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
         return records.approvalFault(marks.approval(branch), task) === null;
     };
 }

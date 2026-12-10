@@ -119,7 +119,10 @@ pub fn judge(input: &Value, places: &Places, model: &Model) -> Option<Verdict> {
     let merged = || merge.get_or_init(|| reviewed_merge(root, &places.git_dir, &plans_dir, &profile.remote_base())).as_ref();
     let dirs: OnceCell<Vec<PathBuf>> = OnceCell::new();
     let read = |p: &str| fs::read_to_string(Path::new(root).join(p)).ok();
-    let committed = |p: &str| git(root, &["log", "--diff-filter=AM", "--format=%H", "-1", "HEAD", "--", p]).filter(|s| !s.is_empty()).and_then(|sha| git(root, &["show", &format!("{sha}:{p}")]));
+    let history = |p: &str| git(root, &["log", "--diff-filter=AM", "--format=%H", "-1", "HEAD", "--", p]).filter(|s| !s.is_empty()).and_then(|sha| git(root, &["show", &format!("{sha}:{p}")]));
+    // A folder in the working copy has no commit: the plan as approved is its frozen copy.
+    let frozen = |p: &str| fs::read_to_string(marks_abs.join("approval").join(&branch).join(Path::new(p).file_name()?)).ok();
+    let committed = |p: &str| if profile.workcopy { frozen(p) } else { history(p) };
     let mark = fs::read_to_string(marks_abs.join("approval").join(format!("{branch}.json"))).ok().and_then(|t| serde_json::from_str::<Value>(&t).ok());
     let fault = || approval::approval_fault(mark.as_ref(), &task);
     let record = |p: &str| is_record(dirs.get_or_init(|| record_dirs(root)), &if p.starts_with('/') { PathBuf::from(p) } else { real_path(Path::new(root)).join(p) });

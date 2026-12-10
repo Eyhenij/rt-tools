@@ -78,7 +78,7 @@ Every rule below except the first is about a tree with `flow.taskFolder: "workco
   the same text put back brings the approval back, and a folder off the disk is held by the frozen copy.
   SC-AK-2704, SC-AK-2705.
 - **The native binary judges such a tree as the engine does.** It reads the base, the branch form and the
-  place of the folder from the same config. SC-AK-2128.
+  place of the folder from the same config. SC-AK-2703, SC-AK-2704.
 - **A mark holds only while its approval head is an ancestor of HEAD, and its copy matches its
   fingerprints.** A rebase that drops the approval head withdraws the approval. A new mark of the branch
   keeps the approval head of the mark it replaces while that head is an ancestor. SC-AK-2639.

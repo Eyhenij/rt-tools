@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/source/folder-history.mjs · 9260bd49171b · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/source/folder-history.mjs · 27f6fbed9981 · правится надстройкой, не здесь
 /**
  * The reads of a task folder that goes into the history of the branch: a commit of the branch adds
  * it, the plan is the version of its last edit, and a commit that removes it and adds a
@@ -34,7 +34,7 @@ export function reads(git, tree) {
         plan(at) {
             const sha = anchor(at);
             const path = `${at.folder}/plan.md`;
-            return sha ? git.versionAt(path, git.lastChangedBy?.(path) ?? sha) : null;
+            return sha ? git.versionAt(path, git.lastChangedBy(path) ?? sha) : null;
         },
         current: ({ folder }, file) => tree.read(`${folder}/${file}`) ?? git.lastVersion(`${folder}/${file}`),
         progresses(at) {

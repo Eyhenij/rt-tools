@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Сценарии SC-AK-2700…SC-AK-2705: путь одобрения плана, который лежит только на диске
+# Сценарии SC-AK-2700…SC-AK-2707: путь одобрения плана, который лежит только на диске
 # (`flow.taskFolder: "workcopy"`), в ветке вида `<type>/<KEY>-<n>`. Роль читает текст с диска, запуск
 # красный, окно встаёт последним, ответ даёт отметку, правка плана на диске её снимает.
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -126,6 +126,37 @@ report "SC-AK-2704 — прежний текст вернулся — одобр
 printf '\n' >>"$PLAN"
 report "SC-AK-2704 — пустая строка в конце — не правка" "$(approved)" true
 cp "$TMP/plan.keep" "$PLAN"
+
+# --- SC-AK-2706 — отметка шага рукой судится по одобренному плану -------------------------------------
+# Отказ охраны на отметку шага рукой у движка или бинарника: названо или молчит.
+hand_mark() {
+    local input said
+    input="$(jq -cn --arg f "$W/$F/progress.md" --arg d "$W" '{session_id:"s",hook_event_name:"PreToolUse",tool_name:"Write",tool_input:{file_path:$f,content:"# Progress\n\n## Steps\n\n- [x] 1.1 A probe\n"},cwd:$d}')"
+    if [ "$1" = node ]; then said="$(cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" node "$ENGINE" guard <<<"$input" 2>&1)"; else said="$(cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" "$RT_KIT_BIN" guard "$ENGINE" <<<"$input" 2>&1)"; fi
+    has "$said" 'a hand mark is refused'
+}
+grep -v 'Check: ' "$TMP/plan.keep" >"$PLAN"
+report "SC-AK-2706 — проверки убраны из плана на диске — движок отметку рукой отказывает" "$(hand_mark node)" названо
+report "SC-AK-2706 — бинарник отвечает так же" "$(hand_mark rust)" названо
+cp "$TMP/plan.keep" "$PLAN"
+
+# --- SC-AK-2707 — путь следа снимает журнал с диска, а без папки — текст коммита -----------------------
+ready_says() { (cd "$W" && RT_FLOW_RECORDS_HOME="$HOME_R" node "$CHECKS/flow-ready.mjs" 2>&1); }
+untouched='footprint of the plan is untouched: tools/flow-x.mjs'
+report "SC-AK-2707 — путь следа не тронут — проверка перед отправкой его называет" "$(has "$(ready_says)" "$untouched")" названо
+printf '%s\n' '# Progress' '' '## Decisions along the way' '' '- `tools/flow-x.mjs` — отказ от правки: работа обошлась без неё' >"$W/$F/progress.md"
+report "SC-AK-2707 — решение журнала на диске снимает путь" "$(grep -c "$untouched" <<<"$(ready_says)")" 0
+plan_now() {
+    (cd "$W" && node --input-type=module -e "
+const { planOf } = await import('$ASSETS/task-flow/source/plan-text.mjs');
+const { open } = await import('$ASSETS/task-flow/source/git.mjs');
+console.log(planOf(open(), '$F').text);" 2>&1)
+}
+LINE='- **Файл добавлен:** `tools/more.mjs` — нужен тесту'
+(cd "$W" && "${G[@]}" commit -q --allow-empty -m 'тест' -m "$LINE")
+mv "$W/docs/tasks" "$TMP/tasks.keep"
+report "SC-AK-2707 — папки нет — строку о добавленном файле держит коммит" "$(grep -cF -- "$LINE" <<<"$(plan_now)")" 1
+mv "$TMP/tasks.keep" "$W/docs/tasks"
 
 # --- SC-AK-2705 — папка снята с диска: план держит замороженная копия ----------------------------------
 mv "$W/docs/tasks" "$TMP/tasks.keep"

@@ -139,7 +139,7 @@ export function planAskInput(root, source) {
 }
 
 /** The task key of a branch, or the branch itself. */
-const taskOf = (branch) => taskKeyOfBranch(branch, readProfile().branch) ?? branch;
+const taskOf = (branch) => taskKeyOfBranch(branch, readProfile().branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
 /** A JSON text as a value, or null where it does not parse. */
 const json = (text) => {
     try {
@@ -400,7 +400,7 @@ export async function runPlanRed({ git, steps, marks }, model, record, limitMs =
     const agreement = agreementProblem(plan.text, foundIn(top));
     if (agreement) {
         console.log(
-            `plan-red: no agreement line — ${agreement}. The fix is a commit of plan.md, then the roles read the plan again and the owner approves it again; no mark`
+            `plan-red: no agreement line — ${agreement}. The fix is ${plan.dir ? `an edit of ${plan.folder}/plan.md on disk` : 'a commit of plan.md'}, then the roles read the plan again and the owner approves it again; no mark`
         );
         return 1;
     }

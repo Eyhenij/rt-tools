@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/source/plan-text.mjs · 2daf2812c786 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/source/plan-text.mjs · c246915a468e · правится надстройкой, не здесь
 /**
  * The source «source.plan-text» of the task flow description: the effective plan of a task and its
  * fingerprint. The one home of the revision templates: the engine of the steps and the measurer of the
@@ -176,6 +176,8 @@ export function planOf(git, folder) {
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(at.text, progress, bodies, last);
+    // A progress kept off the history is gone with its folder: a commit carries the lines «Файл добавлен» too.
+    const added = git.profile?.().taskFolder === 'workcopy' ? bodies.flatMap((body) => body.split('\n').filter((line) => LIFT.added.test(line))) : [];
+    const text = effectivePlan(at.text, [progress, ...added].join('\n'), bodies, last);
     return { sha, text, hash: planHash(text) };
 }

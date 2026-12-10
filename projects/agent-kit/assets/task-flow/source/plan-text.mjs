@@ -175,6 +175,8 @@ export function planOf(git, folder) {
     const own = git.commits().filter((commit) => commit.own);
     const after = own.slice(own.findIndex((commit) => commit.sha === sha) + 1);
     const bodies = after.filter((commit) => !(commit.deleted ?? []).includes(file)).map((commit) => commit.text ?? '');
-    const text = effectivePlan(at.text, progress, bodies, last);
+    // A progress kept off the history is gone with its folder: a commit carries the lines «Файл добавлен» too.
+    const added = git.profile?.().taskFolder === 'workcopy' ? bodies.flatMap((body) => body.split('\n').filter((line) => LIFT.added.test(line))) : [];
+    const text = effectivePlan(at.text, [progress, ...added].join('\n'), bodies, last);
     return { sha, text, hash: planHash(text) };
 }

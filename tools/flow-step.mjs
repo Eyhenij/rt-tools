@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-step.mjs · db63335079b1 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/flow-step.mjs · 7c9a6ba155ef · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -28,8 +28,6 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
 import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
 import { handoverMiss, markMiss, replacementsOf } from './work-steps-lib.mjs';
-
-export { StepRefused, changedSincePlan, planOfBranch };
 
 // The sources of the description lie next to the engine where it is laid out, one level up in the package.
 const HERE = dirname(fileURLToPath(import.meta.url));

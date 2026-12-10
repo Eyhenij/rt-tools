@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/measure/plan.mjs · ea027b7bf3e8 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/measure/plan.mjs · bc007db6e8ab · правится надстройкой, не здесь
 /**
  * The measurer «measure.plan» — exit 5: the source of the folder gives the plan text and the commit it
  * is read at; every step of that plan has a check line whose expected result is a form of `expect`; and
@@ -18,7 +18,7 @@ export function approved({ git, marks, steps, records, folder }) {
         const checks = steps.checks(folder.plan(branch) ?? '');
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
-        const task = git.taskKeyOf(branch) ?? branch;
+        const task = git.taskKeyOf(branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
         return records.approvalFault(marks.approval(branch), task) === null;
     };
 }

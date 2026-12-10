@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/measure/design.mjs · b73e06ab6e60 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/measure/design.mjs · c8c9e3b836b4 · правится надстройкой, не здесь
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
  * decision of the plan promised, the plan text: plan.md of the newest commit that added or changed it. `gaps` is the list of the
@@ -238,9 +238,7 @@ export function gaps({ git, design, coupling, folder }) {
     };
 }
 
-function listOf(git, design, coupling, port) {
-    // A caller with no folder port, a double of the suites, carries the reads of its history as `git.taskFolder`.
-    const folder = port ?? git.taskFolder;
+function listOf(git, design, coupling, folder) {
     const branch = git.branch();
     const sha = branch ? folder.anchor(branch) : null;
     const plan = sha ? folder.plan(branch) : null;

@@ -77,7 +77,7 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
     const marksAbs = join(isAbsolute(common) ? common : join(root, common), 'rt-kit');
     const states = model.states.map((state) => state.title);
     const profile = readProfile(root);
-    const task = taskKeyOfBranch(branch, profile.branch);
+    const task = taskKeyOfBranch(branch, profile.branch) ?? branch.match(/^([A-Z]+-\d+)-/)?.[1];
     let merged;
     return {
         branch,
@@ -96,6 +96,11 @@ export function guardContext({ root, model, marks, owner, measure, settings }) {
         },
         read: (path) => (existsSync(join(root, path)) ? readFileSync(join(root, path), 'utf8') : null),
         committed: (path) => {
+            // A folder in the working copy has no commit: the plan as approved is its frozen copy.
+            if (profile.taskFolder === 'workcopy') {
+                const copy = join(marksAbs, 'approval', branch, basename(path));
+                return existsSync(copy) ? readFileSync(copy, 'utf8') : null;
+            }
             // The text of the newest commit of the branch that added or changed the file, or null.
             const sha = (git(root, 'log', '--diff-filter=AM', '--format=%H', '-1', 'HEAD', '--', path) ?? '').trim();
             return sha ? git(root, 'show', `${sha}:${path}`) : null;

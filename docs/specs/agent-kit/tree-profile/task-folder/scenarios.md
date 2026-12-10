@@ -322,3 +322,17 @@ commit; after the return the approval holds again
 Given the same tree with the plan approved and the task folder removed from disk
 When the approval is measured, and measured again after the frozen plan is edited past the engine
 Then the first measure is met and the second is not
+
+### SC-AK-2706 — a hand mark of a step is judged by the approved plan
+
+Given the same tree with the plan approved and the checks of the steps stripped from the plan on disk
+When a step of the progress is marked done by hand
+Then the engine and the native binary both refuse the mark by the frozen copy
+
+### SC-AK-2707 — a decision of the progress is read without a commit of the folder
+
+Given the same tree with a path of the footprint no commit touched and a decision of the progress on
+disk that lifts it
+When the check before a push runs, and the plan is read again after the folder is gone and a commit
+carries the line of an added file
+Then the first does not name the path, and the second holds the line

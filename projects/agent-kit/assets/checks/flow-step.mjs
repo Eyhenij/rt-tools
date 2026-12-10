@@ -28,8 +28,6 @@ import { compareExpected, isWriteCommand } from './flow-data.mjs';
 import { StepRefused, changedSincePlan, planOfBranch } from './flow-plan-of.mjs';
 import { handoverMiss, markMiss, replacementsOf } from './work-steps-lib.mjs';
 
-export { StepRefused, changedSincePlan, planOfBranch };
-
 // The sources of the description lie next to the engine where it is laid out, one level up in the package.
 const HERE = dirname(fileURLToPath(import.meta.url));
 const source = (name) => [join(HERE, `task-flow/source/${name}`), join(HERE, `../task-flow/source/${name}`)].find((path) => existsSync(path));

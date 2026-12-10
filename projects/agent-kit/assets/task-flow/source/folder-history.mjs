@@ -33,7 +33,7 @@ export function reads(git, tree) {
         plan(at) {
             const sha = anchor(at);
             const path = `${at.folder}/plan.md`;
-            return sha ? git.versionAt(path, git.lastChangedBy?.(path) ?? sha) : null;
+            return sha ? git.versionAt(path, git.lastChangedBy(path) ?? sha) : null;
         },
         current: ({ folder }, file) => tree.read(`${folder}/${file}`) ?? git.lastVersion(`${folder}/${file}`),
         progresses(at) {

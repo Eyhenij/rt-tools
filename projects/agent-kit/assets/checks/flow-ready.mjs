@@ -52,13 +52,16 @@ function openSteps({ steps, tree }, plan) {
 }
 
 /** The paths of the footprint that no commit after the plan touched and no committed decision lifts. */
-function untouchedPaths({ git, design }, plan) {
+function untouchedPaths({ git, design, tree }, plan) {
     const commits = git.commits();
     const changed = commits
         .slice(commits.findIndex((c) => c.sha === plan.sha) + 1)
         .flatMap((c) => [...c.added, ...c.deleted, ...c.modified]);
-    const decisions = design.decisions(git.lastVersion(`${plan.folder}/progress.md`) ?? '');
-    const lifted = liftLines([decisions]).filter((item) => !LINKS.test(item));
+    const progress = `${plan.folder}/progress.md`;
+    // A folder of the working copy has no version in the history: its progress lies on disk, and once it is gone the commits lift.
+    const decided = plan.frozen ? tree.read(progress) : (git.lastVersion(progress) ?? '');
+    const own = decided === null ? commits.slice(commits.findIndex((c) => c.sha === plan.sha) + 1).map((c) => c.text ?? '') : [];
+    const lifted = liftLines([design.decisions(decided ?? ''), ...own]).filter((item) => !LINKS.test(item));
     return footprintRows(plan.text)
         .filter((row) => row.edited)
         .flatMap((row) => row.paths)
@@ -90,11 +93,11 @@ function folderReasons(sources, model, read) {
     }
     const paths = untouchedPaths(sources, plan);
     if (paths.length > 0) {
-        const lift = 'edit each, or lift it by a committed decision of the progress: the path, «отказ от» and a reason of two words or more';
+        const lift = `edit each, or lift it by a ${plan.frozen ? '' : 'committed '}decision of the progress: the path, «отказ от» and a reason of two words or more`;
         reasons.push(`the footprint of the plan is untouched: ${paths.join(', ')} — ${lift}`);
     }
     const changed = gone ? [] : changedSincePlan(sources.git, plan);
-    if (changed.length > 0) reasons.push(`the task folder differs from the commit of the plan: ${changed.join(', ')} — put each back as that commit holds it`);
+    if (changed.length > 0) reasons.push(`the task folder differs from the ${plan.frozen ? 'frozen copy' : 'commit'} of the plan: ${changed.join(', ')} — put each back as that ${plan.frozen ? 'copy' : 'commit'} holds it`);
     return reasons;
 }
 

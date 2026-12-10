@@ -29,8 +29,9 @@ fn the_environment_wins_over_the_base_of_the_block() {
 fn a_task_key_is_read_in_the_form_of_the_tree() {
     let (slug, typed) = (of(json!({})), of(json!({ "flow": { "branch": "type/key-number" } })));
     assert_eq!(slug.task_key("RT-7-fix-menu").as_deref(), Some("RT-7"));
+    assert_eq!(slug.task_key("RT-7-Fix").as_deref(), Some("RT-7"));
     assert_eq!(typed.task_key("fix/AB-1").as_deref(), Some("AB-1"));
-    for branch in ["fix/AB-1", "RT-7", "RT-7-Fix", "main", ""] { assert_eq!(slug.task_key(branch), None, "{branch}"); }
+    for branch in ["fix/AB-1", "RT-7", "main", ""] { assert_eq!(slug.task_key(branch), None, "{branch}"); }
     for branch in ["RT-7-fix-menu", "fix/ab-1", "any/AB-1", "fix/AB-1-x", "develop"] { assert_eq!(typed.task_key(branch), None, "{branch}"); }
 }
 

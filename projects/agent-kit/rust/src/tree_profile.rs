@@ -44,8 +44,8 @@ impl TreeProfile {
 /// The key of a branch `fix/RT-7`.
 pub fn typed_key(branch: &str) -> Option<String> { first(&format!(r"\A(?:{BRANCH_TYPES})/([A-Z]+-[0-9]+)\z"), branch) }
 
-/// The key of a branch `RT-7-fix-menu`.
-fn slug_key(branch: &str) -> Option<String> { first(r"\A([A-Z]+-[0-9]+)-[a-z0-9][a-z0-9-]*\z", branch) }
+/// The key a branch `RT-7-fix-menu` opens with; its tail may break the form, `RT-7-Fix`.
+fn slug_key(branch: &str) -> Option<String> { first(r"\A([A-Z]+-[0-9]+)-", branch) }
 
 fn first(pattern: &str, text: &str) -> Option<String> { Regex::new(pattern).expect("a branch form").captures(text).map(|c| c[1].to_string()) }
 
