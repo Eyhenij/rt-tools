@@ -1,0 +1,76 @@
+{
+    "file": "vyV42sJXccfKNG8yFSCpSL",
+    "read": "2026-12-04",
+    "sets": {
+        "Chat Widget": {
+            "id": "8957:2560",
+            "variants": [
+                "State=collapsed, Layout=floating",
+                "State=collapsed unread, Layout=floating",
+                "State=intake, Layout=floating",
+                "State=intake, Layout=fullscreen",
+                "State=intake sending, Layout=floating",
+                "State=intake sending, Layout=fullscreen",
+                "State=captcha, Layout=floating",
+                "State=captcha, Layout=fullscreen",
+                "State=captcha failed, Layout=floating",
+                "State=captcha failed, Layout=fullscreen",
+                "State=loading, Layout=floating",
+                "State=loading, Layout=fullscreen",
+                "State=empty, Layout=floating",
+                "State=empty, Layout=fullscreen",
+                "State=conversation, Layout=floating",
+                "State=conversation, Layout=fullscreen",
+                "State=send failed, Layout=floating",
+                "State=send failed, Layout=fullscreen",
+                "State=unavailable, Layout=floating",
+                "State=unavailable, Layout=fullscreen",
+                "State=intake, Layout=fullscreen tablet",
+                "State=intake sending, Layout=fullscreen tablet",
+                "State=captcha, Layout=fullscreen tablet",
+                "State=captcha failed, Layout=fullscreen tablet",
+                "State=loading, Layout=fullscreen tablet",
+                "State=empty, Layout=fullscreen tablet",
+                "State=conversation, Layout=fullscreen tablet",
+                "State=send failed, Layout=fullscreen tablet",
+                "State=unavailable, Layout=fullscreen tablet",
+                "State=intake failed, Layout=floating",
+                "State=intake failed, Layout=fullscreen",
+                "State=intake failed, Layout=fullscreen tablet"
+            ]
+        },
+        "Chat Widget / Intake": {
+            "id": "8956:1048",
+            "variants": ["State=default", "State=sending", "State=captcha", "State=captcha failed", "State=send failed"]
+        },
+        "Chat": {
+            "id": "6940:630",
+            "variants": [
+                "State=default",
+                "State=no thread",
+                "State=loading",
+                "State=empty thread",
+                "State=fetching",
+                "State=typing",
+                "State=reply blocked",
+                "State=messenger",
+                "State=unavailable"
+            ]
+        },
+        "Chat Bubble": {
+            "id": "4662:3490",
+            "props": ["Text#4662:0", "Side", "Status", "View"],
+            "variants": ["Side=own, Status=failed, View=messenger"]
+        },
+        "Thread List": {
+            "id": "6940:751",
+            "variants": ["State=error, Appearance=messenger", "State=load more error, Appearance=messenger"]
+        },
+        "Workspace": {
+            "id": "7281:2656",
+            "variants": ["Cards=false, Background=page", "Cards=true, Background=page", "Cards=true, Background=surface"]
+        },
+        "Шапка телефона / 1": { "id": "7714:19250", "props": ["Menu unread#9045:2"] },
+        "Шапка телефона / 2": { "id": "7714:19399", "props": ["Menu unread#9045:3"] }
+    }
+}
