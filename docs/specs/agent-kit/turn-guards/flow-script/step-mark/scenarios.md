@@ -387,3 +387,21 @@ When `step <N.M>` and `step --done` run
 Then each prints and marks as it did
 
 Covered: `projects/agent-kit/tests/flow-stage.test.sh`.
+
+### SC-AK-2543 — a handover section in the progress refuses the step and the diff reading
+
+Given a progress on disk with the section «Handover of the session» or its Russian twin, then one at the head
+When `step <N.M>` runs, then `plan-diff-read`, and the question of the review path by `--base` or `--round-two`
+Then each is refused, names the section and says to remove it from the progress, commit and repeat
+And a progress without the section is measured and read as before, and the path by the plan, by the check and by the roles is answered as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `tools/tests/review-path.test.sh`.
+
+### SC-AK-2544 — a step waits for a committed progress with one step going on
+
+Given a plan whose progress after it is not committed, or committed only with every step done or none begun
+When `step <N.M>` runs
+Then it is refused with the move: commit the progress with the first step at `[>]`, then measure
+And a history with one such version, later all done, a branch of `words.legacyBranches` and `step --done` go as before
+
+Covered: `projects/agent-kit/tests/step-progress-miss.test.sh`, `projects/agent-kit/tests/flow-stage.test.sh`, `projects/agent-kit/tests/task-flow-script-steps.test.sh`.

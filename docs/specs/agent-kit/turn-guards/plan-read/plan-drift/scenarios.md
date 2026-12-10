@@ -251,3 +251,12 @@ And the own copy of the branch on the server is never the base, and a parent edi
 And a pushed child carries the commit of the parent's plan, so it is never the base of the parent, before a fix of the parent and after it
 
 Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
+
+### SC-AK-2546 — a branch without its own plan keeps the parent standing on its head
+
+Given a task branch just taken from a parent branch on the server, with no plan of its own yet
+When the diff of the branch is judged
+Then the parent standing on the head is the base, and no file of the parent is named «план не одобрен»
+And code committed before the plan is named against the parent, and a branch on the server ahead of the head is never the base
+
+Covered: `projects/agent-kit/tests/plan-drift-base.test.sh`.
