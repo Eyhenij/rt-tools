@@ -80,7 +80,7 @@ Then it says the layer is not laid out and gives a non-zero code
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2535 — `CLAUDE.md` of the root is a part of the entry
+### SC-AK-2570 — `CLAUDE.md` of the root is a part of the entry
 
 Given a tree with or without `CLAUDE.md` at its root
 When the counting command takes the cost of the entry
@@ -88,7 +88,7 @@ Then the file is counted whole, and its absence costs zero
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2536 — a rule in the list weighs what its `skillOverrides` value shows
+### SC-AK-2571 — a rule in the list weighs what its `skillOverrides` value shows
 
 Given rules with no value, `on`, an unknown value, `name-only`, `user-invocable-only` and `off`
 When the counting command takes the cost of the entry
@@ -96,7 +96,7 @@ Then the first three cost the name and the description, `name-only` the name, th
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2537 — the local setting wins, and a broken setting is refused
+### SC-AK-2572 — the local setting wins, and a broken setting is refused
 
 Given the shared and the local setting give one rule different values, or a setting is not JSON
 When the counting command takes the cost of the entry
@@ -104,7 +104,7 @@ Then the local value is counted, and a broken setting gives a refusal with a non
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2538 — the start is the answer of the start hooks run as the host runs them
+### SC-AK-2573 — the start is the answer of the start hooks run as the host runs them
 
 Given start hooks with an empty matcher, a matcher without `startup`, a ceiling of zero, a JSON answer,
 a plain one and a plain one that parses as a JSON number, and settings with `env`
@@ -116,7 +116,7 @@ line; when a declared hook fails, the command refuses and names it, and when non
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2539 — the roles with their tools and the commands are parts of the entry
+### SC-AK-2574 — the roles with their tools and the commands are parts of the entry
 
 Given a role with a description in a block and a tools list, and a command with a description
 When the counting command takes the cost of the entry
@@ -124,7 +124,7 @@ Then the role is counted with its name, description and tools, and the command b
 
 Covered: `projects/agent-kit/src/lib/cost.spec.ts`.
 
-### SC-AK-2540 — the parts add up to the entry, and the metrics line names the same entry
+### SC-AK-2575 — the parts add up to the entry, and the metrics line names the same entry
 
 Given a tree with every part of the entry
 When the counting command prints its machine-readable output

@@ -154,12 +154,12 @@ cp "$DEFAULTS/turn-map.md" "$MAP"
 printf '# Передача\n\nПрошлый заход встал на пробе.\n' > "$HANDOFF"
 MAP_PATH='read it whole — .claude/rt-kit/defaults/turn-map.md'
 ZERO_OUT="$(RT_START_MAP=0 out_of)"
-has 'SC-AK-2541 — RT_START_MAP=0 даёт карту путём' "$ZERO_OUT" "$MAP_PATH"
-has 'SC-AK-2541 — при нуле текста карты в старте нет' "$ZERO_OUT" 'States and mandatory actions' 'нет'
-has 'SC-AK-2541 — передача при нуле карты приходит' "$ZERO_OUT" 'Прошлый заход встал на пробе'
-has 'SC-AK-2542 — число меньше карты даёт её путём' "$(RT_START_MAP=500 out_of)" "$MAP_PATH"
-has 'SC-AK-2542 — число больше карты оставляет её текстом' "$(RT_START_MAP=20000 out_of)" 'States and mandatory actions'
-has 'SC-AK-2543 — пустое значение — как без переменной' "$(RT_START_MAP='' out_of)" 'States and mandatory actions'
-has 'SC-AK-2543 — нечисловое значение — как без переменной' "$(RT_START_MAP=abc out_of)" 'States and mandatory actions'
+has 'SC-AK-2576 — RT_START_MAP=0 даёт карту путём' "$ZERO_OUT" "$MAP_PATH"
+has 'SC-AK-2576 — при нуле текста карты в старте нет' "$ZERO_OUT" 'States and mandatory actions' 'нет'
+has 'SC-AK-2576 — передача при нуле карты приходит' "$ZERO_OUT" 'Прошлый заход встал на пробе'
+has 'SC-AK-2577 — число меньше карты даёт её путём' "$(RT_START_MAP=500 out_of)" "$MAP_PATH"
+has 'SC-AK-2577 — число больше карты оставляет её текстом' "$(RT_START_MAP=20000 out_of)" 'States and mandatory actions'
+has 'SC-AK-2578 — пустое значение — как без переменной' "$(RT_START_MAP='' out_of)" 'States and mandatory actions'
+has 'SC-AK-2578 — нечисловое значение — как без переменной' "$(RT_START_MAP=abc out_of)" 'States and mandatory actions'
 
 suite_result "хук входа в заход"

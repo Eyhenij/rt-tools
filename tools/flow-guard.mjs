@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/flow-guard.mjs · 17f33333a4de · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/flow-guard.mjs · 39f89f88fcf0 · правится надстройкой, не здесь
 /**
  * The guard of the course of work — the engine command `guard`, called by the hook `flow-step-guard.sh`
  * before Edit, Write, MultiEdit and a shell command. It refuses what would move the scenario by a
@@ -179,6 +179,7 @@ const inArea = (path, area, up) => {
     return path.startsWith('/') ? dir.includes('/') && tails(path).some(here) : here(path) || (up && (path === '.' || dir.startsWith(`${path}/`)));
 };
 
+const PLAN_COPY = [/(?:^|[^\w.-])plan-[0-9a-f]{12}\.md(?![\w.-])/, 'the copy of the plan for the owner, plan-<12 characters of the fingerprint>.md, is laid out by the plan window itself on its first refusal: open the window by `node tools/task-flow-script.mjs plan-window` and hand the file it names'];
 /** The guarded files of a shell command: the sign of their name in a text, their directories, the reason. */
 function shellGuards(ctx) {
     const marks = posix.normalize(ctx.marksDir);
@@ -191,6 +192,7 @@ function shellGuards(ctx) {
     return [
         [new RegExp(`rt-kit/(?:steps|approval|ready)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/', 'rt-kit/ready/'], () => 'the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command'],
         [/\.claude\/projects\/\S*(?:\.jsonl\b|\*)/, ['.claude/projects/'], () => 'the session records are written only by the harness, never by a shell command: an approval is read from them'],
+        [PLAN_COPY[0], ['.claude/handoff/'], () => PLAN_COPY[1]],
         [new RegExp(`(?:^|[^\\w.-])(?:progress|plan)\\.md(?![\\w.-])|${escape(ctx.tasksDir)}/\\S*[*?[]`, 'i'),[`${ctx.tasksDir}/`], () => `the progress and the plan are edited ${shell}: the guard judges an edit, and a shell write passes it unseen`],
         [new RegExp(`(?:^|[^\\w.-])${escape(ctx.plansDir)}/`), [`${ctx.plansDir}/`], () => `the epic plan is edited ${shell}: «отложено» in it needs the owner's word, and a shell write passes it unseen`],
         [{ exec: (text) => (name(text) ? [name(text)] : null) }, ctx.protectedPaths.map(area).filter(Boolean), (path) => judgeProtected(path, ctx, `${ctx.tasksDir}/${ctx.branch}/plan.md`)],
@@ -280,8 +282,7 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         for (const target of [...unit.redirects, ...(name === 'tee' ? operands : [])]) if (at(target) !== null) written.set(at(target), content ?? fromPipe);
         // The names: the words, the redirects, the names a copy lands in its target, the script — of a
         // script that runs no command only the paths it names — and the words piped into xargs. A
-        // here-document of a command that is not a runner is the text it writes, not a name; so are
-        // the words of echo and printf.
+        // here-document of a command that is not a runner is the text it writes, not a name; so are the words of echo and printf.
         const shown = interpreter && script !== null && !RUNS.test(script) ? literals(script) : script;
         const target = args.find((arg, k) => ['-t', '-C', '-d', '--target-directory'].includes(args[k - 1])) ?? args.find((arg) => arg.startsWith('--target-directory='))?.slice(19);
         const into = target ?? (operands.length > 1 && !['tar', 'unzip'].includes(name) ? operands.at(-1) : null);
@@ -298,8 +299,7 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         };
         // The directories a copy, a move, a removal or a checkout writes into, and whether it reaches below.
         // A copy of named files is judged by the names it lands; a tree, or a source the shell expands, by its target.
-        // A whole task folder is removed or moved away as the taking-apart does, and made from the template
-        // when it does not stand yet; a write into a standing folder from anything else is judged below.
+        // A whole task folder is removed or moved away as the taking-apart does, and made from the template when it does not stand yet; a write into a standing folder from anything else is judged below.
         const [taskFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test((DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? ''));
         const sources = operands.filter((word) => word !== into);
         if (name === 'cp' && into && taskFolder(into) && sources.every(template) && !ctx.read?.(`${at(into)}/progress.md`)) continue;
@@ -433,6 +433,7 @@ export function judgeCall(call, ctx) {
     const path = call.path ?? '';
     if (path.startsWith(`${ctx.marksDir}/`) || path === ctx.marksDir) return 'the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`';
     if (ctx.isRecord && ctx.isRecord(path)) return 'the session records are written only by the harness: an approval is read from them, and a hand write would forge it';
+    if (PLAN_COPY[0].test(path)) return PLAN_COPY[1];
     if (path === progressPath) return judgeProgress(call, ctx, planPath);
     if (path.startsWith(`${ctx.plansDir}/`) && path.endsWith('.md')) return judgeDefer(call, ctx);
     if (path === ctx.overridePath) return judgeOverride(call, ctx);
@@ -445,8 +446,7 @@ function judgeProgress(call, ctx, planPath) {
     const after = textAfter(call, before);
     const order = marksOutOfOrder(after);
     if (order) return `${order}: done steps go first, and the one current step right after them`;
-    // The plan as the commit that added it wrote it: a plan stripped of its checks in the working copy
-    // lifts nothing. Before that commit there is no approved plan, and the working copy is all there is.
+    // The plan as the commit that added it wrote it: a plan stripped of its checks in the working copy lifts nothing. Before that commit there is no approved plan, and the working copy is all there is.
     const plan = (ctx.committed ? ctx.committed(planPath) : null) ?? ctx.read(planPath);
     const legacy = ctx.legacy.includes(ctx.branch) || stepsOfPlan(plan ?? '').every((step) => step.command === null);
     const marked = legacy ? [] : newlyDone(before, after);

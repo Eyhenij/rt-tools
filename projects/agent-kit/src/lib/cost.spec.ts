@@ -144,7 +144,7 @@ describe('costOf', (): void => {
 });
 
 describe('entryTexts', (): void => {
-    it('SC-AK-2535 — `CLAUDE.md` корня входит во вход целиком, а без него эта часть стоит ноль', (): void => {
+    it('SC-AK-2570 — `CLAUDE.md` корня входит во вход целиком, а без него эта часть стоит ноль', (): void => {
         expect(costOf(root, null).entry.parts.claudeMd).toBe(0);
 
         layFile('CLAUDE.md', '# Вступление дерева\n');
@@ -153,7 +153,7 @@ describe('entryTexts', (): void => {
         expect(costOf(root, null).entry.parts.claudeMd).toBe('# Вступление дерева\n'.length);
     });
 
-    it('SC-AK-2536 — правило в списке весит столько, сколько показывает значение `skillOverrides`', (): void => {
+    it('SC-AK-2571 — правило в списке весит столько, сколько показывает значение `skillOverrides`', (): void => {
         expect(listedRule('правило', 'описание', undefined)).toBe('правило: описание');
         expect(listedRule('правило', 'описание', 'on')).toBe('правило: описание');
         expect(listedRule('правило', 'описание', 'непонятное')).toBe('правило: описание');
@@ -167,7 +167,7 @@ describe('entryTexts', (): void => {
         expect(costOf(root, null).entry.parts.rules).toBe('маленькое'.length);
     });
 
-    it('SC-AK-2537 — местная настройка важнее общей, а сломанная настройка — отказ', (): void => {
+    it('SC-AK-2572 — местная настройка важнее общей, а сломанная настройка — отказ', (): void => {
         layFile('.claude/settings.json', JSON.stringify({ skillOverrides: { маленькое: 'off', 'большое-правило': 'off' } }));
         layFile('.claude/settings.local.json', JSON.stringify({ skillOverrides: { маленькое: 'name-only' } }));
 
@@ -178,7 +178,7 @@ describe('entryTexts', (): void => {
         expect((): ICost => costOf(root, null)).toThrow(CostUnavailableError);
     });
 
-    it('SC-AK-2538 — старт — ответы хуков старта, запущенных так, как их зовёт хост на новом заходе', (): void => {
+    it('SC-AK-2573 — старт — ответы хуков старта, запущенных так, как их зовёт хост на новом заходе', (): void => {
         layFile('.claude/settings.json', JSON.stringify({ env: { RT_PROBE: 'общая' } }));
         layFile('.claude/settings.local.json', JSON.stringify({ env: { RT_PROBE: 'местная' } }));
         layHook(
@@ -202,19 +202,19 @@ describe('entryTexts', (): void => {
         expect(start).not.toContain('hookSpecificOutput');
     });
 
-    it('SC-AK-2538 — хуки старта объявлены, но ни один не ответил — отказ', (): void => {
+    it('SC-AK-2573 — хуки старта объявлены, но ни один не ответил — отказ', (): void => {
         layHook('glossary-load', STARTUP_HOOK, 'cat >/dev/null\nexit 1');
 
         expect((): ICost => costOf(root, null)).toThrow(CostUnavailableError);
     });
 
-    it('SC-AK-2538 — один хук старта упал, другой ответил — отказ называет упавший', (): void => {
+    it('SC-AK-2573 — один хук старта упал, другой ответил — отказ называет упавший', (): void => {
         layHook('broken-start', STARTUP_HOOK, 'cat >/dev/null\nexit 3');
 
         expect((): ICost => costOf(root, null)).toThrow('хуки старта упали: broken-start.sh');
     });
 
-    it('SC-AK-2539 — роли с их инструментами и команды входят во вход', (): void => {
+    it('SC-AK-2574 — роли с их инструментами и команды входят во вход', (): void => {
         layFile(
             '.claude/agents/проверяющий.md',
             '---\nname: проверяющий\ndescription: >\n  Проверяет\n  работу.\ntools: Read, Bash\n---\n\nтело роли\n'
@@ -227,7 +227,7 @@ describe('entryTexts', (): void => {
         expect(costOf(root, null).entry.parts.agents).toBe('проверяющий: Проверяет работу. (Tools: Read, Bash)'.length);
     });
 
-    it('SC-AK-2540 — части `--json` складываются во вход, и строка «вес входа» берёт тот же вход', (): void => {
+    it('SC-AK-2575 — части `--json` складываются во вход, и строка «вес входа» берёт тот же вход', (): void => {
         layFile('CLAUDE.md', '# Вступление\n');
         const cost: ICost = costOf(root, null);
         const parsed: ICost = JSON.parse(costLines(cost, true).join('\n')) as ICost;

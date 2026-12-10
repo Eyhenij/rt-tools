@@ -73,7 +73,12 @@ folder is named by one number, the path with a slash at the end: what it imports
 folder that stood before every module is named by itself. Growth named nowhere refuses the push; an
 overrun is the same line with the word «overrun» or «превышение» and its reason after the numbers —
 among the decisions of the progress or, once the folder of the task is taken apart, in the text of a
-commit.
+commit. An overrun of lines names its file in backticks with both counts, and every other path of the
+line goes bare: a number after a path in backticks becomes the budget of that path.
+
+```markdown
+- **Превышение:** `mail/reader.ts` 65 → 77 строк — разбор письма несёт случай без вложения, которого план не знал.
+```
 
 At the end of the stages the engine compares the code of the head with the decision as the commit of
 the plan wrote it: every place, suite, new file, budget and promised decrease of links. Each mismatch

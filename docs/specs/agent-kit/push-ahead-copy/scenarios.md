@@ -94,6 +94,19 @@ Then the step is gone, and the run ends without waiting for it to finish
 
 Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
 
+### SC-AK-2562 — a step that waits for the answer of a role holds nothing
+
+Given a step that ends with 8 and a heavy step after it
+When the set runs ahead
+Then the heavy step starts, the waiting one is named and gets no mark, and the run ends with 102 and
+«waiting» in its last line
+
+Given a red step or an edit of the copy beside the waiting step
+When the set runs ahead
+Then the run ends with the number of red checks, or with 101
+
+Covered: `projects/agent-kit/tests/push-ahead-copy.test.sh`.
+
 ### SC-AK-2098 — the number of the running set stands while it runs and is gone after any exit
 
 Given a copy and a set run ahead of its push

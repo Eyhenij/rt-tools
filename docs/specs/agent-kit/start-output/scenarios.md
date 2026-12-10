@@ -263,7 +263,7 @@ text
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
-### SC-AK-2541 — `RT_START_MAP` of zero gives the map as its path
+### SC-AK-2576 — `RT_START_MAP` of zero gives the map as its path
 
 Given the tree sets `RT_START_MAP` to zero
 When the session is launched
@@ -271,7 +271,7 @@ Then the start output names the map by path, holds no line of it, and the handov
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
-### SC-AK-2542 — a number in `RT_START_MAP` is the ceiling of the map
+### SC-AK-2577 — a number in `RT_START_MAP` is the ceiling of the map
 
 Given the tree sets `RT_START_MAP` below the length of the map, or above the rest of the ceiling
 When the session is launched
@@ -279,7 +279,7 @@ Then the map arrives as its path in the first case and as text in the second
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
-### SC-AK-2543 — an empty or non-numeric `RT_START_MAP` is no setting
+### SC-AK-2578 — an empty or non-numeric `RT_START_MAP` is no setting
 
 Given `RT_START_MAP` is empty or holds letters
 When the session is launched

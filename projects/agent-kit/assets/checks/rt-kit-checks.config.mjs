@@ -197,8 +197,11 @@ const DEFAULTS = {
      *
      * An entry: `{ "pattern": "<pattern>", "fix": "<what to replace it with>" }`. The pattern is
      * read as a regular expression and matched without regard to case.
+     *
+     * `roleSections` — the second-level headings of a PR body whose table is a role's reply taken word for
+     * word: the prose check does not judge that table.
      */
-    prose: { glossaryBans: [] },
+    prose: { glossaryBans: [], roleSections: ['Точки', 'Цель', 'Points', 'Goal'] },
     /**
      * External packages whose enums count on a par with libs: an enum of one's own for a set
      * already declared there is the same copy as one between two libs. Each entry is a package name

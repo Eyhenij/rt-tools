@@ -28,6 +28,8 @@ Part of [SKILL.md](SKILL.md). What refuses along the loop and what to do instead
   alone. An edit or a commit under the run, as beside round two, ends
   it with the code 101 and «not judged»: nothing is refused, the set runs again. A context compaction
   is such an edit too: its hook writes a section into the progress. The section is committed first.
+- **The set beside round two waits for the answer about the plan and is not red by it.** It ends with the
+  code 102; the push itself stays refused until the answer stands.
 - **A visible kit edit is refused at the push without the lines of its record** — the rule
   `kit-approval`: both approvals, or the no-look line.
 
