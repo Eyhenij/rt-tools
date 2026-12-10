@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RT_KIT_LOCALE } from '../../i18n';
 import { BreakpointsService } from '../../platform';
 import { createRtFixture, el, qa, textOf } from '../../../testing/rt-kit-testing';
+import { RtDatePanelComponent } from './panel/rt-date-panel.component';
 import { RtDatePickerComponent } from './rt-date-picker.component';
 import { IRtDatePicker } from './rt-date-picker.model';
 
@@ -239,6 +240,19 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         expect(line.nextElementSibling?.contains(node(fixture, 'date-panel-today'))).toBe(true);
         expect(line.closest('[qa-dataid="bottom-sheet-footer"]')).toBeNull();
         expect(node(fixture, 'date-picker-sheet-info')).toBeNull();
+    });
+
+    it('SC-UKV-2248 — справка панели пуста, пока строку рисует сама панель; у даты со временем справка в подвале', (): void => {
+        const panelInfo: (fixture: TFixture) => string | null = (fixture: TFixture): string | null =>
+            (el(fixture, 'rt-date-panel')?.componentInstance as RtDatePanelComponent).sheetInfo();
+        const date: TFixture = field('date', '2026-09-27');
+        openSheet(date);
+        expect(panelInfo(date)).toBeNull();
+
+        const dateTime: TFixture = field('datetime-local', '2026-09-27T09:30');
+        openSheet(dateTime);
+        expect(panelInfo(dateTime)).toBe('27.09.2026, 09:30');
+        expect(textOf(qa(dateTime, 'date-picker-sheet-info'))).toBe('27.09.2026, 09:30');
     });
 
     it('SC-UKV-1984 — «Сегодня» отмечает сегодняшний день, «Применить» его пишет', (): void => {

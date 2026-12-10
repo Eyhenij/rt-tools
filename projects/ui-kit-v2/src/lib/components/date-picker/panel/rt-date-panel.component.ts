@@ -233,6 +233,17 @@ export class RtDatePanelComponent {
         const parts: string[] = this.#draftValue().split('T');
         return parts.length < 2 ? '' : `${rtDateText(parts[0], 'date', rtDateLayout(this.#locale()))}, ${parts[1]}`;
     });
+    /** Панель сама рисует строку отмеченного над «Сегодня» (кадр 9213:1859). */
+    protected readonly drawsInfo: Signal<boolean> = computed((): boolean => this.sheet() && this.applyOutside() && this.type() === 'date');
+    /** Отмеченный день или «Дата не выбрана», день со временем или время барабана. */
+    protected readonly infoText: Signal<string | null> = computed((): string | null => {
+        if (this.type() === 'time') {
+            return this.draftTime();
+        }
+        const day: string | null = this.type() === 'date' ? this.draftDay() : null;
+        const text: string = day !== null ? rtDateText(day, 'date', rtDateLayout(this.#locale())) : this.draftText();
+        return text || this.t().uiDateNotChosen;
+    });
     protected readonly tabs: Signal<IRtToggleButtonGroup.Option<TTab>[]> = computed((): IRtToggleButtonGroup.Option<TTab>[] => [
         { value: 'date', label: this.t().uiDate },
         { value: 'time', label: this.t().uiTime },
@@ -286,17 +297,11 @@ export class RtDatePanelComponent {
     /** Черновик собирается в значение и лежит в границах. */
     public readonly canApply: Signal<boolean> = computed((): boolean => this.#draftValue() !== '');
     /**
-     * Справка над кнопкой шторки: отмеченный день или «Дата не выбрана», у даты со временем — день и
-     * время, у времени — время барабана (кадр 8776:2672).
+     * Справка над кнопкой шторки: у даты со временем — день и время, у времени — время барабана
+     * (кадр 8776:2672). У даты в шторке с кнопкой снаружи строку рисует сама панель над «Сегодня»,
+     * и справка пуста: подвал шторки её не повторит.
      */
-    public readonly sheetInfo: Signal<string | null> = computed((): string | null => {
-        if (this.type() === 'time') {
-            return this.draftTime();
-        }
-        const day: string | null = this.type() === 'date' ? this.draftDay() : null;
-        const text: string = day !== null ? rtDateText(day, 'date', rtDateLayout(this.#locale())) : this.draftText();
-        return text || this.t().uiDateNotChosen;
-    });
+    public readonly sheetInfo: Signal<string | null> = computed((): string | null => (this.drawsInfo() ? null : this.infoText()));
     /**
      * Черновик собран и отличается от значения: закрыть панель сейчас — значит потерять выбранное.
      * Время, с которого барабан начал сам, выбранным не считается.

@@ -109,6 +109,12 @@ The steps of the plan, all of them, with a mark each. Rewritten by every turn th
   времени. Affected stage of the plan: 4.
 - **Файл добавлен:** `projects/ui-kit-v2/src/lib/components/date-picker/stories/component/test-date-panel-opening.component.html`
   — та же правка подвала в обёртке открытия панели. Affected stage of the plan: 4.
+- **Справка панели при своей строке пуста:** находка qa-engineer после снятия эталонов — правило
+  «подвал не печатает дату у даты без времени» стояло скопированным условием в шаблоне поля и двух
+  обёртках витрины, и приложение со своей шторкой напечатало бы дату дважды. Теперь панель решает
+  сама: `drawsInfo` рисует строку над «Сегодня», публичная `sheetInfo` в этом случае пуста, текст —
+  `infoText`; условия по типу из трёх шаблонов убраны. `rt-date-panel.component.ts` 493 строки при
+  плане до 495. Affected stage of the plan: 3.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanel--sheet.png`
   — эталон снят заново под одобренный вид шторки. Affected stage of the plan: 4.
 - **Файл добавлен:** `projects/ui-kit-v2/.storybook/__snapshots__/molecules-forms-datepanelopening--bottom-sheet.png`

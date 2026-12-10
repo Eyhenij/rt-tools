@@ -87,7 +87,7 @@
                     <ng-template let-sheetCase>
                         <div rtStoryOwnSheetStack [style]="sheetBox">
                             <rt-bottom-sheet [open]="true">
-                                @if (sheetCase.type !== 'date' && sheetPanel.sheetInfo(); as info) {
+                                @if (sheetPanel.sheetInfo(); as info) {
                                     <span sheetInfo aria-live="polite">{{ info }}</span>
                                 }
                                 <button

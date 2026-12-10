@@ -196,8 +196,8 @@
     </div>
 
     <!-- В шторке выбранная дата стоит над «Сегодня», а не в подвале шторки (кадр 9213:1859). -->
-    @if (sheet() && applyOutside() && type() === 'date') {
-        <span rtElem="info" qa-dataid="date-panel-info" aria-live="polite">{{ sheetInfo() }}</span>
+    @if (drawsInfo()) {
+        <span rtElem="info" qa-dataid="date-panel-info" aria-live="polite">{{ infoText() }}</span>
     }
 
     @if (hasFooter()) {
