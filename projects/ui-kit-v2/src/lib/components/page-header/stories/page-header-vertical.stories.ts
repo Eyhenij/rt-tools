@@ -173,7 +173,11 @@ export const TabsPanelOpen: TStory = {
 };
 
 /** Страница на телефоне целиком: бургер открывает меню, пункты переходят, отборы и действия работают. */
-export const PhonePage: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5 } };
+/** Всё прочитано: у кнопки меню точки нет — пара к `PhoneMenuUnread`. */
+export const PhonePage: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5, allRead: true } };
+
+/** В свёрнутом меню непрочитанный раздел «Гости»: у кнопки меню точка 4, как у колокольчика. */
+export const PhoneMenuUnread: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true, tabs: 5 } };
 
 export const PhoneWithoutTabs: TStory = { globals: PHONE, parameters: PHONE_SHOT, args: { bar: true } };
 

@@ -24,8 +24,20 @@ export interface IStartHook {
     readonly text: string;
 }
 
+/** The place of a start hook in the joined answer and its ceiling, as its `# rt-start:` line declares them. */
+export interface IStartDeclaration {
+    readonly place: number;
+    readonly ceiling: number;
+}
+
 const STARTS: RegExp = /^# rt-hook: SessionStart\b/m;
-const CEILING: RegExp = /^# rt-start: \d+ (\d+)$/m;
+const DECLARED: RegExp = /^# rt-start: (\d+) (\d+)$/m;
+
+/** One parse of the `# rt-start:` line for the layout check and the measurer; `null` — not declared. */
+export function startDeclaration(text: string): IStartDeclaration | null {
+    const found: RegExpExecArray | null = DECLARED.exec(text);
+    return found === null ? null : { place: Number(found[1]), ceiling: Number(found[2]) };
+}
 
 /** The sum of the joined start answer: the ceilings, the separators between them and the reserve. */
 export function startSum(ceilings: readonly number[]): number {
@@ -42,9 +54,9 @@ export function startCeilingProblems(hooks: readonly IStartHook[], treeLimit: nu
     const problems: string[] = [];
     const ceilings: number[] = [];
     for (const hook of hooks.filter((one: IStartHook): boolean => STARTS.test(one.text))) {
-        const ceiling: RegExpExecArray | null = CEILING.exec(hook.text);
-        if (ceiling) {
-            ceilings.push(Number(ceiling[1]));
+        const declared: IStartDeclaration | null = startDeclaration(hook.text);
+        if (declared) {
+            ceilings.push(declared.ceiling);
         } else {
             problems.push(`${hook.id} — хук старта не объявил место и потолок строкой «# rt-start: <место> <потолок>»`);
         }

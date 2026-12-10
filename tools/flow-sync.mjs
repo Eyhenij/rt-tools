@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/flow-sync.mjs · add9ba0cdd28 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-sync.mjs · add9ba0cdd28 · правится надстройкой, не здесь
 /**
  * The generator of the texts the task flow description is told by. Five views are written from the
  * description of the package, each between the markers `<!-- flow:<view> -->` and

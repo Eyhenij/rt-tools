@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · pitfalls/git-workflow-commit.github.md · 0c4b17a0c490 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · pitfalls/git-workflow-commit.github.md · 0c4b17a0c490 · правится надстройкой, не здесь -->
 # Task, branch and commit — cold part
 
 The pattern `git-workflow-commit` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.

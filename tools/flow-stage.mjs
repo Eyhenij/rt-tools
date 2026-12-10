@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-stage.mjs · efd71687d205 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-stage.mjs · efd71687d205 · правится надстройкой, не здесь
 /**
  * A stage of the plan measured by one call — the engine command `step <N>`, the number of a stage.
  *

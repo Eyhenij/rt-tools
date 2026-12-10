@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.50.0 · checks/task-flow-script.mjs · 3763af8899c1 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/task-flow-script.mjs · c3a4cee7696e · правится надстройкой, не здесь
 /**
  * The engine of the task flow: reads the description `flow.js` through the model and answers about
  * the scenario. The description lies next to the engine as `task-flow/flow.js` where the engine is
@@ -10,6 +10,7 @@
  *   node task-flow-script.mjs measure  the measured state of the checked-out branch, its action and
  *                                      the exits read up to it; `--json` prints one object with
  *                                      `state`, `index`, `reason`, `exits`, `action`, `pattern`
+ *   node task-flow-script.mjs rules    the key of the measured state, its pattern and its rules, a line each
  *   node task-flow-script.mjs step N.M  runs the check of that step of the plan, prints
  *                                      `ожидалось … · получено … · совпало|не совпало` and writes the
  *                                      mark of a matched step; exits 0 on a match, 1 otherwise
@@ -76,6 +77,15 @@ export function flowPath(given) {
 /** The lines of `states`. */
 export function stateLines(model) {
     return model.states.map((s, i) => `${i + 1}. ${s.title} — ${s.action ?? ''} (${s.pattern ?? ''})`);
+}
+
+/** The lines of `rules`: the key of the measured state, its pattern, then its rules; «end» when the scenario is over. */
+export function rulesLines(model, result) {
+    const state = model.states[result.index - 1];
+    if (result.state === null || !state) return ['end'];
+    // A reason beside a state is a doubt: the hosting was silent, and the state is only the first unknown one.
+    if (result.reason) return [];
+    return [...new Set([state.key, ...(state.pattern ? [state.pattern] : []), ...(state.rules ?? [])])];
 }
 
 /** A read the hosting did not answer twice: the error a source throws carries this name. */
@@ -193,7 +203,7 @@ export function measureJson(model, result, night = null) {
     return { ...result, action: nightAction(state, night) || null, pattern: state?.pattern ?? null };
 }
 
-const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
+const USAGE = 'usage: node task-flow-script.mjs states | measure [--json] | rules | step <N.M>|<N>|--done [--pr] | plan-check <plan.md> | plan-claims <plan.md> [--at <sha>] | plan-red | restore | guard | verdict | stop | stop-call | monitor-call | night-call | plan-drift-call [--branch <name>] [--push] | plan-diff-read [--part N] | forecast --days N [--until <date>] [--per-mille] [--guard]  [--flow <flow.js>]';
 
 /**
  * What the guard guards: where the task folders and the epic plans lie, the tree override, and the
@@ -352,9 +362,9 @@ export function runRestore({ git, steps, marks }, model) {
     return null;
 }
 
-const COMMANDS = ['states', 'measure', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read', 'restore'];
+const COMMANDS = ['states', 'measure', 'rules', 'step', 'plan-check', 'plan-red', 'guard', 'verdict', 'forecast', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-read', 'plan-run', 'plan-window', 'plan-ask-call', 'plan-claims', 'plan-drift-call', 'plan-diff-read', 'restore'];
 /** The commands the hooks call: they judge by the package description when the override breaks. */
-const HOOK_COMMANDS = ['guard', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
+const HOOK_COMMANDS = ['guard', 'rules', 'verdict', 'stop', 'stop-call', 'monitor-call', 'night-call', 'plan-ask-call', 'plan-drift-call'];
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
     const args = process.argv.slice(2);
@@ -453,6 +463,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         } else {
             const readers = await openReaders(model, dirname(path));
             const result = measureStates(model, readers);
+            if (command === 'rules') {
+                console.log(rulesLines(model, result).join('\n'));
+                process.exit(0);
+            }
             const night = model.measures?.some(({ entry }) => entry === 'night') ? readers('measure.night.current') : null;
             console.log(json ? JSON.stringify(measureJson(model, result, night)) : [...measureLines(model, result, night), ...removedLines(model)].join('\n'));
         }

@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/source/host.mjs · 5f89b717d5c5 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/source/host.mjs · 5f89b717d5c5 · правится надстройкой, не здесь
 /**
  * The source «source.host» of the task flow description: the hosting and the work queue, read by
  * the board module of the tree and by `git` against the server.

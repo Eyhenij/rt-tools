@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-verdict.mjs · 6e8f7bda5523 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-verdict.mjs · 6e8f7bda5523 · правится надстройкой, не здесь
 /**
  * The verdict at the end of a turn — the engine command `verdict`, called by the hook on Stop.
  *

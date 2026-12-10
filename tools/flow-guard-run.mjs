@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-guard-run.mjs · 90b1a74c9aec · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-guard-run.mjs · 90b1a74c9aec · правится надстройкой, не здесь
 /**
  * The reading half of the guard of the course of work: the hook input as a call, and the context the
  * decisions of `flow-guard.mjs` take. The owner's last word comes from the source «source.owner» of

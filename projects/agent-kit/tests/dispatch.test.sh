@@ -444,10 +444,10 @@ report "SC-AK-1268 — в конце хода поля контекста нет
 rm -f "$DISPATCH_DIR/a_note.sh" "$DISPATCH_DIR/b_note.sh"
 # Перед сжатием простой текст — указания итогу: системное сообщение до итога не доходит.
 say_branch a_other PreCompact 'второй текст'
-say_branch b_handoff PreCompact 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+say_branch b_handoff PreCompact 'First, before any other call: load nothing by hand, the rules `task-flow` come by themselves with it.'
 PRE_OUT="$(dispatch_says PreCompact '{"cwd":"/tmp","trigger":"auto"}')"
 report "SC-AK-2385 — две ветви перед сжатием: ответ — простой текст, приказ первым" \
-    "$(printf '%s' "$PRE_OUT" | head -n 1)" 'First, before any other call: load the rules `task-flow` by the tool Skill.'
+    "$(printf '%s' "$PRE_OUT" | head -n 1)" 'First, before any other call: load nothing by hand, the rules `task-flow` come by themselves with it.'
 report "SC-AK-2385 — перед сжатием системного сообщения нет, оба текста на месте" \
     "$(printf '%s' "$PRE_OUT" | grep -c 'systemMessage'):$(printf '%s' "$PRE_OUT" | grep -c 'второй текст')" '0:1'
 rm -f "$DISPATCH_DIR/a_other.sh" "$DISPATCH_DIR/b_handoff.sh"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/git-guard-delivery-epic.sh · 0314891904c9 · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/git-guard-delivery-epic.sh · 0314891904c9 · правится надстройкой, не здесь
 # Delivery conditions about the epic of a task. NOT a guard: it has no `rt-hook:` declaration and
 # it hooks into no agent event. The delivery guard sources it — the same way it sources the task
 # folder conditions and the signature.

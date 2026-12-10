@@ -175,7 +175,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `rule-source-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | path_laid_out, package_source_present, observations_path, rtkit_send_observe_key | Edit:laid-out, Edit:observations, Edit:rt-kit.json | deny |
 | `skill-gate-layers.sh` | — | helper | (adds rule_loaded requirements by path/payload) | — | — |
 | `skill-gate-rearm.sh` | SessionStart compact\|clear | guard·ctx | — (clears rule_loaded) | SessionStart | context-only |
-| `skill-gate.sh` | PreToolUse .* | guard | rule_loaded; the start requirement first: branch_is_task_branch, start_rules_loaded, takedown_tool, session_id, agent_id | any tool on a task branch; Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
+| `skill-gate.sh` | PreToolUse .* | guard | rule_loaded; the start requirement first: branch_is_task_branch, start_rules_loaded, session_id, agent_id | on a task branch an edit and a call with an area; Edit:any, Bash:any, mcp:browser, mcp:figma | deny |
 | `skill-loaded.sh` | PostToolUse Skill | helper (no decision) | — (writes rule_loaded) | — | — |
 | `sql-guard-parse.sh` | — (tier of sql) | helper | — | — | — |
 | `sql-guard-request.sh` | — (tier of sql) | helper | — | — | — |
@@ -183,6 +183,7 @@ a hook with a decision, and marks a context hook and a git-side hook as helpers.
 | `sql-guard-write.sh` | — (tier of sql) | helper | sql_is_write, write_destructive, destructive_ok_marker, migration_target_known, addressed_by_pk | — | deny / ask (via sql-guard) |
 | `sql-guard.sh` | PreToolUse Bash\|mcp__webstorm__execute_sql_query\|webstorm | guard | sql_is_write, target_is_prod, target_is_scratch, conn_known, write_destructive, destructive_ok_marker, migration_target_known, addressed_by_pk, prod_read_proven | Bash:psql/prisma/pg_*, mcp:sql | deny / ask |
 | `start-order.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | branch_is_task_branch, start_rules_laid_out, record_unwritten | SessionStart (the order line, first) | context-only |
+| `step-rules.sh` | PostToolUse .* | helper (no decision) | — (writes rule_loaded) | — | — |
 | `task-context-load.sh` | SessionStart startup\|resume\|compact\|clear | guard·ctx | branch_is_task_branch, task_folder_exists, task_folder_archived | SessionStart (paths and "Where we stand", within its ceiling) | context-only |
 | `task-flow-context.sh` | — | helper | edit_is_app_code, path_laid_out | — | — |
 | `task-flow-draft-guard.sh` | PreToolUse Edit\|Write\|MultiEdit\|Bash\|create_new_file\|webstorm | guard | edit_is_app_code, plan_exists, behaviour_unchanged_declared, agreement_named, agreement_exists | Edit:app-code, Bash:app-code-write | deny |

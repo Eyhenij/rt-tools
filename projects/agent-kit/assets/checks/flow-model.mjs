@@ -215,6 +215,10 @@ export function buildModel(path, { override } = {}) {
         titles.add(s.title);
         if (!('exit' in s)) fail(`state.${key}: the exit is missing — a measurer reference or a condition`);
         validateCondition(s.exit, measures, `state.${key}.exit`, fail);
+        const names = s.rules ?? [];
+        if (!Array.isArray(names) || !names.every((name) => typeof name === 'string' && /^[a-z][a-z0-9-]*$/.test(name))) {
+            fail(`state.${key}.rules: a list of rule names`);
+        }
         return { key, ...s };
     });
 

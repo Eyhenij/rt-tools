@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/action-of.mjs · 4079751a5ca0 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/action-of.mjs · 4079751a5ca0 · правится надстройкой, не здесь
 /**
  * The action of a call: the class the decision table knows a tool call by.
  *

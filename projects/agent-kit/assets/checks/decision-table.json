@@ -1029,6 +1029,12 @@
             "event": "SessionStart"
         },
         {
+            "file": "step-rules.sh",
+            "kind": "helper",
+            "reason": "hooks into PostToolUse and adds context or a record; it refuses nothing",
+            "event": "PostToolUse"
+        },
+        {
             "file": "task-context-load.sh",
             "kind": "helper",
             "reason": "hooks into SessionStart and adds context or a record; it refuses nothing",

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.50.0 · hooks/exam-guard.sh · 5595a75785ac · правится надстройкой, не здесь
+# rt-kit v0.51.0 · hooks/exam-guard.sh · 5595a75785ac · правится надстройкой, не здесь
 # rt-hook: PreToolUse Edit|Write|MultiEdit|mcp__webstorm__create_new_file|Bash|mcp__webstorm__execute_terminal_command|mcp__.*__repo_pull_request_write
 # Requires: hooks/pr-call.sh, checks/decide.mjs, hooks/decide.sh, hooks/facts.sh, agents/strict-teacher.md, hooks/roles.sh, hooks/deny-tail.sh, hooks/write-targets.sh
 # Exam guard: no edit goes through until the exam on the loaded rules has been passed this session.

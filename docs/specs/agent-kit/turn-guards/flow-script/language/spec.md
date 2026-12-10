@@ -1,6 +1,6 @@
 # The language of the task flow description
 
-**Status:** in force · **Revision:** 2026-11-24 · **Scenario prefix:** `SC-AK`
+**Status:** in force · **Revision:** 2026-12-10 · **Scenario prefix:** `SC-AK`
 **Depends on:** none
 **Laws:** `work-conduct`
 **Procedures:** none
@@ -50,6 +50,11 @@ There is no interface: the description is read by the engine and by the executor
 - **The references between components form no cycle.**
 - **The states keep the order of the description, and a title is unique.**
 - **A file of the measurer directory imports only its neighbours and reaches no data past the ports.**
+- **The field `rules` of a state is a list of rule names, and a state without it needs its pattern alone.**
+  A name is lower-case letters, digits and dashes. A rule belongs to a state when its action cannot be
+  done, or its exit checked, without it.
+- **The command `rules` prints the key of the measured state, its pattern and its rules, a line each.**
+  Past the last state it prints `end`; when a silent hosting leaves the state in doubt, nothing.
 - **The exit of a state and the `when` of a release case are a condition over the measurers of the description.**
 - **A condition object has exactly one key — `all`, `any` or `not` — and a reference in it names a measurer capability of the description.**
 - **A condition is met by the results of the measurers, and an absent result counts as unmet.**
@@ -158,3 +163,5 @@ None.
   are retired, not refused: a refusal failed the exit guard open with no message.
 - 2026-11-24 — the keys `stop`, `stopExcept` and `holdAfter` are lawful again, and the list of
   retired keys is removed with its line in the output of the engine.
+- 2026-12-10 — the field `rules` of a state and the command `rules`, scenarios SC-AK-2587, SC-AK-2588
+  (RT-4116).

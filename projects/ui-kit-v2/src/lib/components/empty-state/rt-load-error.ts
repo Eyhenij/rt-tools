@@ -1,6 +1,6 @@
 import { computed, Signal } from '@angular/core';
 
-import { rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { rtKitLabel, TRtKitLabelKey } from '@rt-tools/ui-kit-v2/core';
 
 export namespace IRtLoadError {
     /** Контекст своего шаблона ошибки: `$implicit` — текст ошибки, `retry` — повтор загрузки. */
@@ -25,10 +25,16 @@ export namespace IRtLoadError {
  * Вид ошибки загрузки по одному договору для всех компонентов кита: заголовок, подсказка и
  * контекст своего шаблона. Повтор только сообщает наружу — данные и их загрузка у потребителя.
  * Зовётся в поле класса: подписям кита нужен контекст внедрения. Входы передаются функциями —
- * поле с видом стоит выше публичных входов и создаётся раньше них.
+ * поле с видом стоит выше публичных входов и создаётся раньше них. `titleKey` — подпись заголовка
+ * без текста ошибки: у чата «разговор не загрузился», у остальных общее `uiLoadError`.
  */
-export function rtLoadErrorView(error: () => string | null, description: () => string, retry: () => void): IRtLoadError.View {
-    const fallbackTitle: Signal<string> = rtKitLabel('uiLoadError');
+export function rtLoadErrorView(
+    error: () => string | null,
+    description: () => string,
+    retry: () => void,
+    titleKey: TRtKitLabelKey = 'uiLoadError'
+): IRtLoadError.View {
+    const fallbackTitle: Signal<string> = rtKitLabel(titleKey);
     const fallbackHint: Signal<string> = rtKitLabel('uiLoadErrorHint');
 
     return {

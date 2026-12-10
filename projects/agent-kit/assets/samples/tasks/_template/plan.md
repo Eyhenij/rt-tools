@@ -54,10 +54,10 @@ what is named here is read twice — before the work and after it.>
 
 | What             | Where                            |
 | ---------------- | -------------------------------- |
-| Specs (правится) | <domains the work touches>       |
+| Specs (правится) | <files of the specs, each by its path> |
 | Laws             | <laws along its footprint>       |
 | Rules            | <rules and their companions>     |
-| Code (правится)  | <libs and applications>          |
+| Code (правится)  | <files of the code, each by its path>  |
 
 A row the work edits carries the mark «(правится)» after its name; a row read only for context
 carries none. Where the engine of the task flow is laid out, it measures the end of the stages by

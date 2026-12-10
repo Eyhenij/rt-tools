@@ -1,8 +1,9 @@
-// rt-kit v0.50.0 · task-flow/flow.js · b7fcf616aa8a · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/flow.js · 10a76ff52e74 · правится надстройкой, не здесь
 // The task flow as an executable scenario: the data language of `flow-syntax.mjs`, nothing here runs.
 // A state is left when its exit is measured; the first state whose exit is unmet is where the work
 // stands. A release case says when a turn may end before the scenario does. A new fact is a new
 // measurer in `measure/`; a new combination of facts is a line here.
+// The `rules` of a state are what its action cannot be done without, beyond its pattern.
 ({
   source: {
     git: { open: {} },
@@ -78,18 +79,21 @@
       action: 'explore the tree, then ask the questions',
       night: 'explore the tree; each question goes as a line into the morning list with the default taken, and a task only the owner can answer is postponed',
       pattern: 'task-flow-start',
+      rules: ['code-design'],
       exit: measure.grill.written,
     },
     epic: {
       title: 'эпик-заведён',
       action: 'take the epic branch from the main branch; the epic card moves with the first task',
       pattern: 'epic-flow-declare',
+      rules: ['epic-flow'],
       exit: measure.epic.declared,
     },
     grill: {
       title: 'разбор-закрыт',
       action: 'write the product agreement, or the reason there is none',
       pattern: 'task-flow-start',
+      rules: ['spec-driven'],
       exit: measure.agreement.named,
     },
     agreement: {
@@ -103,18 +107,21 @@
       action: 'write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer',
       night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
       pattern: 'task-flow-start',
+      rules: ['task-flow-plan', 'code-design', 'code-design-choose'],
       exit: measure.plan.approved,
     },
     planned: {
       title: 'замысел-записан',
       action: 'do the first stage',
       pattern: 'task-flow-start',
+      rules: ['task-flow-plan'],
       exit: measure.progress.mirrors,
     },
     stage: {
       title: 'этап-идёт',
       action: 'finish the stage: `step N.M` measures each step and marks it done',
       pattern: 'task-flow-resume',
+      rules: ['task-flow-plan'],
       exit: measure.progress.done,
     },
     stagesOver: {
@@ -134,12 +141,14 @@
       title: 'папка-разобрана',
       action: 'the work queue audit, then open the PR',
       pattern: 'task-flow-close',
+      rules: ['git-workflow-hosting', 'git-workflow-pr-body'],
       exit: measure.pr.handed,
     },
     handed: {
       title: 'работа-отдана',
       action: 'send the rules review to the background, then take the next task of the epic',
       pattern: 'task-flow-archive',
+      rules: ['task-flow-handover'],
       exit: measure.epic.nextTaken,
     },
     merged: {
@@ -152,6 +161,7 @@
       title: 'задачи-эпика-кончились',
       action: 'open the PR of the epic into the main branch',
       pattern: 'task-flow-close',
+      rules: ['epic-flow'],
       exit: measure.epic.finished,
       end: true,
     },

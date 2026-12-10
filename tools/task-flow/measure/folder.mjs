@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · task-flow/measure/folder.mjs · 9c45168b2b1e · правится надстройкой, не здесь
+// rt-kit v0.51.0 · task-flow/measure/folder.mjs · 9c45168b2b1e · правится надстройкой, не здесь
 /**
  * The measurer «measure.folder» — exit 9: the task folder is taken apart, as the source of the folder
  * says: one commit of the branch removed it and added a record to the description of the past.

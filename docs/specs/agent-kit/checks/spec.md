@@ -54,6 +54,9 @@ outward is watched by is said by the subdomain of the delivery guards.
   the smaller one, a table of two pairs lying whole inside a table of twenty would read as a full
   copy. The line of a finding names on how many pairs out of how many the tables diverged — without
   that an exact copy is indistinguishable from a diverged one.
+- **A value of blanks alone is no repeat.** The length of a value is counted in the letters of the
+  source, and a line break written as an escape is two of them: two breaks passed the threshold and were
+  named one notion in two libs.
 - **The absence of a foreign package does not take the check down.** Its bundles are an addition to
   the audit of one's own repeats, not its condition: a tree where the package is absent gets the
   audit of its own, not a refusal.
@@ -329,6 +332,8 @@ is no rule about this", not "the rule is kept".
 The open questions of the domain are shared, and they live in the spec next to it.
 
 ## History of changes
+
+- 2026-12-10 — a value of blanks alone is no repeat, task RT-4128.
 
 - 2026-09-05 — the field `viewer` in the answers of the work queue helper, task RT-1800.
 

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.50.0 · docs/GLOSSARY.md · 8d79e0759283 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.51.0 · docs/GLOSSARY.md · 8d79e0759283 · правится надстройкой, не здесь -->
 # Project glossary
 
 Words that mean something definite in this tree. Read before writing a spec, a rule, a comment,

@@ -1,6 +1,6 @@
 ---
 name: strict-teacher
-description: Quizzes the executor on the content of the rules loaded in this session and gives a verdict — learned or not. Changes no files, asks the owner nothing. Use at session start before the first edit and before a PR leaves draft.
+description: Quizzes the executor on the loaded rules. Use at session start and before a PR leaves draft.
 tools: Read, Grep, Glob
 ---
 

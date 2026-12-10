@@ -1,6 +1,6 @@
 ---
 name: spec-writer
-description: Writes the product agreement before the code — a feature spec in docs/specs/<domain>/proposed/<feature>/ from the grill of the owner's request. Use after the grill is closed and before planning the implementation.
+description: Writes the feature spec from the grill before any code. Use after the grill, before the plan.
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 ---
 

@@ -1,4 +1,4 @@
-// rt-kit v0.50.0 · checks/flow-plan.mjs · 6d7241881bd8 · правится надстройкой, не здесь
+// rt-kit v0.51.0 · checks/flow-plan.mjs · 31e1f2991b98 · правится надстройкой, не здесь
 /**
  * The approval of a plan and the forms of its checks — the engine commands `plan-check` and
  * `plan-red`.
@@ -31,7 +31,7 @@
  * the branch and the fingerprint of every file of the frozen copy it writes.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -45,6 +45,7 @@ import { readProfile, taskKeyOfBranch } from './flow-profile.mjs';
 import { approvalFault, openRecords } from './flow-step.mjs';
 import { lightOf, planProofFault, planWindow, runLimitMs } from './plan-commands.mjs';
 import { claimsOf } from './plan-claims.mjs';
+import { footprintProblems } from './plan-drift.mjs';
 import { epicPlanOf } from './plan-epic.mjs';
 import { carry, planTree } from './plan-tree.mjs';
 import { checkRunner, suitesOf } from './plan-run.mjs';
@@ -170,7 +171,7 @@ const answersForDecision = (sha) => {
  * forms that hide a result and `decision: false` the decision: an approved plan keeps what it has.
  */
 export function planProblems(text, steps, model, { forms = true, decision = true } = {}) {
-    const problems = [...(forms ? formProblems(steps.ofPlan(text)) : []), ...(decision ? decisionRefusal(text) : [])];
+    const problems = [...(forms ? [...formProblems(steps.ofPlan(text)), ...footprintProblems(text, dirIn('.'))] : []), ...(decision ? decisionRefusal(text) : [])];
     for (const step of steps.ofPlan(text)) {
         if (step.command === null) problems.push(`step ${step.number} has no check line`);
         else if (isWriteCommand(step.command, model.words)) problems.push(`the check of step ${step.number} is a command of the work: ${step.command}`);
@@ -229,9 +230,13 @@ export function formProblems(planSteps) {
             problems.push(
                 `the check of step ${step.number} counts an absence by «grep -c»: without a match grep exits 1 and the check never matches. Write «grep -q … → exit 1»: ${step.command}`
             );
+        if (/^`\s*(?:(?:==?|>=|<=)\s*-?\d+|exit\s+\d+)\s*`$/.test(step.expected.trim()))
+            problems.push(`the expected result of step ${step.number} is a number or a code in backticks: it is read as a line of text and never matches. Write it bare: ${step.expected}`);
     }
     return problems;
 }
+
+const dirIn = (root) => (path) => statSync(join(root, path), { throwIfNoEntry: false })?.isDirectory() ?? false;
 
 /**
  * The first problem of the plan of the branch the hook input writes, or null: another file, a shell command
@@ -254,11 +259,10 @@ export function writtenPlanProblem(input, git = null) {
     if (held && held === planHash(effectivePlan(after, '', [])) && held !== planHash(effectivePlan(before ?? '', '', []))) return null;
     const mark = ((path) => (existsSync(path) ? json(readFileSync(path, 'utf8')) : null))(join(common, 'rt-kit/approval', `${branch}.json`));
     if (mark?.planSha256 === planHash(effectivePlan(after, '', [])) && approvalFault(mark, taskOf(branch)) === null) return null;
-    const filling = call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name));
-    if (filling) return formProblems(stepsOfPlan(after))[0] ?? null;
+    if (call.edits && stepsOfPlan(after).some(({ name }) => /^<.+>$/.test(name))) return formProblems(stepsOfPlan(after))[0] ?? null;
     // The claims are judged on the start of the work, as the window judges them: a false one never reaches the roles.
     const sha = git?.addedBy(call.path) ?? 'HEAD';
-    return formProblems(stepsOfPlan(after))[0] ?? decisionRefusal(after)[0] ?? causeProblem(after, (path) => existsSync(join(root, path))) ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, sha, steps: stepsOfPlan(after) }).join('; ') || null);
+    return formProblems(stepsOfPlan(after))[0] ?? footprintProblems(after, dirIn(root))[0] ?? decisionRefusal(after)[0] ?? causeProblem(after, (path) => existsSync(join(root, path))) ?? agreementProblem(after, foundIn(root)) ?? (claimsOf({ root, text: after, sha, steps: stepsOfPlan(after) }).join('; ') || null);
 }
 
 /** The record of the conversation as entries, oldest first; a line that does not parse is skipped. */
