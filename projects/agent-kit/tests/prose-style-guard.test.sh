@@ -35,6 +35,19 @@ cmd_in() {
 }
 c() { expect_decision "$1" prose-style-guard.sh "$(cmd_in "$2")" "$3"; }
 
+# Строка находки называет строку нового текста, а не путь временного файла, который проверка читала.
+expect_reason "SC-AK-2550 — находка названа строкой нового текста" prose-style-guard.sh \
+    "$(edit_in /репозиторий/docs/x.md 'Данный этап является закрытым.')" 'line 1 of the new text — '
+expect_no_reason "SC-AK-2550 — путь временного файла в отказ не попадает" prose-style-guard.sh \
+    "$(edit_in /репозиторий/docs/x.md 'Данный этап является закрытым.')" 'prose\.'
+# Шаблон временного файла несёт X: mktemp busybox и GNU без них падает, и гард пропускал всё.
+STRICT="$(mktemp -d)"
+printf '#!/bin/sh\ncase "$*" in *XXXXXX*) exec /usr/bin/mktemp "$@" ;; esac\necho "mktemp: too few X'"'"'s in template" >&2\nexit 1\n' > "$STRICT/mktemp"
+chmod +x "$STRICT/mktemp"
+PATH="$STRICT:$PATH" expect_decision "SC-AK-2549 — mktemp, требующий X, гард не выключает" prose-style-guard.sh \
+    "$(edit_in /репозиторий/docs/x.md 'Данный этап является закрытым.')" deny
+rm -rf "$STRICT"
+
 c "SC-AK-928 — канцелярит в перенаправлении отбивается" \
     'printf "Проверка является инструментом контроля." > docs/x.md' deny
 c "SC-AK-928 — канцелярит в теле heredoc отбивается" \

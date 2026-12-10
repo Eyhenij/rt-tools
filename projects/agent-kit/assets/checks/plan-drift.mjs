@@ -254,6 +254,16 @@ export function diffProofFault(records, { diff, hash, cause = false }) {
     const current = (call) => canonical(call.command) && (!call.output || String(call.output).includes(`DIFF-SHA256 ${diff} ${hash} `));
     const going = records.some((one) => one.agentType === 'qa-engineer' && !one.finished && (one.calls ?? []).some(current));
     if (going) return `чтение qa-engineer ещё идёт: набор запускается на его ответе со строкой \`PLAN-DIFF ${diff} ${hash} match\``;
+    // The last finished answer that ends with a verdict names why it was not counted: each case has its own move.
+    const last = records.filter((one) => one.agentType === 'qa-engineer' && one.finished)
+        .map((one) => ({ one, verdict: String(one.answer ?? '').trim().split('\n').pop().trim().match(/^PLAN-DIFF ([0-9a-f]{64}) ([0-9a-f]{64}) (?:match|drift)$/) }))
+        .filter((it) => it.verdict).pop();
+    const bare = '`node tools/task-flow-script.mjs plan-diff-read`';
+    if (last && (last.verdict[1] !== diff || last.verdict[2] !== hash))
+        return `роль не сверила итог с планом — ответ сверил прежний ${last.verdict[1] !== diff ? 'дифф' : 'план'}: коммит после чтения его сдвинул, qa-engineer читает заново ${bare} и кончает ответ строкой \`PLAN-DIFF ${diff} ${hash} match\``;
+    if (last && (last.one.calls ?? []).some((call) => canonical(call.command) && String(call.output ?? '').includes(`DIFF-SHA256 ${diff} ${hash} `)))
+        return `роль не сверила итог с планом — прочитаны не все части текущего диффа: qa-engineer читает недостающие ${bare.slice(0, -1)} --part N\` и отвечает заново`;
+    if (last) return `роль не сверила итог с планом — текущий дифф прочитан не голой командой: приставка, конвейер, перенаправление и аргументы кроме \`--part N\` не засчитываются, qa-engineer читает его ${bare}`;
     return `роль не сверила итог с планом — ${prompt}`;
 }
 
