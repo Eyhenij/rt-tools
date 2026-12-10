@@ -43,6 +43,7 @@ import {
     IRtPopoverSheetOpened,
     RT_POPOVER_SHEET,
     rtClosePopoverSheet,
+    rtHoldPopoverSheet,
     rtOpenPopoverSheet,
     rtPopoverSheetDismissals,
 } from '@rt-tools/ui-kit-v2/popover';
@@ -51,9 +52,6 @@ import { RtMenuItemComponent } from './rt-menu-item.component';
 import { IRtMenu } from './rt-menu.model';
 
 const BEM_BLOCK: string = 'rt-menu';
-
-/** Коробка шторки, спрятанная до ответа окна подтверждения: вид — в `rt-menu.component.scss`. */
-const SHEET_HELD_CLASS: string = `${BEM_BLOCK}__sheet--held`;
 
 const POSITION_BELOW_END: ConnectedPosition = {
     originX: 'end',
@@ -330,16 +328,20 @@ export class RtMenuComponent {
         this.close();
     }
 
-    /** Пункт открыл или закрыл окно подтверждения: закрытая панель ждёт его ответа. */
+    /** Пункт открыл или закрыл окно: закрытая панель ждёт ответа, окно пункта шторки уводит её вниз. */
     protected onConfirm(event: Event): void {
         const item: HTMLElement = event.target as HTMLElement;
+        const asked: boolean = (event as CustomEvent<boolean>).detail;
 
-        if ((event as CustomEvent<boolean>).detail) {
+        if (asked) {
             this.#pending.add(item);
         } else {
             this.#pending.delete(item);
         }
         this.confirming.set(this.#pending.size);
+        if (asked && this.isOpen() && this.openedInSheet()) {
+            this.close();
+        }
         // Спрятанная шторка не видна, и снимается она без выезда; фокус, оставшийся в ней после окна,
         // возвращается кнопке меню.
         if (!this.isOpen() && this.#pending.size === 0 && this.#sheet !== null) {
@@ -433,23 +435,23 @@ export class RtMenuComponent {
     }
 
     /**
-     * Закрытое меню снимает шторку, а пока пункт шторки ждёт ответа окна подтверждения, прячет её
-     * целиком: пункт живёт в шторке, и снятая шторка унесла бы его вместе с подтверждённым выбором.
+     * Закрытое меню снимает шторку, а пока пункт шторки ждёт ответа окна подтверждения, уводит её вниз,
+     * не снимая: пункт живёт в шторке, и снятая шторка унесла бы его вместе с подтверждённым выбором.
      * Шторку снимает ответ окна. Меню остаётся «в шторке», и панель у кнопки не встаёт.
      */
     #closeOrHoldSheet(): void {
         if (this.confirming() > 0 && this.#sheet !== null) {
-            this.#sheet.overlayRef.addPanelClass(SHEET_HELD_CLASS);
+            rtHoldPopoverSheet(this.#sheet, true);
             return;
         }
         this.#closeSheet(true);
         this.openedInSheet.set(false);
     }
 
-    /** Меню, открытое снова до ответа окна, показывает спрятанную шторку, а не строит вторую. */
+    /** Меню, открытое снова до ответа окна, возвращает уехавшую шторку, а не строит вторую. */
     #showHeldSheet(): void {
-        this.#sheet?.overlayRef.removePanelClass(SHEET_HELD_CLASS);
         if (this.#sheet !== null) {
+            rtHoldPopoverSheet(this.#sheet, false);
             afterNextRender((): void => this.#activateKeys(this.#sheet?.overlayRef.overlayElement ?? null), {
                 injector: this.#injector,
             });

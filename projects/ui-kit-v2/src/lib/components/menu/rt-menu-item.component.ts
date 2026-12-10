@@ -146,6 +146,9 @@ export class RtMenuItemComponent {
      */
     #confirming: boolean = false;
 
+    /** Меню знает, что пункт ждёт ответа окна: сказано при открытии окна, снимается ответом. */
+    #announced: boolean = false;
+
     readonly #t_uiConfirm: Signal<string> = rtKitLabel('uiConfirm');
     readonly #t_uiCancel: Signal<string> = rtKitLabel('uiCancel');
 
@@ -260,11 +263,7 @@ export class RtMenuItemComponent {
         // эмитит данные модалки, mergeMap открывает её и ждёт afterClosed()
         // (одноразовый стрим — комплитится при закрытии модалки).
         // Пункт снесён, пока подтверждение шло: поток оборван, и меню не должно ждать ответа, которого нет.
-        this.#destroyRef.onDestroy((): void => {
-            if (this.#confirming) {
-                this.#announceConfirm(false);
-            }
-        });
+        this.#destroyRef.onDestroy((): void => this.#announceConfirm(false));
         this.#confirmRequestSource
             .pipe(
                 mergeMap((data: IRtMenu.ConfirmData): Observable<boolean | undefined> => {
@@ -273,14 +272,18 @@ export class RtMenuItemComponent {
                         confirmDialogCodeState.loaded !== null ? of(confirmDialogCodeState.loaded) : from(loadConfirmDialog());
 
                     return code.pipe(
-                        mergeMap((dialog: Type<RtMenuConfirmDialogComponent>): Observable<boolean | undefined> =>
-                            this.#dialogService
+                        mergeMap((dialog: Type<RtMenuConfirmDialogComponent>): Observable<boolean | undefined> => {
+                            // Меню узнаёт об ожидании, когда окно встаёт, а не на нажатие: шторка меню
+                            // уезжает вместе с окном, и между ними не остаётся пустой страницы.
+                            this.#announceConfirm(true);
+
+                            return this.#dialogService
                                 .open<RtMenuConfirmDialogComponent, IRtMenu.ConfirmData, boolean>(dialog, {
                                     data,
                                     iconSet: this.#iconSetScope?.set() ?? null,
                                 })
-                                .afterClosed()
-                        ),
+                                .afterClosed();
+                        }),
                         // Сбой загрузки куска не убивает поток подтверждений: ошибка идёт приложению,
                         // а пункт отвечает «не подтверждено» и меню не остаётся в ожидании.
                         catchError((error: unknown): Observable<boolean | undefined> => {
@@ -365,16 +368,20 @@ export class RtMenuItemComponent {
         };
         // Открытие модалки и подписка на результат — в конструкторном стриме
         // (см. #confirmRequestSource); здесь только эмит данных модалки.
-        this.#announceConfirm(true);
         this.#confirmRequestSource.next(data);
     }
 
     /**
      * Панель меню узнаёт, что пункт ждёт ответа окна: закрытое меню держит пункт живым до ответа, и
      * подтверждённый выбор доходит до потребителя. Событие всплывает по странице — меню таблицы
-     * получает его так же, хотя пункт пришёл шаблоном приложения.
+     * получает его так же, хотя пункт пришёл шаблоном приложения. Конец ожидания говорится только после
+     * его начала: пункт, снесённый до прихода кода окна, меню ничего не сообщает.
      */
     #announceConfirm(pending: boolean): void {
+        if (pending === this.#announced) {
+            return;
+        }
+        this.#announced = pending;
         this.#elementRef.nativeElement.dispatchEvent(new CustomEvent<boolean>(RT_MENU_CONFIRM_EVENT, { bubbles: true, detail: pending }));
     }
 

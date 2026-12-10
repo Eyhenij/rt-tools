@@ -22,12 +22,12 @@ class BreakpointsStub {
 
 /** Окно подтверждения, ответ которого тест даёт сам. */
 class DialogStub {
-    public readonly answer: Subject<boolean> = new Subject<boolean>();
+    public readonly answer: Subject<boolean | undefined> = new Subject<boolean | undefined>();
     public opened: number = 0;
 
-    public open(): { afterClosed: () => Observable<boolean> } {
+    public open(): { afterClosed: () => Observable<boolean | undefined> } {
         this.opened++;
-        return { afterClosed: (): Observable<boolean> => this.answer };
+        return { afterClosed: (): Observable<boolean | undefined> => this.answer };
     }
 }
 
@@ -92,7 +92,7 @@ function pressConfirmItem(fixture: ComponentFixture<MenuSheetHostComponent>): vo
 }
 
 /** Окно отвечает и закрывается. */
-function answer(fixture: ComponentFixture<MenuSheetHostComponent>, confirmed: boolean): void {
+function answer(fixture: ComponentFixture<MenuSheetHostComponent>, confirmed: boolean | undefined): void {
     dialog.answer.next(confirmed);
     dialog.answer.complete();
     settle(fixture);
@@ -273,8 +273,8 @@ describe('RtMenuComponent — нижняя шторка', (): void => {
         openMenu(fixture);
 
         pressConfirmItem(fixture);
-        dialog.answer.complete();
-        settle(fixture);
+        // Окно, закрытое подложкой или Escape, отдаёт пустой ответ — так делает `RtDialogRef`.
+        answer(fixture, undefined);
 
         expect(fixture.componentInstance.removed).toBe(0);
         expect(document.querySelector('.rt-popover-sheet')).toBeNull();
