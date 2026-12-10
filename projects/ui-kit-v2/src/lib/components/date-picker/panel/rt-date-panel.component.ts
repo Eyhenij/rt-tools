@@ -368,7 +368,13 @@ export class RtDatePanelComponent {
             return;
         }
         if (this.applyOutside()) {
-            this.draftDay.set(this.today());
+            // Месяц ставится касанием, а не пересчётом от отмеченного дня: сегодняшний день мог быть
+            // отмечен и раньше, и тогда источник месяца не меняется, а человек уже пролистал прочь.
+            const today: string = this.today();
+            this.draftDay.set(today);
+            this.view.set('days');
+            this.shownMonth.set(today.slice(0, MONTH_LEN));
+            this.activeKey.set(today);
         } else {
             this.#emit(this.today());
         }

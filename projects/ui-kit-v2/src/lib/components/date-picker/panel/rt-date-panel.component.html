@@ -195,17 +195,23 @@
         }
     </div>
 
+    <!-- В шторке выбранная дата стоит над «Сегодня», а не в подвале шторки (кадр 9213:1859). -->
+    @if (sheet() && type() === 'date') {
+        <span rtElem="info" qa-dataid="date-panel-info" aria-live="polite">{{ sheetInfo() }}</span>
+    }
+
     @if (hasFooter()) {
         <div rtElem="footer">
             @switch (type()) {
                 @case ('date') {
                     <button
                         rtButton
+                        rtElem="today"
                         qa-dataid="date-panel-today"
                         theme="secondary"
-                        appearance="text"
-                        size="sm"
                         type="button"
+                        [appearance]="sheet() ? 'outlined' : 'text'"
+                        [size]="sheet() ? 'md' : 'sm'"
                         [label]="t().uiToday"
                         [attr.aria-label]="t().uiToday"
                         [disabled]="todayOff()"

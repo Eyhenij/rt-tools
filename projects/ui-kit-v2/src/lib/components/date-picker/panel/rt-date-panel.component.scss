@@ -239,8 +239,34 @@
         /* Календарь объявляет размер дня на корне своего блока, поэтому свойство ставится на сам
            узел календаря — унаследованное от панели корень календаря перекрыл бы. */
         &--sheet &__calendar {
-            --rt-calendar-day-size: var(--rt-date-panel-cell-size);
+            /* День квадратный во всю ширину: ширина календаря без шести зазоров, делённая на семь.
+               Узел календаря — контейнер по ширине, а `cqi` считается там, где размер дня читают его
+               клетки. Поэтому свойство нельзя регистрировать через `@property`: зарегистрированная
+               длина считалась бы на самом узле, вне контейнера. */
+            --rt-calendar-day-size: calc((100cqi - 6 * var(--rt-calendar-column-gap)) / 7);
+            --rt-calendar-day-number-size: var(--rt-text-md);
+            --rt-calendar-nav-size: var(--rt-date-panel-cell-size);
             --rt-calendar-six-weeks: 1;
+
+            container-type: inline-size;
+        }
+
+        /* Выбранная дата шторки стоит над «Сегодня»: строка справки, как в подвале шторки. */
+        &__info {
+            color: var(--rt-color-text-muted);
+            font-size: var(--rt-text-sm);
+            line-height: var(--rt-space-5);
+            text-align: center;
+        }
+
+        /* «Сегодня» шторки — outlined-кнопка на всю ширину. */
+        &--sheet &__today {
+            inline-size: 100%;
+        }
+
+        /* Под «Сегодня» до черты подвала шторки — тот же отступ, что над «Применить». */
+        &--sheet:not(&--with-time) {
+            padding-block-end: calc(var(--rt-space-2) + var(--rt-space-1));
         }
 
         &--sheet &__body {

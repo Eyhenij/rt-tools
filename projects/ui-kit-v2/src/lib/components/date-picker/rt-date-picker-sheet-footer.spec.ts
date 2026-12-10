@@ -57,8 +57,9 @@ function apply(fixture: TFixture): HTMLButtonElement {
     return node(fixture, 'date-picker-sheet-apply') as HTMLButtonElement;
 }
 
+/** Справка шторки: у даты без времени она стоит в панели над «Сегодня», у остальных — в подвале. */
 function info(fixture: TFixture): string {
-    return textOf(qa(fixture, 'date-picker-sheet-info'));
+    return textOf(qa(fixture, 'date-panel-info') ?? qa(fixture, 'date-picker-sheet-info'));
 }
 
 /** Значение поля, каким его видит человек: текст в поле. */
@@ -105,14 +106,15 @@ describe('RtDatePickerComponent — подвал шторки: главная к
     it('SC-UKV-1945 — дата без времени: «Дата не выбрана» и выключенная «Применить», касание дня отмечает его в той же строке', (): void => {
         const fixture: TFixture = field('date', '');
         openSheet(fixture);
-        const line: HTMLElement | null = node(fixture, 'date-picker-sheet-info');
+        const line: HTMLElement | null = node(fixture, 'date-panel-info');
 
+        expect(node(fixture, 'date-picker-sheet-info')).toBeNull();
         expect(info(fixture)).toBe('No date chosen');
         expect(apply(fixture).disabled).toBe(true);
 
         tapDay(fixture, '2026-09-20');
 
-        expect(node(fixture, 'date-picker-sheet-info')).toBe(line);
+        expect(node(fixture, 'date-panel-info')).toBe(line);
         expect(info(fixture)).toBe('20.09.2026');
         expect(apply(fixture).disabled).toBe(false);
         expect(sheetOpen(fixture)).toBe(true);
@@ -226,6 +228,17 @@ describe('RtDatePickerComponent — подвал шторки: главная к
         press(fixture, 'date-picker-sheet-apply');
 
         expect(written(fixture)).toBe('10.09.2026');
+    });
+
+    it('SC-UKV-2248 — у даты без времени выбранная дата стоит в панели над «Сегодня», подвал держит только «Применить»', (): void => {
+        const fixture: TFixture = field('date', '2026-09-27');
+        openSheet(fixture);
+        const line: HTMLElement = node(fixture, 'date-panel-info') as HTMLElement;
+
+        expect(textOf(qa(fixture, 'date-panel-info'))).toBe('27.09.2026');
+        expect(line.nextElementSibling?.contains(node(fixture, 'date-panel-today'))).toBe(true);
+        expect(line.closest('[qa-dataid="bottom-sheet-footer"]')).toBeNull();
+        expect(node(fixture, 'date-picker-sheet-info')).toBeNull();
     });
 
     it('SC-UKV-1984 — «Сегодня» отмечает сегодняшний день, «Применить» его пишет', (): void => {
