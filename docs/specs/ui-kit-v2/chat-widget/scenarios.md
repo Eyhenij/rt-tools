@@ -206,9 +206,10 @@ Covered: `projects/ui-kit-v2/src/rich-editor/lib/components/chat-widget/rt-chat-
 
 ### SC-UKV-2248 — outside the widget a reply keeps its own width
 
-Given a plain and a messenger conversation of `rt-chat` outside the widget
+Given a plain conversation of `rt-chat` outside the widget in a thread wider than 600 pixels, and a
+messenger one on a phone
 When a person reads a reply longer than one line
-Then the plain reply takes 80% of the thread and no more than 480 pixels, the messenger one 85% and
-no more than 320, as before the widget got its own limit
+Then the plain reply is 480 pixels wide, and the messenger one takes 85% of the thread, as before the
+widget got its own limit
 
 Covered: `apps/message-bus-admin-e2e/src/chat-section.spec.ts`, `apps/auth-example-e2e/src/layout.spec.ts`.
