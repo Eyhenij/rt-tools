@@ -219,7 +219,26 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 Given a step whose check counts the steps not begun in the progress, measured while one step was not begun
 And the task folder taken apart after every step was marked done
 When the final rerun runs
-Then the step matches: its check reads the progress before the commit that marked the step done
+Then the step matches: its check reads the marks as they stood before the commit that marked the step done
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2560 — the rerun sees a line written in the commit of the mark
+
+Given a step whose check reads a line of the progress written in the commit that marks the step done
+And the task folder taken apart
+When the final rerun runs, and when `step` measures that step alone
+Then the step matches
+And a step that the progress before the mark lacks is read as not begun
+
+Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
+
+### SC-AK-2561 — the rerun reads the last form of a recorded line
+
+Given a step whose check reads a line of the progress
+And a commit after the mark that rewrites the line, or removes it
+When the final rerun runs on the folder taken apart
+Then the check reads the rewritten line, and a removed line is not brought back
 
 Covered: `projects/agent-kit/tests/task-flow-script-recheck.test.sh`.
 

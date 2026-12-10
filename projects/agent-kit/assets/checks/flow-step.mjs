@@ -61,14 +61,18 @@ const versionsOf = (source, path) =>
 
 const doneLine = (number) => new RegExp(`^\\s*-\\s+\\[x\\]\\s+${number.replace('.', '\\.')}\\s`, 'm');
 
+const STEP_MARK = /^(\s*-\s+\[)([ x>])(\]\s+(\d+\.\d+)\s)/gm;
+
 /**
- * The progress as step `number` saw it: the version before the first one marking it done, with the
- * replacements of `latest` (the last version has every step done). With no such version, `latest`.
+ * The progress step `number` is rerun on: `latest`, with the marks of the steps as they stood before
+ * the first version marking it done; a step that version lacks is not begun. With no such version, `latest`.
  */
 export function progressOfStep(versions, latest, number) {
     const first = versions.findIndex((text) => text !== null && doneLine(number).test(text));
-    const chosen = (first > 0 && versions[first - 1]) || latest;
-    return chosen === latest ? chosen : withReplacements(chosen, latest);
+    const before = first > 0 && versions[first - 1];
+    if (!before || !latest) return latest;
+    const marks = new Map([...before.matchAll(STEP_MARK)].map((m) => [m[4], m[2]]));
+    return latest.replace(STEP_MARK, (_, open, mark, rest, step) => `${open}${marks.get(step) ?? ' '}${rest}`);
 }
 
 /** The move of a step on a taken-apart folder whose fix lies in the folder: the revert of its taking-apart. */
@@ -161,21 +165,6 @@ export function changedSincePlan(git, plan, read = readFile) {
 export function replacedCheck(progressText, number, step) {
     const last = replacementsOf(progressText).filter((one) => one.number === number).at(-1);
     return last ? { command: last.command, expected: last.expected, replaced: true } : { command: step.command, expected: step.expected, replaced: false };
-}
-
-/**
- * The progress text `text` with its replacement lines swapped for those of `latest`, the last
- * version of the progress in the history. A replacement is the owner's decision about a check, not
- * a part of the work the check measures: it holds on every version the rerun uses. A line the last
- * version no longer carries stays away, and a step replaced twice keeps the later line.
- */
-export function withReplacements(text, latest) {
-    let kept = `\n${String(text ?? '').replace(/\r/g, '')}\n`;
-    for (const { raw } of replacementsOf(text)) kept = kept.replace(`\n${raw}\n`, '\n');
-    kept = kept.slice(1, -1);
-    const added = [...new Map(replacementsOf(latest).map((one) => [one.number, one.line])).values()];
-    if (added.length === 0) return kept;
-    return `${kept.replace(/\n*$/, '\n')}\n${added.join('\n')}\n`;
 }
 
 /** The signs of a failed network in what a check printed. */

@@ -437,7 +437,7 @@ Covered: `projects/agent-kit/tests/plan-window-last.test.sh`.
 
 Given a progress with a replacement of a step check over two lines, and a line without the arrow
 When `step` measures the step, the rerun takes the replacements of the last progress, and the guard of the course of work judges the new item
-Then the two-line replacement is measured and kept as one line, and the guard judges it whole. The line without the arrow is no replacement: the step runs the check of the plan
+Then the two-line replacement is measured and kept whole, and the guard judges it whole. The line without the arrow is no replacement: the step runs the check of the plan
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/plan-revised.test.sh`.
 
