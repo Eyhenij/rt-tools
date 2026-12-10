@@ -1,0 +1,31 @@
+<rt-chat-widget
+    glyph="ico-support"
+    signInPrompt
+    qa-dataid="kc-support-widget"
+    [open]="store.open()"
+    [launcher]="!narrow()"
+    [view]="view()"
+    [loading]="loading()"
+    [unread]="store.unread()"
+    [status]="texts.status"
+    [confirmEmail]="confirmEmail()"
+    [quickQuestions]="questions"
+    [messages]="messages()"
+    [sending]="store.sending()"
+    [submitBlocked]="store.captchaToken() === ''"
+    [intakeFailed]="letterFailed()"
+    [captchaError]="captchaError()"
+    (openChange)="store.show($event)"
+    (submitIntake)="store.sendLetter($event)"
+    (send)="store.sendMessage($event.text)"
+    (ask)="store.sendMessage($event.text)"
+    (retryMessage)="resend($event)"
+    (signIn)="signIn()"
+    (retry)="store.start()">
+    <ng-template rtChatWidgetCaptcha>
+        <!-- The check loads its script, so it waits for the window: most people come to sign in -->
+        @if (opened()) {
+            <rt-kc-support-captcha />
+        }
+    </ng-template>
+</rt-chat-widget>

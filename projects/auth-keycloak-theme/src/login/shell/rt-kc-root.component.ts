@@ -4,13 +4,19 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 import { IRtSelect, RtDotFieldComponent, RtSelectComponent, RtThemeToggleComponent } from '@rt-tools/ui-kit-v2';
 
-import { KC_CONTEXT, KC_PAGE, TKcContext } from '../kc-context';
+import { KC_CONTEXT, KC_PAGE, TKcContext, TKcPageId } from '../kc-context';
 import { KC_MESSAGES, TKcMessages } from '../kc-i18n';
 import { languageNameOf } from '../kc-language-name';
 import { loadPageScripts } from '../kc-page-scripts';
 import { IKcRealmLogo, realmLogoOf } from '../kc-realm-logo';
+import { RtKcSupportButtonComponent } from '../support/rt-kc-support-button.component';
+import { RtKcSupportComponent } from '../support/rt-kc-support.component';
+import { supportSettingsOf } from '../support/kc-support-settings';
 
 const BEM_BLOCK: string = 'rt-kc-root';
+
+/** The pages a person enters by: the support chat stands on these alone. */
+const CHAT_PAGES: readonly TKcPageId[] = ['login.ftl', 'register.ftl'];
 
 /** A language of the realm as Keycloak lists it: the tag, the name and the page in that language. */
 interface IKcLanguage {
@@ -31,6 +37,8 @@ interface IKcLanguage {
         BlockDirective,
         ElemDirective,
         RtDotFieldComponent,
+        RtKcSupportButtonComponent,
+        RtKcSupportComponent,
         RtSelectComponent,
         RtThemeToggleComponent,
     ],
@@ -45,6 +53,10 @@ export class RtKcRootComponent {
     protected readonly page: Type<unknown> = inject(KC_PAGE);
     protected readonly realmName: string = this.#context.realm.displayName || this.#context.realm.name;
     protected readonly logo: IKcRealmLogo | null = realmLogoOf(this.#context.realm.displayNameHtml ?? '', this.realmName);
+
+    /** The chat is loaded apart from the page, and only where its settings are set. */
+    protected readonly chat: boolean =
+        CHAT_PAGES.includes(this.#context.pageId) && supportSettingsOf(this.#context.properties, this.#context.realm.name) !== null;
 
     readonly #doc: Document = inject(DOCUMENT);
     readonly #languages: readonly IKcLanguage[] = this.#i18n.enabledLanguages;

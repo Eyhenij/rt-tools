@@ -47,6 +47,8 @@ const PRIVATE_NODES: string = [
     '[qa-dataid="kc-message"]',
     '[qa-dataid="kc-title"]',
     '[qa-dataid="kc-info-summary"]',
+    // The window of the support chat: its conversation and the address the person left.
+    'rt-kc-support',
     '#kc-attempted-username',
     '.pf-c-alert',
 ].join(', ');

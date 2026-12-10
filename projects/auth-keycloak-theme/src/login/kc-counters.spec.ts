@@ -173,6 +173,19 @@ describe('startCounters', () => {
         document.body.innerHTML = '';
     });
 
+    it('SC-AUTH-163 — the support chat is hidden from Webvisor whole, and its fields record no key', async () => {
+        startCounters(window, pageOf('login.ftl', { metrika: METRIKA }));
+        const chat: HTMLElement = document.createElement('rt-kc-support');
+        chat.innerHTML = '<input /><textarea></textarea>';
+        document.body.appendChild(chat);
+        // The page draws the chat after the counters start; the watch marks it on the next turn.
+        await Promise.resolve();
+
+        expect(chat.classList.contains('ym-hide-content')).toBe(true);
+        expect(chat.querySelectorAll('.ym-disable-keys')).toHaveLength(2);
+        chat.remove();
+    });
+
     it('SC-AUTH-110 — every field carries the class by which Webvisor records none of its keys', () => {
         document.body.innerHTML = '<form><input name="username" /><input type="password" name="password" /><textarea></textarea></form>';
         startCounters(window, pageOf('login.ftl', { metrika: METRIKA }));
