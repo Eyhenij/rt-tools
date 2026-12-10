@@ -23,6 +23,7 @@ an empty binding; named second is the same config by the line it gets into the i
 - **The storage lies on a named volume, not inside a container.** — `docker-compose.prod.yml:volumes`
 - **The containers come up by themselves after a restart of the node.** — `docker-compose.prod.yml:restart`
 - **The dump is taken and loaded by one command each.** — `deploy/dump.sh:DUMPS`
+- **The dump of the intake goes into the database service of its composition.** — `deploy/dump.sh:SERVICES` — the service is chosen by `side`; scenario SC-MB-461
 - **A loaded dump brings back both the digest and the validity of the issued tokens.** — `deploy/dump.sh:compose`
 - **The loading of a dump is checked on a one-off database next to it, not on the live one.** — `deploy/dump.sh:probe` — the fingerprint is counted by `fingerprint`, the name of the one-off database is `PROBE_NAME`; scenario SC-MB-95
 - **The dump is taken by a schedule once a day, and the schedule is set by the rollout.** — `.github/workflows/deploy.yml:crontab` — the line of the schedule lies in `deploy/dump.crontab`; scenario SC-MB-286

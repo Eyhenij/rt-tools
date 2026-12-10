@@ -4,7 +4,7 @@ kind: pattern
 rule: testing
 description: Pattern of rule testing. Load when editing and running end-to-end tests in any end-to-end suite of the tree (apps/*-e2e) — what an end-to-end test closes, ready-made run commands, a stand from the production build behind real nginx, test switches. Not for unit tests — that is pattern testing-unit.
 ---
-<!-- rt-kit v0.44.0 · patterns/testing-e2e.md · 99f3ebdd1249 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · patterns/testing-e2e.md · 51cd58880287 · правится надстройкой, не здесь -->
 
 # End-to-end tests
 
@@ -201,8 +201,10 @@ pnpm exec nx run message-bus-admin-e2e:e2e # raises its own stand and takes it d
 pnpm run serve:stand                       # the same stand for looking by eye: 3310 and 4310, its own seeded database
 ```
 
-The stand raises the receiver, the admin panel and the database for itself: it takes no working
-ports, and the run does not touch the data of the working database. The suite takes the admin
+The stand raises the receiver, the admin panel and the database for itself, and the run does not touch
+the data of the working database. Its database lies in the container of the working one, on the port 55432.
+`E2E_DB_PORT` moves the port only where another copy holds it: with the database of this copy up, it would
+take the port from the working receiver. The suite takes the admin
 panel address from `E2E_ADMIN_PORT` and the receiver one from `E2E_API_PORT`; the defaults stand
 in `apps/message-bus-admin-e2e/stand/stand.mjs`.
 

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/git-workflow.github.md · ac0816e36087 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · pitfalls/git-workflow.github.md · 99808ecf5b34 · правится надстройкой, не здесь -->
 # Delivery — cold part
 
 Pitfalls: traps already stepped on in a tree on GitHub. Loaded not with the rule but on demand —
@@ -107,7 +107,8 @@ The rule is `git-workflow`; the articles that hold the law stand there.
   which is why the audit line names reading the run first.
 - **The same merge of the base done a third time in one session stops the work.**
   Branches that append a line to the same list drop each other into a conflict at every merge,
-  and merging the base round after round is a fix of the symptom. On the third round the cause is
+  and merging the base round after round is a fix of the symptom, which the law on work conduct
+  forbids. On the third round the cause is
   named and the owner is asked, instead of a fourth round.
 - **An empty file sent as the PR body wipes the description of the work whole.** That is how an
   edit of the body assembled by a chain went: a change into the temporary files directory took

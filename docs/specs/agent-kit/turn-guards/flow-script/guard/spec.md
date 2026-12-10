@@ -40,8 +40,8 @@ There is no interface: the guard answers the agent with a refusal or stays silen
 - **The description, its measurers and sources and the engine are edited only in a task whose approved plan names their path in a footprint row marked «(правится)».**
 - **While a merge of a reviewed base runs, a side of a conflict block is taken in a guarded file without a plan.**
 - **The owner's last word is a message the owner typed or the options the owner chose in a menu.**
-- **A plan with no approval mark is refused a check whose form hides its result, when it is written.**
-- **A plan with no approval mark is refused a decision that is not complete, and all it lacks is named at once.**
+- **A plan with no mark that holds the text is refused a check whose form hides its result, when it is written.**
+- **A plan with no mark that holds the text is refused a decision that is not complete, and all it lacks is named at once.**
 - **The decision is a table of nine rows, or one line with the reason there is none.**
 - **The guard lets a call through when the engine is absent, fails or prints nothing.**
 - **Every hook that limits its engine refuses a call that outlived the limit.** An engine that ran
@@ -64,8 +64,10 @@ input form. The plan of an epic is not judged.
 ## Contract
 
 The hook is called before Edit, Write, MultiEdit and a shell command with the input of the agent on
-stdin. It hands the input to `task-flow-script.mjs guard`, which prints the reason of a refusal or
-nothing; the hook turns a reason into a refusal of the call and stays silent otherwise.
+stdin. It hands the input to `rt-kit guard <engine>`, and to `task-flow-script.mjs guard` with no
+binary; either prints the reason of a refusal or nothing, and the hook turns a reason into a refusal
+of the call and stays silent otherwise. The binary hands the state-line edit, a broken step run and a
+description of the tree's own to the engine: subdomain `decide-binary`.
 
 ### Refusal codes
 
@@ -175,3 +177,5 @@ None.
   the dispatcher refuse it now; scenario SC-AK-2043.
 - 2026-11-26 — task RT-3691: while a merge of a reviewed base runs, a side of a conflict block is
   taken in a guarded file without a plan; scenario SC-AK-2016.
+- 2026-12-06 — task RT-3960: the write of a plan is judged while no mark holds its text; a mark file alone
+  lifts nothing; scenario SC-AK-2405.

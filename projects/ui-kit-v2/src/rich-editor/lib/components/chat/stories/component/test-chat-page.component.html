@@ -98,18 +98,18 @@
                         }
                     </ng-template>
                     <ng-template rtChatMessageButtons>
-                        <rt-icon-button icon="reply" variant="ghost" size="sm" ariaLabel="Ответить" />
+                        <rt-icon-button glyph="reply" variant="ghost" size="sm" ariaLabel="Ответить" />
                     </ng-template>
                     <ng-template rtChatMessageActions>
-                        <rt-menu-item icon="reply" label="Ответить" />
-                        <rt-menu-item icon="copy" label="Скопировать текст" />
+                        <rt-menu-item glyph="reply" label="Ответить" />
+                        <rt-menu-item glyph="copy" label="Скопировать текст" />
                     </ng-template>
                     <ng-template rtChatHeaderActions>
                         <div style="display: flex; gap: 0.25rem">
-                            <rt-icon-button icon="calendar-plus" variant="ghost" size="sm" ariaLabel="Завести бронь" />
-                            <rt-menu icon="ellipsis-v" triggerSize="sm" ariaLabel="Действия с перепиской">
+                            <rt-icon-button glyph="calendar-plus" variant="ghost" size="sm" ariaLabel="Завести бронь" />
+                            <rt-menu glyph="ellipsis-v" triggerSize="sm" ariaLabel="Действия с перепиской">
                                 <ng-template rtMenuContent>
-                                    <rt-menu-item icon="box" label="Перенести в архив" />
+                                    <rt-menu-item glyph="box" label="Перенести в архив" />
                                 </ng-template>
                             </rt-menu>
                         </div>
@@ -118,7 +118,7 @@
                         <rt-icon-button
                             rtPopoverTrigger="click"
                             qa-dataid="story-quick-replies"
-                            icon="bolt"
+                            glyph="bolt"
                             variant="ghost"
                             size="sm"
                             iconColor="muted"
@@ -127,7 +127,7 @@
                             [rtPopoverPositions]="quickRepliesPositions" />
                     </ng-template>
                     <ng-template rtChatComposerTools>
-                        <rt-icon-button icon="clock" variant="ghost" size="sm" iconColor="muted" ariaLabel="Отправить позже" />
+                        <rt-icon-button glyph="clock" variant="ghost" size="sm" iconColor="muted" ariaLabel="Отправить позже" />
                     </ng-template>
                 </rt-chat>
             </ng-template>

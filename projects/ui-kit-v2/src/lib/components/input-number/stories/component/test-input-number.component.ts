@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
 
 import { RtInputNumberComponent } from '../../rt-input-number.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -12,7 +12,7 @@ import { IRtIcon } from '../../../icon/rt-icon.model';
     selector: 'app-input-number',
     template: `
         <rt-input-number
-            [iconLeft]="iconLeft"
+            [startGlyph]="iconLeft"
             [prefix]="prefix"
             [placeholder]="placeholder"
             [min]="min"

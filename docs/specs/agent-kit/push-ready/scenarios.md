@@ -38,10 +38,15 @@ Covered: `projects/agent-kit/tests/push-ready.test.sh`.
 
 ### SC-AK-1994 — the folder that cannot be taken apart
 
-Given a step not done, an untouched footprint, a plan edited after its commit, a step with no mark of the
-engine, or a folder with no plan
+Given a step not done, an untouched footprint, a step with no mark of the engine, or a folder with no plan
 When the set runs ahead
 Then the run ends with 3 and names that reason; two reasons are two lines
+
+A committed edit of plan.md or of the grill names nothing.
+
+Given an untouched footprint and a decision that lifts its path with a reason
+When the set runs ahead
+Then the path holds nothing; a lift without a reason holds as before
 
 Given a folder with every step done and no approval mark on the machine
 When the set runs ahead

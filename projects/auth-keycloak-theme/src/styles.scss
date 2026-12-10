@@ -129,8 +129,9 @@ body {
  * The text of the address confirmation stands on the axis of the card, under the title, the way the
  * login form stands. Its lines are balanced, so an address at the end of a sentence moves to the
  * next line whole together with a few words instead of hanging alone; it breaks inside only when it
- * does not fit the card at all. The other pages keep their text at the left edge: a reset
- * instruction and a list of actions read worse centred.
+ * does not fit the card at all. The logout page sets its one sentence here too, under its centred
+ * title and button. The other pages keep their text at the left edge: a reset instruction and a list
+ * of actions read worse centred.
  */
 .login__text--centered {
     text-align: center;

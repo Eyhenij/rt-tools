@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.44.0 · checks/board-folders.mjs · 5bada77e52d5 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/board-folders.mjs · 694a18a2b7ef · правится надстройкой, не здесь
 /**
  * Task branches that have not carried their folder in by a single commit — a part of the work queue
  * audit.
@@ -10,28 +10,8 @@
  */
 import { execFileSync } from 'node:child_process';
 
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-
-// The folders are read from the disk, not from the work queue: the module is common to every hosting.
-import { numberFromTaskDir, taskDirs } from './board-task-dirs.mjs';
+import { TASK_KEY, numberFromTaskDir, taskDirs } from './board.mjs';
 import { CONFIG, ROOT } from './rt-kit-checks.config.mjs';
-
-const TASK_KEY = CONFIG.board?.taskKey ?? '';
-
-/**
- * A tree whose task folders live in the working copy (`flow.taskFolder: "workcopy"` of the tree
- * config) keeps them outside the index and out of every branch by design: neither check below has
- * anything to ask of it. The config is read here, not through the profile module of the engine: the
- * audit is laid out without the engine.
- */
-function workcopy() {
-    try {
-        return JSON.parse(readFileSync(join(ROOT, '.claude', 'rt-kit.json'), 'utf8')).flow?.taskFolder === 'workcopy';
-    } catch {
-        return false;
-    }
-}
 
 /**
  * Does the branch name itself the branch of an epic.
@@ -93,7 +73,6 @@ function namesItselfEpic(git, branch) {
  */
 export function checkBranchFolders(report, mainBranch) {
     const git = (args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
-    if (workcopy()) return;
 
     let branches;
     try {
@@ -144,7 +123,6 @@ export function checkBranchFolders(report, mainBranch) {
  * commit, and a line about it would ask for what is already done.
  */
 export function checkUntrackedFolders(report) {
-    if (workcopy()) return;
     let tracked;
     try {
         tracked = execFileSync('git', ['ls-files', '-z', '--', CONFIG.tasksDir], {

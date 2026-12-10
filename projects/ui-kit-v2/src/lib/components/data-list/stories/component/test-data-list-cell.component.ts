@@ -13,8 +13,8 @@ import {
 import { IFilterModel, IPageModel, ISortModel, TNullable } from '@rt-tools/utils';
 
 import { RtDataTableConfigService } from '../../../data-table/rt-data-table-config.service';
-import { IRtInput } from '../../../input/rt-input.model';
-import { IRtDataTable } from '../../../data-table/rt-data-table.model';
+import { IRtInput } from '../../../../models';
+import { IRtDataTable } from '../../../data-table-model';
 import { ITestDataTableRow } from '../../../data-table/stories/component/test-data-table.rows';
 import { RtDataListComponent } from '../../rt-data-list.component';
 import { RtDataListSelectorsDirective } from '../../rt-data-list-selectors.directive';

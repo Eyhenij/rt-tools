@@ -64,7 +64,8 @@ export function noteEnds(record, store) {
 /** The end of every background call: its report, or its notice where it has none. */
 export const endsOf = ({ notices, reports }) => new Map([...notices, ...reports]);
 
-const REVIEW = new Set(['qa-engineer', 'product-strategist', 'goal-critic']);
+/** The review roles of the task delivery loop; their launches mark the rounds, their money is the share of review. */
+export const REVIEW_ROLES = new Set(['qa-engineer', 'product-strategist', 'goal-critic']);
 const APART = 3 * 60_000;
 
 /** Reviewer launches of a branch in groups, each with its start, its end and whether it holds tests. */
@@ -90,7 +91,7 @@ function marksOf(calls, from, to) {
     };
     for (const [id, { name, command, role, at, done, branch }] of calls) {
         if (!branch || at < from || at > to) continue;
-        if (name === 'Agent' && REVIEW.has(role)) of(branch).launches.push({ id, at, role });
+        if (name === 'Agent' && REVIEW_ROLES.has(role)) of(branch).launches.push({ id, at, role });
         if (runsSet(command)) of(branch).sets.push(at);
         if (opensPr(command)) of(branch).pr = Math.max(of(branch).pr ?? 0, done);
     }
@@ -118,12 +119,17 @@ function boundsOf({ launches, sets, pr }, ends) {
     return { single: !second, bounds: [...read, first.start, ...rounds, set, pr].map((at) => (high = Math.max(high, at))) };
 }
 
+/** The step a moment of a branch falls into by its bounds; after the last bound it is the last step. */
+export function stepAt(bounds, at) {
+    const index = bounds.findIndex((bound) => at <= bound);
+    return index === -1 ? STEPS.length - 1 : index;
+}
+
 /** The minutes of one branch by step, and of every step by category. */
 function rowOf(branch, gaps, bounds) {
-    const row = { branch, minutes: STEPS.map(() => 0), kinds: STEPS.map(() => ({})) };
+    const row = { branch, bounds, minutes: STEPS.map(() => 0), kinds: STEPS.map(() => ({})) };
     for (const { kind, to, hours } of gaps) {
-        const index = bounds.findIndex((bound) => to <= bound);
-        const step = index === -1 ? STEPS.length - 1 : index;
+        const step = stepAt(bounds, to);
         row.minutes[step] += hours * 60;
         row.kinds[step][kind] = (row.kinds[step][kind] ?? 0) + hours * 60;
     }
@@ -148,19 +154,19 @@ export function stepsOf({ gaps, calls, ends, from, to, takes }) {
         const { bounds, lacks, single } = boundsOf(mark, ends);
         open += mark.launches.filter(({ id }) => !ends.has(id)).length;
         if (bounds) (single ? singles : rows).push(rowOf(branch, branchGaps, bounds));
-        else left.push({ lacks, hours: branchGaps.reduce((total, { hours }) => total + hours, 0) });
+        else left.push({ branch, lacks, hours: branchGaps.reduce((total, { hours }) => total + hours, 0) });
     }
     return { rows, singles, left, open };
 }
 
-const median = (values) => {
+export const median = (values) => {
     const sorted = [...values].sort((a, b) => a - b);
     const middle = sorted.length >> 1;
     if (sorted.length === 0) return 0;
     return sorted.length % 2 === 1 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
 };
 
-const sum = (values) => values.reduce((a, b) => a + b, 0);
+export const sum = (values) => values.reduce((a, b) => a + b, 0);
 const tenth = (value) => Math.round(value * 10) / 10;
 
 /** The median of every step over the rows and the mean minutes of its categories. */

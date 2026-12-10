@@ -10,7 +10,7 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 ```html
 <rt-toggle-switch ariaLabel="Уведомления" [formControl]="notify" />
 <rt-toggle-switch label="Уведомления" [formControl]="notify" />
-<rt-toggle-switch size="md" iconOff="ico-notificationOff" iconOn="ico-notification" [formControl]="notify" />
+<rt-toggle-switch size="md" offGlyph="ico-notificationOff" onGlyph="ico-notification" [formControl]="notify" />
 
 <rt-counter-row label="Уведомления">
     <rt-toggle-switch ariaLabel="Уведомления" [formControl]="notify" />
@@ -100,16 +100,18 @@ import { Meta, Title } from '@storybook/addon-docs/blocks';
 
 ## Входы
 
-| вход        | тип                    | умолчание       |
-| ----------- | ---------------------- | --------------- |
-| `inputId`   | `string \| null`       | `null`          |
-| `ariaLabel` | `string \| null`       | `null`          |
-| `label`     | `string \| null`       | `null`          |
-| `size`      | `'sm' \| 'md' \| 'lg'` | `'sm'`          |
-| `iconOff`   | `IRtIcon.Name \| null` | `null`          |
-| `iconOn`    | `IRtIcon.Name \| null` | `null`          |
-| `disabled`  | `boolean`              | `false`         |
-| `radius`    | `TRtRadius \| null`    | `null` → `full` |
+| вход        | тип                                                                             | умолчание       |
+| ----------- | ------------------------------------------------------------------------------- | --------------- |
+| `inputId`   | `string \| null`                                                                | `null`          |
+| `ariaLabel` | `string \| null`                                                                | `null`          |
+| `label`     | `string \| null`                                                                | `null`          |
+| `size`      | `'sm' \| 'md' \| 'lg'`                                                          | `'sm'`          |
+| `offGlyph`  | `string \| null`                                                                | `null`          |
+| `onGlyph`   | `string \| null`                                                                | `null`          |
+| `iconOff`   | `IRtIcon.Name \| null` — устарел: задайте `offGlyph`; снимается задачей RT-3836 | `null`          |
+| `iconOn`    | `IRtIcon.Name \| null` — устарел: задайте `onGlyph`; снимается задачей RT-3836  | `null`          |
+| `disabled`  | `boolean`                                                                       | `false`         |
+| `radius`    | `TRtRadius \| null`                                                             | `null` → `full` |
 
 ## Выходы
 

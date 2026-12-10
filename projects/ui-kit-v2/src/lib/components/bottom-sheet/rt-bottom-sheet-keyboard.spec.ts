@@ -1,4 +1,24 @@
+import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ComponentFixture } from '@angular/core/testing';
+
+import { createRtFixture, qa } from '../../../testing/rt-kit-testing';
 import { IRtSheetKeyboardBox, rtSheetKeyboardBox, rtWatchSheetKeyboard } from './rt-bottom-sheet-keyboard';
+import { RtBottomSheetComponent } from './rt-bottom-sheet.component';
+
+/** Шторка с полем поиска и главным действием в подвале — как шторка Select с поиском. */
+@Component({
+    selector: 'rt-bottom-sheet-keyboard-host',
+    template: `
+        <rt-bottom-sheet [open]="true">
+            <h2 sheetHeader>Исполнитель</h2>
+            <input qa-dataid="search" />
+            <button sheetPrimary type="button" qa-dataid="apply">Применить</button>
+        </rt-bottom-sheet>
+    `,
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [RtBottomSheetComponent],
+})
+class KeyboardHostComponent {}
 
 /** Видимая область окна, какой её отдаёт браузер: высота, сдвиг и события смены. */
 class FakeViewport extends EventTarget {
@@ -51,5 +71,23 @@ describe('Шторка — место над экранной клавиатур
         rtWatchSheetKeyboard(fakeWindow(null), (box: IRtSheetKeyboardBox | null): number => seen.push(box))();
 
         expect(seen).toEqual([]);
+    });
+
+    it('SC-UKV-1989 — с клавиатурой шторка встаёт в место над ней, и подвал с «Применить» стоит в той же панели', (): void => {
+        const viewport: FakeViewport = new FakeViewport();
+        viewport.height = window.innerHeight - 300;
+        Object.defineProperty(window, 'visualViewport', { configurable: true, value: viewport });
+        const fixture: ComponentFixture<KeyboardHostComponent> = createRtFixture(KeyboardHostComponent);
+        const host: HTMLElement = (fixture.nativeElement as HTMLElement).querySelector('rt-bottom-sheet') as HTMLElement;
+
+        (qa(fixture, 'search')?.nativeElement as HTMLElement).dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        fixture.detectChanges();
+        Reflect.deleteProperty(window, 'visualViewport');
+
+        expect(host.classList).toContain('rt-bottom-sheet--keyboard');
+        expect(host.style.getPropertyValue('--rt-bottom-sheet-keyboard-height')).toBe(`${window.innerHeight - 300}px`);
+        expect((qa(fixture, 'apply')?.nativeElement as HTMLElement).closest('.rt-bottom-sheet__panel')).toBe(
+            qa(fixture, 'bottom-sheet-panel')?.nativeElement
+        );
     });
 });

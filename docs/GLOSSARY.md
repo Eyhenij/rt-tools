@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · docs/GLOSSARY.md · e1433161f383 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · docs/GLOSSARY.md · aa71f9760692 · правится надстройкой, не здесь -->
 # Project glossary
 
 Words that mean something definite in this tree. Read before writing a spec, a rule, a comment,
@@ -47,9 +47,9 @@ sections through the override; they merge here by heading, and a package edit do
 - **Task** — a unit of work in the work queue. Created before the branch, and its number stands in the branch name and in the PR title
 - **PR** — the request to merge: the same name as the task, turned into what was done. Not called a report or a pull request, neither in files nor in conversation
 - **Work queue** — the board where the state of every task is visible. It does not see branches
-- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive. In a `workcopy` tree (`flow.taskFolder`) it never enters the history and is taken apart by removal from disk
+- **Task folder** — one piece of work from grill to merge: the grill of the request, the plan, the progress. Dies with the merge: it is taken apart, and what explains a decision moves to the archive
 - **Grill** — questioning the owner before the first edit. Written in the owner's words and never rewritten afterwards
-- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Not edited after it is written; the result is checked against it at acceptance
+- **Plan** — a file of the task folder: the task footprint and the stages with readiness signs. Its text is plan.md of its last commit; an edit is a commit that the owner approves again. The result is checked against it at acceptance
 - **Progress** — a file of the task folder: "Where we stand", decisions along the way with reasons, session entries. The only place where done work is marked. Not called a log
 - **Work state** — the unit by which work is conducted: each has a named entry, a mandatory action and an exit. Measured by the flow script from the branch, the task folder and the host; the line in the "Where we stand" section of the progress mirrors it and never stands ahead of it
 - **Task footprint** — a section of the plan: which specs, laws, rules and parts of the code the work touches

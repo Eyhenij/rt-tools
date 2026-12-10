@@ -79,23 +79,24 @@
 что стоит в объявлении строки CDK: разбирать внутренности CDK ради их числа дороже, чем назвать
 список входом.
 
-| вход                                | тип                           | умолчание     |
-| ----------------------------------- | ----------------------------- | ------------- |
-| `columns`                           | `ReadonlyArray<string>`       | `[]`          |
-| `columnsConfig`                     | `ReadonlyArray<ColumnConfig>` | `[]`          |
-| `tableId`                           | `string \| null`              | `null`        |
-| `density`                           | `'default' \| 'compact'`      | `'default'`   |
-| `cards`                             | `boolean`                     | `true`        |
-| `clickable`                         | `boolean`                     | `false`       |
-| `loading` / `fetching`              | `boolean`                     | `false`       |
-| `skeletonRows`                      | `number`                      | 5             |
-| `emptyMessage` / `emptyDescription` | `string` / `string \| null`   | `''` / `null` |
-| `emptyIcon`                         | `IRtIcon.Name \| null`        | `'inbox'`     |
-| `error` / `errorDescription`        | `string \| null` / `string`   | `null` / `''` |
-| `showRowActions`                    | `boolean`                     | `false`       |
-| `showFilters`                       | `boolean`                     | `false`       |
-| `filters`                           | `ReadonlyArray<IFilterModel>` | `[]`          |
-| `sort`                              | `ISortModel<string> \| null`  | `null`        |
+| вход                                | тип                                                                               | умолчание     |
+| ----------------------------------- | --------------------------------------------------------------------------------- | ------------- |
+| `columns`                           | `ReadonlyArray<string>`                                                           | `[]`          |
+| `columnsConfig`                     | `ReadonlyArray<ColumnConfig>`                                                     | `[]`          |
+| `tableId`                           | `string \| null`                                                                  | `null`        |
+| `density`                           | `'default' \| 'compact'`                                                          | `'default'`   |
+| `cards`                             | `boolean`                                                                         | `true`        |
+| `clickable`                         | `boolean`                                                                         | `false`       |
+| `loading` / `fetching`              | `boolean`                                                                         | `false`       |
+| `skeletonRows`                      | `number`                                                                          | 5             |
+| `emptyMessage` / `emptyDescription` | `string` / `string \| null`                                                       | `''` / `null` |
+| `emptyGlyph`                        | `string \| null` — `''` убирает иконку заглушки                                   | `null`        |
+| `emptyIcon`                         | `IRtIcon.Name \| null` — устарел: задайте `emptyGlyph`; снимается задачей RT-3836 | `'inbox'`     |
+| `error` / `errorDescription`        | `string \| null` / `string`                                                       | `null` / `''` |
+| `showRowActions`                    | `boolean`                                                                         | `false`       |
+| `showFilters`                       | `boolean`                                                                         | `false`       |
+| `filters`                           | `ReadonlyArray<IFilterModel>`                                                     | `[]`          |
+| `sort`                              | `ISortModel<string> \| null`                                                      | `null`        |
 
 Выходы: `sortChange`, `filtersChange`, `retry`.
 

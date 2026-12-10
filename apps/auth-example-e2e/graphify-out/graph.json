@@ -9,7 +9,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 0,
+      "community": 2,
       "norm_label": "project.json"
     },
     {
@@ -18,7 +18,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "auth_example_e2e_project_name",
-      "community": 0,
+      "community": 2,
       "norm_label": "name"
     },
     {
@@ -27,7 +27,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "auth_example_e2e_project_schema",
-      "community": 0,
+      "community": 2,
       "norm_label": "$schema"
     },
     {
@@ -36,7 +36,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "auth_example_e2e_project_projecttype",
-      "community": 0,
+      "community": 2,
       "norm_label": "projecttype"
     },
     {
@@ -45,7 +45,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "auth_example_e2e_project_sourceroot",
-      "community": 0,
+      "community": 2,
       "norm_label": "sourceroot"
     },
     {
@@ -54,7 +54,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "auth_example_e2e_project_tags",
-      "community": 0,
+      "community": 2,
       "norm_label": "tags"
     },
     {
@@ -63,106 +63,97 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "auth_example_e2e_project_implicitdependencies",
-      "community": 0,
+      "community": 2,
       "norm_label": "implicitdependencies"
     },
     {
       "label": "targets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L8",
+      "source_location": "L14",
       "id": "auth_example_e2e_project_targets",
-      "community": 0,
+      "community": 2,
       "norm_label": "targets"
     },
     {
       "label": "e2e",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L9",
+      "source_location": "L15",
       "id": "auth_example_e2e_project_targets_e2e",
-      "community": 0,
+      "community": 2,
       "norm_label": "e2e"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L16",
       "id": "auth_example_e2e_project_e2e_executor",
-      "community": 0,
+      "community": 2,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L17",
       "id": "auth_example_e2e_project_e2e_options",
-      "community": 0,
+      "community": 2,
       "norm_label": "options"
     },
     {
       "label": "command",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L18",
       "id": "auth_example_e2e_project_options_command",
-      "community": 0,
+      "community": 2,
       "norm_label": "command"
-    },
-    {
-      "label": "cwd",
-      "file_type": "code",
-      "source_file": "project.json",
-      "source_location": "L13",
-      "id": "auth_example_e2e_project_options_cwd",
-      "community": 0,
-      "norm_label": "cwd"
     },
     {
       "label": "typecheck",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L16",
+      "source_location": "L21",
       "id": "auth_example_e2e_project_targets_typecheck",
-      "community": 0,
+      "community": 2,
       "norm_label": "typecheck"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L22",
       "id": "auth_example_e2e_project_typecheck_executor",
-      "community": 0,
+      "community": 2,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L18",
+      "source_location": "L23",
       "id": "auth_example_e2e_project_typecheck_options",
-      "community": 0,
+      "community": 2,
       "norm_label": "options"
     },
     {
       "label": "lint",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L22",
+      "source_location": "L27",
       "id": "auth_example_e2e_project_targets_lint",
-      "community": 0,
+      "community": 2,
       "norm_label": "lint"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L23",
+      "source_location": "L28",
       "id": "auth_example_e2e_project_lint_executor",
-      "community": 0,
+      "community": 2,
       "norm_label": "executor"
     },
     {
@@ -171,7 +162,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 5,
+      "community": 9,
       "norm_label": "tsconfig.json"
     },
     {
@@ -180,7 +171,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "auth_example_e2e_tsconfig_extends",
-      "community": 5,
+      "community": 9,
       "norm_label": "extends"
     },
     {
@@ -189,7 +180,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "auth_example_e2e_tsconfig_compileroptions",
-      "community": 5,
+      "community": 9,
       "norm_label": "compileroptions"
     },
     {
@@ -198,7 +189,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "auth_example_e2e_tsconfig_compileroptions_module",
-      "community": 5,
+      "community": 9,
       "norm_label": "module"
     },
     {
@@ -207,7 +198,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "auth_example_e2e_tsconfig_compileroptions_moduleresolution",
-      "community": 5,
+      "community": 9,
       "norm_label": "moduleresolution"
     },
     {
@@ -216,7 +207,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L6",
       "id": "auth_example_e2e_tsconfig_compileroptions_allowjs",
-      "community": 5,
+      "community": 9,
       "norm_label": "allowjs"
     },
     {
@@ -225,7 +216,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L7",
       "id": "auth_example_e2e_tsconfig_compileroptions_types",
-      "community": 5,
+      "community": 9,
       "norm_label": "types"
     },
     {
@@ -234,7 +225,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "auth_example_e2e_tsconfig_compileroptions_outdir",
-      "community": 5,
+      "community": 9,
       "norm_label": "outdir"
     },
     {
@@ -243,7 +234,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "auth_example_e2e_tsconfig_compileroptions_noemit",
-      "community": 5,
+      "community": 9,
       "norm_label": "noemit"
     },
     {
@@ -252,7 +243,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L10",
       "id": "auth_example_e2e_tsconfig_compileroptions_rootdir",
-      "community": 5,
+      "community": 9,
       "norm_label": "rootdir"
     },
     {
@@ -261,7 +252,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L12",
       "id": "auth_example_e2e_tsconfig_include",
-      "community": 5,
+      "community": 9,
       "norm_label": "include"
     },
     {
@@ -270,7 +261,7 @@
       "source_file": "playwright.config.ts",
       "source_location": "L1",
       "id": "playwright_config_ts",
-      "community": 4,
+      "community": 1,
       "norm_label": "playwright.config.ts"
     },
     {
@@ -279,7 +270,7 @@
       "source_file": "eslint.config.mjs",
       "source_location": "L1",
       "id": "eslint_config_mjs",
-      "community": 11,
+      "community": 13,
       "norm_label": "eslint.config.mjs"
     },
     {
@@ -288,7 +279,7 @@
       "source_file": "stand/seed.mjs",
       "source_location": "L1",
       "id": "stand_seed_mjs",
-      "community": 4,
+      "community": 8,
       "norm_label": "seed.mjs"
     },
     {
@@ -297,7 +288,7 @@
       "source_file": "stand/seed.mjs",
       "source_location": "L11",
       "id": "stand_seed_seed",
-      "community": 4,
+      "community": 8,
       "norm_label": "seed()"
     },
     {
@@ -306,7 +297,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L1",
       "id": "stand_serve_admin_mjs",
-      "community": 8,
+      "community": 10,
       "norm_label": "serve-admin.mjs"
     },
     {
@@ -315,7 +306,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L19",
       "id": "stand_serve_admin_browser_dir",
-      "community": 8,
+      "community": 10,
       "norm_label": "browser_dir"
     },
     {
@@ -324,7 +315,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L21",
       "id": "stand_serve_admin_types",
-      "community": 8,
+      "community": 10,
       "norm_label": "types"
     },
     {
@@ -333,7 +324,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L30",
       "id": "stand_serve_admin_sendfile",
-      "community": 8,
+      "community": 10,
       "norm_label": "sendfile()"
     },
     {
@@ -342,7 +333,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L35",
       "id": "stand_serve_admin_proxyapi",
-      "community": 8,
+      "community": 10,
       "norm_label": "proxyapi()"
     },
     {
@@ -351,7 +342,7 @@
       "source_file": "stand/serve-admin.mjs",
       "source_location": "L56",
       "id": "stand_serve_admin_file",
-      "community": 8,
+      "community": 10,
       "norm_label": "file"
     },
     {
@@ -360,7 +351,7 @@
       "source_file": "stand/drop-stale.mjs",
       "source_location": "L1",
       "id": "stand_drop_stale_mjs",
-      "community": 2,
+      "community": 3,
       "norm_label": "drop-stale.mjs"
     },
     {
@@ -369,7 +360,7 @@
       "source_file": "stand/drop-stale.mjs",
       "source_location": "L17",
       "id": "stand_drop_stale_root",
-      "community": 2,
+      "community": 3,
       "norm_label": "root"
     },
     {
@@ -378,7 +369,7 @@
       "source_file": "stand/drop-stale.mjs",
       "source_location": "L18",
       "id": "stand_drop_stale_facts",
-      "community": 2,
+      "community": 3,
       "norm_label": "facts"
     },
     {
@@ -387,7 +378,7 @@
       "source_file": "stand/drop-stale.mjs",
       "source_location": "L30",
       "id": "stand_drop_stale_themeknown",
-      "community": 2,
+      "community": 3,
       "norm_label": "themeknown()"
     },
     {
@@ -396,8 +387,269 @@
       "source_file": "stand/drop-stale.mjs",
       "source_location": "L42",
       "id": "stand_drop_stale_record",
-      "community": 2,
+      "community": 3,
       "norm_label": "record"
+    },
+    {
+      "label": "auth-stand-check.mjs",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L1",
+      "id": "stand_auth_stand_check_mjs",
+      "community": 0,
+      "norm_label": "auth-stand-check.mjs"
+    },
+    {
+      "label": "ROOT",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L25",
+      "id": "stand_auth_stand_check_root",
+      "community": 0,
+      "norm_label": "root"
+    },
+    {
+      "label": "COMPOSE",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L26",
+      "id": "stand_auth_stand_check_compose",
+      "community": 0,
+      "norm_label": "compose"
+    },
+    {
+      "label": "IMPORT_BIN",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L35",
+      "id": "stand_auth_stand_check_import_bin",
+      "community": 0,
+      "norm_label": "import_bin"
+    },
+    {
+      "label": "results",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L37",
+      "id": "stand_auth_stand_check_results",
+      "community": 0,
+      "norm_label": "results"
+    },
+    {
+      "label": "scenario()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L39",
+      "id": "stand_auth_stand_check_scenario",
+      "community": 8,
+      "norm_label": "scenario()"
+    },
+    {
+      "label": "expect()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L48",
+      "id": "stand_auth_stand_check_expect",
+      "community": 0,
+      "norm_label": "expect()"
+    },
+    {
+      "label": "docker()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L54",
+      "id": "stand_auth_stand_check_docker",
+      "community": 0,
+      "norm_label": "docker()"
+    },
+    {
+      "label": "json()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L58",
+      "id": "stand_auth_stand_check_json",
+      "community": 0,
+      "norm_label": "json()"
+    },
+    {
+      "label": "adminToken()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L64",
+      "id": "stand_auth_stand_check_admintoken",
+      "community": 0,
+      "norm_label": "admintoken()"
+    },
+    {
+      "label": "admin()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L74",
+      "id": "stand_auth_stand_check_admin",
+      "community": 0,
+      "norm_label": "admin()"
+    },
+    {
+      "label": "sleep()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L81",
+      "id": "stand_auth_stand_check_sleep",
+      "community": 0,
+      "norm_label": "sleep()"
+    },
+    {
+      "label": "rows",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L86",
+      "id": "stand_auth_stand_check_rows",
+      "community": 0,
+      "norm_label": "rows"
+    },
+    {
+      "label": "byService",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L90",
+      "id": "stand_auth_stand_check_byservice",
+      "community": 0,
+      "norm_label": "byservice"
+    },
+    {
+      "label": "row",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L92",
+      "id": "stand_auth_stand_check_row",
+      "community": 0,
+      "norm_label": "row"
+    },
+    {
+      "label": "config",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L96",
+      "id": "stand_auth_stand_check_config",
+      "community": 0,
+      "norm_label": "config"
+    },
+    {
+      "label": "loginPage()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L165",
+      "id": "stand_auth_stand_check_loginpage",
+      "community": 0,
+      "norm_label": "loginpage()"
+    },
+    {
+      "label": "offered",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L200",
+      "id": "stand_auth_stand_check_offered",
+      "community": 0,
+      "norm_label": "offered"
+    },
+    {
+      "label": "tag",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L222",
+      "id": "stand_auth_stand_check_tag",
+      "community": 0,
+      "norm_label": "tag"
+    },
+    {
+      "label": "salt",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L224",
+      "id": "stand_auth_stand_check_salt",
+      "community": 0,
+      "norm_label": "salt"
+    },
+    {
+      "label": "unpadded()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L225",
+      "id": "stand_auth_stand_check_unpadded",
+      "community": 0,
+      "norm_label": "unpadded()"
+    },
+    {
+      "label": "people",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L226",
+      "id": "stand_auth_stand_check_people",
+      "community": 0,
+      "norm_label": "people"
+    },
+    {
+      "label": "file",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L231",
+      "id": "stand_auth_stand_check_file",
+      "community": 0,
+      "norm_label": "file"
+    },
+    {
+      "label": "dir",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L263",
+      "id": "stand_auth_stand_check_dir",
+      "community": 0,
+      "norm_label": "dir"
+    },
+    {
+      "label": "signIn()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L274",
+      "id": "stand_auth_stand_check_signin",
+      "community": 0,
+      "norm_label": "signin()"
+    },
+    {
+      "label": "ADMIN_API_CLIENTS",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L299",
+      "id": "stand_auth_stand_check_admin_api_clients",
+      "community": 0,
+      "norm_label": "admin_api_clients"
+    },
+    {
+      "label": "spoiled",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L328",
+      "id": "stand_auth_stand_check_spoiled",
+      "community": 0,
+      "norm_label": "spoiled"
+    },
+    {
+      "label": "landed",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L342",
+      "id": "stand_auth_stand_check_landed",
+      "community": 0,
+      "norm_label": "landed"
+    },
+    {
+      "label": "held",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L353",
+      "id": "stand_auth_stand_check_held",
+      "community": 0,
+      "norm_label": "held"
     },
     {
       "label": "up.mjs",
@@ -405,7 +657,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L1",
       "id": "stand_up_mjs",
-      "community": 4,
+      "community": 8,
       "norm_label": "up.mjs"
     },
     {
@@ -414,7 +666,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L17",
       "id": "stand_up_root",
-      "community": 4,
+      "community": 8,
       "norm_label": "root"
     },
     {
@@ -423,7 +675,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L25",
       "id": "stand_up_children",
-      "community": 4,
+      "community": 8,
       "norm_label": "children"
     },
     {
@@ -432,7 +684,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L27",
       "id": "stand_up_run",
-      "community": 4,
+      "community": 8,
       "norm_label": "run()"
     },
     {
@@ -441,7 +693,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L35",
       "id": "stand_up_start",
-      "community": 4,
+      "community": 8,
       "norm_label": "start()"
     },
     {
@@ -450,7 +702,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L41",
       "id": "stand_up_awaitanswer",
-      "community": 4,
+      "community": 8,
       "norm_label": "awaitanswer()"
     },
     {
@@ -459,7 +711,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L54",
       "id": "stand_up_stopchildren",
-      "community": 4,
+      "community": 8,
       "norm_label": "stopchildren()"
     },
     {
@@ -468,7 +720,7 @@
       "source_file": "stand/up.mjs",
       "source_location": "L75",
       "id": "stand_up_stale",
-      "community": 4,
+      "community": 8,
       "norm_label": "stale"
     },
     {
@@ -477,7 +729,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L1",
       "id": "stand_auth_fresh_mjs",
-      "community": 2,
+      "community": 3,
       "norm_label": "auth-fresh.mjs"
     },
     {
@@ -486,7 +738,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L23",
       "id": "stand_auth_fresh_stand_files",
-      "community": 2,
+      "community": 3,
       "norm_label": "stand_files"
     },
     {
@@ -495,7 +747,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L29",
       "id": "stand_auth_fresh_stand_env",
-      "community": 2,
+      "community": 3,
       "norm_label": "stand_env"
     },
     {
@@ -504,7 +756,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L56",
       "id": "stand_auth_fresh_themestale",
-      "community": 2,
+      "community": 3,
       "norm_label": "themestale()"
     },
     {
@@ -513,7 +765,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L68",
       "id": "stand_auth_fresh_stalereason",
-      "community": 2,
+      "community": 3,
       "norm_label": "stalereason()"
     },
     {
@@ -522,7 +774,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L91",
       "id": "stand_auth_fresh_inspect",
-      "community": 2,
+      "community": 3,
       "norm_label": "inspect()"
     },
     {
@@ -531,7 +783,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L109",
       "id": "stand_auth_fresh_writtenat",
-      "community": 2,
+      "community": 3,
       "norm_label": "writtenat()"
     },
     {
@@ -540,7 +792,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L118",
       "id": "stand_auth_fresh_themeof",
-      "community": 2,
+      "community": 3,
       "norm_label": "themeof()"
     },
     {
@@ -549,7 +801,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L133",
       "id": "stand_auth_fresh_dotenvof",
-      "community": 2,
+      "community": 3,
       "norm_label": "dotenvof()"
     },
     {
@@ -558,7 +810,7 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L154",
       "id": "stand_auth_fresh_themerecord",
-      "community": 2,
+      "community": 3,
       "norm_label": "themerecord()"
     },
     {
@@ -567,8 +819,107 @@
       "source_file": "stand/auth-fresh.mjs",
       "source_location": "L159",
       "id": "stand_auth_fresh_readfacts",
-      "community": 2,
+      "community": 3,
       "norm_label": "readfacts()"
+    },
+    {
+      "label": "auth-stand-busy.mjs",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L1",
+      "id": "stand_auth_stand_busy_mjs",
+      "community": 7,
+      "norm_label": "auth-stand-busy.mjs"
+    },
+    {
+      "label": "USES",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L24",
+      "id": "stand_auth_stand_busy_uses",
+      "community": 7,
+      "norm_label": "uses"
+    },
+    {
+      "label": "standUsers()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L45",
+      "id": "stand_auth_stand_busy_standusers",
+      "community": 7,
+      "norm_label": "standusers()"
+    },
+    {
+      "label": "copyOf()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L64",
+      "id": "stand_auth_stand_busy_copyof",
+      "community": 7,
+      "norm_label": "copyof()"
+    },
+    {
+      "label": "cwdsOf()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L72",
+      "id": "stand_auth_stand_busy_cwdsof",
+      "community": 7,
+      "norm_label": "cwdsof()"
+    },
+    {
+      "label": "standCopyOf()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L96",
+      "id": "stand_auth_stand_busy_standcopyof",
+      "community": 7,
+      "norm_label": "standcopyof()"
+    },
+    {
+      "label": "readProcesses()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L102",
+      "id": "stand_auth_stand_busy_readprocesses",
+      "community": 7,
+      "norm_label": "readprocesses()"
+    },
+    {
+      "label": "root",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L114",
+      "id": "stand_auth_stand_busy_root",
+      "community": 7,
+      "norm_label": "root"
+    },
+    {
+      "label": "rows",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L115",
+      "id": "stand_auth_stand_busy_rows",
+      "community": 7,
+      "norm_label": "rows"
+    },
+    {
+      "label": "{ users, orphans }",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L124",
+      "id": "stand_auth_stand_busy_users_orphans",
+      "community": 7,
+      "norm_label": "{ users, orphans }"
+    },
+    {
+      "label": "line()",
+      "file_type": "code",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L125",
+      "id": "stand_auth_stand_busy_line",
+      "community": 7,
+      "norm_label": "line()"
     },
     {
       "label": "stand.mjs",
@@ -576,7 +927,7 @@
       "source_file": "stand/stand.mjs",
       "source_location": "L1",
       "id": "stand_stand_mjs",
-      "community": 4,
+      "community": 1,
       "norm_label": "stand.mjs"
     },
     {
@@ -585,7 +936,7 @@
       "source_file": "stand/stand.mjs",
       "source_location": "L39",
       "id": "stand_stand_people",
-      "community": 4,
+      "community": 1,
       "norm_label": "people"
     },
     {
@@ -639,7 +990,7 @@
       "source_file": "src/locale-sheet.spec.ts",
       "source_location": "L1",
       "id": "src_locale_sheet_spec_ts",
-      "community": 6,
+      "community": 4,
       "norm_label": "locale-sheet.spec.ts"
     },
     {
@@ -648,7 +999,7 @@
       "source_file": "src/locale-sheet.spec.ts",
       "source_location": "L14",
       "id": "src_locale_sheet_spec_sheetof",
-      "community": 6,
+      "community": 4,
       "norm_label": "sheetof()"
     },
     {
@@ -657,8 +1008,35 @@
       "source_file": "src/locale-sheet.spec.ts",
       "source_location": "L19",
       "id": "src_locale_sheet_spec_openlocales",
-      "community": 6,
+      "community": 4,
       "norm_label": "openlocales()"
+    },
+    {
+      "label": "other",
+      "file_type": "code",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L38",
+      "id": "src_locale_sheet_spec_other",
+      "community": 4,
+      "norm_label": "other"
+    },
+    {
+      "label": "label",
+      "file_type": "code",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L39",
+      "id": "src_locale_sheet_spec_label",
+      "community": 4,
+      "norm_label": "label"
+    },
+    {
+      "label": "trigger",
+      "file_type": "code",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L54",
+      "id": "src_locale_sheet_spec_trigger",
+      "community": 4,
+      "norm_label": "trigger"
     },
     {
       "label": "entry.spec.ts",
@@ -666,7 +1044,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L1",
       "id": "src_entry_spec_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "entry.spec.ts"
     },
     {
@@ -675,7 +1053,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L24",
       "id": "src_entry_spec_eye",
-      "community": 7,
+      "community": 6,
       "norm_label": "eye"
     },
     {
@@ -684,7 +1062,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L47",
       "id": "src_entry_spec_style",
-      "community": 7,
+      "community": 6,
       "norm_label": "style"
     },
     {
@@ -693,7 +1071,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L75",
       "id": "src_entry_spec_counters",
-      "community": 7,
+      "community": 6,
       "norm_label": "counters"
     },
     {
@@ -702,7 +1080,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L110",
       "id": "src_entry_spec_operatorkey",
-      "community": 7,
+      "community": 6,
       "norm_label": "operatorkey()"
     },
     {
@@ -711,7 +1089,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L137",
       "id": "src_entry_spec_errors",
-      "community": 7,
+      "community": 6,
       "norm_label": "errors"
     },
     {
@@ -720,7 +1098,7 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L154",
       "id": "src_entry_spec_entrypage",
-      "community": 7,
+      "community": 6,
       "norm_label": "entrypage"
     },
     {
@@ -729,16 +1107,34 @@
       "source_file": "src/entry.spec.ts",
       "source_location": "L164",
       "id": "src_entry_spec_headers",
-      "community": 7,
+      "community": 6,
       "norm_label": "headers"
+    },
+    {
+      "label": "text",
+      "file_type": "code",
+      "source_file": "src/entry.spec.ts",
+      "source_location": "L204",
+      "id": "src_entry_spec_text",
+      "community": 6,
+      "norm_label": "text"
+    },
+    {
+      "label": "loggedOut",
+      "file_type": "code",
+      "source_file": "src/entry.spec.ts",
+      "source_location": "L210",
+      "id": "src_entry_spec_loggedout",
+      "community": 6,
+      "norm_label": "loggedout"
     },
     {
       "label": "claims",
       "file_type": "code",
       "source_file": "src/entry.spec.ts",
-      "source_location": "L227",
+      "source_location": "L249",
       "id": "src_entry_spec_claims",
-      "community": 7,
+      "community": 6,
       "norm_label": "claims"
     },
     {
@@ -747,7 +1143,7 @@
       "source_file": "src/stand-busy.spec.ts",
       "source_location": "L1",
       "id": "src_stand_busy_spec_ts",
-      "community": 9,
+      "community": 11,
       "norm_label": "stand-busy.spec.ts"
     },
     {
@@ -756,7 +1152,7 @@
       "source_file": "src/stand-busy.spec.ts",
       "source_location": "L9",
       "id": "src_stand_busy_spec_busy",
-      "community": 9,
+      "community": 11,
       "norm_label": "busy"
     },
     {
@@ -765,7 +1161,7 @@
       "source_file": "src/stand-busy.spec.ts",
       "source_location": "L14",
       "id": "src_stand_busy_spec_answerwith",
-      "community": 9,
+      "community": 11,
       "norm_label": "answerwith()"
     },
     {
@@ -774,7 +1170,7 @@
       "source_file": "src/stand-busy.spec.ts",
       "source_location": "L24",
       "id": "src_stand_busy_spec_copy",
-      "community": 9,
+      "community": 11,
       "norm_label": "copy"
     },
     {
@@ -783,8 +1179,35 @@
       "source_file": "src/stand-busy.spec.ts",
       "source_location": "L28",
       "id": "src_stand_busy_spec_double",
-      "community": 9,
+      "community": 11,
       "norm_label": "double"
+    },
+    {
+      "label": "people-kept.spec.ts",
+      "file_type": "code",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L1",
+      "id": "src_people_kept_spec_ts",
+      "community": 1,
+      "norm_label": "people-kept.spec.ts"
+    },
+    {
+      "label": "STAND_COMPOSE",
+      "file_type": "code",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L9",
+      "id": "src_people_kept_spec_stand_compose",
+      "community": 1,
+      "norm_label": "stand_compose"
+    },
+    {
+      "label": "people()",
+      "file_type": "code",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L12",
+      "id": "src_people_kept_spec_people",
+      "community": 1,
+      "norm_label": "people()"
     },
     {
       "label": "layout.spec.ts",
@@ -792,7 +1215,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L1",
       "id": "src_layout_spec_ts",
-      "community": 3,
+      "community": 5,
       "norm_label": "layout.spec.ts"
     },
     {
@@ -801,7 +1224,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L10",
       "id": "src_layout_spec_boxof",
-      "community": 3,
+      "community": 0,
       "norm_label": "boxof()"
     },
     {
@@ -810,7 +1233,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L21",
       "id": "src_layout_spec_item",
-      "community": 3,
+      "community": 5,
       "norm_label": "item"
     },
     {
@@ -819,7 +1242,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L44",
       "id": "src_layout_spec_value",
-      "community": 3,
+      "community": 5,
       "norm_label": "value"
     },
     {
@@ -828,7 +1251,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L56",
       "id": "src_layout_spec_field",
-      "community": 3,
+      "community": 5,
       "norm_label": "field"
     },
     {
@@ -837,7 +1260,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L71",
       "id": "src_layout_spec_buttons",
-      "community": 3,
+      "community": 5,
       "norm_label": "buttons"
     },
     {
@@ -846,7 +1269,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L73",
       "id": "src_layout_spec_glypharea",
-      "community": 3,
+      "community": 5,
       "norm_label": "glypharea()"
     },
     {
@@ -855,7 +1278,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L101",
       "id": "src_layout_spec_icons",
-      "community": 3,
+      "community": 5,
       "norm_label": "icons()"
     },
     {
@@ -864,7 +1287,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L120",
       "id": "src_layout_spec_symbols",
-      "community": 3,
+      "community": 5,
       "norm_label": "symbols()"
     },
     {
@@ -873,7 +1296,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L144",
       "id": "src_layout_spec_send",
-      "community": 3,
+      "community": 5,
       "norm_label": "send"
     },
     {
@@ -882,7 +1305,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L152",
       "id": "src_layout_spec_box",
-      "community": 3,
+      "community": 5,
       "norm_label": "box"
     },
     {
@@ -891,7 +1314,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L165",
       "id": "src_layout_spec_bar",
-      "community": 3,
+      "community": 5,
       "norm_label": "bar"
     },
     {
@@ -900,7 +1323,7 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L201",
       "id": "src_layout_spec_style",
-      "community": 3,
+      "community": 5,
       "norm_label": "style"
     },
     {
@@ -909,8 +1332,35 @@
       "source_file": "src/layout.spec.ts",
       "source_location": "L218",
       "id": "src_layout_spec_alpha",
-      "community": 3,
+      "community": 5,
       "norm_label": "alpha"
+    },
+    {
+      "label": "login-pending.spec.ts",
+      "file_type": "code",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L1",
+      "id": "src_login_pending_spec_ts",
+      "community": 1,
+      "norm_label": "login-pending.spec.ts"
+    },
+    {
+      "label": "submits()",
+      "file_type": "code",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L30",
+      "id": "src_login_pending_spec_submits",
+      "community": 1,
+      "norm_label": "submits()"
+    },
+    {
+      "label": "submit",
+      "file_type": "code",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L33",
+      "id": "src_login_pending_spec_submit",
+      "community": 1,
+      "norm_label": "submit"
     },
     {
       "label": "rights.spec.ts",
@@ -972,7 +1422,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L1",
       "id": "src_language_sheet_spec_ts",
-      "community": 6,
+      "community": 4,
       "norm_label": "language-sheet.spec.ts"
     },
     {
@@ -981,7 +1431,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L6",
       "id": "src_language_sheet_spec_phone",
-      "community": 6,
+      "community": 4,
       "norm_label": "phone"
     },
     {
@@ -990,7 +1440,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L15",
       "id": "src_language_sheet_spec_address",
-      "community": 6,
+      "community": 4,
       "norm_label": "address"
     },
     {
@@ -999,7 +1449,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L16",
       "id": "src_language_sheet_spec_languages",
-      "community": 6,
+      "community": 4,
       "norm_label": "languages"
     },
     {
@@ -1008,7 +1458,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L21",
       "id": "src_language_sheet_spec_close",
-      "community": 6,
+      "community": 4,
       "norm_label": "close"
     },
     {
@@ -1017,7 +1467,7 @@
       "source_file": "src/language-sheet.spec.ts",
       "source_location": "L22",
       "id": "src_language_sheet_spec_options",
-      "community": 6,
+      "community": 4,
       "norm_label": "options"
     },
     {
@@ -1071,7 +1521,7 @@
       "source_file": "src/support/example.ts",
       "source_location": "L9",
       "id": "support_example_expectentryscreen",
-      "community": 6,
+      "community": 4,
       "norm_label": "expectentryscreen()"
     },
     {
@@ -1098,7 +1548,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "readme_md",
-      "community": 10,
+      "community": 12,
       "norm_label": "readme.md"
     },
     {
@@ -1107,7 +1557,7 @@
       "source_file": "README.md",
       "source_location": "L1",
       "id": "auth_example_e2e_readme_the_end_to_end_suite_of_the_entry_module",
-      "community": 10,
+      "community": 12,
       "norm_label": "the end-to-end suite of the entry module"
     }
   ],
@@ -1176,7 +1626,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L8",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "project_json",
       "target": "auth_example_e2e_project_targets",
@@ -1186,7 +1636,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L9",
+      "source_location": "L15",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets",
       "target": "auth_example_e2e_project_targets_e2e",
@@ -1196,7 +1646,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L16",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets",
       "target": "auth_example_e2e_project_targets_typecheck",
@@ -1206,7 +1656,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L22",
+      "source_location": "L27",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets",
       "target": "auth_example_e2e_project_targets_lint",
@@ -1216,7 +1666,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L16",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets_e2e",
       "target": "auth_example_e2e_project_e2e_executor",
@@ -1226,7 +1676,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L17",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets_e2e",
       "target": "auth_example_e2e_project_e2e_options",
@@ -1236,7 +1686,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "auth_example_e2e_project_e2e_options",
       "target": "auth_example_e2e_project_options_command",
@@ -1246,17 +1696,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L13",
-      "weight": 1.0,
-      "source": "auth_example_e2e_project_e2e_options",
-      "target": "auth_example_e2e_project_options_cwd",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "project.json",
-      "source_location": "L19",
+      "source_location": "L24",
       "weight": 1.0,
       "source": "auth_example_e2e_project_typecheck_options",
       "target": "auth_example_e2e_project_options_command",
@@ -1266,7 +1706,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L22",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets_typecheck",
       "target": "auth_example_e2e_project_typecheck_executor",
@@ -1276,7 +1716,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L18",
+      "source_location": "L23",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets_typecheck",
       "target": "auth_example_e2e_project_typecheck_options",
@@ -1286,7 +1726,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L23",
+      "source_location": "L28",
       "weight": 1.0,
       "source": "auth_example_e2e_project_targets_lint",
       "target": "auth_example_e2e_project_lint_executor",
@@ -1603,6 +2043,385 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L25",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_compose",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_import_bin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L37",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_results",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L39",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_scenario",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L48",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_expect",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_docker",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L58",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_json",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_admintoken",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L74",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_admin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L81",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_sleep",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L86",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_rows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L90",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_byservice",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L92",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_row",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_config",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L165",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_loginpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L200",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_offered",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L222",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_tag",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L224",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_salt",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L225",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_unpadded",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L226",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_people",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L231",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_file",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L263",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_dir",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L274",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_signin",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L299",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_admin_api_clients",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L328",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_spoiled",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L342",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_landed",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L353",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_mjs",
+      "target": "stand_auth_stand_check_held",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L41",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_scenario",
+      "target": "stand_up_run"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L70",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_admintoken",
+      "target": "stand_auth_stand_check_expect",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L21",
+      "weight": 1.0,
+      "source": "src_people_kept_spec_people",
+      "target": "stand_auth_stand_check_expect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/layout.spec.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "src_layout_spec_boxof",
+      "target": "stand_auth_stand_check_expect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/support/example.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "support_example_expectentryscreen",
+      "target": "stand_auth_stand_check_expect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "INFERRED",
+      "confidence_score": 0.8,
+      "source_file": "src/support/example.ts",
+      "source_location": "L26",
+      "weight": 1.0,
+      "source": "support_example_signin",
+      "target": "stand_auth_stand_check_expect"
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L65",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_admintoken",
+      "target": "stand_auth_stand_check_json",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L75",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_admin",
+      "target": "stand_auth_stand_check_json",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-check.mjs",
+      "source_location": "L275",
+      "weight": 1.0,
+      "source": "stand_auth_stand_check_signin",
+      "target": "stand_auth_stand_check_json",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -1885,6 +2704,128 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L24",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_uses",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L45",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_standusers",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L64",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_copyof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L72",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_cwdsof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L96",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_standcopyof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L102",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_readprocesses",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L114",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_root",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L115",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_rows",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L124",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_users_orphans",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L125",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_mjs",
+      "target": "stand_auth_stand_busy_line",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L97",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_standcopyof",
+      "target": "stand_auth_stand_busy_copyof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "stand/auth-stand-busy.mjs",
+      "source_location": "L109",
+      "weight": 1.0,
+      "source": "stand_auth_stand_busy_readprocesses",
+      "target": "stand_auth_stand_busy_cwdsof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
       "source_file": "stand/stand.mjs",
       "source_location": "L39",
       "weight": 1.0,
@@ -1907,10 +2848,32 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_people_kept_spec_ts",
+      "target": "stand_stand_mjs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/layout.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_layout_spec_ts",
+      "target": "stand_stand_mjs",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
       "target": "stand_stand_mjs",
       "confidence_score": 1.0
     },
@@ -1962,10 +2925,32 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L6",
+      "weight": 1.0,
+      "source": "src_people_kept_spec_ts",
+      "target": "stand_stand_people",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/layout.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_layout_spec_ts",
+      "target": "stand_stand_people",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
       "target": "stand_stand_people",
       "confidence_score": 1.0
     },
@@ -2108,6 +3093,36 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L38",
+      "weight": 1.0,
+      "source": "src_locale_sheet_spec_ts",
+      "target": "src_locale_sheet_spec_other",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L55",
+      "weight": 1.0,
+      "source": "src_locale_sheet_spec_ts",
+      "target": "src_locale_sheet_spec_label",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/locale-sheet.spec.ts",
+      "source_location": "L54",
+      "weight": 1.0,
+      "source": "src_locale_sheet_spec_ts",
+      "target": "src_locale_sheet_spec_trigger",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -2236,7 +3251,27 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/entry.spec.ts",
-      "source_location": "L227",
+      "source_location": "L204",
+      "weight": 1.0,
+      "source": "src_entry_spec_ts",
+      "target": "src_entry_spec_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/entry.spec.ts",
+      "source_location": "L210",
+      "weight": 1.0,
+      "source": "src_entry_spec_ts",
+      "target": "src_entry_spec_loggedout",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/entry.spec.ts",
+      "source_location": "L249",
       "weight": 1.0,
       "source": "src_entry_spec_ts",
       "target": "src_entry_spec_claims",
@@ -2280,6 +3315,26 @@
       "weight": 1.0,
       "source": "src_stand_busy_spec_ts",
       "target": "src_stand_busy_spec_double",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L9",
+      "weight": 1.0,
+      "source": "src_people_kept_spec_ts",
+      "target": "src_people_kept_spec_stand_compose",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/people-kept.spec.ts",
+      "source_location": "L12",
+      "weight": 1.0,
+      "source": "src_people_kept_spec_ts",
+      "target": "src_people_kept_spec_people",
       "confidence_score": 1.0
     },
     {
@@ -2443,6 +3498,48 @@
       "weight": 1.0,
       "source": "src_layout_spec_ts",
       "target": "src_layout_spec_alpha",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
+      "target": "src_support_example_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
+      "target": "support_example_expectentryscreen",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L30",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
+      "target": "src_login_pending_spec_submits",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login-pending.spec.ts",
+      "source_location": "L33",
+      "weight": 1.0,
+      "source": "src_login_pending_spec_ts",
+      "target": "src_login_pending_spec_submit",
       "confidence_score": 1.0
     },
     {
@@ -2728,5 +3825,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/task-flow-cycle.md · ae8ab96bab25 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · pitfalls/task-flow-cycle.md · ae8ab96bab25 · правится надстройкой, не здесь -->
 # The improvement cycle — cold part
 
 The pattern `task-flow-cycle` whole: every section with its code and its reasons. Its hot part names the sections and the opening of each.

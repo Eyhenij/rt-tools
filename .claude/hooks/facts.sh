@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/facts.sh · d9b436e5e8ff · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/facts.sh · f23225f5b523 · правится надстройкой, не здесь
 # The facts of the state the guards decide by, each computed in one place. NOT a guard: it has no
 # `rt-hook:` declaration and hooks into no agent event. A guard sources it and calls `rt_fact_*`.
 #
@@ -42,7 +42,6 @@
 #   rt_node_installed                the versions of nvm with an executable node, the highest first
 #   rt_node_installed_serving <pin> [floor]  the highest of them that serves the pin or the floor
 #   rt_node_pinned_dir [root]        the bin directory of the node `.nvmrc` pins, installed by nvm
-#   rt_node_newest_dir <floor>       the bin directory of the highest node of nvm not under the floor
 #   rt_node_pin_mismatch [root]      one line when the pin is too old, or when no installed node
 #                                    serves it and the node of PATH does not either; empty otherwise
 #   rt_hook_needs [root]             what a hook of git judges with: puts the pinned node first in
@@ -384,7 +383,7 @@ rt_command_starts() {
     esac
     # No input is handed over: a git hook reads its own input after this call.
     if [ -n "${rt_probe_limit:-}" ]; then
-        said="$(rt_probe_run "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
+        said="$(rt_limited "$rt_probe_limit" "$@" </dev/null 2>/dev/null)"
     else
         said="$("$@" </dev/null 2>/dev/null)"
     fi
@@ -429,16 +428,6 @@ rt_node_pinned_dir() {
     rt_node_installed | while IFS= read -r version; do
         rt_node_serves "$version" "$pin" && rt_command_starts "$base/v$version/bin/node" >/dev/null &&
             printf '%s' "$base/v$version/bin" && break
-    done || true
-    return 0
-}
-
-# The bin directory of the highest node under nvm that runs code and is not lower than $1.
-rt_node_newest_dir() {
-    local base="${NVM_DIR:-${HOME:-}/.nvm}/versions/node" version
-    rt_node_installed | while IFS= read -r version; do
-        rt_node_at_least "$version" "$1" || break
-        rt_command_starts "$base/v$version/bin/node" >/dev/null && printf '%s' "$base/v$version/bin" && break
     done || true
     return 0
 }

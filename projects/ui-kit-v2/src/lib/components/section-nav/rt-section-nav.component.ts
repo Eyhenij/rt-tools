@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, input, InputSignal, output, OutputE
 
 import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { RtIconComponent, RtIconPlacePipe } from '@rt-tools/ui-kit-v2/icon';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
 import { IRtSectionNav } from './rt-section-nav.model';
 
@@ -14,7 +14,7 @@ const BEM_BLOCK: string = 'rt-section-nav';
     styleUrls: ['./rt-section-nav.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     encapsulation: ViewEncapsulation.None,
-    imports: [RtIconComponent, BlockDirective, ElemDirective, ModDirective],
+    imports: [RtIconComponent, RtIconPlacePipe, BlockDirective, ElemDirective, ModDirective],
     hostDirectives: [{ directive: RtRadiusDirective, inputs: ['radius'] }],
     host: {
         class: BEM_BLOCK,

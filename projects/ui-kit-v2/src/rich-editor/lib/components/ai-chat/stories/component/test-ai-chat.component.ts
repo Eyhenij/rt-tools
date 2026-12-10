@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, output, OutputEmitterRef } from '@angular/core';
 
-import { IRtIcon } from '../../../../../../lib/components/icon/rt-icon.model';
+import { IRtIcon } from '../../../../../../lib/models';
 import { StoryPresetsComponent } from '../../../../../../showcase/story-presets.component';
 import { RtAiChatComponent } from '../../rt-ai-chat.component';
 import { IRtAiChat } from '../../rt-ai-chat.model';
@@ -35,6 +35,7 @@ export class TestRtAiChatComponent {
     public copyable: boolean = true;
     public threadMenu: boolean = false;
     public readonly: boolean = false;
+    public unavailableNotice: string = '';
     public headerIconPreset: IRtIcon.Preset = 'base';
 
     public readonly send: OutputEmitterRef<string> = output<string>();

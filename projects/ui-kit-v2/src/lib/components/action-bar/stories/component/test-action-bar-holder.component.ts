@@ -47,9 +47,9 @@ export class TestRtActionBarHolderComponent implements OnInit {
 
     public ngOnInit(): void {
         this.#service.setActions([
-            { label: 'Скачать', icon: 'ico-download' },
-            { label: 'Отправить', icon: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
-            { label: 'Удалить', icon: 'trash', look: 'danger' },
+            { label: 'Скачать', glyph: 'ico-download' },
+            { label: 'Отправить', glyph: 'send', menu: [{ label: 'Письмом' }, { label: 'В чат' }] },
+            { label: 'Удалить', glyph: 'trash', look: 'danger' },
         ]);
         this.#service.setCounts(this.selected, this.total);
     }

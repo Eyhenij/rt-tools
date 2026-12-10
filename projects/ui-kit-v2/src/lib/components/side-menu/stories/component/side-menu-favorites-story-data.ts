@@ -15,13 +15,13 @@ import { SIDE_MENU_STORY_ITEMS } from './side-menu-story-data';
 const FAVORITE_SECTIONS: ReadonlyArray<IRtSideMenu.Item['id']> = [1, 24];
 
 const CONTENT_WITH_FOLDERS: IRtSideMenu.Item[] = [
-    { id: 102, icon: 'images', name: 'Gallery', link: '/content', iconButton: { icon: 'ico-plus', data: '/content' } },
-    { id: 2, name: 'News', link: '/content/news', iconButton: { icon: 'ico-plus', data: '/content/news' } },
+    { id: 102, glyph: 'images', name: 'Gallery', link: '/content', iconButton: { glyph: 'ico-plus', data: '/content' } },
+    { id: 2, name: 'News', link: '/content/news', iconButton: { glyph: 'ico-plus', data: '/content/news' } },
     {
         id: 103,
         name: 'Quarterly reports for regional partners and distributors',
         link: '/content/quarterly-reports',
-        iconButton: { icon: 'ico-plus', data: '/content/quarterly-reports' },
+        iconButton: { glyph: 'ico-plus', data: '/content/quarterly-reports' },
     },
     { id: 3, name: 'Learn', link: '/content/learn' },
     { id: 4, name: 'Review', link: '/content/review' },
@@ -29,18 +29,18 @@ const CONTENT_WITH_FOLDERS: IRtSideMenu.Item[] = [
     { id: 104, name: 'Internal announcements archive for the whole organisation', link: '/content/announcements' },
     {
         id: 100,
-        icon: 'folder',
+        glyph: 'folder',
         name: 'Layouts',
         submenu: [
             { id: 6, name: 'L1', link: '/content/l1' },
-            { id: 7, name: 'L2', link: '/content/l2', iconButton: { icon: 'ico-plus', data: '/content/l2' } },
+            { id: 7, name: 'L2', link: '/content/l2', iconButton: { glyph: 'ico-plus', data: '/content/l2' } },
             { id: 8, name: 'L3', link: '/content/l3' },
             {
                 id: 101,
-                icon: 'folder',
+                glyph: 'folder',
                 name: 'Navigation',
                 submenu: [
-                    { id: 9, name: 'Sidebar', link: '/content/sidebar', iconButton: { icon: 'ico-plus', data: '/content/sidebar' } },
+                    { id: 9, name: 'Sidebar', link: '/content/sidebar', iconButton: { glyph: 'ico-plus', data: '/content/sidebar' } },
                     { id: 10, name: 'Mega Menu', link: '/content/mega-menu' },
                 ],
             },

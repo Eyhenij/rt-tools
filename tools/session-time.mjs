@@ -6,6 +6,11 @@
  *   node tools/session-time.mjs --file <journal.jsonl>      one journal, may be given several times
  *   node tools/session-time.mjs --since 2026-11-21 --until 2026-11-24
  *   node tools/session-time.mjs --by-branch --steps --json
+ *   node tools/session-time.mjs --copies --cost --since 2026-11-10 --until 2026-12-06
+ *
+ * `--rules` prints instead the share of starts — a launch or a compaction — in which the rules of the
+ * beginning were loaded before the first call that went through; what counts is said in
+ * `session-time-rules.mjs`.
  *
  * `--branches RT-1,RT-2` prints the mean active minutes of these tasks, and the mean of every category:
  * it is the number the milestone of the epic is judged by. A task is all the branches that start with
@@ -15,12 +20,18 @@
  * The days of `--since` and `--until` are the days of this machine. A gap belongs to the day it ended
  * in, so the days add up to the whole.
  *
+ * `--copies` reads the journals of every copy of the tree — this one, its sibling clones `<name>-<N>` and
+ * the working trees of both — and the journals of their subagents; the probes the sessions start in
+ * temporary directories are not copies. `--cost` adds the money of the period: dollars by kind of token,
+ * by step of the task flow over the branches of the whole course, by role, and every branch off the
+ * course with its price; `session-cost.mjs` counts it, the prices are `session-cost-prices.mjs`.
+ *
  * `--steps` adds the median minutes of every step of the task flow over the branches that went the
  * whole course, and apart over the branches of one review round; what tells a step from another is said in `session-time-steps.mjs`.
  *
  * The journals are the client's own and lie outside the tree. Nothing is written and no text of a
  * message or of a command is printed: the output holds numbers, categories and branch names. The
- * journals of another working copy, a worktree included, are read only by `--file`.
+ * journals of another working copy, a worktree included, are read by `--file` or, all at once, `--copies`.
  *
  * A journal is read line by line: one session took 176 MB. A line that is not a JSON object is counted
  * and named, and a record whose `uuid` was already read is skipped — a resumed session repeats them in
@@ -28,12 +39,14 @@
  * the order of the arguments changes nothing. A journal that cannot be read, or none at all, or no time
  * in the period is refused with the code 1: an empty table reads as «no time was spent».
  */
-import { createReadStream, existsSync, readdirSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 
+import { callOfRecord, costReport, refusedMenu } from './session-cost.mjs';
 import { CATEGORIES, OWNER, activeOf, eventOf, gapsOf, measure, reportOf } from './session-time-model.mjs';
+import { rulesLines, rulesOf } from './session-time-rules.mjs';
 import { LACKS, STEPS, endsOf, noteEnds, stepsOf, stepsReport } from './session-time-steps.mjs';
 
 const fail = (message) => {
@@ -57,13 +70,16 @@ const keysOf = (value) => {
 };
 
 function parseArgs(argv) {
-    const args = { files: [], since: null, until: null, branches: null, byBranch: false, steps: false, json: false };
+    const args = { files: [], since: null, until: null, branches: null, byBranch: false, steps: false, rules: false, json: false };
     for (let i = 0; i < argv.length; i += 1) {
         const name = argv[i];
         if (name === '--') continue;
         if (name === '--by-branch') args.byBranch = true;
         else if (name === '--steps') args.steps = true;
+        else if (name === '--rules') args.rules = true;
         else if (name === '--json') args.json = true;
+        else if (name === '--copies') args.copies = true;
+        else if (name === '--cost') args.cost = true;
         else {
             const value = argv[(i += 1)] ?? '';
             if (value === '' || value.startsWith('--')) fail(`unknown or incomplete argument ${name}`);
@@ -80,11 +96,50 @@ function parseArgs(argv) {
 
 /** The directory of the journals of the working copy: the client names it after the path. */
 function ownJournals() {
-    const dir = join(homedir(), '.claude', 'projects', process.cwd().replace(/[^a-zA-Z0-9]/g, '-'));
-    if (!existsSync(dir)) return [];
-    return readdirSync(dir)
-        .filter((name) => name.endsWith('.jsonl'))
-        .map((name) => join(dir, name));
+    return journalsIn([process.cwd().replace(/[^a-zA-Z0-9]/g, '-')]);
+}
+
+/**
+ * The journals of every copy of the tree and of their subagents. The client names the directory of a
+ * copy after its path; the copies of one tree are its clones `<name>-<N>` beside it and the working trees
+ * under `.claude/worktrees` of both, so the root of the name is the path of this copy without either.
+ * A subagent writes a journal of its own under the session, its role in the file `.meta.json` beside it.
+ */
+function copyJournals() {
+    const root = join(homedir(), '.claude', 'projects');
+    const own = process.cwd().replace(/[^a-zA-Z0-9]/g, '-');
+    const base = own.replace(/--claude-worktrees-.*$/, '').replace(/-\d+$/, '');
+    const copy = new RegExp(`^${base}(-\\d+)?(--claude-worktrees-.+)?$`);
+    return journalsIn(existsSync(root) ? readdirSync(root).filter((name) => copy.test(name)) : []);
+}
+
+/** The journals of the sessions in these directories of the client, and of their subagents with the role of each. */
+function journalsIn(dirs) {
+    const root = join(homedir(), '.claude', 'projects');
+    const main = [];
+    const subagents = [];
+    const held = dirs.filter((dir) => existsSync(join(root, dir)));
+    for (const dir of held) {
+        for (const name of readdirSync(join(root, dir))) {
+            const path = join(root, dir, name);
+            if (name.endsWith('.jsonl')) main.push(path);
+            const side = join(path, 'subagents');
+            if (!existsSync(side) || !statSync(side).isDirectory()) continue;
+            for (const file of readdirSync(side).filter((entry) => entry.endsWith('.jsonl'))) {
+                subagents.push({ file: join(side, file), role: roleOf(join(side, file.replace(/\.jsonl$/, '.meta.json'))) });
+            }
+        }
+    }
+    return { main, subagents, dirs: held.length };
+}
+
+/** The role a subagent was launched as; a journal without its meta is of an unknown role. */
+function roleOf(meta) {
+    try {
+        return JSON.parse(readFileSync(meta, 'utf8')).agentType || 'неизвестна';
+    } catch {
+        return 'неизвестна';
+    }
 }
 
 /** The journals from the longest to the shortest; the name settles a tie. */
@@ -118,16 +173,36 @@ async function readJournal(file, store) {
         }
         if (record.uuid && store.seen.has(record.uuid)) continue;
         if (record.uuid) store.seen.add(record.uuid);
+        const call = callOfRecord(record);
+        if (call) store.answers.push({ ...call, role: 'main' });
         const event = eventOf(record, store.calls);
         if (event) events.push(event);
+        if (event?.kind === 'owner') store.asks.push({ branch: event.branch ?? '—', to: event.at });
+        const refused = refusedMenu(record);
+        if (refused) store.refused.add(refused);
         noteEnds(record, store);
     }
     return events;
 }
 
+/** The answers of the model in the journal of a subagent: they carry money and no time of the session. */
+async function readAnswers(file, role) {
+    const answers = [];
+    try {
+        for await (const line of createInterface({ input: createReadStream(file, 'utf8'), crlfDelay: Infinity })) {
+            const call = line.includes('"usage"') ? callOfRecord(parsed(line) ?? {}) : null;
+            if (call) answers.push({ ...call, role });
+        }
+    } catch (error) {
+        fail(`cannot read ${file}: ${error.code ?? error.message}`);
+    }
+    return answers;
+}
+
 /** One session has one clock: the gaps are counted inside each journal, then taken together. */
 async function readAll(files) {
     const store = { calls: new Map(), notices: new Map(), reports: new Map(), agents: new Map(), seen: new Set(), broken: 0 };
+    Object.assign(store, { answers: [], asks: [], refused: new Set() });
     const journals = [];
     for (const file of files) {
         try {
@@ -192,6 +267,43 @@ function printSteps({ oneRound, left, open, ...full }) {
     if (open > 0) console.log(`Запусков ревью без найденного конца: ${open}`);
 }
 
+const KIND_LABELS = Object.entries({ input: 'ввод', write: 'запись в кэш', read: 'чтение кэша', output: 'вывод' });
+const dollars = (value) => `$${value.toFixed(2)}`;
+const percent = (share) => `${Math.round(share * 100)}%`;
+
+function printCost(cost) {
+    const kinds = KIND_LABELS.map(([key, label]) => `${label} ${dollars(cost[key])} ${percent(cost.total ? cost[key] / cost.total : 0)}`);
+    const head = `Деньги ${dollars(cost.total)} за ${cost.calls} вызовов из ${cost.journals} журналов`;
+    console.log(`${head}: ${kinds.join(', ')}; цены от ${cost.pricesChecked}`);
+    const { main, review, other } = cost.roles;
+    console.log(`  главная сессия ${percent(main.share)}, роли ревью ${percent(review.share)}, прочие субагенты ${percent(other.share)}`);
+    const roles = Object.entries(cost.roles.byRole).sort((a, b) => b[1].total - a[1].total);
+    console.log(`  по ролям: ${roles.map(([role, { share }]) => `${role} ${percent(share)}`).join(', ')}`);
+    const named = cost.tasks ? `  на задачу (${Object.keys(cost.tasks).length}): ${dollars(cost.mean.total)}` : null;
+    if (named) console.log(`${named}, сообщений владельца ${cost.mean.owner}`);
+    const unpriced = Object.entries(cost.unpriced).filter(([model]) => model !== '<synthetic>');
+    if (unpriced.length > 0) console.log(`  без цены: ${unpriced.map(([model, count]) => `${model} ${count}`).join(', ')}`);
+    const mean = `на ветку ${dollars(cost.branchMean.total)} и ${cost.branchMean.owner} сообщения владельца`;
+    console.log(
+        `Деньги по шагам, ветки полного хода (${cost.branches}), всего ${dollars(cost.stepped)}, ${mean}; справа — медиана на ветку`
+    );
+    for (const [key, label] of STEPS) {
+        const step = cost.steps[key];
+        const parts = KIND_LABELS.map(([kind, name]) => `${name} ${dollars(step[kind])}`).join(', ');
+        const tail = `медиана ${dollars(step.median)}, владелец ${step.owner}`;
+        console.log(`  ${pad(label, 34)} ${dollars(step.total).padStart(9)}  ${parts}; ${tail}`);
+    }
+    const offTotal = cost.offCourse.reduce((sum, { total }) => sum + total, 0);
+    const offLine = `Вне полного хода: веток задач ${cost.offCourse.length}, ${dollars(offTotal)} ${percent(cost.total ? offTotal / cost.total : 0)}`;
+    const timeless = `ветки задач без журнала времени (${cost.withoutTime.branches}) ${dollars(cost.withoutTime.total)}`;
+    console.log(`${offLine}; ${timeless}; вне задач ${dollars(cost.outsideTasks)}`);
+    const withoutTime = cost.withoutTime.list.map((row) => ({ ...row, lacks: 'time' }));
+    for (const { branch, lacks, total, owner } of [...cost.offCourse, ...withoutTime]) {
+        const why = lacks === 'oneRound' ? 'один круг' : lacks === 'time' ? 'без журнала времени' : `без ${LACKS[lacks]}`;
+        console.log(`  ${pad(branch, 44)} ${dollars(total).padStart(9)}  ${why}, владелец ${owner}`);
+    }
+}
+
 function printReport(report, branches, broken) {
     console.log(`Активно ${report.activeHours} ч, ожидание владельца ${report.ownerHours} ч`);
     for (const [key, label] of CATEGORIES) {
@@ -205,10 +317,28 @@ function printReport(report, branches, broken) {
 }
 
 const args = parseArgs(process.argv.slice(2));
-const files = ordered(args.files.length > 0 ? args.files : ownJournals());
+if (args.copies && args.files.length > 0) fail('--copies and --file name the journals two ways: take one');
+const copies = args.copies ? copyJournals() : ownJournals();
+const files = ordered(args.files.length > 0 ? args.files : copies.main);
+const subagents = args.cost && args.files.length === 0 ? copies.subagents : [];
 if (files.length === 0) fail('no journal found for this working copy: name one by --file');
 const from = args.since ? Date.parse(`${args.since}T00:00:00`) : -Infinity;
 const to = args.until ? Date.parse(`${args.until}T23:59:59.999`) : Infinity;
+
+if (args.rules) {
+    const journals = [];
+    for (const file of files) {
+        const records = [];
+        for await (const line of createInterface({ input: createReadStream(file, 'utf8'), crlfDelay: Infinity })) {
+            const record = line.trim() === '' ? null : parsed(line);
+            if (record && typeof record === 'object') records.push(record);
+        }
+        journals.push(records);
+    }
+    const table = rulesOf(journals);
+    console.log(args.json ? JSON.stringify(table) : rulesLines(table).join('\n'));
+    process.exit(0);
+}
 
 const { all, store } = await readAll(files);
 const gaps = all.filter((gap) => gap.to >= from && gap.to <= to);
@@ -222,10 +352,41 @@ const byBranch = args.byBranch
     : [];
 const means = args.branches ? meansOf(all, gaps, args.branches) : null;
 const takes = (branch) => !args.branches || args.branches.some((key) => isOf(branch, key));
-const steps = args.steps ? stepsReport(stepsOf({ gaps, calls: store.calls, ends: endsOf(store), from, to, takes })) : null;
-if (args.json) console.log(JSON.stringify({ ...report, broken: store.broken, branches: Object.fromEntries(byBranch), steps, means }));
+const rows = args.steps || args.cost ? stepsOf({ gaps, calls: store.calls, ends: endsOf(store), from, to, takes }) : null;
+const steps = args.steps ? stepsReport(rows) : null;
+const stepped = args.cost && args.branches ? stepsOf({ gaps, calls: store.calls, ends: endsOf(store), from, to, takes: () => true }) : rows;
+const cost = args.cost ? await costOfPeriod({ stepped, store, subagents, files, copies, from, to, branches: args.branches }) : undefined;
+if (args.json) console.log(JSON.stringify({ ...report, broken: store.broken, branches: Object.fromEntries(byBranch), steps, means, cost }));
 else {
     printReport(report, byBranch, store.broken);
     if (steps) printSteps(steps);
     if (means) printMeans(means);
+    if (cost) printCost(cost);
+}
+
+/**
+ * The money of the period: the answers of the main journals and of the subagents, laid by the rows of the
+ * steps of every branch — the named tasks only pick what `tasks` prints.
+ */
+async function costOfPeriod({ stepped: { rows: full, singles, left }, store, subagents, files, copies, from, to, branches }) {
+    const answers = [...store.answers];
+    for (const { file, role } of subagents) answers.push(...(await readAnswers(file, role)));
+    const off = [...singles.map(({ branch }) => ({ branch, lacks: 'oneRound' })), ...left.map(({ branch, lacks }) => ({ branch, lacks }))];
+    // Every message of the owner and every answer of theirs in a menu or to a plan, each by its own record: a
+    // message that opens a journal ends no gap and would be lost to a count of gaps.
+    const menu = (name) => name === 'AskUserQuestion' || name === 'ExitPlanMode';
+    const menus = [...store.calls].filter(([id, call]) => menu(call.name) && call.done > call.at && !store.refused.has(id));
+    const asks = [...store.asks, ...menus.map(([, call]) => ({ branch: call.branch ?? '—', to: call.done }))];
+    const owner = asks.filter((ask) => ask.to >= from && ask.to <= to);
+    const journals = files.length + subagents.length;
+    const { perBranch, ...report } = costReport({ calls: answers, from, to, rows: full, off, owner, journals, copies: copies.dirs });
+    if (!branches) return report;
+    // The money and the messages of the owner of every named task: the mean is what the milestone of an epic is judged by.
+    const sumOf = (own, pick) => own.reduce((a, [, b]) => a + pick(b), 0);
+    const tally = (own) => ({ total: Math.round(sumOf(own, (b) => b.total) * 100) / 100, owner: sumOf(own, (b) => b.owner) });
+    const tasks = Object.fromEntries(
+        branches.map((key) => [key, tally(Object.entries(perBranch).filter(([branch]) => isOf(branch, key)))])
+    );
+    const mean = (pick) => Math.round((Object.values(tasks).reduce((a, task) => a + pick(task), 0) / branches.length) * 100) / 100;
+    return { ...report, tasks, mean: { total: mean((task) => task.total), owner: mean((task) => task.owner) } };
 }

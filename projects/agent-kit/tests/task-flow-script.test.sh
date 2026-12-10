@@ -15,7 +15,7 @@ TF_DIR="$(mktemp -d)"
 # Случаи группы: JS печатает строки `метка|получено|ожидалось`, каждая идёт в report.
 tf_run() {
     local out label got want
-    out="$(cd "$TESTS" && node --input-type=module 2>&1)"
+    out="$(mkdir -p "$TF_DIR/run" && cd "$TF_DIR/run" && sed -e "s#'\./#'$TESTS/#g" -e "s#'\.\./#'$TESTS/../#g" | node --input-type=module 2>&1)" # outside git: the legacy list of this copy stays out of the case
     while IFS='|' read -r label got want; do
         [ -n "$label" ] || continue
         report "$label" "$got" "$want"
@@ -78,7 +78,7 @@ const planned = { commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, RO
 out('local: SC-AK-1369 — метка одобрения есть', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p') }), 'true');
 out('local: SC-AK-1370 — метки нет — выход 5 не выполнен', run(plan.approved, planned), 'false');
 out('local: SC-AK-1372 — ответ «переделай» метку не даёт', run(plan.approved, { ...planned, approval: placed('Переделай этап 2', 'p') }), 'false');
-out('local: SC-AK-1718 — выход 5 подтверждает ответ на месте, не текст метки', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p'), answers: { a1: 'Переделай этап 1' } }), 'false');
+out('local: SC-AK-2326 — выход 5 не перечитывает ответ на месте: его сверил plan-red', run(plan.approved, { ...planned, approval: placed('Одобряю план RT-1', 'p'), answers: { a1: 'Переделай этап 1' } }), 'true');
 out('local: SC-AK-1718 — метка без места — выход 5 не выполнен', run(plan.approved, { ...planned, approval: { answer: 'Одобряю план RT-1', plan: 'p' } }), 'false');
 out('local: SC-AK-1369 — проверка неизвестной формы не одобряется', run(plan.approved, { commits: [{ sha: 'p', files: { [`${F}/plan.md`]: PLAN(HEAD, ROWS).replace('→ exit 0', '→ примерно ноль') } }], approval: placed('Одобряю план RT-1', 'p') }), 'false');
 
@@ -487,7 +487,7 @@ console.log(String(open().approval('RT-1-x')));
 report "local: SC-AK-1371 — метка не JSON читается отсутствующей" "$got" 'null'
 
 # --- Шаг плана, одобрение, фоновые задачи, прогноз, шаг после разбора папки и влитая база ---------
-. "$TESTS/task-flow-script-steps.test.sh"
+. "$TESTS/task-flow-script-steps.test.sh" && . "$TESTS/task-flow-script-rerun.test.sh"
 . "$TESTS/task-flow-script-recheck.test.sh"
 . "$TESTS/task-flow-script-node.test.sh"
 . "$TESTS/task-flow-script-session.test.sh"

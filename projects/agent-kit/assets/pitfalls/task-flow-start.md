@@ -255,9 +255,14 @@ An empty reason is not accepted.
 The Specs line of the footprint is filled by the command that names the spec of a resource, run on
 the files of the Code line, not from memory.
 
-**Next move:** under the header the task footprint and the stages are written, the plan is
-committed, and in the same turn the first stage begins. A `workcopy` tree (`flow.taskFolder`) freezes
-the plan by `plan-red` instead of a commit.
+The Code line names what an edit drags along, not only the file it edits: an article of a rule drags along
+its `implementation.md` when the documents guard pairs them, and a scenarios file that outgrows the length
+limit drags along a subarea of its spec. Four of the five revisions of one plan were such companions.
+
+**Next move:** under the header the task footprint and the stages are written and the plan is
+committed; the roles read it, then plan-red and the window, and plan-red again marks the answer. Only
+with the mark does the first stage begin, in the same turn. A `workcopy` tree
+(`flow.taskFolder`) keeps the plan out of history: `plan-red` freezes it instead of a commit.
 
 ### State `замысел-записан`: the first stage begins in the same turn
 
@@ -286,9 +291,6 @@ of each of its steps and marks the step done itself; a hand mark is refused.
   queue.
 - **The grill is written to disk at once, not stored up in the conversation.** The session breaks
   off, and a grill lived through in conversation is recovered only by the owner's retelling.
-- **The plan is committed after its last reading.** The step engine reads
-  the plan of the commit that added it: a correction committed apart is not seen, and the history is
-  rebuilt before the push. A `workcopy` tree freezes it by `plan-red` after the last reading.
 - **One grill produced several tasks — the common part leaves for the epic plan.** The task folder
   dies with the merge, and the task order outlives it; the directory is named by the rule's
   companion.

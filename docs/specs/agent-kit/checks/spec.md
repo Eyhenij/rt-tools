@@ -199,15 +199,14 @@ outward is watched by is said by the subdomain of the delivery guards.
   the existence of the root.
 
 - **A heavy step of the set is called by its own subject, not by the sign "the branch touched
-  code".** Each has a subject of its own — the showcase of a kit, the receiver, the admin panel — and
-  it is declared by paths; a branch that did not touch the paths of the subject does not pay for its
-  step. The sign "all or nothing" errs in the right direction, but it skips the third case between
-  "run everything" and "run nothing": running what the branch touched. It is paid for twice — by time
-  and by a false refusal: an edit that never touched the display once stood over an unstable snapshot
-  of a foreign component. The sign is still bound to err towards a surplus run: a path that fell into
-  no subject, and the common base of the tree, raise the whole set — the unfamiliar reads as "could
-  have touched anything". The composition of the set does not change at that: completeness is demanded
-  separately, and what changes is the condition of the call, not the list.
+  code".** The subject of a step is the project its target belongs to — the showcase of a kit, the
+  receiver, the admin panel — and the builder's graph answers which projects a change reaches; a
+  branch that reached none of them does not pay for the step. The sign "all or nothing" errs in the
+  right direction, but it skips the third case between "run everything" and "run nothing": running
+  what the branch touched. It is paid for twice — by time and by a false refusal: an edit that never
+  touched the display once stood over an unstable snapshot of a foreign component. The set and the
+  pipeline call one command for it with their base: the projects are those both answers of the graph
+  name, by base and head and by the files without texts, and a branch of texts alone runs nothing.
 - **A cheap check is not split by subject and is called at any composition of an edit.** The split by
   subject was created for the heavy steps: the stand, the snapshots, the image builds. A check running
   under a second wins nothing from such a split, and loses the very thing it stands for: an edit of a

@@ -163,8 +163,7 @@ RT_ARCHIVE_PRUNE_CMD='node tools/archive-prune.mjs --apply'
 # neither by this set nor by the pipeline. The completeness of the set is judged by
 # `check-push-gate`, and it judges by the names of the pipeline steps — it will not miss a check
 # that is not in the pipeline either, and the loss is silent on both sides. Enumerated as lines, the
-# six names would close today's hole and leave tomorrow's: a check the package creates in its next
-# edition would again not reach the tree, and the miss would be the very same.
+# six names would close today's hole and leave tomorrow's: a check of the next package edition.
 #
 # What one's own line already covers is filtered out, and every kind is named by name — otherwise
 # the set would run one thing twice:
@@ -202,100 +201,31 @@ node tools/check-boolean-inputs.mjs
 pnpm run check:ngdoctor
 pnpm run check:unused
 pnpm run check:kit-weight
+pnpm run check:kit-speed -- --count
 node tools/check-tokens-styles.mjs
 node tools/check-cascade-layer.mjs
 node tools/check-format-ignore.mjs
 node tools/check-dependencies.mjs
 node tools/check-publish-lockfile.mjs
-node tools/check-package-imports.mjs
 node tools/check-package-release.mjs
 node tools/check-kit-approval.mjs
 EOF
+    printf '%s\n' "node tools/check-package-imports.mjs${1:+ --base=$1}"
     # The review path is judged from the base of this push: a branch of a chain, from the previous one.
     printf '%s\n' "node tools/review-path.mjs --check${1:+ --base $1}"
-    # The tree's check scenarios run only the files the change reaches; the selection is there.
-    printf '%s\n' "${1:+RT_SUITES_BASE=$1 }bash tools/tests/run.sh"
 
-    # The guard scenarios run here by `nx affected -t test-hooks` below, not by a run file, so the
-    # package line naming a missing run file would be false in this tree.
+    # The tree's and the package's scenarios run as the targets `test-hooks` inside `test:affected`
+    # below, not by a run file, so the package line naming a missing run file would be false here.
     rt_push_checks_default "$1" \
         | grep -vE 'agent-kit sync --check|nx (run-many|affected) -t lint test build|stylelint "\*\*/\*\.scss"|tools/check-(specs|dupes|push-gate)\.mjs|guard scenarios:'
 
-    # A branch of texts alone runs no step of the builder — the why is in `project-texts.sh`.
-    # The builder counts what is touched from the push base, as the package lines do: without it nx
-    # takes `main`, and every branch of an epic reran all the guard scenarios the epic touched.
-    { [ -n "$1" ] && command -v rt_push_texts_only >/dev/null 2>&1 && rt_push_texts_only "$1"; } || {
-        local against=''
-        [ -n "$1" ] && against=" --base=$1"
-        printf '%s\n' \
-            "pnpm exec nx affected -t lint typecheck test build --parallel$against" \
-            "${1:+RT_SUITES_BASE=$1 }pnpm exec nx affected -t test-hooks$against"
-        # The styles linter reads style files and its config only; a branch touching neither skips it.
-        { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qE '\.(scss|css)$|stylelint|^package\.json$|^pnpm-lock\.yaml$'; } || printf '%s\n' 'pnpm run lint:styles'
-        # `verify` lives in the packages built without a framework; texts, hooks, the rules package and tools reach none of them, except the loading check itself.
-        { [ -n "$1" ] && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -qvE '^(docs|\.claude|projects/agent-kit|tools)/|\.md$|^\.prettierignore$' && ! git diff --name-only "$1...HEAD" 2>/dev/null | grep -q '^tools/verify-package\.cjs$'; } || printf '%s\n' "pnpm exec nx affected -t verify --parallel$against"
-    }
     printf '%s\n' 'node tools/check-push-gate.mjs'
 
-    # The heavy steps go by their own subject rather than by the sign "the branch touched code".
-    #
-    # Before, the sign was all or nothing: a branch counted as textual when every touched file was
-    # either `.md` or under `docs/`, and everything else pulled the full set. The argument next to
-    # it was right — err towards a needless run — but between "run everything" and "run nothing" a
-    # third is missed: run what the branch touched.
-    #
-    # That cost twice. Pushing a commit with one line in a markdown table raised the stand, took two
-    # showcases and built two images — the owner refused such a push three times in a session,
-    # taking it for a hung one. Later a branch that fixed one sign in the agent's hooks paid the
-    # same way and was **refused** by an unstable snapshot of somebody else's button: an edit of a
-    # guard stood because of a frame of a component it never touched.
-    #
-    # Every step has a subject of its own, and it is declared by paths. A branch that touched none
-    # of a subject's paths does not pay for it. The sign errs towards the former side at that: a
-    # path that fell into no subject, and the tree's shared base, raise the whole set — the unknown
-    # reads as "it could have touched anything". An empty base means there is nothing to compare
-    # against: everything is run, and the completeness matching calls the function with that same
-    # empty base — it sees the list whole.
-    e2e='pnpm exec nx run message-bus-admin-e2e:e2e'
-    # A branch shoots the stories it touched; with no base the whole set, the one the pipeline runs.
-    shot_v2="node tools/visual-gate.mjs ui-kit-v2${1:+ --affected $1}"
-    img_api='docker build -f deploy/message-bus.Dockerfile -t message-bus:gate .'
-    img_web='docker build -f deploy/message-bus-web.Dockerfile -t message-bus-web:gate .'
-    auth_stand='pnpm run serve:auth && pnpm run check:auth-stand'
-    auth_e2e='pnpm exec nx run auth-example-e2e:e2e'
-
-    if [ -z "$1" ] || ! rt_push_touched "$1" >/dev/null 2>&1; then
-        printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
-
-        return 0
-    fi
-
-    _touched="$(rt_push_touched "$1")"
-
-    case " $_touched " in
-        *' everything '*)
-            printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$e2e" "$auth_stand" "$auth_e2e" "$shot_v2" "$img_api" "$img_web"
-
-            return 0
-            ;;
-    esac
-
-    # The receiver pays for the specs of the sections it touched; a kit-two edit, for the whole suite.
-    case " $_touched " in *' kit2 '*) ;; *) e2e="$(rt_admin_e2e_step "$1" 2>/dev/null || printf '%s' "$e2e")" ;; esac
-
-    # Шаги собираются в строку и печатаются без повторов: сквозной набор админки зовут два
-    # предмета сразу — приёмник и второй кит, — а тронуты они бывают вместе. Напечатанный дважды,
-    # он и прогонялся бы дважды: четыре лишние минуты на каждой такой отправке.
-    {
-        case " $_touched " in *' receiver '*) printf '%s\n%s\n%s\n' "$e2e" "$img_api" "$img_web" ;; esac
-        case " $_touched " in *' show2 '*) printf '%s\n' "$shot_v2" ;; esac
-    # A kit edit changes every admin screen: its styles are one line of the admin root sheet, and
-    # unmatched admin frames once held every branch of an epic (RT-2257). No images: the suite builds.
-        case " $_touched " in *' kit2 '*) printf '%s\n%s\n' "$shot_v2" "$e2e" ;; esac
-    # The entry module: the stand, its check and the suite of the example. The second kit draws the
-    # entry screens of the theme and the example admin, so its edit raises them too.
-        case " $_touched " in *' auth '* | *' kit2 '*) printf '%s\n%s\n' "$auth_stand" "$auth_e2e" ;; esac
-    } | awk '!seen[$0]++'
+    # Lint, types, tests, build, the styles, the tree's and the package's scenarios, the migrations,
+    # the end-to-end suites, the images and the snapshots: one command over the projects the change
+    # reaches, the same the pipeline calls (`tools/test-affected.mjs`). A branch of texts alone runs
+    # none of them; a push with no base compares with `origin/main`.
+    printf '%s\n' "pnpm run test:affected${1:+ -- --base=$1}"
 }
 
 # Which subjects the branch touched. It prints the subject words separated by spaces; `everything`
@@ -321,12 +251,12 @@ rt_push_touched() {
             # the checks read the tree and build nothing. In the general case an edit of one check
             # raised the end-to-end suite, two snapshot sets and two image builds — six minutes.
             # The script of a heavy step goes before the rest of the checks.
-            tools/auth-stand-check.mjs) _add auth ;;
+            apps/auth-example-e2e/stand/*) _add auth ;;
             # A spec changes no frame; the snapshot harness sets the window, the crop and the match.
             projects/ui-kit-v2/*.spec.ts) ;;
             projects/ui-kit-v2/.storybook/*|projects/ui-kit-v2/src/showcase/*|projects/ui-kit-v2/*.stories.ts|projects/ui-kit-v2/*.mdx) _add show2 ;;
             # The snapshot step's scripts shoot the showcase.
-            tools/visual-snapshots-v2.mjs|tools/visual-gate.mjs|tools/affected-stories.mjs|tools/story-graph.mjs|tools/snapshot-*-probe.mjs|tools/shot-browser.mjs|tools/shot-forward.mjs|tools/shot-browser-name.mjs|tools/showcase-probe.mjs|tools/serve-static.mjs) _add show2 ;;
+            tools/visual/*|tools/shot/*) _add show2 ;;
             # A code graph is data the session reads; above the subjects, as it lies inside a project.
             # The formatter's ignore list is read by the formatter alone, and no heavy step runs it.
             docs/*|*.md|.claude/*|projects/agent-kit/*|tools/*|graphify-out/*|*/graphify-out/*|.prettierignore) ;;

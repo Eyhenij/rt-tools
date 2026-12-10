@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/task-flow.2.md · 9c9008a5c963 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · pitfalls/task-flow.2.md · 340905b43502 · правится надстройкой, не здесь -->
 # Work conduct — cold part, second file
 
 The sections the rule `task-flow` handed over when it was cut to its statements and split in
@@ -92,7 +92,7 @@ flowchart TD
     I -->|Yes| J[A mark in the progress — the only place where done work is marked]
     J --> I
     I -->|Stages are over| T[The agreement merges into the domain spec, texts are brought up to what was done, then the suite runs]
-    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away; a workcopy tree removes it from disk]
+    T --> N[The task folder is taken apart by the last commit: the grill — to the archive, findings — to the epic plan, the plan — away]
     N --> S[Work queue audit]
     S --> K[The PR opens; the executor names the number, what it waits for and what comes next]
     K --> W[The rules review of the closed work goes to the background, findings land on disk]
@@ -164,8 +164,7 @@ flowchart TD
   is executed as permission. It goes in before the first edit.
 - **The task folder goes into the branch by a commit, not lives in one working tree.** Uncommitted,
   it passes edits without refusal until the plan is already gone. Outside history one draft without
-  a number is lawful. A `workcopy` tree never commits it: the plan is frozen at approval, the
-  folder leaves the disk before the PR.
+  a number is lawful.
 - **The task folder is taken apart by the last commit before the PR opens, not after approval.** A
   person merges as soon as they see green, and no room is left for a closing commit.
 - **After opening the PR, the executor tells the owner the number, what it waits for and what comes
@@ -221,8 +220,8 @@ flowchart TD
   the two lists: a reworded name reads as a different step.
 - **Exactly one step carries the mark of going on right now, while any step is not done.** Marked on
   none, the progress says the work stands; marked on two, it says nothing at all.
-- **A word for a new notion is looked up in the tree's glossary.** It goes into the context whole
-  at session start, so "did not read it" is never a ground.
+- **A word for a new notion is looked up in the tree's glossary.** Its path comes at session start,
+  and the file is read before a word it may hold, so "did not read it" is never a ground.
 - **The task folder is created as a draft and gets its number by a command.** Until the grill ends,
   how many tasks come out is unknown, so the number never comes first.
 - **An abandoned grill is visible.** A draft older than a week is listed by the work queue audit.

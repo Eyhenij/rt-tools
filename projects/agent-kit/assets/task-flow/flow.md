@@ -12,7 +12,7 @@ the description is edited, and the generator is run.
 | `эпик-заведён` | `measure.epic.declared` | take the epic branch from the main branch; the epic card moves with the first task | `epic-flow-declare` |
 | `разбор-закрыт` | `measure.agreement.named` | write the product agreement, or the reason there is none | `task-flow-start` |
 | `договорённость-записана` | `measure.task.taken` | create the task, the branch from its base, and the folder | `task-flow-start` |
-| `задача-взята` | `measure.plan.approved` | write the plan; once the owner approves it, run plan-red | `task-flow-start` |
+| `задача-взята` | `measure.plan.approved` | write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer | `task-flow-start` |
 | `замысел-записан` | `measure.progress.mirrors` | do the first stage | `task-flow-start` |
 | `этап-идёт` | `measure.progress.done` | finish the stage: `step N.M` measures each step and marks it done | `task-flow-resume` |
 | `этапы-кончились` | `all(measure.footprint.touched, measure.design.held)` | merge the agreement, bring the texts up to date, run the suite | `task-flow-close` |
@@ -106,7 +106,7 @@ The engine asks the cases in this order, and a met case lets the turn end before
 | `stopInside` | стоп, стой, stop, хватит, прекрати, не двигайся, остановить работу, остановись, прекрати работать, сделай паузу, сделай перерыв |
 | `stay` | без предпочтения, инцидент, разбор, приёмник, приемник |
 | `nudge` | `(?<![\p{L}])(?<!не )(продолжай\|доделывай\|работай\|делай дальше\|работаешь)(?![\p{L}])\|почему (ты )?(стоишь\|встал\|остановил)\|что дальше\|дальше\?\|^(ну )?(и )?что там\|^ну и\s*[?!.]\|какого .*останов\|(?<!не )(не останавливай(ся\|тесь)\|(запрещаю( тебе\| вам)?\|запрещено\|не смей\|не вздумай) (останавливаться\|останавливать работу\|стоять))(?! на )` |
-| `write` | git commit, git push, git add, git merge, git rm, git mv, sed -i, perl -pi, gh pr, npm run task:new, pnpm run task:new, npm run task:move, pnpm run task:move, npm run agent-kit:sync, pnpm run agent-kit:sync |
+| `write` | git commit, git push, git add, git merge, git rm, git mv, sed -i, perl -pi, npm run task:new, pnpm run task:new, npm run task:move, pnpm run task:move, npm run agent-kit:sync, pnpm run agent-kit:sync, gh pr create, gh pr merge, gh pr edit, gh pr ready, gh pr close, gh pr comment, gh pr review, gh pr checkout, gh pr reopen, gh pr revert, gh pr update-branch, gh pr lock, gh pr unlock |
 | `menu` | отложить RT-N, подскажу путь |
 | `legacyBranches` | RT-3276-conversation-checks, RT-3329-task-flow-scenario |
 

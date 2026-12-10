@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.44.0 · hooks/git-guard-delivery-draft.sh · 0b2105234e60 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/git-guard-delivery-draft.sh · 5ad20eedf216 · правится надстройкой, не здесь
 # Leaving draft, for the delivery guard: does the PR have a review, does it conflict, and was it
 # opened by the right account.
 #
@@ -32,9 +32,8 @@ rt_delivery_handover() {
 # A request that opens ready and names a reviewer is handed over at once. A draft is handed over when
 # it leaves draft, and that guard demands a reviewer itself.
 rt_delivery_open_handover() {
-    command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$1" open || return 0
-    [ "$pr_draft" = 1 ] && return 0
-    [ -n "$pr_reviewers" ] || return 0
+    printf '%s' "$1" | grep -qE '[[:space:]](--draft|-d)([[:space:]=]|$)' && return 0
+    printf '%s' "$1" | grep -qE '[[:space:]](--reviewer|-r)([[:space:]=])' || return 0
     rt_delivery_handover "$2"
     return 0
 }
@@ -53,17 +52,15 @@ rt_delivery_draft_ready() {
     #
     # Returning a PR to draft does not fall under the demand: it does exactly what the guard is
     # after — it takes the look of readiness off the work.
-    #
-    # The call is read by the PR call reader: `gh pr ready` without `--undo`, `glab mr update --ready`,
-    # and on Azure the update that sets the draft off.
-    if command -v rt_pr_call >/dev/null 2>&1 && rt_pr_call "$cmd" ready && rt_pr_is ready; then
+    if printf '%s' "$cmd" | grep -qE "${RT_CMD_BOUND}(gh[[:space:]]+pr[[:space:]]+ready|glab[[:space:]]+mr[[:space:]]+update[^|;&]*--ready)([[:space:]]|\$)" \
+        && ! printf '%s' "$cmd" | grep -q -- '--undo'; then
         # A reference to the PR is optional: without it the client takes the PR of the current
         # branch, and that is the shortest form of the call. Demanding a number would mean lifting
         # the whole demand with a single space. So the first argument is taken, whatever it is —
         # a number, an address or a branch name — and its absence means "ask about the current
         # branch".
         pull_head=''
-        pull_ref="$pr_number"
+        pull_ref="$(printf '%s' "$cmd" | sed -nE 's/.*(gh[[:space:]]+pr[[:space:]]+ready|glab[[:space:]]+mr[[:space:]]+update)[[:space:]]+([^[:space:];&|-][^[:space:];&|]*).*/\2/p' | head -1)"
         if rt_needs rt_pull_state git-guard-delivery; then
             pull="$(cd "$root" && rt_pull_state "$pull_ref" 2>/dev/null)" || pull=''
             if [ -n "$pull" ] && printf '%s' "$pull" | jq -e '.exists' >/dev/null 2>&1; then
@@ -81,9 +78,7 @@ rt_delivery_draft_ready() {
                 esac
                 # The head branch of the PR goes to the folder condition below.
                 pull_head="$(printf '%s' "$pull" | jq -r '.branch // empty' 2>/dev/null)"
-                # On Azure no reviewer is asked: the owner of such a tree reviews and completes PRs himself.
-                [ "$(command -v rt_tree_host >/dev/null 2>&1 && rt_tree_host)" = azure ] \
-                    || printf '%s' "$pull" | jq -e '.reviewed' >/dev/null 2>&1 \
+                printf '%s' "$pull" | jq -e '.reviewed' >/dev/null 2>&1 \
                     || unmet pr_reviewed no "the request${pull_name} has no review: no reviewer was requested and nobody left a review. A lifted draft reads as «ready to merge», and there is nobody to merge — set a reviewer and repeat."
 
                 # A conflict arrives into a handed-over PR through someone else's merge, without
@@ -114,8 +109,7 @@ rt_delivery_draft_ready() {
         # the network tier above.
         command -v rt_delivery_ready_folder >/dev/null 2>&1 && rt_delivery_ready_folder "$pull_head"
 
-        # A call that also merges is refused once, by the merge tier, with the conditions of both.
-        rt_pr_is merge || refuse_unmet pr_ready
+        refuse_unmet pr_ready
         # The head comes from the hosting: without its answer the number may name another branch.
         [ -z "$pull_head" ] || rt_delivery_handover "$pull_head"
     fi

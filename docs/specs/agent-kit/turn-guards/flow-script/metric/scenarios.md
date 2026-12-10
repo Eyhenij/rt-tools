@@ -70,3 +70,56 @@ Then it starts at the second call, and a window larger than the calls starts whe
 And `--missed` without `--last` exits 2, and a tree without the engine prints `0 of 0`
 
 Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
+
+### SC-AK-2260 — the owner events of a session
+
+Given an Esc in a text and in a tool result, a refused call, a plain answer and three approving answers, two naming RT-1 and one RT-2
+And a question that asks to approve RT-1 answered by a refusal, and a bare approval of a question about RT-2
+When the owner events are read
+Then two Esc, one refused call, six answers are counted, the refusal approves nothing, the bare approval approves RT-2
+And two approvals again are counted — the second of RT-1 and the second of RT-2
+And «Не одобряю», «Неодобряю» and «I don't approve» approve nothing, and «Одобряю RT-1, но не одобряю RT-2» approves RT-1 alone
+And the Esc a refused call writes right after it is not counted as a second Esc, while an Esc after a turn of the agent and a typed word is
+
+Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
+
+### SC-AK-2261 — the kind of a session is read from its edits
+
+Given sessions that edited only task folders and paths outside the copy, one of three edits under `.claude/` in a worktree, and one of four edits under `.claude/`
+When the kind of each session is read
+Then the first is talk, the second harness, the third product
+
+Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
+
+### SC-AK-2262 — a merged PR belongs to the last session on its branch
+
+Given two sessions on the branch of RT-5, the second later, and a PR of RT-5 merged on the last day of the window at 23:00 UTC
+And the same PR number merged again later, and a PR of RT-9 that no session worked on
+When the PRs are read from the history and tied to sessions
+Then the PR of RT-5 is counted once and belongs to the second session, and the coverage reads 1 of 2
+And a stash made inside the window on a commit whose subject ends with `(#N)` adds no PR
+And a tree whose history git cannot read exits 2
+
+Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
+
+### SC-AK-2263 — a label row counts when it matches an entry of the window
+
+Given rows that match an entry, a row inside the window that matches none and a row after the window
+When the labels are read and counted per merged PR
+Then the matched rows give the interventions and the wrong results of their kind, and `META` counts as neither
+And the row inside the window is without a record, and the row after it is outside the window
+And a file without the header, with an unknown code or with a `sid` that begins two sessions exits 2
+And so do a missing file, a folder in its place, a moment that is no date and one record labelled twice, by one prefix or by two
+
+Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.
+
+### SC-AK-2264 — the measure prints numbers, and the extract stays outside the tree
+
+Given a session whose owner typed a message with a marker word
+When the measure per merged PR is printed and the records are extracted
+Then the lines carry the kinds with two decimals, `per PR: none` for a kind without a PR, and no marker word
+And the extract outside the tree holds the marker word, and an extract into the tree exits 2
+And so does an extract into the tree by another case of letters, through a link or through a link whose target is missing, and the tree gets no file
+And an extract into a folder that does not exist exits 2
+
+Covered: `projects/agent-kit/tests/owner-nudges.test.sh`.

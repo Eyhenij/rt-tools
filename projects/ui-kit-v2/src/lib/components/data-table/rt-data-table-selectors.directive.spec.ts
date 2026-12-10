@@ -6,7 +6,7 @@ import { TNullable } from '@rt-tools/utils';
 import { createRtFixture, el, els, qa, qaAll } from '../../../testing/rt-kit-testing';
 import { RtDataTableConfigService } from './rt-data-table-config.service';
 import { RtDataTableComponent } from './rt-data-table.component';
-import { ERtDataTableColumnType, IRtDataTable } from './rt-data-table.model';
+import { ERtDataTableColumnType, IRtDataTable } from '../data-table-model';
 import { RtDataTableSelectorsDirective } from './rt-data-table-selectors.directive';
 
 interface IEntity extends Record<string, unknown> {

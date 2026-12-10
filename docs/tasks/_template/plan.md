@@ -1,9 +1,15 @@
-<!-- rt-kit v0.44.0 · samples/tasks/_template/plan.md · 260e231d925c · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · samples/tasks/_template/plan.md · bd354c01fbd9 · правится надстройкой, не здесь -->
 # Plan
 
 **Task:** <KEY>-<number> · **Branch:** <branch>
 **Draft:** `<path to the product agreement>`
 **Behaviour:** changes
+**Cause:** <what is broken at the root> — <source>
+
+The cause line names what the work removes, not its symptom. The source is a path in backticks to
+a file on disk — an archive record or an incident analysis — a card `#N`, a task key, or the
+owner's word in «»; a placeholder is no source. A tree that writes its plans in Russian names the
+line `**Причина:**`. A plan without it is not written, and an epic plan without it gets no window.
 
 A tree that writes the agreement straight into the domain spec names it instead of the draft:
 `**Spec:** `<path to the spec>``.
@@ -36,10 +42,10 @@ a row, a place, a number or a suite is not written and is not approved.
 | Coupling | <`path` outgoing N → M, every module of the change; or «no code: the reason»> |
 | Patterns | <Name — `path:symbol`, the problem it solves; dropped: the simpler way. The next one the same way; or «no pattern: the reason»> |
 | Terms | <the new words and where they are defined; or that there are none and why> |
-| Input | <from where, every form of it, what is refused. The scenario number, `the suite`; or «no input: the reason»> |
+| Input | <from where, every form of it, what is refused. A new scenario number after «new: SC-…», a range «SC-X-A…SC-X-B» read whole, a reference without the word; `the suite`; or «no input: the reason»> |
 | Bounds | <what does not change: contracts, old data, security> |
 | Priority | <what wins in a conflict and why> |
-| Budget | <`path` up to N lines, `path` plus N; new code files: N; new dependencies: N> |
+| Budget | <`path` up to N lines, `path` plus N; new code files: N — a new test suite is not counted; new dependencies: N> |
 
 ## Task footprint
 
@@ -84,8 +90,7 @@ named by what is done, not by what is thought over — a line nobody can call do
 Under every step stands its check: the command in backticks, an arrow and the expected result in
 one of the forms below. The parsing takes the word «Check:» and its Russian form alike, and the
 check line is not part of the step name. Where the engine of the task flow is laid out, it runs the
-command as the commit of the plan wrote it and marks the step only when the result matches; a
-`workcopy` tree, as the frozen copy of the plan wrote it.
+command as the commit of the plan wrote it and marks the step only when the result matches.
 
 <!-- flow:expect -->
 | Form | Expected text | It matches when |

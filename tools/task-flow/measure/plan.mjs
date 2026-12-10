@@ -1,25 +1,27 @@
-// rt-kit v0.44.0 · task-flow/measure/plan.mjs · 13140e9e07f8 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/measure/plan.mjs · 9258a23e2fac · правится надстройкой, не здесь
 /**
- * The measurer «measure.plan» — exit 5: the source of the folder gives the approved plan and the
- * commit it is read at; every step of that plan has a check line whose expected result is a form of
- * `expect`; and the approval mark lies in the common directory of git and names that commit and the
- * place of the answer, where a session record of this repository holds the owner's «Одобряю …».
+ * The measurer «measure.plan» — exit 5: a commit of the branch added the plan; every step of the
+ * plan as that commit wrote it has a check line whose expected result is a form of `expect`; and
+ * the approval mark lies in the common directory of git, names the place of the answer and holds the
+ * plan text: `plan-red` confirmed the owner's «Одобряю …» in the session record when it wrote it.
  * A plan of a branch of `words.legacyBranches` was approved before the engine and needs no mark.
  */
-export function approved({ git, marks, steps, records, folder }) {
+import { taskFolder } from './text.mjs';
+
+export function approved({ git, marks, steps, records }) {
     return (data) => {
         const words = data?.words ?? {};
         const forms = Object.values(data?.expect ?? {}).map((form) => new RegExp(form.pattern));
         const branch = git.branch();
         if (!branch) return false;
-        const sha = folder.anchor(branch);
+        const path = `${taskFolder(branch)}/plan.md`;
+        const sha = git.addedBy(path);
         if (!sha) return false;
         if ((words.legacyBranches ?? []).includes(branch)) return true;
-        const checks = steps.checks(folder.plan(branch) ?? '');
+        const checks = steps.checks(git.versionAt(path, git.lastChangedBy(path) ?? sha) ?? '');
         const known = (c) => typeof c.expected === 'string' && forms.some((form) => form.test(c.expected.trim()));
         if (checks.length === 0 || !checks.every(known)) return false;
-        // The answer is confirmed at its place in the session records, as the guard confirms it.
-        const task = git.taskKeyOf(branch) ?? branch;
-        return records.approvalFault(marks.approval(branch), sha, task) === null;
+        const task = branch.match(/^([A-Z]+-\d+)-/)?.[1] ?? branch;
+        return records.approvalFault(marks.approval(branch), task) === null;
     };
 }

@@ -10,7 +10,7 @@ tree, or the tree holds what the spec is silent about.
 - **The table header is 44 px high, as the first kit's.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.component.scss:rt-data-table-head-height` — scenario `SC-UKV-358`
 - **The checkbox and the radio of the selection column stand in the middle of their cell.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.component.scss:selectable` — scenario `SC-UKV-357`
 - **The list search in the material preset is 52 px high in both looks.** — `projects/ui-kit-v2/src/styles/tokens.material.mjs:rt-list-search-height` — scenario `SC-UKV-356`
-- **The list and the table of the first kit draw the first kit's look by default.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.model.ts:RT_PRESET_MATERIAL_CLASS` — scenario `SC-UKV-360`
+- **The list and the table of the first kit draw the first kit's look by default.** — `projects/ui-kit-v2/src/lib/models/rt-preset.model.ts:RT_PRESET_MATERIAL_CLASS` — scenario `SC-UKV-360`
 - **Another look of the family is set by the kit settings.** — `projects/ui-kit-v2/src/lib/config/rt-kit-config.model.ts:DataTable` — scenario `SC-UKV-360`
 - **The default look of the list search and the filter fields is set by the kit settings.** — `projects/ui-kit-v2/src/lib/config/rt-kit-config.model.ts:DataList` — scenario `SC-UKV-361`
 - **The list search in the material preset has the first kit's measures.** — `projects/ui-kit-v2/src/styles/tokens.material.mjs:rt-list-search-width` — scenario `SC-UKV-356`
@@ -32,7 +32,7 @@ tree, or the tree holds what the spec is silent about.
 - **A confirmation, a dialog and a side panel carry the preset the same way.** — `projects/ui-kit-v2/src/lib/util/material-preset.ts:materialPresetClassesOfFocus`; scenario `SC-UKV-372`
 - **Under the material preset the row menu, the dropdown list and the tooltip draw the first kit's look.** — `projects/ui-kit-v2/src/styles/tokens.material.mjs:rt-overlay-menu-bg`; scenario `SC-UKV-370`
 - **Under the material preset the menu, the dropdown list, the page bar and a disabled icon button take the first kit's sizes.** — `projects/ui-kit-v2/src/styles/tokens.material.mjs:rt-overlay-menu-item-min-height` — no scenario: the sizes are held by the preset source and the showcase frames of the menu, the select, the pagination and the icon button
-- **A table inside a list takes the preset from the list and carries no preset class of its own.** — `projects/ui-kit-v2/src/lib/components/data-table/rt-data-table.model.ts:RT_DATA_TABLE_PRESET_FROM_HOST` — scenario `SC-UKV-360`
+- **A table inside a list takes the preset from the list and carries no preset class of its own.** — `projects/ui-kit-v2/src/lib/components/data-table-model/rt-data-table.model.ts:RT_DATA_TABLE_PRESET_FROM_HOST` — scenario `SC-UKV-360`
 - **The row menu of the table opens compact.** — `projects/ui-kit-v2/src/styles/tokens.material.mjs:rt-overlay-menu-sm-item-min-height` — no scenario: the sizes are held by the preset source and the showcase frames of the menu
 - **An icon given no colour writes no colour of its own.** — `projects/ui-kit-v2/src/lib/components/icon/rt-icon.component.ts:COLORS` — no scenario: held by the component test of the icon
 - **The copy button of a cell stays hidden until its cell is hovered, whatever the window width.** — `projects/ui-kit-v2/src/lib/components/data-table/cell/rt-data-table-cell.component.scss:rt-data-table-cell` — no scenario: a showcase frame is taken without hover and shows the button hidden

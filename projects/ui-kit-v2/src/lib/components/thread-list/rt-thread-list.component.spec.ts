@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, DebugElement, WritableSignal, signa
 import { ComponentFixture } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 
-import { IRtIcon } from '../icon/rt-icon.model';
+import { IRtIcon } from '../../models';
 
 import { RtIconComponent } from '../icon/rt-icon.component';
 import { classesOf, createRtFixture, el, qa, qaAll, textOf } from '../../../testing/rt-kit-testing';

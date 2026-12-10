@@ -41,7 +41,7 @@ export class TestRtPageHeaderSheetComponent {
         {
             id: 'catalog',
             label: 'Справочники',
-            icon: 'book',
+            glyph: 'book',
             unread: true,
             columns: [
                 {

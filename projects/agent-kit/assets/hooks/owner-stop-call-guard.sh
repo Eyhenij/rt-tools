@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # rt-hook: UserPromptSubmit
 # rt-hook: PreToolUse .*
-# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/hook-input.sh, hooks/time-limit.sh
+# Requires: checks/task-flow-script.mjs, hooks/decide.sh, hooks/facts-start.sh, hooks/hook-input.sh, hooks/time-limit.sh
 #
 # The guard of calls after the owner's stop. While the stop of the owner stands, a turn that a notice
 # of a task, a line of `Monitor` or a message of another session opened does no work: every call in
@@ -46,10 +46,10 @@ fields="$(printf '%s' "$input" | jq -r '[.hook_event_name // "", .transcript_pat
 IFS=$'\x1f' read -r -d '' event record sid tool prompt <<<"$fields"
 [ -f "$record" ] || exit 0
 
-# The take-down of own background passes always, before any reading.
-case "$tool" in
-    TaskStop | KillShell | KillBash | CronDelete | CronList | ToolSearch | TaskOutput) exit 0 ;;
-esac
+# Own background is taken down before any reading, by the list of the start requirement.
+# shellcheck disable=SC1091
+. "$here/facts-start.sh" 2>/dev/null
+if command -v rt_takedown_tool >/dev/null 2>&1 && rt_takedown_tool "$tool"; then exit 0; fi
 
 marks="${TMPDIR:-/tmp}/claude-stop-call"
 mkdir -p "$marks" 2>/dev/null || exit 0

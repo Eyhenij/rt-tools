@@ -1,4 +1,4 @@
-import { rtTreeFind, rtTreeLeaves } from '@rt-tools/ui-kit-v2/core';
+import { rtTreeBranchState, rtTreeFind, rtTreeLeaves } from '@rt-tools/ui-kit-v2/core';
 import { IRtSelect } from '@rt-tools/ui-kit-v2/select';
 
 /**
@@ -12,6 +12,14 @@ export interface IRtMultiselectSummary {
     readonly state: 'all' | 'some' | 'none';
     readonly count: number;
     readonly total: number;
+}
+
+/** Флажок строки: у листа — отмечен ли он, у ветки — выведен из её отмеченных листьев. */
+export function rtMultiselectRowCheck<TValue>(row: IRtSelect.Row<TValue>, marked: ReadonlyArray<TValue>): IRtSelect.TBranchState {
+    if (row.branch) {
+        return rtTreeBranchState(row.option, marked);
+    }
+    return marked.includes(row.option.value) ? 'all' : 'none';
 }
 
 /** Все значения, которые можно включить: включённые листья каждой опции, ветки разворачиваются. */

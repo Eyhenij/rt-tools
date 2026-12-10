@@ -1,7 +1,7 @@
 import { Meta, StoryObj } from '@storybook/angular';
 
 import { storySnapshotSkip } from '../../../../showcase';
-import { RT_RADIUS_STEPS } from '../../radius/rt-radius.model';
+import { RT_RADIUS_STEPS } from '../../../models';
 import { TestRtTagComponent } from './component/test-tag.component';
 
 export default {

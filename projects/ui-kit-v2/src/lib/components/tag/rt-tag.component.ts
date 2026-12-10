@@ -24,7 +24,7 @@ import { BlockDirective, ElemDirective, ModDirective } from '@rt-tools/core';
 
 import { RT_KIT_LABELS, TRtKitLabelMap } from '@rt-tools/ui-kit-v2/core';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { RtTooltipDirective } from '@rt-tools/ui-kit-v2/tooltip';
 import { RtIconButtonComponent } from '@rt-tools/ui-kit-v2/icon-button';
 import { RtRadiusDirective } from '@rt-tools/ui-kit-v2/radius';
@@ -83,6 +83,15 @@ export class RtTagComponent implements OnDestroy {
     /** Размер значка ведёт ступень пилюли: свой вход у него был бы вторым числом об одном. */
     protected readonly iconSize: Signal<IRtIcon.Size> = computed((): IRtIcon.Size => ICON_BY_SIZE[this.size()]);
 
+    /** Значки до и после подписи: новый вход побеждает старый. */
+    // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+    protected readonly startIcon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => rtIconPlace(this.icon(), this.glyph()));
+
+    protected readonly endIcon: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        rtIconPlace(this.iconEnd(), this.endGlyph())
+    );
+
     /** Подпись, разрезанная по словам `highlight`: без них — один кусок целиком. */
     protected readonly parts: Signal<ReadonlyArray<IRtMatchPart>> = computed((): ReadonlyArray<IRtMatchPart> =>
         rtMatchParts(this.value(), this.highlight())
@@ -115,16 +124,30 @@ export class RtTagComponent implements OnDestroy {
     /** Вид заливки. По умолчанию `solid`; `outlined` — прозрачный фон + рамка. */
     public readonly appearance: InputSignal<IRtTag.Appearance> = input<IRtTag.Appearance>('solid');
 
-    /** Префикс-иконка слева от текста. `null` (дефолт) — без иконки. */
+    /**
+     * Префикс-иконка слева от текста. `null` (дефолт) — без иконки.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Префикс-иконка строкой: рисуется по стратегии глифов и побеждает `icon`; пустая строка снимает значок. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Крутит префикс-иконку, как её крутит `rt-icon`: спиннер у метки ожидания. По умолчанию стоит. */
     public readonly iconSpin: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {
         transform: booleanAttribute,
     });
 
-    /** Суффикс-иконка справа от текста (напр. `external-link` у тега-ссылки). */
+    /**
+     * Суффикс-иконка справа от текста (напр. `external-link` у тега-ссылки).
+     *
+     * @deprecated Задайте `endGlyph`; вход `iconEnd` снимается задачей RT-3836.
+     */
     public readonly iconEnd: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Суффикс-иконка строкой: рисуется по стратегии глифов и побеждает `iconEnd`; пустая строка снимает значок. */
+    public readonly endGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Рендерит крестик `rt-icon-button` справа от текста. */
     public readonly closable: InputSignalWithTransform<boolean, BooleanInput> = input<boolean, BooleanInput>(false, {

@@ -61,16 +61,16 @@ There is no interface: the description is read by the engine and by the executor
 - **The measured state is the first exit known to be unmet; an exit the hosting could not answer is passed over, and with no unmet exit it releases the turn with its reason.**
 - **The engine measures the checked-out branch by the measurers of the description over its sources and prints the state, its action and the exits read, as lines or as one JSON object.**
 - **A branch past a state is not measured below it: a taken-apart folder, an epic merged into the main branch and an epic branch removed on the server keep the measured state.**
-- **A step is measured by the check the commit of the plan wrote; a matched step writes its mark, and an unmatched one drops it.**
-- **A step is refused when its check is a command of the work, its expected result is in no form, or the plan or the grill differs from the commit of the plan.** So does a file of the folder that is no text: a check may run it. The other texts of the folder grow.
+- **A step is measured by the check of the plan text, plan.md of its last commit; a matched step writes its mark, and an unmatched one drops it.**
+- **A step is refused when its check is a command of the work, its expected result is in no form, or plan.md differs from the commit of its last edit.** So does a file of the folder that is no text: a check may run it. The other texts of the folder grow.
 - **A check runs with a limit of 540 seconds, and past it the step does not match.**
 - **The command for the done steps measures again every step the progress marks done.**
 - **A plan may be written only when every step carries a check of a known form that is no command of the work, and a form added to the description is known at once.**
-- **The approval mark is written when every check is red before the work, the roles the plan needs were called and the owner then approved the plan by a menu option or a typed message; it names the place of that answer.** Which roles a plan needs the subdomain `step-mark/` says. A refusal of the mark check sends the session to `plan-red`, which finds the answer in the record; the owner is asked only when it finds none.
-- **The approval mark and the write of a plan wait for an agreement line in the plan that the code-edit hook and exit 3 both read.** The two readers take one set of forms, in English and in Russian, with or without spaces. A reason has three signs or more and is no placeholder. `plan-red` reads the plan of the plan commit and the path the hook takes: the first draft line, else the spec line. The path is found on disk or in the history. A line only in the grill, a missing path and a line fixed after the plan commit give no mark. The refusal names the forms and the way out: the fix goes into the plan commit, the roles read the plan again, and the owner approves it again.
-- **A check is replaced only by a decision in the progress the owner allowed in the window on its edit.**
+- **The approval mark is written when every check is red, the roles read the current fingerprint and the owner chose the approving option of the exact-form window.** The mark names the place of that answer and the fingerprint of the plan text. The proofs, the roles of the path and the exact form are the subdomain `plan-read/`; a typed message approves nothing. `plan-red` runs before the window and needs no answer: it writes the ready record, and the window comes after it, once for a plan text. With the owner's answer in the record it writes the mark in the same call. A changed plan text needs its commit, the roles, `plan-red` and a new window. The action of the state `задача-взята` names the same order: write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer.
+- **The approval mark and the write of a plan wait for an agreement line in the plan that the code-edit hook and exit 3 both read.** The two readers take one set of forms, in English and in Russian, with or without spaces. A reason has three signs or more and is no placeholder. `plan-red` reads the plan text, plan.md of its last edit, and the path the hook takes: the first draft line, else the spec line. The path is found on disk or in the history. A line only in the grill, a missing path and a line fixed only on disk give no mark. The refusal names the forms and the way out: the fix is a commit of plan.md, the roles read the plan again, and the owner approves it again.
+- **A check is replaced only by a decision in the progress; the replacement of a step of the Sign line, or one that reads the task folder, goes to the owner's window on its edit.**
 - **A row of the epic plan is never marked «шаг владельца»: the step is the executor's.** The edit is refused and names the deferral by the owner's word. A row that still carries the old mark is read as an ordinary row, and an edit that takes the mark off passes.
-- **A branch planned before the engine reads its plan from the newest commit that changed it.**
+- **Every branch reads its plan text from the newest commit that changed plan.md; a branch planned before the engine starts its work there too.**
 - **The epic of the work is the one the task card names, and its plan lies in the plans directory.**
 - **Exit 2 is met by the epic branch on the server or merged into the main branch, with the epic card out of the first column or closed.**
   A tree that works without epics meets it at once, and its work has no epic: it ends as work outside
@@ -107,7 +107,7 @@ and the exits read up to it; `measure --json` prints the same as one object with
 step and prints `ожидалось … · получено … · совпало` with code 0, or `… · не совпало` with code 1;
 a refused step prints `step: <reason>` with code 1. `step --done` prints the same for every done
 step, each line led by its number, and `step <N>` measures a whole stage of the plan. `plan-check <plan.md>` names every unfit check with code 1, and
-`plan-red` writes the approval mark with code 0 or names what is missing with code 1; it reads the
+`plan-red` writes the ready record, and the approval mark when the answer stands, with code 0, or names what is missing with code 1; it reads the
 record of the conversation the hook names in `RT_FLOW_TRANSCRIPT`. A description that does not build is named with its reason and code 1. A measurer gets
 its data through its ports and the data of the description; a source reads git, the working copy,
 the hosting, the marks and the messages of the owner.
@@ -184,3 +184,6 @@ None.
   `decision/`.
 - 2026-12-02 — the base, the branch form, work without epics and the host come from the tree
   profile: the spec `tree-profile`.
+- 2026-12-06 — RT-3960: `plan-red` writes the ready record before the window, the mark after it.
+- 2026-12-08 — RT-3962: the action of the state `задача-взята` names the roles, `plan-red` and the window
+  in that order; the facts hook keeps the same actions, held by `SC-AK-2435`.

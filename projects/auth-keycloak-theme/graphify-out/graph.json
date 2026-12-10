@@ -72,7 +72,7 @@
       "source_file": "project.json",
       "source_location": "L1",
       "id": "project_json",
-      "community": 4,
+      "community": 3,
       "norm_label": "project.json"
     },
     {
@@ -81,7 +81,7 @@
       "source_file": "project.json",
       "source_location": "L2",
       "id": "auth_keycloak_theme_project_name",
-      "community": 4,
+      "community": 3,
       "norm_label": "name"
     },
     {
@@ -90,7 +90,7 @@
       "source_file": "project.json",
       "source_location": "L3",
       "id": "auth_keycloak_theme_project_schema",
-      "community": 4,
+      "community": 3,
       "norm_label": "$schema"
     },
     {
@@ -99,7 +99,7 @@
       "source_file": "project.json",
       "source_location": "L4",
       "id": "auth_keycloak_theme_project_projecttype",
-      "community": 4,
+      "community": 3,
       "norm_label": "projecttype"
     },
     {
@@ -108,7 +108,7 @@
       "source_file": "project.json",
       "source_location": "L5",
       "id": "auth_keycloak_theme_project_prefix",
-      "community": 4,
+      "community": 3,
       "norm_label": "prefix"
     },
     {
@@ -117,7 +117,7 @@
       "source_file": "project.json",
       "source_location": "L6",
       "id": "auth_keycloak_theme_project_sourceroot",
-      "community": 4,
+      "community": 3,
       "norm_label": "sourceroot"
     },
     {
@@ -126,7 +126,7 @@
       "source_file": "project.json",
       "source_location": "L7",
       "id": "auth_keycloak_theme_project_tags",
-      "community": 4,
+      "community": 3,
       "norm_label": "tags"
     },
     {
@@ -135,304 +135,313 @@
       "source_file": "project.json",
       "source_location": "L8",
       "id": "auth_keycloak_theme_project_targets",
-      "community": 4,
+      "community": 3,
       "norm_label": "targets"
+    },
+    {
+      "label": "lint-styles",
+      "file_type": "code",
+      "source_file": "project.json",
+      "source_location": "L9",
+      "id": "auth_keycloak_theme_project_targets_lint_styles",
+      "community": 3,
+      "norm_label": "lint-styles"
     },
     {
       "label": "build-app",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L9",
+      "source_location": "L10",
       "id": "auth_keycloak_theme_project_targets_build_app",
-      "community": 4,
+      "community": 3,
       "norm_label": "build-app"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L11",
       "id": "auth_keycloak_theme_project_build_app_executor",
-      "community": 4,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L12",
       "id": "auth_keycloak_theme_project_build_app_outputs",
-      "community": 4,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L13",
       "id": "auth_keycloak_theme_project_build_app_options",
-      "community": 4,
+      "community": 3,
       "norm_label": "options"
     },
     {
       "label": "outputPath",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L13",
+      "source_location": "L14",
       "id": "auth_keycloak_theme_project_options_outputpath",
-      "community": 4,
+      "community": 3,
       "norm_label": "outputpath"
     },
     {
       "label": "base",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L14",
+      "source_location": "L15",
       "id": "auth_keycloak_theme_project_outputpath_base",
-      "community": 4,
+      "community": 3,
       "norm_label": "base"
     },
     {
       "label": "browser",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L15",
+      "source_location": "L16",
       "id": "auth_keycloak_theme_project_outputpath_browser",
-      "community": 4,
+      "community": 3,
       "norm_label": "browser"
     },
     {
       "label": "browser",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "id": "auth_keycloak_theme_project_options_browser",
-      "community": 4,
+      "community": 3,
       "norm_label": "browser"
     },
     {
       "label": "tsConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L18",
+      "source_location": "L19",
       "id": "auth_keycloak_theme_project_options_tsconfig",
-      "community": 4,
+      "community": 3,
       "norm_label": "tsconfig"
     },
     {
       "label": "inlineStyleLanguage",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L19",
+      "source_location": "L20",
       "id": "auth_keycloak_theme_project_options_inlinestylelanguage",
-      "community": 4,
+      "community": 3,
       "norm_label": "inlinestylelanguage"
     },
     {
       "label": "assets",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L20",
+      "source_location": "L21",
       "id": "auth_keycloak_theme_project_options_assets",
-      "community": 4,
+      "community": 3,
       "norm_label": "assets"
     },
     {
       "label": "styles",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L32",
       "id": "auth_keycloak_theme_project_options_styles",
-      "community": 4,
+      "community": 3,
       "norm_label": "styles"
     },
     {
       "label": "outputHashing",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L32",
+      "source_location": "L33",
       "id": "auth_keycloak_theme_project_options_outputhashing",
-      "community": 4,
+      "community": 3,
       "norm_label": "outputhashing"
     },
     {
       "label": "build",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L35",
+      "source_location": "L36",
       "id": "auth_keycloak_theme_project_targets_build",
-      "community": 4,
+      "community": 3,
       "norm_label": "build"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L37",
       "id": "auth_keycloak_theme_project_build_executor",
-      "community": 4,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "id": "auth_keycloak_theme_project_build_outputs",
-      "community": 4,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
       "label": "dependsOn",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L39",
       "id": "auth_keycloak_theme_project_build_dependson",
-      "community": 4,
+      "community": 3,
       "norm_label": "dependson"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L40",
       "id": "auth_keycloak_theme_project_build_options",
-      "community": 4,
+      "community": 3,
       "norm_label": "options"
     },
     {
       "label": "cwd",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L40",
+      "source_location": "L41",
       "id": "auth_keycloak_theme_project_options_cwd",
-      "community": 4,
+      "community": 3,
       "norm_label": "cwd"
     },
     {
       "label": "command",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L41",
+      "source_location": "L42",
       "id": "auth_keycloak_theme_project_options_command",
-      "community": 4,
+      "community": 3,
       "norm_label": "command"
     },
     {
       "label": "serve",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L44",
+      "source_location": "L45",
       "id": "auth_keycloak_theme_project_targets_serve",
-      "community": 4,
+      "community": 3,
       "norm_label": "serve"
     },
     {
       "label": "continuous",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L45",
+      "source_location": "L46",
       "id": "auth_keycloak_theme_project_serve_continuous",
-      "community": 4,
+      "community": 3,
       "norm_label": "continuous"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L46",
+      "source_location": "L47",
       "id": "auth_keycloak_theme_project_serve_executor",
-      "community": 4,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L47",
+      "source_location": "L48",
       "id": "auth_keycloak_theme_project_serve_options",
-      "community": 4,
+      "community": 3,
       "norm_label": "options"
     },
     {
       "label": "buildTarget",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L49",
       "id": "auth_keycloak_theme_project_options_buildtarget",
-      "community": 4,
+      "community": 3,
       "norm_label": "buildtarget"
     },
     {
       "label": "port",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L50",
       "id": "auth_keycloak_theme_project_options_port",
-      "community": 4,
+      "community": 3,
       "norm_label": "port"
     },
     {
       "label": "test",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L53",
       "id": "auth_keycloak_theme_project_targets_test",
-      "community": 4,
+      "community": 3,
       "norm_label": "test"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L54",
       "id": "auth_keycloak_theme_project_test_executor",
-      "community": 4,
+      "community": 3,
       "norm_label": "executor"
     },
     {
       "label": "outputs",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L55",
       "id": "auth_keycloak_theme_project_test_outputs",
-      "community": 4,
+      "community": 3,
       "norm_label": "outputs"
     },
     {
       "label": "options",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L56",
       "id": "auth_keycloak_theme_project_test_options",
-      "community": 4,
+      "community": 3,
       "norm_label": "options"
     },
     {
       "label": "jestConfig",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L56",
+      "source_location": "L57",
       "id": "auth_keycloak_theme_project_options_jestconfig",
-      "community": 4,
+      "community": 3,
       "norm_label": "jestconfig"
     },
     {
       "label": "lint",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L60",
+      "source_location": "L61",
       "id": "auth_keycloak_theme_project_targets_lint",
-      "community": 4,
+      "community": 3,
       "norm_label": "lint"
     },
     {
       "label": "executor",
       "file_type": "code",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L62",
       "id": "auth_keycloak_theme_project_lint_executor",
-      "community": 4,
+      "community": 3,
       "norm_label": "executor"
     },
     {
@@ -639,7 +648,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L1",
       "id": "tsconfig_json",
-      "community": 8,
+      "community": 9,
       "norm_label": "tsconfig.json"
     },
     {
@@ -648,7 +657,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L2",
       "id": "auth_keycloak_theme_tsconfig_extends",
-      "community": 8,
+      "community": 9,
       "norm_label": "extends"
     },
     {
@@ -657,7 +666,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L3",
       "id": "auth_keycloak_theme_tsconfig_compileroptions",
-      "community": 8,
+      "community": 9,
       "norm_label": "compileroptions"
     },
     {
@@ -666,7 +675,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L4",
       "id": "auth_keycloak_theme_tsconfig_compileroptions_module",
-      "community": 8,
+      "community": 9,
       "norm_label": "module"
     },
     {
@@ -675,7 +684,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L5",
       "id": "auth_keycloak_theme_tsconfig_compileroptions_moduleresolution",
-      "community": 8,
+      "community": 9,
       "norm_label": "moduleresolution"
     },
     {
@@ -684,7 +693,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L6",
       "id": "auth_keycloak_theme_tsconfig_compileroptions_ignoredeprecations",
-      "community": 8,
+      "community": 9,
       "norm_label": "ignoredeprecations"
     },
     {
@@ -693,7 +702,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L8",
       "id": "auth_keycloak_theme_tsconfig_angularcompileroptions",
-      "community": 8,
+      "community": 9,
       "norm_label": "angularcompileroptions"
     },
     {
@@ -702,7 +711,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L9",
       "id": "auth_keycloak_theme_tsconfig_angularcompileroptions_strictinjectionparameters",
-      "community": 8,
+      "community": 9,
       "norm_label": "strictinjectionparameters"
     },
     {
@@ -711,7 +720,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L10",
       "id": "auth_keycloak_theme_tsconfig_angularcompileroptions_strictinputaccessmodifiers",
-      "community": 8,
+      "community": 9,
       "norm_label": "strictinputaccessmodifiers"
     },
     {
@@ -720,7 +729,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L11",
       "id": "auth_keycloak_theme_tsconfig_angularcompileroptions_stricttemplates",
-      "community": 8,
+      "community": 9,
       "norm_label": "stricttemplates"
     },
     {
@@ -729,7 +738,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L13",
       "id": "auth_keycloak_theme_tsconfig_files",
-      "community": 8,
+      "community": 9,
       "norm_label": "files"
     },
     {
@@ -738,7 +747,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L14",
       "id": "auth_keycloak_theme_tsconfig_include",
-      "community": 8,
+      "community": 9,
       "norm_label": "include"
     },
     {
@@ -747,7 +756,7 @@
       "source_file": "tsconfig.json",
       "source_location": "L15",
       "id": "auth_keycloak_theme_tsconfig_references",
-      "community": 8,
+      "community": 9,
       "norm_label": "references"
     },
     {
@@ -756,7 +765,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L1",
       "id": "tsconfig_spec_json",
-      "community": 10,
+      "community": 11,
       "norm_label": "tsconfig.spec.json"
     },
     {
@@ -765,7 +774,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L2",
       "id": "auth_keycloak_theme_tsconfig_spec_extends",
-      "community": 10,
+      "community": 11,
       "norm_label": "extends"
     },
     {
@@ -774,7 +783,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L3",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions",
-      "community": 10,
+      "community": 11,
       "norm_label": "compileroptions"
     },
     {
@@ -783,7 +792,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L4",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_outdir",
-      "community": 10,
+      "community": 11,
       "norm_label": "outdir"
     },
     {
@@ -792,7 +801,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L5",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_target",
-      "community": 10,
+      "community": 11,
       "norm_label": "target"
     },
     {
@@ -801,7 +810,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L6",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_esmoduleinterop",
-      "community": 10,
+      "community": 11,
       "norm_label": "esmoduleinterop"
     },
     {
@@ -810,7 +819,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L7",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_allowsyntheticdefaultimports",
-      "community": 10,
+      "community": 11,
       "norm_label": "allowsyntheticdefaultimports"
     },
     {
@@ -819,7 +828,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L8",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_types",
-      "community": 10,
+      "community": 11,
       "norm_label": "types"
     },
     {
@@ -828,7 +837,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L9",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_isolatedmodules",
-      "community": 10,
+      "community": 11,
       "norm_label": "isolatedmodules"
     },
     {
@@ -837,7 +846,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L10",
       "id": "auth_keycloak_theme_tsconfig_spec_compileroptions_rootdir",
-      "community": 10,
+      "community": 11,
       "norm_label": "rootdir"
     },
     {
@@ -846,7 +855,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L12",
       "id": "auth_keycloak_theme_tsconfig_spec_files",
-      "community": 10,
+      "community": 11,
       "norm_label": "files"
     },
     {
@@ -855,7 +864,7 @@
       "source_file": "tsconfig.spec.json",
       "source_location": "L13",
       "id": "auth_keycloak_theme_tsconfig_spec_include",
-      "community": 10,
+      "community": 11,
       "norm_label": "include"
     },
     {
@@ -873,7 +882,7 @@
       "source_file": "src/main.ts",
       "source_location": "L1",
       "id": "src_main_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "main.ts"
     },
     {
@@ -882,7 +891,7 @@
       "source_file": "src/main.ts",
       "source_location": "L18",
       "id": "src_main_startstandard",
-      "community": 6,
+      "community": 7,
       "norm_label": "startstandard()"
     },
     {
@@ -891,7 +900,7 @@
       "source_file": "src/main.ts",
       "source_location": "L34",
       "id": "src_main_starttheme",
-      "community": 6,
+      "community": 7,
       "norm_label": "starttheme()"
     },
     {
@@ -900,7 +909,7 @@
       "source_file": "src/main.ts",
       "source_location": "L44",
       "id": "src_main_operator",
-      "community": 6,
+      "community": 7,
       "norm_label": "operator"
     },
     {
@@ -909,7 +918,7 @@
       "source_file": "src/main.ts",
       "source_location": "L45",
       "id": "src_main_page",
-      "community": 6,
+      "community": 7,
       "norm_label": "page"
     },
     {
@@ -1026,7 +1035,7 @@
       "source_file": "src/login/kc-pages.ts",
       "source_location": "L1",
       "id": "src_login_kc_pages_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-pages.ts"
     },
     {
@@ -1035,7 +1044,7 @@
       "source_file": "src/login/kc-pages.ts",
       "source_location": "L15",
       "id": "login_kc_pages_theme_pages",
-      "community": 2,
+      "community": 1,
       "norm_label": "theme_pages"
     },
     {
@@ -1044,7 +1053,7 @@
       "source_file": "src/login/kc-pages.ts",
       "source_location": "L32",
       "id": "login_kc_pages_themepageof",
-      "community": 2,
+      "community": 1,
       "norm_label": "themepageof()"
     },
     {
@@ -1053,7 +1062,7 @@
       "source_file": "src/login/kc-standard-root.ts",
       "source_location": "L1",
       "id": "src_login_kc_standard_root_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "kc-standard-root.ts"
     },
     {
@@ -1062,7 +1071,7 @@
       "source_file": "src/login/kc-standard-root.ts",
       "source_location": "L11",
       "id": "login_kc_standard_root_placestandardroot",
-      "community": 6,
+      "community": 7,
       "norm_label": "placestandardroot()"
     },
     {
@@ -1071,7 +1080,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L1",
       "id": "src_login_kc_counters_ts",
-      "community": 1,
+      "community": 2,
       "norm_label": "kc-counters.ts"
     },
     {
@@ -1080,7 +1089,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L14",
       "id": "login_kc_counters_icounters",
-      "community": 1,
+      "community": 2,
       "norm_label": "icounters"
     },
     {
@@ -1089,7 +1098,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L20",
       "id": "login_kc_counters_tthemeproperties",
-      "community": 1,
+      "community": 2,
       "norm_label": "tthemeproperties"
     },
     {
@@ -1098,7 +1107,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L23",
       "id": "login_kc_counters_icountedpage",
-      "community": 1,
+      "community": 2,
       "norm_label": "icountedpage"
     },
     {
@@ -1107,7 +1116,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L33",
       "id": "login_kc_counters_tqueuecall",
-      "community": 1,
+      "community": 2,
       "norm_label": "tqueuecall"
     },
     {
@@ -1116,7 +1125,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L39",
       "id": "login_kc_counters_private_params",
-      "community": 1,
+      "community": 2,
       "norm_label": "private_params"
     },
     {
@@ -1125,7 +1134,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L47",
       "id": "login_kc_counters_private_nodes",
-      "community": 1,
+      "community": 2,
       "norm_label": "private_nodes"
     },
     {
@@ -1134,7 +1143,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L75",
       "id": "login_kc_counters_pagenameof",
-      "community": 1,
+      "community": 2,
       "norm_label": "pagenameof()"
     },
     {
@@ -1143,7 +1152,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L84",
       "id": "login_kc_counters_countersof",
-      "community": 1,
+      "community": 2,
       "norm_label": "countersof()"
     },
     {
@@ -1152,7 +1161,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L100",
       "id": "login_kc_counters_queueof",
-      "community": 1,
+      "community": 2,
       "norm_label": "queueof()"
     },
     {
@@ -1161,7 +1170,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L115",
       "id": "login_kc_counters_startga",
-      "community": 1,
+      "community": 2,
       "norm_label": "startga()"
     },
     {
@@ -1170,7 +1179,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L135",
       "id": "login_kc_counters_startmetrika",
-      "community": 1,
+      "community": 2,
       "norm_label": "startmetrika()"
     },
     {
@@ -1179,7 +1188,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L156",
       "id": "login_kc_counters_dropprivateparams",
-      "community": 1,
+      "community": 2,
       "norm_label": "dropprivateparams()"
     },
     {
@@ -1188,7 +1197,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L166",
       "id": "login_kc_counters_tgoto",
-      "community": 1,
+      "community": 2,
       "norm_label": "tgoto"
     },
     {
@@ -1197,7 +1206,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L169",
       "id": "login_kc_counters_matching",
-      "community": 1,
+      "community": 2,
       "norm_label": "matching()"
     },
     {
@@ -1206,7 +1215,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L179",
       "id": "login_kc_counters_hideprivatetext",
-      "community": 1,
+      "community": 2,
       "norm_label": "hideprivatetext()"
     },
     {
@@ -1215,7 +1224,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L195",
       "id": "login_kc_counters_withoutprivateparams",
-      "community": 1,
+      "community": 2,
       "norm_label": "withoutprivateparams()"
     },
     {
@@ -1224,7 +1233,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L211",
       "id": "login_kc_counters_ihiddenlink",
-      "community": 1,
+      "community": 2,
       "norm_label": "ihiddenlink"
     },
     {
@@ -1233,7 +1242,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L216",
       "id": "login_kc_counters_full_links",
-      "community": 1,
+      "community": 2,
       "norm_label": "full_links"
     },
     {
@@ -1242,7 +1251,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L218",
       "id": "login_kc_counters_asksnewtab",
-      "community": 1,
+      "community": 2,
       "norm_label": "asksnewtab()"
     },
     {
@@ -1251,7 +1260,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L222",
       "id": "login_kc_counters_followfull",
-      "community": 1,
+      "community": 2,
       "norm_label": "followfull()"
     },
     {
@@ -1260,7 +1269,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L241",
       "id": "login_kc_counters_hideprivatelinks",
-      "community": 1,
+      "community": 2,
       "norm_label": "hideprivatelinks()"
     },
     {
@@ -1269,7 +1278,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L266",
       "id": "login_kc_counters_dropcontextscript",
-      "community": 1,
+      "community": 2,
       "norm_label": "dropcontextscript()"
     },
     {
@@ -1278,7 +1287,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L279",
       "id": "login_kc_counters_watchpage",
-      "community": 1,
+      "community": 2,
       "norm_label": "watchpage()"
     },
     {
@@ -1287,7 +1296,7 @@
       "source_file": "src/login/kc-counters.ts",
       "source_location": "L306",
       "id": "login_kc_counters_startcounters",
-      "community": 1,
+      "community": 2,
       "norm_label": "startcounters()"
     },
     {
@@ -1296,7 +1305,7 @@
       "source_file": "src/login/kc-address-text.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_address_text_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-address-text.spec.ts"
     },
     {
@@ -1305,7 +1314,7 @@
       "source_file": "src/login/kc-address-text.spec.ts",
       "source_location": "L5",
       "id": "login_kc_address_text_spec_text",
-      "community": 2,
+      "community": 1,
       "norm_label": "text"
     },
     {
@@ -1314,7 +1323,7 @@
       "source_file": "src/login/kc-address-text.ts",
       "source_location": "L1",
       "id": "src_login_kc_address_text_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-address-text.ts"
     },
     {
@@ -1323,7 +1332,7 @@
       "source_file": "src/login/kc-address-text.ts",
       "source_location": "L2",
       "id": "login_kc_address_text_iaddresstext",
-      "community": 2,
+      "community": 1,
       "norm_label": "iaddresstext"
     },
     {
@@ -1332,7 +1341,7 @@
       "source_file": "src/login/kc-address-text.ts",
       "source_location": "L16",
       "id": "login_kc_address_text_addresstextof",
-      "community": 2,
+      "community": 1,
       "norm_label": "addresstextof()"
     },
     {
@@ -1341,7 +1350,7 @@
       "source_file": "src/login/kc-page-scripts.ts",
       "source_location": "L1",
       "id": "src_login_kc_page_scripts_ts",
-      "community": 1,
+      "community": 8,
       "norm_label": "kc-page-scripts.ts"
     },
     {
@@ -1350,7 +1359,7 @@
       "source_file": "src/login/kc-page-scripts.ts",
       "source_location": "L6",
       "id": "login_kc_page_scripts_loadpagescripts",
-      "community": 1,
+      "community": 8,
       "norm_label": "loadpagescripts()"
     },
     {
@@ -1359,7 +1368,7 @@
       "source_file": "src/login/kc-locale-links.ts",
       "source_location": "L1",
       "id": "src_login_kc_locale_links_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "kc-locale-links.ts"
     },
     {
@@ -1368,7 +1377,7 @@
       "source_file": "src/login/kc-locale-links.ts",
       "source_location": "L7",
       "id": "login_kc_locale_links_entry_links",
-      "community": 6,
+      "community": 7,
       "norm_label": "entry_links"
     },
     {
@@ -1377,7 +1386,7 @@
       "source_file": "src/login/kc-locale-links.ts",
       "source_location": "L14",
       "id": "login_kc_locale_links_withlocale",
-      "community": 6,
+      "community": 7,
       "norm_label": "withlocale()"
     },
     {
@@ -1386,7 +1395,7 @@
       "source_file": "src/login/kc-locale-links.ts",
       "source_location": "L39",
       "id": "login_kc_locale_links_islocalechosen",
-      "community": 6,
+      "community": 7,
       "norm_label": "islocalechosen()"
     },
     {
@@ -1395,7 +1404,7 @@
       "source_file": "src/login/kc-locale-links.ts",
       "source_location": "L55",
       "id": "login_kc_locale_links_withlocalelinks",
-      "community": 6,
+      "community": 7,
       "norm_label": "withlocalelinks()"
     },
     {
@@ -1449,7 +1458,7 @@
       "source_file": "src/login/kc-language-name.ts",
       "source_location": "L1",
       "id": "src_login_kc_language_name_ts",
-      "community": 11,
+      "community": 8,
       "norm_label": "kc-language-name.ts"
     },
     {
@@ -1458,7 +1467,7 @@
       "source_file": "src/login/kc-language-name.ts",
       "source_location": "L6",
       "id": "login_kc_language_name_nametagof",
-      "community": 11,
+      "community": 8,
       "norm_label": "nametagof()"
     },
     {
@@ -1467,7 +1476,7 @@
       "source_file": "src/login/kc-language-name.ts",
       "source_location": "L17",
       "id": "login_kc_language_name_ownname",
-      "community": 11,
+      "community": 8,
       "norm_label": "ownname()"
     },
     {
@@ -1476,7 +1485,7 @@
       "source_file": "src/login/kc-language-name.ts",
       "source_location": "L34",
       "id": "login_kc_language_name_capitalised",
-      "community": 11,
+      "community": 8,
       "norm_label": "capitalised()"
     },
     {
@@ -1485,7 +1494,7 @@
       "source_file": "src/login/kc-language-name.ts",
       "source_location": "L53",
       "id": "login_kc_language_name_languagenameof",
-      "community": 11,
+      "community": 8,
       "norm_label": "languagenameof()"
     },
     {
@@ -1494,7 +1503,7 @@
       "source_file": "src/login/kc-operator-machine.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_operator_machine_spec_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "kc-operator-machine.spec.ts"
     },
     {
@@ -1503,7 +1512,7 @@
       "source_file": "src/login/kc-operator-machine.spec.ts",
       "source_location": "L4",
       "id": "login_kc_operator_machine_spec_signs",
-      "community": 9,
+      "community": 10,
       "norm_label": "signs()"
     },
     {
@@ -1512,7 +1521,7 @@
       "source_file": "src/login/kc-operator-machine.spec.ts",
       "source_location": "L9",
       "id": "login_kc_operator_machine_spec_openpage",
-      "community": 9,
+      "community": 10,
       "norm_label": "openpage()"
     },
     {
@@ -1521,7 +1530,7 @@
       "source_file": "src/login/kc-operator-machine.spec.ts",
       "source_location": "L16",
       "id": "login_kc_operator_machine_spec_clearcookies",
-      "community": 9,
+      "community": 10,
       "norm_label": "clearcookies()"
     },
     {
@@ -1530,7 +1539,7 @@
       "source_file": "src/login/kc-standard-root.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_standard_root_spec_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "kc-standard-root.spec.ts"
     },
     {
@@ -1539,7 +1548,7 @@
       "source_file": "src/login/kc-app.config.ts",
       "source_location": "L1",
       "id": "src_login_kc_app_config_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "kc-app.config.ts"
     },
     {
@@ -1548,7 +1557,7 @@
       "source_file": "src/login/kc-app.config.ts",
       "source_location": "L23",
       "id": "login_kc_app_config_themeappconfig",
-      "community": 6,
+      "community": 7,
       "norm_label": "themeappconfig()"
     },
     {
@@ -1557,7 +1566,7 @@
       "source_file": "src/login/kc-i18n.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_i18n_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-i18n.spec.ts"
     },
     {
@@ -1566,7 +1575,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L1",
       "id": "src_login_kc_context_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-context.ts"
     },
     {
@@ -1575,7 +1584,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L5",
       "id": "login_kc_context_tkccontext",
-      "community": 6,
+      "community": 7,
       "norm_label": "tkccontext"
     },
     {
@@ -1584,7 +1593,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L8",
       "id": "login_kc_context_tkcpageid",
-      "community": 2,
+      "community": 1,
       "norm_label": "tkcpageid"
     },
     {
@@ -1593,7 +1602,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L11",
       "id": "login_kc_context_tkcpagecontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "tkcpagecontext"
     },
     {
@@ -1602,7 +1611,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L14",
       "id": "login_kc_context_window",
-      "community": 2,
+      "community": 1,
       "norm_label": "window"
     },
     {
@@ -1611,7 +1620,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L21",
       "id": "login_kc_context_kc_context",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc_context"
     },
     {
@@ -1620,7 +1629,7 @@
       "source_file": "src/login/kc-context.ts",
       "source_location": "L24",
       "id": "login_kc_context_kc_page",
-      "community": 11,
+      "community": 8,
       "norm_label": "kc_page"
     },
     {
@@ -1629,7 +1638,7 @@
       "source_file": "src/login/kc-pages.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_pages_spec_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-pages.spec.ts"
     },
     {
@@ -1638,7 +1647,7 @@
       "source_file": "src/login/kc-pages.spec.ts",
       "source_location": "L8",
       "id": "login_kc_pages_spec_own",
-      "community": 2,
+      "community": 1,
       "norm_label": "own"
     },
     {
@@ -1647,7 +1656,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L1",
       "id": "src_login_kc_operator_machine_ts",
-      "community": 9,
+      "community": 10,
       "norm_label": "kc-operator-machine.ts"
     },
     {
@@ -1656,7 +1665,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L21",
       "id": "login_kc_operator_machine_ioperatorsigns",
-      "community": 9,
+      "community": 10,
       "norm_label": "ioperatorsigns"
     },
     {
@@ -1665,7 +1674,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L28",
       "id": "login_kc_operator_machine_ioperatorverdict",
-      "community": 9,
+      "community": 10,
       "norm_label": "ioperatorverdict"
     },
     {
@@ -1674,7 +1683,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L34",
       "id": "login_kc_operator_machine_operatormachineof",
-      "community": 9,
+      "community": 10,
       "norm_label": "operatormachineof()"
     },
     {
@@ -1683,7 +1692,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L42",
       "id": "login_kc_operator_machine_storedkey",
-      "community": 9,
+      "community": 10,
       "norm_label": "storedkey()"
     },
     {
@@ -1692,7 +1701,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L51",
       "id": "login_kc_operator_machine_storekey",
-      "community": 9,
+      "community": 10,
       "norm_label": "storekey()"
     },
     {
@@ -1701,7 +1710,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L60",
       "id": "login_kc_operator_machine_cookieof",
-      "community": 9,
+      "community": 10,
       "norm_label": "cookieof()"
     },
     {
@@ -1710,7 +1719,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L72",
       "id": "login_kc_operator_machine_dropflag",
-      "community": 9,
+      "community": 10,
       "norm_label": "dropflag()"
     },
     {
@@ -1719,7 +1728,7 @@
       "source_file": "src/login/kc-operator-machine.ts",
       "source_location": "L87",
       "id": "login_kc_operator_machine_isoperatormachine",
-      "community": 9,
+      "community": 10,
       "norm_label": "isoperatormachine()"
     },
     {
@@ -1728,7 +1737,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_counters_spec_ts",
-      "community": 1,
+      "community": 2,
       "norm_label": "kc-counters.spec.ts"
     },
     {
@@ -1737,7 +1746,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L8",
       "id": "login_kc_counters_spec_callsof",
-      "community": 1,
+      "community": 2,
       "norm_label": "callsof()"
     },
     {
@@ -1746,7 +1755,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L12",
       "id": "login_kc_counters_spec_scriptsources",
-      "community": 1,
+      "community": 2,
       "norm_label": "scriptsources()"
     },
     {
@@ -1755,7 +1764,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L17",
       "id": "login_kc_counters_spec_submitform",
-      "community": 1,
+      "community": 2,
       "norm_label": "submitform()"
     },
     {
@@ -1764,7 +1773,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L32",
       "id": "login_kc_counters_spec_pageof",
-      "community": 1,
+      "community": 2,
       "norm_label": "pageof()"
     },
     {
@@ -1773,7 +1782,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L45",
       "id": "login_kc_counters_spec_properties",
-      "community": 1,
+      "community": 2,
       "norm_label": "properties"
     },
     {
@@ -1782,7 +1791,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L89",
       "id": "login_kc_counters_spec_listen",
-      "community": 1,
+      "community": 2,
       "norm_label": "listen"
     },
     {
@@ -1791,7 +1800,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L90",
       "id": "login_kc_counters_spec_listenview",
-      "community": 1,
+      "community": 2,
       "norm_label": "listenview"
     },
     {
@@ -1800,7 +1809,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L91",
       "id": "login_kc_counters_spec_watch",
-      "community": 1,
+      "community": 2,
       "norm_label": "watch"
     },
     {
@@ -1809,7 +1818,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L118",
       "id": "login_kc_counters_spec_queue",
-      "community": 1,
+      "community": 2,
       "norm_label": "queue"
     },
     {
@@ -1818,7 +1827,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L128",
       "id": "login_kc_counters_spec_calls",
-      "community": 1,
+      "community": 2,
       "norm_label": "calls"
     },
     {
@@ -1827,7 +1836,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L138",
       "id": "login_kc_counters_spec_ga",
-      "community": 1,
+      "community": 2,
       "norm_label": "ga"
     },
     {
@@ -1836,7 +1845,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L139",
       "id": "login_kc_counters_spec_ym",
-      "community": 1,
+      "community": 2,
       "norm_label": "ym"
     },
     {
@@ -1845,7 +1854,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L187",
       "id": "login_kc_counters_spec_go",
-      "community": 1,
+      "community": 2,
       "norm_label": "go"
     },
     {
@@ -1854,7 +1863,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L189",
       "id": "login_kc_counters_spec_next",
-      "community": 1,
+      "community": 2,
       "norm_label": "next"
     },
     {
@@ -1863,7 +1872,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L214",
       "id": "login_kc_counters_spec_followed",
-      "community": 1,
+      "community": 2,
       "norm_label": "followed"
     },
     {
@@ -1872,7 +1881,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L224",
       "id": "login_kc_counters_spec_field",
-      "community": 1,
+      "community": 2,
       "norm_label": "field"
     },
     {
@@ -1881,7 +1890,7 @@
       "source_file": "src/login/kc-counters.spec.ts",
       "source_location": "L248",
       "id": "login_kc_counters_spec_inline",
-      "community": 1,
+      "community": 2,
       "norm_label": "inline"
     },
     {
@@ -1890,7 +1899,7 @@
       "source_file": "src/login/kc-language-name.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_language_name_spec_ts",
-      "community": 11,
+      "community": 8,
       "norm_label": "kc-language-name.spec.ts"
     },
     {
@@ -1899,7 +1908,7 @@
       "source_file": "src/login/kc-realm-logo.ts",
       "source_location": "L1",
       "id": "src_login_kc_realm_logo_ts",
-      "community": 11,
+      "community": 8,
       "norm_label": "kc-realm-logo.ts"
     },
     {
@@ -1908,7 +1917,7 @@
       "source_file": "src/login/kc-realm-logo.ts",
       "source_location": "L2",
       "id": "login_kc_realm_logo_ikcrealmlogo",
-      "community": 11,
+      "community": 8,
       "norm_label": "ikcrealmlogo"
     },
     {
@@ -1917,7 +1926,7 @@
       "source_file": "src/login/kc-realm-logo.ts",
       "source_location": "L15",
       "id": "login_kc_realm_logo_realmlogoof",
-      "community": 11,
+      "community": 8,
       "norm_label": "realmlogoof()"
     },
     {
@@ -1926,7 +1935,7 @@
       "source_file": "src/login/kc-locale-links.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_locale_links_spec_ts",
-      "community": 6,
+      "community": 7,
       "norm_label": "kc-locale-links.spec.ts"
     },
     {
@@ -1935,7 +1944,7 @@
       "source_file": "src/login/kc-locale-links.spec.ts",
       "source_location": "L7",
       "id": "login_kc_locale_links_spec_context",
-      "community": 6,
+      "community": 7,
       "norm_label": "context"
     },
     {
@@ -1944,7 +1953,7 @@
       "source_file": "src/login/kc-locale-links.spec.ts",
       "source_location": "L9",
       "id": "login_kc_locale_links_spec_linked",
-      "community": 6,
+      "community": 7,
       "norm_label": "linked"
     },
     {
@@ -1962,7 +1971,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L1",
       "id": "src_login_kc_recaptcha_spec_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "kc-recaptcha.spec.ts"
     },
     {
@@ -1971,7 +1980,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L6",
       "id": "login_kc_recaptcha_spec_api",
-      "community": 3,
+      "community": 4,
       "norm_label": "api"
     },
     {
@@ -1980,7 +1989,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L13",
       "id": "login_kc_recaptcha_spec_settle",
-      "community": 3,
+      "community": 4,
       "norm_label": "settle()"
     },
     {
@@ -1989,7 +1998,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L20",
       "id": "login_kc_recaptcha_spec_addscript",
-      "community": 3,
+      "community": 4,
       "norm_label": "addscript()"
     },
     {
@@ -1998,7 +2007,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L35",
       "id": "login_kc_recaptcha_spec_got",
-      "community": 3,
+      "community": 4,
       "norm_label": "got"
     },
     {
@@ -2007,7 +2016,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L39",
       "id": "login_kc_recaptcha_spec_script",
-      "community": 3,
+      "community": 4,
       "norm_label": "script"
     },
     {
@@ -2016,7 +2025,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L84",
       "id": "login_kc_recaptcha_spec_listen",
-      "community": 3,
+      "community": 4,
       "norm_label": "listen"
     },
     {
@@ -2025,7 +2034,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L96",
       "id": "login_kc_recaptcha_spec_disconnect",
-      "community": 3,
+      "community": 4,
       "norm_label": "disconnect"
     },
     {
@@ -2034,7 +2043,7 @@
       "source_file": "src/login/kc-recaptcha.spec.ts",
       "source_location": "L98",
       "id": "login_kc_recaptcha_spec_stop",
-      "community": 3,
+      "community": 4,
       "norm_label": "stop"
     },
     {
@@ -2043,7 +2052,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L1",
       "id": "src_login_kc_recaptcha_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "kc-recaptcha.ts"
     },
     {
@@ -2052,7 +2061,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L2",
       "id": "login_kc_recaptcha_erecaptchatheme",
-      "community": 3,
+      "community": 4,
       "norm_label": "erecaptchatheme"
     },
     {
@@ -2070,7 +2079,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L14",
       "id": "login_kc_recaptcha_irecaptchaapi",
-      "community": 3,
+      "community": 4,
       "norm_label": "irecaptchaapi"
     },
     {
@@ -2079,7 +2088,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L21",
       "id": "login_kc_recaptcha_irecaptchacontext",
-      "community": 3,
+      "community": 4,
       "norm_label": "irecaptchacontext"
     },
     {
@@ -2088,7 +2097,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L33",
       "id": "login_kc_recaptcha_recaptchasitekeyof",
-      "community": 3,
+      "community": 4,
       "norm_label": "recaptchasitekeyof()"
     },
     {
@@ -2097,7 +2106,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L42",
       "id": "login_kc_recaptcha_recaptchaof",
-      "community": 3,
+      "community": 4,
       "norm_label": "recaptchaof()"
     },
     {
@@ -2106,7 +2115,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L48",
       "id": "login_kc_recaptcha_scriptof",
-      "community": 3,
+      "community": 4,
       "norm_label": "scriptof()"
     },
     {
@@ -2115,7 +2124,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L60",
       "id": "login_kc_recaptcha_whenrecaptchaready",
-      "community": 3,
+      "community": 4,
       "norm_label": "whenrecaptchaready()"
     },
     {
@@ -2124,7 +2133,7 @@
       "source_file": "src/login/kc-recaptcha.ts",
       "source_location": "L114",
       "id": "login_kc_recaptcha_drawrecaptcha",
-      "community": 3,
+      "community": 4,
       "norm_label": "drawrecaptcha()"
     },
     {
@@ -2133,50 +2142,50 @@
       "source_file": "src/login/kc-i18n.ts",
       "source_location": "L1",
       "id": "src_login_kc_i18n_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc-i18n.ts"
     },
     {
       "label": "{ getI18n }",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L15",
+      "source_location": "L18",
       "id": "login_kc_i18n_geti18n",
-      "community": 2,
+      "community": 1,
       "norm_label": "{ geti18n }"
     },
     {
       "label": "TKcMessages",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L122",
+      "source_location": "L138",
       "id": "login_kc_i18n_tkcmessages",
-      "community": 2,
+      "community": 1,
       "norm_label": "tkcmessages"
     },
     {
       "label": "plainMessage()",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L131",
+      "source_location": "L147",
       "id": "login_kc_i18n_plainmessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "plainmessage()"
     },
     {
       "label": "backLinkText()",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L144",
+      "source_location": "L160",
       "id": "login_kc_i18n_backlinktext",
-      "community": 2,
+      "community": 1,
       "norm_label": "backlinktext()"
     },
     {
       "label": "plainMessages()",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L149",
+      "source_location": "L165",
       "id": "login_kc_i18n_plainmessages",
       "community": 0,
       "norm_label": "plainmessages()"
@@ -2185,9 +2194,9 @@
       "label": "KC_MESSAGES",
       "file_type": "code",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L158",
+      "source_location": "L174",
       "id": "login_kc_i18n_kc_messages",
-      "community": 2,
+      "community": 1,
       "norm_label": "kc_messages"
     },
     {
@@ -2196,7 +2205,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L1",
       "id": "src_login_kc_providers_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "kc-providers.ts"
     },
     {
@@ -2205,7 +2214,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L4",
       "id": "login_kc_providers_tkcprovidermark",
-      "community": 3,
+      "community": 1,
       "norm_label": "tkcprovidermark"
     },
     {
@@ -2214,7 +2223,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L6",
       "id": "login_kc_providers_marks",
-      "community": 3,
+      "community": 1,
       "norm_label": "marks"
     },
     {
@@ -2223,7 +2232,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L9",
       "id": "login_kc_providers_ikcprovider",
-      "community": 3,
+      "community": 1,
       "norm_label": "ikcprovider"
     },
     {
@@ -2232,7 +2241,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L17",
       "id": "login_kc_providers_ikcproviderbutton",
-      "community": 3,
+      "community": 1,
       "norm_label": "ikcproviderbutton"
     },
     {
@@ -2241,7 +2250,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L25",
       "id": "login_kc_providers_markof",
-      "community": 3,
+      "community": 1,
       "norm_label": "markof()"
     },
     {
@@ -2250,7 +2259,7 @@
       "source_file": "src/login/kc-providers.ts",
       "source_location": "L38",
       "id": "login_kc_providers_providerbuttonsof",
-      "community": 3,
+      "community": 1,
       "norm_label": "providerbuttonsof()"
     },
     {
@@ -2259,7 +2268,7 @@
       "source_file": "src/login/kc-form.ts",
       "source_location": "L1",
       "id": "src_login_kc_form_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "kc-form.ts"
     },
     {
@@ -2268,7 +2277,7 @@
       "source_file": "src/login/kc-form.ts",
       "source_location": "L18",
       "id": "login_kc_form_loginplaceholder",
-      "community": 3,
+      "community": 4,
       "norm_label": "loginplaceholder()"
     },
     {
@@ -2277,7 +2286,7 @@
       "source_file": "src/login/kc-form.ts",
       "source_location": "L31",
       "id": "login_kc_form_holdinvalidsubmit",
-      "community": 3,
+      "community": 6,
       "norm_label": "holdinvalidsubmit()"
     },
     {
@@ -2286,7 +2295,7 @@
       "source_file": "src/login/kc-form.ts",
       "source_location": "L45",
       "id": "login_kc_form_samevalueas",
-      "community": 3,
+      "community": 4,
       "norm_label": "samevalueas()"
     },
     {
@@ -2295,7 +2304,7 @@
       "source_file": "src/login/kc-form.ts",
       "source_location": "L62",
       "id": "login_kc_form_refusedvalue",
-      "community": 3,
+      "community": 4,
       "norm_label": "refusedvalue()"
     },
     {
@@ -2304,7 +2313,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L1",
       "id": "src_login_shell_rt_kc_root_component_spec_ts",
-      "community": 7,
+      "community": 6,
       "norm_label": "rt-kc-root.component.spec.ts"
     },
     {
@@ -2313,7 +2322,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L15",
       "id": "shell_rt_kc_root_component_spec_chrome",
-      "community": 7,
+      "community": 6,
       "norm_label": "chrome"
     },
     {
@@ -2322,7 +2331,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L16",
       "id": "shell_rt_kc_root_component_spec_card",
-      "community": 7,
+      "community": 6,
       "norm_label": "card"
     },
     {
@@ -2331,7 +2340,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L31",
       "id": "shell_rt_kc_root_component_spec_field",
-      "community": 7,
+      "community": 6,
       "norm_label": "field"
     },
     {
@@ -2340,7 +2349,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L53",
       "id": "shell_rt_kc_root_component_spec_chooser",
-      "community": 7,
+      "community": 6,
       "norm_label": "chooser"
     },
     {
@@ -2349,7 +2358,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L59",
       "id": "shell_rt_kc_root_component_spec_plain",
-      "community": 7,
+      "community": 6,
       "norm_label": "plain"
     },
     {
@@ -2358,7 +2367,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L60",
       "id": "shell_rt_kc_root_component_spec_branded",
-      "community": 7,
+      "community": 6,
       "norm_label": "branded"
     },
     {
@@ -2367,7 +2376,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L63",
       "id": "shell_rt_kc_root_component_spec_logo",
-      "community": 7,
+      "community": 6,
       "norm_label": "logo"
     },
     {
@@ -2376,7 +2385,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L79",
       "id": "shell_rt_kc_root_component_spec_context",
-      "community": 7,
+      "community": 6,
       "norm_label": "context"
     },
     {
@@ -2385,7 +2394,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L82",
       "id": "shell_rt_kc_root_component_spec_append",
-      "community": 7,
+      "community": 6,
       "norm_label": "append"
     },
     {
@@ -2394,7 +2403,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.spec.ts",
       "source_location": "L90",
       "id": "shell_rt_kc_root_component_spec_added",
-      "community": 7,
+      "community": 6,
       "norm_label": "added"
     },
     {
@@ -2403,7 +2412,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.ts",
       "source_location": "L1",
       "id": "src_login_shell_rt_kc_root_component_ts",
-      "community": 11,
+      "community": 8,
       "norm_label": "rt-kc-root.component.ts"
     },
     {
@@ -2412,7 +2421,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.ts",
       "source_location": "L16",
       "id": "shell_rt_kc_root_component_ikclanguage",
-      "community": 11,
+      "community": 8,
       "norm_label": "ikclanguage"
     },
     {
@@ -2421,7 +2430,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.ts",
       "source_location": "L41",
       "id": "shell_rt_kc_root_component_rtkcrootcomponent",
-      "community": 7,
+      "community": 8,
       "norm_label": "rtkcrootcomponent"
     },
     {
@@ -2430,7 +2439,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.ts",
       "source_location": "L65",
       "id": "shell_rt_kc_root_component_rtkcrootcomponent_constructor",
-      "community": 7,
+      "community": 8,
       "norm_label": ".constructor()"
     },
     {
@@ -2439,7 +2448,7 @@
       "source_file": "src/login/shell/rt-kc-root.component.ts",
       "source_location": "L75",
       "id": "shell_rt_kc_root_component_rtkcrootcomponent_switchlocale",
-      "community": 7,
+      "community": 8,
       "norm_label": ".switchlocale()"
     },
     {
@@ -2448,7 +2457,7 @@
       "source_file": "src/login/message/rt-kc-message.component.ts",
       "source_location": "L1",
       "id": "src_login_message_rt_kc_message_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-message.component.ts"
     },
     {
@@ -2457,7 +2466,7 @@
       "source_file": "src/login/message/rt-kc-message.component.ts",
       "source_location": "L8",
       "id": "message_rt_kc_message_component_tkcmessage",
-      "community": 2,
+      "community": 1,
       "norm_label": "tkcmessage"
     },
     {
@@ -2466,7 +2475,7 @@
       "source_file": "src/login/message/rt-kc-message.component.ts",
       "source_location": "L11",
       "id": "message_rt_kc_message_component_severity",
-      "community": 2,
+      "community": 1,
       "norm_label": "severity"
     },
     {
@@ -2475,7 +2484,7 @@
       "source_file": "src/login/message/rt-kc-message.component.ts",
       "source_location": "L29",
       "id": "message_rt_kc_message_component_rtkcmessagecomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkcmessagecomponent"
     },
     {
@@ -2484,7 +2493,7 @@
       "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-logout-confirm.component.ts"
     },
     {
@@ -2493,7 +2502,7 @@
       "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.ts",
       "source_location": "L11",
       "id": "logout_confirm_rt_kc_logout_confirm_component_tlogoutcontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "tlogoutcontext"
     },
     {
@@ -2502,8 +2511,71 @@
       "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.ts",
       "source_location": "L21",
       "id": "logout_confirm_rt_kc_logout_confirm_component_rtkclogoutconfirmcomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkclogoutconfirmcomponent"
+    },
+    {
+      "label": "rt-kc-logout-confirm.component.spec.ts",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L1",
+      "id": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "community": 0,
+      "norm_label": "rt-kc-logout-confirm.component.spec.ts"
+    },
+    {
+      "label": "OTHER_LOCALES",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L7",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_other_locales",
+      "community": 0,
+      "norm_label": "other_locales"
+    },
+    {
+      "label": "logoutPage()",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L10",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_logoutpage",
+      "community": 0,
+      "norm_label": "logoutpage()"
+    },
+    {
+      "label": "logoutText()",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L22",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_logouttext",
+      "community": 0,
+      "norm_label": "logouttext()"
+    },
+    {
+      "label": "text",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L28",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_text",
+      "community": 0,
+      "norm_label": "text"
+    },
+    {
+      "label": "english",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L42",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_english",
+      "community": 0,
+      "norm_label": "english"
+    },
+    {
+      "label": "texts",
+      "file_type": "code",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L43",
+      "id": "logout_confirm_rt_kc_logout_confirm_component_spec_texts",
+      "community": 0,
+      "norm_label": "texts"
     },
     {
       "label": "rt-kc-page-expired.component.ts",
@@ -2511,7 +2583,7 @@
       "source_file": "src/login/pages/page-expired/rt-kc-page-expired.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_page_expired_rt_kc_page_expired_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-page-expired.component.ts"
     },
     {
@@ -2520,7 +2592,7 @@
       "source_file": "src/login/pages/page-expired/rt-kc-page-expired.component.ts",
       "source_location": "L9",
       "id": "page_expired_rt_kc_page_expired_component_texpiredcontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "texpiredcontext"
     },
     {
@@ -2529,7 +2601,7 @@
       "source_file": "src/login/pages/page-expired/rt-kc-page-expired.component.ts",
       "source_location": "L19",
       "id": "page_expired_rt_kc_page_expired_component_rtkcpageexpiredcomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkcpageexpiredcomponent"
     },
     {
@@ -2610,7 +2682,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_info_rt_kc_info_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-info.component.ts"
     },
     {
@@ -2619,7 +2691,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L10",
       "id": "info_rt_kc_info_component_tinfocontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "tinfocontext"
     },
     {
@@ -2628,7 +2700,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L13",
       "id": "info_rt_kc_info_component_ikcnextstep",
-      "community": 2,
+      "community": 1,
       "norm_label": "ikcnextstep"
     },
     {
@@ -2637,7 +2709,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L29",
       "id": "info_rt_kc_info_component_rtkcinfocomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkcinfocomponent"
     },
     {
@@ -2646,7 +2718,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L40",
       "id": "info_rt_kc_info_component_rtkcinfocomponent_nextstep",
-      "community": 2,
+      "community": 1,
       "norm_label": ".#nextstep()"
     },
     {
@@ -2655,7 +2727,7 @@
       "source_file": "src/login/pages/info/rt-kc-info.component.ts",
       "source_location": "L58",
       "id": "info_rt_kc_info_component_rtkcinfocomponent_backtoapplication",
-      "community": 2,
+      "community": 1,
       "norm_label": ".#backtoapplication()"
     },
     {
@@ -2664,7 +2736,7 @@
       "source_file": "src/login/pages/verify-email/rt-kc-verify-email.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_verify_email_rt_kc_verify_email_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-verify-email.component.ts"
     },
     {
@@ -2673,7 +2745,7 @@
       "source_file": "src/login/pages/verify-email/rt-kc-verify-email.component.ts",
       "source_location": "L11",
       "id": "verify_email_rt_kc_verify_email_component_tverifycontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "tverifycontext"
     },
     {
@@ -2682,7 +2754,7 @@
       "source_file": "src/login/pages/verify-email/rt-kc-verify-email.component.ts",
       "source_location": "L21",
       "id": "verify_email_rt_kc_verify_email_component_rtkcverifyemailcomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkcverifyemailcomponent"
     },
     {
@@ -2691,7 +2763,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_register_rt_kc_register_component_ts",
-      "community": 3,
+      "community": 4,
       "norm_label": "rt-kc-register.component.ts"
     },
     {
@@ -2700,7 +2772,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L31",
       "id": "register_rt_kc_register_component_tregistercontext",
-      "community": 3,
+      "community": 4,
       "norm_label": "tregistercontext"
     },
     {
@@ -2709,7 +2781,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L34",
       "id": "register_rt_kc_register_component_iruleview",
-      "community": 3,
+      "community": 4,
       "norm_label": "iruleview"
     },
     {
@@ -2718,7 +2790,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L40",
       "id": "register_rt_kc_register_component_iregistervalue",
-      "community": 3,
+      "community": 4,
       "norm_label": "iregistervalue"
     },
     {
@@ -2727,7 +2799,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L67",
       "id": "register_rt_kc_register_component_rtkcregistercomponent",
-      "community": 3,
+      "community": 6,
       "norm_label": "rtkcregistercomponent"
     },
     {
@@ -2736,7 +2808,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L110",
       "id": "register_rt_kc_register_component_email_password",
-      "community": 3,
+      "community": 4,
       "norm_label": "{ email, password }"
     },
     {
@@ -2745,7 +2817,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L152",
       "id": "register_rt_kc_register_component_rtkcregistercomponent_constructor",
-      "community": 3,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -2754,7 +2826,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L187",
       "id": "register_rt_kc_register_component_rtkcregistercomponent_send",
-      "community": 3,
+      "community": 6,
       "norm_label": ".send()"
     },
     {
@@ -2763,7 +2835,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L192",
       "id": "register_rt_kc_register_component_rtkcregistercomponent_typed",
-      "community": 3,
+      "community": 6,
       "norm_label": ".#typed()"
     },
     {
@@ -2772,7 +2844,7 @@
       "source_file": "src/login/pages/register/rt-kc-register.component.ts",
       "source_location": "L197",
       "id": "register_rt_kc_register_component_rtkcregistercomponent_servererror",
-      "community": 2,
+      "community": 6,
       "norm_label": ".#servererror()"
     },
     {
@@ -2925,7 +2997,7 @@
       "source_file": "src/login/pages/error/rt-kc-error.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_error_rt_kc_error_component_ts",
-      "community": 2,
+      "community": 1,
       "norm_label": "rt-kc-error.component.ts"
     },
     {
@@ -2934,7 +3006,7 @@
       "source_file": "src/login/pages/error/rt-kc-error.component.ts",
       "source_location": "L11",
       "id": "error_rt_kc_error_component_terrorcontext",
-      "community": 2,
+      "community": 1,
       "norm_label": "terrorcontext"
     },
     {
@@ -2943,7 +3015,7 @@
       "source_file": "src/login/pages/error/rt-kc-error.component.ts",
       "source_location": "L21",
       "id": "error_rt_kc_error_component_rtkcerrorcomponent",
-      "community": 2,
+      "community": 1,
       "norm_label": "rtkcerrorcomponent"
     },
     {
@@ -2952,7 +3024,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L1",
       "id": "src_login_pages_login_rt_kc_login_component_ts",
-      "community": 3,
+      "community": 1,
       "norm_label": "rt-kc-login.component.ts"
     },
     {
@@ -2961,7 +3033,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L16",
       "id": "login_rt_kc_login_component_tlogincontext",
-      "community": 3,
+      "community": 1,
       "norm_label": "tlogincontext"
     },
     {
@@ -2970,7 +3042,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L18",
       "id": "login_rt_kc_login_component_iloginvalue",
-      "community": 3,
+      "community": 1,
       "norm_label": "iloginvalue"
     },
     {
@@ -2979,7 +3051,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L42",
       "id": "login_rt_kc_login_component_rtkclogincomponent",
-      "community": 7,
+      "community": 6,
       "norm_label": "rtkclogincomponent"
     },
     {
@@ -2988,7 +3060,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L77",
       "id": "login_rt_kc_login_component_rtkclogincomponent_constructor",
-      "community": 7,
+      "community": 6,
       "norm_label": ".constructor()"
     },
     {
@@ -2997,7 +3069,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L84",
       "id": "login_rt_kc_login_component_rtkclogincomponent_send",
-      "community": 3,
+      "community": 6,
       "norm_label": ".send()"
     },
     {
@@ -3006,7 +3078,7 @@
       "source_file": "src/login/pages/login/rt-kc-login.component.ts",
       "source_location": "L88",
       "id": "login_rt_kc_login_component_rtkclogincomponent_usernamekey",
-      "community": 7,
+      "community": 6,
       "norm_label": ".#usernamekey()"
     },
     {
@@ -3310,6 +3382,16 @@
       "source_location": "L9",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets",
+      "target": "auth_keycloak_theme_project_targets_lint_styles",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "auth_keycloak_theme_project_targets",
       "target": "auth_keycloak_theme_project_targets_build_app",
       "confidence_score": 1.0
     },
@@ -3317,7 +3399,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets",
       "target": "auth_keycloak_theme_project_targets_build",
@@ -3327,7 +3409,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L44",
+      "source_location": "L45",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets",
       "target": "auth_keycloak_theme_project_targets_serve",
@@ -3337,7 +3419,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L52",
+      "source_location": "L53",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets",
       "target": "auth_keycloak_theme_project_targets_test",
@@ -3347,7 +3429,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L60",
+      "source_location": "L61",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets",
       "target": "auth_keycloak_theme_project_targets_lint",
@@ -3357,7 +3439,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build_app",
       "target": "auth_keycloak_theme_project_build_app_executor",
@@ -3367,7 +3449,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L11",
+      "source_location": "L12",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build_app",
       "target": "auth_keycloak_theme_project_build_app_outputs",
@@ -3377,7 +3459,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L12",
+      "source_location": "L13",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build_app",
       "target": "auth_keycloak_theme_project_build_app_options",
@@ -3387,7 +3469,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L13",
+      "source_location": "L14",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
       "target": "auth_keycloak_theme_project_options_outputpath",
@@ -3397,7 +3479,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L17",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
       "target": "auth_keycloak_theme_project_options_browser",
@@ -3407,20 +3489,10 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L18",
-      "weight": 1.0,
-      "source": "auth_keycloak_theme_project_build_app_options",
-      "target": "auth_keycloak_theme_project_options_tsconfig",
-      "confidence_score": 1.0
-    },
-    {
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "project.json",
       "source_location": "L19",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
-      "target": "auth_keycloak_theme_project_options_inlinestylelanguage",
+      "target": "auth_keycloak_theme_project_options_tsconfig",
       "confidence_score": 1.0
     },
     {
@@ -3430,17 +3502,17 @@
       "source_location": "L20",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
-      "target": "auth_keycloak_theme_project_options_assets",
+      "target": "auth_keycloak_theme_project_options_inlinestylelanguage",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L31",
+      "source_location": "L21",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
-      "target": "auth_keycloak_theme_project_options_styles",
+      "target": "auth_keycloak_theme_project_options_assets",
       "confidence_score": 1.0
     },
     {
@@ -3450,17 +3522,17 @@
       "source_location": "L32",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_app_options",
-      "target": "auth_keycloak_theme_project_options_outputhashing",
+      "target": "auth_keycloak_theme_project_options_styles",
       "confidence_score": 1.0
     },
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L14",
+      "source_location": "L33",
       "weight": 1.0,
-      "source": "auth_keycloak_theme_project_options_outputpath",
-      "target": "auth_keycloak_theme_project_outputpath_base",
+      "source": "auth_keycloak_theme_project_build_app_options",
+      "target": "auth_keycloak_theme_project_options_outputhashing",
       "confidence_score": 1.0
     },
     {
@@ -3470,6 +3542,16 @@
       "source_location": "L15",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_options_outputpath",
+      "target": "auth_keycloak_theme_project_outputpath_base",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "project.json",
+      "source_location": "L16",
+      "weight": 1.0,
+      "source": "auth_keycloak_theme_project_options_outputpath",
       "target": "auth_keycloak_theme_project_outputpath_browser",
       "confidence_score": 1.0
     },
@@ -3477,7 +3559,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L57",
+      "source_location": "L58",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_test_options",
       "target": "auth_keycloak_theme_project_options_tsconfig",
@@ -3487,7 +3569,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L36",
+      "source_location": "L37",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build",
       "target": "auth_keycloak_theme_project_build_executor",
@@ -3497,7 +3579,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build",
       "target": "auth_keycloak_theme_project_build_outputs",
@@ -3507,7 +3589,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L38",
+      "source_location": "L39",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build",
       "target": "auth_keycloak_theme_project_build_dependson",
@@ -3517,7 +3599,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_build",
       "target": "auth_keycloak_theme_project_build_options",
@@ -3527,7 +3609,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L40",
+      "source_location": "L41",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_options",
       "target": "auth_keycloak_theme_project_options_cwd",
@@ -3537,7 +3619,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L41",
+      "source_location": "L42",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_build_options",
       "target": "auth_keycloak_theme_project_options_command",
@@ -3547,7 +3629,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_serve",
       "target": "auth_keycloak_theme_project_serve_continuous",
@@ -3557,7 +3639,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_serve",
       "target": "auth_keycloak_theme_project_serve_executor",
@@ -3567,7 +3649,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L47",
+      "source_location": "L48",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_serve",
       "target": "auth_keycloak_theme_project_serve_options",
@@ -3577,7 +3659,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L48",
+      "source_location": "L49",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_serve_options",
       "target": "auth_keycloak_theme_project_options_buildtarget",
@@ -3587,7 +3669,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_serve_options",
       "target": "auth_keycloak_theme_project_options_port",
@@ -3597,7 +3679,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L53",
+      "source_location": "L54",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_test",
       "target": "auth_keycloak_theme_project_test_executor",
@@ -3607,7 +3689,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_test",
       "target": "auth_keycloak_theme_project_test_outputs",
@@ -3617,7 +3699,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L55",
+      "source_location": "L56",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_test",
       "target": "auth_keycloak_theme_project_test_options",
@@ -3627,7 +3709,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L56",
+      "source_location": "L57",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_test_options",
       "target": "auth_keycloak_theme_project_options_jestconfig",
@@ -3637,7 +3719,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "project.json",
-      "source_location": "L61",
+      "source_location": "L62",
       "weight": 1.0,
       "source": "auth_keycloak_theme_project_targets_lint",
       "target": "auth_keycloak_theme_project_lint_executor",
@@ -4602,6 +4684,17 @@
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "src_testing_kc_page_fixture_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/login/pages/info/rt-kc-info.component.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -4668,6 +4761,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "testing_kc_page_fixture_kccontextof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/login/pages/info/rt-kc-info.component.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -4694,6 +4798,17 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_login_pages_login_rt_kc_login_component_spec_ts",
+      "target": "testing_kc_page_fixture_kccontextof",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L15",
+      "weight": 1.0,
+      "source": "logout_confirm_rt_kc_logout_confirm_component_spec_logoutpage",
       "target": "testing_kc_page_fixture_kccontextof",
       "confidence_score": 1.0
     },
@@ -4756,6 +4871,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "testing_kc_page_fixture_renderkcpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/login/pages/info/rt-kc-info.component.spec.ts",
       "source_location": "L3",
       "weight": 1.0,
@@ -4782,6 +4908,17 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_login_pages_login_rt_kc_login_component_spec_ts",
+      "target": "testing_kc_page_fixture_renderkcpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L13",
+      "weight": 1.0,
+      "source": "logout_confirm_rt_kc_logout_confirm_component_spec_logoutpage",
       "target": "testing_kc_page_fixture_renderkcpage",
       "confidence_score": 1.0
     },
@@ -4855,6 +4992,17 @@
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L3",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "testing_kc_page_fixture_kcnode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
       "source_file": "src/login/pages/register/rt-kc-register.component.spec.ts",
       "source_location": "L5",
       "weight": 1.0,
@@ -4870,6 +5018,17 @@
       "source_location": "L3",
       "weight": 1.0,
       "source": "src_login_pages_login_rt_kc_login_component_spec_ts",
+      "target": "testing_kc_page_fixture_kcnode",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L23",
+      "weight": 1.0,
+      "source": "logout_confirm_rt_kc_logout_confirm_component_spec_logouttext",
       "target": "testing_kc_page_fixture_kcnode",
       "confidence_score": 1.0
     },
@@ -7681,7 +7840,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L15",
+      "source_location": "L18",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_geti18n",
@@ -7691,7 +7850,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L122",
+      "source_location": "L138",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_tkcmessages",
@@ -7701,7 +7860,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L131",
+      "source_location": "L147",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_plainmessage",
@@ -7711,7 +7870,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L144",
+      "source_location": "L160",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_backlinktext",
@@ -7721,7 +7880,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L149",
+      "source_location": "L165",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_plainmessages",
@@ -7731,7 +7890,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/kc-i18n.ts",
-      "source_location": "L158",
+      "source_location": "L174",
       "weight": 1.0,
       "source": "src_login_kc_i18n_ts",
       "target": "login_kc_i18n_kc_messages",
@@ -8732,6 +8891,88 @@
       "confidence_score": 1.0
     },
     {
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_ts",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L4",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_rtkclogoutconfirmcomponent",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L7",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_other_locales",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L10",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_logoutpage",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L22",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_logouttext",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L35",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_text",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L42",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_english",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "src/login/pages/logout-confirm/rt-kc-logout-confirm.component.spec.ts",
+      "source_location": "L43",
+      "weight": 1.0,
+      "source": "src_login_pages_logout_confirm_rt_kc_logout_confirm_component_spec_ts",
+      "target": "logout_confirm_rt_kc_logout_confirm_component_spec_texts",
+      "confidence_score": 1.0
+    },
+    {
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "src/login/pages/page-expired/rt-kc-page-expired.component.ts",
@@ -9461,5 +9702,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "9a47b500c0d9e0922dd88be0262acc5dfdcc74bf"
+  "built_at_commit": "59c86879d0841217ec0a56258f06edf2c9815bd3"
 }

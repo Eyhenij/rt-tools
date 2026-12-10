@@ -172,6 +172,10 @@ export interface IConfig {
     readonly tree: string;
     /** Где дерево держит разборы происшествий. Путь от корня дерева. */
     readonly postmortems: string;
+    /** Предел старта дерева в символах, не выше предела хоста за вычетом запаса; нет ключа — он сам. */
+    readonly startLimit: number | null;
+    /** Команда установки бинарника, которую называет отказ диспетчера; нет ключа — `npx agent-kit sync`. */
+    readonly binaryInstall: string;
     /** Профиль дерева для движка task flow, гардов и проверок: блок `flow`. */
     readonly flow: IFlow;
     /** Поля блока `flow`, которые читает только Azure DevOps; не названы — пусто. */
@@ -201,6 +205,8 @@ export interface IFlow {
     readonly taskFolder: ETaskFolder;
     readonly epics: boolean;
 }
+
+const DEFAULT_BINARY_INSTALL: string = 'npx agent-kit sync';
 
 export const CONFIG_PATH: string = '.claude/rt-kit.json';
 /** Каталог, в котором дерево держит своё при пакете: надстройки, умолчания, свою карту и профиль. */
@@ -276,6 +282,17 @@ function stringMap(value: unknown, where: string): Record<string, string> {
     }
 
     return result;
+}
+
+function countOf(value: unknown, where: string): number | null {
+    if (value === undefined || value === null) {
+        return null;
+    }
+    if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+        throw new ConfigError(`${where}: ожидается целое число больше нуля`);
+    }
+
+    return value;
 }
 
 function idList(value: unknown, where: string): readonly string[] {
@@ -366,6 +383,8 @@ export function parseConfig(text: string): IConfig {
         token: configText(raw['token'], 'token'),
         tree: configText(raw['tree'], 'tree'),
         postmortems: configText(raw['postmortems'], 'postmortems') || DEFAULT_POSTMORTEMS_DIR,
+        startLimit: countOf(raw['startLimit'], 'startLimit'),
+        binaryInstall: configText(raw['binaryInstall'], 'binaryInstall') || DEFAULT_BINARY_INSTALL,
     };
 }
 

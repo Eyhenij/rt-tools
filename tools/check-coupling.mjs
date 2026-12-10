@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.44.0 · checks/check-coupling.mjs · 196395031a3e · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/check-coupling.mjs · 4411340a4420 · правится надстройкой, не здесь
 /**
  * The coupling of the modules: a new cycle of modules or of blocks, a new import past an entry and
  * outgoing links grown past what the plan of the branch named are refused.
@@ -31,7 +31,6 @@ import { decisionsOf, namedOf } from './coupling-plan.mjs';
 import {
     RevisionMissing,
     aliasesFrom,
-    approvedFork,
     forkOf,
     ownMessages,
     ownPaths,
@@ -67,8 +66,7 @@ const [base, at, one] = ['base', 'at', 'module'].map((name) => given.get(name) ?
 /** The point the branch left the base at; null — no base is named. */
 function forkOrExit() {
     try {
-        // A branch approved with its folder in the working copy is judged from its approval head.
-        return base || at ? approvedFork(ROOT, forkOf(ROOT, base ?? 'HEAD', at ?? 'HEAD'), at) : null;
+        return base || at ? forkOf(ROOT, base ?? 'HEAD', at ?? 'HEAD') : null;
     } catch (error) {
         if (!(error instanceof RevisionMissing)) {
             throw error;

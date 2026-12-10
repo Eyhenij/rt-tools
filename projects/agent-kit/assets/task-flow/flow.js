@@ -99,7 +99,7 @@
     },
     taken: {
       title: 'задача-взята',
-      action: 'write the plan; once the owner approves it, run plan-red',
+      action: 'write the plan; the roles read it, then plan-red and the window, and plan-red again marks the answer',
       night: 'write the plan; its approval waits for the owner, so the task is postponed with a line in the morning list, and the next work is taken',
       pattern: 'task-flow-start',
       exit: measure.plan.approved,
@@ -224,8 +224,9 @@
     stay: ['без предпочтения', 'инцидент', 'разбор', 'приёмник', 'приемник'],
     nudge: '(?<![\\p{L}])(?<!не )(продолжай|доделывай|работай|делай дальше|работаешь)(?![\\p{L}])|почему (ты )?(стоишь|встал|остановил)|что дальше|дальше\\?|^(ну )?(и )?что там|^ну и\\s*[?!.]|какого .*останов|(?<!не )(не останавливай(ся|тесь)|(запрещаю( тебе| вам)?|запрещено|не смей|не вздумай) (останавливаться|останавливать работу|стоять))(?! на )',
     write: [
-      'git commit', 'git push', 'git add', 'git merge', 'git rm', 'git mv', 'sed -i', 'perl -pi', 'gh pr', 'npm run task:new', 'pnpm run task:new', 'npm run task:move',
+      'git commit', 'git push', 'git add', 'git merge', 'git rm', 'git mv', 'sed -i', 'perl -pi', 'npm run task:new', 'pnpm run task:new', 'npm run task:move',
       'pnpm run task:move', 'npm run agent-kit:sync', 'pnpm run agent-kit:sync',
+      'gh pr create', 'gh pr merge', 'gh pr edit', 'gh pr ready', 'gh pr close', 'gh pr comment', 'gh pr review', 'gh pr checkout', 'gh pr reopen', 'gh pr revert', 'gh pr update-branch', 'gh pr lock', 'gh pr unlock',
     ],
     menu: ['отложить RT-N', 'подскажу путь'],
     legacyBranches: ['RT-3276-conversation-checks', 'RT-3329-task-flow-scenario'],

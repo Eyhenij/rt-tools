@@ -6,6 +6,7 @@
   "sourceRoot": "projects/auth-keycloak-theme/src",
   "tags": ["scope:package"],
   "targets": {
+    "lint-styles": {},
     "build-app": {
       "executor": "@angular/build:application",
       "outputs": ["{workspaceRoot}/dist/auth-keycloak-theme/app"],

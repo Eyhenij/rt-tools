@@ -1,8 +1,9 @@
-/** Где стоял узел до переноса: туда он возвращается. */
-interface IRtAsideNodeHome {
+import { RtAsideNodeHome } from './rt-aside-node-home';
+
+/** Узел и место, куда он перенесён; `null` снимает узел со страницы. */
+export interface IRtAsideNodeMove {
     readonly node: Node;
-    readonly parent: ParentNode;
-    readonly next: Node | null;
+    readonly place: HTMLElement | null;
 }
 
 /**
@@ -10,59 +11,92 @@ interface IRtAsideNodeHome {
  * под условием, поэтому шторка получает не копию разметки, а те же узлы: рамку, шапку, подвал,
  * содержимое колонки заголовка. Место `null` снимает узлы со страницы — так шторка без подвала не
  * рисует подвал панели. Вне шторки узлы возвращаются туда, где стояли, в прежнем порядке.
+ *
+ * Узлы, которые приложение рисует списком, отвечают Angular за своё место (`RtAsideNodeHome`): список
+ * меняется при открытой шторке. Части самой панели так не отвечают — ловушка фокуса ставит свои
+ * границы рядом с ними там, где они стоят на деле.
  */
 export class RtAsideNodePlace {
-    #homes: readonly IRtAsideNodeHome[] = [];
-    #place: HTMLElement | null = null;
+    readonly #answers: boolean;
+    #homes: readonly RtAsideNodeHome[] = [];
+    #moves: readonly IRtAsideNodeMove[] = [];
     #moved: boolean = false;
+
+    constructor(answers: boolean = true) {
+        this.#answers = answers;
+    }
 
     /**
      * Ставит узлы в конец места; `null` снимает их со страницы. Узлы уже там — ничего не делает.
-     * Узел, которого в списке больше нет, снят приложением — например, его `@if` погас: возвращать
-     * его некуда, и он забывается.
+     * Узел, которого в списке больше нет, возвращается домой; снятый приложением — например, его
+     * `@if` погас — забывается: возвращать его некуда.
      */
     public move(nodes: readonly Node[], place: HTMLElement | null): void {
-        if (this.#moved && this.#place === place && this.#holds(nodes)) {
+        this.moveEach(nodes.map((node: Node): IRtAsideNodeMove => ({ node, place })));
+    }
+
+    /** Ставит каждый узел в конец своего места, в порядке списка. Узел в фокусе, чьё место прежнее, держит фокус. */
+    public moveEach(moves: readonly IRtAsideNodeMove[]): void {
+        if (this.#moved && this.#holds(moves)) {
             return;
         }
-        this.#homes = this.#homes.filter((home: IRtAsideNodeHome): boolean => nodes.includes(home.node));
-        // Место сменилось: узлы сперва возвращаются домой, и дом каждого записывается заново.
+        const focused: Element | null = this.#focused(moves);
+        this.#forgetGone(moves);
+        // Места сменились: узлы сперва возвращаются домой, и место каждого запоминается заново.
         this.restore();
-        const homes: IRtAsideNodeHome[] = [];
-        for (const node of nodes) {
+        const homes: RtAsideNodeHome[] = [];
+        for (const { node, place } of moves) {
             const parent: ParentNode | null = node.parentNode;
             if (parent !== null) {
-                homes.push({ node, parent, next: node.nextSibling });
-            }
-        }
-        for (const { node } of homes) {
-            if (place === null) {
-                node.parentNode?.removeChild(node);
-            } else {
-                place.appendChild(node);
+                homes.push(new RtAsideNodeHome(node, place, parent, this.#answers));
             }
         }
         this.#homes = homes;
-        this.#place = place;
+        this.#moves = moves;
         this.#moved = true;
-    }
-
-    /** Возвращает узлы на их места. С конца: каждый узел встаёт перед соседом, который уже на месте. */
-    public restore(): void {
-        const homes: readonly IRtAsideNodeHome[] = this.#homes;
-        this.#homes = [];
-        this.#place = null;
-        this.#moved = false;
-        for (const home of [...homes].reverse()) {
-            const next: Node | null = home.next !== null && home.next.parentNode === home.parent ? home.next : null;
-            home.parent.insertBefore(home.node, next);
+        if (focused instanceof HTMLElement && focused.ownerDocument.activeElement !== focused) {
+            focused.focus();
         }
     }
 
-    /** Перенесены ровно эти узлы. */
-    #holds(nodes: readonly Node[]): boolean {
+    /** Возвращает узлы на их места. */
+    public restore(): void {
+        const homes: readonly RtAsideNodeHome[] = this.#homes;
+        this.#homes = [];
+        this.#moves = [];
+        this.#moved = false;
+        for (const home of homes) {
+            home.restore();
+        }
+    }
+
+    /** Узел в фокусе внутри перенесённого, чьё место новый список не меняет: снятый на миг, он фокус теряет. */
+    #focused(moves: readonly IRtAsideNodeMove[]): Element | null {
+        const focused: Element | null = this.#homes[0]?.node.ownerDocument?.activeElement ?? null;
+        const held: RtAsideNodeHome | undefined = this.#homes.find((home: RtAsideNodeHome): boolean => home.node.contains(focused));
+
+        return moves.some((move: IRtAsideNodeMove): boolean => move.node === held?.node && move.place === held.place) ? focused : null;
+    }
+
+    /** Узел, снятый со страницы переносом и ушедший из списка, снят и приложением: домой он не возвращается. */
+    #forgetGone(moves: readonly IRtAsideNodeMove[]): void {
+        const nodes: readonly Node[] = moves.map((move: IRtAsideNodeMove): Node => move.node);
+        for (const home of this.#homes) {
+            if (home.place === null && !nodes.includes(home.node)) {
+                home.forget();
+            }
+        }
+    }
+
+    /** Перенесены ровно эти узлы в эти места, и приложение их не переставляло. */
+    #holds(moves: readonly IRtAsideNodeMove[]): boolean {
         return (
-            nodes.length === this.#homes.length && nodes.every((node: Node, index: number): boolean => this.#homes[index]?.node === node)
+            moves.length === this.#moves.length &&
+            moves.every(
+                (move: IRtAsideNodeMove, index: number): boolean =>
+                    this.#moves[index]?.node === move.node && this.#moves[index]?.place === move.place
+            ) &&
+            this.#homes.every((home: RtAsideNodeHome): boolean => home.stands())
         );
     }
 }

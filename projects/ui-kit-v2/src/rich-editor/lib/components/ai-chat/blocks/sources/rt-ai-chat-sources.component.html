@@ -31,7 +31,9 @@
     </rt-expansion-panel>
 
     <ng-template #content let-row>
-        <span rtElem="icon" aria-hidden="true"><rt-icon [size]="20" [name]="row.icon" /></span>
+        <span rtElem="icon" aria-hidden="true">
+            <rt-icon [size]="20" [name]="row.icon?.name ?? null" [glyph]="row.icon?.glyph ?? null" />
+        </span>
         <span rtElem="text">
             <!-- Целые название и уточнение остаются в разметке: многоточие рисуют стили, читалка читает текст целиком -->
             <span rtElem="title" qa-dataid="ai-chat-sources-title" [id]="row.titleId">{{ row.item.title }}</span>

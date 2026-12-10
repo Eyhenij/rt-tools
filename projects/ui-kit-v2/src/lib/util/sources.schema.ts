@@ -26,6 +26,7 @@ export const RT_AI_CHAT_SOURCES_SCHEMA: Readonly<Record<string, unknown>> = {
                     },
                     detail: { type: 'string', description: 'What narrows the source: a page, a period, filters.' },
                     icon: { type: 'string', description: 'The name of a kit icon for the kind of source; file by default.' },
+                    glyph: { type: 'string', description: 'The icon as a glyph: a kit name or a Material name; wins over icon.' },
                     url: { type: 'string', description: 'The address the application opens; without it the source is not pressable.' },
                 },
             },

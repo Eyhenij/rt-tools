@@ -42,11 +42,22 @@ export interface IRtSideMenuFavoritesIcons {
     readonly drag: IRtIcon.Name;
 }
 
+/** Значки кнопок строки избранного строкой: они сильнее имён кита той же кнопки. */
+export interface IRtSideMenuFavoritesGlyphs {
+    readonly remove: string;
+    readonly drag: string;
+}
+
 export interface IRtSideMenuSettingsConfig {
     /** Свой ключ хранилища, если приложению нужен не общий ключ кита. */
     readonly storageKey?: string;
-    /** Свои значки кнопок избранного; не названный берётся из набора кита. */
+    /**
+     * Свои значки кнопок избранного; не названный берётся из набора кита.
+     * @deprecated Задайте `glyphs`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872.
+     */
     readonly icons?: Partial<IRtSideMenuFavoritesIcons>;
+    /** Свои значки кнопок избранного строкой; сильнее `icons`, пустая строка считается незаданной. */
+    readonly glyphs?: Partial<IRtSideMenuFavoritesGlyphs>;
 }
 
 /** Корзина и вертикальная двойная стрелка — те же знаки, что у первого кита. */
@@ -108,7 +119,10 @@ export class RtSideMenuSettingsService {
     readonly #settings: WritableSignal<Readonly<Record<string, IRtSideMenu.Settings>>> = signal(readSideMenuSettings(this.#record));
 
     /** Значки кнопок избранного: из настроек провайдера, иначе из набора кита. */
+    // eslint-disable-next-line sonarjs/deprecation -- устаревшее поле рисует, пока его не сняли после выпуска с RT-3872
     public readonly favoritesIcons: IRtSideMenuFavoritesIcons = { ...DEFAULT_FAVORITES_ICONS, ...this.#config.icons };
+    /** Значки кнопок избранного строкой из настроек провайдера: кнопка берёт их раньше `favoritesIcons`. */
+    public readonly favoritesGlyphs: Partial<IRtSideMenuFavoritesGlyphs> = { ...this.#config.glyphs };
 
     /** Номера меню, чьи настройки лежат в хранилище. */
     public readonly menuIds: Signal<string[]> = computed((): string[] => Object.keys(this.#settings()));

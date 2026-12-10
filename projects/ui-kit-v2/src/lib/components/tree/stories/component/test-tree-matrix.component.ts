@@ -4,7 +4,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { StoryRowComponent } from '../../../../../showcase/story-row.component';
 import { IStoryState, STORY_CONTROL_STATES, storyStateLabel } from '../../../../../showcase/story-states';
 import { StoryThemesComponent } from '../../../../../showcase/story-themes.component';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 import { RtTagComponent } from '../../../tag/rt-tag.component';
 import { RtTreeComponent } from '../../rt-tree.component';
 import { RtTreeNodeEndDirective, RtTreeNodeMetaDirective } from '../../rt-tree.directives';

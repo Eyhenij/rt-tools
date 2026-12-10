@@ -4,7 +4,7 @@ import { StoryPresetsComponent } from '../../../../../showcase/story-presets.com
 import { RtTabDirective } from '../../rt-tab.directive';
 import { RtTabsComponent } from '../../rt-tabs.component';
 import { IRtTabs } from '../../rt-tabs.model';
-import { IRtIcon } from '../../../icon/rt-icon.model';
+import { IRtIcon } from '../../../../models';
 
 /**
  * Демонстрационная обёртка для витрины: держит изменяемое состояние, на которое
@@ -26,7 +26,7 @@ import { IRtIcon } from '../../../icon/rt-icon.model';
                         [rtTab]="id"
                         [label]="label"
                         [titleTemplate]="titleTemplate"
-                        [icon]="icon"
+                        [glyph]="icon"
                         [iconColor]="iconColor"
                         [iconFill]="iconFill"
                         [badge]="badge"

@@ -40,8 +40,8 @@ Covered: `projects/agent-kit/tests/checks-turn-map.test.sh`.
 
 Given a handover written by the hook before the squeeze lies at the current branch
 When the squeeze has ended and the session is launched anew
-Then the text of the handover stands in the context of the session whole, and there is no need to
-put it by hand
+Then the text of the handover stands in the context of the session whole, or by its path over the
+ceiling, and there is no need to put it by hand
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
@@ -68,7 +68,8 @@ Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 Given the branch has a task folder, and the section "The handover of the session" stands in its
 progress of the work
 When the session is launched
-Then the section arrives in the context whole and the entry names its place
+Then the section arrives in the context whole, or by its path over the ceiling, and the entry names
+its place
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 
@@ -95,8 +96,9 @@ Covered: `projects/agent-kit/tests/handoff-write.test.sh`.
 
 Given the progress holds the handover section and the file of the branch stands beside it
 When the session is launched
-Then a file that opens with the line of the set arrives in the context, the section does not, and
-the file stays on the disk; a file without that line loses to the section
+Then a file that opens with the line of the set arrives in the context, or by its path over the
+ceiling, the section does not, and the file stays on the disk; a file without that line loses to the
+section
 
 Covered: `projects/agent-kit/tests/turn-entry-load.test.sh`.
 

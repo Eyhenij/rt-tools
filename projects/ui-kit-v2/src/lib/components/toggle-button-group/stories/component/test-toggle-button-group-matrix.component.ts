@@ -178,7 +178,7 @@ export type TToggleButtonGroupMatrixPart =
                                 <rt-toggle-button-group ariaLabel="Формат" value="xlsx" layout="wrap" [options]="formats" [size]="size">
                                     <ng-template rtToggleButtonOption let-option let-active="active">
                                         <span class="app-toggle-matrix__tile">
-                                            <rt-icon size="xl" [name]="option.icon" />
+                                            <rt-icon size="xl" [glyph]="option.glyph" />
                                             <span [class.app-toggle-matrix__tile-label--active]="active">{{ option.label }}</span>
                                         </span>
                                     </ng-template>

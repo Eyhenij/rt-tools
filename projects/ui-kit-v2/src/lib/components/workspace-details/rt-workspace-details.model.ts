@@ -1,5 +1,6 @@
 import { IButton } from '@rt-tools/ui-kit-v2/core';
 import { IRtConfirmPopover } from '@rt-tools/ui-kit-v2/confirm-popover';
+import { TRtIconBy } from '@rt-tools/ui-kit-v2/icon';
 import { IRtSelect } from '@rt-tools/ui-kit-v2/select';
 import { IRtServiceLogo } from '@rt-tools/ui-kit-v2/service-logo';
 import { IRtTimeline } from '@rt-tools/ui-kit-v2/timeline';
@@ -80,14 +81,17 @@ export namespace IRtWorkspaceDetails {
         text: string;
     }
 
-    export interface Action {
+    /**
+     * Действие подвала: значок задаётся `icon` или строкой `glyph`; строка сильнее, пустая снимает значок.
+     * Поле `icon` устарело: метка `@deprecated` стоит у него в `TRtIconBy`, замена — `glyph`.
+     */
+    export type Action = TRtIconBy<string> & {
         id: string;
         label: string;
-        icon: string;
         theme?: IButton.Theme;
         appearance?: IButton.Appearance;
         loading?: boolean;
         disabled?: boolean;
         confirm?: ActionConfirm;
-    }
+    };
 }

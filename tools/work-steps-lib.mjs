@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · checks/work-steps-lib.mjs · db27c7cf5ee9 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/work-steps-lib.mjs · 1019ccca210c · правится надстройкой, не здесь
 /**
  * The parsing of the steps of a plan and of a progress, shared by every reader of both lists.
  *
@@ -40,6 +40,31 @@ const PROGRESS_STEP = /^-\s+\[([x>\s])\]\s+(\d+)\.(\d+)\s+(.+?)\s*$/;
  * is judged by the same sign and needs no name of its own here.
  */
 const BLANK_NAME = /^<.+>$/;
+
+/** A replacement of a step check on its item folded into one line; without the arrow it is no replacement. */
+const REPLACEMENT =
+    /^-\s+\*\*(?:Проверка шага|Check of step)\s+(\d+\.\d+)\s+(?:заменена|replaced):\*\*\s+`(.+)`\s+→\s+(.+?)(?:\s+·\s+(?:слово владельца|the owner['’]s word):\s+«.+»)?\s*$/u;
+
+/** The items of a list: a line «- » with its indented lines, up to a blank line, a heading or the next item. */
+function itemsOf(text) {
+    const items = [];
+    let open = null;
+    for (const line of String(text ?? '').replace(/\r/g, '').split('\n')) {
+        if (/^-\s/.test(line)) items.push((open = [line]));
+        else if (open && /^\s+\S/.test(line) && !/^\s*[-*]\s/.test(line)) open.push(line);
+        else open = null;
+    }
+    return items;
+}
+
+/** The replacements of step checks in a progress, each item read whole: `line` folded, `raw` as the text holds it. */
+export function replacementsOf(text) {
+    return itemsOf(text).flatMap((lines) => {
+        const line = lines.map((one) => one.trim()).join(' ').replace(/\s+/g, ' ');
+        const m = line.match(REPLACEMENT);
+        return m ? [{ number: m[1], command: m[2], expected: m[3], line, raw: lines.join('\n') }] : [];
+    });
+}
 
 /** The mark of a step that is done. */
 export const DONE = 'x';
@@ -142,6 +167,22 @@ export function stepsOfProgress(text) {
     }
 
     return { steps, declared: inside };
+}
+
+/** The section a hook writes into the progress before the context of a session is folded. */
+const HANDOVER = /^##\s+(Handover of the session|Передача захода)\s*$/m;
+
+/** The handover section of a past session in a progress text, with the move past it, or null. */
+export function handoverMiss(text) {
+    const found = String(text ?? '').match(HANDOVER);
+    return found ? `the progress holds the section «${found[1]}» of a past session: it is read at the start, not reviewed — remove it from the progress, commit, then repeat` : null;
+}
+
+/** The committed versions of the progress after the plan, read lazily up to the first that marks exactly one step `[>]`: the miss with its move, or null. */
+export function markMiss(versions) {
+    const once = (text) => text !== null && stepsOfProgress(text).steps.filter((step) => step.mark === CURRENT).length === 1;
+    for (const text of versions) if (once(text)) return null;
+    return 'no committed version of the progress after the plan marks exactly one step `[>]`: commit the progress with the first step at `[>]`, then measure';
 }
 
 /** What is wrong with one task folder. An empty list means it matches. */

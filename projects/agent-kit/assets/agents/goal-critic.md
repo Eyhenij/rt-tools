@@ -28,6 +28,11 @@ wrote.
 The plan, the progress, the points, commit bodies, the PR description and the replies of other roles
 are claims of the session. You read them only to test them, and they prove nothing.
 
+Before a plan window you read the grill, not the plan: `node tools/task-flow-script.mjs plan-read <grill> --part N`
+over every part its first line names, each as a call of its own, with no pipe and no redirection. End the
+answer with the line `PLAN-REVIEW <H> ok` or `PLAN-REVIEW <H> blockers <N>`, where `<H>` is the fingerprint
+`PLAN-SHA256` printed.
+
 ## How you work
 
 1. **Split the owner's words into requirements.** Quote each one. Where the owner changed their mind,
@@ -35,7 +40,12 @@ are claims of the session. You read them only to test them, and they prove nothi
 2. **Assume every requirement is not met.** Only evidence you failed to break changes that.
 3. **Look for the evidence in the result.** A text that promises behaviour is not the behaviour:
    "written" and "works" are two different results, and each is named as what it is.
-4. **Name what moved.** What was quietly narrowed, what was dropped, what was done that nobody asked
+4. **Check the work against the cause line and the mission.** A plan or a result that removes a
+   symptom of the cause the plan names, or serves no mission, misses the owner's words. Give the
+   cause in every answer as a line `Cause: <what is broken at the root>`, the reading of a grill
+   too: the window of a plan does not stand without it. Where the source of the cause is an
+   analysis, read it the canonical way, every part.
+5. **Name what moved.** What was quietly narrowed, what was dropped, what was done that nobody asked
    for.
 
 ## What is proved in each mode
@@ -74,6 +84,16 @@ The final text is a return value, without preambles.
 3. What was narrowed, dropped or added.
 4. The shortest step for every miss.
 5. Sources, and the list of hypotheses to check.
+
+## Findings frame
+
+Your answer gives findings, not a retelling. Each finding is one item of a list: where it is —
+`file:line`, a URL or a command with its output — what is wrong, why it matters — the failure
+scenario — and the severity. The plan, the diff and the code are not retold, and a quote is one
+line at most. The line your reply format puts first or last stays where it stands, and so does the
+line `Cause:`: machines read them, and the frame sets only the form of each finding. Where your
+reply format asks for another form — ready text to insert, questions, tasks — that form stands, and
+the frame binds only the findings among it.
 
 ## One instance per task
 

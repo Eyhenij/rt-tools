@@ -1,4 +1,4 @@
-import { kitNameOf } from '@rt-tools/ui-kit-v2/icon';
+import { kitNameOf, rtGlyphPlace } from '@rt-tools/ui-kit-v2/icon';
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
 import { IRtSideMenu } from './rt-side-menu.model';
 
@@ -6,8 +6,17 @@ import { IRtSideMenu } from './rt-side-menu.model';
  * Значок пункта по его `icon`, равному имени кита. `null` — кит такой значок не рисует: пункт берёт
  * свой шаблон меню или стоит без значка.
  */
-export function sideMenuIconName(icon: string | undefined): IRtIcon.Name | null {
+export function sideMenuIconName(icon: string | null | undefined): IRtIcon.Name | null {
     return kitNameOf(icon);
+}
+
+/**
+ * Строка значка пункта или его кнопки для предупреждения о значке вне набора: сначала `glyph`,
+ * затем `icon`; пустая `glyph` снимает значок. Шаблоны меню берут ту же строку трубой
+ * `rtGlyphPlace`, а здесь её зовёт функция `rtGlyphPlace` той же логики места.
+ */
+function rtSideMenuItemGlyph(item: { readonly icon?: string; readonly glyph?: string } | undefined): string | null {
+    return rtGlyphPlace(item?.icon, item?.glyph);
 }
 
 /**
@@ -20,11 +29,10 @@ export function unpairedSideMenuIcons(items: ReadonlyArray<IRtSideMenu.Item>, ha
     const found: Set<string> = new Set<string>();
     const walk: (list: ReadonlyArray<IRtSideMenu.Item>) => void = (list: ReadonlyArray<IRtSideMenu.Item>): void => {
         for (const item of list) {
-            if (!hasOwnIcon && item.icon && sideMenuIconName(item.icon) === null) {
-                found.add(item.icon);
-            }
-            if (!hasOwnIcon && item.iconButton?.icon && sideMenuIconName(item.iconButton.icon) === null) {
-                found.add(item.iconButton.icon);
+            for (const glyph of [rtSideMenuItemGlyph(item), rtSideMenuItemGlyph(item.iconButton)]) {
+                if (!hasOwnIcon && glyph && sideMenuIconName(glyph) === null) {
+                    found.add(glyph);
+                }
             }
             walk(item.submenu ?? []);
         }

@@ -101,6 +101,7 @@ if grep -q 'RT-4242 · \*\*Ветка эпика:\*\* `RT-4242-work-by-epics`' "
     got="есть"
 else got="нет"; fi
 report "SC-AK-936 — в плане проставлены номер и ветка эпика" "$got" "есть"
+report "SC-AK-2267 — заготовка плана эпика несёт строку причины" "$(grep -c '^\*\*Причина:\*\* <' "$TN_TREE/docs/plans/work-by-epics.md" 2>/dev/null)" 1
 
 if printf '%s' "$TN_OUT" | grep -q 'git checkout -b RT-4242-work-by-epics origin/main'; then got="есть"; else got="нет"; fi
 report "SC-AK-936 — напечатана строка ветки эпика от главной" "$got" "есть"

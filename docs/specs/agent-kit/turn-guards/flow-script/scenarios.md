@@ -291,9 +291,9 @@ Then both are refused before anything runs, and the refusal names the command or
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1407 — the plan or the grill edited after the commit of the plan refuses the step
+### SC-AK-1407 — a file of the folder that is no text edited after the commit of the plan refuses the step
 
-Given the grill or a file of the folder that is no text changed after the commit of the plan, and then only the progress and the approvals changed
+Given a file of the folder that is no text changed after the commit of the plan, and then only the progress, the grill and the approvals changed
 When the engine measures a step
 Then the first is refused naming the file, and the other records of the folder do not refuse it
 
@@ -326,9 +326,9 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 ### SC-AK-1411 — the approval mark carries the red output and the place of the answer
 
-Given a plan whose checks are red and a record of this repository with both roles called and then the menu answer «Одобряю план RT-2»
-When the approval is asked, then with a record outside the record directories, then with the answer «Переделай этап 1», then with no role called
-Then the first writes the mark with the answer, its place and the red output of every step, and the other three write none
+Given a plan whose checks are red and a record of this repository with the exact window answered «Одобряю план RT-2»
+When `plan-red` runs, then with a record outside the record directories, then with the answer «Переделай этап 1», then with an answer that has no place
+Then the first writes the ready record and the mark with the answer, its place and the red output of every step; the second writes neither, the last two write the ready record and no mark
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
@@ -374,11 +374,11 @@ Then the first seven and the «UTF-8» answer approve, and the others approve no
 
 Covered: `projects/agent-kit/tests/flow-approval.test.sh`.
 
-### SC-AK-1873 — plan-red takes a typed approval and the latest one after both roles
+### SC-AK-1873 — plan-red takes no typed approval and takes the latest one after the roles of the path
 
-Given a plan with red checks, both roles called and then no approving answer, a typed «одобряю план RT-2», an approval with the roles called again after it, and an approval before the roles
+Given a plan with red checks, the roles called and then no approving answer, a typed «одобряю план RT-2», an approval with the roles called again after it, and an approval before the roles
 When the approval is asked
-Then the refusal names a menu option and a typed message, the typed answer writes the mark with its place, the review roles do not hide the approval, and the one before the roles is not counted
+Then the first writes the ready record and names `plan-window`. The typed answer writes no mark, and the line quotes it. The review roles do not hide the approval, and the one before the roles is not counted
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`, `projects/agent-kit/tests/flow-approval.test.sh`.
 
@@ -389,17 +389,6 @@ When an edit of the engine is judged in task RT-9
 Then the first two let it pass and the third is refused
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-### SC-AK-1875 — a refused approval sends to plan-red
-
-Given an approval mark whose place holds no entry
-When an edit of the engine is refused
-Then the refusal says to run plan-red and to ask the owner only when it finds none, and never to ask again
-
-Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
-
-SC-AK-2038 — the approval waits for an agreement line both readers take — lies with the approval
-scenarios in `step-mark/scenarios.md`.
 
 ### SC-AK-1413 — a replacement of the older form is measured
 
@@ -417,11 +406,11 @@ Then the replacement is measured
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
-### SC-AK-1745 — an edit of a replacement line goes to the owner's window
+### SC-AK-1745 — an edit of a replacement line of a Sign step goes to the owner's window
 
-Given a progress edit that adds a replacement line, one that changes it, and one that removes it
+Given a progress edit that adds a replacement line of a step the Sign line names, one that changes it, and one that removes it
 When the guard of the course of work judges each
-Then the first two get the decision `ask`, and the removal passes
+Then the first two get the decision `ask`, and the removal passes. A replacement of another step passes, and the roles read it before `plan-red`
 
 Covered: `projects/agent-kit/tests/flow-step-guard.test.sh`.
 
@@ -444,9 +433,9 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 ### SC-AK-1539 — a branch planned before the engine reads its plan from its last edit
 
-Given a plan edited by a later commit, once on a branch of the closed list of branches planned before the engine and once on another branch
+Given a plan edited by a later commit on a branch planned before the engine
 When the engine measures a step
-Then the first measures the check of the last edit, and the second is refused naming the plan
+Then it measures the check of the last edit, as on every other branch
 
 Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
@@ -495,3 +484,11 @@ Then it matches and writes its mark, and the folder is gone after the run
 And the rerun before a PR matches both done steps after each of them
 
 Covered: `projects/agent-kit/tests/task-flow-script-merge.test.sh`.
+
+### SC-AK-2434 — the measure of the epic finds the plan in the plans directory of the tree settings
+
+Given a tree whose settings name a plans directory other than the default and an epic plan there naming the branch `RT-12-epic`
+When the measure asks which task the branch carries
+Then the branch reads as the epic branch, with no task; without the setting the plan is not found and the branch reads as task 12
+
+Covered: `projects/agent-kit/tests/plan-proof.test.sh`.

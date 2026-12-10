@@ -1,6 +1,6 @@
 /**
  * The measurer «measure.design» — exit 8 beside the footprint: the code of the head holds what the
- * decision of the plan promised, the plan as its first commit wrote it. `gaps` is the list of the
+ * decision of the plan promised, the plan text: plan.md of the newest commit that added or changed it. `gaps` is the list of the
  * mismatches, `held` — that it is empty.
  *
  * Judged are the places, the suites, the new files, the outgoing links and the budget. A line of the
@@ -11,7 +11,7 @@
  *
  * The reading of the decision, the history and the answer of the coupling command come through ports.
  */
-import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts } from './text.mjs';
+import { escaped, footprintRows, LINKS, liftLines, liftsPath as lifts, taskFolder } from './text.mjs';
 
 const CODE = /\.(?:[mc]?[jt]sx?|sh|py)$/;
 const COPY = /^(?:#!.*\n)?(?:\/\/|#|<!--|\/\*\*?) rt-kit v\d/;
@@ -168,14 +168,15 @@ const dependencies = (text) => {
     }
 };
 
-function budgetGaps(rows, head, sha) {
+/** A new test suite is no new code file: the budget counts what `fileGaps` counts. */
+function budgetGaps(rows, head, sha, design) {
     const limits = rows.flatMap((row) => row.limits).flatMap(({ path, grows, lines }) =>
         head.named(path).map((file) => ({ path, grows, lines, text: head.text(file) ?? '', old: () => head.text(file, sha) ?? '' })));
     const long = limits.filter(({ text }) => !text.includes('\0')).flatMap(({ path, grows, lines, text, old }) => {
         const grown = linesOf(text) - (grows ? (old() === '' ? 0 : linesOf(old())) : 0);
         return grown > lines ? [gap(`\`${path}\` ${grows ? 'grew by' : 'holds'} ${grown} lines, the budget is ${lines}`, path)] : [];
     });
-    const files = newCode(head).length;
+    const files = newCode(head).filter((file) => !design.suites(head.added).includes(file)).length;
     const packages = head.touched.filter((file) => /(?:^|\/)package\.json$/.test(file));
     const fresh = new Set(packages.flatMap((file) => head.brought(file, dependencies))).size;
     const counted = rows.flatMap(({ newFiles, newDependencies }) => [
@@ -205,10 +206,11 @@ function couplingGaps(rows, head, coupling, sha, design) {
 }
 
 /** The lines that may lift: the items of the decisions of the progress and, once the folder is taken apart, of the own commits. */
-function liftsOf(head, design, decided) {
-    const progress = design.decisions(decided.progress);
-    const commits = decided.commits ? head.after.map((commit) => commit.text ?? '') : [];
-    return liftLines([progress, ...commits]);
+function liftsOf(git, head, design, folder) {
+    const progress = design.decisions(git.lastVersion(`${folder}/progress.md`) ?? '');
+    const commits = head.files.includes(`${folder}/progress.md`) ? [] : head.after.map((commit) => commit.text ?? '');
+    // The template of the effective plan decides too: a lift the fingerprint does not hold lifts nothing.
+    return liftLines([progress, ...commits]).filter((item) => !design.lift || design.lift.test(item));
 }
 /** The paths a line names in backticks: a token with a slash or the extension of a file, a place by its path. */
 /** The paths a text names, in backticks or not: a word with a slash or an extension, a place by its path; the symbol is none. */
@@ -227,34 +229,33 @@ const alone = (item, { path, symbol }) => {
 const known = new WeakMap();
 
 /** The mismatches of the code with the decision of the plan, each as one line. */
-export function gaps({ git, design, coupling, folder }) {
+export function gaps({ git, design, coupling }) {
     return () => {
         const at = git.head();
-        if (known.get(git)?.at !== at) known.set(git, { at, list: listOf(git, design, coupling, folder) });
+        if (known.get(git)?.at !== at) known.set(git, { at, list: listOf(git, design, coupling) });
         return known.get(git).list;
     };
 }
 
-function listOf(git, design, coupling, port) {
-    // A caller with no folder port, a double of the suites, carries the reads of its history as `git.taskFolder`.
-    const folder = port ?? git.taskFolder;
+function listOf(git, design, coupling) {
     const branch = git.branch();
-    const sha = branch ? folder.anchor(branch) : null;
-    const plan = sha ? folder.plan(branch) : null;
+    const folder = taskFolder(branch);
+    const sha = branch ? git.addedBy(`${folder}/plan.md`) : null;
+    const plan = sha ? git.versionAt(`${folder}/plan.md`, git.lastChangedBy(`${folder}/plan.md`) ?? sha) : null;
     const { state, rows } = plan === null ? { state: 'absent', rows: [] } : design.rows(plan);
     if (state !== 'table' && state !== 'none') return [];
     const head = headOf(git, sha);
     const found = state === 'none' ? noneGaps(head) : [
         ...placeGaps(rows, head), ...suiteGaps(rows, head, sha), ...fileGaps(rows, head, plan, design),
-        ...budgetGaps(rows, head, sha), ...couplingGaps(rows, head, coupling, sha, design),
+        ...budgetGaps(rows, head, sha, design), ...couplingGaps(rows, head, coupling, sha, design),
     ];
-    const items = found.length > 0 ? liftsOf(head, design, folder.decisions(branch)) : [];
+    const items = found.length > 0 ? liftsOf(git, head, design, folder) : [];
     const lifted = ({ keys, symbol, links = false }) => items.filter((item) => LINKS.test(item) === links).some((item) => keys.some((key) => lifts(item, key)) || (symbol && alone(item, symbol)));
     const left = found.filter((one) => one.hard || !lifted(one));
     return [...new Set(left.map(({ text }) => text))];
 }
 
 /** The code holds what the decision promised. */
-export function held({ git, design, coupling, folder }) {
-    return (data) => gaps({ git, design, coupling, folder })(data).length === 0;
+export function held({ git, design, coupling }) {
+    return (data) => gaps({ git, design, coupling })(data).length === 0;
 }

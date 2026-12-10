@@ -64,8 +64,8 @@ has 'SC-AK-2097 — раздел хода при этом читается' "$OL
 cp "$HANDOFF" "$HANDOFF.plain"
 { printf '<!-- rt-handoff: written while a push set ran -->\n\n'; cat "$HANDOFF.plain"; } > "$HANDOFF"
 FRESH_OUT="$(out_of)"
-has 'SC-AK-2097 — файл набора рядом с разделом читается: он новее' "$FRESH_OUT" 'Прошлый заход встал на пробе'
-has 'SC-AK-2097 — раздел хода при этом не читается' "$FRESH_OUT" 'Состояние лежит в ходе работы' 'нет'
+has 'SC-AK-2097, SC-AK-2345 — файл набора рядом с разделом читается: он новее' "$FRESH_OUT" 'Прошлый заход встал на пробе'
+has 'SC-AK-2097, SC-AK-2345 — раздел хода при этом не читается' "$FRESH_OUT" 'Состояние лежит в ходе работы' 'нет'
 report 'SC-AK-2097 — файл после чтения остаётся' "$([ -f "$HANDOFF" ] && echo есть || echo нет)" 'есть'
 mv "$HANDOFF.plain" "$HANDOFF"
 rm -rf "$REPO/docs/tasks/RT-1-probe"
@@ -127,5 +127,27 @@ report 'SC-AK-446 — без обеих частей вывод пуст' "${#OU
 report 'SC-AK-446 — без обеих частей код нулевой' "$CODE_EMPTY" '0'
 mv "$HANDOFF.off" "$HANDOFF"
 mv "$MAP.off" "$MAP"
+
+# Передача и карта держат потолки старта: передача — свой, карта — остаток потолка хука.
+rm -rf "$REPO/docs/tasks/RT-1-probe"
+chars() { printf '%s' "$1" | LC_ALL=en_US.UTF-8 wc -m | tr -d ' '; }
+FIT_OUT="$(out_of)"
+report 'SC-AK-2343 — передача в потолке дана текстом и стоит раньше карты' \
+    "$(printf '%s' "$FIT_OUT" | grep -n 'Прошлый заход встал на пробе\|^TURN MAP\|turn map' | head -n 1 | grep -c 'Прошлый заход')" 1
+{ printf '# Передача\n\n'; i=0; while [ "$i" -lt 200 ]; do printf -- '- длинная строка передачи, которая переросла свой потолок\n'; i=$((i + 1)); done; } > "$HANDOFF"
+BIG_OUT="$(out_of)"
+has 'SC-AK-2344 — передача сверх потолка дана путём' "$BIG_OUT" 'does not fit its start ceiling of 4500 characters: read it whole — .claude/handoff/RT-1-probe.md'
+has 'SC-AK-2344 — обрезка передачи в старт не идёт' "$BIG_OUT" 'длинная строка передачи' 'нет'
+report 'SC-AK-2399 — вывод хука в потолке 5400 символов' "$([ "$(chars "$BIG_OUT")" -le 5400 ] && echo да || echo нет)" да
+RT_START_HANDOFF=100 SMALL_OUT="$(RT_START_HANDOFF=100 out_of)"
+has 'SC-AK-2399 — потолок передачи задаётся RT_START_HANDOFF' "$SMALL_OUT" 'ceiling of 100 characters'
+WIDE_OUT="$(RT_START_HANDOFF=20000 out_of)"
+has 'SC-AK-2399 — RT_START_HANDOFF выше потолка хука не поднимает потолок передачи' "$WIDE_OUT" 'ceiling of 5000 characters: read it whole — .claude/handoff/RT-1-probe.md'
+{ printf '# Передача\n\n'; i=0; while [ "$i" -lt 92 ]; do printf -- '- строка передачи у самого потолка хука, рядом с картой\n'; i=$((i + 1)); done; } > "$HANDOFF"
+NEAR_OUT="$(RT_START_HANDOFF=20000 out_of)"
+report 'SC-AK-2399 — передача у потолка хука с картой путём не выводит хук за 5400 символов' "$([ "$(chars "$NEAR_OUT")" -le 5400 ] && echo да || echo нет)" да
+{ printf '# Turn map\n\n'; i=0; while [ "$i" -lt 300 ]; do printf -- '- строка карты сверх остатка потолка\n'; i=$((i + 1)); done; } > "$MAP"
+has 'SC-AK-2352 — карта сверх остатка потолка дана путём' "$(out_of)" 'read it whole — .claude/rt-kit/defaults/turn-map.md'
+cp "$DEFAULTS/turn-map.md" "$MAP"
 
 suite_result "хук входа в заход"

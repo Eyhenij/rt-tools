@@ -1,5 +1,6 @@
 {
   "notShown": {
+    "data-table-model": "описание колонки и перечисления таблицы: типы без разметки, показывать нечего. Их вид виден в историях rt-data-table и rt-data-list; план RT-2883 одобрен словами «Одобряю план (Recommended)»",
     "table-core": "ядро отбора и сортировки обеих таблиц: чистая логика без разметки, показывать нечего. Его поведение видно в историях rt-table и rt-data-table; по слову владельца RT-2865 «Логика не видимая (Recommended)»",
     "form-control": "абстрактная основа полей ввода: своей разметки не имеет и в разметку не ставится, показывать нечего. Её вид виден в наследниках — поле, область текста, число, выбор, множественный выбор, подсказчик, выбор даты"
   },
@@ -32,6 +33,7 @@
     "[rtWorkspaceList]": "маркер проекции содержимого: своей разметки у него нет вовсе. В кадре виден не маркер, а то, как рабочее место разложило содержимое, и это показывает история семейства `workspace`",
     "ng-template[rtAiChatBlockCell]": "признак типа у шаблона ленты блоков: своей разметки и поведения у него нет вовсе, он только называет тип вида блока. В кадре виден не он, а блоки ленты и ячеек секции, и это показывают истории семейства `ai-chat`",
     "ng-template[rtChatMessageActions]": "маркер проекции содержимого: своей разметки у него нет вовсе. В кадре виден не маркер, а то, как лента переписки разложила содержимое, и это показывает история семейства `chat`",
+    "ng-template[rtChatWidgetCaptcha]": "маркер места проверки «я не робот»: своей разметки у него нет вовсе. В кадре видна проверка потребителя над кнопкой «Отправить», и это показывает история семейства `chat-widget` с проверкой",
     "ng-template[rtTableCard]": "маркер проекции содержимого: своей разметки у него нет вовсе. В кадре виден не маркер, а то, как таблица в карточках разложила содержимое, и это показывает история семейства `table`",
     "ng-template[rtTableRowActions]": "маркер проекции содержимого: своей разметки у него нет вовсе. В кадре виден не маркер, а то, как меню строки таблицы разложило содержимое, и это показывает история семейства `table`",
     "ng-template[rtThreadListFilters]": "маркер проекции содержимого: своей разметки у него нет вовсе. В кадре виден не маркер, а то, как список бесед разложил содержимое, и это показывает история семейства `thread-list`",
@@ -58,11 +60,13 @@
     "ng-template[rtAsideEmpty]": "projects/ui-kit-v2/src/lib/components/aside/stories/aside-matrix.stories.ts",
     "ng-template[rtSheetHeader]": "projects/ui-kit-v2/src/lib/components/bottom-sheet/stories/bottom-sheet-matrix.stories.ts",
     "ng-template[rtSheetFooter]": "projects/ui-kit-v2/src/lib/components/bottom-sheet/stories/bottom-sheet-matrix.stories.ts",
+    "ng-template[rtSheetMore]": "projects/ui-kit-v2/src/lib/components/bottom-sheet/stories/bottom-sheet.stories.ts",
     "[rtDateWheel]": "projects/ui-kit-v2/src/lib/components/date-picker/stories/date-sheet.stories.ts",
     "[rtChipCarousel]": "projects/ui-kit-v2/src/lib/components/date-picker/stories/date-sheet.stories.ts",
     "ng-template[rtThreadListEmpty]": "projects/ui-kit-v2/src/lib/components/thread-list/stories/thread-list-states.stories.ts",
     "ng-template[rtThreadListError]": "projects/ui-kit-v2/src/lib/components/thread-list/stories/thread-list-states.stories.ts",
     "ng-template[rtWorkspaceDetailsError]": "projects/ui-kit-v2/src/lib/components/workspace-details/stories/workspace-details-states.stories.ts",
+    "rt-chat-quote": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-quote.stories.ts",
     "ng-template[rtChatEmpty]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
     "ng-template[rtChatError]": "projects/ui-kit-v2/src/rich-editor/lib/components/chat/stories/chat-states.stories.ts",
     "ng-template[rtTableEmpty], ng-template[rtTableEmptyState]": "projects/ui-kit-v2/src/lib/components/table/stories/table-states.stories.ts",

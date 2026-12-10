@@ -100,6 +100,12 @@
             border-color: var(--rt-color-action-primary);
         }
 
+        /* Негодная стоит ниже выбранной: ошибка видна и на отмеченном кружке. */
+        &--invalid .rt-radio-button__indicator,
+        &--card.rt-radio-button--invalid {
+            border-color: var(--rt-input-color-border-error);
+        }
+
         /* Состояние стоит ниже вида: отключение гасит карточку и выбор, обратного не бывает. */
         &--disabled {
             cursor: not-allowed;

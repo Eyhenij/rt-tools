@@ -2,7 +2,7 @@ import { Component, signal, WritableSignal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RtRadiusDirective } from './rt-radius.directive';
-import { RT_RADIUS_DEFAULT, TRtRadius } from './rt-radius.model';
+import { RT_RADIUS_DEFAULT, TRtRadius } from '../../models';
 
 @Component({
     selector: 'rt-radius-host',
@@ -94,6 +94,27 @@ describe('RtRadiusDirective', (): void => {
             fixture.detectChanges();
 
             expect(host.getAttribute('data-rt-radius')).toBe('none');
+        });
+
+        it('SC-UKV-2091 — шаг от места сильнее входа и умолчания, снятый возвращает их', (): void => {
+            const directive: RtRadiusDirective = fixture.debugElement.children[0].injector.get(RtRadiusDirective);
+            fixture.componentInstance.step.set('none');
+            directive.placeStep.set('sm');
+            fixture.detectChanges();
+
+            expect(host.getAttribute('data-rt-radius')).toBe('sm');
+
+            directive.placeStep.set(null);
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('none');
+
+            fixture.componentInstance.step.set(null);
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('full');
+
+            directive.placeStep.set('sm');
+            fixture.detectChanges();
+            expect(host.getAttribute('data-rt-radius')).toBe('sm');
         });
     });
 });

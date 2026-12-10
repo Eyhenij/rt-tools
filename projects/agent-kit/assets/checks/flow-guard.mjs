@@ -6,18 +6,23 @@
  * epic plan, the marks, the session records, the description or the engine; «отложено» set or lifted,
  * or an edit of the tree override, without the owner's last word naming the task or the key; an edit
  * of the description or the engine outside a task whose approved plan names the path in a footprint
- * row marked «(правится)». A replacement line of the progress is the owner's decision; «шаг владельца»
+ * row marked «(правится)». A new line of the progress `plan-revised.mjs:ownerRevisions` names is the
+ * owner's decision; «шаг владельца»
  * on a row is refused. A plan with no check line, and a legacy branch, keep their done marks. The
  * decisions are pure: the context brings the files, the marks, the owner's last word and the state.
  */
 import { posix } from 'node:path';
 
 import { choosesSide, resolvesBlock } from './flow-merge.mjs';
-import { stepsOfPlan } from './work-steps-lib.mjs';
-import { DEFERRED, EDITED_ROW, OWNER_STEP, textAfter, marksOutOfOrder, newlyDone, declaredState, deferChanges, replacementChanges, ownerRowChanges, changedKeys, editedPaths, namedBy } from './flow-guard-text.mjs';
+import { scenariosOf } from './flow-decision.mjs';
+import { newItems, ownerRevisions } from './plan-revised.mjs';
+import { stepsOfPlan, stepsOfProgress } from './work-steps-lib.mjs';
 
-export { textAfter, marksOutOfOrder, newlyDone, declaredState, deferChanges, replacementChanges, ownerRowChanges, changedKeys, editedPaths, namedBy };
-
+/** The word that defers a task in the epic plan; the words a row carried for a task handed to the owner. */
+const [DEFERRED, OWNER_STEP] = ['отложено', 'шаг владельца'];
+/** The mark of an edited footprint row; the state line. */
+const EDITED_ROW = '(правится)';
+const STATE_LINE = /^-\s+\*\*(?:State|Состояние):\*\*\s+`([^`]+)`/mu;
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** A path under the temporary directories or a device; a word the shell still expands. */
@@ -173,6 +178,7 @@ const inArea = (path, area, up) => {
     return path.startsWith('/') ? dir.includes('/') && tails(path).some(here) : here(path) || (up && (path === '.' || dir.startsWith(`${path}/`)));
 };
 
+const PLAN_COPY = [/(?:^|[^\w.-])plan-[0-9a-f]{12}\.md(?![\w.-])/, 'the copy of the plan for the owner, plan-<12 characters of the fingerprint>.md, is laid out by the plan window itself on its first refusal: open the window by `node tools/task-flow-script.mjs plan-window` and hand the file it names'];
 /** The guarded files of a shell command: the sign of their name in a text, their directories, the reason. */
 function shellGuards(ctx) {
     const marks = posix.normalize(ctx.marksDir);
@@ -183,8 +189,9 @@ function shellGuards(ctx) {
     const head = (source) => source.replace(/^\^|^\(\?:\^\|\/\)/, '').match(/^[\w./-]*/)[0];
     const area = (source) => (head(source).endsWith('/') ? head(source) : head(source).replace(/\/?[^/]*$/, ''));
     return [
-        [new RegExp(`rt-kit/(?:steps|approval)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/'], () => 'the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`, never by a shell command; a task folder lost from disk comes back from its frozen copy by the engine command `restore`'],
+        [new RegExp(`rt-kit/(?:steps|approval|ready)|${escape(marks)}`), [`${marks}/`, 'rt-kit/steps/', 'rt-kit/approval/', 'rt-kit/ready/'], () => 'the marks of the steps and of the approval and the ready record are written only by the engine `task-flow-script.mjs`, never by a shell command'],
         [/\.claude\/projects\/\S*(?:\.jsonl\b|\*)/, ['.claude/projects/'], () => 'the session records are written only by the harness, never by a shell command: an approval is read from them'],
+        [PLAN_COPY[0], ['.claude/handoff/'], () => PLAN_COPY[1]],
         [new RegExp(`(?:^|[^\\w.-])(?:progress|plan)\\.md(?![\\w.-])|${escape(ctx.tasksDir)}/\\S*[*?[]`, 'i'),[`${ctx.tasksDir}/`], () => `the progress and the plan are edited ${shell}: the guard judges an edit, and a shell write passes it unseen`],
         [new RegExp(`(?:^|[^\\w.-])${escape(ctx.plansDir)}/`), [`${ctx.plansDir}/`], () => `the epic plan is edited ${shell}: «отложено» in it needs the owner's word, and a shell write passes it unseen`],
         [{ exec: (text) => (name(text) ? [name(text)] : null) }, ctx.protectedPaths.map(area).filter(Boolean), (path) => judgeProtected(path, ctx, `${ctx.tasksDir}/${ctx.branch}/plan.md`)],
@@ -244,6 +251,8 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         pipeline = `${unit.piped ? `${pipeline} ` : ''}${args.join(' ')} ${unit.stdin ?? ''}`;
         if (name === 'cd' || name === 'pushd' || name === 'popd') cwds[unit.depth] = name === 'popd' || operands[0] === '-' ? null : at(operands[0] ?? '~');
         if (name === 'git' && args.includes('-C')) base = at(args[args.indexOf('-C') + 1] ?? '');
+        // plan.md of the own folder put back from the head commit passes, with no redirect and no GIT_* variable; `checkout --` is a discard to `git-guard-discard`.
+        if (name === 'git' && unit.redirects.length === 0 && ![...unit.words, ...vars.keys()].some((word) => /^GIT_\w*(?:=|$)/.test(word)) && args.slice(0, -1).join(' ') === 'restore --source=HEAD --staged --worktree' && at(args.at(-1)) === `${ctx.tasksDir}/${ctx.branch}/plan.md`) continue;
         const flag = (sign) => args.some((arg) => sign.test(arg));
         // A runner: the script inline, from a here-document, a pipe or a file this command wrote.
         const runsWritten = written.has(at(words[0] ?? '') ?? '');
@@ -272,8 +281,7 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         for (const target of [...unit.redirects, ...(name === 'tee' ? operands : [])]) if (at(target) !== null) written.set(at(target), content ?? fromPipe);
         // The names: the words, the redirects, the names a copy lands in its target, the script — of a
         // script that runs no command only the paths it names — and the words piped into xargs. A
-        // here-document of a command that is not a runner is the text it writes, not a name; so are
-        // the words of echo and printf.
+        // here-document of a command that is not a runner is the text it writes, not a name; so are the words of echo and printf.
         const shown = interpreter && script !== null && !RUNS.test(script) ? literals(script) : script;
         const target = args.find((arg, k) => ['-t', '-C', '-d', '--target-directory'].includes(args[k - 1])) ?? args.find((arg) => arg.startsWith('--target-directory='))?.slice(19);
         const into = target ?? (operands.length > 1 && !['tar', 'unzip'].includes(name) ? operands.at(-1) : null);
@@ -290,10 +298,8 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
         };
         // The directories a copy, a move, a removal or a checkout writes into, and whether it reaches below.
         // A copy of named files is judged by the names it lands; a tree, or a source the shell expands, by its target.
-        // A whole task folder is removed or moved away as the taking-apart does, and made from the template
-        // when it does not stand yet; a write into a standing folder from anything else is judged below. A branch `type/key-number` keeps its folder a level deeper (`fix/RT-7`), and only that folder counts.
-        const pathOf = (word) => (DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? '', [oneFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test(pathOf(word)));
-        const taskFolder = (word) => (ctx.branchForm === 'type/key-number' ? Boolean(ctx.taskFolder) && new RegExp(`(?:^|/)${escape(ctx.taskFolder)}/?$`).test(pathOf(word)) : oneFolder(word));
+        // A whole task folder is removed or moved away as the taking-apart does, and made from the template when it does not stand yet; a write into a standing folder from anything else is judged below.
+        const [taskFolder, template] = [`(?!_template$)[^/]+$`, '_template(?:/|$)'].map((tail) => (word) => new RegExp(`(?:^|/)${escape(ctx.tasksDir)}/${tail}`).test((DYNAMIC.test(expand(word, vars)) ? expand(word, vars) : at(word)) ?? ''));
         const sources = operands.filter((word) => word !== into);
         if (name === 'cp' && into && taskFolder(into) && sources.every(template) && !ctx.read?.(`${at(into)}/progress.md`)) continue;
         const sub = name === 'git' ? args.find((arg, k) => !arg.startsWith('-') && !['-C', '-c'].includes(args[k - 1])) : null;
@@ -345,6 +351,72 @@ function judgeShell(command, ctx, level = 0, vars = new Map(), cwd = '.') {
     return null;
 }
 
+/** The text an edit leaves: Write gives it whole, Edit and MultiEdit replace in the text before. */
+export function textAfter(call, before) {
+    if (call.tool === 'Write') return call.content ?? '';
+    const apply = (text, edit) => (edit.replaceAll ? text.split(edit.oldString).join(edit.newString) : text.replace(edit.oldString, () => edit.newString));
+    return (call.edits ?? []).reduce(apply, before ?? '');
+}
+
+/** The done and current marks of the progress are in order: done steps first, the current right after. */
+export function marksOutOfOrder(progress) {
+    const { steps } = stepsOfProgress(progress);
+    let open = false;
+    for (const step of steps) {
+        if (open && (step.mark === 'x' || step.mark === '>')) return `step ${step.number} is marked ${step.mark === 'x' ? 'done' : 'current'} after a step that is not done`;
+        if (step.mark !== 'x') open = true;
+    }
+    return null;
+}
+
+/** The steps the edit marks done that were not done before. */
+export function newlyDone(before, after) {
+    const was = new Set(stepsOfProgress(before ?? '').steps.filter((s) => s.mark === 'x').map((s) => s.number));
+    return stepsOfProgress(after).steps.filter((s) => s.mark === 'x' && !was.has(s.number)).map((s) => s.number);
+}
+
+/** The state the progress declares, or null. */
+export const declaredState = (text) => text?.match(STATE_LINE)?.[1] ?? null;
+
+/** The task numbers of the epic plan lines whose «отложено» the edit sets or lifts. */
+export function deferChanges(before, after, key) {
+    const numbers = (line) => [...line.matchAll(new RegExp(`${escape(key)}-(\\d+)`, 'g'))].map((match) => match[1]);
+    const deferredTasks = (text) => new Set((text ?? '').split('\n').filter((line) => line.includes(DEFERRED)).flatMap(numbers));
+    const [was, now] = [deferredTasks(before), deferredTasks(after)];
+    return [...new Set([...was, ...now])].filter((task) => was.has(task) !== now.has(task));
+}
+
+/** The lines of the text after the edit that match the sign and did not stand in the text before. */
+const newLines = (before, after, sign) => ((was) => (after ?? '').split('\n').filter((line) => sign(line) && !was.has(line.trim())))(new Set((before ?? '').split('\n').map((line) => line.trim())));
+
+/** The tasks of the epic plan rows the edit marks «шаг владельца» (refused: the step is the executor's). */
+export function ownerRowChanges(before, after, key) {
+    const marked = (text) => new RegExp(`\\|\\s*${OWNER_STEP}[^|]*\\|?\\s*$`, 'u').test(text);
+    const numbers = (line) => [...line.matchAll(new RegExp(`${escape(key)}-(\\d+)`, 'g'))].map((match) => match[1]);
+    // A row that carried the mark before the edit is a legacy row: its other cells may be edited.
+    const legacy = new Set((before ?? '').split('\n').filter(marked).flatMap(numbers));
+    return [...new Set(newLines(before, after, marked).flatMap(numbers))].filter((task) => !legacy.has(task));
+}
+
+/** The keys an edit of the override changes: `key:` of every line that differs. */
+export function changedKeys(before, after) {
+    const lines = (text) => new Set((text ?? '').split('\n').map((line) => line.trim()).filter(Boolean));
+    const [was, now] = [lines(before), lines(after)];
+    const changed = [...[...now].filter((line) => !was.has(line)), ...[...was].filter((line) => !now.has(line))];
+    const keys = new Set(changed.map((line) => line.match(/^['"]?([A-Za-z_][\w-]*)['"]?\s*:/)?.[1]).filter((key) => key && key !== 'reason'));
+    return { keys: [...keys], reasons: changed.filter((line) => now.has(line)).map((line) => line.match(/^reason\s*:\s*['"](.+)['"],?$/)?.[1]).filter(Boolean) };
+}
+
+/** The paths of the footprint rows marked «(правится)»: every path in backticks of such a row. */
+export function editedPaths(plan) {
+    const rows = (plan ?? '').split('\n').filter((line) => line.startsWith('|') && line.split('|')[1]?.includes(EDITED_ROW));
+    return rows.flatMap((line) => [...line.matchAll(/`([^`\s]+)`/g)].map((match) => match[1]));
+}
+
+/** The path is named by a footprint path: the same file, a directory that holds it, or its bare file name. */
+export const namedBy = (path, paths) =>
+    paths.some((named) => path === named || (named.endsWith('/') && path.startsWith(named)) || (!named.includes('/') && path.split('/').pop() === named));
+
 /**
  * The verdict on one call: the reason of a refusal, or null. `call` — { tool, path, content, edits,
  * command }, `path` relative to the root of the tree. `ctx`: `branch` and `key` of the tree;
@@ -360,6 +432,7 @@ export function judgeCall(call, ctx) {
     const path = call.path ?? '';
     if (path.startsWith(`${ctx.marksDir}/`) || path === ctx.marksDir) return 'the marks of the steps and of the approval are written only by the engine `task-flow-script.mjs`';
     if (ctx.isRecord && ctx.isRecord(path)) return 'the session records are written only by the harness: an approval is read from them, and a hand write would forge it';
+    if (PLAN_COPY[0].test(path)) return PLAN_COPY[1];
     if (path === progressPath) return judgeProgress(call, ctx, planPath);
     if (path.startsWith(`${ctx.plansDir}/`) && path.endsWith('.md')) return judgeDefer(call, ctx);
     if (path === ctx.overridePath) return judgeOverride(call, ctx);
@@ -372,8 +445,7 @@ function judgeProgress(call, ctx, planPath) {
     const after = textAfter(call, before);
     const order = marksOutOfOrder(after);
     if (order) return `${order}: done steps go first, and the one current step right after them`;
-    // The plan as the commit that added it wrote it: a plan stripped of its checks in the working copy
-    // lifts nothing. Before that commit there is no approved plan, and the working copy is all there is.
+    // The plan as the commit that added it wrote it: a plan stripped of its checks in the working copy lifts nothing. Before that commit there is no approved plan, and the working copy is all there is.
     const plan = (ctx.committed ? ctx.committed(planPath) : null) ?? ctx.read(planPath);
     const legacy = ctx.legacy.includes(ctx.branch) || stepsOfPlan(plan ?? '').every((step) => step.command === null);
     const marked = legacy ? [] : newlyDone(before, after);
@@ -383,10 +455,9 @@ function judgeProgress(call, ctx, planPath) {
     if (declared >= 0 && measured !== null && declared > measured) {
         return `the state \`${state}\` is ahead of the measured one: the engine measures the branch below it — \`node tools/task-flow-script.mjs measure\` names the exit that is not met`;
     }
-    const replaced = replacementChanges(before, after);
-    if (replaced.length > 0) {
-        return `the replacement of the check of step ${replaced.join(', ')} is the owner's decision: the owner allows or forbids this edit in the window`;
-    }
+    // A line of the course of work leaves the approval as it is; a new line the owner decides goes to the owner.
+    const owner = ownerRevisions(plan ?? '', newItems(before, after), `${ctx.tasksDir}/${ctx.branch}`, scenariosOf);
+    if (owner.length > 0) return `the replacement of the check of step or the line of the course of work is the owner's decision: ${owner.join('; ')} — the owner allows or forbids this edit in the window`;
     return null;
 }
 

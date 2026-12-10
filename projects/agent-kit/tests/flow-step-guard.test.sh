@@ -118,6 +118,21 @@ d "shell: SC-AK-1417 — git checkout -- плана из записи отказ
 d "shell: SC-AK-1417 — rm плана и хода работы из записи отказан" "$(shell_input "rm docs/tasks/RT-3418-flow-engine-stop-refusals/grill.md docs/tasks/RT-3418-flow-engine-stop-refusals/plan.md docs/tasks/RT-3418-flow-engine-stop-refusals/progress.md && ls docs/tasks/RT-3418-flow-engine-stop-refusals/ | wc -l" "$R")" deny
 d "shell: SC-AK-1417 — git restore плана в рабочей копии отказан" "$(shell_input "git restore docs/tasks/$B/plan.md" "$R")" deny
 
+# SC-AK-2417 — возврат plan.md своей папки к коммиту командой оболочки: одна форма из коммита головы проходит
+RS="git restore --source=HEAD --staged --worktree"
+d "shell: SC-AK-2417 — $RS плана своей папки проходит" "$(shell_input "$RS docs/tasks/$B/plan.md" "$R")" PASS
+d "shell: SC-AK-2417 — git restore плана без --source отказан" "$(shell_input "git restore --staged --worktree docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — git checkout HEAD -- плана отказан" "$(shell_input "git checkout HEAD -- docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат из иного коммита отказан" "$(shell_input "git restore --source=HEAD~1 --staged --worktree docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат plan.md папки другой ветки отказан" "$(shell_input "$RS docs/tasks/RT-3420-menu-without-self-option/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — запись в plan.md оболочкой после возврата отказана" "$(shell_input "$RS docs/tasks/$B/plan.md && echo x >> docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат с перенаправлением в ход работы отказан" "$(shell_input "$RS docs/tasks/$B/plan.md > docs/tasks/$B/progress.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат с GIT_DIR другого хранилища отказан" "$(shell_input "GIT_DIR=/tmp/other/.git $RS docs/tasks/$B/plan.md" "$R")" deny
+d "shell: SC-AK-2417 — возврат после export GIT_INDEX_FILE отказан" "$(shell_input "export GIT_INDEX_FILE=/tmp/x; $RS docs/tasks/$B/plan.md" "$R")" deny
+printf 'правка\n' >>"$R/docs/tasks/$B/plan.md"
+expect_decision "shell: SC-AK-2417 — та же форма при правленом plan.md проходит и проверку отбрасывания" git-guard-discard.sh "$(shell_input "$RS docs/tasks/$B/plan.md" "$R")" PASS
+git -C "$R" restore --source=HEAD --staged --worktree "docs/tasks/$B/plan.md"
+
 # Запись, чья цель — не путь буквой, отказана, когда команда называет охраняемый файл.
 C8="$(sc <<'CMD'
 node -e "import('./tools/board-task-dirs.mjs').then(async m=>{const fs=await import('node:fs');fs.cpSync('docs/tasks/_template','docs/tasks/RT-3467-ci-watch-after-push',{recursive:true});console.log(m.unstampFolder('docs/tasks/RT-3467-ci-watch-after-push'))})" && ls docs/tasks/RT-3467-ci-watch-after-push && head -3 docs/tasks/RT-3467-ci-watch-after-push/plan.md
@@ -260,6 +275,16 @@ expect_reason "window: SC-AK-2052 — отказ ночью называет с�
 - **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" '2198-01-01-ночь\.md'
 no_night
 
+# SC-AK-2192 — окно на замену проверки шага из строки признака; замена другого шага идёт без окна
+B9=RT-9-nosign && R9="$(task_repo "$B9" nosign)" && P9="$R9/docs/tasks/$B9/progress.md"
+progress_text 'этап-идёт' '>' ' ' > "$P9"
+d "window: SC-AK-2192 — замена шага вне признака — без окна" "$(edit_input Edit "$P9" '- [ ] 1.2' '- [ ] 1.2
+
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R9")" PASS
+d "window: SC-AK-2192 — замена шага из признака — окно" "$(edit_input Edit "$P" '- [ ] 1.2' '- [ ] 1.2
+
+- **Check of step 1.2 replaced:** `echo ok` → `ok`' "$R")" ask
+
 # --- protect: описание task flow и его надстройка ---------------------------------------------
 # Надстройка фикстуры не собирается: `nudge` в описании — образец строкой, а здесь список. Движок
 # с ней не строит модель, и страж судит по описанию пакета — так случаи ниже заодно показывают,
@@ -342,28 +367,22 @@ d "protect: SC-AK-1874 — одобрение вторым ответом окн
 jq -cn '{type:"user",uuid:"a1",message:{role:"user",content:"одобряю план RT-9"}}' > "$(records_dir "$R5")/session.jsonl"
 d "protect: SC-AK-1874 — набранное строчными одобрение пропускает правку движка" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 jq -cn '{type:"user",uuid:"a1",toolUseResult:{answers:{"Одобряешь?":"Одобряю plan.md RT-7"}}}' > "$(records_dir "$R5")/session.jsonl"
-d "protect: SC-AK-1874 — «plan.md» с номером другой задачи — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
+d "protect: SC-AK-2326 — на месте ответа «plan.md» другой задачи — запись не перечитывается, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5" 'Переделай этап 1'
-d "protect: SC-AK-1709 — на месте не одобряющий ответ — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1709 — отказ называет, что на месте нет одобрения" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'no approving answer of the owner'
+d "protect: SC-AK-2326 — на месте не одобряющий ответ — запись не перечитывается, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5" '' a2
-d "protect: SC-AK-1710 — запись без записи с этим uuid — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1710 — отказ называет ход: plan-red" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
-# SC-AK-1875 — отказ велит запустить plan-red и не велит переспрашивать владельца
-expect_reason "protect: SC-AK-1875 — отказ ведёт к plan-red, владельца спрашивают, только если ответа нет" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'ask the owner only when it finds none'
-expect_no_reason "protect: SC-AK-1875 — в отказе нет совета переспросить" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" 'ask the owner again'
+d "protect: SC-AK-2326 — в записи нет записи с этим uuid — проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 approve "$R5" "$B5"
 rm -f "$(records_dir "$R5")/session.jsonl"
-d "protect: SC-AK-1730 — запись, снятая очисткой хозяина, — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1730 — отказ называет ход" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
+d "protect: SC-AK-2326 — запись, снятая очисткой хозяина, отметку не снимает" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 OUTSIDE="$(mktemp -d)"
 TMPS+=("$OUTSIDE")
 approve "$R5" "$B5" '' a1 "$OUTSIDE/session.jsonl"
-d "protect: SC-AK-1720 — запись вне каталогов записей одобрения не даёт" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
+d "protect: SC-AK-2326 — место ответа вне каталогов записей: запись сверена при записи отметки, проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 # Метка без места — как до этой работы: вне закрытого списка не одобрение.
 printf '{"answer":"Одобряю план RT-9"}\n' > "$R5/.git/rt-kit/approval/$B5.json"
@@ -372,8 +391,7 @@ d "protect: SC-AK-1728 — метка без места вне закрытог�
 # Ветка переписана: план добавляет другой коммит, метка называет прежний.
 approve "$R5" "$B5"
 git -C "$R5" -c user.name=t -c user.email=t@t commit -q --amend -m 'docs: план заново'
-d "protect: SC-AK-1721 — одобрение другого коммита плана — отказ" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" deny
-expect_reason "protect: SC-AK-1721 — отказ называет ход" "$GUARD" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" "it finds the owner's answer in the record"
+d "protect: SC-AK-1721 — коммит плана переписан с тем же текстом — проходит" "$(edit_input Edit "$F5" '({})' '({ })' "$R5")" PASS
 
 # Одобрение дано в другой рабочей копии: его запись лежит в каталоге записей той копии.
 approve "$R5" "$B5"

@@ -48,6 +48,7 @@ import { BlockDirective, ElemDirective, ModDirective, WINDOW } from '@rt-tools/c
 import { IFilterModel, ISortModel } from '@rt-tools/utils';
 
 import { TRtKitLabelKey, rtKitLabel } from '@rt-tools/ui-kit-v2/core';
+import { IRtIconPlace, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 import { BreakpointsService } from '@rt-tools/ui-kit-v2/core';
 
 import { RtButtonDirective } from '@rt-tools/ui-kit-v2/button';
@@ -258,6 +259,11 @@ export class RtTableComponent<TRow> extends CdkTable<TRow> implements OnInit, On
         (): ReadonlyArray<IRtTableCardColumn<TRow>> => cardColumnsOf<TRow>(this.displayedColumns(), this.columnDefs(), this.columnsConfig())
     );
 
+    protected readonly emptyPlace: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null =>
+        // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+        rtIconPlace(this.emptyIcon(), this.emptyGlyph())
+    );
+
     /** ContentChild template для кастом empty-placeholder'а. Опционален; fallback — emptyMessage. */
     public readonly emptyTemplate: Signal<TemplateRef<unknown> | undefined> = contentChild('rtTableEmpty', { read: TemplateRef });
 
@@ -407,11 +413,14 @@ export class RtTableComponent<TRow> extends CdkTable<TRow> implements OnInit, On
     /** Своя подпись пустой таблицы важнее умолчания */
     public readonly emptyText: Signal<string> = computed((): string => this.emptyMessage() || this.#t_uiNoRows());
 
-    /** Иконка дефолтного empty-placeholder'а (rt-empty-state). `null` — без иконки. */
+    /** Иконка empty-placeholder'а, `null` — без иконки. @deprecated Задайте `emptyGlyph`; снимается задачей RT-3836. */
     public readonly emptyIcon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>('inbox');
 
     /** Описание под заголовком дефолтного empty-placeholder'а. Опционально. */
     public readonly emptyDescription: InputSignal<string | null> = input<string | null>(null);
+
+    /** Значок пустого состояния строкой: рисуется по стратегии глифов и побеждает `emptyIcon`; пустая строка снимает значок. */
+    public readonly emptyGlyph: InputSignal<string | null> = input<string | null>(null);
 
     /** Ошибка загрузки: не `null` — заглушка ошибки вместо строк. Пустая строка — подпись кита. */
     public readonly error: InputSignal<string | null> = input<string | null>(null);

@@ -1,4 +1,4 @@
-<!-- rt-kit v0.44.0 · pitfalls/spec-driven.md · 0ef87848cda2 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · pitfalls/spec-driven.md · c16e1340fb4e · правится надстройкой, не здесь -->
 # Project documentation — cold part
 
 Pitfalls: traps already stepped on. Loaded not with the rule but on demand — an ordinary
@@ -89,3 +89,7 @@ The rule is `spec-driven`; the articles that hold the law stand there.
   wiki, creating a task, editing a law — and the guard placed against it holds none of them, and
   sending a proposal is not among the listed at all. The article's text is read whole, and the
   binding names the place that holds what the article named, not a neighbour by sense.
+- **The explanation of a binding names only the branches the anchor's code holds.** A binding
+  claimed a refusal on opening a PR without a reviewer, while the anchor refused only a reviewer equal
+  to the author; the second review round found it. Each refusal and case the explanation names is
+  found in the anchor's body before the commit.

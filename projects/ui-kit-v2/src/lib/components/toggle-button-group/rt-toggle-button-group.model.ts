@@ -18,7 +18,8 @@ export namespace IRtToggleButtonGroup {
      * - `value` — уникальный идентификатор сегмента, эмитится в `valueChange`.
      * - `label` — текстовая подпись (основной контент).
      * - `icon` — опциональная иконка перед лейблом (`<rt-icon>`).
-     * - `glyph` — имя Material вместо `icon`; рисуется так же, как вход `glyph` у `rt-icon`.
+     * - `glyph` — значок строкой; рисуется так же, как вход `glyph` у `rt-icon`. Сильнее `icon`,
+     *   заданного рядом (RT-3872); пустая строка снимает значок.
      * - `title` — нативный HTML-title (вместо тултип-директивы).
      * - `disabled` — сегмент недоступен сейчас: он остаётся видимым, но нажатия не пропускает.
      *   Признак лежит рядом с подписью, а не отдельным списком значений: список запретов
@@ -28,6 +29,7 @@ export namespace IRtToggleButtonGroup {
     export interface Option<T = string> {
         readonly value: T;
         readonly label: string;
+        /** @deprecated Задайте `glyph`; поле снимается не раньше следующей минорной версии после выпуска с RT-3872. */
         readonly icon?: IRtIcon.Name;
         readonly glyph?: string;
         readonly title?: string;

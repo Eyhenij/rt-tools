@@ -1,4 +1,4 @@
-// rt-kit v0.44.0 · task-flow/measure/epic-text.mjs · 780a4adb0e1f · правится надстройкой, не здесь
+// rt-kit v0.50.0 · task-flow/measure/epic-text.mjs · ba731ea81642 · правится надстройкой, не здесь
 
 /**
  * The plan of an epic: its number, its branch and the rows of its task table, in their order.
@@ -30,4 +30,8 @@ export function findEpicPlan(texts, epic) {
     return texts.map(epicPlan).find((p) => p.epic === epic) ?? null;
 }
 
-// The task number of a branch is read by the source `git` as `taskOf`, in the form of the tree profile.
+/** The task number a branch name carries, by the key of the plan, or null. */
+export function taskOfBranch(branch) {
+    const m = String(branch).match(/^[A-Z]+-(\d+)-[a-z0-9][a-z0-9-]*$/);
+    return m ? Number(m[1]) : null;
+}

@@ -25,9 +25,10 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **Every task goes through the loop.** Texts, configs, hooks and an epic's first task too.
 - **The path of a change is named by the command, not by the executor.** `tools/review-path.mjs`: up
   to 150 lines of code without its signs — the light path, anything else — the full one. `--plan`
-  before the code, the diff before round one; the plan of the light path is short and read by no role.
+  before the code, the diff before round one; the plan of the light path is short and read by `qa-engineer` alone.
 - **Every change is checked live before the first review round.** The task's subject is
-  reproduced and measured; numbers in the progress.
+  reproduced and measured; numbers in the progress. A change of texts is checked live by the fast checks
+  of the set: `check-file-size`, `check-specs`, `check-doc-paths`, and the package text after `agent-kit:sync`.
 - **Every change is read by one review round before the push.** Its readers get the whole branch
   diff against its base and their inputs, never the executor's conclusions.
 - **A role is launched once per task, and every later round goes to the same instance.** By
@@ -36,6 +37,8 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **On the full path the second round is due by risk and reads the fixes of the first.**
   `review-path.mjs --round-two --serious <N>` answers; the answer and N go into the PR body.
 - **A light plan with a full diff is refused at the push.** The whole branch is then read by three roles.
+- **A review round checks the work against the cause and its source the plan names.** A fix that
+  removes a symptom is a finding.
 - **A finding is checked against the code before it is fixed.** A failing one is written off with
   its reason; a confirmed one, fixed in the branch.
 - **A finding about the diff is never parked in a file.** Fixed or written off. One outside the
@@ -44,10 +47,15 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 - **The fixes of a round go as one commit named by the round.** «… после первого/второго круга
   ревью (RT-N)»: the one place a later commit fixes an earlier one. A round without findings closes
   by a record in the progress under that name.
-- **The push set runs beside round two.** It starts in the message of its roles, over closed texts and
-  the base merged in once; nobody touches the copy meanwhile. Findings: the run is stopped, the fixes
+- **The push set runs beside round two.** It starts on the answer of its `qa-engineer`, over closed texts
+  and the base merged in once; nobody touches the copy meanwhile, the progress included. Findings: the run is stopped, the fixes
   land, their texts and the base are asked again, then the set. No fixes: after green only the record
-  of the round and the take-apart commit, then the push.
+  of the round and the take-apart commit, then the push. Its `qa-engineer` reads the diff by the whole
+  command `node tools/task-flow-script.mjs plan-diff-read`, nothing after it but `--part N` once per part,
+  and it is read anew after a commit that moves the code or a revision line. The code is the branch
+  outside the task folder and the archive, a merge of the base included. The answer ends with
+  `PLAN-DIFF <D> <H> match` and, where the plan names a cause, holds `Cause removed: <how> — <proof>`,
+  or the set is refused.
 - **The set waits for the round** where a change of look waits for the owner and where a light plan
   has a full diff. With no round two it runs after the fixes of the first and the answer on the look.
 - **Unattended work keeps the loop and the night rule both.** By `autonomous-work` the owner's
@@ -70,4 +78,5 @@ Tree rule under `work-conduct`, over `task-flow`. Cold part, steps whole: `pitfa
 
 ## Patterns
 
-- `task-delivery-loop-run` — ready commands.
+- `task-delivery-loop-run` — ready commands up to the push.
+- `task-delivery-loop-ship` — ready commands of closing, the push set, the push, the PR and after the merge.

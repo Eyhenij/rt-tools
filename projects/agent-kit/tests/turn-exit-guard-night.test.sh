@@ -231,7 +231,7 @@ import { buildModel } from '../assets/checks/flow-model.mjs';
 import { holdReason } from '../assets/checks/flow-verdict.mjs';
 const model = buildModel(new URL('../assets/task-flow/flow.js', import.meta.url).pathname);
 const index = model.states.findIndex((state) => state.key === 'taken') + 1;
-const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('once the owner approves it');
+const waits = (night) => holdReason(model, { state: 'задача-взята', index }, null, { night }).includes('the roles read it, then plan-red and the window');
 console.log(`${waits({ list: 'x.md', end: 'y' })} ${waits(null)}`);
 JS
 )"

@@ -8,7 +8,7 @@ import { sideMenuIconName } from './rt-side-menu-icon.logic';
     name: 'rtSideMenuIcon',
 })
 export class RtSideMenuIconPipe implements PipeTransform {
-    public transform(icon: string | undefined): IRtIcon.Name | null {
+    public transform(icon: string | null | undefined): IRtIcon.Name | null {
         return sideMenuIconName(icon);
     }
 }

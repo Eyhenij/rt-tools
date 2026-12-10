@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, InputSignal, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, InputSignal, Signal, ViewEncapsulation } from '@angular/core';
 
 import { BlockDirective, ElemDirective } from '@rt-tools/core';
 
 import { IRtIcon } from '@rt-tools/ui-kit-v2/core';
-import { RtIconComponent } from '@rt-tools/ui-kit-v2/icon';
+import { IRtIconPlace, RtIconComponent, rtIconPlace } from '@rt-tools/ui-kit-v2/icon';
 
 const BEM_BLOCK: string = 'rt-kbd';
 
@@ -18,7 +18,7 @@ const BEM_BLOCK: string = 'rt-kbd';
  * <button rtButton label="Отмена" theme="secondary" size="sm" aria-keyshortcuts="Escape">
  *     <rt-kbd key="Esc" />
  * </button>
- * <button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd icon="enter" /></button>
+ * <button rtButton label="Сохранить" size="sm" aria-keyshortcuts="Enter"><rt-kbd glyph="enter" /></button>
  * ```
  */
 @Component({
@@ -39,9 +39,20 @@ const BEM_BLOCK: string = 'rt-kbd';
     },
 })
 export class RtKbdComponent {
+    /** Значок знака: новый вход побеждает старый. `null` — знак рисует название клавиши. */
+    // eslint-disable-next-line sonarjs/deprecation -- устаревший вход рисует, пока его не сняла RT-3836
+    protected readonly place: Signal<IRtIconPlace | null> = computed((): IRtIconPlace | null => rtIconPlace(this.icon(), this.glyph()));
+
     /** Название клавиши текстом: «Esc», «Tab». Не читается, когда задан значок. */
     public readonly key: InputSignal<string> = input<string>('');
 
-    /** Значок кита вместо названия: `enter`. */
+    /**
+     * Значок кита вместо названия: `enter`.
+     *
+     * @deprecated Задайте `glyph`; вход `icon` снимается задачей RT-3836.
+     */
     public readonly icon: InputSignal<IRtIcon.Name | null> = input<IRtIcon.Name | null>(null);
+
+    /** Значок вместо названия: имя кита или знак шрифта, по стратегии значка. Пустая строка — без значка. */
+    public readonly glyph: InputSignal<string | null> = input<string | null>(null);
 }

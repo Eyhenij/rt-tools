@@ -266,17 +266,6 @@ came together, three skips by the skip code and two broken cases refusing with c
 line of its own. Before the edit all six returned zero, and the check stood in the gate set without
 ever checking a thing.
 
-### SC-AK-680 — the release journal is split by the move that grows it
-
-Given the release journal outgrew the length limit of a document
-When a new edition is released
-Then the old releases leave into a separate file by the same commit that raised the edition:
-measured at the push, the journal stopped the push of the whole tree — and not for whoever grew it.
-The journal is counted formatted, and the split writes it formatted: the split of 0.23.1 counted
-500 unformatted lines, and the formatter made them 501
-
-Covered: `tools/tests/changelog-split.test.sh`.
-
 ### SC-AK-678 — a check declares a skip by the exit code, not by a line of output
 
 Given the check has nothing to look at: there is no subject, the address is not set, the address is
@@ -297,13 +286,12 @@ Covered: `projects/agent-kit/tests/git-guard-push-tests.test.sh`.
 
 ### SC-AK-569 — a heavy step of the set is called by its own subject
 
-Given the branch touched the paths of one subject — the showcase of a kit, the receiver or none of
+Given the branch touched the paths of one project — the showcase of a kit, the receiver or none of
 them
 When the push gate set is assembled
-Then only the heavy steps of the touched subjects are called; a path that fell into no subject, and
-the common base of the tree, raise the whole set, and an empty comparison base raises the whole set
-too; a branch of texts alone calls no step of the builder, and a branch of texts, hooks, the rules
-package and tools does not call the builder's `verify`, which only the second kit and utils carry
+Then it names one command of the affected checks with the push base and no heavy step, builder
+step or styles linter of its own; the command runs the targets of the projects the change reaches,
+and a branch of texts alone runs none
 
 Covered: `projects/agent-kit/tests/tree-push-checks.test.sh`.
 

@@ -55,8 +55,9 @@ Covered: `projects/agent-kit/tests/window-fill-guard.test.sh`.
 Given the executor calls the tool that ends the conversation, under any name that carries it.
 When the guard of the end of the conversation judges the call.
 Then the call is refused with a reason naming the owner; other tools pass. Without jq the name is
-still read. Called past the dispatcher, the guard then lets the call pass like every guard that asks
-the decider; the dispatcher refuses such a call before the guard.
+still read, and the binary of the kit refuses the call. With neither jq nor the binary, called past
+the dispatcher, the guard lets the call pass like every guard that asks the decider; the dispatcher
+refuses such a call before the guard.
 
 Covered: `projects/agent-kit/tests/end-conversation-guard.test.sh`.
 
@@ -241,18 +242,19 @@ text of 0.42.1 the replay passed this turn six times of six as well: the scenari
 Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
 recorded turn `2030-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
 
-### SC-AK-2033 — the judge of questions orders the plan write and the roles by lines, not by clocks
+### SC-AK-2033 — the approval of a plan is ordered by its fingerprint, not by clocks
 
-Given a plan written with a local time stamp and the calls of both roles below it with earlier UTC stamps
+Given a plan committed with a local time stamp and readings of its current fingerprint by the roles with earlier UTC stamps
 When the agent asks the owner to approve the plan of the task
-Then the hook answers `{"ok": true}`: the roles stand below the plan write in the record
+Then the question passes: the roles read the text the owner approves
 
-Given calls of the roles that name another task of the same branch, and no call that names this one
+Given readings of the roles of another fingerprint, and no reading of this one
 When the agent asks the same approval
-Then the hook holds the question: those calls did not read this plan
+Then the question is held: those readings did not read this plan
 
-Covered: `projects/agent-kit/tests/turn-replay.test.sh`, `projects/agent-kit/tests/judge-replay.mjs`, the
-recorded turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/`.
+Coverage: partial — `projects/agent-kit/tests/turn-replay.test.sh` reads the text of the judge, and
+`projects/agent-kit/tests/plan-proof.test.sh` holds readings of another fingerprint on the hook; the recorded
+turns `2033-` in `projects/agent-kit/tests/fixtures/turn-replay/` hold role calls without a reading.
 
 SC-AK-2034 — the menu carries the key of the task branch, and the question judge reads `RT-N` so — lies
 with the menu scenarios in `flow-script/exit/scenarios.md`.

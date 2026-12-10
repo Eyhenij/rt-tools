@@ -4,7 +4,7 @@ kind: pattern
 rule: spec-driven
 description: Pattern of rule spec-driven. Load when creating or editing a law in docs/constitution, a rule or a pattern in .claude/skills — ready-made headers, the section set of each layer, the binding table, the sign that a rule is due for splitting. Not for a domain spec — that is pattern spec-driven-domain.
 ---
-<!-- rt-kit v0.44.0 · patterns/spec-driven-rule.md · a8f3cd04004d · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · patterns/spec-driven-rule.md · 22debda86ec1 · правится надстройкой, не здесь -->
 
 # Law, rule and pattern
 
@@ -213,6 +213,12 @@ whoever reviews a red snapshot — and loads at that moment.
 **What stayed at the article:** the whole statement, the mechanism in one phrase, the rejected
 cure (without it the next session creates the same loop again) and the consequence in the
 reference — it changes how a story is written.
+
+**What is never cut for room.** A phrase that orders something of an artifact is a requirement, not an
+argument: a plan, a commit, a check must do it. The compression is read again sentence by sentence against
+the former text, and a requirement lost on the way returns to the article. Cutting a law for its length
+limit once dropped the phrase that orders the epic plan to answer for the next task; only the check of the
+PR body found it.
 
 ## Common misses
 

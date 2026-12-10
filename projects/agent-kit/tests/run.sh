@@ -16,12 +16,26 @@ command -v jq >/dev/null 2>&1 || {
 # судить фикстуру, а не ввод той сессии.
 unset RT_HOOK_INPUT RT_HOOK_TOOL RT_HOOK_CMD RT_HOOK_FILE RT_HOOK_CWD RT_HOOK_PARSED
 
+# The system git config is not read: it belongs to the git binary, and the terminal and the pipeline
+# run different ones. On 04.12.2026 Apple git of the terminal read the Xcode file naming the first
+# branch `main`, Homebrew git of the pipeline runner named none and made `master`, and a suite red
+# only in the pipeline passed here.
+export GIT_CONFIG_NOSYSTEM=1
+
+# nx forces colours, and node paints a number and a stack: every suite compares plain output. A suite run alone under nx gets them back.
+unset FORCE_COLOR
+export NO_COLOR=1
+
 # Where the push names its base, only the scenario files the package change reaches run: the
 # selection and its reasons are in `select-suites.sh`. An empty answer runs every file.
 suites="$(ls *.test.sh)"
 if [ -n "${RT_SUITES_BASE:-}" ]; then
-    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...HEAD" -- .. 2>/dev/null | bash ./select-suites.sh)"
-    if [ -n "$picked" ]; then
+    picked="$(git diff --name-only --no-renames "$RT_SUITES_BASE...${RT_AFFECTED_HEAD:-HEAD}" -- .. 2>/dev/null | bash ./select-suites.sh)"
+    # `none`: the change reaches no scenario, as a file of the assets nobody names.
+    if [ "$picked" = none ]; then
+        echo "no scenario file reaches the change against $RT_SUITES_BASE"
+        exit 0
+    elif [ -n "$picked" ]; then
         suites="$picked"
         echo "only the scenario files that reach the change against $RT_SUITES_BASE: $(printf '%s\n' $suites | grep -c .) of $(ls *.test.sh | grep -c .)"
     fi
