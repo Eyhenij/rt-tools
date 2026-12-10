@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/flow-step.mjs · bd9fb46ecc11 · правится надстройкой, не здесь
+// rt-kit v0.49.0 · checks/flow-step.mjs · 9204d4e5a0a3 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -253,7 +253,7 @@ export function tapped(command, file) {
 
 /**
  * Measures one step of the plan: `{ number, expected, got, matched, removedBy }`, and writes or drops
- * its mark. A taken-apart folder comes back for the run with the progress of the step's measurement; a
+ * its mark. A taken-apart folder comes back for the run with the progress of `progressOfStep`; a
  * step the last progress of the history does not mark done is refused with the move of the revert.
  */
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
@@ -421,7 +421,7 @@ export async function runBeforePull(sources, model) {
         // The suites shorten the limit and the budget; the work always runs with its own.
         const limit = Number(process.env.RT_FLOW_STEP_LIMIT_MS) || STEP_LIMIT_MS;
         const budget = Number(process.env.RT_FLOW_RERUN_BUDGET_MS) || RERUN_BUDGET_MS;
-        // A restored folder brings the progress back as it stood when each step was measured.
+        // A restored folder gives each step the progress of `progressOfStep`.
         const progressPath = `${plan.folder}/${PROGRESS}`;
         const latest = restored ? readFile(progressPath) : null;
         const versions = latest === null ? [] : versionsOf(sources.git, progressPath);

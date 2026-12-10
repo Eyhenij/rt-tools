@@ -275,7 +275,7 @@ Covered: `projects/agent-kit/tests/task-flow-script-steps.test.sh`.
 
 Given a branch whose task folder is taken apart, and steps 1.1 and 1.2 the last progress marks done with no marks
 When `step 1.1` and `step 1.2` are run
-Then each matches and writes its mark, step 1.2 on the progress as it stood when it was measured
+Then each matches and writes its mark, step 1.2 on the marks as they stood before it was done
 And after each run the folder and the record of the run are gone, a file the check wrote into it included
 And `step --done` measures the done steps the same way
 And a file left where the folder is taken apart refuses the step by its name, and the mark stays

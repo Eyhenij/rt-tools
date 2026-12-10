@@ -56,7 +56,7 @@ prints a line per fixture.
 - **The marks are kept by branch, and the latest measurement of a step in any working copy is the one that holds.**
 - **On a taken-apart task folder the step command puts the folder back from the history for its run.**
   The files come from the parent of the commit that removed the folder and leave after the run; the
-  step is measured with the progress as it stood when it was measured, and a match writes its mark.
+  step is measured on the progress of the final rerun, and a match writes its mark.
   Files left on disk where the folder is taken apart stop the run: the refusal names them, and the
   mark stays.
 - **A step the last progress of the history does not mark done is refused on a taken-apart folder, with the move `git revert` of the commit that took it apart.**
@@ -99,7 +99,8 @@ prints a line per fixture.
   The last progress has every step done, and a check that reads the marks would see a state it never
   measured. The recorded lines are the last ones: the check measures the code of the head, and a line
   written in the commit of the mark or rewritten later stands for that code. A step the earlier
-  version lacks is read as not begun.
+  version lacks is read as not begun. A check that counts such lines exactly does not match once a
+  later step adds one.
 - **The replacement lines of a step are those of the last progress.** A replacement the owner took
   away stays away. Of two lines for one step the later wins, when a step is marked and when it is
   rerun alike.
