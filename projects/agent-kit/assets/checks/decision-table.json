@@ -191,6 +191,10 @@
                     "yes",
                     "no"
                 ],
+                "push_ahead_running": [
+                    "yes",
+                    "no"
+                ],
                 "push_node_pinned": [
                     "yes",
                     "no"
@@ -259,6 +263,7 @@
                 "pr_create_side_base",
                 "load_rule",
                 "push_ahead_run",
+                "edit_under_set",
                 "install_node"
             ],
             "ask": "ask_owner"
@@ -1068,6 +1073,15 @@
         {
             "file": "push-ahead-call-guard.sh",
             "kind": "guard"
+        },
+        {
+            "file": "push-ahead-edit-guard.sh",
+            "kind": "guard"
+        },
+        {
+            "file": "push-ahead-run.sh",
+            "kind": "helper",
+            "reason": "hooks into no agent event; the set, the handover and the edit guard source it for the number of a live set"
         }
     ],
     "rows": [
@@ -1574,6 +1588,23 @@
                 "input": "input_cmd 'bash .claude/hooks/git-guard-push-ahead.sh | tail -5' Bash \"$T\" | jq -c '.tool_input.run_in_background = true'"
             },
             "text": "BLOCKED by push-ahead-call-guard: this call runs the push set ahead, and the call does not end with its exit code — {tail}. A background notice carries the code of the last command of the call, not of the set: a red set followed by `echo \"exit=$?\"` or `| tail` comes back as «exit code 0», and a code printed into the output is no substitute for it. Run it in the ready form: `{ahead_cmd} > {log} 2>&1` as the Bash call with run_in_background, nothing after it. The log lies outside the working copy: a file in the tree makes the copy dirty, and the set does not start. The verdict is the code of the notice; the log says it in its last `push ahead:` line, and on red the lines after that line name the red checks.",
+            "tail": true
+        },
+        {
+            "area": "delivery",
+            "hook": "push-ahead-edit-guard.sh",
+            "when": {
+                "push_ahead_running": "yes"
+            },
+            "action": "edit_under_set",
+            "decision": "deny",
+            "move": "wait_run",
+            "says": "Wait for the notice of the set",
+            "probe": {
+                "setup": "T=\"$(fixture_tree)\"\ngit -C \"$T\" init -q\nexport CLAUDE_PROJECT_DIR=\"$T\"\nmkdir -p \"$T/.run\"\nprintf 'sleep 5\\n' > \"$T/.run/git-guard-push-ahead.sh\"\nbash \"$T/.run/git-guard-push-ahead.sh\" </dev/null >/dev/null 2>&1 &\nprintf '%s\\n' \"$!\" > \"$T/.git/rt-push-ahead.pid\"\nsleep 0.2",
+                "input": "jq -n --arg d \"$T\" --arg f \"$T/docs/progress.md\" '{session_id:\"p\",hook_event_name:\"PreToolUse\",tool_name:\"Edit\",cwd:$d,tool_input:{file_path:$f,old_string:\"a\",new_string:\"b\"}}'"
+            },
+            "text": "BLOCKED by push-ahead-edit-guard: the push set runs ahead over this copy (process {pid}), and this edit writes `{path}` inside it. The set reads the copy between its steps: an edit made under it ends the run «not judged» with the code 101, and the whole set runs again. The copy stays as the run ahead read it until the run ends, the task folder included. Wait for the notice of the set and edit after it; a draft meanwhile goes to the scratchpad, outside the copy. A fix that cannot wait stops the run first: `ps -p {pid} -o command= | grep -q 'git-guard-push-ahead' && kill -TERM {pid}`, then the edit, then the set anew.",
             "tail": true
         },
         {

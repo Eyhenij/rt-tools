@@ -1,3 +1,16 @@
+# [0.50.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.49.0...rt-agent-kit%400.50.0) (2026-12-10)
+
+**Метрика выпуска:** нет. Доработки после выпуска
+
+- **RT-4092** Проверки плана называют форму, которая проходит ([#4109](https://github.com/Eyhenij/rt-tools/pull/4109))
+- **RT-4093** Движок и хуки называют промахи отметок, шагов CI и передачи ([#4121](https://github.com/Eyhenij/rt-tools/pull/4121))
+- **RT-4094** Проверки дерева: сценарии без переменных набора, снимки без правки комментариев ([#4130](https://github.com/Eyhenij/rt-tools/pull/4130))
+- **RT-4108** Ловушка плана о проверке неизменного поведения ([#4114](https://github.com/Eyhenij/rt-tools/pull/4114))
+- **RT-4113** Правило хода работы: запись, файл плана, проверка текста; паттерн цикла на открытие PR ([#4119](https://github.com/Eyhenij/rt-tools/pull/4119))
+- **RT-4118** Правка копии под идущими проверками отказана заранее ([#4122](https://github.com/Eyhenij/rt-tools/pull/4122))
+- **RT-4124** Записи хода работы ложатся до чтения ролей ([#4125](https://github.com/Eyhenij/rt-tools/pull/4125))
+- **RT-4127** Отказы сверки итога и охраны слога называют свой ход ([#4131](https://github.com/Eyhenij/rt-tools/pull/4131))
+
 # [0.49.0](https://github.com/Eyhenij/rt-tools/compare/rt-agent-kit%400.48.0...rt-agent-kit%400.49.0) (2026-12-09)
 
 **Метрика выпуска:** нет. Скорость событий отчёт не показывает, её меряет check:kit-speed — время события и запуски node, jq и sed вниз

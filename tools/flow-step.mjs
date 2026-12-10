@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/flow-step.mjs · 2e6c4be8752e · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/flow-step.mjs · c94990280b40 · правится надстройкой, не здесь
 /**
  * A step of the plan measured by its check — the engine command `step`.
  *
@@ -25,7 +25,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { compareExpected, isWriteCommand } from './flow-data.mjs';
-import { replacementsOf } from './work-steps-lib.mjs';
+import { handoverMiss, markMiss, replacementsOf } from './work-steps-lib.mjs';
 
 // The sources of the description lie next to the engine where it is laid out, one level up in the package.
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -270,6 +270,10 @@ export function tapped(command, file) {
 export function measureStep(sources, model, number, limitMs = STEP_LIMIT_MS, read = readFile) {
     const plan = planOfBranch(sources.git, model.words);
     if (!sources.steps.ofPlan(plan.text).some((s) => s.number === number)) throw new StepRefused(`the plan names no step ${number}`);
+    const own = `${plan.folder}/${PROGRESS}`, commits = sources.git.commits(), legacy = (model.words?.legacyBranches ?? []).includes(plan.branch);
+    const versions = function* () { for (const c of commits.slice(Math.max(0, commits.findIndex((one) => one.sha === plan.sha)))) yield sources.git.versionAt(own, c.sha); };
+    const miss = handoverMiss(read(own)) ?? (legacy ? null : markMiss(versions()));
+    if (miss) throw new StepRefused(miss);
     const restored = restoreFolder(sources.git, plan.folder);
     try {
         if (restored) {

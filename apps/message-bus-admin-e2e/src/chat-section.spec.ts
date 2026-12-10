@@ -231,6 +231,40 @@ test.describe('раздел чата', () => {
         await expect(retry).toHaveCount(0);
     });
 
+    test('SC-UKV-2179 — отказ чтения списка нарисован заглушкой ошибки кита: знак danger на подложке danger', async ({
+        page,
+    }: {
+        page: Page;
+    }) => {
+        await page.route(
+            (url: URL): boolean => url.pathname.endsWith('/api/chat/conversations'),
+            async (route): Promise<void> => {
+                if (route.request().method() === 'GET') {
+                    await route.fulfill({ status: 503, body: '' });
+                    return;
+                }
+                await route.continue();
+            }
+        );
+
+        await openSection(page, 'chat');
+
+        const error: Locator = qa(page, 'chat-talks').locator('[qa-dataid="thread-list-error"]');
+        await expect(error).toBeVisible();
+        await expect(error).toHaveClass(/\brt-empty-state--danger\b/);
+
+        const tones: { wrap: string; danger: string } = await error.evaluate((host: Element): { wrap: string; danger: string } => {
+            const wrap: Element | null = host.querySelector('.rt-empty-state__icon-wrap');
+            const probe: HTMLElement = document.createElement('span');
+            probe.style.backgroundColor = 'var(--rt-color-state-danger-bg)';
+            host.appendChild(probe);
+            const danger: string = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return { wrap: wrap === null ? '' : getComputedStyle(wrap).backgroundColor, danger };
+        });
+        expect(tones.wrap).toBe(tones.danger);
+    });
+
     test('SC-CH-80 — лента и поле ответа раздела нарисованы готовым чатом кита', async ({ page }: { page: Page }) => {
         await openSection(page, 'chat');
 

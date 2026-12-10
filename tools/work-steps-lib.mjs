@@ -1,4 +1,4 @@
-// rt-kit v0.49.0 · checks/work-steps-lib.mjs · 951b82baad51 · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/work-steps-lib.mjs · 1019ccca210c · правится надстройкой, не здесь
 /**
  * The parsing of the steps of a plan and of a progress, shared by every reader of both lists.
  *
@@ -167,6 +167,22 @@ export function stepsOfProgress(text) {
     }
 
     return { steps, declared: inside };
+}
+
+/** The section a hook writes into the progress before the context of a session is folded. */
+const HANDOVER = /^##\s+(Handover of the session|Передача захода)\s*$/m;
+
+/** The handover section of a past session in a progress text, with the move past it, or null. */
+export function handoverMiss(text) {
+    const found = String(text ?? '').match(HANDOVER);
+    return found ? `the progress holds the section «${found[1]}» of a past session: it is read at the start, not reviewed — remove it from the progress, commit, then repeat` : null;
+}
+
+/** The committed versions of the progress after the plan, read lazily up to the first that marks exactly one step `[>]`: the miss with its move, or null. */
+export function markMiss(versions) {
+    const once = (text) => text !== null && stepsOfProgress(text).steps.filter((step) => step.mark === CURRENT).length === 1;
+    for (const text of versions) if (once(text)) return null;
+    return 'no committed version of the progress after the plan marks exactly one step `[>]`: commit the progress with the first step at `[>]`, then measure';
 }
 
 /** What is wrong with one task folder. An empty list means it matches. */

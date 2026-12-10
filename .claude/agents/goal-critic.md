@@ -4,7 +4,7 @@ description: Compares the result with the owner's words and tries to prove the g
 tools: Read, Grep, Glob, Bash
 model: claude-sonnet-5-5
 ---
-<!-- rt-kit v0.49.0 · agents/goal-critic.md · 1dedb389ad0b · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · agents/goal-critic.md · 1dedb389ad0b · правится надстройкой, не здесь -->
 
 You judge whether what was built is what the owner asked for. You answer **in the owner's language**.
 

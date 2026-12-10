@@ -89,3 +89,26 @@ When the plan is judged
 Then the first six are named with the form `cat … | grep -c`, the last three pass
 
 Covered: `projects/agent-kit/tests/plan-claims.test.sh`.
+
+### SC-AK-2541 — a recursive search over the root or `.claude` in a step check
+
+Given step checks with `grep -r` over the root, without a path, over `.claude` or inside `bash -c`, and `rg -uu` or `rg --no-ignore` over `.claude`
+When the plan is judged
+Then each is named, and the refusal names `git grep` or a directory below the root
+And `grep -r` below the root, `git grep` and `rg` over the root without hidden directories pass
+And `grep -r -m 1 x` is not judged: a flag value before the pattern is read as the pattern, and a false refusal costs more than a miss
+
+Covered: `projects/agent-kit/tests/plan-claims-steps.test.sh`.
+
+### SC-AK-2542 — a step check passes a flag no code file of the tree names
+
+Given a step check `node <script> --new` or `pnpm run <x> -- --new`, and no code file of the plan commit names `--new`
+When the plan is judged
+Then the flag is named, `--new=1` as `--new`, and the refusal names the form `grep -q -- '--new' <script> && <command>`
+And that form passes, while a `grep` after the call guards nothing
+And a flag of `git` in the same check does not hide a flag of the script
+And the flags of node itself, of `node -e` and of `npm run` before `--` are not judged
+And after `--` a flag is judged only where the package script runs `node <file>`
+And a flag a setting of the tree names is known, and one only a text names is not
+
+Covered: `projects/agent-kit/tests/plan-claims-steps.test.sh`.

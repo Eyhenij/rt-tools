@@ -61,6 +61,12 @@ There is no interface: the run answers with lines of output and an exit code.
   a handover written into the progress under the set ended two runs not judged. A number left after
   the exit would hold the hook back with no set running. The number is put before the copy is first
   read, and a run removes only its own number.
+- **An edit of a path inside the copy is refused while the set runs.** The guard of the edit tools reads
+  the same number and asks whether it names a live process of the set; the edit then ends the run not
+  judged, so it is refused before the write and names the process and the two moves: wait for the
+  notice, or stop the run. The copy is the one that holds the path: a second working copy runs a set
+  of its own. A path the set does not count passes: outside any copy, ignored by git, or in the record
+  of observations. A dead number, a foreign process and no number pass too.
 
 ## What is out of scope
 
@@ -126,3 +132,5 @@ None.
   a run over an edited copy was called green. Task RT-3630.
 - 2 December 2026 — the set leaves the number of its process for the hook of the handover. Task
   RT-3860.
+- 9 December 2026 — an edit of the copy under a live set is refused by a guard; the test of a live set
+  is one helper for the set, the handover and the guard. Task RT-4118.

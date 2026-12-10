@@ -4,7 +4,7 @@ kind: pattern
 rule: epic-flow
 description: Pattern of rule epic-flow. Load when the grill gave a series of tasks — declaring the epic with its card, plan and all its tasks at once, then taking its branch from the main branch. One task — pattern task-flow-start.
 ---
-<!-- rt-kit v0.49.0 · patterns/epic-flow-declare.md · adafc05e09c0 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · patterns/epic-flow-declare.md · 3b8e91268d0d · правится надстройкой, не здесь -->
 
 # Declaring an epic
 
@@ -45,6 +45,10 @@ one phrase, the makeup of the tasks in order, and how the branches of the tasks 
 an order is no order: two tasks whose order rested on understanding went into work the other way
 round, and the second was redone under the first. The assigned order holds to the end of the epic; a
 revision is the owner's decision.
+
+A task whose premise is a run of the pipeline is checked against the setting of the step and the
+`git log` of its files, each task before its card. A step can hide the output of its targets: two
+tasks filed from one such run had a false premise, and a card made is taken off only by an administrator.
 
 The row of the table of assignments that gives the epic to this working copy is the owner's, and it
 is asked for right after the epic card is created, before the task cards: the assignment guard

@@ -158,7 +158,7 @@ carries only what a tree that installs it can execute: `rt-tools-storybook` for 
 `ui-component-tests` for the ready-made spec and the visual snapshot, `cargo-triage` with
 `cargo-triage-mark` and `cargo-triage-validate` for the intake of reports (every record is
 validated as a possible executor's miss and against the package mission before work), `task-delivery-loop` with
-`task-delivery-loop-run` for the loop every task goes through and loads first (a live check and
+`task-delivery-loop-run` and `task-delivery-loop-ship` for the loop every task goes through and loads first (a live check and
 the review before the push: one round on the light path, a second by risk on the full one), and `agent-kit-source` for editing the rule package itself —
 alongside the `/agent-kit-digest` and `/rules-review` commands. What may live
 in the package and what stays here is decided by the boundary test in

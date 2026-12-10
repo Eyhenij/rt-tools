@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rt-kit v0.49.0 · hooks/dispatch.sh · 6bae0f3ab056 · правится надстройкой, не здесь
+# rt-kit v0.50.0 · hooks/dispatch.sh · 6bae0f3ab056 · правится надстройкой, не здесь
 # Requires: hooks/binary.sh, hooks/time-limit.sh, hooks/deny-tail.sh
 # The entry of agent events. NOT a guard: it has no `rt-hook:` declaration. The settings of the agent
 # call it with the name of the event; it hands the event to the dispatcher of the binary,

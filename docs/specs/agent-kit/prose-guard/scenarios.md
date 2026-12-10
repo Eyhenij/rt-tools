@@ -215,6 +215,22 @@ replacement: a long chain of edits and checks passes, and any other form of a wr
 
 Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
 
+### SC-AK-2549 — a mktemp that demands X in its template does not switch the guard off
+
+Given the `mktemp` on the path refuses a template without `XXXXXX`, as busybox and GNU do
+When the guard of the wording checks a write with officialese
+Then it refuses the write: the temporary file is made by a template every `mktemp` takes
+
+Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
+
+### SC-AK-2550 — a finding names the line of the new text, not a temporary path
+
+Given a write whose new text carries officialese
+When the guard of the wording refuses it
+Then each finding opens with «line N of the new text», and the path of the temporary file the check read is not in the refusal
+
+Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
+
 ### SC-AK-1137 — a document outside the root of the tree is not judged
 
 Given a document lies outside the declared root of the tree, and its text carries officialese
@@ -223,3 +239,13 @@ Then it lets it through: the agreements of this tree do not act outside it; with
 the judgement goes as before
 
 Covered: `projects/agent-kit/tests/prose-style-guard.test.sh`.
+
+### SC-AK-2547 — the table of a role in a PR body is not judged
+
+Given a PR body carries a table right under a second-level heading the setting `prose.roleSections` names,
+by default «Точки», «Цель», «Points», «Goal»: the reply of a role taken word for word
+When the check of the wording reads the text
+Then the rows of that table are not judged. A paragraph or a code block between the heading and the table,
+the text after the table, a table under another heading or a deeper one are judged as before
+
+Covered: `projects/agent-kit/tests/check-prose-style.test.sh`.

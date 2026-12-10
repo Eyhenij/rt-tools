@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// rt-kit v0.49.0 · checks/check-prose-style.mjs · af92e9e7d5ac · правится надстройкой, не здесь
+// rt-kit v0.50.0 · checks/check-prose-style.mjs · 5ff7e5cd2b7d · правится надстройкой, не здесь
 /**
  * The check of style: officialese and turns of phrase that are not written in this tree.
  *
@@ -167,18 +167,36 @@ function isExemptHeading(line) {
 const LAW_ADDRESS = /docs\/constitution\/[A-Za-z0-9_./-]+\.md/;
 const QUOTE = /^\s*>/;
 
+/** A table right under a second-level heading a role fills is its reply, taken word for word; the rest is judged. */
+const ROLE_SECTIONS = new Set(CONFIG.prose?.roleSections ?? []);
+const SECTION = /^##\s+(.+?)\s*$/;
+const TABLE_ROW = /^\s*\|/;
+
 /** Lines outside code blocks and outside quotations of laws: someone else's words lie there, and style is not judged there. */
 function proseLines(text) {
     const out = [];
     let inFence = false;
     let introducesLaw = false;
     let inLawQuote = false;
+    let roleSection = false;
+    let inRoleTable = false;
     text.split('\n').forEach((line, index) => {
         if (CODE_FENCE.test(line)) {
             inFence = !inFence;
+            roleSection = false;
             return;
         }
         if (inFence) return;
+        const section = line.match(SECTION);
+        if (section) {
+            roleSection = ROLE_SECTIONS.has(section[1]);
+        } else if (roleSection && TABLE_ROW.test(line)) {
+            inRoleTable = true;
+            return;
+        } else if (inRoleTable || line.trim() !== '') {
+            roleSection = false;
+            inRoleTable = false;
+        }
 
         if (QUOTE.test(line)) {
             if (!inLawQuote && (introducesLaw || LAW_ADDRESS.test(line))) inLawQuote = true;

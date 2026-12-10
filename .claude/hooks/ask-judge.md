@@ -1,4 +1,4 @@
-<!-- rt-kit v0.49.0 · hooks/ask-judge.md · 22b9334fc071 · правится надстройкой, не здесь -->
+<!-- rt-kit v0.50.0 · hooks/ask-judge.md · 22b9334fc071 · правится надстройкой, не здесь -->
 # Ask judge
 <!-- rt-hook-agent event=PreToolUse pattern=AskUserQuestion limit=90 model=claude-sonnet-5-5 -->
 

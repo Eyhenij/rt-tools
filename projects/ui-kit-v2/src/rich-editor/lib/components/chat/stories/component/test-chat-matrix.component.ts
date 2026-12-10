@@ -478,7 +478,7 @@ export class TestRtChatMatrixComponent {
             own: true,
             text: 'Ключи оставлю у охраны на въезде.',
             createdAt: dayAt(0, 13, 2),
-            status: ERtChatMessageStatus.Read,
+            status: ERtChatMessageStatus.Failed,
         },
         { id: 5, author: 'Анна', own: false, text: 'Спасибо, отлично!', createdAt: dayAt(0, 13, 5) },
     ];

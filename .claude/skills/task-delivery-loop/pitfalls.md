@@ -10,7 +10,7 @@ review. The owner's word of 19.11.2026 makes it the way every task here is led; 
 24.11.2026 on the plan of the epic RT-3624 gives a small change the light path and the full path a
 second round by risk.
 
-Ready commands are in the pattern `task-delivery-loop-run`, the guards the loop meets are in
+Ready commands are in the patterns `task-delivery-loop-run` and `task-delivery-loop-ship`, the guards the loop meets are in
 [GUARDS.md](GUARDS.md), the bindings are in `implementation.md` next to it.
 
 ## What it is called here
@@ -48,6 +48,18 @@ The table in `implementation.md` next to it.
 - **Every change is read by one review round before the push.** The round reads the whole diff of
   the branch against its base, by readers who get the diff and their inputs and never the
   executor's conclusions. On the light path these are `qa-engineer` and `goal-critic`.
+  Before the first reading of the roles the lines the set will ask for anyway are settled in the
+  decisions of the progress by one commit. Each violation of `node tools/check-coupling.mjs --base=origin/<base>`
+  is removed by an edit, or kept by an overrun line with its reason. The readiness command prints each
+  untouched path of the footprint:
+  `bash -c '. .claude/rt-kit/defaults/project.sh; . .claude/rt-kit/project.sh; . .claude/hooks/git-guard-push-ready.sh; rt_push_ready_unmet origin/<base>'`.
+  The work touches such a path. Where the file really is not to change, it is lifted by «отказ
+  от» with its reason. «Файл добавлен» names a file outside the footprint and lifts no untouched path.
+  «Цена» and «Отменено» are written before the reading the set starts on.
+  The price is written with what is known by then and holds no word of a lifting. A price that comes
+  later goes into the body of the PR. An item of «Отменено» that waives an edit keeps its «отказ от».
+  Each such line joins the plan the reading is keyed by, and one written after it costs a reading
+  again: on RT-4118 four of its seven readings were such repeats.
 - **A role is launched once per task, and every later round goes to the same instance.** On
   3 December 2026 one plan of RT-3887 cost 176 launches of roles, 168 of them repeats on the same
   branch: every round started each role anew, each new instance read the tree from scratch and found
@@ -74,10 +86,12 @@ The table in `implementation.md` next to it.
   (RT-N)», then «второго круга». The owner reads the rounds in history: this is the one place
   where a later commit of a branch corrects an earlier one by design. A round without findings closes
   by a record in the progress, committed under that name.
-- **The push set runs beside round two.** It starts in one message with the roles of the round, over a
-  copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
+- **The push set runs beside round two.** It starts on the answer of the round's `qa-engineer`, beside the
+  other roles, over a copy that is ready to leave: the fixes of round one committed, the base merged in once, the texts
   closed, the expired archive records removed, the own showcase and stand stopped. Nobody touches the
-  copy until both end: the replies of the roles go to the scratchpad, and a run over a changed copy says
+  copy until both end, the progress included: a guard refuses an edit under a live set, and the replies
+  of the roles go to the scratchpad. Its step of the result check takes only a finished reading of
+  `qa-engineer`: a set started beside it went red on RT-4113, and a run over a changed copy says
   «not judged» and costs a second one. A round without fixes is closed by a record in the progress, whose
   commit takes no mark of a heavy step away: between the green run and the push only that record and the
   take-apart commit stand. Where there is something to fix the run is stopped before the first edit, the
@@ -210,4 +224,5 @@ on a task folder edit; on a command the default rule comes along with it.
 
 ## Patterns
 
-- `task-delivery-loop-run` — the ready-made calls of every step of the loop.
+- `task-delivery-loop-run` — the ready-made calls of the steps of the loop up to the push.
+- `task-delivery-loop-ship` — the ready-made calls of closing, the push set, the push, the PR and after the merge.
